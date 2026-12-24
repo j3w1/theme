@@ -20308,142 +20308,175 @@
       "props": {
         "query": {
           "required": false,
-          "type": "string"
+          "type": "string",
+          "description": "Text used to filter or highlight matches."
         },
         "name": {
           "required": false,
-          "type": "string"
+          "type": "string",
+          "description": "Name of the conversation or contact."
         },
         "title": {
           "required": false,
-          "type": "string"
+          "type": "string",
+          "description": "Fallback name when name is absent."
         },
         "avatar": {
           "required": false,
-          "type": "string"
+          "type": "string",
+          "description": "Profile image or avatar placeholder."
         },
         "time": {
           "required": false,
-          "type": "string"
+          "type": "string",
+          "description": "Short time displayed at the end of the row."
         },
         "preview": {
           "required": false,
-          "type": "string"
+          "type": "string",
+          "description": "First line of the latest message."
         },
         "detail": {
           "required": false,
-          "type": "string"
+          "type": "string",
+          "description": "Fallback preview when preview is absent."
         },
         "meta": {
           "required": false,
-          "type": "string"
+          "type": "string",
+          "description": "Supporting information for the entry."
         },
         "sender": {
           "required": false,
-          "type": "string"
+          "type": "string",
+          "description": "Name of the person who sent the message."
         },
         "media": {
           "required": false,
-          "type": "\"photo\" | \"video\" | \"sticker\" | \"voice\" | \"document\" | \"link\""
+          "type": "\"photo\" | \"video\" | \"sticker\" | \"voice\" | \"document\" | \"link\"",
+          "description": "Type of attachment shown in the preview."
         },
         "own": {
           "required": false,
           "type": "boolean",
-          "default": false
+          "default": false,
+          "description": "The latest message came from the current user."
         },
         "delivery": {
           "required": false,
-          "type": "\"sending\" | \"sent\" | \"delivered\" | \"read\""
+          "type": "\"sending\" | \"sent\" | \"delivered\" | \"read\"",
+          "description": "Delivery state of the latest outgoing message."
         },
         "unread": {
           "required": false,
           "type": "boolean",
-          "default": false
+          "default": false,
+          "description": "First unread entry or unread state."
         },
         "count": {
           "required": false,
-          "type": "number"
+          "type": "number",
+          "description": "Number of associated items."
         },
         "muted": {
           "required": false,
           "type": "boolean",
-          "default": false
+          "default": false,
+          "description": "Show the conversation as muted."
         },
         "pinned": {
           "required": false,
           "type": "boolean",
-          "default": false
+          "default": false,
+          "description": "Pin the item for quick access."
         },
         "typing": {
           "required": false,
           "type": "boolean",
-          "default": false
+          "default": false,
+          "description": "Person composing the next reply."
         },
         "selected": {
           "required": false,
           "type": "boolean",
-          "default": false
+          "default": false,
+          "description": "Current selection."
         },
         "active": {
           "required": false,
           "type": "boolean",
-          "default": false
+          "default": false,
+          "description": "Current item or active state."
         },
         "href": {
           "required": false,
-          "type": "string"
+          "type": "string",
+          "description": "Make the row a link. Nested controls remain separate."
         },
         "disabled": {
           "required": false,
           "type": "boolean",
-          "default": false
+          "default": false,
+          "description": "Keep the control visible and block interaction."
         },
         "archived": {
           "required": false,
           "type": "boolean",
-          "default": false
+          "default": false,
+          "description": "Show the archive shortcut and count."
         },
         "value": {
           "required": false,
-          "type": "string | number"
+          "type": "string | number",
+          "description": "Current value to display."
         },
         "state": {
           "required": false,
-          "type": "\"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"ok\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"warn\" | \"fail\" | \"down\" | \"info\""
+          "type": "\"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"ok\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"warn\" | \"fail\" | \"down\" | \"info\"",
+          "description": "Current interaction or workflow state."
         },
         "interactive": {
           "required": false,
           "type": "boolean",
-          "default": false
+          "default": false,
+          "description": "Enable selection and keyboard interaction."
         },
         "selectable": {
           "required": false,
-          "type": "boolean | \"all\""
+          "type": "boolean | \"all\"",
+          "description": "Inherit selection or choose true, false or all."
         }
       },
       "slots": {
         "leading": {
-          "props": []
+          "props": [],
+          "description": "Provide custom leading content."
         },
         "default": {
-          "props": []
+          "props": [],
+          "description": "Main content supplied by the caller."
         },
         "meta": {
-          "props": []
+          "props": [],
+          "description": "Supporting information for the entry."
         },
         "trailing": {
-          "props": []
+          "props": [],
+          "description": "Provide custom trailing content."
         },
         "actions": {
-          "props": []
+          "props": [],
+          "description": "Provide custom actions content."
         }
       },
       "events": {
         "select": {
-          "payload": []
+          "payload": [],
+          "description": "Emits the chosen entry."
         },
         "activate": {
-          "payload": []
+          "payload": [],
+          "description": "Make the full row a single keyboard action. A disabled row cannot activate."
         }
       },
       "methods": {},
@@ -20453,9 +20486,22 @@
       "usage": "Unread weight and selected background communicate different states. Keep the count readable alongside the time.",
       "onPhones": "Swipe to reveal available actions or tap the visible menu beside the conversation.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Use the latest message as the preview."
+        ],
+        "dont": [
+          "Keep retry available when a send fails."
+        ]
       },
+      "anatomy": {
+        "parts": [
+          "**Avatar** and name identify the conversation.",
+          "**Preview** shows the sender’s words in Inter.",
+          "**Time** and unread count align at the trailing edge."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Chat list: filters, Archived row, unread, muted and pinned",
       "states": [
         "Unread · count · pinned",
         "Read · own message ✓✓",
@@ -20516,7 +20562,8 @@
       "props": {
         "modelValue": {
           "required": false,
-          "type": "string"
+          "type": "string",
+          "description": "Parent value for modelValue."
         },
         "modelModifiers": {
           "required": false,
@@ -20524,93 +20571,113 @@
         },
         "label": {
           "required": false,
-          "type": "string"
+          "type": "string",
+          "description": "Accessible name of the reply field."
         },
         "state": {
           "required": false,
-          "type": "\"draft\" | \"proposed\" | \"approved\" | \"held\" | (string & {})"
+          "type": "\"draft\" | \"proposed\" | \"approved\" | \"held\" | (string & {})",
+          "description": "Review stage shown above the draft, such as proposed, approved or held."
         },
         "placeholder": {
           "required": false,
-          "type": "string"
+          "type": "string",
+          "description": "Prompt shown while the draft is empty."
         },
         "disabled": {
           "required": false,
           "type": "boolean",
-          "default": false
+          "default": false,
+          "description": "Keep the control visible and block interaction."
         },
         "loading": {
           "required": false,
           "type": "boolean",
-          "default": false
+          "default": false,
+          "description": "Keep the draft visible while the reply is sending."
         },
         "attach": {
           "required": false,
           "type": "boolean",
-          "default": true
+          "default": true,
+          "description": "Offer a file attachment action."
         },
         "camera": {
           "required": false,
           "type": "boolean",
-          "default": true
+          "default": true,
+          "description": "Offer the camera beside an empty draft."
         },
         "emoji": {
           "required": false,
           "type": "boolean",
-          "default": true
+          "default": true,
+          "description": "Offer the emoji picker."
         },
         "voice": {
           "required": false,
           "type": "boolean",
-          "default": true
+          "default": true,
+          "description": "Show a microphone while there is no draft."
         },
         "readonly": {
           "required": false,
           "type": "boolean",
-          "default": false
+          "default": false,
+          "description": "Allow reading and selection without edits."
         },
         "lang": {
           "required": false,
-          "type": "string"
+          "type": "string",
+          "description": "Language of the supplied content."
         },
         "selectable": {
           "required": false,
-          "type": "boolean | \"all\""
+          "type": "boolean | \"all\"",
+          "description": "Inherit selection or choose true, false or all."
         }
       },
       "slots": {
         "actions": {
-          "props": []
+          "props": [],
+          "description": "Provide custom actions content."
         }
       },
       "events": {
         "update:modelValue": {
           "payload": [
             "value: string"
-          ]
+          ],
+          "description": "Write the new value to modelValue."
         },
         "send": {
           "payload": [
             "value: string"
-          ]
+          ],
+          "description": "Emits the draft text after the user taps Send or presses Enter."
         },
         "attach": {
-          "payload": []
+          "payload": [],
+          "description": "Requests an attachment from the device."
         },
         "camera": {
-          "payload": []
+          "payload": [],
+          "description": "Requests the device camera."
         },
         "emoji": {
-          "payload": []
+          "payload": [],
+          "description": "Requests the emoji chooser."
         },
         "record": {
-          "payload": []
+          "payload": [],
+          "description": "Requests a voice recording when the draft is empty."
         }
       },
       "methods": {
         "focus": {
           "parameters": [],
-          "returns": "void"
+          "returns": "void",
+          "description": "Focus the underlying control."
         }
       },
       "keyboard": "Tab visits the enabled controls in source order: emoji button (J3Button's ring), message textarea (whose 1 px pill border turns v5 active red on any focus with no outer outline), any actions slot controls, attach button (J3Button's ring), camera button while empty (J3Button's ring), and the round primary record or send button (1 px solid v5 focus ring 1 px outside its edge). Pressing Enter sends a non-empty draft on every device including phones unless IME composition is active or Shift is held; Shift+Enter inserts a newline. Every edit emits update:modelValue at once; v-model.trim is supported and v-model.lazy has no effect. The caller clears modelValue after accepting the draft. If the caller declines it, edit the retained draft before retrying. Repeated Enter and the Enter key confirming IME text do not submit.",
@@ -20626,6 +20693,14 @@
           "Don’t show a native browser scrollbar inside the rounded composer frame."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Draft** grows to fit the message.",
+          "**Attachment** and send actions sit beside the last line."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Composer with attachment chip above input",
       "states": [
         "Empty · mic",
         "Typing · send",

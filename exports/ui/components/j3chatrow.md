@@ -40,9 +40,20 @@ function openChat(): void {
 
 Unread weight and selected background communicate different states. Keep the count readable alongside the time.
 
+### Do and don't
+
+- Do: Use the latest message as the preview.
+- Don't: Keep retry available when a send fails.
+
 ### On phones
 
 Swipe to reveal available actions or tap the visible menu beside the conversation.
+
+### Anatomy
+
+1. **Avatar** and name identify the conversation.
+2. **Preview** shows the sender’s words in Inter.
+3. **Time** and unread count align at the trailing edge.
 
 ## States
 
@@ -71,47 +82,47 @@ Combines the rendered name and preview, including custom slots, sender or media 
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `query` | `string` | No | — |
-| `name` | `string` | No | — |
-| `title` | `string` | No | — |
-| `avatar` | `string` | No | — |
-| `time` | `string` | No | — |
-| `preview` | `string` | No | — |
-| `detail` | `string` | No | — |
-| `meta` | `string` | No | — |
-| `sender` | `string` | No | — |
-| `media` | `"photo" \| "video" \| "sticker" \| "voice" \| "document" \| "link"` | No | — |
-| `own` | `boolean` | No | `false` |
-| `delivery` | `"sending" \| "sent" \| "delivered" \| "read"` | No | — |
-| `unread` | `boolean` | No | `false` |
-| `count` | `number` | No | — |
-| `muted` | `boolean` | No | `false` |
-| `pinned` | `boolean` | No | `false` |
-| `typing` | `boolean` | No | `false` |
-| `selected` | `boolean` | No | `false` |
-| `active` | `boolean` | No | `false` |
-| `href` | `string` | No | — |
-| `disabled` | `boolean` | No | `false` |
-| `archived` | `boolean` | No | `false` |
-| `value` | `string \| number` | No | — |
-| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "warn" \| "fail" \| "down" \| "info"` | No | — |
-| `interactive` | `boolean` | No | `false` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `query` | `string` | No | — | Text used to filter or highlight matches. |
+| `name` | `string` | No | — | Name of the conversation or contact. |
+| `title` | `string` | No | — | Fallback name when name is absent. |
+| `avatar` | `string` | No | — | Profile image or avatar placeholder. |
+| `time` | `string` | No | — | Short time displayed at the end of the row. |
+| `preview` | `string` | No | — | First line of the latest message. |
+| `detail` | `string` | No | — | Fallback preview when preview is absent. |
+| `meta` | `string` | No | — | Supporting information for the entry. |
+| `sender` | `string` | No | — | Name of the person who sent the message. |
+| `media` | `"photo" \| "video" \| "sticker" \| "voice" \| "document" \| "link"` | No | — | Type of attachment shown in the preview. |
+| `own` | `boolean` | No | `false` | The latest message came from the current user. |
+| `delivery` | `"sending" \| "sent" \| "delivered" \| "read"` | No | — | Delivery state of the latest outgoing message. |
+| `unread` | `boolean` | No | `false` | First unread entry or unread state. |
+| `count` | `number` | No | — | Number of associated items. |
+| `muted` | `boolean` | No | `false` | Show the conversation as muted. |
+| `pinned` | `boolean` | No | `false` | Pin the item for quick access. |
+| `typing` | `boolean` | No | `false` | Person composing the next reply. |
+| `selected` | `boolean` | No | `false` | Current selection. |
+| `active` | `boolean` | No | `false` | Current item or active state. |
+| `href` | `string` | No | — | Make the row a link. Nested controls remain separate. |
+| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `archived` | `boolean` | No | `false` | Show the archive shortcut and count. |
+| `value` | `string \| number` | No | — | Current value to display. |
+| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "warn" \| "fail" \| "down" \| "info"` | No | — | Current interaction or workflow state. |
+| `interactive` | `boolean` | No | `false` | Enable selection and keyboard interaction. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `leading` | — |
-| `default` | — |
-| `meta` | — |
-| `trailing` | — |
-| `actions` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `leading` | — | Provide custom leading content. |
+| `default` | — | Main content supplied by the caller. |
+| `meta` | — | Supporting information for the entry. |
+| `trailing` | — | Provide custom trailing content. |
+| `actions` | — | Provide custom actions content. |
 
-| Event | Payload |
-| --- | --- |
-| `select` | — |
-| `activate` | — |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `select` | — | Emits the chosen entry. |
+| `activate` | — | Make the full row a single keyboard action. A disabled row cannot activate. |
 
 ## Tokens
 

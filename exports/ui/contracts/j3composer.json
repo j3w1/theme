@@ -13,7 +13,8 @@
     "props": {
       "modelValue": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Parent value for modelValue."
       },
       "modelModifiers": {
         "type": "{ trim?: boolean }",
@@ -21,93 +22,113 @@
       },
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Accessible name of the reply field."
       },
       "state": {
         "type": "\"draft\" | \"proposed\" | \"approved\" | \"held\" | (string & {})",
-        "required": false
+        "required": false,
+        "description": "Review stage shown above the draft, such as proposed, approved or held."
       },
       "placeholder": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Prompt shown while the draft is empty."
       },
       "disabled": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the control visible and block interaction.",
         "default": false
       },
       "loading": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the draft visible while the reply is sending.",
         "default": false
       },
       "attach": {
         "type": "boolean",
         "required": false,
+        "description": "Offer a file attachment action.",
         "default": true
       },
       "camera": {
         "type": "boolean",
         "required": false,
+        "description": "Offer the camera beside an empty draft.",
         "default": true
       },
       "emoji": {
         "type": "boolean",
         "required": false,
+        "description": "Offer the emoji picker.",
         "default": true
       },
       "voice": {
         "type": "boolean",
         "required": false,
+        "description": "Show a microphone while there is no draft.",
         "default": true
       },
       "readonly": {
         "type": "boolean",
         "required": false,
+        "description": "Allow reading and selection without edits.",
         "default": false
       },
       "lang": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Language of the supplied content."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "actions": {
-        "props": []
+        "props": [],
+        "description": "Provide custom actions content."
       }
     },
     "events": {
       "update:modelValue": {
         "payload": [
           "value: string"
-        ]
+        ],
+        "description": "Write the new value to modelValue."
       },
       "send": {
         "payload": [
           "value: string"
-        ]
+        ],
+        "description": "Emits the draft text after the user taps Send or presses Enter."
       },
       "attach": {
-        "payload": []
+        "payload": [],
+        "description": "Requests an attachment from the device."
       },
       "camera": {
-        "payload": []
+        "payload": [],
+        "description": "Requests the device camera."
       },
       "emoji": {
-        "payload": []
+        "payload": [],
+        "description": "Requests the emoji chooser."
       },
       "record": {
-        "payload": []
+        "payload": [],
+        "description": "Requests a voice recording when the draft is empty."
       }
     },
     "methods": {
       "focus": {
         "parameters": [],
-        "returns": "void"
+        "returns": "void",
+        "description": "Focus the underlying control."
       }
     },
     "tokens": [
@@ -145,6 +166,14 @@
         "Don’t show a native browser scrollbar inside the rounded composer frame."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Draft** grows to fit the message.",
+        "**Attachment** and send actions sit beside the last line."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Composer with attachment chip above input",
     "states": [
       "Empty · mic",
       "Typing · send",

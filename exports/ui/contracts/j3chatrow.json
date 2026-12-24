@@ -13,142 +13,175 @@
     "props": {
       "query": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Text used to filter or highlight matches."
       },
       "name": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Name of the conversation or contact."
       },
       "title": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Fallback name when name is absent."
       },
       "avatar": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Profile image or avatar placeholder."
       },
       "time": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Short time displayed at the end of the row."
       },
       "preview": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "First line of the latest message."
       },
       "detail": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Fallback preview when preview is absent."
       },
       "meta": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Supporting information for the entry."
       },
       "sender": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Name of the person who sent the message."
       },
       "media": {
         "type": "\"photo\" | \"video\" | \"sticker\" | \"voice\" | \"document\" | \"link\"",
-        "required": false
+        "required": false,
+        "description": "Type of attachment shown in the preview."
       },
       "own": {
         "type": "boolean",
         "required": false,
+        "description": "The latest message came from the current user.",
         "default": false
       },
       "delivery": {
         "type": "\"sending\" | \"sent\" | \"delivered\" | \"read\"",
-        "required": false
+        "required": false,
+        "description": "Delivery state of the latest outgoing message."
       },
       "unread": {
         "type": "boolean",
         "required": false,
+        "description": "First unread entry or unread state.",
         "default": false
       },
       "count": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Number of associated items."
       },
       "muted": {
         "type": "boolean",
         "required": false,
+        "description": "Show the conversation as muted.",
         "default": false
       },
       "pinned": {
         "type": "boolean",
         "required": false,
+        "description": "Pin the item for quick access.",
         "default": false
       },
       "typing": {
         "type": "boolean",
         "required": false,
+        "description": "Person composing the next reply.",
         "default": false
       },
       "selected": {
         "type": "boolean",
         "required": false,
+        "description": "Current selection.",
         "default": false
       },
       "active": {
         "type": "boolean",
         "required": false,
+        "description": "Current item or active state.",
         "default": false
       },
       "href": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Make the row a link. Nested controls remain separate."
       },
       "disabled": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the control visible and block interaction.",
         "default": false
       },
       "archived": {
         "type": "boolean",
         "required": false,
+        "description": "Show the archive shortcut and count.",
         "default": false
       },
       "value": {
         "type": "string | number",
-        "required": false
+        "required": false,
+        "description": "Current value to display."
       },
       "state": {
         "type": "\"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"ok\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"warn\" | \"fail\" | \"down\" | \"info\"",
-        "required": false
+        "required": false,
+        "description": "Current interaction or workflow state."
       },
       "interactive": {
         "type": "boolean",
         "required": false,
+        "description": "Enable selection and keyboard interaction.",
         "default": false
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "leading": {
-        "props": []
+        "props": [],
+        "description": "Provide custom leading content."
       },
       "default": {
-        "props": []
+        "props": [],
+        "description": "Main content supplied by the caller."
       },
       "meta": {
-        "props": []
+        "props": [],
+        "description": "Supporting information for the entry."
       },
       "trailing": {
-        "props": []
+        "props": [],
+        "description": "Provide custom trailing content."
       },
       "actions": {
-        "props": []
+        "props": [],
+        "description": "Provide custom actions content."
       }
     },
     "events": {
       "select": {
-        "payload": []
+        "payload": [],
+        "description": "Emits the chosen entry."
       },
       "activate": {
-        "payload": []
+        "payload": [],
+        "description": "Make the full row a single keyboard action. A disabled row cannot activate."
       }
     },
     "methods": {},
@@ -186,9 +219,22 @@
     "usage": "Unread weight and selected background communicate different states. Keep the count readable alongside the time.",
     "onPhones": "Swipe to reveal available actions or tap the visible menu beside the conversation.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Use the latest message as the preview."
+      ],
+      "dont": [
+        "Keep retry available when a send fails."
+      ]
     },
+    "anatomy": {
+      "parts": [
+        "**Avatar** and name identify the conversation.",
+        "**Preview** shows the sender’s words in Inter.",
+        "**Time** and unread count align at the trailing edge."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Chat list: filters, Archived row, unread, muted and pinned",
     "states": [
       "Unread · count · pinned",
       "Read · own message ✓✓",

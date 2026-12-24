@@ -46,6 +46,11 @@ Enter submits a non-empty draft. Shift and Enter insert a line. The caller clear
 
 The reply field stays above the keyboard. Voice and send share one bottom-aligned action.
 
+### Anatomy
+
+1. **Draft** grows to fit the message.
+2. **Attachment** and send actions sit beside the last line.
+
 ## States
 
 - Empty · mic
@@ -73,39 +78,39 @@ Pill reply composer (40 px minimum height, 20 px pill radius, 1 px color.v5.line
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `modelValue` | `string` | No | — |
-| `modelModifiers` | `{ trim?: boolean }` | No | — |
-| `label` | `string` | No | — |
-| `state` | `"draft" \| "proposed" \| "approved" \| "held" \| (string & {})` | No | — |
-| `placeholder` | `string` | No | — |
-| `disabled` | `boolean` | No | `false` |
-| `loading` | `boolean` | No | `false` |
-| `attach` | `boolean` | No | `true` |
-| `camera` | `boolean` | No | `true` |
-| `emoji` | `boolean` | No | `true` |
-| `voice` | `boolean` | No | `true` |
-| `readonly` | `boolean` | No | `false` |
-| `lang` | `string` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `modelValue` | `string` | No | — | Parent value for modelValue. |
+| `modelModifiers` | `{ trim?: boolean }` | No | — | — |
+| `label` | `string` | No | — | Accessible name of the reply field. |
+| `state` | `"draft" \| "proposed" \| "approved" \| "held" \| (string & {})` | No | — | Review stage shown above the draft, such as proposed, approved or held. |
+| `placeholder` | `string` | No | — | Prompt shown while the draft is empty. |
+| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `loading` | `boolean` | No | `false` | Keep the draft visible while the reply is sending. |
+| `attach` | `boolean` | No | `true` | Offer a file attachment action. |
+| `camera` | `boolean` | No | `true` | Offer the camera beside an empty draft. |
+| `emoji` | `boolean` | No | `true` | Offer the emoji picker. |
+| `voice` | `boolean` | No | `true` | Show a microphone while there is no draft. |
+| `readonly` | `boolean` | No | `false` | Allow reading and selection without edits. |
+| `lang` | `string` | No | — | Language of the supplied content. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `actions` | — |
-
-| Event | Payload |
-| --- | --- |
-| `update:modelValue` | `value: string` |
-| `send` | `value: string` |
-| `attach` | — |
-| `camera` | — |
-| `emoji` | — |
-| `record` | — |
-
-| Method | Parameters | Returns |
+| Slot | Props | Description |
 | --- | --- | --- |
-| `focus` | — | `void` |
+| `actions` | — | Provide custom actions content. |
+
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:modelValue` | `value: string` | Write the new value to modelValue. |
+| `send` | `value: string` | Emits the draft text after the user taps Send or presses Enter. |
+| `attach` | — | Requests an attachment from the device. |
+| `camera` | — | Requests the device camera. |
+| `emoji` | — | Requests the emoji chooser. |
+| `record` | — | Requests a voice recording when the draft is empty. |
+
+| Method | Parameters | Returns | Description |
+| --- | --- | --- | --- |
+| `focus` | — | `void` | Focus the underlying control. |
 
 ## Tokens
 
