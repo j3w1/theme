@@ -100,9 +100,9 @@ when work begins.
   derived quote fill stays dark, D-043), and `text.peer-name` (Desktop sender
   names `historyPeer1NameFg`..`historyPeer8NameFg` and the received-message
   quote bar and 12% derived quote fill they drive, D-044).
-  Claude Code's `userMessageBackground` keeps `interaction.selection.bg`, and
-  Obsidian, which keeps the text colour, would suit the tint; each adoption is
-  a separate change with its own import check (D-035, D-036).
+  Claude Code's `userMessageBackground` takes `color.v5.message-own-app`
+  (D-093). Obsidian, which keeps the text colour, would suit the tint; adopting
+  it is a separate change with its own import check (D-036).
 - Statuses are `experimental`, `verified` and `deprecated`. Reference
   implementations and roadmap candidates are not statuses.
 - `verified` needs a real import into the recorded application version, with

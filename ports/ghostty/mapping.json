@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "mappings": {
-    "color.border.divider": [
+    "color.v5.line": [
       "split-divider-color"
     ],
     "color.terminal.ansi.0": [
@@ -492,7 +492,6 @@
     "color.v5.key-legend-pressed": "Accepted 5.0 colour role; a Ghostty theme file carries terminal colours only.",
     "color.v5.key-lit-edge": "Accepted 5.0 colour role; a Ghostty theme file carries terminal colours only.",
     "color.v5.keyword": "Accepted 5.0 colour role; a Ghostty theme file carries terminal colours only.",
-    "color.v5.line": "Accepted 5.0 colour role; a Ghostty theme file carries terminal colours only.",
     "color.v5.link": "Accepted 5.0 colour role; a Ghostty theme file carries terminal colours only.",
     "color.v5.message-own": "Accepted 5.0 colour role; a Ghostty theme file carries terminal colours only.",
     "color.v5.money-in": "Accepted 5.0 colour role; a Ghostty theme file carries terminal colours only.",
@@ -542,6 +541,9 @@
     "color.v5.danger-fill": "color.v5.danger-fill: accepted 5.0 colour role; a Ghostty theme file carries terminal colours only.",
     "color.v5.danger-fill-border": "color.v5.danger-fill-border: accepted 5.0 colour role; a Ghostty theme file carries terminal colours only.",
     "color.v5.danger-fill-hover": "color.v5.danger-fill-hover: accepted 5.0 colour role; a Ghostty theme file carries terminal colours only.",
+    "color.v5.diff-word-add-shared": "color.v5.diff-word-add-shared: accepted 5.0 colour role; a Ghostty theme file carries terminal colours only.",
+    "color.v5.diff-word-remove-shared": "color.v5.diff-word-remove-shared: accepted 5.0 colour role; a Ghostty theme file carries terminal colours only.",
+    "color.v5.message-own-app": "color.v5.message-own-app: accepted 5.0 colour role; a Ghostty theme file carries terminal colours only.",
     "color.v5.document-page": "color.v5.document-page: accepted 5.0 colour role; a Ghostty theme file carries terminal colours only.",
     "color.v5.busy-ring": "color.v5.busy-ring: accepted 5.0 colour role; a Ghostty theme file carries terminal colours only.",
     "color.v5.sky": "Accepted 5.0 colour role; a Ghostty theme file carries terminal colours only.",
@@ -724,6 +726,7 @@
     "z.popover": "Not a colour; a terminal theme file carries colours only.",
     "z.raised": "Not a colour; a terminal theme file carries colours only.",
     "z.skip-link": "Not a colour; a terminal theme file carries colours only.",
-    "z.toast": "Not a colour; a terminal theme file carries colours only."
+    "z.toast": "Not a colour; a terminal theme file carries colours only.",
+    "color.border.divider": "Not used: this port takes 5.0 roles only (#746)."
   }
 }

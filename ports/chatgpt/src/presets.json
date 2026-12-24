@@ -5,14 +5,14 @@
   "shared": {
     "mode": "dark",
     "baseTheme": { "label": "ChatGPT", "codeThemeId": "chatgpt" },
-    "accent": "color.interaction.focus.ring",
-    "background": "color.surface.canvas",
-    "uiFontSize": "font.size.reading",
-    "codeFontSize": "font.size.code",
+    "accent": "color.v5.focus",
+    "background": "color.v5.canvas",
+    "uiFontSize": "v5.type.font-reading",
+    "codeFontSize": "v5.type.font-panel",
     "semanticColors": {
-      "diffAdded": "color.status.success.text",
-      "diffRemoved": "color.status.danger.text",
-      "skill": "color.text.accent"
+      "diffAdded": "color.v5.green",
+      "diffRemoved": "color.v5.diff-remove-text",
+      "skill": "color.v5.active"
     },
     "calibration": {
       "reduceMotion": "system",
@@ -27,7 +27,7 @@
       "displayName": "j3w1 Signature",
       "recommended": true,
       "summary": "Strongest j3w1 identity: bright rose text on true black.",
-      "foreground": "color.text.bright",
+      "foreground": "color.v5.bright",
       "contrast": 46
     },
     {
@@ -35,7 +35,7 @@
       "displayName": "j3w1 Reading",
       "recommended": false,
       "summary": "Calmer rose for long reading sessions.",
-      "foreground": "color.text.default",
+      "foreground": "color.v5.text",
       "contrast": 52
     }
   ]

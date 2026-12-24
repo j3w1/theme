@@ -2,6 +2,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfigWithTheme, type HeadConfig } from "vitepress";
 import { agentFilesTransformHead, emitAgentFiles } from "../lib/agent-files.mjs";
+import { emitFontLicences } from "../lib/font-licences.mjs";
 import { ICON_LINKS } from "../lib/mark.mjs";
 import { buildRedirectContext, writeRedirectPages } from "../lib/redirects.mjs";
 import { buildSearchItems, buildSidebarGroups } from "../lib/docs-data.mjs";
@@ -69,6 +70,7 @@ export default defineConfigWithTheme<SiteThemeConfig>({
     await writeRedirectPages(siteConfig.outDir);
     await emitAgentFiles({ distDir: siteConfig.outDir });
     await emitSeoArtifacts(siteConfig.outDir);
+    await emitFontLicences(siteConfig.outDir);
   },
   vite: {
     publicDir: path.join(siteDir, "public"),

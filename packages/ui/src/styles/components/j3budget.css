@@ -75,7 +75,7 @@
 
   .j3-budget .j3-budget-ring-pct {
     position: absolute;
-    font-size: calc(1.076923rem * 0.8125);
+    font-size: 0.874999rem;
     font-weight: 700;
     color: var(--color-v5-heading);
     font-variant-numeric: tabular-nums;

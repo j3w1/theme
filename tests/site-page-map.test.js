@@ -597,6 +597,7 @@ test("a component without a parity description gets its page compared and its le
 
   // The CLI no longer refuses the page in mode both (it stops later, at the missing reference); mode leak still does.
   const fs = await import("node:fs/promises");
+  const os = await import("node:os");
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), "page-check-norun-"));
   t.after(() => fs.rm(dir, { recursive: true, force: true }));
   const refusal = async (mode) => {
@@ -1856,4 +1857,17 @@ test("the leak check reads an enabled control's missing disabled attribute, and 
   assert.match(missingCopyInput(spec, { label: "Motion", disabled: null, name: null }), /kit\.copy\.name produced null \(attribute aria-label\)/);
   assert.match(missingCopyInput(spec, { disabled: null, name: "Motion" }), /kit\.copy\.label produced null \(textContent\)/);
   assert.equal(missingCopyInput(undefined, {}), null);
+});
+
+test("the page compare measures a page only after its height has stopped changing", async () => {
+  const { waitForSteadyHeight } = await import("../scripts/tooling/page-check.mjs");
+  const run = async (heightAt) => {
+    let now = 0;
+    const result = await waitForSteadyHeight(async () => heightAt(now), { sleep: async (ms) => { now += ms; } });
+    return { ...result, waited: now };
+  };
+  assert.deepEqual(await run(() => 5874), { height: 5874, steady: true, waited: 1000 });
+  // v1.38's Vue page: a sample arrives after 650 ms and the page gets 23 px shorter.
+  assert.deepEqual(await run((ms) => (ms < 650 ? 5874 : 5851)), { height: 5851, steady: true, waited: 1700 });
+  assert.deepEqual(await run((ms) => ms), { height: 5000, steady: false, waited: 5000 });
 });
