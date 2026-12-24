@@ -23,8 +23,7 @@
       },
       "version": {
         "type": "string",
-        "required": false,
-        "description": "Legacy app version. Theme text is ignored. The compact pin always comes from J3.version."
+        "required": false
       },
       "appVersion": {
         "type": "string",

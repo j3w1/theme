@@ -78,7 +78,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `brand` | `string` | No | — | — |
 | `bottomTabs` | `boolean` | No | `false` | Place slotted tabs above the bottom safe area on phones. |
-| `version` | `string` | No | — | Legacy app version. Theme text is ignored. The compact pin always comes from J3.version. |
+| `version` | `string` | No | — | — |
 | `appVersion` | `string` | No | — | The app version keeps its own version numbers. Outer spaces are trimmed and a blank version adds no suffix. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
