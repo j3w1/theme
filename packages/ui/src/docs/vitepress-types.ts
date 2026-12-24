@@ -1,7 +1,7 @@
 import type { J3BreadcrumbItem } from "../metadata/breadcrumbs";
 import type { J3CommandPaletteItem } from "../metadata/command-palette";
 import type { J3DocsOutlineItem, J3PagerLink } from "../metadata/docs-kit";
-import type { J3SidebarNavGroup } from "../metadata/sidebar-nav";
+import type { J3SidebarNavGroup, J3SidebarNavValue } from "../metadata/sidebar-nav";
 import type { J3VersionOptionObject } from "../metadata/version-switch";
 
 /** What an app sets once for its whole site, in VitePress' themeConfig. */
@@ -24,8 +24,8 @@ export interface J3DocsThemeConfig {
 
 /** What the layout draws around one page. */
 export interface J3DocsPage {
-  /** The id of the page's sidebar link. */
-  id: string;
+  /** The value or id of the page's sidebar link. */
+  id: J3SidebarNavValue;
   title: string;
   /** The sentence under the title. */
   lead?: string;

@@ -89,7 +89,7 @@ async function remove() {
 
 ## A docs site
 
-Install `vitepress` beside the kit. Two files give an app's Markdown pages the look of the theme's own docs:
+Install VitePress 2 beside the kit, and Shiki for coloured code: `pnpm add -D vitepress@^2.0.0-alpha.21 shiki`. Two files give an app's Markdown pages the look of the theme's own docs:
 
 ```ts
 // docs/.vitepress/config.mts
@@ -115,7 +115,7 @@ export { default } from "@j3w1/ui/docs/vitepress";
 
 Previous and Next, the breadcrumbs and `llms.txt` follow the sidebar. Its links include the site's `base`. The outline
 lists the page's `##` headings, and the sentence under the title is the page's `description`. The files of a code group
-are drawn below each other.
+are drawn below each other, and `[!code ++]` marks in a code block are shown as written.
 
 ## Session privacy before hydration
 

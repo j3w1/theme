@@ -1840,9 +1840,11 @@ async function verifyDocsSite(distDir) {
     assert.deepEqual(await page.locator("h1").allTextContents(), ["Welcome"], "a page has one title");
     assert.equal(await page.locator(".docs-lead").textContent(), "What Acme is.");
     assert.equal((await page.locator(".docs-brand").textContent())?.trim(), "Acme / docs");
+    await page.evaluate(() => { window.sameDocument = true; });
     await page.locator("#main").getByRole("link", { name: "the start page" }).click();
     await page.waitForURL("**/guide/start.html");
     await page.locator("h1", { hasText: /^Start$/ }).waitFor();
+    assert.equal(await page.evaluate(() => window.sameDocument), true, "a link must open the page without loading the site again");
     assert.equal((await page.locator('.docs-side-nav [aria-current="page"]').textContent())?.trim(), "Start");
     assert.match(await page.locator('#main [data-j3-cmp="J3Code"]').innerText(), /pnpm add acme/);
     assert.match(await page.locator('#main [data-j3-cmp="J3Callout"]').innerText(), /Tip\s+One import is enough\./);
