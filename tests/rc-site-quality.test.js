@@ -415,7 +415,10 @@ test("every kit class the probes select is rendered by packages/ui/src", () => {
       .filter((e) => e.isFile() && /\.(vue|ts)$/.test(e.name))
       .map((e) => readFileSync(path.join(e.parentPath, e.name), "utf8"))
       .join("\n");
-  const kit = read(path.join(REPO_ROOT, "packages/ui/src"));
+  const source = read(path.join(REPO_ROOT, "packages/ui/src"));
+  // The terminal joins its tone classes from one list, so their full names stand nowhere in the source.
+  const tones = source.match(/TERMINAL_TONES[^=]*= new Set\(\[([^\]]*)\]/)[1].match(/[a-z]+/g);
+  const kit = `${source} ${tones.map((tone) => `"j3-terminal-t-${tone}"`).join(" ")}`;
   const runner = readFileSync(path.join(REPO_ROOT, "scripts/ci/rc-site-quality.mjs"), "utf8");
   const probes = runner.slice(runner.indexOf("export async function runCoreSuiteProbes"), runner.indexOf("export async function runRcSiteQuality"));
   const classes = new Set([...`${probes} ${MOTION_ROOTS} ${JSON.stringify(MOTION_POPUPS)}`.matchAll(/\.(j3-[a-z][a-z0-9-]*)/g)].map((m) => m[1]));
