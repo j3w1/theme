@@ -326,6 +326,11 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3IconButton",
+      "id": "j3iconbutton",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3ImageViewer",
       "id": "j3imageviewer",
       "import": "@j3w1/ui"
@@ -358,6 +363,11 @@
     {
       "name": "J3Lightbox",
       "id": "j3lightbox",
+      "import": "@j3w1/ui"
+    },
+    {
+      "name": "J3Link",
+      "id": "j3link",
       "import": "@j3w1/ui"
     },
     {
@@ -2423,6 +2433,7 @@
     "j3-icon",
     "j3-icon--mark",
     "j3-icon-brand",
+    "j3-icon-button",
     "j3-icon-glyph",
     "j3-image-viewer",
     "j3-image-viewer--fullscreen",
@@ -2526,6 +2537,13 @@
     "j3-lightbox-switch-leave-active",
     "j3-lightbox-switch-leave-to",
     "j3-lightbox-view",
+    "j3-link",
+    "j3-link--disabled",
+    "j3-link--plain",
+    "j3-link-ink",
+    "j3-link-label",
+    "j3-link-out",
+    "j3-link-sr",
     "j3-list",
     "j3-list-live",
     "j3-list-row",
