@@ -24,7 +24,6 @@ const points: readonly J3PriceChartPoint[] = [
     title="Treasury net value"
     currency="USD"
     :points="points"
-    :ranges="[]"
     as-of="14:02"
     source="Desk mark"
   />

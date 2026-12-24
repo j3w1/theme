@@ -2,7 +2,7 @@
 import { computed, ref, useTemplateRef } from "vue";
 import {
   J3Button, J3Cluster, J3Graph, J3Stack,
-  type J3GraphLayoutInput, type J3GraphLayoutResult, type J3GraphNode, type J3GraphNodeId,
+  type J3GraphLayoutInput, type J3GraphLayoutResult, type J3GraphMethods, type J3GraphNode, type J3GraphNodeId,
 } from "@j3w1/ui";
 import { links as allLinks, nodes as allNodes } from "./agents-map";
 
@@ -14,7 +14,7 @@ const routes = allLinks
   .filter((link) => ids.includes(link.from) && ids.includes(link.to))
   .map((link) => ({ ...link, color: link.to === "sc-prov" ? "violet" : "bright" }));
 
-const graph = useTemplateRef("graph");
+const graph = useTemplateRef<J3GraphMethods>("graph");
 const swapped = ref(false);
 const paused = ref(false);
 const offline = ref(false);

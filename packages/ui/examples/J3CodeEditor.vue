@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3CodeEditor, J3Stack, J3Tabs, type J3CodeEditorMarkers } from "@j3w1/ui";
+import { J3CodeEditor, J3Stack, J3Tabs, type J3ChoiceValue, type J3CodeEditorMarkers } from "@j3w1/ui";
 
-const file = ref("clamp.ts");
+const file = ref<J3ChoiceValue>("clamp.ts");
 const source = ref([
   "export function clamp(n: number, lo: number, hi: number) {",
   "  const val = Math.min(hi, Math.max(lo, n))",

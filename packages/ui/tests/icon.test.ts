@@ -194,7 +194,7 @@ it("draws every icon name written in the kit's components, examples and page tex
   expect(used.length).toBeGreaterThan(50);
   // J3FileBrowser draws its tabs and pinned places from its own small set, so its example may also use those names.
   const explorer = readFileSync(path.join(root, "packages/ui/src/components/J3FileBrowser.vue"), "utf8");
-  const inExplorer = (file: string, name: string) => file.endsWith("/J3FileBrowser.vue") && explorer.includes(`\n  ${name}: "M`);
+  const inExplorer = (file: string, name: string) => file.endsWith("examples/J3FileBrowser.vue") && explorer.includes(`\n  ${name}: "M`);
   expect(used.filter(({ file, name }) => !draws(name) && !inExplorer(file, name))).toEqual([]);
 });
 
