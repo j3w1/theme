@@ -124,7 +124,7 @@ onBeforeUnmount(clear);
           <component :is="example" v-bind="examplePropsFor(shown.name)" />
         </div>
         <div class="docs-play-status" role="status">
-          <span class="docs-play-pulse"><J3Icon name="pulse" /></span>
+          <span class="docs-play-pulse"><J3Icon name="pulse" :size="14" /></span>
           <span>{{ status }}</span>
         </div>
         <div v-if="controls.length" class="docs-play-controls">
