@@ -37,7 +37,7 @@ import { J3WorkspaceSwitcher } from "../../src/index";
 import { J3Disclosure, J3Tree } from "../../src/index";
 import { J3Menu } from "../../src/index";
 import { J3Card, J3Panel } from "../../src/index";
-import { J3Dialog, J3Drawer } from "../../src/index";
+import { J3ConfirmDialog, J3Dialog, J3Drawer } from "../../src/index";
 import { J3Prose } from "../../src/index";
 import { J3Pagination, J3Toolbar } from "../../src/index";
 import { J3HoverCard } from "../../src/index";
@@ -84,6 +84,7 @@ import {
 } from "../../src/docs";
 // C4 components: one import statement each (C4 coordinator).
 import { J3MessageBubble, J3MessageList } from "../../src/index";
+import { J3ChatRow, J3Composer } from "../../src/index";
 
 // One instance of every component in the focus table, each in a box named after it, so the check can find each part the focus
 // table lists. A standalone J3Button is the reference for the popover's default trigger.
@@ -107,6 +108,10 @@ const drawerOpen = ref(false);
 };
 (window as unknown as { __setFocusDrawerOpen?: (value: boolean) => void }).__setFocusDrawerOpen = (value) => {
   drawerOpen.value = value;
+};
+const confirmDialogOpen = ref(false);
+(window as unknown as { __setFocusConfirmDialogOpen?: (value: boolean) => void }).__setFocusConfirmDialogOpen = (value) => {
+  confirmDialogOpen.value = value;
 };
 // C5 components (C5 coordinator): the lightbox shown inline, as the docs show it.
 const LightboxSpecimen = defineComponent(() => {
@@ -244,6 +249,12 @@ createApp(() => [
     title: "Details",
     "onUpdate:open": (value: boolean) => { drawerOpen.value = value; },
   }, () => Array.from({ length: 80 }, (_, index) => h("p", { style: "margin: 0" }, `Drawer line ${index + 1}`)))),
+  box("J3ConfirmDialog", h(J3ConfirmDialog, {
+    open: confirmDialogOpen.value,
+    title: "Delete drafts?",
+    danger: true,
+    "onUpdate:open": (value: boolean) => { confirmDialogOpen.value = value; },
+  }, () => Array.from({ length: 80 }, (_, index) => h("p", { style: "margin: 0" }, `Draft ${index + 1}`)))),
   // A link, an inline copyable code chip, and a table wider than the 320 px box, so the table's scroll area viewport is a tab stop.
   box("J3Prose", h(J3Prose, { markdown: "Read [the guide](#j3prose) and run `pnpm test`.\n\n| Reference | Note |\n| --- | --- |\n| R-1 | " + "a long note that never wraps ".repeat(4).trim() + " |" })),
   // One enabled page button: the walk names a stop by its part, so a second enabled button would read as a repeat.
@@ -722,6 +733,21 @@ createApp(() => [
       text: Array.from({ length: 8 }, (_, index) => `Line ${index + 1} of the scrollable thread message.`).join("\n"),
       time: "09:01",
     }],
+  })),
+  box("J3ChatRow", h(J3ChatRow, {
+    name: "Lin · Yiwu supplier",
+    time: "10:31",
+    preview: "今天可以发货。",
+    unread: true,
+    count: 2,
+    pinned: true,
+  }, { actions: () => h("span", "Archive") })),
+  box("J3Composer", h(J3Composer, {
+    modelValue: "",
+    emoji: true,
+    attach: true,
+    camera: true,
+    voice: true,
   })),
 ]).use(UI).mount(target);
 

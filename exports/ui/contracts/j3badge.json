@@ -13,49 +13,59 @@
     "props": {
       "label": {
         "type": "string | number",
-        "required": false
+        "required": false,
+        "description": "Visible or accessible name of the control."
       },
       "tone": {
         "type": "\"quiet\" | \"ok\" | \"warn\" | \"danger\" | \"info\" | \"action\" | \"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"fail\" | \"down\"",
         "required": false,
+        "description": "Semantic colour treatment.",
         "default": "quiet"
       },
       "variant": {
         "type": "\"default\" | \"count\"",
-        "required": false
+        "required": false,
+        "description": "Choose a visual treatment."
       },
       "removable": {
         "type": "boolean",
         "required": false,
+        "description": "Show a remove action.",
         "default": false
       },
       "disabled": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the control visible and block interaction.",
         "default": false
       },
       "pressed": {
         "type": "boolean",
-        "required": false
+        "required": false,
+        "description": "Current toggle state."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "default": {
-        "props": []
+        "props": [],
+        "description": "Main content supplied by the caller."
       }
     },
     "events": {
       "click": {
         "payload": [
           "event: MouseEvent"
-        ]
+        ],
+        "description": "Fires when the user requests click."
       },
       "remove": {
-        "payload": []
+        "payload": [],
+        "description": "Fires when the user requests remove."
       }
     },
     "methods": {},
@@ -81,18 +91,38 @@
     "usage": "Pair a count with a noun. Use J3Status for routine state in a row.",
     "onPhones": "Keep the count beside its label. The parent control owns the touch target.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Attach the count to the item it describes."
+      ],
+      "dont": [
+        "Do not let a status replace the name of the record."
+      ]
     },
+    "anatomy": {
+      "parts": [
+        "A hairline outline surrounds a compact count. Text and colour identify the kind of count."
+      ],
+      "note": null
+    },
+    "examplesTitle": "In context",
     "states": [
       "The component has one state; the examples above show it."
     ],
     "related": [
       "j3chip",
       "j3status",
-      "j3avatar"
+      "j3avatar",
+      "j3stat",
+      "j3statlist",
+      "j3list",
+      "j3listrow",
+      "j3activityrow"
     ],
     "change": null,
+    "a11y": {
+      "keys": [],
+      "notes": []
+    },
     "keyboard": "A static badge adds no tab stop. When pressed is boolean, the badge is one button tab stop (Enter and Space activate it, drawing a 1 px solid v5 focus ring 2 px outside its edge). When removable is set on a non-toggle badge, its remove button is a tertiary icon-only J3Button tab stop drawing J3Button's 1 px solid v5 focus ring 2 px outside its edge. Disabled badges are skipped.",
     "accessibility": "Renders a compact square label or count at 16 px min-height with 0 4 px padding, a 1 px v5 line frame on v5 canvas, and 11 / 14 px mono text (v5.type.font-caption). Finite number labels format in the provider locale; the default slot replaces label. quiet draws in v5 muted, ok in v5 green, warn in v5 gold, danger in v5 danger, info in v5 sky, and action in v5 accent with a matching v5 accent border; J3Status states resolve to their tones. Placed as a direct child of J3Chip, it renders as a 16 px rounded count pill (999 px radius, 10 / 16 px bold v5 heading on v5 track, switching to v5 canvas on a pressed chip, while tone action keeps v5 accent ink). When removable on a non-toggle badge, it renders a 32 px square tertiary icon-only J3Button with an 18 px close icon, labelled Remove plus the badge text (extracted from the default slot or label, else Remove); when using custom non-text slot content, supply label so the remove button names its target. Selection follows the provider and defaults to off for chrome.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3badge/",

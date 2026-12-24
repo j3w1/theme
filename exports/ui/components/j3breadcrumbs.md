@@ -13,9 +13,10 @@ Show the path to the current page and let people return to a parent.
 import { ref } from "vue";
 import { J3Breadcrumbs, type J3BreadcrumbItem } from "@j3w1/ui";
 
+// The two middle levels collapse into one "…" button with a menu of them.
 const trail: J3BreadcrumbItem[] = [
-  { label: "Library", href: "#library" },
-  { hidden: [{ label: "Gallery", href: "#gallery" }, { label: "Boards", href: "#boards" }] },
+  { label: "Library", href: "#usage" },
+  { hidden: [{ label: "Gallery", href: "#examples" }, { label: "Boards", href: "#api" }] },
   { label: "Workboard" },
 ];
 const picked = ref("");
@@ -40,6 +41,11 @@ Give ancestors an href. Leave the current item without a link and expose it as t
 
 The parent link replaces the full trail on narrow screens.
 
+### Anatomy
+
+1. **Ancestors** link to broader views.
+2. **Current item** names the page.
+
 ## States
 
 - Default trail
@@ -62,18 +68,18 @@ A navigation landmark named "Breadcrumb" holding an ordered list, one list item 
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `items` | `readonly J3BreadcrumbItem[]` | Yes | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `items` | `readonly J3BreadcrumbItem[]` | Yes | — | Ordered entries to display. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `item` | `scope: { item: J3BreadcrumbItem }` |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `item` | `scope: { item: J3BreadcrumbItem }` | Provide custom item content. |
 
-| Event | Payload |
-| --- | --- |
-| `select` | `item: J3BreadcrumbItem` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `select` | `item: J3BreadcrumbItem` | Emits the chosen entry. |
 
 ## Tokens
 
@@ -99,6 +105,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3AppBar](https://j3w1.github.io/theme/components/j3appbar/)
+- [J3WorkspaceSwitcher](https://j3w1.github.io/theme/components/j3workspaceswitcher/)
+- [J3SidebarNav](https://j3w1.github.io/theme/components/j3sidebarnav/)
+- [J3SkipLink](https://j3w1.github.io/theme/components/j3skiplink/)
 - [J3Tabs](https://j3w1.github.io/theme/components/j3tabs/)
 - [J3Pagination](https://j3w1.github.io/theme/components/j3pagination/)
 - [J3Toolbar](https://j3w1.github.io/theme/components/j3toolbar/)
+- [J3Disclosure](https://j3w1.github.io/theme/components/j3disclosure/)

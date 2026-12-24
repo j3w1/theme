@@ -1,0 +1,11 @@
+{
+  "budgets": {
+    "cssGzipBytes": 70044,
+    "jsGzipBytes": 339843,
+    "totalGzipBytes": 423369,
+    "htmlRawBytes": 75819,
+    "cssRawBytes": 535409,
+    "jsRawBytes": 1103538,
+    "totalRawBytes": 1712629
+  }
+}
