@@ -1,0 +1,4 @@
+{
+  "state": "rest",
+  "selector": ".docs-example-live [data-j3-cmp=\"J3ListRow\"]"
+}
