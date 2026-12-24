@@ -1059,11 +1059,13 @@ test(
     const queue = page.locator("#sorting-and-filtering");
     const order = queue.getByRole("row", { name: /Shelf markers/ });
     for (const text of ["Shelf markers", "42", "ok"]) await expect(order.getByText(text, { exact: true })).toBeVisible();
+    // The table's own bar shows the count too; this is the page's status line, which stays through a filter.
+    const selected = queue.getByRole("status").filter({ hasText: /^1 selected item$/ });
     await order.getByRole("checkbox").click();
-    await expect(queue.getByText("1 selected item", { exact: true })).toBeVisible();
+    await expect(selected).toBeVisible();
     await queue.getByRole("tab", { name: "Failed" }).click();
     await expect(queue.getByRole("row", { name: /Shelf markers/ })).toHaveCount(0);
-    await expect(queue.getByText("1 selected item", { exact: true })).toBeVisible();
+    await expect(selected).toBeVisible();
 
     await page.goto(`${origin}chat/`, { waitUntil: "networkidle" });
     const list = page.getByRole("group", { name: "Chat list" });

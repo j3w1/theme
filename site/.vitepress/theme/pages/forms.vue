@@ -197,7 +197,7 @@ const error = ref('')
 
 .docs-reset {
   position: absolute;
-  inset: -3px 0 auto auto;
+  inset: -2.3px 0 auto auto;
 }
 
 .docs-settings {
@@ -226,6 +226,11 @@ const error = ref('')
   padding: var(--v5-size-space-8) var(--v5-size-space-16);
   border-bottom: 1px solid var(--color-v5-line);
   background: var(--color-v5-surface);
+}
+
+.docs-recipe-top > small {
+  color: var(--color-v5-rose);
+  line-height: calc(16 / 11);
 }
 
 .docs-recipe > form {

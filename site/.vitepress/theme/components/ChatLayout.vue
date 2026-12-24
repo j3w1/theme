@@ -260,6 +260,7 @@ function send(text: string) {
 
 .docs-chat-who > strong {
   overflow: hidden;
+  line-height: calc(20 / 14);
   color: var(--color-v5-heading);
   text-overflow: ellipsis;
   white-space: nowrap;
