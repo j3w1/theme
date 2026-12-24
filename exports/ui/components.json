@@ -14577,8 +14577,7 @@
         "rate": {
           "required": false,
           "type": "number",
-          "default": 7.2485,
-          "description": "Exchange rate between the selected currencies."
+          "description": "Exchange rate between the selected currencies. Without it the card shows “No rate quoted”."
         },
         "bid": {
           "required": false,
@@ -14603,20 +14602,17 @@
         "asOf": {
           "required": false,
           "type": "string",
-          "default": "14:02",
-          "description": "Time of the latest update."
+          "description": "Time of the quote. Without it the “As of” part is left out."
         },
         "source": {
           "required": false,
           "type": "string",
-          "default": "Interbank mid",
-          "description": "Origin of the displayed data."
+          "description": "Origin of the quote. Without it the card names no source."
         },
         "ageMinutes": {
           "required": false,
           "type": "number",
-          "default": 2,
-          "description": "Age of the latest quote in minutes."
+          "description": "Age of the quote in minutes. Without it only stale marks the quote as old."
         },
         "stale": {
           "required": false,
@@ -14662,7 +14658,7 @@
       },
       "methods": {},
       "keyboard": "Live, stale, loading and empty quotes add no tab stop. In the error state, the Retry button delegates to J3ErrorState's primary J3Button and draws a 1 px solid v5 focus red ring 1 px outside its edge on keyboard focus only.",
-      "accessibility": "Renders a currency-pair quote card on v5 canvas with a 1 px v5 control frame, overlapping fixed-pixel J3CurrencyCoin marks (24 px), tabular exchange-rate figures following comma thousands and dot decimals (never spaces in thousands) with 0.72 em fractional digits mixed 75 % into canvas, an optional directional change pill built on J3Status (unsigned percentage plus arrow), an optional inline 84 x 26 px mini sparkline (ignoring sparse holes and non-finite entries), and a bid/ask spread row in basis points over a 1 px v5 hairline. Quotes older than 15 minutes (or stale true) switch to the v5 gold stale warning with a decorative warning glyph; rate updates announce politely via an aria-live region and flash 14 % money-in or money-out over v5 raised for 600 ms unless reduced motion is active. Non-positive or non-finite rates or empty true show the centred finance empty state (clearing any prior live-region announcement and previous-rate history); loading delegates to J3Skeleton and error delegates to J3ErrorState forwarding retry. Selection follows the provider and defaults to on for content.",
+      "accessibility": "Renders a currency-pair quote card on v5 canvas with a 1 px v5 control frame, overlapping fixed-pixel J3CurrencyCoin marks (24 px), tabular exchange-rate figures following comma thousands and dot decimals (never spaces in thousands) with 0.72 em fractional digits mixed 75 % into canvas, an optional directional change pill built on J3Status (unsigned percentage plus arrow), an optional inline 84 x 26 px mini sparkline (ignoring sparse holes and non-finite entries), and, when the app gives both bid and ask, a spread row in basis points over a 1 px v5 hairline. Quotes older than 15 minutes (or stale true) switch to the v5 gold stale warning with a decorative warning glyph; rate updates announce politely via an aria-live region and flash 14 % money-in or money-out over v5 raised for 600 ms unless reduced motion is active. Non-positive or non-finite rates or empty true show the centred finance empty state (clearing any prior live-region announcement and previous-rate history); loading delegates to J3Skeleton and error delegates to J3ErrorState forwarding retry. Selection follows the provider and defaults to on for content.",
       "purpose": "Quote a currency pair with bid/ask spread, change pill, sparkline, 600 ms flash and stale freshness warning.",
       "usage": "Always pair the rate with its \"as of\" time and source. Quotes older than 15 minutes switch to the stale warning state automatically.",
       "onPhones": "The change stays beside the pair. The source and time wrap below the pair name.",
@@ -14741,8 +14737,8 @@
         "amount": {
           "required": false,
           "type": "number",
-          "default": 10000,
-          "description": "Numeric amount in the selected currency."
+          "default": 0,
+          "description": "Numeric amount in the selected currency. Without it the amount is 0 and the convert button is off."
         },
         "from": {
           "required": false,
@@ -14759,31 +14755,27 @@
         "rates": {
           "required": false,
           "type": "Readonly<Record<string, number>>",
-          "description": "Exchange rates indexed by currency pair."
+          "description": "Exchange rates indexed by currency pair, such as USD/CNY. Without them, or without the chosen pair, the rate shows “—” and the convert button is off."
         },
         "feePct": {
           "required": false,
           "type": "number",
-          "default": 0.25,
-          "description": "Fee charged as a percentage of the source amount."
+          "description": "Fee charged as a percentage of the source amount. Without it no fee is taken and the fee line is left out."
         },
         "asOf": {
           "required": false,
           "type": "string",
-          "default": "14:02",
-          "description": "Time of the latest update."
+          "description": "Time of the quote. Without it the “As of” part is left out."
         },
         "source": {
           "required": false,
           "type": "string",
-          "default": "Desk quote",
-          "description": "Origin of the displayed data."
+          "description": "Origin of the quote. Without it the card names no source."
         },
         "ageMinutes": {
           "required": false,
           "type": "number",
-          "default": 3,
-          "description": "Age of the latest quote in minutes."
+          "description": "Age of the quote in minutes. Without it only stale marks the quote as old."
         },
         "stale": {
           "required": false,
@@ -14845,7 +14837,7 @@
       },
       "methods": {},
       "keyboard": "Tab moves in source order across the send amount input (whose 1 px box border turns v5 focus red on any focus with no outline), the source currency J3Select trigger (1 px solid v5 focus red ring, 2 px outside its edge), the tertiary currency swap J3Button (J3Button's 1 px solid v5 focus red ring, 2 px outside its edge), the target currency J3Select trigger (1 px solid v5 focus red ring, 2 px outside its edge), and the primary convert or refresh J3Button (1 px solid v5 focus red ring, 1 px outside its edge), on keyboard focus only. Enter or Space activates the swap button, currency selectors, or conversion action; Escape closes an open currency selector.",
-      "accessibility": "Interactive currency converter card on v5 canvas with a 1 px v5 control frame, container-type inline-size, and live comma-grouped numeric input parsing that rejects signs, scientific notation, and invalid characters while enforcing a consistent maximum supported amount across initial props, edits, paste, and converted results without leaking NaN or Infinity. The source currency selector sits inside the amount box at 82 px width with its label visually hidden while keeping its full accessible name; the swap button carries a dynamic aria-label naming both currencies and exchanges source and target in place. Shows the live 4-decimal pair rate (resolving same-currency pairs to 1 and cross-currency pairs from positive finite direct or inverse rates in rates, or an em dash when no valid quote exists), quote freshness with v5 gold stale warning past 15 minutes, recipient output with fixed-pixel J3CurrencyCoin and card-size J3Money (or a polite status unavailable-result message—\"Amount out of range\" on input or converted-result overflow, or \"Quote unavailable\" on an invalid cross-currency quote—rather than substituting zero or rate 1), desk fee breakdown, and a primary Lock & convert (or Refresh quote when stale) button disabled whenever the amount is 0 or invalid, the input or converted result overflows the supported range, a refused paste is showing its error, or the cross-currency quote is unavailable. Pasted or dropped text is read as in J3AmountField, with the same pasteLocale (D-088), except that a negative amount is refused: refused text changes nothing, sets aria-invalid and shows an example such as \"Use digits like 1,234.56\" in the result’s place until the next edit or amount. Loading delegates to J3Skeleton and error delegates to J3ErrorState forwarding retry. Selection follows the provider and defaults to on for content.",
+      "accessibility": "Interactive currency converter card on v5 canvas with a 1 px v5 control frame, container-type inline-size, and live comma-grouped numeric input parsing that rejects signs, scientific notation, and invalid characters while enforcing a consistent maximum supported amount across initial props, edits, paste, and converted results without leaking NaN or Infinity. The source currency selector sits inside the amount box at 82 px width with its label visually hidden while keeping its full accessible name; the swap button carries a dynamic aria-label naming both currencies and exchanges source and target in place. Shows the live 4-decimal pair rate (resolving same-currency pairs to 1 and cross-currency pairs from positive finite direct or inverse rates in rates, or an em dash when no valid quote exists), quote freshness with v5 gold stale warning past 15 minutes, recipient output with fixed-pixel J3CurrencyCoin and card-size J3Money (or a polite status unavailable-result message—\"Amount out of range\" on input or converted-result overflow, or \"Quote unavailable\" on an invalid cross-currency quote—rather than substituting zero or rate 1), desk fee breakdown when feePct is set, and a primary Lock & convert (or Refresh quote when stale) button disabled whenever the amount is 0 or invalid, the input or converted result overflows the supported range, a refused paste is showing its error, or the cross-currency quote is unavailable. Pasted or dropped text is read as in J3AmountField, with the same pasteLocale (D-088), except that a negative amount is refused: refused text changes nothing, sets aria-invalid and shows an example such as \"Use digits like 1,234.56\" in the result’s place until the next edit or amount. Loading delegates to J3Skeleton and error delegates to J3ErrorState forwarding retry. Selection follows the provider and defaults to on for content.",
       "purpose": "Convert between two currencies with a swap action, live rate freshness and desk fee breakdown.",
       "usage": "Swap exchanges source and target currencies in place. Stale quotes prompt a refresh before locking the conversion.",
       "onPhones": "Currency choices open in sheets. Swap keeps both amounts in the same column.",
@@ -14935,8 +14927,7 @@
         "name": {
           "required": false,
           "type": "string",
-          "default": "US Dollar Reserve",
-          "description": "Name of the displayed item."
+          "description": "Name of the account or instrument. Without it the row shows its code."
         },
         "subtitle": {
           "required": false,
@@ -15098,14 +15089,12 @@
         "asOf": {
           "required": false,
           "type": "string",
-          "default": "14:02",
-          "description": "Time of the latest update."
+          "description": "Time of the latest quotes. Without it the “As of” part is left out."
         },
         "source": {
           "required": false,
           "type": "string",
-          "default": "Delayed 10 min",
-          "description": "Origin of the displayed data."
+          "description": "Origin or delay of the quotes. Without it the list names no source."
         },
         "stale": {
           "required": false,
@@ -15351,8 +15340,7 @@
         "title": {
           "required": false,
           "type": "string",
-          "default": "Portfolio value",
-          "description": "Heading for the content."
+          "description": "Heading and accessible name of the chart. Without it no heading shows and the accessible name is “Price chart”."
         },
         "mode": {
           "required": false,
@@ -15390,8 +15378,7 @@
         "asOf": {
           "required": false,
           "type": "string",
-          "default": "14:02",
-          "description": "Time of the latest update."
+          "description": "Time of the latest price. Without it the “As of” part is left out."
         },
         "source": {
           "required": false,
@@ -15711,8 +15698,7 @@
         "state": {
           "required": false,
           "type": "\"matched\" | \"partial\" | \"awaiting\" | \"unmatched\"",
-          "default": "matched",
-          "description": "Current interaction or workflow state."
+          "description": "Match status of the two records. Without it the pair reads as Unmatched, without a note."
         },
         "note": {
           "required": false,
@@ -16112,8 +16098,8 @@
         "label": {
           "required": false,
           "type": "string",
-          "default": "Monthly logistics budget",
-          "description": "Visible or accessible name of the control."
+          "default": "Budget",
+          "description": "Name of the budget. Without it the card is named “Budget”."
         },
         "spent": {
           "required": false,
@@ -16124,8 +16110,7 @@
         "limit": {
           "required": false,
           "type": "number",
-          "default": 1000,
-          "description": "Maximum allowed amount."
+          "description": "Maximum allowed amount. Without it the card shows “No budget cap set”."
         },
         "currency": {
           "required": false,
@@ -16142,8 +16127,7 @@
         "period": {
           "required": false,
           "type": "string",
-          "default": "Dec 2026 · day 14 of 31",
-          "description": "Reporting interval."
+          "description": "Reporting interval. Without it the line under the name is left out."
         },
         "pacePct": {
           "required": false,
@@ -16247,8 +16231,7 @@
         "month": {
           "required": false,
           "type": "string",
-          "default": "Dec 2026",
-          "description": "Month shown in the calendar."
+          "description": "Month shown in the calendar. Without it no month shows and a day has only its number."
         },
         "currency": {
           "required": false,
@@ -16264,8 +16247,8 @@
         "startOffset": {
           "required": false,
           "type": "number",
-          "default": 2,
-          "description": "Number of empty cells before the first day."
+          "default": 0,
+          "description": "Number of empty cells before the first day. Without it day 1 sits under Sunday."
         },
         "loading": {
           "required": false,

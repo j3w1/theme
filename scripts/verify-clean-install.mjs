@@ -781,16 +781,16 @@ export default defineConfig({
       <J3UptimeBar label="Dispatch API" :items="[{ label: 'Check #1', state: 'up', value: 120 }, { label: 'Check #2', state: 'degraded', value: 410 }]" @select="(item) => item.label" @retry="() => undefined" />
       <J3Graph label="Review handoffs" :height="280" :nodes="[{ id: 'plan', label: 'Planner', state: 'working', x: 0, y: 0 }, { id: 'review', label: 'Verifier', state: 'review', x: 300, y: 0 }]" :links="[{ id: 'r1', from: 'plan', to: 'review', label: 'Review' }]" model-value="plan" @select="(node) => node.id" />
       <J3NodeChip label="Verifier" role="Scout" model="Neon" state="review" density="compact" :selected="false" @select="() => undefined" />
-      <J3FxRate base="USD" quote="CNY" :rate="7.2485" :bid="7.2473" :ask="7.2497" :change-pct="0.42" :sparkline="[7.21, 7.22, 7.2485]" @retry="() => undefined" />
-      <J3FxConverter :amount="10000" from="USD" to="CNY" :fee-pct="0.25" @convert="(payload) => payload.converted" @retry="() => undefined" />
+      <J3FxRate base="USD" quote="CNY" :rate="7.2485" :bid="7.2473" :ask="7.2497" :change-pct="0.42" as-of="14:02" source="Interbank mid" :age-minutes="2" :sparkline="[7.21, 7.22, 7.2485]" @retry="() => undefined" />
+      <J3FxConverter :amount="10000" from="USD" to="CNY" :rates="{ 'USD/CNY': 7.2485 }" :fee-pct="0.25" as-of="14:02" source="Desk quote" :age-minutes="3" @convert="(payload) => payload.converted" @retry="() => undefined" />
       <J3TimeRange model-value="1M" label="Time range" @update:model-value="(value: string | number) => value" @custom="() => undefined" />
       <J3BalanceHero label="Treasury balance" :amount="126480.5" currency="USD" :approx-amount="916793.9" approx-currency="CNY" :change="{ pct: 2.4, amount: 2960 }" :sparkline="[118200, 126480.5]" as-of="14:02" @privacy="(masked: boolean) => masked" @retry="() => undefined" />
       <J3AmountField :model-value="12500" currency="USD" label="Transfer amount" :max="50000" :quick-amounts="[2500, 10000]" @update:model-value="(value: number) => value" @update:currency="(code: string) => code" />
       <J3QuickActions sticky-mobile @select="(item) => item.id" />
       <J3AllocationSplit title="December settlement split" currency="USD" :items="[{ id: 'goods', label: 'Inventory goods', amount: 64200, color: 'money-in' }]" @select="(item) => item.label" @retry="() => undefined" />
       <J3CashFlow title="6-month cash flow" currency="USD" :periods="[{ label: 'Dec', in: 53400, out: 32700 }]" @select="(period) => period.label" @retry="() => undefined" />
-      <J3Budget label="Monthly freight budget" :spent="13200" :limit="26000" currency="USD" :pace-pct="55" />
-      <J3PnLCalendar month="Dec 2026" currency="USD" :days="[{ day: 1, amount: 1420 }, { day: 2, amount: -380 }]" @select="(day) => day.day" />
+      <J3Budget label="Monthly freight budget" period="Dec 2026 · day 14 of 31" :spent="13200" :limit="26000" currency="USD" :pace-pct="55" />
+      <J3PnLCalendar month="Dec 2026" currency="USD" :start-offset="2" :days="[{ day: 1, amount: 1420 }, { day: 2, amount: -380 }]" @select="(day) => day.day" />
       <!-- C4 components (C4 coordinator). -->
       <J3MessageBubble sender="Ana" text="Please confirm." time="15:20" :reactions="['✓ 2']" @retry="() => undefined" />
       <J3MessageList :messages="[{ id: 1, day: 'Today', sender: 'Ana', text: 'Ships today.', time: '09:11' }]" :height="120" :unread-count="1" typing="Ana" />

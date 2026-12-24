@@ -27,6 +27,9 @@ function buildApp() {
             bid: 7.2473,
             ask: 7.2497,
             changePct: 0.42,
+            asOf: "14:02",
+            source: "Interbank mid",
+            ageMinutes: 2,
             sparkline: [7.21, 7.22, 7.2485],
           }),
           h(J3FxConverter, {
@@ -34,6 +37,11 @@ function buildApp() {
             amount: 10000,
             from: "USD",
             to: "CNY",
+            rates: { "USD/CNY": 7.2485 },
+            feePct: 0.25,
+            asOf: "14:02",
+            source: "Desk quote",
+            ageMinutes: 3,
           }),
           h(J3TimeRange, {
             id: "ssr-time-range",
@@ -59,6 +67,8 @@ function buildApp() {
               { code: "USD", name: "US Dollar Reserve", amount: 84240.5, currency: "USD", changePct: 1.84, watched: true },
               { code: "EUR", name: "Euro Escrows", amount: 14600, currency: "EUR", changePct: -0.92, watched: false },
             ],
+            asOf: "14:02",
+            source: "Delayed 10 min",
             "onUpdate:tab": (v: J3WatchlistTab) => { wlTab.value = v; },
           }),
           h(J3PriceChart, {
@@ -71,6 +81,7 @@ function buildApp() {
               { label: "Dec 14", value: 126480 },
             ],
             baseline: 119000,
+            asOf: "14:02",
             range: pcRange.value,
             "onUpdate:range": (v: string | number) => { pcRange.value = v; },
           }),
