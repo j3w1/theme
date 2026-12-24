@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { J3Popover } from "@j3w1/ui";
+import HeldNote from "../parts/HeldNote.vue";
 import Stage from "../parts/Stage.vue";
 import StateGrid from "../parts/StateGrid.vue";
 </script>
@@ -21,4 +22,5 @@ import StateGrid from "../parts/StateGrid.vue";
       </div>
     </div>
   </StateGrid>
+  <HeldNote />
 </template>

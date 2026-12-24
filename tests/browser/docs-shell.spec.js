@@ -72,6 +72,46 @@ test(
   },
 );
 
+// The marker and the active entry as [top, height] each, measured from the outline.
+const markerAndLink = (page) =>
+  page.locator(".docs-outline").evaluate((outline) => {
+    const box = (part) => outline.querySelector(part)?.getBoundingClientRect() ?? { top: 0, height: 0 };
+    return [".j3-docs-outline-marker", 'a[data-active="true"]'].map(box).map(({ top, height }) => [Math.round(top), Math.round(height)]);
+  });
+const markerFits = (page) =>
+  expect.poll(async () => { const [marker, link] = await markerAndLink(page); return link[1] > 0 && marker.every((value, i) => Math.abs(value - link[i]) <= 1); }).toBe(true);
+
+test(
+  "the outline marker follows a label that wraps to two lines after the page has loaded",
+  scope(["default"], "The first entry's text made longer by the test, at 1440 px. A late web font has the same effect."),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${origin}components/j3button/`, { waitUntil: "networkidle" });
+    await markerFits(page);
+    const [, before] = await markerAndLink(page);
+    await page.locator('.docs-outline a[data-active="true"]').evaluate((el) => { el.textContent = "A label that needs two lines in this narrow list"; });
+    expect((await markerAndLink(page))[1][1]).toBeGreaterThan(before[1]);
+    await markerFits(page);
+  },
+);
+
+test(
+  "the outline marker is there again after View as Markdown and back, and still follows its entry",
+  scope(["default"], "At the top of a page, without scrolling, at 1440 px."),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${origin}components/j3button/`, { waitUntil: "networkidle" });
+    await markerFits(page);
+    await page.getByRole("button", { name: "View as Markdown" }).click();
+    await expect(page.locator(".j3-docs-outline-marker")).toHaveCount(0);
+    await page.getByRole("button", { name: "View page" }).click();
+    await markerFits(page);
+    expect(await articleTop(page)).toBe(0);
+    await page.locator('.docs-outline a[data-active="true"]').evaluate((el) => { el.textContent = "A label that needs two lines in this narrow list"; });
+    await markerFits(page);
+  },
+);
+
 test(
   "a new page opens at its top and Back returns to the same place, also after a section link",
   scope(["default"], "Pager link then browser Back from an address with a #section, at 1440 px."),
@@ -562,6 +602,29 @@ test.describe("without JavaScript", () => {
   );
 
   test(
+    "the Components overview links to what it draws by script",
+    scope(["default"], "Both long tables give way to a link, and the rules follow without an empty gap."),
+    async ({ page }) => {
+      await page.goto(`${origin}components/`);
+      const late = page.locator(".docs-late");
+      await expect(late).toHaveCount(2);
+      await expect(late.nth(0).getByRole("link", { name: "J3Button" })).toHaveAttribute("href", /components\/j3button\/#api$/);
+      await expect(late.nth(1).getByRole("link", { name: "Token reference" })).toHaveAttribute("href", /\/tokens\/$/);
+      for (const block of await late.all()) expect((await block.boundingBox()).height).toBeLessThan(80);
+      await expect(page.locator("#interaction-rules dt").first()).toHaveText("Selection");
+      expect(await page.locator(".docs-overview-card").count()).toBeGreaterThanOrEqual(153);
+      await expect(page.locator("#cat-layout h2")).toContainText("Layout");
+      const specimens = page.locator(".docs-specimen");
+      expect(await specimens.count()).toBeGreaterThan(0);
+      for (const link of await specimens.all()) {
+        await expect(link).toHaveText(/\S/);
+        await expect(link).toHaveAttribute("href", /./);
+        await expect(link.locator(".j3-icon"), "the icons are drawn by script").toHaveCount(0);
+      }
+    },
+  );
+
+  test(
     "a guide page and a component page can be read",
     scope(["default"], "Title, text and tables with JavaScript disabled at 1440 px."),
     async ({ page }) => {
@@ -887,7 +950,7 @@ test(
 );
 
 test(
-  "the main example has v1.38's small heading and 12 px around every sample",
+  "the main example has v1.38's small heading, 12 px around J3Fieldset's sample, and no second box around a card",
   scope(["default"], "J3Button (a heading), J3Badge (none), J3Fieldset (a kit component as the sample's root) and J3Ledger (a card) at 1280 px."),
   async ({ page }) => {
     const heading = page.locator("#example > h3");
@@ -901,10 +964,11 @@ test(
       const outer = frame.getBoundingClientRect();
       const inner = frame.querySelector(".j3-fieldset").getBoundingClientRect();
       const border = parseFloat(getComputedStyle(frame).borderLeftWidth);
-      return { left: inner.left - outer.left - border, right: outer.right - inner.right - border };
+      return { left: inner.left - outer.left - border, right: outer.right - inner.right - border, top: inner.top - outer.top - border };
     });
     expect(room.left).toBeCloseTo(12, 1);
     expect(room.right).toBeCloseTo(12, 1);
+    expect(room.top).toBeCloseTo(12, 1);
 
     // The sample's own text setting (13 px on 18 px), not the article's.
     const sample = page.locator("#example .docs-example-live");
@@ -922,217 +986,150 @@ test(
 );
 
 test(
-  "reading text is 72ch wide and 80ch in a window above 1440 px, in the page's own text as in J3Prose",
-  scope(["default"], "Computed maximum widths on one component page at 1440 and 1600 px."),
+  "the Playground opens the component in the address, changes its props and writes them into the code",
+  scope(["playground"], "A changed prop reaches the live example and the code, Reset clears both, and another component starts clean."),
   async ({ page }) => {
-    for (const [width, measure] of [[1440, 72], [1600, 80]]) {
-      await page.setViewportSize({ width, height: 900 });
-      await page.goto(`${origin}components/j3prose/`, { waitUntil: "networkidle" });
-      for (const selector of [".docs-lead", ".docs-section > p", ".j3-prose:not(.docs-prose) p"]) {
-        const [actual, expected] = await page.locator(selector).first().evaluate((el, ch) => {
-          const before = getComputedStyle(el).maxWidth;
-          el.style.maxWidth = `${ch}ch`;
-          return [before, getComputedStyle(el).maxWidth];
-        }, measure);
-        expect(actual, `${selector} at ${width} px`).toBe(expected);
-      }
-    }
+    await page.goto(`${origin}playground/?c=j3badge`);
+    const view = page.locator(".docs-play-view");
+    const code = page.locator(".docs-play pre");
+    const first = view.locator(".j3-badge").first();
+    await expect(first).toContainText("ok");
+    const label = page.locator(".docs-play-controls").getByLabel("label", { exact: true });
+    await label.fill("ready to ship");
+    await expect(first).toContainText("ready to ship");
+    await expect(code).toContainText('label="ready to ship"');
+    await page.locator(".docs-play").getByRole("button", { name: "Reset" }).click();
+    await expect(first).not.toContainText("ready to ship");
+    await expect(code).not.toContainText("ready to ship");
+
+    await label.fill("ready to ship");
+    await page.locator(".docs-play-pick").getByRole("button", { name: /Component/ }).click();
+    await page.getByRole("option", { name: "J3Terminal", exact: true }).click();
+    await expect(page).toHaveURL(/\?c=j3terminal$/);
+    await expect(page.locator(".docs-play-status")).toHaveText("No props changed");
+    await expect(view.locator(".j3-terminal")).toBeVisible();
   },
 );
 
 test(
-  "Home starts where v1.38 has it: 12 px of room, the mark level with the title, the lead beside it or on touch below it",
-  scope(["default"], "Positions of the page head only: a mouse at 1440 and 412 px, a touch phone at 412 px. Not the page's own content."),
-  async ({ page, browser }) => {
-    const head = (target) => target.evaluate(() => {
-      const box = (selector) => document.querySelector(selector).getBoundingClientRect();
-      const start = box("#main").top;
-      const mark = box(".docs-hero-mark");
-      const [title, top, bottom, lead] = [box(".docs-page-head h1").top, mark.top, mark.bottom, box(".docs-lead").top].map((y) => Math.round(y - start));
-      return { title, top, bottom, lead };
+  "the Components overview draws its two long tables before they are reached and moves nothing",
+  scope(["default"], "The API table and the token rows are absent until they come near. A link to the interaction rules lands on them, and the layout shift stays within the limit."),
+  async ({ page }) => {
+    await page.addInitScript(() => {
+      window.shift = 0;
+      new PerformanceObserver((list) => { for (const entry of list.getEntries()) if (!entry.hadRecentInput) window.shift += entry.value; })
+        .observe({ type: "layout-shift", buffered: true });
     });
+    await page.goto(`${origin}components/`, { waitUntil: "networkidle" });
+    await expect(page.locator("[data-docs-late]")).toHaveCount(2);
+    for (const link of await page.locator(".docs-specimen").all()) {
+      await expect(link.locator(".j3-icon").last()).toBeVisible();
+      await expect(link.locator(":scope > i"), "every icon has taken its room").toHaveCount(0);
+    }
+    await expect(page.getByRole("radiogroup", { name: "Token group" }), "a control comes with its block").toHaveCount(0);
+    await page.locator("#all-apis").scrollIntoViewIfNeeded();
+    await expect(page.getByRole("table", { name: "J3Button API", exact: true })).toBeVisible();
+    await page.locator("#theme-tokens").scrollIntoViewIfNeeded();
+    await expect(page.locator(".docs-overview-tokens [role=row]:not(.is-head)").first()).toBeVisible();
+    await expect(page.locator("[data-docs-late]")).toHaveCount(0);
+    // v1.38 trims the empty sides of an icon in a link, also in a block that came late.
+    const boxOf = (icon) => icon.evaluate((el) => el.getAttribute("viewBox").split(" ").map((n) => Math.round(Number(n) * 10) / 10));
+    const arrow = [3.1, 5.1, 17.8, 13.8];
+    expect(await boxOf(page.locator(".docs-specimen svg").first())).toEqual([2.1, 2.1, 19.8, 19.8]);
+    expect(await boxOf(page.locator(".docs-specimen").first().locator("svg").last())).toEqual(arrow);
+    const gallery = page.locator("#all-apis .docs-arrow-links a");
+    expect(await boxOf(gallery.locator("svg"))).toEqual(arrow);
+    await expect(gallery).toHaveCSS("font-size", "12px");
+
+    // And on a page opened by a link, where the row is drawn before it is on the page.
+    await page.goto(`${origin}introduction/`, { waitUntil: "networkidle" });
+    await page.locator('a[href="/theme/principles/"]').first().click();
+    await expect(page.locator("h1")).toHaveText("Principles");
+    expect(await boxOf(page.locator(".docs-arrow-links svg").first())).toEqual(arrow);
+    await page.goto(`${origin}components/#interaction-rules`, { waitUntil: "networkidle" });
+    const heading = page.locator("#interaction-rules h2");
+    await expect(heading).toBeInViewport();
+    await expect(page.locator(".docs-overview-tokens")).toBeVisible();
+    await expect(heading).toBeInViewport();
+    expect(await page.evaluate(() => window.shift)).toBeLessThanOrEqual(0.05);
+  },
+);
+
+test(
+  "the spacing steps keep name, size and bar apart, and the bars keep their proportions on a phone",
+  scope(["default"], "All nine rows at 1440 and 412 px: nothing touches, and each bar is its step's share of the longest."),
+  async ({ page }) => {
     for (const width of [1440, 412]) {
       await page.setViewportSize({ width, height: 900 });
-      await page.goto(origin, { waitUntil: "networkidle" });
-      expect(await head(page), `${width} px`).toEqual({ title: 36, top: 36, bottom: 92, lead: 69 });
-    }
-    const phone = await browser.newContext({ viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true });
-    try {
-      const touch = await phone.newPage();
-      await touch.goto(origin, { waitUntil: "networkidle" });
-      const { bottom, lead } = await head(touch);
-      expect(lead).toBe(bottom);
-    } finally {
-      await phone.close();
+      await page.goto(`${origin}spacing-and-density/`, { waitUntil: "networkidle" });
+      const rows = await page.locator(".docs-steps > div").evaluateAll((all) => all.map((row) => {
+        const [name, size, bar] = ["code", "small", "i"].map((tag) => row.querySelector(tag).getBoundingClientRect());
+        return { step: Number.parseInt(row.querySelector("small").textContent, 10), gaps: [size.left - name.right, bar.left - size.right], bar: bar.width };
+      }));
+      expect(rows.map(({ step }) => step)).toEqual([2, 4, 6, 8, 10, 12, 16, 20, 24]);
+      const longest = rows.at(-1).bar;
+      for (const { step, gaps, bar } of rows) {
+        for (const gap of gaps) expect(gap, `${step} at ${width} px`).toBeGreaterThan(0);
+        expect(Math.abs(bar - (longest * step) / 24), `${step} at ${width} px`).toBeLessThanOrEqual(1);
+      }
+      if (width === 1440) expect(longest).toBe(288);
     }
   },
 );
 
 test(
-  "a still picture beside the main example is drawn in place and is not in Show code",
-  scope(["default"], "J3Popover's page at 1280 px: the picture takes no input, the live example beside it still opens, and the code holds only the live example."),
+  "a table of short values keeps its rows on one line, and scrolls on a phone only when it must",
+  scope(["default"], "Both tables of the Contrast page at 412 px: the short one fits, the wide one scrolls, and no value wraps."),
   async ({ page }) => {
-    await page.goto(`${origin}components/j3popover/`, { waitUntil: "networkidle" });
-    const frame = page.locator("#example .docs-example");
-    const still = frame.locator("> .docs-stage");
-    await expect(still).toHaveCount(1);
-    await expect(still).toHaveAttribute("inert", "");
-    await expect(still.locator(".j3-popover-panel")).toBeVisible();
-    await expect(page.locator(":popover-open")).toHaveCount(0);
-
-    // The scrim behind the panel is a popover as well, so only panels are counted.
-    await frame.locator(".docs-example-live button").first().click();
-    await expect(page.locator(".j3-popover-panel:popover-open")).toHaveCount(1);
-    await page.keyboard.press("Escape");
-    await expect(page.locator(":popover-open")).toHaveCount(0);
-
-    await frame.getByRole("button", { name: "Show code" }).click();
-    const code = frame.locator(".j3-example-frame-code");
-    await expect(code).toContainText("J3Popover");
-    await expect(code).not.toContainText("Stage");
-  },
-);
-
-// The part of a component that a held cell paints, and the element that takes the focus when that is another one.
-const HELD_PARTS = [
-  // Before the checkbox: a table with row selection holds checkboxes too.
-  [".j3-data-table tbody td"],
-  [".j3-split-button-main"],
-  [".j3-text-field-box", "input"],
-  [".j3-textarea-box", "textarea"],
-  [".j3-range-thumb"],
-  [".j3-checkbox-control"],
-  [".j3-radio"],
-  [".j3-splitter-handle"],
-  [".j3-breadcrumbs-link"],
-  [".j3-tree-option"],
-  [".j3-sidebar-nav-item"],
-  [".j3-list-row.j3-row-has-action", ".j3-row-action"],
-  ["a.j3-card"],
-  ["button.j3-thumbnail"],
-  ["button.j3-chip"],
-  [".j3-skip-link"],
-  [".j3-link"],
-  [".j3-button"],
-];
-// These two pages show one state at a time, chosen with a button that carries the state's name.
-const HELD_PICKERS = { J3Button: ["hover", "focus-visible", "pressed"], J3DatePicker: ["focus-visible"] };
-
-// One test for each page with held cells, so that a fault on one page does not hide the others.
-const HELD_DIR = path.join(repoRoot, "packages/ui/examples/states");
-const HELD_PAGES = readdirSync(HELD_DIR).sort()
-  .filter((file) => /docs-state-render--(hover|focus|pressed)/.test(readFileSync(path.join(HELD_DIR, file), "utf8")))
-  .map((file) => file.slice(0, -4));
-if (!HELD_PAGES.length) throw new Error("No page has a held cell, so the held looks would go untested.");
-
-const look = (part) => part.evaluate((el) => {
-  const css = getComputedStyle(el);
-  const sides = ["top", "right", "bottom", "left"].map((side) =>
-    ["style", "width", "color"].map((key) => css.getPropertyValue(`border-${side}-${key}`)).join(" "));
-  const outline = css.outlineStyle === "none" ? "none" : [css.outlineStyle, css.outlineWidth, css.outlineColor, css.outlineOffset].join(" ");
-  // J3Link draws its underline as the background of an inner span, and dims while pressed.
-  const ink = el.querySelector(".j3-link-ink");
-  const underline = ink ? getComputedStyle(ink).backgroundImage : "none";
-  return { color: css.color, fill: css.backgroundColor, border: sides, outline, opacity: css.opacity, underline };
-});
-
-async function compareHeld(page, cell, label) {
-  const kind = await cell.evaluate((el) => /docs-state-render--(hover|focus|pressed)/.exec(el.className)[1]);
-  let part;
-  let target;
-  for (const [selector, inner] of HELD_PARTS) {
-    if (!(await cell.locator(selector).count())) continue;
-    part = cell.locator(selector).first();
-    target = inner ? part.locator(inner).first() : part;
-    break;
-  }
-  expect(part, `${label}: no known part in the held cell`).toBeTruthy();
-  await page.mouse.move(0, 0);
-  const held = await look(part);
-  await cell.evaluate((el, name) => el.classList.remove(name), `docs-state-render--${kind}`);
-  const rest = await look(part);
-  expect.soft(held, `${label}: the held ${kind} look equals the rest look`).not.toEqual(rest);
-  if (kind === "focus") {
-    // A Tab first, so that the browser treats the focus as keyboard focus.
-    await page.keyboard.press("Tab");
-    await target.focus();
-    expect(await target.evaluate((el) => el.matches(":focus-visible")), label).toBe(true);
-  } else {
-    await target.hover();
-    if (kind === "pressed") await page.mouse.down();
-  }
-  const real = await look(part);
-  if (kind === "pressed") {
-    await page.mouse.move(0, 0);
-    await page.mouse.up();
-  }
-  expect.soft(held, `${label}: held ${kind}`).toEqual(real);
-}
-
-for (const name of HELD_PAGES) {
-  test(
-    `the held looks in ${name}'s States equal the real hover, keyboard focus and press`,
-    scope(["default"], "Text colour, fill, border, outline, opacity and link underline of every held cell at 1280 px with a mouse (ruling A286)."),
-    async ({ page }) => {
-      page.setDefaultTimeout(10_000);
-      await page.goto(`${origin}components/${name.toLowerCase()}/`, { waitUntil: "networkidle" });
-      await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; animation: none !important; }" });
-      const section = page.locator("#states");
-      const held = section.locator('[class*="docs-state-render--hover"], [class*="docs-state-render--focus"], [class*="docs-state-render--pressed"]');
-      if (HELD_PICKERS[name]) {
-        for (const state of HELD_PICKERS[name]) {
-          await section.getByRole("button", { name: state, exact: true }).click();
-          await expect(held).toHaveCount(1);
-          // Comparing removes the class that finds the cell, so the cell gets its own mark first.
-          await held.evaluate((el) => el.setAttribute("data-held", "picked"));
-          const cell = section.locator('[data-held="picked"]');
-          await compareHeld(page, cell, `${name} ${state}`);
-          await cell.evaluate((el) => el.removeAttribute("data-held"));
-        }
-        return;
-      }
-      await expect(held.first(), name).toBeVisible();
-      for (const [index, cell] of (await held.elementHandles()).entries()) {
-        // Comparing a cell removes its class, so each cell gets its own mark first.
-        await cell.evaluate((el, at) => el.setAttribute("data-held", String(at)), index);
-      }
-      const total = await section.locator("[data-held]").count();
-      for (let index = 0; index < total; index += 1) {
-        await compareHeld(page, section.locator(`[data-held="${index}"]`), `${name} cell ${index + 1}`);
-      }
-    },
-  );
-}
-
-test(
-  "leaving the graph's full-width view within the frame it opened in still puts the focus on the title",
-  scope(["gallery-crown"], "Both links followed before the next frame, at 1280 px. Focus only; no screen reader."),
-  async ({ page }) => {
-    await page.goto(`${origin}gallery-graph/`, { waitUntil: "networkidle" });
-    // The view's code loads on its first opening. After that it opens without waiting for anything.
-    await page.getByRole("link", { name: "Open compact crown layout at full width" }).click();
-    await page.getByRole("link", { name: "Return to examples" }).click();
-    await expect(page.getByRole("link", { name: "Open compact crown layout at full width" })).toBeVisible();
-    await expect(page.locator(".docs-page-head h1")).toBeFocused();
-    const focused = await page.evaluate(async () => {
-      for (let i = 0; i < 4; i += 1) await new Promise((done) => requestAnimationFrame(done));
-      document.activeElement.blur();
-      const link = (text) => [...document.querySelectorAll("#crown a")].find((a) => a.textContent.includes(text));
-      const until = async (text) => {
-        // Promises only, so no frame runs in between.
-        for (let i = 0; i < 1000 && !link(text); i += 1) await Promise.resolve();
-        return link(text);
-      };
-      let frames = 0;
-      requestAnimationFrame(() => { frames += 1; });
-      (await until("Open compact crown layout")).click();
-      (await until("Return to examples")).click();
-      await until("Open compact crown layout");
-      const before = frames;
-      for (let i = 0; i < 4; i += 1) await new Promise((done) => requestAnimationFrame(done));
-      return { before, tag: document.activeElement?.tagName, text: document.activeElement?.textContent.trim() };
+    await page.setViewportSize({ width: 412, height: 900 });
+    await page.goto(`${origin}contrast/`, { waitUntil: "networkidle" });
+    const table = page.getByRole("table", { name: "Scrollbar contrast" });
+    await expect(table).toBeVisible();
+    const { inner, outer } = await table.evaluate((node) => {
+      const view = node.closest(".j3-scroll-area-viewport");
+      return { inner: view.scrollWidth, outer: view.clientWidth };
     });
-    expect(focused).toEqual({ before: 0, tag: "H1", text: "Graph and nodes" });
+    expect(inner).toBeLessThanOrEqual(outer);
+    const heights = await page.getByRole("table", { name: "Text contrast" }).locator("tbody tr")
+      .evaluateAll((rows) => rows.map((row) => Math.round(row.getBoundingClientRect().height)));
+    expect(heights).toHaveLength(29);
+    expect(new Set(heights).size, `row heights ${heights}`).toBe(1);
+    expect(heights[0]).toBeLessThan(60);
+  },
+);
+
+test(
+  "Token reference holds every token in the page, and each row works once it is reached",
+  scope(["default", "filtered"], "Every row is in the served HTML. The last row opens its card on keyboard focus, before anything scrolled to it, and the filter works on rows that were never seen."),
+  async ({ page }) => {
+    const html = await (await page.request.get(`${origin}tokens/`)).text();
+    const served = html.match(/<div role="row" class="docs-token"/g)?.length ?? 0;
+    expect(served).toBeGreaterThan(150);
+    await page.goto(`${origin}tokens/`, { waitUntil: "networkidle" });
+    const rows = page.locator(".docs-token:not(.is-head)");
+    await expect(rows).toHaveCount(served);
+    // Every second row is shaded, also where one block of rows ends and the next begins.
+    const shades = await rows.evaluateAll((all) => all.slice(0, 20).map((row) => getComputedStyle(row).backgroundColor));
+    expect(new Set(shades).size).toBe(2);
+    shades.forEach((shade, index) => { expect(shade, `row ${index + 1}`).toBe(shades[index % 2]); });
+
+    const last = rows.last().locator(".docs-token-name");
+    const name = (await last.textContent()).trim();
+    const before = rows.nth(served - 2);
+    const beforeName = before.locator(".docs-token-name");
+    await beforeName.focus();
+    await before.getByRole("button", { name: `Copy ${(await beforeName.textContent()).trim()}`, exact: true }).focus();
+    await page.keyboard.press("Tab");
+    await expect(last).toBeFocused();
+    await expect(page.getByRole("dialog", { name: `Token ${name}` })).toBeVisible();
+    await page.keyboard.press("Escape");
+
+    await page.goto(`${origin}tokens/`, { waitUntil: "networkidle" });
+    await page.getByLabel("Filter tokens").fill(name);
+    await expect(rows.first().locator("mark").first()).toBeVisible();
+    await expect(rows.filter({ hasText: name }).first()).toBeVisible();
+    await page.getByRole("textbox", { name: "Filter tokens" }).fill("");
+    await expect(rows).toHaveCount(served);
   },
 );
 
@@ -1258,5 +1255,310 @@ test(
     await page.goto(`${origin}gallery-timeline/`, { waitUntil: "networkidle" });
     await expect(page.locator("#sample-j3relativetime time")).toHaveText(["3 min ago", "4 hr ago", "Nov 22"]);
     expect(messages.filter((text) => /hydrat|mismatch/i.test(text))).toEqual([]);
+  },
+);
+
+test(
+  "reading text is 72ch wide and 80ch in a window above 1440 px, in the page's own text as in J3Prose",
+  scope(["default"], "Computed maximum widths on one component page at 1440 and 1600 px."),
+  async ({ page }) => {
+    for (const [width, measure] of [[1440, 72], [1600, 80]]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`${origin}components/j3prose/`, { waitUntil: "networkidle" });
+      for (const selector of [".docs-lead", ".docs-section > p", ".j3-prose:not(.docs-prose) p"]) {
+        const [actual, expected] = await page.locator(selector).first().evaluate((el, ch) => {
+          const before = getComputedStyle(el).maxWidth;
+          el.style.maxWidth = `${ch}ch`;
+          return [before, getComputedStyle(el).maxWidth];
+        }, measure);
+        expect(actual, `${selector} at ${width} px`).toBe(expected);
+      }
+    }
+  },
+);
+
+test(
+  "Home starts where v1.38 has it: 12 px of room, the mark level with the title, the lead beside it or on touch below it",
+  scope(["default"], "Positions of the page head only: a mouse at 1440 and 412 px, a touch phone at 412 px. Not the page's own content."),
+  async ({ page, browser }) => {
+    const head = (target) => target.evaluate(() => {
+      const box = (selector) => document.querySelector(selector).getBoundingClientRect();
+      const start = box("#main").top;
+      const mark = box(".docs-hero-mark");
+      const [title, top, bottom, lead] = [box(".docs-page-head h1").top, mark.top, mark.bottom, box(".docs-lead").top].map((y) => Math.round(y - start));
+      return { title, top, bottom, lead };
+    });
+    for (const width of [1440, 412]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(origin, { waitUntil: "networkidle" });
+      expect(await head(page), `${width} px`).toEqual({ title: 36, top: 36, bottom: 92, lead: 69 });
+    }
+    const phone = await browser.newContext({ viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true });
+    try {
+      const touch = await phone.newPage();
+      await touch.goto(origin, { waitUntil: "networkidle" });
+      const { bottom, lead } = await head(touch);
+      expect(lead).toBe(bottom);
+    } finally {
+      await phone.close();
+    }
+  },
+);
+
+test(
+  "J3SkipLink's page shows the real link on Tab, Enter moves to Usage, and the picture takes no focus",
+  scope(["default", "focus-visible"], "The main example at 1280 px and at 412 px: a held picture and a working link in one box."),
+  async ({ page }) => {
+    for (const width of [1280, 412]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`${origin}components/j3skiplink/`, { waitUntil: "networkidle" });
+      const real = page.locator("#example .docs-example-live a.j3-skip-link");
+      const picture = page.locator("#example .docs-stage a.j3-skip-link");
+      await expect(picture).toBeVisible();
+      expect(await picture.evaluate((el) => { el.focus(); return el === document.activeElement; })).toBe(false);
+      await expect(real).toHaveCSS("clip-path", "inset(50%)");
+
+      // Start from the last control before the link, as a keyboard user does.
+      await real.evaluate((link) => {
+        const stops = [...document.querySelectorAll("a[href], button")]
+          .filter((el) => el.tabIndex >= 0 && !el.disabled && !el.closest("[inert]") && el.checkVisibility({ visibilityProperty: true }));
+        stops[stops.indexOf(link) - 1].focus();
+      });
+      await page.keyboard.press("Tab");
+      await expect(real).toBeFocused();
+      await expect(real).toHaveCSS("clip-path", "none");
+      const box = (locator) => locator.boundingBox();
+      const [link, held, text] = await Promise.all([box(real), box(picture), box(page.locator("#example .docs-example-live p"))]);
+      expect(link.x, `${width}: beside the picture`).toBeGreaterThan(held.x + held.width);
+      expect(link.y + link.height, `${width}: over the sentence`).toBeLessThanOrEqual(text.y);
+
+      await page.keyboard.press("Enter");
+      await expect(page.locator("#usage")).toBeFocused();
+    }
+  },
+);
+
+test(
+  "the Usage sentence stands under the Do and Don't card on J3Status, J3Dialog, J3Code and J3Table, and over it elsewhere",
+  scope(["default"], "Order of the sentence and the card on these four pages and on J3Badge."),
+  async ({ page }) => {
+    for (const [id, below] of [["j3status", true], ["j3dialog", true], ["j3code", true], ["j3table", true], ["j3badge", false]]) {
+      await page.goto(`${origin}components/${id}/`, { waitUntil: "networkidle" });
+      const sentence = page.locator("#usage > p");
+      await expect(sentence, id).toHaveCount(1);
+      const [text, card] = await Promise.all([sentence.boundingBox(), page.locator("#usage .j3-dos-and-donts").boundingBox()]);
+      expect(text.y > card.y, id).toBe(below);
+    }
+  },
+);
+
+test(
+  "a still picture beside the main example is drawn in place and is not in Show code",
+  scope(["default"], "J3Popover's page at 1280 px: the picture takes no input, the live example beside it still opens, and the code holds only the live example."),
+  async ({ page }) => {
+    await page.goto(`${origin}components/j3popover/`, { waitUntil: "networkidle" });
+    const frame = page.locator("#example .docs-example");
+    const still = frame.locator("> .docs-stage");
+    await expect(still).toHaveCount(1);
+    await expect(still).toHaveAttribute("inert", "");
+    await expect(still.locator(".j3-popover-panel")).toBeVisible();
+    await expect(page.locator(":popover-open")).toHaveCount(0);
+
+    // The scrim behind the panel is a popover as well, so only panels are counted.
+    await frame.locator(".docs-example-live button").first().click();
+    await expect(page.locator(".j3-popover-panel:popover-open")).toHaveCount(1);
+    await page.keyboard.press("Escape");
+    await expect(page.locator(":popover-open")).toHaveCount(0);
+
+    await frame.getByRole("button", { name: "Show code" }).click();
+    const code = frame.locator(".j3-example-frame-code");
+    await expect(code).toContainText("J3Popover");
+    await expect(code).not.toContainText("Stage");
+  },
+);
+
+// The part of a component that a held cell paints, and the element that takes the focus when that is another one.
+const HELD_PARTS = [
+  // Before the checkbox: a table with row selection holds checkboxes too.
+  [".j3-data-table tbody td"],
+  [".j3-split-button-main"],
+  [".j3-text-field-box", "input"],
+  [".j3-textarea-box", "textarea"],
+  [".j3-range-thumb"],
+  [".j3-checkbox-control"],
+  [".j3-radio"],
+  [".j3-splitter-handle"],
+  [".j3-breadcrumbs-link"],
+  [".j3-tree-option"],
+  [".j3-sidebar-nav-item"],
+  [".j3-list-row.j3-row-has-action", ".j3-row-action"],
+  [".j3-menu-item"],
+  ["a.j3-card"],
+  ["button.j3-thumbnail"],
+  ["button.j3-chip"],
+  [".j3-skip-link"],
+  [".j3-link"],
+  [".j3-button"],
+];
+// These two pages show one state at a time, chosen with a button that carries the state's name.
+const HELD_PICKERS = { J3Button: ["hover", "focus-visible", "pressed"], J3DatePicker: ["focus-visible"] };
+
+// One test for each page with held cells, so that a fault on one page does not hide the others.
+const HELD_DIR = path.join(repoRoot, "packages/ui/examples/states");
+const HELD_PAGES = readdirSync(HELD_DIR).sort()
+  .filter((file) => /docs-state-render--(hover|focus|pressed)/.test(readFileSync(path.join(HELD_DIR, file), "utf8")))
+  .map((file) => file.slice(0, -4));
+if (!HELD_PAGES.length) throw new Error("No page has a held cell, so the held looks would go untested.");
+
+const look = (part) => part.evaluate((el) => {
+  const css = getComputedStyle(el);
+  const sides = ["top", "right", "bottom", "left"].map((side) =>
+    ["style", "width", "color"].map((key) => css.getPropertyValue(`border-${side}-${key}`)).join(" "));
+  const outline = css.outlineStyle === "none" ? "none" : [css.outlineStyle, css.outlineWidth, css.outlineColor, css.outlineOffset].join(" ");
+  // J3Link draws its underline as the background of an inner span, and dims while pressed.
+  const ink = el.querySelector(".j3-link-ink");
+  const underline = ink ? getComputedStyle(ink).backgroundImage : "none";
+  return { color: css.color, fill: css.backgroundColor, border: sides, outline, opacity: css.opacity, underline };
+});
+
+async function compareHeld(page, cell, label) {
+  const kind = await cell.evaluate((el) => /docs-state-render--(hover|focus|pressed)/.exec(el.className)[1]);
+  let part;
+  let target;
+  for (const [selector, inner] of HELD_PARTS) {
+    if (!(await cell.locator(selector).count())) continue;
+    part = cell.locator(selector).first();
+    target = inner ? part.locator(inner).first() : part;
+    break;
+  }
+  expect(part, `${label}: no known part in the held cell`).toBeTruthy();
+  await page.mouse.move(0, 0);
+  const held = await look(part);
+  await cell.evaluate((el, name) => el.classList.remove(name), `docs-state-render--${kind}`);
+  const rest = await look(part);
+  expect.soft(held, `${label}: the held ${kind} look equals the rest look`).not.toEqual(rest);
+  if (kind === "focus") {
+    // A Tab first, so that the browser treats the focus as keyboard focus.
+    await page.keyboard.press("Tab");
+    await target.focus();
+    expect(await target.evaluate((el) => el.matches(":focus-visible")), label).toBe(true);
+  } else {
+    // An open menu is drawn as a picture that takes no input, so the real pointer needs it switched back on.
+    await cell.evaluate((el) => el.querySelectorAll("[inert]").forEach((picture) => picture.removeAttribute("inert")));
+    await target.hover();
+    if (kind === "pressed") await page.mouse.down();
+  }
+  const real = await look(part);
+  if (kind === "pressed") {
+    await page.mouse.move(0, 0);
+    await page.mouse.up();
+  }
+  expect.soft(held, `${label}: held ${kind}`).toEqual(real);
+}
+
+for (const name of HELD_PAGES) {
+  test(
+    `the held looks in ${name}'s States equal the real hover, keyboard focus and press`,
+    scope(["default"], "Text colour, fill, border, outline, opacity and link underline of every held cell at 1280 px with a mouse (ruling A286)."),
+    async ({ page }) => {
+      page.setDefaultTimeout(10_000);
+      await page.goto(`${origin}components/${name.toLowerCase()}/`, { waitUntil: "networkidle" });
+      await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; animation: none !important; }" });
+      const section = page.locator("#states");
+      const held = section.locator('[class*="docs-state-render--hover"], [class*="docs-state-render--focus"], [class*="docs-state-render--pressed"]');
+      if (HELD_PICKERS[name]) {
+        for (const state of HELD_PICKERS[name]) {
+          await section.getByRole("button", { name: state, exact: true }).click();
+          await expect(held).toHaveCount(1);
+          // Comparing removes the class that finds the cell, so the cell gets its own mark first.
+          await held.evaluate((el) => el.setAttribute("data-held", "picked"));
+          const cell = section.locator('[data-held="picked"]');
+          await compareHeld(page, cell, `${name} ${state}`);
+          await cell.evaluate((el) => el.removeAttribute("data-held"));
+        }
+        return;
+      }
+      await expect(held.first(), name).toBeVisible();
+      for (const [index, cell] of (await held.elementHandles()).entries()) {
+        // Comparing a cell removes its class, so each cell gets its own mark first.
+        await cell.evaluate((el, at) => el.setAttribute("data-held", String(at)), index);
+      }
+      const total = await section.locator("[data-held]").count();
+      for (let index = 0; index < total; index += 1) {
+        await compareHeld(page, section.locator(`[data-held="${index}"]`), `${name} cell ${index + 1}`);
+      }
+    },
+  );
+}
+
+test(
+  "J3ShortcutsDialog's sample opens its list on ? and shows the shortcut it registered",
+  scope(["default"], "useHotkeys on the component page at 1280 px: the key, the registered row and Escape. No screen reader."),
+  async ({ page }) => {
+    await page.goto(`${origin}components/j3shortcutsdialog/`, { waitUntil: "networkidle" });
+    const list = page.locator("dialog[open]");
+    await expect(list).toHaveCount(0);
+    await page.keyboard.press("?");
+    await expect(list).toHaveCount(1);
+    await expect(list.getByText("Open shortcuts", { exact: true })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(list).toHaveCount(0);
+  },
+);
+
+test(
+  "leaving the graph's full-width view within the frame it opened in still puts the focus on the title",
+  scope(["gallery-crown"], "Both links followed before the next frame, at 1280 px. Focus only; no screen reader."),
+  async ({ page }) => {
+    await page.goto(`${origin}gallery-graph/`, { waitUntil: "networkidle" });
+    // The view's code loads on its first opening. After that it opens without waiting for anything.
+    await page.getByRole("link", { name: "Open compact crown layout at full width" }).click();
+    await page.getByRole("link", { name: "Return to examples" }).click();
+    await expect(page.getByRole("link", { name: "Open compact crown layout at full width" })).toBeVisible();
+    await expect(page.locator(".docs-page-head h1")).toBeFocused();
+    const focused = await page.evaluate(async () => {
+      for (let i = 0; i < 4; i += 1) await new Promise((done) => requestAnimationFrame(done));
+      document.activeElement.blur();
+      const link = (text) => [...document.querySelectorAll("#crown a")].find((a) => a.textContent.includes(text));
+      const until = async (text) => {
+        // Promises only, so no frame runs in between.
+        for (let i = 0; i < 1000 && !link(text); i += 1) await Promise.resolve();
+        return link(text);
+      };
+      let frames = 0;
+      requestAnimationFrame(() => { frames += 1; });
+      (await until("Open compact crown layout")).click();
+      (await until("Return to examples")).click();
+      await until("Open compact crown layout");
+      const before = frames;
+      for (let i = 0; i < 4; i += 1) await new Promise((done) => requestAnimationFrame(done));
+      return { before, tag: document.activeElement?.tagName, text: document.activeElement?.textContent.trim() };
+    });
+    expect(focused).toEqual({ before: 0, tag: "H1", text: "Graph and nodes" });
+  },
+);
+
+test(
+  "the version menu lists the releases of the deployed site and opens another one as its own page",
+  scope(["expanded"], "Menu items from a stubbed versions.json, then a full page load of a stubbed 5.0.0, at 1440 px."),
+  async ({ page }) => {
+    await page.route("**/theme/versions.json", (route) => route.fulfill({
+      json: {
+        current: "5.1.0",
+        base: "/theme/",
+        versions: [
+          { version: "5.1.0", path: "/theme/v/5.1.0/", isCurrent: true },
+          { version: "5.0.0", path: "/theme/v/5.0.0/", isCurrent: false },
+        ],
+      },
+    }));
+    await page.route("**/theme/v/5.0.0/", (route) => route.fulfill({ contentType: "text/html", body: "<title>Older release</title>" }));
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${origin}principles/`, { waitUntil: "networkidle" });
+    await page.locator(".docs-version").getByRole("button").click();
+    await expect(page.getByRole("menuitem")).toHaveText(["5.1.0 · current", "5.0.0", "Changelog"]);
+    await page.getByRole("menuitem", { name: "5.0.0", exact: true }).click();
+    await expect(page).toHaveTitle("Older release");
+    await expect(page).toHaveURL(/\/theme\/v\/5\.0\.0\/$/);
   },
 );

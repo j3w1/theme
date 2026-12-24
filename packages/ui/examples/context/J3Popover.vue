@@ -60,6 +60,7 @@ function reset(): void {
   display: block;
   color: var(--color-v5-muted);
   font-size: var(--v5-type-font-caption);
+  line-height: calc(16 / 11);
   margin-top: var(--v5-size-space-12);
 }
 </style>

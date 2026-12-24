@@ -11,7 +11,7 @@ interface RegexWorkerQuery {
 
 const workerScope = globalThis as unknown as {
   onmessage: ((event: MessageEvent<RegexWorkerQuery>) => void) | null;
-  postMessage: (message: { matches: Array<[number, number]>; incomplete: boolean }) => void;
+  postMessage: (message: { matches: Array<[number, number]>; incomplete: boolean } | { started: true }) => void;
 };
 
 workerScope.onmessage = (event: MessageEvent<RegexWorkerQuery>) => {
@@ -49,3 +49,5 @@ workerScope.onmessage = (event: MessageEvent<RegexWorkerQuery>) => {
   }
   workerScope.postMessage({ matches, incomplete });
 };
+// The caller's deadline counts from here, not from the fetch and start of this file (#869).
+workerScope.postMessage({ started: true });

@@ -70,7 +70,7 @@
     "exampleTitle": "Focus or hover the control",
     "examplesTitle": "Icon button label & shortcut hint",
     "states": [
-      "Visible (#0d0707)",
+      "Visible",
       "With shortcut"
     ],
     "related": [

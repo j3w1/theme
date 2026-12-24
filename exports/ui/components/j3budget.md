@@ -67,12 +67,12 @@ Import from `@j3w1/ui`.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `label` | `string` | No | `"Monthly logistics budget"` | Visible or accessible name of the control. |
+| `label` | `string` | No | `"Budget"` | Name of the budget. Without it the card is named “Budget”. |
 | `spent` | `number` | No | `0` | Amount already used. |
-| `limit` | `number` | No | `1000` | Maximum allowed amount. |
+| `limit` | `number` | No | — | Maximum allowed amount. Without it the card shows “No budget cap set”. |
 | `currency` | `string` | No | `"USD"` | Currency code used for monetary values. |
 | `variant` | `"bar" \| "ring" \| "both"` | No | `"both"` | Choose a visual treatment. |
-| `period` | `string` | No | `"Dec 2026 · day 14 of 31"` | Reporting interval. |
+| `period` | `string` | No | — | Reporting interval. Without it the line under the name is left out. |
 | `pacePct` | `number` | No | — | Expected usage by this point in the period. |
 | `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |

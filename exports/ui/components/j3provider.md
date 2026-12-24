@@ -21,8 +21,10 @@ const selectable = computed(() => (scope.value === "chrome" ? false : scope.valu
   <J3Stack>
     <J3Segmented v-model="scope" :items="['chrome', 'content', 'IDs']" label="Selection scope" />
     <J3Provider :selectable="selectable">
-      <J3Text :text="scope === 'IDs' ? 'j3w1-ui-5.0.0.tgz' : 'Inherited child subtree · try selecting this text'" />
-      <J3Cluster><J3Money :amount="124" /><J3LoadingIndicator label="Updating" /></J3Cluster>
+      <J3Stack>
+        <J3Text :text="scope === 'IDs' ? 'j3w1-ui-5.0.0.tgz' : 'Inherited child subtree · try selecting this text'" />
+        <J3Cluster><J3Money :amount="124" /><J3LoadingIndicator label="Updating" /></J3Cluster>
+      </J3Stack>
     </J3Provider>
   </J3Stack>
 </template>
@@ -72,7 +74,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `selectable` | `boolean \| "all"` | No | Inherited (fallback `true`) | Inherit selection or choose true, false or all. |
 | `motion` | `"auto" \| "reduce"` | No | Inherited (fallback `"auto"`) | Animation preference for this scope. |
-| `locale` | `string` | No | Inherited (fallback `"en"`) | Locale for language-sensitive labels. |
+| `locale` | `string` | No | Inherited (fallback `"en"`) | Language of dates, times and sorting. Numbers read 1,234,567.89 in every locale. |
 | `timeZone` | `string` | No | — | Time zone for the times in this scope, such as Asia/Shanghai. Left unset, the reader's own zone is used. |
 | `icons` | `Readonly<Record<string, Component>>` | No | — | Icons available in this scope. |
 | `dev` | `boolean` | No | Inherited (fallback `false`) | Development messages in the console, off by default: J3Graph logs each region colour it lightens (once per colour per mount). See Getting started › Installation › Configuration. |

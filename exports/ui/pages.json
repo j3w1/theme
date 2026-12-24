@@ -976,8 +976,7 @@
         "j3splitter",
         "j3scrollarea",
         "j3stack",
-        "j3cluster",
-        "components"
+        "j3cluster"
       ],
       "change": null,
       "a11y": {
@@ -1303,7 +1302,7 @@
       "name": "J3Code",
       "group": "Developer tools > Code",
       "purpose": "Present a readable, copyable source example in the Ember palette.",
-      "usage": "Set lang on every example. Use text for prompts and output, or md for Markdown. Missing and unknown languages stay plain. Copy always includes the full source.",
+      "usage": "Group the files of an example in one block. Copying uses the active tab and leaves out line numbers.",
       "onPhones": "Lines stay whole, so swipe sideways or turn on wrapping. Copy stays available in the header.",
       "doAndDont": {
         "do": [
@@ -1746,7 +1745,7 @@
       },
       "examplesTitle": "Loading refresh (3 px solid red track) & error row",
       "states": [
-        "Selected row (checked, #0d0707 lift)",
+        "Selected row (checked, lift)",
         "Clickable hover (#0d0707 lift)"
       ],
       "related": [
@@ -1917,7 +1916,7 @@
       "name": "J3Dialog",
       "group": "Overlays > Dialogs",
       "purpose": "Pause a workflow for one decision. Keep short corrections next to the field that needs attention.",
-      "usage": "Explain the consequence clearly in the body, place the safe action first in the footer and the consequential action last, and return focus to the opener on close. A long body scrolls by itself once the dialog reaches 85% of the window height.",
+      "usage": "Name the decision in the title. Use a short verb for the primary action. A long body scrolls by itself once the dialog reaches 85% of the window height.",
       "onPhones": "Forms use the full viewport with a scrolling body and persistent action footer.",
       "doAndDont": {
         "do": [
@@ -3884,7 +3883,7 @@
       "examplesTitle": "Inline in prose",
       "states": [
         "Default",
-        "Hover (#f4eeee)",
+        "Hover",
         "Focus-visible",
         "External",
         "Disabled (38%)"
@@ -3895,8 +3894,7 @@
         "j3splitbutton",
         "j3togglebutton",
         "j3buttongroup",
-        "j3copybutton",
-        "components"
+        "j3copybutton"
       ],
       "change": null,
       "a11y": {
@@ -4234,7 +4232,7 @@
       "exampleTitle": "Replies and attachments",
       "examplesTitle": "Square bubble holding interactive actions",
       "states": [
-        "Incoming (#0d0707)",
+        "Incoming",
         "Sent and read",
         "Square (controls)"
       ],
@@ -6487,7 +6485,7 @@
       "name": "J3Status",
       "group": "Data display > Labels and status",
       "purpose": "Describe a live state with both a glyph and a word.",
-      "usage": "Change the state to compare the full mark set. Keep unknown separate from idle and absent.",
+      "usage": "Use a plain state in a sentence. Reserve the solid fill for a count or an urgent action.",
       "onPhones": "The word and glyph stay together so colour is never the only indicator.",
       "doAndDont": {
         "do": [
@@ -6588,7 +6586,7 @@
       "name": "J3Table",
       "group": "Data display > Tables",
       "purpose": "Present compact data in a stable reading order.",
-      "usage": "Give the table an accessible name and mark numeric columns. Use J3DataTable for sorting or selection.",
+      "usage": "Keep numbers flush right. Alternate the row fill for tables with six or more records.",
       "onPhones": "Choose stacked rows for short records or scroll a wide table with the first column pinned.",
       "doAndDont": {
         "do": [
@@ -7375,7 +7373,7 @@
       "exampleTitle": "Focus or hover the control",
       "examplesTitle": "Icon button label & shortcut hint",
       "states": [
-        "Visible (#0d0707)",
+        "Visible",
         "With shortcut"
       ],
       "related": [
@@ -7827,32 +7825,42 @@
       "description": "ChatGPT desktop dark theme presets, imported through Settings > Appearance or entered by hand.",
       "sections": [
         {
-          "id": "overview",
-          "title": "Overview",
-          "paragraphs": [
-            "Check long prompts, selectable replies and copy feedback. Keep the conversation background black around an embedded code example.",
-            "Review the ChatGPT theme mapping before applying it in the host app."
-          ],
-          "bullets": [
-            "Black canvas and rose text",
-            "Wine selection with a light foreground",
-            "Hack Nerd Font for code and controls"
-          ]
-        },
-        {
           "id": "install",
           "title": "Install",
           "paragraphs": [
-            "Read profile.json for the palette and font choices. Apply the supported values in ChatGPT settings.",
-            "Use Inter for messages and Hack Nerd Font for code where the app supports a custom font."
+            "Check out the release in a clone of the theme repository, then run the setup. It needs Node 24 and Git.",
+            "`node setup.mjs --ports chatgpt`",
+            "ChatGPT chooses its own fonts."
+          ],
+          "bullets": [
+            "Open Settings, Appearance, Dark theme, Import in the ChatGPT desktop app.",
+            "Paste the import string of a preset, or set its values by hand."
+          ]
+        },
+        {
+          "id": "preview",
+          "title": "Preview",
+          "paragraphs": [
+            "A sample in the theme's colours, drawn with the kit."
           ],
           "bullets": []
         },
         {
-          "id": "verification",
-          "title": "Verification",
+          "id": "what-it-themes",
+          "title": "What it themes",
           "paragraphs": [
-            "Check the file digest before applying a new profile. Keep the previous settings until the preview looks right."
+            "Check long prompts, selectable replies and copy feedback. Keep the conversation background black around an embedded code example."
+          ],
+          "bullets": [
+            "Themed: the values that Appearance settings offer.",
+            "Left to ChatGPT: text levels, borders, status and code colours, fonts and shapes."
+          ]
+        },
+        {
+          "id": "update",
+          "title": "Update",
+          "paragraphs": [
+            "Import the newer preset. The setup never changes your account or app settings."
           ],
           "bullets": []
         }
@@ -7872,32 +7880,42 @@
       "description": "Claude Code custom terminal palette for tool output and diffs.",
       "sections": [
         {
-          "id": "overview",
-          "title": "Overview",
-          "paragraphs": [
-            "Check tool status against added and removed lines. Keep warning text visible alongside the patch instead of tinting the whole panel.",
-            "Review the Claude Code theme mapping before applying it in the host app."
-          ],
-          "bullets": [
-            "Black canvas and rose text",
-            "Wine selection with a light foreground",
-            "Hack Nerd Font for code and controls"
-          ]
-        },
-        {
           "id": "install",
           "title": "Install",
           "paragraphs": [
-            "Read profile.json for the palette and font choices. Apply the supported values in Claude Code settings.",
+            "Check out the release in a clone of the theme repository, then run the setup. It needs Node 24 and Git.",
+            "`node setup.mjs --ports claude-code`",
             "Use Hack Nerd Font for the interface and Hack Nerd Font Mono for terminal cells."
+          ],
+          "bullets": [
+            "Restart a session that does not pick up the theme.",
+            "Install a terminal theme too: Claude Code takes its basic colours from the terminal."
+          ]
+        },
+        {
+          "id": "preview",
+          "title": "Preview",
+          "paragraphs": [
+            "A sample in the theme's colours, drawn with the kit."
           ],
           "bullets": []
         },
         {
-          "id": "verification",
-          "title": "Verification",
+          "id": "what-it-themes",
+          "title": "What it themes",
           "paragraphs": [
-            "Check the file digest before applying a new profile. Keep the previous settings until the preview looks right."
+            "Check tool status against added and removed lines. Keep warning text visible alongside the patch instead of tinting the whole panel."
+          ],
+          "bullets": [
+            "Themed: Claude Code's own colour roles, such as diffs and tool results.",
+            "Left to the terminal: its basic colours. There is no light mode."
+          ]
+        },
+        {
+          "id": "update",
+          "title": "Update",
+          "paragraphs": [
+            "Pull the newer release and run `node ports/claude-code/install.mjs apply`. It prints what changes, role by role."
           ],
           "bullets": []
         }
@@ -7917,32 +7935,42 @@
       "description": "Codex CLI tmTheme palette for streamed output and code blocks.",
       "sections": [
         {
-          "id": "overview",
-          "title": "Overview",
-          "paragraphs": [
-            "Check progress, inline syntax and a recorded failure in the terminal profile. Keep status words legible as output arrives.",
-            "Review the Codex theme mapping before applying it in the host app."
-          ],
-          "bullets": [
-            "Black canvas and rose text",
-            "Wine selection with a light foreground",
-            "Hack Nerd Font for code and controls"
-          ]
-        },
-        {
           "id": "install",
           "title": "Install",
           "paragraphs": [
-            "Read profile.json for the palette and font choices. Apply the supported values in Codex settings.",
+            "Check out the release in a clone of the theme repository, then run the setup. It needs Node 24 and Git.",
+            "`node setup.mjs --ports codex`",
             "Use Hack Nerd Font for the interface and Hack Nerd Font Mono for terminal cells."
+          ],
+          "bullets": [
+            "Open a new Codex session.",
+            "Install a terminal theme too: Codex takes its basic colours from the terminal."
+          ]
+        },
+        {
+          "id": "preview",
+          "title": "Preview",
+          "paragraphs": [
+            "A sample in the theme's colours, drawn with the kit."
           ],
           "bullets": []
         },
         {
-          "id": "verification",
-          "title": "Verification",
+          "id": "what-it-themes",
+          "title": "What it themes",
           "paragraphs": [
-            "Check the file digest before applying a new profile. Keep the previous settings until the preview looks right."
+            "Check progress, inline syntax and a recorded failure in the terminal profile. Keep status words legible as output arrives."
+          ],
+          "bullets": [
+            "Themed: syntax colours in code and diffs.",
+            "Left to the terminal: its basic colours and font styles."
+          ]
+        },
+        {
+          "id": "update",
+          "title": "Update",
+          "paragraphs": [
+            "Pull the newer release and run `node ports/codex/install.mjs apply`. It prints what changes, value by value."
           ],
           "bullets": []
         }
@@ -7962,32 +7990,42 @@
       "description": "Ghostty terminal palette, cursor and selection colours.",
       "sections": [
         {
-          "id": "overview",
-          "title": "Overview",
-          "paragraphs": [
-            "Use the terminal colour mapping for a test profile. Check the prompt, selected command and failure line together.",
-            "Review the Ghostty theme mapping before applying it in the host app."
-          ],
-          "bullets": [
-            "Black canvas and rose text",
-            "Wine selection with a light foreground",
-            "Hack Nerd Font for code and controls"
-          ]
-        },
-        {
           "id": "install",
           "title": "Install",
           "paragraphs": [
-            "Read profile.json for the palette and font choices. Apply the supported values in Ghostty settings.",
+            "Check out the release in a clone of the theme repository, then run the setup. It needs Node 24 and Git.",
+            "`node setup.mjs --ports ghostty`",
             "Use Hack Nerd Font for the interface and Hack Nerd Font Mono for terminal cells."
+          ],
+          "bullets": [
+            "Add `theme = j3w1` to your Ghostty configuration.",
+            "Reload the configuration."
+          ]
+        },
+        {
+          "id": "preview",
+          "title": "Preview",
+          "paragraphs": [
+            "A sample in the theme's colours, drawn with the kit."
           ],
           "bullets": []
         },
         {
-          "id": "verification",
-          "title": "Verification",
+          "id": "what-it-themes",
+          "title": "What it themes",
           "paragraphs": [
-            "Check the file digest before applying a new profile. Keep the previous settings until the preview looks right."
+            "Use the terminal colour mapping for a test profile. Check the prompt, selected command and failure line together."
+          ],
+          "bullets": [
+            "Themed: terminal colours, selection and pane divider.",
+            "Left to Ghostty: the font. There is no light mode."
+          ]
+        },
+        {
+          "id": "update",
+          "title": "Update",
+          "paragraphs": [
+            "Check out the newer release and run the setup again. It keeps a backup of the file it replaces."
           ],
           "bullets": []
         }
@@ -8007,32 +8045,43 @@
       "description": "Obsidian theme stylesheet for notes, reading mode and fenced code.",
       "sections": [
         {
-          "id": "overview",
-          "title": "Overview",
-          "paragraphs": [
-            "Compare heading weight with body text in reading mode. A code fence should retain the same palette as an editor excerpt.",
-            "Review the Obsidian theme mapping before applying it in the host app."
-          ],
-          "bullets": [
-            "Black canvas and rose text",
-            "Wine selection with a light foreground",
-            "Hack Nerd Font for code and controls"
-          ]
-        },
-        {
           "id": "install",
           "title": "Install",
           "paragraphs": [
-            "Read profile.json for the palette and font choices. Apply the supported values in Obsidian settings.",
+            "Check out the release in a clone of the theme repository, then run the setup. It needs Node 24 and Git.",
+            "`node setup.mjs --ports obsidian --vault 'C:\\Users\\you\\Documents\\MyVault'`",
             "Use Hack Nerd Font for the interface and Hack Nerd Font Mono for terminal cells."
+          ],
+          "bullets": [
+            "Close Obsidian before you start. This setup is for Windows.",
+            "On another system, copy `manifest.json` and `theme.css` into `.obsidian/themes/j3w1/` in your vault.",
+            "Choose the Dark base scheme, then select j3w1 under Settings, Appearance, Themes."
+          ]
+        },
+        {
+          "id": "preview",
+          "title": "Preview",
+          "paragraphs": [
+            "A sample in the theme's colours, drawn with the kit."
           ],
           "bullets": []
         },
         {
-          "id": "verification",
-          "title": "Verification",
+          "id": "what-it-themes",
+          "title": "What it themes",
           "paragraphs": [
-            "Check the file digest before applying a new profile. Keep the previous settings until the preview looks right."
+            "Compare heading weight with body text in reading mode. A code fence should retain the same palette as an editor excerpt."
+          ],
+          "bullets": [
+            "Themed: interface, Markdown and commands.",
+            "Left to Obsidian: how it behaves. There is no light mode."
+          ]
+        },
+        {
+          "id": "update",
+          "title": "Update",
+          "paragraphs": [
+            "Close Obsidian, save both installed files together, then run the setup again. Never mix files of two versions."
           ],
           "bullets": []
         }
@@ -8052,32 +8101,42 @@
       "description": "Orca app, editor and terminal theme from the canonical palette.",
       "sections": [
         {
-          "id": "overview",
-          "title": "Overview",
-          "paragraphs": [
-            "Check that the current tab remains clear next to the queue counts. Use the same syntax roles inside the source panel.",
-            "Review the Orca theme mapping before applying it in the host app."
-          ],
-          "bullets": [
-            "Black canvas and rose text",
-            "Wine selection with a light foreground",
-            "Hack Nerd Font for code and controls"
-          ]
-        },
-        {
           "id": "install",
           "title": "Install",
           "paragraphs": [
-            "Read profile.json for the palette and font choices. Apply the supported values in Orca settings.",
+            "Check out the release in a clone of the theme repository, then run the setup. It needs Node 24 and Git.",
+            "`node setup.mjs --ports orca`",
             "Use Hack Nerd Font for the interface and Hack Nerd Font Mono for terminal cells."
+          ],
+          "bullets": [
+            "Select j3w1 for the app, the editor and the terminal under Appearance.",
+            "Remove terminal settings that would override it."
+          ]
+        },
+        {
+          "id": "preview",
+          "title": "Preview",
+          "paragraphs": [
+            "A sample in the theme's colours, drawn with the kit."
           ],
           "bullets": []
         },
         {
-          "id": "verification",
-          "title": "Verification",
+          "id": "what-it-themes",
+          "title": "What it themes",
           "paragraphs": [
-            "Check the file digest before applying a new profile. Keep the previous settings until the preview looks right."
+            "Check that the current tab remains clear next to the queue counts. Use the same syntax roles inside the source panel."
+          ],
+          "bullets": [
+            "Themed: app, code editor, shell prompt, terminal colours, selection, font and pane divider.",
+            "Left to Orca: terminal line height. There is no light mode."
+          ]
+        },
+        {
+          "id": "update",
+          "title": "Update",
+          "paragraphs": [
+            "Check out the newer release and run the setup again. Your Appearance choice stays an Orca setting."
           ],
           "bullets": []
         }
@@ -8097,32 +8156,42 @@
       "description": "Telegram Android and Desktop themes built from the canonical palette.",
       "sections": [
         {
-          "id": "overview",
-          "title": "Overview",
-          "paragraphs": [
-            "Check the dark-red outgoing bubble against the raised incoming bubble. Keep delivery marks distinguishable and review the export before publishing it.",
-            "Review the Telegram theme mapping before applying it in the host app."
-          ],
-          "bullets": [
-            "Black canvas and rose text",
-            "Wine selection with a light foreground",
-            "Hack Nerd Font for code and controls"
-          ]
-        },
-        {
           "id": "install",
           "title": "Install",
           "paragraphs": [
-            "Read profile.json for the palette and font choices. Apply the supported values in Telegram settings.",
+            "Check out the release in a clone of the theme repository, then run the setup. It needs Node 24 and Git.",
+            "`node setup.mjs --ports telegram`",
             "Use Inter for messages and Hack Nerd Font for code where the app supports a custom font."
+          ],
+          "bullets": [
+            "On Android, open `j3w1.attheme` in Telegram and tap Apply.",
+            "On a computer, open `j3w1.tdesktop-theme` with Telegram Desktop, then choose Apply this theme and Keep changes."
+          ]
+        },
+        {
+          "id": "preview",
+          "title": "Preview",
+          "paragraphs": [
+            "A sample in the theme's colours, drawn with the kit."
           ],
           "bullets": []
         },
         {
-          "id": "verification",
-          "title": "Verification",
+          "id": "what-it-themes",
+          "title": "What it themes",
           "paragraphs": [
-            "Check the file digest before applying a new profile. Keep the previous settings until the preview looks right."
+            "Check the dark-red outgoing bubble against the raised incoming bubble. Keep delivery marks distinguishable and review the export before publishing it."
+          ],
+          "bullets": [
+            "Themed: interface, messages, controls and wallpaper.",
+            "Left to Telegram: fonts, motion and the shape of its controls."
+          ]
+        },
+        {
+          "id": "update",
+          "title": "Update",
+          "paragraphs": [
+            "A theme installed from a file never updates by itself. Open the newer file and apply it again."
           ],
           "bullets": []
         }
@@ -8139,32 +8208,73 @@
     {
       "id": "app-themes",
       "title": "App themes",
-      "description": "Nine permanent app themes generated from the same canonical design tokens.",
+      "description": "Preview nine app profiles built from the same palette and font roles.",
       "sections": [
         {
-          "id": "overview",
-          "title": "Overview",
+          "id": "all-apps",
+          "title": "Nine apps, one palette",
           "paragraphs": [
-            "Preview nine app profiles built from the same palette and font roles.",
             "Each profile maps the theme tokens to an app. Use Hack for the interface and Inter for messages where the app supports custom fonts."
           ],
-          "bullets": [
-            "Windows",
-            "Telegram",
-            "Obsidian",
-            "Ghostty",
-            "Claude Code",
-            "ChatGPT"
+          "bullets": [],
+          "tables": [
+            {
+              "label": "App themes",
+              "columns": [
+                "App",
+                "What it is"
+              ],
+              "rows": [
+                [
+                  "Windows",
+                  "Windows desktop and terminal"
+                ],
+                [
+                  "Telegram",
+                  "Themes for Android and Desktop"
+                ],
+                [
+                  "Orca",
+                  "App, editor and terminal theme"
+                ],
+                [
+                  "Obsidian",
+                  "Theme for notes and commands"
+                ],
+                [
+                  "Ghostty",
+                  "Terminal colours"
+                ],
+                [
+                  "Warp",
+                  "Terminal theme file"
+                ],
+                [
+                  "Claude Code",
+                  "Command line theme"
+                ],
+                [
+                  "Codex",
+                  "Syntax theme for code and diffs"
+                ],
+                [
+                  "ChatGPT",
+                  "Presets for the desktop app"
+                ]
+              ]
+            }
           ]
         },
         {
-          "id": "supported-apps",
-          "title": "Supported apps",
-          "paragraphs": [],
+          "id": "install-any",
+          "title": "Use an app profile",
+          "paragraphs": [
+            "The setup takes several names at once, separated by commas."
+          ],
           "bullets": [
-            "Open the app’s profile.json in its ports folder.",
-            "Check it against SHA256SUMS.",
-            "Apply the supported values through the app’s theme settings."
+            "Check out the release in a clone of the theme repository, with Node 24 and Git installed.",
+            "Run `node setup.mjs --ports <app>`, or `node setup.mjs` to pick from a list.",
+            "Follow the last step on the app's page: most apps need you to select the theme."
           ]
         }
       ],
@@ -8179,32 +8289,41 @@
       "description": "Warp terminal theme YAML (also compatible with Orca Import from YAML).",
       "sections": [
         {
-          "id": "overview",
-          "title": "Overview",
-          "paragraphs": [
-            "Use the generated theme mapping in a test profile. Keep the active command visually separate from its recorded output.",
-            "Review the Warp theme mapping before applying it in the host app."
-          ],
-          "bullets": [
-            "Black canvas and rose text",
-            "Wine selection with a light foreground",
-            "Hack Nerd Font for code and controls"
-          ]
-        },
-        {
           "id": "install",
           "title": "Install",
           "paragraphs": [
-            "Read profile.json for the palette and font choices. Apply the supported values in Warp settings.",
+            "Check out the release in a clone of the theme repository, then run the setup. It needs Node 24 and Git.",
+            "`node setup.mjs --ports warp`",
             "Use Hack Nerd Font for the interface and Hack Nerd Font Mono for terminal cells."
+          ],
+          "bullets": [
+            "Select j3w1 under Appearance in Warp."
+          ]
+        },
+        {
+          "id": "preview",
+          "title": "Preview",
+          "paragraphs": [
+            "A sample in the theme's colours, drawn with the kit."
           ],
           "bullets": []
         },
         {
-          "id": "verification",
-          "title": "Verification",
+          "id": "what-it-themes",
+          "title": "What it themes",
           "paragraphs": [
-            "Check the file digest before applying a new profile. Keep the previous settings until the preview looks right."
+            "Use the generated theme mapping in a test profile. Keep the active command visually separate from its recorded output."
+          ],
+          "bullets": [
+            "Themed: terminal colours.",
+            "Left to Warp: font, selection and pane divider. There is no light mode."
+          ]
+        },
+        {
+          "id": "update",
+          "title": "Update",
+          "paragraphs": [
+            "Check out the newer release and run the setup again. It keeps a backup of the file it replaces."
           ],
           "bullets": []
         }
@@ -8224,32 +8343,43 @@
       "description": "Windows 11 native, Windhawk and Windows Terminal colour scheme.",
       "sections": [
         {
-          "id": "overview",
-          "title": "Overview",
-          "paragraphs": [
-            "Check the cursor and selected text on black. Compare the indicator with the expanded scrollbar on a long log.",
-            "Review the Windows theme mapping before applying it in the host app."
-          ],
-          "bullets": [
-            "Black canvas and rose text",
-            "Wine selection with a light foreground",
-            "Hack Nerd Font for code and controls"
-          ]
-        },
-        {
           "id": "install",
           "title": "Install",
           "paragraphs": [
-            "Read profile.json for the palette and font choices. Apply the supported values in Windows settings.",
+            "Check out the release in a clone of the theme repository, then run the setup. It needs Node 24 and Git.",
+            "`node setup.mjs --ports windows`",
             "Use Hack Nerd Font for the interface and Hack Nerd Font Mono for terminal cells."
+          ],
+          "bullets": [
+            "Save your work and close app settings windows first.",
+            "Reopen the affected apps when the setup has finished, then look at each one."
+          ]
+        },
+        {
+          "id": "preview",
+          "title": "Preview",
+          "paragraphs": [
+            "A sample in the theme's colours, drawn with the kit."
           ],
           "bullets": []
         },
         {
-          "id": "verification",
-          "title": "Verification",
+          "id": "what-it-themes",
+          "title": "What it themes",
           "paragraphs": [
-            "Check the file digest before applying a new profile. Keep the previous settings until the preview looks right."
+            "Check the cursor and selected text on black. Compare the indicator with the expanded scrollbar on a long log."
+          ],
+          "bullets": [
+            "Themed: desktop, taskbar and Start menu, terminal and PowerToys.",
+            "Left to Windows: how each app behaves.",
+            "Full styling needs a supported Windows build. Add `--windows-mode Native` for the reduced one."
+          ]
+        },
+        {
+          "id": "update",
+          "title": "Update",
+          "paragraphs": [
+            "Run the setup again from the newer release. Repeating the same version is safe."
           ],
           "bullets": []
         }
@@ -8266,24 +8396,77 @@
     {
       "id": "build-docs",
       "title": "Build a docs site",
-      "description": "Build documentation with @j3w1/ui/docs templates for Getting started, Guides, Reference and Changelog.",
+      "description": "Start with four reusable documentation templates for a fictional shipping app.",
       "sections": [
         {
-          "id": "templates",
-          "title": "Templates",
+          "id": "setup",
+          "title": "Set up Portlight docs",
           "paragraphs": [
-            "Choose a template for the reader’s task.",
-            "Start with four reusable documentation templates for a fictional shipping app.",
             "Use the optional docs entry for the site shell. Keep application controls in the core entry. VitePress is an optional peer for the site.",
             "Write the task first. Show one result per step. Capture the same invented record on desktop and phone, keep the controls visible and give the image a useful text alternative."
           ],
           "bullets": []
         },
         {
-          "id": "setup",
-          "title": "VitePress setup",
+          "id": "getting-started",
+          "title": "Getting started",
           "paragraphs": [
+            "**Create a shipment**",
             "Choose New shipment, enter a reference and save the draft. The new row appears in your queue."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "guides",
+          "title": "Guides",
+          "paragraphs": [
+            "**Track a delay**",
+            "Open the itinerary, compare the latest arrival estimate with the plan, then notify the receiving team."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "reference",
+          "title": "Reference",
+          "paragraphs": [
+            "**Shipment options**",
+            "Use the shipment reference to retrieve the latest stops."
+          ],
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Shipment options",
+              "columns": [
+                "Name",
+                "Type and default",
+                "Description"
+              ],
+              "rows": [
+                [
+                  "reference",
+                  "string",
+                  "Public shipment reference."
+                ],
+                [
+                  "includeStops",
+                  "boolean · true",
+                  "Include scheduled stops."
+                ],
+                [
+                  "@refresh",
+                  "event",
+                  "Request the latest estimate."
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "changelog",
+          "title": "Changelog",
+          "paragraphs": [
+            "**Portlight 2.3**",
+            "The itinerary now shows expected arrival beside the original plan. Saved filters carry forward automatically."
           ],
           "bullets": []
         }
@@ -8300,16 +8483,60 @@
     {
       "id": "changelog",
       "title": "Changelog",
-      "description": "Release notes for @j3w1/ui, design tokens and app themes.",
+      "description": "Version 5.0.0 includes 153 Vue components and nine app themes.",
       "sections": [
         {
-          "id": "releases",
-          "title": "Releases",
-          "paragraphs": [
-            "The package provides Vue 3.5 components, shared styles and theme tokens.",
-            "Version 5.0.0 includes 153 Vue components and nine app themes."
-          ],
-          "bullets": []
+          "id": "v5-0-0",
+          "title": "5.0.0 · Vue components",
+          "paragraphs": [],
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Version 5.0",
+              "columns": [
+                "Area",
+                "Version 5.0"
+              ],
+              "rows": [
+                [
+                  "Package",
+                  "Use @j3w1/ui with Vue 3.5."
+                ],
+                [
+                  "Tokens",
+                  "Use --color-v5-* for colours and --v5-* for sizes, type and motion. The older names are removed, except --font-weight-* and --radius-none."
+                ],
+                [
+                  "Density",
+                  "One compact scale with 24 px controls and 12 px labels."
+                ],
+                [
+                  "Controls",
+                  "Use the same fields and dropdowns in examples, applications and docs."
+                ],
+                [
+                  "Messaging",
+                  "Split conversation grouping, individual bubbles and composing into three components."
+                ],
+                [
+                  "Tools",
+                  "Share one Ember palette across code, diffs and logs."
+                ],
+                [
+                  "Status",
+                  "Use offline for a person’s quiet ring. A down connection or an absent machine labelled offline shows a danger cross."
+                ],
+                [
+                  "Search",
+                  "Use J3Match to show matches in custom rows."
+                ],
+                [
+                  "Navigation",
+                  "Retain existing subject anchors and add direct component and gallery links."
+                ]
+              ]
+            }
+          ]
         }
       ],
       "related": [
@@ -8347,26 +8574,55 @@
     {
       "id": "checklist",
       "title": "Checklist",
-      "description": "Accessibility checklist for keyboard navigation, narrow viewports and reduced motion.",
+      "description": "Walk through a real task with a keyboard, a narrow viewport and reduced motion.",
       "sections": [
         {
-          "id": "keyboard",
-          "title": "Keyboard",
+          "id": "gates",
+          "title": "Per-component gates",
           "paragraphs": [
             "Tab and Shift + Tab must preserve a visible focus path. Escape returns to the opener. Confirm every error has a correction and that changing a state never moves a neighbouring control.",
-            "Walk through a real task with a keyboard, a narrow viewport and reduced motion.",
-            "Reach the first action by Tab and close overlays with Escape.",
-            "Check for one red indicator. The field must keep its original dimensions."
+            "These checks are local to this page. Mark each one after you try it on your own screen."
           ],
-          "bullets": []
-        },
-        {
-          "id": "visual-and-motion",
-          "title": "Visual and motion",
-          "paragraphs": [
-            "Accessibility checklist for keyboard navigation, narrow viewports and reduced motion."
-          ],
-          "bullets": []
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Checks",
+              "columns": [
+                "Check",
+                "How to test it"
+              ],
+              "rows": [
+                [
+                  "Keyboard",
+                  "Reach the first action by Tab and close overlays with Escape."
+                ],
+                [
+                  "Focus",
+                  "Check for one red indicator. The field must keep its original dimensions."
+                ],
+                [
+                  "Contrast",
+                  "Body text needs at least 7 to 1 contrast. Check captions and syntax at 4.5 to 1."
+                ],
+                [
+                  "Touch",
+                  "Verify each control answers across at least 24 × 24 px."
+                ],
+                [
+                  "Motion",
+                  "Use reduced motion and confirm every final state remains visible."
+                ],
+                [
+                  "Selection",
+                  "Select a sentence, a message and some code. Check the wine fill."
+                ],
+                [
+                  "Errors",
+                  "Describe the correction and keep the entered value."
+                ]
+              ]
+            }
+          ]
         }
       ],
       "related": [
@@ -8381,15 +8637,162 @@
     {
       "id": "colour",
       "title": "Colour",
-      "description": "Semantic colour roles across canvas, surfaces, text, borders and status.",
+      "description": "Choose a role to keep text readable across the wine surfaces.",
       "sections": [
+        {
+          "id": "ramps",
+          "title": "Tone ramps",
+          "paragraphs": [],
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Tone ramps",
+              "columns": [
+                "Ramp",
+                "Use"
+              ],
+              "rows": [
+                [
+                  "wine",
+                  "Depth"
+                ],
+                [
+                  "rose",
+                  "Reading"
+                ],
+                [
+                  "red",
+                  "Actions"
+                ],
+                [
+                  "green",
+                  "Success"
+                ],
+                [
+                  "gold",
+                  "Warning"
+                ],
+                [
+                  "violet",
+                  "Agents"
+                ],
+                [
+                  "sky",
+                  "Information"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "surfaces",
+          "title": "Surfaces",
+          "paragraphs": [],
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Surfaces",
+              "columns": [
+                "Surface",
+                "Token"
+              ],
+              "rows": [
+                [
+                  "Canvas",
+                  "canvas"
+                ],
+                [
+                  "Raised",
+                  "raised"
+                ],
+                [
+                  "Hover",
+                  "hover"
+                ],
+                [
+                  "Selected",
+                  "selected"
+                ],
+                [
+                  "Own message",
+                  "message-own"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "contrast",
+          "title": "Text contrast",
+          "paragraphs": [
+            "Keep body text at 7∶1 or higher. All other text needs at least 4.5∶1."
+          ],
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Text contrast",
+              "columns": [
+                "Role",
+                "Token"
+              ],
+              "rows": [
+                [
+                  "Headings",
+                  "heading"
+                ],
+                [
+                  "Body",
+                  "text"
+                ],
+                [
+                  "Secondary",
+                  "muted"
+                ],
+                [
+                  "Captions",
+                  "subtle"
+                ],
+                [
+                  "Hints",
+                  "hint"
+                ],
+                [
+                  "Links",
+                  "link"
+                ],
+                [
+                  "Errors",
+                  "danger"
+                ],
+                [
+                  "Inline code",
+                  "bright"
+                ],
+                [
+                  "Success",
+                  "green"
+                ],
+                [
+                  "Warnings",
+                  "gold"
+                ],
+                [
+                  "Agents",
+                  "violet"
+                ],
+                [
+                  "Notes",
+                  "sky"
+                ]
+              ]
+            }
+          ]
+        },
         {
           "id": "canvas-and-text",
           "title": "Canvas and text",
           "paragraphs": [
-            "Use the accent for the current action, the quieter red for dividers and semantic tones for outcomes. Pair status colours with words. Only the sample printed barcode has a proposed white margin.",
-            "Choose a role to keep text readable across the wine surfaces.",
-            "Set body text in rose on black. Use bold rose for emphasis in a sentence and near-white for headings."
+            "Set body text in rose on black. Use **bold rose** for emphasis in a sentence and near-white for headings."
           ],
           "bullets": []
         },
@@ -8402,16 +8805,86 @@
           "bullets": []
         },
         {
-          "id": "status-colours",
+          "id": "lines",
+          "title": "Lines",
+          "paragraphs": [
+            "Let space separate fields. Mark a section with a short fade and a table header with a solid line across its columns."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "statuses",
           "title": "Status colours",
           "paragraphs": [],
-          "bullets": [
-            "status-info · #8ac4ff",
-            "status-warn · #e5c07b",
-            "status-ok · #6fd698",
-            "status-danger · #ffacac",
-            "status-quiet · #d8bbbe",
-            "status-violet · #e2afff"
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Status colours",
+              "columns": [
+                "State",
+                "Token"
+              ],
+              "rows": [
+                [
+                  "ok",
+                  "status-ok"
+                ],
+                [
+                  "working",
+                  "status-info"
+                ],
+                [
+                  "waiting",
+                  "status-warn"
+                ],
+                [
+                  "failed",
+                  "status-danger"
+                ],
+                [
+                  "idle",
+                  "status-quiet"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "meaning",
+          "title": "Colour in use",
+          "paragraphs": [],
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Colour in use",
+              "columns": [
+                "Kind",
+                "Title",
+                "Example"
+              ],
+              "rows": [
+                [
+                  "note",
+                  "Note",
+                  "Times use the local clock."
+                ],
+                [
+                  "tip",
+                  "Tip",
+                  "Pin a frequent destination."
+                ],
+                [
+                  "warning",
+                  "Warning",
+                  "Two labels need review."
+                ],
+                [
+                  "danger",
+                  "Error",
+                  "The address is missing."
+                ]
+              ]
+            }
           ]
         }
       ],
@@ -8427,7 +8900,7 @@
     {
       "id": "components",
       "title": "Components",
-      "description": "Vue 3.5 components grouped by job and domain kit.",
+      "description": "153 Vue components in nine general groups and five kits. Pick a card to open its page; every page has the same seven sections.",
       "sections": [
         {
           "id": "overview",
@@ -8443,18 +8916,7 @@
           "paragraphs": [
             "10 components across Page, Arrange, Surface."
           ],
-          "bullets": [
-            "J3Card: Separate a small, self-contained summary from its surroundings.",
-            "J3Cluster: Group short labels or actions in a row that can wrap.",
-            "J3Grid: Lay out equally important summaries in columns.",
-            "J3Page: Frame a complete view with a single primary title.",
-            "J3PageHeader: Align a title, count and action without adding a panel.",
-            "J3Panel: Keep a scannable group of records and its actions together.",
-            "J3Provider: Set shared defaults for a subtree without changing every child.",
-            "J3ScrollArea: Bound a scrolling region and keep the same scrollbar as the page.",
-            "J3Splitter: Let the reader resize a list beside its detail view.",
-            "J3Stack: Space a vertical sequence of controls or messages."
-          ]
+          "bullets": []
         },
         {
           "id": "cat-text-and-content",
@@ -8462,15 +8924,7 @@
           "paragraphs": [
             "7 components across Text, Icons and marks."
           ],
-          "bullets": [
-            "J3Icon: Use a familiar symbol at a consistent optical size.",
-            "J3Kbd: Show a single physical key inside a shortcut.",
-            "J3Match: Highlight search words inside a result while keeping its original spelling.",
-            "J3PlatformMark: Identify the source platform while keeping its approved brand colour.",
-            "J3Prose: Render reading text in the j3w1 document style: guides, notes, changelogs and Markdown.",
-            "J3RelativeTime: Show an elapsed interval while keeping the original instant available.",
-            "J3Text: Give a short line the right typography and semantic weight."
-          ]
+          "bullets": []
         },
         {
           "id": "cat-actions",
@@ -8478,15 +8932,7 @@
           "paragraphs": [
             "7 components across Buttons, Links."
           ],
-          "bullets": [
-            "J3Button: Use a button to change something on this page. Use a link to take the reader somewhere else.",
-            "J3ButtonGroup: Keep related actions together while each retains its own focus stop.",
-            "J3CopyButton: Copy a value with one action.",
-            "J3IconButton: Put a frequent action in a tight toolbar when the symbol is familiar.",
-            "J3Link: Take the reader to a destination with a descriptive label.",
-            "J3SplitButton: Keep a common command one click away and place its alternatives in a menu.",
-            "J3ToggleButton: Latch a two-state action such as checking an order."
-          ]
+          "bullets": []
         },
         {
           "id": "cat-forms",
@@ -8494,29 +8940,7 @@
           "paragraphs": [
             "21 components across Text entry, Choices, Pickers and ranges, Form structure."
           ],
-          "bullets": [
-            "J3Checkbox: Record one independent choice, or indicate a partial group selection.",
-            "J3ColorField: Choose a swatch, type a hex colour or use the colour picker.",
-            "J3DatePicker: Choose a day or type a date within a permitted window.",
-            "J3Field: Attach a visible label and help text to a custom control.",
-            "J3Fieldset: Group related inputs under one shared legend.",
-            "J3FileInput: Choose, drop or paste local files and reject unsupported types before transfer.",
-            "J3InlineEdit: Edit a single value in place while preserving its origin.",
-            "J3Multiselect: Pick several keys while the list remains open.",
-            "J3NumberField: Choose a number field for an exact count with useful limits. Keep invalid input visible so the reader can correct it.",
-            "J3RadioGroup: Show all mutually exclusive choices together.",
-            "J3Range: Choose an approximate value with one handle.",
-            "J3RangeSlider: Set both ends of an interval without letting the handles cross.",
-            "J3SearchField: Filter content as the query changes and keep a clear action nearby.",
-            "J3Segmented: Switch between a small set of mutually exclusive views.",
-            "J3Select: Choose one option from a named list.",
-            "J3Switch: Apply a binary setting as soon as it changes.",
-            "J3TagInput: Collect a short list of unique labels in one input.",
-            "J3Textarea: Collect a multi-line note with a bounded reading area.",
-            "J3TextField: Use a text field for a single line. Keep leading zeros in identifiers and use a number field for quantities.",
-            "J3TimePicker: Choose a 24-hour time, duration, or quiet-hours range with day chips.",
-            "J3Wizard: Break a sequential task into a small number of named steps."
-          ]
+          "bullets": []
         },
         {
           "id": "cat-navigation",
@@ -8524,20 +8948,7 @@
           "paragraphs": [
             "12 components across App shell, In the page, Commands."
           ],
-          "bullets": [
-            "J3AppBar: Keep identity, workspace context and global actions in one header.",
-            "J3Breadcrumbs: Show the path to the current page and let people return to a parent.",
-            "J3CommandPalette: Search a command list from a single keyboard entry point.",
-            "J3Disclosure: Reveal secondary details in a full-width row or a compact summary line.",
-            "J3Menu: Offer commands from a trigger that has a clear action name.",
-            "J3Pagination: Move through numbered pages or append the next set of rows.",
-            "J3SidebarNav: Navigate a set of destinations with one current item.",
-            "J3SkipLink: Let keyboard users bypass repeated navigation.",
-            "J3Tabs: Switch between sibling views and keep live counts visible.",
-            "J3Toolbar: Collect related tools in one keyboard group.",
-            "J3Tree: Navigate nested folders and select a file.",
-            "J3WorkspaceSwitcher: Change the active workspace without mixing its commands into the page tabs."
-          ]
+          "bullets": []
         },
         {
           "id": "cat-data-display",
@@ -8545,24 +8956,7 @@
           "paragraphs": [
             "16 components across Labels and status, Values, Lists, Tables."
           ],
-          "bullets": [
-            "J3ActivityRow: Explain what changed, when it happened and how to recover.",
-            "J3Avatar: Identify a person or conversation in a small round slot.",
-            "J3Badge: Emphasise a short count or state in a header.",
-            "J3Board: Move tasks across work stages with a limit on each queue.",
-            "J3Chip: Keep a version, identifier or removable label compact.",
-            "J3DataTable: Sort, filter and select multiple records before applying an action.",
-            "J3DescriptionList: Pair stable labels with facts about one record.",
-            "J3FilterBar: Combine a query with a quick filter without losing either.",
-            "J3List: Render a short collection with one empty state.",
-            "J3ListRow: Align a record name with metadata and a trailing value.",
-            "J3Stat: Give one high-priority number a label and a short qualifier.",
-            "J3StatList: Show a vertical list of key-value figures with inset dividers between groups only.",
-            "J3Status: Describe a live state with both a glyph and a word.",
-            "J3Table: Present compact data in a stable reading order.",
-            "J3Timeline: Show a sequence of decisions or a day of scheduled work.",
-            "J3VirtualList: Render only the visible slice of a large fixed-height list."
-          ]
+          "bullets": []
         },
         {
           "id": "cat-charts",
@@ -8570,20 +8964,7 @@
           "paragraphs": [
             "12 components across Trends, Comparisons, Flows and pipelines, Schedules, Status."
           ],
-          "bullets": [
-            "J3Chart: Compare quantities, track trends and explain changes in a total.",
-            "J3Funnel: Follow a cohort through successive order stages.",
-            "J3Gantt: Compare production, loading and shipping windows.",
-            "J3Gauge: Compare current usage against a cap or expected pace with a near-white limit marker.",
-            "J3Graph: Inspect relationships between labelled nodes and directed links.",
-            "J3Heatmap: Compare activity by hour and weekday.",
-            "J3Latency: Combine a current response time with recent samples.",
-            "J3MilestoneTrack: Trace a shipment from supplier pickup to delivery.",
-            "J3NodeChip: Identify one role, its model and its current state.",
-            "J3Sparkline: Add a short trend beside a summary.",
-            "J3StackBar: Compare parts against one known total in a narrow space.",
-            "J3UptimeBar: Scan recent service checks for interruptions."
-          ]
+          "bullets": []
         },
         {
           "id": "cat-feedback",
@@ -8591,18 +8972,7 @@
           "paragraphs": [
             "10 components across Messages, Progress, States."
           ],
-          "bullets": [
-            "J3Alert: Explain a local problem or success beside the affected task.",
-            "J3Banner: Keep a workspace-wide condition visible above affected controls.",
-            "J3EmptyState: Explain what belongs in a collection that has no records.",
-            "J3ErrorState: Keep a failure, its cause and the next action in one compact block.",
-            "J3LoadingIndicator: Explain a short wait when a percentage would be misleading.",
-            "J3Progress: Show a measured fraction or an indeterminate wait in a thin track.",
-            "J3RouteProgress: Signal that a page transition is pending with a solid line at the top.",
-            "J3Skeleton: Reserve space for content while its first data arrives.",
-            "J3Toast: Acknowledge a completed action without moving keyboard focus.",
-            "J3WaitState: Describe an external dependency that prevents the next step."
-          ]
+          "bullets": []
         },
         {
           "id": "cat-overlays",
@@ -8610,15 +8980,7 @@
           "paragraphs": [
             "7 components across Dialogs, Floating."
           ],
-          "bullets": [
-            "J3ConfirmDialog: Ask for confirmation before discarding work.",
-            "J3Dialog: Pause a workflow for one decision. Keep short corrections next to the field that needs attention.",
-            "J3Drawer: Inspect one record without leaving the list.",
-            "J3HoverCard: Show a token, component or icon card when the reader pauses on its name.",
-            "J3Popover: Reveal short contextual details beside a trigger.",
-            "J3ShortcutsDialog: List keyboard bindings in a single discoverable surface.",
-            "J3Tooltip: Provide an extra hint for a control whose name already makes sense."
-          ]
+          "bullets": []
         },
         {
           "id": "cat-finance",
@@ -8626,25 +8988,7 @@
           "paragraphs": [
             "17 components across Amounts, Markets, Ledger, Planning."
           ],
-          "bullets": [
-            "J3AllocationSplit: Break one total amount into proportional segments paired with a right-aligned tabular breakdown list.",
-            "J3AmountField: Enter an amount, choose a currency or pick a preset.",
-            "J3AssetRow: Display one account or instrument with a circular coin or initials, mini sparkline and value over change.",
-            "J3BalanceHero: Lead a treasury screen with the primary balance, an approximate conversion, today’s change and a session privacy eye.",
-            "J3Budget: Track spending against a limit as a progress bar and ring with On track, Near limit and Over budget states.",
-            "J3CashFlow: Compare incoming and outgoing totals per period using green and red bars on quiet dark tracks.",
-            "J3CurrencyCoin: Mark a currency in a circular badge, or overlap two coins for an FX pair.",
-            "J3FxConverter: Convert between two currencies with a swap action, live rate freshness and desk fee breakdown.",
-            "J3FxRate: Quote a currency pair with bid/ask spread, change pill, sparkline, 600 ms flash and stale freshness warning.",
-            "J3Ledger: Group financial movements by day with sticky day totals, circular kind icons, evidence links and J3Status pills.",
-            "J3Money: Show a balance or movement in four sizes with tabular digits and smaller decimals.",
-            "J3PnLCalendar: Map daily profit and loss across a month with green gain cells, red loss cells and neutral flat days.",
-            "J3PriceChart: Track portfolio values or inspect exchange rates with open, high, low and close candles.",
-            "J3QuickActions: Place three or four circular finance actions with short labels under them, pinned to the bottom on phones.",
-            "J3Reconcile: Compare an outgoing wire and counterpart receipt side by side with a link line and explicit status glyph.",
-            "J3TimeRange: Switch a chart or ledger window across standard finance periods in one compact segmented row.",
-            "J3Watchlist: Filter tracked instruments across Watchlist, Gainers, Losers and All tabs beneath three market summary tiles."
-          ]
+          "bullets": []
         },
         {
           "id": "cat-documents-and-media",
@@ -8652,19 +8996,7 @@
           "paragraphs": [
             "11 components across Files, Viewers, Media."
           ],
-          "bullets": [
-            "J3BarcodeLabel: Print a product barcode or carton mark with the carton label layout.",
-            "J3DocumentCard: Represent one financial or trade document with a redaction-safe thumbnail, type badge, parties, masked account, J3Money and J3Status.",
-            "J3DocumentGallery: Browse, filter and multi-select hundreds of documents in grid or list view using virtual scrolling and lazy thumbnails.",
-            "J3DocumentViewer: Read multi-page PDFs with a thumbnail rail, zoom, drag pan, J3Match search and version compare. Page and zoom stay with the browser history entry.",
-            "J3FileBrowser: Browse nested files beside a detail pane.",
-            "J3ImageViewer: Inspect photos and receipts with wheel, pinch and double-tap zoom, drag pan with inertia, a zoomed minimap, rotate, swipe navigation and an info panel.",
-            "J3Lightbox: Inspect an image at a larger size without losing the current page.",
-            "J3RemoteFrame: Show a remote phone or desktop in a device frame with its connection state, quality and lag.",
-            "J3SheetViewer: Select cells or entire rows and columns in a read-only workbook.",
-            "J3TextViewer: Read plain-text notices, payment instructions and transcripts with line numbers, wrap toggle, J3Match search and full-screen focus trap.",
-            "J3Thumbnail: Give an attachment a compact preview and an explicit fallback."
-          ]
+          "bullets": []
         },
         {
           "id": "cat-messaging",
@@ -8672,12 +9004,7 @@
           "paragraphs": [
             "4 components across Conversations."
           ],
-          "bullets": [
-            "J3ChatRow: Show the sender, latest message and unread count in a conversation list.",
-            "J3Composer: Review and send a multi-line reply without losing a local draft.",
-            "J3MessageBubble: Represent one message, its translation and its delivery state.",
-            "J3MessageList: Group a chronological conversation by day and sender."
-          ]
+          "bullets": []
         },
         {
           "id": "cat-docs-kit",
@@ -8685,18 +9012,7 @@
           "paragraphs": [
             "10 components across Navigation, Page content."
           ],
-          "bullets": [
-            "J3ApiTable: Describe properties, defaults and emitted events.",
-            "J3Callout: Give a note, tip, warning or error its own glyph and tone.",
-            "J3DocsLayout: Keep navigation, the current article and its outline together.",
-            "J3DocsOutline: Link to sections in a long article.",
-            "J3DocsSearch: Find an app guide by its name or task.",
-            "J3DosAndDonts: Show one useful practice and one common mistake.",
-            "J3ExampleFrame: Pair a live result with its source and a playground link.",
-            "J3PageActions: Copy a page, read its Markdown or propose an edit.",
-            "J3Pager: Move between neighbouring pages in the reading order.",
-            "J3VersionSwitch: Choose a documentation release from a compact menu."
-          ]
+          "bullets": []
         },
         {
           "id": "cat-developer-tools",
@@ -8704,17 +9020,7 @@
           "paragraphs": [
             "9 components across Code, Runtime, Settings."
           ],
-          "bullets": [
-            "J3Code: Present a readable, copyable source example in the Ember palette.",
-            "J3CodeEditor: Edit a small source file while keeping search and copy nearby.",
-            "J3Diagnostics: Collect actionable issues and jump to a location when selected.",
-            "J3DiffView: Make additions, removals and changes distinguishable on a black canvas.",
-            "J3EditorSearch: Move between matches without replacing the current document.",
-            "J3JsonViewer: Inspect a nested record and copy an exact property path or value.",
-            "J3LogViewer: Inspect a stream of timestamped events without mounting every line.",
-            "J3SettingsPanel: Organise settings into a two-pane searchable panel or a compact list of rows.",
-            "J3Terminal: Display recorded command output with restrained severity colours."
-          ]
+          "bullets": []
         },
         {
           "id": "live-specimens",
@@ -8723,6 +9029,69 @@
             "Every component running side by side in task groups, as the gallery showed them."
           ],
           "bullets": []
+        },
+        {
+          "id": "all-apis",
+          "title": "Component reference",
+          "paragraphs": [
+            "Search all 153 Vue components. The props, defaults, events and slots come from the components in this version."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "theme-tokens",
+          "title": "Theme tokens",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "interaction-rules",
+          "title": "Interaction rules",
+          "paragraphs": [],
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Interaction rules",
+              "columns": [
+                "Rule",
+                "What it means"
+              ],
+              "rows": [
+                [
+                  "Selection",
+                  "Chrome excludes selection by default. Content allows selection. Editable values always allow selection. Use selectable=\"all\" for whole values."
+                ],
+                [
+                  "Disabled",
+                  "Remove the fill and hover, fade the whole control and keep a dark red border. Explain unavailable actions nearby."
+                ],
+                [
+                  "Focus",
+                  "A field turns its own border red on focus. Every other control uses a single 1 px keyboard outline."
+                ],
+                [
+                  "Busy",
+                  "Reserve the label width while a trackless 270° arc turns. A busy control ignores repeated activation."
+                ],
+                [
+                  "Scroll",
+                  "Expand at the gutter, keep both arrow spaces reserved and collapse on leave. The indicator shows while the pointer or the keyboard focus is inside and while scrolling, and fades after 1 s idle. On touch only the thin indicator shows."
+                ],
+                [
+                  "Motion",
+                  "Reduced motion stops animation, transitions and smooth scrolling. Keep the current state visible."
+                ],
+                [
+                  "Shape",
+                  "Square controls and panels. Round avatars, radio marks, handles, indicator dots, progress ends and thumb edges. Plain bubbles join on the sender side."
+                ],
+                [
+                  "Print",
+                  "Only a barcode label may have a white print margin."
+                ]
+              ]
+            }
+          ]
         }
       ],
       "related": [],
@@ -8733,25 +9102,198 @@
     {
       "id": "contrast",
       "title": "Contrast",
-      "description": "Computed foreground and background luminance ratios for approved token pairs.",
+      "description": "Compare computed foreground and background luminance for the current token pairs.",
       "sections": [
         {
-          "id": "contrast-targets",
-          "title": "Contrast targets",
-          "paragraphs": [
-            "Text requires 4.5 to 1. Focus rings and control edges target 3 to 1. The approved expanded thumb is darker than the indicator and falls below target on black. Disabled controls retain their approved reduced opacity.",
-            "Compare computed foreground and background luminance for the current token pairs.",
-            "The 38% disabled treatment and the single white barcode print margin remain separate review items."
-          ],
-          "bullets": []
+          "id": "pairs",
+          "title": "Measured colour pairs",
+          "paragraphs": [],
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Measured colour pairs",
+              "columns": [
+                "Role",
+                "Ink",
+                "Surface"
+              ],
+              "rows": [
+                [
+                  "Heading",
+                  "heading",
+                  "canvas"
+                ],
+                [
+                  "Body",
+                  "text",
+                  "canvas"
+                ],
+                [
+                  "Body",
+                  "text",
+                  "message-own"
+                ],
+                [
+                  "Secondary",
+                  "muted",
+                  "raised"
+                ],
+                [
+                  "Caption",
+                  "subtle",
+                  "hover"
+                ],
+                [
+                  "Hint",
+                  "hint",
+                  "message-own"
+                ],
+                [
+                  "Link",
+                  "link",
+                  "selected"
+                ],
+                [
+                  "Danger",
+                  "danger",
+                  "selected"
+                ],
+                [
+                  "Primary action",
+                  "heading",
+                  "primary"
+                ],
+                [
+                  "Text selection",
+                  "heading",
+                  "selection"
+                ],
+                [
+                  "Inactive selection",
+                  "heading",
+                  "selection-inactive"
+                ],
+                [
+                  "Status ok",
+                  "status-ok",
+                  "raised"
+                ],
+                [
+                  "Status info",
+                  "status-info",
+                  "raised"
+                ],
+                [
+                  "Status warn",
+                  "status-warn",
+                  "raised"
+                ],
+                [
+                  "Status danger",
+                  "status-danger",
+                  "raised"
+                ],
+                [
+                  "Status quiet",
+                  "status-quiet",
+                  "raised"
+                ],
+                [
+                  "Status violet",
+                  "status-violet",
+                  "raised"
+                ],
+                [
+                  "Ember plain",
+                  "syntax-plain",
+                  "code-surface"
+                ],
+                [
+                  "Ember property",
+                  "syntax-property",
+                  "code-surface"
+                ],
+                [
+                  "Ember tag",
+                  "syntax-tag",
+                  "code-surface"
+                ],
+                [
+                  "Ember keyword",
+                  "syntax-keyword",
+                  "code-surface"
+                ],
+                [
+                  "Ember function",
+                  "syntax-function",
+                  "code-surface"
+                ],
+                [
+                  "Ember type",
+                  "syntax-type",
+                  "code-surface"
+                ],
+                [
+                  "Ember string",
+                  "syntax-string",
+                  "code-surface"
+                ],
+                [
+                  "Ember number",
+                  "syntax-number",
+                  "code-surface"
+                ],
+                [
+                  "Ember bracket",
+                  "syntax-bracket",
+                  "code-surface"
+                ],
+                [
+                  "Ember operator",
+                  "syntax-operator",
+                  "code-surface"
+                ],
+                [
+                  "Ember punctuation",
+                  "syntax-punctuation",
+                  "code-surface"
+                ],
+                [
+                  "Ember comment",
+                  "syntax-comment",
+                  "code-surface"
+                ]
+              ]
+            }
+          ]
         },
         {
-          "id": "approved-exceptions",
-          "title": "Approved exceptions",
+          "id": "exceptions",
+          "title": "Known exceptions",
           "paragraphs": [
-            "Computed foreground and background luminance ratios for approved token pairs."
+            "Text requires 4.5 to 1. Focus rings and control edges target 3 to 1. The approved expanded thumb is darker than the indicator and falls below target on black. Disabled controls retain their approved reduced opacity.",
+            "The 38% disabled treatment and the single white barcode print margin remain separate review items."
           ],
-          "bullets": []
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Scrollbar contrast",
+              "columns": [
+                "Role",
+                "Surface"
+              ],
+              "rows": [
+                [
+                  "thumb-indicator",
+                  "canvas"
+                ],
+                [
+                  "thumb-expanded",
+                  "canvas"
+                ]
+              ]
+            }
+          ]
         }
       ],
       "related": [
@@ -8964,23 +9506,38 @@
     {
       "id": "focus-and-selection",
       "title": "Focus and selection",
-      "description": "Focus ring placement, keyboard visibility and content selection defaults.",
+      "description": "Tab to a control to see its inset ring. Select content to see the dark red highlight.",
       "sections": [
         {
-          "id": "focus-rings",
-          "title": "Focus rings",
+          "id": "focus-ring",
+          "title": "Focus ring and filled surfaces",
           "paragraphs": [
-            "Chrome normally excludes selection. Content permits it. Use all for complete identifiers. A field still lets the reader select its value when selection is off on surrounding text.",
-            "Tab to a control to see its inset ring. Select content to see the dark red highlight.",
             "Tab across the group. Controls use one red focus ring. Fields use their existing border."
           ],
           "bullets": []
         },
         {
-          "id": "selection-rules",
-          "title": "Selection rules",
+          "id": "selection",
+          "title": "Text selection colour",
           "paragraphs": [
             "Select part of this sentence or edit the value below. Both use the same dark-red selection and light text."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "hover",
+          "title": "Hover (border-only on fields, clickable only)",
+          "paragraphs": [
+            "Compare an actionable row with a static label. Hover stays quiet and the label keeps its position."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "per-component-selectable",
+          "title": "Selection by component",
+          "paragraphs": [
+            "Chrome normally excludes selection. Content permits it. Use all for complete identifiers. A field still lets the reader select its value when selection is off on surrounding text.",
+            "Set it for the whole app with `app.use(J3w1UI, { selectable })`, for a region with `<J3Provider :selectable>`, on one element with `v-j3-selectable`, or in your own component with `useSelectable()`."
           ],
           "bullets": []
         }
@@ -10166,28 +10723,45 @@
     {
       "id": "home",
       "title": "j3w1/theme",
-      "description": "Compact, dark Vue 3.5 components, design tokens and app themes.",
+      "description": "Compact, dark Vue components for j3w1 interfaces.",
       "sections": [
         {
           "id": "overview",
           "title": "Overview",
           "paragraphs": [
-            "Start with a working Vue example, compare components by task or inspect the rules behind an interaction. All controls on this site run from the same prototype bundle.",
-            "Compact, dark Vue components for j3w1 interfaces.",
-            "Black canvas, rose text and red for interaction. One size on every screen. Install a pinned package from GitHub releases."
+            "Black canvas, rose text and red for interaction. One size on every screen. Install an exact version of the package.",
+            "`pnpm add -E @j3w1/ui vue@^3.5`"
           ],
+          "bullets": []
+        },
+        {
+          "id": "whats-new",
+          "title": "Vue components in 5.0",
+          "paragraphs": [],
           "bullets": [
             "Vue 3.5 components, including J3Button, J3DatePicker and 151 more.",
+            "J3AppBar J3Status J3Stat J3StackBar J3RangeSlider J3MessageList J3Money J3Thumbnail",
             "Controls keep their 24 px height with 11.5 px labels.",
-            "Search by task or name across every component and guide."
+            "Search by task or name across 212 pages. Explore related states in the gallery."
           ]
         },
         {
-          "id": "start",
+          "id": "start-here",
           "title": "Start here",
-          "paragraphs": [
-            "Introduction · Installation · Component index"
-          ],
+          "paragraphs": [],
+          "bullets": [
+            "Installation, usage with Vue, use with agents.",
+            "Colour, type, spacing and density, focus, motion, icons, tokens.",
+            "One page each for usage, examples, states, API and keyboard.",
+            "Forms, tables and filters, chat, dashboards.",
+            "Nine apps themed from the same 5.0 tokens.",
+            "Try the props of any component."
+          ]
+        },
+        {
+          "id": "try",
+          "title": "Try the components",
+          "paragraphs": [],
           "bullets": []
         }
       ],
@@ -10203,24 +10777,30 @@
     {
       "id": "icons",
       "title": "Icons",
-      "description": "Icon symbols, strokes, sizing and accessible labelling.",
+      "description": "Find the symbol name for a task and preview its size before using it in a control.",
       "sections": [
         {
-          "id": "icon-set",
-          "title": "Icon set",
+          "id": "the-set",
+          "title": "The set",
           "paragraphs": [
-            "Choose a familiar glyph. Provide an accessible label on the button. The small rose chevron belongs to dropdowns. The solid triangle marks a disclosure or tree branch.",
-            "Find the symbol name for a task and preview its size before using it in a control.",
-            "Search in English, Spanish or Chinese: box, caja or 纸箱 all find the carton. Turn on Brand colour to compare platform marks.",
+            "Search in English, Spanish or Chinese: `box`, `caja` or `纸箱` all find the carton. Turn on Brand colour to compare platform marks.",
             "Marks belong to their respective owners. These examples imply no affiliation, endorsement or payment acceptance. Check the owner’s guidelines before use. The Android robot is adapted from work by Google under CC BY 3.0."
           ],
           "bullets": []
         },
         {
-          "id": "sizing-and-stroke",
-          "title": "Sizing and stroke",
+          "id": "sizes",
+          "title": "Sizes",
           "paragraphs": [
             "The size control previews interface icons from 12 to 24 px."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "glyphs-vs-icons",
+          "title": "Status glyphs vs icons",
+          "paragraphs": [
+            "Choose a familiar glyph. Provide an accessible label on the button. The small rose chevron belongs to dropdowns. The solid triangle marks a disclosure or tree branch."
           ],
           "bullets": []
         }
@@ -10240,22 +10820,132 @@
       "description": "Install @j3w1/ui, import styles once and render your first component.",
       "sections": [
         {
-          "id": "install-the-package",
-          "title": "Install the package",
+          "id": "requirements",
+          "title": "Requirements",
           "paragraphs": [
-            "Install @j3w1/ui alongside Vue 3.5, import @j3w1/ui/styles.css once in your app entry, and register J3w1UI before mounting.",
-            "Install @j3w1/ui, import the styles once and use your first component.",
-            "Find the package for your version on GitHub releases."
+            "Vue 3.5 or later and a current Chromium, Firefox or Safari. The package is `@j3w1/ui`; it needs no other dependency."
           ],
           "bullets": []
         },
         {
-          "id": "import-styles",
-          "title": "Import styles",
+          "id": "install-the-package",
+          "title": "1. Install the package",
           "paragraphs": [
-            "Register the components and import styles.css once, in the app entry."
+            "The commands save the exact version. Commit the lockfile. Find the package for your version on GitHub releases."
+          ],
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Commands",
+              "columns": [
+                "Package manager",
+                "Install",
+                "Update"
+              ],
+              "rows": [
+                [
+                  "pnpm",
+                  "`pnpm add -E @j3w1/ui vue@^3.5`",
+                  "`pnpm add -E @j3w1/ui@latest`"
+                ],
+                [
+                  "npm",
+                  "`npm install -E @j3w1/ui vue@^3.5`",
+                  "`npm install -E @j3w1/ui@latest`"
+                ],
+                [
+                  "yarn",
+                  "`yarn add -E @j3w1/ui vue@^3.5`",
+                  "`yarn add -E @j3w1/ui@latest`"
+                ],
+                [
+                  "bun",
+                  "`bun add -E @j3w1/ui vue@^3.5`",
+                  "`bun add -E @j3w1/ui@latest`"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "import-the-styles-once",
+          "title": "2. Import the styles once",
+          "paragraphs": [
+            "Register the components and import `styles.css` once, in the app entry."
           ],
           "bullets": []
+        },
+        {
+          "id": "use-a-component",
+          "title": "3. Use a component",
+          "paragraphs": [
+            "Import what a component needs and bind its value with `v-model`.",
+            "For a single HTML file with no bundler, import Vue and the package as ES modules and write the component as a render function."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "update",
+          "title": "4. Update",
+          "paragraphs": [
+            "Read the Changelog before updating. Then run the update command of your package manager."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "fonts",
+          "title": "Install fonts",
+          "paragraphs": [
+            "Run the command for your system from the root of the theme repository. It checks the manifest and file hashes, then installs any missing or changed fonts for your account.",
+            "Keep the fonts folder next to the stylesheet for the web version."
+          ],
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Font installers",
+              "columns": [
+                "System",
+                "Command"
+              ],
+              "rows": [
+                [
+                  "Windows",
+                  "`.\\fonts\\install-windows.ps1`"
+                ],
+                [
+                  "Linux",
+                  "`sh fonts/install-linux.sh`"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "configuration",
+          "title": "Configuration",
+          "paragraphs": [
+            "Wrap the app, or any subtree, in `J3Provider` to set shared defaults. A setting on a component itself wins."
+          ],
+          "bullets": [
+            "`selectable` controls text selection.",
+            "`locale`: the locale amounts are formatted in.",
+            "`timeZone`: the time zone dates are shown in. Set it when the server and the browser differ.",
+            "`motion`: `reduce` turns motion off for the subtree.",
+            "`icons`: your own icons by name, for artwork the package does not ship.",
+            "`dev`: development messages in the console, off by default. Leave it off in production."
+          ]
+        },
+        {
+          "id": "licences",
+          "title": "Licences",
+          "paragraphs": [
+            "The package is MIT licensed. THIRD-PARTY-NOTICES.md in the package lists the work of others:"
+          ],
+          "bullets": [
+            "**JsBarcode** (MIT): J3BarcodeLabel adapts its Code 128 encoder.",
+            "**Hack Nerd Font** (MIT and Bitstream Vera): in the fonts folder, not in the package.",
+            "**Inter 4.1** (SIL Open Font License 1.1): in the fonts folder, not in the package."
+          ]
         }
       ],
       "related": [
@@ -10286,29 +10976,121 @@
     {
       "id": "motion",
       "title": "Motion",
-      "description": "Duration tokens, easing curves and reduced-motion rules.",
+      "description": "Use a transition to show what changed and preserve the same information when animation stops.",
       "sections": [
         {
-          "id": "durations",
-          "title": "Durations",
-          "paragraphs": [
-            "Use the arc on a busy action and a solid bar for measured work. The scrollbar expands in 80 ms and collapses in 200 ms. A reduced-motion preference removes movement from both.",
-            "Use a transition to show what changed and preserve the same information when animation stops.",
-            "Use the arc on a busy action and a solid bar for measured work. The scrollbar expands in 80 ms and collapses in 200 ms. A reduced-motion preference removes movement from both. Use a short slide or fade with ease-out."
-          ],
-          "bullets": [
-            "Controls: Move the thumb without moving its label.",
-            "Overlays: Fade and shift by up to 8 px.",
-            "Reduced motion: Show the final state immediately."
+          "id": "tokens",
+          "title": "Motion tokens",
+          "paragraphs": [],
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Motion tokens",
+              "columns": [
+                "Token",
+                "Used for"
+              ],
+              "rows": [
+                [
+                  "expand-time",
+                  "Scrollbar expansion"
+                ],
+                [
+                  "collapse-time",
+                  "Scrollbar collapse"
+                ],
+                [
+                  "rest-delay",
+                  "Scrollbar idle delay"
+                ],
+                [
+                  "busy-turn",
+                  "Spinner rotation"
+                ],
+                [
+                  "progress-slide",
+                  "Progress and skeleton loops"
+                ],
+                [
+                  "motion-fast",
+                  "Hover, focus colours, copy and key feedback"
+                ],
+                [
+                  "motion-regular",
+                  "Switches, overlays, tab and segment transitions"
+                ],
+                [
+                  "motion-slow",
+                  "Scroll fade and page transitions"
+                ],
+                [
+                  "copy-hold",
+                  "Copy result hold"
+                ]
+              ]
+            }
           ]
         },
         {
+          "id": "allowed",
+          "title": "Allowed motions",
+          "paragraphs": [
+            "Use the arc on a busy action and a solid bar for measured work. The scrollbar expands in 80 ms and collapses in 200 ms. A reduced-motion preference removes movement from both. Use a short slide or fade with ease-out."
+          ],
+          "bullets": [
+            "**Controls**: Move the thumb without moving its label.",
+            "**Overlays**: Fade and shift by up to 8 px.",
+            "**Reduced motion**: Show the final state immediately."
+          ]
+        },
+        {
+          "id": "vue-transitions",
+          "title": "Vue transitions",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
           "id": "reduced-motion",
-          "title": "Reduced motion",
+          "title": "Reduced-motion still states",
           "paragraphs": [
             "These examples force the reduced-motion preference. The browser preference also applies across the site."
           ],
-          "bullets": []
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Reduced-motion still states",
+              "columns": [
+                "Motion",
+                "Still state"
+              ],
+              "rows": [
+                [
+                  "Switch thumb, selection indicators, tab underline",
+                  "Jump to the new position"
+                ],
+                [
+                  "Menus, popovers, tooltips, dialogs, drawers, toasts",
+                  "Appear and disappear at once"
+                ],
+                [
+                  "Checkbox and radio marks",
+                  "Shown at once"
+                ],
+                [
+                  "Busy arc",
+                  "Still 270° arc; the label stays"
+                ],
+                [
+                  "Indeterminate progress",
+                  "Still bar segment"
+                ],
+                [
+                  "Kbd press",
+                  "Colour only (no glow, halo or sink)"
+                ]
+              ]
+            }
+          ]
         }
       ],
       "related": [
@@ -10323,14 +11105,21 @@
     {
       "id": "playground",
       "title": "Playground",
-      "description": "Inspect component props and copy generated Vue markup.",
+      "description": "Try the props of any component and copy the Vue code.",
       "sections": [
         {
-          "id": "interactive-playground",
-          "title": "Interactive playground",
+          "id": "component",
+          "title": "Component",
           "paragraphs": [
-            "Try the props of any component and copy the Vue it generates.",
-            "Choose any component from the catalogue to inspect its props and copy generated Vue markup."
+            "Choose any component. The address keeps your choice, so you can share it."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "props",
+          "title": "Props",
+          "paragraphs": [
+            "Change the props under the preview. The code below follows each change. Where an example shows a component more than once, the controls change the first one."
           ],
           "bullets": []
         }
@@ -10343,7 +11132,7 @@
     {
       "id": "principles",
       "title": "Principles",
-      "description": "Design principles for compact, dark j3w1 interfaces.",
+      "description": "Use these principles to design and review an interface.",
       "sections": [
         {
           "id": "black-first",
@@ -10422,13 +11211,12 @@
     {
       "id": "scrollbar",
       "title": "Scrollbars",
-      "description": "Scroll area indicators, expanded thumbs, scroll memory and reduced motion.",
+      "description": "Keep long panels usable with a quiet scroll indicator.",
       "sections": [
         {
-          "id": "indicator-behaviour",
-          "title": "Indicator behaviour",
+          "id": "frozen-states",
+          "title": "Windows-style scrollbar states",
           "paragraphs": [
-            "Keep long panels usable with a quiet scroll indicator.",
             "Keep a long list in view without moving the page. The same scrollbar runs in the navigation, dialogs and this build log.",
             "The indicator uses a 4 px pill. Move to the 12 px gutter to expand it to 8 px. The arrows keep their end space while the thumb is narrow. A drag retains the expanded state.",
             "These four examples hold each appearance for comparison. Use the following panes to test the live controls."
@@ -10436,15 +11224,158 @@
           "bullets": []
         },
         {
-          "id": "scroll-memory",
-          "title": "Scroll memory",
+          "id": "live-areas",
+          "title": "Live J3ScrollArea panes",
+          "paragraphs": [],
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Panes",
+              "columns": [
+                "Pane",
+                "Behaviour"
+              ],
+              "rows": [
+                [
+                  "Vertical pane",
+                  "12 px gutter · 4 px → 8 px + ▲/▼"
+                ],
+                [
+                  "Horizontal strip",
+                  "12 px gutter · 4 px → 8 px + ◀/▶"
+                ],
+                [
+                  "Small / rounded",
+                  "< 160 px tall · 4 px clear, no arrows"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "state-table",
+          "title": "From rest to drag",
           "paragraphs": [
             "Below 160 px, omit arrows and leave 4 px at each end. Touch keeps native momentum and shows the same thin indicator while scrolling. Reduced motion switches states immediately."
           ],
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Scrollbar states",
+              "columns": [
+                "State",
+                "Value",
+                "Description"
+              ],
+              "rows": [
+                [
+                  "Indicator",
+                  "4 px · #c81a1a",
+                  "Enter, focus or scroll the area to reveal the thumb. After leaving, it waits 1 s and fades over 240 ms."
+                ],
+                [
+                  "Expanded",
+                  "8 px · #9e231f",
+                  "Enter the 12 px gutter to expand in 80 ms. The arrows move one row per click. Dragging holds this state."
+                ],
+                [
+                  "Collapse",
+                  "200 ms · ease-out",
+                  "Leave the gutter to narrow the thumb. Its position stays fixed while the arrows fade."
+                ]
+              ]
+            },
+            {
+              "label": "Timing reference",
+              "columns": [
+                "Event",
+                "Timing",
+                "Result"
+              ],
+              "rows": [
+                [
+                  "Enter or scroll",
+                  "100 ms",
+                  "Show the indicator."
+                ],
+                [
+                  "Enter gutter",
+                  "80 ms",
+                  "Expand the thumb and show arrows."
+                ],
+                [
+                  "Drag",
+                  "While held",
+                  "Keep the thumb expanded."
+                ],
+                [
+                  "Leave gutter",
+                  "200 ms",
+                  "Collapse the thumb and fade the arrows."
+                ],
+                [
+                  "Leave area",
+                  "1 s idle",
+                  "Fade out over 240 ms."
+                ],
+                [
+                  "Window blur",
+                  "240 ms",
+                  "Cancel timers and hide the thumb."
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "v-j3-scroll",
+          "title": "Use the same scrolling region",
+          "paragraphs": [
+            "Wrap long content with J3ScrollArea. Use horizontal for wide content and both for a region that scrolls in two directions."
+          ],
           "bullets": []
+        },
+        {
+          "id": "css",
+          "title": "Overlay measurements",
+          "paragraphs": [],
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Measurements",
+              "columns": [
+                "Variable",
+                "Value"
+              ],
+              "rows": [
+                [
+                  "--v5-size-gutter",
+                  "12px"
+                ],
+                [
+                  "--v5-size-indicator",
+                  "4px"
+                ],
+                [
+                  "--v5-size-expanded",
+                  "8px"
+                ],
+                [
+                  "--v5-motion-expand-time",
+                  "80ms"
+                ],
+                [
+                  "--v5-motion-collapse-time",
+                  "200ms"
+                ]
+              ]
+            }
+          ]
         }
       ],
-      "related": [],
+      "related": [
+        "j3dialog"
+      ],
       "path": "/scrollbar/",
       "docsUrl": "https://j3w1.github.io/theme/scrollbar/",
       "markdownUrl": "https://j3w1.github.io/theme/scrollbar.md"
@@ -10452,15 +11383,74 @@
     {
       "id": "spacing-and-density",
       "title": "Spacing and density",
-      "description": "Compact visual scale, spacing tokens, square shapes and touch hit areas.",
+      "description": "Keep one compact visual scale while preserving room for keyboard focus and touch.",
       "sections": [
         {
-          "id": "scale",
-          "title": "Spacing scale",
+          "id": "spacing-steps",
+          "title": "Spacing steps",
           "paragraphs": [
-            "A control draws at 24 px and answers across at least 24 px. Where there is room, its reach extends to the middle of the gap. Rows never spread apart to make more.",
-            "Keep one compact visual scale while preserving room for keyboard focus and touch.",
             "Use the 4 px grid. Leave 8 px between separate actions and 12 px around an action card."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "compact-sizes",
+          "title": "Compact component sizes",
+          "paragraphs": [],
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Compact component sizes",
+              "columns": [
+                "Component",
+                "Size"
+              ],
+              "rows": [
+                [
+                  "Button / Input / Select / Switch",
+                  "24 px high · 8 px inline padding · 11.5 px text"
+                ],
+                [
+                  "Chip / Small button",
+                  "22 px high · 7 px inline padding"
+                ],
+                [
+                  "Menu, option, tree & file rows",
+                  "24 px options on every screen"
+                ],
+                [
+                  "List rows (J3List)",
+                  "5 / 10 px padding (28 px one-line, 44 px two-line)"
+                ],
+                [
+                  "Tabs & segmented controls",
+                  "24 px high"
+                ],
+                [
+                  "Table cells / headers",
+                  "11.5 px cells · 11 px headers"
+                ],
+                [
+                  "Overlays",
+                  "Dialog padding 12 px; Toast & Alert padding 6 / 9 px"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "touch-hit-areas",
+          "title": "Touch: at least 24 px of reach",
+          "paragraphs": [
+            "A control draws at 24 px and answers across at least 24 px. Where there is room, its reach extends to the middle of the gap. Rows never spread apart to make more."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "reading-measure",
+          "title": "Reading measure",
+          "paragraphs": [
+            "Keep reading text within 72 characters per line. Let tables use the full width for comparing columns."
           ],
           "bullets": []
         },
@@ -10474,6 +11464,7 @@
         }
       ],
       "related": [
+        "gallery-actions",
         "j3grid",
         "j3splitter"
       ],
@@ -10509,14 +11500,21 @@
     {
       "id": "tokens",
       "title": "Token reference",
-      "description": "Browse canonical design token names, CSS custom properties and values.",
+      "description": "Filter the exact token names and values in the theme.",
       "sections": [
         {
-          "id": "token-groups",
-          "title": "Token groups",
+          "id": "all-tokens",
+          "title": "All tokens",
           "paragraphs": [
-            "Use a semantic variable such as --heading. The full set comes from tokens.json in this bundle. Size and timing values include units.",
-            "Filter the exact token names and values in the theme."
+            "Filter by name or value. Select a token to inspect its role and the components that use it."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "use-a-token",
+          "title": "Use a token",
+          "paragraphs": [
+            "Use a semantic variable such as --color-v5-heading. The full set comes from @j3w1/ui/tokens.css. Size and timing values include units."
           ],
           "bullets": []
         }
@@ -10533,37 +11531,186 @@
     {
       "id": "type",
       "title": "Typography & fonts",
-      "description": "Font families, fallback stacks, type scale and tabular numerals.",
+      "description": "Set the interface in Hack Nerd Font and messages in Inter.",
       "sections": [
         {
-          "id": "type-scale",
-          "title": "Type scale",
-          "paragraphs": [
-            "Keep long prose within 72 characters per line. Shorten labels before shrinking controls. Line up figures with tabular numerals.",
-            "Set the interface in Hack Nerd Font and messages in Inter.",
-            "Read the street and unit number aloud. Ask the sender to confirm the postal code before you print the label.",
-            "请核对收件地址，确认后再打印标签。"
-          ],
+          "id": "reading",
+          "title": "Reading standard",
+          "paragraphs": [],
           "bullets": [
             "Lead with the action. Keep each paragraph to one idea.",
             "Limit a line to 72 characters and a paragraph to four lines.",
             "Leave twice as much room above a heading as below it.",
             "Separate paragraphs by 12 px and list items by 6 px."
+          ],
+          "tables": [
+            {
+              "label": "Type scale",
+              "columns": [
+                "Role",
+                "Size",
+                "Leading",
+                "Weight"
+              ],
+              "rows": [
+                [
+                  "Page title",
+                  "font-h1",
+                  "leading-heading",
+                  "700"
+                ],
+                [
+                  "Section",
+                  "font-h2",
+                  "leading-heading",
+                  "700"
+                ],
+                [
+                  "Subsection",
+                  "font-h3",
+                  "leading-heading",
+                  "700"
+                ],
+                [
+                  "Heading",
+                  "font-h4",
+                  "leading-heading",
+                  "700"
+                ],
+                [
+                  "Lead",
+                  "font-lead",
+                  "leading-reading",
+                  "400"
+                ],
+                [
+                  "Body",
+                  "font-reading",
+                  "leading-reading",
+                  "400"
+                ],
+                [
+                  "Control",
+                  "font-ui",
+                  "leading-ui",
+                  "400"
+                ],
+                [
+                  "Caption",
+                  "font-caption",
+                  "leading-ui",
+                  "400"
+                ]
+              ]
+            }
           ]
         },
         {
-          "id": "numerals",
-          "title": "Numerals",
+          "id": "values",
+          "title": "Values in a sentence",
           "paragraphs": [
-            "Set tone to link in src/theme.css. Press Enter to apply --link."
+            "Set `tone` to `link` in `src/theme.css`. Press `Enter` to apply `--link`."
           ],
           "bullets": []
         },
         {
-          "id": "fonts",
-          "title": "Fonts",
+          "id": "families",
+          "title": "Font families",
+          "paragraphs": [],
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Font families",
+              "columns": [
+                "Family",
+                "Role",
+                "Platform"
+              ],
+              "rows": [
+                [
+                  "Hack Nerd Font",
+                  "UI and code",
+                  "Any"
+                ],
+                [
+                  "Hack Nerd Font Mono",
+                  "Terminal",
+                  "Any"
+                ],
+                [
+                  "Inter",
+                  "Messages",
+                  "Any"
+                ],
+                [
+                  "J3 CJK",
+                  "Chinese",
+                  "Any"
+                ],
+                [
+                  "Microsoft YaHei UI",
+                  "Chinese",
+                  "Windows"
+                ],
+                [
+                  "Microsoft YaHei",
+                  "Chinese",
+                  "Windows"
+                ],
+                [
+                  "PingFang SC",
+                  "Chinese",
+                  "macOS"
+                ],
+                [
+                  "HarmonyOS Sans SC",
+                  "Chinese",
+                  "Android"
+                ],
+                [
+                  "Noto Sans CJK SC",
+                  "Chinese",
+                  "Linux"
+                ],
+                [
+                  "Source Han Sans SC",
+                  "Chinese",
+                  "Any"
+                ],
+                [
+                  "Apple Color Emoji",
+                  "Emoji",
+                  "macOS"
+                ],
+                [
+                  "Segoe UI Emoji",
+                  "Emoji",
+                  "Windows"
+                ],
+                [
+                  "Noto Color Emoji",
+                  "Emoji",
+                  "Linux"
+                ],
+                [
+                  "monospace",
+                  "Fallback",
+                  "Any"
+                ],
+                [
+                  "sans-serif",
+                  "Fallback",
+                  "Any"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "focus",
+          "title": "Keyboard focus",
           "paragraphs": [
-            "Press Tab to follow the active control."
+            "Press `Tab` to follow the active control."
           ],
           "bullets": []
         }
@@ -10579,28 +11726,138 @@
     {
       "id": "use-in-vue",
       "title": "Usage with Vue",
-      "description": "Set up J3Provider, components and composables in a Vue 3.5 application.",
+      "description": "Run a Vue 3.5 example and see how the components fit.",
       "sections": [
         {
-          "id": "provider-setup",
-          "title": "Provider setup",
+          "id": "start-a-vue-project",
+          "title": "Start a Vue project",
           "paragraphs": [
-            "Run a Vue 3.5 example and see how the proposed components would fit.",
             "Write screens as single-file components: `<script setup>` for state, `<template>` for markup.",
-            "Use a Node.js version supported by Vue and npm. Run the first command and choose the project name theme-demo. Skip optional features, then run the remaining commands."
+            "Use a Node.js version supported by Vue and npm. Run the first command and choose the project name `theme-demo`. Skip optional features, then run the remaining commands."
           ],
           "bullets": []
         },
         {
-          "id": "using-components",
-          "title": "Using components",
+          "id": "render-a-release-summary",
+          "title": "Render a release summary",
           "paragraphs": [
-            "Save this as src/App.vue. The default is four workers. The example below passes a live worker count to the same component."
+            "Save this as `src/App.vue`. The default is four workers. The example below passes a live worker count to the same component."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "connect-a-field",
+          "title": "Connect a field",
+          "paragraphs": [
+            "Add a kit field and pass its value down. Save the summary as `ReleaseSummary.vue` and use it as a child.",
+            "The parent owns the count. The field emits `update:modelValue` for a valid integer. The summary’s computed value then updates. The child never changes its prop."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "define-model",
+          "title": "Models and modifiers",
+          "paragraphs": [
+            "The parent owns the value. A default model emits update:modelValue. A named open model emits update:open. Trim text where it enters the form and keep a numeric field numeric."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "generics",
+          "title": "Typed choices",
+          "paragraphs": [
+            "Use the row’s id type for the selection. J3Select infers the type of its value from its options."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "scoped-slots",
+          "title": "Scoped slots",
+          "paragraphs": [
+            "The table owns the row and column. The consumer chooses how to render each value."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "provide-inject",
+          "title": "Shared defaults",
+          "paragraphs": [
+            "J3Provider uses provide and inject to set a subtree default. Try selecting each value, then toggle the scope. An explicit child setting wins."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "composables",
+          "title": "Composable helpers",
+          "paragraphs": [
+            "The package exports these helpers. Use the same cleanup pattern as the example when a component owns a listener."
+          ],
+          "bullets": [
+            "`useToast`: Queue feedback and remove each message after its duration.",
+            "`useConfirm`: Resolve a decision once and restore the opener.",
+            "`useClipboard`: Report clipboard failures and select the fallback text.",
+            "`useHotkeys`: Register shortcuts within a scope and remove them on unmount.",
+            "`useScrollArea`: Observe scroll position and detach the resize observer on unmount.",
+            "`useSelectable`: Resolve a component override before the provider default.",
+            "`useBreakpoint`: Observe a media query only while the component is mounted.",
+            "`useTokens`: Read the loaded token values without copying them.",
+            "`useJ3Config`: Read the settings of the nearest J3Provider.",
+            "`usePrivacyMode`: Read and switch the masking of money amounts."
+          ]
+        },
+        {
+          "id": "teleport-transitions",
+          "title": "Teleport and transitions",
+          "paragraphs": [
+            "The dialog opens in the browser’s top layer, so nothing clips it and it needs no Teleport. TransitionGroup keys let a notification enter or leave without replacing its neighbours."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "suspense-errors",
+          "title": "Async loading and recovery",
+          "paragraphs": [
+            "Suspense is experimental. This example loads a local async component with a simulated delay. The parent captures the error and Retry creates a fresh attempt."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "keep-alive",
+          "title": "KeepAlive tabs",
+          "paragraphs": [
+            "Type a note, switch tabs and return. Each tab keeps its local draft while these two components stay cached. Leaving the page releases the cache."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "directives",
+          "title": "Directives and wrappers",
+          "paragraphs": [
+            "app.use(J3w1UI) registers three directives. `v-j3-tooltip` shows a hint on an element, `v-j3-scroll` gives an element that scrolls itself the kit’s scrollbar, and `v-j3-selectable` sets text selection on one element. J3Tooltip, J3ScrollArea and the selectable prop do the same for components."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "vue-router",
+          "title": "Router integration",
+          "paragraphs": [
+            "The example simulates a router delay. In your router, clear progress on success, cancellation and failure. Vue Router is not part of the package."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "refs-ssr-hydration",
+          "title": "Template refs and hydration",
+          "paragraphs": [
+            "Vue 3.5 provides useId for stable associations and useTemplateRef for focus. Expose only the methods the caller needs. Lazy hydration applies to server-rendered async components."
           ],
           "bullets": []
         }
       ],
-      "related": [],
+      "related": [
+        "j3numberfield",
+        "forms"
+      ],
       "path": "/use-in-vue/",
       "docsUrl": "https://j3w1.github.io/theme/use-in-vue/",
       "markdownUrl": "https://j3w1.github.io/theme/use-in-vue.md"
@@ -10608,33 +11865,92 @@
     {
       "id": "use-with-agents",
       "title": "Use with agents",
-      "description": "Give coding agents the pinned package contract, Markdown twins and reuse rules.",
+      "description": "Give an agent the exact package version, component name and expected behaviour before it writes a screen.",
       "sections": [
         {
-          "id": "agent-prompt",
-          "title": "Copy-ready prompt",
+          "id": "entry-points",
+          "title": "Entry points",
+          "paragraphs": [],
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Entry points",
+              "columns": [
+                "Entry point",
+                "What to read"
+              ],
+              "rows": [
+                [
+                  "`components.json`",
+                  "Props, slots, events, methods and tokens of every component."
+                ],
+                [
+                  "`<page>.md`",
+                  "One page as Markdown: when to use a component, its states, accessibility and API."
+                ],
+                [
+                  "`tokens.css`",
+                  "Colour, size, type and motion values, from `@j3w1/ui/tokens.css`."
+                ],
+                [
+                  "`j3w1-ui init`",
+                  "Set up an app: the pinned package, the stylesheet import and the AGENTS.md rules."
+                ],
+                [
+                  "`j3w1-ui check`",
+                  "Find native controls, colours outside the palette and copied kit styles."
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "what-an-agent-must-keep",
+          "title": "What an agent must keep",
           "paragraphs": [
-            "Read the generated contract for the chosen component. Use its documented model and events. Reproduce the empty, loading and failure paths in addition to a successful submit.",
-            "Give an agent the exact bundle version, component name and expected behaviour before it writes a screen.",
-            "Paste this into a coding agent before it writes a screen. It names the version, the install, the rules and where to read."
+            "Read the generated contract for the chosen component. Use its documented model and events. Reproduce the empty, loading and failure paths in addition to a successful submit."
           ],
           "bullets": []
         },
         {
-          "id": "machine-readable-files",
-          "title": "Machine-readable files",
+          "id": "agents-rule",
+          "title": "The AGENTS.md rule",
           "paragraphs": [
-            "Every page has a Markdown twin at the same path plus.md (use View as Markdown in any page head). Preview the page index, complete text and component contracts below."
+            "Use the pinned j3w1 theme. Read the component contract before adding props. Test keyboard and narrow layouts. Keep draft values on errors."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "prompt",
+          "title": "Copy-ready prompt",
+          "paragraphs": [
+            "Paste this into a coding agent before it writes a screen. It names the install, the rules and where to read."
           ],
           "bullets": [
-            "/llms.txt · page list in sidebar order",
-            "/llms-full.txt · every page's Markdown in one file",
-            "/components.json · props, events, slots, tokens, status"
+            "Build this screen with the j3w1 theme.",
+            "Use Vue 3.5 and @j3w1/ui. Import @j3w1/ui/styles.css once.",
+            "Use the dark palette, Hack for controls and Inter for people’s messages.",
+            "Use J3Prose for reading, J3Code for blocks and J3Table for structured values.",
+            "Read the contract in components.json and the matching component page before adding props.",
+            "Test keyboard navigation, reduced motion and the layout at 360 px."
+          ]
+        },
+        {
+          "id": "agent-files",
+          "title": "Agent files",
+          "paragraphs": [
+            "Every page has a Markdown twin at the same path plus `.md` (use View as Markdown in any page head). Preview the page index, complete text and component contracts below."
+          ],
+          "bullets": [
+            "`llms.txt` · page list in sidebar order",
+            "`llms-full.txt` · every page's Markdown in one file",
+            "`components.json` · props, events, slots, methods and tokens"
           ]
         }
       ],
       "related": [
         "components",
+        "gallery-layout",
         "checklist"
       ],
       "path": "/use-with-agents/",

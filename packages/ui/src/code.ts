@@ -19,8 +19,15 @@ export interface CodeHighlightResult {
   fallback: boolean;
 }
 
+interface CodeToHtmlOptions {
+  lang: string;
+  theme: string;
+  transformers?: unknown[];
+  grammarContextCode?: string;
+}
+
 export interface ShikiHighlighterLike {
-  codeToHtml: (code: string, options: { lang: string; theme: string; transformers?: unknown[] }) => string;
+  codeToHtml: (code: string, options: CodeToHtmlOptions) => string;
   loadLanguage?: (...langs: string[]) => Promise<void>;
   getLoadedLanguages?: () => string[];
   dispose?: () => void;
@@ -239,10 +246,17 @@ const PUNCTUATION = "var(--j3-code-token-punctuation)";
 const BRACKET = "var(--j3-code-token-bracket)";
 
 /**
+ * CSS declarations shown without a rule around them, such as `color: red;`, a comment before them allowed. The grammar
+ * takes them for a selector unless it starts inside a rule. `@import "a.css";` starts with an at sign and `a::before`
+ * has two colons, so neither counts.
+ */
+const BARE_DECLARATIONS = /^\s*(?:\/\*(?:(?!\*\/)[^])*\*\/\s*)*[-\w]+\s*:(?!:)/;
+
+/**
  * Gives every ( ) [ ] { } the bracket colour (rule code.punctuation). Each grammar names its brackets differently and some
  * name none, so this works on the coloured tokens instead of a list of scope names.
  */
-function highlightOptions(lang: string): { lang: string; theme: string; transformers: unknown[] } {
+function highlightOptions(code: string, lang: string): CodeToHtmlOptions {
   const prose = PROSE_LANGS.has(lang);
   const tokens = (lines: ShikiToken[][]): ShikiToken[][] => {
     let interpolation = false;
@@ -261,7 +275,10 @@ function highlightOptions(lang: string): { lang: string; theme: string; transfor
       });
     }));
   };
-  return { lang, theme: THEME_NAME, transformers: [{ name: "j3w1-brackets", tokens }] };
+  const options: CodeToHtmlOptions = { lang, theme: THEME_NAME, transformers: [{ name: "j3w1-brackets", tokens }] };
+  // Shiki reads the context before the code and draws only the code.
+  if (lang === "css" && !code.includes("{") && BARE_DECLARATIONS.test(code)) options.grammarContextCode = "a{";
+  return options;
 }
 
 const escapeHtml = (input: string): string =>
@@ -345,7 +362,7 @@ export async function highlightCode(
         }
         await pending;
       }
-      const html = highlighter.codeToHtml(code, highlightOptions(normalized));
+      const html = highlighter.codeToHtml(code, highlightOptions(code, normalized));
       return {
         html,
         lang: normalized,
@@ -375,7 +392,7 @@ export async function highlightCode(
       themes: [theme],
       langs: [normalized],
     });
-    const html = highlighter.codeToHtml(code, highlightOptions(normalized));
+    const html = highlighter.codeToHtml(code, highlightOptions(code, normalized));
     return {
       html,
       lang: normalized,

@@ -1,0 +1,4 @@
+{
+  "state": "recent",
+  "selector": "#states .docs-state-unit:nth-child(1) time"
+}

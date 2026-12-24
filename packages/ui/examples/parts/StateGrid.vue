@@ -125,6 +125,11 @@ withDefaults(defineProps<{
   color: var(--color-v5-heading);
 }
 
+.docs-state-render--hover .j3-menu .j3-menu-item:not(:disabled, [aria-disabled="true"]) {
+  background-color: var(--color-v5-hover);
+  color: var(--color-v5-heading);
+}
+
 .docs-state-render--hover a.j3-card {
   background-color: var(--color-v5-hover);
   border-color: var(--color-v5-edge);

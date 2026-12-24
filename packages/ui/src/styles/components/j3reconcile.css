@@ -151,6 +151,10 @@
     gap: var(--v5-size-space-8);
     flex-wrap: wrap;
   }
+  /* Without a note the actions stand alone and keep their place at the end. */
+  .j3-reconcile .j3-reconcile-actions:only-child {
+    margin-inline-start: auto;
+  }
 
   .j3-reconcile .j3-fin-empty {
     display: flex;

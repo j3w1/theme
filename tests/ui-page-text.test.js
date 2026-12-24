@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readJson, readText } from "../scripts/lib/fs.mjs";
+import navigation from "../packages/ui/src/metadata/navigation.json" with { type: "json" };
 import {
   buildPagesExport,
   getComponentPageText,
   getDocPageText,
   loadPageText,
+  renderRouteMarkdown,
   validatePageText,
 } from "../scripts/lib/ui-page-text.mjs";
 import { describeApis } from "../scripts/lib/ui-metadata.mjs";
@@ -71,8 +73,36 @@ test("page-text.json and exports/ui/pages.json cover all 153 components and 59 d
       assert.ok(twin.includes(src.description), `Site twin ${route.markdownPath} missing description`);
       const firstPara = src.sections[0]?.paragraphs[0];
       if (firstPara) assert.ok(twin.includes(firstPara), `Site twin ${route.markdownPath} missing section text`);
+      for (const { columns, rows } of src.sections.flatMap((section) => section.tables ?? [])) {
+        for (const cells of [columns, ...rows]) {
+          assert.ok(twin.includes(`| ${cells.join(" | ")} |`), `Site twin ${route.markdownPath} missing table row ${cells[0]}`);
+        }
+      }
     }
   }
+});
+
+test("the Components overview counts the shipped components and carries every interaction rule in its twin", async () => {
+  const pageText = await loadPageText();
+  const { components } = await readJson("exports/ui/components.json");
+  const section = (id) => pageText.pages.components.sections.find((entry) => entry.id === id);
+  assert.match(section("all-apis").paragraphs[0], new RegExp(`^Search all ${components.length} Vue components\\.`));
+  assert.match(section("overview").paragraphs[0], new RegExp(`^${components.length} Vue 3\\.5 components `));
+  const groups = Map.groupBy(navigation, ({ group }) => group.split(" > ")[0]);
+  for (const { title, paragraphs } of pageText.pages.components.sections.filter(({ id }) => id.startsWith("cat-"))) {
+    assert.ok(paragraphs[0].startsWith(`${groups.get(title).length} components across `), `${title}: ${paragraphs[0]}`);
+  }
+  const { rows } = section("interaction-rules").tables[0];
+  assert.deepEqual(rows.map(([name]) => name), ["Selection", "Disabled", "Focus", "Busy", "Scroll", "Motion", "Shape", "Print"]);
+  const route = { id: "components", kind: "components-index", title: "Components", sections: pageText.pages.components.sections };
+  const twin = renderRouteMarkdown(route, { pageText });
+  const listed = pageText.pages.components.sections
+    .filter(({ id }) => id.startsWith("cat-"))
+    .map(({ id, title }) => ({ id, title }));
+  const full = renderRouteMarkdown({ ...route, sections: listed }, { pageText });
+  for (const { id } of components) assert.equal(full.split(`(/components/${id}/)`).length, 2, `${id} is not listed once`);
+  assert.equal(full.match(/^- /gm).length, components.length);
+  for (const [name] of rows) assert.ok(twin.includes(`| ${name} | `), `${name} is missing from the Markdown twin`);
 });
 
 test("every shipped component in components.json and its Markdown twin share exact page-text.json fields", async () => {
@@ -111,6 +141,11 @@ test("validatePageText rejects banned wording, unsorted keys, and unknown relate
     mutated.components.j3button.purpose = bad;
     assert.throws(() => validatePageText(mutated), /forbidden/i, `Expected rejection for ${bad}`);
   }
+
+  // A table row without one cell per column rejected
+  const ragged = structuredClone(valid);
+  ragged.pages.motion.sections[0].tables[0].rows[0].pop();
+  assert.throws(() => validatePageText(ragged), /one cell per column/);
 
   // Unknown related id rejected
   const badRelated = structuredClone(valid);

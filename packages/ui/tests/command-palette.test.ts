@@ -1,9 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createSSRApp, defineComponent, h, nextTick, provide, ref } from "vue";
+import { createSSRApp, defineComponent, h, KeepAlive, nextTick, provide, ref } from "vue";
 import { renderToString } from "@vue/server-renderer";
 import { mount } from "@vue/test-utils";
 import UI, {
   J3CommandPalette,
+  J3Dialog,
   J3Provider,
   type J3CommandPaletteItem,
 } from "../src/index";
@@ -494,5 +495,99 @@ describe("J3CommandPalette", () => {
     expect(openSpecimenHtml).toContain("Foundations");
     expect(openSpecimenHtml).toContain('role="combobox"');
     expect(openSpecimenHtml).toContain('role="listbox"');
+  });
+
+  // #904: the palette holds the page still and treats a press as J3Dialog does.
+  const pageOverflow = () => [document.documentElement.style.overflow, document.body.style.overflow];
+  const HELD = ["hidden", "hidden"];
+  const FREE = ["", ""];
+  const settle = async () => { for (let i = 0; i < 3; i++) await nextTick(); };
+
+  it("holds the page still while open, also with a dialog below or above it, and frees it on close and unmount (#904)", async () => {
+    const palette = ref(false);
+    const dialog = ref(false);
+    const wrapper = mount(defineComponent(() => () => h(J3Provider, null, () => [
+      h(J3Dialog, { open: dialog.value, title: "Order", "onUpdate:open": (v: boolean) => { dialog.value = v; } }, () => "Body"),
+      h(J3CommandPalette, { open: palette.value, items: SAMPLE_ITEMS, "onUpdate:open": (v: boolean) => { palette.value = v; } }),
+    ])), { attachTo: document.body, global: { plugins: [UI] } });
+    await settle();
+    expect(pageOverflow()).toEqual(FREE);
+    // Either one can open first and either one can close first: the page stays still until the last has closed.
+    for (const [first, second] of [[dialog, palette], [palette, dialog]]) {
+      for (const [closesFirst, closesLast] of [[second!, first!], [first!, second!]]) {
+        first!.value = true;
+        await settle();
+        expect(pageOverflow()).toEqual(HELD);
+        second!.value = true;
+        await settle();
+        expect(pageOverflow()).toEqual(HELD);
+        closesFirst!.value = false;
+        await settle();
+        expect(pageOverflow()).toEqual(HELD);
+        closesLast!.value = false;
+        await settle();
+        expect(pageOverflow()).toEqual(FREE);
+      }
+    }
+    palette.value = true;
+    await settle();
+    expect(pageOverflow()).toEqual(HELD);
+    wrapper.unmount();
+    expect(pageOverflow()).toEqual(FREE);
+  });
+
+  it("frees the page when the browser closes the palette itself, and while KeepAlive hides it (#904)", async () => {
+    const open = ref(true);
+    const page = ref<"palette" | "other">("palette");
+    const PalettePage = defineComponent(() => () =>
+      h(J3CommandPalette, { open: open.value, items: SAMPLE_ITEMS, "onUpdate:open": (v: boolean) => { open.value = v; } }));
+    const OtherPage = defineComponent(() => () => h("p", "Other page"));
+    const wrapper = mount(defineComponent(() => () => h(J3Provider, null, () =>
+      h(KeepAlive, null, { default: () => h(page.value === "palette" ? PalettePage : OtherPage) }))),
+    { attachTo: document.body, global: { plugins: [UI] } });
+    const element = () => document.body.querySelector<HTMLDialogElement>('dialog[data-j3-cmp="J3CommandPalette"]');
+    await settle();
+    expect(pageOverflow()).toEqual(HELD);
+
+    page.value = "other";
+    await settle();
+    expect(element()).toBeNull();
+    expect(open.value).toBe(true);
+    expect(pageOverflow()).toEqual(FREE);
+
+    page.value = "palette";
+    await settle();
+    expect(element()!.hasAttribute("open")).toBe(true);
+    expect(pageOverflow()).toEqual(HELD);
+
+    element()!.removeAttribute("open");
+    element()!.dispatchEvent(new Event("close"));
+    await settle();
+    expect(open.value).toBe(false);
+    expect(pageOverflow()).toEqual(FREE);
+    wrapper.unmount();
+  });
+
+  it("stays open with its query when a press that began inside ends on the backdrop (#904)", async () => {
+    const open = ref(true);
+    const wrapper = mount(defineComponent(() => () => h(J3Provider, null, () =>
+      h(J3CommandPalette, { open: open.value, items: SAMPLE_ITEMS, "onUpdate:open": (v: boolean) => { open.value = v; } }))),
+    { attachTo: document.body, global: { plugins: [UI] } });
+    await settle();
+    const dialog = wrapper.get<HTMLDialogElement>('dialog[data-j3-cmp="J3CommandPalette"]');
+    const input = wrapper.get<HTMLInputElement>("input[role='combobox']");
+    await input.setValue("copy");
+
+    // The browser sends the click of such a drag to the dialog, the closest element around both ends.
+    await input.trigger("pointerdown");
+    await dialog.trigger("click");
+    expect(open.value).toBe(true);
+    expect(input.element.value).toBe("copy");
+
+    // A press that begins and ends on the backdrop still closes.
+    await dialog.trigger("pointerdown");
+    await dialog.trigger("click");
+    expect(open.value).toBe(false);
+    wrapper.unmount();
   });
 });

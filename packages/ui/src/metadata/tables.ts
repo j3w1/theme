@@ -4,7 +4,7 @@ import type { J3ChoiceItem, J3ChoiceValue } from "../primitives/options";
 import type { ComponentMetadata } from "./component";
 import type { J3MoneyKind } from "./money";
 import type { J3TabsItem } from "./tabs";
-import { indexOffset, virtualWindow, type J3VirtualListAlign } from "./virtual-list.ts";
+import type { J3VirtualListAlign } from "./virtual-list.ts";
 
 // J3Table (C3 row 12), J3DataTable (C3 row 13) and J3FilterBar (C3 row 14):
 // Data display > Tables, ported from frozen v1.38 data.js:1-96 and layout.js:109-112.
@@ -457,6 +457,8 @@ export function resolveTableMoneyKind(column: J3TableColumn, row: J3TableRow): J
 export interface DataTableWindowInput {
   count: number;
   rowHeight: number;
+  /** The top of each row and, last, the total height. Without it every row is `rowHeight` tall. */
+  tops?: readonly number[];
   overscan: number;
   offset: number;
   viewport: number;
@@ -472,16 +474,67 @@ export function tableWindowOverscan(value: number | undefined): number {
   return value !== undefined && Number.isFinite(value) && value >= 0 ? Math.floor(value) : DATA_TABLE_WINDOW.overscan;
 }
 
+type RowGeometry = Pick<DataTableWindowInput, "count" | "rowHeight" | "tops">;
+
+/** The top of each row and, last, the total height. `heightOf` gives a row that is not `rowHeight` tall. */
+export function tableRowTops(count: number, rowHeight: number, heightOf?: (index: number) => number | undefined): number[] {
+  // Equal rows stay exact multiples of the height; only the differences add up.
+  let extra = 0;
+  return Array.from({ length: count + 1 }, (_, i) => {
+    const top = i * rowHeight + extra;
+    extra += (heightOf?.(i) ?? rowHeight) - rowHeight;
+    return top;
+  });
+}
+
+const topsOf = ({ count, rowHeight, tops }: RowGeometry) => tops ?? tableRowTops(count, rowHeight);
+
+/** The first row that starts below `offset`, or the row count. */
+const rowBelow = (tops: readonly number[], offset: number) => {
+  const row = tops.findIndex((top) => top > offset);
+  return row < 0 ? tops.length - 1 : row;
+};
+
+/** The row at `offset`. */
+export const tableRowAt = (tops: readonly number[], offset: number) => Math.max(0, rowBelow(tops, offset) - 1);
+
+// Tops that differ by less than this are rounding.
+const ROUNDING = 0.01;
+
 /** The rows to render, `[start, end)`, and the heights of the spacer rows that stand in for the rest. */
-export function computeTableWindow({ count, rowHeight: itemHeight, overscan, offset, viewport }: DataTableWindowInput) {
-  const { start, end } = virtualWindow({ count, itemHeight, overscan, offset, viewport });
-  return {
-    start, end, topSpacer: start * itemHeight, bottomSpacer: (count - end) * itemHeight, totalHeight: count * itemHeight,
-  };
+export function computeTableWindow({ overscan, offset, viewport, ...rows }: DataTableWindowInput) {
+  const { count } = rows;
+  const tops = topsOf(rows);
+  const totalHeight = tops[count]!;
+  const top = Math.min(Math.max(0, offset), Math.max(0, totalHeight - viewport));
+  const last = Math.min(count, rowBelow(tops, top + viewport - ROUNDING) + overscan);
+  // J3Table needs six rows in the DOM to draw stripes instead of dividers.
+  const start = Math.max(0, Math.min(tableRowAt(tops, top) - overscan, last - DATA_TABLE_WINDOW.zebraFrom));
+  const end = Math.max(last, Math.min(count, start + DATA_TABLE_WINDOW.zebraFrom));
+  return { start, end, topSpacer: tops[start]!, bottomSpacer: totalHeight - tops[end]!, totalHeight };
+}
+
+/** The row `distance` pixels below row `index`, or above it when negative; always at least one row away. */
+export function tableRowPage(index: number, distance: number, rows: RowGeometry): number {
+  const tops = topsOf(rows);
+  const to = tops[index]! + distance;
+  return distance > 0
+    ? Math.max(index + 1, tableRowAt(tops, to + ROUNDING))
+    : Math.min(index - 1, rowBelow(tops, to - ROUNDING));
 }
 
 /** The scroll offset that shows row `index` with the given alignment, clamped to the table. */
 export function tableRowIndexOffset(index: number, align: J3VirtualListAlign, input: Omit<DataTableWindowInput, "overscan">): number {
-  const { rowHeight: itemHeight, ...rest } = input;
-  return indexOffset(index, align, { ...rest, itemHeight });
+  const { count, offset, viewport } = input;
+  if (!count) return 0;
+  const tops = topsOf(input);
+  const row = Math.min(count - 1, Math.max(0, Number.isFinite(index) ? Math.trunc(index) : 0));
+  const top = tops[row]!;
+  const bottom = tops[row + 1]! - viewport;
+  const to = align === "center" ? (top + bottom) / 2
+    : align === "end" ? bottom
+      // A row taller than the view shows its start.
+      : align === "nearest" ? Math.min(top, Math.max(offset, bottom))
+        : top;
+  return Math.min(Math.max(0, tops[count]! - viewport), Math.max(0, to));
 }
