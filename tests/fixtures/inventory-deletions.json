@@ -1,0 +1,7 @@
+{
+  "baseline": { "pairs": 942, "anchors": 1100 },
+  "deletions": [
+    { "file": "spec/components/icon-button.md", "pairs": 13, "anchors": 9, "reason": "J3IconButton replaces it (rule 238, #220)" },
+    { "file": "spec/components/link.md", "pairs": 12, "anchors": 9, "reason": "J3Link replaces it (rule 238, #220)" }
+  ]
+}

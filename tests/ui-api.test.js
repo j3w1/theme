@@ -9,7 +9,7 @@ import { repoRoot } from "../scripts/lib/fs.mjs";
 test("UI API tables and catalogue regenerate together and report drift without writing", async (t) => {
   const root = await mkdtemp(join(tmpdir(), "theme-ui-"));
   t.after(() => rm(root, { recursive: true, force: true }));
-  for (const file of ["schemas/ui-contract.mjs", "scripts/lib/ui-rules.mjs", "scripts/lib/ui-page-text.mjs", "scripts/lib/fs.mjs", "scripts/lib/ui-metadata.mjs", "packages/ui/src/metadata", "packages/ui/src/styles", "packages/ui/examples"]) {
+  for (const file of ["schemas/ui-contract.mjs", "scripts/lib/ui-rules.mjs", "scripts/lib/ui-page-text.mjs", "scripts/lib/anchors.mjs", "scripts/lib/fs.mjs", "scripts/lib/ui-metadata.mjs", "packages/ui/src/metadata", "packages/ui/src/styles", "packages/ui/examples"]) {
     await cp(join(repoRoot, file), join(root, file), { recursive: true });
   }
   await symlink(join(repoRoot, "node_modules"), join(root, "node_modules"), "junction");
@@ -54,7 +54,7 @@ test("UI API tables and catalogue regenerate together and report drift without w
     "J3WorkspaceSwitcher",
     "J3Disclosure", "J3Tree",
     "J3Menu",
-    "J3Dialog", "J3Drawer",
+    "J3Dialog", "J3Drawer", "J3ConfirmDialog",
     // C3 components (C3 coordinator).
     "J3Badge", "J3Chip", "J3Avatar",
     "J3Skeleton", "J3LoadingIndicator", "J3Progress", "J3RouteProgress",
@@ -70,7 +70,7 @@ test("UI API tables and catalogue regenerate together and report drift without w
     "J3Heatmap", "J3Funnel", "J3Gantt", "J3MilestoneTrack", "J3UptimeBar",
     "J3Table", "J3DataTable", "J3FilterBar",
     "J3Graph", "J3NodeChip",
-    "J3FxRate", "J3FxConverter", "J3AssetRow", "J3TimeRange",
+    "J3FxRate", "J3FxConverter", "J3AssetRow", "J3Watchlist", "J3TimeRange",
     "J3Ledger", "J3Reconcile",
     "J3BalanceHero", "J3AmountField", "J3QuickActions",
     "J3AllocationSplit", "J3CashFlow", "J3Budget", "J3PnLCalendar",

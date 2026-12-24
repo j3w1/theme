@@ -37,7 +37,6 @@
       "persistent": {
         "type": "boolean",
         "required": false,
-        "description": "Keep the dialog open on outside taps.",
         "default": false
       },
       "busy": {

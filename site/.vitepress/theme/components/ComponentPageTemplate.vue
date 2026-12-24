@@ -29,7 +29,12 @@ const liveProps = computed(() =>
         :tabs="model.example.tabs"
         :label="model.example.label"
       >
-        <component :is="liveExample" v-if="liveExample" v-bind="liveProps" />
+        <component
+          :is="liveExample"
+          v-if="liveExample"
+          :class="['docs-example-live', { 'docs-tip-room': model.name === 'J3Tooltip' }]"
+          v-bind="liveProps"
+        />
         <p v-else>Import {{ model.name }} from {{ model.importPath }}.</p>
       </J3ExampleFrame>
     </section>

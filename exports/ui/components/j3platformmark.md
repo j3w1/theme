@@ -29,7 +29,7 @@ registerMarks({
 
 ## Usage
 
-Pair the mark with a text name when several platforms share one list. Register artwork in the app with J3.registerMarks. The examples use neutral marks supplied by this site.
+Pair the mark with a text name when several platforms share one list. Register artwork in the app with registerMarks. The examples use neutral marks supplied by this site.
 
 ### Do and don't
 
@@ -66,7 +66,7 @@ Import from `@j3w1/ui`.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `platform` | `string` | No | — | Look up a name supplied by the app through J3.registerMarks({ name: { svg, color } }). |
+| `platform` | `string` | No | — | — |
 | `name` | `string` | No | — | Alternate registry key when platform is omitted. |
 | `size` | `number` | No | `16` | Size variant or display dimension. |
 | `brand` | `boolean` | No | `true` | — |

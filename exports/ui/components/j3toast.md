@@ -103,7 +103,7 @@ Import from `@j3w1/ui`.
 
 | Event | Payload | Description |
 | --- | --- | --- |
-| `close` | — | Fires when the user requests close. |
+| `close` | — | — |
 | `retry` | — | Emits the request to retry the operation. |
 
 ## Tokens
