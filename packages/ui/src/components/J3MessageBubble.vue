@@ -275,7 +275,7 @@ const accessibleLabel = computed(() =>
             :key="`${index}-${src}`"
             type="button"
             class="j3-message-bubble-media-cell"
-            :aria-label="index === 3 && extraPics > 0 ? `Open photo 4 of ${pics.length} (+${extraPics} more)` : `Open photo ${index + 1}`"
+            :aria-label="index === 3 && extraPics > 0 ? `Open photo 4 of ${pics.length}, +${extraPics} more` : `Open photo ${index + 1}`"
             @click="openZoom(src, $event)"
           >
             <img :src="src" :alt="alt || ''" />
