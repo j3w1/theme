@@ -2136,6 +2136,7 @@ Import from `@j3w1/ui`.
 | `source` | `string` | No | `"Desk quote"` |
 | `ageMinutes` | `number` | No | `3` |
 | `stale` | `boolean` | No | `false` |
+| `pasteLocale` | `string` | No | — |
 | `loading` | `boolean` | No | `false` |
 | `error` | `string` | No | — |
 | `selectable` | `boolean \| "all"` | No | — |
@@ -2277,6 +2278,7 @@ Import from `@j3w1/ui`.
 | `disabled` | `boolean` | No | `false` |
 | `readonly` | `boolean` | No | `false` |
 | `required` | `boolean` | No | `false` |
+| `pasteLocale` | `string` | No | — |
 | `loading` | `boolean` | No | `false` |
 | `selectable` | `boolean \| "all"` | No | — |
 

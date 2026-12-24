@@ -126,6 +126,8 @@ export interface J3FxConverterProps {
   ageMinutes?: number;
   /** Explicitly mark the quote as stale regardless of ageMinutes. */
   stale?: boolean;
+  /** BCP 47 tag of the format pasted and dropped text is written in, for example "de-DE" for 1.234,56. It has no fallback; unset, only the kit's 1,234.56 is read. Typing and display do not change. */
+  pasteLocale?: string;
   /** Renders a J3Skeleton card placeholder while the quote is loading. */
   loading?: boolean;
   /** Error message; renders J3ErrorState with Retry that emits retry. */
@@ -154,6 +156,7 @@ export const fxConverterMetadata = {
     source: { required: false, type: "string", default: "Desk quote" },
     ageMinutes: { required: false, type: "number", default: 3 },
     stale: { required: false, type: "boolean", default: false },
+    pasteLocale: { required: false, type: "string" },
     loading: { required: false, type: "boolean", default: false },
     error: { required: false, type: "string" },
     selectable: { required: false, type: 'boolean | "all"' },
