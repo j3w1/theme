@@ -19,8 +19,6 @@ import { J3Badge, J3Cluster } from "@j3w1/ui";
     <J3Badge label="warning" tone="warn" />
     <J3Badge label="error" tone="danger" />
     <J3Badge label="info" tone="info" />
-    <J3Badge :label="24" />
-    <J3Badge :label="3" tone="action" />
   </J3Cluster>
 </template>
 ```
@@ -29,9 +27,18 @@ import { J3Badge, J3Cluster } from "@j3w1/ui";
 
 Pair a count with a noun. Use J3Status for routine state in a row.
 
+### Do and don't
+
+- Do: Attach the count to the item it describes.
+- Don't: Do not let a status replace the name of the record.
+
 ### On phones
 
 Keep the count beside its label. The parent control owns the touch target.
+
+### Anatomy
+
+1. A hairline outline surrounds a compact count. Text and colour identify the kind of count.
 
 ## States
 
@@ -54,24 +61,24 @@ Renders a compact square label or count at 16 px min-height with 0 4 px padding,
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `label` | `string \| number` | No | — |
-| `tone` | `"quiet" \| "ok" \| "warn" \| "danger" \| "info" \| "action" \| "online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "fail" \| "down"` | No | `"quiet"` |
-| `variant` | `"default" \| "count"` | No | — |
-| `removable` | `boolean` | No | `false` |
-| `disabled` | `boolean` | No | `false` |
-| `pressed` | `boolean` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `label` | `string \| number` | No | — | Visible or accessible name of the control. |
+| `tone` | `"quiet" \| "ok" \| "warn" \| "danger" \| "info" \| "action" \| "online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "fail" \| "down"` | No | `"quiet"` | Semantic colour treatment. |
+| `variant` | `"default" \| "count"` | No | — | Choose a visual treatment. |
+| `removable` | `boolean` | No | `false` | Show a remove action. |
+| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `pressed` | `boolean` | No | — | Current toggle state. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `default` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `default` | — | Main content supplied by the caller. |
 
-| Event | Payload |
-| --- | --- |
-| `click` | `event: MouseEvent` |
-| `remove` | — |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `click` | `event: MouseEvent` | Fires when the user requests click. |
+| `remove` | — | Fires when the user requests remove. |
 
 ## Tokens
 
@@ -97,3 +104,8 @@ Import from `@j3w1/ui`.
 - [J3Chip](https://j3w1.github.io/theme/components/j3chip/)
 - [J3Status](https://j3w1.github.io/theme/components/j3status/)
 - [J3Avatar](https://j3w1.github.io/theme/components/j3avatar/)
+- [J3Stat](https://j3w1.github.io/theme/components/j3stat/)
+- [J3StatList](https://j3w1.github.io/theme/components/j3statlist/)
+- [J3List](https://j3w1.github.io/theme/components/j3list/)
+- [J3ListRow](https://j3w1.github.io/theme/components/j3listrow/)
+- [J3ActivityRow](https://j3w1.github.io/theme/components/j3activityrow/)

@@ -41,6 +41,12 @@ Enter or comma adds a trimmed label. Backspace on an empty draft removes the las
 
 Tags wrap above the input. Tap the remove control for an individual label.
 
+### Anatomy
+
+1. **Chips** hold individual values.
+2. **Suggestions filter** as you type.
+3. **Remove** acts on a single chip.
+
 ## States
 
 - Empty
@@ -64,27 +70,27 @@ Inside a J3Field the field's label names the input through its for and id, its h
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `modelValue` | `readonly string[]` | No | — |
-| `label` | `string` | No | — |
-| `placeholder` | `string` | No | — |
-| `suggestions` | `readonly string[]` | No | — |
-| `disabled` | `boolean` | No | `false` |
-| `readonly` | `boolean` | No | `false` |
-| `required` | `boolean` | No | `false` |
-| `error` | `string` | No | — |
-| `name` | `string` | No | — |
-| `autocomplete` | `string` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `modelValue` | `readonly string[]` | No | — | Parent value for modelValue. |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `placeholder` | `string` | No | — | Hint shown while the input is empty. |
+| `suggestions` | `readonly string[]` | No | — | Optional list of strings. Type to filter or press Down to browse suggestions. Enter picks the current item. |
+| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `readonly` | `boolean` | No | `false` | Allow reading and selection without edits. |
+| `required` | `boolean` | No | `false` | Identify the field as required. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `name` | `string` | No | — | — |
+| `autocomplete` | `string` | No | — | — |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Event | Payload |
-| --- | --- |
-| `update:modelValue` | `tags: string[]` |
-
-| Method | Parameters | Returns |
+| Event | Payload | Description |
 | --- | --- | --- |
-| `focus` | — | `void` |
+| `update:modelValue` | `tags: string[]` | Write the new value to modelValue. |
+
+| Method | Parameters | Returns | Description |
+| --- | --- | --- | --- |
+| `focus` | — | `void` | Focus the underlying control. |
 
 ## Tokens
 
@@ -120,3 +126,8 @@ Import from `@j3w1/ui`.
 - [J3TextField](https://j3w1.github.io/theme/components/j3textfield/)
 - [J3Textarea](https://j3w1.github.io/theme/components/j3textarea/)
 - [J3NumberField](https://j3w1.github.io/theme/components/j3numberfield/)
+- [J3SearchField](https://j3w1.github.io/theme/components/j3searchfield/)
+- [J3InlineEdit](https://j3w1.github.io/theme/components/j3inlineedit/)
+- [J3Checkbox](https://j3w1.github.io/theme/components/j3checkbox/)
+- [J3RadioGroup](https://j3w1.github.io/theme/components/j3radiogroup/)
+- [J3Switch](https://j3w1.github.io/theme/components/j3switch/)

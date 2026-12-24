@@ -29,9 +29,19 @@ const checked = ref(false);
 
 Keep the label stable. The aria-pressed value changes each time the action is toggled.
 
+### Do and don't
+
+- Do: Keep the same word in both states.
+- Don't: Avoid a second check mark inside the selected button.
+
 ### On phones
 
 Tap once to toggle. The selected fill remains visible after release.
+
+### Anatomy
+
+1. **Label** names a persistent option.
+2. **Pressed state** stays visible after the pointer leaves.
 
 ## States
 
@@ -53,24 +63,24 @@ Bind v-model to a boolean. The native button exposes aria-pressed and emits upda
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `modelValue` | `boolean` | No | `false` |
-| `label` | `string` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
-| `icon` | `string` | No | — |
-| `disabled` | `boolean` | No | `false` |
-| `variant` | `"primary" \| "secondary" \| "tertiary" \| "danger"` | No | — |
-| `loading` | `boolean` | No | `false` |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `modelValue` | `boolean` | No | `false` | Parent value for modelValue. |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+| `icon` | `string` | No | — | Registered icon name. |
+| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `variant` | `"primary" \| "secondary" \| "tertiary" \| "danger"` | No | — | Choose a visual treatment. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
 
-| Slot | Props |
-| --- | --- |
-| `default` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `default` | — | Main content supplied by the caller. |
 
-| Event | Payload |
-| --- | --- |
-| `update:modelValue` | `value: boolean` |
-| `click` | `event: MouseEvent` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:modelValue` | `value: boolean` | Write the new value to modelValue. |
+| `click` | `event: MouseEvent` | Fires when the user requests click. |
 
 ## Tokens
 
@@ -97,3 +107,6 @@ Import from `@j3w1/ui`.
 - [J3Button](https://j3w1.github.io/theme/components/j3button/)
 - [J3IconButton](https://j3w1.github.io/theme/components/j3iconbutton/)
 - [J3SplitButton](https://j3w1.github.io/theme/components/j3splitbutton/)
+- [J3ButtonGroup](https://j3w1.github.io/theme/components/j3buttongroup/)
+- [J3CopyButton](https://j3w1.github.io/theme/components/j3copybutton/)
+- [J3Link](https://j3w1.github.io/theme/components/j3link/)

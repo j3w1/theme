@@ -47,6 +47,11 @@ Give every icon an action name. Space and Enter activate the button. A busy icon
 
 Space between icons leaves room to tap adjacent actions.
 
+### Anatomy
+
+1. **Glyph** identifies the action.
+2. **Label** supplies the accessible name even when the icon is the only visible content.
+
 ## States
 
 - Default
@@ -72,27 +77,27 @@ A native button with no visible text, named by label (its aria-label): name the 
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `label` | `string` | Yes | — |
-| `icon` | `string` | No | — |
-| `variant` | `"primary" \| "secondary" \| "tertiary" \| "danger"` | No | `"tertiary"` |
-| `type` | `"button" \| "submit" \| "reset"` | No | `"button"` |
-| `disabled` | `boolean` | No | `false` |
-| `loading` | `boolean` | No | `false` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `label` | `string` | Yes | — | Visible or accessible name of the control. |
+| `icon` | `string` | No | — | Registered icon name. |
+| `variant` | `"primary" \| "secondary" \| "tertiary" \| "danger"` | No | `"tertiary"` | Choose a visual treatment. |
+| `type` | `"button" \| "submit" \| "reset"` | No | `"button"` | — |
+| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props |
 | --- | --- |
 | `icon` | — |
 
-| Event | Payload |
-| --- | --- |
-| `click` | `event: MouseEvent` |
-
-| Method | Parameters | Returns |
+| Event | Payload | Description |
 | --- | --- | --- |
-| `focus` | — | `void` |
+| `click` | `event: MouseEvent` | Fires when the user requests click. |
+
+| Method | Parameters | Returns | Description |
+| --- | --- | --- | --- |
+| `focus` | — | `void` | Focus the underlying control. |
 
 ## Tokens
 
@@ -105,3 +110,6 @@ Import from `@j3w1/ui`.
 - [J3Button](https://j3w1.github.io/theme/components/j3button/)
 - [J3SplitButton](https://j3w1.github.io/theme/components/j3splitbutton/)
 - [J3ToggleButton](https://j3w1.github.io/theme/components/j3togglebutton/)
+- [J3ButtonGroup](https://j3w1.github.io/theme/components/j3buttongroup/)
+- [J3CopyButton](https://j3w1.github.io/theme/components/j3copybutton/)
+- [J3Link](https://j3w1.github.io/theme/components/j3link/)

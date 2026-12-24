@@ -14,50 +14,60 @@
       "modelValue": {
         "type": "boolean",
         "required": false,
+        "description": "Parent value for modelValue.",
         "default": false
       },
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Visible or accessible name of the control."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       },
       "icon": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Registered icon name."
       },
       "disabled": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the control visible and block interaction.",
         "default": false
       },
       "variant": {
         "type": "\"primary\" | \"secondary\" | \"tertiary\" | \"danger\"",
-        "required": false
+        "required": false,
+        "description": "Choose a visual treatment."
       },
       "loading": {
         "type": "boolean",
         "required": false,
+        "description": "Show a loading state until content is available.",
         "default": false
       }
     },
     "slots": {
       "default": {
-        "props": []
+        "props": [],
+        "description": "Main content supplied by the caller."
       }
     },
     "events": {
       "update:modelValue": {
         "payload": [
           "value: boolean"
-        ]
+        ],
+        "description": "Write the new value to modelValue."
       },
       "click": {
         "payload": [
           "event: MouseEvent"
-        ]
+        ],
+        "description": "Fires when the user requests click."
       }
     },
     "methods": {},
@@ -84,18 +94,37 @@
     "usage": "Keep the label stable. The aria-pressed value changes each time the action is toggled.",
     "onPhones": "Tap once to toggle. The selected fill remains visible after release.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Keep the same word in both states."
+      ],
+      "dont": [
+        "Avoid a second check mark inside the selected button."
+      ]
     },
+    "anatomy": {
+      "parts": [
+        "**Label** names a persistent option.",
+        "**Pressed state** stays visible after the pointer leaves."
+      ],
+      "note": null
+    },
+    "examplesTitle": "In context",
     "states": [
       "The component has one state; the examples above show it."
     ],
     "related": [
       "j3button",
       "j3iconbutton",
-      "j3splitbutton"
+      "j3splitbutton",
+      "j3buttongroup",
+      "j3copybutton",
+      "j3link"
     ],
     "change": null,
+    "a11y": {
+      "keys": [],
+      "notes": []
+    },
     "keyboard": "Tab focuses the toggle. Enter toggles on press and Space on release. Disabled toggles are skipped. Loading keeps focus and blocks activation. Keyboard focus draws a 1 px solid ring 1 px outside the toggle or 3 px inside a group. A mouse press leaves no ring.",
     "accessibility": "Bind v-model to a boolean. The native button exposes aria-pressed and emits update:modelValue before click. Keep the name stable. The default slot replaces label. Give an icon-only toggle an aria-label. J3Button supplies the icon, size, loading arc and levels. The default secondary toggle is 24 px tall with 8 px sides and an 11.5 px label. Off uses a rose label on black with a line frame and the selected fill on hover and mouse press. On uses a bold heading label and a select fill and frame that darken on press. Disabled content stays at 38% under the pointer. Loading sets aria-busy and aria-disabled. Announce the busy action in a polite status region mounted outside the button before loading starts. Under forced colours a pressed toggle uses Highlight and HighlightText when enabled and GrayText and Canvas when disabled. If a slotted child changes its own text, the reserved bold width follows it. Selection follows the provider and defaults to off.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3togglebutton/",

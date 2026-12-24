@@ -24,5 +24,5 @@ function apply({ id, value }: J3SettingsChange) {
 </script>
 
 <template>
-  <J3SettingsPanel v-model:active-section="section" :sections="sections" :footer-link="{ label: 'API keys', href: '#api-keys' }" @change="apply" />
+  <J3SettingsPanel v-model:active-section="section" :sections="sections" :footer-link="{ label: 'API keys', href: '#api' }" @change="apply" />
 </template>

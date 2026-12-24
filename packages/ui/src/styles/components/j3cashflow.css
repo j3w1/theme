@@ -81,7 +81,7 @@
     flex-wrap: wrap;
   }
 
-  /* The label's gap before these amounts and the gap or card padding after them leave space on both sides, so neither edge digit is
+  /* The gap or card padding on both sides of these amounts leaves space, in the totals and in the readout, so neither edge digit is
      cut (issue 598, Analyst A223). This needs totals that stay inside the card: see .j3-cash-flow-tot. */
   .j3-cash-flow .j3-cash-flow-totals,
   .j3-cash-flow .j3-cash-flow-inspect {

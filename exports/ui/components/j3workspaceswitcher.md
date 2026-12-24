@@ -30,9 +30,18 @@ const items: J3WorkspaceSwitcherItem<Workspace>[] = [
 
 The selected key belongs to the parent. Use select for routing and keep the current workspace visible.
 
+### Do and don't
+
+- Do: Show the current workspace before the list opens.
+- Don't: Do not use a navigation label for an unrelated command.
+
 ### On phones
 
 Search the workspace sheet and tap the destination to switch.
+
+### Anatomy
+
+1. A labelled list uses stable workspace keys. Supply the current key and update it when the choice changes.
 
 ## States
 
@@ -54,22 +63,22 @@ A J3Select whose options are the workspaces, so its roles, look and list are J3S
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `items` | `readonly J3WorkspaceSwitcherItem[]` | No | — |
-| `modelValue` | `string \| number` | No | — |
-| `label` | `string` | No | — |
-| `disabled` | `boolean` | No | `false` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `items` | `readonly J3WorkspaceSwitcherItem[]` | No | — | Ordered entries to display. |
+| `modelValue` | `string \| number` | No | — | Parent value for modelValue. |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `option` | `scope: { option: J3SelectItem; selected: boolean; query: string; highlight: (value: string \| number) => VNodeChild }` |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `option` | `scope: { option: J3SelectItem; selected: boolean; query: string; highlight: (value: string \| number) => VNodeChild }` | Provide custom option content. |
 
-| Event | Payload |
-| --- | --- |
-| `update:modelValue` | `value: string \| number` |
-| `select` | `item: J3SelectItem` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:modelValue` | `value: string \| number` | Write the new value to modelValue. |
+| `select` | `item: J3SelectItem` | Emits the chosen entry. |
 
 ## Tokens
 
@@ -79,3 +88,8 @@ Import from `@j3w1/ui`.
 - [J3AppBar](https://j3w1.github.io/theme/components/j3appbar/)
 - [J3SidebarNav](https://j3w1.github.io/theme/components/j3sidebarnav/)
 - [J3SkipLink](https://j3w1.github.io/theme/components/j3skiplink/)
+- [J3Tabs](https://j3w1.github.io/theme/components/j3tabs/)
+- [J3Breadcrumbs](https://j3w1.github.io/theme/components/j3breadcrumbs/)
+- [J3Pagination](https://j3w1.github.io/theme/components/j3pagination/)
+- [J3Toolbar](https://j3w1.github.io/theme/components/j3toolbar/)
+- [J3Disclosure](https://j3w1.github.io/theme/components/j3disclosure/)

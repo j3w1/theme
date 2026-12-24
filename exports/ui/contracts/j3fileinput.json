@@ -13,60 +13,73 @@
     "props": {
       "modelValue": {
         "type": "J3FileInputFile[]",
-        "required": false
+        "required": false,
+        "description": "Parent value for modelValue."
       },
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Visible or accessible name of the control."
       },
       "disabled": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the control visible and block interaction.",
         "default": false
       },
       "readonly": {
         "type": "boolean",
         "required": false,
+        "description": "Allow reading and selection without edits.",
         "default": false
       },
       "required": {
         "type": "boolean",
         "required": false,
+        "description": "Identify the field as required.",
         "default": false
       },
       "error": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Display the supplied error message."
       },
       "accept": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Allowed file extensions and MIME types."
       },
       "maxBytes": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Maximum file size in bytes."
       },
       "maxFiles": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Maximum number of files accepted."
       },
       "hint": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Help text below the control."
       },
       "dragging": {
         "type": "boolean",
         "required": false,
+        "description": "Show the active drop area.",
         "default": false
       },
       "multiple": {
         "type": "boolean",
         "required": false,
+        "description": "Allow more than one selection.",
         "default": false
       },
       "progress": {
         "type": "readonly number[]",
-        "required": false
+        "required": false,
+        "description": "Current completion value."
       },
       "compact": {
         "type": "boolean",
@@ -75,7 +88,8 @@
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -83,7 +97,8 @@
       "update:modelValue": {
         "payload": [
           "files: J3FileInputFile[]"
-        ]
+        ],
+        "description": "Write the new value to modelValue."
       },
       "reject": {
         "payload": [
@@ -93,7 +108,8 @@
       "remove": {
         "payload": [
           "file: J3FileInputFile"
-        ]
+        ],
+        "description": "Fires when the user requests remove."
       }
     },
     "methods": {},
@@ -136,17 +152,35 @@
         "Don’t render browser-default “Choose File · No file chosen” chrome."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Drop area** accepts files by drop, paste or browse.",
+        "**Rows** show each file’s name, size and transfer state.",
+        "**Remove** acts on one file."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Compact one-row variant (single file)",
     "states": [
       "Idle drop card",
       "Drag-over glow",
       "Disabled (38%)"
     ],
     "related": [
-      "j3datepicker",
-      "j3timepicker",
-      "j3colorfield"
+      "j3textfield",
+      "j3textarea",
+      "j3numberfield",
+      "j3searchfield",
+      "j3taginput",
+      "j3inlineedit",
+      "j3checkbox",
+      "j3radiogroup"
     ],
     "change": null,
+    "a11y": {
+      "keys": [],
+      "notes": []
+    },
     "keyboard": "Tab reaches the visually hidden native file input. Enter or Space opens the chooser. Its keyboard ring appears on Browse or, in compact mode, Choose file. Tab also reaches a shortened name to show the full name and each Remove button. Disabled and readonly pickers are skipped. Paste files while the picker has focus.",
     "accessibility": "Give the input a label or place it alone in a J3Field for its label, description, error, required and disabled states. Picks, drops and pastes replace the selection or append with multiple. The model starts empty and holds native File objects, each optionally carrying progress, done and error. File progress overrides the progress array. A polite status announces each accepted selection, including replacements with the same filename. Each row has its full filename and describes any upload error. Each rejected file emits reject and has an alert explaining the directory, format, size or count restriction. A zero maxFiles allows no files. A zero maxBytes allows only empty files. The native selection is ready for submission when update:modelValue fires. Readonly keeps selected files in form data while disabled excludes them. An uncancelled reset of the owning form clears the selection and rejection messages, including when the form attribute names the owner. A form reset empties the list. To restore default files, set them after update:modelValue reports the empty list. A list that is already empty reports nothing, so set them in the reset handler then. Remove emits the removed file. Compact shows the first file and clears the selection on removal. The v1.38 card measures up to 448 px wide with 12 px padding and gaps, a 1 px line frame on canvas, a 32 px rose icon, a bold 13/16 px heading and an 11/16 px hint. Dragging changes the border to v5 structure and raises the active red icon 2 px unless motion is reduced. Disabled fades the control to 38%.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3fileinput/",

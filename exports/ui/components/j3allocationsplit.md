@@ -30,9 +30,18 @@ const items: readonly J3AllocationSplitItem[] = [
 
 Hovering or selecting a row highlights its segment. An empty split renders a 1 px hairline track with 0 and a short caption.
 
+### Do and don't
+
+- Do: Hovering or selecting a row highlights its segment. An empty split renders a 1 px hairline track with 0 and a short caption.
+- Don't: Avoid using colour as the only indication of a change.
+
 ### On phones
 
 Tap a category row to inspect a segment or read the complete table.
+
+### Anatomy
+
+Each row connects a segment to its share and amount.
 
 ## States
 
@@ -58,19 +67,19 @@ Renders a framed allocation card on v5 canvas with a 1 px v5 control border, tot
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `title` | `string` | No | `"Allocation"` |
-| `currency` | `string` | No | `"USD"` |
-| `items` | `readonly J3AllocationSplitItem[]` | No | — |
-| `loading` | `boolean` | No | `false` |
-| `error` | `string` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `title` | `string` | No | `"Allocation"` | Heading for the content. |
+| `currency` | `string` | No | `"USD"` | Currency code used for monetary values. |
+| `items` | `readonly J3AllocationSplitItem[]` | No | — | Ordered entries to display. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Event | Payload |
-| --- | --- |
-| `select` | `item: J3AllocationSplitItem` |
-| `retry` | — |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `select` | `item: J3AllocationSplitItem` | Emits the chosen entry. |
+| `retry` | — | Emits the request to retry the operation. |
 
 ## Tokens
 
@@ -110,6 +119,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- [J3Ledger](https://j3w1.github.io/theme/components/j3ledger/)
-- [J3Reconcile](https://j3w1.github.io/theme/components/j3reconcile/)
-- [J3CashFlow](https://j3w1.github.io/theme/components/j3cashflow/)
+- [J3Money](https://j3w1.github.io/theme/components/j3money/)
+- [J3CurrencyCoin](https://j3w1.github.io/theme/components/j3currencycoin/)
+- [J3BalanceHero](https://j3w1.github.io/theme/components/j3balancehero/)
+- [J3AmountField](https://j3w1.github.io/theme/components/j3amountfield/)
+- [J3QuickActions](https://j3w1.github.io/theme/components/j3quickactions/)
+- [J3FxRate](https://j3w1.github.io/theme/components/j3fxrate/)
+- [J3FxConverter](https://j3w1.github.io/theme/components/j3fxconverter/)
+- [J3AssetRow](https://j3w1.github.io/theme/components/j3assetrow/)
