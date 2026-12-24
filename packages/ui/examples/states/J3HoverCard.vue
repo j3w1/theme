@@ -6,7 +6,8 @@ import UsageBox from "../parts/UsageBox.vue";
 <template>
   <UsageBox>
     <J3HoverCard label="Token accent" data-j3-component="J3HoverCard" data-j3-state="rest">
-      <a href="/theme/tokens/">--accent</a>
+      <!-- The target keeps the docs site's router off this link, so a tap opens the card. -->
+      <a href="/theme/tokens/" target="_self">--accent</a>
       <template #card>
         <J3Stack :gap="4">
           <J3Text kind="strong" text="--accent" />
