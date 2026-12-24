@@ -1,0 +1,4 @@
+{
+  "state": "error",
+  "selector": ".docs-state-unit:nth-child(3) > .docs-state-render > *"
+}
