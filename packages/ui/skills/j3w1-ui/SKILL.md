@@ -110,6 +110,7 @@ Start with the [theme index](https://raw.githubusercontent.com/j3w1/theme/v4.0.0
 - [j3assetrow brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3assetrow.md)
 - [j3watchlist brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3watchlist.md)
 - [j3timerange brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3timerange.md)
+- [j3pricechart brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3pricechart.md)
 - [j3ledger brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3ledger.md)
 - [j3reconcile brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3reconcile.md)
 - [j3balancehero brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3balancehero.md)

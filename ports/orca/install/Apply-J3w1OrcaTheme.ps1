@@ -19,7 +19,7 @@ and makes no backup. Undo with Restore-J3w1OrcaTheme.ps1; check with
 Test-J3w1OrcaTheme.ps1.
 
 .PARAMETER SkipFontCheck
-Continue when the terminal font (SauceCodePro NFM) is not installed.
+Continue when the terminal font (Hack Nerd Font) is not installed.
 
 .PARAMETER WhatIf
 Print the plan and write nothing (no backup, no state).
