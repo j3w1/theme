@@ -318,8 +318,10 @@ test(
         const box = await page.evaluate(([size, width]) => {
           document.documentElement.style.fontSize = `${16 * size}px`;
           const chart = document.getElementById("chart-donut");
-          chart.style.boxSizing = "content-box";
-          chart.style.width = `${width}px`;
+          const css = getComputedStyle(chart);
+          const edges = ["paddingLeft", "paddingRight", "borderLeftWidth", "borderRightWidth"].reduce((sum, key) => sum + parseFloat(css[key]), 0);
+          chart.style.boxSizing = "border-box";
+          chart.style.width = `${width + edges}px`;
           const ring = chart.querySelector("svg").getBoundingClientRect();
           const legend = chart.querySelector(".j3-donut-key");
           const { left, right, top, width: legendWidth } = legend.getBoundingClientRect();
@@ -327,10 +329,12 @@ test(
             ring: { right: ring.right, bottom: ring.bottom },
             legend: { left, right, top, width: legendWidth },
             end: chart.getBoundingClientRect().right,
+            inside: chart.getBoundingClientRect().width - edges,
             cut: [...legend.querySelectorAll("button")].filter((entry) => entry.scrollWidth > entry.clientWidth + 1).length,
           };
         }, [scale, inside]);
         const at = `${inside} px inside, text ${scale}`;
+        expect(box.inside, at).toBeCloseTo(inside, 1);
         expect(box.legend.right, at).toBeLessThanOrEqual(box.end + 0.5);
         if (inside >= 192) {
           expect(box.legend.left, at).toBeGreaterThanOrEqual(box.ring.right);

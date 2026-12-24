@@ -58,10 +58,9 @@ export default {
       props: { items: [] },
     },
     donut: {
-      inventory: "Donut with its legend, as in the chart gallery (A450)",
+      inventory: "Donut with its legend, chart 6 of #examples (A450)",
       drive: "rest",
-      v138Hash: "gallery-charts",
-      v138: ".j3-chart.donut",
+      v138: "#examples .chart-cell .j3-chart.donut",
       kit,
       parts: {
         ring: "svg.j3-point",
@@ -70,12 +69,11 @@ export default {
       },
       props: {
         type: "donut",
-        label: "Allocation",
+        label: "Component status",
         items: [
-          { label: "Photos", value: 48 },
-          { label: "Logs", value: 26 },
-          { label: "Cache", value: 16 },
-          { label: "Free", value: 10 },
+          { label: "changed", value: 38 },
+          { label: "carried", value: 21 },
+          { label: "new", value: 11 },
         ],
       },
     },
