@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -13,7 +13,7 @@ test("published Vue examples type-check against UI source and reject invalid pro
   const config = join(root, "tsconfig.json");
   await writeFile(config, JSON.stringify({
     extends: join(ui, "tsconfig.json"),
-    include: ["*.vue"],
+    include: ["**/*.vue"],
     compilerOptions: { paths: {
       "@j3w1/ui": [join(ui, "src/index.ts")],
       "@j3w1/ui/code": [join(ui, "src/code.ts")],
@@ -32,10 +32,14 @@ test("published Vue examples type-check against UI source and reject invalid pro
     await writeFile(join(root, `Example${index}.vue`), source);
   }
   // Gallery-only samples appear on the docs site but not in the agent files, so they are read from the source.
-  const gallery = (await readdir(join(ui, "examples/gallery"))).filter((file) => file.endsWith(".vue"));
-  assert.ok(gallery.length > 0);
-  for (const file of gallery) {
-    await writeFile(join(root, `Gallery${file}`), await readText(`packages/ui/examples/gallery/${file}`));
+  // They keep their folders, because a sample can import a shared part.
+  for (const folder of ["gallery", "parts"]) {
+    const files = (await readdir(join(ui, "examples", folder))).filter((file) => file.endsWith(".vue"));
+    assert.ok(files.length > 0);
+    await mkdir(join(root, folder));
+    for (const file of files) {
+      await writeFile(join(root, folder, file), await readText(`packages/ui/examples/${folder}/${file}`));
+    }
   }
   await writeFile(join(root, "SelectKeys.vue"), [
     '<script setup lang="ts">',
