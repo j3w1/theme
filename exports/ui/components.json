@@ -14491,7 +14491,7 @@
           "required": false,
           "type": "boolean",
           "default": false,
-          "description": "Keep the row within reach at the bottom of a phone view."
+          "description": "Keep the row within reach at the bottom of a phone view. Sticks inside its parent, so put it last in the section that scrolls. Give the element that scrolls a bottom scroll-padding as high as the row, so keyboard focus never ends behind it."
         },
         "disabled": {
           "required": false,
@@ -15244,7 +15244,6 @@
         "modelValue": {
           "required": false,
           "type": "string | number",
-          "default": "1M",
           "description": "Parent value for modelValue."
         },
         "options": {
@@ -15392,7 +15391,6 @@
         "range": {
           "required": false,
           "type": "string | number",
-          "default": "1M",
           "description": "Selected period for the displayed series."
         },
         "ranges": {

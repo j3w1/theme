@@ -176,7 +176,7 @@ export const fxConverterMetadata = {
 } satisfies ComponentMetadata<J3FxConverterProps, J3FxConverterSlots, J3FxConverterEvents>;
 
 export interface J3TimeRangeProps {
-  /** Selected time range value (v-model). */
+  /** Selected time range value (v-model). Without it no range is marked. */
   modelValue?: J3ChoiceValue;
   /** Period choices in display order: strings, numbers, or { label, value, disabled, count } objects. Defaults to ["1D","7D","1M","3M","6M","YTD","1Y","All","Custom"]. */
   options?: readonly J3SegmentedItem[];
@@ -196,7 +196,7 @@ export type J3TimeRangeSlots = Record<never, never>;
 
 export const timeRangeMetadata = {
   props: {
-    modelValue: { required: false, type: "string | number", default: "1M" },
+    modelValue: { required: false, type: "string | number" },
     options: { required: false, type: "readonly J3SegmentedItem[]" },
     label: { required: false, type: "string", default: "Time range" },
     disabled: { required: false, type: "boolean", default: false },
@@ -371,7 +371,7 @@ export interface J3PriceChartProps {
   points?: readonly J3PriceChartPoint[];
   /** Reference level for the dashed baseline and green/red split; defaults to the first plotted value. */
   baseline?: number;
-  /** Active time-range option bound to the embedded J3TimeRange (v-model:range). */
+  /** Active time-range option bound to the embedded J3TimeRange (v-model:range). Without it no range is marked. */
   range?: J3ChoiceValue;
   /** Period options passed to J3TimeRange; defaults to ["1D","7D","1M","3M","6M","YTD","1Y","All"]. Pass [] to hide the range selector. */
   ranges?: readonly J3SegmentedItem[];
@@ -405,7 +405,7 @@ export const priceChartMetadata = {
     currency: { required: false, type: "string", default: "USD" },
     points: { required: false, type: "readonly J3PriceChartPoint[]" },
     baseline: { required: false, type: "number" },
-    range: { required: false, type: "string | number", default: "1M" },
+    range: { required: false, type: "string | number" },
     ranges: { required: false, type: "readonly J3SegmentedItem[]" },
     asOf: { required: false, type: "string" },
     source: { required: false, type: "string" },
