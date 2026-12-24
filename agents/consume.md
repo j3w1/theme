@@ -131,7 +131,7 @@ https://raw.githubusercontent.com/j3w1/theme/<rev>/exports/digests.json         
 the approved rules. A release before 5.0.0 has `exports/components/<id>.json`
 instead.
 
-Optional: `exports/theme.full.md` for the whole specification;
+Optional: `exports/theme.full.md` for the whole specification except the components, which are in `exports/ui/briefs/` and `exports/ui/contracts/`;
 `exports/tokens.css` for a ready-made custom-property sheet. The website
 `https://j3w1.github.io/theme/` is for visual confirmation only, never a source
 of values; screenshots never override tokens.
