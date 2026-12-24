@@ -69,6 +69,7 @@ const J3W1_CSS_VARIABLES_THEME = {
     {
       scope: [
         "keyword.operator",
+        "storage.type.function.arrow",
         "punctuation.separator",
         "punctuation.terminator",
         "punctuation.accessor",
@@ -87,7 +88,6 @@ const J3W1_CSS_VARIABLES_THEME = {
         "punctuation.section.brackets",
         "punctuation.section.embedded",
         "punctuation.definition.tag",
-        "punctuation.definition.template-expression",
       ],
       settings: { foreground: "var(--j3-code-token-bracket)" },
     },
@@ -113,6 +113,11 @@ const J3W1_CSS_VARIABLES_THEME = {
       settings: { foreground: "var(--j3-code-token-string)" },
     },
     {
+      // The code inside a template string is not part of the string.
+      scope: ["meta.template.expression"],
+      settings: { foreground: "var(--j3-code-foreground)" },
+    },
+    {
       scope: [
         "string.quoted.docstring.multi",
         "string.quoted.docstring.multi punctuation.definition.string",
@@ -134,7 +139,7 @@ const J3W1_CSS_VARIABLES_THEME = {
       scope: [
         "entity.name.function",
         "support.function",
-        "meta.function-call",
+        "meta.function-call.generic",
         "meta.instance.constructor",
       ],
       settings: { foreground: "var(--j3-code-token-function)" },
@@ -146,6 +151,8 @@ const J3W1_CSS_VARIABLES_THEME = {
         "entity.other.inherited-class",
         "support.type",
         "support.class",
+        "entity.other.attribute-name.class.css",
+        "entity.other.attribute-name.id.css",
       ],
       settings: { foreground: "var(--j3-code-token-type)" },
     },
@@ -162,17 +169,19 @@ const J3W1_CSS_VARIABLES_THEME = {
         "punctuation.support.type.property-name.begin",
         "punctuation.support.type.property-name.end",
         "variable.other.property",
+        "variable.object.property",
+        "variable.argument.css",
         "meta.object-literal.key",
         "meta.property-name",
       ],
       settings: { foreground: "var(--j3-code-token-property)" },
     },
     {
-      scope: ["markup.heading", "markup.heading.markdown", "entity.name.section.markdown"],
+      scope: ["markup.heading", "markup.heading.markdown", "entity.name.section.markdown", "punctuation.definition.heading.markdown"],
       settings: { foreground: "var(--j3-code-token-type)", fontStyle: "bold" },
     },
     {
-      scope: ["markup.bold", "markup.bold.markdown", "strong"],
+      scope: ["markup.bold", "markup.bold.markdown", "punctuation.definition.bold.markdown", "strong"],
       settings: { foreground: "var(--j3-code-token-property)", fontStyle: "bold" },
     },
     {
@@ -184,7 +193,7 @@ const J3W1_CSS_VARIABLES_THEME = {
       settings: { foreground: "var(--j3-code-token-link)" },
     },
     {
-      scope: ["beginning.punctuation.definition.list.markdown"],
+      scope: ["punctuation.definition.list.begin.markdown"],
       settings: { foreground: "var(--j3-code-token-keyword)" },
     },
     {
