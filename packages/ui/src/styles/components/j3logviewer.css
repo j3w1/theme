@@ -62,16 +62,7 @@
   }
 
   .j3-log-viewer > .j3-log-viewer-window .j3-virtual-list-row {
-    display: block;
     padding-inline: var(--v5-size-space-8) 0;
-  }
-
-  .j3-log-viewer > .j3-log-viewer-window .j3-virtual-list-rows--zebra > .j3-virtual-list-row--even {
-    background-color: transparent;
-  }
-
-  .j3-log-viewer > .j3-log-viewer-window .j3-virtual-list-rows--lined > .j3-virtual-list-row:not(.j3-virtual-list-row--last) {
-    border-block-end: 0;
   }
 
   .j3-log-viewer .j3-log-viewer-line {

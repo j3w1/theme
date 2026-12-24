@@ -72,12 +72,6 @@ const extraMenuItems = computed<J3MenuItem[]>(() => {
   return list;
 });
 
-function isExternalMenuItem(item: J3MenuItem): boolean {
-  if (item.value === "edit") return Boolean(safeEdit.value?.external);
-  if (item.value === "play") return Boolean(safePlayground.value?.external);
-  return false;
-}
-
 const copyLabel = computed(() => (phone.value ? "Copy Markdown" : "Copy page as Markdown"));
 const toggleLabel = computed(() =>
   viewMarkdown.value ? "View page" : phone.value ? "Read Markdown" : "View as Markdown",
@@ -174,17 +168,12 @@ function onCopy(copied: string): void {
               viewBox="0 0 16 16"
               fill="none"
               stroke="currentColor"
-              stroke-width="1.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
+              stroke-width="1.35"
               aria-hidden="true"
               focusable="false"
-            ><path d="M3 8h.1M8 8h.1M13 8h.1" /></svg>
+            ><circle cx="3.5" cy="8" r="1.1" /><circle cx="8" cy="8" r="1.1" /><circle cx="12.5" cy="8" r="1.1" /></svg>
           </template>
         </J3Button>
-      </template>
-      <template #item="{ item }">
-        {{ item.label }}<span v-if="isExternalMenuItem(item)" class="j3-page-actions-sr">{{ EXTERNAL_LINK_SUFFIX }}</span>
       </template>
     </J3Menu>
   </div>

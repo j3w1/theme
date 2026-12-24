@@ -146,8 +146,9 @@ test("redirect table covers all /reference/*, legacy sections, ports, and 4.x co
   const routeTable = await buildRouteTable();
   const canonicalPaths = new Set(routeTable.routes.map((r) => r.path));
   const canonicalOutputs = new Set(routeTable.routes.map((r) => r.outputHtml));
-  const legacySlugs = await listLegacyComponentSlugs();
+  const legacySlugs = listLegacyComponentSlugs();
   assert.equal(HISTORICAL_4X_SLUGS.length, 68, "pinned historical 4.x component inventory must have 68 slugs");
+  assert.deepEqual([...legacySlugs].sort(), [...HISTORICAL_4X_SLUGS].sort(), "the pinned list is the only source of 4.x slugs");
   for (const slug of HISTORICAL_4X_SLUGS) {
     assert.ok(legacySlugs.includes(slug), `missing historical 4.x component slug: ${slug}`);
   }
@@ -188,7 +189,7 @@ test("redirect table covers all /reference/*, legacy sections, ports, and 4.x co
     assert.equal(entry.to, `/app-themes/${port}/`);
   }
 
-  // All 4.x component slugs in spec/components/*.md are covered
+  // Every 4.x component slug is covered
   for (const slug of legacySlugs) {
     const from = `/components/${slug}/`;
     if (canonicalPaths.has(from)) continue;

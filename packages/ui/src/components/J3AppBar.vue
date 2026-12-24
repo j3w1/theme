@@ -105,9 +105,12 @@ function measure(): void {
   if (!row || unmounted || measuring || typeof window === "undefined") return;
   measuring = true;
   try {
-    const options = [...row.querySelectorAll<HTMLElement>(".j3-menu")].filter(
-      (el) => !el.closest(".j3-popover-panel"),
-    );
+    // What a control in the bar opened stays its descendant, but takes no room in it.
+    const opened = (el: Element): boolean => {
+      const overlay = el.closest(".j3-popover-panel, .j3-dialog, dialog, [role=dialog]");
+      return !!overlay && row.contains(overlay);
+    };
+    const options = [...row.querySelectorAll<HTMLElement>(".j3-menu")].filter((el) => !opened(el));
     const more = options.find((el) => el.querySelector('[aria-label="More"]')) ?? options.at(-1) ?? null;
 
     // Re-read both row edges on every step because tighter fit levels narrow the outer padding
@@ -118,7 +121,7 @@ function measure(): void {
       return [
         ...row.querySelectorAll<HTMLElement>(":scope > *, .j3-app-bar-end > *, .j3-app-bar-version, .j3-cluster > *"),
       ].every((el) => {
-        if (el.closest(".j3-popover-panel")) return true;
+        if (opened(el)) return true;
         const rect = el.getBoundingClientRect();
         if (!rect.width) return true;
         return rect.left >= bounds.left - 0.25 && rect.right <= bounds.right + 0.25;
@@ -129,6 +132,15 @@ function measure(): void {
       [...row.querySelectorAll<HTMLElement>(":scope > .j3-tabs > .j3-scroll-area-viewport")].some(
         (viewport) => viewport.scrollWidth > viewport.clientWidth + 1,
       );
+
+    // The end group's controls share one line: a cluster in it may break into lines of its own.
+    const endOnOneLine = (): boolean => {
+      const boxes = [...row.querySelectorAll<HTMLElement>(".j3-app-bar-end > *, .j3-app-bar-end .j3-cluster > *")]
+        .filter((el) => !opened(el))
+        .map((el) => el.getBoundingClientRect())
+        .filter((rect) => rect.width);
+      return !boxes.length || Math.max(...boxes.map((rect) => rect.top)) < Math.min(...boxes.map((rect) => rect.bottom));
+    };
 
     delete row.dataset.wrap;
     row.dataset.fit = "full";
@@ -161,6 +173,7 @@ function measure(): void {
 
     // Last-resort wrap: inline tabs move onto their own full-width row below the brand and end group,
     // and bars without inline tabs reflow their control groups so nothing overflows in LTR or RTL.
+    // It takes the roomiest step that keeps the end group on one line; if none does, the group breaks at the densest (A274).
     if (!fits() || clipped()) {
       row.dataset.wrap = "true";
       nextWrap = true;
@@ -174,7 +187,7 @@ function measure(): void {
       for (const level of wrapLevels) {
         row.dataset.fit = level;
         nextFit = level;
-        if (fits()) break;
+        if (fits() && endOnOneLine()) break;
       }
     }
 

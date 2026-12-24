@@ -20,7 +20,7 @@ export interface CodeHighlightResult {
 }
 
 export interface ShikiHighlighterLike {
-  codeToHtml: (code: string, options: { lang: string; theme: string }) => string;
+  codeToHtml: (code: string, options: { lang: string; theme: string; transformers?: unknown[] }) => string;
   loadLanguage?: (...langs: string[]) => Promise<void>;
   getLoadedLanguages?: () => string[];
   dispose?: () => void;
@@ -63,13 +63,13 @@ const J3W1_CSS_VARIABLES_THEME = {
         "storage.modifier",
         "storage.control",
         "keyword.control",
-        "punctuation.definition.template-expression",
       ],
       settings: { foreground: "var(--j3-code-token-keyword)" },
     },
     {
       scope: [
         "keyword.operator",
+        "storage.type.function.arrow",
         "punctuation.separator",
         "punctuation.terminator",
         "punctuation.accessor",
@@ -92,7 +92,7 @@ const J3W1_CSS_VARIABLES_THEME = {
       settings: { foreground: "var(--j3-code-token-bracket)" },
     },
     {
-      scope: ["punctuation"],
+      scope: ["punctuation", "punctuation.definition.block.sequence.item.yaml"],
       settings: { foreground: "var(--j3-code-token-punctuation)" },
     },
     {
@@ -111,6 +111,11 @@ const J3W1_CSS_VARIABLES_THEME = {
         "markup.raw",
       ],
       settings: { foreground: "var(--j3-code-token-string)" },
+    },
+    {
+      // The code inside a template string is not part of the string.
+      scope: ["meta.template.expression"],
+      settings: { foreground: "var(--j3-code-foreground)" },
     },
     {
       scope: [
@@ -134,7 +139,13 @@ const J3W1_CSS_VARIABLES_THEME = {
       scope: [
         "entity.name.function",
         "support.function",
-        "meta.function-call",
+        "meta.function-call.generic",
+        // These grammars give the name of a function no other scope.
+        "meta.function-call.twig",
+        "meta.function-call.other.twig",
+        "meta.function-call.object.php",
+        "meta.function-call.static.php",
+        "variable.function.gnuplot",
         "meta.instance.constructor",
       ],
       settings: { foreground: "var(--j3-code-token-function)" },
@@ -146,6 +157,10 @@ const J3W1_CSS_VARIABLES_THEME = {
         "entity.other.inherited-class",
         "support.type",
         "support.class",
+        "entity.other.attribute-name.class.css",
+        "entity.other.attribute-name.id.css",
+        "entity.other.attribute-name.class.less",
+        "entity.other.attribute-name.id.less",
       ],
       settings: { foreground: "var(--j3-code-token-type)" },
     },
@@ -162,17 +177,19 @@ const J3W1_CSS_VARIABLES_THEME = {
         "punctuation.support.type.property-name.begin",
         "punctuation.support.type.property-name.end",
         "variable.other.property",
+        "variable.object.property",
+        "variable.argument.css",
         "meta.object-literal.key",
         "meta.property-name",
       ],
       settings: { foreground: "var(--j3-code-token-property)" },
     },
     {
-      scope: ["markup.heading", "markup.heading.markdown", "entity.name.section.markdown"],
+      scope: ["markup.heading", "markup.heading.markdown", "entity.name.section.markdown", "punctuation.definition.heading.markdown"],
       settings: { foreground: "var(--j3-code-token-type)", fontStyle: "bold" },
     },
     {
-      scope: ["markup.bold", "markup.bold.markdown", "strong"],
+      scope: ["markup.bold", "markup.bold.markdown", "punctuation.definition.bold.markdown", "strong"],
       settings: { foreground: "var(--j3-code-token-property)", fontStyle: "bold" },
     },
     {
@@ -184,7 +201,7 @@ const J3W1_CSS_VARIABLES_THEME = {
       settings: { foreground: "var(--j3-code-token-link)" },
     },
     {
-      scope: ["beginning.punctuation.definition.list.markdown"],
+      scope: ["punctuation.definition.list.begin.markdown"],
       settings: { foreground: "var(--j3-code-token-keyword)" },
     },
     {
@@ -201,6 +218,51 @@ const J3W1_CSS_VARIABLES_THEME = {
     },
   ],
 };
+
+interface ShikiToken {
+  content: string;
+  offset: number;
+  color?: string;
+}
+
+/** Text in these languages is prose unless it stands between {{ and }}; their grammars name the brackets of their code. */
+const PROSE_LANGS = new Set(
+  ("angular-html angular-ts asciidoc adoc astro blade diff edge erb git-commit haml handlebars hbs html html-derivative http ini "
+    + "javascript jinja js jsx latex liquid log markdown marko md mdc mdx properties pug razor rst svelte tex ts tsx twig typescript "
+    + "typst vue vue-html wikitext xml xsl").split(" "),
+);
+/** Brackets in these colours belong to a comment, text, value or key and keep them. */
+const KEPT_COLORS = new Set(
+  ["comment", "string", "constant", "property", "link"].map((role) => `var(--j3-code-token-${role})`),
+);
+const PUNCTUATION = "var(--j3-code-token-punctuation)";
+const BRACKET = "var(--j3-code-token-bracket)";
+
+/**
+ * Gives every ( ) [ ] { } the bracket colour (rule code.punctuation). Each grammar names its brackets differently and some
+ * name none, so this works on the coloured tokens instead of a list of scope names.
+ */
+function highlightOptions(lang: string): { lang: string; theme: string; transformers: unknown[] } {
+  const prose = PROSE_LANGS.has(lang);
+  const tokens = (lines: ShikiToken[][]): ShikiToken[][] => {
+    let interpolation = false;
+    return lines.map((line) => line.flatMap((token) => {
+      if (token.color === BRACKET || KEPT_COLORS.has(token.color ?? "") || !/[()[\]{}]/.test(token.content)) return [token];
+      const textOnly = prose && token.color !== PUNCTUATION;
+      let offset = token.offset;
+      return token.content.split(/(\{\{|\}\}|[()[\]{}])/).flatMap((content, index) => {
+        if (!content) return [];
+        if (textOnly && content === "{{") interpolation = true;
+        const red = index % 2 === 1 && (!textOnly || interpolation);
+        if (textOnly && content === "}}") interpolation = false;
+        const part = { ...token, content, offset, color: red ? BRACKET : token.color };
+        offset += content.length;
+        return [part];
+      });
+    }));
+  };
+  return { lang, theme: THEME_NAME, transformers: [{ name: "j3w1-brackets", tokens }] };
+}
 
 const escapeHtml = (input: string): string =>
   input
@@ -283,7 +345,7 @@ export async function highlightCode(
         }
         await pending;
       }
-      const html = highlighter.codeToHtml(code, { lang: normalized, theme: THEME_NAME });
+      const html = highlighter.codeToHtml(code, highlightOptions(normalized));
       return {
         html,
         lang: normalized,
@@ -313,7 +375,7 @@ export async function highlightCode(
       themes: [theme],
       langs: [normalized],
     });
-    const html = highlighter.codeToHtml(code, { lang: normalized, theme: THEME_NAME });
+    const html = highlighter.codeToHtml(code, highlightOptions(normalized));
     return {
       html,
       lang: normalized,

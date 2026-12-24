@@ -16,12 +16,13 @@ const lines: J3DiffLine[] = [
   { kind: "context", line: 12, text: "--tab-height: 24px;" },
   { kind: "remove", line: 13, text: "--scrollbar-thumb: 6px;", mark: "6px" },
   { kind: "add", line: 13, text: "--scrollbar-thumb: 4px;", mark: "4px" },
-  { kind: "change", line: 14, text: "--scrollbar-zone: 16px;" },
+  { kind: "remove", line: 14, text: "--scrollbar-zone: 12px;", mark: "12px" },
+  { kind: "add", line: 14, text: "--scrollbar-zone: 16px;", mark: "16px" },
 ];
 </script>
 
 <template>
-  <J3DiffView label="Token diff" language="css" :lines="lines" split />
+  <J3DiffView :lines="lines" split />
 </template>
 ```
 
@@ -70,7 +71,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `lines` | `readonly J3DiffLine[]` | No | — | Lines to display. |
 | `label` | `string` | No | `"Difference"` | Visible or accessible name of the control. |
-| `language` | `string` | No | — | — |
+| `language` | `string` | No | — | Syntax grammar, loaded when needed. Omitted, the lines stay plain. A line can set its own. |
 | `split` | `boolean` | No | `false` | Show separate before and after columns with numbered rows. Narrow layouts stack the panes. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 

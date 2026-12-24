@@ -247,6 +247,17 @@ test("ui-browser runs every Playwright shard as its own job and the gate needs t
   assert.ok(upload.with.name.includes("${{ matrix.shard }}"), "each shard uploads its own failure artifact");
 });
 
+test("linux-core runs both halves as their own jobs and the gate needs them", () => {
+  const job = workflow.jobs["linux-core"];
+  assert.deepEqual(job.strategy, { "fail-fast": false, matrix: { shard: [1, 2] } });
+  assert.equal(job["timeout-minutes"], 15);
+  const runs = job.steps.filter((s) => s.run?.includes("scripts/ci/shards.mjs"));
+  assert.deepEqual(runs.map((s) => [s.run, s.if]), [['node scripts/ci/shards.mjs "$GITHUB_JOB" ${{ matrix.shard }}/${{ strategy.job-total }}', undefined]]);
+  assert.equal(job["continue-on-error"], undefined);
+  assert.ok(job.steps.every((s) => s["continue-on-error"] === undefined));
+  assert.ok(workflow.jobs["release-gate"].needs.includes("linux-core"));
+});
+
 for (const result of ["failure", "cancelled", "skipped", undefined]) {
   test(`release-gate refuses ui-browser when its shards report ${result ?? "no result"}`, () => {
     const p = plan({ registry: JSON.parse(readFileSync("scripts/ci/proofs.json", "utf8")), event: "pull_request", paths: ["docs/ci.md"] });
@@ -266,6 +277,20 @@ test("hosted UI browser checks keep the renderer image and its recorded identity
   assert.match(job.container.image.split(":")[2], /^[a-f0-9]{64}$/);
   assert.equal(job.env.VISUAL_RUNNER_IMAGE, job.container.image);
   assert.equal(job.steps.find(step => step.uses === "./.github/actions/playwright").with["system-deps"], "false");
+});
+
+test("both font installs limit the download to 3 minutes and try exactly once more (#843)", () => {
+  const parity = parseYaml(readFileSync(".github/workflows/parity.yml", "utf8"));
+  const [browser, compare] = [workflow.jobs["ui-browser"], parity.jobs["ui-parity"]].map((job) =>
+    job.steps.find((s) => s.run?.includes("fonts-noto-cjk")).run.split("\n").filter((line) => /apt-get|fetch_font/.test(line)));
+  assert.deepEqual(browser, compare, "both workflows use the same lines");
+  // Nothing else may use the network, and the install runs after the download without a limit that could stop it halfway.
+  assert.equal(browser.length, 3);
+  const [fetch, attempts, install] = browser;
+  assert.match(fetch, /^fetch_font\(\) \{ timeout -k 10 180 bash -c '[^']*--download-only fonts-noto-cjk'; \}$/);
+  assert.match(attempts, /^fetch_font \|\| \{ .*; fetch_font; \}$/);
+  assert.equal(attempts.match(/\bfetch_font\b/g).length, 2, "one try and one retry");
+  assert.equal(install, "DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends fonts-noto-cjk");
 });
 
 test("ui-browser copies the Noto font rule under a name fontconfig loads, before it installs the font", () => {

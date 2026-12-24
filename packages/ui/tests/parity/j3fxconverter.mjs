@@ -5,7 +5,7 @@ const A35 = "Analyst A35 / decision 287: non-inline J3ErrorState is centred both
 const A35_CAUSE = "J3FxConverter error state delegates to J3ErrorState, which is centred both ways with a 32 ch measure per decision 287 (+24 px height vs v1.38 horizontal .j3-notice.error; at scale 2 width 1024 v1.38 wraps the message by one extra line).";
 const A35_PIXELS_CAUSE = "J3FxConverter error state delegates to J3ErrorState, which is centred both ways with a 32 ch measure per decision 287 (+24 px height vs v1.38 horizontal .j3-notice.error; at scale 2 width 1024 v1.38 wraps the message by one extra line). Exact observed maxChannelDelta: 255 across all 100 error captures in hosted Azure run 50782143317, recorded in text per A129/A108 because parity-lib.mjs B6 equal-geometry gate forbids JSON maxChannelDelta when root.height differs.";
 const A59B = "Analyst A59(b) / A126: v1.38 div.state-render subpixel shift (dy +0.390625 / -0.4375 at DPR 1 s1) produces 29 antialiased pixels on the 24 px circular swap icon ring with equal computed values and rects";
-const A59B_CAUSE = "v1.38 div.state-render subpixel shift at DPR 1 scale 1 causes 29 antialiased pixels (maxChannelDelta 23) on the 24 px circular swap button ring while all computed values and rects match exactly (0 changed px at DPR 1.5 and DPR 2, and 0 px at w1280-dpr1-s1 on AWS 7.0.0-1018-aws run 50792906158 vs 29 px on Azure 7.0.0-1020-azure run 50782143317 via A126 byRunnerClass; unaffected by #354/#395).";
+const A59B_CAUSE = "v1.38 div.state-render subpixel shift at DPR 1 scale 1 causes 29 antialiased pixels (maxChannelDelta 23) on the 24 px circular swap button ring while all computed values and rects match exactly (0 changed px at DPR 1.5 and DPR 2; w1280-dpr1-s1 gave 0 px once on AWS, run 50792906158, and the same 29 px on Azure and AWS in the later runs that were read, 50952543893 and 51427534356 on AWS; unaffected by #354/#395).";
 const A127_A16 = "Analyst A127 / inherited A16: J3CurrencyCoin is a fixed 24 px SVG coin sprite while v1.38 scales the result coin with rem";
 const A127_A16_S08_CAUSE = "At scale 0.8 (hosted Azure 7.0.0-1020-azure run 50782143317), J3FxConverter composes J3CurrencyCoin (permanent A16 fixed 24 px sprite vs v1.38 19.2 px rem-scaled coin), increasing root height by +4 px (232.609375 vs 228.609375) and shifting the result row below the coin.";
 const A127_A16_S08_PIXELS_CAUSE = "At scale 0.8 (hosted Azure 7.0.0-1020-azure run 50782143317), J3FxConverter composes J3CurrencyCoin (permanent A16 fixed 24 px sprite vs v1.38 19.2 px rem-scaled coin), increasing root height by +4 px (232.609375 vs 228.609375) and shifting the result row below the coin. Exact observed maxChannelDelta: 255 across all 20 captures (40 across ready and stale), recorded in text per A129/A108 because parity-lib.mjs B6 equal-geometry gate forbids JSON maxChannelDelta when root.height differs.";
@@ -13,7 +13,7 @@ const A127_A16_MID_CAUSE = "At scales 1.15 and 1.3 (hosted Azure 7.0.0-1020-azur
 const A127_A16_S2_CAUSE = "At scale 2 (hosted Azure 7.0.0-1020-azure run 50782143317), J3FxConverter composes J3CurrencyCoin (permanent A16 fixed 24 px sprite vs v1.38 48 px rem-scaled coin), keeping root height shorter by 24 px at desktop widths (507 vs 531 ready; 477 vs 501 stale) and 58 px at 412 px (473 vs 531 ready; 443 vs 501 stale).";
 const A127_A16_READY_S2_PIXELS_CAUSE = "At scale 2 (hosted Azure 7.0.0-1020-azure run 50782143317), J3FxConverter composes J3CurrencyCoin (permanent A16 fixed 24 px sprite vs v1.38 48 px rem-scaled coin), keeping ready root height shorter by 24 px at desktop widths (507 vs 531) and 58 px at 412 px (473 vs 531). Exact observed maxChannelDelta: 255 across all 16 captures, recorded in text per A129/A108 because parity-lib.mjs B6 equal-geometry gate forbids JSON maxChannelDelta when root.height differs.";
 const A129_READY_S2_AA = "Analyst A129 / A126 / A115 / A59(b) + A16: v1.38 div.state-render sub-pixel placement adds 2 select-chevron AA px (w1440/1280/1024 dpr 1) and 1 swap-ring AA px (w1440 dpr 1.25) at scale 2 alongside fixed 24 px J3CurrencyCoin (A16)";
-const A129_READY_S2_AA_CAUSE = "A129 / A115 / A59(b) sub-pixel docs placement on div.state-render (dy=-0.484375 at 1440/1280 DPR 1, dy=-0.359375 at 1024 DPR 1 for 2 select-chevron AA px; dy=+1.515625 at 1440 DPR 1.25 for 1 swap-ring AA px; 0 px at w412 and DPR 1.5/2) alongside A16 fixed 24 px coin height shift (507 vs 531); re-check on #451 placement pass-through; hosted Azure 7.0.0-1020-azure run 50782143317 and AWS 7.0.0-1018-aws run 50792906158 (A126 byRunnerClass on w1440-dpr1.25-s2: 46554 px AWS vs 46555 px Azure); exact observed maxChannelDelta: 255 recorded in text per A129/A108 because parity-lib.mjs B6 equal-geometry gate forbids JSON maxChannelDelta when root.height differs.";
+const A129_READY_S2_AA_CAUSE = "A129 / A115 / A59(b) sub-pixel docs placement on div.state-render (dy=-0.484375 at 1440/1280 DPR 1, dy=-0.359375 at 1024 DPR 1 for 2 select-chevron AA px; dy=+1.515625 at 1440 DPR 1.25 for 1 swap-ring AA px; 0 px at w412 and DPR 1.5/2) alongside A16 fixed 24 px coin height shift (507 vs 531); re-check on #451 placement pass-through; hosted Azure 7.0.0-1020-azure run 50782143317 and AWS 7.0.0-1018-aws run 50792906158; exact observed maxChannelDelta: 255 recorded in text per A129/A108 because parity-lib.mjs B6 equal-geometry gate forbids JSON maxChannelDelta when root.height differs.";
 const A127_A16_STALE_S2_PIXELS_CAUSE = "At scale 2 (hosted Azure 7.0.0-1020-azure run 50782143317), J3FxConverter composes J3CurrencyCoin (permanent A16 fixed 24 px sprite vs v1.38 48 px rem-scaled coin), keeping stale root height shorter by 24 px at desktop widths (477 vs 501) and 58 px at 412 px (443 vs 501). Exact observed maxChannelDelta: 255 across all 20 stale scale-2 captures, recorded in text per A129/A108 because parity-lib.mjs B6 equal-geometry gate forbids JSON maxChannelDelta when root.height differs.";
 const unit = (n) => `#states .state-grid > .state-unit:nth-child(${n}) > .state-render > .j3-fx-converter`;
 const kit = "#parity-fx-converter";
@@ -202,12 +202,7 @@ export default {
       scale: 1,
       pixels: {
         "w1440-dpr1-s1": { v138Size: "380x255", kitSize: "380x255", v138Sha256: "276cd1210ad46f3b6923c77cc1aa607ad242c7e7265b0169070c127a9197b9fe", kitSha256: "715a6458963ac450dee593c69858c75605ff53e79b0a194d895731f88e210073", changed: 29, maxChannelDelta: 23 },
-        "w1280-dpr1-s1": {
-          byRunnerClass: {
-            aws: { passAtZero: true },
-            azure: { v138Size: "380x255", kitSize: "380x255", v138Sha256: "832c3b78952bfe5e353e0f9b99f74837f5954b1c075e3786ea3740ab88132ab3", kitSha256: "179d2c94ca75254e46b2d9d8728f28d0dcd2a215f1cd7a15d03bb88ce4bce08e", changed: 29, maxChannelDelta: 23 },
-          },
-        },
+        "w1280-dpr1-s1": { v138Size: "380x255", kitSize: "380x255", v138Sha256: "832c3b78952bfe5e353e0f9b99f74837f5954b1c075e3786ea3740ab88132ab3", kitSha256: "179d2c94ca75254e46b2d9d8728f28d0dcd2a215f1cd7a15d03bb88ce4bce08e", changed: 29, maxChannelDelta: 23 },
         "w1024-dpr1-s1": { v138Size: "370x255", kitSize: "370x255", v138Sha256: "dc14962f4793f66ee5aafaffa63a6a43516e6c77c952cbdbaafe6fdc319a9678", kitSha256: "26232cb37cc75e4b338943b3a8f0a6f5f175dafa64ae2f76fae7229ed22b23bf", changed: 29, maxChannelDelta: 23 },
         "w412-dpr1-s1": { v138Size: "392x255", kitSize: "392x255", v138Sha256: "1f28352b6b16e46c81ab743fbc247e49ea128e913f922caceacf49a0c3593ad9", kitSha256: "6be9aa1ed77b42eab21dddeac01b2e5baf1b8979a61d7bd7010d8e3a799b5c3b", changed: 29, maxChannelDelta: 23 },
         "w412-touch-dpr1-s1": { v138Size: "396x255", kitSize: "396x255", v138Sha256: "3851fe9ecce6a1a68768781380ea12e330291a30826610331422032beaa1da42", kitSha256: "3b8d47b87c9a22cc61cd0351636f8c18376a5e4f1f64ff1697d3b48b047afd92", changed: 29, maxChannelDelta: 23 },
@@ -226,13 +221,13 @@ export default {
     {
       id: "a127-ready-s0-8-a16-coin-pixels",
       ruling: A127_A16,
-      cause: A127_A16_S08_PIXELS_CAUSE,
+      cause: `${A127_A16_S08_PIXELS_CAUSE} A362: at 1440 px and zoom 1.25, v1.38's own picture has two forms, 1 px apart; the kit's is always the same.`,
       removalTrigger: "permanent",
       state: "ready",
       scale: 0.8,
       pixels: {
         "w1440-dpr1-s0.8": { v138Size: "380x236", kitSize: "380x240", v138Sha256: "d6334063e9f97d1b47ddbb03882d6e5d49e9e6b7b39ad97d3acef1da76471020", kitSha256: "7bb9e4bafe13a73b39f8234371544f245c2e2b8fd09eff3692e6d3b562d8df96", changed: 5805 },
-        "w1440-dpr1.25-s0.8": { v138Size: "475x295", kitSize: "475x300", v138Sha256: "9bc75ddc74ac0585c2bad6d4c41fff58cfbcfb8ae8a195e3391042d434fb4a9a", kitSha256: "4b540e4a2fa68d3f928f26cf83c11d01dd809e38dd1ef054ed52e5190d22b5f4", changed: 9456 },
+        "w1440-dpr1.25-s0.8": { v138Size: "475x295", kitSize: "475x300", v138Sha256: ["9bc75ddc74ac0585c2bad6d4c41fff58cfbcfb8ae8a195e3391042d434fb4a9a", "cdb68ae7bfb6d4759b2d8d9936ea5fb56c7d04a53454827ac687f6135c2e08cb"], kitSha256: "4b540e4a2fa68d3f928f26cf83c11d01dd809e38dd1ef054ed52e5190d22b5f4", changed: [9456, 9457] },
         "w1440-dpr1.5-s0.8": { v138Size: "570x354", kitSize: "570x360", v138Sha256: "5bde9a78662ad8239f20e1af4a78e5f4bddefb043275c3e8ba0b003fe1585d42", kitSha256: "aaba97843d650fd6f3ce04631a1365e6c8a18d1d95444a6768f34c3756fbc6e3", changed: 12918 },
         "w1440-dpr2-s0.8": { v138Size: "760x472", kitSize: "760x480", v138Sha256: "51a4aae854b5ef484456281eebee470ff3af07523162981a1b8d5d5c910dafe7", kitSha256: "a7ce13404a9f5d0e87df7bb110b69187810dd90d1627e2f38b0a34664d607b23", changed: 21743 },
         "w1280-dpr1-s0.8": { v138Size: "380x236", kitSize: "380x240", v138Sha256: "d6334063e9f97d1b47ddbb03882d6e5d49e9e6b7b39ad97d3acef1da76471020", kitSha256: "7bb9e4bafe13a73b39f8234371544f245c2e2b8fd09eff3692e6d3b562d8df96", changed: 5805 },
@@ -286,14 +281,14 @@ export default {
     {
       id: "a127-ready-mid-a16-coin-pixels",
       ruling: A127_A16,
-      cause: A127_A16_MID_CAUSE,
+      cause: `${A127_A16_MID_CAUSE} A362: at 1440 px and zoom 1.25, v1.38's own picture has two forms, 1 px apart; the kit's is always the same.`,
       removalTrigger: "permanent",
       state: "ready",
       pixels: {
         "w1440-dpr1-s1.15": { v138Size: "380x272", kitSize: "380x272", v138Sha256: "b6c74b26015b2511fc05fed99953408c4316c03a6aa2f6736318146dad3d501b", kitSha256: "5bb2bbfe3ea6d8ed3fb313a85a0ab033414ded98c16ace3a3771923fe34a9581", changed: 2311, maxChannelDelta: 233 },
         "w1440-dpr1-s1.3": { v138Size: "380x324", kitSize: "380x324", v138Sha256: "9d19b88c240bb14de53e688f6c163b0d6eb665a2edbee361c47619a7aa95a792", kitSha256: "51af11c759360544a661cf7a0601251dab32eee03789f0f41dbf717ea39fbf2f", changed: 3083, maxChannelDelta: 233 },
-        "w1440-dpr1.25-s1.15": { v138Size: "475x340", kitSize: "475x340", v138Sha256: "08c6d19fc927196744a6bd0ffe7bf39387de2a5deeb34cfa73d642e4c9ca7263", kitSha256: "ad82fdc3bccb11c82aafe003cec8c77eff82f31d0c0e44011602452c4a342431", changed: 3473, maxChannelDelta: 233 },
-        "w1440-dpr1.25-s1.3": { v138Size: "475x405", kitSize: "475x405", v138Sha256: "e0ae8943537289cdf9d183adee1b244ff501c4aef50d9c4742cb4ed1caa8737e", kitSha256: "24f43c220119a98b796f7102bc93922adf152d765cfc8b42cc436ff7c9236868", changed: 4487, maxChannelDelta: 233 },
+        "w1440-dpr1.25-s1.15": { v138Size: "475x340", kitSize: "475x340", v138Sha256: ["08c6d19fc927196744a6bd0ffe7bf39387de2a5deeb34cfa73d642e4c9ca7263", "b684490a133772e8db983ad88ce04da0acefe84da197f9792c8b81c1770d8274"], kitSha256: "ad82fdc3bccb11c82aafe003cec8c77eff82f31d0c0e44011602452c4a342431", changed: [3473, 3474], maxChannelDelta: 233 },
+        "w1440-dpr1.25-s1.3": { v138Size: "475x405", kitSize: "475x405", v138Sha256: ["e0ae8943537289cdf9d183adee1b244ff501c4aef50d9c4742cb4ed1caa8737e", "4a6f40e81f8ec8205377839d539bfddd7c981795fbda3b8aafea36bcb5466805"], kitSha256: "24f43c220119a98b796f7102bc93922adf152d765cfc8b42cc436ff7c9236868", changed: [4487, 4488], maxChannelDelta: 233 },
         "w1440-dpr1.5-s1.15": { v138Size: "570x408", kitSize: "570x408", v138Sha256: "ad24a875a26adc3f64004e432c370e52c71ceb2d1b78d9afc0e7430e1dcc8ea1", kitSha256: "cef20cabe133ba776a67164fc59d1aaf46f9c2fc76ad80d47014ab345d5c4870", changed: 4592, maxChannelDelta: 233 },
         "w1440-dpr1.5-s1.3": { v138Size: "570x486", kitSize: "570x486", v138Sha256: "07598499a260c4114f8ac8148af7ddec9b45dccf00db07a9828be7a6f7192eb5", kitSha256: "e81f6d39ad2c4e04fc5b6e6489f1c13368b50240cb3dcc8a6222d9e3fad8ec57", changed: 6464, maxChannelDelta: 233 },
         "w1440-dpr2-s1.15": { v138Size: "760x544", kitSize: "760x544", v138Sha256: "c41ae60a6be9f4021e108c4b93d52e5b1f2d2361f79895a6382381cc5936c8b2", kitSha256: "bfcb045e80957dc812d10ca044e3fbab1e42c5c089e9acba0aedf6759dab8c25", changed: 7853, maxChannelDelta: 233 },
@@ -410,18 +405,13 @@ export default {
     {
       id: "a129-ready-s2-placement-aa-pixels",
       ruling: A129_READY_S2_AA,
-      cause: A129_READY_S2_AA_CAUSE,
+      cause: `${A129_READY_S2_AA_CAUSE} A362: at 1440 px and zoom 1.25, v1.38's own picture has two forms, 1 px apart; the kit's is always the same.`,
       removalTrigger: "permanent",
       state: "ready",
       scale: 2,
       pixels: {
         "w1440-dpr1-s2": { v138Size: "380x539", kitSize: "380x515", v138Sha256: "b5b48dbbdff3c50b37ba8eb0cbc5bc4dc7bf4fce09315f67095f58e684d07138", kitSha256: "55858e3b4c293148d94960f67a0da7a2fb3e21eb1b4a6bac4c39eef06a516f02", changed: 30223 },
-        "w1440-dpr1.25-s2": {
-          byRunnerClass: {
-            aws: { v138Size: "475x674", kitSize: "475x644", v138Sha256: "90369f413cb4cffd351f140d9d0e3ce1cc9240840dfbec22955d4ab071b659ae", kitSha256: "4c322abe70b4c46a3018b1396abd540b16fb5d39262e1a498691197880ff9fa0", changed: 46554 },
-            azure: { v138Size: "475x674", kitSize: "475x644", v138Sha256: "3830e836b5f01280cd0cb4cd736cc51611d1f7c88b82161573b8ce9af947c77b", kitSha256: "4c322abe70b4c46a3018b1396abd540b16fb5d39262e1a498691197880ff9fa0", changed: 46555 },
-          },
-        },
+        "w1440-dpr1.25-s2": { v138Size: "475x674", kitSize: "475x644", v138Sha256: ["90369f413cb4cffd351f140d9d0e3ce1cc9240840dfbec22955d4ab071b659ae", "3830e836b5f01280cd0cb4cd736cc51611d1f7c88b82161573b8ce9af947c77b"], kitSha256: "4c322abe70b4c46a3018b1396abd540b16fb5d39262e1a498691197880ff9fa0", changed: [46554, 46555] },
         "w1280-dpr1-s2": { v138Size: "380x539", kitSize: "380x515", v138Sha256: "b5b48dbbdff3c50b37ba8eb0cbc5bc4dc7bf4fce09315f67095f58e684d07138", kitSha256: "55858e3b4c293148d94960f67a0da7a2fb3e21eb1b4a6bac4c39eef06a516f02", changed: 30223 },
         "w1024-dpr1-s2": { v138Size: "370x539", kitSize: "370x515", v138Sha256: "96b53bd62de269b1fcfab6c4e9f09a0140f1d304a7d6fda96096fef6b825ebcb", kitSha256: "e051dfe6d341ee5a32273cdb31314bfef5bce7d3337f387e02fd04d5f157a555", changed: 29973 },
       },

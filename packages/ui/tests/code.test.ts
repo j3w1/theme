@@ -52,6 +52,70 @@ describe("@j3w1/ui/code optional Shiki subpath", () => {
     expect(vueRes.html).not.toContain("--j3-code-token-punctuation");
   });
 
+  // [language, source, exactly what is bracket red, without spaces]: not the brackets in strings, comments and prose, nor generics.
+  it.each([
+    ["json", "{ \"a(\": [1, { \"b\": 2 }] }", "{[{}]}"],
+    ["html", "<p title=\"(a)\"><b>x (y)</b></p>", "<><></></>"],
+    ["ts", "const { a, b: [c] } = f<T>(x[0]); // (z)\nconst s = `(n) ${a}`;", "{[]}([]){}"],
+    ["ts", "const s = `${f(\"(x)\", `${b}`)}`;", "{({})}"],
+    ["tsx", "const v = <A b={c}>(d) {e}</A>;", "<{}>{}</>"],
+    ["vue", "<template>\n  <p>(a) {{ t(items[0]) }}</p>\n</template>", "<><>{{([])}}</></>"],
+    ["css", "a[href] { color: rgb(1 2 3); }\n@media (min-width: 1px) { b { margin: calc(1px + 2px); } }", "[]{()}(){{()}}"],
+    ["scss", "a[b] { c: map-get($d, e); &:hover { f: g; } }", "[]{(){}}"],
+    ["less", ".a { .b(); c: fade(@d, 1%); }", "{()()}"],
+    ["go", "func f(a []int) map[string]int { return g(a[0]) } // (x)", "([])[]{([])}"],
+    ["rust", "fn f(a: [u8; 2]) -> Vec<u8> { g(a[0]) }", "([]){([])}"],
+    ["c", "int f(int a[2]) { if (a[0]) { return g(a[1]); } return 0; }", "([]){([]){([])}}"],
+    ["cpp", "std::vector<int> f(int a) { return g(a[0]); }", "(){([])}"],
+    ["csharp", "class A { int F(int[] a) { return G(a[0]); } }", "{([]){([])}}"],
+    ["sql", "SELECT '(x)' FROM t WHERE (a = 1) AND b IN (2, 3);", "()()"],
+    ["java", "class A { int f(int[] a) { int[] b = { 1 }; return g(a[0]); } }", "{([]){[]{}([])}}"],
+    ["kotlin", "fun f(a: List<Int>): Int { return g(a[0]) }", "(){([])}"],
+    ["scala", "def f(a: List[Int]): Int = { g(a(0)) }", "([]){(())}"],
+    ["dart", "int f(List<int> a) { return g(a[0]); }", "(){([])}"],
+    ["r", "f <- function(a) { g(a[1]) }", "(){([])}"],
+    ["php", "class A { function f($a) { switch ($a) { case 1: return [$a[0]]; } } }", "{(){(){[[]]}}}"],
+    ["python", "def f(a, b=[1]):\n    return {\"k(\": (a[0], g(b))}  # (x)\nclass A(B):\n    h = lambda x: (x)", "([]){([]())}()()"],
+    ["bash", "f() { echo ${HOME} $(date) \"(x)\"; }\nif [[ -n $1 ]]; then a=(1 2); fi", "(){{}()}[[]]()"],
+    ["graphql", "query A($b: [Int!]) { c(d: $b) { e } }", "([]){(){}}"],
+    ["yaml", "- a: [1, { b: 2 }]", "[{}]"],
+    ["toml", "[[a.b]]\nc = [1, { d = 2 }]", "[[]][{}]"],
+    ["ini", "[a]\nb = c", "[]"],
+    ["markdown", "# A (b)\n\ntext (c) and `d()`", ""],
+  ])("colours the brackets in %s and nothing else as a bracket (code.punctuation)", async (lang, source, expected) => {
+    const lines = source.split("\n");
+    const tokens = parseShikiHtmlLines((await highlightCode(source, lang)).html, lines)!.flat();
+    const text = (items: typeof tokens) => items.map((token) => token.text).join("").replace(/\s/g, "");
+    expect(text(tokens)).toBe(source.replace(/\s/g, ""));
+    expect(text(tokens.filter((token) => token.color === "var(--j3-code-token-bracket)"))).toBe(expected);
+  });
+
+  // [language, source, word, its role]
+  it.each([
+    ["ts", "queue.start(jobs);", "queue", "foreground"],
+    ["ts", "queue.start(jobs);", "start", "token-function"],
+    ["ts", "type Queue = { jobs: number };", "jobs", "token-property"],
+    ["ts", "const double = (n: number) => n * 2;", "=>", "token-operator"],
+    ["ts", "const s = `${count} left`;", "count", "foreground"],
+    ["ts", "const s = `${count} left`;", "left", "token-string"],
+    ["twig", "{{ path('home') }}", "path", "token-function"],
+    ["less", ".batch-count { color: red; }", "batch-count", "token-type"],
+    ["python", "batches(jobs, 4)", "batches", "token-function"],
+    ["python", "batches(jobs, 4)", "jobs", "foreground"],
+    ["css", ".batch-count { color: var(--heading); }", "batch-count", "token-type"],
+    ["css", "#total { color: var(--heading); }", "total", "token-type"],
+    ["css", ".batch-count { color: var(--heading); }", "--heading", "token-property"],
+    ["css", "a[href] { color: red; }", "href", "token-property"],
+    ["markdown", "## Queue", "##", "token-type"],
+    ["markdown", "Two **big** jobs", "**", "token-property"],
+    ["markdown", "- first job", "-", "token-keyword"],
+  ])("in %s, colours `%s`: %s as %s (code.syntax-roles, A388)", async (lang, source, word, role) => {
+    const [line] = parseShikiHtmlLines((await highlightCode(source, lang)).html, [source])!;
+    const colours = line.flatMap(({ text, color }) => Array.from(text, () => color));
+    const start = source.indexOf(word);
+    expect([...new Set(colours.slice(start, start + word.length))]).toEqual([`var(--j3-code-${role})`]);
+  });
+
   it("highlights supported languages with Shiki when installed", async () => {
     expect(await isShikiAvailable()).toBe(true);
     const result = await highlightCode("const count: number = 1;", "ts");

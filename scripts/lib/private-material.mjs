@@ -417,11 +417,13 @@ export const builtFontFiles = async (files) => {
 };
 
 /* Scans repo-relative files. Returns an array of { file, problem }. builtFonts:
-   what builtFontFiles found in a built tree; its CSS may point to these only. */
+   what builtFontFiles found in a built tree; its CSS may point to these only, by
+   a relative address or by the exact one under the site's base. */
 export const scanFiles = async (files, { textOnly = false, root = repoRoot, builtFonts } = {}) => {
   const verifiedFonts = await loadVerifiedFonts(root);
+  const base = builtFonts ? `${JSON.parse(await fs.readFile(path.join(repoRoot, "theme.json"), "utf8")).site.base}/` : "";
   const cssFonts = builtFonts
-    ? { has: (file) => builtFonts.has(file), fromRoot: (url) => [...builtFonts].some((file) => url.endsWith(`/${file}`)) }
+    ? { has: (file) => builtFonts.has(file), fromRoot: (url) => url.startsWith(base) && builtFonts.has(url.slice(base.length)) }
     : verifiedFonts;
   const fontsDirs = await resolveFontsDir(root);
   const findings = [];

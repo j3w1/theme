@@ -10,26 +10,17 @@ Print a product barcode or carton mark with the carton label layout.
 
 ```vue
 <script setup lang="ts">
-import { J3BarcodeLabel, J3Cluster } from "@j3w1/ui";
+import { J3BarcodeLabel } from "@j3w1/ui";
 </script>
 
 <template>
-  <J3Cluster :gap="16" align="start">
-    <J3BarcodeLabel
-      kind="barcode"
-      code="NP00012345A"
-      name="Taza de cerámica roja 350 ml"
-      category="陶瓷杯"
-      language="zh"
-    />
-    <J3BarcodeLabel
-      kind="mark"
-      code="NP00012345"
-      name="Taza de cerámica roja 350 ml"
-      category="陶瓷杯"
-      language="es"
-    />
-  </J3Cluster>
+  <J3BarcodeLabel
+    kind="barcode"
+    code="NP00012345A"
+    name="Taza de cerámica roja 350 ml"
+    category="陶瓷杯"
+    language="zh"
+  />
 </template>
 ```
 
@@ -144,4 +135,4 @@ Import from `@j3w1/ui`.
 - [J3DocumentViewer](https://j3w1.github.io/theme/components/j3documentviewer/)
 - [J3ImageViewer](https://j3w1.github.io/theme/components/j3imageviewer/)
 - [J3Lightbox](https://j3w1.github.io/theme/components/j3lightbox/)
-- J3SheetViewer
+- [J3SheetViewer](https://j3w1.github.io/theme/components/j3sheetviewer/)

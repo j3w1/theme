@@ -3,7 +3,7 @@ import { expect, test } from "../../../../tests/browser/evidence-fixture.mjs";
 import { verification } from "../../../../tests/browser/verification.mjs";
 
 // A15 uses the final v1.38 cascade. Resolve D-048 roles independently of the rendered control.
-const tokens = readFileSync(new URL("../../../../site/src/styles/tokens.generated.css", import.meta.url), "utf8");
+const tokens = readFileSync(new URL("../../../../exports/tokens.css", import.meta.url), "utf8");
 function tokenColour(role) {
   const hex = tokens.match(new RegExp(`--color-v5-${role}: #([0-9a-f]{6});`))?.[1];
   if (!hex) throw new Error(`Missing v5 token ${role}`);

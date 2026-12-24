@@ -103,11 +103,11 @@ const pagePath = (href: string) => {
 
 const showsCrown = () => chrome.value?.routeId === "gallery-graph" && window.location.hash === "#crown";
 
-function hasSection(hash: string) {
+function findSection(hash: string) {
   try {
-    return document.getElementById(decodeURIComponent(hash).slice(1)) !== null;
+    return document.getElementById(decodeURIComponent(hash).slice(1));
   } catch {
-    return false; // Not a valid escape, so no section has that name.
+    return null; // Not a valid escape, so no section has that name.
   }
 }
 
@@ -123,6 +123,7 @@ function settle(to: string) {
   const sameEntry = shown !== "" && shown === entry && new URL(to, window.location.origin).hash === hash;
   shownPath = route.path;
   shown = entry;
+  const leftCrown = crown.value && !showsCrown();
   crown.value = showsCrown();
   browse.value = false;
   const saved = sameEntry ? undefined : positions.get(entry);
@@ -132,7 +133,7 @@ function settle(to: string) {
     // A new page without the #section in the address opens at its title, like one without a #section. An old
     // section name has been replaced in the address by now, so it is read again.
     const section = window.location.hash;
-    const atTop = !section || (!samePage && !hasSection(section));
+    const atTop = !section || (!samePage && !findSection(section));
     if (view && saved !== undefined) {
       // VitePress scrolls to a #section one frame after the change, so the saved place goes in after it,
       // unless the reader has moved on by then.
@@ -145,8 +146,13 @@ function settle(to: string) {
       restoring = false;
       if (view && atTop) view.scrollTop = 0;
     }
-    // VitePress itself moves the focus to a #section.
-    if (!samePage && atTop) focusTitle();
+    // VitePress itself moves the focus to a #section, but not for an address typed by hand. Leaving the full-width
+    // view removes the link that had the focus and makes the page narrower, so the section is found again here.
+    const target = leftCrown ? findSection(section) : null;
+    if (target) {
+      if (saved === undefined) target.scrollIntoView();
+      target.focus({ preventScroll: true });
+    } else if ((!samePage && atTop) || leftCrown) focusTitle();
     follow();
   });
 }
@@ -170,7 +176,8 @@ function openResult(item: unknown) {
 const translateLegacyHash = () => {
   if (typeof window === "undefined") return;
   if (page.value.isNotFound) return;
-  applyLegacyHashTranslation(theme.value?.routeIndex);
+  // The old address of the full-width view, typed on its own page, becomes #crown without a navigation.
+  if (applyLegacyHashTranslation(theme.value?.routeIndex)?.samePage) crown.value = showsCrown();
 };
 
 // v1.38 trims the empty sides of a text link's icon: its box becomes the drawing plus half its line, set against the text.
@@ -183,7 +190,39 @@ const trimIcon = (link: unknown) => {
   svg.setAttribute("preserveAspectRatio", "xMaxYMid meet");
 };
 
+// With a mouse, v1.38 keeps a wider margin beside a page too short to scroll. That margin can itself make the page long
+// enough to scroll, so it stays only if the page still fits with it.
+const short = ref(false);
+const wrap = useTemplateRef<HTMLDivElement>("wrap");
+let sizes: ResizeObserver | undefined;
+let fitting = 0;
+async function fit() {
+  fitting = 0;
+  const view = article.value?.view;
+  if (!view) return;
+  const scrolls = () => view.scrollHeight - view.clientHeight > 1;
+  if (short.value !== scrolls()) return;
+  if (short.value) {
+    short.value = false;
+    return;
+  }
+  short.value = true;
+  await nextTick();
+  if (scrolls()) short.value = false;
+}
+function refit() {
+  fitting ||= requestAnimationFrame(() => void fit());
+}
+watch([wrap, () => article.value?.view], (seen) => {
+  sizes?.disconnect();
+  for (const el of seen) if (el) sizes?.observe(el);
+});
+
 onMounted(() => {
+  if (typeof ResizeObserver !== "undefined") {
+    sizes = new ResizeObserver(refit);
+    for (const el of [wrap.value, article.value?.view]) if (el) sizes.observe(el);
+  }
   translateLegacyHash();
   window.addEventListener("hashchange", translateLegacyHash);
   shown = entryKey();
@@ -195,6 +234,8 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
+  sizes?.disconnect();
+  if (fitting) cancelAnimationFrame(fitting);
   router.onBeforeRouteChange = undefined;
   router.onAfterRouteChange = undefined;
   if (typeof window !== "undefined") {
@@ -250,7 +291,7 @@ watch(
       <template #actions>
         <J3VersionSwitch v-if="chrome" class="docs-version" :options="chrome.versions" :label="chrome.versions[0].id" />
         <a class="docs-github-link" href="https://github.com/j3w1/theme" aria-label="GitHub">
-          <J3PlatformMark platform="github" :size="12.25" />
+          <J3PlatformMark platform="github" :size="14" />
         </a>
         <J3Popover label="Settings">
           <template #trigger="{ toggle, open }">
@@ -262,7 +303,7 @@ watch(
               @click="toggle"
             >
               <template #icon>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M10 2h4l.6 2.7 2.1 1.2 2.7-.8 2 3.5-2 1.9v3l2 1.9-2 3.5-2.7-.8-2.1 1.2L14 22h-4l-.6-2.7-2.1-1.2-2.7.8-2-3.5 2-1.9v-3l-2-1.9 2-3.5 2.7.8 2.1-1.2Z M15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0Z" />
                 </svg>
               </template>
@@ -304,7 +345,7 @@ watch(
         </div>
       </template>
       <J3ScrollArea ref="article" class="docs-article" label="Documentation" :restore="false">
-        <div class="docs-main-wrap">
+        <div ref="wrap" :class="['docs-main-wrap', { 'docs-main-wrap--short': short }]">
           <main id="main" :class="['docs-main', { 'docs-main--gallery': 'groups' in docs.model }]" :data-route="page.relativePath">
             <header class="docs-page-head">
               <J3Breadcrumbs v-if="chrome.breadcrumbs.length" :items="chrome.breadcrumbs" />

@@ -65,12 +65,12 @@ Import from `@j3w1/ui/docs`.
 | --- | --- | --- | --- | --- |
 | `playground` | `string` | No | — | Local route to the interactive example. |
 | `code` | `string` | No | — | Plain Vue source. |
-| `lang` | `string` | No | `"vue"` | — |
-| `tabs` | `readonly J3CodeTab[]` | No | — | — |
+| `lang` | `string` | No | `"vue"` | Grammar of the source block. The default is vue. |
+| `tabs` | `readonly J3CodeTab[]` | No | — | Source sections, such as Script and Template, each with a label and text. |
 | `label` | `string` | No | — | Visible or accessible name of the control. |
 | `lineNumbers` | `boolean` | No | `false` | Show line numbers beside the content. |
-| `highlights` | `readonly number[]` | No | — | — |
-| `copyable` | `boolean` | No | `true` | — |
+| `highlights` | `readonly number[]` | No | — | Line numbers to highlight in the source, starting at 1. |
+| `copyable` | `boolean` | No | `true` | Set false to remove the copy button from the source. |
 | `wrap` | `boolean` | No | `false` | Allow content to continue on another line. |
 | `expanded` | `boolean` | No | `false` | Show the code initially. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |

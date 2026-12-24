@@ -10,15 +10,15 @@ Lay out equally important summaries in columns.
 
 ```vue
 <script setup lang="ts">
-import { J3Grid } from "@j3w1/ui";
+import { J3Grid, J3Stat } from "@j3w1/ui";
 </script>
 
 <template>
-  <J3Grid :min="160">
-    <p>Orders 128</p>
-    <p>Pending 14</p>
-    <p>Shipped 96</p>
-    <p>Returned 2</p>
+  <!-- A fixed count suits short cells; :min="160" wraps the columns instead. -->
+  <J3Grid :columns="2" :gap="12">
+    <J3Stat label="Open" :value="18" />
+    <J3Stat label="Closed" :value="42" />
+    <J3Stat label="Review" :value="4" />
   </J3Grid>
 </template>
 ```
@@ -69,7 +69,7 @@ Import from `@j3w1/ui`.
 | `padding` | `number` | No | — | Inner spacing in pixels. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 | `columns` | `number \| string` | No | `2` | Column definitions or number of tracks. |
-| `min` | `number` | No | — | — |
+| `min` | `number` | No | — | Smallest column width in pixels. The grid then fits as many equal columns as it can. |
 
 | Slot | Props | Description |
 | --- | --- | --- |

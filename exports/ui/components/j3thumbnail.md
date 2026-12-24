@@ -11,23 +11,58 @@ Give an attachment a compact preview and an explicit fallback.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Thumbnail } from "@j3w1/ui";
+import { J3Cluster, J3Lightbox, J3Thumbnail } from "@j3w1/ui";
+import parcel from "./assets/parcel.svg";
 
-// A tiny grey image as a data URL; use your own image URL in an app.
-const receipt = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAGCAAAAADbboAnAAAADklEQVR42mNYAAUMpDAAKmMeAdTuzdEAAAAASUVORK5CYII=";
-const opened = ref("");
+const open = ref(false);
 </script>
 
 <template>
-  <p>
-    <J3Thumbnail :src="receipt" alt="Receipt 4471" @zoom="opened = $event" />
-    <J3Thumbnail :src="receipt" alt="Receipt 4471, whole" fit="contain" />
-    <J3Thumbnail empty="No scan yet" />
-    <J3Thumbnail :src="receipt" state="failed" />
-    <J3Thumbnail state="loading" />
-  </p>
-  <p>{{ opened ? "Opened the receipt" : "Press a thumbnail to open it" }}</p>
+  <J3Cluster>
+    <figure>
+      <J3Thumbnail class="picture" :src="parcel" alt="Parcel" @zoom="open = true" />
+      <figcaption>Parcel</figcaption>
+    </figure>
+    <figure>
+      <J3Thumbnail class="picture" state="loading" />
+      <figcaption>Loading</figcaption>
+    </figure>
+    <figure>
+      <J3Thumbnail class="picture" state="failed" />
+      <figcaption>Unavailable</figcaption>
+    </figure>
+    <figure>
+      <J3Thumbnail class="picture" />
+      <figcaption>Missing</figcaption>
+    </figure>
+    <J3Lightbox v-model:open="open" :src="parcel" title="Parcel" />
+  </J3Cluster>
 </template>
+
+<style scoped>
+figure {
+  position: relative;
+  width: 84px;
+  margin: 0;
+}
+
+.picture {
+  width: 84px;
+  height: 84px;
+}
+
+figcaption {
+  padding: 4px;
+  font-size: 11px;
+  line-height: 16px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+figure:first-child figcaption {
+  margin-top: 4px;
+}
+</style>
 ```
 
 ## Usage
@@ -76,14 +111,14 @@ Import from `@j3w1/ui`.
 | `alt` | `string` | No | — | Text alternative for the image. |
 | `fit` | `"cover" \| "contain"` | No | `"cover"` | Use contain to keep a complete document visible, or cover for photos. |
 | `state` | `"loading" \| "failed"` | No | — | Current interaction or workflow state. |
-| `empty` | `string` | No | — | — |
+| `empty` | `string` | No | — | Text shown when there is no image source. |
 | `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Event | Payload | Description |
 | --- | --- | --- |
 | `zoom` | `src: string` | Emits the image or zoom request. |
-| `error` | — | — |
+| `error` | — | Fires when the image cannot be loaded. |
 
 ## Tokens
 
@@ -110,5 +145,5 @@ Import from `@j3w1/ui`.
 - [J3DocumentViewer](https://j3w1.github.io/theme/components/j3documentviewer/)
 - [J3ImageViewer](https://j3w1.github.io/theme/components/j3imageviewer/)
 - [J3Lightbox](https://j3w1.github.io/theme/components/j3lightbox/)
-- J3SheetViewer
+- [J3SheetViewer](https://j3w1.github.io/theme/components/j3sheetviewer/)
 - [J3TextViewer](https://j3w1.github.io/theme/components/j3textviewer/)

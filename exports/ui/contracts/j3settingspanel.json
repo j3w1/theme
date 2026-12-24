@@ -38,7 +38,8 @@
       },
       "unsaved": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Number of changes waiting for Save. Above 0 a bar offers Reset and Save, and the browser warns before leaving. Omit it when changes apply at once."
       },
       "selectable": {
         "type": "boolean | \"all\"",
@@ -82,7 +83,8 @@
         "description": "Fires when the user requests save."
       },
       "reset": {
-        "payload": []
+        "payload": [],
+        "description": "Fires when the user presses Reset. Discard the unsaved changes."
       }
     },
     "methods": {},

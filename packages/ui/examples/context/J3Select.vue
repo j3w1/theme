@@ -62,7 +62,7 @@ onUnmounted(() => clearTimeout(timer));
 .docs-select-example {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--v5-size-space-20);
+  gap: var(--v5-size-space-24);
   align-items: flex-start;
 }
 

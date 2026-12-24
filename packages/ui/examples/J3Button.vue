@@ -1,16 +1,24 @@
 <script setup lang="ts">
-import { J3Button } from "@j3w1/ui";
+import { ref } from "vue";
+import { J3Button, J3Cluster, J3PlatformMark, registerMarks } from "@j3w1/ui";
 
-// The parent sets saving while the save runs; the busy button keeps its width and ignores further clicks.
-defineProps<{ saving?: boolean }>();
-const emit = defineEmits<{ save: []; preview: []; cancel: []; remove: [] }>();
+registerMarks({
+  north: {
+    svg: '<svg viewBox="0 0 16 16"><path d="M8 1 15 15 8 11 1 15Z"/></svg>',
+    color: "#ffa2a7",
+  },
+});
+
+const message = ref("");
 </script>
 
 <template>
-  <J3Button variant="primary" icon="save" :loading="saving" @click="emit('save')">Save changes</J3Button>
-  <J3Button variant="secondary" @click="emit('preview')">Preview</J3Button>
-  <J3Button variant="tertiary" @click="emit('cancel')">Cancel</J3Button>
-  <J3Button variant="danger" icon="trash" @click="emit('remove')">Delete workspace</J3Button>
-  <J3Button icon="download" aria-label="Download" />
-  <J3Button disabled>Publish</J3Button>
+  <J3Cluster>
+    <J3Button variant="primary" @click="message = 'Draft saved locally'">Save changes</J3Button>
+    <J3Button @click="message = 'Preview opened'">Preview</J3Button>
+    <J3Button variant="tertiary" @click="message = 'Cancelled'">Cancel</J3Button>
+    <J3Button variant="danger" icon="trash" @click="message = 'Simulated removal'">Delete workspace</J3Button>
+    <J3Button @click="message = 'Sample destination selected'"><template #mark><J3PlatformMark platform="north" /></template>Send to North</J3Button>
+    <span role="status">{{ message }}</span>
+  </J3Cluster>
 </template>

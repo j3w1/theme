@@ -11,7 +11,7 @@ Present a readable, copyable source example in the Ember palette.
 ```vue
 <script setup lang="ts">
 import { onMounted } from "vue";
-import { J3Code, type J3CodeTab } from "@j3w1/ui";
+import { J3Code, J3Link, J3Stack, type J3CodeTab } from "@j3w1/ui";
 
 // Optional lazy syntax highlighting when the `shiki` peer is installed.
 onMounted(() => {
@@ -22,28 +22,70 @@ const tabs: J3CodeTab[] = [
   {
     label: "Script",
     lang: "ts",
-    text: `import { ref } from "vue";
+    text: `import { ref } from 'vue'
+import { J3Status } from '@j3w1/ui'
 
-const count = ref(18);
+// Count parcels ready for pickup
+const count = ref(18)
 function collect(boxes: number) {
-  count.value -= boxes;
+  count.value -= boxes
 }`,
-    highlights: [3, 4],
+    highlights: [5, 6],
   },
   {
     label: "Template",
     lang: "vue",
     text: `<section class="pickup">
+  <J3Status state="ok" label="Ready" :count="count"/>
   <button @click="collect(1)" :disabled="!count">Collect</button>
 </section>`,
   },
+  {
+    label: "Style",
+    lang: "css",
+    text: `.pickup {
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+}`,
+  },
 ];
+const order = '{ "order": "R22", "boxes": [4, 8] }';
+const stops: [string, number][] = [
+  ["Arequipa", 18], ["Lima", 6], ["Cusco", 25], ["Piura", 12], ["Tacna", 4], ["Iquitos", 16], ["Trujillo", 9], ["Chiclayo", 21],
+];
+const routes = `export const routes = [\n${
+  stops.map(([city, boxes], index) => `  {\n    id: 'R${14 + index}', city: '${city}', boxes: ${boxes}\n  }`).join(",\n")
+}\n]`;
 </script>
 
 <template>
-  <J3Code lang="vue" language="Vue" label="Pickup.vue" :tabs="tabs" line-numbers />
-  <p>Call <J3Code lang="ts" inline text="collect(1)" /> to update the count.</p>
+  <J3Stack :gap="16">
+    <J3Code lang="vue" language="Vue" label="Pickup.vue" :tabs="tabs" line-numbers />
+    <div class="links">
+      <p>Copy <J3Code lang="ts" inline text="count" /> or select a range of lines.</p>
+      <J3Link href="https://github.com/j3w1/theme/releases" label="GitHub releases" />
+    </div>
+    <p>Call <J3Code lang="ts" inline text="collect(1)" /> to update the count.</p>
+    <J3Code lang="json" language="JSON" label="pickup.json" :text="order" />
+    <J3Code lang="ts" language="TypeScript" label="routes.ts" :text="routes" line-numbers :highlights="[3, 6]" />
+  </J3Stack>
 </template>
+
+<style scoped>
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--v5-size-space-12) var(--v5-size-space-16);
+}
+p {
+  margin: 0;
+  font-size: var(--v5-type-font-reading);
+  line-height: 1.6;
+}
+</style>
 ```
 
 ## Usage
@@ -106,13 +148,13 @@ Import from `@j3w1/ui`.
 | `wrap` | `boolean` | No | `false` | Allow content to continue on another line. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `default` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `default` | — | Extra header content between the label and the tabs or actions. |
 
 | Event | Payload | Description |
 | --- | --- | --- |
-| `copy` | `value: string` | — |
+| `copy` | `value: string` | Emits the copied text when an inline value or the code block is copied. |
 | `error` | `error: unknown` | Emits the error returned by the operation. |
 
 ## Tokens
@@ -154,6 +196,22 @@ Import from `@j3w1/ui`.
 - `--color-v5-text`
 - `--color-v5-title-line`
 - `--font-weight-regular`
+- `--j3-code-foreground`
+- `--j3-code-token-changed`
+- `--j3-code-token-constant`
+- `--j3-code-token-deleted`
+- `--j3-code-token-function`
+- `--j3-code-token-inserted`
+- `--j3-code-token-keyword`
+- `--j3-code-token-link`
+- `--j3-code-token-operator`
+- `--j3-code-token-parameter`
+- `--j3-code-token-property`
+- `--j3-code-token-punctuation`
+- `--j3-code-token-string`
+- `--j3-code-token-string-expression`
+- `--j3-code-token-tag`
+- `--j3-code-token-type`
 - `--v5-motion-copy-hold`
 - `--v5-motion-motion-fast`
 - `--v5-size-hair`

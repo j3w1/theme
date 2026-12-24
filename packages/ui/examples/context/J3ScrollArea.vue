@@ -33,7 +33,7 @@ h3 {
 p {
   max-width: 100%;
   margin: 0;
-  line-height: 20px;
+  line-height: calc(1.538462rem * 0.8125);
 }
 
 .queue {

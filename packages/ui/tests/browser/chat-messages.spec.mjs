@@ -33,6 +33,84 @@ const fixture = async (page, { reduced = false } = {}) => {
   return root;
 };
 
+// The size of a picture-only bubble depends on its row alone: not on the picture, the time or "Sending" (A374).
+async function expectSteadyPictures(page, root) {
+  await expect.poll(() => root.locator('[id^="mb-"][id$="-sent"] img').evaluateAll((all) => all.every((img) => img.complete && img.naturalWidth > 0))).toBe(true);
+  for (const scale of [80, 100, 115, 130, 200]) {
+    await page.evaluate((size) => { document.documentElement.style.fontSize = `${size}%`; }, scale);
+    const cards = await root.locator(".j3-message-bubble-card--media").evaluateAll((all) => Object.fromEntries(all.map((card) => {
+      const { width, height } = card.getBoundingClientRect();
+      const column = card.closest('[id^="mb-"]').parentElement.getBoundingClientRect().width;
+      return [card.closest('[id^="mb-"]').id, { width, height, row: Math.min(0.78 * column, 520) }];
+    })));
+    for (const column of ["wide", "narrow", "rtl"]) {
+      for (const picture of [40, 160, 320]) {
+        const sending = cards[`mb-${column}-${picture}-sending`];
+        const sent = cards[`mb-${column}-${picture}-sent`];
+        const name = `${column} column, ${picture} px picture, ${scale}% text`;
+        expect(Math.abs(sending.width - sent.width), `width: ${name}`).toBeLessThanOrEqual(0.1);
+        expect(Math.abs(sending.height - sent.height), `height: ${name}`).toBeLessThanOrEqual(0.1);
+        expect(Math.abs(sent.width - Math.min(288, sent.row)), `288 px or its row: ${name}`).toBeLessThanOrEqual(0.1);
+      }
+    }
+  }
+  await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+  for (const id of ["mb-forward-own", "mb-forward-other"]) {
+    const gap = await root.locator(`#${id}`).evaluate((el) => {
+      const card = el.querySelector(".j3-message-bubble-card").getBoundingClientRect();
+      const button = el.querySelector(".j3-message-bubble-forward").getBoundingClientRect();
+      return Math.max(card.left - button.right, button.left - card.right);
+    });
+    expect(gap, `${id}: the forward button stands beside the bubble`).toBeCloseTo(8, 0);
+  }
+}
+
+test("J3MessageBubble with only a picture keeps its size while it is sent", verification({
+  component: "j3messagebubble",
+  category: "rendering",
+  states: ["sending", "sent"],
+  variants: ["own", "media-only", "picture-40", "picture-160", "picture-320", "narrow-column", "rtl", "forward", "text-80", "text-100", "text-115", "text-130", "text-200"],
+  note: "Chromium layout check (A374): a bubble with one 40, 160 or 320 px picture has the same width and height while sending as once sent, at all five text sizes, also in a 280 px column and right to left; the forward button stands beside the bubble.",
+}), async ({ page }) => {
+  await expectSteadyPictures(page, await fixture(page));
+});
+
+test("J3MessageBubble keeps the time and loading mark of a message being sent clear of its text", verification({
+  component: "j3messagebubble",
+  category: "rendering",
+  states: ["sending"],
+  variants: ["own", "short", "wrapped", "media-only", "text-80", "text-100", "text-115", "text-130", "text-200"],
+  note: "Chromium layout check (A328): at all five text sizes the trailing time and 16 px loading mark touch no line of a short or wrapped text and fit the room kept for them, the time stays on the text line, a picture-only bubble has the height of a sent one, and at 100% a one-line bubble has too.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const heightOf = (id) => root.locator(`#${id} .j3-message-bubble-card`).evaluate((el) => el.getBoundingClientRect().height);
+  for (const id of ["mb-media-sending", "mb-media-sent"]) {
+    await expect.poll(() => root.locator(`#${id} img`).evaluate((img) => img.complete && img.naturalWidth)).toBe(320);
+  }
+  for (const scale of [80, 100, 115, 130, 200]) {
+    await page.evaluate((size) => { document.documentElement.style.fontSize = `${size}%`; }, scale);
+    expect(Math.abs(await heightOf("mb-media-sending") - await heightOf("mb-media-sent")), `picture-only height at ${scale}%`).toBeLessThanOrEqual(0.1);
+    for (const id of ["mb-sending", "mb-sending-long"]) {
+      const box = await root.locator(`#${id}`).evaluate((el) => {
+        const text = el.querySelector(".j3-message-bubble-text");
+        const range = document.createRange();
+        range.selectNodeContents([...text.childNodes].find((node) => node.nodeType === Node.TEXT_NODE && node.data.trim()));
+        const meta = el.querySelector(".j3-message-bubble-card > .j3-message-bubble-meta").getBoundingClientRect();
+        const covered = [...range.getClientRects()].filter((line) =>
+          Math.min(line.right, meta.right) - Math.max(line.left, meta.left) > 0.5 && Math.min(line.bottom, meta.bottom) - Math.max(line.top, meta.top) > 0.5);
+        return { lines: range.getClientRects().length, covered: covered.length, meta: meta.width, timeDrop: el.querySelector(".j3-message-bubble-card > .j3-message-bubble-meta time").getBoundingClientRect().top - text.querySelector("time").getBoundingClientRect().top, room: el.querySelector(".j3-message-bubble-meta-spacer").getBoundingClientRect().width };
+      });
+      expect(box.lines, `${id} has text at ${scale}%`).toBeGreaterThan(id === "mb-sending" ? 0 : 1);
+      expect(box.covered, `${id} lines under the time at ${scale}%`).toBe(0);
+      expect(Math.abs(box.timeDrop), `${id} time off the text line at ${scale}%`).toBeLessThanOrEqual(0.6);
+      expect(box.room, `${id} room at ${scale}%`).toBeGreaterThanOrEqual(box.meta - 0.5);
+    }
+  }
+  await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+  await expect(root.locator("#mb-sending .j3-loading-indicator-ring").last()).toHaveCSS("width", "16px");
+  expect(await heightOf("mb-sending")).toBeCloseTo(await heightOf("mb-own-read"), 1);
+});
+
 test("J3MessageBubble computes approved v5 fills, 2 px failed border, media scrim, safe links and built-in zoom", verification({
   component: "j3messagebubble",
   category: "appearance",
@@ -273,6 +351,30 @@ test("J3MessageList windows 1,000 mixed-height messages with bounded DOM, unread
   expect(after.setsize).toBe("1001");
 });
 
+test("J3MessageList without messages shows J3EmptyState, or the empty slot with nothing around it", verification({
+  component: "j3messagelist",
+  category: "structure",
+  states: ["empty"],
+  variants: ["default", "empty-slot"],
+  note: "Chromium geometry at the default desktop size (Analyst A376): the slot's box starts at the log's top edge and reaches both sides, with no padding there; without the slot the list draws J3EmptyState titled 'No messages'. No screen reader claim.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+
+  const fallback = root.locator("#ml-empty .j3-message-list-log [data-j3-cmp='J3EmptyState']");
+  await expect(fallback).toBeVisible();
+  await expect(fallback.locator(".j3-empty-state-title")).toHaveText("No messages");
+
+  const own = root.locator("#ml-empty-slot");
+  await expect(own.locator("[data-j3-cmp='J3EmptyState']")).toHaveCount(0);
+  const edges = await own.locator("#ml-own-empty").evaluate((el) => {
+    const slot = el.getBoundingClientRect();
+    const log = el.closest(".j3-message-list-log").getBoundingClientRect();
+    return { top: slot.top - log.top, left: slot.left - log.left, right: log.right - slot.right, height: slot.height };
+  });
+  expect(edges.height).toBe(40);
+  for (const side of ["top", "left", "right"]) expect(Math.abs(edges[side]), side).toBeLessThan(0.02);
+});
+
 test("J3MessageBubble and J3MessageList hydrate from SSR with zero warnings and zero overflow at 1440 px and 412 px", verification({
   component: "j3messagelist",
   category: "rendering",
@@ -365,6 +467,14 @@ test("A plain link in J3MessageBubble text draws the shared underline at rest, h
 
 test.describe("J3MessageBubble on a touch device", () => {
   test.use({ viewport: { width: 412, height: 900 }, hasTouch: true, isMobile: true });
+
+  test("J3MessageBubble with only a picture keeps its size while it is sent", verification({
+    component: "j3messagebubble", category: "rendering",
+    states: ["sending", "sent"], variants: ["own", "media-only", "picture-40", "picture-160", "picture-320", "narrow-column", "rtl", "forward", "coarse-pointer", "text-80", "text-100", "text-115", "text-130", "text-200"],
+    note: "Chromium mobile emulation (A374): at 412 px a bubble with one 40, 160 or 320 px picture has the same width and height while sending as once sent, at all five text sizes, also in a 280 px column and right to left; the forward button stands beside the bubble.",
+  }), async ({ page }) => {
+    await expectSteadyPictures(page, await fixture(page));
+  });
 
   test("tapped J3MessageBubble controls keep no hover look", verification({
     component: "j3messagebubble", category: "enhancements",

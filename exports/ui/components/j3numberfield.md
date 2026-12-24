@@ -11,20 +11,22 @@ Choose a number field for an exact count with useful limits. Keep invalid input 
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Field, J3NumberField } from "@j3w1/ui";
+import { J3Cluster, J3NumberField } from "@j3w1/ui";
 
-const workers = ref(5);
-const retries = ref(10);
-const valid = ref(true);
+const workspaces = ref(10);
+const lowest = ref(1);
+const highest = ref(20);
+const share = ref(50);
 </script>
 
 <template>
-  <!-- Alone, the number field draws its own label; the − fades at min and the + at max. -->
-  <J3NumberField v-model="workers" label="Workers" :min="0" :max="10" />
-  <!-- Inside a J3Field the field's label and help name and describe the input; a bad draft shows the range message. -->
-  <J3Field label="Retries" hint="Steps of 5; Shift steps by 50." required>
-    <J3NumberField v-model="retries" :min="0" :max="100" :step="5" @validity="(ok: boolean) => (valid = ok)" />
-  </J3Field>
+  <!-- The minus button fades at the minimum and the plus button at the maximum. -->
+  <J3Cluster :gap="16" align="start">
+    <J3NumberField v-model="workspaces" label="Workspaces (1–20)" :min="1" :max="20" />
+    <J3NumberField v-model="lowest" label="At minimum (1)" :min="1" :max="20" />
+    <J3NumberField v-model="highest" label="At maximum (20)" :min="1" :max="20" />
+    <J3NumberField v-model="share" label="Step 5 · Shift ×10 (0–100)" :min="0" :max="100" :step="5" />
+  </J3Cluster>
 </template>
 ```
 
@@ -70,11 +72,11 @@ Import from `@j3w1/ui`.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `modelValue` | `number` | No | — | — |
+| `modelValue` | `number` | No | — | The number. Left unset, the field shows the minimum. Only a number in range and on a step is emitted. |
 | `label` | `string` | No | — | Names the input and the increase and decrease buttons. |
 | `min` | `number` | Yes | — | Set inclusive bounds. The last reachable step can fall below max. |
 | `max` | `number` | Yes | — | Set inclusive bounds. The last reachable step can fall below max. |
-| `step` | `number` | No | `1` | — |
+| `step` | `number` | No | `1` | Increment between allowed values, counted from min. It must be above 0. |
 | `readonly` | `boolean` | No | `false` | Allow copying and focus. Block edits and both buttons. |
 | `disabled` | `boolean` | No | `false` | Skip the whole control in the tab order. |
 | `required` | `boolean` | No | `false` | Identify the field as required. |
@@ -133,7 +135,3 @@ Import from `@j3w1/ui`.
 - [J3RadioGroup](https://j3w1.github.io/theme/components/j3radiogroup/)
 - [J3Switch](https://j3w1.github.io/theme/components/j3switch/)
 - [Forms](https://j3w1.github.io/theme/forms/)
-
-## Change note
-
-Side buttons replace stacked browser arrows. The input takes its width from the bounds. Hold a button for 400 ms to repeat every 80 ms.

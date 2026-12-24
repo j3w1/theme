@@ -36,6 +36,7 @@
       "persistent": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the dialog open on Escape and on a press outside it. The Close button still works.",
         "default": false
       },
       "selectable": {

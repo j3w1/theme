@@ -11,26 +11,41 @@ Review and send a multi-line reply without losing a local draft.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Composer } from "@j3w1/ui";
+import { J3Composer, J3Stack } from "@j3w1/ui";
 
-const reply = ref("");
-const sent = ref<string[]>([]);
-
-function onSend(text: string): void {
-  sent.value.push(text);
-  reply.value = "";
-}
+const states = ["draft", "proposed", "approved", "held"] as const;
+const reply = ref("Confirm the packing list.");
+const empty = ref("");
+const lines = ref("First line of the draft\nSecond line\nThird line");
+const long = ref(Array.from({ length: 14 }, (_, index) => `Line ${index + 1} of the draft`).join("\n"));
+const message = ref("");
 </script>
 
 <template>
-  <J3Composer
-    v-model="reply"
-    label="Reply"
-    state="draft"
-    attach
-    @send="onSend"
-  />
+  <J3Stack class="composers">
+    <J3Composer
+      v-for="state in states"
+      :key="state"
+      v-model="reply"
+      :state="state"
+      label="Reply"
+      attach
+      @attach="message = 'Attachment selected locally'"
+      @send="message = 'Simulated send'"
+    />
+    <J3Composer v-model="empty" label="Empty reply" attach />
+    <J3Composer v-model="lines" label="Multi-line draft" attach />
+    <J3Composer v-model="long" label="Long draft" attach />
+    {{ message }}
+  </J3Stack>
 </template>
+
+<style scoped>
+.composers {
+  width: min(100%, 480px);
+  margin-inline: auto;
+}
+</style>
 ```
 
 ## Usage
@@ -81,7 +96,7 @@ Import from `@j3w1/ui`.
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `modelValue` | `string` | No | — | Parent value for modelValue. |
-| `modelModifiers` | `{ trim?: boolean }` | No | — | — |
+| `modelModifiers` | `{ trim?: boolean }` | No | — | Holds the v-model trim modifier. Every edit updates v-model at once, so lazy has no effect. |
 | `label` | `string` | No | — | Accessible name of the reply field. |
 | `state` | `"draft" \| "proposed" \| "approved" \| "held" \| (string & {})` | No | — | Review stage shown above the draft, such as proposed, approved or held. |
 | `placeholder` | `string` | No | — | Prompt shown while the draft is empty. |

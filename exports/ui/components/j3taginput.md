@@ -11,20 +11,15 @@ Collect a short list of unique labels in one input.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Field, J3TagInput } from "@j3w1/ui";
+import { J3TagInput } from "@j3w1/ui";
 
-const labels = ref(["Review", "Draft"]);
-const projectTags = ref(["tokens", "theme"]);
+const labels = ref(["vue-3.5", "dark-only"]);
 const suggestions = ["tokens", "tools", "theme", "Vue", "docs", "mobile"];
 </script>
 
 <template>
-  <!-- Alone, the tag input draws its own label and optional filtered suggestions. -->
+  <!-- Enter or comma adds the draft; Backspace on an empty draft removes the last label. -->
   <J3TagInput v-model="labels" label="Labels" placeholder="Add a label" :suggestions="suggestions" />
-  <!-- Inside a J3Field, the field's label and help name and describe the input. -->
-  <J3Field label="Project tags" hint="Press Enter or comma to add a label.">
-    <J3TagInput v-model="projectTags" placeholder="Add a tag" />
-  </J3Field>
 </template>
 ```
 
@@ -80,8 +75,8 @@ Import from `@j3w1/ui`.
 | `readonly` | `boolean` | No | `false` | Allow reading and selection without edits. |
 | `required` | `boolean` | No | `false` | Identify the field as required. |
 | `error` | `string` | No | — | Display the supplied error message. |
-| `name` | `string` | No | — | — |
-| `autocomplete` | `string` | No | — | — |
+| `name` | `string` | No | — | Name that each tag submits under in a form. |
+| `autocomplete` | `string` | No | — | Autofill hint for the browser, such as username or off. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Event | Payload | Description |

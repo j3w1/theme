@@ -80,8 +80,13 @@ jobs:
           pnpm --filter @j3w1/ui typecheck
           pnpm --filter @j3w1/ui test
 
+  # Two jobs, each with its own 15-minute limit (#804); release-gate needs both.
   linux-core:
     needs: [select, check]
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -93,11 +98,10 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Build @j3w1/ui, which the site build imports
         run: pnpm --filter @j3w1/ui build
-      - &run-shard
-        name: Run all files assigned to this shard
+      - name: Run the files of this half
         env:
           PORTS: ${{ needs.select.outputs.ports }}
-        run: node scripts/ci/shards.mjs "$GITHUB_JOB"
+        run: node scripts/ci/shards.mjs "$GITHUB_JOB" ${{ matrix.shard }}/${{ strategy.job-total }}
 
   linux-exports:
     needs: [select, check]
@@ -110,7 +114,11 @@ jobs:
       - *store
       - *cache
       - run: pnpm install --frozen-lockfile
-      - *run-shard
+      - &run-shard
+        name: Run all files assigned to this shard
+        env:
+          PORTS: ${{ needs.select.outputs.ports }}
+        run: node scripts/ci/shards.mjs "$GITHUB_JOB"
 
   linux-ports:
     needs: [select, check]
@@ -242,11 +250,13 @@ jobs:
           system-deps: "false"
       # The J3 CJK face (#595) draws an installed Chinese font; the image has none of the ones it names.
       # The .conf keeps it out of the Latin text of specs that do not load Hack.
+      # #843: a slow mirror once took 41 minutes. Only the download is limited, so an install is never cut off halfway.
       - name: Install Noto Sans CJK SC
         shell: bash
         run: |
           cp scripts/ci/09-noto-cjk-by-name.conf /etc/fonts/conf.d/
-          apt-get update
+          fetch_font() { timeout -k 10 180 bash -c 'apt-get update && apt-get install -y --no-install-recommends --download-only fonts-noto-cjk'; }
+          fetch_font || { echo "::warning::The font download failed or took over 3 minutes; trying once more from archive.ubuntu.com."; { grep -rl 'azure\.archive\.ubuntu\.com' /etc/apt || true; } | xargs -r sed -i 's/azure\.archive\.ubuntu\.com/archive.ubuntu.com/g'; fetch_font; }
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends fonts-noto-cjk
       - name: Run @j3w1/ui Vue axe and Playwright browser checks
         run: pnpm run test:browser:ui --shard=${{ matrix.shard }}/${{ strategy.job-total }}

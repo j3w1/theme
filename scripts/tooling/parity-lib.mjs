@@ -22,6 +22,8 @@ export const SCALES = [0.8, 1, 2];
 // The text scales --scale accepts: the Job C matrix plus ruling A16's 1.15 and 1.3.
 export const TEXT_SCALES = [0.8, 1, 1.15, 1.3, 2];
 export const TOUCH_WIDTH = 412;
+// A267: the widths a state may name as its own single capture (state.at). 384 is not part of any run's matrix.
+export const OWN_WIDTHS = [412, 384];
 export const DRIVES = ["rest", "hover", "focus", "pressed"];
 export const MARGIN = 4;
 export const MAX_DATA_DEPTH = 32;
@@ -60,9 +62,9 @@ const SKIA_SWITCH_COMPONENTS = new Set([
   "j3chatrow", "j3composer", "j3documentgallery", "j3funnel", "j3gantt", "j3graph", "j3heatmap", "j3milestonetrack",
   "j3uptimebar",
 ]);
-// Partial repaint moved round edges and icons of the chat pair between runs (A251, A253), and drew the search icon of
-// J3TextViewer in two forms (A256).
-const FULL_RASTER_COMPONENTS = new Set(["j3chatrow", "j3composer", "j3textviewer"]);
+// Partial repaint moved round edges and icons of the chat pair between runs (A251, A253), as it did
+// short lines at J3SheetViewer's frozen cells (A264), and drew the search icon of J3TextViewer in two forms (A256).
+const FULL_RASTER_COMPONENTS = new Set(["j3chatrow", "j3composer", "j3sheetviewer", "j3textviewer"]);
 export const parityBrowserArgs = id => [
   ...(SKIA_SWITCH_COMPONENTS.has(id) ? ["--disable-skia-runtime-opts"] : []),
   ...(FULL_RASTER_COMPONENTS.has(id) ? ["--disable-partial-raster"] : []),
@@ -450,7 +452,12 @@ export function validateComponent(spec, id, options = {}) {
         if (!TEXT_SCALES.some(value => String(value) === scale)) {
           fail(`state ${name} viewportHeight scale ${scale} must be one of ${TEXT_SCALES.join(", ")}`);
         }
-        if (!Number.isInteger(height) || height <= POINTER_HEIGHT || height > MAX_POINTER_HEIGHT) {
+        // One height for every width, or { [viewport width]: px } when a taller window would move the other widths (#782).
+        const values = plain(height) ? Object.values(height) : [height];
+        if (plain(height) && (!values.length || !Object.keys(height).every(width => /^[1-9]\d*$/.test(width)))) {
+          fail(`state ${name} viewportHeight scale ${scale} must be px or a non-empty { [viewport width]: px } object`);
+        }
+        if (!values.every(value => Number.isInteger(value) && value > POINTER_HEIGHT && value <= MAX_POINTER_HEIGHT)) {
           fail(`state ${name} viewportHeight must be a whole number above ${POINTER_HEIGHT} and at most ${MAX_POINTER_HEIGHT} px`);
         }
       }
@@ -459,6 +466,24 @@ export function validateComponent(spec, id, options = {}) {
     if (Object.hasOwn(state, "pointer")) {
       const problem = pointerProblem(state);
       if (problem) fail(`state ${name} pointer ${problem}`);
+    }
+    if ("v138Remeasure" in state && (typeof state.v138Remeasure !== "string" || !state.v138Remeasure.trim())) {
+      fail(`state ${name} v138Remeasure must be a non-empty CSS selector`);
+    }
+    // A267: the state's one capture, at its own width; absent, it runs on every profile.
+    if (Object.hasOwn(state, "at")) {
+      if (!hasPlainOwnData(state.at) || Object.keys(state.at).some(key => !["width", "ruling"].includes(key))) {
+        fail(`state ${name} at must be a plain { width, ruling } object`);
+      }
+      if (!OWN_WIDTHS.includes(state.at.width)) fail(`state ${name} at.width must be one of ${OWN_WIDTHS.join(", ")}`);
+      if (typeof state.at.ruling !== "string" || !extractRulings(state.at.ruling).length) {
+        fail(`state ${name} at.ruling must cite an Analyst A-number (such as A267)`);
+      }
+      if (Object.hasOwn(state, "pointer")) fail(`state ${name} has one fine-pointer capture (at), so it takes no pointer limit`);
+    }
+    // #683: the v1.38 page of this state, when it is not the component's own.
+    if (Object.hasOwn(state, "v138Hash") && !(typeof state.v138Hash === "string" && /^[a-z0-9-]+$/.test(state.v138Hash))) {
+      fail(`state ${name} v138Hash must name a v1.38 page`);
     }
     // A133 (#451): optional click-the-trigger-then-capture-live-popover step on v1.38 (descriptor-snapshotted, a1.3).
     if (Object.hasOwn(state, "v138Open")) {
@@ -635,6 +660,7 @@ export function validateComponent(spec, id, options = {}) {
         const why = pixelPinProblem(name, pin, { requireV138Sha });
         if (why) fail(`allow entry "${entry.ruling}" pixels ${name}: ${why}`);
         if (isOrZeroPin(pin) && entry.removalTrigger !== "permanent") fail(`allow entry "${entry.ruling}" pixels ${name}: orZero needs removalTrigger "permanent"`);
+        if (Array.isArray(pin.kitSha256) && entry.removalTrigger !== "permanent") fail(`allow entry "${entry.ruling}" pixels ${name}: a kitSha256 list needs removalTrigger "permanent"`);
         // A pin its own scope excludes would never apply and never go stale (#193 a4.4).
         const pinned = parseProfileName(name);
         for (const key of ["width", "dpr", "scale", "touch"]) {
@@ -844,17 +870,40 @@ export function parseProfileName(name) {
   return parsed;
 }
 
-/** A255: why a v138Sha256 list is not exactly two different checksums beside an exact changed count, or null. */
+/**
+ * A255: why a v138Sha256 list is not exactly two different checksums beside an exact changed count, or null.
+ * A264: where the count belongs to the form, changed is a list of two different counts in the checksums' order.
+ */
 function v138FormsProblem(pin) {
   const forms = pin.v138Sha256;
   if (forms.length !== 2 || forms[0] === forms[1]) return "v138Sha256 list must hold exactly two different checksums";
   if (!forms.every(form => typeof form === "string" && /^[0-9a-f]{64}$/.test(form))) return "v138Sha256 must be 64 hex digits";
   if (pin.changed === undefined) return "v138Sha256 list needs the exact changed count";
+  if (Array.isArray(pin.changed) && (pin.changed.length !== 2 || pin.changed[0] === pin.changed[1])) {
+    return "changed list must hold exactly two different counts, in the checksums' order";
+  }
+  return null;
+}
+
+/**
+ * A386: why a kitSha256 list is not exactly two different checksums with a changed list of two counts in the same order,
+ * or null. It stands beside one v138Sha256 only, so a pin never accepts more than two exact pairs.
+ */
+function kitFormsProblem(pin, allowed) {
+  if (!allowed || Array.isArray(pin.v138Sha256) || Object.hasOwn(pin, "orZero")) {
+    return "kitSha256 must be 64 hex digits here: a list of two kit forms needs one v138Sha256, no orZero and no byRunnerClass";
+  }
+  const forms = pin.kitSha256;
+  if (forms.length !== 2 || forms[0] === forms[1]) return "kitSha256 list must hold exactly two different checksums";
+  if (!forms.every(form => typeof form === "string" && /^[0-9a-f]{64}$/.test(form))) return "kitSha256 must be 64 hex digits";
+  if (!Array.isArray(pin.changed) || pin.changed.length !== 2 || pin.changed[0] === pin.changed[1]) {
+    return "kitSha256 list needs a changed list of exactly two different counts, in the checksums' order";
+  }
   return null;
 }
 
 /** Validates one exact pixel pin (crop sizes, kitSha256, optional v138Sha256/changed/maxChannelDelta). */
-function singlePixelPinProblem(pin, { requireV138Sha = false, allowOrZero = false, allowV138Forms = false } = {}) {
+function singlePixelPinProblem(pin, { requireV138Sha = false, allowOrZero = false, allowV138Forms = false, allowKitForms = false } = {}) {
   if (!plain(pin)) return "must be a plain object";
   const unknown = Object.keys(pin).filter(key => !PIN_KEYS.includes(key) && !(allowOrZero && key === "orZero"));
   if (unknown.length) return `has unknown keys ${unknown.join(", ")}`;
@@ -869,8 +918,16 @@ function singlePixelPinProblem(pin, { requireV138Sha = false, allowOrZero = fals
   if (![pin.v138Size, pin.kitSize].every(size => typeof size === "string" && /^\d+x\d+$/.test(size))) return "needs v138Size and kitSize such as 168x128";
   // The count alone does not pin the kit image (#193 a4.3): kitSha256 is required, changed is an extra pin.
   if (pin.kitSha256 === undefined) return "needs kitSha256";
-  if (!/^[0-9a-f]{64}$/.test(pin.kitSha256)) return "kitSha256 must be 64 hex digits";
-  if (pin.changed !== undefined && !(Number.isInteger(pin.changed) && pin.changed > 0)) return "changed must be a positive whole number";
+  const kitForms = Array.isArray(pin.kitSha256);
+  if (kitForms) {
+    const why = kitFormsProblem(pin, allowKitForms);
+    if (why) return why;
+  } else if (!/^[0-9a-f]{64}$/.test(pin.kitSha256)) return "kitSha256 must be 64 hex digits";
+  const count = value => Number.isInteger(value) && value > 0;
+  if (Array.isArray(pin.changed)) {
+    if (!Array.isArray(pin.v138Sha256) && !kitForms) return "a changed list needs a v138Sha256 list or a kitSha256 list";
+    if (!pin.changed.every(count)) return "changed must be a positive whole number";
+  } else if (pin.changed !== undefined && !count(pin.changed)) return "changed must be a positive whole number";
   if (requireV138Sha && pin.v138Sha256 === undefined) return "needs v138Sha256 (both image shas required on permanent pins)";
   if (Array.isArray(pin.v138Sha256)) {
     const why = allowV138Forms ? v138FormsProblem(pin) : "v138Sha256 must be one checksum here";
@@ -923,7 +980,7 @@ function pixelPinProblem(name, pin, { requireV138Sha = false } = {}) {
   if (Object.hasOwn(pin, "byRunnerClass")) {
     return byRunnerClassPinProblem(pin);
   }
-  return singlePixelPinProblem(pin, { requireV138Sha, allowOrZero: true, allowV138Forms: true });
+  return singlePixelPinProblem(pin, { requireV138Sha, allowOrZero: true, allowV138Forms: true, allowKitForms: true });
 }
 
 /** A state's driver on one side: one driver for both, or { v138, kit } when the v1.38 page draws it held. */
@@ -1025,6 +1082,19 @@ export function profiles({ widths, dprs, scales, touch }) {
   if (touch) shapes.push({ width: TOUCH_WIDTH, touch: true });
   for (const shape of shapes) for (const dpr of dprs) for (const scale of scales) out.push({ ...shape, dpr, scale });
   return out;
+}
+
+/** The one profile of a state with its own size: a fine pointer at DPR 1 and text scale 1 (A267), or null. */
+const ownProfile = state => state?.at ? { width: state.at.width, touch: false, dpr: 1, scale: 1 } : null;
+
+/** Every [state, profile] a run takes: the run's matrix for most states, and one capture for a state with its own size. */
+export function plannedCaptures(component, stateNames, options) {
+  const own = stateNames.filter(name => component.states[name].at);
+  const shared = stateNames.filter(name => !component.states[name].at);
+  return [
+    ...profiles(options).flatMap(profile => shared.map(name => [name, profile])),
+    ...own.map(name => [name, ownProfile(component.states[name])]),
+  ];
 }
 
 export const profileName = ({ width, touch, dpr, scale }) => `w${width}${touch ? "-touch" : ""}-dpr${dpr}-s${scale}`;
@@ -1517,8 +1587,8 @@ function pointerProblem(state) {
   return null;
 }
 
-/** Each state's pointer limit (null without one), read without invoking a getter or Proxy trap. */
-function pointerLimits(spec, problems) {
+/** Each state's pointer limit (null without one), read without invoking a getter or Proxy trap. own takes the ruling of each state with its own size. */
+function pointerLimits(spec, problems, own) {
   const limits = new Map();
   let states;
   try {
@@ -1530,6 +1600,7 @@ function pointerLimits(spec, problems) {
     const limited = plain(state) && Object.hasOwn(state, "pointer");
     const problem = limited ? pointerProblem(state) : null;
     if (problem) problems.push(`State ${name} pointer ${problem}`);
+    if (plain(state) && plain(state.at)) own.set(name, state.at.ruling);
     limits.set(name, limited && !problem ? { only: state.pointer.only, ruling: state.pointer.ruling } : null);
   }
   return limits;
@@ -1560,7 +1631,7 @@ export function planCapture(component, name, profile) {
   const capture = {
     state: name, inventory: state.inventory, profile, differences: [], pixels: { changed: 0 },
     ...(state.scrollLayer === true ? { scrollLayer: true } : {}),
-    ...(!profile.touch && state.viewportHeight?.[profile.scale] ? { viewportHeight: state.viewportHeight[profile.scale] } : {}),
+    ...(tallerHeight(profile, state) ? { viewportHeight: tallerHeight(profile, state) } : {}),
   };
   if (state.pointer && state.pointer.only !== pointerOf(profile)) {
     capture.status = NOT_APPLICABLE;
@@ -1635,9 +1706,12 @@ function singlePixelPinMatches(pin, capture) {
   const { v138Size, kitSize, v138Sha256, kitSha256, changed, maxChannelDelta } = capture.pixels;
   const noise = pin.maxChannelDelta === undefined ||
     (pin.maxChannelDelta === maxChannelDelta && capture.facts?.valuesEqual === true && capture.facts?.rectsEqual === true);
+  // A264, A386: with two counts, each checksum of the side that has two forms takes only its own.
+  const form = Array.isArray(pin.kitSha256) ? pin.kitSha256.indexOf(kitSha256) : [pin.v138Sha256].flat().indexOf(v138Sha256);
+  const expected = Array.isArray(pin.changed) ? pin.changed[form] ?? NaN : pin.changed;
   return pin.v138Size === v138Size && pin.kitSize === kitSize &&
     (pin.v138Sha256 === undefined || [pin.v138Sha256].flat().includes(v138Sha256)) &&
-    (pin.kitSha256 === undefined || pin.kitSha256 === kitSha256) && (pin.changed === undefined || pin.changed === changed) && noise;
+    (pin.kitSha256 === undefined || [pin.kitSha256].flat().includes(kitSha256)) && (expected === undefined || expected === changed) && noise;
 }
 
 // A pixel entry with profile pins matches only the exact crop sizes, SHA-256s and changed count of that profile. A pin
@@ -1675,13 +1749,18 @@ const POINTER_HEIGHT = 900;
 const TOUCH_HEIGHT = 915;
 const MAX_POINTER_HEIGHT = 4000;
 
+function tallerHeight(profile, state) {
+  const height = profile.touch ? undefined : state.viewportHeight?.[profile.scale];
+  return typeof height === "object" ? height[profile.width] : height;
+}
+
 /**
- * The viewport both sides of a capture use. A state may declare viewportHeight, { [text scale]: px }, for specimens
- * taller than the pointer viewport at that scale; every other capture, and every touch capture, keeps the default.
+ * The viewport both sides of a capture use. A state may declare viewportHeight, { [text scale]: px } or
+ * { [text scale]: { [viewport width]: px } }, for specimens taller than the pointer viewport there; every other capture,
+ * and every touch capture, keeps the default.
  */
 export function viewportOf(profile, state = {}) {
-  const taller = profile.touch ? undefined : state.viewportHeight?.[profile.scale];
-  return { width: profile.width, height: taller ?? (profile.touch ? TOUCH_HEIGHT : POINTER_HEIGHT) };
+  return { width: profile.width, height: tallerHeight(profile, state) ?? (profile.touch ? TOUCH_HEIGHT : POINTER_HEIGHT) };
 }
 
 /**
@@ -2827,7 +2906,8 @@ export function judge(captures, allow, statesRun, options = {}) {
   const id = plain(spec) ? Object.getOwnPropertyDescriptor(spec, "id")?.value : undefined;
   const kinds = classified.map(item => item.kind);
   const safeAllow = classified.map(item => item.entry);
-  const limits = pointerLimits(spec, problems);
+  const ownSize = new Map();
+  const limits = pointerLimits(spec, problems, ownSize);
   for (const capture of captures) {
     delete capture.svgAA;
     const limit = limits.get(capture.state);
@@ -3139,6 +3219,12 @@ export function judge(captures, allow, statesRun, options = {}) {
   for (const entry of stale) problems.push(`Stale allow-list entry: "${entry.ruling}" matched no difference`);
   // A191: a limited state compares something, unless the caller selected only the other pointer type.
   const selected = options?.profiles ?? captures.map(capture => capture.profile);
+  // A267: a state with its own size has one capture, so it compares that one.
+  for (const [name, ruling] of ownSize) {
+    if (statesRun.includes(name) && !captures.some(c => c.state === name && !captureFailed(c) && !c.notComparable)) {
+      problems.push(`State ${name} (its own size, ${ruling}) compared nothing`);
+    }
+  }
   for (const [name, limit] of limits) {
     if (!limit || !statesRun.includes(name) || !selected.some(profile => pointerOf(profile) === limit.only)) continue;
     if (!captures.some(c => c.state === name && !captureFailed(c) && !c.notComparable && !c.notApplicable)) {
@@ -3217,7 +3303,7 @@ function parseSavedProfile(profile) {
   }
   const parsed = parseProfileName(name);
   if (!parsed) return null;
-  if (!WIDTHS.includes(parsed.width) || !DPRS.includes(parsed.dpr) || !TEXT_SCALES.includes(parsed.scale) || (parsed.touch && parsed.width !== TOUCH_WIDTH)) {
+  if (![...WIDTHS, ...OWN_WIDTHS].includes(parsed.width) || !DPRS.includes(parsed.dpr) || !TEXT_SCALES.includes(parsed.scale) || (parsed.touch && parsed.width !== TOUCH_WIDTH)) {
     return null;
   }
   return { ...parsed, name };
@@ -3483,8 +3569,18 @@ export function loadPreviousSummary(previousArg) {
 
 const cell = value => String(value ?? "").replaceAll("|", "\\|").replaceAll("\n", " ");
 
-/** The matrix a run covered, named so a narrow run is never read as the full Job C matrix (#193 a2.8). */
-export function matrixName(options, states, allStates = states) {
+/**
+ * The matrix a run covered, named so a narrow run is never read as the full Job C matrix (#193 a2.8). With the
+ * description's states, those with their own size (A267) are named apart: the matrix does not cover them.
+ */
+export function matrixName(options, states, allStates = states, described = {}) {
+  const own = states.filter(name => described[name]?.at);
+  if (own.length) {
+    const sizes = `own size: ${own.map(name => `${name} ${profileName(ownProfile(described[name]))}`).join(", ")}`;
+    const rest = states.filter(name => !own.includes(name));
+    if (!rest.length) return `${sizes}; narrow run, not the full Job C matrix`;
+    return `${matrixName(options, rest, allStates.filter(name => !described[name]?.at))}; ${sizes}`;
+  }
   const same = (a, b) => a.length === b.length && b.every(item => a.includes(item));
   // A16's 1.15 and 1.3 add to the Job C scales; they do not narrow the run.
   const full = same(options.widths, WIDTHS) && same(options.dprs, DPRS) && SCALES.every(scale => options.scales.includes(scale)) && options.touch &&
@@ -3539,7 +3635,7 @@ export function summaryMarkdown({ component, options, states, allStates = Object
   const skipped = summarizeNotApplicable(captures);
   captures = captures.filter(c => !c.notApplicable);
   const passCount = captures.filter(c => !captureFailed(c) && !c.notComparable && c.pass).length;
-  const matrix = matrixName(options, states, allStates);
+  const matrix = matrixName(options, states, allStates, component.states);
   const rasterSummary = summarizeRasterOnly(captures, { componentId: component.id, browser, previous, states, matrix });
   const shiftSummary = summarizeShiftCompares(captures);
   const notComparable = captures.filter(c => !captureFailed(c) && Boolean(c.notComparable));
@@ -3561,7 +3657,7 @@ export function summaryMarkdown({ component, options, states, allStates = Object
     ? `Runner class: ${resolvedRunnerClass ?? "unknown"}${kernel ? ` (kernel ${kernel})` : ""}.`
     : null;
   const lines = [
-    `# v1.38 parity: ${component.kit.component}: ${matrixName(options, states, allStates)}`,
+    `# v1.38 parity: ${component.kit.component}: ${matrix}`,
     "",
     `Route ${component.route} (v1.38 #${component.v138.hash}); kit ${component.kit.fixture}.` +
       (options.breakKitBorder ? " The kit border was deliberately widened by 1 px (--break-kit-border)." : ""),
