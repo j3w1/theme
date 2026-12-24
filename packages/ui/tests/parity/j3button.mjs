@@ -75,6 +75,21 @@ export default {
   // A18 B2: v1.38's .btn:disabled:hover turns a disabled secondary or danger label rose under the pointer (a mockup
   // leak); the kit keeps the disabled look, as spec button.states says (no fill or hover when disabled).
   allow: [
+    // The whole button is one device pixel higher in v1.38: its values and rects are equal, only the scrolled layer
+    // lands a row off (A175 step 3). Each passes only with 0 changed pixels after the shift.
+    ...["row-primary", "row-secondary", "row-tertiary", "row-danger", "alone-secondary"].flatMap(specimen =>
+      ["rest", "hover", "focus", "pressed"].map(how => ({
+        id: `a54-${specimen}-${how}-w1024-dpr1-5-s2-shift`,
+        ruling: "Analyst A54 + A175: 1-device-pixel vertical compositor shift at DPR 1.5 scale 2",
+        cause: "At w1024 DPR 1.5 scale 2 v1.38's scrolled layer rasterises the whole button 1 device pixel higher than the kit, with equal values and rects.",
+        removalTrigger: "permanent",
+        state: `${specimen}-${how}`,
+        width: 1024,
+        dpr: 1.5,
+        scale: 2,
+        touch: false,
+        shift: { dx: 0, dy: 1 },
+      }))),
     ...["disabled-secondary-hover", "disabled-icon-only-hover"].map(state => ({
       id: `a18-b2-${state}-color`,
       ruling: B2,
