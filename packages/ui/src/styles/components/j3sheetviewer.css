@@ -146,7 +146,6 @@
   .j3-sheet-viewer-table .j3-sheet-viewer-row--zebra { --_j3-sheet-row: var(--color-v5-zebra); background: var(--_j3-sheet-row); }
   .j3-sheet-viewer-letter { margin-inline-end: var(--v5-size-space-4); color: var(--color-v5-subtle); font-size: var(--v5-type-font-caption); font-weight: 400; }
   .j3-sheet-viewer-table .j3-sheet-viewer-number { text-align: right; }
-  .j3-sheet-viewer-table td.j3-sheet-viewer-number { color: var(--color-v5-heading); }
 
   /* The second and third columns hold descriptions and wrap; touch keeps one line per row by its table width. Long sheets
      take no part: there a blank or text cell would widen a number column while it is drawn. */

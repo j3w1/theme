@@ -17,7 +17,7 @@ const repository = ref("theme");
 </script>
 
 <template>
-  <J3TextField v-model="repository" label="Repository name" clearable style="width: 300px" />
+  <J3TextField v-model="repository" label="Repository name" clearable style="width: min(300px, 100%)" />
 </template>
 ```
 
