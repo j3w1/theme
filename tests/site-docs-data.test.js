@@ -53,6 +53,18 @@ test("docs-data builds deterministic chrome and page models for every canonical 
   }
 });
 
+test("the Components overview's outline starts with its groups and their counts", async () => {
+  const detailed = await buildDetailedRoutes();
+  const { chrome } = await loadDocsData({ detailed });
+  const groups = Map.groupBy(detailed.componentEntries, ({ group }) => group);
+  const { outline } = chrome.components;
+  assert.deepEqual(
+    outline.slice(0, COMPONENT_TREE.length).map(({ label }) => label),
+    COMPONENT_TREE.map(({ name }) => `${name} ${groups.get(name).length}`),
+  );
+  assert.deepEqual(outline.slice(COMPONENT_TREE.length).map(({ id }) => id), ["live-specimens", "all-apis", "theme-tokens", "interaction-rules"]);
+});
+
 test("sidebar groups match J3SidebarNav contract with real base-prefixed hrefs and full route coverage", async () => {
   const detailed = await buildDetailedRoutes();
   const groups = buildSidebarGroups(detailed);

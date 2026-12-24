@@ -545,6 +545,16 @@ export function versionDate(changelog, version) {
   return entry ? `${MONTHS[Number(entry[2]) - 1]} ${Number(entry[3])}` : null;
 }
 
+/** The sections an outline lists. The Components overview starts with its groups and says how many each holds, as v1.38. */
+function outlineSections(route, detailed) {
+  if (route.id !== "components") return route.sections;
+  const counts = new Map();
+  for (const { group } of detailed.componentEntries) counts.set(group, (counts.get(group) ?? 0) + 1);
+  return route.sections
+    .filter(({ id }) => id !== "overview")
+    .map(({ id, title }) => ({ id, title: counts.has(title) ? `${title} ${counts.get(title)}` : title }));
+}
+
 /**
  * Build per-route chrome metadata (active tab, breadcrumbs, outline items,
  * pager prev/next, page actions links, and version switch options).
@@ -559,11 +569,11 @@ export function buildPageChromeModel(route, detailed, readingOrder = buildReadin
     description: route.description,
     activeTab: route.tab,
     breadcrumbs: buildBreadcrumbs(route, detailed),
-    outline: route.sections.map((section) => ({
-      id: section.id,
-      label: section.title,
-      text: section.title,
-      href: `${route.fullPath}#${section.id}`,
+    outline: outlineSections(route, detailed).map(({ id, title }) => ({
+      id,
+      label: title,
+      text: title,
+      href: `${route.fullPath}#${id}`,
     })),
     pager: buildPagerNeighbors(route, detailed, readingOrder),
     actions: {

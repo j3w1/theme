@@ -61,14 +61,19 @@ const height = first.rows.reduce((sum, [, type, text]) => sum + 18 + 18.4 * Math
 }
 
 .docs-reference-pick {
-  --j3-select-trigger-min-width: min(225px, 100%);
+  --j3-select-trigger-min-width: 225px;
 
   justify-self: start;
-  margin-top: -1px;
+  margin-top: -2px;
 }
 
 .docs-reference > .docs-arrow-links {
   margin-top: -3px;
+}
+
+/* The arrow marks this link, as in v1.38. */
+.docs-reference > .docs-arrow-links :deep(.j3-prose-ink) {
+  background-image: none;
 }
 
 h3 {
