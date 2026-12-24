@@ -80,12 +80,13 @@ installer, not the new data plugin.
 ## Host limits in Orca 1.4.246
 
 Application panels, menus, resource manager and browser chrome use black fills;
-rose carries ordinary text and red carries boundaries. Input backgrounds are
-black, including the address field. Orca shares its input token with idle input
+rose carries ordinary text, a quiet rose-brown (`color.v5.line`) carries
+borders, and red carries the split divider, active markers and focus rings.
+Input backgrounds are black, including the address field. Orca shares its input token with idle input
 borders, so those borders also become black; focus rings and the browser address
 field's separate outer red border remain.
 
-Selected segmented controls and active menu rows use dark red `action.primary.bg` with
+Selected segmented controls and active menu rows use dark red `color.v5.primary` with
 bright rose labels (5.57:1). Unselected controls and surrounding panels stay
 black with rose text. Orca also forces focused agent rows to 70% of this same
 accent while retaining ordinary rose foreground: full-opacity labels reach
@@ -215,7 +216,7 @@ earlier value is unknown.
   - `terminalMinimumContrastRatio` = 1, which is Color Contrast Off. Any other
     value lets Orca change the colours.
   - `terminalDividerColorDark` and `terminalDividerColorLight`: the pane divider
-    (`color.border.divider`, use-and-report under D-008; every run says so).
+    (`color.v5.line`).
   - `terminalFontFamily`: `Hack Nerd Font`.
   - `leftSidebarAppearanceMode` = Match Terminal, at the owner's request; it
     affects the legacy terminal-derived sidebar. The app plugin above themes
@@ -297,8 +298,9 @@ new shells load the final override automatically. Active agents need no restart.
 The plugin explicitly maps all 66 public app tokens accepted by Orca 1.4.246,
 including workspace selection, host badges, active/inactive tabs, split dividers,
 chat user messages, links, diff fills and Git decorations. This prevents omitted
-tokens from falling back to Orca's stock colors. Buttons and selected rows use
-rose foregrounds on dark canonical surfaces. Semantic green remains for additions
+tokens from falling back to Orca's stock colors. Selected rows and buttons use
+rose foregrounds on dark canonical surfaces; the primary button is black text on
+the red accent. Semantic green remains for additions
 and added/untracked files. Character diff emphasis uses the same dark semantic
 fill as the line, preserving readable syntax instead of a saturated opaque fill.
 
@@ -319,15 +321,15 @@ color tokens nor a documented custom-CSS field in its strict app-theme schema.
 A black tooltip with rose text therefore requires an Orca-side theme hook;
 changing the global foreground to black would make the rest of the app unreadable.
 The status bar uses the shared card surface and border tokens, not an independent
-status-bar token. The plugin maps these to black and canonical red respectively;
+status-bar token. The plugin maps these to black and `color.v5.line` respectively;
 other cards and separators share those colors.
 
 Ordinary app-text selection has no public theme token or global selection override.
 Orca leaves it to Chromium/system Highlight colors. Some workspace detail inputs
 explicitly request Highlight/HighlightText; the shared input component instead
 uses the primary/primary-foreground roles for selection. The plugin maps this
-shared pair to a visible dark-red selection fill and bright rose text, which also
-colors primary buttons. Terminal selection is
+shared pair to a readable red fill with black text, which also colors primary
+buttons. Terminal selection is
 independently mapped by the terminal theme.
 
 ## Limits
