@@ -296,7 +296,6 @@ const accessibleLabel = computed(() =>
               :href="safeLink.href"
               :target="safeLink.target"
               :rel="safeLink.rel"
-              :aria-label="linkAriaLabel + (safeLink.external ? EXTERNAL_LINK_SUFFIX : '')"
             >
               <img v-if="link.image" :src="link.image" alt="" />
               <span>
@@ -306,6 +305,7 @@ const accessibleLabel = computed(() =>
                 <small v-if="link.description">{{ link.description }}</small>
                 <small v-if="linkHost" class="j3-message-bubble-link-host">{{ linkHost }}</small>
               </span>
+              <span v-if="safeLink.external" class="j3-message-bubble-sr">{{ EXTERNAL_LINK_SUFFIX }}</span>
             </a>
           </J3Tooltip>
           <div

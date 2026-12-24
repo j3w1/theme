@@ -294,7 +294,13 @@ describe("J3MessageBubble", () => {
     expect(a.attributes("href")).toBe("https://j3w1.github.io/theme/");
     expect(a.attributes("target")).toBe("_blank");
     expect(a.attributes("rel")).toBe("noopener noreferrer");
-    expect(a.attributes("aria-label")).toBe("Theme guide · Tokens and components · j3w1.github.io (opens in a new tab)");
+    // The link is named by its own text, so the spoken name holds what is on screen (A489).
+    expect(a.attributes("aria-label")).toBeUndefined();
+    expect(a.element.lastElementChild!.className).toBe("j3-message-bubble-sr");
+    expect(a.element.lastElementChild!.textContent).toBe(" (opens in a new tab)");
+    const internal = mount(J3MessageBubble, { props: { text: "Read this", link: { ...safeLink, url: "#guide" } } });
+    expect(internal.get("a.j3-message-bubble-link-card").attributes("aria-label")).toBeUndefined();
+    expect(internal.get("a.j3-message-bubble-link-card").text()).not.toContain("new tab");
 
     for (const url of ["javascript:alert(1)", "data:text/html,hi", "//evil.example/x", "https://example.com/a\nb"]) {
       const bad = mount(J3MessageBubble, {
@@ -304,6 +310,7 @@ describe("J3MessageBubble", () => {
       const plain = bad.get("div.j3-message-bubble-link-card--plain");
       expect(plain.attributes("role")).toBe("group");
       expect(plain.text()).toContain("Bad link");
+      expect(plain.attributes("aria-label")).toMatch(/^Bad link · Should not link/);
       expect(plain.attributes("aria-label")).not.toContain("new tab");
     }
   });

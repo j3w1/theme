@@ -28,14 +28,14 @@ interface CodeToHtmlOptions {
 
 export interface ShikiHighlighterLike {
   codeToHtml: (code: string, options: CodeToHtmlOptions) => string;
-  loadLanguage?: (...langs: string[]) => Promise<void>;
+  loadLanguage?(...langs: unknown[]): Promise<void>;
   getLoadedLanguages?: () => string[];
   dispose?: () => void;
 }
 
 export interface ShikiLike {
   createCssVariablesTheme?: (options: { name: string; variablePrefix: string }) => unknown;
-  createHighlighter: (options: { themes: unknown[]; langs: string[] }) => Promise<ShikiHighlighterLike>;
+  createHighlighter(options: { themes: unknown[]; langs: unknown[] }): Promise<ShikiHighlighterLike>;
   bundledLanguages?: Record<string, unknown>;
 }
 
@@ -253,6 +253,12 @@ const BRACKET = "var(--j3-code-token-bracket)";
 const BARE_DECLARATIONS = /^\s*(?:\/\*(?:(?!\*\/)[^])*\*\/\s*)*[-\w]+\s*:(?!:)/;
 
 /**
+ * A block that starts a line of a whole Vue file. Without one, the grammar reads the outer tag as a block of raw text.
+ * `<template #name>` fills a slot, so it is no block.
+ */
+const VUE_BLOCK = /^<(?:script|style|template(?![^>]*\s(?:#|v-slot)))[\s>]/m;
+
+/**
  * Gives every ( ) [ ] { } the bracket colour (rule code.punctuation). Each grammar names its brackets differently and some
  * name none, so this works on the coloured tokens instead of a list of scope names.
  */
@@ -278,6 +284,7 @@ function highlightOptions(code: string, lang: string): CodeToHtmlOptions {
   const options: CodeToHtmlOptions = { lang, theme: THEME_NAME, transformers: [{ name: "j3w1-brackets", tokens }] };
   // Shiki reads the context before the code and draws only the code.
   if (lang === "css" && !code.includes("{") && BARE_DECLARATIONS.test(code)) options.grammarContextCode = "a{";
+  if (lang === "vue" && !VUE_BLOCK.test(code)) options.grammarContextCode = "<template>\n";
   return options;
 }
 
@@ -303,6 +310,19 @@ const defaultLoadShiki = async (): Promise<ShikiLike | null> => {
     return null;
   }
 };
+
+/**
+ * The grammars Shiki loads for a language. Its grammars for {{ }} in Vue name `source.vue` as their host, but the Vue
+ * grammar is called `text.html.vue`, so the code between the braces stays plain. This can go once Shiki names the host.
+ */
+async function grammarsOf(shiki: ShikiLike, lang: string): Promise<unknown[]> {
+  const load = shiki.bundledLanguages?.[lang];
+  if (lang !== "vue" || typeof load !== "function") return [lang];
+  const grammars = ((await load()) as { default?: { injectTo?: string[] }[] }).default;
+  if (!Array.isArray(grammars)) return [lang];
+  return grammars.map((grammar) =>
+    grammar.injectTo?.includes("source.vue") ? { ...grammar, injectTo: [...grammar.injectTo, "text.html.vue"] } : grammar);
+}
 
 let cachedShiki: Promise<ShikiLike | null> | null = null;
 let cachedHighlighter: Promise<ShikiHighlighterLike | null> | null = null;
@@ -350,8 +370,8 @@ export async function highlightCode(
       if (!loadedLangAliases.has(normalized) && !loaded.includes(normalized) && highlighter.loadLanguage) {
         let pending = loadingLangs.get(normalized);
         if (!pending) {
-          pending = highlighter
-            .loadLanguage(normalized)
+          pending = grammarsOf(shiki, normalized)
+            .then((grammars) => highlighter.loadLanguage!(...grammars))
             .then(() => {
               loadedLangAliases.add(normalized);
             })
@@ -390,7 +410,7 @@ export async function highlightCode(
       : THEME_NAME;
     highlighter = await shiki.createHighlighter({
       themes: [theme],
-      langs: [normalized],
+      langs: await grammarsOf(shiki, normalized),
     });
     const html = highlighter.codeToHtml(code, highlightOptions(code, normalized));
     return {

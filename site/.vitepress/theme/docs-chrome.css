@@ -310,10 +310,6 @@
   line-height: 18px;
 }
 
-.docs-gallery-second-view > p {
-  font: inherit;
-}
-
 .docs-gallery-second-view + .docs-section {
   margin-top: calc(-1 * var(--v5-size-space-8));
 }

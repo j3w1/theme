@@ -28,10 +28,10 @@ const pictureOf = (id: string) => PICTURES[id] ?? "terminal";
               <span lang="zh-CN">请确认标签数量</span><span class="is-own">18 labels, sending now ✓✓</span><span lang="zh-CN">谢谢</span>
             </template>
             <template v-else-if="pictureOf(link.id) === 'diff'">
-              <span class="is-removed">- <b>const</b> workers = <em>2</em></span><span class="is-added">+ <b>const</b> workers = <em>4</em></span><span class="docs-theme-card-code">queue.start()</span>
+              <span class="is-removed">- <b>const</b> workers <span class="is-operator">=</span> <em>2</em></span><span class="is-added">+ <b>const</b> workers <span class="is-operator">=</span> <em>4</em></span><span class="docs-theme-card-code">queue<span class="is-operator">.</span><span class="is-function">start</span><span class="is-bracket">()</span></span>
             </template>
             <template v-else>
-              <span class="docs-theme-card-tabs"><span>Queue 8</span><span>Active 2</span></span><span class="docs-theme-card-code"><b>const</b> jobs = <em>24</em></span><span>Dispatch checklist</span>
+              <span class="docs-theme-card-tabs"><span>Queue 8</span><span>Active 2</span></span><span class="docs-theme-card-code"><b>const</b> jobs <span class="is-operator">=</span> <em>24</em></span><span>Dispatch checklist</span>
             </template>
           </span>
           <strong>{{ link.label }}</strong>
@@ -40,10 +40,9 @@ const pictureOf = (id: string) => PICTURES[id] ?? "terminal";
       </div>
     </template>
     <template #body-install-any="{ section }">
-      <ol>
+      <ol class="docs-theme-steps">
         <li v-for="step in section.bullets" :key="step"><MarkedText :text="step" /></li>
       </ol>
-      <p>{{ section.paragraphs[0] }}</p>
     </template>
   </DocPageTemplate>
 </template>
@@ -82,6 +81,7 @@ const pictureOf = (id: string) => PICTURES[id] ?? "terminal";
 }
 
 .docs-theme-card small {
+  color: var(--color-v5-rose);
   font-size: var(--v5-type-font-caption);
   line-height: 1rem;
 }
@@ -95,7 +95,7 @@ const pictureOf = (id: string) => PICTURES[id] ?? "terminal";
   background: var(--color-v5-canvas);
   color: var(--color-v5-text);
   font-size: var(--v5-type-font-reading);
-  line-height: 1.3125rem;
+  line-height: 1.25rem;
 }
 
 .docs-theme-card-picture > span:not(.docs-theme-card-bar) {
@@ -142,9 +142,26 @@ const pictureOf = (id: string) => PICTURES[id] ?? "terminal";
   font-style: normal;
 }
 
+.docs-theme-card-picture .is-operator {
+  color: var(--color-v5-syntax-operator);
+}
+
+.docs-theme-card-picture .is-function {
+  color: var(--color-v5-syntax-function);
+}
+
+.docs-theme-card-picture .is-bracket {
+  color: var(--color-v5-syntax-bracket);
+}
+
 .docs-theme-card-picture.is-terminal b {
   color: var(--color-v5-accent);
   font-weight: 700;
+}
+
+/* v1.38's indent; the page template gives a page's lists three characters. */
+.docs-section > ol.docs-theme-steps {
+  padding-inline-start: 18px;
 }
 
 .docs-theme-card-code {
@@ -175,9 +192,11 @@ const pictureOf = (id: string) => PICTURES[id] ?? "terminal";
   border-radius: 6px;
   font-family: var(--v5-type-font-sans);
   font-variant-numeric: tabular-nums;
+  /* Also for the Chinese lines, which are taller in running text. */
+  line-height: 1.25rem;
 }
 
-.docs-theme-card-picture.is-chat > .is-own {
+.docs-theme-card-picture.is-chat > span.is-own {
   border-color: var(--color-v5-frame-hover);
   background: var(--color-v5-message-own);
 }
