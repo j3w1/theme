@@ -955,8 +955,20 @@ test(
     await page.locator("#theme-tokens").scrollIntoViewIfNeeded();
     await expect(page.locator(".docs-overview-tokens [role=row]:not(.is-head)").first()).toBeVisible();
     await expect(page.locator("[data-docs-late]")).toHaveCount(0);
+    // v1.38 trims the empty sides of an icon in a link, also in a block that came late.
+    const boxOf = (icon) => icon.evaluate((el) => el.getAttribute("viewBox").split(" ").map((n) => Math.round(Number(n) * 10) / 10));
+    const arrow = [3.1, 5.1, 17.8, 13.8];
+    expect(await boxOf(page.locator(".docs-specimen svg").first())).toEqual([2.1, 2.1, 19.8, 19.8]);
+    expect(await boxOf(page.locator(".docs-specimen").first().locator("svg").last())).toEqual(arrow);
+    const gallery = page.locator("#all-apis .docs-arrow-links a");
+    expect(await boxOf(gallery.locator("svg"))).toEqual(arrow);
+    await expect(gallery).toHaveCSS("font-size", "12px");
 
-    await page.goto(`${origin}introduction/`);
+    // And on a page opened by a link, where the row is drawn before it is on the page.
+    await page.goto(`${origin}introduction/`, { waitUntil: "networkidle" });
+    await page.locator('a[href="/theme/principles/"]').first().click();
+    await expect(page.locator("h1")).toHaveText("Principles");
+    expect(await boxOf(page.locator(".docs-arrow-links svg").first())).toEqual(arrow);
     await page.goto(`${origin}components/#interaction-rules`, { waitUntil: "networkidle" });
     const heading = page.locator("#interaction-rules h2");
     await expect(heading).toBeInViewport();
