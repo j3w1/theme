@@ -62,7 +62,6 @@
       "disabled": {
         "type": "boolean",
         "required": false,
-        "description": "Keep the control visible and block interaction.",
         "default": false
       },
       "signed": {

@@ -89,12 +89,15 @@ test(
 
 test(
   "Back returns to the last place even when a link is followed before the scroll event",
-  scope(["default"], "A scroll and a pager link in one task, so no frame passes between them."),
+  scope(["default"], "The scroll event is held back until the next page shows, so only leaving the page can save the place."),
   async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`${origin}components/j3button/#api`, { waitUntil: "networkidle" });
     await expect.poll(() => articleTop(page)).toBeGreaterThan(200);
     await article(page).evaluate((el) => {
+      window.addEventListener("scroll", (event) => {
+        if (document.querySelector(".docs-page-head h1")?.textContent !== "J3ButtonGroup") event.stopImmediatePropagation();
+      }, { capture: true });
       el.scrollTop = 150;
       [...document.querySelectorAll(".docs-footer a")].at(-1).click();
     });

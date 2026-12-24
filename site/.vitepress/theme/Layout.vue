@@ -39,6 +39,8 @@ const marker = ref({ top: 0, height: 0 });
 const positions = new Map<string, number>();
 let shown = "";
 let shownPath = route.path;
+// True from Back or Forward until the saved place is back: where the page stands meanwhile is not the reader's place.
+let restoring = false;
 const entryKey = () =>
   (window as { navigation?: { currentEntry?: { key: string } | null } }).navigation?.currentEntry?.key ?? "";
 
@@ -62,7 +64,7 @@ watch([active, () => chrome.value?.routeId], () => nextTick(() => {
 }));
 
 function keepPlace() {
-  if (shown && article.value?.view) positions.set(shown, article.value.view.scrollTop);
+  if (shown && !restoring && article.value?.view) positions.set(shown, article.value.view.scrollTop);
 }
 
 function onScroll() {
@@ -118,6 +120,7 @@ function settle(to: string) {
   shown = entry;
   browse.value = false;
   const saved = sameEntry ? undefined : positions.get(entry);
+  restoring = saved !== undefined;
   void nextTick(() => {
     const view = article.value?.view;
     // A new page without the #section in the address opens at its title, like one without a #section. An old
@@ -127,9 +130,14 @@ function settle(to: string) {
     if (view && saved !== undefined) {
       // VitePress scrolls to a #section one frame after the change, so the saved place goes in after it,
       // unless the reader has moved on by then.
-      requestAnimationFrame(() => requestAnimationFrame(() => { if (shown === entry) view.scrollTop = saved; }));
-    } else if (view && atTop) {
-      view.scrollTop = 0;
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (shown !== entry) return;
+        view.scrollTop = saved;
+        restoring = false;
+      }));
+    } else {
+      restoring = false;
+      if (view && atTop) view.scrollTop = 0;
     }
     // VitePress itself moves the focus to a #section.
     if (!samePage && atTop) focusTitle();
