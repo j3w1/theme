@@ -86,11 +86,6 @@ const search = ref("");
   line-height: inherit;
 }
 
-/* The day label floats over the messages without a band behind it. */
-.docs-inbox-thread :deep([role="list"] > :not([role])) {
-  background: none;
-}
-
 .docs-inter {
   font-family: var(--v5-type-font-sans);
 }

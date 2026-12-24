@@ -129,15 +129,6 @@ const days = [
 </template>
 
 <style scoped>
-/* The two panel titles keep 8 px under their text on this page. */
-.docs-panels :deep(:is([data-j3-cmp="J3BalanceHero"], [data-j3-cmp="J3StatList"]) h2) {
-  padding-bottom: var(--v5-size-space-8);
-}
-
-.docs-panels :deep([data-j3-cmp="J3StatList"] h2) {
-  margin-inline-end: var(--v5-size-space-8);
-}
-
 @media (max-width: 760px) {
   .docs-finance > :deep(.docs-next-links) {
     row-gap: var(--v5-size-space-12);
