@@ -144,7 +144,6 @@ defineExpose<J3DialogMethods>({ open: () => setOpen(true), close: () => setOpen(
 <template>
   <component
     :is="specimen ? 'section' : 'dialog'"
-    v-if="open || !specimen"
     ref="surface"
     data-j3-cmp="J3Dialog"
     v-bind="{ ...rootAttrs, ...modal.rootHandlers }"
