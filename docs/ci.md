@@ -161,12 +161,13 @@ same pinned Playwright Ubuntu 24.04 image as `ui-browser`, serially per componen
 `.github/workflows/parity.yml` or `scripts/ci/hosted-parity.mjs` are selected as CI controls by `scripts/ci/select.mjs`
 without making `ui-parity` a required check.
 
-For `j3graph`, `j3documentgallery` and the five operations charts (`j3heatmap`, `j3funnel`, `j3gantt`,
-`j3milestonetrack`, `j3uptimebar`) only, the parity browser uses `--disable-skia-runtime-opts` for both pages: the
-first two because their D-082 references were confirmed in runs that used it, the charts because their pins come from
-such runs (A170). Every other component runs without it: the switch also changes
-text pixels at DPR 1.25 and 1.5, which would break their pins. Only `j3textviewer` uses `--disable-partial-raster`,
-also for both pages, because partial repaint drew its search icon in two forms (A256). The arguments are recorded in
+For `j3graph`, `j3documentgallery`, the five operations charts (`j3heatmap`, `j3funnel`, `j3gantt`,
+`j3milestonetrack`, `j3uptimebar`), `j3chatrow` and `j3composer` only, the parity browser uses
+`--disable-skia-runtime-opts` for both pages: the first two because their D-082 references were confirmed in runs that
+used it, the others because their pins come from such runs (A170, A236). Every other component runs without it: the
+switch also changes text pixels at DPR 1.25 and 1.5, which would break their pins. Only `j3chatrow`, `j3composer` and
+`j3textviewer` use `--disable-partial-raster`, also for both pages: partial repaint moved the round edges of the first
+two between runs (A251, A253) and drew the search icon of the third in two forms (A256). The arguments are recorded in
 `environment.browserArgs`. SVG edges can still vary within a single browser process.
 
 D-082 applies only to entries in `packages/ui/tests/parity/d082/captures.json`, keyed by component,
@@ -295,7 +296,9 @@ description is refused otherwise:
   closed to exact string comparison);
 - a pixel entry has `pixels`, a non-empty plain object (never `null`) mapping each profile name it rules on (such as
   `w1440-dpr1-s1`) to that profile's exact `v138Size` and `kitSize` and the kit crop's `kitSha256`, which every pin
-  needs; v1.38's `v138Sha256`, the exact `changed` count and `maxChannelDelta` are optional extra pins. A pin on
+  needs; v1.38's `v138Sha256`, the exact `changed` count and `maxChannelDelta` are optional extra pins. Where v1.38's
+  own picture has two forms between runs, `v138Sha256` may be a list of exactly two different checksums beside an exact
+  `changed` count; either passes, a third fails, and the kit side stays one exact checksum (A255). A pin on
   `maxChannelDelta` is ruling B6's raster noise: it matches only where the capture's facts show equal values and equal
   rects, so a real difference is never accepted as noise. Under Analyst ruling A126, a profile pin may instead hold
   `{ byRunnerClass: { <class>: <pin | { passAtZero: true }>, ... } }` keyed by lowercase runner class (derived from
