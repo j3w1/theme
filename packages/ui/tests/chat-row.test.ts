@@ -60,7 +60,7 @@ describe("J3ChatRow", () => {
     expect(app.component("J3ChatRow")).toBe(J3ChatRow);
   });
 
-  it("renders all 7 inventory states with exact semantics and no native title attribute", () => {
+  it("renders all 7 inventory states with exact semantics and no native title attribute", async () => {
     // 1. Unread · count · pinned
     const unread = mount(J3ChatRow, {
       props: {
