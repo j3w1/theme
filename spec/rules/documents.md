@@ -44,12 +44,13 @@ optional peer). The core package shows the pages and rows the app passes in and 
 
 ## doc.file-browser-barcode
 
-**Rule:** J3FileBrowser is a tree with a details view; with `explorer` it follows the Windows 11 File Explorer
-structure (tabs with +, Back/Forward/Up/Refresh, breadcrumb address bar, command bar, navigation pane that
-hides when narrow, sortable details view with 26 px rows, groups the app names, status bar) in j3w1 colours:
-black tab, light title, thin red frame. J3BarcodeLabel follows the printed carton label's layout, checks its
-fields (CODE128 text by default, an app pattern optional, a name or category where the kind needs one) and
-renders real barcodes with the kit's own CODE128 encoder, which follows JsBarcode; examples use invented SKUs.
+**Rule:** J3FileBrowser is a J3Tree beside a pane that shows the selected file; with `explorer` it follows the
+Windows 11 File Explorer structure (tabs with +, Back/Forward/Up/Refresh, breadcrumb address bar, command bar,
+navigation pane that hides when narrow, sortable details view with 26 px rows, groups the app names, status
+bar) in j3w1 colours: black tab, light title, thin red frame. J3BarcodeLabel follows the printed carton
+label's layout, checks its fields (CODE128 text by default, an app pattern optional, a name or category where
+the kind needs one) and renders real barcodes with the kit's own CODE128 encoder, which follows JsBarcode;
+examples use invented SKUs.
 
 **Why:** familiar file layouts and print-accurate labels.
 
