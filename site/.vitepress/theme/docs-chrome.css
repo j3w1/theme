@@ -471,6 +471,19 @@ body {
   }
 }
 
+/* A sample that is a card itself has no second box. The line over the "Show code" bar stays, as in v1.38. */
+.docs-example.docs-example--bare {
+  border: 0;
+}
+
+.docs-example--bare > div.docs-example-live {
+  padding: 0;
+}
+
+.docs-example--bare > .docs-example-live + div {
+  padding-inline: 0;
+}
+
 .docs-states-list {
   display: flex;
   flex-wrap: wrap;
