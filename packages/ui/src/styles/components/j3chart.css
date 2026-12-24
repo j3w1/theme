@@ -381,7 +381,7 @@
     pointer-events: none;
   }
 
-  /* A long name ends in "…"; the value is never cut. The extra pixel keeps the edge of a name's last letter. */
+  /* A long name ends in "…" before its value gives way. The extra pixel keeps the edge of a name's last letter. */
   .j3-donut-key .j3-donut-key-name {
     min-width: 0;
     margin-inline-end: -1px;
@@ -390,8 +390,12 @@
     text-overflow: ellipsis;
   }
 
+  /* A value wider than its entry (less the 7 px dot and two gaps) ends in "…" too, so that no digit goes unmarked. */
   .j3-donut-key strong {
     flex: none;
+    max-width: calc(100% - 7px - 2 * var(--v5-size-control-icon-gap));
+    overflow: hidden;
+    text-overflow: ellipsis;
     margin-left: auto;
     color: var(--color-v5-heading);
     font-variant-numeric: tabular-nums;

@@ -307,9 +307,9 @@ test(
   verification({
     component: "j3chart",
     category: "reflow",
-    states: ["rest", "scale-200"],
+    states: ["rest", "scale-200", "disabled", "forced-colors"],
     variants: ["donut"],
-    note: "Chromium layout at 260, 192, 191 and 150 px inside the chart, at 100 % and 200 % text: v1.38's columns (A450), the breakpoint in px, every legend value fully inside its button, and at 200 % text a click near an entry's lower edge reaches that entry (A471). Not covered: compact, WebKit and Firefox.",
+    note: "Chromium layout at 260, 192, 191 and 150 px inside the chart, at 100 % and 200 % text: v1.38's columns (A450), the breakpoint in px, every legend value fully inside its button, and at 200 % text a click near an entry's lower edge reaches that entry (A471); a long name and a too wide value end in an ellipsis inside their entry, and a disabled value keeps its entry's forced colour. Not covered: compact, WebKit and Firefox.",
   }),
   async ({ page }) => {
     await fixture(page);
@@ -366,6 +366,33 @@ test(
     });
     await page.mouse.click(first.x + first.width / 2, first.y + first.height - 2);
     expect(await page.evaluate(() => window.pickedDonutEntry)).toBe(0);
+
+    // A name or value that does not fit ends in "…" inside its entry; nothing is cut without a mark.
+    const long = await page.evaluate(() => {
+      document.documentElement.style.fontSize = "16px";
+      const chart = document.querySelector("#chart-donut-long .j3-chart--donut, #chart-donut-long.j3-chart--donut");
+      chart.style.boxSizing = "content-box";
+      chart.style.width = "192px";
+      return [...chart.querySelectorAll(".j3-donut-key > button")].map((entry) => {
+        const edge = entry.querySelector(".j3-button-label").getBoundingClientRect();
+        const read = (node) => ({
+          fits: node.scrollWidth <= node.clientWidth,
+          mark: getComputedStyle(node).textOverflow,
+          inside: node.getBoundingClientRect().left >= edge.left - 0.5 && node.getBoundingClientRect().right <= edge.right + 0.5,
+        });
+        return { value: read(entry.querySelector("strong")), name: getComputedStyle(entry.querySelector(".j3-donut-key-name")).textOverflow };
+      });
+    });
+    expect(long.map((entry) => entry.value.inside)).toEqual([true, true, true]);
+    expect(long.map((entry) => entry.value.mark)).toEqual(["ellipsis", "ellipsis", "ellipsis"]);
+    expect(long[0].name).toBe("ellipsis");
+    expect(long[1].value.fits, "the long value is really too wide here").toBe(false);
+
+    await page.emulateMedia({ forcedColors: "active" });
+    const disabled = page.locator("#chart-donut-long .j3-donut-key > button:disabled");
+    await expect(disabled).toHaveCount(1);
+    const colours = await disabled.evaluate((entry) => [entry, entry.querySelector("strong")].map((node) => getComputedStyle(node).color));
+    expect(colours[1], "a disabled value keeps its entry's colour").toBe(colours[0]);
   },
 );
 
