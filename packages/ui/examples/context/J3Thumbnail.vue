@@ -31,7 +31,14 @@ const open = ref(false);
 
 <style scoped>
 figure {
+  width: 84px;
   margin: 0;
+}
+
+figure > :first-child {
+  width: 84px;
+  height: 84px;
+  aspect-ratio: 1;
 }
 
 figcaption {

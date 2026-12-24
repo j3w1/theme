@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { ref, useTemplateRef, watch } from "vue";
 import { J3Cluster, J3DatePicker, J3Select, J3ToggleButton } from "@j3w1/ui";
 import StateGrid from "../parts/StateGrid.vue";
 
@@ -13,6 +13,10 @@ const backgrounds: Record<string, string> = {
 const state = ref("a date chosen");
 const surface = ref("canvas #000000");
 const date = ref("2026-12-12");
+const frame = useTemplateRef<HTMLElement>("frame");
+watch(state, (name) => {
+  if (name === "calendar open") frame.value?.querySelector<HTMLElement>(".j3-date-picker-trigger")?.click();
+}, { flush: "post" });
 </script>
 
 <template>
@@ -21,10 +25,10 @@ const date = ref("2026-12-12");
       <J3Select v-model="state" label="State" :options="states" />
       <J3Select v-model="surface" label="Surface" :options="surfaces" />
     </J3Cluster>
-    <!-- The calendar stays closed for "calendar open": the calendar button opens it. -->
     <div
       :key="state"
-      class="docs-state-render docs-date-render"
+      ref="frame"
+      class="docs-state-render docs-state-render--hug docs-date-render"
       :class="{ 'docs-state-render--focus': state === 'focus-visible' }"
       :style="{ background: backgrounds[surface] }"
     >

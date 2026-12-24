@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from "node:fs";
 import fs from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { createRequire } from "node:module";
@@ -387,13 +388,23 @@ test(
 
 test(
   "Usage and Accessibility on a component page keep v1.38's text and spacing",
-  scope(["default"], "J3Callout, J3Alert and J3Funnel at 1440 and 412 px; computed styles and boxes."),
+  scope(["default"], "J3Callout, J3ApiTable, J3Graph, J3Alert and J3Funnel at 1440 and 412 px; computed styles and boxes."),
   async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     // The Do card repeats this page's summary, so the summary is left out.
     await page.goto(`${origin}components/j3callout/`, { waitUntil: "networkidle" });
     const advice = await page.locator('#usage [data-j3-cmp="J3DosAndDonts"] p').first().innerText();
     await expect(page.locator("#usage").getByText(advice, { exact: true })).toHaveCount(1);
+
+    // The Anatomy note may use the whole column: v1.38 draws these 84 characters on one line.
+    await page.goto(`${origin}components/j3apitable/`, { waitUntil: "networkidle" });
+    const note = await page.locator("#usage .docs-anatomy > p").evaluate((el) => el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight));
+    expect(note).toBeCloseTo(1, 1);
+
+    // A heading in the middle of a section: the 12 px gap and its own 12 px, as in v1.38.
+    await page.goto(`${origin}components/j3graph/`, { waitUntil: "networkidle" });
+    const middle = await page.locator("#usage > h3").first().evaluate((el) => el.getBoundingClientRect().top - el.previousElementSibling.getBoundingClientRect().bottom);
+    expect(middle).toBeCloseTo(24, 0);
 
     await page.goto(`${origin}components/j3alert/`, { waitUntil: "networkidle" });
     const parts = await page.locator("#usage .docs-anatomy-list > li").evaluateAll((items) => items.map((item) => item.getBoundingClientRect()).map(({ top, bottom }) => [top, bottom]));
@@ -757,6 +768,8 @@ test(
     expect(starts).toEqual([...starts].sort((a, b) => a - b));
     const search = await box(".docs-search button");
     expect(search[0] + search[2]).toBeLessThanOrEqual(404);
+    expect({ menu: await colour(".docs-nav-toggle svg"), contents: await colour(".docs-contents-menu button[aria-haspopup]") })
+      .toEqual({ menu: bright, contents: rose });
   },
 );
 
@@ -798,6 +811,30 @@ test(
   },
 );
 
+test(
+  "a still picture beside the main example is drawn in place and is not in Show code",
+  scope(["default"], "J3Popover's page at 1280 px: the picture takes no input, the live example beside it still opens, and the code holds only the live example."),
+  async ({ page }) => {
+    await page.goto(`${origin}components/j3popover/`, { waitUntil: "networkidle" });
+    const frame = page.locator("#example .docs-example");
+    const still = frame.locator("> .docs-stage");
+    await expect(still).toHaveCount(1);
+    await expect(still).toHaveAttribute("inert", "");
+    await expect(still.locator(".j3-popover-panel")).toBeVisible();
+    await expect(page.locator(":popover-open")).toHaveCount(0);
+
+    await frame.locator(".docs-example-live button").first().click();
+    await expect(page.locator(":popover-open")).toHaveCount(1);
+    await page.keyboard.press("Escape");
+    await expect(page.locator(":popover-open")).toHaveCount(0);
+
+    await frame.getByRole("button", { name: "Show code" }).click();
+    const code = frame.locator(".j3-example-frame-code");
+    await expect(code).toContainText("J3Popover");
+    await expect(code).not.toContainText("Stage");
+  },
+);
+
 // The part of a component that a held cell paints, and the element that takes the focus when that is another one.
 const HELD_PARTS = [
   [".j3-split-button-main"],
@@ -822,60 +859,60 @@ const HELD_PARTS = [
 // These two pages show one state at a time, chosen with a button that carries the state's name.
 const HELD_PICKERS = { J3Button: ["hover", "focus-visible", "pressed"], J3DatePicker: ["focus-visible"] };
 
-test(
-  "the held looks in the States sections equal the real hover, keyboard focus and press",
-  scope(["default"], "Text colour, fill, border and outline of every held cell at 1280 px with a mouse (ruling A286)."),
-  async ({ page }) => {
-    test.setTimeout(180_000);
-    const dir = path.join(repoRoot, "packages/ui/examples/states");
-    const names = [];
-    for (const file of (await fs.readdir(dir)).sort()) {
-      if (/docs-state-render--(hover|focus|pressed)/.test(await fs.readFile(path.join(dir, file), "utf8"))) names.push(file.slice(0, -4));
-    }
-    expect(names.length).toBeGreaterThan(0);
+// One test for each page with held cells, so that a fault on one page does not hide the others.
+const HELD_DIR = path.join(repoRoot, "packages/ui/examples/states");
+const HELD_PAGES = readdirSync(HELD_DIR).sort()
+  .filter((file) => /docs-state-render--(hover|focus|pressed)/.test(readFileSync(path.join(HELD_DIR, file), "utf8")))
+  .map((file) => file.slice(0, -4));
+if (!HELD_PAGES.length) throw new Error("No page has a held cell, so the held looks would go untested.");
 
-    const look = (part) => part.evaluate((el) => {
-      const css = getComputedStyle(el);
-      const sides = ["top", "right", "bottom", "left"].map((side) =>
-        ["style", "width", "color"].map((key) => css.getPropertyValue(`border-${side}-${key}`)).join(" "));
-      const outline = css.outlineStyle === "none" ? "none" : [css.outlineStyle, css.outlineWidth, css.outlineColor, css.outlineOffset].join(" ");
-      return { color: css.color, fill: css.backgroundColor, border: sides, outline };
-    });
+const look = (part) => part.evaluate((el) => {
+  const css = getComputedStyle(el);
+  const sides = ["top", "right", "bottom", "left"].map((side) =>
+    ["style", "width", "color"].map((key) => css.getPropertyValue(`border-${side}-${key}`)).join(" "));
+  const outline = css.outlineStyle === "none" ? "none" : [css.outlineStyle, css.outlineWidth, css.outlineColor, css.outlineOffset].join(" ");
+  return { color: css.color, fill: css.backgroundColor, border: sides, outline };
+});
 
-    const compare = async (cell, label) => {
-      const kind = await cell.evaluate((el) => /docs-state-render--(hover|focus|pressed)/.exec(el.className)[1]);
-      let part;
-      let target;
-      for (const [selector, inner] of HELD_PARTS) {
-        if (!(await cell.locator(selector).count())) continue;
-        part = cell.locator(selector).first();
-        target = inner ? part.locator(inner).first() : part;
-        break;
-      }
-      expect(part, `${label}: no known part in the held cell`).toBeTruthy();
-      await page.mouse.move(0, 0);
-      const held = await look(part);
-      await cell.evaluate((el, name) => el.classList.remove(name), `docs-state-render--${kind}`);
-      const rest = await look(part);
-      expect.soft(held, `${label}: the held ${kind} look equals the rest look`).not.toEqual(rest);
-      if (kind === "focus") {
-        // A Tab first, so that the browser treats the focus as keyboard focus.
-        await page.keyboard.press("Tab");
-        await target.focus();
-        expect(await target.evaluate((el) => el.matches(":focus-visible")), label).toBe(true);
-      } else {
-        await target.hover();
-        if (kind === "pressed") await page.mouse.down();
-      }
-      const real = await look(part);
-      if (kind === "pressed") {
-        await page.mouse.move(0, 0);
-        await page.mouse.up();
-      }
-      expect.soft(held, `${label}: held ${kind}`).toEqual(real);
-    };
+async function compareHeld(page, cell, label) {
+  const kind = await cell.evaluate((el) => /docs-state-render--(hover|focus|pressed)/.exec(el.className)[1]);
+  let part;
+  let target;
+  for (const [selector, inner] of HELD_PARTS) {
+    if (!(await cell.locator(selector).count())) continue;
+    part = cell.locator(selector).first();
+    target = inner ? part.locator(inner).first() : part;
+    break;
+  }
+  expect(part, `${label}: no known part in the held cell`).toBeTruthy();
+  await page.mouse.move(0, 0);
+  const held = await look(part);
+  await cell.evaluate((el, name) => el.classList.remove(name), `docs-state-render--${kind}`);
+  const rest = await look(part);
+  expect.soft(held, `${label}: the held ${kind} look equals the rest look`).not.toEqual(rest);
+  if (kind === "focus") {
+    // A Tab first, so that the browser treats the focus as keyboard focus.
+    await page.keyboard.press("Tab");
+    await target.focus();
+    expect(await target.evaluate((el) => el.matches(":focus-visible")), label).toBe(true);
+  } else {
+    await target.hover();
+    if (kind === "pressed") await page.mouse.down();
+  }
+  const real = await look(part);
+  if (kind === "pressed") {
+    await page.mouse.move(0, 0);
+    await page.mouse.up();
+  }
+  expect.soft(held, `${label}: held ${kind}`).toEqual(real);
+}
 
-    for (const name of names) {
+for (const name of HELD_PAGES) {
+  test(
+    `the held looks in ${name}'s States equal the real hover, keyboard focus and press`,
+    scope(["default"], "Text colour, fill, border and outline of every held cell at 1280 px with a mouse (ruling A286)."),
+    async ({ page }) => {
+      page.setDefaultTimeout(10_000);
       await page.goto(`${origin}components/${name.toLowerCase()}/`, { waitUntil: "networkidle" });
       await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; animation: none !important; }" });
       const section = page.locator("#states");
@@ -884,9 +921,13 @@ test(
         for (const state of HELD_PICKERS[name]) {
           await section.getByRole("button", { name: state, exact: true }).click();
           await expect(held).toHaveCount(1);
-          await compare(held, `${name} ${state}`);
+          // Comparing removes the class that finds the cell, so the cell gets its own mark first.
+          await held.evaluate((el) => el.setAttribute("data-held", "picked"));
+          const cell = section.locator('[data-held="picked"]');
+          await compareHeld(page, cell, `${name} ${state}`);
+          await cell.evaluate((el) => el.removeAttribute("data-held"));
         }
-        continue;
+        return;
       }
       await expect(held.first(), name).toBeVisible();
       for (const [index, cell] of (await held.elementHandles()).entries()) {
@@ -895,8 +936,8 @@ test(
       }
       const total = await section.locator("[data-held]").count();
       for (let index = 0; index < total; index += 1) {
-        await compare(section.locator(`[data-held="${index}"]`), `${name} cell ${index + 1}`);
+        await compareHeld(page, section.locator(`[data-held="${index}"]`), `${name} cell ${index + 1}`);
       }
-    }
-  },
-);
+    },
+  );
+}
