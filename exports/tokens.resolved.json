@@ -8648,15 +8648,13 @@
           "css": "#f2d6d8",
           "aliasOf": null,
           "description": "D-089 terminal text: warm rose (#f2d6d8), the same as ANSI 7 in the default profile.",
-          "status": "proposed",
+          "status": "approved",
           "deprecated": false,
           "decisionId": "D-089",
           "eligibility": {
-            "action": "use-and-report",
-            "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
-            "decisionIds": [
-              "D-089"
-            ]
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
           }
         },
         "color.terminal.cursor": {
@@ -8674,15 +8672,13 @@
           "css": "#e53935",
           "aliasOf": "color.primitive.red.800",
           "description": "D-089 terminal cursor: brand red.",
-          "status": "proposed",
+          "status": "approved",
           "deprecated": false,
           "decisionId": "D-089",
           "eligibility": {
-            "action": "use-and-report",
-            "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
-            "decisionIds": [
-              "D-089"
-            ]
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
           }
         },
         "color.terminal.selection-bg": {
@@ -8820,15 +8816,13 @@
           "css": "#ff6e75",
           "aliasOf": null,
           "description": "D-089 ANSI 1: red (#ff6e75).",
-          "status": "proposed",
+          "status": "approved",
           "deprecated": false,
           "decisionId": "D-089",
           "eligibility": {
-            "action": "use-and-report",
-            "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
-            "decisionIds": [
-              "D-089"
-            ]
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
           }
         },
         "color.terminal.ansi.2": {
@@ -8846,15 +8840,13 @@
           "css": "#7ee3a8",
           "aliasOf": null,
           "description": "D-089 ANSI 2: mint (#7ee3a8).",
-          "status": "proposed",
+          "status": "approved",
           "deprecated": false,
           "decisionId": "D-089",
           "eligibility": {
-            "action": "use-and-report",
-            "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
-            "decisionIds": [
-              "D-089"
-            ]
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
           }
         },
         "color.terminal.ansi.3": {
@@ -8872,15 +8864,13 @@
           "css": "#f2c672",
           "aliasOf": null,
           "description": "D-089 ANSI 3: amber (#f2c672).",
-          "status": "proposed",
+          "status": "approved",
           "deprecated": false,
           "decisionId": "D-089",
           "eligibility": {
-            "action": "use-and-report",
-            "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
-            "decisionIds": [
-              "D-089"
-            ]
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
           }
         },
         "color.terminal.ansi.4": {
@@ -8898,15 +8888,13 @@
           "css": "#8ac4ff",
           "aliasOf": null,
           "description": "D-089 ANSI 4: sky blue (#8ac4ff).",
-          "status": "proposed",
+          "status": "approved",
           "deprecated": false,
           "decisionId": "D-089",
           "eligibility": {
-            "action": "use-and-report",
-            "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
-            "decisionIds": [
-              "D-089"
-            ]
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
           }
         },
         "color.terminal.ansi.5": {
@@ -8924,15 +8912,13 @@
           "css": "#d9a6ff",
           "aliasOf": null,
           "description": "D-089 ANSI 5: lavender (#d9a6ff).",
-          "status": "proposed",
+          "status": "approved",
           "deprecated": false,
           "decisionId": "D-089",
           "eligibility": {
-            "action": "use-and-report",
-            "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
-            "decisionIds": [
-              "D-089"
-            ]
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
           }
         },
         "color.terminal.ansi.6": {
@@ -8950,15 +8936,13 @@
           "css": "#7de0d6",
           "aliasOf": null,
           "description": "D-089 ANSI 6: aqua (#7de0d6).",
-          "status": "proposed",
+          "status": "approved",
           "deprecated": false,
           "decisionId": "D-089",
           "eligibility": {
-            "action": "use-and-report",
-            "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
-            "decisionIds": [
-              "D-089"
-            ]
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
           }
         },
         "color.terminal.ansi.7": {
@@ -8976,15 +8960,13 @@
           "css": "#f2d6d8",
           "aliasOf": null,
           "description": "D-089 ANSI 7: warm rose, the normal text (#f2d6d8).",
-          "status": "proposed",
+          "status": "approved",
           "deprecated": false,
           "decisionId": "D-089",
           "eligibility": {
-            "action": "use-and-report",
-            "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
-            "decisionIds": [
-              "D-089"
-            ]
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
           }
         },
         "color.terminal.ansi.8": {
@@ -9002,15 +8984,13 @@
           "css": "#bd7178",
           "aliasOf": null,
           "description": "D-089 ANSI 8: bright black, a dim rose (#bd7178).",
-          "status": "proposed",
+          "status": "approved",
           "deprecated": false,
           "decisionId": "D-089",
           "eligibility": {
-            "action": "use-and-report",
-            "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
-            "decisionIds": [
-              "D-089"
-            ]
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
           }
         },
         "color.terminal.ansi.9": {
@@ -9028,15 +9008,13 @@
           "css": "#ff999e",
           "aliasOf": null,
           "description": "D-089 ANSI 9: bright red (#ff999e).",
-          "status": "proposed",
+          "status": "approved",
           "deprecated": false,
           "decisionId": "D-089",
           "eligibility": {
-            "action": "use-and-report",
-            "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
-            "decisionIds": [
-              "D-089"
-            ]
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
           }
         },
         "color.terminal.ansi.10": {
@@ -9054,15 +9032,13 @@
           "css": "#a4f0c4",
           "aliasOf": null,
           "description": "D-089 ANSI 10: bright mint (#a4f0c4).",
-          "status": "proposed",
+          "status": "approved",
           "deprecated": false,
           "decisionId": "D-089",
           "eligibility": {
-            "action": "use-and-report",
-            "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
-            "decisionIds": [
-              "D-089"
-            ]
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
           }
         },
         "color.terminal.ansi.11": {
@@ -9080,15 +9056,13 @@
           "css": "#fae0a2",
           "aliasOf": null,
           "description": "D-089 ANSI 11: bright amber (#fae0a2).",
-          "status": "proposed",
+          "status": "approved",
           "deprecated": false,
           "decisionId": "D-089",
           "eligibility": {
-            "action": "use-and-report",
-            "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
-            "decisionIds": [
-              "D-089"
-            ]
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
           }
         },
         "color.terminal.ansi.12": {
@@ -9106,15 +9080,13 @@
           "css": "#b3d9ff",
           "aliasOf": null,
           "description": "D-089 ANSI 12: bright sky (#b3d9ff).",
-          "status": "proposed",
+          "status": "approved",
           "deprecated": false,
           "decisionId": "D-089",
           "eligibility": {
-            "action": "use-and-report",
-            "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
-            "decisionIds": [
-              "D-089"
-            ]
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
           }
         },
         "color.terminal.ansi.13": {
@@ -9132,15 +9104,13 @@
           "css": "#e8c7ff",
           "aliasOf": null,
           "description": "D-089 ANSI 13: bright lavender (#e8c7ff).",
-          "status": "proposed",
+          "status": "approved",
           "deprecated": false,
           "decisionId": "D-089",
           "eligibility": {
-            "action": "use-and-report",
-            "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
-            "decisionIds": [
-              "D-089"
-            ]
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
           }
         },
         "color.terminal.ansi.14": {
@@ -9158,15 +9128,13 @@
           "css": "#a8efe8",
           "aliasOf": null,
           "description": "D-089 ANSI 14: bright aqua (#a8efe8).",
-          "status": "proposed",
+          "status": "approved",
           "deprecated": false,
           "decisionId": "D-089",
           "eligibility": {
-            "action": "use-and-report",
-            "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
-            "decisionIds": [
-              "D-089"
-            ]
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
           }
         },
         "color.terminal.ansi.15": {
@@ -9184,15 +9152,13 @@
           "css": "#f4eeee",
           "aliasOf": "color.primitive.modern.bright",
           "description": "D-089 ANSI 15: bright white (#f4eeee).",
-          "status": "proposed",
+          "status": "approved",
           "deprecated": false,
           "decisionId": "D-089",
           "eligibility": {
-            "action": "use-and-report",
-            "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
-            "decisionIds": [
-              "D-089"
-            ]
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
           }
         },
         "color.chart.series-1": {
@@ -39554,15 +39520,13 @@
           "css": "#f2d6d8",
           "aliasOf": null,
           "description": "D-089 terminal text: warm rose (#f2d6d8), the same as ANSI 7 in the default profile.",
-          "status": "proposed",
+          "status": "approved",
           "deprecated": false,
           "decisionId": "D-089",
           "eligibility": {
             "action": "blocked",
             "reason": "Proposed profile: preview only, not downstream delivery.",
-            "decisionIds": [
-              "D-089"
-            ]
+            "decisionIds": []
           }
         },
         "color.terminal.cursor": {
@@ -39580,15 +39544,13 @@
           "css": "#e53935",
           "aliasOf": "color.primitive.red.800",
           "description": "D-089 terminal cursor: brand red.",
-          "status": "proposed",
+          "status": "approved",
           "deprecated": false,
           "decisionId": "D-089",
           "eligibility": {
             "action": "blocked",
             "reason": "Proposed profile: preview only, not downstream delivery.",
-            "decisionIds": [
-              "D-089"
-            ]
+            "decisionIds": []
           }
         },
         "color.terminal.selection-bg": {

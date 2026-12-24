@@ -21501,14 +21501,12 @@
           "css": "#ff6e75",
           "variable": "--color-terminal-ansi-1",
           "description": "D-089 ANSI 1: red (#ff6e75).",
-          "status": "proposed",
+          "status": "approved",
           "deprecated": false,
           "eligibility": {
-            "action": "use-and-report",
-            "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
-            "decisionIds": [
-              "D-089"
-            ]
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
           },
           "source": {
             "file": "tokens/semantic.tokens.json",
@@ -21516,7 +21514,7 @@
             "line": 1759
           },
           "provenance": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-089"
             }
@@ -21549,14 +21547,12 @@
           "css": "#a4f0c4",
           "variable": "--color-terminal-ansi-10",
           "description": "D-089 ANSI 10: bright mint (#a4f0c4).",
-          "status": "proposed",
+          "status": "approved",
           "deprecated": false,
           "eligibility": {
-            "action": "use-and-report",
-            "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
-            "decisionIds": [
-              "D-089"
-            ]
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
           },
           "source": {
             "file": "tokens/semantic.tokens.json",
@@ -21564,7 +21560,7 @@
             "line": 1948
           },
           "provenance": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-089"
             }
@@ -21597,14 +21593,12 @@
           "css": "#fae0a2",
           "variable": "--color-terminal-ansi-11",
           "description": "D-089 ANSI 11: bright amber (#fae0a2).",
-          "status": "proposed",
+          "status": "approved",
           "deprecated": false,
           "eligibility": {
-            "action": "use-and-report",
-            "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
-            "decisionIds": [
-              "D-089"
-            ]
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
           },
           "source": {
             "file": "tokens/semantic.tokens.json",
@@ -21612,7 +21606,7 @@
             "line": 1969
           },
           "provenance": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-089"
             }
@@ -21645,14 +21639,12 @@
           "css": "#b3d9ff",
           "variable": "--color-terminal-ansi-12",
           "description": "D-089 ANSI 12: bright sky (#b3d9ff).",
-          "status": "proposed",
+          "status": "approved",
           "deprecated": false,
           "eligibility": {
-            "action": "use-and-report",
-            "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
-            "decisionIds": [
-              "D-089"
-            ]
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
           },
           "source": {
             "file": "tokens/semantic.tokens.json",
@@ -21660,7 +21652,7 @@
             "line": 1990
           },
           "provenance": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-089"
             }
@@ -21693,14 +21685,12 @@
           "css": "#e8c7ff",
           "variable": "--color-terminal-ansi-13",
           "description": "D-089 ANSI 13: bright lavender (#e8c7ff).",
-          "status": "proposed",
+          "status": "approved",
           "deprecated": false,
           "eligibility": {
-            "action": "use-and-report",
-            "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
-            "decisionIds": [
-              "D-089"
-            ]
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
           },
           "source": {
             "file": "tokens/semantic.tokens.json",
@@ -21708,7 +21698,7 @@
             "line": 2011
           },
           "provenance": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-089"
             }
@@ -21741,14 +21731,12 @@
           "css": "#a8efe8",
           "variable": "--color-terminal-ansi-14",
           "description": "D-089 ANSI 14: bright aqua (#a8efe8).",
-          "status": "proposed",
+          "status": "approved",
           "deprecated": false,
           "eligibility": {
-            "action": "use-and-report",
-            "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
-            "decisionIds": [
-              "D-089"
-            ]
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
           },
           "source": {
             "file": "tokens/semantic.tokens.json",
@@ -21756,7 +21744,7 @@
             "line": 2032
           },
           "provenance": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-089"
             }
@@ -21789,14 +21777,12 @@
           "css": "#f4eeee",
           "variable": "--color-terminal-ansi-15",
           "description": "D-089 ANSI 15: bright white (#f4eeee).",
-          "status": "proposed",
+          "status": "approved",
           "deprecated": false,
           "eligibility": {
-            "action": "use-and-report",
-            "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
-            "decisionIds": [
-              "D-089"
-            ]
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
           },
           "source": {
             "file": "tokens/semantic.tokens.json",
@@ -21804,7 +21790,7 @@
             "line": 2053
           },
           "provenance": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-089"
             }
@@ -21839,14 +21825,12 @@
           "css": "#7ee3a8",
           "variable": "--color-terminal-ansi-2",
           "description": "D-089 ANSI 2: mint (#7ee3a8).",
-          "status": "proposed",
+          "status": "approved",
           "deprecated": false,
           "eligibility": {
-            "action": "use-and-report",
-            "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
-            "decisionIds": [
-              "D-089"
-            ]
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
           },
           "source": {
             "file": "tokens/semantic.tokens.json",
@@ -21854,7 +21838,7 @@
             "line": 1780
           },
           "provenance": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-089"
             }
@@ -21887,14 +21871,12 @@
           "css": "#f2c672",
           "variable": "--color-terminal-ansi-3",
           "description": "D-089 ANSI 3: amber (#f2c672).",
-          "status": "proposed",
+          "status": "approved",
           "deprecated": false,
           "eligibility": {
-            "action": "use-and-report",
-            "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
-            "decisionIds": [
-              "D-089"
-            ]
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
           },
           "source": {
             "file": "tokens/semantic.tokens.json",
@@ -21902,7 +21884,7 @@
             "line": 1801
           },
           "provenance": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-089"
             }
@@ -21938,14 +21920,12 @@
           "css": "#8ac4ff",
           "variable": "--color-terminal-ansi-4",
           "description": "D-089 ANSI 4: sky blue (#8ac4ff).",
-          "status": "proposed",
+          "status": "approved",
           "deprecated": false,
           "eligibility": {
-            "action": "use-and-report",
-            "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
-            "decisionIds": [
-              "D-089"
-            ]
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
           },
           "source": {
             "file": "tokens/semantic.tokens.json",
@@ -21953,7 +21933,7 @@
             "line": 1822
           },
           "provenance": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-089"
             }
@@ -21986,14 +21966,12 @@
           "css": "#d9a6ff",
           "variable": "--color-terminal-ansi-5",
           "description": "D-089 ANSI 5: lavender (#d9a6ff).",
-          "status": "proposed",
+          "status": "approved",
           "deprecated": false,
           "eligibility": {
-            "action": "use-and-report",
-            "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
-            "decisionIds": [
-              "D-089"
-            ]
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
           },
           "source": {
             "file": "tokens/semantic.tokens.json",
@@ -22001,7 +21979,7 @@
             "line": 1843
           },
           "provenance": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-089"
             }
@@ -22034,14 +22012,12 @@
           "css": "#7de0d6",
           "variable": "--color-terminal-ansi-6",
           "description": "D-089 ANSI 6: aqua (#7de0d6).",
-          "status": "proposed",
+          "status": "approved",
           "deprecated": false,
           "eligibility": {
-            "action": "use-and-report",
-            "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
-            "decisionIds": [
-              "D-089"
-            ]
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
           },
           "source": {
             "file": "tokens/semantic.tokens.json",
@@ -22049,7 +22025,7 @@
             "line": 1864
           },
           "provenance": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-089"
             }
@@ -22082,14 +22058,12 @@
           "css": "#f2d6d8",
           "variable": "--color-terminal-ansi-7",
           "description": "D-089 ANSI 7: warm rose, the normal text (#f2d6d8).",
-          "status": "proposed",
+          "status": "approved",
           "deprecated": false,
           "eligibility": {
-            "action": "use-and-report",
-            "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
-            "decisionIds": [
-              "D-089"
-            ]
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
           },
           "source": {
             "file": "tokens/semantic.tokens.json",
@@ -22097,7 +22071,7 @@
             "line": 1885
           },
           "provenance": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-089"
             }
@@ -22130,14 +22104,12 @@
           "css": "#bd7178",
           "variable": "--color-terminal-ansi-8",
           "description": "D-089 ANSI 8: bright black, a dim rose (#bd7178).",
-          "status": "proposed",
+          "status": "approved",
           "deprecated": false,
           "eligibility": {
-            "action": "use-and-report",
-            "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
-            "decisionIds": [
-              "D-089"
-            ]
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
           },
           "source": {
             "file": "tokens/semantic.tokens.json",
@@ -22145,7 +22117,7 @@
             "line": 1906
           },
           "provenance": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-089"
             }
@@ -22178,14 +22150,12 @@
           "css": "#ff999e",
           "variable": "--color-terminal-ansi-9",
           "description": "D-089 ANSI 9: bright red (#ff999e).",
-          "status": "proposed",
+          "status": "approved",
           "deprecated": false,
           "eligibility": {
-            "action": "use-and-report",
-            "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
-            "decisionIds": [
-              "D-089"
-            ]
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
           },
           "source": {
             "file": "tokens/semantic.tokens.json",
@@ -22193,7 +22163,7 @@
             "line": 1927
           },
           "provenance": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-089"
             }
@@ -22331,14 +22301,12 @@
           "css": "#e53935",
           "variable": "--color-terminal-cursor",
           "description": "D-089 terminal cursor: brand red.",
-          "status": "proposed",
+          "status": "approved",
           "deprecated": false,
           "eligibility": {
-            "action": "use-and-report",
-            "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
-            "decisionIds": [
-              "D-089"
-            ]
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
           },
           "source": {
             "file": "tokens/semantic.tokens.json",
@@ -22346,7 +22314,7 @@
             "line": 1702
           },
           "provenance": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-089"
             }
@@ -22385,14 +22353,12 @@
           "css": "#f2d6d8",
           "variable": "--color-terminal-fg",
           "description": "D-089 terminal text: warm rose (#f2d6d8), the same as ANSI 7 in the default profile.",
-          "status": "proposed",
+          "status": "approved",
           "deprecated": false,
           "eligibility": {
-            "action": "use-and-report",
-            "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
-            "decisionIds": [
-              "D-089"
-            ]
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
           },
           "source": {
             "file": "tokens/semantic.tokens.json",
@@ -22400,7 +22366,7 @@
             "line": 1681
           },
           "provenance": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-089"
             }
@@ -81850,14 +81816,12 @@
           "css": "#e53935",
           "variable": "--color-terminal-cursor",
           "description": "D-089 terminal cursor: brand red.",
-          "status": "proposed",
+          "status": "approved",
           "deprecated": false,
           "eligibility": {
             "action": "blocked",
             "reason": "Proposed profile: preview only, not downstream delivery.",
-            "decisionIds": [
-              "D-089"
-            ]
+            "decisionIds": []
           },
           "source": {
             "file": "tokens/semantic.tokens.json",
@@ -81865,7 +81829,7 @@
             "line": 1702
           },
           "provenance": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-089"
             }
@@ -81893,14 +81857,12 @@
           "css": "#f2d6d8",
           "variable": "--color-terminal-fg",
           "description": "D-089 terminal text: warm rose (#f2d6d8), the same as ANSI 7 in the default profile.",
-          "status": "proposed",
+          "status": "approved",
           "deprecated": false,
           "eligibility": {
             "action": "blocked",
             "reason": "Proposed profile: preview only, not downstream delivery.",
-            "decisionIds": [
-              "D-089"
-            ]
+            "decisionIds": []
           },
           "source": {
             "file": "tokens/semantic.tokens.json",
@@ -81908,7 +81870,7 @@
             "line": 1681
           },
           "provenance": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-089"
             }

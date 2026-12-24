@@ -9,7 +9,7 @@
     "stability": "release",
     "policy": "Use the pinned approved default profile. Pending roles in that profile use-and-report their decision IDs; this does not approve them. Proposed profiles are preview-only and blocked for delivery. Heritage profiles are historical-only. Deprecated or heritage roles are blocked for new approved-profile mappings. Consume roles within their documented scope, never primitives. Release numbering does not approve profiles or tokens."
   },
-  "sourceDigest": "sha256-LtZgfpstzjO1jeNMKsolYzBPUOsu4x9T4Rd/JZxJ9pI=",
+  "sourceDigest": "sha256-kJuFQ+WlyLpzHOpgIneIhV6U8R5IMFeXFQFXTwc7S20=",
   "id": "terminal",
   "family": "developer",
   "maturity": "stable",
@@ -79,15 +79,13 @@
     "root.text": {
       "alias": "color.terminal.fg",
       "value": "#f2d6d8",
-      "status": "proposed",
+      "status": "approved",
       "deprecated": false,
       "decisionId": "D-089",
       "eligibility": {
-        "action": "use-and-report",
-        "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
-        "decisionIds": [
-          "D-089"
-        ]
+        "action": "use",
+        "reason": "Use within the role's documented scope and restrictions.",
+        "decisionIds": []
       }
     },
     "root.border": {
@@ -117,15 +115,13 @@
     "cursor.bg": {
       "alias": "color.terminal.cursor",
       "value": "#e53935",
-      "status": "proposed",
+      "status": "approved",
       "deprecated": false,
       "decisionId": "D-089",
       "eligibility": {
-        "action": "use-and-report",
-        "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
-        "decisionIds": [
-          "D-089"
-        ]
+        "action": "use",
+        "reason": "Use within the role's documented scope and restrictions.",
+        "decisionIds": []
       }
     },
     "cursor.text": {
@@ -203,15 +199,13 @@
     "prompt.branch-bg": {
       "alias": "color.terminal.ansi.3",
       "value": "#f2c672",
-      "status": "proposed",
+      "status": "approved",
       "deprecated": false,
       "decisionId": "D-089",
       "eligibility": {
-        "action": "use-and-report",
-        "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
-        "decisionIds": [
-          "D-089"
-        ]
+        "action": "use",
+        "reason": "Use within the role's documented scope and restrictions.",
+        "decisionIds": []
       }
     },
     "prompt.branch-text": {
@@ -241,15 +235,13 @@
     "inverse.bg": {
       "alias": "color.terminal.fg",
       "value": "#f2d6d8",
-      "status": "proposed",
+      "status": "approved",
       "deprecated": false,
       "decisionId": "D-089",
       "eligibility": {
-        "action": "use-and-report",
-        "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
-        "decisionIds": [
-          "D-089"
-        ]
+        "action": "use",
+        "reason": "Use within the role's documented scope and restrictions.",
+        "decisionIds": []
       }
     },
     "inverse.text": {
@@ -279,15 +271,13 @@
     "fail.glyph": {
       "alias": "color.terminal.fg",
       "value": "#f2d6d8",
-      "status": "proposed",
+      "status": "approved",
       "deprecated": false,
       "decisionId": "D-089",
       "eligibility": {
-        "action": "use-and-report",
-        "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
-        "decisionIds": [
-          "D-089"
-        ]
+        "action": "use",
+        "reason": "Use within the role's documented scope and restrictions.",
+        "decisionIds": []
       }
     },
     "slot.ansi-0": {
@@ -305,211 +295,181 @@
     "slot.ansi-1": {
       "alias": "color.terminal.ansi.1",
       "value": "#ff6e75",
-      "status": "proposed",
+      "status": "approved",
       "deprecated": false,
       "decisionId": "D-089",
       "eligibility": {
-        "action": "use-and-report",
-        "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
-        "decisionIds": [
-          "D-089"
-        ]
+        "action": "use",
+        "reason": "Use within the role's documented scope and restrictions.",
+        "decisionIds": []
       }
     },
     "slot.ansi-2": {
       "alias": "color.terminal.ansi.2",
       "value": "#7ee3a8",
-      "status": "proposed",
+      "status": "approved",
       "deprecated": false,
       "decisionId": "D-089",
       "eligibility": {
-        "action": "use-and-report",
-        "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
-        "decisionIds": [
-          "D-089"
-        ]
+        "action": "use",
+        "reason": "Use within the role's documented scope and restrictions.",
+        "decisionIds": []
       }
     },
     "slot.ansi-3": {
       "alias": "color.terminal.ansi.3",
       "value": "#f2c672",
-      "status": "proposed",
+      "status": "approved",
       "deprecated": false,
       "decisionId": "D-089",
       "eligibility": {
-        "action": "use-and-report",
-        "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
-        "decisionIds": [
-          "D-089"
-        ]
+        "action": "use",
+        "reason": "Use within the role's documented scope and restrictions.",
+        "decisionIds": []
       }
     },
     "slot.ansi-4": {
       "alias": "color.terminal.ansi.4",
       "value": "#8ac4ff",
-      "status": "proposed",
+      "status": "approved",
       "deprecated": false,
       "decisionId": "D-089",
       "eligibility": {
-        "action": "use-and-report",
-        "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
-        "decisionIds": [
-          "D-089"
-        ]
+        "action": "use",
+        "reason": "Use within the role's documented scope and restrictions.",
+        "decisionIds": []
       }
     },
     "slot.ansi-5": {
       "alias": "color.terminal.ansi.5",
       "value": "#d9a6ff",
-      "status": "proposed",
+      "status": "approved",
       "deprecated": false,
       "decisionId": "D-089",
       "eligibility": {
-        "action": "use-and-report",
-        "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
-        "decisionIds": [
-          "D-089"
-        ]
+        "action": "use",
+        "reason": "Use within the role's documented scope and restrictions.",
+        "decisionIds": []
       }
     },
     "slot.ansi-6": {
       "alias": "color.terminal.ansi.6",
       "value": "#7de0d6",
-      "status": "proposed",
+      "status": "approved",
       "deprecated": false,
       "decisionId": "D-089",
       "eligibility": {
-        "action": "use-and-report",
-        "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
-        "decisionIds": [
-          "D-089"
-        ]
+        "action": "use",
+        "reason": "Use within the role's documented scope and restrictions.",
+        "decisionIds": []
       }
     },
     "slot.ansi-7": {
       "alias": "color.terminal.ansi.7",
       "value": "#f2d6d8",
-      "status": "proposed",
+      "status": "approved",
       "deprecated": false,
       "decisionId": "D-089",
       "eligibility": {
-        "action": "use-and-report",
-        "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
-        "decisionIds": [
-          "D-089"
-        ]
+        "action": "use",
+        "reason": "Use within the role's documented scope and restrictions.",
+        "decisionIds": []
       }
     },
     "slot.ansi-8": {
       "alias": "color.terminal.ansi.8",
       "value": "#bd7178",
-      "status": "proposed",
+      "status": "approved",
       "deprecated": false,
       "decisionId": "D-089",
       "eligibility": {
-        "action": "use-and-report",
-        "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
-        "decisionIds": [
-          "D-089"
-        ]
+        "action": "use",
+        "reason": "Use within the role's documented scope and restrictions.",
+        "decisionIds": []
       }
     },
     "slot.ansi-9": {
       "alias": "color.terminal.ansi.9",
       "value": "#ff999e",
-      "status": "proposed",
+      "status": "approved",
       "deprecated": false,
       "decisionId": "D-089",
       "eligibility": {
-        "action": "use-and-report",
-        "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
-        "decisionIds": [
-          "D-089"
-        ]
+        "action": "use",
+        "reason": "Use within the role's documented scope and restrictions.",
+        "decisionIds": []
       }
     },
     "slot.ansi-10": {
       "alias": "color.terminal.ansi.10",
       "value": "#a4f0c4",
-      "status": "proposed",
+      "status": "approved",
       "deprecated": false,
       "decisionId": "D-089",
       "eligibility": {
-        "action": "use-and-report",
-        "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
-        "decisionIds": [
-          "D-089"
-        ]
+        "action": "use",
+        "reason": "Use within the role's documented scope and restrictions.",
+        "decisionIds": []
       }
     },
     "slot.ansi-11": {
       "alias": "color.terminal.ansi.11",
       "value": "#fae0a2",
-      "status": "proposed",
+      "status": "approved",
       "deprecated": false,
       "decisionId": "D-089",
       "eligibility": {
-        "action": "use-and-report",
-        "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
-        "decisionIds": [
-          "D-089"
-        ]
+        "action": "use",
+        "reason": "Use within the role's documented scope and restrictions.",
+        "decisionIds": []
       }
     },
     "slot.ansi-12": {
       "alias": "color.terminal.ansi.12",
       "value": "#b3d9ff",
-      "status": "proposed",
+      "status": "approved",
       "deprecated": false,
       "decisionId": "D-089",
       "eligibility": {
-        "action": "use-and-report",
-        "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
-        "decisionIds": [
-          "D-089"
-        ]
+        "action": "use",
+        "reason": "Use within the role's documented scope and restrictions.",
+        "decisionIds": []
       }
     },
     "slot.ansi-13": {
       "alias": "color.terminal.ansi.13",
       "value": "#e8c7ff",
-      "status": "proposed",
+      "status": "approved",
       "deprecated": false,
       "decisionId": "D-089",
       "eligibility": {
-        "action": "use-and-report",
-        "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
-        "decisionIds": [
-          "D-089"
-        ]
+        "action": "use",
+        "reason": "Use within the role's documented scope and restrictions.",
+        "decisionIds": []
       }
     },
     "slot.ansi-14": {
       "alias": "color.terminal.ansi.14",
       "value": "#a8efe8",
-      "status": "proposed",
+      "status": "approved",
       "deprecated": false,
       "decisionId": "D-089",
       "eligibility": {
-        "action": "use-and-report",
-        "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
-        "decisionIds": [
-          "D-089"
-        ]
+        "action": "use",
+        "reason": "Use within the role's documented scope and restrictions.",
+        "decisionIds": []
       }
     },
     "slot.ansi-15": {
       "alias": "color.terminal.ansi.15",
       "value": "#f4eeee",
-      "status": "proposed",
+      "status": "approved",
       "deprecated": false,
       "decisionId": "D-089",
       "eligibility": {
-        "action": "use-and-report",
-        "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
-        "decisionIds": [
-          "D-089"
-        ]
+        "action": "use",
+        "reason": "Use within the role's documented scope and restrictions.",
+        "decisionIds": []
       }
     }
   },
@@ -522,15 +482,13 @@
         "fg": {
           "alias": "color.terminal.fg",
           "value": "#f2d6d8",
-          "status": "proposed",
+          "status": "approved",
           "deprecated": false,
           "decisionId": "D-089",
           "eligibility": {
-            "action": "use-and-report",
-            "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
-            "decisionIds": [
-              "D-089"
-            ]
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
           }
         },
         "bg": {
@@ -567,15 +525,13 @@
         "fg": {
           "alias": "color.terminal.fg",
           "value": "#f2d6d8",
-          "status": "proposed",
+          "status": "approved",
           "deprecated": false,
           "decisionId": "D-089",
           "eligibility": {
-            "action": "use-and-report",
-            "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
-            "decisionIds": [
-              "D-089"
-            ]
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
           }
         },
         "bg": {
@@ -655,15 +611,13 @@
         "bg": {
           "alias": "color.terminal.cursor",
           "value": "#e53935",
-          "status": "proposed",
+          "status": "approved",
           "deprecated": false,
           "decisionId": "D-089",
           "eligibility": {
-            "action": "use-and-report",
-            "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
-            "decisionIds": [
-              "D-089"
-            ]
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
           }
         }
       }
@@ -676,15 +630,13 @@
         "fg": {
           "alias": "color.terminal.fg",
           "value": "#f2d6d8",
-          "status": "proposed",
+          "status": "approved",
           "deprecated": false,
           "decisionId": "D-089",
           "eligibility": {
-            "action": "use-and-report",
-            "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
-            "decisionIds": [
-              "D-089"
-            ]
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
           }
         },
         "bg": {

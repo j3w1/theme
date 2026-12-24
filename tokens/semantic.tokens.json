@@ -1692,7 +1692,7 @@
         "$description": "D-089 terminal text: warm rose (#f2d6d8), the same as ANSI 7 in the default profile.",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-089"
             }
@@ -1704,7 +1704,7 @@
         "$description": "D-089 terminal cursor: brand red.",
         "$extensions": {
           "io.github.j3w1.theme": {
-            "status": "proposed",
+            "status": "approved",
             "approval": {
               "decision": "D-089"
             }
@@ -1770,7 +1770,7 @@
           "$description": "D-089 ANSI 1: red (#ff6e75).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "approval": {
                 "decision": "D-089"
               }
@@ -1791,7 +1791,7 @@
           "$description": "D-089 ANSI 2: mint (#7ee3a8).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "approval": {
                 "decision": "D-089"
               }
@@ -1812,7 +1812,7 @@
           "$description": "D-089 ANSI 3: amber (#f2c672).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "approval": {
                 "decision": "D-089"
               }
@@ -1833,7 +1833,7 @@
           "$description": "D-089 ANSI 4: sky blue (#8ac4ff).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "approval": {
                 "decision": "D-089"
               }
@@ -1854,7 +1854,7 @@
           "$description": "D-089 ANSI 5: lavender (#d9a6ff).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "approval": {
                 "decision": "D-089"
               }
@@ -1875,7 +1875,7 @@
           "$description": "D-089 ANSI 6: aqua (#7de0d6).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "approval": {
                 "decision": "D-089"
               }
@@ -1896,7 +1896,7 @@
           "$description": "D-089 ANSI 7: warm rose, the normal text (#f2d6d8).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "approval": {
                 "decision": "D-089"
               }
@@ -1917,7 +1917,7 @@
           "$description": "D-089 ANSI 8: bright black, a dim rose (#bd7178).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "approval": {
                 "decision": "D-089"
               }
@@ -1938,7 +1938,7 @@
           "$description": "D-089 ANSI 9: bright red (#ff999e).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "approval": {
                 "decision": "D-089"
               }
@@ -1959,7 +1959,7 @@
           "$description": "D-089 ANSI 10: bright mint (#a4f0c4).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "approval": {
                 "decision": "D-089"
               }
@@ -1980,7 +1980,7 @@
           "$description": "D-089 ANSI 11: bright amber (#fae0a2).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "approval": {
                 "decision": "D-089"
               }
@@ -2001,7 +2001,7 @@
           "$description": "D-089 ANSI 12: bright sky (#b3d9ff).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "approval": {
                 "decision": "D-089"
               }
@@ -2022,7 +2022,7 @@
           "$description": "D-089 ANSI 13: bright lavender (#e8c7ff).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "approval": {
                 "decision": "D-089"
               }
@@ -2043,7 +2043,7 @@
           "$description": "D-089 ANSI 14: bright aqua (#a8efe8).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "approval": {
                 "decision": "D-089"
               }
@@ -2055,7 +2055,7 @@
           "$description": "D-089 ANSI 15: bright white (#f4eeee).",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "proposed",
+              "status": "approved",
               "approval": {
                 "decision": "D-089"
               }
