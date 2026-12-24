@@ -273,6 +273,8 @@ createApp(() =>
         items: [
           { label: "Current", value: 31480 },
           { label: "1-30 d", value: 15840 },
+          { label: "31-60 d", value: 6270, color: "gold" },
+          { label: "60+ d", value: 2410, money: "out" },
         ],
         onSelect: record("hbar"),
       }),
