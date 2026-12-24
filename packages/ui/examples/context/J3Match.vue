@@ -11,3 +11,11 @@ const query = ref("scrollbar");
     <p><J3Match text="Scrollbar settings · Café Lima" :query="query" /></p>
   </J3Stack>
 </template>
+
+<style scoped>
+p {
+  max-width: 100%;
+  margin: 0;
+  line-height: 20px;
+}
+</style>

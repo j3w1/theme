@@ -15,6 +15,10 @@ const notes = ref(
 </template>
 
 <style scoped>
+small {
+  line-height: 16px;
+}
+
 .docs-textarea-grow {
   display: grid;
   gap: var(--v5-size-space-4);
