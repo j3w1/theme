@@ -490,6 +490,64 @@ test("#598: J3CashFlow's totals stay inside a card narrower than they are, with 
   }
 });
 
+test("#587: the room J3Ledger, J3Reconcile and J3StatList give their amounts moves nothing and gains no scroll or tab stop", verification({
+  component: "j3money", category: "appearance",
+  states: ["inflow", "outflow"], variants: ["ledger", "reconcile", "stat-list", "wrapped", "rtl", "narrow", "text-200"],
+  note: "Chromium boxes, scroll ranges and Tab order of the three components at four widths, compared with the room switched off.",
+}), async ({ page }) => {
+  const load = async (text, off) => {
+    await page.goto("/tests/browser/harness.html");
+    await page.addStyleTag({ content: `:root { font-size: ${text} !important; }${off ? " .j3-ledger-day-head, .j3-ledger-end, .j3-reconcile-diff, .j3-sl-v { --j3-money-start-room: 0px !important; --j3-money-end-room: 0px !important; }" : ""}` });
+    await page.evaluate(() => import("/tests/browser/money-list-room.ts").then(() => undefined));
+    await expect(page.locator("#money-list-room .room")).toHaveCount(24);
+    await expect(page.locator("#money-list-room .j3-money").first()).toBeVisible();
+  };
+  const read = () => page.locator("#money-list-room .room").evaluateAll(rooms => rooms.map(room => {
+    const at = room.getBoundingClientRect(), round = n => Math.round(n * 10) / 10;
+    // [start, end] of each amount that has the room and no unit code after it; a code always gives 1 px at the end (#549).
+    const edges = [...room.querySelectorAll(".j3-ledger-day-head .j3-money, .j3-ledger-end .j3-money, .j3-reconcile-diff .j3-money, .j3-sl-v .j3-money")]
+      .filter(el => !el.querySelector(".j3-money-code")).map(el => {
+        const val = el.querySelector(".j3-money-val").getBoundingClientRect(), num = el.querySelector(".j3-money-num").getBoundingClientRect();
+        const sides = [round(num.left - val.left), round(val.right - num.right)];
+        return room.dir === "ltr" ? sides : sides.reverse();
+      });
+    return { name: room.dataset.name, edges,
+      scroll: [room, ...room.querySelectorAll("*")].filter(el => /auto|scroll/.test(getComputedStyle(el).overflow)).map(el => el.matches(".j3-money-val")
+        ? el.scrollWidth > el.clientWidth : [el.scrollWidth - el.clientWidth, el.scrollHeight - el.clientHeight]),
+      boxes: [...room.querySelectorAll("*")].filter(el => !el.closest("svg") && !el.matches(".j3-money-val, .j3-money-sr")).map(el => {
+        const { x, y, width, height } = el.getBoundingClientRect();
+        return [x - at.x, y - at.y, width, height].map(round);
+      }) };
+  }));
+  const stops = async () => {
+    const seen = [];
+    for (let i = 0; i < 400; i += 1) {
+      await page.keyboard.press("Tab");
+      const name = await page.evaluate(() => document.activeElement?.closest("#money-list-room")
+        && `${[...document.querySelectorAll("#money-list-room *")].indexOf(document.activeElement)} ${document.activeElement.className}`);
+      if (!name || seen.includes(name)) break;
+      seen.push(name);
+    }
+    return seen;
+  };
+  for (const text of ["100%", "200%"]) {
+    await load(text, false);
+    const on = await read(), onStops = await stops();
+    await load(text, true);
+    const off = await read(), offStops = await stops();
+    for (const [name, room] of [["ledger", [1, 1]], ["reconcile", [1, 0]], ["statlist", [1, 1]]]) {
+      const wide = item => item.name.startsWith(`${name} `) && item.name.endsWith("700px");
+      const seen = on.filter(wide).flatMap(item => item.edges), without = off.filter(wide).flatMap(item => item.edges);
+      expect(seen.length, `${name} amounts measured`).toBeGreaterThan(1);
+      expect(seen, name).toEqual(seen.map(() => room));
+      expect(without, name).toEqual(without.map(() => [0, 0]));
+    }
+    expect(on.map(({ edges, ...rest }) => rest)).toEqual(off.map(({ edges, ...rest }) => rest));
+    expect(offStops.length, "tab stops reached").toBeGreaterThan(8);
+    expect(onStops).toEqual(offStops);
+  }
+});
+
 test("server-rendered J3Money and J3CurrencyCoin hydrate in Chromium with zero mismatch warnings", verification({
   component: "j3money", category: "rendering",
   states: ["inflow", "hero", "pair"], variants: ["ssr", "hydration"],

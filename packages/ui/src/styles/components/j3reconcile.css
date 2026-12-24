@@ -116,6 +116,9 @@
     background-color: color-mix(in srgb, var(--color-v5-accent) 55%, var(--color-v5-canvas));
   }
   .j3-reconcile .j3-reconcile-diff {
+    /* The gap after "Diff" leaves space before the amount, so its first digit is not cut (issue 587, Analyst A223). A narrow stacked
+       card may have none after it, so the end edge keeps its cut. */
+    --j3-money-start-room: 1px;
     font-size: var(--v5-type-font-caption);
     line-height: calc(1.230769rem * 0.8125);
     color: var(--color-v5-subtle);

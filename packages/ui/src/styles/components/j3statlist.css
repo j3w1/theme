@@ -98,6 +98,9 @@
     color: var(--color-v5-subtle);
   }
   .j3-stat-list .j3-sl-v {
+    /* The gap after the label and the card's padding leave space on both sides, so neither edge digit is cut (issue 587, Analyst A223). */
+    --j3-money-start-room: 1px;
+    --j3-money-end-room: 1px;
     margin: 0;
     min-width: 0;
     max-width: 100%;
