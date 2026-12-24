@@ -909,6 +909,39 @@ test(
 );
 
 test(
+  "J3SkipLink's page shows the real link on Tab, Enter moves to Usage, and the picture takes no focus",
+  scope(["default", "focus-visible"], "The main example at 1280 px and at 412 px: a held picture and a working link in one box."),
+  async ({ page }) => {
+    for (const width of [1280, 412]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`${origin}components/j3skiplink/`, { waitUntil: "networkidle" });
+      const real = page.locator("#example .docs-example-live a.j3-skip-link");
+      const picture = page.locator("#example .docs-stage a.j3-skip-link");
+      await expect(picture).toBeVisible();
+      expect(await picture.evaluate((el) => { el.focus(); return el === document.activeElement; })).toBe(false);
+      await expect(real).toHaveCSS("clip-path", "inset(50%)");
+
+      // Start from the last control before the link, as a keyboard user does.
+      await real.evaluate((link) => {
+        const stops = [...document.querySelectorAll("a[href], button")]
+          .filter((el) => el.tabIndex >= 0 && !el.disabled && !el.closest("[inert]") && el.checkVisibility({ visibilityProperty: true }));
+        stops[stops.indexOf(link) - 1].focus();
+      });
+      await page.keyboard.press("Tab");
+      await expect(real).toBeFocused();
+      await expect(real).toHaveCSS("clip-path", "none");
+      const box = (locator) => locator.boundingBox();
+      const [link, held, text] = await Promise.all([box(real), box(picture), box(page.locator("#example .docs-example-live p"))]);
+      expect(link.x, `${width}: beside the picture`).toBeGreaterThan(held.x + held.width);
+      expect(link.y + link.height, `${width}: over the sentence`).toBeLessThanOrEqual(text.y);
+
+      await page.keyboard.press("Enter");
+      await expect(page.locator("#usage")).toBeFocused();
+    }
+  },
+);
+
+test(
   "a still picture beside the main example is drawn in place and is not in Show code",
   scope(["default"], "J3Popover's page at 1280 px: the picture takes no input, the live example beside it still opens, and the code holds only the live example."),
   async ({ page }) => {
