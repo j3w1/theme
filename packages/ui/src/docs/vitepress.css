@@ -276,6 +276,20 @@ body {
   max-width: none;
 }
 
+/* A Markdown page sits two wrappers deep, where J3Prose's spacing between its children doesn't reach: 12 px between
+   the parts and 14 px around code, as in J3Prose. A component placed in the page keeps its own margins. */
+.docs-markdown > div > * + :is(:not([data-j3-cmp], button), .docs-note) {
+  margin-block-start: var(--v5-size-space-12);
+}
+
+.docs-markdown > div > .docs-code {
+  margin-block: 14px;
+}
+
+.docs-markdown > div > :first-child {
+  margin-block-start: 0;
+}
+
 /* Page header region. */
 /* The container name lets J3PageActions fold its extra actions into a menu when the column is narrow. */
 .docs-page-head {
