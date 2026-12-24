@@ -475,12 +475,15 @@ export function buildDocPageModel(route, { pageText, portEntries = [], galleryEn
       for (const { id, title } of getDocPageText(pageText, "principles").sections) {
         links.push({ id, label: title, href: `${withSiteBase(siteBase, "/principles/")}#${id}` });
       }
-    } else if (route.id === "app-themes" && entry.id === "supported-apps") {
+    } else if (route.id === "app-themes" && entry.id === "all-apps") {
       for (const portRoute of portEntries) {
         links.push({ id: portRoute.id, label: portRoute.title, href: portRoute.fullPath });
       }
     } else if (route.id === "components" && entry.id === "live-specimens") {
       links.push(...galleryEntries.map(galleryLink));
+    }
+    if (route.kind === "app-theme" && entry.id === "install") {
+      links.push({ id: "guide", label: `Full ${route.title} guide`, href: `https://github.com/j3w1/theme/blob/${DOCS_SOURCE_BRANCH}/ports/${route.port}/README.md` });
     }
     return {
       id: entry.id,

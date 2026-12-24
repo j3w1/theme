@@ -5,8 +5,8 @@ import ArrowLinks from "./ArrowLinks.vue";
 import DocTable from "./DocTable.vue";
 import MarkedText from "./MarkedText.vue";
 
-/* A page's own component fills these slots: `body-<section id>` draws a section's text, lists and tables its own
-   way, `section-<section id>` adds live content under them, and `intro` stands above the first heading. */
+/* A page's own component fills these slots: `body-<section id>` draws a section's text, lists, tables and links its
+   own way, `section-<section id>` adds live content under them, and `intro` stands above the first heading. */
 withDefaults(defineProps<{
   model: DocPageModel;
   /** Draw the related pages as a titled section, as a plain row of links, or not at all. */
@@ -33,17 +33,17 @@ withDefaults(defineProps<{
           <li v-for="(bullet, idx) in section.bullets" :key="idx"><MarkedText :text="bullet" /></li>
         </ul>
         <DocTable v-for="table in section.tables" :key="table.label" v-bind="table" :reading="reading" />
+        <div v-if="section.links.some((link) => link.icon)" class="docs-icon-links">
+          <a v-for="link in section.links" :key="link.id" :href="link.href">
+            <J3Icon v-if="link.icon" :name="link.icon" />{{ link.label }}<J3Icon name="arrow" />
+          </a>
+        </div>
+        <ul v-else-if="section.links.length">
+          <li v-for="link in section.links" :key="link.id">
+            <a :href="link.href">{{ link.label }}</a>
+          </li>
+        </ul>
       </slot>
-      <div v-if="section.links.some((link) => link.icon)" class="docs-icon-links">
-        <a v-for="link in section.links" :key="link.id" :href="link.href">
-          <J3Icon v-if="link.icon" :name="link.icon" />{{ link.label }}<J3Icon name="arrow" />
-        </a>
-      </div>
-      <ul v-else-if="section.links.length">
-        <li v-for="link in section.links" :key="link.id">
-          <a :href="link.href">{{ link.label }}</a>
-        </li>
-      </ul>
       <slot :name="`section-${section.id}`" :section="section" />
     </section>
 
@@ -63,7 +63,7 @@ withDefaults(defineProps<{
 
 <style scoped>
 /* A page's own component draws part of these sections, so the rules reach its content too. */
-.docs-section > :deep(ul) {
+.docs-section > :deep(:is(ul, ol)) {
   padding-inline-start: 3ch;
 }
 

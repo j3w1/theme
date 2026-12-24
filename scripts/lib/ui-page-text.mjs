@@ -401,7 +401,7 @@ export function renderRouteMarkdown(route, { pageText, portEntries = [], gallery
         lines.push(`- [${title}](/principles/#${id})`);
       }
       lines.push("");
-    } else if (route.id === "app-themes" && entry.id === "supported-apps") {
+    } else if (route.id === "app-themes" && entry.id === "all-apps") {
       for (const portRoute of portEntries) {
         lines.push(`- [${portRoute.title}](${portRoute.path})`);
       }

@@ -128,9 +128,9 @@ const DOC_PAGES = Object.freeze([
   { id: "editor-diff", kind: "doc", path: "/editor-diff/", group: "Patterns", subgroup: "Editor and terminal", tab: "Docs", sections: [section("diff-markers", "Diff markers")] },
   { id: "editor-terminal", kind: "doc", path: "/editor-terminal/", group: "Patterns", subgroup: "Editor and terminal", tab: "Docs", sections: [section("terminal-output", "Terminal output")] },
   { id: "editor-exports", kind: "doc", path: "/editor-exports/", group: "Patterns", subgroup: "Editor and terminal", tab: "Docs", sections: [section("role-mapping", "Role mapping")] },
-  { id: "app-themes", kind: "app-themes-index", path: "/app-themes/", group: "App themes", subgroup: null, tab: "App themes", sections: [section("overview", "Overview"), section("supported-apps", "Supported apps")] },
+  { id: "app-themes", kind: "app-themes-index", path: "/app-themes/", group: "App themes", subgroup: null, tab: "App themes", sections: [section("all-apps", "Nine apps, one palette"), section("install-any", "Use an app theme")] },
   { id: "changelog", kind: "doc", path: "/changelog/", group: "Resources", subgroup: null, tab: "Docs", sections: [section("releases", "5.0.0 · Vue components")] },
-  { id: "playground", kind: "doc", path: "/playground/", group: "Playground", subgroup: null, tab: "Playground", sections: [section("interactive-playground", "Interactive playground")] },
+  { id: "playground", kind: "doc", path: "/playground/", group: "Playground", subgroup: null, tab: "Playground", sections: [section("component", "Component"), section("props", "Props")] },
 ]);
 
 const PORT_ORDER = Object.freeze([
@@ -146,9 +146,10 @@ const PORT_ORDER = Object.freeze([
 ]);
 
 const PORT_SECTIONS = Object.freeze([
-  section("overview", "Overview"),
   section("install", "Install"),
-  section("verification", "Verification"),
+  section("preview", "Preview"),
+  section("what-it-themes", "What it themes"),
+  section("update", "Update"),
 ]);
 
 function normalizeRoutePath(routePath) {

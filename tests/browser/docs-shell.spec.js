@@ -842,3 +842,29 @@ test(
     await arrived(page, `${origin}gallery-messages/`, "Chat and composer");
   },
 );
+
+test(
+  "the Playground opens the component in the address, changes its props and writes them into the code",
+  scope(["playground"], "A changed prop reaches the live example and the code, Reset clears both, and another component starts clean."),
+  async ({ page }) => {
+    await page.goto(`${origin}playground/?c=j3badge`);
+    const view = page.locator(".docs-play-view");
+    const code = page.locator(".docs-play pre");
+    const first = view.locator(".j3-badge").first();
+    await expect(first).toContainText("ok");
+    const label = page.locator(".docs-play-controls").getByLabel("label", { exact: true });
+    await label.fill("ready to ship");
+    await expect(first).toContainText("ready to ship");
+    await expect(code).toContainText('label="ready to ship"');
+    await page.locator(".docs-play").getByRole("button", { name: "Reset" }).click();
+    await expect(first).not.toContainText("ready to ship");
+    await expect(code).not.toContainText("ready to ship");
+
+    await label.fill("ready to ship");
+    await page.locator(".docs-play-pick").getByRole("button", { name: /Component/ }).click();
+    await page.getByRole("option", { name: "J3Terminal", exact: true }).click();
+    await expect(page).toHaveURL(/\?c=j3terminal$/);
+    await expect(page.locator(".docs-play-status")).toHaveText("No props changed");
+    await expect(view.locator(".j3-terminal")).toBeVisible();
+  },
+);
