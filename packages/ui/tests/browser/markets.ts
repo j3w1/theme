@@ -5,17 +5,22 @@ import UI, {
   J3FxRate,
   J3Provider,
   J3TimeRange,
+  J3Watchlist,
   type J3AssetRowSelectPayload,
   type J3FxConvertPayload,
+  type J3WatchlistTab,
 } from "../../src/index";
 
 const events = {
   rateRetries: 0,
   converterRetries: 0,
+  watchlistRetries: 0,
   converts: [] as J3FxConvertPayload[],
   timeRanges: [] as Array<string | number>,
   customCount: 0,
   assetSelections: [] as J3AssetRowSelectPayload[],
+  watchlistSelections: [] as J3AssetRowSelectPayload[],
+  watchlistTabs: [] as J3WatchlistTab[],
 };
 
 (window as unknown as { marketsEvents?: typeof events }).marketsEvents = events;
@@ -26,6 +31,66 @@ const customRange = ref<string | number>("1D");
 const convAmount = ref(10000);
 const convFrom = ref("USD");
 const convTo = ref("CNY");
+const watchlistTab = ref<J3WatchlistTab>("Watchlist");
+
+const watchlistSummary = [
+  { label: "USD / CNY", value: "7.2485", changePct: 0.42 },
+  { label: "USD / PEN", value: "3.7420", changePct: -0.18 },
+  { label: "EUR / USD", value: "1.0842", changePct: 0.15 },
+];
+
+const watchlistItems = [
+  {
+    code: "USD",
+    name: "US Dollar Reserve",
+    subtitle: "Alderstone Operating · USD",
+    amount: 84240.5,
+    currency: "USD",
+    changePct: 1.84,
+    sparkline: [81200, 82100, 81950, 83100, 83800, 84240.5],
+    watched: true,
+  },
+  {
+    code: "CNY",
+    name: "Renminbi Settlement",
+    subtitle: "Supplier Clearing · CNY",
+    amount: 305840,
+    currency: "CNY",
+    changePct: 0.62,
+    sparkline: [301000, 302400, 303100, 302900, 304600, 305840],
+    watched: true,
+  },
+  {
+    code: "PEN",
+    name: "Sol Working Account",
+    subtitle: "Retail Treasury · PEN",
+    amount: 41280,
+    currency: "PEN",
+    changePct: -0.45,
+    sparkline: [41900, 41820, 41650, 41700, 41420, 41280],
+    watched: true,
+  },
+  {
+    code: "EUR",
+    name: "Euro Escrows",
+    subtitle: "Freight Buffer · EUR",
+    amount: 14600,
+    currency: "EUR",
+    changePct: -0.92,
+    sparkline: [14920, 14850, 14790, 14720, 14680, 14600],
+    watched: false,
+  },
+  {
+    code: "GBP",
+    name: "Sterling Hold",
+    subtitle: "Sample Accounts · GBP",
+    amount: 8940,
+    currency: "GBP",
+    changePct: 0.28,
+    sparkline: [8890, 8900, 8915, 8910, 8925, 8940],
+    watched: false,
+  },
+];
 
 (window as unknown as { bumpFxRate?: (next: number) => void }).bumpFxRate = (next: number) => {
   liveRate.value = next;
@@ -221,6 +286,41 @@ createApp(() =>
     ]),
     h("div", { style: "width: 380px; max-width: 100%;" }, [
       h(J3AssetRow, { id: "ar-loading", loading: true }),
+    ]),
+    h("div", { style: "width: 640px; max-width: 100%;" }, [
+      h(J3Watchlist, {
+        id: "wl-live",
+        tab: watchlistTab.value,
+        summary: watchlistSummary,
+        items: watchlistItems,
+        asOf: "14:02",
+        source: "Delayed 10 min",
+        "onUpdate:tab": (next: J3WatchlistTab) => {
+          watchlistTab.value = next;
+          events.watchlistTabs.push(next);
+        },
+        onSelect: (p: J3AssetRowSelectPayload) => { events.watchlistSelections.push(p); },
+      }),
+    ]),
+    h("div", { style: "width: 640px; max-width: 100%;" }, [
+      h(J3Watchlist, {
+        id: "wl-stale",
+        "aria-label": "Stale market watchlist",
+        summary: watchlistSummary,
+        items: watchlistItems,
+        asOf: "13:05",
+        stale: true,
+      }),
+    ]),
+    h("div", { style: "width: 640px; max-width: 100%;" }, [
+      h(J3Watchlist, { id: "wl-loading", loading: true }),
+    ]),
+    h("div", { style: "width: 640px; max-width: 100%;" }, [
+      h(J3Watchlist, {
+        id: "wl-error",
+        error: "Market quotes failed to load.",
+        onRetry: () => { events.watchlistRetries += 1; },
+      }),
     ]),
   ]),
 ).use(UI).mount(host);
