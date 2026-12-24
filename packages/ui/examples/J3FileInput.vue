@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Cluster, J3FileInput, J3Stack, J3Switch, type J3FileInputFile } from "@j3w1/ui";
+import { J3Cluster, J3FileInput, J3Stack, J3Switch, J3Text, type J3FileInputFile } from "@j3w1/ui";
 
 const dragging = ref(false);
 // Files a server already knows can prefill the list by name and size; only picked files are submitted.
@@ -19,7 +19,7 @@ const single = ref<J3FileInputFile[]>([]);
       <J3Switch v-model="dragging" label="Drag preview" />
     </J3Cluster>
     <J3FileInput v-model="uploads" :dragging="dragging" accept=".png,.svg,.json,.tgz" :max-bytes="10485760" :max-files="5" multiple style="max-width: none" />
-    <h4 style="margin: 0">Single file</h4>
+    <J3Text kind="h4">Single file</J3Text>
     <J3FileInput v-model="single" accept=".png,.svg" :max-bytes="10485760" style="max-width: none" />
   </J3Stack>
 </template>
