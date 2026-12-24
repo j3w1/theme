@@ -55,6 +55,10 @@ describe.each<{ name: string; component: Component; model: string; currency: str
     [undefined, "1.234,56", "1,234.56"],
     [undefined, "1.234", "1,234.56"],
     [undefined, "1 234,56", "1,234.56"],
+    // A fraction with three decimals, never 125.
+    [undefined, "0,125", "1,234.56"],
+    ["de-DE", "0.125", "1.234,56"],
+    ["de-DE", "0,125", "1.234,56"],
     // Two readings: 1.234 with a comma decimal, or one thousand in the kit's format.
     ["de-DE", "1,234", "1.234,56"],
     ["de-DE", "1.23.456", "1.234,56"],

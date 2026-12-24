@@ -52,7 +52,8 @@ function separator(char: string): string {
 
 /** Plain digits with a point; null when the text fits the format but has too many decimals; undefined when it does not fit. */
 function readIn(text: string, { group, decimal }: PasteFormat): string | null | undefined {
-  const grouped = group ? `|\\d{1,3}(?:${separator(group)}\\d{3})+` : "";
+  // A group never follows a leading zero: 0.125 is a fraction, not 125.
+  const grouped = group ? `|[1-9]\\d{0,2}(?:${separator(group)}\\d{3})+` : "";
   const match = new RegExp(`^(\\d+${grouped})(?:${separator(decimal)}(\\d+))?$`).exec(text);
   if (!match) return undefined;
   const [, whole, fraction] = match;
