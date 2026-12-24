@@ -141,11 +141,15 @@ Written for 5.0.0; later releases change the number. Every step needs the one be
    waits for an open issue.
 2. **Merge `v5` into `main`** with a pull request and a merge commit, not a squash, so `main` holds the reviewed commits.
    Wait for the green CI of that merge commit on `main`.
-3. **Tag that commit.** Only the tag publishes:
+3. **Check the ledger, then tag that commit.** The `release` job refuses a short `exports/digests.json`, and by then the
+   tag cannot move. If anything that changes an export was merged after the release PR, first merge one more pull request
+   with a fresh `node scripts/generate.mjs --release`. Only the tag publishes:
 
    ```sh
    git fetch origin main
-   git log -1 --format='%H %s' origin/main   # must be the merge commit of step 2
+   git switch --detach origin/main
+   git log -1 --format='%H %s'               # must be the merge commit of step 2
+   node scripts/generate.mjs --check --release --only=digests   # must pass
    git tag v5.0.0 <that commit>
    git push origin v5.0.0
    ```
@@ -157,12 +161,13 @@ Written for 5.0.0; later releases change the number. Every step needs the one be
 5. **Look at the result:** `gh release view v5.0.0` lists the `.tgz`, `release.json` and `site-5.0.0.tar.gz`. Open
    <https://j3w1.github.io/theme/>, <https://j3w1.github.io/theme/v/5.0.0/>, <https://j3w1.github.io/theme/versions.json>,
    <https://j3w1.github.io/theme/llms.txt> and one old address. If the site is broken, see "Rolling back".
-6. **Record the release in a pull request:** set `release` in `theme.json` to the tag and its commit, change the same two
+6. **Record the release in a pull request into `main`** (and into `v5` while that branch is in use): set `release` in `theme.json` to the tag and its commit, change the same two
    values in `tests/obsidian-port.test.js`, and run `pnpm run generate`. The install commands in the app theme guides then
    point to 5.0.0.
 7. **Set the About texts** of the next section.
 8. **npm, when j3w1 has added the token:** set `NPM_PUBLISH` to `enabled` and run
-   `gh workflow run ci.yml --ref v5.0.0 -f npm=true`. Then delete the token.
+   `gh workflow run ci.yml --ref v5.0.0 -f npm=true`. Wait until its `npm` job is green, then
+   delete the token.
 
 ## Staged GitHub repository About (A13, applied at 5.0.0 release only)
 
@@ -179,7 +184,7 @@ site takes the root, and npm's `latest` moves to it. While that is made:
 
 - **The site, when an earlier release has a site file:** hide the bad release with
   `gh release edit v<bad> --draft`, then run the `deploy` job of the earlier tag again:
-  `gh run list --workflow ci.yml --branch v<earlier> --limit 1` shows its run,
+  `gh run list --workflow ci.yml --branch v<earlier> --event push --limit 1` shows its run,
   `gh run view <run> --json jobs -q '.jobs[]|select(.name=="deploy").databaseId'`
   the id of the job, and `gh run rerun --job <id>` starts it.
   `deploy` leaves drafts out, so the earlier release is at the root again. The bad
