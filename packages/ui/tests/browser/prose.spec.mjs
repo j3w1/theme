@@ -311,20 +311,21 @@ test("J3Prose spaces a slotted J3Code by 14 px and a slotted J3Callout by 12 px,
   const root = await fixture(page);
   const gaps = root.locator("#gaps");
   const layout = await gaps.evaluate((el) => {
-    const outer = el.getBoundingClientRect();
     const rects = [...el.children].map(child => child.getBoundingClientRect());
     return {
       kinds: [...el.children].map(child => child.dataset.j3Cmp ?? child.localName),
       between: rects.slice(1).map((rect, i) => Math.round((rect.top - rects[i].bottom) * 100) / 100),
-      above: rects[0].top - outer.top,
-      below: outer.bottom - rects.at(-1).bottom,
     };
   });
   expect(layout.kinds).toHaveLength(8);
   // code-p, p-code, code-p, p-callout, callout-code, code-callout, callout-code
   expect(layout.between).toEqual([14, 14, 14, 12, 14, 14, 14]);
-  expect(layout.above).toBeCloseTo(0, 2);
-  expect(layout.below).toBeCloseTo(0, 2);
+  // Outer margins collapse through the prose, so its own box cannot show them: read the margins themselves.
+  const blocks = gaps.locator(":scope > .j3-code");
+  await expect(blocks.first()).toHaveCSS("margin-top", "0px");
+  await expect(blocks.first()).toHaveCSS("margin-bottom", "14px");
+  await expect(blocks.last()).toHaveCSS("margin-top", "14px");
+  await expect(blocks.last()).toHaveCSS("margin-bottom", "0px");
   const callout = gaps.locator(":scope > .j3-callout").first();
   for (const [property, value] of [["padding-top", "8px"], ["padding-left", "12px"], ["row-gap", "4px"], ["margin-bottom", "0px"]]) {
     await expect(callout, property).toHaveCSS(property, value);
