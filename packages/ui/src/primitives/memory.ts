@@ -255,12 +255,13 @@ function useEntry<T>(name: string | (() => string), parse: (value: unknown) => T
   const left = (event: Event) => {
     const { from, navigationType } = event as Event & { from?: { key: string }; navigationType?: string };
     const key = keyOf();
-    if (!from || from.key === navKey()) return;
+    const now = navKey();
+    // An app that pushes from its own listener makes these events arrive inner first: go by the entry shown, not by from.
+    if (!from || from.key === now || on === now) return;
     // A write that still waits for the page left is older than what the caller shows now.
     if (pending.size && entryId() !== pendingEntry) flush();
-    const mine = seen?.entry === from.key;
-    if (key && on === from.key) keep(window, fieldOf(key, from.key), mine);
-    on = navigationType === "traverse" ? undefined : navKey();
+    if (key && on) keep(window, fieldOf(key, on), seen?.entry === on);
+    on = navigationType === "traverse" ? undefined : now;
     options.moved?.(navigationType === "push");
   };
   // On an entry whose last place never reached its record: write it now, so a reload finds it too.

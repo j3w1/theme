@@ -198,6 +198,23 @@ for (const [component, selector] of Object.entries(PANES)) {
     }
   });
 
+  test(`${component}: a page left by a push that the app redirects keeps its last place`, about(["restore", "push", "traversal"], "the app's own currententrychange listener, added before the pane mounts, pushes another page from inside the push; the pane was scrolled in the same task"), async ({ page }) => {
+    await page.addInitScript(() => window.navigation.addEventListener("currententrychange", () => {
+      if (location.hash === "#guarded") history.pushState({}, "", "#login");
+    }));
+    const it = await open(page);
+    await it.scroll(300);
+    await it.pane.evaluate((el) => {
+      el.scrollTop = 420;
+      history.pushState({}, "", "#guarded");
+    });
+    expect(new URL(page.url()).hash).toBe("#login");
+    // Two pages back at once: #guarded would redirect again.
+    await it.go(-2, "");
+    expect(await it.top()).toBe(420);
+    await expect.poll(it.saved).toBe(420);
+  });
+
   test(`${component}: a place that waited as the reader left is written when they return`, about(["restore", "rate-limit", "traversal", "reload"], "the write budget spent, a first place on a new page, Back, the pane closed, Forward, the pane opened, a reload"), async ({ page }) => {
     const it = await open(page);
     // One scroll a frame spends the budget, and a clock that stands still never refills it: the place on the next page has to wait.
