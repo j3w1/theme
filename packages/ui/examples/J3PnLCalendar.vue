@@ -16,6 +16,20 @@ const days: readonly J3PnLDay[] = [
   { day: 12, amount: -260 },
   { day: 13, amount: 0 },
   { day: 14, amount: 2480 },
+  { day: 15, amount: 510 },
+  { day: 16, amount: -690 },
+  { day: 17, amount: 1190 },
+  { day: 18, amount: 830 },
+  { day: 19, amount: 0 },
+  { day: 20, amount: 0 },
+  { day: 21, amount: 1640 },
+  { day: 22, amount: -410 },
+  { day: 23, amount: 980 },
+  { day: 24, amount: 1520 },
+  { day: 25, amount: 0 },
+  { day: 26, amount: 420 },
+  { day: 27, amount: -890 },
+  { day: 28, amount: 2110 },
 ];
 </script>
 
