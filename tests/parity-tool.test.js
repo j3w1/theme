@@ -343,6 +343,43 @@ test("A264: a two-form pin may hold two counts, and each v1.38 checksum takes on
   assert.throws(() => validate({ v138Sha256: a }), /changed list needs a v138Sha256 list/);
 });
 
+test("A386: a permanent pin may name two exact kit forms, each with only its own count (#803)", async () => {
+  const [a, b, c, v138] = ["a", "b", "c", "f"].map(digit => digit.repeat(64));
+  const pin = extra => ({ v138Size: "168x128", kitSize: "80x62", v138Sha256: v138, kitSha256: [a, b], changed: [120, 130], ...extra });
+  const entry = (pixels, extra) => [{
+    id: "a386-two-kit-forms", ruling: "A386", cause: "The kit's picture has two forms.", removalTrigger: "permanent", state: "rest", pixels, ...extra,
+  }];
+  const passes = (kitSha256, changed, v138Sha256 = v138) => {
+    const taken = shot("rest", changed, { sha: kitSha256 });
+    taken.pixels.v138Sha256 = v138Sha256;
+    return judge([taken], entry({ "w1440-dpr1-s1": pin() }), ["rest"]).pass;
+  };
+  assert.equal(passes(a, 120), true);
+  assert.equal(passes(b, 130), true);
+  assert.equal(passes(a, 130), false, "the other form's count");
+  assert.equal(passes(b, 120), false, "the other form's count");
+  assert.equal(passes(a, 125), false, "a third count");
+  for (const changed of [120, 130]) assert.equal(passes(c, changed), false, "a third kit picture");
+  assert.equal(passes(a, 120, c), false, "another v1.38 picture");
+
+  const thumbnail = await loadComponent("j3thumbnail");
+  const validate = (value, extra) => validateComponent({ ...structuredClone(thumbnail), allow: entry({ "w1440-dpr1-s1": value }, extra) }, "j3thumbnail");
+  validate(pin());
+  for (const kitSha256 of [[], [a], [a, a], [a, b, c]]) {
+    assert.throws(() => validate(pin({ kitSha256 })), /exactly two different checksums/, JSON.stringify(kitSha256));
+  }
+  assert.throws(() => validate(pin({ kitSha256: [a, "abc"] })), /kitSha256 must be 64 hex digits/);
+  for (const changed of [null, 120, [120], [120, 120], [120, 125, 130]]) {
+    assert.throws(() => validate(pin({ changed })), /exactly two different counts/, JSON.stringify(changed));
+  }
+  assert.throws(() => validate(pin({ changed: [120, 0] })), /positive whole number/);
+  const alone = /needs one v138Sha256, no orZero and no byRunnerClass/;
+  assert.throws(() => validate(pin({ v138Sha256: [v138, c] })), alone);
+  assert.throws(() => validate(pin({ orZero: true, maxChannelDelta: 1 })), alone);
+  assert.throws(() => validate({ byRunnerClass: { aws: pin() } }), alone);
+  assert.throws(() => validate(pin(), { removalTrigger: 803 }), /a kitSha256 list needs removalTrigger "permanent"/);
+});
+
 test("a description whose allowance does not pin exact values is refused (#193 a2.2)", async () => {
   const thumbnail = await loadComponent("j3thumbnail");
   const refused = allow => {
@@ -1275,6 +1312,26 @@ test("viewportHeight gives only the named state, scale and pointer captures a ta
   ]) {
     const spec = field();
     spec.states.help.viewportHeight = bad;
+    assert.throws(() => validateComponent(spec, "j3field"), message, JSON.stringify(bad));
+  }
+});
+
+test("viewportHeight per width leaves every other width alone (#782)", () => {
+  const { viewportOf } = parityLib;
+  const tall = { viewportHeight: { 2: { 412: 1000 } } };
+  for (const p of profiles({ widths: [1440, 1280, 1024, 412], dprs: DPRS, scales: parityLib.TEXT_SCALES, touch: true })) {
+    const height = !p.touch && p.scale === 2 && p.width === 412 ? 1000 : undefined;
+    assert.deepEqual(viewportOf(p, tall), { width: p.width, height: height ?? (p.touch ? 915 : 900) }, profileName(p));
+    assert.equal(parityLib.planCapture({ states: { tall } }, "tall", p).viewportHeight, height, profileName(p));
+  }
+  const spec = field();
+  spec.states.help.viewportHeight = { 1.15: 1000, 2: { 412: 1000, 1024: 1400 } };
+  validateComponent(spec, "j3field");
+  for (const [bad, message] of [
+    [{}, /non-empty \{ \[viewport width\]/], [{ wide: 1000 }, /non-empty \{ \[viewport width\]/], [{ 412: 900 }, /whole number above 900/],
+    [{ 412: 4001 }, /at most 4000/], [{ 412: { 1: 1000 } }, /whole number above 900/],
+  ]) {
+    spec.states.help.viewportHeight = { 2: bad };
     assert.throws(() => validateComponent(spec, "j3field"), message, JSON.stringify(bad));
   }
 });
@@ -2975,6 +3032,18 @@ test("A126: runner-class accepted-SHA sets, passAtZero swap, third-value rejecti
   }];
   assert.throws(() => validateComponent(tempNoV138, "j3field", { strictAllowances: false }), Refusal);
   assert.throws(() => validateComponent(tempNoV138, "j3field", { strictAllowances: true }), Refusal);
+});
+
+test("v138Hash names a v1.38 page, or the component is refused (#683)", () => {
+  const withHash = v138Hash => {
+    const spec = field();
+    spec.states = { help: { ...spec.states.help, v138Hash } };
+    return spec;
+  };
+  assert.doesNotThrow(() => validateComponent(withHash("gallery-shell"), "j3field"));
+  for (const bad of [null, undefined, 3, "", "#gallery-shell", "Gallery", "a/b", " a"]) {
+    assert.throws(() => validateComponent(withHash(bad), "j3field"), /v138Hash must name a v1\.38 page/, String(bad));
+  }
 });
 
 test("A133: v138Open validation and kind='not-comparable' exemption, summary, and strict guards (#451)", () => {

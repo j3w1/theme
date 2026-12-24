@@ -10,6 +10,7 @@ const A113_LINE_HEIGHT = "Analyst A113 (A50.1 / A53 / A82): v1.38 wraps #example
 const A113_LINE_HEIGHT_CAUSE = "A113/A50.1: v1.38 .j3-prose leaks 1.6 line-height into .j3-data-table (docs page context, not component).";
 const A116_STICKY_RULING = "Analyst A116 #3 (A115 sticky class, permanent; re-check on #451): w412 s2 sticky th:first-child ('Order') snaps 1 CSS px differently due to v1.38 div.viewport wholePixel() dy -0.203125; Items, State and all body rows match at 0 px.";
 const A116_STICKY_CAUSE = "A116: sticky th:first-child snaps 1 CSS px differently because v1.38's docs viewport sits at dy -0.203125 (A15).";
+const A366_STICKY_RULING = "Analyst A117 #3 / A366 (A116 #3, permanent): at w412 DPR 1.25 s2 only the sticky Order header snap differs (709 px); the 21 px at the toolbar switch are gone.";
 
 const v138 = "#examples .table-refresh > .j3-data-table";
 const kit = "#parity-data-table";
@@ -88,6 +89,16 @@ export default {
         "w412-dpr1-s2": { v138Size: "366x245", kitSize: "366x245", v138Sha256: "f796f4f94e22c4615035c38f52fb7dcef9817328a6cf6bc85f5b5bcf7c64f788", kitSha256: "5afc2d0a95602612886b148d15439523c1ca7b51f933d49a5bc99899f1de5482", changed: 414 }, // maxChannelDelta: 255
         "w412-dpr1.5-s2": { v138Size: "549x368", kitSize: "549x368", v138Sha256: "2cb5569a9d21f07021564d3d2d2aa4b7b1909efc6c24b4e5906f2c48470d1d2e", kitSha256: "8bac60664df4d6b7ad367bc0ff7e9c69af4008867c4d65a4a0a1aec204c5220c", changed: 664 }, // maxChannelDelta: 255
         "w412-dpr2-s2": { v138Size: "732x490", kitSize: "732x490", v138Sha256: "49c0927fed11ef2ea2f74536033a215a6a81537c62416ec1ed1156dc3e68c586", kitSha256: "296c1c5438c4f9cdf2ced1a9ff5ef273c3166c7f05c07896773119276ff43b78", changed: 1240 }, // maxChannelDelta: 255
+      },
+    },
+    {
+      id: "a117-a366-sticky-order-dpr1-25",
+      ruling: A366_STICKY_RULING,
+      cause: A116_STICKY_CAUSE,
+      removalTrigger: PERMANENT,
+      state: "rest",
+      pixels: {
+        "w412-dpr1.25-s2": { v138Size: "458x306", kitSize: "458x306", v138Sha256: "c846c69924c49dad963da05bf05b9866f3f06bc3112074658cbb449c7335e471", kitSha256: "532445fcf15c106d75b68a708488dafcb7f1e22cb53b6e502f7eea7e8c561769", changed: 709 }, // maxChannelDelta: 255
       },
     },
   ],

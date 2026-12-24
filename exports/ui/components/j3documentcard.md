@@ -12,6 +12,7 @@ Represent one financial or trade document with a redaction-safe thumbnail, type 
 <script setup lang="ts">
 import { ref } from "vue";
 import { J3DocumentCard } from "@j3w1/ui";
+import thumb from "./assets/document-pdf.svg";
 
 const selected = ref(false);
 </script>
@@ -28,6 +29,7 @@ const selected = ref(false);
     currency="USD"
     status="ok"
     status-label="Matched · R12"
+    :thumb="thumb"
     redacted
     :selected="selected"
     @select="selected = !selected"

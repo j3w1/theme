@@ -17,6 +17,7 @@ const specimens = () => [
   h(J3SidebarNav, { id: "ps-active", label: "Views", items: [{ label: "Overview" }, "Tasks"], modelValue: "Overview" }),
   h(J3SidebarNav, { id: "ps-disabled", label: "Views", items: [{ label: "Overview", disabled: true }, "Tasks"], modelValue: "Tasks" }),
   h(J3SidebarNav, { id: "ps-examples", label: "Project", items: ["Labels", "Orders", "Receipts"], modelValue: "Labels" }),
+  h(J3SidebarNav, { id: "ps-count", label: "Workspace", items: ["Overview", { label: "Releases", count: 3 }, { label: "Billing", disabled: true }], modelValue: "Overview" }),
   h("div", { style: "width: max-content" }, [
     h(J3SidebarNav, {
       id: "ps-groups", label: "Workspace", modelValue: "Overview", groups: [

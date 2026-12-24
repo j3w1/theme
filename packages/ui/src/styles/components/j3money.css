@@ -71,6 +71,14 @@
     overflow-x: auto;
     overflow-y: hidden;
   }
+  /* Analyst A301 (issue 734): the kit bar would lie on the digits, so an amount wider than its place keeps the browser's
+     bar, thin and in the bar's colour, as in v1.38. Forced colours keep the system bar. */
+  @media (forced-colors: none) {
+    .j3-money > .j3-money-val {
+      scrollbar-width: thin;
+      scrollbar-color: var(--color-v5-thumb-indicator) transparent;
+    }
+  }
   /* The scroll box clips the first character's edge too. --j3-money-start-room (0 by default) gives it that much room outside the
      start edge, without moving anything. Safe only in a container with at least that much space before the amount and no reversed
      direction; elsewhere the room would make the parent scroll (issue 580, Analyst A209). */

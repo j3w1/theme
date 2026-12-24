@@ -134,6 +134,7 @@ Import from `@j3w1/ui`.
 - `--j3-button-tertiary-border`
 - `--j3-button-tertiary-icon-only-color`
 - `--j3-button-tertiary-press-bg`
+- `--j3-page-actions-font-size`
 - `--mono`
 - `--radius-none`
 - `--v5-motion-busy-turn`

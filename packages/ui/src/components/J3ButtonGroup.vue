@@ -2,6 +2,7 @@
 import { provide } from "vue";
 import { useSelectable } from "../config";
 import { buttonGroupKey } from "../primitives/button-row";
+import { vJ3Scroll } from "../scroll";
 import { groupDefaults, type J3ButtonGroupProps } from "../metadata/toggle-button";
 
 export type { J3ButtonGroupProps } from "../metadata/toggle-button";
@@ -23,7 +24,7 @@ function revealMember(event: FocusEvent) {
 
 <template>
   <!-- v1.38 layout.js keeps independent Tab stops. J3Button detects this row itself (A18 B1). -->
-  <div class="j3-button-group" data-j3-cmp="J3ButtonGroup" role="group" :aria-label="label" :data-j3-selectable="String(selectable)"
+  <div v-j3-scroll class="j3-button-group" data-j3-cmp="J3ButtonGroup" role="group" :aria-label="label" :data-j3-selectable="String(selectable)"
     @focusin="revealMember">
     <slot />
   </div>

@@ -102,7 +102,9 @@ Long labels wrap, or truncate with a visible affordance; the stress fixtures
 ## Colour is never the only channel
 
 Every status has a glyph; every state a border, pattern or ARIA change. Diffs
-keep their `+ − ~` markers. Charts carry pattern fills and a table fallback.
+keep their `+ − ~` markers. Charts keep a fixed series order
+and name the series in every reading; full-size charts also offer a table view.
+In forced colours charts also carry pattern fills.
 
 ## Limitations (recorded, not hidden)
 

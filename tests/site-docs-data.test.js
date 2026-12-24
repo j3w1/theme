@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
+import fs from "node:fs/promises";
+import path from "node:path";
 import test from "node:test";
-import { readJson, readText } from "../scripts/lib/fs.mjs";
+import { readJson, readText, repoRoot } from "../scripts/lib/fs.mjs";
 import { SITE_COMPONENT_SECTIONS } from "../scripts/lib/anchors.mjs";
 import {
   DOCS_SOURCE_BRANCH,
@@ -14,6 +16,7 @@ import {
   findLeakedComponentSelectors,
   loadDocsData,
   splitExampleTabs,
+  versionDate,
 } from "../site/lib/docs-data.mjs";
 import { buildDetailedRoutes } from "../site/lib/routes.mjs";
 
@@ -150,6 +153,42 @@ test("reading order, pager neighbors, breadcrumbs, and search items cover every 
   }
 });
 
+test("the 18 gallery pages show every component once, outside the sidebar, and link both ways", async () => {
+  const detailed = await buildDetailedRoutes();
+  const data = await loadDocsData({ detailed });
+  const galleries = detailed.orderedRoutes.filter((r) => r.kind === "gallery");
+  assert.equal(galleries.length, 18);
+
+  const shown = new Map();
+  for (const route of galleries) {
+    const model = data.pages[route.id];
+    assert.equal(route.path, `/${route.id}/`);
+    assert.equal(route.tab, "Components");
+    assert.equal(data.readingOrder.includes(route.id), false, `${route.id} is in Previous / Next`);
+    assert.deepEqual(data.chrome[route.id].pager, { previous: null, next: null });
+    assert.deepEqual(buildBreadcrumbs(route, detailed).map(({ label }) => label), ["Components", "Overview", route.title]);
+    assert.deepEqual(model.groups.map(({ id }) => id), galleries.map(({ id }) => id));
+    for (const { id, title, component } of model.sections) {
+      if (route.id === "gallery-trade-operations") {
+        assert.equal(component, null, `${route.id} ${id}`);
+        continue;
+      }
+      assert.equal(component, title);
+      assert.equal(shown.has(component), false, `${component} is on two gallery pages`);
+      shown.set(component, route);
+    }
+  }
+  assert.deepEqual([...shown.keys()].sort(), detailed.componentEntries.map((entry) => entry.title).sort());
+  for (const entry of detailed.componentEntries) {
+    assert.equal(data.pages[entry.id].related.gallery, shown.get(entry.title).fullPath, entry.id);
+  }
+
+  const index = data.pages.components.sections.at(-1);
+  assert.equal(index.title, "Live specimens");
+  assert.deepEqual(index.links.map(({ label, href }) => [label, href]), galleries.map((r) => [r.title, r.fullPath]));
+  assert.ok(index.links.every((link) => link.icon));
+});
+
 test("component page models load live example source, API rows, and all seven canonical sections", async () => {
   const detailed = await buildDetailedRoutes();
   const data = await loadDocsData({ detailed });
@@ -200,6 +239,22 @@ test("component page models load live example source, API rows, and all seven ca
     "Names the button.",
   );
 
+  // An exposed property is not a method, and only two pages carry extra text.
+  assert.deepEqual(data.pages.j3graph.api.rows.find(([name]) => name.startsWith("zoom")),
+    ["zoom", "readonly number", "Current zoom ratio. 1 means 100%."]);
+  assert.equal(data.pages.j3graph.usage.note.title, "Identity colours");
+  const contract = data.pages.j3barcodelabel.api.contract;
+  assert.equal(contract.title, "Print and export");
+  assert.ok(contract.rows.every(([name, type, text]) => name && type === "contract" && text));
+  // CSS variables belong to the contract and the Markdown, not to the page.
+  const select = (await readJson("exports/ui/contracts/j3select.json")).component;
+  assert.match(select.stylingHooks, /--j3-select-trigger-min-width/);
+  for (const [id, page] of Object.entries(data.pages)) {
+    if (page.kind === "component") assert.doesNotMatch(page.usage.summary, /--(j3|v5)-|data-j3-/, id);
+  }
+  assert.equal(data.pages.j3button.usage.note, null);
+  assert.equal(data.pages.j3button.api.contract, null);
+
   const tabs = splitExampleTabs(data.pages.j3button.example.source);
   assert.equal(tabs?.length, 2);
   assert.equal(tabs[0].label, "Script");
@@ -247,4 +302,50 @@ test("docs-chrome.css passes A60, zero literal colours, zero 81.25%, and resolve
   for (const name of referencedVars) {
     assert.ok(declaredVars.has(name), `docs-chrome.css references unknown token ${name}`);
   }
+});
+
+test("Last updated is the changelog date of the shown version, or absent without one", () => {
+  const changelog = "## [Unreleased]\n\n## [5.0.0] - 2026-12-05\n\n## [4.0.0] - 2026-09-28\n";
+  assert.equal(versionDate(changelog, "4.0.0"), "Sep 28");
+  assert.equal(versionDate(changelog, "5.0.0"), "Dec 5");
+  assert.equal(versionDate(changelog, "5.0.0-alpha.0"), null);
+});
+
+test("one component list sets the order everywhere: complete, without duplicates, at most 8 in a subgroup", async () => {
+  const detailed = await buildDetailedRoutes();
+  const nav = (await readJson("packages/ui/src/metadata/navigation.json")).map(({ id, group }) => ({ id, group }));
+  const ids = nav.map(({ id }) => id);
+  const exported = (await readJson("exports/ui/components.json")).components.map(({ id }) => id);
+  assert.equal(new Set(ids).size, ids.length, "a component is listed twice");
+  assert.deepEqual([...ids].sort(), [...exported].sort(), "the list and the components differ");
+  for (const [group, members] of Map.groupBy(nav, ({ group }) => group)) {
+    assert.ok(members.length <= 8, `${group} has ${members.length} components`);
+  }
+
+  // The most used component comes first (A297).
+  const inGroup = (name) => nav.filter(({ group }) => group === name).map(({ id }) => id);
+  assert.equal(inGroup("Data display > Labels and status")[0], "j3badge");
+  assert.equal(inGroup("Actions > Buttons")[1], "j3iconbutton");
+
+  const isComponent = new Set(ids);
+  const only = (list) => list.filter((id) => isComponent.has(id));
+  const sidebar = [];
+  const visit = (items) => items.forEach((item) => (item.items ? visit(item.items) : item.id && sidebar.push(item.id)));
+  buildSidebarGroups(detailed).forEach((group) => visit(group.items));
+  assert.deepEqual(only(sidebar), ids, "sidebar");
+  assert.deepEqual(only(buildReadingOrder(detailed)), ids, "Previous and Next");
+  assert.deepEqual(only(buildSearchItems(detailed).map(({ value }) => value)), ids, "search");
+  assert.deepEqual(only(detailed.orderedRoutes.map(({ id }) => id)), ids, "llms.txt and the Markdown twins");
+});
+
+test("every example has one script block, so its Script tab is complete", async () => {
+  const dir = path.join(repoRoot, "packages/ui/examples");
+  const files = (await fs.readdir(dir, { recursive: true })).filter((name) => name.endsWith(".vue"));
+  assert.ok(files.length > 150);
+  for (const name of files) {
+    const source = await fs.readFile(path.join(dir, name), "utf8");
+    assert.ok((source.match(/^<script\b/gm) ?? []).length <= 1, `${name}: a second <script> is missing from the Script tab`);
+  }
+  const [script] = splitExampleTabs(await fs.readFile(path.join(dir, "J3Ledger.vue"), "utf8"));
+  assert.match(script.text, /import \{ J3Ledger, .*"@j3w1\/ui"/);
 });
