@@ -309,7 +309,7 @@ test(
     category: "reflow",
     states: ["rest", "scale-200"],
     variants: ["donut"],
-    note: "Chromium layout at 260, 192, 191 and 150 px inside the chart, at 100 % and 200 % text: v1.38's columns (A450), the breakpoint in px, and no legend entry wider than its place below 192 px. Not covered: compact, WebKit and Firefox.",
+    note: "Chromium layout at 260, 192, 191 and 150 px inside the chart, at 100 % and 200 % text: v1.38's columns (A450), the breakpoint in px, every legend value fully inside its button, and at 200 % text a click near an entry's lower edge reaches that entry (A471). Not covered: compact, WebKit and Firefox.",
   }),
   async ({ page }) => {
     await fixture(page);
@@ -330,7 +330,13 @@ test(
             legend: { left, right, top, width: legendWidth },
             end: chart.getBoundingClientRect().right,
             inside: chart.getBoundingClientRect().width - edges,
-            cut: [...legend.querySelectorAll("button")].filter((entry) => entry.scrollWidth > entry.clientWidth + 1).length,
+            cut: [...legend.querySelectorAll("button")].filter((entry) => {
+              const value = entry.querySelector("strong").getBoundingClientRect();
+              return [entry, entry.querySelector(".j3-button-label")].some((outer) => {
+                const edge = outer.getBoundingClientRect();
+                return value.width === 0 || value.left < edge.left - 0.5 || value.right > edge.right + 0.5;
+              });
+            }).length,
           };
         }, [scale, inside]);
         const at = `${inside} px inside, text ${scale}`;
@@ -342,10 +348,24 @@ test(
         } else {
           expect(box.legend.top, at).toBeGreaterThanOrEqual(box.ring.bottom);
           expect(box.legend.width, at).toBeCloseTo(inside, 0);
-          expect(box.cut, at).toBe(0);
         }
+        expect(box.cut, `value cut at ${at}`).toBe(0);
       }
     }
+
+    // Text is still at 200 %, where an entry's line is taller than its button.
+    const entries = page.locator("#chart-donut .j3-donut-key > button");
+    expect(await entries.count()).toBeGreaterThan(1);
+    await entries.first().scrollIntoViewIfNeeded();
+    const first = await entries.first().boundingBox();
+    await page.evaluate(() => {
+      document.querySelector("#chart-donut .j3-donut-key").addEventListener("click", (event) => {
+        const entry = event.target.closest("button");
+        window.pickedDonutEntry = entry ? [...entry.parentElement.children].indexOf(entry) : -1;
+      });
+    });
+    await page.mouse.click(first.x + first.width / 2, first.y + first.height - 2);
+    expect(await page.evaluate(() => window.pickedDonutEntry)).toBe(0);
   },
 );
 

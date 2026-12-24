@@ -15,6 +15,8 @@
 // (Analyst A59(b)), recorded below with exact pins so 200/200 pass.
 const A59B_RULING = "Analyst A59(b): v1.38 div.state-render subpixel shift (dy -0.046875 / +0.21875 at DPR 1 s2) produces 6 antialiased SVG bar rx=3 corner pixels with bit-identical computed values and rects";
 const A59B_CAUSE = "v1.38 div.state-render subpixel placement shift at DPR 1 scale 2 causes 6 antialiased pixels on bar 0 rx=3 rounded corners while all computed values and rects match exactly (unaffected by #354/#395).";
+const A460_RULING = "Analyst A460 (A246, A65) and A471 (c) (permanent): the donut's legend entries are tertiary J3Buttons and keep their own line height.";
+const A460_CAUSE = "A460: v1.38's ghost buttons inherit the body line height (18 px at scale 1); J3Button tertiary has its own (22 px). The buttons stay 24 px tall.";
 const unit = (n, sel) => `#states .state-unit:nth-child(${n}) > .state-render > ${sel}`;
 const kit = "#parity-chart";
 
@@ -117,5 +119,9 @@ export default {
         },
       },
     },
+    ...[[0.8, "14.4px", "17.6px"], [1, "18px", "22px"], [1.15, "20.7px", "25.3px"], [1.3, "23.4px", "28.6px"], [2, "36px", "44px"]].map(([scale, v138Value, kitValue]) => ({
+      id: `a460-donut-legend-line-height-s${String(scale).replace(".", "-")}`,
+      ruling: A460_RULING, cause: A460_CAUSE, removalTrigger: "permanent", state: "donut", scale, part: "firstEntry", property: "line-height", v138: v138Value, kit: kitValue,
+    })),
   ],
 };

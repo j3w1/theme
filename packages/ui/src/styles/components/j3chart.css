@@ -370,19 +370,26 @@
   .j3-donut-key .j3-button {
     width: 100%;
     min-width: 0;
-    height: auto;
-    min-height: var(--density-control-height, var(--v5-size-control-height));
-    flex-wrap: wrap;
     justify-content: start;
   }
 
-  /* The label fills its button, so the values line up at the right edge (html:684). */
+  /* The label fills its button, so the values line up at the right edge (html:684). At large text its line is taller
+     than the 24 px button and would take the clicks of the entries beside it (Analyst A471). */
   .j3-donut-key .j3-button > .j3-button-label {
     width: 100%;
     justify-content: start;
+    pointer-events: none;
+  }
+
+  /* A long name ends in "…"; the value is never cut. */
+  .j3-donut-key .j3-donut-key-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .j3-donut-key strong {
+    flex: none;
     margin-left: auto;
     font-variant-numeric: tabular-nums;
   }
