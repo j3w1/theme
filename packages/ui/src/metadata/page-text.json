@@ -230,7 +230,7 @@
       "name": "J3AppBar",
       "group": "Navigation > App shell",
       "purpose": "Keep identity, workspace context and global actions in one header.",
-      "usage": "Put local actions on a page header. The place and tabs slots keep navigation readable as tools wrap. As the bar narrows it squeezes its controls only through their own density hooks: every step below full hides J3Select labels, dense and fallback-dense narrow J3Select triggers to 44–72 px, dense hides J3Switch labels, and fallback-dense draws J3Tabs tabs with 6 px side padding. Hidden labels still name their controls, and controls inside a popover or dialog opened from the bar keep their shipped look. A bar holding a J3Select or J3Multiselect that draws its own label gets 6 px above and below at every step. A page whose bar is its own top edge sets `--j3-app-bar-border-width`, the width of the bar's frame (1 px on all four sides when unset), for example to keep only the bottom line, and `--j3-app-bar-padding-x`, its side padding (10 px, or 4 px once tight, when unset).",
+      "usage": "Put local actions on a page header. The place and tabs slots keep navigation readable as tools wrap.",
       "onPhones": "Enable the bottom tab option to keep frequent destinations within thumb reach.",
       "doAndDont": {
         "do": [
@@ -267,7 +267,8 @@
       "a11y": {
         "keys": [],
         "notes": []
-      }
+      },
+      "stylingHooks": "As the bar narrows it squeezes its controls only through their own density hooks: every step below full hides J3Select labels, dense and fallback-dense narrow J3Select triggers to 44–72 px, dense hides J3Switch labels, and fallback-dense draws J3Tabs tabs with 6 px side padding. Hidden labels still name their controls, and controls inside a popover or dialog opened from the bar keep their shipped look. A bar holding a J3Select or J3Multiselect that draws its own label gets 6 px above and below at every step. A page whose bar is its own top edge sets `--j3-app-bar-border-width`, the width of the bar's frame (1 px on all four sides when unset), for example to keep only the bottom line, and `--j3-app-bar-padding-x`, its side padding (10 px, or 4 px once tight, when unset)."
     },
     "j3assetrow": {
       "id": "j3assetrow",
@@ -773,9 +774,8 @@
           ]
         ],
         "notes": [
-          "Renders a native button element. Name the action with a concise verb in the default slot; icon-only buttons require aria-label, aria-labelledby, or title.",
-          "While loading is true, the button sets aria-busy and aria-disabled while keeping its accessible name; announce the completed action result in the surrounding view.",
-          "Keyboard focus draws a solid focus ring outside the frame and never appears on pointer click."
+          "Name the action with a concise verb in the default slot; icon-only buttons require aria-label, aria-labelledby, or title.",
+          "While loading is true, the button keeps its accessible name; announce the completed action result in the surrounding view."
         ]
       }
     },
@@ -2010,7 +2010,7 @@
       "name": "J3DocsSearch",
       "group": "Docs kit > Navigation",
       "purpose": "Find an app guide by its name or task.",
-      "usage": "Keep the current page open until the reader selects a result. A page header sets `--j3-docs-search-height`, the height of the trigger (32 px when unset), `--j3-docs-search-key-padding-x`, the side padding of its key hint (5 px when unset), and `--j3-docs-search-icon-color`, the colour of its icon (the kit's icon colour when unset).",
+      "usage": "Keep the current page open until the reader selects a result.",
       "onPhones": "The search palette fills the screen with the query above scrollable results.",
       "doAndDont": {
         "do": [
@@ -2055,7 +2055,8 @@
           ]
         ],
         "notes": []
-      }
+      },
+      "stylingHooks": "A page header sets `--j3-docs-search-height`, the height of the trigger (32 px when unset), `--j3-docs-search-key-padding-x`, the side padding of its key hint (5 px when unset), and `--j3-docs-search-icon-color`, the colour of its icon (the kit's icon colour when unset)."
     },
     "j3documentcard": {
       "id": "j3documentcard",
@@ -4118,7 +4119,7 @@
       "name": "J3Multiselect",
       "group": "Forms > Choices",
       "purpose": "Pick several keys while the list remains open.",
-      "usage": "The model is an array. Each selection toggles membership. Press Escape to finish and return to the trigger. It shares J3Select's density hooks and `data-j3-labelled` marker; once it holds chips, its frame keeps its full width.",
+      "usage": "The model is an array. Each selection toggles membership. Press Escape to finish and return to the trigger.",
       "onPhones": "Search in the sheet and tap several rows before dismissing it.",
       "doAndDont": {
         "do": [
@@ -4169,7 +4170,8 @@
           ]
         ],
         "notes": []
-      }
+      },
+      "stylingHooks": "It shares J3Select's density hooks and `data-j3-labelled` marker; once it holds chips, its frame keeps its full width."
     },
     "j3nodechip": {
       "id": "j3nodechip",
@@ -4312,7 +4314,7 @@
       "name": "J3PageActions",
       "group": "Docs kit > Page content",
       "purpose": "Copy a page, read its Markdown or propose an edit.",
-      "usage": "Offer edit and playground links only when they have a destination. A page header sets `--j3-page-actions-font-size`, the text size of the copy button and the links (11 px when unset).",
+      "usage": "Offer edit and playground links only when they have a destination.",
       "onPhones": "Copy and Read stay visible. In a narrow header, the edit and Playground links move into the More menu.",
       "doAndDont": {
         "do": [
@@ -4345,7 +4347,8 @@
       "a11y": {
         "keys": [],
         "notes": []
-      }
+      },
+      "stylingHooks": "A page header sets `--j3-page-actions-font-size`, the text size of the copy button and the links (11 px when unset)."
     },
     "j3pageheader": {
       "id": "j3pageheader",
@@ -4519,7 +4522,7 @@
       "name": "J3PlatformMark",
       "group": "Text and content > Icons and marks",
       "purpose": "Identify the source platform while keeping its approved brand colour.",
-      "usage": "Pair the mark with a text name when several platforms share one list. Register artwork in the app with registerMarks. The examples use neutral marks supplied by this site.",
+      "usage": "Pair the mark with a text name when several platforms share one list. Register artwork in the app with registerMarks.",
       "onPhones": "The mark scales with its surrounding control and keeps the accessible name.",
       "doAndDont": {
         "do": [
@@ -5365,7 +5368,7 @@
       "name": "J3Select",
       "group": "Forms > Choices",
       "purpose": "Choose one option from a named list.",
-      "usage": "Down opens the list. Navigate with the arrows, commit with Enter and close without changing the selection with Escape. Density hooks for a parent short of room, each with its default when unset: `--j3-select-trigger-min-width` (112px, or 0 on the ghost variant), `--j3-select-trigger-max-width` (100%), `--j3-select-content-gap` (v5 space-8) and `--j3-select-value-max-width` (none) narrow the trigger, and the value ends in an ellipsis. `--j3-select-label-position` (static), `--j3-select-label-clip-path` (none), `--j3-select-label-width` (auto), `--j3-select-label-height` (auto) and `--j3-select-label-overflow` (visible) hide the label from sight when set together to absolute, inset(50%), 1px, 1px and hidden; the trigger keeps it in its name. J3AppBar sets them as it narrows, and J3Multiselect shares them. The root carries `data-j3-labelled` while it draws its own label, so a parent can make room for it.",
+      "usage": "Down opens the list. Navigate with the arrows, commit with Enter and close without changing the selection with Escape.",
       "onPhones": "Choose from a bottom sheet. Longer lists include a search field.",
       "doAndDont": {
         "do": [
@@ -5416,7 +5419,8 @@
           ]
         ],
         "notes": []
-      }
+      },
+      "stylingHooks": "Density hooks for a parent short of room, each with its default when unset: `--j3-select-trigger-min-width` (112px, or 0 on the ghost variant), `--j3-select-trigger-max-width` (100%), `--j3-select-content-gap` (v5 space-8) and `--j3-select-value-max-width` (none) narrow the trigger, and the value ends in an ellipsis. `--j3-select-label-position` (static), `--j3-select-label-clip-path` (none), `--j3-select-label-width` (auto), `--j3-select-label-height` (auto) and `--j3-select-label-overflow` (visible) hide the label from sight when set together to absolute, inset(50%), 1px, 1px and hidden; the trigger keeps it in its name. J3AppBar sets them as it narrows, and J3Multiselect shares them. The root carries `data-j3-labelled` while it draws its own label, so a parent can make room for it."
     },
     "j3settingspanel": {
       "id": "j3settingspanel",
@@ -5596,7 +5600,7 @@
       "name": "J3SidebarNav",
       "group": "Navigation > App shell",
       "purpose": "Navigate a set of destinations with one current item.",
-      "usage": "Use items for a flat list or groups for nested sections. Give groups stable IDs. Links follow href. The model updates before select returns the original item. Use the item slot for custom content. In a flat list, `--j3-sidebar-nav-icon-gap` sets the gap between icon and label (none when unset). Give it a scrollKey to keep the scroll position per history entry. Open groups last while the sidebar is mounted; a new mount starts from the defaults with the current item's branch open (#452, J3SidebarNav per-entry memory journeys, will keep them per history entry).",
+      "usage": "Use items for a flat list or groups for nested sections. Give groups stable IDs. Links follow href. The model updates before select returns the original item. Use the item slot for custom content. Give it a scrollKey to keep the scroll position per history entry. Open groups last while the sidebar is mounted; a new mount starts from the defaults with the current item's branch open.",
       "onPhones": "Place the same navigation in a drawer with one scroll area. Share a scrollKey across layouts to keep the scroll position on close; groups start from their defaults when the drawer opens again. Escape collapses the nearest group or closes the drawer.",
       "doAndDont": {
         "do": [
@@ -5646,7 +5650,8 @@
           ]
         ],
         "notes": []
-      }
+      },
+      "stylingHooks": "In a flat list, `--j3-sidebar-nav-icon-gap` sets the gap between icon and label (none when unset)."
     },
     "j3skeleton": {
       "id": "j3skeleton",
@@ -6099,7 +6104,7 @@
       "name": "J3Switch",
       "group": "Forms > Choices",
       "purpose": "Apply a binary setting as soon as it changes.",
-      "usage": "Keep the name stable and let the checked state communicate whether the setting is on. Space toggles it. Density hooks for a parent short of room, each with its default when unset: `--j3-switch-min-width` (0) and `--j3-switch-justify-content` (start) size and centre the switch. `--j3-switch-label-position` (static), `--j3-switch-label-clip-path` (none), `--j3-switch-label-width` (auto), `--j3-switch-label-height` (auto) and `--j3-switch-label-overflow` (visible) hide the label from sight when set together to absolute, inset(50%), 0, 1px and hidden; it still names the switch. J3AppBar sets them at its dense step.",
+      "usage": "Keep the name stable and let the checked state communicate whether the setting is on. Space toggles it.",
       "onPhones": "Keep the label next to the switch on the same row.",
       "doAndDont": {
         "do": [
@@ -6142,7 +6147,8 @@
           ]
         ],
         "notes": []
-      }
+      },
+      "stylingHooks": "Density hooks for a parent short of room, each with its default when unset: `--j3-switch-min-width` (0) and `--j3-switch-justify-content` (start) size and centre the switch. `--j3-switch-label-position` (static), `--j3-switch-label-clip-path` (none), `--j3-switch-label-width` (auto), `--j3-switch-label-height` (auto) and `--j3-switch-label-overflow` (visible) hide the label from sight when set together to absolute, inset(50%), 0, 1px and hidden; it still names the switch. J3AppBar sets them at its dense step."
     },
     "j3table": {
       "id": "j3table",
@@ -6191,7 +6197,7 @@
       "name": "J3Tabs",
       "group": "Navigation > In the page",
       "purpose": "Switch between sibling views and keep live counts visible.",
-      "usage": "Arrow keys move between enabled tabs. Preserve the selected key when counts change. Density hook: a parent short of room sets `--j3-tabs-tab-padding-x`, the side padding of each tab (v5 space-8 when unset). J3AppBar sets v5 space-6 at its fallback-dense step.",
+      "usage": "Arrow keys move between enabled tabs. Preserve the selected key when counts change.",
       "onPhones": "Swipe the tab strip sideways. The edge cue indicates more destinations.",
       "doAndDont": {
         "do": [
@@ -6237,7 +6243,8 @@
           ]
         ],
         "notes": []
-      }
+      },
+      "stylingHooks": "Density hook: a parent short of room sets `--j3-tabs-tab-padding-x`, the side padding of each tab (v5 space-8 when unset). J3AppBar sets v5 space-6 at its fallback-dense step."
     },
     "j3taginput": {
       "id": "j3taginput",
