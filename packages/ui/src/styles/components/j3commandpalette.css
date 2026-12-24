@@ -381,10 +381,6 @@
     padding: 0;
   }
 
-  .j3-command-palette .j3-command-palette-scroll:has(> .j3-scroll-area-gutter) > .j3-scroll-area-viewport > .j3-scroll-area-content {
-    padding-inline-end: var(--v5-size-gutter);
-  }
-
   .j3-command-palette .j3-command-palette-results {
     margin: 0;
   }
