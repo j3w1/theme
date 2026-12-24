@@ -886,6 +886,24 @@ test(
 );
 
 test(
+  "Home starts where v1.38 has it: 12 px of room, the mark level with the title, the lead below the mark",
+  scope(["default"], "Positions of the page head only, at 1440 and 412 px. The page's own content is not checked."),
+  async ({ page }) => {
+    for (const width of [1440, 412]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(origin, { waitUntil: "networkidle" });
+      const top = await page.evaluate(() => {
+        const box = (selector) => document.querySelector(selector).getBoundingClientRect();
+        const start = box("#main").top;
+        const mark = box(".docs-hero-mark");
+        return [box(".docs-page-head h1").top, mark.top, mark.bottom, box(".docs-lead").top].map((y) => Math.round(y - start));
+      });
+      expect(top, `${width} px`).toEqual([36, 36, 92, 92]);
+    }
+  },
+);
+
+test(
   "leaving the graph's full-width view within the frame it opened in still puts the focus on the title",
   scope(["gallery-crown"], "Both links followed before the next frame, at 1280 px. Focus only; no screen reader."),
   async ({ page }) => {
