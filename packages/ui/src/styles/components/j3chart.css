@@ -71,6 +71,8 @@
     width: 8px;
     height: 8px;
     border-radius: 50%;
+    /* The dot is a background, which printing drops by default. */
+    print-color-adjust: exact;
   }
 
   .j3-plot-swatch {
@@ -668,7 +670,7 @@
     }
 
     .j3-plot-key-dot,
-    .j3-plot-dot {
+    .j3-plot-svg .j3-plot-dot {
       display: none;
     }
 
