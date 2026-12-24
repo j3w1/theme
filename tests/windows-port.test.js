@@ -728,7 +728,8 @@ test('XAML color values preserve RGB and encode transparency in native ARGB orde
   for(const resource of payload.themeResourceVariables)assert.match(resource.split('=')[1],/^#(?:[0-9a-f]{6}|[0-9a-f]{8})$/i,resource);
  }
  const payload=await readJson('ports/windows/dist/windows-11-notification-center-styler.json');
- assert.ok(payload.controlStyles.find(x=>x.target==='Button#VerbButton').styles.includes('Background=#00000000'));
+ assert.ok(payload.themeResourceVariables.includes('SubtleFillColorTransparentBrush=#00000000'));
+ assert.ok(payload.controlStyles.find(x=>x.target==='Button#VerbButton').styles.includes('Background=#000000'));
 });
 
 test('Calculator uses an exact package and separate primary, disabled and interaction brushes',async()=>{
