@@ -51,6 +51,7 @@ test("site-output passes listed hosts, page routes and code text, and names each
     ["outside-host", { body: '<a href="https://example.com/catalogo?x=1">x</a>' }],
     ["outside-host", { body: '<a href="http://example.com/catalogo">x</a>' }],
     ["outside-host", { body: '<img src="https://example.com/catalogo" alt="">' }],
+    ["outside-host", { body: '<script src="https://example.com/catalogo"></script>' }],
     ["outside-host", { body: '<a href="https://vuejs.org/guide/introduction.html">x</a>' }],
     ["outside-host", { body: '<a href="https://vuejs.org/guide/quick-start.html?x=1">x</a>' }],
     ["outside-host", { body: '<a href="http://vuejs.org/guide/quick-start.html">x</a>' }],

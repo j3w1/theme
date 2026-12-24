@@ -125,8 +125,12 @@ test("the guard recognises button selectors", () => {
 /* Ruling A416: no page style changes a part of a kit component, except the rules listed here with their reason. A rule
    reaches into the kit through :deep() or :global(), a .j3- class or a component's data attribute. Free are rules for
    the page's own elements (a .docs- class, an id, or a guard that skips components) and the pure placement of a whole
-   component. A class that a template puts on a J3 component names that component's root, and so does "> *". */
-const PLACEMENT = /^(margin(-.+)?|(min-|max-)?(width|inline-size)|grid-(area|row|column)(-.+)?|(justify|align|place)-self|order|flex(-.+)?)$/;
+   component (margin, width, position), and the kit's documented --j3- settings (A475). A class that a template puts on a J3 component names that component's root, and so does "> *". */
+const PLACEMENT = /^(margin(-.+)?|(min-|max-)?(width|inline-size)|grid-(area|row|column)(-.+)?|(justify|align|place)-self|order|flex(-.+)?|position|inset(-.+)?|top|right|bottom|left|float|vertical-align)$/;
+const SETTINGS = new Set(JSON.stringify(await readJson("exports/ui/components.json")).match(/--j3-[\w-]+/g));
+const isFree = (prop) => PLACEMENT.test(prop) || SETTINGS.has(prop);
+// "position: static" takes the ground from a component that places its own children, so it is named with its value.
+const propsOf = (decls) => decls.map(({ prop, value }) => (prop === "position" && value === "static" ? "position: static" : prop));
 // The second form also takes the page's own .docs-note.
 const GUARD = /:(?:where\(:not\(\[data-j3-cmp\]\)\)|is\(:not\(\[data-j3-cmp\], button\), \.docs-note\))$/;
 const PAGE_OWN = /^(\.docs-|#)/;
@@ -144,7 +148,7 @@ const compounds = (selector) => {
 const kitClasses = (text) => new Set([...text.matchAll(/<J3\w+\b(?:"[^"]*"|[^">])*>/g)]
   .flatMap(([tag]) => [...tag.matchAll(/\s:?class="([^"]*)"/g)].flatMap(([, value]) => value.match(/docs-[\w-]+/g) ?? [])));
 const reachesRoot = (selector, props, { roots = new Set(), scoped = true } = {}) => {
-  if (/(?::deep|:global|::v-deep)\(/.test(selector) || props.every((prop) => PLACEMENT.test(prop))) return false;
+  if (/(?::deep|:global|::v-deep)\(/.test(selector) || props.every(isFree)) return false;
   const parts = compounds(selector);
   const target = parts.at(-1);
   if (GUARD.test(target)) return false;
@@ -168,7 +172,7 @@ const reachesKit = (selector, props) => {
   if (GUARD.test(target) || PAGE_OWN.test(target)) return false;
   // A bare element such as span or label is a part of a component; a component as a whole is named by an attribute or class.
   const whole = (parts.length === 1 && !/^[a-z]/.test(target)) || PAGE_OWN.test(parts.at(-2) ?? "");
-  return !(whole && props.every((prop) => PLACEMENT.test(prop)));
+  return !(whole && props.every(isFree));
 };
 const PAGES = "site/.vitepress/theme/pages";
 const KIT_PARTS = {
@@ -203,6 +207,55 @@ const KIT_PARTS = {
     `${PAGES}/scrollbar.vue: .docs-state-table.docs-table-fit :deep(td:first-child) { padding-block: 0 }`,
     `${PAGES}/scrollbar.vue: .docs-state-table.docs-table-fit :deep(td) { padding-block: 15px }`,
   ],
+  "A382: the chat screens' filter chips and the room beside the messages": [
+    `${CHAT}: .docs-chat-filter { flex: none; gap: 0; height: 24px; padding: 0 var(--v5-size-space-8); border-radius: 12px; font-size: var(--v5-type-font-ui); font-weight: 400 }`,
+    `${CHAT}: .docs-chat-filter:not(:hover, :active) { border-color: var(--color-v5-line); background: none; color: var(--color-v5-rose) }`,
+    `${CHAT}: .docs-chat-filter[aria-pressed="true"]:not(:hover, :active) { border-color: var(--color-v5-active); background: var(--color-v5-select); color: var(--color-v5-heading) }`,
+    `${CHAT}: .docs-chat-messages > * { padding: 0 var(--v5-size-space-12) }`,
+  ],
+  "A437, A441: the open chat's avatar looks like the ones in the list": [
+    `${CHAT}: .docs-chat-avatar { border: 0; background: var(--color-v5-track); color: var(--color-v5-bright); font-size: var(--v5-type-font-panel); line-height: var(--v5-type-leading-reading); letter-spacing: 0.02em; text-transform: uppercase }`,
+  ],
+  "A475 (html:3259, 3265-3267): the arrow after a link moves on hover": [
+    `site/.vitepress/theme/components/ArrowLinks.vue: .docs-arrow { flex: none; width: 1em; height: 1em; transition: transform var(--v5-motion-motion-fast) }`,
+    `site/.vitepress/theme/components/ArrowLinks.vue: a:hover > .docs-arrow { transform: translateX(2px) }`,
+    `site/.vitepress/theme/components/ArrowLinks.vue: .docs-arrow { transition: none }`,
+  ],
+  "A475 (html:6737, 6780): the introduction's sidebar is a row on phones": [
+    `site/.vitepress/theme/components/IntroductionPage.vue: .docs-dispatch-sections { display: flex; flex-wrap: wrap; gap: var(--v5-size-space-8) }`,
+  ],
+  "A475 (html:6210): the mark beside the first page's title": [
+    `site/.vitepress/theme/docs-chrome.css: .docs-hero-mark { display: block; float: inline-start; margin-top: var(--v5-size-space-6); margin-inline-end: var(--v5-size-space-16) }`,
+  ],
+  "A475: a figure that shows a focused button on purpose; the figure is inert": [
+    `site/.vitepress/theme/docs-chrome.css: .docs-anatomy-focus { outline: var(--v5-size-hair) solid var(--color-v5-focus); outline-offset: 2px }`,
+  ],
+  "A475 (html:6656): rose icons beside their names": [
+    `${PAGES}/icons.vue: .docs-icon-mark { width: 1em; height: 1em; color: var(--color-v5-rose) }`,
+  ],
+  "A475 (html:6732-6733): the black and the selected card on Principles": [
+    `${PAGES}/principles.vue: .docs-card { border-color: var(--color-v5-line); background: var(--color-v5-canvas) }`,
+    `${PAGES}/principles.vue: .docs-card--flat { background: var(--color-v5-selected) }`,
+  ],
+  "A475 (html:5485, 5506, 5508-5509, 5720, 5858): the page's own scroll samples, A371": [
+    `${PAGES}/scrollbar.vue: .docs-log-row > .docs-log-icon { color: var(--color-v5-green) }`,
+    `${PAGES}/scrollbar.vue: .docs-log { height: 208px; border: 1px solid var(--color-v5-line) }`,
+    `${PAGES}/scrollbar.vue: .docs-log.is-horizontal { height: 124px }`,
+    `${PAGES}/scrollbar.vue: .docs-log-position > .docs-log-icon { color: var(--color-v5-accent) }`,
+    `${PAGES}/scrollbar.vue: .docs-strip { height: 48px }`,
+    `${PAGES}/scrollbar.vue: .docs-compact { height: 108px; border: 1px solid var(--color-v5-line) }`,
+    `${PAGES}/tokens.vue: .docs-tokens { height: 370px }`,
+  ],
+  "A475 (html:6563-6565, 6584): the page's own sample rows, A371": [
+    `${PAGES}/focus-and-selection.vue: .docs-frame { padding: var(--v5-size-space-12); border: 1px solid var(--color-v5-primary) }`,
+    `${PAGES}/focus-and-selection.vue: .docs-frame { padding: var(--v5-size-space-10) }`,
+    `${PAGES}/icons.vue: .docs-frame { padding: var(--v5-size-space-12); border: 1px solid var(--color-v5-primary) }`,
+    `${PAGES}/icons.vue: .docs-frame { padding: var(--v5-size-space-10) }`,
+    `${PAGES}/type.vue: .docs-focus-sample { display: flex; flex-wrap: wrap; align-items: center; gap: var(--v5-size-space-12) var(--v5-size-space-16) }`,
+    `${PAGES}/type.vue: .docs-row-link { font: 400 var(--v5-type-font-ui) / 1.5 var(--v5-type-mono) }`,
+    `${PAGES}/type.vue: .docs-focus-sample { align-items: flex-end; padding: var(--v5-size-space-16); background: var(--color-v5-raised) }`,
+    `${PAGES}/use-in-vue.vue: .docs-reading-line { line-height: 1.6 }`,
+  ],
 };
 
 test("no page style changes a kit part, except the listed ones", async () => {
@@ -213,7 +266,7 @@ test("no page style changes a kit part, except the listed ones", async () => {
   for (const [file, css] of chrome) for (const rule of rulesOf(css)) {
     const decls = rule.nodes.filter((node) => node.type === "decl");
     for (const selector of rule.selectors) {
-      const props = decls.map((decl) => decl.prop);
+      const props = propsOf(decls);
       if (reachesKit(selector.trim(), props) || (file.startsWith("site/") && reachesRoot(selector.trim(), props, { roots: file.endsWith(".vue") ? roots.get(file) : allRoots, scoped: file.endsWith(".vue") }))) found.push(`${file}: ${selector.trim()} { ${decls.map((decl) => `${decl.prop}: ${decl.value}`).join("; ")} }`);
     }
   }
@@ -239,10 +292,12 @@ test("the kit part guard recognises what reaches into a component", () => {
   assert.deepEqual([...roots], ["docs-chip", "docs-card", "docs-flat"]);
   for (const [selector, prop, scoped] of [
     [".docs-chip", "color", true], [".x > .docs-chip:not(:hover)", "background", true], [".docs-flat[aria-pressed]", "border", true],
+    [".docs-chip", "--j3-no-such-setting", true], [".docs-chip", "--_j3-chip-gap", true], [".docs-chip", propsOf([{ prop: "position", value: "static" }])[0], true],
     [".docs-own > *", "padding", true], [".docs-own.j3-button", "color", true], [".docs-card strong", "color", false],
   ]) assert.equal(reachesRoot(selector, [prop], { roots, scoped }), true, selector);
   for (const [selector, prop, scoped] of [
-    [".docs-chip", "margin-top", true], [".docs-own", "color", true], [".docs-chip > span", "color", true], [".docs-own:has(.docs-chip)", "gap", true],
+    [".docs-chip", "margin-top", true], [".docs-chip", "position", true], [".docs-chip", "inset", true], [".docs-chip", "vertical-align", true],
+    [".docs-chip", "--j3-sidebar-nav-icon-gap", true], [".docs-own", "color", true], [".docs-chip > span", "color", true], [".docs-own:has(.docs-chip)", "gap", true],
     [".docs-card > .docs-own", "color", false], [".docs-own > strong", "color", false],
   ]) assert.equal(reachesRoot(selector, [prop], { roots, scoped }), false, selector);
 });
