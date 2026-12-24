@@ -1,5 +1,5 @@
 import { createApp, h, ref } from "vue";
-import UI, { J3Provider, J3SidebarNav, type J3SidebarNavGroup } from "../../src/index";
+import UI, { J3Provider, J3ScrollArea, J3SidebarNav, type J3SidebarNavGroup } from "../../src/index";
 
 // J3SidebarNav's states from the C2 inventory (row 11) with v1.38's own specimens (A15: outside the docs page's
 // containers): the States card's three flat lists (Active row, Hover, Disabled), the Examples list, the Usage list of
@@ -37,6 +37,8 @@ const slot = { item: ({ item }: { item: unknown }) => h("em", (item as { label: 
 
 const query = new URLSearchParams(location.search);
 const scrollKey = query.get("key") || undefined;
+// ?area: the nav inside a scroll area, alone or below other content.
+const area = query.get("area");
 const page = ref(query.get("current") || "p3-6");
 const pick = ref<string | number>("Labels");
 (window as unknown as { sidebarCases: unknown }).sidebarCases = { page, pick };
@@ -69,4 +71,8 @@ createApp(() => h(J3Provider, null, () => [
     h(J3SidebarNav, { label: "Flat", items: ["One", { label: "Two", disabled: true }, { label: "Three", href: "#three" }] }),
     h("button", { id: "after", type: "button" }, "After"),
   ]),
+  area && cell("area", h(J3ScrollArea, { label: "Area", scrollKey, style: "height: 200px" }, () => [
+    area === "shared" && h("p", "Shared with this text"),
+    h(J3SidebarNav, { label: "In an area", groups: many, modelValue: page.value }),
+  ]), "width: 240px"),
 ])).use(UI).mount(target);

@@ -318,6 +318,49 @@ test("J3SidebarNav scroll: the list of groups scrolls through v-j3-scroll and re
   await expect.poll(async () => { const e = await edges(); return e.rowTop - e.viewTop; }).toBe(0);
 });
 
+test("J3SidebarNav in a J3ScrollArea of its own: the area scrolls to the current item, and Back and a reload keep its place", verification({
+  component: "j3sidebarnav", category: "structure",
+  states: ["reveal", "restore"], variants: ["groups", "scroll-area"],
+  note: "Chromium, real component, history and reload (#865): the nav is all a 200 px J3ScrollArea holds, as v1.38's docs sidebar, so the area scrolls by the smallest scroll on mount and for a pushed page; Back and a reload keep the place the area remembers. A nav that shares its area with other content leaves it alone. No manual screen reader claim.",
+}), async ({ page }) => {
+  const load = () => page.evaluate(() => import("/tests/browser/sidebar-nav.ts").then(() => undefined));
+  const view = page.locator("#area .j3-scroll-area-viewport");
+  const top = () => view.evaluate(el => el.scrollTop);
+  const gaps = () => view.evaluate(el => {
+    const row = el.querySelector('[aria-current="page"]').getBoundingClientRect();
+    const box = el.getBoundingClientRect();
+    return { above: Math.round(row.top - box.top), below: Math.round(box.bottom - row.bottom) };
+  });
+  const frames = () => page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done)))));
+  await fixture(page, "?area=own&key=app/area");
+  await expect.poll(async () => (await gaps()).below).toBe(0);
+  expect(await top()).toBeGreaterThan(0);
+  // The reader moves away from the current row; a reload keeps that place.
+  await view.evaluate(el => { el.scrollTop = 120; });
+  await expect.poll(() => page.evaluate(() => history.state?.["j3:scroll:app/area"]?.top)).toBe(120);
+  await page.reload();
+  await load();
+  await expect.poll(top).toBe(120);
+  await frames();
+  expect(await top()).toBe(120);
+  // A new page above the view brings its row to the top edge.
+  await page.evaluate(() => { history.pushState(null, "", "#second"); window.sidebarCases.page.value = "p0-0"; });
+  await expect.poll(async () => (await gaps()).above).toBe(0);
+  expect(await top()).toBeLessThan(120);
+  // Back: the area's own place wins over the current row.
+  await page.evaluate(() => new Promise(done => {
+    addEventListener("popstate", () => { window.sidebarCases.page.value = "p3-6"; done(); }, { once: true });
+    history.back();
+  }));
+  await expect.poll(top).toBe(120);
+  await frames();
+  expect(await top()).toBe(120);
+  // With other content in the area, the nav does not scroll it.
+  await fixture(page, "?area=shared");
+  await frames();
+  expect(await top()).toBe(0);
+});
+
 test("J3SidebarNav memory: with a scrollKey the scroll position survives a reload; without one nothing is kept", verification({
   component: "j3sidebarnav", category: "structure",
   states: ["restore"], variants: ["groups", "scroll-key"],
