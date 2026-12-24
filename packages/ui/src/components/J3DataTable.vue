@@ -772,13 +772,13 @@ function scrollToIndex(index: number, align: J3VirtualListAlign = "start", tries
     ownTable()?.tBodies[0]?.children[at]?.scrollIntoView({ block: align });
     return;
   }
-  const tops = rowTops.value;
+  const known = rowHeights.value;
   measure();
   setScrollTop(tableRowIndexOffset(index, align, rowGeometry()));
   // Rows that only now render can have another height than expected. Go again once the spacers have the new height.
   void nextTick(() => {
     measure();
-    if (tries && rowTops.value !== tops) void nextTick(() => scrollToIndex(index, align, tries - 1));
+    if (tries && rowHeights.value !== known) void nextTick(() => scrollToIndex(index, align, tries - 1));
   });
 }
 
