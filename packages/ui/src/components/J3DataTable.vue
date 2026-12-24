@@ -284,8 +284,9 @@ function renderKeyFor(owner: RowOwner): symbol {
   return key;
 }
 
-// Returns whether a selected key now stands for a different row than before.
-function recomputeRowIdentity(): boolean {
+// Returns whether a selected key now stands for a different row than before. `together`: the parent set a new selection
+// in the same update, so its keys mean the new rows, not the rows that had them before.
+function recomputeRowIdentity(together = false): boolean {
   const sourceIndexes: number[] = [];
   const rows = sourceRows.value.filter((row, i) => row && sourceIndexes.push(i));
   const rowKeyProp = rowKeyName.value;
@@ -295,6 +296,7 @@ function recomputeRowIdentity(): boolean {
   const previousKeys = new Set(prevState.entries.map((entry) => entry.key));
   for (const id of currentSelected) if (heldKeys.has(id) || previousKeys.has(id)) held.add(id);
   heldKeys = held;
+  const reserved = together ? new Set(currentSelected) : held;
   const owners = rowOwners(rows, rowKeyProp);
 
   // Pass 1: reserve all explicit row[rowKey] IDs first.
@@ -332,17 +334,11 @@ function recomputeRowIdentity(): boolean {
   }
 
   // Carry forward pending stale-key -> owning-row displacements while the stale key remains in props.selected.
-  const nextPendingDisplacements = new Map<J3TableRowKey, RowOwner>();
-  for (const [staleKey, ownerRaw] of prevState.pendingDisplacements) {
-    if (currentSelected.includes(staleKey)) {
-      nextPendingDisplacements.set(staleKey, ownerRaw);
-    }
+  const carried = new Map<J3TableRowKey, RowOwner>();
+  for (const [staleKey, ownerRaw] of [...prevState.pendingDisplacements, ...newlyDisplaced]) {
+    if (currentSelected.includes(staleKey) && !carried.has(staleKey)) carried.set(staleKey, ownerRaw);
   }
-  for (const [key, prevOwner] of newlyDisplaced) {
-    if (currentSelected.includes(key) && !nextPendingDisplacements.has(key)) {
-      nextPendingDisplacements.set(key, prevOwner);
-    }
-  }
+  const nextPendingDisplacements = together ? new Map<J3TableRowKey, RowOwner>() : carried;
 
   // Pass 2: reserve surviving cached fallback assignments before allocating any new fallback keys (review a5.2).
   const assignedKeyByRow = new Map<RowOwner, J3TableRowKey>();
@@ -374,14 +370,14 @@ function recomputeRowIdentity(): boolean {
       let numeric = sourceIndex;
       // A new row never takes over the selection of a removed one.
       const removed = fallbackOwnerByKey.get(numeric);
-      if (removed && removed !== raw && !usedKeys.has(numeric) && held.has(numeric)) {
-        nextPendingDisplacements.set(numeric, removed);
+      if (removed && removed !== raw && !usedKeys.has(numeric) && reserved.has(numeric)) {
+        if (!together) nextPendingDisplacements.set(numeric, removed);
         fallbackOwnerByKey.delete(numeric);
         fallbackKeyByRow.delete(removed);
       }
       if (usedKeys.has(numeric) || nextPendingDisplacements.has(numeric) ||
-        (held.has(numeric) && prevState.currentKeyByRow.get(raw) !== numeric)) {
-        while (usedKeys.has(nextFallback) || nextPendingDisplacements.has(nextFallback) || held.has(nextFallback)) nextFallback += 1;
+        (!together && held.has(numeric) && prevState.currentKeyByRow.get(raw) !== numeric)) {
+        while (usedKeys.has(nextFallback) || nextPendingDisplacements.has(nextFallback) || reserved.has(nextFallback)) nextFallback += 1;
         numeric = nextFallback;
       }
       candidate = numeric;
@@ -394,6 +390,13 @@ function recomputeRowIdentity(): boolean {
     if (typeof explicit === "number") nonFinite.set(explicit, nonFinite.has(explicit) ? undefined : candidate);
     return { row, key: candidate, sourceIndex, owner: raw, renderKey: renderKeyFor(raw) };
   });
+
+  // A key that no new row has still means the listed row that had it, such as a row that was just given an ID.
+  if (together) {
+    for (const [staleKey, ownerRaw] of carried) {
+      if (!usedKeys.has(staleKey) && currentKeyByRow.has(ownerRaw)) nextPendingDisplacements.set(staleKey, ownerRaw);
+    }
+  }
 
   // Drop pending displacements once the owning row returns to its original key or is already selected directly.
   for (const [staleKey, ownerRaw] of [...nextPendingDisplacements.entries()]) {
@@ -478,10 +481,15 @@ watch(
     const next = props.selected ?? [];
     const selectionChanged = !sameItems(selection, selectionBefore);
     // An answer to the last report refers to the rows of that report, any other selection to the rows it came with.
-    const answered = selectionChanged && sameKeySet(next, lastEmitted);
-    if (answered) settleSelection(next);
-    const moved = !sameItems(rows, rowsBefore) && recomputeRowIdentity();
-    if (selectionChanged && !answered) settleSelection(next);
+    const rowsChanged = !sameItems(rows, rowsBefore);
+    const together = rowsChanged && selectionChanged && !sameKeySet(next, lastEmitted);
+    if (together) {
+      knownSelected = [...next];
+      lastChooseAck = null;
+    } else if (selectionChanged) settleSelection(next);
+    // The selection moved on: the same keys in a later update are no answer to that report any more.
+    if (selectionChanged) lastEmitted = null;
+    const moved = rowsChanged && recomputeRowIdentity(together);
     if (!moved) return;
     const { pendingDisplacements, remap } = rowIdentity.value;
     const targets = next.map((id) => (pendingDisplacements.has(id) ? remap.get(id) : id));
@@ -961,6 +969,12 @@ function choose(checked: boolean, keys: readonly J3TableRowKey[]): void {
   emit("update:selected", next);
 }
 
+function clearSelection(): void {
+  lastChooseAck = null;
+  lastEmitted = [];
+  emit("update:selected", []);
+}
+
 function setPage(next: number, source?: "prev" | "next"): void {
   const clamped = Math.min(totalPages.value, Math.max(1, next));
   const shown = visibleRows.value.length;
@@ -1102,7 +1116,7 @@ defineExpose<J3DataTableMethods>({ measure, scrollToIndex });
         variant="tertiary"
         class="j3-data-table-bulk-clear"
         :selectable="resolvedSelectable"
-        @click="emit('update:selected', [])"
+        @click="clearSelection"
       >Clear selection</J3Button>
     </div>
 

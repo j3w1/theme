@@ -479,6 +479,56 @@ describe("data table rows without an ID, and rows listed more than once", () => 
     } finally { table.unmount(); }
   });
 
+  it.each<{ before: number[]; after: number[]; shown: Array<string | undefined> }>([
+    { before: [0], after: [1], shown: [undefined, "true"] },
+    { before: [0], after: [0, 1], shown: ["true", "true"] },
+    { before: [], after: [0], shown: ["true", undefined] },
+  ])("numbers new rows by the selection they came with: $before to $after", async ({ before, after, shown }) => {
+    const table = mount(J3DataTable, { props: { columns: ["name"], rows: [{ name: "A" }], selectRows: true, selected: before } });
+    try {
+      await table.setProps({ rows: [{ name: "C" }, { name: "D" }], selected: after });
+      expect(table.findAll("tbody tr").map((row) => row.attributes("aria-selected"))).toEqual(shown);
+      expect(table.emitted("update:selected")).toBeUndefined();
+      await table.get(".j3-data-table-bulk-apply").trigger("click");
+      expect(table.emitted("bulk")).toEqual([[after]]);
+    } finally { table.unmount(); }
+  });
+
+  it("does not number an added row like a removed one that is still in a new selection", async () => {
+    const [a, b] = [{ name: "A" }, { name: "B" }];
+    const table = mount(J3DataTable, { props: { columns: ["name"], rows: [a, b], selectRows: true, selected: [0, 1] } });
+    try {
+      await table.setProps({ rows: [b, { name: "New" }], selected: [0] });
+      expect(table.findAll("tbody tr").map((row) => row.attributes("aria-selected"))).toEqual([undefined, undefined]);
+    } finally { table.unmount(); }
+  });
+
+  it("follows a row that gets an ID while another row is selected", async () => {
+    const rows = ref<Array<{ id?: number; name: string }>>([{ name: "A" }, { name: "B" }]);
+    const table = mount(J3DataTable, { props: { columns: ["name"], rows: rows.value, selectRows: true, selected: [0] } });
+    try {
+      rows.value[0]!.id = 10;
+      await table.setProps({ selected: [0, 1] });
+      expect(table.findAll("tbody tr").map((row) => row.attributes("aria-selected"))).toEqual(["true", "true"]);
+      expect(table.emitted("update:selected")).toEqual([[[10, 1]]]);
+    } finally { table.unmount(); }
+  });
+
+  it.each(["Clear selection", "the parent"])("does not take a new selection for a late answer after %s cleared it", async (how) => {
+    const table = mount(J3DataTable, { props: { columns: ["name"], rows: [{ name: "A" }], selectRows: true, selected: [] as number[] } });
+    try {
+      await table.get("tbody button.j3-checkbox-control").trigger("click");
+      expect(table.emitted("update:selected")).toEqual([[[0]]]);
+      await table.setProps({ selected: [0] });
+      if (how === "Clear selection") await table.get(".j3-data-table-bulk-clear").trigger("click");
+      await table.setProps({ selected: [] });
+      const reports = table.emitted("update:selected")!.length;
+      await table.setProps({ rows: [{ name: "C" }], selected: [0] });
+      expect(table.findAll("tbody tr").map((row) => row.attributes("aria-selected"))).toEqual(["true"]);
+      expect(table.emitted("update:selected")).toHaveLength(reports);
+    } finally { table.unmount(); }
+  });
+
   it("follows the last report when the parent skipped an earlier one", async () => {
     const rows = ref<Array<{ id?: number; name: string }>>([{ name: "A" }, { name: "B" }]);
     const table = mount(J3DataTable, {
