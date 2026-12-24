@@ -851,9 +851,7 @@
           "Use verb-specific confirm buttons (“Delete draft”) and match body copy directly to the title."
         ],
         "dont": [
-          "Don’t rely on native",
-          "window.confirm()",
-          "or mismatch title and body copy."
+          "Don’t rely on native window.confirm() or mismatch title and body copy."
         ]
       },
       "states": [
@@ -867,9 +865,9 @@
         "j3shortcutsdialog"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3confirmdialog/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3confirmdialog.md"
     },
     {
       "id": "j3copybutton",

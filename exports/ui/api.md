@@ -1231,6 +1231,38 @@ Import from `@j3w1/ui`.
 | `open` | — | `void` |
 | `close` | — | `void` |
 
+## J3ConfirmDialog
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `open` | `boolean` | No | `false` |
+| `title` | `string` | No | — |
+| `message` | `string` | No | — |
+| `confirm` | `string` | No | — |
+| `cancel` | `string` | No | — |
+| `danger` | `boolean` | No | `false` |
+| `loading` | `boolean` | No | `false` |
+| `width` | `"sm" \| "md" \| "lg"` | No | `"sm"` |
+| `persistent` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:open` | `open: boolean` |
+| `confirm` | — |
+| `cancel` | — |
+
+| Method | Parameters | Returns |
+| --- | --- | --- |
+| `open` | — | `void` |
+| `close` | — | `void` |
+
 ## J3Badge
 
 Import from `@j3w1/ui`.
