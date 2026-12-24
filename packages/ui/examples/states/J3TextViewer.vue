@@ -21,7 +21,7 @@ const text = [
 </script>
 
 <template>
-  <StateGrid>
+  <StateGrid single>
     <div class="docs-state-unit">
       <small>Wrapped with line numbers</small>
       <div class="docs-state-render">

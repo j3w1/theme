@@ -8,7 +8,7 @@ const draft = ref("Las cajas salen hoy.");
 </script>
 
 <template>
-  <StateGrid :min="310">
+  <StateGrid :min="330">
     <div class="docs-state-unit">
       <small>Empty · mic</small>
       <div class="docs-state-render">

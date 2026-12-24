@@ -8,7 +8,7 @@ const selected = ref<string[]>(["doc-w12"]);
 </script>
 
 <template>
-  <StateGrid>
+  <StateGrid single>
     <div class="docs-state-unit">
       <small>Grid view · multi-select</small>
       <div class="docs-state-render">

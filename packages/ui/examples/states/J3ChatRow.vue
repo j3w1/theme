@@ -4,7 +4,7 @@ import StateGrid from "../parts/StateGrid.vue";
 </script>
 
 <template>
-  <StateGrid :min="300" fill>
+  <StateGrid :min="330">
     <div class="docs-state-unit">
       <small>Unread · count · pinned</small>
       <div class="docs-state-render">

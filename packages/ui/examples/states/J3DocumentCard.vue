@@ -5,7 +5,7 @@ import { documents } from "../J3DocumentGallery.vue";
 </script>
 
 <template>
-  <StateGrid>
+  <StateGrid :min="316">
     <div class="docs-state-unit">
       <small>Redacted default · matched</small>
       <div class="docs-state-render">
