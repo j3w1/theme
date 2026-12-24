@@ -3,17 +3,21 @@
 ## overlay.look
 
 **Rule:** Overlays come in two kinds. Anchored popups (popover, menu, select list, tooltip, hover card) are
-placed next to their trigger and flip or shift only to stay on screen. Viewport overlays (dialog, drawer,
-command palette, toast) are placed by the viewport. All have a black surface, one 1 px #c81a1a frame, no
-shadow or glow; modal ones dim the page. Header 40 px with the title at 13 px bold #f4eeee on the left and
-close as a 24 px rose icon button; the title line per `line.title`; footer actions on the right, 8 px apart,
-only the primary filled; the footer is at least 40 px tall, and buttons that stack keep 8 px above and below.
-Dialogs are 400, 560 or 720 px wide (less 28 px margin on narrow screens), at most 85dvh tall (the visible
-viewport on phones); Esc closes, focus is trapped and returned to the opener. Drawers are 320 px (480 px for
-the medium and large sizes) from the end side, a bottom sheet on phones. Popover padding 8 px, at most 320 px
-wide (option lists: see `field.pickers`). Tooltip: 12 px / 16 px #f4eeee, padding 4 px 8 px, no arrow, at most
-320 px wide (less the viewport margins), 8 px from its trigger, never holds buttons or links. Toast: a status
-glyph, no stripe.
+placed next to their trigger and flip or shift only to stay on screen; on touch the popover, menu, select list
+and hover card become bottom sheets. Viewport overlays (dialog, drawer, command palette) are placed by the
+viewport; a toast sits where the app draws its list. The surface is black (a toast has a faint tint of its
+status hue), without shadow or glow; modal ones dim the page. The usual frame is one 1 px #c81a1a line; the
+hover card uses the focus red (the usual line as a sheet), the calendar and a start-side drawer the quiet
+#482b2b, a toast its status hue, and full-screen layers on phones have none. Dialog header at least 40 px with
+the title at 13 px bold #f4eeee on the left and close as a 32 px icon button; the title line per `line.title`;
+footer actions on the right, 8 px apart, only the primary or destructive one filled; the footer is at least 40
+px tall. Dialogs are 400, 560 or 720 px wide (less 28 px margin on narrow screens), at most 85dvh tall (the
+visible viewport on phones; form dialogs fill a phone screen); Esc closes unless the dialog is persistent or
+busy, focus is trapped and returned to the opener. Drawers are 320 px (480 px for the medium and large sizes);
+from the end side they become a bottom sheet on phones. Popover padding 8 px, at most 320 px wide or as wide
+as its trigger (option lists: see `field.pickers`). Tooltip: 12 px / 16 px #f4eeee, padding 4 px 8 px, no
+arrow, at most 320 px wide (less the viewport margins), 8 px from its trigger (more on touch), never holds
+buttons or links. Toast: a status glyph, or a ring while busy, no stripe.
 
 **Why:** one overlay family with one frame and one header.
 
@@ -25,9 +29,9 @@ glyph, no stripe.
 ## overlay.hovercard
 
 **Rule:** J3HoverCard opens after 300 ms hover, on focus, or on tap, and stays open while the pointer or the
-focus is inside it; on touch it stays open until dismissed (outside tap, Close, Escape, another card) and
-becomes a bottom sheet on phones. Token, component and icon cards show code values as one-line copy fields
-with one copy each. Long content scrolls inside the card.
+focus is inside it; on touch it stays open until dismissed (outside tap, Close, Escape, another card, a
+followed link) and becomes a bottom sheet. On the docs site, token, component and icon cards show code values
+as one-line copy fields with one copy each. Long content scrolls inside the card.
 
 **Why:** a card that vanishes after a tap is unusable.
 
@@ -37,9 +41,10 @@ with one copy each. Long content scrolls inside the card.
 
 ## overlay.match-highlight
 
-**Rule:** Every filtered list (selects, comboboxes, palette, docs search, icon picker, chat search, tree and
-table filters) shows matched characters in #f4eeee at 700 inside rose text, no background, case- and
-accent-insensitive, for every query word. Find-in-text in documents and code keeps the gold highlight.
+**Rule:** Filtered lists (J3Select, J3Multiselect, J3TagInput, the command palette, docs search, menus, chat
+search, tree and table filters) show matched characters in #f4eeee at 700 inside rose text (a chosen or active
+option is light throughout), no background, case- and accent-insensitive, for every query word. Find in
+J3TextViewer and J3LogViewer marks its matches the same way; J3TextViewer also tints the matching line.
 
 **Why:** people scan for what they typed.
 
@@ -49,22 +54,24 @@ accent-insensitive, for every query word. Find-in-text in documents and code kee
 
 ## text.keycaps
 
-**Rule:** J3Kbd is one minimal black key everywhere, hints included: 20 px tall, 3 px corners, #000 face, 1 px
-#482b2b frame, rose legend at 11 px, no glow at rest. Pressed: the legend lights red (#ff4a3d) with a glow on
-the text and a faint red glare of about 2 px around the key, whose edge turns #801f1a, changing with
-`--motion-fast`; colour change only under reduced motion. `variant="lit"` is the opt-in showcase look.
+**Rule:** J3Kbd is one minimal black key, hints included: 20 px tall (16 px in menus and palette rows), 3 px
+corners, #000 face, 1 px #482b2b frame, rose legend at 11 px, no glow at rest. Pressed: the legend lights red
+(#ff4a3d) with a glow on the text, the frame turns #c81a1a with a faint red glare of about 2 px around it, and
+the key sinks 1 px, changing with `--motion-fast`; under reduced motion only the colours change.
+`variant="lit"` is the opt-in showcase look: a #050303 face, a bold backlit red legend at 12 px, a red rim and
+a soft red glow under the key.
 
 **Why:** keys appear in many places and must stay quiet.
 
-**Do / Don't:** Do use one J3Kbd per key. Don't write "Ctrl+K" as plain text.
+**Do / Don't:** Do use one J3Kbd per key in menus and shortcut lists. Don't write "Ctrl+K" as plain text.
 
-**Check:** `browser/text.spec.mjs`, review.
+**Check:** `browser/display.spec.mjs`, `browser/shortcuts-dialog.spec.mjs`, review.
 
 ## layout.splitter
 
-**Rule:** J3Splitter: a red grip (three 4 px #e53935 dots) on the divider at rest, brighter and 2 px on hover
-and drag; a keyboard handle (arrow keys move it, Home/End to the limits); Escape during a drag restores the
-start position.
+**Rule:** J3Splitter: a red grip (three 4 px #e53935 dots) on the divider at rest, brighter with a 2 px line
+on hover and drag; a keyboard handle (arrow keys move it, Home/End to the limits); Escape during a drag
+restores the start position. With `stack` the panes sit under each other on phones, without a grip.
 
 **Why:** a resize handle must be found without hunting.
 

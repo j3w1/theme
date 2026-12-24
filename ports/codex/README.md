@@ -1,8 +1,9 @@
 # j3w1 theme for Codex
 
 A syntax theme for the Codex CLI, `j3w1`, built only from approved roles. It
-uses the shared semantic code roles (D-041): distinct syntax hues with rose
-variables/operators and terminal reading text, plus muted punctuation on a true-black terminal base. The
+uses the 5.0 code colour roles (`color.v5.syntax-*`): red keywords and brackets,
+rose keys and operators, mint strings, blue functions, violet types and plain
+variables on a true-black base. The
 Codex accent uses the strong accent role so it remains suitable for diff tints. Status: experimental (no recorded import evidence).
 
 Ordinary agent text follows the shared rose UI/terminal palette; white is

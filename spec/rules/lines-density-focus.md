@@ -2,38 +2,41 @@
 
 ## line.where
 
-**Rule:** Lines appear only under a dialog, drawer or sheet title; under a table header; between form sections
-(never between fields); between menu groups; between toolbar or status-bar groups (vertical); at a card's
-header or action footer. Never between every row, item or field. At most 3 structural lines in one component.
-Groups inside a component use hairline #1a1010. Line colours come from the line roles (hairline, divider,
-title line, structure), never from a literal.
+**Rule:** Space separates first; a line appears only where structure needs it: under titles and table headers,
+between groups (menus, toolbars, status bars, settings), at headers and footers, at the edges of a component's
+own bars, and between rows in the components made of rows (lists, activity, ledgers, progress, reconcile,
+settings, short tables). Never between form fields. Aim for at most 3 structural lines in one component. Line
+colours come from colour roles, never from a literal; the quietest lines use the hairline #1a1010.
 
 **Why:** a few lines give structure; many lines become noise.
 
-**Do / Don't:** Do separate form sections. Don't rule every list row.
+**Do / Don't:** Do separate groups with one line. Don't put a line between form fields.
 
 **Check:** review.
 
 ## line.shape
 
-**Rule:** Lines are always inset from the container edge. No decorative vertical lines (edge bars, stripes,
-left-border callouts, nav dividers); allowed verticals are button-group joins, chart axes and gridlines, the
-code gutter edge and table header separators. A frame is one colour and one width on all four sides (joins and
-table header lines are the exceptions); never two parallel lines of different colours along one edge. A docs
-example frame is one 1 px line around the demo and its code bar alike.
+**Rule:** Title lines in dialogs and drawers are inset; bars, viewers and rows run edge to edge. A vertical
+line always separates or marks something: button-group joins, toolbar and status-bar groups, panes, chart axes
+and gridlines, the code gutter edge, table header separators, the docs outline and the quote bar in reading
+text. No coloured stripe or side bar on cards, callouts or navigation. A frame is one colour and one width on
+all its sides; joins, table header lines, a popup joined to its trigger and lit key caps are the exceptions.
+Two parallel lines of different colours never run along one edge. A docs example frame is one 1 px line around
+the demo and its code bar alike.
 
-**Why:** inset, uniform lines look deliberate.
+**Why:** calm, uniform lines look deliberate.
 
-**Do / Don't:** Do inset a divider. Don't add a coloured left bar.
+**Do / Don't:** Do inset a dialog's title line. Don't add a coloured left bar.
 
 **Check:** `browser/example-frame.spec.mjs`, review.
 
 ## line.title
 
-**Rule:** Every title line (sections, dialog and drawer titles, card and panel headers, centred content) is
-one straight line across the full content column, no fade or glow, wine #7d1310, one screen pixel thick
-(1/devicePixelRatio CSS px), inset from the container edge, at least 6 px below the descenders, under the last
-line of a wrapped title.
+**Rule:** A title line is one straight line in wine #7d1310, no fade or glow, under the last line of a wrapped
+title. It belongs to level 2 page headers, H2 in reading text, and the titles of dialogs, drawers, the command
+palette and settings panes; code headers and stat lists use the same line. It is one device pixel thick at
+pixel ratios 1, 2 and 3. Page headers and reading text keep 8 px between the text and the line; in a dialog
+the line is the bottom edge of the header.
 
 **Why:** the thinnest even line marks a title without competing with it.
 
@@ -43,38 +46,41 @@ line of a wrapped title.
 
 ## line.scroll-aware
 
-**Rule:** A dialog or panel footer, or a sticky header beyond the title, shows its line only while content
-scrolls under it, fading with `--motion-regular` (140 ms).
+**Rule:** The footer of a dialog, a drawer or the command palette shows its line only while content scrolls
+under it, and the line fades in and out. Card, panel, page and wizard footers and table headers keep their
+line.
 
-**Why:** a line with nothing under it is noise.
+**Why:** a line over nothing is noise.
 
-**Do / Don't:** Do show the line on scroll. Don't draw a permanent footer line.
+**Do / Don't:** Do show a dialog's footer line on scroll. Don't draw it while everything fits.
 
-**Check:** `browser/dialog-drawer.spec.mjs`.
+**Check:** `browser/dialog-drawer.spec.mjs`, review.
 
 ## density.compact
 
-**Rule:** One density: compact. Controls are 24 px at every text size; a control whose label wraps grows with
-the label instead of clipping it. `data-density="comfortable"` has no effect. Fields with an icon button
-inside and standalone search fields are at least 34 px; the filter inside an open multi-select list is 24 px,
-as on the reference screen. Icon-only buttons in toolbars, fields and the composer are 32 px with an 18 px
-icon, primary icon-only buttons 36 px with a 20 px icon; smaller icon actions keep their own sizes (20 px
-code-header actions, the 24 px dialog close, the 14 px chip remove). Rows share one height and centre line;
-content never touches a control (≥ 8 px); containers have even padding. Text never overflows: it wraps inside
-its box or the box scrolls, never clipped mid-glyph. In bars, footers and toolbars the last item ends as far
-from the right edge as the first starts from the left, measured on visible ink.
+**Rule:** One density: compact. Controls are usually 24 px. Checkbox, radio and switch rows and wrapped
+segmented rows grow with a label that wraps; button and select labels end in "…". `data-density="comfortable"`
+has no effect. A field that holds a 32 px icon button, and a standalone search field, is at least 34 px; the
+filters inside an open multi-select list and in table headers are 24 px. J3IconButton is 32 px with an 18 px
+icon, or 36 px with a 20 px icon for a primary action; the composer's send button is 40 px. Smaller icon
+actions keep their own sizes (20 px in code headers, the 14 px chip remove), and J3Toolbar items are 22 px
+with a label. Rows of one list share one height and centre line; containers have even padding. At least 8 px
+separate text from a control and two controls that are separate actions. Text never overflows: it wraps,
+scrolls or ends in "…", never clipped mid-glyph.
 
 **Why:** compact only works when everything lines up.
 
-**Do / Don't:** Do measure insets on ink. Don't add a comfortable density.
+**Do / Don't:** Do keep one density. Don't add a comfortable one.
 
 **Check:** `tests/density-default.test.js`; site quality run (overflow).
 
 ## density.shapes
 
-**Rule:** Boxes are square (fields, buttons, checkboxes, tabs, tables, cards, panels, menus, popovers,
-dialogs, drawers, tooltips, toasts, tags, code blocks, terminal). Round: avatars, radios, dots, nodes,
-bubbles, pills, spinners, handles and icon drawings.
+**Rule:** Boxes are square (most fields and buttons, checkboxes, tabs, tables, cards, panels, menus, popovers,
+dialogs, drawers, tooltips, toasts, code blocks, terminal). Small marks have soft corners of 2 to 6 px: status
+chips, inline code, key caps, heatmap cells, disclosure summaries, settings tags and tiles, the settings
+panel's Back button, the time picker's filter. Round: avatars, radios, dots, nodes, chat bubbles, pills, day
+chips, the composer, the round buttons in chats and in the lightbox, spinners, handles and icon drawings.
 
 **Why:** round only where the shape is the meaning.
 
@@ -85,8 +91,10 @@ bubbles, pills, spinners, handles and icon drawings.
 ## density.states-keep-size
 
 **Rule:** A state change (checked, selected, pressed, open, invalid, busy, focus, hover, copy, loading)
-changes colours and glyphs only, never a box size or position. A grouped button whose label fits keeps its
-height on focus at every text size.
+changes colours and glyphs, not the size or place of a control. Small parts may move inside it: a 2 px nudge
+of an icon or arrow, a sliding thumb, a key cap that sinks 1 px, the splitter's line, a focused treemap tile,
+the label of the active row in the command palette. A grouped button whose label fits keeps its height on
+focus at text sizes 0.8 to 1.3.
 
 **Why:** nothing jumps.
 
@@ -97,15 +105,14 @@ height on focus at every text size.
 
 ## focus.ring
 
-**Rule:** One focus indicator per control: a 1 px #e53935 outline with a 2 px offset, following the
-component's corners, on keyboard focus only (never after a mouse click), never clipped, never two indicators.
-The offset is 2 px outside by default; 1 px for small controls whose ring would touch a neighbour (checkbox,
-radio and switch rows, labelled buttons, slider handles, toggle buttons, the skip link, the splitter handle,
-chart and Gantt bars); and inside (−1 to −3 px) where an outside ring would be clipped or overlap a neighbour
-(joined groups, rows, table cells, chat rows, media cells, the image stage, graph nodes, the composer pill,
-menus and the docs sidebar). Each component's stylesheet holds its exact offset. Fields (text, search, number,
-textarea) instead turn their own 1 px border red inside the same box, however focus arrives. Programmatic
-focus targets (sections, headings, page titles after navigation) take `tabindex="-1"` and show no ring.
+**Rule:** One focus indicator per control: a 1 px #e53935 outline that follows the component's corners, on
+keyboard focus only (never after a mouse click) and never clipped. The usual offset is 2 px outside. It is
+smaller where the ring would touch a neighbour, and inside the control where an outside ring would be clipped
+(joined groups, tabs, menus, tree rows, table cells, chat rows, media cells, graph nodes). Each component's
+stylesheet holds its exact offset. A ring drawn on a primary or danger fill is #f4eeee, because red on red
+can't be seen. Fields (text, search, number, textarea, the composer) instead turn their own 1 px border red,
+however focus arrives. Headings and page titles that get the focus after navigation take `tabindex="-1"` and
+show no ring; the wizard's step and the message log keep the keyboard ring.
 
 **Why:** one visible ring for keyboard users, no ring noise for pointer users.
 

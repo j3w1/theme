@@ -3,14 +3,14 @@
 ## pkg.shape
 
 **Rule:** `@j3w1/ui` 5.0.0 is a pnpm workspace package: Vue 3.5 + TypeScript single-file components, one
-`styles.css` imported once (tokens + component CSS), Vue `^3.5` as a peer, public and MIT. Built output never
-lives in git; it is built in the release job. Optional subpaths: `@j3w1/ui/code` (Shiki peer),
-`@j3w1/ui/documents` (pdf.js peer) and `@j3w1/ui/docs` (VitePress peer); `@j3w1/ui/tokens.css` holds the
-tokens alone.
+`styles.css` imported once (tokens + component CSS), Vue `^3.5` as a peer, public and MIT. The package's built
+output (`packages/ui/dist`) never lives in git; the `pack` job builds it once. Optional subpaths:
+`@j3w1/ui/code` (Shiki peer), `@j3w1/ui/documents` (pdf.js peer) and `@j3w1/ui/docs` (VitePress peer);
+`@j3w1/ui/tokens.css` holds the tokens alone.
 
-**Why:** one import for apps, nothing built in the repo.
+**Why:** one import gives an app the whole look, and nobody edits a build by hand.
 
-**Do / Don't:** Do import `styles.css` once. Don't commit `dist`.
+**Do / Don't:** Do import `styles.css` once. Don't commit `packages/ui/dist`.
 
 **Check:** the `pack` job, `tests/package-modules.test.js`.
 
@@ -29,9 +29,9 @@ of the kit. Behaviours such as roving focus, popups and the date grid are built 
 ## pkg.distribution
 
 **Rule:** Each version is published once from merged main to npm as `@j3w1/ui`, by trusted publishing with
-provenance; the GitHub Release carries the same `.tgz`, and its digest is checked before publishing. Apps
-install the pinned version (`pnpm add @j3w1/ui@<version>`) and commit the lockfile. A clean-install proof runs
-outside the workspace.
+provenance (the very first publish uses a short-lived token); the GitHub Release carries the same `.tgz`, and
+its digest is checked before publishing. Apps install the pinned version (`pnpm add @j3w1/ui@<version>`) and
+commit the lockfile. A clean-install proof runs outside the workspace.
 
 **Why:** pinned, immutable versions that anyone can install and verify.
 
@@ -41,9 +41,10 @@ outside the workspace.
 
 ## pkg.cli
 
-**Rule:** The `j3w1-ui` CLI has `init` (adds the pinned package, imports `styles.css` once, installs fonts,
-writes the AGENTS.md section) and `check` (finds native controls, colours outside the palette, private copies
-of core component styles and hard-coded durations). There is no copy mode.
+**Rule:** The `j3w1-ui` CLI has `init` (adds the pinned package, imports `styles.css` once, writes the
+AGENTS.md section and says where the font installers are; it shows its plan first and writes with `--apply`)
+and `check` (finds native controls, colours outside the palette, private copies of core component styles, and
+warns about hard-coded durations, in `.vue` and `.css` files). There is no copy mode.
 
 **Why:** one command to start right and one to stay right.
 
@@ -55,7 +56,7 @@ of core component styles and hard-coded durations). There is no copy mode.
 
 **Rule:** Byte sizes are measured from the packed tarball with pinned gzip settings. The size of a single
 named import is a gate for each component; the size of the whole core and of `styles.css` is reported on every
-run. Vue and the optional peers do not count; the optional subpaths have their own sizes.
+run. Vue and the optional peers do not count; the docs kit's components have sizes of their own.
 
 **Why:** compact applies to bytes too.
 
@@ -65,9 +66,9 @@ run. Vue and the optional peers do not count; the optional subpaths have their o
 
 ## ci.fast-lane
 
-**Rule:** CI tests only the selected major release: the Vue package, tokens, generators, docs and the release.
-Tests for removed code are deleted. Pull requests run a fast lane with caching; port jobs follow
-`platform.app-themes`; the full release checks run on tags. Tests and checks run on hosted CI, never on a
+**Rule:** CI tests only the selected major release: the Vue package, tokens, generators, app themes, docs and
+the release. Tests for removed code are deleted. Pull requests run a fast lane with caching; port jobs follow
+`platform.app-themes`; tags run every port job and then publish. Tests and checks run on hosted CI, never on a
 shared development machine.
 
 **Why:** every pull request should finish in minutes.
