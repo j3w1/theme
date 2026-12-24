@@ -24,16 +24,19 @@
       "day": {
         "type": "boolean",
         "required": false,
+        "description": "Draw a 24-hour lane for each item from its start and end hours.",
         "default": false
       },
       "progress": {
         "type": "boolean",
         "required": false,
+        "description": "Mark items as done, current or pending.",
         "default": false
       },
       "stepper": {
         "type": "boolean",
         "required": false,
+        "description": "Lay the steps out in a compact horizontal row with connecting lines.",
         "default": false
       },
       "selectable": {

@@ -59,7 +59,7 @@ In classic mode, Tab moves through any pinned place buttons, the J3Tree folder s
 
 ## Accessibility
 
-Supports two layouts: classic tree-and-detail view inside J3Splitter (30 % initial split, stacking on narrow screens, optional Pinned places list, treeLabel, bar slot, detail slot with J3EmptyState fallback, and polite status footer) and Windows 11-style Explorer mode (explorer true) with a tablist linked by aria-controls to its tabpanel plus sibling Close and New tab buttons, Back/Forward/Up/Refresh controls governed by canBack/canForward/canUp with themed J3Tooltip hints (no native title attributes), horizontally scrollable Address breadcrumbs (aria-current="location" on the current segment), a composite role toolbar with tertiary J3Menu triggers (New, Sort, View) and selection/clipboard-gated actions (Cut, Copy, Paste, Rename, Share, Delete), a responsive Navigation pane hidden at 720 px and below (Locations with color.v5.select current highlight, Folders J3Tree, and Pinned items), a role grid details view with sortable aria-sort columns (deterministic locale sorting for dates and sizes), pointer-capture and keyboard-operable column separators (Escape cancels pointer drag), collapsible date groups inside valid role row/rowheader wrappers with live aria-rowcount and aria-rowindex, D-079/D-080 selected rows (color.v5.explorer-selected fill and color.v5.explorer-selected-border frame, with forced-colours Highlight/HighlightText mapping), and a status bar. Container queries hide the navigation pane at 720 px and hide the Type column and resize handles at 480 px while preserving usable Name track width at 200 % text scaling. Selection follows the provider and defaults to on for content.
+Supports two layouts: classic tree-and-detail view inside J3Splitter (30 % initial split, stacking on narrow screens, optional Pinned places list, treeLabel, bar slot, detail slot with J3EmptyState fallback, and polite status footer) and Windows 11-style Explorer mode (explorer true) with a tablist linked by aria-controls to its tabpanel plus sibling Close and New tab buttons, Back/Forward/Up/Refresh controls governed by canBack/canForward/canUp with themed J3Tooltip hints (no native title attributes), horizontally scrollable Address breadcrumbs (aria-current="location" on the current segment), a composite role toolbar with tertiary J3Menu triggers (New, Sort, View) and selection/clipboard-gated actions (Cut, Copy, Paste, Rename, Share, Delete), a responsive Navigation pane hidden at 720 px and below (Locations with a bold color.v5.hover current highlight, Folders J3Tree, and Pinned items), a role grid details view with sortable aria-sort columns (deterministic locale sorting for dates and sizes), pointer-capture and keyboard-operable column separators (Escape cancels pointer drag), collapsible date groups inside valid role row/rowheader wrappers with live aria-rowcount and aria-rowindex, D-079/D-080 selected rows (color.v5.explorer-selected fill and color.v5.explorer-selected-border frame, with forced-colours Highlight/HighlightText mapping), and a status bar. Container queries hide the navigation pane at 720 px and hide the Type column and resize handles at 480 px while preserving usable Name track width at 200 % text scaling. Selection follows the provider and defaults to on for content.
 
 ## Focus ring
 
@@ -77,26 +77,26 @@ Import from `@j3w1/ui`.
 | `modelValue` | `string \| number` | No | — | Parent value for modelValue. |
 | `expanded` | `readonly (string \| number)[]` | No | — | Parent value for expanded. |
 | `places` | `readonly J3FileBrowserPlace[]` | No | — | Navigation destinations. |
-| `treeLabel` | `string` | No | — | — |
+| `treeLabel` | `string` | No | — | Heading above the tree in the classic layout. |
 | `footer` | `string` | No | — | Content below the main body. |
 | `explorer` | `boolean` | No | `false` | The Explorer layout includes tabs, Back / Forward / Up / Refresh, breadcrumb, command bar, navigation pane, details columns with date groups, status bar. |
 | `tabs` | `readonly J3FileBrowserTab[]` | No | — | Destinations shown in the tab strip. |
 | `path` | `readonly J3FileBrowserPathSegment[]` | No | — | Current location in the hierarchy. |
 | `rows` | `readonly J3FileBrowserRow[]` | No | — | Items for the details view: name, date, time (orders Date modified), type, size, bytes, group (Today, Earlier this week, Last week) and kind (file, folder, image, zip). |
 | `selected` | `string \| number` | No | — | Current selection. |
-| `pinned` | `readonly J3FileBrowserPlace[]` | No | — | — |
+| `pinned` | `readonly J3FileBrowserPlace[]` | No | — | Pinned folders listed in the Explorer navigation pane. |
 | `total` | `number` | No | — | Total number of items or units. |
-| `clipboard` | `boolean` | No | `false` | — |
-| `canBack` | `boolean` | No | `true` | — |
-| `canForward` | `boolean` | No | `false` | — |
-| `canUp` | `boolean` | No | — | — |
-| `currentPlace` | `string` | No | — | — |
-| `stack` | `boolean` | No | `true` | — |
+| `clipboard` | `boolean` | No | `false` | Enable the Explorer Paste command. |
+| `canBack` | `boolean` | No | `true` | Enable the Explorer Back button. The default is true. |
+| `canForward` | `boolean` | No | `false` | Enable the Explorer Forward button. The default is false. |
+| `canUp` | `boolean` | No | — | Enable Up and Backspace to the parent folder. By default this follows the path length. |
+| `currentPlace` | `string` | No | — | Label or id of the place marked as current in the Explorer navigation pane. |
+| `stack` | `boolean` | No | `true` | Stack the classic tree and detail panes on narrow screens. The default is true. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
 | --- | --- | --- |
-| `detail` | `scope: { id: string \| number \| undefined }` | — |
+| `detail` | `scope: { id: string \| number \| undefined }` | Detail pane beside the classic tree. Receives the selected id. |
 | `bar` | — | Provide custom bar content. |
 
 | Event | Payload | Description |
@@ -109,7 +109,7 @@ Import from `@j3w1/ui`.
 | `command` | `name: string` | Fires when the user requests command. |
 | `navigate` | `target: J3FileBrowserPathSegment` | Fires when the user requests navigate. |
 | `tab` | `tab: J3FileBrowserTab` | Fires when the user requests tab. |
-| `close-tab` | `tab: J3FileBrowserTab` | — |
+| `close-tab` | `tab: J3FileBrowserTab` | Emits the Explorer tab whose Close button was pressed. |
 
 ## Tokens
 
@@ -124,7 +124,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-hover`
 - `--color-v5-line`
 - `--color-v5-muted`
-- `--color-v5-select`
+- `--color-v5-subtle`
 - `--color-v5-text`
 - `--font-weight-bold`
 - `--font-weight-regular`
@@ -133,6 +133,7 @@ Import from `@j3w1/ui`.
 - `--v5-size-hair`
 - `--v5-size-space-10`
 - `--v5-size-space-12`
+- `--v5-size-space-16`
 - `--v5-size-space-2`
 - `--v5-size-space-4`
 - `--v5-size-space-6`
@@ -150,5 +151,5 @@ Import from `@j3w1/ui`.
 - [J3DocumentViewer](https://j3w1.github.io/theme/components/j3documentviewer/)
 - [J3ImageViewer](https://j3w1.github.io/theme/components/j3imageviewer/)
 - [J3Lightbox](https://j3w1.github.io/theme/components/j3lightbox/)
-- J3SheetViewer
+- [J3SheetViewer](https://j3w1.github.io/theme/components/j3sheetviewer/)
 - [J3TextViewer](https://j3w1.github.io/theme/components/j3textviewer/)

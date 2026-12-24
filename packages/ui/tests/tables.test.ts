@@ -15,7 +15,6 @@ import {
   computeTableWindow,
   DATA_TABLE_WINDOW,
   isTableMoneyCell,
-  paginationTokens,
   resolveTableMoneyKind,
   TABLE_NEUTRAL_MONEY_KINDS,
   tableColumnKey,
@@ -62,7 +61,7 @@ describe("tables metadata helpers", () => {
     expect(tableFillIndex([{ key: "a", numeric: true }, { key: "b", numeric: true }], false)).toBe(-1);
   });
 
-  it("formats cell text, counts, exact-first filtering and pagination ellipsis tokens", () => {
+  it("formats cell text, counts, exact-first filtering", () => {
     expect(formatTableCellText("")).toBe("—");
     expect(formatTableCellText(null)).toBe("—");
     expect(formatTableCellText(1240)).toBe("1,240");
@@ -70,10 +69,6 @@ describe("tables metadata helpers", () => {
     expect(tableCountText(3, "selected item")).toBe("3 selected items");
     expect(filterTableRows(["J3Table", "J3Tabs", "J3Button"], "tab", (v) => v)).toEqual(["J3Table", "J3Tabs"]);
     expect(filterTableRows(["J3Table", "J3Tabs", "J3Button"], "jtb", (v) => v)).toEqual(["J3Table", "J3Tabs"]);
-    expect(paginationTokens(1, 3)).toEqual([1, 2, 3]);
-    expect(paginationTokens(1, 8)).toEqual([1, 2, "…", 8]);
-    expect(paginationTokens(4, 8)).toEqual([1, "…", 3, 4, 5, "…", 8]);
-    expect(paginationTokens(8, 8)).toEqual([1, "…", 7, 8]);
   });
 
   it("identifies money cells and preserves neutral money kinds over row direction", () => {
@@ -432,20 +427,20 @@ describe("J3DataTable", () => {
     await nextTick();
     expect(wrapper.findAll("thead th")[0]!.text()).toBe("#");
 
-    const nav = wrapper.find("nav.j3-data-table-pagination");
+    const nav = wrapper.find("nav.j3-pagination");
     expect(nav.exists()).toBe(true);
-    const prev = nav.find("button.j3-data-table-page-prev");
-    const next = nav.find("button.j3-data-table-page-next");
+    const prev = nav.find("button.j3-pagination-prev");
+    const next = nav.find("button.j3-pagination-next");
     expect(prev.attributes("disabled")).toBeDefined();
     expect(next.attributes("disabled")).toBeUndefined();
-    expect(nav.find('button.j3-data-table-page-btn[aria-current="page"]').text()).toBe("1");
+    expect(nav.find('button.j3-pagination-page[aria-current="page"]').text()).toBe("1");
 
     await next.trigger("click");
     await nextTick();
-    expect(nav.find('button.j3-data-table-page-btn[aria-current="page"]').text()).toBe("2");
+    expect(nav.find('button.j3-pagination-page[aria-current="page"]').text()).toBe("2");
     expect(wrapper.findAll("tbody tr")[0]!.text()).toContain("R16");
 
-    await nav.findAll("button.j3-data-table-page-btn")[2]!.trigger("click");
+    await nav.findAll("button.j3-pagination-page")[2]!.trigger("click");
     await nextTick();
     expect(wrapper.findAll("tbody tr")).toHaveLength(1);
     expect(wrapper.find("tbody tr").text()).toContain("R18");
@@ -458,13 +453,13 @@ describe("J3DataTable", () => {
       h(J3DataTable, { label: "Orders", columns: sampleColumns, rows: sampleRows, pageSize: 1, loading: true }),
     );
     expect(loading.find(".j3-table-skeleton").exists()).toBe(true);
-    expect(loading.find(".j3-data-table-pagination").exists()).toBe(false);
+    expect(loading.find(".j3-pagination").exists()).toBe(false);
 
     const errored = withProvider(() =>
       h(J3DataTable, { label: "Orders", columns: sampleColumns, rows: sampleRows, pageSize: 1, error: "Timeout", onRetry }),
     );
     expect(errored.find(".j3-table-error").exists()).toBe(true);
-    expect(errored.find(".j3-data-table-pagination").exists()).toBe(false);
+    expect(errored.find(".j3-pagination").exists()).toBe(false);
     await errored.find(".j3-error-state-retry").trigger("click");
     expect(onRetry).toHaveBeenCalledTimes(1);
   });
@@ -496,7 +491,7 @@ describe("J3DataTable", () => {
     }));
 
     // Navigate to page 2 (source index 1: Alpha Quay) and select it.
-    await wrapper.find("button.j3-data-table-page-next").trigger("click");
+    await wrapper.find("button.j3-pagination-next").trigger("click");
     await nextTick();
     expect(wrapper.find("tbody tr").text()).toContain("Alpha Quay");
     await wrapper.find("tbody tr button.j3-checkbox-control").trigger("click");
@@ -504,7 +499,7 @@ describe("J3DataTable", () => {
     expect(selected.value).toEqual([1]);
 
     // Returning to page 1 (source index 0: Bravo Pier) must NOT show Bravo Pier selected.
-    await wrapper.find("button.j3-data-table-page-prev").trigger("click");
+    await wrapper.find("button.j3-pagination-prev").trigger("click");
     await nextTick();
     expect(wrapper.find("tbody tr").text()).toContain("Bravo Pier");
     expect(wrapper.find("tbody tr").attributes("aria-selected")).toBeUndefined();
@@ -615,9 +610,9 @@ describe("J3DataTable", () => {
 
     expect(wrapper.findAll("tbody tr")[0]!.text()).toContain("J3Button");
     // Move to page 2 before mutating in-place.
-    await wrapper.find("button.j3-data-table-page-next").trigger("click");
+    await wrapper.find("button.j3-pagination-next").trigger("click");
     await nextTick();
-    expect(wrapper.find('.j3-data-table-page-btn[aria-current="page"]').text()).toBe("2");
+    expect(wrapper.find('.j3-pagination-page[aria-current="page"]').text()).toBe("2");
 
     // Mutate sort.direction in place without replacing object.
     sortModel.direction = "desc";
@@ -629,7 +624,7 @@ describe("J3DataTable", () => {
     await nextTick();
     expect(wrapper.findAll("tbody tr")).toHaveLength(2);
     expect(wrapper.findAll("tbody tr")[0]!.text()).toContain("J3Table");
-    expect(wrapper.find("nav.j3-data-table-pagination").exists()).toBe(false);
+    expect(wrapper.find("nav.j3-pagination").exists()).toBe(false);
   });
 
   it("preserves strict value identity for J3Select option filters alongside an active text filter", async () => {
@@ -696,35 +691,35 @@ describe("J3DataTable", () => {
 
     try {
       // Navigate to page 4 so window is [1, '…', 3, 4, 5, '…', 8].
-      const nextBtn = wrapper.find("button.j3-data-table-page-next");
+      const nextBtn = wrapper.find("button.j3-pagination-next");
       await nextBtn.trigger("click");
       await nextBtn.trigger("click");
       await nextBtn.trigger("click");
       await nextTick();
-      expect(wrapper.find('.j3-data-table-page-btn[aria-current="page"]').text()).toBe("4");
+      expect(wrapper.find('.j3-pagination-page[aria-current="page"]').text()).toBe("4");
 
       // Focus Page 5 button and activate it: ellipsis shifts but Page 5 button DOM node and focus stay intact.
-      const page5Btn = wrapper.find('button.j3-data-table-page-btn[aria-label="Page 5"]');
+      const page5Btn = wrapper.find('button.j3-pagination-page[aria-label="Page 5"]');
       const page5El = page5Btn.element as HTMLButtonElement;
       page5El.focus();
       expect(document.activeElement).toBe(page5El);
       await page5Btn.trigger("click");
       await nextTick();
-      expect(wrapper.find('.j3-data-table-page-btn[aria-current="page"]').text()).toBe("5");
-      expect(wrapper.find('button.j3-data-table-page-btn[aria-label="Page 5"]').element).toBe(page5El);
+      expect(wrapper.find('.j3-pagination-page[aria-current="page"]').text()).toBe("5");
+      expect(wrapper.find('button.j3-pagination-page[aria-label="Page 5"]').element).toBe(page5El);
       expect(document.activeElement).toBe(page5El);
 
       // Navigate to page 7 then press Next -> page 8 disables Next and moves focus to current page button (not body).
-      await wrapper.find('button.j3-data-table-page-btn[aria-label="Page 8"]').trigger("click");
+      await wrapper.find('button.j3-pagination-page[aria-label="Page 8"]').trigger("click");
       await nextTick();
-      await wrapper.find("button.j3-data-table-page-prev").trigger("click");
+      await wrapper.find("button.j3-pagination-prev").trigger("click");
       await nextTick();
-      const nextEl = wrapper.find("button.j3-data-table-page-next").element as HTMLButtonElement;
+      const nextEl = wrapper.find("button.j3-pagination-next").element as HTMLButtonElement;
       nextEl.focus();
-      await wrapper.find("button.j3-data-table-page-next").trigger("click");
+      await wrapper.find("button.j3-pagination-next").trigger("click");
       await nextTick();
       expect(nextEl.disabled).toBe(true);
-      expect(document.activeElement).toBe(wrapper.find('.j3-data-table-page-btn[aria-current="page"]').element);
+      expect(document.activeElement).toBe(wrapper.find('.j3-pagination-page[aria-current="page"]').element);
     } finally {
       wrapper.unmount();
     }
@@ -819,7 +814,7 @@ describe("J3DataTable", () => {
     expect(selected.value).toEqual([1]);
 
     // Page 2 (keyless row at source index 1) must NOT inherit key 1 or appear selected.
-    await wrapper.find("button.j3-data-table-page-next").trigger("click");
+    await wrapper.find("button.j3-pagination-next").trigger("click");
     await nextTick();
     expect(wrapper.find("tbody tr").text()).toContain("Keyless Row 2");
     expect(wrapper.find("tbody tr").attributes("aria-selected")).toBeUndefined();
@@ -831,7 +826,7 @@ describe("J3DataTable", () => {
       { supplier: "Keyless Row 2", items: 20, disabled: true },
     ];
     await nextTick();
-    await wrapper.find("button.j3-data-table-page-prev").trigger("click");
+    await wrapper.find("button.j3-pagination-prev").trigger("click");
     await nextTick();
     expect(wrapper.find("tbody tr").attributes("aria-selected")).toBe("true");
     expect(wrapper.find("tbody tr button.j3-checkbox-control").attributes("aria-checked")).toBe("true");
@@ -896,7 +891,7 @@ describe("J3DataTable", () => {
     // Select page 1 (explicit id: 1) and page 2 (original keyless row -> fallback key 0).
     await wrapper.find("tbody tr button.j3-checkbox-control").trigger("click");
     await nextTick();
-    await wrapper.find("button.j3-data-table-page-next").trigger("click");
+    await wrapper.find("button.j3-pagination-next").trigger("click");
     await nextTick();
     await wrapper.find("tbody tr button.j3-checkbox-control").trigger("click");
     await nextTick();
@@ -913,7 +908,7 @@ describe("J3DataTable", () => {
     expect(selected.value).not.toContain(0);
 
     // Newly appended { id: 0 } row on page 3 MUST NOT inherit selection.
-    await wrapper.find("button.j3-data-table-page-next").trigger("click");
+    await wrapper.find("button.j3-pagination-next").trigger("click");
     await nextTick();
     expect(wrapper.find("tbody tr").text()).toContain("New explicit");
     expect(wrapper.find("tbody tr").attributes("aria-selected")).toBeUndefined();
@@ -955,7 +950,7 @@ describe("J3DataTable", () => {
     // In-place rows.push with an explicit ID colliding with fallback key 0 must update pages to 3 and emit [1, 2].
     rowsRef.value.push({ id: 0, name: "New explicit" });
     await nextTick();
-    expect(wrapper.findAll("button.j3-data-table-page-btn")).toHaveLength(3);
+    expect(wrapper.findAll("button.j3-pagination-page")).toHaveLength(3);
     expect(emitted).toEqual([[1, 2]]);
 
     // Clear selected in-place via splice, then push 0: must select New explicit (id: 0), NOT Original keyless.
@@ -965,13 +960,13 @@ describe("J3DataTable", () => {
     await nextTick();
 
     // Navigate to page 2 (Original keyless) -> must NOT be selected.
-    await wrapper.find("button.j3-data-table-page-next").trigger("click");
+    await wrapper.find("button.j3-pagination-next").trigger("click");
     await nextTick();
     expect(wrapper.find("tbody tr").text()).toContain("Original keyless");
     expect(wrapper.find("tbody tr").attributes("aria-selected")).toBeUndefined();
 
     // Navigate to page 3 (New explicit, id: 0) -> MUST be selected.
-    await wrapper.find("button.j3-data-table-page-next").trigger("click");
+    await wrapper.find("button.j3-pagination-next").trigger("click");
     await nextTick();
     expect(wrapper.find("tbody tr").text()).toContain("New explicit");
     expect(wrapper.find("tbody tr").attributes("aria-selected")).toBe("true");
@@ -1092,13 +1087,13 @@ describe("J3DataTable", () => {
     }), { attachTo: document.body });
 
     try {
-      const outerNav = wrapper.find(".j3-data-table > nav.j3-data-table-pagination");
-      const outerNext = outerNav.find("button.j3-data-table-page-next");
+      const outerNav = wrapper.find(".j3-data-table > nav.j3-pagination");
+      const outerNext = outerNav.find("button.j3-pagination-next");
       (outerNext.element as HTMLButtonElement).focus();
       await outerNext.trigger("click");
       await nextTick();
 
-      const outerPage2Btn = outerNav.find('button.j3-data-table-page-btn[aria-current="page"]').element;
+      const outerPage2Btn = outerNav.find('button.j3-pagination-page[aria-current="page"]').element;
       expect(outerPage2Btn.textContent?.trim()).toBe("2");
       expect(document.activeElement).toBe(outerPage2Btn);
     } finally {
@@ -1384,7 +1379,7 @@ describe("J3DataTable row windowing (A57 pattern)", () => {
       const view = wrapper.get<HTMLElement>(".j3-scroll-area-viewport").element;
       wrapper.vm.scrollToIndex(200);
       expect(view.scrollTop).toBeGreaterThan(0);
-      await wrapper.get('.j3-data-table-page-btn[aria-label="Page 2"], .j3-data-table-page-btn:not([aria-current]):not([disabled])').trigger("click");
+      await wrapper.get('.j3-pagination-page[aria-label="Page 2"], .j3-pagination-page:not([aria-current]):not([disabled])').trigger("click");
       expect(view.scrollTop).toBe(0);
     } finally {
       wrapper.unmount();
@@ -1409,7 +1404,7 @@ describe("J3DataTable row windowing (A57 pattern)", () => {
         wrapper.vm.scrollToIndex(240);
         const top = view.scrollTop;
         expect(top).toBeGreaterThan(0);
-        await wrapper.get(".j3-data-table-page-more").trigger("click");
+        await wrapper.get(".j3-pagination-more").trigger("click");
         expect(view.scrollTop).toBe(top);
         expect(wrapper.get("table").attributes("aria-rowcount")).toBe("501");
         expect(wrapper.find('[data-row-index="240"]').exists()).toBe(true);
@@ -1423,7 +1418,7 @@ describe("J3DataTable row windowing (A57 pattern)", () => {
       try {
         await nextTick();
         expect(isWindowed(wrapper)).toBe(false);
-        await wrapper.get(".j3-data-table-page-more").trigger("click");
+        await wrapper.get(".j3-pagination-more").trigger("click");
         await nextTick();
         await nextTick();
         expect(isWindowed(wrapper)).toBe(true);
@@ -1604,10 +1599,10 @@ describe("J3DataTable row windowing (A57 pattern)", () => {
     });
     try {
       expect(wrapper.get("table").attributes("aria-rowcount")).toBe("202");
-      await wrapper.get(".j3-data-table-page-next").trigger("click");
+      await wrapper.get(".j3-pagination-next").trigger("click");
       expect(wrapper.find(".j3-data-table-window").exists()).toBe(false);
       expect(wrapper.findAll("tbody tr")).toHaveLength(19);
-      await wrapper.get(".j3-data-table-page-prev").trigger("click");
+      await wrapper.get(".j3-pagination-prev").trigger("click");
       await wrapper.get(".j3-search-field input").setValue("ORD-00100");
       expect(wrapper.get("table").attributes("aria-rowcount")).toBeUndefined();
       expect(wrapper.findAll("tbody tr")).toHaveLength(1);
@@ -1969,7 +1964,7 @@ describe("SSR renderToString", () => {
     expect(html).toContain('data-j3-cmp="J3DataTable"');
     expect(html).toContain('data-j3-cmp="J3FilterBar"');
     expect(html).toContain("j3-table-column-set");
-    expect(html).toContain("j3-data-table-pagination");
+    expect(html).toContain("j3-pagination");
 
     const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]!);
     expect(new Set(ids).size).toBe(ids.length);

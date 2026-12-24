@@ -31,6 +31,8 @@ createApp({
     const shown = ref(0);
     const open = ref(false);
     const at = ref(0);
+    // Lets a test change the picture from outside, as an app does.
+    Object.assign(window, { showPicture: (index: number) => { shown.value = index; } });
     return () => h(J3Provider, { motion }, () => h("div", { style: "display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px" }, [
       h(J3ImageViewer, { id: "gallery", items: ITEMS, modelValue: shown.value, "onUpdate:modelValue": (index: number) => { shown.value = index; } }),
       h("output", { id: "shown" }, String(shown.value)),
