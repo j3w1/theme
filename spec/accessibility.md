@@ -156,19 +156,20 @@ recorded limit.
 - `border.quote-bar` (`#6e4448`, D-043) sits below the 3:1 non-text guideline
   on `surface.raised` (`#140b0b`) and `surface.accent` (`#3d0c0a`); computed
   ratios are in `exports/contrast.md`. It is never a control boundary or state
-  indicator. Telegram no longer uses it: its decorative quote and reply bars
-  take `color.v5.primary` (`#7d1310`), also below 3:1 on both message bubbles
-  (1.93:1 on `color.v5.raised`, 1.57:1 on `color.v5.message-own-app`). Telegram
+  indicator. In 5.0 `color.v5.quote-bar-app` carries the value (D-094):
+  Telegram's decorative quote and reply bars take it, below 3:1 on both message
+  bubbles (2.52:1 on `color.v5.raised`, 2.06:1 on `color.v5.message-own-app`). Telegram
   derives its ~12% quote background fill from the reply-bar colour with no
   separate fill key, and the quote text carries the meaning.
 - `text.peer-name` (`#a3676b`, D-044) sits below the 4.5:1 ordinary-text floor
   on `surface.raised` (`#140b0b`), `ink.30` (`#160b0b`) and `surface.accent`
   (`#3d0c0a`); measured ratios are recorded in `spec/decisions.md`. `#a3676b`
   as text is already listed above as a heritage failure, and this role is
-  never counted as a contrast pass. Telegram no longer uses it: Desktop sender
-  names (`historyPeer1NameFg`..`historyPeer8NameFg`) take `color.v5.muted`
-  (`#d4868b`), which passes 4.5:1 on both message bubbles (7.41:1 on
-  `color.v5.raised`, 6.04:1 on `color.v5.message-own-app`). Telegram Desktop
+  never counted as a contrast pass. In 5.0 `color.v5.peer-name-app` carries the
+  value (D-094) for Desktop sender names
+  (`historyPeer1NameFg`..`historyPeer8NameFg`). It passes 4.5:1 on the incoming
+  bubble (4.60:1 on `color.v5.raised`); on your own bubble it stays below (3.75:1
+  on `color.v5.message-own-app`), the limit accepted in D-044. Telegram Desktop
   derives the received-message quote bar and ~12% quote fill from these keys
   with no separate fill key, and the fill stays dark.
 

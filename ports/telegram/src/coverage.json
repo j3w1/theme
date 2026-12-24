@@ -309,6 +309,12 @@
       ],
       "chat_outMediaIcon": [
         "chat_outLoader"
+      ],
+      "chat_inVoiceSeekbarFill": [
+        "chat_inBubbleSelected"
+      ],
+      "chat_outVoiceSeekbarFill": [
+        "chat_outBubbleSelected"
       ]
     }
   },
@@ -422,7 +428,6 @@
           "groupCallLeaveBg",
           "groupCallLeaveBgRipple",
           "callBarMuteRipple",
-          "spellUnderline",
           "walletTopIconRipple",
           "sideBarBgRipple"
         ]
@@ -432,7 +437,8 @@
       "scrollBarBg": "Resting kit scrollbar thumb: A310 gives this key the opaque 5.0 thumb colour; the thumb is a narrow strip at the list edge and never covers content.",
       "scrollBarBgOver": "Hovered kit scrollbar thumb: A310 gives this key the opaque 5.0 thumb colour; the thumb is a narrow strip at the list edge and never covers content.",
       "historyScrollBarBg": "Resting kit scrollbar thumb: A310 gives this key the opaque 5.0 thumb colour; the thumb is a narrow strip at the list edge and never covers content.",
-      "historyScrollBarBgOver": "Hovered kit scrollbar thumb: A310 gives this key the opaque 5.0 thumb colour; the thumb is a narrow strip at the list edge and never covers content."
+      "historyScrollBarBgOver": "Hovered kit scrollbar thumb: A310 gives this key the opaque 5.0 thumb colour; the thumb is a narrow strip at the list edge and never covers content.",
+      "spellUnderline": "Misspelled-word underline: A327 gives this thin mark the danger colour at full strength, because 12% was almost invisible; it sits under the word and never covers it."
     },
     "onFill": {
       "windowFgActive": [
@@ -688,6 +694,12 @@
       ],
       "callIconFg": [
         "callHangupBg"
+      ],
+      "attentionButtonFgOver": [
+        "attentionButtonBgOver",
+        "historyComposeButtonBgOver",
+        "windowBgOver",
+        "menuBgOver"
       ]
     }
   }

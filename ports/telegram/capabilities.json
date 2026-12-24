@@ -113,7 +113,7 @@
     "color.action.primary.bg": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Replaced by color.v5.primary: this port uses the 5.0 colour roles (A310)."
+      "reason": "Replaced by color.v5.primary and color.v5.control: this port uses the 5.0 colour roles (A310, A327)."
     },
     "color.action.primary.border": {
       "state": "unsupported",
@@ -173,7 +173,7 @@
     "color.border.active": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Replaced by color.v5.active: this port uses the 5.0 colour roles (A310)."
+      "reason": "Replaced by color.v5.active, color.v5.accent and color.v5.heading: this port uses the 5.0 colour roles (A310, A327)."
     },
     "color.border.control": {
       "state": "out-of-scope",
@@ -183,7 +183,7 @@
     "color.border.default": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Replaced by color.v5.line: this port uses the 5.0 colour roles (A310)."
+      "reason": "Replaced by color.v5.line, color.v5.track and color.v5.hint: this port uses the 5.0 colour roles (A310, A327)."
     },
     "color.border.disabled": {
       "state": "unsupported",
@@ -203,7 +203,7 @@
     "color.border.quote-bar": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Replaced by color.v5.primary: this port uses the 5.0 colour roles (A310)."
+      "reason": "Replaced by color.v5.quote-bar-app: this port uses the 5.0 colour roles (A327, D-094)."
     },
     "color.border.selected-indicator": {
       "state": "unsupported",
@@ -613,7 +613,7 @@
     "color.interaction.marquee": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Replaced by color.v5.thumb-indicator, color.v5.thumb-expanded and color.v5.primary-hover: this port uses the 5.0 colour roles (A310)."
+      "reason": "Replaced by color.v5.thumb-indicator, color.v5.thumb-expanded, color.v5.primary-hover and color.v5.danger: this port uses the 5.0 colour roles (A310, A327)."
     },
     "color.interaction.pressed.bg": {
       "state": "out-of-scope",
@@ -638,7 +638,7 @@
     "color.interaction.selection.bg": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Replaced by color.v5.search-hit, color.v5.select and color.v5.selection: this port uses the 5.0 colour roles (A310, A317)."
+      "reason": "Replaced by color.v5.search-hit, color.v5.select, color.v5.selection, color.v5.track and color.v5.hint: this port uses the 5.0 colour roles (A310, A317, A327)."
     },
     "color.interaction.selection.inactive-bg": {
       "state": "out-of-scope",
@@ -1638,7 +1638,7 @@
     "color.status.danger.text": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Replaced by color.v5.danger: this port uses the 5.0 colour roles (A310)."
+      "reason": "Replaced by color.v5.danger and color.v5.heading: this port uses the 5.0 colour roles (A310, A327)."
     },
     "color.status.danger.tint": {
       "state": "out-of-scope",
@@ -1778,7 +1778,7 @@
     "color.surface.default": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Replaced by color.v5.strip: this port uses the 5.0 colour roles (A310)."
+      "reason": "Replaced by color.v5.strip and color.v5.track: this port uses the 5.0 colour roles (A310, A327)."
     },
     "color.surface.desktop": {
       "state": "unsupported",
@@ -1933,22 +1933,22 @@
     "color.text.accent-strong": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Replaced by color.v5.accent: this port uses the 5.0 colour roles (A310)."
+      "reason": "Replaced by color.v5.accent, color.v5.rose, color.v5.heading and color.v5.hover: this port uses the 5.0 colour roles (A310, A319, A327)."
     },
     "color.text.bright": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Replaced by color.v5.bright: this port uses the 5.0 colour roles (A310)."
+      "reason": "Replaced by color.v5.bright and color.v5.hover: this port uses the 5.0 colour roles (A310)."
     },
     "color.text.default": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Replaced by color.v5.text: this port uses the 5.0 colour roles (A310)."
+      "reason": "Replaced by color.v5.text and color.v5.accent: this port uses the 5.0 colour roles (A310, A327)."
     },
     "color.text.disabled": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Replaced by color.v5.hint: this port uses the 5.0 colour roles (A310)."
+      "reason": "Replaced by color.v5.hint and color.v5.muted: this port uses the 5.0 colour roles (A310, A327)."
     },
     "color.text.heading": {
       "state": "unsupported",
@@ -1983,12 +1983,12 @@
     "color.text.muted": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Replaced by color.v5.muted: this port uses the 5.0 colour roles (A310)."
+      "reason": "Replaced by color.v5.muted and color.v5.track: this port uses the 5.0 colour roles (A310, A327)."
     },
     "color.text.on-action": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Replaced by color.v5.bright: this port uses the 5.0 colour roles (A310)."
+      "reason": "Replaced by color.v5.bright and color.v5.heading: this port uses the 5.0 colour roles (A310, A327)."
     },
     "color.text.on-danger": {
       "state": "out-of-scope",
@@ -2008,7 +2008,7 @@
     "color.text.peer-name": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Replaced by color.v5.muted: this port uses the 5.0 colour roles (A310)."
+      "reason": "Replaced by color.v5.peer-name-app: this port uses the 5.0 colour roles (A327, D-094)."
     },
     "color.text.placeholder": {
       "state": "out-of-scope",
@@ -2181,9 +2181,9 @@
       "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.green": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Canonical color.v5.green; native keys are listed in mapping.json and use no derived colours."
     },
     "color.v5.green-line": {
       "state": "out-of-scope",
@@ -2356,9 +2356,9 @@
       "reason": "Canonical color.v5.red-tint; native keys are listed in mapping.json and use no derived colours."
     },
     "color.v5.rose": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Canonical color.v5.rose; native keys are listed in mapping.json and use no derived colours."
     },
     "color.v5.search-hit": {
       "state": "mapped",
@@ -2529,6 +2529,16 @@
       "state": "mapped",
       "surface": "messages",
       "reason": "Canonical color.v5.message-own-app; native keys are listed in mapping.json and use no derived colours."
+    },
+    "color.v5.quote-bar-app": {
+      "state": "mapped",
+      "surface": "messages",
+      "reason": "Canonical color.v5.quote-bar-app; native keys are listed in mapping.json and use no derived colours."
+    },
+    "color.v5.peer-name-app": {
+      "state": "mapped",
+      "surface": "messages",
+      "reason": "Canonical color.v5.peer-name-app; native keys are listed in mapping.json and use no derived colours."
     },
     "color.v5.document-page": {
       "state": "out-of-scope",
@@ -2706,9 +2716,9 @@
       "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.track": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
+      "state": "mapped",
+      "surface": "controls",
+      "reason": "Canonical color.v5.track; native keys are listed in mapping.json and use no derived colours."
     },
     "color.v5.violet": {
       "state": "out-of-scope",

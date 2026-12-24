@@ -97,8 +97,8 @@ when work begins.
   `color.v5.raised`, timestamps on both `color.v5.muted`, selected bubbles on
   both sides `color.v5.selection`), `color.v5.primary-hover` at 50% for
   Android text selection (Desktop takes `color.v5.selection` with
-  near-white text), `color.v5.primary` for decorative quote and reply bars so Telegram's
-  12% derived quote fill stays dark (D-043), and `color.v5.muted` for Desktop
+  near-white text), `color.v5.quote-bar-app` for decorative quote and reply bars so Telegram's
+  12% derived quote fill stays dark (D-043, D-094), and `color.v5.peer-name-app` for Desktop
   sender names `historyPeer1NameFg`..`historyPeer8NameFg` and the
   received-message quote bar and 12% derived quote fill they drive.
   Claude Code's `userMessageBackground` takes `color.v5.message-own-app`
