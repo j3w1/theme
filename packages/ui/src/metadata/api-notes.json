@@ -576,6 +576,9 @@
       "@evidence": "Fires when the user requests evidence.",
       "grouped": "Group related entries together."
     },
+    "J3Lightbox": {
+      "persistent": null
+    },
     "J3Link": {
       "external": "Open the destination in a new tab.",
       "href": "Destination opened on activation.",

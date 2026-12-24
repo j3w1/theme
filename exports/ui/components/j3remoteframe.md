@@ -60,7 +60,7 @@ The frame scales to the panel. Connection controls remain outside the image.
 
 ## Keyboard
 
-While connected, Tab moves through Send keys, Rotate (phone only), Full screen and Pause, then into the slotted screen if it takes focus. While lost, paused or disconnected, the frame's own stop is the one button on the screen: Reconnect, Resume or Connect. Enter or Space presses a button. While connecting the frame adds no tab stop. When a state change removes the focused button, focus moves to the button on the screen, if there is one, unless the app moved focus itself. The actions slot replaces the toolbar buttons in every state. A slotted screen is inert while lost or paused.
+While connected, Tab moves through Send keys, Rotate (phone only), Full screen and Pause, then into the slotted screen if it takes focus. While lost, paused or disconnected, the frame's own stop is the one button on the screen: Reconnect, Resume or Connect. Enter or Space presses a button. While connecting the frame adds no tab stop. When a state change removes the focused button, focus moves to the button on the screen or, once connected, to the first toolbar button. While connecting there is none, so focus waits for the next state. Focus that the app or the user moved elsewhere stays there. The actions slot replaces the toolbar buttons in every state. A slotted screen is inert while lost or paused.
 
 ## Accessibility
 
@@ -142,6 +142,6 @@ Import from `@j3w1/ui`.
 - [J3DocumentCard](https://j3w1.github.io/theme/components/j3documentcard/)
 - [J3Thumbnail](https://j3w1.github.io/theme/components/j3thumbnail/)
 - J3DocumentViewer
-- J3ImageViewer
-- J3Lightbox
+- [J3ImageViewer](https://j3w1.github.io/theme/components/j3imageviewer/)
+- [J3Lightbox](https://j3w1.github.io/theme/components/j3lightbox/)
 - J3SheetViewer
