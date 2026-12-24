@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { promisify } from "node:util";
@@ -1953,6 +1954,7 @@ test("the box kind is for the breadcrumb alone, below the top bar, with a pin at
     [boxEntry({}, { id: "footer" }), /only \(A491\)/], [boxEntry({}, { page: "introduction" }), /only \(A491\)/], [noPage, /exactly id, cause.*page/],
     [boxEntry({}, { kind: "area" }), /exactly id, cause/], [{ ...frameEntry(), page: "j3badge" }, /exactly id, cause/],
     [boxEntry({}, { profiles: three }), /a pin at every width/], [boxEntry({ rect: [2, 39, 3, 2] }), /below the top bar/],
+    [boxEntry({ kitSha256: ["a".repeat(64), "b".repeat(64)] }, { removalTrigger: "permanent" }), /must be one checksum/],
   ]) assert.throws(() => validateFrameList([entry], { file: "f.json" }), message);
 });
 
@@ -1996,6 +1998,11 @@ test("the breadcrumb comes off when its boxes and level names agree, and one pag
   // The named page: the measured pins pass, any other look fails.
   const [{ found, rect, why }] = check(now, { page: "j3badge" }).checks;
   assert.match(why, /pins/);
+  assert.equal((await buildPageMap()).byId.j3badge?.id, "j3badge");
+  // Without the page's id those pins would never be checked, so both compares must hand it over.
+  for (const [file, id] of [["../scripts/tooling/page-check.mjs", "routeEntry.id"], ["../scripts/ci/rc-site-quality.mjs", "route.id"]]) {
+    assert.match(readFileSync(new URL(file, import.meta.url), "utf8"), new RegExp(`takeOffFrame\\([^{]*\\{\\s*page: ${id.replace(".", "\\.")},`), file);
+  }
   const pinned = boxEntry({ rect, ...found });
   assert.equal(check(now, { page: "j3badge", entry: pinned }).checks[0].removed, true);
   assert.equal(check(picture([[3, 42], [4, 42]]), { page: "j3badge", entry: pinned }).checks[0].removed, false);

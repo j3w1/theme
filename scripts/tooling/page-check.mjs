@@ -50,7 +50,7 @@ const PROPERTIES = [
 
 const REACHED = { hover: "hover", pressed: "active", focus: "focus-visible" };
 
-const KIT_MOTION_CSS_INLINE =
+export const KIT_MOTION_CSS_INLINE =
   "@media (prefers-reduced-motion: reduce) { #parity *, #parity *::before, #parity *::after, main *, main *::before, main *::after { " +
   "transition-duration: 0.01ms !important; transition-delay: 0s !important; } }";
 
@@ -451,7 +451,7 @@ function serveFont(fonts, route, relative, served, blocked) {
   return route.fulfill({ contentType: file.type, body: file.bytes });
 }
 
-function watchRequests(ctx, blocked) {
+export function watchRequests(ctx, blocked) {
   const failed = [];
   ctx.on("requestfailed", (req) => failed.push(`${req.url()} (${req.failure()?.errorText ?? "failed"})`));
   ctx.on("response", (res) => {
@@ -559,7 +559,7 @@ export async function waitForSteadyHeight(readHeight, { quietMs = 1000, limitMs 
   return { height, steady: quiet >= quietMs };
 }
 
-const steadyPage = (page, rootSelector, remaining, withDeadline) =>
+export const steadyPage = (page, rootSelector, remaining, withDeadline) =>
   waitForSteadyHeight(() =>
     withDeadline(
       page.evaluate((selector) => {
@@ -573,7 +573,7 @@ const steadyPage = (page, rootSelector, remaining, withDeadline) =>
   );
 
 /* A block of the site that is drawn only when the reader comes near has to be there before the page is measured. */
-const drawLateBlocks = (page, remaining, withDeadline) =>
+export const drawLateBlocks = (page, remaining, withDeadline) =>
   withDeadline(
     page.evaluate(async () => {
       const late = "[data-docs-late]";
@@ -603,7 +603,7 @@ export function requireSteady(capture, { steady }) {
   return capture;
 }
 
-async function prepare(page, scale, remaining, withDeadline) {
+export async function prepare(page, scale, remaining, withDeadline) {
   const faces = await withDeadline(
     page.evaluate(async (textScale) => {
       const loaded = await document.fonts.load('400 16px "Hack Nerd Font"');
@@ -674,8 +674,8 @@ export function readBreadcrumb(selector) {
   const levels = [...found[0].querySelectorAll("li")].map((level) => level.textContent.replace(/\s+/g, " ").trim());
   return { box: [x, y, width, height], levels };
 }
-const V138_BREADCRUMB = ".page-head .crumb";
-const SITE_BREADCRUMB = ".docs-page-head .j3-breadcrumbs";
+export const V138_BREADCRUMB = ".page-head .crumb";
+export const SITE_BREADCRUMB = ".docs-page-head .j3-breadcrumbs";
 
 /** The texts our page shows where v1.38 has a version or a date: a list per place, so a missing or doubled one is seen. */
 export function readReleaseTexts() {
@@ -734,7 +734,7 @@ export function writeReleaseTexts(ours) {
  * Measure full-page landmarks (main, h1, and every visible section heading across the
  * full document including below-fold sections and guide .special-guide headings, a2.4).
  */
-async function measurePageLandmarks(page, rootSelector, families, remaining, withDeadline) {
+export async function measurePageLandmarks(page, rootSelector, families, remaining, withDeadline) {
   await loadPartFonts(page, rootSelector, { main: ":scope", h1: "h1" }, remaining, withDeadline);
   return withDeadline(
     page.evaluate(
