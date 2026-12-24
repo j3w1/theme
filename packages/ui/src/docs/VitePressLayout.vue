@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, useTemplateRef, watch } from "vue";
-import { useData, useRoute, useRouter, withBase } from "vitepress";
+import { Content, useData, useRoute, useRouter, withBase } from "vitepress";
 import J3AppBar from "../components/J3AppBar.vue";
 import J3Breadcrumbs from "../components/J3Breadcrumbs.vue";
 import J3Button from "../components/J3Button.vue";
@@ -22,10 +22,11 @@ import J3SidebarNav from "../components/J3SidebarNav.vue";
 import J3SkipLink from "../components/J3SkipLink.vue";
 import J3Switch from "../components/J3Switch.vue";
 import J3VersionSwitch from "../components/J3VersionSwitch.vue";
+import { describePage } from "./pages";
 import type { J3DocsPage, J3DocsThemeConfig } from "./vitepress-types";
 
 const props = defineProps<{
-  /** The page on screen; without one only the bar shows. */
+  /** The page on screen; without one it is worked out from the Markdown page and the themeConfig. */
   page?: J3DocsPage;
   /** Whether the current address shows a view that takes the whole window width. Asked again after every navigation. */
   wide?: () => boolean;
@@ -33,7 +34,7 @@ const props = defineProps<{
   mainClass?: string;
 }>();
 defineSlots<{
-  /** The article. */
+  /** The article, by default the Markdown page. */
   default?(scope: { page: J3DocsPage; wide: boolean }): unknown;
   /** Drawn beside the page title, before it. */
   mark?(scope: { page: J3DocsPage }): unknown;
@@ -42,6 +43,7 @@ defineSlots<{
 }>();
 
 const { site, theme, page: source } = useData<J3DocsThemeConfig>();
+const shownPage = computed(() => props.page ?? (source.value.isNotFound ? undefined : describePage(source.value, theme.value, site.value)));
 const route = useRoute();
 const router = useRouter();
 let hooks: Pick<typeof router, "onBeforeRouteChange" | "onAfterRouteChange"> = {};
@@ -71,7 +73,7 @@ const entryKey = () =>
 
 function follow() {
   const view = article.value?.view;
-  const items = props.page?.outline ?? [];
+  const items = shownPage.value?.outline ?? [];
   if (!view || !items.length) return;
   const line = view.getBoundingClientRect().top + 96;
   let current = items[0].id;
@@ -83,10 +85,19 @@ function follow() {
   active.value = atEnd ? items[items.length - 1].id : current;
 }
 
-watch([active, () => props.page?.id], () => nextTick(() => {
+// The list changes its height when a label wraps later, for example once the web font is there. The Markdown view
+// has no list, so the one drawn after it is a new element.
+watch([active, () => shownPage.value?.id, markdown], (_now, _before, onCleanup) => {
   const link = document.querySelector<HTMLElement>('.docs-outline a[data-active="true"]');
-  marker.value = link ? { top: link.offsetTop, height: link.offsetHeight } : { top: 0, height: 0 };
-}));
+  const place = () => {
+    marker.value = link ? { top: link.offsetTop, height: link.offsetHeight } : { top: 0, height: 0 };
+  };
+  place();
+  if (!link?.parentElement || typeof ResizeObserver === "undefined") return;
+  const list = new ResizeObserver(place);
+  list.observe(link.parentElement);
+  onCleanup(() => list.disconnect());
+}, { flush: "post" });
 
 function keepPlace() {
   if (shown && !restoring && article.value?.view) positions.set(shown, article.value.view.scrollTop);
@@ -279,11 +290,11 @@ defineExpose({ updateWide: () => { isWide.value = showsWide(); } });
     :motion="settings.motion ? undefined : 'reduce'"
     :selectable="settings.selectable ? 'all' : undefined"
   >
-    <J3SkipLink v-if="page || source.isNotFound" href="#main" />
+    <J3SkipLink v-if="shownPage || source.isNotFound" href="#main" />
     <J3AppBar class="docs-bar" :stamp="false">
       <template #brand>
         <J3Button
-          v-if="page && theme.sidebarGroups?.length"
+          v-if="shownPage && theme.sidebarGroups?.length"
           class="docs-nav-toggle"
           variant="tertiary"
           aria-label="Open navigation"
@@ -306,11 +317,11 @@ defineExpose({ updateWide: () => { isWide.value = showsWide(); } });
           v-for="tab in theme.tabs"
           :key="tab.id"
           :href="withBase(tab.path)"
-          :aria-current="tab.label === page?.tab ? 'page' : undefined"
+          :aria-current="tab.label === shownPage?.tab ? 'page' : undefined"
         >{{ tab.label }}</a>
       </nav>
       <template #actions>
-        <J3VersionSwitch v-if="page && theme.versions?.length" class="docs-version" :options="theme.versions" :label="version" />
+        <J3VersionSwitch v-if="shownPage && theme.versions?.length" class="docs-version" :options="theme.versions" :label="version" />
         <a v-if="theme.repository" class="docs-github-link" :href="theme.repository" aria-label="GitHub">
           <J3PlatformMark platform="github" :size="14" />
         </a>
@@ -350,11 +361,11 @@ defineExpose({ updateWide: () => { isWide.value = showsWide(); } });
         </slot>
       </section>
     </main>
-    <J3DocsLayout v-else-if="page" :class="['docs-shell', { 'docs-shell--wide': isWide }]" :wide="isWide">
+    <J3DocsLayout v-else-if="shownPage" :class="['docs-shell', { 'docs-shell--wide': isWide }]" :wide="isWide">
       <template #navigation>
         <div class="docs-side">
           <J3ScrollArea label="Page navigation" scroll-key="docs-nav">
-            <J3SidebarNav class="docs-side-nav" :groups="theme.sidebarGroups" :model-value="page.id" />
+            <J3SidebarNav class="docs-side-nav" :groups="theme.sidebarGroups" :model-value="shownPage.id" />
           </J3ScrollArea>
           <div v-if="version" class="docs-side-foot"><J3Icon name="pin" :size="12" /> {{ version }}</div>
         </div>
@@ -363,34 +374,35 @@ defineExpose({ updateWide: () => { isWide.value = showsWide(); } });
         <div ref="wrap" :class="['docs-main-wrap', { 'docs-main-wrap--short': short }]">
           <main id="main" :class="['docs-main', mainClass]" :data-route="source.relativePath">
             <header class="docs-page-head">
-              <J3Breadcrumbs v-if="page.breadcrumbs?.length" :items="page.breadcrumbs" />
-              <slot name="mark" :page="page" />
-              <h1 tabindex="-1">{{ page.title }}</h1>
-              <p v-if="page.lead" class="docs-lead">{{ page.lead }}</p>
+              <J3Breadcrumbs v-if="shownPage.breadcrumbs?.length" :items="shownPage.breadcrumbs" />
+              <slot name="mark" :page="shownPage" />
+              <h1 tabindex="-1">{{ shownPage.title }}</h1>
+              <p v-if="shownPage.lead" class="docs-lead">{{ shownPage.lead }}</p>
               <J3PageActions
-                :key="page.id"
-                :text="page.markdown"
+                v-if="shownPage.markdown"
+                :key="shownPage.id"
+                :text="shownPage.markdown"
                 :markdown="markdown"
-                :edit-href="page.editHref"
-                :playground="page.playground"
+                :edit-href="shownPage.editHref"
+                :playground="shownPage.playground"
                 @toggle="markdown = $event"
               />
               <J3Menu
-                v-if="page.outline?.length && !markdown"
+                v-if="shownPage.outline?.length && !markdown"
                 class="docs-contents-menu"
                 label="Contents"
-                :items="page.outline.map(({ id, label, text }) => ({ id, label: label ?? text ?? id }))"
+                :items="shownPage.outline.map(({ id, label, text }) => ({ id, label: label ?? text ?? id }))"
                 @select="openSection"
               />
             </header>
-            <J3Code v-if="markdown" lang="markdown" :text="page.markdown" />
+            <J3Code v-if="markdown" lang="markdown" :text="shownPage.markdown" />
             <J3Prose v-else as="article" class="docs-prose">
-              <slot :page="page" :wide="isWide" />
+              <slot :page="shownPage" :wide="isWide"><Content class="docs-markdown" /></slot>
             </J3Prose>
             <footer class="docs-footer">
-              <J3Pager :previous="page.previous ?? undefined" :next="page.next ?? undefined" />
+              <J3Pager :previous="shownPage.previous ?? undefined" :next="shownPage.next ?? undefined" />
               <div class="docs-footer-meta">
-                <span v-if="page.updated">Last updated {{ page.updated }}</span>
+                <span v-if="shownPage.updated">Last updated {{ shownPage.updated }}</span>
                 <span>{{ site.title }} {{ version }}</span>
                 <J3Button class="docs-footer-top" variant="tertiary" icon="up" @click="backToTop">Back to top</J3Button>
               </div>
@@ -401,22 +413,22 @@ defineExpose({ updateWide: () => { isWide.value = showsWide(); } });
       <template #outline>
         <J3DocsOutline
           class="docs-outline"
-          :items="markdown ? [] : page.outline"
+          :items="markdown ? [] : shownPage.outline"
           :active="active"
           :marker="marker"
         >
           <template #extra>
             <a :ref="trimIcon" v-if="theme.repository" class="docs-rail-link" :href="`${theme.repository}/issues/new`" target="_blank" rel="noopener noreferrer"><J3Icon name="warning" :size="12" />Report an issue<span class="docs-link-out" aria-hidden="true" /><span class="docs-link-note"> (opens in a new tab)</span></a>
-            <a :ref="trimIcon" v-if="page.sourceHref" class="docs-rail-link" :href="page.sourceHref" target="_blank" rel="noopener noreferrer"><J3Icon name="code" :size="12" />View source<span class="docs-link-out" aria-hidden="true" /><span class="docs-link-note"> (opens in a new tab)</span></a>
+            <a :ref="trimIcon" v-if="shownPage.sourceHref" class="docs-rail-link" :href="shownPage.sourceHref" target="_blank" rel="noopener noreferrer"><J3Icon name="code" :size="12" />View source<span class="docs-link-out" aria-hidden="true" /><span class="docs-link-note"> (opens in a new tab)</span></a>
           </template>
         </J3DocsOutline>
       </template>
     </J3DocsLayout>
-    <J3Drawer v-if="page && theme.sidebarGroups?.length" v-model:open="browse" side="left" title="Browse docs">
+    <J3Drawer v-if="shownPage && theme.sidebarGroups?.length" v-model:open="browse" side="left" title="Browse docs">
       <J3SidebarNav
         v-if="browse"
         :groups="theme.sidebarGroups"
-        :model-value="page.id"
+        :model-value="shownPage.id"
         @select="browse = false"
       />
     </J3Drawer>
