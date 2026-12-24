@@ -2512,6 +2512,21 @@
       "surface": "outside-terminal",
       "reason": "color.v5.optical-white: accepted 5.0 colour role not mapped to an Orca port key prior to release."
     },
+    "color.v5.danger-fill": {
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "color.v5.danger-fill: accepted 5.0 colour role not mapped to an Orca port key prior to release."
+    },
+    "color.v5.danger-fill-border": {
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "color.v5.danger-fill-border: accepted 5.0 colour role not mapped to an Orca port key prior to release."
+    },
+    "color.v5.danger-fill-hover": {
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "color.v5.danger-fill-hover: accepted 5.0 colour role not mapped to an Orca port key prior to release."
+    },
     "color.v5.document-page": {
       "state": "out-of-scope",
       "surface": "outside-terminal",

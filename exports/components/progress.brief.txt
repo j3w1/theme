@@ -1,5 +1,5 @@
 j3w1/theme implementation brief — progress
-theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-umNK1LHGmV73Pt5QiLD2l8mH55KGZR0CjMG/gq+lsZQ=
+theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-GUa0m+/gE7Sb65GkkMhGH0nYDHZG8eNeLs7SXCHiO+0=
 pin: https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/components/progress.json
 spec: spec/components/progress.md  site: https://j3w1.github.io/theme/reference/#c-progress
 maturity: stable  priority: R1
