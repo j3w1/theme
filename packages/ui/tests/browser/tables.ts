@@ -1,4 +1,4 @@
-import { createApp, h, ref } from "vue";
+import { createApp, h, nextTick, ref } from "vue";
 import UI, {
   J3DataTable,
   J3FilterBar,
@@ -88,7 +88,9 @@ const editorRows = windowedRows.slice(0, 201);
 const moneyRows: J3TableRow[] = Array.from({ length: 1000 }, (_, i) => ({ id: `M-${i}`, total: i % 2 ? "" : 12.5 }));
 const lateMoneyRows: J3TableRow[] = Array.from({ length: 1000 }, (_, i) => ({ id: `L-${i}`, total: i < 500 ? "" : 12.5 }));
 // An application may show line breaks in its cells. Every 25th note has five lines, the others have one.
-const noteRows: J3TableRow[] = Array.from({ length: 1000 }, (_, i) => ({ id: `N-${i}`, note: i % 25 === 3 ? "one\ntwo\nthree\nfour\nfive" : "one" }));
+const notes = (name: string): J3TableRow[] =>
+  Array.from({ length: 1000 }, (_, i) => ({ id: `${name}-${i}`, note: i % 25 === 3 ? "one\ntwo\nthree\nfour\nfive" : "one" }));
+const noteRows = ref(notes("N"));
 const noteSelected = ref<Array<string | number>>([]);
 const noteTable = ref<InstanceType<typeof J3DataTable> | null>(null);
 const lateTable = ref<InstanceType<typeof J3DataTable> | null>(null);
@@ -272,7 +274,14 @@ createApp(() =>
       h("div", { id: "datatable-notes-host" }, [
         h("style", "#datatable-notes-host tbody td { white-space: pre; }"),
         h("button", { onClick: () => { noteTable.value?.scrollToIndex(700); } }, "Go to note 700"),
-        h(J3DataTable, { ref: noteTable, label: "Notes", rowKey: "id", rows: noteRows, columns: ["id", { key: "note", label: "Note" }], selectRows: true,
+        h("button", { onClick: () => { noteRows.value = []; } }, "Clear notes"),
+        h("button", { onClick: () => { noteRows.value = notes("M"); } }, "Load other notes"),
+        h("button", { onClick: async () => {
+          noteRows.value = notes("P");
+          await nextTick();
+          document.querySelector("#datatable-notes-host .j3-scroll-area-viewport")!.scrollTop = 9000;
+        } }, "Load notes and scroll"),
+        h(J3DataTable, { ref: noteTable, label: "Notes", rowKey: "id", rows: noteRows.value, columns: ["id", { key: "note", label: "Note" }], selectRows: true,
           selected: noteSelected.value, "onUpdate:selected": (next: Array<string | number>) => { noteSelected.value = next; } }),
       ]),
       h("div", { id: "datatable-more-host" }, [

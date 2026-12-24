@@ -762,6 +762,43 @@ for (const [name, options] of [["desktop", { viewport: { width: 1280, height: 80
   });
 }
 
+test("J3DataTable opens new rows at the real scroll position and keeps the application's own scroll", verification({
+  component: "j3datatable",
+  category: "rendering",
+  states: ["windowed", "rows-replaced"],
+  variants: ["datatable-windowed"],
+  note: "Chromium only. Every 25th row has five lines.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const host = root.locator("#datatable-notes-host");
+  const press = async (name) => {
+    await host.getByRole("button", { name, exact: true }).evaluate((el) => el.click());
+    await page.evaluate(async () => { for (let i = 0; i < 6; i += 1) await new Promise(requestAnimationFrame); });
+  };
+  const read = () => host.evaluate((el) => {
+    const view = el.querySelector(".j3-scroll-area-viewport");
+    const top = el.querySelector("thead").getBoundingClientRect().bottom;
+    const rows = [...el.querySelectorAll(".j3-data-table-row")].map((row) => [Number(row.dataset.rowIndex), row.getBoundingClientRect().top - top]);
+    return { scrollTop: view.scrollTop, first: rows[0], last: rows.at(-1)[1], height: view.clientHeight };
+  });
+  await press("Go to note 700");
+  expect((await read()).scrollTop).toBeGreaterThan(20000);
+  await press("Clear notes");
+  await press("Load other notes");
+  const fresh = await read();
+  expect(fresh.scrollTop).toBe(0);
+  expect(fresh.first[0]).toBe(0);
+  expect(Math.abs(fresh.first[1])).toBeLessThan(1);
+
+  await press("Load notes and scroll");
+  const scrolled = await read();
+  // Rows drawn for the first time after the scroll may be taller, so the view can move by their extra height only.
+  expect(scrolled.scrollTop).toBeGreaterThanOrEqual(8999);
+  expect(scrolled.scrollTop).toBeLessThan(9200);
+  expect(scrolled.first[1]).toBeLessThan(1);
+  expect(scrolled.last).toBeGreaterThan(scrolled.height - 80);
+});
+
 for (const viewport of [{ width: 412, height: 800 }, { width: 800, height: 360 }]) test(`J3DataTable Load more keeps its place when the new rows start windowing (${viewport.width} by ${viewport.height})`, verification({
   component: "j3datatable",
   category: "rendering",

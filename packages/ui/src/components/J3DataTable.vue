@@ -709,6 +709,10 @@ let renderedKeys: readonly J3TableRowKey[] = [];
 function measure(): void {
   const view = scrollView();
   if (!windowed.value || !view) return;
+  // Rows lower than expected shorten the content, and the browser then moves the view up to the new end by itself.
+  const cutFrom = (top: number) => view.scrollTop < top && view.scrollTop >= view.scrollHeight - view.clientHeight - 1;
+  const from = view.scrollTop;
+  if (!cutFrom(scrollOffset.value)) scrollOffset.value = from;
   const table = ownTable()!;
   // The computed height is in the table's own pixels: a rect also has the zoom or scale of every parent in it.
   const height = (el?: Element | null) =>
@@ -737,8 +741,10 @@ function measure(): void {
   scrollOffset.value = Math.max(0, end > 0 && top >= end - 1
     ? rowTops.value.at(-1)! - bodyHeight.value
     : top + rowTops.value[at]! - before[at]!);
-  // Scroll once the spacers have their new height, still before the browser paints.
-  void nextTick(() => setScrollTop(scrollOffset.value));
+  // Scroll once the spacers have their new height, still before the browser paints. A scroll or focus made since then wins.
+  void nextTick(() => {
+    if (view.scrollTop === from || cutFrom(from)) setScrollTop(scrollOffset.value);
+  });
 }
 
 // Newly rendered rows are measured before they are painted.
@@ -867,6 +873,8 @@ function observeWindow(): void {
   resizeObserver?.disconnect();
   if (!windowed.value) return;
   renderedKeys = visibleRowKeys.value;
+  // Scrolling is not followed while the table is not windowed, or before it hydrates.
+  scrollOffset.value = scrollView()?.scrollTop ?? 0;
   measure();
   if (typeof ResizeObserver !== "function") return;
   resizeObserver = new ResizeObserver(measure);

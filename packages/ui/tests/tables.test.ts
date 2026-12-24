@@ -1417,6 +1417,48 @@ describe("J3DataTable row windowing (A57 pattern)", () => {
     }
   });
 
+  it("starts at the real scroll position when it windows new rows again (#538)", async () => {
+    layoutRows();
+    const wrapper = mount(J3DataTable, { props: eligible({ rows: tallRows(3) }) as never, attachTo: document.body });
+    try {
+      await settle();
+      wrapper.vm.scrollToIndex(160);
+      await settle();
+      expect(viewOf(wrapper).scrollTop).toBe(160 * 30 + 60);
+      await wrapper.setProps({ rows: [] } as never);
+      // The browser moves the view of the empty table to its start.
+      const empty = wrapper.element.querySelector<HTMLElement>(".j3-scroll-area-viewport");
+      if (empty) empty.scrollTop = 0;
+      empty?.dispatchEvent(new Event("scroll"));
+      await wrapper.setProps({ rows: makeRows(900).map((row) => ({ ...row, id: `NEW-${row.id}` })) } as never);
+      await settle();
+      expect(viewOf(wrapper).scrollTop).toBe(0);
+      expect(wrapper.find('[data-row-index="0"]').exists()).toBe(true);
+      expect(spacer(wrapper, "top")).toBe(0);
+    } finally {
+      wrapper.unmount();
+      vi.restoreAllMocks();
+    }
+  });
+
+  it("keeps a scroll that the application makes before the first correction (#538)", async () => {
+    layoutRows();
+    const wrapper = mount(J3DataTable, { props: eligible({ rows: tallRows(3) }) as never, attachTo: document.body });
+    try {
+      // Restores a saved position right after mounting, before any scroll event.
+      viewOf(wrapper).scrollTop = 6000;
+      await settle();
+      expect(viewOf(wrapper).scrollTop).toBe(6000);
+      viewOf(wrapper).dispatchEvent(new Event("scroll"));
+      await settle();
+      expect(viewOf(wrapper).scrollTop).toBe(6000);
+      expect(wrapper.find('[data-row-index="200"]').exists()).toBe(true);
+    } finally {
+      wrapper.unmount();
+      vi.restoreAllMocks();
+    }
+  });
+
   it("moves focus and keeps the selection over rows of different heights (#538)", async () => {
     layoutRows();
     const wrapper = mount(J3DataTable, {
