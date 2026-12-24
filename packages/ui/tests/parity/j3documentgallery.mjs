@@ -322,8 +322,18 @@ export default {
         "w1440-dpr1-s2": {"v138Size":"768x584","kitSize":"768x584","v138Sha256":"f93fd609a7a84c4ae64497a45839aac140be6ed4f2fe63316b6535bd5d969459","kitSha256":"3c30c7b5d84349b8c558409ab7e7f343106d32bf5827ebe31eda93aa72ef2724","changed":8,"maxChannelDelta":8},
         "w1280-dpr1-s1": {"v138Size":"768x467","kitSize":"768x467","v138Sha256":"0932b4c6631d251ccf2b4ac34827933505f0bdfa62cfc7a985a691228830e611","kitSha256":"6adf39dc52e453adfec31422c3a84eb7fe25181fda639a819471ac5b799bfd08","changed":19,"maxChannelDelta":40},
         "w1280-dpr1-s2": {"v138Size":"768x584","kitSize":"768x584","v138Sha256":"f93fd609a7a84c4ae64497a45839aac140be6ed4f2fe63316b6535bd5d969459","kitSha256":"3c30c7b5d84349b8c558409ab7e7f343106d32bf5827ebe31eda93aa72ef2724","changed":8,"maxChannelDelta":8},
-        "w1024-dpr1-s1": {"v138Size":"748x467","kitSize":"748x467","v138Sha256":"7eb8f230665552ba8b078086cd776aa80e3799cb465892c1342d88084b7b391a","kitSha256":"706314c8b84cbbd2b4a39a33d1967b5737d373f80c224aa22cb603cb5cc4dc90","changed":19,"maxChannelDelta":40},
         "w1024-dpr1-s2": {"v138Size":"748x584","kitSize":"748x584","v138Sha256":"c9a3580d2fd8ba84ac81693e4e969e9799e6c1abcc495ee3303b96a89bbf8400","kitSha256":"91ae7c51c9b04ccb3f9f330e7122303af9e9483472aff0746ad628210bcfbd1a","changed":5,"maxChannelDelta":7},
+      },
+    },
+    {
+      id: "a115-svg-icon-raster-phase-grid-pixels-two-forms",
+      ruling: A115_SVG_RULING,
+      cause: `${A115_SVG_CAUSE} A515 (A386): the browser draws the kit's lens in two forms between runs.`,
+      removalTrigger: "permanent",
+      state: "grid-multi-select",
+      // 19 px in hosted run 51669879887 and before, 12 px in 51664555488.
+      pixels: {
+        "w1024-dpr1-s1": {"v138Size":"748x467","kitSize":"748x467","v138Sha256":"7eb8f230665552ba8b078086cd776aa80e3799cb465892c1342d88084b7b391a","kitSha256":["706314c8b84cbbd2b4a39a33d1967b5737d373f80c224aa22cb603cb5cc4dc90","52cd2d719690f728a3827b49bf8deeee87e3118cc3754c59bf27111599cfceed"],"changed":[19,12],"maxChannelDelta":40},
       },
     },
     {
