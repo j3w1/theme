@@ -421,7 +421,11 @@ test(
         if (path === "components/j3button/") {
           // A page shorter than the screen still starts right under the bar.
           await page.keyboard.press("Escape");
-          await page.locator("main").evaluate((el) => el.replaceChildren(el.querySelector("h1")));
+          await page.locator("main").evaluate((el) => {
+            const line = document.createElement("div");
+            line.textContent = "One line.";
+            el.replaceChildren(line);
+          });
           await expect.poll(async () => (await box("main")).slice(0, 3), { message: `${at}, short page` }).toEqual([12, 64, width - 24]);
         }
         await context.close();
