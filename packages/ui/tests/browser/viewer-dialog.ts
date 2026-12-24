@@ -8,6 +8,7 @@ const viewers: Record<string, () => VNode> = {
   j3documentviewer: () => h(J3DocumentViewer, { id: "viewer", docId: "doc-w12", title: "Settlement.pdf", pages: PAGES }),
   j3imageviewer: () => h(J3ImageViewer, { id: "viewer", items: [{ title: "Carton lot", src: picture, alt: "Carton lot" }, { title: "Bank slip", src: picture, alt: "Bank slip" }] }),
   j3sheetviewer: () => h(J3SheetViewer, { id: "viewer", title: "Stock.xlsx", sheets: [{ name: "Stock", columns: ["Item", "Units"], rows: [["Cartons", 24], ["Pallets", 6]] }] }),
+  longsheet: () => h(J3SheetViewer, { id: "viewer", title: "Ledger.xlsx", sheets: [{ name: "Ledger", columns: ["Item", "Units"], rows: Array.from({ length: 200 }, (_, row) => [`Item ${row + 1}`, row]) }] }),
   j3textviewer: () => h(J3TextViewer, { id: "viewer", title: "notes.txt", text: "Pickup at the north gate" }),
 };
 const shown = ref("");
