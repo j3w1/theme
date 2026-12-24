@@ -345,14 +345,18 @@ export function useScrollMemory(
   };
   let retry = 0;
   let settling = 0;
-  // The pane was still there a frame after a push, so the reader saw it on the new page.
-  let stayed = false;
+  // The pushed page the pane was still on a frame later, so the reader saw it there. The page's key, because an app can
+  // close the pane on the next page before the pane hears of the change.
+  let stayed: string | undefined;
   let acted = -Infinity;
   // Save what no scroll event will: a scroll in the last frame before the pane closes, and the place a pane shows on
   // a page the app pushed under it.
   const close = () => {
     // Without the Navigation API nothing tells whether the pane still shows this page.
-    if (!navKey() || !(typeof id === "string" ? id : id())) return;
+    const here = navKey();
+    if (!here || !(typeof id === "string" ? id : id())) return;
+    // Still showing the page it stayed on, which is not this one.
+    if (stayed && stayed !== here) return;
     const own = entry.own();
     const now = shown(own);
     if (!element || !now) return;
@@ -360,11 +364,11 @@ export function useScrollMemory(
     if (own ? top !== applied.top || left !== applied.left : stayed && (top || left)) entry.save(now);
   };
   const moved = (push: boolean) => {
-    stayed = false;
+    stayed = undefined;
     cancelAnimationFrame(settling);
     if (!push) return;
     settling = requestAnimationFrame(() => {
-      stayed = true;
+      stayed = navKey();
       if (!retry) close();
     });
   };
@@ -402,7 +406,7 @@ export function useScrollMemory(
         if (applied.top !== before.top || applied.left !== before.left) onApply?.();
         const reached = Math.abs(applied.top - top) < 2 && Math.abs(applied.left - left) < 2;
         if (!reached && el.isConnected && performance.now() - started < RETRY) retry = requestAnimationFrame(() => el.isConnected && apply());
-        else if (stayed && !entry.own()) close();
+        else if (!entry.own()) close();
       };
       apply();
     }, { immediate: true, flush: "post" });

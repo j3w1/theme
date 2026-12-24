@@ -145,22 +145,20 @@ for (const [component, selector] of Object.entries(PANES)) {
     expect(await it.top()).toBe(300);
   });
 
-  test(`${component}: a pane that closes as the reader goes Back leaves the page arrived at alone`, about(["restore", "close", "traversal"], "closed in a popstate listener that runs before the pane's own, and in one that runs after it with a scroll no event told yet"), async ({ page }) => {
-    await page.addInitScript(() => window.addEventListener("popstate", () => {
-      if (window.closing === "before") window.shortPane.mounted = false;
-      if (window.closing === "after") window.paneElement.scrollTop = 150;
-    }));
+  test(`${component}: a pane that closes as the reader goes Back leaves the page arrived at alone`, about(["restore", "close", "traversal"], "closed in a popstate and in a currententrychange listener of the app that run before the pane's own"), async ({ page }) => {
+    // Added before the pane mounts, so they run before the pane's own listeners.
+    await page.addInitScript(() => {
+      const closeOn = type => () => { if (window.closing === type) window.shortPane.mounted = false; };
+      window.addEventListener("popstate", closeOn("popstate"));
+      window.navigation.addEventListener("currententrychange", closeOn("currententrychange"));
+    });
     const it = await open(page);
     await it.scroll(300);
-    for (const closing of ["before", "after"]) {
+    for (const closing of ["popstate", "currententrychange"]) {
       await it.push();
       await page.waitForTimeout(100);
       await it.scroll(100);
-      await it.pane.evaluate((el, closing) => {
-        Object.assign(window, { paneElement: el, closing });
-        // Added after the pane mounted, so it runs after the pane's own listener.
-        window.addEventListener("popstate", () => { if (closing === "after") window.shortPane.mounted = false; }, { once: true });
-      }, closing);
+      await page.evaluate((closing) => { window.closing = closing; }, closing);
       await it.go(-1, "");
       await expect(it.pane).toHaveCount(0);
       expect(await it.saved(), closing).toBe(300);
