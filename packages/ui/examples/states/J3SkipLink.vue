@@ -28,6 +28,6 @@ import StateGrid from "../parts/StateGrid.vue";
 
 <style scoped>
 .rest-room {
-  min-height: 26px;
+  min-height: 24px;
 }
 </style>

@@ -31,6 +31,6 @@ onUnmounted(() => window.removeEventListener("keydown", onKey));
 
 <style scoped>
 small {
-  line-height: 16px;
+  line-height: calc(1.230769rem * 0.8125);
 }
 </style>

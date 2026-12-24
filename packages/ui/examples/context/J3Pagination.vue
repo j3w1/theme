@@ -12,6 +12,6 @@ const page = ref(4);
 
 <style scoped>
 small {
-  line-height: 16px;
+  line-height: calc(1.230769rem * 0.8125);
 }
 </style>
