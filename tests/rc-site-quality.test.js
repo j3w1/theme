@@ -18,6 +18,7 @@ import {
   buildMappedPageCapture,
   checksForRoute,
   CORE_SUITE_CHECKS,
+  WHOLE_PAGE_CHECKS,
   DROPPED_MOCKUP_ONLY,
   loadApprovedTokenHexes,
   loadRouteAllowanceIndex,
@@ -111,6 +112,16 @@ test("CORE_SUITE_CHECKS covers all 15 A61.2 every-version checks and DROPPED_MOC
   assert.ok(DROPPED_MOCKUP_ONLY.length >= 5, "dropped mockup-only parts must be explicitly listed");
   for (const item of DROPPED_MOCKUP_ONLY) {
     assert.ok(item.id && item.source && item.reason, `incomplete dropped entry: ${JSON.stringify(item)}`);
+  }
+});
+
+test("the whole-page checks run on every route, next to the mockup suite", () => {
+  const ids = ["axe", "reflow", "page-motion"];
+  assert.deepEqual(WHOLE_PAGE_CHECKS.map((c) => c.id), ids);
+  for (const route of [{ id: "home", kind: "doc" }, { id: "j3button", kind: "component" }, { id: "app-windows", kind: "app-theme" }]) {
+    const own = checksForRoute(route).map((c) => c.id);
+    assert.deepEqual(own.filter((id) => ids.includes(id)), ids, route.id);
+    assert.equal(new Set(own).size, own.length);
   }
 });
 
@@ -347,6 +358,7 @@ test("rc-site-quality CLI --list-groups --json and --dry-run --json both succeed
     assert.equal(parsed.mode, mode);
     assert.equal(parsed.pageCount, expectedCount);
     assert.equal(parsed.coreChecks.length, 15);
+    assert.equal(parsed.wholePageChecks.length, 3);
     assert.ok(parsed.droppedMockupOnly.length >= 5);
   }
 });

@@ -16,13 +16,15 @@ export default defineConfig({
     browserName: "chromium",
     channel: process.env.PW_CHANNEL || undefined,
   },
-  // docs-shell builds the site for itself, so it waits until site-speed has finished taking its timings.
+  // These build the site for themselves, so they wait until site-speed has finished taking its timings.
   projects: [
     { name: "desktop", testMatch: ["windows-markdown.spec.js", "windows-search.spec.js", "site-speed.spec.js", "rc-site-quality.spec.js"] },
     { name: "docs-shell", testMatch: ["docs-shell.spec.js"], dependencies: ["desktop"] },
-  ].map((project) => ({
+    { name: "site-links", testMatch: ["site-links.spec.js"], dependencies: ["desktop"] },
+    { name: "nojs", testMatch: ["site-links.spec.js"], dependencies: ["desktop"], javaScript: false },
+  ].map(({ javaScript = true, ...project }) => ({
     ...project,
-    use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } },
-    metadata: { viewport: { width: 1280, height: 800 }, javaScript: true },
+    use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 }, javaScriptEnabled: javaScript },
+    metadata: { viewport: { width: 1280, height: 800 }, javaScript },
   })),
 });

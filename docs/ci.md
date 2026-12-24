@@ -29,7 +29,7 @@ run whole root test files in parallel jobs. Each selected shard needs both
 | `pack` | After `check` | Build the UI package, run `tests/density-default.test.js` and `tests/css-prefix.test.js` with `REQUIRE_UI_DIST=1`, run `pnpm run ui:pack` and upload the tarball and `release.json` |
 | `clean-install-proof` | After `pack` | Install Chromium, download that artifact and run `node scripts/verify-clean-install.mjs` outside the workspace in a fresh Vue/Vite app (installing `@j3w1/ui` through a local registry). Check declarations with `vue-tsc --noEmit` and `skipLibCheck: false`, CSS, production build, a real click, notices, and the optional code entry without Shiki. Then build a two-page VitePress docs site from the same package and open it in Chromium |
 | `release-dry-run` | After `pack` | Read-only dry run (`node scripts/ci/release-dry-run.mjs --dry-run`) verifying one pack, digest, and notices on every push and PR with no publish, environment, or secrets |
-| `ui-browser` | After `check` | Three parallel Playwright shards, each with its own 15-minute limit. `release-gate` needs all of them. Use the pinned Playwright image and run `pnpm run test:browser:ui` (one shard per job) for the Vue harness and visual self-test, then build `@j3w1/ui`. Shard 1 also runs `pnpm run test:browser:ports` for generated Markdown and Search CSS, the site speed checks and the docs shell, which each build the site |
+| `ui-browser` | After `check` | Three parallel Playwright shards, each with its own 15-minute limit. `release-gate` needs all of them. Use the pinned Playwright image and run `pnpm run test:browser:ui` (one shard per job) for the Vue harness and visual self-test, then build `@j3w1/ui`. Shard 1 also runs `pnpm run test:browser:ports` for generated Markdown and Search CSS, the site speed checks, the docs shell and the site links, which each build the site |
 | `windows-port` | Native Windows group selected | Run `tests/windows-port.test.js` serially excluding names matching `lock-screen` |
 | `windows-lockscreen` | Native Windows group selected | Run the complementary `lock-screen` subset serially |
 | `windows-install` | Native Windows group selected | Run Windows install, font, compatibility and setup tests serially |
@@ -462,10 +462,10 @@ of the run under the OS temp folder and is removed after it.
 
 The tests of the removed 4.0 Astro site are deleted (#726). The unit tests in
 `tests/site-*.test.js` build and check the VitePress site.
-`tests/browser/site-links.spec.js` covers its redirects in a browser; no hosted
-job runs that spec yet.
+`tests/browser/site-links.spec.js` covers its redirects in a browser, with and
+without JavaScript.
 
 Both active configs (`packages/ui/playwright.config.mjs` and
-`playwright.ui.config.mjs`) use the list reporter. All four active specs
+`playwright.ui.config.mjs`) use the list reporter. All active specs
 import `tests/browser/evidence-fixture.mjs` and `tests/browser/verification.mjs`.
 Neither active suite writes `test-results/evidence.json`.

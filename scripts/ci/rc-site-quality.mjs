@@ -26,6 +26,7 @@ import {
   checksForRoute,
   CORE_SUITE_CHECKS,
   DROPPED_MOCKUP_ONLY,
+  WHOLE_PAGE_CHECKS,
   loadApprovedTokenHexes,
   loadRouteAllowanceIndex,
   parseRcQualityArgs,
@@ -172,10 +173,13 @@ async function restrictContextOrigin(ctx, allowedOrigin, remaining) {
 }
 
 // Run all applicable A61.2 core-suite assertions on the ALREADY-LOADED site page.
+// These components show themselves only after a press, so the states check presses the page's example buttons for them.
+export const OPENS_ON_PRESS = Object.freeze(["j3commandpalette", "j3routeprogress", "j3dialog", "j3confirmdialog", "j3drawer", "j3shortcutsdialog", "j3lightbox", "j3docssearch"]);
+
 export async function runCoreSuiteProbes(page, route, applicableChecks, { themeVersion, paletteHexes, remaining }) {
   const checkList = applicableChecks.map((c) => c.id);
   return withDeadline(
-    page.evaluate(({ routeId, checks, expectedVersion, approvedHexes, bodyInks, headingInk, linkInk }) => {
+    page.evaluate(({ routeId, checks, expectedVersion, approvedHexes, bodyInks, headingInk, linkInk, opensOnPress }) => {
       const faults = [];
       const metrics = {};
       // A check counts as run only once it has found something to check on this page.
@@ -193,7 +197,6 @@ export async function runCoreSuiteProbes(page, route, applicableChecks, { themeV
         return { r: Number(m[1]), g: Number(m[2]), b: Number(m[3]) };
       };
       const toHex = ({ r, g, b }) => `#${[r, g, b].map((n) => n.toString(16).padStart(2, "0")).join("")}`;
-      const isLight = (rgb) => Boolean(rgb && !rgb.unparsed && rgb.r >= 220 && rgb.g >= 210 && rgb.b >= 210);
       const rgbToHue = ({ r, g, b }) => {
         const rn = r / 255; const gn = g / 255; const bn = b / 255;
         const max = Math.max(rn, gn, bn); const min = Math.min(rn, gn, bn);
@@ -247,9 +250,9 @@ export async function runCoreSuiteProbes(page, route, applicableChecks, { themeV
 
       const mainEl = document.querySelector("main") || document.body;
 
-      // Collect visible text runs via Range.getClientRects() for white-mass, overflow, and overlay-collision.
+      // Collect visible text runs via Range.getClientRects() for overflow and overlay-collision.
       const textRuns = [];
-      if (has("white-mass") || has("overflow") || has("overlay-collision")) {
+      if (has("overflow") || has("overlay-collision")) {
         const walker = document.createTreeWalker(mainEl, NodeFilter.SHOW_TEXT);
         let node;
         while ((node = walker.nextNode())) {
@@ -257,105 +260,166 @@ export async function runCoreSuiteProbes(page, route, applicableChecks, { themeV
           if (!text) continue;
           const el = node.parentElement;
           if (!el || !visible(el) || undrawn(el)) continue;
-          const rgb = parseRgb(getComputedStyle(el).color);
           const range = document.createRange();
           range.selectNodeContents(node);
           const rects = [...range.getClientRects()].filter((r) => r.width > 0.5 && r.height > 0.5);
           if (!rects.length) continue;
-          const isExemptHeading = Boolean(el.closest("h1, h2, h3, h4, h5, h6, figcaption"));
-          const charsPerRect = Math.max(1, Math.round(text.length / rects.length));
           for (const r of rects) {
             textRuns.push({
               el,
               node,
               rect: { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height },
-              chars: charsPerRect,
-              light: isLight(rgb),
-              exemptWindow: isExemptHeading,
             });
           }
         }
       }
 
-      // 1. white-mass: <= 3 consecutive light visual rows AND <= 35% light chars in any 240x240 px window across full page height.
-      if (has("white-mass") && textRuns.length) {
-        exercised.add("white-mass");
-        const sorted = [...textRuns].sort((a, b) => a.rect.top - b.rect.top || a.rect.left - b.rect.left);
+      // 1. white-mass: at most 3 consecutive light rows and at most 35% light characters in any 240x240 px window, over the
+      // whole page. A port of v1.38's white-mass-check.mjs with the kit's class names (colour.white-mass in spec/rules).
+      if (has("white-mass")) {
+        const ROW = "tr, li, [role=row], [role=option], [role=menuitem], [role=menuitemradio], [role=menuitemcheckbox], [role=treeitem], [role=tab], a, button, summary, label, dt, dd, th, td, p, h1, h2, h3, h4, h5, h6, figcaption, legend, pre";
+        // Named emphasis: it counts in a window's total, not in its light share. The row rule counts it like any other text.
+        const ALWAYS = [
+          "h1, h2, h3, h4, h5, h6, figcaption, .j3-ex-caption, .j3-plot-title",
+          ".j3-money, .j3-stat-value, .j3-select-value, .j3-node-chip-line--title, .j3-terminal-t-cmd, .j3-terminal-t-path",
+          ".j3-sidebar-nav-caption, .j3-ex-group",
+          "[aria-current]:not([aria-current=false]), [aria-selected=true], [aria-checked=true], [aria-pressed=true]",
+        ].join(", ");
+        // The one name per row, while its row also holds text that is not light.
+        const NAME = ".j3-wizard-body strong, .j3-chat-row-name, .j3-list-row strong, .j3-ex-cell-name, .j3-alert-title, .j3-banner-title, .j3-toast-title, .j3-error-state-title, .j3-lightbox-name, .j3-remote-frame-title, .j3-doc-card-title, .j3-asset-name";
+        const NAME_ROW = ".j3-wizard-step, .j3-chat-row, .j3-data-row, .j3-list-row, .j3-alert, .j3-banner, .j3-toast, .j3-error-state, .j3-lightbox-caption, .j3-remote-frame, .j3-doc-card, .j3-asset-row, tr, li";
+        const channels = (el) => (getComputedStyle(el).color.match(/^rgba?\(([^)]+)\)$/)?.[1] ?? "").split(",").map(Number);
+        const lightInk = (el, opacity = 1) => {
+          const [r, g, b, a = 1] = channels(el).map((n, k) => (k < 3 ? n * opacity : n));
+          return Math.min(r, g, b) * a >= 205 && (Math.max(r, g, b) - Math.min(r, g, b)) * a <= 32;
+        };
+        const opacityOf = (el) => {
+          let o = 1;
+          for (let x = el; x; x = x.parentElement) o *= Number(getComputedStyle(x).opacity);
+          return o;
+        };
+        const emphasis = (el) => {
+          if (el.closest(ALWAYS)) return true;
+          const name = el.closest(NAME);
+          const row = name && (name.closest(NAME_ROW) ?? name.parentElement);
+          if (!row) return false;
+          const walk = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
+          while (walk.nextNode()) {
+            const other = walk.currentNode.parentElement;
+            if (walk.currentNode.textContent.trim() && !name.contains(other) && visible(other) && !lightInk(other)) return true;
+          }
+          return false;
+        };
+        const frags = [];
+        const scrolls = (el, s) => (/auto|scroll/.test(s.overflowY) && el.scrollHeight > el.clientHeight + 1) || (/auto|scroll/.test(s.overflowX) && el.scrollWidth > el.clientWidth + 1);
+        // Where an element's text lies in the page, and which boxes cut it off. A pane as tall as the page is no such box.
+        const placed = (el) => {
+          const at = { dx: window.scrollX, dy: window.scrollY, clips: [] };
+          for (let box = el; box && box !== document.documentElement; box = box.parentElement) {
+            const s = getComputedStyle(box);
+            if (box === el || (s.overflowX === "visible" && s.overflowY === "visible")) continue;
+            if (scrolls(box, s) && box.clientHeight >= window.innerHeight * 0.6) { at.dx += box.scrollLeft; at.dy += box.scrollTop; }
+            else at.clips.push(box.getBoundingClientRect());
+          }
+          return at;
+        };
+        const inside = (q, clips) => clips.every((c) => q.right > c.left + 1 && q.left < c.right - 1 && q.bottom > c.top + 1 && q.top < c.bottom - 1);
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        while (walker.nextNode()) {
+          const node = walker.currentNode;
+          const el = node.parentElement;
+          const text = node.textContent.replace(/\s+/g, "");
+          if (!text || !el || el.closest("svg, script, style, template") || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || undrawn(el)) continue;
+          if (getComputedStyle(el).color === "rgba(0, 0, 0, 0)") continue;
+          const { dx, dy, clips } = placed(el);
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          const rects = [...range.getClientRects()].filter((q) => q.width >= 2 && q.height >= 4 && inside(q, clips));
+          if (!rects.length) continue;
+          const total = rects.reduce((sum, q) => sum + q.width, 0);
+          const light = lightInk(el, opacityOf(el));
+          const named = light && emphasis(el);
+          for (const q of rects) {
+            frags.push({ x: q.left + dx, y: q.top + dy, w: q.width, h: q.height, c: (text.length * q.width) / total, light, named, row: el.closest(ROW) ?? el, text: text.slice(0, 40) });
+          }
+        }
+        // A field's value is no text node. It is primary data, so it counts like named emphasis.
+        for (const field of document.querySelectorAll("input:not([type=hidden]), textarea")) {
+          const text = field.value.replace(/\s+/g, "");
+          if (!text || !field.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || undrawn(field)) continue;
+          const q = field.getBoundingClientRect();
+          const { dx, dy, clips } = placed(field);
+          if (q.width < 2 || q.height < 4 || !inside(q, clips)) continue;
+          const s = getComputedStyle(field);
+          const advance = parseFloat(s.fontSize) * 0.6;
+          const c = Math.min(text.length, Math.ceil(field.clientWidth / advance) * Math.max(1, Math.floor(field.clientHeight / (parseFloat(s.lineHeight) || q.height))));
+          frags.push({ x: q.left + dx, y: q.top + dy, w: Math.min(q.width, c * advance), h: q.height, c, light: lightInk(field, opacityOf(field)), named: true, row: field, text: "field value" });
+        }
+        if (frags.length) exercised.add("white-mass");
+
         const lines = [];
-        for (const run of sorted) {
-          const last = lines[lines.length - 1];
-          if (last && Math.abs(run.rect.top - last.top) <= Math.max(run.rect.height, last.height) * 0.6) {
-            last.totalChars += run.chars;
-            if (run.light) last.lightChars += run.chars;
-            last.left = Math.min(last.left, run.rect.left);
-            last.right = Math.max(last.right, run.rect.right);
-            last.bottom = Math.max(last.bottom, run.rect.bottom);
-          } else {
-            lines.push({
-              top: run.rect.top,
-              bottom: run.rect.bottom,
-              left: run.rect.left,
-              right: run.rect.right,
-              height: run.rect.height,
-              totalChars: run.chars,
-              lightChars: run.light ? run.chars : 0,
-            });
-          }
+        for (const f of frags) {
+          const cy = f.y + f.h / 2;
+          let line = lines.find((l) => l.row === f.row && Math.abs(l.cy - cy) <= Math.max(4, f.h * 0.35));
+          if (!line) lines.push((line = { row: f.row, cy, x0: f.x, x1: f.x + f.w, y0: f.y, y1: f.y + f.h, c: 0, lightChars: 0, text: f.text }));
+          line.x0 = Math.min(line.x0, f.x); line.x1 = Math.max(line.x1, f.x + f.w);
+          line.y0 = Math.min(line.y0, f.y); line.y1 = Math.max(line.y1, f.y + f.h);
+          line.c += f.c;
+          if (f.light) line.lightChars += f.c;
         }
-        let consecutive = 0;
-        let maxConsecutive = 0;
-        for (let idx = 0; idx < lines.length; idx += 1) {
-          const line = lines[idx];
-          const isLightRow = line.totalChars > 0 && line.lightChars / line.totalChars >= 0.6;
-          if (isLightRow) {
-            if (idx > 0) {
-              const prev = lines[idx - 1];
-              const gap = line.top - prev.bottom;
-              const overlapW = Math.min(line.right, prev.right) - Math.max(line.left, prev.left);
-              const minW = Math.max(1, Math.min(line.right - line.left, prev.right - prev.left));
-              if (gap <= Math.max(line.height, prev.height) && overlapW / minW >= 0.5) consecutive += 1;
-              else consecutive = 1;
-            } else {
-              consecutive = 1;
-            }
-            maxConsecutive = Math.max(maxConsecutive, consecutive);
-          } else {
-            consecutive = 0;
+        for (const l of lines) l.light = l.c >= 2 && l.lightChars / l.c >= 0.6;
+        lines.sort((a, b) => a.y0 - b.y0 || a.x0 - b.x0);
+        const below = (l) => {
+          let best = null;
+          for (const m of lines) {
+            if (m === l || m.y0 < l.y1 - 2) continue;
+            if (Math.min(l.x1, m.x1) - Math.max(l.x0, m.x0) < 0.5 * Math.min(l.x1 - l.x0, m.x1 - m.x0)) continue;
+            if (m.y0 - l.y1 > Math.max(l.y1 - l.y0, m.y1 - m.y0)) continue;
+            if (!best || m.y0 < best.y0) best = m;
           }
+          return best;
+        };
+        const seen = new Set();
+        let longest = [];
+        for (const first of lines) {
+          if (!first.light || seen.has(first)) continue;
+          const run = [];
+          for (let l = first; l?.light; l = below(l)) { run.push(l); seen.add(l); }
+          if (run.length > longest.length) longest = run;
         }
-        metrics.maxConsecutiveLightRows = maxConsecutive;
-        if (maxConsecutive > 3) {
-          faults.push({ check: "white-mass", route: routeId, detail: `${maxConsecutive} consecutive light visual rows (> 3)` });
+        metrics.maxConsecutiveLightRows = longest.length;
+        if (longest.length > 3) {
+          faults.push({ check: "white-mass", route: routeId, detail: `${longest.length} consecutive light visual rows (> 3): ${JSON.stringify(longest.slice(0, 5).map((l) => l.text))}` });
         }
 
-        let maxWindowShare = 0;
-        const maxY = Math.max(...sorted.map((r) => r.rect.bottom));
-        const maxX = Math.max(...sorted.map((r) => r.rect.right));
-        for (let wy = 0; wy < maxY; wy += 40) {
-          for (let wx = 0; wx < maxX; wx += 40) {
-            const win = { left: wx, top: wy, right: wx + 240, bottom: wy + 240 };
-            let total = 0;
-            let lightCount = 0;
-            for (const run of sorted) {
-              if (run.rect.bottom < win.top || run.rect.top > win.bottom) continue;
-              const ov = intersect(run.rect, win);
-              if (ov) {
-                const area = Math.max(1, run.rect.width * run.rect.height);
-                const frac = Math.min(1, (ov.w * ov.h) / area);
-                const contrib = run.chars * frac;
-                total += contrib;
-                if (run.light && !run.exemptWindow) lightCount += contrib;
-              }
-            }
-            if (total >= 40) {
-              const share = lightCount / total;
-              if (share > maxWindowShare) maxWindowShare = share;
+        let worst = { share: 0, x: 0, y: 0 };
+        const share = (x, y) => {
+          let total = 0;
+          let lightChars = 0;
+          for (const f of frags) {
+            const ov = intersect({ left: x, top: y, right: x + 240, bottom: y + 240 }, { left: f.x, top: f.y, right: f.x + f.w, bottom: f.y + f.h });
+            if (!ov) continue;
+            const part = (f.c * ov.w * ov.h) / (f.w * f.h);
+            total += part;
+            if (f.light && !f.named) lightChars += part;
+          }
+          return total >= 40 ? lightChars / total : 0;
+        };
+        const edge = (pick, get) => pick(...frags.map(get));
+        if (frags.some((f) => f.light && !f.named)) {
+          const right = edge(Math.max, (f) => f.x + f.w);
+          const bottom = edge(Math.max, (f) => f.y + f.h);
+          for (let y = Math.floor(edge(Math.min, (f) => f.y) / 40) * 40; y < bottom; y += 40) {
+            for (let x = Math.floor(edge(Math.min, (f) => f.x) / 40) * 40; x < right; x += 40) {
+              const part = share(x, y);
+              if (part > worst.share) worst = { share: part, x, y };
             }
           }
         }
-        metrics.maxLightWindowShare = Number(maxWindowShare.toFixed(3));
-        if (maxWindowShare > 0.35) {
-          faults.push({ check: "white-mass", route: routeId, detail: `240x240 window light share ${(maxWindowShare * 100).toFixed(1)}% (> 35%)` });
+        metrics.maxLightWindowShare = Number(worst.share.toFixed(3));
+        if (worst.share > 0.35) {
+          const texts = frags.filter((f) => f.light && !f.named && f.x < worst.x + 240 && f.x + f.w > worst.x && f.y < worst.y + 240 && f.y + f.h > worst.y).map((f) => f.text);
+          faults.push({ check: "white-mass", route: routeId, detail: `240x240 window light share ${(worst.share * 100).toFixed(1)}% (> 35%) at ${worst.x},${worst.y}: ${JSON.stringify([...new Set(texts)].slice(0, 6))}` });
         }
       }
 
@@ -380,7 +444,10 @@ export async function runCoreSuiteProbes(page, route, applicableChecks, { themeV
           const state = !el.matches(BLOCK) && el.matches("[role=alert], [role=status], [data-state], .j3-status, .j3-status *");
           const long = ownText.length > 40 && !isField && !heading && !state && !el.closest(SYNTAX);
           const link = el.closest("a[href]") && hex === linkInk;
-          const ok = long ? bodySet.has(hex) || link : paletteSet.has(hex) && hex !== "#ffffff" && hex !== "#000000";
+          // Short text may take a mix of tokens, which computes to color(): the cents of an amount. The terminal draws its inverse in black.
+          const short = paletteSet.has(hex) || hex.startsWith("color(srgb ");
+          const inverse = hex === "#000000" && el.closest(".j3-terminal") && parseRgb(getComputedStyle(el).backgroundColor);
+          const ok = long ? bodySet.has(hex) || link : Boolean(inverse) || (short && hex !== "#ffffff" && hex !== "#000000");
           if (!ok) offPalette.push({ tag: el.tagName.toLowerCase(), hex, text: ownText.slice(0, 30) });
         }
         metrics.offPaletteTextCount = offPalette.length;
@@ -442,19 +509,37 @@ export async function runCoreSuiteProbes(page, route, applicableChecks, { themeV
           }
           return false;
         };
+        // As in the mockup check: a stretched row button without fill, border, icon or text of its own covers nothing.
+        const paints = (el) => {
+          const s = getComputedStyle(el);
+          return parseRgb(s.backgroundColor) !== null || s.backgroundImage !== "none" || parseFloat(s.borderTopWidth) > 0 || s.boxShadow !== "none" ||
+            Boolean(el.querySelector("svg, img")) || Boolean(el.textContent.trim());
+        };
+        const cut = (el, rect) => {
+          const out = { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom };
+          for (let box = el.parentElement; box && box !== document.body; box = box.parentElement) {
+            const s = getComputedStyle(box);
+            if (s.overflowX === "visible" && s.overflowY === "visible") continue;
+            if (box.clientHeight >= window.innerHeight * 0.6) continue;
+            const q = box.getBoundingClientRect();
+            out.left = Math.max(out.left, q.left); out.top = Math.max(out.top, q.top);
+            out.right = Math.min(out.right, q.right); out.bottom = Math.min(out.bottom, q.bottom);
+          }
+          return out;
+        };
         const floaters = [...document.querySelectorAll("button, a[href]")].filter((el) => {
           if (!visible(el)) return false;
           if (el.closest("[popover]:popover-open, dialog[open], [role='dialog'], [role='menu'], [role='listbox']")) return false;
-          return hasFloatingAncestor(el);
+          return hasFloatingAncestor(el) && paints(el);
         });
         if (floaters.length) exercised.add("overlay-collision");
         for (const f of floaters) {
-          const fr = f.getBoundingClientRect();
+          const fr = cut(f, f.getBoundingClientRect());
           for (const run of textRuns) {
             if (f.contains(run.el) || run.el.contains(f)) continue;
-            const ov = intersect(fr, run.rect);
+            const ov = intersect(fr, cut(run.el, run.rect));
             if (ov && ov.w >= 2 && ov.h >= 2) {
-              collisions.push({ floater: f.tagName.toLowerCase(), w: Number(ov.w.toFixed(1)), h: Number(ov.h.toFixed(1)) });
+              collisions.push({ floater: String(f.getAttribute("class") || f.tagName.toLowerCase()).slice(0, 50), text: run.node.textContent.trim().slice(0, 24), w: Number(ov.w.toFixed(1)), h: Number(ov.h.toFixed(1)) });
               break;
             }
           }
@@ -468,7 +553,7 @@ export async function runCoreSuiteProbes(page, route, applicableChecks, { themeV
       // 5 scroll-all, 6 gutter-hit, 12 motion popups and 13 copy need real input: see runInteractionProbes().
 
       // 7. states: the page renders a visible specimen of its OWN component inside an example frame.
-      if (has("states")) {
+      if (has("states") && !opensOnPress) {
         exercised.add("states");
         const isOwn = (el) =>
           el.dataset.j3Cmp?.toLowerCase() === routeId || [...el.classList].some((c) => c.replaceAll("-", "") === routeId);
@@ -606,7 +691,7 @@ export async function runCoreSuiteProbes(page, route, applicableChecks, { themeV
       }
 
       return { faults, metrics, exercised: [...exercised] };
-    }, { routeId: route.id, checks: checkList, expectedVersion: themeVersion, approvedHexes: paletteHexes, ...ROLE_INKS }),
+    }, { routeId: route.id, checks: checkList, expectedVersion: themeVersion, approvedHexes: paletteHexes, opensOnPress: OPENS_ON_PRESS.includes(route.id), ...ROLE_INKS }),
     remaining(),
     `core-suite(${route.id})`,
   );
@@ -834,7 +919,86 @@ export async function runInteractionProbes(page, route, applicableChecks, { rema
       if (apps > 0 && regions > apps) fault("copy", `${regions} copy live regions for ${apps} mounted Vue apps`);
     }
   }
+
+  // 7. states, for a component that only a press shows: one of the page's first example buttons must open it.
+  if (has("states") && OPENS_ON_PRESS.includes(route.id)) {
+    exercised.add("states");
+    const buttons = page.locator("main .j3-example-frame button:enabled:not(.j3-example-frame-bar *, .j3-example-frame-code *)").filter({ visible: true });
+    const count = Math.min(3, await withDeadline(buttons.count(), remaining(), "opener-count"));
+    let shown = false;
+    for (let i = 0; i < count && !shown; i += 1) {
+      await withDeadline(buttons.nth(i).click({ timeout: 1000 }).catch(() => {}), remaining(), "opener-click");
+      shown = await until((id) => [...document.querySelectorAll("[data-j3-cmp], [class*='j3-']")].some((el) =>
+        (el.dataset.j3Cmp?.toLowerCase() === id || [...el.classList].some((c) => c.replaceAll("-", "") === id)) &&
+        !el.closest("header") && el.checkVisibility({ visibilityProperty: true, opacityProperty: true })), route.id);
+      if (!shown) await withDeadline(page.keyboard.press("Escape"), remaining(), "opener-close");
+    }
+    if (!shown) fault("states", `None of the ${count} example buttons pressed showed ${route.id}`);
+  }
   return { faults, metrics, exercised: [...exercised], notExercised };
+}
+
+const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
+const REFLOW_STEPS = Object.freeze([
+  { name: "360 px", width: 360, textScale: 1 },
+  { name: "320 px", width: 320, textScale: 1 },
+  { name: "360 px with 200% text", width: 360, textScale: 2 },
+]);
+
+// The whole-page checks. They resize the page and its text, so they get a page that nothing else uses.
+export async function runWholePageProbes(page, route, applicableChecks, { remaining }) {
+  const has = (id) => applicableChecks.some((c) => c.id === id);
+  const faults = [];
+  const metrics = {};
+  const exercised = new Set();
+  const fault = (check, detail) => faults.push({ check, route: route.id, detail });
+
+  if (has("axe")) {
+    const { default: AxeBuilder } = await import("@axe-core/playwright");
+    const result = await withDeadline(new AxeBuilder({ page }).withTags(AXE_TAGS).analyze(), remaining(), `axe(${route.id})`);
+    if (result.passes.length + result.violations.length > 0) exercised.add("axe");
+    metrics.axeViolations = result.violations.length;
+    for (const v of result.violations) {
+      fault("axe", `${v.id} on ${v.nodes.length} elements: ${v.help}; first ${JSON.stringify(v.nodes.slice(0, 3).map((n) => n.target.join(" ")))}`);
+    }
+  }
+
+  if (has("page-motion")) {
+    const { found, long } = await measureLongMotion(page, "body", remaining);
+    if (found) exercised.add("page-motion");
+    if (long.length) fault("page-motion", `${long.length} transitions or animations > 50 ms under reduced motion: ${JSON.stringify(long.slice(0, 3))}`);
+  }
+
+  if (has("reflow")) {
+    const height = page.viewportSize()?.height ?? 900;
+    for (const { name, width, textScale } of REFLOW_STEPS) {
+      await withDeadline(page.setViewportSize({ width, height }), remaining(), "reflow-size");
+      const wide = await withDeadline(
+        page.evaluate(async (scale) => {
+          const root = document.documentElement;
+          root.style.fontSize = "";
+          if (scale !== 1) root.style.fontSize = `${parseFloat(getComputedStyle(root).fontSize) * scale}px`;
+          // Two frames for resize observers, then what they changed.
+          for (let i = 0; i < 4; i++) await new Promise((done) => requestAnimationFrame(done));
+          const out = [];
+          const past = root.scrollWidth - window.innerWidth;
+          if (past > 1) out.push({ box: "window", px: past });
+          // The article scrolls in its own column, which hides its width from the window.
+          const start = document.querySelector("main h1") ?? document.querySelector("main");
+          for (let box = start?.parentElement; box && box !== root; box = box.parentElement) {
+            const px = box.scrollWidth - box.clientWidth;
+            if (px > 1 && getComputedStyle(box).overflowX !== "visible") out.push({ box: String(box.getAttribute("class") || box.tagName.toLowerCase()).slice(0, 60), px });
+          }
+          return { found: Boolean(start), out };
+        }, textScale),
+        remaining(),
+        `reflow(${route.id},${name})`,
+      );
+      if (wide.found) exercised.add("reflow");
+      if (wide.out.length) fault("reflow", `Scrolls sideways at ${name}: ${JSON.stringify(wide.out.slice(0, 3))}`);
+    }
+  }
+  return { faults, metrics, exercised: [...exercised] };
 }
 
 export async function runRcSiteQuality(options) {
@@ -855,6 +1019,7 @@ export async function runRcSiteQuality(options) {
       widths: options.widths,
       groups: selectedGroups.map((g) => ({ id: g.id, kind: g.kind, count: g.routes.length, routes: g.routes.map((r) => r.fullPath) })),
       coreChecks: CORE_SUITE_CHECKS,
+      wholePageChecks: WHOLE_PAGE_CHECKS,
       droppedMockupOnly: DROPPED_MOCKUP_ONLY,
     };
     return { exitCode: 0, payload };
@@ -976,12 +1141,21 @@ export async function runRcSiteQuality(options) {
                   Object.assign(routeMetrics[`w${width}`], acted.metrics);
                 };
                 if (route.status !== "mapped" || !route.v138Hash) await interact();
+                if (width === options.widths[0]) {
+                  const fresh = await withDeadline(siteCtx.newPage(), remaining(), `freshPage(${route.id})`);
+                  await withDeadline(fresh.goto(`${siteSrv.baseUrl}${route.fullPath}`, { waitUntil: "networkidle" }), remaining(), `fresh-goto(${route.fullPath})`);
+                  await withDeadline(fresh.evaluate(() => document.fonts.ready.then(() => true)), remaining(), `fresh-fonts(${route.id})`);
+                  const whole = await runWholePageProbes(fresh, route, applicable, { remaining });
+                  for (const f of whole.faults) routeCoreFaults.push({ ...f, width });
+                  for (const id of whole.exercised) exercised.add(id);
+                  Object.assign(routeMetrics[`w${width}`], whole.metrics);
+                  await withDeadline(fresh.close(), remaining(), `fresh-close(${route.id})`);
+                }
 
                 // 2. P5 page compare capture on the EXACT SAME loaded site page vs isolated v1.38 reference server.
                 if (route.status === "mapped" && route.v138Hash) {
                   const siteRoot = "main, #main";
-                  // P5's preparation: the kit fonts, reduced motion, fixed environment and settled animations.
-                  await withDeadline(sitePage.addStyleTag({ url: "/__parity/fonts/fonts.css" }), remaining(), "site-fonts-css");
+                  // P5's preparation: reduced motion, fixed environment and settled animations. The site loads the kit fonts itself.
                   const motionTag = await withDeadline(sitePage.addStyleTag({ content: KIT_MOTION_CSS_INLINE }), remaining(), "site-motion-css");
                   await withDeadline(assertVisualEnvironment(sitePage, visualOptions), remaining(), "site-env");
                   await prepare(sitePage, 1, remaining, withDeadline);
@@ -1138,7 +1312,7 @@ export async function runRcSiteQuality(options) {
 
   // Always write reports exclusively into the fresh outDir before staging.
   writeExclusiveNoFollow(path.join(safe.out, "rc-site-quality-summary.json"), Buffer.from(reportJson(summary)), 0o600);
-  writeExclusiveNoFollow(path.join(safe.out, "core-suite-report.json"), Buffer.from(reportJson({ checks: CORE_SUITE_CHECKS, routes: routeResults.map(({ id, group, fullPath, checksRun, notExercised, coreFaults, metrics }) => ({ id, group, fullPath, checksRun, notExercised, coreFaults, metrics })) })), 0o600);
+  writeExclusiveNoFollow(path.join(safe.out, "core-suite-report.json"), Buffer.from(reportJson({ checks: [...CORE_SUITE_CHECKS, ...WHOLE_PAGE_CHECKS], routes: routeResults.map(({ id, group, fullPath, checksRun, notExercised, coreFaults, metrics }) => ({ id, group, fullPath, checksRun, notExercised, coreFaults, metrics })) })), 0o600);
   writeExclusiveNoFollow(path.join(safe.out, "page-compare-report.json"), Buffer.from(reportJson({ routes: routeResults.map(({ id, group, fullPath, v138Hash, pageCompare }) => ({ id, group, fullPath, v138Hash, pageCompare })) })), 0o600);
   writeExclusiveNoFollow(path.join(safe.out, "dropped-mockup-checks.json"), Buffer.from(reportJson({ dropped: DROPPED_MOCKUP_ONLY })), 0o600);
 

@@ -62,6 +62,13 @@ export const CORE_SUITE_CHECKS = Object.freeze([
   { id: "regression-list", source: "regression-list-check.mjs", scope: "all-routes", description: "Zero pageerror, zero console.error, and zero retired 4.0-only CSS custom properties in active stylesheets." },
 ]);
 
+// Whole-page checks of the built site that the mockup suite never had. They run once per route, on a freshly opened page.
+export const WHOLE_PAGE_CHECKS = Object.freeze([
+  { id: "axe", source: "axe-core", scope: "all-routes", description: "An axe-core scan of the whole page finds no WCAG 2.x A or AA violation (a scan, not a conformance claim)." },
+  { id: "reflow", source: "spec/rules/motion-mobile.md", scope: "all-routes", description: "Neither the window nor a column that holds the page title scrolls sideways at 360 px, at 320 px, or at 360 px with 200% text." },
+  { id: "page-motion", source: "spec/rules/motion-mobile.md", scope: "all-routes", description: "Nothing visible on the page runs a transition or animation > 50 ms under prefers-reduced-motion: reduce." },
+]);
+
 // Mockup-only parts of design/build/v138/*-check.mjs intentionally dropped on the real site (listed in PR + report per A61.2).
 export const DROPPED_MOCKUP_ONLY = Object.freeze([
   {
@@ -278,13 +285,13 @@ export function partitionRouteGroups(routes, { groupSize = DEFAULT_GROUP_SIZE } 
   return groups;
 }
 
-/** Select the subset of core-suite checks that apply to a given route. */
+/** Select the core-suite and whole-page checks that apply to a given route. */
 export function checksForRoute(route) {
   const id = String(route?.id ?? "").toLowerCase();
   const isComponent = route?.kind === "component";
   const isGraph = id === "j3graph" || id === "dashboards" || id === "patterns-dashboards";
   const isMotion = ["j3switch", "j3checkbox", "j3radiogroup", "j3select", "j3menu", "j3tooltip", "j3dialog", "j3disclosure", "motion"].includes(id);
-  return CORE_SUITE_CHECKS.filter((check) => {
+  return [...CORE_SUITE_CHECKS, ...WHOLE_PAGE_CHECKS].filter((check) => {
     if (check.scope === "all-routes") return true;
     if (check.scope === "component-routes") return isComponent;
     if (check.scope === "graph-routes") return isGraph;

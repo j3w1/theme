@@ -1,5 +1,8 @@
 import { verification } from "./verification.mjs";
-import { test, expect } from "./evidence-fixture.mjs";
+import { test, expect } from "./site-fixture.mjs";
+
+// One worker, so one site build.
+test.describe.configure({ mode: "default" });
 
 const { annotation } = verification({
   component: "page",

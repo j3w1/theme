@@ -2,8 +2,8 @@
 // Fixtures use the class names packages/ui renders; tests/rc-site-quality.test.js proves those names exist.
 import { test, expect } from "./evidence-fixture.mjs";
 import { verification } from "./verification.mjs";
-import { runCoreSuiteProbes, runInteractionProbes } from "../../scripts/ci/rc-site-quality.mjs";
-import { CORE_SUITE_CHECKS, loadApprovedTokenHexes } from "../../scripts/ci/rc-site-quality-lib.mjs";
+import { runCoreSuiteProbes, runInteractionProbes, runWholePageProbes } from "../../scripts/ci/rc-site-quality.mjs";
+import { CORE_SUITE_CHECKS, loadApprovedTokenHexes, WHOLE_PAGE_CHECKS } from "../../scripts/ci/rc-site-quality-lib.mjs";
 
 const TEXT = "#e99499";
 const LONG = "A paragraph of ordinary body copy that is well over forty characters long.";
@@ -50,6 +50,9 @@ const CASES = [
   ["overflow", "a long word where a hanging space passes", "home", page_(`<div style="border:1px solid;width:80px;white-space:pre-wrap">aaaaaaaaaa          bbb</div>`), page_(`<div style="border:1px solid;width:80px;white-space:pre-wrap">aaaaaaaaaaaaaaaaaaaaaaaa bbb</div>`), /overflows/],
   ["white-mass", "more than three light rows", "home", page_(`<h2 style="color:#f4eeee">Title</h2><p>${LONG}</p>`), page_(light(`${LONG} ${LONG} ${LONG}`)), /consecutive light visual rows/],
   ["white-mass", "a light block far below the first screen", "home", page_(`<div style="height:2400px"></div><p style="width:340px">${LONG}</p>`), page_(`<div style="height:2400px"></div>${light(LONG)}`), /window light share/],
+  ["white-mass", "light text without a name where amounts and names pass", "home", page_(`<div style="width:220px">${'<div class="j3-list-row"><strong style="color:#f4eeee">Invoice April</strong><br>paid</div>'.repeat(4)}<span class="j3-money" style="color:#f4eeee">1,204.50</span></div>`), page_(`<div style="width:220px">${'<div><b style="color:#f4eeee">Invoice April</b><br>paid</div>'.repeat(4)}</div>`), /window light share/],
+  ["body-colour", "a mixed colour as long text where the cents pass", "home", page_('<span style="color:color-mix(in srgb,#f4eeee 75%,#000)">.50</span>'), page_(`<p style="color:color-mix(in srgb,#f4eeee 75%,#000)">${LONG}</p>`), /not permitted/],
+  ["overlay-collision", "a painted button where a bare row button passes", "home", page_(`<div style="position:relative;width:300px"><p>${LONG}</p><button aria-label="Open" style="position:absolute;inset:0;background:none;border:0"></button></div>`), page_(`<div style="position:relative;width:300px"><p>${LONG}</p><button aria-label="Open" style="position:absolute;inset:0;background:#300;border:0"></button></div>`), /overlaps text/],
   ["overlay-collision", "a button in a floating wrapper over text", "home", floating(700), floating(0), /overlaps text/],
   ["regression-list", "a retired 4.0 property inside a layer", "home", page_("ok", "@layer x{main{--j3-v5-ok:1px}}"), page_("ok", "@layer x{main{--j3-v4-old:1px}}"), /Retired 4\.0/],
   ["states", "only the frame's own toolbar button", "j3button", page_(frame('<button data-j3-cmp="J3Button">Save</button>')), page_(frame("Live example")), /No visible j3button specimen/],
@@ -132,6 +135,15 @@ test("motion: a popup that opens slowly under reduced motion fails, one that nev
   expect((await act(page, menu("", ""), "motion", "j3menu")).notExercised.map((n) => n.detail).join()).toMatch(/did not open/);
 });
 
+test("states: a component that opens on a press is found after pressing an example button", verification({
+  component: "rc-site-quality", category: "structure", states: ["pass", "fail"], variants: ["states"], note: "J3Dialog-shaped markup in an example frame.",
+}), async ({ page }) => {
+  const opener = (js) => page_(frame(`<button onclick="${js}">Open</button>`) + '<div id="d" class="j3-dialog" hidden>Dialog</div>');
+  expect((await core(page, opener(""), "states", "j3dialog")).faults).toEqual([]);
+  expect(await act(page, opener("d.hidden=false"), "states", "j3dialog")).toMatchObject({ faults: [], ran: true });
+  expect((await act(page, opener(""), "states", "j3dialog")).faults.join()).toMatch(/showed j3dialog/);
+});
+
 test("copy: one press must be announced exactly once by a focusable button", verification({
   component: "rc-site-quality", category: "structure", states: ["pass", "fail"], variants: ["copy"], note: "J3CopyButton-shaped live region.",
 }), async ({ page }) => {
@@ -141,4 +153,41 @@ test("copy: one press must be announced exactly once by a focusable button", ver
   expect((await act(page, copy(2), "copy")).faults.join()).toMatch(/announced by 2/);
   expect((await act(page, copy(0), "copy")).faults.join()).toMatch(/announced by 0/);
   expect((await act(page, copy(1, 'tabindex="-1"'), "copy")).faults.join()).toMatch(/not focusable/);
+});
+
+async function whole(page, html, check) {
+  await page.setContent(html);
+  const out = await runWholePageProbes(page, { id: "home" }, WHOLE_PAGE_CHECKS.filter((c) => c.id === check), { remaining });
+  return { faults: out.faults.map((f) => f.detail), ran: out.exercised.includes(check) };
+}
+const doc = (main, css = "") => `<!doctype html><html lang="en"><head><title>Page</title><style>body{margin:0;background:#000;color:${TEXT}}${css}</style></head><body><main><h1>Title</h1>${main}</main></body></html>`;
+
+test("axe: a named button passes, one without a name fails", verification({
+  component: "rc-site-quality", category: "axe", states: ["pass", "fail"], variants: ["axe"], note: "Whole-page scan with the WCAG A and AA tags.",
+}), async ({ page }) => {
+  expect(await whole(page, doc("<button>Save</button>"), "axe")).toEqual({ faults: [], ran: true });
+  expect((await whole(page, doc("<button></button>"), "axe")).faults.join()).toMatch(/button-name on 1/);
+});
+
+test("page-motion: a long transition anywhere on the page fails under reduced motion", verification({
+  component: "rc-site-quality", category: "motion", states: ["pass", "fail"], variants: ["page-motion"], note: "Plain elements outside any listed component.",
+}), async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  expect(await whole(page, doc("<p>ok</p>"), "page-motion")).toEqual({ faults: [], ran: true });
+  expect((await whole(page, doc("<p>ok</p>", "p{transition:opacity 200ms}"), "page-motion")).faults.join()).toMatch(/under reduced motion/);
+});
+
+test("reflow: each width and text size is measured, in the window and in the page's own column", verification({
+  component: "rc-site-quality", category: "reflow", states: ["pass", "fail"], variants: ["reflow"], note: "360 px, 320 px and 200% text; a wide table may scroll by itself.",
+}), async ({ page }) => {
+  const box = (width) => `<div style="width:${width}">x</div>`;
+  const column = (inner) => doc("").replace("<main>", '<div class="column" style="height:300px;overflow:auto"><main>').replace("</main>", `${inner}</main></div>`);
+  expect(await whole(page, doc(box("300px")), "reflow")).toEqual({ faults: [], ran: true });
+  expect(await whole(page, doc(`<div style="overflow:auto">${box("900px")}</div>`), "reflow")).toEqual({ faults: [], ran: true });
+  expect((await whole(page, doc(box("340px")), "reflow")).faults).toEqual([expect.stringMatching(/at 320 px: .*window/)]);
+  expect((await whole(page, doc(box("15rem")), "reflow")).faults).toEqual([expect.stringMatching(/at 360 px with 200% text/)]);
+  expect(await whole(page, column(box("100px")), "reflow")).toEqual({ faults: [], ran: true });
+  const wide = (await whole(page, column(box("500px")), "reflow")).faults;
+  expect(wide).toHaveLength(3);
+  expect(wide.join()).toMatch(/"box":"column"/);
 });
