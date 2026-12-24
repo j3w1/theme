@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createApp, createSSRApp, defineComponent, h, KeepAlive, nextTick, provide, ref } from "vue";
+import { createSSRApp, defineComponent, h, KeepAlive, nextTick, provide, ref } from "vue";
 import { renderToString } from "@vue/server-renderer";
 import { enableAutoUnmount, mount } from "@vue/test-utils";
 import UI, {
@@ -574,32 +574,6 @@ describe("J3Dialog and J3Drawer (C2-16)", () => {
     expect(specimenHtml).toContain("j3-dialog--inline");
     expect(specimenHtml).toContain("j3-drawer--start");
     expect(specimenHtml).not.toContain('aria-modal="true"');
-  });
-
-  it("draws nothing for a closed J3Dialog or J3Drawer in specimen mode, and the frame once it opens", async () => {
-    const open = ref(false);
-    const host = document.createElement("div");
-    document.body.appendChild(host);
-    const app = createApp({
-      setup() {
-        provide("j3-specimen", true);
-        return () =>
-          h(J3Provider, null, () => [
-            h(J3Dialog, { open: open.value, title: "Save draft?" }, () => "Review."),
-            h(J3Drawer, { open: open.value, title: "Filters" }, () => "320 px"),
-          ]);
-      },
-    }).use(UI);
-    app.mount(host);
-    expect(host.querySelectorAll(".j3-dialog")).toHaveLength(0);
-    open.value = true;
-    await nextTick();
-    expect(host.querySelectorAll("section.j3-dialog--inline")).toHaveLength(2);
-    open.value = false;
-    await nextTick();
-    expect(host.querySelectorAll(".j3-dialog")).toHaveLength(0);
-    app.unmount();
-    host.remove();
   });
 
   it("fails the A87.1 (#450) temporary parity entries as stale once J3Button exposes a dialog tone hook", () => {

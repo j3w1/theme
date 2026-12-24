@@ -299,7 +299,6 @@ function onBodyScroll(event: Event): void {
 <template>
   <component
     :is="specimen ? 'section' : 'dialog'"
-    v-if="open || !specimen"
     v-bind="attrs"
     ref="surface"
     data-j3-cmp="J3CommandPalette"

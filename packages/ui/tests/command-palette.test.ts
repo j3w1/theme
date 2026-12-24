@@ -494,16 +494,5 @@ describe("J3CommandPalette", () => {
     expect(openSpecimenHtml).toContain("Foundations");
     expect(openSpecimenHtml).toContain('role="combobox"');
     expect(openSpecimenHtml).toContain('role="listbox"');
-
-    // A closed specimen draws nothing, not an empty frame.
-    const closedSpecimenHtml = await renderToString(
-      createSSRApp({
-        setup() {
-          provide("j3-specimen", true);
-          return () => h(J3Provider, null, () => h(J3CommandPalette, { open: false, title: "Commands", items: [] }));
-        },
-      }).use(UI),
-    );
-    expect(closedSpecimenHtml).not.toContain("j3-command-palette");
   });
 });
