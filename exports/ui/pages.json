@@ -3786,7 +3786,7 @@
       "name": "J3TextViewer",
       "group": "Documents and media > Viewers",
       "purpose": "Read plain-text notices, payment instructions and transcripts with line numbers, wrap toggle, J3Match search and full-screen focus trap.",
-      "usage": "Press W to toggle wrapping, + or − to resize text and F for full screen.",
+      "usage": "Press W to toggle wrapping, + or − to resize text, F for full screen and ? for keyboard shortcuts.",
       "onPhones": "Wrap long lines for reading or swipe the text area to inspect unwrapped lines.",
       "doAndDont": {
         "do": [],
