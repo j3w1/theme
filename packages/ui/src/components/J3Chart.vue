@@ -48,8 +48,8 @@ import {
   itemLabel,
   itemMissing,
   navigation,
-  needsBarSeriesBadges,
-  needsLineSeriesBadges,
+  colorsRepeat,
+  groupedBarColorsRepeat,
   normalizeFlexWeights,
   normalizePlotData,
   numeric,
@@ -975,31 +975,23 @@ export default /* @__PURE__ */ defineComponent({
     }
 
     function hasNumberedSeriesKey(legendEntries: readonly PlotLegendEntry[]): boolean {
-      const barCount = legendEntries.filter((entry) => entry.kind === "bar").length;
-      const lineCount = legendEntries.filter((entry) => entry.kind === "line").length;
-      return needsBarSeriesBadges(barCount) || needsLineSeriesBadges(lineCount);
+      return (
+        colorsRepeat(legendEntries.map((entry) => entry.color)) ||
+        (isGroupedBarChart(props.type, props.grouped) && groupedBarColorsRepeat(props.items ?? [], props.series ?? []))
+      );
     }
 
     function renderPlotKey(legendEntries: readonly PlotLegendEntry[], isCompact = false): VNode | null {
       if (!legendEntries.length) return null;
-      const barLegendCount = legendEntries.filter((entry) => entry.kind === "bar").length;
-      const lineLegendCount = legendEntries.filter((entry) => entry.kind === "line").length;
+      const showIndexBadge = hasNumberedSeriesKey(legendEntries);
       return h(
         "div",
         { class: ["j3-plot-key", { "j3-plot-key--compact": isCompact }] },
         legendEntries.map((v, j) => {
-          const showIndexBadge =
-            v.kind === "bar"
-              ? needsBarSeriesBadges(barLegendCount)
-              : needsLineSeriesBadges(lineLegendCount);
+          const color = v.color || PLOT_SERIES_PALETTE[j % PLOT_SERIES_PALETTE.length]!;
           return h("span", [
-            renderLegendSwatch(
-              {
-                ...v,
-                color: v.color || PLOT_SERIES_PALETTE[j % PLOT_SERIES_PALETTE.length]!,
-              },
-              patternId,
-            ),
+            h("i", { class: "j3-plot-key-dot", style: { backgroundColor: color }, "aria-hidden": "true" }),
+            renderLegendSwatch({ ...v, color }, patternId),
             showIndexBadge
               ? h(
                   "small",
@@ -1449,7 +1441,7 @@ export default /* @__PURE__ */ defineComponent({
       }
 
       let acc = 0;
-      const showGroupedBadges = group && needsBarSeriesBadges(Math.max(count, seriesList.length));
+      const showGroupedBadges = group && hasNumberedSeriesKey(normalized.legend);
       if (donut && !drawableDonutIndices.length) {
         chart.push(
           h("circle", {
