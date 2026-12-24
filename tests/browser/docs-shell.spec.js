@@ -887,6 +887,28 @@ test(
 );
 
 test(
+  "the main example has v1.38's small heading and 12 px around every sample",
+  scope(["default"], "J3Button (a heading), J3Badge (none) and J3Fieldset (a kit component as the sample's root) at 1280 px."),
+  async ({ page }) => {
+    const heading = page.locator("#example > h3");
+    await page.goto(`${origin}components/j3button/`, { waitUntil: "networkidle" });
+    await expect(heading).toHaveText("Save a draft");
+    await page.goto(`${origin}components/j3badge/`, { waitUntil: "networkidle" });
+    await expect(heading).toHaveCount(0);
+
+    await page.goto(`${origin}components/j3fieldset/`, { waitUntil: "networkidle" });
+    const room = await page.locator("#example .docs-example").evaluate((frame) => {
+      const outer = frame.getBoundingClientRect();
+      const inner = frame.querySelector(".j3-fieldset").getBoundingClientRect();
+      const border = parseFloat(getComputedStyle(frame).borderLeftWidth);
+      return { left: inner.left - outer.left - border, right: outer.right - inner.right - border };
+    });
+    expect(room.left).toBeCloseTo(12, 1);
+    expect(room.right).toBeCloseTo(12, 1);
+  },
+);
+
+test(
   "a still picture beside the main example is drawn in place and is not in Show code",
   scope(["default"], "J3Popover's page at 1280 px: the picture takes no input, the live example beside it still opens, and the code holds only the live example."),
   async ({ page }) => {

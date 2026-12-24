@@ -120,6 +120,7 @@
       ],
       "note": null
     },
+    "exampleTitle": "Usage (type or click × to clear)",
     "examplesTitle": "Async filter with inline 12 px loading ring",
     "states": [
       "Empty",

@@ -93,6 +93,7 @@ export interface ComponentPageModel {
       note: string | null;
     };
   };
+  exampleTitle: string | null;
   examplesTitle: string;
   states: string[];
   accessibility: {
