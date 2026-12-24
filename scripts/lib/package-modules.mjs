@@ -65,3 +65,13 @@ export function verifyPackageModules(files, components) {
   const gzipBytes = [...core.modules].reduce((sum, file) => sum + gzipSync(files.get(file), { level: 9 }).length, 0);
   return { modules: files.size, coreModules: core.modules.size, coreGzipBytes: gzipBytes };
 }
+
+// The 5.0 limits of the whole package: gzip size of the 5.0.0 pack plus 10 %, rounded up to the next KiB.
+// Script is every module of the core entry added up (A46); index.js itself only lists imports since #556.
+export const CORE_GZIP_LIMIT_BYTES = 611 * 1024;
+export const STYLES_GZIP_LIMIT_BYTES = 92 * 1024;
+
+/** Fails when a part of the package is over its limit. */
+export function assertSizeLimit(name, bytes, limit) {
+  if (bytes > limit) throw new Error(`${name} is ${bytes} B gzip, over its limit of ${limit} B`);
+}

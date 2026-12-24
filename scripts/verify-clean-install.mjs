@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /* Clean-install proof for @j3w1/ui:
    1. Inspects the packed tarball (no workspace:* specifiers, zero runtime deps,
-      optional shiki peer, whole-entry core gzip JS reported only per A46,
-      Shiki absent from core, clean index.d.ts without CSS side-effect import,
-      styles.css <= 20 KB gzip, tokens.css density contract).
+      optional shiki peer, Shiki absent from core, clean index.d.ts without CSS
+      side-effect import, styles.css within its gzip limit
+      (A51), tokens.css density contract).
    2. Creates a fresh Vite + Vue 3.5 + TypeScript app in os.tmpdir() outside
       the workspace and installs the packed tarball.
    3. Runs vue-tsc --noEmit with skipLibCheck: false (including GlobalComponents
@@ -25,6 +25,7 @@ import { chromium } from "@playwright/test";
 import postcss from "postcss";
 import { execPnpmAsync, pnpmLaunch } from "./tooling/npm.mjs";
 import { focusRings } from "../packages/ui/src/metadata/focus.ts";
+import { STYLES_GZIP_LIMIT_BYTES, assertSizeLimit } from "./lib/package-modules.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const CORE_SIZE_REPORT_FILE = path.join(repoRoot, ".cache/packages/core-size-last.json");
@@ -33,7 +34,7 @@ export const BASELINE_CORE_GZIP_BYTES = 33119;
 const STYLES_SIZE_REPORT_FILE = path.join(repoRoot, ".cache/packages/styles-size-last.json");
 // Last recorded whole-file dist/styles.css gzip size on v5 (6f1c82a0), used as fallback on clean CI checkouts.
 export const BASELINE_STYLES_GZIP_BYTES = 19633;
-// Star-16 target for dist/styles.css (report flag only, never a gate — A51; Job F sets final RC budgets).
+// Star-16 target for dist/styles.css (report flag only, never a gate: A51).
 export const STYLES_STAR16_TARGET_BYTES = 60 * 1024;
 // What a single named import of each component in the focus table costs a consumer: the component re-exported alone from
 // @j3w1/ui, built by Vite as a library with Vue external, fully minified (whitespace removed) with no comments, so
@@ -464,7 +465,6 @@ export function verifyTarballContract(tarball) {
 
   const coreJs = readTarEntry(tarball, "package/dist/index.js");
   const gzipped = gzipSync(coreJs, { level: 9 });
-  // A46: whole-entry dist/index.js size is reported only (never gated) until Job F sets the 5.0 RC budget.
   reportCoreGzipSize(gzipped.length);
   assert.doesNotMatch(coreJs.toString("utf8"), /shiki/i, "core dist/index.js must not reference shiki");
   for (const name of Object.keys(SUBPATH_EXPORTS)) {
@@ -479,13 +479,13 @@ export function verifyTarballContract(tarball) {
   const stylesCss = readTarEntry(tarball, "package/dist/styles.css").toString("utf8");
   assert.match(stylesCss, /\.j3-button/, "packed dist/styles.css must include J3Button styles");
   const stylesGzip = gzipSync(Buffer.from(stylesCss), { level: 9 }).length;
-  // A51: whole-file dist/styles.css size is reported only (never gated) until Job F sets the 5.0 RC budget.
   reportStylesGzipSize(stylesGzip);
+  assertSizeLimit("dist/styles.css", stylesGzip, STYLES_GZIP_LIMIT_BYTES);
 
   const tokensCss = readTarEntry(tarball, "package/dist/tokens.css").toString("utf8");
   assertDensityContract(tokensCss);
 
-  console.log(`Tarball contract OK: ${path.basename(tarball)} (core JS ${gzipped.length} B gzip, report-only A46; styles.css ${stylesGzip} B gzip, report-only A51; notices ${notices.join(", ")})`);
+  console.log(`Tarball contract OK: ${path.basename(tarball)} (core JS ${gzipped.length} B gzip; styles.css ${stylesGzip} B of ${STYLES_GZIP_LIMIT_BYTES} B gzip; notices ${notices.join(", ")})`);
   return { pkg, stylesGzip };
 }
 

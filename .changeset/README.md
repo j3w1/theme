@@ -3,8 +3,9 @@
 Every public change to `@j3w1/ui`, design tokens, or the `j3w1-ui` CLI carries a
 changeset in this directory. The theme specification (`theme.json`) and
 `@j3w1/ui` (`packages/ui/package.json`) share one release version; when
-`pnpm exec changeset version` bumps `packages/ui/package.json`, update
-`theme.json` to the same version and run `pnpm run generate`.
+`pnpm exec changeset version` bumps `packages/ui/package.json`, set the same
+version in `theme.json`, the root `package.json` and `VERSION` in
+`packages/ui/src/index.ts`, and run `pnpm run generate`.
 
 ## Commands
 

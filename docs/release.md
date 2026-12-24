@@ -47,7 +47,7 @@ to proceed if `theme.json`, the packed `package.json`, `release.json`, and the
   (restricted to `v*` tags) with `id-token: write` (granted to `npm`, and to
   `deploy` for GitHub Pages)
   and publishes with `npm publish --provenance --access public`.
-- **First-publish bootstrap token (Job F only):** npm trusted publishing
+- **First-publish bootstrap token (first publish only):** npm trusted publishing
   requires the package to exist on npm before an OIDC publisher can be bound to
   it. For the very first publish only, the owner places a short-lived (7-day)
   granular publish token in the `npm` environment secret `NPM_BOOTSTRAP_TOKEN` and
