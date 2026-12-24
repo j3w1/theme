@@ -328,7 +328,9 @@ test("VitePress builds and prerenders static HTML for every canonical route unde
       });
 
       assert.ok(mainFound, `${route.outputHtml}: missing <main id="main">`);
-      assert.equal(h1Text, route.title, `${route.outputHtml}: <h1> mismatch`);
+      // A399: the two overviews show "Overview"; their browser tab keeps the longer title.
+      const heading = ["components", "app-themes"].includes(route.id) ? "Overview" : route.title;
+      assert.equal(h1Text, heading, `${route.outputHtml}: <h1> mismatch`);
       for (const anchor of route.anchors) {
         assert.ok(foundIds.has(anchor), `${route.outputHtml}: missing canonical anchor #${anchor}`);
       }
