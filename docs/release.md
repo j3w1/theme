@@ -154,11 +154,22 @@ site takes the root, and npm's `latest` moves to it. While that is made:
   `deploy` leaves drafts out, so the earlier release is at the root again. The bad
   release's `.tgz` address stops working too. Do not run the bad tag's own CI again:
   it would publish the draft.
-- **The site, for 5.0.0:** no earlier release has a site file. `gh run rerun 50641990783`
-  repeats the last CI run of 4.x on `main` and puts that site back.
+- **The site, for 5.0.0:** no earlier release has a site file, but the last CI run of
+  4.x on `main` can put its site back. That run deploys only when no deployment counts
+  as live, so switch the 5.0.0 one off first:
+
+  ```sh
+  id=$(gh api 'repos/j3w1/theme/deployments?environment=github-pages&per_page=1' -q '.[0].id')
+  gh api "repos/j3w1/theme/deployments/$id/statuses" -f state=inactive
+  gh run rerun 50641990783
+  ```
+
+  Check that its `deploy` job ran: a run that skips it is green too.
 - **npm:** do not unpublish. Run
-  `npm deprecate @j3w1/ui@<bad> "Use <good>"`, and if an earlier version is there,
+  `npm deprecate @j3w1/ui@<bad> "<what is wrong>"` and name the good version in it once
+  there is one. If an earlier version is there, also run
   `npm dist-tag add @j3w1/ui@<earlier> latest`.
 
-GitHub repeats a run only within 30 days of its start, so the way back to 4.x ends on
-Jan 19, 2027. After that, only a corrected release helps.
+GitHub repeats a run only within 30 days of its start. That holds for both site steps:
+an earlier release older than that needs a corrected release instead, and the way back
+to 4.x ends on Jan 19, 2027.
