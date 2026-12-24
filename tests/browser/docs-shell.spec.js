@@ -572,6 +572,14 @@ test.describe("without JavaScript", () => {
       for (const block of await late.all()) expect((await block.boundingBox()).height).toBeLessThan(80);
       await expect(page.locator("#interaction-rules dt").first()).toHaveText("Selection");
       expect(await page.locator(".docs-overview-card").count()).toBeGreaterThanOrEqual(153);
+      await expect(page.locator("#cat-layout h2")).toContainText("Layout");
+      const specimens = page.locator(".docs-specimen");
+      expect(await specimens.count()).toBeGreaterThan(0);
+      for (const link of await specimens.all()) {
+        await expect(link).toHaveText(/\S/);
+        await expect(link).toHaveAttribute("href", /./);
+        await expect(link.locator(".j3-icon"), "the icons are drawn by script").toHaveCount(0);
+      }
     },
   );
 
@@ -937,14 +945,30 @@ test(
     });
     await page.goto(`${origin}components/`, { waitUntil: "networkidle" });
     await expect(page.locator("[data-docs-late]")).toHaveCount(2);
+    for (const link of await page.locator(".docs-specimen").all()) {
+      await expect(link.locator(".j3-icon").last()).toBeVisible();
+      await expect(link.locator(":scope > i"), "every icon has taken its room").toHaveCount(0);
+    }
     await expect(page.getByRole("radiogroup", { name: "Token group" }), "a control comes with its block").toHaveCount(0);
     await page.locator("#all-apis").scrollIntoViewIfNeeded();
     await expect(page.getByRole("table", { name: "J3Button API", exact: true })).toBeVisible();
     await page.locator("#theme-tokens").scrollIntoViewIfNeeded();
     await expect(page.locator(".docs-overview-tokens [role=row]:not(.is-head)").first()).toBeVisible();
     await expect(page.locator("[data-docs-late]")).toHaveCount(0);
+    // v1.38 trims the empty sides of an icon in a link, also in a block that came late.
+    const boxOf = (icon) => icon.evaluate((el) => el.getAttribute("viewBox").split(" ").map((n) => Math.round(Number(n) * 10) / 10));
+    const arrow = [3.1, 5.1, 17.8, 13.8];
+    expect(await boxOf(page.locator(".docs-specimen svg").first())).toEqual([2.1, 2.1, 19.8, 19.8]);
+    expect(await boxOf(page.locator(".docs-specimen").first().locator("svg").last())).toEqual(arrow);
+    const gallery = page.locator("#all-apis .docs-arrow-links a");
+    expect(await boxOf(gallery.locator("svg"))).toEqual(arrow);
+    await expect(gallery).toHaveCSS("font-size", "12px");
 
-    await page.goto(`${origin}introduction/`);
+    // And on a page opened by a link, where the row is drawn before it is on the page.
+    await page.goto(`${origin}introduction/`, { waitUntil: "networkidle" });
+    await page.locator('a[href="/theme/principles/"]').first().click();
+    await expect(page.locator("h1")).toHaveText("Principles");
+    expect(await boxOf(page.locator(".docs-arrow-links svg").first())).toEqual(arrow);
     await page.goto(`${origin}components/#interaction-rules`, { waitUntil: "networkidle" });
     const heading = page.locator("#interaction-rules h2");
     await expect(heading).toBeInViewport();
@@ -1200,5 +1224,84 @@ test(
     await page.goto(`${origin}gallery-timeline/`, { waitUntil: "networkidle" });
     await expect(page.locator("#sample-j3relativetime time")).toHaveText(["3 min ago", "4 hr ago", "Nov 22"]);
     expect(messages.filter((text) => /hydrat|mismatch/i.test(text))).toEqual([]);
+  },
+);
+
+test(
+  "reading text is 72ch wide and 80ch in a window above 1440 px, in the page's own text as in J3Prose",
+  scope(["default"], "Computed maximum widths on one component page at 1440 and 1600 px."),
+  async ({ page }) => {
+    for (const [width, measure] of [[1440, 72], [1600, 80]]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`${origin}components/j3prose/`, { waitUntil: "networkidle" });
+      for (const selector of [".docs-lead", ".docs-section > p", ".j3-prose:not(.docs-prose) p"]) {
+        const [actual, expected] = await page.locator(selector).first().evaluate((el, ch) => {
+          const before = getComputedStyle(el).maxWidth;
+          el.style.maxWidth = `${ch}ch`;
+          return [before, getComputedStyle(el).maxWidth];
+        }, measure);
+        expect(actual, `${selector} at ${width} px`).toBe(expected);
+      }
+    }
+  },
+);
+
+test(
+  "Home starts where v1.38 has it: 12 px of room, the mark level with the title, the lead beside it or on touch below it",
+  scope(["default"], "Positions of the page head only: a mouse at 1440 and 412 px, a touch phone at 412 px. Not the page's own content."),
+  async ({ page, browser }) => {
+    const head = (target) => target.evaluate(() => {
+      const box = (selector) => document.querySelector(selector).getBoundingClientRect();
+      const start = box("#main").top;
+      const mark = box(".docs-hero-mark");
+      const [title, top, bottom, lead] = [box(".docs-page-head h1").top, mark.top, mark.bottom, box(".docs-lead").top].map((y) => Math.round(y - start));
+      return { title, top, bottom, lead };
+    });
+    for (const width of [1440, 412]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(origin, { waitUntil: "networkidle" });
+      expect(await head(page), `${width} px`).toEqual({ title: 36, top: 36, bottom: 92, lead: 69 });
+    }
+    const phone = await browser.newContext({ viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true });
+    try {
+      const touch = await phone.newPage();
+      await touch.goto(origin, { waitUntil: "networkidle" });
+      const { bottom, lead } = await head(touch);
+      expect(lead).toBe(bottom);
+    } finally {
+      await phone.close();
+    }
+  },
+);
+
+test(
+  "leaving the graph's full-width view within the frame it opened in still puts the focus on the title",
+  scope(["gallery-crown"], "Both links followed before the next frame, at 1280 px. Focus only; no screen reader."),
+  async ({ page }) => {
+    await page.goto(`${origin}gallery-graph/`, { waitUntil: "networkidle" });
+    // The view's code loads on its first opening. After that it opens without waiting for anything.
+    await page.getByRole("link", { name: "Open compact crown layout at full width" }).click();
+    await page.getByRole("link", { name: "Return to examples" }).click();
+    await expect(page.getByRole("link", { name: "Open compact crown layout at full width" })).toBeVisible();
+    await expect(page.locator(".docs-page-head h1")).toBeFocused();
+    const focused = await page.evaluate(async () => {
+      for (let i = 0; i < 4; i += 1) await new Promise((done) => requestAnimationFrame(done));
+      document.activeElement.blur();
+      const link = (text) => [...document.querySelectorAll("#crown a")].find((a) => a.textContent.includes(text));
+      const until = async (text) => {
+        // Promises only, so no frame runs in between.
+        for (let i = 0; i < 1000 && !link(text); i += 1) await Promise.resolve();
+        return link(text);
+      };
+      let frames = 0;
+      requestAnimationFrame(() => { frames += 1; });
+      (await until("Open compact crown layout")).click();
+      (await until("Return to examples")).click();
+      await until("Open compact crown layout");
+      const before = frames;
+      for (let i = 0; i < 4; i += 1) await new Promise((done) => requestAnimationFrame(done));
+      return { before, tag: document.activeElement?.tagName, text: document.activeElement?.textContent.trim() };
+    });
+    expect(focused).toEqual({ before: 0, tag: "H1", text: "Graph and nodes" });
   },
 );

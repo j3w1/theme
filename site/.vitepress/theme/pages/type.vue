@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import { withBase } from "vitepress";
-import { J3Button, J3Code, J3CopyButton, J3Kbd, J3Link, J3Segmented, J3Switch, J3TextField } from "@j3w1/ui";
+import { J3Button, J3Cluster, J3Code, J3CopyButton, J3Kbd, J3Link, J3Segmented, J3Switch, J3TextField } from "@j3w1/ui";
 import type { DocPageModel } from "../types";
 import { splitMarks } from "../../../lib/marks.mjs";
 import ArrowLinks from "../components/ArrowLinks.vue";
@@ -14,9 +14,10 @@ import { data as type } from "./type.data";
    through. */
 const props = defineProps<{ model: DocPageModel }>();
 
-/* The text's table names the tokens; the page shows their values, each role drawn at its own size. */
+/* The text's table names the tokens; the page shows their values, each role drawn at its own size. The size comes from
+   the value shown: the tokens fall a hair short of whole pixels, which changes how the letters are drawn. */
 const sizeOf = ([, size, leading, weight]: readonly string[]) => ({
-  fontSize: `var(--v5-type-${size})`,
+  fontSize: `${Number.parseFloat(type[size]) / 16}rem`,
   lineHeight: `var(--v5-type-${leading})`,
   fontWeight: weight,
 });
@@ -100,7 +101,7 @@ function reset() {
         </template>
       </p>
       <div class="docs-link-row">
-        <J3Link href="https://github.com/j3w1/theme/releases" label="GitHub releases" />
+        <J3Link class="docs-row-link" href="https://github.com/j3w1/theme/releases" label="GitHub releases" />
         <ArrowLinks :links="[{ label: 'Open in Playground', href: withBase('/playground/?c=j3code') }]" />
       </div>
     </template>
@@ -132,14 +133,15 @@ function reset() {
 
     <template #body-focus="{ section }">
       <p v-for="paragraph in section.paragraphs" :key="paragraph"><MarkedText :text="paragraph" /></p>
-      <div class="docs-focus-sample">
+      <!-- A cluster, so the copy button counts as part of the row and takes its ink. -->
+      <J3Cluster align="end" class="docs-focus-sample">
         <div class="docs-focus-field"><J3TextField v-model="query" label="Label" /></div>
         <J3Switch v-model="proofread" label="Proofread" />
         <J3Segmented v-model="weight" label="Weight" :items="['Regular', 'Bold']" />
         <J3Button @click="reset">Reset</J3Button>
-        <J3CopyButton :text="query" label="Copy label" />
-        <J3Link :href="withBase('/colour/')" label="Colour" />
-      </div>
+        <J3CopyButton class="docs-focus-copy" :text="query" label="Copy label" />
+        <J3Link class="docs-focus-link" :href="withBase('/colour/')" label="Colour" />
+      </J3Cluster>
     </template>
   </DocPageTemplate>
 </template>
@@ -193,6 +195,11 @@ function reset() {
   gap: var(--v5-size-space-12) var(--v5-size-space-16);
 }
 
+/* The same text as the arrow link beside it. */
+.docs-row-link {
+  font: 400 var(--v5-type-font-ui) / 1.5 var(--v5-type-mono);
+}
+
 .docs-stack-pick {
   justify-self: start;
 }
@@ -213,7 +220,21 @@ function reset() {
   margin-block: 5px;
 }
 
-.docs-focus-field {
+.docs-focus-sample > .docs-focus-copy {
+  margin-block: 1px;
+}
+
+.docs-focus-sample > .docs-focus-link {
+  margin-block: var(--v5-size-space-8);
+}
+
+.docs-focus-sample > .docs-focus-field {
   max-width: 145px;
+  margin-top: 0;
+}
+
+/* A427 (html:5049-5050): the label of a control in a level row stands above a 34 px slot. */
+.docs-focus-field :deep(label) {
+  margin-bottom: 5px;
 }
 </style>

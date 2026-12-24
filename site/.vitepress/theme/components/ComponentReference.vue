@@ -41,7 +41,7 @@ const height = first.rows.reduce((sum, [, type, text]) => sum + 18 + 18.4 * Math
 <template>
   <LateBlock class="docs-reference" :height="Math.round(height)" text="Every component's API is on its own page. Start with" :label="first.name" :href="withBase(`/components/${first.name.toLowerCase()}/#api`)">
     <J3Select v-model="name" searchable label="Component" :options="names" class="docs-reference-pick" />
-    <ArrowLinks :links="[{ label: `View ${name} in the gallery`, href: withBase(`/components/${id}/`) }]" />
+    <ArrowLinks plain :links="[{ label: `View ${name} in the gallery`, href: withBase(`/components/${id}/`) }]" />
     <J3ErrorState v-if="error" title="API unavailable" :message="error" retry @retry="load" />
     <template v-else>
       <J3ApiTable :name="shown.name" :rows="shown.rows" />
@@ -61,14 +61,14 @@ const height = first.rows.reduce((sum, [, type, text]) => sum + 18 + 18.4 * Math
 }
 
 .docs-reference-pick {
-  --j3-select-trigger-min-width: min(225px, 100%);
+  --j3-select-trigger-min-width: 225px;
 
   justify-self: start;
-  margin-top: -1px;
+  margin-top: -2px;
 }
 
 .docs-reference > .docs-arrow-links {
-  margin-top: -3px;
+  margin-top: -4px;
 }
 
 h3 {

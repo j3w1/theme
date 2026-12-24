@@ -1,4 +1,4 @@
-/* The docs site's own chrome (site/.vitepress) draws no button: a button's
+/* The docs site's own chrome (site/.vitepress and the package's VitePress theme) draws no button: a button's
    look comes from the @j3w1/ui components, and the chrome takes its spacing
    and type from the v5 tokens. */
 
@@ -7,7 +7,7 @@ import test from "node:test";
 import postcss from "postcss";
 import { listFiles, readJson, readText } from "../scripts/lib/fs.mjs";
 
-const source = await listFiles("site/.vitepress", { filter: (f) => /\.(css|vue|ts|mts)$/.test(f) && !/\/(?:cache|dist)\//.test(f) });
+const source = (await Promise.all(["site/.vitepress", "packages/ui/src/docs"].map((dir) => listFiles(dir, { filter: (f) => /\.(css|vue|ts|mts)$/.test(f) && !/\/(?:cache|dist)\//.test(f) })))).flat();
 /* Every chrome stylesheet: the .css files and the <style> blocks of the
    Vue files. */
 const chrome = [];
@@ -73,7 +73,7 @@ const rulesOf = (css) => {
 };
 
 test("no chrome stylesheet declares a button look", () => {
-  assert.ok(chrome.some(([file]) => file.endsWith("/docs-chrome.css")));
+  for (const name of ["/docs-chrome.css", "/docs/vitepress.css"]) assert.ok(chrome.some(([file]) => file.endsWith(name)), name);
   const problems = [];
   for (const [file, css] of chrome) for (const rule of rulesOf(css)) {
     for (const selector of rule.selectors.filter(targetsButton)) {
@@ -120,4 +120,92 @@ test("chrome stylesheets take spacing and font sizes from the v5 tokens", async 
 test("the guard recognises button selectors", () => {
   for (const selector of ["button", ".btn", ".btn-quiet:hover", ".copy-button", ".x :is(input, button)", "[type=submit]", "input::file-selector-button", ".button-secondary", ".x :deep(button)", ".x > :deep(button:not(:hover, :active))"]) assert.ok(targetsButton(selector), selector);
   for (const selector of [".button-group .label", "a", ".site-actions", "button .icon", ".toolbar", ".x > :deep(button:not(:hover, :active) .icon)"]) assert.equal(targetsButton(selector), false, selector);
+});
+
+/* Ruling A416: no page style changes a part of a kit component, except the rules listed here with their reason. A rule
+   reaches into the kit through :deep() or :global(), a .j3- class or a component's data attribute. Free are rules for
+   the page's own elements (a .docs- class, an id, or a guard that skips components) and the pure placement of a whole
+   component. */
+const PLACEMENT = /^(margin(-.+)?|(min-|max-)?(width|inline-size)|grid-(area|row|column)(-.+)?|(justify|align|place)-self|order|flex(-.+)?)$/;
+const GUARD = /:where\(:not\(\[data-j3-cmp\]\)\)$/;
+const PAGE_OWN = /^(\.docs-|#)/;
+const compounds = (selector) => {
+  const parts = [];
+  let depth = 0, start = 0;
+  for (let i = 0; i < selector.length; i++) {
+    if ("([".includes(selector[i])) depth++;
+    else if (")]".includes(selector[i])) depth--;
+    else if (depth === 0 && /[\s>+~]/.test(selector[i])) { parts.push(selector.slice(start, i)); start = i + 1; }
+  }
+  return [...parts, selector.slice(start)].map((part) => part.trim()).filter(Boolean);
+};
+const reachesKit = (selector, props) => {
+  const deep = selector.match(/(?::deep|:global|::v-deep)\(/);
+  let path = selector;
+  if (deep) {
+    let depth = 0, end = deep.index + deep[0].length;
+    for (depth = 1; depth && end < selector.length; end++) depth += selector[end] === "(" ? 1 : selector[end] === ")" ? -1 : 0;
+    path = selector.slice(deep.index + deep[0].length, end - 1) + selector.slice(end);
+  } else if (!/\.j3-|\[data-j3-cmp/.test(selector.replace(GUARD, ""))) return false;
+  const parts = compounds(path);
+  const target = parts.at(-1);
+  if (GUARD.test(target) || PAGE_OWN.test(target)) return false;
+  const whole = parts.length === 1 || PAGE_OWN.test(parts.at(-2));
+  return !(whole && props.every((prop) => PLACEMENT.test(prop)));
+};
+const PAGES = "site/.vitepress/theme/pages";
+const KIT_PARTS = {
+  "A382: the chat screens' round buttons": [
+    `${CHAT}: .docs-chat-place > :deep(button) { width: 40px; height: 40px; border-radius: 50% }`,
+    `${CHAT}: .docs-chat-place > :deep(button:not(:hover, :active)) { color: var(--color-v5-rose) }`,
+    `${CHAT}: .docs-chat-place > :deep(button:not(:hover, :active) [data-j3-cmp="J3Icon"]) { color: var(--color-v5-rose) }`,
+    `${CHAT}: .docs-chat-place.is-open > :deep(button:not(:hover, :active)) { background: var(--color-v5-track) }`,
+    `${CHAT}: .docs-chat-place.is-open > :deep(button:not(:hover, :active) [data-j3-cmp="J3Icon"]) { color: var(--color-v5-heading) }`,
+  ],
+  "A382: the chat screens' search pill": [
+    `${CHAT}: .docs-chat-search > :deep(div) { height: 34px; gap: 0; padding-inline: 11px 0; border-radius: 17px; background: var(--color-v5-track) }`,
+    `${CHAT}: .docs-chat-search > :deep(div:not(:hover, :focus-within)) { border-color: var(--color-v5-line) }`,
+    `${CHAT}: .docs-chat-search :deep(div > [data-j3-cmp="J3Icon"]) { width: 14px; height: 14px; margin-inline-end: var(--v5-size-space-8); color: var(--color-v5-rose) }`,
+    `${CHAT}: .docs-chat-search :deep(input) { padding-inline: 0 var(--v5-size-space-12); font-size: var(--v5-type-font-panel) }`,
+    `${CHAT}: .docs-chat-search :deep(input)::placeholder { color: var(--color-v5-muted) }`,
+    `${CHAT}: .docs-chat-search :deep(button) { border-radius: 0 16px 16px 0 }`,
+  ],
+  "A382: the phone's new chat button": [
+    `${CHAT}: .docs-chat-new > :deep(button) { width: 52px; height: 52px; border: 0; border-radius: 16px }`,
+  ],
+  "A427 (html:5049-5050): a field's label 5 px higher in two rows of the docs": [
+    `${PAGES}/tokens.vue: .docs-token-tools > :last-child > :deep(span:first-child) { margin-bottom: 5px }`,
+    `${PAGES}/type.vue: .docs-focus-field :deep(label) { margin-bottom: 5px }`,
+  ],
+  "The page's own list, drawn by the page template": [
+    `${PAGES}/motion.vue: .docs-motion :deep(#allowed > ul) { padding-inline-start: 18px }`,
+    `${PAGES}/motion.vue: .docs-motion :deep(#allowed > ul > li + li) { margin-top: var(--v5-size-space-10) }`,
+  ],
+  "The page's own table, drawn by the site's table component": [
+    `${PAGES}/scrollbar.vue: .docs-state-table.docs-table-fit :deep(td) { font-size: 0.71875rem }`,
+    `${PAGES}/scrollbar.vue: .docs-state-table.docs-table-fit :deep(td:first-child) { padding-block: 0 }`,
+    `${PAGES}/scrollbar.vue: .docs-state-table.docs-table-fit :deep(td) { padding-block: 15px }`,
+  ],
+};
+
+test("no page style changes a kit part, except the listed ones", () => {
+  const found = [];
+  for (const [file, css] of chrome) for (const rule of rulesOf(css)) {
+    const decls = rule.nodes.filter((node) => node.type === "decl");
+    for (const selector of rule.selectors) {
+      if (reachesKit(selector.trim(), decls.map((decl) => decl.prop))) found.push(`${file}: ${selector.trim()} { ${decls.map((decl) => `${decl.prop}: ${decl.value}`).join("; ")} }`);
+    }
+  }
+  assert.deepEqual(found.sort(), Object.values(KIT_PARTS).flat().sort(), "change the component, or list the rule with its ruling");
+});
+
+test("the kit part guard recognises what reaches into a component", () => {
+  for (const [selector, prop] of [
+    [".x :deep(button)", "color"], [".x > :deep(small)", "line-height"], [".x :deep([data-j3-cmp=\"J3Stat\"] strong)", "width"],
+    [".docs-x .j3-button", "color"], [".x :deep([data-j3-cmp=\"J3Panel\"])", "padding-bottom"], [".docs-section > :deep(p)", "margin-top\ncolor"],
+  ]) assert.equal(reachesKit(selector, prop.split("\n")), true, selector);
+  for (const [selector, prop] of [
+    [".x > :deep(small:where(:not([data-j3-cmp])))", "line-height"], [".x :deep(.docs-section)", "gap"], [".x :deep(#a)", "position"],
+    [".x > :deep([data-j3-cmp=\"J3Panel\"])", "margin-top"], [".x :deep(#a > *)", "min-width"], [".docs-section > p", "color"],
+  ]) assert.equal(reachesKit(selector, [prop]), false, selector);
 });

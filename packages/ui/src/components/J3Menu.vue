@@ -65,6 +65,7 @@ const root = useTemplateRef<HTMLElement>("root");
 const body = useTemplateRef<HTMLElement>("body");
 const list = useTemplateRef<HTMLElement>("list");
 
+const specimen = inject<boolean>("j3-specimen", false);
 // Unset open leaves the state here; a bound open (v-model:open) owns it, matching J3Popover.
 const own = ref(false);
 const isOpen = computed(() => !props.disabled && (props.open ?? own.value));
@@ -290,7 +291,8 @@ onMounted(() => {
   }
   if (typeof matchMedia === "function") {
     const media = matchMedia("(pointer: coarse)");
-    const sync = () => { coarse.value = media.matches; };
+    // A specimen is never a sheet, so it gets no sheet filter either.
+    const sync = () => { coarse.value = media.matches && !specimen; };
     sync();
     media.addEventListener("change", sync);
     stopCoarse = () => media.removeEventListener("change", sync);
@@ -341,7 +343,8 @@ onMounted(() => {
     }
     // The popover initially chooses the filter (desktop) or panel (touch).
     // Arrow opens and phone sheets instead start on the roving command.
-    const focusCommand = pendingCursor !== null || coarse.value;
+    // In the docs' specimen mode the panel is a picture in the page, so it never takes focus.
+    const focusCommand = !specimen && (pendingCursor !== null || coarse.value);
     pendingCursor = null;
     const listEl = list.value;
     if (!listEl) return;

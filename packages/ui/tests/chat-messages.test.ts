@@ -440,11 +440,12 @@ describe("J3MessageList", () => {
     expect(block).toContain("font-optical-sizing: none;");
     expect(block).toContain(".j3-message-bubble-meta--in-actions");
     expect(block).toContain("white-space: normal;");
-    // a4.9: sticky day pill header uses full-width opaque canvas backdrop so shorter newer pills never leave wider earlier pills peeking behind.
+    // A418: the day label has no band behind it; an earlier label under the one that shows is transparent, so a wider one never peeks out.
     const dayRule = block.match(/\.j3-message-list \.j3-message-list-day\s*\{[^}]*\}/);
     expect(dayRule).not.toBeNull();
     expect(dayRule![0]).toContain("width: 100%;");
-    expect(dayRule![0]).toContain("background-color: var(--color-v5-canvas);");
+    expect(dayRule![0]).not.toContain("background");
+    expect(block).toMatch(/\.j3-message-list-day--past\s*\{\s*opacity: 0;\s*\}/);
   });
 
   it("a2.1: J3MessageBubble updates square state, actions container, default slot, and meta placement reactively when slots are added/removed after mount", async () => {

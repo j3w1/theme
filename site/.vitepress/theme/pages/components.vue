@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import { withBase } from "vitepress";
 import { J3EmptyState, J3Icon, J3Match, J3SearchField, J3Segmented } from "@j3w1/ui";
 import type { DocPageModel } from "../types";
@@ -7,6 +7,7 @@ import { matchesAll, searchWords } from "../search";
 import { data } from "./components.data";
 import ComponentReference from "../components/ComponentReference.vue";
 import LateBlock from "../components/LateBlock.vue";
+import { vTrimIcons } from "../trim-icons";
 
 /* Every component in the order of the sidebar, with a filter, then the example galleries, any
    component's API, the kit's tokens and the rules every component follows. */
@@ -39,6 +40,10 @@ const names = tree.flatMap(({ subgroups }) => subgroups.flatMap(({ components })
 const TOKEN_GROUPS = ["color", "size", "type", "motion", "state"];
 const tokenGroup = ref("color");
 const tokens = computed(() => data.tokens.filter(({ group }) => group === tokenGroup.value));
+/* The icons beside the gallery links only decorate a word. They are drawn once the page runs, into room of the same
+   size, so the page's HTML stays light (A422). */
+const drawn = ref(false);
+onMounted(() => { drawn.value = true; });
 const section = (id: string) => model.sections.find((entry) => entry.id === id);
 </script>
 
@@ -64,16 +69,17 @@ const section = (id: string) => model.sections.find((entry) => entry.id === id);
             </a>
           </div>
         </template>
-        <p v-if="group.name === 'Finance' && !query"><a class="docs-overview-extra" :href="withBase('/finance-patterns/')">Finance patterns</a></p>
+        <!-- Not a paragraph: on a phone the kit sets a paragraph's link as running text, and this one stands alone. -->
+        <div v-if="group.name === 'Finance' && !query" class="docs-overview-extra"><a class="j3-prose-link" :href="withBase('/finance-patterns/')"><span class="j3-prose-ink">Finance patterns</span></a></div>
       </section>
     </template>
 
     <section id="live-specimens" class="docs-section" tabindex="-1">
       <h2>{{ section("live-specimens")?.title }}</h2>
       <p v-for="paragraph in section('live-specimens')?.paragraphs" :key="paragraph">{{ paragraph }}</p>
-      <div class="docs-specimens">
-        <a v-for="link in section('live-specimens')?.links" :key="link.id" class="docs-specimen" :href="link.href">
-          <J3Icon v-if="link.icon" :name="link.icon" />{{ link.label }}<J3Icon name="arrow" />
+      <div class="docs-specimens" :data-docs-late="drawn ? undefined : ''">
+        <a v-for="link in section('live-specimens')?.links" :key="link.id" v-trim-icons class="docs-specimen" :href="link.href">
+          <template v-if="link.icon"><J3Icon v-if="drawn" :name="link.icon" /><i v-else /></template>{{ link.label }}<J3Icon v-if="drawn" name="arrow" /><i v-else />
         </a>
       </div>
     </section>
@@ -120,14 +126,20 @@ const section = (id: string) => model.sections.find((entry) => entry.id === id);
 .docs-overview h2 {
   display: flex;
   align-items: center;
-  gap: var(--v5-size-space-6);
+  gap: var(--v5-size-space-8);
   color: var(--color-v5-rose);
+}
+
+/* What follows the groups is headed like any other page. */
+.docs-overview :is(#all-apis, #theme-tokens, #interaction-rules) > h2 {
+  color: var(--color-v5-heading);
 }
 
 .docs-overview h2 > small {
   color: var(--color-v5-subtle);
   font-size: var(--v5-type-font-caption);
   font-weight: 400;
+  line-height: 1rem;
 }
 
 .docs-overview-caption,
@@ -195,12 +207,19 @@ const section = (id: string) => model.sections.find((entry) => entry.id === id);
 }
 
 .docs-overview-extra {
-  font-size: var(--v5-type-font-ui);
+  display: flex;
+  font-size: 0.75rem;
+  line-height: 1.5;
 }
 
 /* v1.38 sets the reference closer to the block above it. */
 #all-apis {
-  margin-top: -5px;
+  margin-top: -6px;
+}
+
+/* Taller lines than in the sections above. */
+#all-apis > p {
+  line-height: 1.375rem;
 }
 
 .docs-overview-tokens-block {
@@ -285,6 +304,7 @@ const section = (id: string) => model.sections.find((entry) => entry.id === id);
 .docs-overview-rules {
   margin: 0;
   font-size: var(--v5-type-font-ui);
+  line-height: 1.125rem;
 }
 
 .docs-overview-rules > div {
@@ -318,15 +338,16 @@ const section = (id: string) => model.sections.find((entry) => entry.id === id);
   gap: var(--v5-size-link-icon-gap);
   padding: 7px var(--v5-size-space-4);
   border-bottom: 1px solid var(--color-v5-line);
-  color: var(--color-v5-link);
+  color: var(--color-v5-bright);
   font-size: 0.75rem;
   line-height: 1.6;
   text-decoration: none;
 }
 
-.docs-specimen > svg {
-  width: 1em;
-  height: 1em;
+.docs-specimen > i {
+  flex: none;
+  width: var(--density-icon);
+  height: var(--density-icon);
 }
 
 .docs-specimen:hover {

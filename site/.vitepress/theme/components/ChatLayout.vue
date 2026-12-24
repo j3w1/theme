@@ -395,11 +395,6 @@ function send(text: string) {
   padding: 0 var(--v5-size-space-12);
 }
 
-/* The day label floats over the messages without a band behind it. */
-.docs-chat-messages :deep([role="list"] > :not([role])) {
-  background: none;
-}
-
 .docs-chat-reply {
   padding: var(--v5-size-space-8);
   border-top: 1px solid var(--color-v5-line);

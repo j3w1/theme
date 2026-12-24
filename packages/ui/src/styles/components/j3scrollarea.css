@@ -52,7 +52,8 @@
   /* A hidden overlay gutter is inert, so one left behind by a layout shift never takes a press. */
   .j3-scroll-overlay > .j3-scroll-area-gutter--shown { pointer-events: auto; }
   :is(.j3-scroll-area, .j3-scroll-overlay) > .j3-scroll-area-gutter--shown { opacity: 1; transition-duration: var(--v5-motion-expand-time); }
-  :is(.j3-scroll-area, .j3-scroll-overlay) > .j3-scroll-area-gutter--across { top: auto; left: 0; width: auto; height: var(--v5-size-gutter); }
+  /* The thumb's length is set by script after a resize. Clipped, an old length never widens the page before that. */
+  :is(.j3-scroll-area, .j3-scroll-overlay) > .j3-scroll-area-gutter--across { top: auto; left: 0; width: auto; height: var(--v5-size-gutter); overflow-x: clip; }
   :is(.j3-scroll-area, .j3-scroll-overlay) .j3-scroll-area-thumb,
   :is(.j3-scroll-area, .j3-scroll-overlay) .j3-scroll-area-arrow {
     position: absolute;

@@ -126,11 +126,6 @@ const board = ref<J3BoardColumn[]>([
   gap: var(--v5-size-space-24);
 }
 
-/* The amounts keep J3Money's list size beside the larger delivered count. */
-.docs-dashboards :deep([data-j3-cmp="J3Stat"] [data-j3-cmp="J3Money"]) {
-  font-size: var(--v5-type-font-lead);
-}
-
 /* The introduction stays 12 px under its heading. */
 .docs-dashboards :deep(.docs-section > p) {
   margin-top: calc(-1 * var(--v5-size-space-12));

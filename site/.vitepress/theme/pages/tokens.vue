@@ -95,7 +95,12 @@ const example = ".page-title { color: var(--color-v5-heading); font-size: var(--
 
 /* The 24 px select centres on the 34 px search field. */
 .docs-token-tools > :last-child {
-  margin-block: 5px;
+  margin-bottom: 5px;
+}
+
+/* A427 (html:5049-5050): the label of a control in a level row stands above a 34 px slot. */
+.docs-token-tools > :last-child > :deep(span:first-child) {
+  margin-bottom: 5px;
 }
 
 .docs-tokens {
@@ -122,11 +127,12 @@ const example = ".page-title { color: var(--color-v5-heading); font-size: var(--
   position: sticky;
   z-index: 2;
   top: 0;
-  border-bottom: 1px solid var(--color-v5-structure);
+  padding-block: var(--v5-size-space-6);
+  box-shadow: inset 0 -1px 0 var(--color-v5-structure);
   background: var(--color-v5-canvas);
   color: var(--color-v5-subtle);
   font-size: var(--v5-type-font-caption);
-  line-height: 1rem;
+  line-height: 1.5;
 }
 
 /* The hairline between two headings, down to the header line, as in every kit table. */
@@ -137,7 +143,7 @@ const example = ".page-title { color: var(--color-v5-heading); font-size: var(--
 .docs-token.is-head > :not(:first-child)::before {
   content: "";
   position: absolute;
-  inset: calc(25% - var(--v5-size-space-4)) auto calc(-1 * var(--v5-size-space-4)) calc(var(--v5-size-space-8) / -2);
+  inset: 1px auto -5px calc(var(--v5-size-space-8) / -2);
   width: 1px;
   background: var(--color-v5-header-separator);
 }
@@ -159,22 +165,46 @@ const example = ".page-title { color: var(--color-v5-heading); font-size: var(--
   min-height: 32px;
 }
 
+/* The look of the kit's text link, for a button that opens a card. */
 .docs-token-name {
+  position: relative;
   padding: 0;
   border: 0;
   background: none;
-  color: var(--color-v5-bright);
+  color: var(--color-v5-link);
   font: inherit;
-  text-decoration: underline 1px var(--color-v5-control);
-  text-underline-offset: 3px;
 }
 
-.docs-token-name:hover {
-  color: var(--color-v5-heading);
+.docs-token-name::after {
+  content: "";
+  position: absolute;
+  inset: calc(50% + 0.6em) 0.125em auto;
+  height: var(--hair);
+  background: currentColor;
+  opacity: 0.6;
+  transition: opacity var(--v5-motion-motion-fast);
+}
+
+.docs-token-name:is(:hover, :focus)::after {
+  opacity: 1;
 }
 
 .docs-token-name > code {
   color: inherit;
+  font-family: var(--v5-type-mono);
+  font-size: var(--v5-type-font-inline);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .docs-token-name::after {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .docs-token-name {
+    text-decoration: underline;
+  }
 }
 
 .docs-token-value {
