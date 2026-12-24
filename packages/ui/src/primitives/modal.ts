@@ -1,5 +1,5 @@
 import { nextTick, onActivated, onBeforeUnmount, onDeactivated, ref, watch, type Ref } from "vue";
-import { composedParent, containsLayerNode, pushOverlayLayer, returnFocus, type OverlayLayerHandle } from "./interaction";
+import { composedParent, containsLayerNode, pushOverlayLayer, returnFocus, shadowHost, type OverlayLayerHandle } from "./interaction";
 
 /**
  * Shared modal overlay lifecycle for J3Dialog, J3Drawer, and upcoming modal overlays
@@ -193,7 +193,7 @@ function walkModal(root: HTMLElement): { all: HTMLElement[]; stops: HTMLElement[
       all.push(el);
       const order = sequentialTabOrder(el, root, hasLayout, view);
       const shadow = el.shadowRoot;
-      const slot = el.tagName === "SLOT" && (el.getRootNode() as ShadowRoot).host ? el as HTMLSlotElement : null;
+      const slot = el.tagName === "SLOT" && shadowHost(el) ? el as HTMLSlotElement : null;
       const own = order < 0 || shadow?.delegatesFocus || isHiddenInAncestry(el, root, hasLayout, view) ? [] : [el];
       if (!shadow && !slot) {
         if (own.length) found.push([own, order || Infinity]);

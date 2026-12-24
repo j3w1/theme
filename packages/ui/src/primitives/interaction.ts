@@ -28,9 +28,15 @@ export interface OverlayLayerHandle {
   remove(): void;
 }
 
+/** The host of the shadow tree a node is in. Only fragments count: an image named "host" makes document.host that image. */
+export function shadowHost(node: Element): Element | null {
+  const root = node.getRootNode();
+  return root.nodeType === 11 ? (root as ShadowRoot).host ?? null : null;
+}
+
 /** The parent as rendered: a slotted element sits in its slot, the top of a shadow root in its host. */
 export function composedParent(node: Element): Element | null {
-  return node.assignedSlot ?? node.parentElement ?? (node.getRootNode() as ShadowRoot).host ?? null;
+  return node.assignedSlot ?? node.parentElement ?? shadowHost(node);
 }
 
 // Walk outward from a registered panel or trigger. Its own ref gives us
