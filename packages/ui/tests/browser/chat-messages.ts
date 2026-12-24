@@ -11,6 +11,9 @@ import UI, {
 const sampleImg =
   "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAABQCAAAAAC7NiHoAAAATklEQVR42u3OMQEAAAwCIPsnM5YlduyABKTPRVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUPDSAEmsEkp0Z+95AAAAAElFTkSuQmCC";
 
+// 320 x 240: wider than the time row of a message being sent at 200% text, so that row never sets the bubble's width.
+const widePicture = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAADwAQAAAABZVoDGAAAAIElEQVR42u3BgQAAAADDoPlTH+ECVQEAAAAAAAAAAMA3JnAAAWMcpeUAAAAASUVORK5CYII=";
+
 const target = document.body.appendChild(document.createElement("section"));
 target.id = "messages-fixture";
 target.style.cssText = "padding: 16px; max-width: 100%; box-sizing: border-box";
@@ -85,6 +88,10 @@ createApp({
         h("div", { style: "max-width: 480px" }, [
           h(J3MessageBubble, { id: "mb-incoming", sender: "Ana", senderNote: "+51 999 000", text: "Please confirm.", time: "15:20" }),
           h(J3MessageBubble, { id: "mb-own-read", text: "Confirmed.", own: true, state: "read", time: "15:21" }),
+          h(J3MessageBubble, { id: "mb-sending", text: "Thank you.", own: true, state: "sending", time: "09:17" }),
+          h(J3MessageBubble, { id: "mb-media-sending", images: [widePicture], alt: "Label", own: true, state: "sending", time: "09:17" }),
+          h(J3MessageBubble, { id: "mb-media-sent", images: [widePicture], alt: "Label", own: true, state: "sent", time: "09:17" }),
+          h(J3MessageBubble, { id: "mb-sending-long", text: "Thank you. The cartons left the warehouse this morning and the labels are already on all of them.", own: true, state: "sending", time: "09:17" }),
           h(J3MessageBubble, {
             id: "mb-failed",
             text: "Uploading build",

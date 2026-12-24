@@ -147,6 +147,7 @@ Import from `@j3w1/ui`.
 - `--v5-size-bubble`
 - `--v5-size-chip-height`
 - `--v5-size-control-height`
+- `--v5-size-gap`
 - `--v5-size-hair`
 - `--v5-size-joined`
 - `--v5-size-link-icon-gap`

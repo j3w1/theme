@@ -17,6 +17,13 @@ const linkItems: J3MenuEntry[] = [
   { label: "Disabled link", value: "disabled", href: "#locked", disabled: true },
 ];
 
+const newTabItems: J3MenuEntry[] = [
+  { label: "Guide", value: "guide", href: "https://example.com/guide", count: 12, keys: ["G"] },
+  { label: "Guide here", value: "here", href: "#menu-target", count: 12, keys: ["H"] },
+  { label: `Guide ${"to every long name ".repeat(20)}`.trim(), value: "long", href: "https://example.com/long", keys: ["L"] },
+  { label: "Guide locked", value: "locked", href: "https://example.com/locked", disabled: true },
+];
+
 const plainItems: J3MenuEntry[] = ["Activity", "-", "Settings"];
 
 const longItems: J3MenuEntry[] = Array.from({ length: 20 }, (_, i) => ({
@@ -54,6 +61,10 @@ createApp(() => h(J3Provider, null, () => [
     label: "Links",
     items: linkItems,
     onSelect: (item: J3MenuItem) => { selected.value = `link:${item.value}`; },
+  }),
+  h(J3Menu, { id: "menu-new-tab", label: "New tab", items: newTabItems, searchable: true }),
+  h(J3Menu, { id: "menu-new-tab-slot", label: "New tab slot", items: newTabItems }, {
+    item: ({ item }: { item: J3MenuItem }) => h("em", item.label),
   }),
   h(J3Menu, {
     id: "menu-custom",

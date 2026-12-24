@@ -39,19 +39,14 @@ Three components are not on v5 yet: J3DocumentViewer, J3SheetViewer and J3PriceC
 
 | Rule | What the code lacks today | Issue and place |
 | --- | --- | --- |
-| component.selectable, component.basics | chrome isn't selectable by default (j3w1, "Text selection per component"): J3Button takes the provider's default, which is `true`, so its label can be selected. The other chrome on that list already does it right | #714; J3Button.vue:40, provider.ts:19 |
-| button.states | `aria-disabled` alone does nothing on J3Button; j3w1's list says it equals disabled | #715; J3Button.vue, j3button.css:133 |
 | mobile.layout | hover looks outside `(hover: hover)` | #717; j3messagebubble.css:523, 552, 604; j3prose.css:228 |
 | code.punctuation | brackets are red in JSON, tags and most TypeScript. Destructuring brackets, `${ }` in template strings, Vue's `{{ }}`, and CSS, Go, Rust, C, C# and SQL have none in red; Java, Python and Bash only some (j3w1: "why not use red for brackets parentheses and other symbols of the sort") | #718 (PR #737); code.ts, theme scopes |
 | code.diff-terminal, platform.terminals | 15 of the 16 terminal colours are still the 4.x ones (ANSI 15 is #ffa2a7, the same as ANSI 7; approved is #f4eeee). j3w1 chose the new set | #719 (PR #745); exports/tokens.css:387 |
 | type.files, platform.app-themes | Obsidian and Orca still set SauceCodePro. Job E | #720 (PR #743); ports/obsidian/dist/theme.css:143, ports/orca/dist/config.ghostty:26 |
 | icon.j3w1 | favicon.svg is a placeholder; ICO, PNG, Apple icon and the mark in the social image, the top bar and the home hero are missing. Likely part of #381 or Job E | #721 (PR #739); site/public/, site/lib/seo.mjs |
-| field.look | an invalid J3TimePicker looks like a valid one: it sets the class and `aria-invalid`, but no style uses them | #722; J3TimePicker.vue:459, 514, 540 |
 | link.text | two links still use `text-decoration`: the pressed evidence link in J3Ledger, and a plain link in the text of J3MessageBubble (the browser's own underline) | #723; j3ledger.css:162, j3messagebubble.css:378 |
-| link.icons | one wording: J3Link says "(opens in a new tab)", J3Prose "(opens in new tab)" | #724; J3Prose.vue:64, prose-render.ts:49 |
 | platform.terminals | the editor themes of Codex, Orca and Obsidian still use the 4.x syntax colours (#82d9a0, #c7a0e8, #78d4d4). Job E | #725 (PR #743); ports/codex/dist/j3w1.tmTheme:55, ports/orca/dist/app-theme.json:88, ports/obsidian/dist/theme.css:133 |
 | ci.fast-lane | tests of the removed 4.0 site are still there | #726 (PR #738); tests/dist/, tests/browser/portal.spec.js, reference-hub.spec.js |
-| mobile.layout | `enterkeyhint` is missing where Enter acts: the time picker's filter, J3DatePicker, J3EditorSearch, J3InlineEdit | #728; J3TimePicker.vue:572, J3DatePicker.vue:876, J3EditorSearch.vue:82, J3InlineEdit.vue:205 |
 | mobile.reach | the expand buttons of J3JsonViewer are 16 px wide in 22 px rows, without a larger hit area | #729 (PR #741); j3jsonviewer.css:33, 66 |
 | platform.release-scan | no scan of the built output for retired values and names | #730 (PR #747); scripts/ |
 | docs.sync, pkg.distribution | the site deploy from a release tag is missing; the npm publish exists but has not run | #731; Job F |
