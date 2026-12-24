@@ -16,7 +16,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { PNG } from "pngjs";
 import { buildPageMap } from "../../site/lib/page-map.mjs";
-import { judgePageCaptures, stitchVerticalPngs, withDeadline } from "../../site/lib/page-check.mjs";
+import { judgePageCaptures, stitchVerticalPngs, takeOffFrame, validateFrameList, withDeadline } from "../../site/lib/page-check.mjs";
 import { captureFullScrollablePng, diffImages, KIT_MOTION_CSS_INLINE, measurePageLandmarks, prepare, watchRequests } from "../tooling/page-check.mjs";
 import { assertVisualBrowser, assertVisualEnvironment, visualClock, visualOptions } from "./visual.mjs";
 import {
@@ -60,6 +60,9 @@ const plainText = (text) => String(text).replaceAll("<", "‹");
 /** A report as JSON text. No string in it, page excerpts and error messages included, can hold markup. */
 export const reportJson = (value) => JSON.stringify(value, (_key, v) => (typeof v === "string" ? plainText(v) : v), 2) + "\n";
 
+// The accepted page differences, the same files as the page compare of the parity run.
+const PAGE_ALLOW_DIR = "tests/page-allow";
+const PAGE_FRAME_FILE = `${PAGE_ALLOW_DIR}/_frame.json`;
 const V138_ROUTE_PATH = "/__parity/v138/index.html";
 const CLEANUP_TIMEOUT_MS = 5_000;
 
@@ -175,7 +178,7 @@ async function restrictContextOrigin(ctx, allowedOrigin, remaining) {
 
 // Run all applicable A61.2 core-suite assertions on the ALREADY-LOADED site page.
 // These components show themselves only after a press, so the states check presses the page's example buttons for them.
-export const OPENS_ON_PRESS = Object.freeze(["j3commandpalette", "j3routeprogress", "j3dialog", "j3confirmdialog", "j3drawer", "j3shortcutsdialog", "j3lightbox", "j3docssearch"]);
+export const OPENS_ON_PRESS = Object.freeze(["j3commandpalette", "j3routeprogress", "j3dialog", "j3confirmdialog", "j3drawer", "j3shortcutsdialog", "j3lightbox"]);
 
 export async function runCoreSuiteProbes(page, route, applicableChecks, { themeVersion, paletteHexes, remaining }) {
   const checkList = applicableChecks.map((c) => c.id);
@@ -562,7 +565,8 @@ export async function runCoreSuiteProbes(page, route, applicableChecks, { themeV
         const scope = routeId === "j3exampleframe" ? "" : ".j3-example-frame ";
         const own = [...mainEl.querySelectorAll(`${scope}[data-j3-cmp], ${scope}[class*='j3-']`)]
           // The frame's own toolbar and source panel hold a J3Button, J3Icon and J3Code on every page.
-          .filter((el) => visible(el) && isOwn(el) && (routeId === "j3exampleframe" || !el.closest(".j3-example-frame-bar, .j3-example-frame-code")));
+          // J3DocsSearch's root is display: contents, so its button stands for it.
+          .filter((el) => (visible(el) || (getComputedStyle(el).display === "contents" && [...el.children].some(visible))) && isOwn(el) && (routeId === "j3exampleframe" || !el.closest(".j3-example-frame-bar, .j3-example-frame-code")));
         metrics.liveSpecimens = own.length;
         if (own.length === 0) {
           faults.push({ check: "states", route: routeId, detail: `No visible ${routeId} specimen inside an example frame` });
@@ -787,7 +791,7 @@ export async function runInteractionProbes(page, route, applicableChecks, { rema
             const owns = (at) => document.elementFromPoint(x, at)?.closest("[data-rc-scroll]") === el;
             const spots = [Math.min(height / 2, 40), height / 2, height - 12].map((d) => top + d);
             const y = spots.find(owns) ?? spots[0];
-            return { x, y, max, name: String(el.className || el.tagName).slice(0, 40), own: owns(y), dir, outerTop: up };
+            return { x, y, max, name: `${String(el.className || el.tagName).slice(0, 40)} in ${el.closest("[data-j3-cmp]:not([data-j3-cmp=J3ScrollArea])")?.dataset.j3Cmp ?? "the page"}`, own: owns(y), dir, outerTop: up };
           }, { i, axis, atEnd });
         const at = await start(false);
         if (!at) continue;
@@ -909,13 +913,19 @@ export async function runInteractionProbes(page, route, applicableChecks, { rema
       exercised.add("copy");
       const unfocusable = await run(() => [...document.querySelectorAll(".j3-copy-button button:enabled")].filter((b) => b.tabIndex < 0).length);
       if (unfocusable) fault("copy", `${unfocusable} enabled copy buttons are not focusable`);
+      // Every region that says it, whenever that is: a busy page speaks late, and a message may not stay.
+      await run(() => {
+        const said = (window.rcSaid = new Set());
+        const listen = () => { for (const el of document.querySelectorAll(".j3-live-status")) if (/Copied/.test(el.textContent || "")) said.add(el); };
+        new MutationObserver(listen).observe(document.body, { subtree: true, childList: true, characterData: true });
+      });
       await withDeadline(button.click({ timeout: 2000 }).catch((err) => fault("copy", `Copy button could not be pressed: ${String(err.message).split("\n")[0]}`)), remaining(), "copy-click");
-      const speaking = () => [...document.querySelectorAll(".j3-live-status")].filter((el) => /Copied/.test(el.textContent || "")).length;
-      await until(() => [...document.querySelectorAll(".j3-live-status")].some((el) => /Copied/.test(el.textContent || "")));
-      const said = await run(speaking);
+      for (let i = 0; i < 3 && !(await until(() => window.rcSaid.size > 0)); i += 1);
+      const said = await run(() => window.rcSaid.size);
       if (said !== 1) {
         const heard = await run(() => [...document.querySelectorAll(".j3-live-status")].map((el) => el.textContent.slice(0, 40)));
-        fault("copy", `One copy was announced by ${said} live regions; they say ${JSON.stringify(heard)}`);
+        const pressed = await withDeadline(button.evaluate((el) => `${el.textContent.trim().slice(0, 40)} (${el.closest("[data-j3-cmp]")?.dataset.j3Cmp ?? "no component"})`, null, { timeout: 1000 }).catch(() => "gone"), remaining(), "copy-pressed");
+        fault("copy", `One copy was announced by ${said} live regions; they say ${JSON.stringify(heard)}; the button now reads ${JSON.stringify(pressed)}`);
       }
       const { regions, apps } = await run(() => ({
         regions: document.querySelectorAll(".j3-live-status").length,
@@ -988,16 +998,25 @@ export async function runWholePageProbes(page, route, applicableChecks, { remain
           // Two frames for resize observers, then what they changed.
           for (let i = 0; i < 4; i++) await new Promise((done) => requestAnimationFrame(done));
           const out = [];
+          const boxes = [];
           const past = root.scrollWidth - window.innerWidth;
           if (past > 1) out.push({ box: "window", px: past });
           // The article scrolls in its own column, which hides its width from the window.
           const start = document.querySelector("main h1") ?? document.querySelector("main");
           for (let box = start?.parentElement; box && box !== root; box = box.parentElement) {
             const px = box.scrollWidth - box.clientWidth;
-            if (px > 1 && getComputedStyle(box).overflowX !== "visible") out.push({ box: String(box.getAttribute("class") || box.tagName.toLowerCase()).slice(0, 60), px });
+            // overflow: clip cannot scroll. What it cuts off here lies outside the article's own column.
+            if (px > 1 && !/visible|clip/.test(getComputedStyle(box).overflowX)) boxes.push(box), out.push({ box: String(box.getAttribute("class") || box.tagName.toLowerCase()).slice(0, 60), px });
           }
           // The innermost elements that reach furthest, so that a report names the cause.
-          const reach = out.length ? [...document.body.querySelectorAll("*")].map((el) => ({ el, right: el.getBoundingClientRect().right })).filter((x) => x.right > window.innerWidth + 1) : [];
+          // Anything a smaller box cuts off or scrolls by itself widens nothing.
+          const cutOff = (el) => {
+            for (let box = el.parentElement; box && box !== root && !boxes.includes(box); box = box.parentElement) {
+              if (getComputedStyle(box).overflowX !== "visible" && box.getBoundingClientRect().right <= window.innerWidth + 1) return true;
+            }
+            return false;
+          };
+          const reach = out.length ? [...document.body.querySelectorAll("*")].filter((el) => !cutOff(el)).map((el) => ({ el, right: el.getBoundingClientRect().right })).filter((x) => x.right > window.innerWidth + 1) : [];
           const by = reach.filter((x) => !reach.some((y) => y !== x && x.el.contains(y.el) && y.right >= x.right - 1)).sort((a, b) => b.right - a.right).slice(0, 2)
             .map(({ el, right }) => `${el.tagName.toLowerCase()}.${String(el.getAttribute("class") ?? "").slice(0, 60)} to ${Math.round(right)}`);
           return { found: Boolean(start), out, by };
@@ -1054,7 +1073,8 @@ export async function runRcSiteQuality(options) {
   mkdirSync(safe.out, { recursive: true, mode: 0o700 });
   assertNoSymlinks(safe.out);
 
-  const allowanceIndex = loadRouteAllowanceIndex(options.allowPath, pageMap.routes, { repoDir: REPO_ROOT });
+  const allowanceIndex = loadRouteAllowanceIndex(options.allowPath ?? PAGE_ALLOW_DIR, pageMap.routes, { repoDir: REPO_ROOT });
+  const frameEntries = validateFrameList(JSON.parse(readFileSync(path.join(REPO_ROOT, PAGE_FRAME_FILE), "utf8")), { file: PAGE_FRAME_FILE });
   const startedAt = Date.now();
   const deadline = startedAt + options.maxMinutes * 60_000;
   const remaining = () => Math.max(0, deadline - Date.now());
@@ -1101,9 +1121,12 @@ export async function runRcSiteQuality(options) {
         ];
 
         try {
-          for (const width of options.widths) {
+          // A phone's width is compared with a mouse and with touch: v1.38 lays its page out differently for each (A465).
+          const views = options.widths.flatMap((width) => (width === 412 ? [{ width, isTouch: false }, { width, isTouch: true }] : [{ width, isTouch: false }]));
+          for (const view of views) {
+            const { width, isTouch } = view;
+            const viewName = `w${width}${isTouch ? "-touch" : ""}`;
             if (remaining() <= 0) { timedOut = true; break; }
-            const isTouch = width === 412;
             const profile = { width, dpr: 1, scale: 1, touch: isTouch };
             const ctxOpts = {
               ...contextOptions,
@@ -1143,26 +1166,26 @@ export async function runRcSiteQuality(options) {
                 const probe = await runCoreSuiteProbes(sitePage, route, applicable, { themeVersion, paletteHexes, remaining });
                 for (const f of probe.faults) routeCoreFaults.push({ ...f, width });
                 for (const id of probe.exercised) exercised.add(id);
-                routeMetrics[`w${width}`] = probe.metrics;
+                routeMetrics[viewName] = probe.metrics;
                 // The interaction checks change the page, so they run once per route, after its first capture.
                 const interact = async () => {
-                  if (width !== options.widths[0]) return;
+                  if (view !== views[0]) return;
                   await withDeadline(siteCtx.grantPermissions(["clipboard-read", "clipboard-write"]), remaining(), "clipboard");
                   const acted = await runInteractionProbes(sitePage, route, applicable, { remaining });
                   for (const f of acted.faults) routeCoreFaults.push({ ...f, width });
                   for (const id of acted.exercised) exercised.add(id);
                   for (const item of acted.notExercised) notExercised.push({ ...item, width });
-                  Object.assign(routeMetrics[`w${width}`], acted.metrics);
+                  Object.assign(routeMetrics[viewName], acted.metrics);
                 };
                 if (route.status !== "mapped" || !route.v138Hash) await interact();
-                if (width === options.widths[0]) {
+                if (view === views[0]) {
                   const fresh = await withDeadline(siteCtx.newPage(), remaining(), `freshPage(${route.id})`);
                   await withDeadline(fresh.goto(`${siteSrv.baseUrl}${route.fullPath}`, { waitUntil: "networkidle" }), remaining(), `fresh-goto(${route.fullPath})`);
                   await withDeadline(fresh.evaluate(() => document.fonts.ready.then(() => true)), remaining(), `fresh-fonts(${route.id})`);
                   const whole = await runWholePageProbes(fresh, route, applicable, { remaining });
                   for (const f of whole.faults) routeCoreFaults.push({ ...f, width });
                   for (const id of whole.exercised) exercised.add(id);
-                  Object.assign(routeMetrics[`w${width}`], whole.metrics);
+                  Object.assign(routeMetrics[viewName], whole.metrics);
                   await withDeadline(fresh.close(), remaining(), `fresh-close(${route.id})`);
                 }
 
@@ -1225,7 +1248,8 @@ export async function runRcSiteQuality(options) {
                       pageCaptures.push({ state: "page", profile, error: refShot.coverageError || "v1.38 capture truncated below fold" });
                       continue;
                     }
-                    const diff = diffImages(refShot.png, siteShot.png, { PNG });
+                    const rest = takeOffFrame(refShot.png, siteShot.png, frameEntries, profile);
+                    const diff = diffImages(rest.v138, rest.site, { PNG });
                     const cap = buildMappedPageCapture({
                       profile,
                       v138Values: refLandmarks.values,
@@ -1233,13 +1257,14 @@ export async function runRcSiteQuality(options) {
                       v138Rects: refLandmarks.rects,
                       siteRects: siteLandmarks.rects,
                       diff,
-                      v138Sha256: createHash("sha256").update(refShot.png).digest("hex"),
-                      kitSha256: createHash("sha256").update(siteShot.png).digest("hex"),
+                      v138Sha256: rest.v138Sha256,
+                      kitSha256: rest.kitSha256,
                       v138Coverage: refShot,
                       siteCoverage: siteShot,
                     });
+                    if (rest.checks.length) cap.frame = rest.checks;
                     if (diff.changed > 0) {
-                      const pairDir = path.join(safe.out, "page-compare", `${route.id}-w${width}`);
+                      const pairDir = path.join(safe.out, "page-compare", `${route.id}-${viewName}`);
                       mkdirSync(pairDir, { recursive: true, mode: 0o700 });
                       if (options.privateImages) {
                         writeExclusiveNoFollow(path.join(pairDir, "v138.png"), refShot.png, 0o600);

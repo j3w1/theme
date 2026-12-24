@@ -214,6 +214,11 @@ test("loadRouteAllowanceIndex confines path inside repo and rejects unknown rout
     const idx = loadRouteAllowanceIndex("allow.json", routes, { repoDir: fakeRepo });
     assert.equal(idx.get("home").length, 1);
 
+    mkdirSync(path.join(fakeRepo, "pages"));
+    writeFileSync(path.join(fakeRepo, "pages", "home.json"), JSON.stringify([{ id: "h2", ruling: "A61" }]));
+    writeFileSync(path.join(fakeRepo, "pages", "_frame.json"), JSON.stringify([{ id: "mark" }]));
+    assert.deepEqual([...loadRouteAllowanceIndex("pages", routes, { repoDir: fakeRepo }).keys()], ["home"]);
+
     const badFile = path.join(fakeRepo, "bad-allow.json");
     writeFileSync(badFile, JSON.stringify({ "typo-route": [] }));
     assert.throws(() => loadRouteAllowanceIndex("bad-allow.json", routes, { repoDir: fakeRepo }), /Unknown route key/);

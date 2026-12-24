@@ -52,7 +52,7 @@ const CASES = [
   ["white-mass", "a light block far below the first screen", "home", page_(`<div style="height:2400px"></div><p style="width:340px">${LONG}</p>`), page_(`<div style="height:2400px"></div>${light(LONG)}`), /window light share/],
   ["white-mass", "light text without a name where amounts and names pass", "home", page_(`<div style="width:220px">${'<div class="j3-list-row"><strong style="color:#f4eeee">Invoice April</strong><br>paid</div>'.repeat(4)}<span class="j3-money" style="color:#f4eeee">1,204.50</span></div>`), page_(`<div style="width:220px">${'<div><b style="color:#f4eeee">Invoice April</b><br>paid</div>'.repeat(4)}</div>`), /window light share/],
   ["white-mass", "file names in no file row where rows with a size pass", "home", page_(`<div style="width:220px">${'<div class="j3-file-input-row"><span class="j3-file-input-name" style="color:#f4eeee">archive-full.zip</span><br><small>2 MB</small></div>'.repeat(4)}</div>`), page_(`<div style="width:220px">${'<div><span class="j3-file-input-name" style="color:#f4eeee">archive-full.zip</span><br><br></div>'.repeat(4)}</div>`), /window light share/],
-  ["body-colour", "an unknown colour where a graph region's own colour passes", "home", page_('<div class="j3-graph-region--has-color"><span style="color:#ace077">Trade desk</span></div>'), page_('<div><span style="color:#ace077">Trade desk</span></div>'), /not permitted/],
+  ["body-colour", "an unknown colour where a graph region's own colour passes", "home", page_(`<p>${LONG}</p>` + '<div class="j3-graph-region--has-color"><span style="color:#ace077">Trade desk</span></div>'), page_('<div><span style="color:#ace077">Trade desk</span></div>'), /not permitted/],
   ["body-colour", "a mixed colour as long text where the cents pass", "home", page_('<span style="color:color-mix(in srgb,#f4eeee 75%,#000)">.50</span>'), page_(`<p style="color:color-mix(in srgb,#f4eeee 75%,#000)">${LONG}</p>`), /not permitted/],
   ["overlay-collision", "a painted button where a bare row button passes", "home", page_(`<div style="position:relative;width:300px"><p>${LONG}</p><button aria-label="Open" style="position:absolute;inset:0;background:none;border:0"></button><button style="position:absolute;top:0;left:400px">Go</button></div>`), page_(`<div style="position:relative;width:300px"><p>${LONG}</p><button aria-label="Open" style="position:absolute;inset:0;background:#300;border:0"></button></div>`), /overlaps text/],
   ["overlay-collision", "a button in a floating wrapper over text", "home", floating(700), floating(0), /overlaps text/],
@@ -152,6 +152,9 @@ test("copy: one press must be announced exactly once by a focusable button", ver
   const copy = (n, attr = "") =>
     page_(`<span class="j3-copy-button"><button ${attr} onclick="document.querySelectorAll('.j3-live-status').forEach(e=>e.textContent='Copied')">Copy</button></span>${'<div class="j3-live-status" role="status"></div>'.repeat(n)}`);
   expect(await act(page, copy(1), "copy")).toMatchObject({ faults: [], ran: true });
+  // A busy page speaks late and the message does not stay.
+  const late = page_(`<span class="j3-copy-button"><button onclick="const e=document.querySelector('.j3-live-status');setTimeout(()=>{e.textContent='Copied';setTimeout(()=>{e.textContent=''},100)},1500)">Copy</button></span><div class="j3-live-status" role="status"></div>`);
+  expect(await act(page, late, "copy")).toMatchObject({ faults: [], ran: true });
   expect((await act(page, copy(2), "copy")).faults.join()).toMatch(/announced by 2/);
   expect((await act(page, copy(0), "copy")).faults.join()).toMatch(/announced by 0/);
   expect((await act(page, copy(1, 'tabindex="-1"'), "copy")).faults.join()).toMatch(/not focusable/);
@@ -190,6 +193,10 @@ test("reflow: each width and text size is measured, in the window and in the pag
   expect((await whole(page, doc(box("340px")), "reflow")).faults).toEqual([expect.stringMatching(/at 320 px: .*window/)]);
   expect((await whole(page, doc(box("15rem")), "reflow")).faults).toEqual([expect.stringMatching(/at 360 px with 200% text/)]);
   expect(await whole(page, column(box("100px")), "reflow")).toEqual({ faults: [], ran: true });
+  // A box that clips cannot scroll, and a wide thing cut off elsewhere is not the cause.
+  expect(await whole(page, column(box("500px")).replace("overflow:auto", "overflow:clip"), "reflow")).toEqual({ faults: [], ran: true });
+  const cut = `<div style="width:100px;overflow:hidden">${box("900px")}</div>`;
+  expect((await whole(page, column(cut + box("500px")), "reflow")).faults.join()).not.toMatch(/to 900/);
   const wide = (await whole(page, column(box("500px")), "reflow")).faults;
   expect(wide).toHaveLength(3);
   expect(wide.join()).toMatch(/"box":"column"/);

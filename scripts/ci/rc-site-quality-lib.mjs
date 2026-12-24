@@ -468,6 +468,8 @@ export function loadRouteAllowanceIndex(allowPath, canonicalRoutes, { repoDir = 
       if (!entry.name.endsWith(".json")) {
         throw new Error(`Unexpected non-JSON file in allowance directory: ${entry.name}`);
       }
+      // The top bar's accepted differences belong to every page and are read on their own (A396).
+      if (entry.name === "_frame.json") continue;
       const routeKey = entry.name.slice(0, -5);
       const parsed = JSON.parse(readRegularNoFollow(path.join(candidate, entry.name)).toString("utf8"));
       if (!Array.isArray(parsed)) {
