@@ -96,10 +96,12 @@ function rename(): void {
     :clipboard="clipboard !== null"
     @command="run"
   />
-  <J3Cluster v-if="renaming">
-    <J3TextField v-model="newName" label="New name" @keydown.enter="rename" />
-    <J3Button variant="primary" @click="rename">Rename</J3Button>
-    <J3Button @click="renaming = false">Cancel</J3Button>
-  </J3Cluster>
+  <form v-if="renaming" @submit.prevent="rename">
+    <J3Cluster>
+      <J3TextField v-model="newName" label="New name" />
+      <J3Button variant="primary" type="submit">Rename</J3Button>
+      <J3Button @click="renaming = false">Cancel</J3Button>
+    </J3Cluster>
+  </form>
   <p v-if="note" role="status">{{ note }}</p>
 </template>

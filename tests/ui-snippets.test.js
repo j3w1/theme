@@ -13,7 +13,7 @@ test("published Vue examples type-check against UI source and reject invalid pro
   const config = join(root, "tsconfig.json");
   await writeFile(config, JSON.stringify({
     extends: join(ui, "tsconfig.json"),
-    include: ["*.vue"],
+    include: ["*.vue", "env.d.ts"],
     compilerOptions: { paths: {
       "@j3w1/ui": [join(ui, "src/index.ts")],
       "@j3w1/ui/code": [join(ui, "src/code.ts")],
@@ -22,6 +22,8 @@ test("published Vue examples type-check against UI source and reject invalid pro
     } },
     vueCompilerOptions: { strictTemplates: true, dataAttributes: ["data-j3-selectable", "data-j3-motion", "data-window-inactive", "data-j3-cmp"] },
   }));
+  // Vite types a picture import as its URL; the examples import their pictures the same way.
+  await writeFile(join(root, "env.d.ts"), 'declare module "*.svg" {\n  const src: string;\n  export default src;\n}\n');
   const check = () => spawnSync(process.execPath, [
     join(ui, "node_modules/vue-tsc/bin/vue-tsc.js"), "-p", config, "--noEmit", "--pretty", "false",
   ], { encoding: "utf8" });
