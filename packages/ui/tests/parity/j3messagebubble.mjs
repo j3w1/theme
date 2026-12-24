@@ -68,7 +68,7 @@ export default {
       drive: "rest",
       parts: { note: ":is(.j3-sender, .j3-message-bubble-sender) > small" },
       v138Hash: "j3messagelist",
-      v138: "#example .chat-thread.solo .j3-message:has(.j3-sender > small)",
+      v138: "#examples .chat-thread.solo .j3-message:has(.j3-sender > small)",
       kit: "#pm-bubble-sender-note",
       props: {
         id: "pm-bubble-sender-note",
@@ -86,7 +86,7 @@ export default {
         address: ":is(.j3-link-host, .j3-message-bubble-link-host)",
       },
       v138Hash: "j3messagelist",
-      v138: "#example .chat-thread.solo .j3-message:has(.j3-link-card)",
+      v138: "#examples .chat-thread.solo .j3-message:has(.j3-link-card)",
       kit: "#pm-bubble-link-preview",
       props: {
         id: "pm-bubble-link-preview",

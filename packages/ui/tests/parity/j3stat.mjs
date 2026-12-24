@@ -42,10 +42,10 @@ export default {
       props: { error: "Unavailable" },
     },
     amount: {
-      inventory: "Live example: a framed amount with a falling detail (A416)",
+      inventory: "Examples: a framed amount with a falling detail (A416)",
       drive: "rest",
       parts: { amount: ".j3-money" },
-      v138: "#example .stat-strip > .j3-stat:nth-child(3)",
+      v138: "#examples .stat-strip > .j3-stat:nth-child(3)",
       kit,
       props: { label: "Net change", value: -42, currency: "USD", detail: "▼ 3.2%" },
     },
