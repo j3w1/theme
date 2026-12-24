@@ -1919,7 +1919,7 @@ test("the frame file refuses an entry without its facts, outside the top bar, or
     [[frameEntry({ cause: " " })], /requires a cause/], [[frameEntry({ ruling: "yes" })], /A-number/],
     [[frameEntry({ removalTrigger: "5.0.0 is dated" })], /removalTrigger/], [[frameEntry({ profiles: {} })], /name its profiles/],
     [[frameEntry(profiles({}, "w413-dpr1-s1"))], /not one the page compare takes/],
-    ...["w1600-dpr1-s1", "w412-touch-dpr1-s1", "w1440-dpr2-s1", "w1440-dpr1-s2"].map((name) => [[frameEntry(profiles({}, name))], /not one the page compare takes/]), [[frameEntry(profiles({ note: "x" }))], /exactly rect/],
+    ...["w1600-dpr1-s1", "w1440-touch-dpr1-s1", "w1440-dpr2-s1", "w1440-dpr1-s2"].map((name) => [[frameEntry(profiles({}, name))], /not one the page compare takes/]), [[frameEntry(profiles({ note: "x" }))], /exactly rect/],
     [[frameEntry(profiles({ rect: [2, 1, 0, 2] }))], /whole px/], [[frameEntry(profiles({ rect: [2, 1.5, 2, 2] }))], /whole px/],
     [[frameEntry(profiles({ rect: [2, 39, 2, 2] }))], /inside the top bar/], [[frameEntry(profiles({ rect: [411, 1, 2, 2] }))], /inside the top bar/],
     [[frameEntry(profiles({ changed: 5 }))], /does not fit/], [[frameEntry(profiles({ changed: 0 }))], /does not fit/],
@@ -1928,6 +1928,9 @@ test("the frame file refuses an entry without its facts, outside the top bar, or
   ]) assert.throws(() => validateFrameList(list, { file: "f.json" }), message);
   // Side by side is no overlap.
   assert.equal(validateFrameList([frameEntry(), frameEntry({ id: "key", ...profiles({ rect: [4, 1, 2, 2] }) })]).length, 2);
+
+  // The one touch picture of the site quality run (A494).
+  assert.equal(validateFrameList([frameEntry(profiles({}, "w412-touch-dpr1-s1"))]).length, 1);
 
   const committed = await readJson("tests/page-allow/_frame.json");
   validateFrameList(committed);
@@ -1938,10 +1941,10 @@ test("the frame file refuses an entry without its facts, outside the top bar, or
   assert.doesNotMatch(JSON.stringify(committed), /"0{64}"/, "every checksum is measured");
 });
 
-const BOX_WIDTHS = [1440, 1280, 1024, 412];
+const BOX_PROFILES = ["w1440-dpr1-s1", "w1280-dpr1-s1", "w1024-dpr1-s1", "w412-dpr1-s1", "w412-touch-dpr1-s1"];
 const boxEntry = (pin = {}, overrides = {}) => ({
   ...frameEntry({ id: "breadcrumb", cause: "The docs use J3Breadcrumbs.", ruling: "A491" }), kind: "box", page: "j3badge",
-  profiles: Object.fromEntries(BOX_WIDTHS.map((width) => [`w${width}-dpr1-s1`, framePin({ rect: [2, 42, 3, 2], ...pin })])), ...overrides,
+  profiles: Object.fromEntries(BOX_PROFILES.map((name) => [name, framePin({ rect: [2, 42, 3, 2], ...pin })])), ...overrides,
 });
 
 test("the box kind is for the breadcrumb alone, below the top bar, with a pin at every width (A491)", () => {
@@ -1949,11 +1952,12 @@ test("the box kind is for the breadcrumb alone, below the top bar, with a pin at
   const { page, ...noPage } = boxEntry();
   assert.ok(page);
   const { "w1024-dpr1-s1": gone, ...three } = boxEntry().profiles;
-  assert.ok(gone);
+  const { "w412-touch-dpr1-s1": touch, ...mouse } = boxEntry().profiles;
+  assert.ok(gone && touch);
   for (const [entry, message] of [
     [boxEntry({}, { id: "footer" }), /only \(A491\)/], [boxEntry({}, { page: "introduction" }), /only \(A491\)/], [noPage, /exactly id, cause.*page/],
     [boxEntry({}, { kind: "area" }), /exactly id, cause/], [{ ...frameEntry(), page: "j3badge" }, /exactly id, cause/],
-    [boxEntry({}, { profiles: three }), /a pin at every width/], [boxEntry({ rect: [2, 39, 3, 2] }), /below the top bar/],
+    [boxEntry({}, { profiles: three }), /a pin at every width/], [boxEntry({}, { profiles: mouse }), /and on touch/], [boxEntry({ rect: [2, 39, 3, 2] }), /below the top bar/],
     [boxEntry({ kitSha256: ["a".repeat(64), "b".repeat(64)] }, { removalTrigger: "permanent" }), /must be one checksum/],
   ]) assert.throws(() => validateFrameList([entry], { file: "f.json" }), message);
 });

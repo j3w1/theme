@@ -736,6 +736,8 @@ const FRAME_PIN_KEYS = ["rect", "changed", "v138Sha256", "kitSha256"];
 // A491: the one entry that takes a whole box off every page, and the one page that keeps its pins. A second needs a ruling.
 const BOX_ID = "breadcrumb";
 const BOX_PAGE = "j3badge";
+// The pictures the site quality run takes of every page: only they can show that an entry went stale. One is on touch (A494).
+const FRAME_PROFILES = [...DEFAULT_WIDTHS.map((width) => `w${width}-dpr1-s1`), "w412-touch-dpr1-s1"];
 const sameKeys = (value, keys) => isPlainObject(value) && isDeepStrictEqual(Object.keys(value).sort(), [...keys].sort());
 
 /**
@@ -743,7 +745,7 @@ const sameKeys = (value, keys) => isPlainObject(value) && isDeepStrictEqual(Obje
  * cause, a ruling, a removalTrigger ("permanent" or an issue number) and, per profile, a rectangle [x, y, width, height]
  * in device px with its changed count and the checksums of its pixels on both sides. Rectangles never overlap.
  * One entry may have the kind "box" (A491): the breadcrumb, below the bar. Its pins hold for the page it names, at every
- * width; on the other pages the measured boxes decide (see takeOffFrame).
+ * width and on touch; on the other pages the measured boxes decide (see takeOffFrame).
  */
 export function validateFrameList(frame, { file = "<frame>" } = {}) {
   const fail = (message) => {
@@ -769,11 +771,10 @@ export function validateFrameList(frame, { file = "<frame>" } = {}) {
       fail(`"${id}" removalTrigger must be "permanent" or an issue number`);
     }
     if (!isPlainObject(profiles) || !Object.keys(profiles).length) fail(`"${id}" must name its profiles`);
-    if (box && !DEFAULT_WIDTHS.every((width) => profiles[`w${width}-dpr1-s1`])) fail(`"${id}" must have a pin at every width`);
+    if (box && !FRAME_PROFILES.every((name) => profiles[name])) fail(`"${id}" must have a pin at every width and on touch`);
     for (const [name, pin] of Object.entries(profiles)) {
       const profile = parseProfileKey(name);
-      // Only these pictures are taken for every page, so only they can show that an entry went stale.
-      if (!profile || !DEFAULT_WIDTHS.includes(profile.width) || profile.touch || profile.dpr !== 1 || profile.scale !== 1) {
+      if (!profile || !FRAME_PROFILES.includes(name)) {
         fail(`"${id}" profile "${name}" is not one the page compare takes`);
       }
       if (!sameKeys(pin, FRAME_PIN_KEYS)) fail(`"${id}" ${name} must hold exactly ${FRAME_PIN_KEYS.join(", ")}`);

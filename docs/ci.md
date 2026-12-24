@@ -230,7 +230,8 @@ States block does not mark the component for it, `tests/page-leak/<id>.json` nam
 that finds the one live component in that state. A page's declared differences live in `tests/page-allow/<id>.json`, in
 the allow format of `page-check.mjs`.
 Accepted differences that look the same in every page's top bar live once in `tests/page-allow/_frame.json` (A396): each has a cause, a
-ruling, a trigger and, per profile, a tight rectangle with its changed count and the checksums of its pixels. A
+ruling, a trigger and, per profile, a tight rectangle with its changed count and the checksums of its pixels. The
+profiles are the pictures the site quality run takes of every page: the four widths with a mouse, and 412 px on touch (A494). A
 rectangle comes off a page only when all three match, and an entry that does not match fails the page. A page's own pin is
 taken after that, so a change to one of these places touches one file. The report names what came off and prints the found values
 of an entry that did not match. The release gate reads this file too.
