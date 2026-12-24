@@ -63,6 +63,9 @@ export const PAGE_SECTION_ALIASES = Object.freeze({
     "agent-prompt": anchorFor.siteSection("prompt"),
     "machine-readable-files": anchorFor.siteSection("agent-files"),
   }),
+  "/build-docs/": Object.freeze({
+    templates: anchorFor.siteSection("getting-started"),
+  }),
   "/type/": Object.freeze({
     scale: anchorFor.siteSection("reading"),
     "type-scale": anchorFor.siteSection("reading"),

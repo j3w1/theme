@@ -8225,24 +8225,77 @@
     {
       "id": "build-docs",
       "title": "Build a docs site",
-      "description": "Build documentation with @j3w1/ui/docs templates for Getting started, Guides, Reference and Changelog.",
+      "description": "Start with four reusable documentation templates for a fictional shipping app.",
       "sections": [
         {
-          "id": "templates",
-          "title": "Templates",
+          "id": "setup",
+          "title": "Set up Portlight docs",
           "paragraphs": [
-            "Choose a template for the reader’s task.",
-            "Start with four reusable documentation templates for a fictional shipping app.",
-            "Use the optional docs entry for the site shell. Keep application controls in the core entry. VitePress is an optional peer for the site.",
+            "Use the optional docs entry, `@j3w1/ui/docs`, for the site shell. Keep application controls in the core entry. The shell works in any Vue app, VitePress included.",
             "Write the task first. Show one result per step. Capture the same invented record on desktop and phone, keep the controls visible and give the image a useful text alternative."
           ],
           "bullets": []
         },
         {
-          "id": "setup",
-          "title": "VitePress setup",
+          "id": "getting-started",
+          "title": "Getting started",
           "paragraphs": [
+            "**Create a shipment**",
             "Choose New shipment, enter a reference and save the draft. The new row appears in your queue."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "guides",
+          "title": "Guides",
+          "paragraphs": [
+            "**Track a delay**",
+            "Open the itinerary, compare the latest arrival estimate with the plan, then notify the receiving team."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "reference",
+          "title": "Reference",
+          "paragraphs": [
+            "**Shipment options**",
+            "Use the shipment reference to retrieve the latest stops."
+          ],
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Shipment options",
+              "columns": [
+                "Name",
+                "Type and default",
+                "Description"
+              ],
+              "rows": [
+                [
+                  "reference",
+                  "string",
+                  "Public shipment reference."
+                ],
+                [
+                  "includeStops",
+                  "boolean · true",
+                  "Include scheduled stops."
+                ],
+                [
+                  "@refresh",
+                  "event",
+                  "Request the latest estimate."
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "changelog",
+          "title": "Changelog",
+          "paragraphs": [
+            "**Portlight 2.3**",
+            "The itinerary now shows expected arrival beside the original plan. Saved filters carry forward automatically."
           ],
           "bullets": []
         }

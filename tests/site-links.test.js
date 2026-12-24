@@ -455,6 +455,7 @@ test("resolveLegacyHash translates 4.x hub anchors and v1.38 aliases, preserves 
     ["/theme/use-in-vue/", "#provider-setup", "", "/theme/use-in-vue/#provide-inject", "provide-inject"],
     ["/theme/use-with-agents/", "#agent-prompt", "", "/theme/use-with-agents/#prompt", "prompt"],
     ["/theme/use-with-agents/", "#machine-readable-files", "", "/theme/use-with-agents/#agent-files", "agent-files"],
+    ["/theme/build-docs/", "#templates", "", "/theme/build-docs/#getting-started", "getting-started"],
     ["/theme/introduction/", "#principles-at-a-glance", "?x=1", "/theme/introduction/?x=1#principles", "principles"],
     ["/theme/principles/", "#design-principles", "", "/theme/principles/#black-first", "black-first"],
     ["/theme/type/", "#scale", "", "/theme/type/#reading", "reading"],
