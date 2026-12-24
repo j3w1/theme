@@ -975,7 +975,8 @@ export async function captureFullScrollablePng(page, { rootSelector, dpr, remain
   const maxSteps = Math.ceil(scrollInfo.clampedHeight / Math.max(1, tileStepCss)) + 4;
   let stepIdx = 1;
   while (!scrollGap && coveredRowsDevice < expectedTargetExtent() && stepIdx <= maxSteps) {
-    const nextCssTarget = Math.floor(coveredRowsDevice / dpr);
+    // 2 px of overlap: a browser can land 1 px past the place asked for. cropTop cuts the overlap off again.
+    const nextCssTarget = Math.max(0, Math.floor(coveredRowsDevice / dpr) - 2);
     const targetScroll = Math.min(nextCssTarget, maxClampedScrollCss);
     await setInnerScroll(targetScroll, `scroll-tile-${stepIdx}`);
     await settle(page, remaining, withDeadline);
