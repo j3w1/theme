@@ -59,7 +59,7 @@ Tab reaches the Search trigger button, and Ctrl+K or Cmd+K toggles J3CommandPale
 
 ## Accessibility
 
-Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Pairs a display: contents wrapper holding a 32 px secondary J3Button trigger (width min(220 px, 100 %), leading search icon, "Search" label and trailing quiet J3Kbd "Ctrl K" cap) with J3CommandPalette for searchable documentation entries. The trigger carries aria-label set to title (default "Search docs"), matching the palette dialog heading. open supports controlled v-model:open or uncontrolled internal state; select forwards the chosen entry while keeping the current page open until the caller navigates. Selection follows the provider and defaults to off for chrome.
+Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Pairs a display: contents wrapper holding a 32 px secondary J3Button trigger (width min(220 px, 100 %), leading search icon, "Search" label and trailing quiet J3Kbd "Ctrl K" cap) with J3CommandPalette for searchable documentation entries. The trigger is always named "Search Ctrl K", as it reads; title (default "Search docs") names only the palette dialog and its field. open supports controlled v-model:open or uncontrolled internal state; select forwards the chosen entry while keeping the current page open until the caller navigates. Selection follows the provider and defaults to off for chrome.
 
 ## Focus ring
 

@@ -21,8 +21,10 @@ const selectable = computed(() => (scope.value === "chrome" ? false : scope.valu
   <J3Stack>
     <J3Segmented v-model="scope" :items="['chrome', 'content', 'IDs']" label="Selection scope" />
     <J3Provider :selectable="selectable">
-      <J3Text :text="scope === 'IDs' ? 'j3w1-ui-5.0.0.tgz' : 'Inherited child subtree · try selecting this text'" />
-      <J3Cluster><J3Money :amount="124" /><J3LoadingIndicator label="Updating" /></J3Cluster>
+      <J3Stack>
+        <J3Text :text="scope === 'IDs' ? 'j3w1-ui-5.0.0.tgz' : 'Inherited child subtree · try selecting this text'" />
+        <J3Cluster><J3Money :amount="124" /><J3LoadingIndicator label="Updating" /></J3Cluster>
+      </J3Stack>
     </J3Provider>
   </J3Stack>
 </template>
@@ -1021,7 +1023,6 @@ Import from `@j3w1/ui`.
 - [J3ScrollArea](https://j3w1.github.io/theme/components/j3scrollarea/)
 - [J3Stack](https://j3w1.github.io/theme/components/j3stack/)
 - [J3Cluster](https://j3w1.github.io/theme/components/j3cluster/)
-- [Components](https://j3w1.github.io/theme/components/)
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Text
 
@@ -2430,7 +2431,7 @@ function fail() {
 </script>
 
 <template>
-  <J3Stack :gap="6">
+  <J3Stack :gap="8">
     <!-- value shows the text in a rail beside the button. -->
     <J3Cluster :gap="8">
       <J3CopyButton value="pnpm add @j3w1/ui" label="Copy install command" :state="state" />
@@ -2591,7 +2592,7 @@ Follow links by tapping their labels. Long destinations wrap inside the page.
 ## States
 
 - Default
-- Hover (#f4eeee)
+- Hover
 - Focus-visible
 - External
 - Disabled (38%)
@@ -2649,7 +2650,6 @@ Import from `@j3w1/ui`.
 - [J3ToggleButton](https://j3w1.github.io/theme/components/j3togglebutton/)
 - [J3ButtonGroup](https://j3w1.github.io/theme/components/j3buttongroup/)
 - [J3CopyButton](https://j3w1.github.io/theme/components/j3copybutton/)
-- [Components](https://j3w1.github.io/theme/components/)
 
 # @j3w1/ui 5.0.0-alpha.0 — J3TextField
 
@@ -2983,7 +2983,7 @@ Tab reaches the input; the − and + buttons sit outside the tab order, and a di
 
 ## Accessibility
 
-The text input uses inputmode numeric (decimal for a fractional min or step) and role spinbutton, with aria-valuemin, aria-valuemax and aria-valuenow, and aria-valuetext set to the draft while it is not a valid value. Inside a J3Field the field's label names it through its for and the id the field gives (useId, so server and client renders match), the field's help or error line describes it, and the field's invalid, required and disabled reach it; the number field then draws no label of its own. Alone, label names it; without a label, an aria-label or aria-labelledby attribute, development builds warn. The buttons are named Decrease and Increase with the input's label, aria-label or aria-labelledby references, and are disabled at their limit and while the field is read-only or disabled. A draft out of range or off a step shows "Enter min to max" (with "in steps of" when step differs from 1) under the box in v5 danger with the × hidden, announced (role alert), added to aria-describedby, with aria-invalid; error shows its own message the same way. When draft validity changes, the input updates its native validity before emitting the validity event. Holding a button repeats after 400 ms every 80 ms. The look is v1.38's final computed cascade measured in Chromium (field.look, field.number): a grid as wide as its parts with 4 px between the label and the box, the label in v5 muted at 12 / 18 px; one 24 px row, a 1 px v5 edge frame on the v5 canvas holding a 24 x 22 px − cell, the value and a 24 x 22 px + cell with no divider; the value centred in v5 heading at 11.5 px in tabular figures, as wide as the longest allowed value plus 8 px either side; the 18 px glyphs in v5 text, the v5 hover fill under the pointer and the v5 select fill while pressed. At a limit a button fades to v5.state.disabled-opacity with its glyph at 80 %. Hover and any focus inside the box, keyboard or pointer, turn the frame v5 active and draw no outline; a mouse press on a button focuses it without a ring. Invalid keeps the frame v5 active. Disabled draws the v5 disabled-border frame on no fill at v5.state.disabled-opacity with the not-allowed cursor, and hover changes nothing. Prefix and suffix sit outside the numeric value, 8 px either side. Reversed bounds show a configuration error, disable stepping and omit spinbutton range semantics. In forced colours the focused input frame uses Highlight. Selection follows the provider and defaults to on for content; the value stays selectable.
+The text input uses inputmode numeric (decimal for a fractional min or step) and role spinbutton, with aria-valuemin, aria-valuemax and aria-valuenow, and aria-valuetext set to the draft while it is not a valid value. Inside a J3Field the field's label names it through its for and the id the field gives (useId, so server and client renders match), the field's help or error line describes it, and the field's invalid, required and disabled reach it; the number field then draws no label of its own. Alone, label names it; without a label, an aria-label or aria-labelledby attribute, development builds warn. The buttons are named Decrease and Increase with the input's label, aria-label or aria-labelledby references, and are disabled at their limit and while the field is read-only or disabled. A draft out of range or off a step shows "Enter min to max" (with "in steps of" when step differs from 1) under the box in v5 danger with the × hidden, announced (role alert), added to aria-describedby, with aria-invalid; error shows its own message the same way. When draft validity changes, the input updates its native validity before emitting the validity event. Holding a button repeats after 400 ms every 80 ms. The look (field.look, field.number): a grid as wide as its parts with 4 px between the label and the box, the label in v5 muted at 12 / 18 px; one 24 px row, a 1 px v5 edge frame on the v5 canvas holding a 24 x 22 px − cell, the value and a 24 x 22 px + cell with no divider; the value centred in v5 heading at 11.5 px in tabular figures, as wide as the longest allowed value plus 8 px either side; the 18 px glyphs in v5 text, the v5 hover fill under the pointer and the v5 select fill while pressed. At a limit a button fades to v5.state.disabled-opacity with its glyph at 80 %. Hover and any focus inside the box, keyboard or pointer, turn the frame v5 active and draw no outline; a mouse press on a button focuses it without a ring. Invalid keeps the frame v5 active. Disabled draws the v5 disabled-border frame on no fill at v5.state.disabled-opacity with the not-allowed cursor, and hover changes nothing. Prefix and suffix sit outside the numeric value, 8 px either side. Reversed bounds show a configuration error, disable stepping and omit spinbutton range semantics. In forced colours the focused input frame uses Highlight. Selection follows the provider and defaults to on for content; the value stays selectable.
 
 ## Focus ring
 
@@ -3579,7 +3579,7 @@ const sort = ref<J3ChoiceValue>("Newest first");
 
 ## Usage
 
-Arrow keys move and select. Tab leaves the whole group. Provide a short name for the group.
+A dot marks the selected option, and the focus ring surrounds the whole row. Arrow keys move and select. Tab leaves the whole group. Provide a short name for the group.
 
 ### Do and don't
 
@@ -5694,13 +5694,30 @@ import { J3SkipLink } from "@j3w1/ui";
 </script>
 
 <template>
-  <!-- First in the page, before the app bar. Press Tab to reveal it. -->
-  <J3SkipLink href="#workboard" label="Skip to content" />
-  <header>App bar</header>
-  <section id="workboard">
-    <strong>Workboard</strong>
-  </section>
+  <!-- In an app it comes first in the page, before the app bar. Here it shows at the top right of this box. -->
+  <div class="box">
+    <J3SkipLink class="link" href="#usage" label="Skip to content" />
+    <p>Shown focused above (24 px, dark red fill, one solid 1 px ring). Hidden until keyboard focus — press Tab to see it.</p>
+  </div>
 </template>
+
+<style scoped>
+.box {
+  position: relative;
+  max-width: 560px;
+  padding: 40px var(--v5-size-space-12) var(--v5-size-space-8);
+  border: 1px solid var(--color-v5-line);
+}
+
+.link {
+  inset: var(--v5-size-space-8) var(--v5-size-space-12) auto auto;
+}
+
+p {
+  margin: 0;
+  line-height: calc(20 / 13);
+}
+</style>
 ```
 
 ## Usage
@@ -5921,21 +5938,17 @@ Show the path to the current page and let people return to a parent.
 
 ```vue
 <script setup lang="ts">
-import { ref } from "vue";
 import { J3Breadcrumbs, type J3BreadcrumbItem } from "@j3w1/ui";
 
-// The two middle levels collapse into one "…" button with a menu of them.
 const trail: J3BreadcrumbItem[] = [
-  { label: "Library", href: "#main" },
-  { hidden: [{ label: "Gallery", href: "#main" }, { label: "Boards", href: "#main" }] },
+  { label: "Library", href: "/theme/components/" },
+  { label: "Gallery", href: "/theme/gallery-shell/" },
   { label: "Workboard" },
 ];
-const picked = ref("");
 </script>
 
 <template>
-  <J3Breadcrumbs :items="trail" @select="picked = typeof $event === 'string' ? $event : $event.label ?? ''" />
-  <p>{{ picked ? `Opened ${picked}` : "Press a level to open it" }}</p>
+  <J3Breadcrumbs :items="trail" />
 </template>
 ```
 
@@ -7058,24 +7071,132 @@ Describe a live state with both a glyph and a word.
 
 ```vue
 <script setup lang="ts">
-import { J3Cluster, J3Status, type J3StatusState } from "@j3w1/ui";
+import { J3Status, J3Table, type J3StatusState } from "@j3w1/ui";
 
-const states: J3StatusState[] = ["working", "review", "ok", "failed", "waiting", "idle", "queued", "unknown", "absent"];
+const presence: J3StatusState[] = ["online", "away", "busy", "offline"];
+const states: J3StatusState[] = [
+  "online", "away", "busy", "working", "review", "ok", "success", "failed", "error", "waiting",
+  "idle", "queued", "unknown", "absent", "warning", "info", "offline",
+];
+const variants = [
+  { name: "tinted", title: "Tinted" },
+  { name: "plain", title: "Plain" },
+  { name: "boxed", title: "Boxed" },
+  { name: "solid", title: "Solid" },
+] as const;
+const sizes = [{ value: undefined, title: "Regular" }, { value: "sm", title: "Small" }] as const;
+
+const columns = [
+  { key: "id", label: "Order" },
+  { key: "city", label: "City" },
+  { key: "state", label: "State" },
+  { key: "boxes", label: "Boxes", numeric: true },
+];
+const dispatches: { id: string; city: string; state: J3StatusState; boxes: number }[] = [
+  { id: "R14", city: "Arequipa", state: "working", boxes: 18 },
+  { id: "R15", city: "Lima", state: "review", boxes: 6 },
+  { id: "R16", city: "Cusco", state: "failed", boxes: 25 },
+];
 </script>
 
 <template>
-  <J3Cluster>
-    <J3Status v-for="state in states" :key="state" :state="state" />
-    <!-- A tone replaces the state's own colour. -->
-    <J3Status state="ok" tone="violet" label="Violet" />
-    <J3Status state="review" tone="bright" label="Bright" />
-  </J3Cluster>
+  <div class="sample">
+    <div class="row">
+      <J3Status v-for="state in presence" :key="state" :state="state" :live="state === 'online'" />
+    </div>
+    <div class="row card">
+      <strong>Dispatch queue</strong>
+      <J3Status state="working" label="Packing" live variant="boxed" />
+      <J3Status state="failed" variant="solid" :count="3" />
+    </div>
+    <div v-for="variant in variants" :key="variant.name" class="variant">
+      <h4>{{ variant.title }}</h4>
+      <div v-for="size in sizes" :key="size.title" class="line">
+        <small>{{ size.title }}</small>
+        <div class="row">
+          <J3Status
+            v-for="(state, index) in states" :key="state" :state="state" :size="size.value" :variant="variant.name"
+            :count="variant.name === 'solid' ? index + 1 : undefined"
+          />
+        </div>
+      </div>
+    </div>
+    <h4 class="table-title">Dispatches</h4>
+    <J3Table :rows="dispatches" :columns="columns" label="Dispatches">
+      <template #cell="{ column, row, value }">
+        <J3Status v-if="typeof column !== 'string' && column.key === 'state'" size="sm" :state="(row as (typeof dispatches)[number]).state" />
+        <template v-else>{{ value }}</template>
+      </template>
+    </J3Table>
+  </div>
 </template>
+
+<style scoped>
+.sample {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--v5-size-space-16);
+  min-width: 0;
+  font-size: var(--v5-type-font-ui);
+  line-height: 1.5;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--v5-size-space-6);
+}
+
+.card {
+  padding: var(--v5-size-space-12);
+  background: var(--color-v5-raised);
+}
+
+.card strong {
+  margin-right: auto;
+  color: var(--color-v5-heading);
+}
+
+.variant {
+  display: grid;
+  gap: var(--v5-size-space-8);
+}
+
+h4 {
+  margin: 0;
+  color: var(--color-v5-heading);
+  font-size: var(--v5-type-font-h4);
+  line-height: var(--v5-type-leading-heading);
+}
+
+.table-title {
+  margin-bottom: -10px;
+}
+
+.line {
+  display: grid;
+  grid-template-columns: 7ch 1fr;
+  gap: var(--v5-size-space-12);
+}
+
+.line small {
+  color: var(--color-v5-subtle);
+  font-size: var(--v5-type-font-caption);
+}
+
+@media (max-width: 760px) {
+  .line {
+    grid-template-columns: 1fr;
+    gap: var(--v5-size-space-4);
+  }
+}
+</style>
 ```
 
 ## Usage
 
-Change the state to compare the full mark set. Keep unknown separate from idle and absent.
+Use a plain state in a sentence. Reserve the solid fill for a count or an urgent action.
 
 ### Do and don't
 
@@ -7912,7 +8033,7 @@ const events = Array.from({ length: 10000 }, (_, i) => `#${String(i + 1).padStar
 
 <template>
   <J3Stack>
-    <small>10,000 rows · 26 px per row</small>
+    <small style="line-height: calc(16 / 11)">10,000 rows · 26 px per row</small>
     <J3VirtualList :items="events" label="Token events" :height="182" :item-height="26">
       <template #item="{ item }">
         <div style="display: flex; justify-content: space-between; gap: 8px; width: 100%; min-width: 0">
@@ -8367,7 +8488,7 @@ const rows = [
 
 ## Usage
 
-Give the table an accessible name and mark numeric columns. Use J3DataTable for sorting or selection.
+Keep numbers flush right. Alternate the row fill for tables with six or more records.
 
 ### Do and don't
 
@@ -8552,7 +8673,7 @@ Use stacked rows to compare fields within one record. The table view supports ho
 
 ## States
 
-- Selected row (checked, #0d0707 lift)
+- Selected row (checked, lift)
 - Clickable hover (#0d0707 lift)
 
 ## Keyboard
@@ -11587,26 +11708,91 @@ Pause a workflow for one decision. Keep short corrections next to the field that
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Button, J3Dialog } from "@j3w1/ui";
+import { J3Button, J3Cluster, J3Dialog, J3Status, type J3StatusState } from "@j3w1/ui";
 
 const visible = ref(false);
+const short = ref(true);
+const confirmed = ref(false);
+
+const dispatches: { id: string; city: string; state: J3StatusState; boxes: number }[] = [
+  { id: "R14", city: "Arequipa", state: "working", boxes: 18 },
+  { id: "R15", city: "Lima", state: "review", boxes: 6 },
+  { id: "R16", city: "Cusco", state: "failed", boxes: 25 },
+  { id: "R17", city: "Piura", state: "ok", boxes: 12 },
+  { id: "R18", city: "Tacna", state: "queued", boxes: 4 },
+  { id: "R19", city: "Iquitos", state: "idle", boxes: 16 },
+  { id: "R20", city: "Trujillo", state: "working", boxes: 9 },
+  { id: "R21", city: "Chiclayo", state: "ok", boxes: 21 },
+];
+
+function open(confirmation: boolean): void {
+  short.value = confirmation;
+  visible.value = true;
+}
+function confirm(): void {
+  confirmed.value = true;
+  visible.value = false;
+}
 </script>
 
 <template>
-  <J3Button @click="visible = true">Open dialog</J3Button>
-  <J3Dialog v-model:open="visible" title="Publish release 5.0.0?">
-    Creates a release with the reviewed j3w1-ui-5.0.0.tgz package and publishes its documentation. This is a simulation.
-    <template #footer>
-      <J3Button @click="visible = false">Cancel</J3Button>
-      <J3Button variant="primary" @click="visible = false">Publish</J3Button>
-    </template>
-  </J3Dialog>
+  <div class="sample">
+    <J3Cluster>
+      <J3Button @click="open(true)">Open confirmation</J3Button>
+      <J3Button @click="open(false)">Review dispatches</J3Button>
+      <J3Status v-if="confirmed" state="ok" label="Confirmed" />
+    </J3Cluster>
+    <J3Dialog v-model:open="visible" :title="short ? 'Print labels?' : 'Review dispatches'">
+      <template v-if="short">Send 18 shipping labels to the warehouse printer.</template>
+      <div v-else class="list">
+        <div v-for="row in dispatches" :key="row.id">
+          <strong>{{ row.city }}</strong>
+          <J3Status :state="row.state" size="sm" />
+          <small>{{ row.id }} · {{ row.boxes }} boxes</small>
+        </div>
+      </div>
+      <template #footer>
+        <J3Button @click="visible = false">Cancel</J3Button>
+        <J3Button variant="primary" @click="confirm">{{ short ? "Print labels" : "Confirm" }}</J3Button>
+      </template>
+    </J3Dialog>
+    <p>Scroll through the dispatches. The footer line fades when the last row comes into view.</p>
+  </div>
 </template>
+
+<style scoped>
+.sample {
+  display: grid;
+  gap: var(--v5-size-space-16);
+}
+
+.list {
+  display: grid;
+  gap: var(--v5-size-space-16);
+}
+
+.list > div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--v5-size-space-4);
+}
+
+.list small {
+  grid-column: 1 / -1;
+  color: var(--color-v5-subtle);
+}
+
+p {
+  margin: 0;
+  font-size: var(--v5-type-font-reading);
+  line-height: 1.6;
+}
+</style>
 ```
 
 ## Usage
 
-Explain the consequence clearly in the body, place the safe action first in the footer and the consequential action last, and return focus to the opener on close. A long body scrolls by itself once the dialog reaches 85% of the window height.
+Name the decision in the title. Use a short verb for the primary action. A long body scrolls by itself once the dialog reaches 85% of the window height.
 
 ### Do and don't
 
@@ -12119,7 +12305,7 @@ Tap or focus the trigger to read the hint without hovering.
 
 ## States
 
-- Visible (#0d0707)
+- Visible
 - With shortcut
 
 ## Keyboard
@@ -12269,9 +12455,12 @@ Import from `@j3w1/ui`.
 - `--v5-motion-motion-ease`
 - `--v5-motion-motion-fast`
 - `--v5-motion-motion-regular`
+- `--v5-size-control-height`
 - `--v5-size-hair`
 - `--v5-size-option-inset`
 - `--v5-size-panel-padding`
+- `--v5-size-space-4`
+- `--v5-size-space-8`
 - `--v5-type-font-ui`
 
 ## Related
@@ -15028,7 +15217,7 @@ The card is a tab stop (tabindex 0): Enter emits open and Space emits select. Ta
 
 ## Accessibility
 
-Builds on J3Card to present one financial or trade document in vertical grid or side-by-side list layout. Thumbnails sit on color.v5.raised above a 1 px color.v5.data-rule (D-073) divider and default to redacted (7 px blur at 42 % brightness); reveal is strictly press-and-hold via pointer capture or key hold and clears on release, blur or pointer cancel so previews never remain unredacted. Unsafe thumbnail URL schemes (such as javascript:, vbscript:, data:text/html, or protocol-relative paths) fall back to a 24 px type icon. Shows a corner J3Checkbox with a visually hidden accessible name, a J3Badge type tag, a bold title and metadata line with J3Match highlighting when query is set, a row-sized J3Money amount with currency code (dimmed neutral when supersededBy is set), and a J3Status footer switching to a warning Superseded revision block when supersededBy is provided. Selected cards fill color.v5.select and set aria-selected true; loading renders a three-line J3Skeleton. Selection follows the provider and defaults to on for content.
+Builds on J3Card to present one financial or trade document in vertical grid or side-by-side list layout. Thumbnails sit on color.v5.raised above a 1 px color.v5.data-rule (D-073) divider and default to redacted (7 px blur at 42 % brightness); reveal is strictly press-and-hold via pointer capture or key hold and clears on release, blur or pointer cancel so previews never remain unredacted. Unsafe thumbnail URL schemes (such as javascript:, vbscript:, data:text/html, or protocol-relative paths) fall back to a 24 px type icon. Shows a corner J3Checkbox with a visually hidden accessible name, a J3Badge type tag, a bold title and metadata line with J3Match highlighting when query is set, a row-sized J3Money amount with currency code (dimmed neutral when supersededBy is set), and a J3Status footer switching to a warning Superseded revision block when supersededBy is provided. Selected cards fill color.v5.select and hold the visually hidden word "Selected"; loading renders a three-line J3Skeleton. Selection follows the provider and defaults to on for content.
 
 ## Focus ring
 
@@ -15156,6 +15345,13 @@ figcaption {
   line-height: 16px;
   text-align: center;
   white-space: nowrap;
+}
+
+@media (max-width: 800px) {
+  figcaption {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
 }
 
 figure:first-child figcaption {
@@ -16816,7 +17012,7 @@ Time and delivery state stay inside the bubble and sender notes wrap.
 
 ## States
 
-- Incoming (#0d0707)
+- Incoming
 - Sent and read
 - Square (controls)
 
@@ -17366,7 +17562,7 @@ Tab reaches the Search trigger button, and Ctrl+K or Cmd+K toggles J3CommandPale
 
 ## Accessibility
 
-Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Pairs a display: contents wrapper holding a 32 px secondary J3Button trigger (width min(220 px, 100 %), leading search icon, "Search" label and trailing quiet J3Kbd "Ctrl K" cap) with J3CommandPalette for searchable documentation entries. The trigger carries aria-label set to title (default "Search docs"), matching the palette dialog heading. open supports controlled v-model:open or uncontrolled internal state; select forwards the chosen entry while keeping the current page open until the caller navigates. Selection follows the provider and defaults to off for chrome.
+Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Pairs a display: contents wrapper holding a 32 px secondary J3Button trigger (width min(220 px, 100 %), leading search icon, "Search" label and trailing quiet J3Kbd "Ctrl K" cap) with J3CommandPalette for searchable documentation entries. The trigger is always named "Search Ctrl K", as it reads; title (default "Search docs") names only the palette dialog and its field. open supports controlled v-model:open or uncontrolled internal state; select forwards the chosen entry while keeping the current page open until the caller navigates. Selection follows the provider and defaults to off for chrome.
 
 ## Focus ring
 
@@ -18249,7 +18445,7 @@ p {
 
 ## Usage
 
-Set lang on every example. Use text for prompts and output, or md for Markdown. Missing and unknown languages stay plain. Copy always includes the full source.
+Group the files of an example in one block. Copying uses the active tab and leaves out line numbers.
 
 ### Do and don't
 

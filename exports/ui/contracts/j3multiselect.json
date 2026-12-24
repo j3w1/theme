@@ -144,6 +144,7 @@
       ],
       "note": null
     },
+    "exampleTitle": "Choose several topics",
     "examplesTitle": "Inline chips with overflow summary",
     "states": [
       "Empty",

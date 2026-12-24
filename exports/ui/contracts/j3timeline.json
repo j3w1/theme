@@ -100,6 +100,7 @@
       ],
       "note": null
     },
+    "exampleTitle": "Vertical timeline (default)",
     "examplesTitle": "Compact horizontal stepper (3–6 steps)",
     "states": [
       "Done node",

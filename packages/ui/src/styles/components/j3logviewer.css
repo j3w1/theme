@@ -61,10 +61,6 @@
     padding: 0 var(--v5-size-gutter) 0 var(--v5-size-space-8);
   }
 
-  .j3-log-viewer > .j3-log-viewer-window .j3-virtual-list-row {
-    padding-inline: var(--v5-size-space-8) 0;
-  }
-
   .j3-log-viewer .j3-log-viewer-line {
     display: flex;
     align-items: center;

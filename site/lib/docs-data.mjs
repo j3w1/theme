@@ -9,11 +9,13 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import postcss from "postcss";
 import {
+  docPageLead,
   A11Y_FALLBACK_NOTE,
   componentForGallerySection,
   formatComponentMetaDescription,
   getComponentPageText,
   getDocPageText,
+  HOME_STARTS,
   labelForId,
   routePathForId,
 } from "../../scripts/lib/ui-page-text.mjs";
@@ -24,6 +26,13 @@ import {
   TOP_TABS,
 } from "./routes.mjs";
 import { anchorFor } from "../../scripts/lib/anchors.mjs";
+import { buildApiTableRows, buildInterface } from "./api-rows.mjs";
+import { splitMarks } from "./marks.mjs";
+
+/** Pages a closing link names by what the reader does there, not by their title. */
+const CLOSING_LINKS = { checklist: "Accessibility checklist", forms: "Save a release draft" };
+
+export { buildApiTableRows };
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -337,80 +346,6 @@ export function buildSearchItems(detailed) {
     });
 }
 
-function formatDefaultValue(spec) {
-  if (!Object.hasOwn(spec, "default") || spec.default === undefined) return "—";
-  if (spec.default === "") return "empty";
-  if (typeof spec.default === "string") return JSON.stringify(spec.default);
-  if (typeof spec.default === "number" || typeof spec.default === "boolean") {
-    return String(spec.default);
-  }
-  if (spec.default === null) return "null";
-  return JSON.stringify(spec.default);
-}
-
-/**
- * Convert a D1 component contract (exports/ui/contracts/<id>.json) into
- * deterministic [name, typeAndDefault, description] rows for J3ApiTable.
- */
-export function buildApiTableRows(contract) {
-  const comp = contract?.component ?? contract;
-  if (!comp || typeof comp !== "object") {
-    throw new Error("buildApiTableRows requires a component contract object");
-  }
-
-  const props = comp.props ?? {};
-  const events = comp.events ?? {};
-  const slots = comp.slots ?? {};
-  const methods = comp.methods ?? {};
-  const modelProps = new Set(
-    Object.keys(events)
-      .filter((eventName) => eventName.startsWith("update:"))
-      .map((eventName) => eventName.slice("update:".length)),
-  );
-
-  const rows = [];
-
-  for (const [propName, spec] of Object.entries(props)) {
-    const displayName = modelProps.has(propName)
-      ? propName === "modelValue"
-        ? "v-model"
-        : `v-model:${propName}`
-      : propName;
-    const typeText = String(spec.type ?? "unknown");
-    const defaultPart = spec.required ? "required" : formatDefaultValue(spec);
-    const typeAndDefault =
-      defaultPart === "—" ? typeText : `${typeText} · ${defaultPart}`;
-    rows.push([displayName, typeAndDefault, String(spec.description ?? "")]);
-  }
-
-  for (const [eventName, spec] of Object.entries(events)) {
-    const payload = Array.isArray(spec.payload) && spec.payload.length
-      ? `event (${spec.payload.join(", ")})`
-      : "event";
-    rows.push([`@${eventName}`, payload, String(spec.description ?? "")]);
-  }
-
-  for (const [slotName, spec] of Object.entries(slots)) {
-    const slotProps = Array.isArray(spec.props) && spec.props.length
-      ? `slot (${spec.props.join(", ")})`
-      : "slot";
-    rows.push([`#${slotName}`, slotProps, String(spec.description ?? "")]);
-  }
-
-  for (const [methodName, spec] of Object.entries(methods)) {
-    if (spec.parameters?.[0]?.startsWith("readonly property")) {
-      rows.push([methodName, `readonly ${spec.returns}`, String(spec.description ?? "")]);
-      continue;
-    }
-    const params = Array.isArray(spec.parameters) ? spec.parameters.join(", ") : "";
-    const ret = spec.returns ? ` => ${spec.returns}` : "";
-    const sig = `method (${params})${ret}`;
-    rows.push([`${methodName}()`, sig, String(spec.description ?? "")]);
-  }
-
-  return rows;
-}
-
 /**
  * Split a Vue SFC example file into optional Script + Template code tabs for
  * J3ExampleFrame / J3Code (preserving the exact source verbatim).
@@ -434,14 +369,6 @@ export function splitExampleTabs(source) {
 export function buildImportSnippet(componentName, importPath = "@j3w1/ui") {
   const exported = componentName === "J3Toast" ? "J3Toast, useToast" : componentName;
   return `import { ${exported} } from '${importPath}'`;
-}
-
-/** Split a line of page text at its **words** and `code` marks, for the template to render without raw HTML. */
-export function splitMarks(line) {
-  return line.split(/(\*\*.+?\*\*|`.+?`)/).filter(Boolean).map((part) =>
-    part.startsWith("**") ? { tag: "b", text: part.slice(2, -2) }
-      : part.startsWith("`") ? { tag: "code", text: part.slice(1, -1) }
-        : { tag: null, text: part });
 }
 
 /**
@@ -506,6 +433,7 @@ export function buildComponentPageModel(route, { pageText, contract, exampleSour
       onPhones: text.onPhones,
       anatomy: { parts: text.anatomy.parts.map(splitMarks), note: text.anatomy.note },
     },
+    exampleTitle: text.exampleTitle ?? null,
     examplesTitle: text.examplesTitle,
     states: [...text.states],
     accessibility: {
@@ -516,9 +444,7 @@ export function buildComponentPageModel(route, { pageText, contract, exampleSour
     api: {
       name: route.title,
       rows: buildApiTableRows(contract),
-      contract: text.apiContract
-        ? { title: text.apiContract.title, rows: text.apiContract.rows.map(([name, detail]) => [name, "contract", detail]) }
-        : null,
+      contract: text.apiContract ? buildInterface(text.apiContract) : null,
       tokens: Array.isArray(compContract?.tokens) ? [...compContract.tokens] : [],
     },
     related: {
@@ -542,31 +468,28 @@ export function buildDocPageModel(route, { pageText, portEntries = [], galleryEn
   const sections = route.sections.map((entry) => {
     const content = sectionById.get(entry.id) ?? null;
     const links = [];
-    if (route.id === "home" && entry.id === "start") {
-      for (const target of [
-        { id: "introduction", label: "Introduction", path: "/introduction/" },
-        { id: "components", label: "Components", path: "/components/" },
-        { id: "tokens", label: "Token reference", path: "/tokens/" },
-        { id: "app-themes", label: "App themes", path: "/app-themes/" },
-      ]) {
-        links.push({ id: target.id, label: target.label, href: withSiteBase(siteBase, target.path) });
-      }
+    if (route.id === "home" && entry.id === "start-here") {
+      for (const { id, label } of HOME_STARTS) links.push({ id, label, href: withSiteBase(siteBase, routePathForId(id)) });
     } else if (route.id === "introduction" && entry.id === "principles") {
       for (const { id, title } of getDocPageText(pageText, "principles").sections) {
         links.push({ id, label: title, href: `${withSiteBase(siteBase, "/principles/")}#${id}` });
       }
-    } else if (route.id === "app-themes" && entry.id === "supported-apps") {
+    } else if (route.id === "app-themes" && entry.id === "all-apps") {
       for (const portRoute of portEntries) {
         links.push({ id: portRoute.id, label: portRoute.title, href: portRoute.fullPath });
       }
     } else if (route.id === "components" && entry.id === "live-specimens") {
       links.push(...galleryEntries.map(galleryLink));
     }
+    if (route.kind === "app-theme" && entry.id === "install") {
+      links.push({ id: "guide", label: `Full ${route.title} guide`, href: `https://github.com/j3w1/theme/blob/${DOCS_SOURCE_BRANCH}/ports/${route.port}/README.md` });
+    }
     return {
       id: entry.id,
       title: entry.title,
       paragraphs: content ? [...content.paragraphs] : [],
       bullets: content ? [...content.bullets] : [],
+      tables: content?.tables ? [...content.tables] : [],
       links,
     };
   });
@@ -578,7 +501,7 @@ export function buildDocPageModel(route, { pageText, portEntries = [], galleryEn
     if (isDoc || isShippedComp) {
       related.push({
         id: relId,
-        label: labelForId(pageText, relId),
+        label: CLOSING_LINKS[relId] ?? labelForId(pageText, relId),
         href: withSiteBase(siteBase, routePathForId(relId)),
       });
     }
@@ -589,6 +512,7 @@ export function buildDocPageModel(route, { pageText, portEntries = [], galleryEn
     id: route.id,
     title: doc.title,
     description: doc.description,
+    lead: docPageLead(doc),
     sections,
     related,
   };
@@ -621,6 +545,18 @@ export function versionDate(changelog, version) {
   return entry ? `${MONTHS[Number(entry[2]) - 1]} ${Number(entry[3])}` : null;
 }
 
+/** The sections an outline lists. The Components overview starts with its groups and says how many each holds, as v1.38. */
+function outlineSections(route, detailed) {
+  // Home's first section has no heading, so v1.38 leaves it out.
+  if (route.id === "home") return route.sections.filter(({ id }) => id !== "overview");
+  if (route.id !== "components") return route.sections;
+  const counts = new Map();
+  for (const { group } of detailed.componentEntries) counts.set(group, (counts.get(group) ?? 0) + 1);
+  return route.sections
+    .filter(({ id }) => id !== "overview")
+    .map(({ id, title }) => ({ id, title: counts.has(title) ? `${title} ${counts.get(title)}` : title }));
+}
+
 /** The version switch: the version this site documents, then the changelog. */
 export function buildVersions({ version, siteBase }) {
   return [
@@ -637,15 +573,16 @@ export function buildPageChromeModel(route, detailed, readingOrder = buildReadin
   return {
     routeId: route.id,
     kind: route.kind,
-    title: route.title,
+    // Both overviews are named as in v1.38 (A399); the browser tab and search keep "Components" and "App themes".
+    title: ["components", "app-themes"].includes(route.id) ? "Overview" : route.title,
     description: route.description,
     activeTab: route.tab,
     breadcrumbs: buildBreadcrumbs(route, detailed),
-    outline: route.sections.map((section) => ({
-      id: section.id,
-      label: section.title,
-      text: section.title,
-      href: `${route.fullPath}#${section.id}`,
+    outline: outlineSections(route, detailed).map(({ id, title }) => ({
+      id,
+      label: title,
+      text: title,
+      href: `${route.fullPath}#${id}`,
     })),
     pager: buildPagerNeighbors(route, detailed, readingOrder),
     actions: {

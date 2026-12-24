@@ -86,6 +86,7 @@ export interface ComponentPageModel {
       note: string | null;
     };
   };
+  exampleTitle: string | null;
   examplesTitle: string;
   states: string[];
   accessibility: {
@@ -108,11 +109,18 @@ export interface ComponentPageModel {
   sections: readonly DocsSectionRef[];
 }
 
+export interface DocPageTable {
+  label: string;
+  columns: string[];
+  rows: string[][];
+}
+
 export interface DocPageSection {
   id: string;
   title: string;
   paragraphs: string[];
   bullets: string[];
+  tables: DocPageTable[];
   links: DocsIconLink[];
 }
 
@@ -121,6 +129,8 @@ export interface DocPageModel {
   id: string;
   title: string;
   description: string;
+  /** The sentence under the title. */
+  lead: string;
   sections: DocPageSection[];
   related: DocsLink[];
 }
