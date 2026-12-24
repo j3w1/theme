@@ -17,4 +17,8 @@ import reviewPlan from "../assets/review-plan.svg";
 .picture {
   width: min(100%, 520px);
 }
+
+.picture :deep(.j3-dialog) {
+  width: 100%;
+}
 </style>

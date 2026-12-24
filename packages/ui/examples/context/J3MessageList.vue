@@ -63,14 +63,15 @@ function send(text: string): void {
 
 /* v1.38's page sets this day line as small centred text (built html:624, 2774; A376). */
 .day {
-  margin: var(--v5-size-space-12) 0 var(--v5-size-space-4);
+  margin: 0 0 var(--v5-size-space-8);
   font-size: var(--v5-type-font-caption);
   color: var(--color-v5-muted);
   text-align: center;
 }
 
 .line {
-  margin: var(--v5-size-space-8) 0;
+  margin: 0;
+  line-height: calc(1.538462rem * 0.8125);
   color: var(--color-v5-text);
   text-align: center;
 }
