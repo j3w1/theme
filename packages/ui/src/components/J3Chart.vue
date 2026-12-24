@@ -72,6 +72,7 @@ import {
   type PlotLegendEntry,
 } from "../primitives/charts";
 import {
+  CHART_SERIES_PALETTE,
   PLOT_SERIES_PALETTE,
   type J3ChartItem,
   type J3ChartSeries,
