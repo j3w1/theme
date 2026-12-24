@@ -40,11 +40,13 @@
     outline: var(--v5-size-hair) solid var(--color-v5-focus);
     outline-offset: 1px;
   }
-  /* A247: a one-line row stays 24 px at every text scale; a wrapped label grows it by each extra line, so no text
-     touches the next row (WCAG 1.4.4). The same margin as J3Radio's label (A69). */
+  /* A247: a one-line row stays 24 px at every text scale; a wrapped label grows it to hold every line, so no text
+     touches the next row (WCAG 1.4.4), and a word too long for its line breaks instead of sticking out (A250). The
+     margin is the one J3Radio's label has (A69). */
   .j3-checkbox .j3-checkbox-label {
     min-width: 0;
     margin-block: min(0px, round(down, (var(--v5-size-control-height) - 1lh) / 2, 0.125px));
+    overflow-wrap: anywhere;
   }
   .j3-checkbox .j3-checkbox-box {
     display: grid;

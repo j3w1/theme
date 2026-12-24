@@ -302,7 +302,7 @@ test("J3Switch loading is aria-busy on the one switch button and keeps its name;
 test("J3Switch's label wraps where it does not fit and never touches the next row (A247, A250)", verification({
   component: "j3switch", category: "reflow",
   states: ["off"], variants: ["wrapped-label", "200% text"],
-  note: "Chromium layout of three rows directly under each other in a 180 px column, at 100% and 200% root text. A one-line row stays 24 px, each extra line adds one line height, and nothing sticks out of the column.",
+  note: "Chromium layout of three rows directly under each other in a 180 px column, at 100% and 200% root text. A one-line row stays 24 px, a wrapped row holds every line, and nothing sticks out of the column, not even a word longer than its line at 200%.",
 }), async ({ page }) => {
   const root = await fixture(page);
   for (const scale of ["100%", "200%"]) {

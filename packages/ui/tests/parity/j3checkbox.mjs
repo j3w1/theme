@@ -198,7 +198,7 @@ export default {
     {
       id: "a247-disabled-off-s2-pixels",
       ruling: "A247: the row grows with a wrapped label; v1.38 lets it stick out (class A87.2), with A26.3 and A131(a)",
-      cause: "The label wraps. A247: the row is taller by the second line, so the box, centred in it, and everything below move down. A26.3: v1.38 centres the wrapped lines where the kit starts them. A131(a): v1.38's lines are spaced by the prose line height.",
+      cause: "The label wraps. A247: the row is taller by the second line, so the box, centred in it, and everything below move down. A26.3: v1.38 centres the wrapped lines where the kit starts them. A131(a) is only the root's computed line height here and moves no pixels.",
       removalTrigger: "permanent",
       state: "disabled-off",
       count: 12,
@@ -220,7 +220,7 @@ export default {
     {
       id: "a247-disabled-on-s2-pixels",
       ruling: "A247: the row grows with a wrapped label; v1.38 lets it stick out (class A87.2), with A26.3 and A131(a)",
-      cause: "The label wraps. A247: the row is taller by the second line, so the box, centred in it, and everything below move down. A26.3: v1.38 centres the wrapped lines where the kit starts them. A131(a): v1.38's lines are spaced by the prose line height.",
+      cause: "The label wraps. A247: the row is taller by the second line, so the box, centred in it, and everything below move down. A26.3: v1.38 centres the wrapped lines where the kit starts them. A131(a) is only the root's computed line height here and moves no pixels.",
       removalTrigger: "permanent",
       state: "disabled-on",
       count: 12,
@@ -242,7 +242,7 @@ export default {
     {
       id: "a247-invalid-s1-3-pixels",
       ruling: "A247: the row grows with a wrapped label; v1.38 lets it stick out (class A87.2), with A26.3 and A131(a)",
-      cause: "The label wraps. A247: the row is taller by the second line, so the box, centred in it, and everything below move down. A26.3: v1.38 centres the wrapped lines where the kit starts them. A131(a): v1.38's lines are spaced by the prose line height.",
+      cause: "The label wraps. A247: the row is taller by the second line, so the box, centred in it, and everything below move down. A26.3: v1.38 centres the wrapped lines where the kit starts them. A131(a): the error text is spaced by v1.38's prose line height.",
       removalTrigger: "permanent",
       state: "invalid",
       count: 12,
@@ -264,7 +264,7 @@ export default {
     {
       id: "a247-invalid-s2-pixels",
       ruling: "A247: the row grows with a wrapped label; v1.38 lets it stick out (class A87.2), with A26.3 and A131(a)",
-      cause: "The label wraps. A247: the row is taller by the second line, so the box, centred in it, and everything below move down. A26.3: v1.38 centres the wrapped lines where the kit starts them. A131(a): v1.38's lines are spaced by the prose line height.",
+      cause: "The label wraps. A247: the row is taller by the second line, so the box, centred in it, and everything below move down. A26.3: v1.38 centres the wrapped lines where the kit starts them. A131(a): the error text is spaced by v1.38's prose line height.",
       removalTrigger: "permanent",
       state: "invalid",
       count: 20,

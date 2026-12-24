@@ -337,7 +337,7 @@ test("J3Checkbox with no label is named by an aria-label or aria-labelledby attr
 test("J3Checkbox's row grows with a wrapped label and never touches the next row (A247)", verification({
   component: "j3checkbox", category: "reflow",
   states: ["rest"], variants: ["wrapped-label", "200% text"],
-  note: "Chromium layout of three rows directly under each other in a 180 px column, at 100% and 200% root text. A one-line row stays 24 px; each extra line adds one line height.",
+  note: "Chromium layout of three rows directly under each other in a 180 px column, at 100% and 200% root text. A one-line row stays 24 px, a wrapped row holds every line, and nothing sticks out of the column, not even a word longer than its line at 200%.",
 }), async ({ page }) => {
   const root = await fixture(page);
   for (const scale of ["100%", "200%"]) {
@@ -353,6 +353,7 @@ test("J3Checkbox's row grows with a wrapped label and never touches the next row
         height: box.height, lineHeight, lines: Math.round(text.height / lineHeight),
         offCentre: Math.abs((text.top + text.bottom - box.top - box.bottom) / 2),
         textTop: text.top + halfLeading, textBottom: text.bottom - halfLeading,
+        fits: Math.max(box.right, text.right) <= control.closest("#rows").getBoundingClientRect().right + 0.5 && label.scrollWidth <= label.clientWidth + 1,
       };
     }));
     expect(rows).toHaveLength(3);
@@ -363,6 +364,7 @@ test("J3Checkbox's row grows with a wrapped label and never touches the next row
       const expected = Math.max(24, row.lines * row.lineHeight - Math.max(0, row.lineHeight - 24));
       expect(Math.abs(row.height - expected), scale).toBeLessThanOrEqual(0.5);
       expect(row.offCentre, scale).toBeLessThanOrEqual(0.5);
+      expect(row.fits, scale).toBe(true);
     }
     for (let i = 0; i < rows.length - 1; i++) expect(rows[i].textBottom, scale).toBeLessThanOrEqual(rows[i + 1].textTop + 0.5);
   }

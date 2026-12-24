@@ -35,10 +35,10 @@ createApp(() => h(J3Provider, null, () => [
     h(J3Checkbox, { "data-id": "aria-label", "aria-label": "Select row 1", class: "row-box", style: "margin: 2px" }),
     h(J3Checkbox, { "data-id": "aria-labelledby", "aria-labelledby": "row-2-name" }),
   ]),
-  // A247: rows directly under each other in a narrow column: one line, a label that wraps, one line.
+  // A247: rows directly under each other in a narrow column: one line, a label that wraps and holds a long word, one line.
   h("div", { id: "rows", style: "width: 180px; display: grid" }, [
     h(J3Checkbox, { "data-id": "row-first", label: "Exports" }),
-    h(J3Checkbox, { "data-id": "row-long", label: "Accept the release checklist for every exported package" }),
+    h(J3Checkbox, { "data-id": "row-long", label: "Accept tokens.resolved.json for every exported package" }),
     h(J3Checkbox, { "data-id": "row-last", label: "Digests" }),
   ]),
   h("div", { id: "wired", style: "width: 320px; display: grid; gap: 16px; padding: 8px" }, [
