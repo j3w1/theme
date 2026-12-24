@@ -1929,7 +1929,7 @@ test(
 
 test(
   "a still picture beside the main example is drawn in place and is not in Show code",
-  scope(["default"], "J3Popover's page at 1280 px: the picture takes no input, the live example beside it still opens, and the code holds only the live example."),
+  scope(["default"], "J3Popover's page at 1280 px: the picture takes no input, the live example beside it still opens and hides the picture while it is open, and the code holds only the live example. J3DatePicker's picture hides too, J3TimePicker's stays."),
   async ({ page }) => {
     await page.goto(`${origin}components/j3popover/`, { waitUntil: "networkidle" });
     const frame = page.locator("#example .docs-example");
@@ -1940,15 +1940,33 @@ test(
     await expect(page.locator(":popover-open")).toHaveCount(0);
 
     // The scrim behind the panel is a popover as well, so only panels are counted.
+    // The open live panel takes the picture's place, and the frame keeps its height (A520).
+    const height = (await frame.boundingBox()).height;
     await frame.locator(".docs-example-live button").first().click();
     await expect(page.locator(".j3-popover-panel:popover-open")).toHaveCount(1);
+    await expect(still.locator(".j3-popover-panel")).toBeHidden();
+    expect((await frame.boundingBox()).height).toBe(height);
     await page.keyboard.press("Escape");
     await expect(page.locator(":popover-open")).toHaveCount(0);
+    await expect(still.locator(".j3-popover-panel")).toBeVisible();
 
     await frame.getByRole("button", { name: "Show code" }).click();
     const code = frame.locator(".j3-example-frame-code");
     await expect(code).toContainText("J3Popover");
     await expect(code).not.toContainText("Stage");
+
+    // J3TimePicker's picture is a second field beside the live one, so it stays.
+    for (const [id, stays] of [["j3datepicker", false], ["j3timepicker", true]]) {
+      await page.goto(`${origin}components/${id}/`, { waitUntil: "networkidle" });
+      const panel = page.locator("#example .docs-example > .docs-stage .j3-popover-panel").first();
+      await expect(panel, id).toBeVisible();
+      await page.locator("#example .docs-example-live button[aria-expanded]").first().click();
+      await expect(page.locator(".j3-popover-panel:popover-open"), id).toHaveCount(1);
+      await expect(panel, id).toBeVisible({ visible: stays });
+      await page.keyboard.press("Escape");
+      await expect(page.locator(":popover-open"), id).toHaveCount(0);
+      await expect(panel, id).toBeVisible();
+    }
   },
 );
 

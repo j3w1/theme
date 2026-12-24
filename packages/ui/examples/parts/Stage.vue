@@ -56,6 +56,12 @@ provide("j3-specimen", true);
   margin-top: calc(-1 * var(--v5-size-space-12));
 }
 
+/* While the live example is open, its picture would show the same panel twice. It keeps its room, so nothing moves. A
+   picture beside the live example is a second field and stays (A520). */
+.docs-example:has(> .docs-example-live [aria-expanded="true"]) > .docs-stage:not(.docs-stage--beside) {
+  visibility: hidden;
+}
+
 /* v1.38 draws J3TimePicker's open list to the right of the live field (its .time-examples grid). */
 @media (min-width: 601px) {
   .docs-example:has(> .docs-stage--beside) {
