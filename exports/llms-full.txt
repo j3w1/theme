@@ -5586,7 +5586,6 @@ Import from `@j3w1/ui`.
 - `--v5-motion-quick`
 - `--v5-size-check-slot`
 - `--v5-size-control-height`
-- `--v5-size-gutter`
 - `--v5-size-hair`
 - `--v5-size-option-height`
 - `--v5-size-option-inset`
@@ -6333,7 +6332,6 @@ Import from `@j3w1/ui`.
 - `--v5-motion-motion-ease`
 - `--v5-motion-motion-fast`
 - `--v5-size-check-slot`
-- `--v5-size-gutter`
 - `--v5-size-hair`
 - `--v5-size-option-height`
 - `--v5-size-option-inset`
@@ -13826,7 +13824,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-line`
 - `--color-v5-raised`
 - `--color-v5-subtle`
-- `--v5-size-gutter`
 - `--v5-size-hair`
 - `--v5-size-space-10`
 - `--v5-size-space-6`
@@ -14286,7 +14283,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-subtle`
 - `--color-v5-text`
 - `--font-weight-bold`
-- `--v5-size-gutter`
 - `--v5-size-hair`
 - `--v5-size-space-10`
 - `--v5-size-space-12`
@@ -14846,7 +14842,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-text`
 - `--font-weight-bold`
 - `--v5-size-gap`
-- `--v5-size-gutter`
 - `--v5-size-hair`
 - `--v5-size-space-10`
 - `--v5-size-space-12`
@@ -16799,7 +16794,6 @@ Import from `@j3w1/ui/docs`.
 - `--color-v5-rose`
 - `--v5-motion-motion-ease`
 - `--v5-motion-motion-fast`
-- `--v5-size-gutter`
 - `--v5-size-hair`
 - `--v5-size-space-10`
 - `--v5-size-space-12`
