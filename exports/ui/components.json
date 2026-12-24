@@ -18567,7 +18567,7 @@
           "required": false,
           "type": "boolean",
           "default": false,
-          "description": "Show selection controls."
+          "description": "Show selection controls. With a mouse, an unchecked box shows while the pointer or the focus is in its row; touch shows all."
         },
         "selected": {
           "required": false,

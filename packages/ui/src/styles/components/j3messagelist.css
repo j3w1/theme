@@ -69,9 +69,19 @@
     align-items: flex-end;
     gap: var(--v5-size-space-8);
   }
+  .j3-message-list .j3-message-list-slot--can-select > .j3-checkbox {
+    flex: 0 0 24px;
+  }
   .j3-message-list .j3-message-list-slot--can-select > .j3-message-bubble {
     flex: 1;
     min-width: 0;
+  }
+  /* With a mouse, an unchecked message's box shows while the pointer or the focus is in its row; a checked one stays.
+     Touch shows all. Opacity keeps its place, its Tab stop and its name for screen readers (A510). */
+  @media (hover: hover) {
+    .j3-message-list .j3-message-list-slot--can-select:not(:hover, :focus-within) > .j3-checkbox:not(:has([aria-checked="true"])) {
+      opacity: 0;
+    }
   }
   .j3-message-list .j3-message-bubble {
     display: grid;

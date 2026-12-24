@@ -88,6 +88,7 @@ function toggle(name: string): void {
 }
 
 .tile strong {
+  font-size: 0.75rem;
   line-height: 1.2rem;
 }
 
@@ -115,7 +116,7 @@ function toggle(name: string): void {
 .summary {
   padding: var(--v5-size-space-4) var(--v5-size-space-12);
   border-top: 1px solid var(--color-v5-line);
-  font-size: var(--v5-type-font-ui);
+  font-size: 0.75rem;
   line-height: 1.2rem;
 }
 </style>

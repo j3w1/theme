@@ -23,9 +23,10 @@ const source = [
 }
 
 .snippet > p {
+  max-width: none;
   margin: 0;
   color: var(--color-v5-muted);
-  font-size: 0.75rem;
+  font-size: var(--v5-type-font-panel);
   line-height: 1.25rem;
 }
 </style>

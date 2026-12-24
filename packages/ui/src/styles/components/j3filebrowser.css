@@ -146,7 +146,7 @@
     display: flex;
     align-items: center;
     height: 30px;
-    padding-inline-end: var(--v5-size-space-4);
+    padding-inline-end: var(--v5-size-space-6);
     min-width: 0;
     border: var(--v5-size-hair) solid transparent;
     border-bottom: 0;
@@ -583,16 +583,19 @@
 
   .j3-ex-triangle {
     display: inline-block;
-    width: 0;
-    height: 0;
-    border-left: 4px solid transparent;
-    border-right: 4px solid transparent;
-    border-top: 5px solid currentColor;
-    transition: transform var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
+    flex: none;
+    width: 8px;
+    height: 10px;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+    background-color: var(--color-v5-muted);
+    transition:
+      transform var(--v5-motion-motion-fast) var(--v5-motion-motion-ease),
+      background-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
   }
 
-  .j3-ex-group[aria-expanded="false"] > .j3-ex-triangle {
-    transform: rotate(-90deg);
+  .j3-ex-group[aria-expanded="true"] > .j3-ex-triangle {
+    transform: rotate(90deg);
+    background-color: var(--color-v5-active);
   }
 
   .j3-ex-row {
@@ -764,6 +767,15 @@
     .j3-ex-place[aria-current="page"]:focus-visible {
       outline-color: HighlightText;
       outline-offset: -2px;
+    }
+
+    .j3-ex-triangle {
+      forced-color-adjust: none;
+      background-color: CanvasText;
+    }
+
+    .j3-ex-group[aria-expanded="true"] > .j3-ex-triangle {
+      background-color: Highlight;
     }
 
     .j3-files-places > button:focus-visible,

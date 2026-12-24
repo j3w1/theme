@@ -6,7 +6,7 @@ const events = Array.from({ length: 10000 }, (_, i) => `#${String(i + 1).padStar
 
 <template>
   <J3Stack>
-    <small style="line-height: calc(16 / 11)">10,000 rows · 26 px per row</small>
+    <small style="font-size: var(--v5-type-font-caption); line-height: calc(1.230769rem * 0.8125)">10,000 rows · 26 px per row</small>
     <J3VirtualList :items="events" label="Token events" :height="182" :item-height="26">
       <template #item="{ item }">
         <div style="display: flex; justify-content: space-between; gap: 8px; width: 100%; min-width: 0">
