@@ -89,6 +89,7 @@ import J3Panel from "./components/J3Panel.vue";
 import J3Card from "./components/J3Card.vue";
 import J3Dialog from "./components/J3Dialog.vue";
 import J3Drawer from "./components/J3Drawer.vue";
+import J3ConfirmDialog from "./components/J3ConfirmDialog.vue";
 import J3Pagination from "./components/J3Pagination.vue";
 import J3Toolbar from "./components/J3Toolbar.vue";
 import J3HoverCard from "./components/J3HoverCard.vue";
@@ -280,6 +281,8 @@ export { J3Dialog };
 export type { J3DialogEvents, J3DialogMethods, J3DialogProps, J3DialogSlots, J3DialogWidth } from "./components/J3Dialog.vue";
 export { J3Drawer };
 export type { J3DrawerEvents, J3DrawerMethods, J3DrawerProps, J3DrawerSide, J3DrawerSlots } from "./components/J3Drawer.vue";
+export { J3ConfirmDialog };
+export type { J3ConfirmDialogEvents, J3ConfirmDialogMethods, J3ConfirmDialogProps, J3ConfirmDialogSlots } from "./components/J3ConfirmDialog.vue";
 export { J3Pagination };
 export type { J3PaginationEvents, J3PaginationProps, J3PaginationSlots } from "./components/J3Pagination.vue";
 export { J3Toolbar };
@@ -772,6 +775,7 @@ export const components: {
   readonly J3Card: typeof J3Card;
   readonly J3Dialog: typeof J3Dialog;
   readonly J3Drawer: typeof J3Drawer;
+  readonly J3ConfirmDialog: typeof J3ConfirmDialog;
   readonly J3Pagination: typeof J3Pagination;
   readonly J3Toolbar: typeof J3Toolbar;
   readonly J3HoverCard: typeof J3HoverCard;
@@ -915,6 +919,7 @@ export const components: {
   J3Card,
   J3Dialog,
   J3Drawer,
+  J3ConfirmDialog,
   J3Pagination,
   J3Toolbar,
   J3HoverCard,
@@ -1083,6 +1088,7 @@ declare module "vue" {
     J3Card: typeof J3Card;
     J3Dialog: typeof J3Dialog;
     J3Drawer: typeof J3Drawer;
+    J3ConfirmDialog: typeof J3ConfirmDialog;
     J3Pagination: typeof J3Pagination;
     J3Toolbar: typeof J3Toolbar;
     J3HoverCard: typeof J3HoverCard;
