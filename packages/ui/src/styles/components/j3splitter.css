@@ -20,6 +20,8 @@
   /* A long name breaks inside its pane and never runs into the padding (A294). "anywhere" also lets a grid in the
      pane, such as J3Stack, become narrower than the name; "break-word" does not. */
   .j3-splitter > .j3-splitter-pane { min-width: 0; padding: 8px 12px; overflow-wrap: anywhere; }
+  /* A table in the pane keeps its own wrapping (A294); J3Code already sets its own on each block. */
+  .j3-splitter-pane :where(.j3-table) { overflow-wrap: normal; }
   .j3-splitter > .j3-splitter-handle {
     display: grid;
     justify-items: center;
