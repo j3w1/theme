@@ -143,6 +143,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-rose`
 - `--color-v5-text`
 - `--color-v5-track`
+- `--hair`
 - `--v5-size-bubble`
 - `--v5-size-chip-height`
 - `--v5-size-control-height`
