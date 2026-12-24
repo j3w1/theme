@@ -569,7 +569,7 @@ test("An app's aria-disabled gives J3Button the disabled look and no activation,
     await focusBefore(page, button);
     await page.keyboard.press("Tab");
     await expect(button).toBeFocused();
-    await expect(button).toHaveCSS("outline", "rgb(229, 57, 53) solid 1px");
+    await expect(button).toHaveCSS("outline", "1px solid rgb(229, 57, 53)");
     await expect(button).toHaveCSS("opacity", "1");
     await expect(button.locator(".j3-button-label")).toHaveCSS("opacity", "0.38");
     await page.keyboard.press("Enter");
