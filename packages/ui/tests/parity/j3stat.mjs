@@ -44,7 +44,7 @@ export default {
     amount: {
       inventory: "Examples: a framed amount with a falling detail (A416)",
       drive: "rest",
-      parts: { amount: ".j3-money" },
+      parts: { amount: ".j3-money", label: ":scope > small:first-child", detail: ":scope > small:last-child" },
       v138: "#examples .stat-strip > .j3-stat:nth-child(3)",
       kit,
       props: { label: "Net change", value: -42, currency: "USD", detail: "▼ 3.2%", grid: { min: 155, gap: 8, tiles: 3 } },

@@ -133,7 +133,7 @@ onBeforeUnmount(() => {
 });
 
 const isDeleted = computed(() => props.state === "deleted");
-const ExternalArrow = () => externalLinkArrow("j3-message-bubble-link-arrow");
+const ExternalArrow = () => externalLinkArrow("j3-message-bubble-link-out");
 const isGrouped = computed(() => props.position === "middle" || props.position === "last");
 const pics = computed<readonly string[]>(() => {
   if (props.images?.length) return props.images;
@@ -301,7 +301,7 @@ const accessibleLabel = computed(() =>
               <img v-if="link.image" :src="link.image" alt="" />
               <span>
                 <strong>
-                  {{ link.title }}<span v-if="safeLink.external" class="j3-message-bubble-link-out" aria-hidden="true"><ExternalArrow /></span>
+                  {{ link.title }}<ExternalArrow v-if="safeLink.external" />
                 </strong>
                 <small v-if="link.description">{{ link.description }}</small>
                 <small v-if="linkHost" class="j3-message-bubble-link-host">{{ linkHost }}</small>

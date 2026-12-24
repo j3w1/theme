@@ -11,6 +11,7 @@ const PLATE = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w
 
 const A411 = "Analyst A411 (permanent)";
 const A411_LINE = "A411: the live example around v1.38's sample passes on an 18 px line; its #states samples, like the kit, have 20.8. All boxes are equal.";
+const A435 = "Analyst A411.1, A435 (permanent)";
 const A411_THREAD = "A411: v1.38's conversation passes an 18 px line to the message box; its #states samples, like the kit, have 20.8. All boxes are equal.";
 
 export default {
@@ -117,12 +118,24 @@ export default {
     },
   },
   allow: [
-    { id: "a411-sender-note-root-line-height-s0-8", ruling: A411, cause: A411_THREAD, removalTrigger: "permanent", state: "sender-note", scale: 0.8, part: "root", property: "line-height", v138: "14.4px", kit: "16.64px" },
-    { id: "a411-sender-note-root-line-height-s1", ruling: A411, cause: A411_THREAD, removalTrigger: "permanent", state: "sender-note", scale: 1, part: "root", property: "line-height", v138: "18px", kit: "20.8px" },
-    { id: "a411-sender-note-root-line-height-s2", ruling: A411, cause: A411_THREAD, removalTrigger: "permanent", state: "sender-note", scale: 2, part: "root", property: "line-height", v138: "36px", kit: "41.6px" },
-    { id: "a411-link-preview-root-line-height-s0-8", ruling: A411, cause: A411_THREAD, removalTrigger: "permanent", state: "link-preview", scale: 0.8, part: "root", property: "line-height", v138: "14.4px", kit: "16.64px" },
-    { id: "a411-link-preview-root-line-height-s1", ruling: A411, cause: A411_THREAD, removalTrigger: "permanent", state: "link-preview", scale: 1, part: "root", property: "line-height", v138: "18px", kit: "20.8px" },
-    { id: "a411-link-preview-root-line-height-s2", ruling: A411, cause: A411_THREAD, removalTrigger: "permanent", state: "link-preview", scale: 2, part: "root", property: "line-height", v138: "36px", kit: "41.6px" },
+    ...[1440, 1280, 1024].map((width) => ({
+      id: `a435-sender-note-w${width}-dpr1-5-s2-shift`,
+      ruling: "Analyst A36(a), A54.1, A435 (permanent)",
+      cause: "At DPR 1.5 and text scale 2 v1.38's conversation stands on half a device pixel, so the whole message is drawn one device pixel lower; every box is equal and no pixel differs after that shift.",
+      removalTrigger: "permanent",
+      state: "sender-note",
+      width,
+      dpr: 1.5,
+      scale: 2,
+      touch: false,
+      shift: { dx: 0, dy: 1 },
+    })),
+    { id: "a411-sender-note-root-line-height-s0-8", ruling: A435, cause: A411_THREAD, removalTrigger: "permanent", state: "sender-note", scale: 0.8, part: "root", property: "line-height", v138: "14.4px", kit: "16.64px" },
+    { id: "a411-sender-note-root-line-height-s1", ruling: A435, cause: A411_THREAD, removalTrigger: "permanent", state: "sender-note", scale: 1, part: "root", property: "line-height", v138: "18px", kit: "20.8px" },
+    { id: "a411-sender-note-root-line-height-s2", ruling: A435, cause: A411_THREAD, removalTrigger: "permanent", state: "sender-note", scale: 2, part: "root", property: "line-height", v138: "36px", kit: "41.6px" },
+    { id: "a411-link-preview-root-line-height-s0-8", ruling: A435, cause: A411_THREAD, removalTrigger: "permanent", state: "link-preview", scale: 0.8, part: "root", property: "line-height", v138: "14.4px", kit: "16.64px" },
+    { id: "a411-link-preview-root-line-height-s1", ruling: A435, cause: A411_THREAD, removalTrigger: "permanent", state: "link-preview", scale: 1, part: "root", property: "line-height", v138: "18px", kit: "20.8px" },
+    { id: "a411-link-preview-root-line-height-s2", ruling: A435, cause: A411_THREAD, removalTrigger: "permanent", state: "link-preview", scale: 2, part: "root", property: "line-height", v138: "36px", kit: "41.6px" },
     { id: "a411-reactions-root-line-height-s0-8", ruling: A411, cause: A411_LINE, removalTrigger: "permanent", state: "reactions", scale: 0.8, part: "root", property: "line-height", v138: "14.4px", kit: "16.64px" },
     { id: "a411-reactions-reactions-line-height-s0-8", ruling: A411, cause: A411_LINE, removalTrigger: "permanent", state: "reactions", scale: 0.8, part: "reactions", property: "line-height", v138: "14.4px", kit: "16.64px" },
     { id: "a411-reactions-root-line-height-s1", ruling: A411, cause: A411_LINE, removalTrigger: "permanent", state: "reactions", scale: 1, part: "root", property: "line-height", v138: "18px", kit: "20.8px" },
