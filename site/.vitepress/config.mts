@@ -67,5 +67,7 @@ export default defineConfigWithTheme<SiteThemeConfig>({
   },
   vite: {
     publicDir: path.join(siteDir, "public"),
+    // Lightning CSS rounds the v5 text sizes (0.7187496875rem becomes 0.71875rem), which moves glyphs by a pixel.
+    build: { cssMinify: "esbuild" },
   },
 });

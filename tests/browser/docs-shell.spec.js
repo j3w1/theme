@@ -542,6 +542,40 @@ test(
 );
 
 test(
+  "the header, sidebar and page actions sit where v1.38 puts them",
+  scope(["default"], "Measured boxes at 1440 px and the header's phone order (ruling A285)."),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${origin}introduction/`, { waitUntil: "networkidle" });
+    const box = async (selector) => {
+      const { x, y, width, height } = await page.locator(selector).first().boundingBox();
+      return [x, y, width, height].map(Math.round);
+    };
+    expect(await box(".docs-brand")).toEqual([12, 11, 116, 18]);
+    expect((await box(".docs-search button")).filter((_, i) => i !== 1)).toEqual([144, 200, 24]);
+    expect(await box(".docs-tabs")).toEqual([364, 0, 435, 39]);
+    const [x, , width, height] = await box(".docs-settings-toggle");
+    expect([x + width, width, height]).toEqual([1428, 24, 24]);
+    await expect(page.locator(".docs-bar")).toHaveCSS("border-width", "0px 0px 1px");
+    await expect(page.locator(".docs-bar :is(.j3-app-bar-version, .j3-app-bar-stamp-fallback)")).toHaveCount(0);
+    expect((await box(".docs-side-nav"))[2]).toBe(227);
+    // v1.38's text is 11.499995 px: a build that rounds it to 11.5 moves this label to 757.5 and its glyphs by a pixel.
+    const editText = await page.getByText("Edit on GitHub", { exact: true }).boundingBox();
+    expect(editText.x).toBeLessThan(757.5);
+    await expect(page.locator(".docs-rail-link").first()).toHaveCSS("padding-left", "8px");
+    await expect(page.locator(".docs-rail-link").first()).toHaveCSS("column-gap", "3px");
+
+    await page.setViewportSize({ width: 412, height: 900 });
+    const left = async (selector) => (await box(selector))[0];
+    const order = [".docs-nav-toggle", ".docs-brand", ".docs-settings-toggle", ".docs-github-link", ".docs-search button"];
+    const starts = await Promise.all(order.map(left));
+    expect(starts).toEqual([...starts].sort((a, b) => a - b));
+    const search = await box(".docs-search button");
+    expect(search[0] + search[2]).toBeLessThanOrEqual(404);
+  },
+);
+
+test(
   "turning Motion off in Settings reaches the whole page",
   scope(["default"], "Settings popover switch and the provider's motion mark."),
   async ({ page }) => {

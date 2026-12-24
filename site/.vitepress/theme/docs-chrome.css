@@ -3,12 +3,15 @@
    @j3w1/ui component class, never uses literal colour values, and never
    overrides :root font-size. */
 
+html {
+  background: var(--color-v5-canvas);
+}
+
 html,
 body {
   margin: 0;
   padding: 0;
   height: 100%;
-  background: var(--color-v5-canvas);
   color: var(--color-v5-text);
   font-family: var(--v5-type-mono);
 }
@@ -28,6 +31,8 @@ body {
 /* Top bar: one 40 px row with a line below it only. */
 .docs-bar {
   --j3-app-bar-border-width: 0 0 var(--v5-size-hair);
+  --j3-app-bar-padding-x: var(--v5-size-space-12);
+  --j3-docs-search-key-padding-x: var(--v5-size-space-4);
   --j3-docs-search-height: var(--v5-size-control-height);
   min-height: 40px;
 }
@@ -35,7 +40,7 @@ body {
 .docs-brand {
   display: inline-flex;
   align-items: center;
-  gap: var(--v5-size-space-8);
+  gap: var(--v5-size-space-4);
   font-size: var(--v5-type-font-reading);
   font-weight: 700;
   color: var(--color-v5-heading);
@@ -59,11 +64,15 @@ body {
 .docs-search {
   width: 200px;
   max-width: 28vw;
+  margin-inline-start: var(--v5-size-space-8);
 }
 
+/* The tabs fill the bar's 39 px above its line, and the current tab's mark covers the line. */
 .docs-tabs {
   display: flex;
-  align-self: stretch;
+  height: 39px;
+  margin-block: -3px;
+  margin-inline-start: var(--v5-size-space-12);
   min-width: 0;
 }
 
@@ -89,7 +98,7 @@ body {
 .docs-tabs > a[aria-current="page"]::after {
   position: absolute;
   right: var(--v5-size-space-10);
-  bottom: 0;
+  bottom: -1px;
   left: var(--v5-size-space-10);
   height: 2px;
   background: var(--color-v5-active);
@@ -126,6 +135,12 @@ body {
   outline-offset: var(--v5-size-space-2);
 }
 
+.docs-settings-toggle {
+  --j3-button-tertiary-icon-only-color: var(--color-v5-rose);
+  width: var(--v5-size-control-height);
+  height: var(--v5-size-control-height);
+}
+
 .docs-settings-body {
   display: grid;
   gap: var(--v5-size-space-8);
@@ -141,8 +156,9 @@ body {
 .docs-side-foot {
   display: flex;
   align-items: center;
-  gap: var(--v5-size-space-6);
+  gap: var(--v5-size-space-8);
   height: 28px;
+  line-height: 18px;
   padding: 0 var(--v5-size-space-12);
   border-top: 1px solid var(--color-v5-line);
   font-size: var(--v5-type-font-caption);
@@ -178,6 +194,19 @@ body {
 
 .docs-outline {
   border-left: 1px solid var(--color-v5-line);
+}
+
+.docs-rail-link {
+  gap: var(--v5-size-link-icon-gap);
+  padding-inline-start: var(--v5-size-space-8);
+  line-height: 18px;
+}
+
+/* The rows end beside the scrollbar, where one is drawn, not under it. */
+@media (pointer: fine) and (forced-colors: none) {
+  .docs-side-nav {
+    margin-inline-end: var(--v5-size-gutter);
+  }
 }
 
 /* The scrollbar gutter fills the rest of the 32 px (16 px on phones) on the right. */
@@ -332,7 +361,7 @@ body {
 }
 
 @media (max-width: 600px) and (not (pointer: coarse)) {
-  .docs-example > div:first-child:not(.j3-example-frame-bar, .j3-example-frame-code) {
+  div.docs-example-live {
     padding: var(--v5-size-space-8);
   }
 }
@@ -371,14 +400,22 @@ body {
   display: flex;
   flex-wrap: wrap;
   gap: var(--v5-size-space-8) var(--v5-size-space-16);
+  line-height: 24px;
+}
+
+.docs-related-list > a {
+  font-size: 0.97em;
+}
+
+.docs-related-list > a,
+.docs-related-guides > a {
+  padding-block: 0;
 }
 
 .docs-related-guides {
   display: flex;
   flex-wrap: wrap;
   gap: var(--v5-size-space-12);
-  font-size: var(--v5-type-font-ui);
-  margin-top: var(--v5-size-space-8);
 }
 
 /* Lists of links with icons, such as the gallery pages on the components index. */
@@ -413,6 +450,16 @@ body {
   margin-top: calc(-1 * var(--v5-size-space-16));
 }
 
+/* v1.38's gallery headings carry their own line, 4 px below the text. */
+.docs-gallery-body > .docs-section > h2 {
+  padding-bottom: var(--v5-size-space-4);
+  border-bottom: 1px solid var(--color-v5-line);
+}
+
+.docs-gallery-body > .docs-section > h2::after {
+  content: none;
+}
+
 .docs-gallery-nav {
   display: flex;
   flex-wrap: wrap;
@@ -430,6 +477,12 @@ body {
   background: var(--color-v5-canvas);
   font-size: var(--v5-type-font-panel);
   line-height: 18px;
+}
+
+/* Room above the J3Tooltip sample, so that its tooltip does not cover the heading. */
+.docs-gallery-live.docs-tip-room:not(.docs-gallery-live--scene),
+.docs-example-live.docs-tip-room {
+  padding-top: 48px;
 }
 
 /* A single control keeps its own width; panels, lists and tables fill the frame. */
@@ -454,6 +507,7 @@ body {
   border-top: 0;
   background: var(--color-v5-surface);
   font-size: var(--v5-type-font-caption);
+  line-height: 18px;
 }
 
 .docs-gallery-api > small {
@@ -463,6 +517,7 @@ body {
 }
 
 .docs-gallery-api > a {
+  padding-block: 0;
   text-decoration: none;
 }
 
@@ -576,7 +631,7 @@ body {
 
   /* Only the search glyph fits beside the tabs; its button keeps its name and shortcut. */
   .docs-search {
-    width: 32px;
+    width: 30px;
   }
 }
 
@@ -592,6 +647,21 @@ body {
 
   .docs-nav-toggle {
     display: inline-flex;
+  }
+
+  /* v1.38's phone order: menu, name, version, settings, GitHub, search. */
+  .docs-bar {
+    --j3-app-bar-padding-x: var(--v5-size-space-8);
+  }
+
+  .docs-search {
+    order: 1;
+    width: 32px;
+    margin-inline-start: 0;
+  }
+
+  .docs-github-link {
+    order: 1;
   }
 
   .docs-main-wrap {

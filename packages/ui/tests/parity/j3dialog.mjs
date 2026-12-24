@@ -421,5 +421,12 @@ export default {
         "w412-touch-dpr1.5-s2": { v138Size: "462x339", kitSize: "462x339", changed: 607, v138Sha256: "726521f560c827f8d05cf05ad83edb7a207a4ae4aea50264954f230aa59b9cd9", kitSha256: "a17085e3e21e9feaa38d87b0774264d3d1d1845eb0f940b8c79d58f00edb99a5" },
       },
     },
+    // A271: exactly these two values, mouse only; the coarse-pointer footer keeps v1.38's padding.
+    ...["padding-top", "padding-bottom"].map((property) => ({
+      id: `a262-footer-${property}`,
+      ruling: "A262; A271: the dialog footer keeps 8 px above and below its buttons; its height stays checked",
+      cause: "A262: v1.38's stacked footer buttons touch the edges; the kit keeps 8 px above and below. With one line of buttons nothing moves: 8 + 24 + 8 = 40.",
+      removalTrigger: "permanent", state: "*", touch: false, part: "footer", property, v138: "0px", kit: "8px",
+    })),
   ],
 };

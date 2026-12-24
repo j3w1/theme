@@ -127,6 +127,29 @@ describe("A112 region-mask attribution tool", () => {
     expect(res.removalTrigger).toBe(451);
   });
 
+  it("gives J3ConfirmDialog's busy state, and no other of its states, the A32.5 arc region from the measured busyArc part (A263)", async () => {
+    const mod = await import(pathToFileURL(scriptPath).href);
+    const attribute = (state: string, point: [number, number], shift = 0) => {
+      const values = makeSubmittingValues(1, { component: "j3confirmdialog", state });
+      const arc = values.v138.rects.busyArc;
+      values.v138.rects.busyArc = { ...arc, x: arc.x + shift };
+      return mod.attributeCapture({ values, diffPng: makeDiffPng(462, 218, [point]) });
+    };
+    // The measured arc covers x 360..378 and y 171..189 in device pixels.
+    for (const inside of [[360, 171], [378, 189]] as Array<[number, number]>) {
+      expect(attribute("busy", inside), `${inside}`).toMatchObject({ ok: true, counts: { "a32-5-spinner-arc": 1 } });
+    }
+    for (const outside of [[359, 180], [379, 180], [370, 170], [370, 190]] as Array<[number, number]>) {
+      expect(attribute("busy", outside), `${outside}`).toMatchObject({ ok: false, unassignedCount: 1 });
+    }
+    // The region moves with the part: 4 CSS px to the right is 6 device px.
+    expect(attribute("busy", [360, 180], 4)).toMatchObject({ ok: false, unassignedCount: 1 });
+    expect(attribute("busy", [384, 180], 4)).toMatchObject({ ok: true });
+    for (const state of ["standard", "danger"]) {
+      expect(attribute(state, [370, 180]), state).toMatchObject({ ok: false, unassignedCount: 1 });
+    }
+  });
+
   it("fails with zero tolerance when even one changed pixel is unassigned (no other/residual bucket)", async () => {
     const mod = await import(pathToFileURL(scriptPath).href);
     const pts: Array<[number, number]> = [
