@@ -1896,10 +1896,6 @@ Import from `@j3w1/ui`.
 - [J3Link](https://j3w1.github.io/theme/components/j3link/)
 - [Forms](https://j3w1.github.io/theme/forms/)
 
-## Change note
-
-J3Button is 24 px tall. Labels use 12 px text.
-
 # @j3w1/ui 5.0.0-alpha.0 — J3IconButton
 
 Theme 5.0.0-alpha.0 · Actions > Buttons
@@ -2768,10 +2764,6 @@ Import from `@j3w1/ui`.
 - [J3Switch](https://j3w1.github.io/theme/components/j3switch/)
 - [Forms](https://j3w1.github.io/theme/forms/)
 
-## Change note
-
-Use one labelled input. Pass external validation through error.
-
 # @j3w1/ui 5.0.0-alpha.0 — J3Textarea
 
 Theme 5.0.0-alpha.0 · Forms > Text entry
@@ -3037,10 +3029,6 @@ Import from `@j3w1/ui`.
 - [J3RadioGroup](https://j3w1.github.io/theme/components/j3radiogroup/)
 - [J3Switch](https://j3w1.github.io/theme/components/j3switch/)
 - [Forms](https://j3w1.github.io/theme/forms/)
-
-## Change note
-
-Side buttons replace stacked browser arrows. The input takes its width from the bounds. Hold a button for 400 ms to repeat every 80 ms.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3SearchField
 
@@ -4098,10 +4086,6 @@ Import from `@j3w1/ui`.
 - [J3Checkbox](https://j3w1.github.io/theme/components/j3checkbox/)
 - [J3RadioGroup](https://j3w1.github.io/theme/components/j3radiogroup/)
 
-## Change note
-
-Added listbox type-ahead so keyboard users can move to an option by typing its prefix without selecting it. In searchable lists, printable keys edit the filter.
-
 # @j3w1/ui 5.0.0-alpha.0 — J3Multiselect
 
 Theme 5.0.0-alpha.0 · Forms > Choices
@@ -4228,10 +4212,6 @@ Import from `@j3w1/ui`.
 - [J3InlineEdit](https://j3w1.github.io/theme/components/j3inlineedit/)
 - [J3Checkbox](https://j3w1.github.io/theme/components/j3checkbox/)
 - [J3RadioGroup](https://j3w1.github.io/theme/components/j3radiogroup/)
-
-## Change note
-
-Added listbox type-ahead. Type a prefix to move focus without choosing. With search, printable keys edit the filter. Space on a row toggles it.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3DatePicker
 
@@ -11695,7 +11675,7 @@ const visible = ref(false);
 
 ## Usage
 
-Explain the consequence clearly in the body, place the safe action first in the footer and the consequential action last, and return focus to the opener on close.
+Explain the consequence clearly in the body, place the safe action first in the footer and the consequential action last, and return focus to the opener on close. A long body scrolls by itself once the dialog reaches 85% of the window height.
 
 ### Do and don't
 
@@ -11796,10 +11776,6 @@ Import from `@j3w1/ui`.
 - [J3Popover](https://j3w1.github.io/theme/components/j3popover/)
 - [J3HoverCard](https://j3w1.github.io/theme/components/j3hovercard/)
 - [Scrollbars](https://j3w1.github.io/theme/scrollbar/)
-
-## Change note
-
-A single width prop replaces the conflicting size and width examples. The body scrolls independently above 85% of viewport height.
 
 # @j3w1/ui 5.0.0-alpha.0 — J3ConfirmDialog
 

@@ -146,7 +146,3 @@ Import from `@j3w1/ui`.
 - [J3RadioGroup](https://j3w1.github.io/theme/components/j3radiogroup/)
 - [J3Switch](https://j3w1.github.io/theme/components/j3switch/)
 - [Forms](https://j3w1.github.io/theme/forms/)
-
-## Change note
-
-Use one labelled input. Pass external validation through error.

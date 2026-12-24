@@ -165,7 +165,3 @@ Import from `@j3w1/ui`.
 - [J3CopyButton](https://j3w1.github.io/theme/components/j3copybutton/)
 - [J3Link](https://j3w1.github.io/theme/components/j3link/)
 - [Forms](https://j3w1.github.io/theme/forms/)
-
-## Change note
-
-J3Button is 24 px tall. Labels use 12 px text.

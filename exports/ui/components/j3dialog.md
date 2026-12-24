@@ -30,7 +30,7 @@ const visible = ref(false);
 
 ## Usage
 
-Explain the consequence clearly in the body, place the safe action first in the footer and the consequential action last, and return focus to the opener on close.
+Explain the consequence clearly in the body, place the safe action first in the footer and the consequential action last, and return focus to the opener on close. A long body scrolls by itself once the dialog reaches 85% of the window height.
 
 ### Do and don't
 
@@ -131,7 +131,3 @@ Import from `@j3w1/ui`.
 - [J3Popover](https://j3w1.github.io/theme/components/j3popover/)
 - [J3HoverCard](https://j3w1.github.io/theme/components/j3hovercard/)
 - [Scrollbars](https://j3w1.github.io/theme/scrollbar/)
-
-## Change note
-
-A single width prop replaces the conflicting size and width examples. The body scrolls independently above 85% of viewport height.
