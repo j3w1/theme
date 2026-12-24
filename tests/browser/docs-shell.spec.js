@@ -1029,6 +1029,55 @@ test(
 );
 
 test(
+  "two pages' own drawings keep v1.38's colour and room",
+  scope(["default"], "The step names on Spacing and density and the sent bubble on App themes at 1440 and 1024 px. Values measured on v1.38."),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${origin}spacing-and-density/`, { waitUntil: "networkidle" });
+    await expect(page.locator(".docs-steps code").first()).toHaveCSS("color", "rgb(216, 187, 190)");
+
+    for (const width of [1440, 1024]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`${origin}app-themes/`, { waitUntil: "networkidle" });
+      const sent = page.locator(".docs-theme-card-picture.is-chat > .is-own").first();
+      // The text ends inside the bubble's 6 px of padding, and the bubble inside its picture.
+      const room = await sent.evaluate((el) => {
+        const text = document.createRange();
+        text.selectNodeContents(el);
+        const box = el.getBoundingClientRect();
+        return [box.right - 7 - text.getBoundingClientRect().right, el.parentElement.getBoundingClientRect().right - box.right];
+      });
+      expect(Math.min(...room), `${width}: ${room}`).toBeGreaterThan(-0.5);
+    }
+  },
+);
+
+test(
+  "the link to the graph gallery's full-width view lands where its address does, at the graph",
+  scope(["gallery-crown"], "The link followed on a fresh page, against a direct visit, at 1440 and 412 px. v1.38 lands at one place for both."),
+  async ({ browser }) => {
+    for (const width of [1440, 412]) {
+      const tops = [];
+      for (const path of ["gallery-graph/#crown", "gallery-graph/"]) {
+        const context = await browser.newContext({ viewport: { width, height: 900 } });
+        const page = await context.newPage();
+        await page.goto(`${origin}${path}`, { waitUntil: "networkidle" });
+        if (!path.includes("#")) await page.getByRole("link", { name: "Open compact crown layout at full width" }).click();
+        await expect(page.getByRole("heading", { name: "Fixed layout · compact nodes" })).toBeVisible();
+        await page.waitForLoadState("networkidle");
+        const top = () => page.locator("#crown").evaluate((el) => Math.round(el.getBoundingClientRect().top));
+        await expect.poll(top, { message: `${width} ${path}` }).toBeGreaterThanOrEqual(0);
+        tops.push(await top());
+        // 40 px of bar and 12 px of room. Without scrolling the graph starts far lower, so that fails too.
+        expect(tops.at(-1), `${width} ${path}`).toBeLessThan(100);
+        await context.close();
+      }
+      expect(Math.abs(tops[0] - tops[1]), `${width}: ${tops}`).toBeLessThanOrEqual(1);
+    }
+  },
+);
+
+test(
   "the Components overview draws its two long tables before they are reached and moves nothing",
   scope(["default"], "The API table and the token rows are absent until they come near. A link to the interaction rules lands on them, and the layout shift stays within the limit."),
   async ({ page }) => {
