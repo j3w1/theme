@@ -47,8 +47,8 @@ const orders = [
   { id: "R16", label: "Shelf markers", count: 42, state: "ok" },
 ];
 const tab = ref("Queue");
-// As v1.38: a code block, terminal, panel or diff has its own frame, so the sample around it has none.
-const framed = computed(() => ["chat", "note"].includes(sample) || (sample === "workspace" && tab.value === "Queue"));
+// As v1.38: a code block, terminal or panel stands without a frame around the sample; the other samples have one.
+const framed = computed(() => ["chat", "note", "diff"].includes(sample) || (sample === "workspace" && tab.value === "Queue"));
 </script>
 
 <template>
