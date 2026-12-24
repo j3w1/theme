@@ -1,6 +1,6 @@
-# @j3w1/ui 5.0.0-alpha.0 — J3DocumentViewer brief
+# @j3w1/ui 5.0.0 — J3DocumentViewer brief
 
-Theme 5.0.0-alpha.0 · Documents and media > Viewers
+Theme 5.0.0 · Documents and media > Viewers
 
 Import `J3DocumentViewer` from `@j3w1/ui`.
 

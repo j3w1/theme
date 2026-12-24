@@ -1,6 +1,6 @@
-# @j3w1/ui 5.0.0-alpha.0 — J3Card
+# @j3w1/ui 5.0.0 — J3Card
 
-Theme 5.0.0-alpha.0 · Layout > Surface
+Theme 5.0.0 · Layout > Surface
 
 [Documentation](https://j3w1.github.io/theme/components/j3card/)
 

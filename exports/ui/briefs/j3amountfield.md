@@ -1,6 +1,6 @@
-# @j3w1/ui 5.0.0-alpha.0 — J3AmountField brief
+# @j3w1/ui 5.0.0 — J3AmountField brief
 
-Theme 5.0.0-alpha.0 · Finance > Amounts
+Theme 5.0.0 · Finance > Amounts
 
 Import `J3AmountField` from `@j3w1/ui`.
 

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [5.0.0] - 2026-12-25
+
 5.0 is a new kit. `@j3w1/ui` is now a Vue 3.5 component library, the tokens have
 new names, and the docs site is rebuilt. The last tagged release is `v3.0.0`;
 4.0.0 was never tagged. Changes between the 5.0 alpha and 5.0.0 are listed one by

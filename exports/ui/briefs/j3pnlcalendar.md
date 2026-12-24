@@ -1,6 +1,6 @@
-# @j3w1/ui 5.0.0-alpha.0 — J3PnLCalendar brief
+# @j3w1/ui 5.0.0 — J3PnLCalendar brief
 
-Theme 5.0.0-alpha.0 · Finance > Planning
+Theme 5.0.0 · Finance > Planning
 
 Import `J3PnLCalendar` from `@j3w1/ui`.
 

@@ -7,7 +7,7 @@ optional official implementations**. The consumer project's own instructions
 always win over anything in this repository.
 
 <!-- ui-rules:start -->
-## @j3w1/ui 5.0.0-alpha.0 reuse rules
+## @j3w1/ui 5.0.0 reuse rules
 
 Reuse shipped components, layouts, sidebars and tokens as they are. Extend only through props, slots, tokens and scoped styles. Do not restyle a core component. Fonts live in `fonts/`. Run `j3w1-ui check` before finishing consumer work.
 
@@ -22,11 +22,9 @@ For compatible Vue 3.5 web apps, use `@j3w1/ui` at an exact pinned version
 1. At your pinned revision, read `exports/ui/components.json` and the briefs in
    `exports/ui/briefs/`.
 2. Install and wire `@j3w1/ui` at an exact pinned version and commit the lockfile:
-   - **Starting at the `5.0.0` release (Job F):** install the exact pinned
-     package from npm (each GitHub release also carries the same `.tgz` digest
-     and `release.json` provenance metadata; while npm does not have the version
-     yet, install that `.tgz`), then preview and apply Vite or
-     Nuxt wiring (`package.json` exact npm pin, `@j3w1/ui/styles.css` import,
+   - **From npm:** install the exact pinned package (each GitHub release also
+     carries the same `.tgz` and its digest in `release.json`), then preview and
+     apply Vite or Nuxt wiring (`package.json` exact npm pin, `@j3w1/ui/styles.css` import,
      and the `AGENTS.md` reuse-rules marker block):
 
      ```sh
@@ -35,7 +33,8 @@ For compatible Vue 3.5 web apps, use `@j3w1/ui` at an exact pinned version
      pnpm exec j3w1-ui init --apply  # write changes idempotently
      ```
 
-   - **Before `5.0.0` is published:** build and pack `@j3w1/ui` locally
+   - **While npm does not have the version yet:** take the `.tgz` from its GitHub
+     release, or build and pack `@j3w1/ui` locally
      (`pnpm --filter @j3w1/ui build && pnpm run ui:pack`), then either:
      - serve the `.tgz` from a local npm registry (`@j3w1:registry=...`),
        install the exact version, and run `init`:
@@ -46,7 +45,7 @@ For compatible Vue 3.5 web apps, use `@j3w1/ui` at an exact pinned version
        pnpm exec j3w1-ui init --apply  # write changes idempotently
        ```
 
-     - or install the `.tgz` tarball directly (`pnpm add file:.../j3w1-ui-<version>.tgz`)
+     - or install the `.tgz` directly (`pnpm add file:.../j3w1-ui-<version>.tgz`)
        and import `@j3w1/ui/styles.css` once in your app entry (do not run
        `pnpm exec j3w1-ui init --apply` against a `file:` dependency, because
        `init` always pins the exact npm registry version).

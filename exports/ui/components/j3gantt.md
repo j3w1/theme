@@ -1,6 +1,6 @@
-# @j3w1/ui 5.0.0-alpha.0 — J3Gantt
+# @j3w1/ui 5.0.0 — J3Gantt
 
-Theme 5.0.0-alpha.0 · Charts > Schedules
+Theme 5.0.0 · Charts > Schedules
 
 [Documentation](https://j3w1.github.io/theme/components/j3gantt/)
 

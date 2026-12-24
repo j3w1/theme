@@ -1,6 +1,6 @@
 {
   "name": "@j3w1/ui",
-  "version": "5.0.0-alpha.0",
+  "version": "5.0.0",
   "description": "Vue 3.5 + TypeScript UI component library for the j3w1 theme.",
   "type": "module",
   "license": "MIT",

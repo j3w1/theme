@@ -1,6 +1,6 @@
-# @j3w1/ui 5.0.0-alpha.0 — J3VersionSwitch brief
+# @j3w1/ui 5.0.0 — J3VersionSwitch brief
 
-Theme 5.0.0-alpha.0 · Docs kit > Navigation
+Theme 5.0.0 · Docs kit > Navigation
 
 Import `J3VersionSwitch` from `@j3w1/ui/docs`.
 

@@ -105,15 +105,12 @@ workflow repeats the allowances and ledger checks before publication:
   `pnpm run ui:parity:allowances --no-write` passes with zero temporary parity
   allowances referencing an open trigger issue.
 - **Enforced in CI (`release-gate` on every `v*` tag, A173):** the site's
-  stylesheet, script and total size budgets are gates again. They are
-  report-only until the release candidate. Set each limit to the measured size
+  stylesheet, script and total size budgets must be gates. Set each limit to the measured size
   plus 10%, rounded up to the next KiB: the `gzipBytes` limits in
   `SPEED_BUDGETS` (`site/lib/seo.mjs`) from `site-speed.mjs --budgets`, and the
   transfer limits there and in `lighthouserc.json` from `--measure`. Raw sizes
-  have no limit; never set a transfer limit from one (A176). Then change `warn` back to `error`, and empty
-  `reportOnlySizes`. In `tests/site-seo.test.js`, restore the upper bounds on
-  `cssGzipBytes`, `jsGzipBytes` and `totalGzipBytes`
-  (`<= parsed.budgets.gzipBytes.css`, `.js` and `.total`). `node scripts/site-speed.mjs --budgets` prints each size
+  have no limit; never set a transfer limit from one (A176). The tag is refused while `lighthouserc.json` has a `warn` or
+  `reportOnlySizes` is not empty. `node scripts/site-speed.mjs --budgets` prints each size
   and its change from `site/speed-sizes.json`; `--record` updates that file.
 - **Pre-tag operator requirement, repeated in the `release` job:**
   `node scripts/generate.mjs --check --release --only=digests` passes on the

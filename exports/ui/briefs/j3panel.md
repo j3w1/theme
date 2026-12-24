@@ -1,6 +1,6 @@
-# @j3w1/ui 5.0.0-alpha.0 — J3Panel brief
+# @j3w1/ui 5.0.0 — J3Panel brief
 
-Theme 5.0.0-alpha.0 · Layout > Page
+Theme 5.0.0 · Layout > Page
 
 Import `J3Panel` from `@j3w1/ui`.
 

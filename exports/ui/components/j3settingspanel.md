@@ -1,6 +1,6 @@
-# @j3w1/ui 5.0.0-alpha.0 — J3SettingsPanel
+# @j3w1/ui 5.0.0 — J3SettingsPanel
 
-Theme 5.0.0-alpha.0 · Developer tools > Settings
+Theme 5.0.0 · Developer tools > Settings
 
 [Documentation](https://j3w1.github.io/theme/components/j3settingspanel/)
 
