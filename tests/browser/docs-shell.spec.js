@@ -71,6 +71,46 @@ test(
   },
 );
 
+// The marker and the active entry as [top, height] each, measured from the outline.
+const markerAndLink = (page) =>
+  page.locator(".docs-outline").evaluate((outline) => {
+    const box = (part) => outline.querySelector(part)?.getBoundingClientRect() ?? { top: 0, height: 0 };
+    return [".j3-docs-outline-marker", 'a[data-active="true"]'].map(box).map(({ top, height }) => [Math.round(top), Math.round(height)]);
+  });
+const markerFits = (page) =>
+  expect.poll(async () => { const [marker, link] = await markerAndLink(page); return link[1] > 0 && marker.every((value, i) => Math.abs(value - link[i]) <= 1); }).toBe(true);
+
+test(
+  "the outline marker follows a label that wraps to two lines after the page has loaded",
+  scope(["default"], "The first entry's text made longer by the test, at 1440 px. A late web font has the same effect."),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${origin}components/j3button/`, { waitUntil: "networkidle" });
+    await markerFits(page);
+    const [, before] = await markerAndLink(page);
+    await page.locator('.docs-outline a[data-active="true"]').evaluate((el) => { el.textContent = "A label that needs two lines in this narrow list"; });
+    expect((await markerAndLink(page))[1][1]).toBeGreaterThan(before[1]);
+    await markerFits(page);
+  },
+);
+
+test(
+  "the outline marker is there again after View as Markdown and back, and still follows its entry",
+  scope(["default"], "At the top of a page, without scrolling, at 1440 px."),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${origin}components/j3button/`, { waitUntil: "networkidle" });
+    await markerFits(page);
+    await page.getByRole("button", { name: "View as Markdown" }).click();
+    await expect(page.locator(".j3-docs-outline-marker")).toHaveCount(0);
+    await page.getByRole("button", { name: "View page" }).click();
+    await markerFits(page);
+    expect(await articleTop(page)).toBe(0);
+    await page.locator('.docs-outline a[data-active="true"]').evaluate((el) => { el.textContent = "A label that needs two lines in this narrow list"; });
+    await markerFits(page);
+  },
+);
+
 test(
   "a new page opens at its top and Back returns to the same place, also after a section link",
   scope(["default"], "Pager link then browser Back from an address with a #section, at 1440 px."),

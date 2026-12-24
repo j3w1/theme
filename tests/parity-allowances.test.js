@@ -451,7 +451,8 @@ test("the release gate reads the docs frame file: a temporary entry waits on its
 
   const dir = makeFixtureDir({
     "parity/.keep": "",
-    "frame.json": JSON.stringify([{ ...committed[0], removalTrigger: 999 }]),
+    // The j3w1 mark has two forms of ours, which only a permanent entry may name (A424).
+    "frame.json": JSON.stringify([{ ...committed.find(({ id }) => id === "github-mark"), removalTrigger: 999 }]),
     "broken.json": JSON.stringify([{ ...committed[0], cause: "" }]),
   });
   const collect = (name) => collectAllowances({ dir: path.join(dir, "parity"), root: dir, frameFile: path.join(dir, name) });

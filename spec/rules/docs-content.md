@@ -46,8 +46,10 @@ data only.
 
 ## docskit.layout
 
-**Rule:** The docs layout ships as the optional subpath `@j3w1/ui/docs`, a VitePress theme with VitePress as
-an optional peer; the theme's own docs site is its first user. It holds the classic three-column layout (240
+**Rule:** The docs kit ships in optional subpaths. `@j3w1/ui/docs` holds the parts and needs no VitePress.
+`@j3w1/ui/docs/vitepress` is the docs layout as a VitePress theme, with VitePress as an optional peer; the
+theme's own docs site is its first user. An app sets its name, tabs, sidebar, search items, versions, edit
+link and repository in `themeConfig`, and wraps its config in `defineDocsConfig` from `@j3w1/ui/docs/vitepress-config`. The kit holds the classic three-column layout (240
 px sidebar through J3SidebarNav, content up to 760 px, 200 px "On this page"), page actions (Copy page as
 Markdown, View as Markdown, Edit on GitHub), the example frame with Show code, the API table, Do/Don't,
 callouts, prev/next, the version switch, search, and Markdown-twin and llms.txt generation. Below 1200 px "On
@@ -56,9 +58,10 @@ its own page.
 
 **Why:** any app's docs can look like the theme's docs with one import.
 
-**Do / Don't:** Do build app docs on the subpath. Don't copy the docs CSS into an app.
+**Do / Don't:** Do build app docs on `@j3w1/ui/docs/vitepress`. Don't copy the docs CSS into an app.
 
-**Check:** `browser/docs-kit.spec.mjs`, `browser/docs-nav.spec.mjs`.
+**Check:** `browser/docs-kit.spec.mjs`, `browser/docs-nav.spec.mjs`, `ui/docs-vitepress.test.ts`,
+`ui/docs-vitepress-config.test.ts`, and the two-page docs site in the `clean-install-proof` job.
 
 ## docs.pages
 
