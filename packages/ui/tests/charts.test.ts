@@ -565,6 +565,21 @@ describe("J3Chart (C3-05)", () => {
     w.unmount();
   });
 
+  it("A477: starts the plot at 10 px plus 7 px for each tick character at 11 px text, and keeps larger ticks clear of it", () => {
+    for (const [high, chars, left] of [[8, 1, 17], [80, 2, 24], [800, 3, 31], [12.5, 4, 38]] as const) {
+      const ticks = [0, high / 2, high].map((v) => formatScaledTick(v));
+      expect(Math.max(...ticks.map((tick) => tick.length)), ticks.join(" ")).toBe(chars);
+      // The browser gives 11.000002 px for the axis text.
+      for (const font of [11, 16 * 0.687500125]) {
+        expect(plotAxes(480, 184, 0, high, ["P1"], undefined, 1, font).left, `${chars} characters at ${font}px`).toBe(left);
+      }
+      const large = plotAxes(480, 184, 0, high, ["P1"], undefined, 1, 22);
+      const box = axisLabelBox(large.left - 8, 40, ticks[2]!, "end", 22);
+      expect(box.x - box.w / 2, `${chars} characters start inside at 22px`).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.w / 2, `${chars} characters end before the plot at 22px`).toBeLessThan(large.left);
+    }
+  });
+
   it("a2.6: renders a visible stationary circle at rest for a 1-point compact sparkline J3Chart", () => {
     const single = mount(J3Chart, {
       props: { items: [42], type: "sparkline", compact: true, label: "Single point" },
@@ -3908,7 +3923,9 @@ describe("J3Chart (C3-05)", () => {
       expect(txt.length, `full SVG text '${txt}' stays bounded`).toBeLessThan(80);
       const anchor = (textEl.attributes("text-anchor") as "start" | "middle" | "end") || "middle";
       const box = axisLabelBox(Number(textEl.attributes("x")), Number(textEl.attributes("y")), txt, anchor, 11);
-      expect(box.x - box.w / 2, `full text '${txt}' left >= 0`).toBeGreaterThanOrEqual(0);
+      // A tick beside the axis has 7 px for each character (A477); the shared estimate is 7.26 px.
+      const start = textEl.attributes("data-axis") === "y" ? Number(textEl.attributes("x")) - 7 * txt.length : box.x - box.w / 2;
+      expect(start, `full text '${txt}' left >= 0`).toBeGreaterThanOrEqual(0);
       expect(box.x + box.w / 2, `full text '${txt}' right <= 480`).toBeLessThanOrEqual(480);
     }
     const readout = fullHist.find('.j3-plot-body[role="slider"]').attributes("aria-valuetext") ?? "";
