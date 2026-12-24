@@ -229,6 +229,24 @@
       }
     },
     "terminal": {
+      "fg": {
+        "$value": "{color.text.bright}",
+        "$description": "Historical text, kept when D-089 changed the default.",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "heritage"
+          }
+        }
+      },
+      "cursor": {
+        "$value": "{color.text.bright}",
+        "$description": "Historical cursor, kept when D-089 changed the default.",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "heritage"
+          }
+        }
+      },
       "ansi": {
         "0": {
           "$value": "{color.primitive.ansi.0}",

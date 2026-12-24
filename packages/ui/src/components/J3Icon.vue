@@ -4,7 +4,7 @@ import mark from "../icons/j3w1-mark.svg?raw";
 import { useSelectable } from "../config";
 import { useIcon } from "../primitives/interaction";
 import { iconDefaults, type J3IconProps } from "../metadata/icon";
-import { getAppBrandRenderer, isKnownBrandName, warnUnregisteredBrand } from "../icons/brand-registry";
+import { getAppBrandRenderer, getAppGlyphs, isKnownBrandName, warnNothingToDraw, warnUnregisteredBrand } from "../icons/brand-registry";
 import paths from "../icons/paths.json";
 
 export type { J3IconProps } from "../metadata/icon";
@@ -26,18 +26,20 @@ const brandNode = computed(() => {
     ? renderer(props.name, validSize.value || 14, Boolean(props.brand), `j3-icon-${props.name.toLowerCase().replace(/[^a-z0-9-]/g, "_") || "m"}-${uid}-`)
     : null;
 });
+const glyph = computed(() => props.name === "j3w1" || custom.value || path.value || brandNode.value ? null : getAppGlyphs(appContext)?.(props.name) ?? null);
 const fallbackGrid = computed(() => {
-  if (props.name === "j3w1" || custom.value || path.value || brandNode.value) return false;
+  if (props.name === "j3w1" || custom.value || path.value || brandNode.value || glyph.value) return false;
   return isKnownBrandName(props.name);
 });
 watchEffect(() => {
   if (fallbackGrid.value) warnUnregisteredBrand(props.name, appContext);
+  else if (props.name && props.name !== "j3w1" && !custom.value && !path.value && !brandNode.value && !glyph.value) warnNothingToDraw(props.name, appContext);
 });
 </script>
 
 <template>
   <span
-    v-if="name === 'j3w1' || custom || path || brandNode || fallbackGrid"
+    v-if="name === 'j3w1' || custom || path || brandNode || glyph || fallbackGrid"
     :class="['j3-icon', { 'j3-icon-brand': brand, 'j3-icon--mark': name === 'j3w1' }]"
     data-j3-cmp="J3Icon"
     :data-j3-selectable="String(selectable)"
@@ -47,6 +49,7 @@ watchEffect(() => {
     <img v-if="name === 'j3w1'" :src="markUrl" alt="" />
     <component v-else-if="custom" :is="custom" />
     <component v-else-if="brandNode" :is="() => brandNode" />
+    <component v-else-if="glyph" :is="glyph" />
     <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="j3-icon-glyph"
       stroke-linecap="round" stroke-linejoin="round" focusable="false">
       <path :d="path ?? paths.grid" />
