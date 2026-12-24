@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -30,6 +30,12 @@ test("published Vue examples type-check against UI source and reject invalid pro
   assert.ok(examples.length > 0);
   for (const [index, [, source]] of examples.entries()) {
     await writeFile(join(root, `Example${index}.vue`), source);
+  }
+  // Gallery-only samples appear on the docs site but not in the agent files, so they are read from the source.
+  const gallery = (await readdir(join(ui, "examples/gallery"))).filter((file) => file.endsWith(".vue"));
+  assert.ok(gallery.length > 0);
+  for (const file of gallery) {
+    await writeFile(join(root, `Gallery${file}`), await readText(`packages/ui/examples/gallery/${file}`));
   }
   await writeFile(join(root, "SelectKeys.vue"), [
     '<script setup lang="ts">',

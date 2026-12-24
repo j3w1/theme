@@ -10,19 +10,23 @@ Render only the visible slice of a large fixed-height list.
 
 ```vue
 <script setup lang="ts">
-import { ref } from "vue";
-import { J3VirtualList, type J3VirtualListRange } from "@j3w1/ui";
+import { J3Stack, J3Status, J3VirtualList } from "@j3w1/ui";
 
-const orders = Array.from({ length: 10000 }, (_, i) => `Order ${1001 + i}`);
-const shown = ref<J3VirtualListRange>({ start: 0, end: 0 });
+const events = Array.from({ length: 10000 }, (_, i) => `#${String(i + 1).padStart(5, "0")}  event.tokens.verified`);
 </script>
 
 <template>
-  <J3VirtualList :items="orders" label="Orders" :height="240" @range="shown = $event">
-    <template #item="{ item, index }">{{ index + 1 }}. {{ item }}</template>
-    <template #empty>No orders yet</template>
-  </J3VirtualList>
-  <p>Drawing rows {{ shown.start + 1 }} to {{ shown.end }} of {{ orders.length }}</p>
+  <J3Stack>
+    <small>10,000 rows · 26 px per row</small>
+    <J3VirtualList :items="events" label="Token events" :height="182" :item-height="26">
+      <template #item="{ item }">
+        <div style="display: flex; justify-content: space-between; gap: 8px; width: 100%; min-width: 0">
+          <span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ item }}</span>
+          <J3Status state="ok" label="OK" />
+        </div>
+      </template>
+    </J3VirtualList>
+  </J3Stack>
 </template>
 ```
 

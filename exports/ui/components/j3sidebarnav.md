@@ -13,28 +13,23 @@ Navigate a set of destinations with one current item.
 import { ref } from "vue";
 import { J3SidebarNav, type J3SidebarNavGroup, type J3SidebarNavValue } from "@j3w1/ui";
 
-const page = ref<J3SidebarNavValue>("overview");
-const view = ref<J3SidebarNavValue>("Labels");
+const page = ref<J3SidebarNavValue>("Overview");
 const sections: J3SidebarNavGroup[] = [
   {
-    id: "workspace", label: "Workspace", icon: "folder", items: [
+    id: "work", label: "Workspace", icon: "folder", items: [
       { caption: "Reports" },
-      { label: "Overview", value: "overview", href: "#usage" },
-      { label: "Releases", value: "releases", href: "#examples", count: 3 },
-      { label: "Billing", value: "billing", disabled: true },
+      { label: "Overview", value: "Overview" },
+      { label: "Releases", value: "Releases", count: 3 },
+      { label: "Billing", value: "Billing", disabled: true },
     ],
   },
-  { id: "settings", label: "Settings", items: [{ label: "Profile", value: "profile", href: "#api" }] },
+  { id: "account", label: "Settings", open: false, items: ["Profile", "Keys"] },
 ];
 </script>
 
 <template>
-  <div>
-    <!-- Groups: give the nav a height to scroll it; scrollKey keeps its place per history entry. -->
-    <J3SidebarNav v-model="page" label="Workspace" :groups="sections" scroll-key="workspace/sidebar" style="height: 240px" />
-    <!-- A flat list of views. -->
-    <J3SidebarNav v-model="view" label="Project" :items="['Labels', 'Orders', 'Receipts']" />
-  </div>
+  <!-- Give a long nav a height to scroll it, and a scroll-key to keep its place per history entry. -->
+  <J3SidebarNav v-model="page" label="Workspace" :groups="sections" />
 </template>
 ```
 

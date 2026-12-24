@@ -10,14 +10,12 @@ Bound a scrolling region and keep the same scrollbar as the page.
 
 ```vue
 <script setup lang="ts">
-import { J3ScrollArea } from "@j3w1/ui";
-
-const orders = Array.from({ length: 40 }, (_, i) => `Order ${1001 + i}`);
+import { J3ListRow, J3ScrollArea } from "@j3w1/ui";
 </script>
 
 <template>
-  <J3ScrollArea label="Recent orders" style="height: 240px">
-    <p v-for="order in orders" :key="order">{{ order }}</p>
+  <J3ScrollArea label="Order queue" selectable style="height: 156px">
+    <J3ListRow v-for="n in 20" :key="n" :title="`Batch ${n}`" meta="Awaiting review" />
   </J3ScrollArea>
 </template>
 ```

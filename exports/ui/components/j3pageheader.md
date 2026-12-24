@@ -10,18 +10,17 @@ Align a title, count and action without adding a panel.
 
 ```vue
 <script setup lang="ts">
+import { ref } from "vue";
 import { J3Button, J3PageHeader } from "@j3w1/ui";
+
+const last = ref("");
 </script>
 
 <template>
-  <section>
-    <J3PageHeader title="Shipments" description="8 in transit" :level="2">
-      <template #actions>
-        <J3Button>Refresh</J3Button>
-      </template>
-    </J3PageHeader>
-    <p>Carton 4471 cleared customs.</p>
-  </section>
+  <J3PageHeader title="Shipments" :count="8" :level="2">
+    <template #actions><J3Button @click="last = 'Refreshed'">Refresh</J3Button></template>
+  </J3PageHeader>
+  <small role="status">{{ last }}</small>
 </template>
 ```
 
