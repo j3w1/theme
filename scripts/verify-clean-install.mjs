@@ -1777,7 +1777,8 @@ async function verifyRealBrowserMount(distDir) {
 
     const primary = page.locator("button.j3-button--primary").filter({ hasText: /^Save proof \(/ });
     assert.equal((await primary.textContent())?.trim(), "Save proof (0)");
-    assert.equal(await primary.getAttribute("data-j3-selectable"), "true");
+    // #714: a button's label is not selectable unless its own prop or the app turns it on, though page text is.
+    assert.equal(await primary.getAttribute("data-j3-selectable"), "false");
 
     const styles = await primary.evaluate((el) => {
       const s = getComputedStyle(el);
