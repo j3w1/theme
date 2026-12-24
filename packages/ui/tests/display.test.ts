@@ -147,9 +147,10 @@ it("renders J3Status as glyph and word in one chip, with presence dots, variants
   expect(slotted.text()).toBe("◆Read the note");
 });
 
-it("formats the status count in the provider's locale", () => {
+it("writes the status count as 1,200 in every provider locale, with a real minus", () => {
   const wrapper = mount(J3Provider, { props: { locale: "de-DE" }, slots: { default: () => h(J3Status, { state: "info", count: 1200 }) } });
-  expect(wrapper.get("b.j3-status-count").text()).toBe("1.200");
+  expect(wrapper.get("b.j3-status-count").text()).toBe("1,200");
+  expect(mount(J3Status, { props: { state: "info", count: -1200 } }).get("b.j3-status-count").text()).toBe("−1,200");
 });
 
 it("renders the display parts on the server and hydrates without mismatch warnings", async () => {

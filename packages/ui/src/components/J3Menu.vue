@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, defineComponent, inject, nextTick, onMounted, onUnmounted, provide, ref, useId, useSlots, useTemplateRef, warn, watch } from "vue";
-import { selectionKey, useJ3Config, useSelectable } from "../config";
+import { selectionKey, useSelectable } from "../config";
 import { provideField } from "../primitives/field";
+import { numberText } from "../primitives/number";
 import { embeddedScroll } from "../primitives/scroll-bar";
 import { headOf, popupAnchorKey, popupOwnScrollKey, popupPlacementAnchorKey } from "../primitives/popup";
 import { EXTERNAL_LINK_SUFFIX, externalLinkArrow } from "../primitives/external-link";
@@ -25,7 +26,6 @@ const props = withDefaults(defineProps<J3MenuProps>(), menuDefaults);
 const emit = defineEmits<J3MenuEvents>();
 defineSlots<J3MenuSlots>();
 
-const config = useJ3Config();
 const selectable = useSelectable("chrome", () => props.selectable);
 const parentEmbedded = inject(embeddedScroll, false);
 const parentSelection = inject(selectionKey, null);
@@ -366,14 +366,6 @@ onUnmounted(() => {
   stopCoarse?.();
 });
 
-function formatCount(value: number): string {
-  try {
-    return new Intl.NumberFormat(config.value.locale).format(value);
-  } catch {
-    return new Intl.NumberFormat("en").format(value);
-  }
-}
-
 function focusItem(index: number) {
   const count = enabledRows.value.length;
   if (!count) return;
@@ -644,7 +636,7 @@ const currentAttr: Record<string, string> = { "data-current": "true" };
                       <ExternalArrow />
                       <span class="j3-menu-sr">{{ EXTERNAL_LINK_SUFFIX }}</span>
                     </template>
-                    <small v-if="typeof row.item.count === 'number' && Number.isFinite(row.item.count)" class="j3-menu-count">{{ formatCount(row.item.count) }}</small>
+                    <small v-if="typeof row.item.count === 'number' && Number.isFinite(row.item.count)" class="j3-menu-count">{{ numberText(row.item.count) }}</small>
                     <span v-if="row.item.keys?.length" class="j3-menu-keys">
                       <J3Kbd v-for="(keyName, ki) in row.item.keys" :key="ki">{{ keyName }}</J3Kbd>
                     </span>

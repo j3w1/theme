@@ -12,7 +12,7 @@ export interface J3ToolbarOption extends J3ChoiceOption {
   icon?: string;
   /** Optional platform mark key shown before the label when J3PlatformMark or brand artwork is registered. */
   platform?: string;
-  /** Optional count shown after the label, formatted in the provider locale. */
+  /** Optional count shown after the label, written as 1,200 in every locale. */
   count?: number;
   /** Optional accessible name override (useful when an item uses custom slot content or icon-only presentation). */
   ariaLabel?: string;

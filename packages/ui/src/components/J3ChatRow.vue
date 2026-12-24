@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, h, provide, useId, useSlots } from "vue";
-import { selectionKey, useJ3Config, useSelectable } from "../config";
+import { selectionKey, useSelectable } from "../config";
 import {
   chatRowDefaults,
   type J3ChatRowEvents,
@@ -30,7 +30,6 @@ const emit = defineEmits<J3ChatRowEvents>();
 defineSlots<J3ChatRowSlots>();
 const slots = useSlots();
 const rowId = useId();
-const config = useJ3Config();
 const selectable = useSelectable("content", () => props.selectable);
 provide(selectionKey, selectable);
 const rowActions = useRowActions();
@@ -102,7 +101,7 @@ const tickLabel = computed(() => {
 const archivedLabel = computed(() =>
   [
     displayName.value || "Archived",
-    numericCount.value ? countText(numericCount.value, "chat", "chats", config.value.locale) : null,
+    numericCount.value ? countText(numericCount.value, "chat", "chats") : null,
   ]
     .filter(Boolean)
     .join(" · "),
@@ -110,7 +109,7 @@ const archivedLabel = computed(() =>
 
 const rowStatus = computed(() =>
   [
-    isUnread.value ? unreadText(numericCount.value, config.value.locale) : null,
+    isUnread.value ? unreadText(numericCount.value) : null,
     props.time,
     props.muted ? "muted" : null,
     props.pinned ? "pinned" : null,

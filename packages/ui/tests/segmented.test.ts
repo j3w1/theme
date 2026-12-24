@@ -31,11 +31,11 @@ it("renders a radiogroup named by its label, with one radio segment per item, on
   expect(wrapper.find(".j3-segmented-thumb").exists()).toBe(false);
 });
 
-it("shows a count after the text in the provider locale, and reads object items like v1.38", () => {
+it("shows a count after the text as 1,480 in every provider locale, and reads object items like v1.38", () => {
   const wrapper = mount(() => h(J3Provider, { locale: "de-DE" }, () => h(J3Segmented, {
     label: "Issues", items: [{ label: "Open", value: "open", count: 1480 }, { title: "Closed", id: 2 }, 3], modelValue: 2,
   })));
-  expect(wrapper.findAll("button").map(segment => segment.text())).toEqual(["Open 1.480", "Closed", "3"]);
+  expect(wrapper.findAll("button").map(segment => segment.text())).toEqual(["Open 1,480", "Closed", "3"]);
   expect(checked(wrapper)).toEqual(["false", "true", "false"]);
 });
 
