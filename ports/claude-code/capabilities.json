@@ -151,9 +151,9 @@
       "reason": "Interface colour role that no Claude Code theme key takes."
     },
     "color.border.active": {
-      "state": "mapped",
-      "surface": "theme-roles",
-      "reason": "Written to the theme's bashBorder and promptBorder keys."
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.border.control": {
       "state": "out-of-scope",
@@ -206,9 +206,9 @@
       "reason": "Interface colour role that no Claude Code theme key takes."
     },
     "color.chart.grid": {
-      "state": "mapped",
-      "surface": "theme-roles",
-      "reason": "Written to the theme's rate_limit_empty key."
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.chart.label": {
       "state": "out-of-scope",
@@ -221,9 +221,9 @@
       "reason": "Interface colour role that no Claude Code theme key takes."
     },
     "color.chart.series-2": {
-      "state": "mapped",
-      "surface": "theme-roles",
-      "reason": "Written to the theme's rate_limit_fill key."
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.chart.series-3": {
       "state": "out-of-scope",
@@ -341,9 +341,9 @@
       "reason": "Claude Code draws code in fixed ANSI slots on the terminal background; its theme has no key for this role."
     },
     "color.code.selection-bg": {
-      "state": "mapped",
-      "surface": "theme-roles",
-      "reason": "Written to the theme's selectionBg key."
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.code.syntax.attribute": {
       "state": "unsupported",
@@ -491,9 +491,9 @@
       "reason": "Interface colour role that no Claude Code theme key takes."
     },
     "color.diff.added.bg": {
-      "state": "mapped",
-      "surface": "theme-roles",
-      "reason": "Written to the theme's diffAdded and diffAddedWord keys."
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.diff.added.emphasis": {
       "state": "out-of-scope",
@@ -506,9 +506,9 @@
       "reason": "No independent Claude Code key for this role; line signs inherit host ANSI or row text, while summary counts share word-emphasis colors."
     },
     "color.diff.added.shared-word": {
-      "state": "mapped",
-      "surface": "theme-roles",
-      "reason": "Shared summary foreground and word background, balanced ~3:1 on black and rose; host-specific compromise, not generic text acceptance."
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.diff.conflict-border": {
       "state": "unsupported",
@@ -531,9 +531,9 @@
       "reason": "No independent Claude Code key for this role; line signs inherit host ANSI or row text, while summary counts share word-emphasis colors."
     },
     "color.diff.removed.bg": {
-      "state": "mapped",
-      "surface": "theme-roles",
-      "reason": "Written to the theme's diffRemoved and diffRemovedWord keys."
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.diff.removed.emphasis": {
       "state": "out-of-scope",
@@ -546,9 +546,9 @@
       "reason": "No independent Claude Code key for this role; line signs inherit host ANSI or row text, while summary counts share word-emphasis colors."
     },
     "color.diff.removed.shared-word": {
-      "state": "mapped",
-      "surface": "theme-roles",
-      "reason": "Shared summary foreground and word background, balanced ~3:1 on black and rose; host-specific compromise, not generic text acceptance."
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.icon.decorative": {
       "state": "out-of-scope",
@@ -586,9 +586,9 @@
       "reason": "Interface colour role that no Claude Code theme key takes."
     },
     "color.interaction.hover.bg-strong": {
-      "state": "mapped",
-      "surface": "theme-roles",
-      "reason": "Written to the theme's userMessageBackgroundHover key."
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.interaction.marquee": {
       "state": "out-of-scope",
@@ -616,9 +616,9 @@
       "reason": "Interface colour role that no Claude Code theme key takes."
     },
     "color.interaction.selection.bg": {
-      "state": "mapped",
-      "surface": "theme-roles",
-      "reason": "Written to the theme's userMessageBackground key."
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.interaction.selection.inactive-bg": {
       "state": "out-of-scope",
@@ -1616,9 +1616,9 @@
       "reason": "Interface colour role that no Claude Code theme key takes."
     },
     "color.status.danger.text": {
-      "state": "mapped",
-      "surface": "theme-roles",
-      "reason": "Written to the theme's error key."
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.status.danger.tint": {
       "state": "out-of-scope",
@@ -1641,9 +1641,9 @@
       "reason": "Interface colour role that no Claude Code theme key takes."
     },
     "color.status.info.text": {
-      "state": "mapped",
-      "surface": "theme-roles",
-      "reason": "Written to the theme's merged and planMode keys."
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.status.info.tint": {
       "state": "out-of-scope",
@@ -1691,9 +1691,9 @@
       "reason": "Interface colour role that no Claude Code theme key takes."
     },
     "color.status.success.text": {
-      "state": "mapped",
-      "surface": "theme-roles",
-      "reason": "Written to the theme's success key."
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.status.success.tint": {
       "state": "out-of-scope",
@@ -1716,9 +1716,9 @@
       "reason": "Interface colour role that no Claude Code theme key takes."
     },
     "color.status.warning.text": {
-      "state": "mapped",
-      "surface": "theme-roles",
-      "reason": "Written to the theme's autoAccept, autoAcceptShimmer, warning and warningShimmer keys."
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.status.warning.tint": {
       "state": "out-of-scope",
@@ -1726,9 +1726,9 @@
       "reason": "Interface colour role that no Claude Code theme key takes."
     },
     "color.surface.accent": {
-      "state": "not-implemented",
-      "surface": "theme-roles",
-      "reason": "Claude Code's userMessageBackground keeps color.interaction.selection.bg; adopting color.surface.accent there is a separate change for this port."
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.surface.backdrop": {
       "state": "out-of-scope",
@@ -1741,9 +1741,9 @@
       "reason": "Interface colour role that no Claude Code theme key takes."
     },
     "color.surface.chrome": {
-      "state": "mapped",
-      "surface": "theme-roles",
-      "reason": "Written to the theme's composerSidebarBackground key."
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.surface.chrome-alt": {
       "state": "out-of-scope",
@@ -1756,9 +1756,9 @@
       "reason": "Interface colour role that no Claude Code theme key takes."
     },
     "color.surface.default": {
-      "state": "mapped",
-      "surface": "theme-roles",
-      "reason": "Written to the theme's bashMessageBackgroundColor key."
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.surface.desktop": {
       "state": "out-of-scope",
@@ -1771,9 +1771,9 @@
       "reason": "Interface colour role that no Claude Code theme key takes."
     },
     "color.surface.overlay": {
-      "state": "mapped",
-      "surface": "theme-roles",
-      "reason": "Written to the theme's memoryBackgroundColor key."
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.surface.raised": {
       "state": "out-of-scope",
@@ -1906,24 +1906,24 @@
       "reason": "The terminal draws this; Claude Code's theme has no key for it, so it comes from the terminal's own palette (the Orca port sets it)."
     },
     "color.text.accent": {
-      "state": "mapped",
-      "surface": "theme-roles",
-      "reason": "Written to the theme's briefLabelClaude, claude, clawd_body, orange_FOR_SUBAGENTS_ONLY, rainbow_blue, rainbow_green, rainbow_indigo, rainbow_orange, rainbow_red, rainbow_violet and rainbow_yellow keys."
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.text.accent-strong": {
-      "state": "mapped",
-      "surface": "theme-roles",
-      "reason": "Written to the theme's claudeShimmer, effortUltra, fastMode, permission, permissionShimmer, promptBorderShimmer, rainbow_blue_shimmer, rainbow_green_shimmer, rainbow_indigo_shimmer, rainbow_orange_shimmer, rainbow_red_shimmer, rainbow_violet_shimmer, rainbow_yellow_shimmer and red_FOR_SUBAGENTS_ONLY keys."
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.text.bright": {
-      "state": "mapped",
-      "surface": "theme-roles",
-      "reason": "Written to the theme's background, briefLabelYou, chromeYellow, cyan_FOR_SUBAGENTS_ONLY, fastModeShimmer, pink_FOR_SUBAGENTS_ONLY, remember and skill keys."
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.text.default": {
-      "state": "mapped",
-      "surface": "theme-roles",
-      "reason": "Written to the theme's claudeBlueShimmer_FOR_SYSTEM_SPINNER and inactiveShimmer keys."
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.text.disabled": {
       "state": "out-of-scope",
@@ -1941,9 +1941,9 @@
       "reason": "Host exposes no separately mapped content heading/highlight foreground in this port."
     },
     "color.text.inverse": {
-      "state": "mapped",
-      "surface": "theme-roles",
-      "reason": "Written to the theme's inverseText key."
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.text.link": {
       "state": "unsupported",
@@ -1961,9 +1961,9 @@
       "reason": "Interface colour role that no Claude Code theme key takes."
     },
     "color.text.muted": {
-      "state": "mapped",
-      "surface": "theme-roles",
-      "reason": "Written to the theme's claudeBlue_FOR_SYSTEM_SPINNER, ide, inactive, professionalBlue and purple_FOR_SUBAGENTS_ONLY keys."
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.text.on-action": {
       "state": "out-of-scope",
@@ -2001,9 +2001,9 @@
       "reason": "No longer consumed by a Claude Code theme key; the host retains its other uses."
     },
     "color.text.subtle": {
-      "state": "mapped",
-      "surface": "theme-roles",
-      "reason": "Written to the theme's blue_FOR_SUBAGENTS_ONLY and subtle keys."
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.v5.1688-brand": {
       "state": "out-of-scope",
@@ -2013,12 +2013,12 @@
     "color.v5.accent": {
       "state": "mapped",
       "surface": "theme-roles",
-      "reason": "Written to the theme's suggestion key."
+      "reason": "Written to the theme's rate_limit_fill, claudeShimmer, effortUltra, fastMode, permission, permissionShimmer, promptBorderShimmer, rainbow_blue_shimmer, rainbow_green_shimmer, rainbow_indigo_shimmer, rainbow_orange_shimmer, rainbow_red_shimmer, rainbow_violet_shimmer, rainbow_yellow_shimmer and suggestion keys."
     },
     "color.v5.active": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+      "state": "mapped",
+      "surface": "theme-roles",
+      "reason": "Written to the theme's bashBorder, promptBorder, briefLabelClaude, claude, clawd_body, rainbow_blue, rainbow_green, rainbow_indigo, rainbow_orange, rainbow_red, rainbow_violet and rainbow_yellow keys."
     },
     "color.v5.alipay": {
       "state": "out-of-scope",
@@ -2031,9 +2031,9 @@
       "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
     },
     "color.v5.bright": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+      "state": "mapped",
+      "surface": "theme-roles",
+      "reason": "Written to the theme's background, briefLabelYou, chromeYellow, fastModeShimmer, remember and skill keys."
     },
     "color.v5.callout-warning": {
       "state": "out-of-scope",
@@ -2041,9 +2041,9 @@
       "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
     },
     "color.v5.canvas": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+      "state": "mapped",
+      "surface": "theme-roles",
+      "reason": "Written to the theme's composerSidebarBackground and inverseText keys."
     },
     "color.v5.cap": {
       "state": "out-of-scope",
@@ -2071,14 +2071,14 @@
       "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
     },
     "color.v5.danger": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+      "state": "mapped",
+      "surface": "theme-roles",
+      "reason": "Written to the theme's error key."
     },
     "color.v5.diff-add": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+      "state": "mapped",
+      "surface": "theme-roles",
+      "reason": "Written to the theme's diffAdded and diffAddedDimmed keys."
     },
     "color.v5.diff-change": {
       "state": "out-of-scope",
@@ -2086,9 +2086,9 @@
       "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
     },
     "color.v5.diff-remove": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+      "state": "mapped",
+      "surface": "theme-roles",
+      "reason": "Written to the theme's diffRemoved and diffRemovedDimmed keys."
     },
     "color.v5.disabled-border": {
       "state": "out-of-scope",
@@ -2291,9 +2291,9 @@
       "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
     },
     "color.v5.muted": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+      "state": "mapped",
+      "surface": "theme-roles",
+      "reason": "Written to the theme's claudeBlue_FOR_SYSTEM_SPINNER, ide and inactive keys."
     },
     "color.v5.panel": {
       "state": "out-of-scope",
@@ -2316,9 +2316,9 @@
       "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
     },
     "color.v5.raised": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+      "state": "mapped",
+      "surface": "theme-roles",
+      "reason": "Written to the theme's memoryBackgroundColor key."
     },
     "color.v5.red-line": {
       "state": "out-of-scope",
@@ -2346,9 +2346,9 @@
       "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
     },
     "color.v5.select": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+      "state": "mapped",
+      "surface": "theme-roles",
+      "reason": "Written to the theme's selectionBg key."
     },
     "color.v5.selected": {
       "state": "out-of-scope",
@@ -2356,9 +2356,9 @@
       "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
     },
     "color.v5.selection": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+      "state": "mapped",
+      "surface": "theme-roles",
+      "reason": "Written to the theme's userMessageBackgroundHover key."
     },
     "color.v5.selection-inactive": {
       "state": "out-of-scope",
@@ -2381,9 +2381,9 @@
       "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
     },
     "color.v5.strip": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+      "state": "mapped",
+      "surface": "theme-roles",
+      "reason": "Written to the theme's bashMessageBackgroundColor key."
     },
     "color.v5.on-hover": {
       "state": "out-of-scope",
@@ -2495,6 +2495,21 @@
       "surface": "outside-claude",
       "reason": "color.v5.danger-fill-hover: accepted 5.0 colour role not mapped to a Claude Code theme key."
     },
+    "color.v5.diff-word-add-shared": {
+      "state": "mapped",
+      "surface": "theme-roles",
+      "reason": "Shared summary foreground and word background, balanced ~3:1 on black and rose; host-specific compromise, not generic text acceptance."
+    },
+    "color.v5.diff-word-remove-shared": {
+      "state": "mapped",
+      "surface": "theme-roles",
+      "reason": "Shared summary foreground and word background, balanced ~3:1 on black and rose; host-specific compromise, not generic text acceptance."
+    },
+    "color.v5.message-own-app": {
+      "state": "mapped",
+      "surface": "theme-roles",
+      "reason": "Written to the theme's userMessageBackground key."
+    },
     "color.v5.document-page": {
       "state": "out-of-scope",
       "surface": "outside-claude",
@@ -2531,14 +2546,14 @@
       "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
     },
     "color.v5.status-info": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+      "state": "mapped",
+      "surface": "theme-roles",
+      "reason": "Written to the theme's merged, planMode and professionalBlue keys."
     },
     "color.v5.status-ok": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+      "state": "mapped",
+      "surface": "theme-roles",
+      "reason": "Written to the theme's success key."
     },
     "color.v5.status-quiet": {
       "state": "out-of-scope",
@@ -2551,9 +2566,9 @@
       "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
     },
     "color.v5.status-warn": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+      "state": "mapped",
+      "surface": "theme-roles",
+      "reason": "Written to the theme's autoAccept, autoAcceptShimmer, warning and warningShimmer keys."
     },
     "color.v5.string": {
       "state": "out-of-scope",
@@ -2566,9 +2581,9 @@
       "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
     },
     "color.v5.subtle": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+      "state": "mapped",
+      "surface": "theme-roles",
+      "reason": "Written to the theme's subtle key."
     },
     "color.v5.surface": {
       "state": "out-of-scope",
@@ -2646,9 +2661,9 @@
       "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
     },
     "color.v5.text": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+      "state": "mapped",
+      "surface": "theme-roles",
+      "reason": "Written to the theme's claudeBlueShimmer_FOR_SYSTEM_SPINNER and inactiveShimmer keys."
     },
     "color.v5.thumb-expanded": {
       "state": "out-of-scope",
@@ -2671,9 +2686,9 @@
       "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
     },
     "color.v5.track": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+      "state": "mapped",
+      "surface": "theme-roles",
+      "reason": "Written to the theme's rate_limit_empty key."
     },
     "color.v5.violet": {
       "state": "out-of-scope",

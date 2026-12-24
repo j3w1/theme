@@ -280,6 +280,8 @@
     overflow: hidden;
     clip-path: inset(50%);
   }
+  /* Options in a row stand closer here than J3RadioGroup's own 16 px. */
+  .j3-settings-panel :is(.j3-settings-panel-control, .j3-list-row) .j3-radio-group--row > .j3-radio-group-list { gap: var(--v5-size-space-8); }
   .j3-settings-panel-control > .j3-settings-panel-text { width: 168px; max-width: 100%; }
   /* The quiet select: no frame until hovered or open. */
   .j3-settings-panel-control .j3-select .j3-select-trigger--ghost { min-width: 112px; }

@@ -25,58 +25,58 @@
           {
             "text": " ~/dev/theme ",
             "fgToken": "color.terminal.prompt-text",
-            "bgToken": "color.interaction.text-selection.bg"
+            "bgToken": "color.v5.select"
           },
           {
             "text": "",
-            "fgToken": "color.interaction.text-selection.bg",
-            "bgToken": "color.surface.raised"
+            "fgToken": "color.v5.select",
+            "bgToken": "color.v5.raised"
           },
           {
             "text": "  main ",
-            "bgToken": "color.surface.raised",
+            "bgToken": "color.v5.raised",
             "fgToken": "color.terminal.prompt-text"
           },
           {
             "text": "",
-            "fgToken": "color.surface.raised"
+            "fgToken": "color.v5.raised"
           }
         ],
         [
           {
             "text": " ~/dev/theme ",
             "fgToken": "color.terminal.prompt-text",
-            "bgToken": "color.interaction.text-selection.bg"
+            "bgToken": "color.v5.select"
           },
           {
             "text": "",
-            "fgToken": "color.interaction.text-selection.bg",
-            "bgToken": "color.surface.raised"
+            "fgToken": "color.v5.select",
+            "bgToken": "color.v5.raised"
           },
           {
             "text": "  main ± ",
-            "bgToken": "color.surface.raised",
+            "bgToken": "color.v5.raised",
             "fgToken": "color.terminal.prompt-text"
           },
           {
             "text": "",
-            "fgToken": "color.surface.raised"
+            "fgToken": "color.v5.raised"
           }
         ],
         [
           {
             "text": " ✘ ",
             "bgToken": "color.terminal.prompt-bg",
-            "fgToken": "color.status.danger.text"
+            "fgToken": "color.v5.danger"
           },
           {
             "text": " ~/dev/theme ",
             "fgToken": "color.terminal.prompt-text",
-            "bgToken": "color.interaction.text-selection.bg"
+            "bgToken": "color.v5.select"
           },
           {
             "text": "",
-            "fgToken": "color.interaction.text-selection.bg"
+            "fgToken": "color.v5.select"
           }
         ]
       ]
