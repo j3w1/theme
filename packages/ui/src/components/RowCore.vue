@@ -15,6 +15,7 @@ import {
 import { useJ3Config, useSelectable, type J3Selectable } from "../config";
 import type { J3StatusState } from "../metadata/display";
 import { textOf } from "../metadata/text";
+import { EXTERNAL_LINK_SUFFIX } from "../primitives/external-link";
 import { useRowActions } from "../primitives/row";
 import { linkAttrs } from "../primitives/row-url";
 import J3Badge from "./J3Badge.vue";
@@ -1280,7 +1281,7 @@ export default /* @__PURE__ */ defineComponent({
               rel: props.disabled ? undefined : link.rel,
               role: props.disabled ? "link" : undefined,
               "aria-disabled": props.disabled ? "true" : undefined,
-              "aria-label": actionLabel,
+              "aria-label": !props.disabled && link.external ? actionLabel + EXTERNAL_LINK_SUFFIX : actionLabel,
               "aria-current": actionCurrent,
               ...forwardedAria,
               onClick: onActionClick,

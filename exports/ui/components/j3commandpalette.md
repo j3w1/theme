@@ -125,7 +125,6 @@ Import from `@j3w1/ui`.
 - `--v5-motion-quick`
 - `--v5-size-check-slot`
 - `--v5-size-control-height`
-- `--v5-size-gutter`
 - `--v5-size-hair`
 - `--v5-size-option-height`
 - `--v5-size-option-inset`
