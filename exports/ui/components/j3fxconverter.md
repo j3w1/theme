@@ -35,9 +35,18 @@ const to = ref("CNY");
 
 Swap exchanges source and target currencies in place. Stale quotes prompt a refresh before locking the conversion.
 
+### Do and don't
+
+- Do: Swap exchanges source and target currencies in place. Stale quotes prompt a refresh before locking the conversion.
+- Don't: Avoid using colour as the only indication of a change.
+
 ### On phones
 
 Currency choices open in sheets. Swap keeps both amounts in the same column.
+
+### Anatomy
+
+The swap button reverses the pair. The result shows what the recipient gets after fees.
 
 ## States
 
@@ -66,29 +75,29 @@ Interactive currency converter card on v5 canvas with a 1 px v5 control frame, c
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `amount` | `number` | No | `10000` |
-| `from` | `string` | No | `"USD"` |
-| `to` | `string` | No | `"CNY"` |
-| `rates` | `Readonly<Record<string, number>>` | No | — |
-| `feePct` | `number` | No | `0.25` |
-| `asOf` | `string` | No | `"14:02"` |
-| `source` | `string` | No | `"Desk quote"` |
-| `ageMinutes` | `number` | No | `3` |
-| `stale` | `boolean` | No | `false` |
-| `pasteLocale` | `string` | No | — |
-| `loading` | `boolean` | No | `false` |
-| `error` | `string` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `amount` | `number` | No | `10000` | Numeric amount in the selected currency. |
+| `from` | `string` | No | `"USD"` | Parent value for from. |
+| `to` | `string` | No | `"CNY"` | — |
+| `rates` | `Readonly<Record<string, number>>` | No | — | Exchange rates indexed by currency pair. |
+| `feePct` | `number` | No | `0.25` | Fee charged as a percentage of the source amount. |
+| `asOf` | `string` | No | `"14:02"` | Time of the latest update. |
+| `source` | `string` | No | `"Desk quote"` | Origin of the displayed data. |
+| `ageMinutes` | `number` | No | `3` | Age of the latest quote in minutes. |
+| `stale` | `boolean` | No | `false` | Warn that the data may be out of date. |
+| `pasteLocale` | `string` | No | — | — |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Event | Payload |
-| --- | --- |
-| `convert` | `payload: J3FxConvertPayload` |
-| `update:amount` | `value: number` |
-| `update:from` | `value: string` |
-| `update:to` | `value: string` |
-| `retry` | — |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `convert` | `payload: J3FxConvertPayload` | Fires when the user requests convert. |
+| `update:amount` | `value: number` | Write the new value to amount. |
+| `update:from` | `value: string` | Write the new value to from. |
+| `update:to` | `value: string` | Write the new value to to. |
+| `retry` | — | Emits the request to retry the operation. |
 
 ## Tokens
 
@@ -118,6 +127,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3Money](https://j3w1.github.io/theme/components/j3money/)
+- [J3CurrencyCoin](https://j3w1.github.io/theme/components/j3currencycoin/)
+- [J3BalanceHero](https://j3w1.github.io/theme/components/j3balancehero/)
+- [J3AmountField](https://j3w1.github.io/theme/components/j3amountfield/)
+- [J3QuickActions](https://j3w1.github.io/theme/components/j3quickactions/)
 - [J3FxRate](https://j3w1.github.io/theme/components/j3fxrate/)
 - [J3AssetRow](https://j3w1.github.io/theme/components/j3assetrow/)
-- J3Watchlist
+- [J3Watchlist](https://j3w1.github.io/theme/components/j3watchlist/)
