@@ -293,6 +293,10 @@ checks, the full matrix gates deployment, a local full run stays recommended.
 Superseded in part by D-031 (path-selected pull-request checks, a sharded
 deployment matrix with one evidence report, `release-gate` as the only required
 check); the rules above still hold.
+Superseded in part on 2026-12-24 by j3w1: "no j3w1/theme tests have to run
+locally. i think we made a permanent rule that prohibits public repos to execute
+tests or add load to the local machine because public repos hosted ci are free".
+No local full run is recommended any more.
 
 ## D-031 Select the checks a change needs; shard the deployment matrix
 

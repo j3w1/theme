@@ -21,10 +21,10 @@ const ids = { label: `${own}-label`, error: `${own}-error` };
 // disabled state; its own error, when set, describes it instead.
 const field = useField();
 const fieldsetDisabled = useFieldsetDisabled();
-const disabled = computed(() => props.disabled || fieldsetDisabled.value || Boolean(field?.value.disabled));
-const invalid = computed(() => Boolean(props.error) || Boolean(field?.value.invalid));
-const describedBy = computed(() => (props.error ? ids.error : field?.value.describedBy));
-const required = computed(() => props.required || Boolean(field?.value.required));
+const disabled = computed(() => props.disabled || fieldsetDisabled.value || Boolean(field?.value?.disabled));
+const invalid = computed(() => Boolean(props.error) || Boolean(field?.value?.invalid));
+const describedBy = computed(() => (props.error ? ids.error : field?.value?.describedBy));
+const required = computed(() => props.required || Boolean(field?.value?.required));
 // v-model as defineModel does it: a bound value follows the parent, an unbound box keeps its own.
 const model = useModel(props, "modelValue");
 const on = computed(() => props.indeterminate || model.value);
