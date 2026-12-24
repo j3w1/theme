@@ -194,6 +194,19 @@ gh workflow run parity.yml --ref v5 -f components=j3radiogroup -f ref=<commit-or
 gh run download <run-id> -n parity-report-<run-id>-1
 ```
 
+To compare whole docs pages with v1.38 and run the A61 leak check, name them by page id instead:
+
+```sh
+gh workflow run parity.yml --ref v5 -f pages=introduction,j3badge -f ref=<commit-or-branch>
+```
+
+`pages` builds the docs site and runs `scripts/tooling/page-check.mjs` for each page at widths 1440, 1280, 1024 and
+412, DPR 1 and scale 1. It runs instead of the component matrix, so leave `components` blank; `scales` has no effect
+on it. Component pages also get the leak check. If a page's States block does not mark the component for
+it, `tests/page-leak/<id>.json` names the parity `state` and a `selector` that finds the one live component in that
+state. A page's declared differences live in `tests/page-allow/<id>.json`, in the allow format of `page-check.mjs`. The artifact has the same name and holds `parity-report.json`, each page's
+`summary.json` and `summary.md`, and the `values.json` and `diff.png` of each capture.
+
 Inputs: `components` (comma-separated kebab-case IDs; leave blank to run parity components changed relative to
 `origin/v5`, resolving shared browser fixtures directly from `packages/ui/tests/parity/*.mjs`), `ref` (target git ref
 or SHA in this repository; defaults to the dispatched commit), and `scales` (default `0.8,1,2`; pass
