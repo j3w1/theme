@@ -966,7 +966,9 @@ test(
 
     const last = rows.last().locator(".docs-token-name");
     const name = (await last.textContent()).trim();
-    await rows.nth(served - 2).getByRole("button").last().focus();
+    const before = rows.nth(served - 2);
+    await before.locator(".docs-token-name").focus();
+    await before.getByRole("button", { name: /^Copy / }).focus();
     await page.keyboard.press("Tab");
     await expect(last).toBeFocused();
     await expect(page.getByRole("dialog", { name: `Token ${name}` })).toBeVisible();
@@ -976,7 +978,7 @@ test(
     await page.getByLabel("Filter tokens").fill(name);
     await expect(rows.first().locator("mark").first()).toBeVisible();
     await expect(rows.filter({ hasText: name }).first()).toBeVisible();
-    await page.getByLabel("Filter tokens").fill("");
+    await page.getByRole("textbox", { name: "Filter tokens" }).fill("");
     await expect(rows).toHaveCount(served);
   },
 );

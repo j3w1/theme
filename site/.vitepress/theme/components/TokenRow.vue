@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { onMounted, ref } from "vue";
 import { withBase } from "vitepress";
 import { J3CopyButton, J3HoverCard, J3Match } from "@j3w1/ui";
 import type { Token } from "../pages/tokens.data";
@@ -6,6 +7,10 @@ import type { Token } from "../pages/tokens.data";
 /* One row of the token list. Its name opens a card with the token's contrast, its source and the components that use
    it. The page holds every row and starts each one when it comes into view, so the list costs little to open. */
 defineProps<{ token: Token; query: string }>();
+
+// The copy button needs the script, so it is not in the served page. Its place keeps the row's height.
+const started = ref(false);
+onMounted(() => { started.value = true; });
 </script>
 
 <template>
@@ -34,6 +39,6 @@ defineProps<{ token: Token; query: string }>();
       <i v-if="token.ratio" :style="{ background: `var(${token.name})` }" />
       <J3Match v-if="query" :text="token.value" :query="query" /><template v-else>{{ token.value }}</template>
     </span>
-    <span role="cell"><J3CopyButton :label="`Copy ${token.name}`" :text="token.name" /></span>
+    <span role="cell"><J3CopyButton v-if="started" :label="`Copy ${token.name}`" :text="token.name" /></span>
   </div>
 </template>

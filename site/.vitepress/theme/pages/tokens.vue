@@ -136,6 +136,11 @@ const example = ".page-title { color: var(--color-v5-heading); font-size: var(--
   background: var(--color-v5-canvas);
 }
 
+.docs-token:not(.is-head) > :last-child {
+  display: grid;
+  min-height: 32px;
+}
+
 .docs-token-name {
   padding: 0;
   border: 0;

@@ -30,6 +30,7 @@ const contract = {
     label: { type: "string" },
     height: { type: "number", default: 200 },
     max: { type: "number" },
+    badge: { type: "string | number" },
     items: { type: "readonly string[]" },
     cursor: { type: "boolean", default: false },
     selectable: { type: 'boolean | "all"' },
@@ -47,6 +48,7 @@ test("the Playground reads the props an example sets and skips the ones it canno
       ["height", "number", 240],
       ["cursor", "switch", true],
       ["size", "select", "md"],
+      ["badge", "text", undefined],
       ["selectable", "select", undefined],
     ],
   );
