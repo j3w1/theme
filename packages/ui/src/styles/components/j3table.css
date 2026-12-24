@@ -220,10 +220,14 @@
     outline-offset: -3px;
   }
 
-  /* On a filled button, toggle or split button in a cell the ring sits on a red fill: heading white keeps it visible. */
+  /* On a filled button, toggle or split button in a cell the ring sits on a red fill, and on a checked checkbox or a
+     switch that is on it crosses one: heading white keeps it visible. A confirm dialog in a slot stays inside the table. */
   @media (forced-colors: none) {
     .j3-table .j3-button:is(.j3-button--primary:not([aria-pressed="false"]), .j3-toggle-button.j3-button--danger[aria-pressed="true"]):focus-visible,
-    .j3-table .j3-split-button:is([data-variant="primary"], [data-variant="danger"]) :is(.j3-split-button-main, .j3-split-button-trigger):focus-visible {
+    .j3-table .j3-split-button:is([data-variant="primary"], [data-variant="danger"]) :is(.j3-split-button-main, .j3-split-button-trigger):focus-visible,
+    .j3-table .j3-checkbox > .j3-checkbox-control:is([aria-checked="true"], [aria-checked="mixed"]):focus-visible,
+    .j3-table .j3-switch[aria-checked="true"]:focus-visible,
+    .j3-table .j3-confirm-dialog .j3-button--danger:focus-visible {
       outline-color: var(--color-v5-heading);
     }
   }

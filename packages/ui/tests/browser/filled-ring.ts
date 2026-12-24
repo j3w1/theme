@@ -1,5 +1,5 @@
 import { createApp, h } from "vue";
-import UI, { J3Button, J3ButtonGroup, J3Provider, J3SplitButton, J3Table, J3ToggleButton } from "../../src/index";
+import UI, { J3Button, J3ButtonGroup, J3Checkbox, J3ConfirmDialog, J3Provider, J3SplitButton, J3Switch, J3Table, J3ToggleButton } from "../../src/index";
 
 // #766: every place that draws the keyboard ring inside a button, with filled and unfilled buttons in it.
 document.getElementById("app")!.hidden = true;
@@ -10,7 +10,23 @@ const toggle = (id: string, variant: "primary" | "danger", modelValue: boolean) 
   h(J3ToggleButton, { id, label: "Pin", variant, modelValue });
 const cell = (child: unknown) => h("tr", null, [h("td", null, [child as never])]);
 
-createApp(() => h(J3Provider, { style: "display:grid; justify-items:start; gap:16px; padding:16px" }, () => [
+const cells = () => [
+  h(J3Button, { id: "cell-secondary" }, () => "Open"),
+  h(J3Button, { id: "cell-primary", variant: "primary" }, () => "Pay"),
+  toggle("cell-danger-on", "danger", true),
+  split("cell-split", "primary"),
+  h(J3ButtonGroup, { label: "Row" }, () => [h(J3Button, { id: "cell-group-primary", variant: "primary" }, () => "Send")]),
+  h(J3Checkbox, { id: "cell-checked", label: "Paid", modelValue: true }),
+  h(J3Checkbox, { id: "cell-mixed", label: "Some", modelValue: false, indeterminate: true }),
+  h(J3Checkbox, { id: "cell-unchecked", label: "Open", modelValue: false }),
+  h(J3Switch, { id: "cell-on", label: "Live", modelValue: true }),
+  h(J3Switch, { id: "cell-off", label: "Test", modelValue: false }),
+];
+// An open confirm dialog makes the rest of the page inert, so it has a page of its own.
+const confirm = () => [h(J3ConfirmDialog, { open: true, danger: true, title: "Delete it?", confirm: "Delete" })];
+const only = new URLSearchParams(location.search).get("ring") === "confirm";
+
+createApp(() => h(J3Provider, { style: "display:grid; justify-items:start; gap:16px; padding:16px" }, () => only ? [h(J3Table, { label: "Actions" }, () => h("tbody", null, confirm().map(cell)))] : [
   split("split-primary", "primary"),
   split("split-danger", "danger"),
   split("split-outline", "outline"),
@@ -22,11 +38,5 @@ createApp(() => h(J3Provider, { style: "display:grid; justify-items:start; gap:1
     toggle("group-primary-off", "primary", false),
     toggle("group-danger-off", "danger", false),
   ]),
-  h(J3Table, { label: "Actions" }, () => h("tbody", null, [
-    cell(h(J3Button, { id: "cell-secondary" }, () => "Open")),
-    cell(h(J3Button, { id: "cell-primary", variant: "primary" }, () => "Pay")),
-    cell(toggle("cell-danger-on", "danger", true)),
-    cell(split("cell-split", "primary")),
-    cell(h(J3ButtonGroup, { label: "Row" }, () => [h(J3Button, { id: "cell-group-primary", variant: "primary" }, () => "Send")])),
-  ])),
+  h(J3Table, { label: "Actions" }, () => h("tbody", null, cells().map(cell))),
 ])).use(UI).mount(target);
