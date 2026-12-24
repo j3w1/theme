@@ -63,7 +63,9 @@ provide("j3-specimen", true);
     grid-template-columns: minmax(200px, max-content) minmax(0, 1fr);
   }
 
-  .docs-example:has(> .docs-stage--beside) > :not(.docs-example-live, .docs-stage) {
+  /* What follows the picture, the "Show code" bar, spans both columns. Not .docs-example:has(…) > :not(…): all samples
+     share one style file, and that selector makes the browser restyle every element of every page (#941). */
+  .docs-example > .docs-stage--beside ~ * {
     grid-column: 1 / -1;
   }
 
