@@ -5,7 +5,7 @@ import { watchlistItems, watchlistSummary } from "../parts/finance-samples";
 </script>
 
 <template>
-  <StateGrid single>
+  <StateGrid single style="padding: 0; border: 0">
     <div class="docs-state-unit">
       <small>Watchlist tab</small>
       <div class="docs-state-render">

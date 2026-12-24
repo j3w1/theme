@@ -5,7 +5,7 @@ import { cashFlow } from "../parts/finance-samples";
 </script>
 
 <template>
-  <StateGrid :min="316">
+  <StateGrid :min="316" style="padding: 0; border: 0">
     <div class="docs-state-unit">
       <small>Six periods</small>
       <div class="docs-state-render">
