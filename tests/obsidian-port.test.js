@@ -137,7 +137,7 @@ test("native semantic families keep surfaces, text, controls, status, focus and 
   assert.deepEqual(Object.keys(owner).filter(key => key.endsWith("| --input-placeholder-color")), [], "scoped fields keep the approved placeholder role");
   for (const key of Object.keys(OBSIDIAN_VARIABLE_TYPES).filter(k => /radius|tab-curve/.test(k))) assertRole(key, "radius.none");
   for (const [key, role] of Object.entries(owner)) if (/^color\.status\.(warning|success|info)\./.test(role)) assert.match(key, /^--(?:text-(?:warning|success)|background-modifier-(?:warning|success)|callout-(?:warning|success|info))/);
-  for (const key of Object.keys(owner).filter(k => k.startsWith("--code-") && k !== "--code-background" && !k.includes("border") && k !== "--code-radius")) assert.match(owner[key], /^color\.code\.syntax\./);
+  for (const key of Object.keys(owner).filter(k => k.startsWith("--code-") && k !== "--code-background" && !k.includes("border") && k !== "--code-radius")) assert.match(owner[key], /^color\.v5\.syntax-/);
 });
 test("rose reading scopes, semantic headings and inherited bold, compact command rows and filled focus match the audited gaps", () => {
   assert.equal(exported["color.text.default"].css, "#e99499");
