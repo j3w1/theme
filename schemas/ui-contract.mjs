@@ -32,6 +32,7 @@ export const uiContractSchema = (z) => {
         parts: z.array(text),
         note: text.nullable(),
       }).strict(),
+      exampleTitle: text.optional(),
       examplesTitle: text,
       states: z.array(text).min(1),
       related: z.array(z.string().regex(/^[a-z0-9-]+$/)),

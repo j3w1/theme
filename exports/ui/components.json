@@ -1388,6 +1388,7 @@
         "keys": [],
         "notes": []
       },
+      "exampleTitle": "Keycaps and pressed state",
       "id": "j3kbd",
       "group": "Text and content > Text",
       "import": "@j3w1/ui",
@@ -1847,6 +1848,7 @@
           "While loading is true, the button keeps its accessible name; announce the completed action result in the surrounding view."
         ]
       },
+      "exampleTitle": "Save a draft",
       "id": "j3button",
       "group": "Actions > Buttons",
       "import": "@j3w1/ui",
@@ -2513,6 +2515,7 @@
         "keys": [],
         "notes": []
       },
+      "exampleTitle": "Copy an install command",
       "id": "j3copybutton",
       "group": "Actions > Buttons",
       "import": "@j3w1/ui",
@@ -2824,6 +2827,7 @@
         ],
         "notes": []
       },
+      "exampleTitle": "Editable repository name",
       "id": "j3textfield",
       "group": "Forms > Text entry",
       "import": "@j3w1/ui",
@@ -3185,6 +3189,7 @@
           "Hold a side button for 400 ms to repeat the step every 80 ms."
         ]
       },
+      "exampleTitle": "Interactive example and states",
       "id": "j3numberfield",
       "group": "Forms > Text entry",
       "import": "@j3w1/ui",
@@ -3338,6 +3343,7 @@
         "keys": [],
         "notes": []
       },
+      "exampleTitle": "Usage (type or click × to clear)",
       "id": "j3searchfield",
       "group": "Forms > Text entry",
       "import": "@j3w1/ui",
@@ -3486,6 +3492,7 @@
         ],
         "notes": []
       },
+      "exampleTitle": "Edit a set of labels",
       "id": "j3taginput",
       "group": "Forms > Text entry",
       "import": "@j3w1/ui",
@@ -3810,6 +3817,7 @@
         ],
         "notes": []
       },
+      "exampleTitle": "Usage — equal height check",
       "id": "j3checkbox",
       "group": "Forms > Choices",
       "import": "@j3w1/ui",
@@ -3975,6 +3983,7 @@
         ],
         "notes": []
       },
+      "exampleTitle": "Vertical layout (default)",
       "id": "j3radiogroup",
       "group": "Forms > Choices",
       "import": "@j3w1/ui",
@@ -4402,6 +4411,7 @@
           "Type the first letters of an option to move to it without choosing it. In a searchable list, typing edits the filter."
         ]
       },
+      "exampleTitle": "Single selection",
       "stylingHooks": "Density hooks for a parent short of room, each with its default when unset: `--j3-select-trigger-min-width` (112px, or 0 on the ghost variant), `--j3-select-trigger-max-width` (100%), `--j3-select-content-gap` (v5 space-8) and `--j3-select-value-max-width` (none) narrow the trigger, and the value ends in an ellipsis. `--j3-select-label-position` (static), `--j3-select-label-clip-path` (none), `--j3-select-label-width` (auto), `--j3-select-label-height` (auto) and `--j3-select-label-overflow` (visible) hide the label from sight when set together to absolute, inset(50%), 1px, 1px and hidden; the trigger keeps it in its name. J3AppBar sets them as it narrows, and J3Multiselect shares them. The root carries `data-j3-labelled` while it draws its own label, so a parent can make room for it.",
       "id": "j3select",
       "group": "Forms > Choices",
@@ -4596,6 +4606,7 @@
           "Type the first letters of an option to move to it without choosing it. In a searchable list, typing edits the filter. Press Space on an option to toggle it."
         ]
       },
+      "exampleTitle": "Choose several topics",
       "stylingHooks": "It shares J3Select's density hooks and `data-j3-labelled` marker; once it holds chips, its frame keeps its full width.",
       "id": "j3multiselect",
       "group": "Forms > Choices",
@@ -4961,6 +4972,7 @@
         ],
         "notes": []
       },
+      "exampleTitle": "Select a time",
       "id": "j3timepicker",
       "group": "Forms > Pickers and ranges",
       "import": "@j3w1/ui",
@@ -5462,6 +5474,7 @@
         ],
         "notes": []
       },
+      "exampleTitle": "Interactive example",
       "id": "j3rangeslider",
       "group": "Forms > Pickers and ranges",
       "import": "@j3w1/ui",
@@ -5640,6 +5653,7 @@
         "keys": [],
         "notes": []
       },
+      "exampleTitle": "Drop card & file rows",
       "id": "j3fileinput",
       "group": "Forms > Pickers and ranges",
       "import": "@j3w1/ui",
@@ -6126,6 +6140,7 @@
         "keys": [],
         "notes": []
       },
+      "exampleTitle": "Workspace, agents and shared actions",
       "stylingHooks": "As the bar narrows it squeezes its controls only through their own density hooks: every step below full hides J3Select labels, dense and fallback-dense narrow J3Select triggers to 44–72 px, dense hides J3Switch labels, and fallback-dense draws J3Tabs tabs with 6 px side padding. Hidden labels still name their controls, and controls inside a popover or dialog opened from the bar keep their shipped look. A bar holding a J3Select or J3Multiselect that draws its own label gets 6 px above and below at every step. A page whose bar is its own top edge sets `--j3-app-bar-border-width`, the width of the bar's frame (1 px on all four sides when unset), for example to keep only the bottom line, and `--j3-app-bar-padding-x`, its side padding (10 px, or 4 px once tight, when unset).",
       "id": "j3appbar",
       "group": "Navigation > App shell",
@@ -6483,6 +6498,7 @@
         "keys": [],
         "notes": []
       },
+      "exampleTitle": "Focused state",
       "id": "j3skiplink",
       "group": "Navigation > App shell",
       "import": "@j3w1/ui",
@@ -7237,6 +7253,7 @@
         ],
         "notes": []
       },
+      "exampleTitle": "Usage (click folders to expand / collapse)",
       "id": "j3tree",
       "group": "Navigation > In the page",
       "import": "@j3w1/ui",
@@ -7530,6 +7547,7 @@
         ],
         "notes": []
       },
+      "exampleTitle": "Open in a fixed stage (type to filter)",
       "id": "j3commandpalette",
       "group": "Navigation > Commands",
       "import": "@j3w1/ui",
@@ -8047,6 +8065,7 @@
         "keys": [],
         "notes": []
       },
+      "exampleTitle": "Three sizes",
       "id": "j3avatar",
       "group": "Data display > Labels and status",
       "import": "@j3w1/ui",
@@ -9093,6 +9112,7 @@
         "keys": [],
         "notes": []
       },
+      "exampleTitle": "Vertical timeline (default)",
       "id": "j3timeline",
       "group": "Data display > Lists",
       "import": "@j3w1/ui",
@@ -9971,6 +9991,7 @@
         ],
         "notes": []
       },
+      "exampleTitle": "Compact bar chart (Series 1 red, Series 2 rose)",
       "id": "j3chart",
       "group": "Charts > Trends",
       "import": "@j3w1/ui",
@@ -12213,6 +12234,7 @@
         "keys": [],
         "notes": []
       },
+      "exampleTitle": "Determinate, indeterminate and route bar",
       "id": "j3progress",
       "group": "Feedback > Progress",
       "import": "@j3w1/ui",
@@ -12397,6 +12419,7 @@
         "keys": [],
         "notes": []
       },
+      "exampleTitle": "Rings and 3 px solid tracks",
       "id": "j3loadingindicator",
       "group": "Feedback > Progress",
       "import": "@j3w1/ui",
@@ -12482,6 +12505,7 @@
         "keys": [],
         "notes": []
       },
+      "exampleTitle": "Variants",
       "id": "j3skeleton",
       "group": "Feedback > Progress",
       "import": "@j3w1/ui",
@@ -12763,6 +12787,7 @@
         "keys": [],
         "notes": []
       },
+      "exampleTitle": "Block variant (details closed / open)",
       "id": "j3errorstate",
       "group": "Feedback > States",
       "import": "@j3w1/ui",
@@ -13391,6 +13416,7 @@
         ],
         "notes": []
       },
+      "exampleTitle": "Usage (320 px)",
       "id": "j3drawer",
       "group": "Overlays > Dialogs",
       "import": "@j3w1/ui",
@@ -13582,6 +13608,7 @@
         "keys": [],
         "notes": []
       },
+      "exampleTitle": "Focus or hover the control",
       "id": "j3tooltip",
       "group": "Overlays > Floating",
       "import": "@j3w1/ui",
@@ -16585,6 +16612,7 @@
         "keys": [],
         "notes": []
       },
+      "exampleTitle": "Interactive explorer (click rows, search, or toggle Details / Grid)",
       "id": "j3filebrowser",
       "group": "Documents and media > Files",
       "import": "@j3w1/ui",
@@ -17537,6 +17565,7 @@
         ],
         "notes": []
       },
+      "exampleTitle": "Open view (click ‹ or › to cycle)",
       "id": "j3lightbox",
       "group": "Documents and media > Viewers",
       "import": "@j3w1/ui",
@@ -18673,6 +18702,7 @@
         "keys": [],
         "notes": []
       },
+      "exampleTitle": "Reading a thread",
       "id": "j3messagelist",
       "group": "Messaging > Conversations",
       "import": "@j3w1/ui",
@@ -18918,6 +18948,7 @@
         "keys": [],
         "notes": []
       },
+      "exampleTitle": "Replies and attachments",
       "id": "j3messagebubble",
       "group": "Messaging > Conversations",
       "import": "@j3w1/ui",
@@ -19139,6 +19170,7 @@
         ],
         "notes": []
       },
+      "exampleTitle": "Draft and review states",
       "id": "j3composer",
       "group": "Messaging > Conversations",
       "import": "@j3w1/ui",
@@ -20740,6 +20772,7 @@
         ],
         "notes": []
       },
+      "exampleTitle": "Find and replace",
       "id": "j3editorsearch",
       "group": "Developer tools > Code",
       "import": "@j3w1/ui",
@@ -20981,6 +21014,7 @@
         "keys": [],
         "notes": []
       },
+      "exampleTitle": "Build transcript",
       "id": "j3terminal",
       "group": "Developer tools > Runtime",
       "import": "@j3w1/ui",
