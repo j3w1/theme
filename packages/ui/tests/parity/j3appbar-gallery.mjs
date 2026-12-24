@@ -3,7 +3,7 @@
 // "fit" part exists only when both bars settled on that layout, so another layout on either side fails the capture.
 const sample = {
   drive: "rest",
-  v138: '.specimen[data-specimen="J3AppBar"] > .spec-live > .j3-app-bar',
+  v138: '.specimen[data-specimen="J3AppBar"] > .spec-live > .usage-spec > .j3-app-bar',
   kit: "#parity-app-bar",
 };
 const at = width => ({ width, ruling: "A267" });
