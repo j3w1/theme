@@ -7,7 +7,7 @@
       "id": "button",
       "variant": "default",
       "manifest": "exports/recipes/button/manifest.json",
-      "sourceDigest": "sha256-DiUIRegrmiMNuISWRqlsQvJ8g4+SA5RBRfu2qZy7y5Q=",
+      "sourceDigest": "sha256-Y5MKTHT+fmILEWHjWzflgr0z1KMzfZtob8SfoB7rRzQ=",
       "limitations": [
         "Native button activation only; application actions are supplied by the host.",
         "aria-busy supplies the loading appearance; the host must suppress repeated activation while busy."

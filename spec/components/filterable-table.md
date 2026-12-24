@@ -122,7 +122,7 @@ portability:
     - "Qt: a QToolBar, a flow of tag widgets, a QTableView with a check column and QStyledItemDelegate badges; the count is a QLabel in the status bar."
     - "Terminal UI: a one-line prompt row, filters as bracketed tags, the table as aligned columns with the selection fill; no hover."
 fixtures: [FX-STATE-MATRIX, FX-320, FX-360, FX-ZOOM-200, FX-RM, FX-HC, FX-I18N, FX-RTL, FX-OVERFLOW, FX-DENSITY]
-related: [toolbar, search-field, menu, icon-button, button, chip, data-table, badge, empty-state, pagination]
+related: [toolbar, search-field, menu, button, chip, data-table, badge, empty-state, pagination]
 specimens: []
 keywords: [table, list, filter, search, chips, selection, pagination, composed]
 sources: [j3w1-web]
