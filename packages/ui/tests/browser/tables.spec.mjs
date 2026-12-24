@@ -408,6 +408,60 @@ test("J3DataTable hydrates a bounded server-rendered window with zero mismatch w
   await expect(host.locator('tr[data-row-index="499"]')).toContainText("Lot 500");
 });
 
+for (const name of ["even", "notes"]) for (const place of ["in the drawn rows", "below the drawn rows", "at the end"]) {
+  test(`J3DataTable keeps its place when it hydrates after a scroll (${name}, ${place})`, verification({
+    component: "j3datatable",
+    category: "rendering",
+    states: ["hydrated", "windowed", "scrolled-before-hydration"],
+    variants: ["datatable-windowed"],
+    note: "Chromium scrolls the renderToString markup of a 1,000-row J3DataTable and then hydrates it: rows of one height, and every 25th row with five lines.",
+  }), async ({ page }) => {
+    await page.goto("/tests/browser/harness.html");
+    await page.evaluate(() => import("/tests/browser/tables-ssr.ts").then(() => undefined));
+    const host = page.locator(`#tables-ssr-${name}`);
+    const read = () => host.evaluate((el) => {
+      const view = el.querySelector(".j3-scroll-area-viewport");
+      const top = el.querySelector("thead").getBoundingClientRect().bottom;
+      const rows = [...el.querySelectorAll(".j3-data-table-row")].map((row) => {
+        const box = row.getBoundingClientRect();
+        return { index: Number(row.dataset.rowIndex), top: box.top - top, height: box.height };
+      });
+      return { rows, scrollTop: view.scrollTop, end: view.scrollHeight - view.clientHeight, body: view.getBoundingClientRect().top + view.clientHeight - top };
+    });
+    const sizes = (await read()).rows;
+    const line = sizes[4].height;
+    const extra = sizes[3].height - line;
+    expect(extra > 0).toBe(name === "notes");
+
+    await host.locator(".j3-scroll-area-viewport").evaluate((el, to) => { el.scrollTop = to ?? el.scrollHeight; },
+      { "in the drawn rows": 240, "below the drawn rows": 5000 }[place]);
+    const before = await read();
+    await page.evaluate(async () => {
+      window.hydrate();
+      for (let i = 0; i < 6; i += 1) await new Promise(requestAnimationFrame);
+    });
+    const after = await read();
+
+    // The body of the view is filled with rows, without empty space.
+    expect(after.rows[0].top).toBeLessThan(1);
+    const last = after.rows.at(-1);
+    expect(last.top + last.height).toBeGreaterThan(after.body - 1);
+    if (place === "at the end") {
+      expect(last.index).toBe(999);
+      expect(Math.abs(after.scrollTop - after.end)).toBeLessThan(1.5);
+      return;
+    }
+    expect(Math.abs(after.scrollTop - before.scrollTop)).toBeLessThan(1.5);
+    const first = after.rows.find((row) => row.top + row.height > 1);
+    expect(first.index).toBe(Math.floor((before.scrollTop - extra) / line));
+    if (place === "in the drawn rows") {
+      // The rows that were on the screen before do not move.
+      const shown = before.rows.find((row) => row.top > 0);
+      expect(Math.abs(after.rows.find((row) => row.index === shown.index).top - shown.top)).toBeLessThan(1.5);
+    }
+  });
+}
+
 test("J3DataTable windows 10,000 rows with bounded DOM, sticky thead, logical zebra, cross-window selection, keyboard nav and zero overflow", verification({
   component: "j3datatable",
   category: "rendering",

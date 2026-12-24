@@ -744,9 +744,12 @@ function measure(): void {
   rowHeights.value = new Map([...known, ...other]);
   // Rows above the view that turn out taller or lower must not move what is in view, and the end stays the end.
   const at = tableRowAt(before, top);
-  scrollOffset.value = Math.max(0, end > 0 && top >= end - 1
+  // The first rows, also those from the server, already stand at their real heights: there the view keeps its place.
+  const first = !now.layout;
+  const atEnd = first ? top > 0 && top >= view.scrollHeight - view.clientHeight - 1 : end > 0 && top >= end - 1;
+  scrollOffset.value = Math.max(0, atEnd
     ? rowTops.value.at(-1)! - bodyHeight.value
-    : top + rowTops.value[at]! - before[at]!);
+    : first ? top : top + rowTops.value[at]! - before[at]!);
   // Scroll once the spacers have their new height, still before the browser paints. A scroll or focus made since then wins.
   correctedFrom = from;
   void nextTick(() => {
