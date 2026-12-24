@@ -85,10 +85,10 @@ test("page map covers every orderedRoute with verified v1.38 hashes and zero unm
   assert.deepEqual(NO_V138_REFERENCE, {});
 
   // Confirmed in docs-site-v1.38.html (pages.js + topics.js + App.vue):
-  // 41 doc/index/app-theme pages + 153 components = 194 canonical v1.38 pages.
-  assert.equal(V138_DOC_PAGE_IDS.length, 41);
+  // 59 doc/index/gallery/app-theme pages + 153 components = 212 canonical v1.38 pages.
+  assert.equal(V138_DOC_PAGE_IDS.length, 59);
   assert.equal(V138_COMPONENT_PAGE_IDS.length, 153);
-  assert.equal(V138_PAGE_IDS.size, 194);
+  assert.equal(V138_PAGE_IDS.size, 212);
 
   for (const confirmedId of [
     "home",
@@ -226,6 +226,7 @@ test("page map reuses D2-02 legacy-hash tables for section aliases and reverse h
   // Reverse legacyHashes populated from legacy-hash.mjs tables
   assert.ok(pageMap.byId["use-with-agents"].legacyHashes.includes("#for-agents"));
   assert.ok(pageMap.byId.introduction.legacyHashes.includes("#d-identity"));
+  assert.ok(pageMap.byId["gallery-shell"].legacyHashes.includes("#gallery-shell"));
   assert.equal(pageMap.byId.j3button.sectionAliases["do-and-dont"], "usage");
 });
 
@@ -587,6 +588,25 @@ test("CLI argument parser and JSON/Markdown formatters enforce A52 contract", as
   };
   assert.deepEqual(JSON.parse(formatPageCheckJson(report)), report);
   assert.match(formatPageCheckMarkdown(report), /Page check: \/introduction\//);
+});
+
+test("a component without a parity description gets its page compared and its leak check reported as not run", async (t) => {
+  const md = formatPageCheckMarkdown({ ok: true, mode: "both", route: "/components/j3tooltip/", diagnostics: [], leakCheck: null, leakNotRun: "no file" });
+  assert.match(md, /Result: \*\*PASS\*\* \(page compare only; leak check not run\)/);
+  assert.match(md, /Status: \*\*NOT RUN\*\*/);
+
+  // The CLI no longer refuses the page in mode both (it stops later, at the missing reference); mode leak still does.
+  const fs = await import("node:fs/promises");
+  const os = await import("node:os");
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "page-check-norun-"));
+  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+  const refusal = async (mode) => {
+    const args = [PAGE_CHECK_BIN, "--mode", mode, "--route", "/components/j3tooltip/", "--out", path.join(dir, "out"), "--json"];
+    const failed = await execFileAsync(process.execPath, args, { cwd: repoRoot }).then(() => null, (error) => error);
+    return JSON.parse(failed.stdout).diagnostics[0].message;
+  };
+  assert.match(await refusal("both"), /Missing --v138/);
+  assert.match(await refusal("leak"), /No parity description/);
 });
 
 test("A48.4 round-trip: loadPreviousPageSummary reads page-check summary.json and computes same-Chromium delta (a1.1)", async (t) => {
@@ -1376,6 +1396,22 @@ test("A61.3 behavioral replay covers both 42px and 43px DPR 1.25 inner-scroller 
   assert.equal(res901.belowFoldCovered, true);
   assert.equal(PNG.sync.read(res901.png).height, 901);
 
+  // A page in its own scroller is joined from screens, so 23,237 px is captured whole; past 32,000 px it is refused.
+  const captureTall = (options) => captureFullScrollablePng(makeMockScrollPage({ viewportWidth: 40, clipX: 0, clipY: 40, clipWidth: 40, clipHeight: 860, dpr: 1, ...options }), {
+    rootSelector: "main", dpr: 1, remaining: () => 10_000, withDeadline, stitchVerticalPngs, PNG,
+  });
+  const tall = await captureTall({ scrollHeight: 23_237 });
+  assert.equal(tall.belowFoldCovered, true);
+  assert.equal(tall.coverageError, null);
+  assert.equal(PNG.sync.read(tall.png).height, 40 + 23_237);
+  const tooTall = await captureTall({ scrollHeight: 32_001 });
+  assert.equal(tooTall.belowFoldCovered, false);
+  assert.match(tooTall.coverageError, /Inner scrollHeight 32001px exceeds capture limit 32000px/);
+  // One browser screenshot stops near 16,384 px, so a scrolling document keeps the lower limit.
+  const tallDocument = await captureTall({ isDocument: true, clipY: 0, clipHeight: 900, scrollHeight: 16_001 });
+  assert.equal(tallDocument.belowFoldCovered, false);
+  assert.match(tallDocument.coverageError, /Document scrollHeight 16001px exceeds capture limit 16000px/);
+
   // a5.2: bare { state: "page" } without profile, facts, or pixel comparison MUST be refused.
   const bareStubPath = path.join(dir, "bare-stub.json");
   await fs.writeFile(
@@ -1807,4 +1843,44 @@ test("A48.4 filters error/notComparable rows symmetrically across current and pr
       return true;
     },
   );
+});
+
+test("the leak check reads an enabled control's missing disabled attribute, and refuses any other missing value", async () => {
+  const { missingCopyInput } = await import("../scripts/tooling/page-check.mjs");
+  const spec = {
+    label: { part: "label", text: true },
+    disabled: { part: "root", attribute: "disabled" },
+    name: { part: "root", attribute: "aria-label" },
+  };
+  assert.equal(missingCopyInput(spec, { label: "Motion", disabled: null, name: "Motion" }), null);
+  assert.equal(missingCopyInput(spec, { label: "Motion", disabled: "", name: "Motion" }), null);
+  assert.match(missingCopyInput(spec, { label: "Motion", disabled: null, name: null }), /kit\.copy\.name produced null \(attribute aria-label\)/);
+  assert.match(missingCopyInput(spec, { disabled: null, name: "Motion" }), /kit\.copy\.label produced null \(textContent\)/);
+  assert.equal(missingCopyInput(undefined, {}), null);
+});
+
+test("the page compare measures a page only after its height has stopped changing", async () => {
+  const { requireSteady, waitForSteadyHeight } = await import("../scripts/tooling/page-check.mjs");
+  const run = async (heightAt) => {
+    let now = 0;
+    const result = await waitForSteadyHeight(async () => heightAt(now), { sleep: async (ms) => { now += ms; } });
+    return { ...result, waited: now };
+  };
+  assert.deepEqual(await run(() => 5874), { height: 5874, steady: true, waited: 1000 });
+  // v1.38's Vue page: a sample arrives after 650 ms and the page gets 23 px shorter.
+  assert.deepEqual(await run((ms) => (ms < 650 ? 5874 : 5851)), { height: 5851, steady: true, waited: 1700 });
+  const restless = await run((ms) => ms);
+  assert.deepEqual(restless, { height: 5000, steady: false, waited: 5000 });
+  assert.deepEqual(requireSteady({ belowFoldCovered: true, coverageError: null }, { steady: true }), { belowFoldCovered: true, coverageError: null });
+  const refused = requireSteady({ belowFoldCovered: true, coverageError: null }, restless);
+  assert.equal(refused.belowFoldCovered, false);
+  assert.match(refused.coverageError, /still changed/);
+});
+
+test("only the listed components may go without a parity file", async () => {
+  const { NO_PARITY_FILE } = await import("../scripts/tooling/page-check.mjs");
+  const { existsSync } = await import("node:fs");
+  const { components } = JSON.parse(await (await import("node:fs/promises")).readFile(path.join(repoRoot, "exports/ui/components.json"), "utf8"));
+  const without = components.map(({ name }) => name.toLowerCase()).filter((id) => !existsSync(path.join(repoRoot, `packages/ui/tests/parity/${id}.mjs`)));
+  assert.deepEqual(without.sort(), [...NO_PARITY_FILE]);
 });

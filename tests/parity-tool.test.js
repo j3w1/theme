@@ -1279,6 +1279,26 @@ test("viewportHeight gives only the named state, scale and pointer captures a ta
   }
 });
 
+test("viewportHeight per width leaves every other width alone (#782)", () => {
+  const { viewportOf } = parityLib;
+  const tall = { viewportHeight: { 2: { 412: 1000 } } };
+  for (const p of profiles({ widths: [1440, 1280, 1024, 412], dprs: DPRS, scales: parityLib.TEXT_SCALES, touch: true })) {
+    const height = !p.touch && p.scale === 2 && p.width === 412 ? 1000 : undefined;
+    assert.deepEqual(viewportOf(p, tall), { width: p.width, height: height ?? (p.touch ? 915 : 900) }, profileName(p));
+    assert.equal(parityLib.planCapture({ states: { tall } }, "tall", p).viewportHeight, height, profileName(p));
+  }
+  const spec = field();
+  spec.states.help.viewportHeight = { 1.15: 1000, 2: { 412: 1000, 1024: 1400 } };
+  validateComponent(spec, "j3field");
+  for (const [bad, message] of [
+    [{}, /non-empty \{ \[viewport width\]/], [{ wide: 1000 }, /non-empty \{ \[viewport width\]/], [{ 412: 900 }, /whole number above 900/],
+    [{ 412: 4001 }, /at most 4000/], [{ 412: { 1: 1000 } }, /whole number above 900/],
+  ]) {
+    spec.states.help.viewportHeight = { 2: bad };
+    assert.throws(() => validateComponent(spec, "j3field"), message, JSON.stringify(bad));
+  }
+});
+
 // Issue #356: A55.1 scrollLayer flag and #267 a5.1/a5.2/a5.3 baseline tightening (A59(1) split to its own PR).
 test("A55.1: scrollLayer: true drops the 2,000 px cap while keeping the 1 % cap and all other A48 conditions (#356)", () => {
   const mk = ({ dpr = 1.5, changed = 3112, v138Size = "800x500", kitSize = "800x500", scrollLayer, maxChannelDelta = 180 } = {}) => ({
@@ -2975,6 +2995,18 @@ test("A126: runner-class accepted-SHA sets, passAtZero swap, third-value rejecti
   }];
   assert.throws(() => validateComponent(tempNoV138, "j3field", { strictAllowances: false }), Refusal);
   assert.throws(() => validateComponent(tempNoV138, "j3field", { strictAllowances: true }), Refusal);
+});
+
+test("v138Hash names a v1.38 page, or the component is refused (#683)", () => {
+  const withHash = v138Hash => {
+    const spec = field();
+    spec.states = { help: { ...spec.states.help, v138Hash } };
+    return spec;
+  };
+  assert.doesNotThrow(() => validateComponent(withHash("gallery-shell"), "j3field"));
+  for (const bad of [null, undefined, 3, "", "#gallery-shell", "Gallery", "a/b", " a"]) {
+    assert.throws(() => validateComponent(withHash(bad), "j3field"), /v138Hash must name a v1\.38 page/, String(bad));
+  }
 });
 
 test("A133: v138Open validation and kind='not-comparable' exemption, summary, and strict guards (#451)", () => {

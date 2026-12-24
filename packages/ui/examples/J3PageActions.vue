@@ -3,7 +3,7 @@ import { ref } from "vue";
 import { J3PageActions } from "@j3w1/ui/docs";
 
 const markdown = ref(false);
-const text = "# Welcome\n\nCopy or read this page as Markdown.";
+const text = "# Track parcels\n\nChoose an open shipment.";
 </script>
 
 <template>
@@ -11,7 +11,7 @@ const text = "# Welcome\n\nCopy or read this page as Markdown.";
     :text="text"
     :markdown="markdown"
     edit-href="https://github.com/j3w1/theme/edit/v5/README.md"
-    playground="#usage"
+    playground="#main"
     @toggle="(next) => { markdown = next; }"
   />
 </template>

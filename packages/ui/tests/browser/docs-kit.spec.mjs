@@ -110,6 +110,19 @@ test("C6-02 docs-kit base components render v5 styles, keyboard focus rings, and
   await expect(root.locator(".j3-dos-and-donts-do")).toHaveCSS("background-color", transparent);
   await expect(root.locator(".j3-dos-and-donts-dont")).toHaveCSS("background-color", transparent);
 
+  // J3Pager sets no line height of its own: the page around it decides, as in v1.38 (A285).
+  const pagerLeading = await root.locator("#dk-pager").evaluate((pager) => {
+    const link = pager.querySelector("a.j3-pager-link");
+    const read = () => getComputedStyle(link).lineHeight;
+    pager.parentElement.style.lineHeight = "18px";
+    const footer = read();
+    pager.parentElement.style.lineHeight = "1.6";
+    const article = read();
+    pager.parentElement.style.lineHeight = "";
+    return { footer, article };
+  });
+  expect(pagerLeading).toEqual({ footer: "18px", article: "20.8px" });
+
   // J3Pager focus ring on keyboard Tab.
   const prevLink = root.locator("#dk-pager a.j3-pager-prev");
   await prevLink.focus();

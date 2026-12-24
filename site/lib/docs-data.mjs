@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 import postcss from "postcss";
 import {
   A11Y_FALLBACK_NOTE,
+  componentForGallerySection,
   formatComponentMetaDescription,
   getComponentPageText,
   getDocPageText,
@@ -22,6 +23,7 @@ import {
   COMPONENT_TREE,
   TOP_TABS,
 } from "./routes.mjs";
+import { anchorFor } from "../../scripts/lib/anchors.mjs";
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -101,7 +103,7 @@ export function buildSidebarGroups(detailed) {
     const members = componentsByCat.get(cat.name) ?? [];
     if (!members.length) continue;
     if (cat.kit && !addedKitsCaption) {
-      componentItems.push({ caption: "Kits" });
+      componentItems.push({ caption: "Kits", divider: true });
       addedKitsCaption = true;
     }
     const children = [];
@@ -286,6 +288,12 @@ export function buildBreadcrumbs(route, detailed) {
     return crumbs;
   }
 
+  // The gallery pages are not in the sidebar. v1.38 places them under the components overview.
+  if (route.kind === "gallery") {
+    const href = byId.get("components")?.fullPath;
+    return [{ label: "Components", href }, { label: "Overview", href }, { label: route.title }];
+  }
+
   if (route.kind === "app-theme") {
     const hub = byId.get("app-themes");
     if (hub) crumbs.push({ label: "App themes", href: hub.fullPath });
@@ -396,6 +404,10 @@ export function buildApiTableRows(contract) {
   }
 
   for (const [methodName, spec] of Object.entries(methods)) {
+    if (spec.parameters?.[0]?.startsWith("readonly property")) {
+      rows.push([methodName, `readonly ${spec.returns}`, String(spec.description ?? "")]);
+      continue;
+    }
     const params = Array.isArray(spec.parameters) ? spec.parameters.join(", ") : "";
     const ret = spec.returns ? ` => ${spec.returns}` : "";
     const sig = `method (${params})${ret}`;
@@ -446,7 +458,7 @@ export function buildComponentMetaDescription(purpose, name) {
   return formatComponentMetaDescription(purpose, name);
 }
 
-export function buildComponentPageModel(route, { pageText, contract, exampleSource = "", shippedIds, siteBase }) {
+export function buildComponentPageModel(route, { pageText, contract, exampleSource = "", galleryEntries = [], shippedIds, siteBase }) {
   const text = getComponentPageText(pageText, route.id);
   const compContract = contract?.component ?? contract;
   const importPath = route.importPath || compContract?.import || "@j3w1/ui";
@@ -496,6 +508,7 @@ export function buildComponentPageModel(route, { pageText, contract, exampleSour
         do: text.doAndDont.do,
         dont: text.doAndDont.dont,
       },
+      note: text.usageNote ?? null,
       onPhones: text.onPhones,
       anatomy: { parts: text.anatomy.parts.map(splitMarks), note: text.anatomy.note },
     },
@@ -509,11 +522,15 @@ export function buildComponentPageModel(route, { pageText, contract, exampleSour
     api: {
       name: route.title,
       rows: buildApiTableRows(contract),
+      contract: text.apiContract
+        ? { title: text.apiContract.title, rows: text.apiContract.rows.map(([name, detail]) => [name, "contract", detail]) }
+        : null,
       tokens: Array.isArray(compContract?.tokens) ? [...compContract.tokens] : [],
     },
     related: {
       components: relatedComponents,
       guides: relatedGuides,
+      gallery: galleryEntries.find((entry) => entry.anchors.includes(anchorFor.gallerySample(route.id)))?.fullPath ?? null,
     },
     change: text.change,
     sections: COMPONENT_SECTIONS,
@@ -523,7 +540,7 @@ export function buildComponentPageModel(route, { pageText, contract, exampleSour
 /**
  * Build the complete doc, index, or app-theme page template model strictly from D2-07 page-text.json.
  */
-export function buildDocPageModel(route, { pageText, portEntries = [], shippedIds, siteBase }) {
+export function buildDocPageModel(route, { pageText, portEntries = [], galleryEntries = [], shippedIds, siteBase }) {
   const doc = getDocPageText(pageText, route.id);
   const shipped = shippedIds instanceof Set ? shippedIds : new Set(shippedIds ?? []);
   const sectionById = new Map(doc.sections.map((section) => [section.id, section]));
@@ -540,10 +557,16 @@ export function buildDocPageModel(route, { pageText, portEntries = [], shippedId
       ]) {
         links.push({ id: target.id, label: target.label, href: withSiteBase(siteBase, target.path) });
       }
+    } else if (route.id === "introduction" && entry.id === "principles") {
+      for (const { id, title } of getDocPageText(pageText, "principles").sections) {
+        links.push({ id, label: title, href: `${withSiteBase(siteBase, "/principles/")}#${id}` });
+      }
     } else if (route.id === "app-themes" && entry.id === "supported-apps") {
       for (const portRoute of portEntries) {
         links.push({ id: portRoute.id, label: portRoute.title, href: portRoute.fullPath });
       }
+    } else if (route.id === "components" && entry.id === "live-specimens") {
+      links.push(...galleryEntries.map(galleryLink));
     }
     return {
       id: entry.id,
@@ -577,11 +600,38 @@ export function buildDocPageModel(route, { pageText, portEntries = [], shippedId
   };
 }
 
+const galleryLink = ({ id, title, fullPath, icon }) => ({ id, label: title, href: fullPath, icon });
+
+/**
+ * Build an example gallery page: the page itself, every gallery page for its group picker, and the component each
+ * section shows. A section of the combined scene shows no single component.
+ */
+export function buildGalleryPageModel(route, context) {
+  const page = buildDocPageModel(route, context);
+  return {
+    ...page,
+    sections: page.sections.map((section) => ({
+      ...section,
+      component: componentForGallerySection(context.pageText, section.id)?.name ?? null,
+    })),
+    groups: context.galleryEntries.map(galleryLink),
+  };
+}
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** The date CHANGELOG.md gives a version, written short ("Sep 28"), or null while the version has no dated entry. */
+export function versionDate(changelog, version) {
+  const dates = [...changelog.matchAll(/^## \[([^\]]+)\] - \d{4}-(\d{2})-(\d{2})\s*$/gm)];
+  const entry = dates.find(([, name]) => name === version);
+  return entry ? `${MONTHS[Number(entry[2]) - 1]} ${Number(entry[3])}` : null;
+}
+
 /**
  * Build per-route chrome metadata (active tab, breadcrumbs, outline items,
  * pager prev/next, page actions links, and version switch options).
  */
-export function buildPageChromeModel(route, detailed, readingOrder = buildReadingOrder(detailed)) {
+export function buildPageChromeModel(route, detailed, readingOrder = buildReadingOrder(detailed), updated = null) {
   const version = detailed.version;
   return {
     routeId: route.id,
@@ -610,6 +660,7 @@ export function buildPageChromeModel(route, detailed, readingOrder = buildReadin
       { id: version, label: `${version} · current`, href: detailed.siteBase },
       { id: "changelog", label: "Changelog", href: withSiteBase(detailed.siteBase, "/changelog/") },
     ],
+    updated,
   };
 }
 
@@ -622,6 +673,7 @@ export async function loadDocsData(inputs = {}) {
   const sidebarGroups = buildSidebarGroups(detailed);
   const readingOrder = buildReadingOrder(detailed);
   const searchItems = buildSearchItems(detailed);
+  const updated = versionDate(await fs.readFile(path.join(rootDir, "CHANGELOG.md"), "utf8"), detailed.version);
 
   const contracts = new Map();
   const exampleSources = new Map();
@@ -642,19 +694,22 @@ export async function loadDocsData(inputs = {}) {
   const pages = {};
   const chrome = {};
   for (const route of detailed.orderedRoutes) {
-    chrome[route.id] = buildPageChromeModel(route, detailed, readingOrder);
+    chrome[route.id] = buildPageChromeModel(route, detailed, readingOrder, updated);
     if (route.kind === "component") {
       pages[route.id] = buildComponentPageModel(route, {
         pageText: detailed.pageText,
         contract: contracts.get(route.id),
         exampleSource: exampleSources.get(route.id) ?? "",
+        galleryEntries: detailed.galleryEntries,
         shippedIds: detailed.shippedIds,
         siteBase: detailed.siteBase,
       });
     } else {
-      pages[route.id] = buildDocPageModel(route, {
+      const build = route.kind === "gallery" ? buildGalleryPageModel : buildDocPageModel;
+      pages[route.id] = build(route, {
         pageText: detailed.pageText,
         portEntries: detailed.portEntries,
+        galleryEntries: detailed.galleryEntries,
         shippedIds: detailed.shippedIds,
         siteBase: detailed.siteBase,
       });

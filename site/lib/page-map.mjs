@@ -16,11 +16,12 @@ import {
   SPECIMEN_HUB_TARGETS,
   toSitePath,
 } from "./legacy-hash.mjs";
+import { GALLERY_PATHS } from "./gallery.mjs";
 import { buildDetailedRoutes, SITE_BASE } from "./routes.mjs";
 
 // Verified against docs-site-v1.38.html (SHA-256 = REFERENCE_SHA256) and
-// design/build/v138/{pages.js,topics.js,App.vue}: all 41 canonical non-component,
-// non-gallery doc/index/app-theme pages exist as dedicated #<id> pages.
+// design/build/v138/{pages.js,topics.js,App.vue}: all 59 canonical non-component
+// doc/index/gallery/app-theme pages exist as dedicated #<id> pages.
 export const V138_DOC_PAGE_IDS = Object.freeze([
   "app-chatgpt",
   "app-claude-code",
@@ -49,6 +50,24 @@ export const V138_DOC_PAGE_IDS = Object.freeze([
   "finance-patterns",
   "focus-and-selection",
   "forms",
+  "gallery-actions",
+  "gallery-charts",
+  "gallery-data",
+  "gallery-docs",
+  "gallery-documents",
+  "gallery-fields",
+  "gallery-finance",
+  "gallery-graph",
+  "gallery-layout",
+  "gallery-media",
+  "gallery-messages",
+  "gallery-overlays",
+  "gallery-pickers",
+  "gallery-shell",
+  "gallery-status",
+  "gallery-timeline",
+  "gallery-tools",
+  "gallery-trade-operations",
   "home",
   "icons",
   "install",
@@ -228,7 +247,7 @@ export const V138_PAGE_IDS = Object.freeze(
 );
 
 // Explicit A47.2 "no v1.38 reference" map (route id -> reason).
-// Confirmed empty across all 194 v1.38 target IDs (41 doc/index/app-theme pages
+// Confirmed empty across all 212 v1.38 target IDs (59 doc/index/gallery/app-theme pages
 // including playground, build-docs, changelog, app-themes, and all nine app-<port>
 // pages, plus all 153 inventory components) and all currently registered site
 // routes in orderedRoutes.
@@ -261,6 +280,9 @@ function buildLegacyHashesByPath() {
   }
   for (const [tocId, target] of Object.entries(HISTORICAL_TOC_TARGETS)) {
     add(target.path, `#${tocId}`);
+  }
+  for (const [galleryId, routePath] of Object.entries(GALLERY_PATHS)) {
+    add(routePath, `#${galleryId}`);
   }
   for (const [legacySlug, componentId] of Object.entries(LEGACY_COMPONENT_ALIASES)) {
     add(`/components/${componentId}/`, `#c-${legacySlug}`);

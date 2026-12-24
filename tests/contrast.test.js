@@ -18,7 +18,6 @@ const c = (hex, alpha) => hexToColor(hex, alpha);
 // waiver names its decision, at no worse than its recorded ratio.
 const V5_WAIVED_PAIRS = [
   { fg: "color.v5.thumb-expanded", bg: "color.v5.canvas", kind: "ui", decision: "D-052", minRatio: 2.7 },
-  { fg: "color.v5.key-lit-edge", bg: "color.v5.canvas", kind: "ui", decision: "D-053", minRatio: 2.1 },
   { fg: "color.v5.skeleton", bg: "color.v5.canvas", kind: "ui", decision: "D-057", minRatio: 1.05 },
   { fg: "color.v5.title-line", bg: "color.v5.canvas", kind: "ui", decision: "D-058", minRatio: 1.9 },
   { fg: "color.v5.time-rule", bg: "color.v5.canvas", kind: "ui", decision: "D-059", minRatio: 2.6 },
@@ -125,7 +124,7 @@ test("exports/contrast.json passes every non-waived pair and satisfies Theme 5.0
   assert.deepEqual(
     v5Pairs.filter(isV5WaivedPair).map((pair) => pair.fg),
     V5_WAIVED_PAIRS.map((entry) => entry.fg),
-    "exactly five waived v5 pairs: color.v5.thumb-expanded (D-052), color.v5.key-lit-edge (D-053), color.v5.skeleton (D-057), color.v5.title-line (D-058) and color.v5.time-rule (D-059) on color.v5.canvas",
+    "exactly four waived v5 pairs: color.v5.thumb-expanded (D-052), color.v5.skeleton (D-057), color.v5.title-line (D-058) and color.v5.time-rule (D-059) on color.v5.canvas",
   );
 
   // Theme 5.0 status tones keep equal perceptual lightness (L* range <= 2.3).
@@ -170,33 +169,6 @@ test("the D-052 v5 waiver covers only the expanded thumb on the canvas", () => {
   }
 });
 
-test("the D-053 v5 waiver covers only the lit keycap edge on the canvas", () => {
-  const edge = {
-    label: "v5 lit key edge on canvas (decorative; D-053)",
-    fg: "color.v5.key-lit-edge",
-    bg: "color.v5.canvas",
-    kind: "ui",
-    ratio: 2.13,
-    min: 3,
-    pass: false,
-    waiver: "2px decorative structural bottom edge of the lit keycap (D-053)",
-  };
-  assert.doesNotThrow(() => assertV5Pairs([edge]));
-  const rejected = [
-    { ...edge, fg: "color.v5.key-legend-pressed", label: "other foreground with a waiver" },
-    { ...edge, fg: "color.v5.hint", label: "another v5 role with a waiver" },
-    { ...edge, bg: "color.v5.raised", label: "key-lit-edge on another surface" },
-    { ...edge, kind: "text", label: "key-lit-edge as text" },
-    { ...edge, waiver: "2px decorative structural bottom edge (D-052)", label: "waiver naming another decision" },
-    { ...edge, waiver: null, label: "no waiver" },
-    { ...edge, ratio: 2.09, label: "worse than 2.1:1" },
-    { ...edge, fg: "color.v5.thumb-expanded", label: "thumb-expanded with the D-053 waiver at 2.13:1" },
-  ];
-  for (const pair of rejected) {
-    assert.throws(() => assertV5Pairs([pair]), assert.AssertionError, pair.label);
-  }
-});
-
 test("the D-057 v5 waiver covers only the skeleton base on the canvas", () => {
   const skeleton = {
     label: "v5 skeleton on canvas (decorative; D-057)",
@@ -213,7 +185,6 @@ test("the D-057 v5 waiver covers only the skeleton base on the canvas", () => {
     { ...skeleton, fg: "color.v5.track", label: "the sweep peak with the D-057 waiver" },
     { ...skeleton, fg: "color.v5.hint", label: "another v5 role with the D-057 waiver" },
     { ...skeleton, fg: "color.v5.thumb-expanded", ratio: 2.71, label: "thumb-expanded with the D-057 waiver at 2.71:1" },
-    { ...skeleton, fg: "color.v5.key-lit-edge", ratio: 2.13, label: "key-lit-edge with the D-057 waiver at 2.13:1" },
     { ...skeleton, bg: "color.v5.raised", label: "skeleton on another surface" },
     { ...skeleton, kind: "text", label: "skeleton as text" },
     { ...skeleton, waiver: "decorative loading placeholder (D-052)", label: "skeleton with the D-052 waiver" },
@@ -243,7 +214,6 @@ test("the D-058 v5 waiver covers only the title line on the canvas", () => {
     { ...line, fg: "color.v5.primary", label: "the primary fill, same hex, with the D-058 waiver" },
     { ...line, fg: "color.v5.hint", label: "another v5 role with the D-058 waiver" },
     { ...line, fg: "color.v5.thumb-expanded", ratio: 2.71, label: "thumb-expanded with the D-058 waiver at 2.71:1" },
-    { ...line, fg: "color.v5.key-lit-edge", ratio: 2.13, label: "key-lit-edge with the D-058 waiver at 2.13:1" },
     { ...line, fg: "color.v5.skeleton", ratio: 1.97, label: "skeleton with the D-058 waiver at 1.97:1" },
     { ...line, bg: "color.v5.raised", label: "title line on another surface" },
     { ...line, kind: "text", label: "title line as text" },
@@ -273,7 +243,6 @@ test("the D-059 v5 waiver covers only the time underline on the canvas", () => {
   const rejected = [
     { ...rule, fg: "color.v5.thumb-expanded", label: "thumb-expanded, same hex, with the D-059 waiver" },
     { ...rule, fg: "color.v5.hint", label: "another v5 role with the D-059 waiver" },
-    { ...rule, fg: "color.v5.key-lit-edge", ratio: 2.13, label: "key-lit-edge with the D-059 waiver at 2.13:1" },
     { ...rule, fg: "color.v5.skeleton", ratio: 1.09, label: "skeleton with the D-059 waiver at 1.09:1" },
     { ...rule, fg: "color.v5.title-line", ratio: 1.97, label: "title line with the D-059 waiver at 1.97:1" },
     { ...rule, bg: "color.v5.raised", label: "time underline on another surface" },
@@ -298,6 +267,10 @@ test("every code colour J3Code keeps in a selection reaches 4.5:1 on both select
   assert.equal(bound.length, [...css.matchAll(/--j3-code-(?:foreground|token-[a-z-]+):/g)].length, "every code colour is bound to a v5 role");
   const turned = new Set([...css.matchAll(/\[style\*="--j3-code-(token-[a-z-]+)"\]/g)].map(([, name]) => name));
   assert.deepEqual([...turned].sort(), ["token-bracket", "token-comment"]);
+  for (const [name] of bound) {
+    if (!turned.has(name)) assert.ok(css.includes(`span[style*="--j3-code-${name})"]::selection { color: var(--j3-code-${name}); }`), `${name} names its selected colour`);
+  }
+  bound.push(["plain text", "color.v5.terminal-text"]);
   for (const fill of ["color.v5.selection", "color.v5.selection-inactive"]) {
     for (const [name, role] of bound) {
       const kept = turned.has(name) ? "color.v5.heading" : role;

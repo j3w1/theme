@@ -198,8 +198,8 @@ function choose(item: J3SidebarNavItem) {
 
 const counts = new Intl.NumberFormat("en-US", { maximumFractionDigits: 15 });
 const countText = (n: number) => (Number.isFinite(n) ? counts.format(n || 0).replace(/^-/, "−") : String(n));
-const meta = (count: number | undefined) => count == null ? null
-  : h("span", { class: "j3-sidebar-nav-meta" }, [h("small", { class: "j3-sidebar-nav-count" }, countText(count))]);
+const badge = (count: number | undefined) => count == null ? null : h("small", { class: "j3-sidebar-nav-count" }, countText(count));
+const meta = (count: number | undefined) => count == null ? null : h("span", { class: "j3-sidebar-nav-meta" }, [badge(count)]);
 
 const resolveHrefUrl = (href?: string): string | null => {
   if (!href || typeof window === "undefined") return null;
@@ -299,14 +299,17 @@ function leaf(item: J3SidebarNavItem, isCurrent: boolean, grouped: boolean, path
     entry?.icon ? h(J3Icon, { name: entry.icon, size: 14 }) : null,
     h("span", { class: "j3-sidebar-nav-label" }, itemLabel(item)),
     ...mark,
-    // A flat list's count is v1.38's badge pill, which waits for J3Badge (C3).
-    grouped ? meta(entry?.count) : null,
+    // A flat row ends in v1.38's count pill (A308); a grouped row in the quiet count of the groups look.
+    grouped ? meta(entry?.count) : badge(entry?.count),
   ]);
 }
 
 function draw(nodes: Node[]): VNode[] {
   return nodes.map((node) => {
-    if (node.kind === "caption") return h("div", { key: node.path, class: "j3-sidebar-nav-caption" }, (node.entry as J3SidebarNavCaption).caption);
+    if (node.kind === "caption") {
+      const { caption, divider } = node.entry as J3SidebarNavCaption;
+      return h("div", { key: node.path, class: ["j3-sidebar-nav-caption", { "j3-sidebar-nav-caption--divider": divider }] }, caption);
+    }
     if (node.kind === "item") return leaf(node.entry as J3SidebarNavItem, active.value?.path === node.path, true, node.path);
     const group = node.entry as J3SidebarNavGroup;
     const opened = isOpen(node.path);
