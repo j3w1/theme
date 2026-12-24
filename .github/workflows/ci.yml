@@ -557,12 +557,16 @@ jobs:
           test -f ".cache/sites/site-${GITHUB_REF_NAME#v}.tar.gz"
       - name: Put all releases together
         run: node scripts/ci/site-release.mjs --assemble --sites .cache/sites
+      # A rerun adds a second artifact to the same run, so each attempt has its own name.
       - uses: actions/upload-pages-artifact@v5
         with:
+          name: github-pages-${{ github.run_attempt }}
           path: .cache/site
           include-hidden-files: true
       - id: deployment
         uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
 
   # Owner opt-in only. Telegram artifacts can change without a Pages deployment.
   # The decision runs in a job without an environment, so a refusal or a no-op

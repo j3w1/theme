@@ -8,6 +8,7 @@ import { parse as parseYaml } from "yaml";
 import { assembleSites, currentRelease, packSite, siteAsset } from "../scripts/ci/site-release.mjs";
 import { SITE_URL } from "../site/lib/routes.mjs";
 import { checkSiteOutput } from "../site/lib/site-output.mjs";
+import { leavesRelease, versionOptions, versionsRoot } from "../site/lib/version-links.mjs";
 
 const page = (body) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>T</title></head><body><main id="main">${body}</main></body></html>`;
 
@@ -17,12 +18,13 @@ async function scratch(t) {
   return dir;
 }
 
-async function site(dir, { body = "", js = "", marker = true } = {}) {
+async function site(dir, { body = "", js = "", css = "", marker = true } = {}) {
   await fs.mkdir(path.join(dir, "components"), { recursive: true });
   await fs.mkdir(path.join(dir, "assets"), { recursive: true });
   await fs.writeFile(path.join(dir, "index.html"), page(`<a href="/theme/components/">Components</a>${body}`));
   await fs.writeFile(path.join(dir, "components/index.html"), page('<a href="/theme/">Home</a>'));
   await fs.writeFile(path.join(dir, "assets/app.js"), js);
+  await fs.writeFile(path.join(dir, "assets/style.css"), css);
   if (marker) await fs.writeFile(path.join(dir, ".nojekyll"), "");
   return dir;
 }
@@ -30,8 +32,9 @@ async function site(dir, { body = "", js = "", marker = true } = {}) {
 test("site-output passes listed hosts, page routes and code text, and names each fault by its rule", async (t) => {
   const root = await scratch(t);
   const good = await site(path.join(root, "good"), {
-    body: '<a href="https://github.com/j3w1/theme">GitHub</a><a href="https://j3w1.github.io/theme/">Site</a><code>https://unpkg.com/x</code>',
-    js: 'const a = "/theme/assets/x.js", b = "/components/", c = JSON.parse("{\\"p\\":\\"/components/\\"}"), d = `/__VP_BASE__/`, e = `/index`;',
+    body: '<a href="https://github.com/j3w1/theme">GitHub</a><a href="https://j3w1.github.io/theme/">Site</a><code>https://unpkg.com/x</code><img src="data:image/svg+xml,%3Csvg/%3E" alt="">',
+    js: 'const a = "/theme/assets/x.js", b = "/components/", c = JSON.parse("{\\"p\\":\\"/components/\\"}"), d = `/__VP_BASE__/`, e = `/index`, f = {"match":"/deep/"};',
+    css: '.a { mask: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27/%3E"); }',
   });
   assert.deepEqual((await checkSiteOutput(good)).errors, []);
 
@@ -40,6 +43,10 @@ test("site-output passes listed hosts, page routes and code text, and names each
     ["outside-host", { body: '<img srcset="/theme/a.png 1x, //cdn.example.com/b.png 2x" alt="">' }],
     ["outside-host", { body: `<a href="${new URL("/other/", SITE_URL)}">x</a>` }],
     ["data-link", { body: '<a href="data:text/plain,x">x</a>' }],
+    ["data-link", { body: '<img src="data:text/html,x" alt="">' }],
+    ["outside-host", { css: '@import "https://fonts.example.com/a.css";' }],
+    ["outside-host", { css: ".a { background: url(//cdn.example.com/a.png); }" }],
+    ["outside-host", { body: '<p style="background: url(https://cdn.example.com/a.png)">x</p>' }],
     ["repeated-id", { body: '<p id="main">x</p>' }],
     ["script-path", { js: 'fetch("/assets/app.js")' }],
     ["script-path", { js: 'fetch("/themes/app.js")' }],
@@ -88,6 +95,30 @@ test("packed sites of several releases assemble into one site that keeps each ve
   await assert.rejects(assembleSites({ sites: path.join(root, "5.0.0"), out: path.join(root, "out2") }), /No site-<version>/);
 });
 
+test("the version menu lists every release from any of them and leaves the router for another one", () => {
+  const manifest = {
+    current: "5.1.0",
+    base: "/theme/",
+    versions: [
+      { version: "5.1.0", path: "/theme/v/5.1.0/", isCurrent: true },
+      { version: "5.0.0", path: "/theme/v/5.0.0/", isCurrent: false },
+    ],
+  };
+  const changelog = { id: "changelog", label: "Changelog", href: "/theme/v/5.0.0/changelog/" };
+  assert.deepEqual(versionOptions(manifest, [{ id: "5.0.0", label: "5.0.0 · current", href: "/theme/v/5.0.0/" }, changelog]), [
+    { id: "5.1.0", label: "5.1.0 · current", href: "/theme/" },
+    { id: "5.0.0", label: "5.0.0", href: "/theme/v/5.0.0/" },
+    changelog,
+  ]);
+  assert.equal(versionsRoot("/theme/"), "/theme/");
+  assert.equal(versionsRoot("/theme/v/5.0.0/"), "/theme/");
+  assert.equal(leavesRelease("/theme/", "/theme/components/#top"), false);
+  assert.equal(leavesRelease("/theme/", "/theme/v/5.0.0/"), true);
+  assert.equal(leavesRelease("/theme/v/5.0.0/", "/theme/v/5.0.0/changelog/"), false);
+  assert.equal(leavesRelease("/theme/v/5.0.0/", "/theme/v/5.1.0/"), true);
+  assert.equal(leavesRelease("/theme/v/5.0.0/", "/theme/"), true);
+});
+
 test("a release tag deploys the checked site after the package, and nothing else can deploy", () => {
   const { jobs } = parseYaml(readFileSync(".github/workflows/ci.yml", "utf8"));
   const { deploy, release } = jobs;
@@ -99,6 +130,8 @@ test("a release tag deploys the checked site after the package, and nothing else
   assert.equal(deploy.concurrency["cancel-in-progress"], false);
   const upload = deploy.steps.find((step) => step.uses?.startsWith("actions/upload-pages-artifact@"));
   assert.equal(upload.with["include-hidden-files"], true, "the upload drops .nojekyll otherwise");
+  assert.equal(upload.with.name, "github-pages-${{ github.run_attempt }}", "a rerun needs its own artifact name");
+  assert.equal(deploy.steps.at(-1).with.artifact_name, upload.with.name);
   assert.ok(!deploy.steps.some((step) => step.run?.includes("site:build")), "the deploy job never builds another site");
 
   // One build: checked and packed on every run, then the same file goes to the release and from there to the site.

@@ -14,6 +14,7 @@ import GalleryPage from "./components/GalleryPage.vue";
 import IntroductionPage from "./components/IntroductionPage.vue";
 import type { ComponentPageModel, DocPageModel, DocsChromeModel, GalleryPageModel } from "./types";
 import { applyLegacyHashTranslation } from "../../lib/legacy-hash.mjs";
+import { leavesRelease, versionOptions, versionsRoot } from "../../lib/version-links.mjs";
 
 interface DocsPage {
   chrome: DocsChromeModel;
@@ -26,6 +27,15 @@ const route = useRoute();
 const router = useRouter();
 const docs = computed(() => (page.value as { docs?: DocsPage }).docs);
 const chrome = computed(() => docs.value?.chrome);
+const releases = ref<DocsChromeModel["versions"]>();
+// Read when the menu first opens. A site that was not put together from releases has no such file and keeps its own list.
+async function loadReleases(open: boolean) {
+  if (!open || releases.value || !chrome.value) return;
+  try {
+    const res = await fetch(`${versionsRoot(withBase("/"))}versions.json`);
+    if (res.ok) releases.value = versionOptions(await res.json(), chrome.value.versions);
+  } catch { /* offline: the menu keeps this release's own list */ }
+}
 const markdown = ref(false);
 watch(() => route.path, () => { markdown.value = false; });
 const settings = reactive({ motion: true, selectable: false });
@@ -234,7 +244,12 @@ onMounted(() => {
   shown = entryKey();
   crown.value = showsCrown();
   // A scroll event comes a frame after the scroll, so a link followed within that frame would keep an older place.
-  router.onBeforeRouteChange = keepPlace;
+  router.onBeforeRouteChange = (to) => {
+    keepPlace();
+    if (!leavesRelease(withBase("/"), to)) return;
+    window.location.assign(to);
+    return false;
+  };
   router.onAfterRouteChange = settle;
   window.addEventListener("popstate", onPopState);
 });
@@ -295,7 +310,7 @@ watch(
         >{{ tab.label }}</a>
       </nav>
       <template #actions>
-        <J3VersionSwitch v-if="chrome" class="docs-version" :options="chrome.versions" :label="chrome.versions[0].id" />
+        <J3VersionSwitch v-if="chrome" class="docs-version" :options="releases ?? chrome.versions" :label="chrome.versions[0].id" @update:open="loadReleases" />
         <a class="docs-github-link" href="https://github.com/j3w1/theme" aria-label="GitHub">
           <J3PlatformMark platform="github" :size="14" />
         </a>

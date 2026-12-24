@@ -5,14 +5,18 @@ import { parse } from "parse5";
 import { attribute, walkMarkup } from "../../scripts/lib/markup.mjs";
 import { SITE_BASE, SITE_URL } from "./routes.mjs";
 
-/** Hosts a page may link to or load from. Text in a code sample is not a link. */
-export const OUTSIDE_HOSTS = ["github.com"];
-/** Exact data: values a page may hold. None today. */
-export const DATA_LINKS = [];
-/** VitePress's own constants: its base placeholder, and the file name it gives a folder. Neither is requested. */
-export const SCRIPT_CONSTANTS = ["/__VP_BASE__/", "/index"];
+/** Hosts a page may link to or load from; 1688.com is the sample link in J3Prose. Text in a code sample is not a link. */
+export const OUTSIDE_HOSTS = ["github.com", "www.1688.com"];
+/** The one place for data: in a page: a picture that the build put into its own <img>. */
+const isInlinePicture = (tag, name, value) => tag === "img" && name === "src" && /^data:image\//i.test(value);
+/**
+ * Never requested: VitePress's base placeholder and the file name it gives a folder, and the /deep/ selector in the
+ * Less grammar of the code highlighter.
+ */
+export const SCRIPT_CONSTANTS = ["/__VP_BASE__/", "/index", "/deep/"];
 
 const URL_ATTRIBUTES = ["href", "src", "action", "formaction", "poster"];
+const CSS_URL_RE = /(?:url\(\s*|@import\s+)["']?\s*((?:https?:)?\/\/[^"')\s;]+)/gi;
 const SCRIPT_PATH_RE = /["'`](\/[a-z0-9_.][a-z0-9_./-]*)\\?["'`]/gi;
 
 export async function checkSiteOutput(distDir) {
@@ -35,10 +39,11 @@ export async function checkSiteOutput(distDir) {
   if (!all.has(".nojekyll")) fail(".nojekyll", "nojekyll", "The site has no .nojekyll file");
 
   const site = new URL(SITE_URL);
-  const checkUrl = (file, name, raw) => {
+  const checkUrl = (file, tag, attr, raw) => {
     const value = raw.trim();
+    const name = attr ? `<${tag} ${attr}>` : tag;
     if (/^data:/i.test(value)) {
-      if (!DATA_LINKS.includes(value)) fail(file, "data-link", `${name} holds a data: link: ${value.slice(0, 60)}`);
+      if (!isInlinePicture(tag, attr, value)) fail(file, "data-link", `${name} holds a data: link: ${value.slice(0, 60)}`);
       return;
     }
     if (!/^(?:https?:)?\/\//i.test(value)) return;
@@ -49,6 +54,14 @@ export async function checkSiteOutput(distDir) {
     }
   };
 
+  // Icons in a stylesheet are data: pictures and stay; only a load from another host counts here.
+  const checkCss = (file, name, css) => {
+    for (const [, value] of css.matchAll(CSS_URL_RE)) checkUrl(file, name, "", value);
+  };
+
+  for (const file of files.filter((name) => name.endsWith(".css"))) {
+    checkCss(file, "The stylesheet", await fs.readFile(path.join(root, file), "utf8"));
+  }
   for (const file of pages) {
     const seen = new Set();
     const repeated = new Set();
@@ -58,11 +71,13 @@ export async function checkSiteOutput(distDir) {
       if (id) seen.add(id);
       for (const name of URL_ATTRIBUTES) {
         const value = attribute(node, name);
-        if (value) checkUrl(file, `<${node.tagName} ${name}>`, value);
+        if (value) checkUrl(file, node.tagName, name, value);
       }
       for (const candidate of (attribute(node, "srcset") ?? "").split(/,\s+/)) {
-        if (candidate.trim()) checkUrl(file, `<${node.tagName} srcset>`, candidate.trim().split(/\s+/)[0]);
+        if (candidate.trim()) checkUrl(file, node.tagName, "srcset", candidate.trim().split(/\s+/)[0]);
       }
+      checkCss(file, "A style attribute", attribute(node, "style") ?? "");
+      if (node.tagName === "style") checkCss(file, "A <style> element", (node.childNodes ?? []).map((child) => child.value ?? "").join(""));
     });
     for (const id of repeated) fail(file, "repeated-id", `The id "${id}" is used more than once`);
   }

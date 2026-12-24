@@ -56,13 +56,19 @@ to proceed if `theme.json`, the packed `package.json`, `release.json`, and the
   `deploy` publishes it, so the site and the package come from one tested commit.
 - `deploy` puts the packed sites of all releases together: the newest stable
   release at `/theme/`, each one at `/theme/v/<version>/`. A release without a site
-  file (before 5.0.0) is left out.
+  file (before 5.0.0) is left out. While no stable release has one, the newest
+  prerelease is at `/theme/`: a tag such as `v5.0.0-rc.1` replaces the live 4.0 site.
+- The version menu of every release reads `/theme/versions.json` when it opens, so
+  an older release also lists the later ones.
+- Set `NPM_PUBLISH_DRY_RUN` as a repository variable, not in the `npm` environment:
+  `deploy` reads it too.
 - To deploy again, rerun the failed `deploy` job of the tag. It changes no release.
 
 ## GitHub settings before the first tag (j3w1 only)
 
-Both are under <https://github.com/j3w1/theme/settings/environments>. Without
-them GitHub refuses the jobs `deploy` and `release`.
+Both are under <https://github.com/j3w1/theme/settings/environments>. Without the
+first, GitHub refuses `deploy`. Without the second, GitHub creates `npm` by itself
+with no limit to tags, so create it before the first tag.
 
 1. **`github-pages`:** open it. Under "Deployment branches and tags" choose "Add
    deployment branch or tag rule", ref type "Tag", name pattern `v*`, "Add rule".
