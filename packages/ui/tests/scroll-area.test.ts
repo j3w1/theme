@@ -139,6 +139,21 @@ it("keeps the place of a server-rendered area that was scrolled before it hydrat
   host.remove();
 });
 
+it("opens a new page at its start when an area begins to restore after a scroll (#906)", async () => {
+  history.replaceState(null, "");
+  const area = mount(J3ScrollArea, { props: { restore: false, scrollKey: "home" }, attachTo: document.body });
+  await settled();
+  const view = area.element.querySelector(".j3-scroll-area-viewport") as HTMLElement;
+  view.scrollTop = 500;
+  view.dispatchEvent(new Event("scroll"));
+  history.pushState(null, "");
+  await area.setProps({ restore: true, scrollKey: "two" });
+  await settled();
+  expect(view.scrollTop).toBe(0);
+  expect(JSON.stringify(history.state) ?? "").not.toContain("500");
+  area.unmount();
+});
+
 it("reports only scroll memory writes that move the element", async () => {
   const applied = vi.fn();
   const Area = defineComponent({

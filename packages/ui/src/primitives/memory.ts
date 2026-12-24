@@ -381,6 +381,9 @@ export function useScrollMemory(
   onActivated(() => entry.resume());
   onMounted(() => watch(target, (next, _, cleanup) => {
     element = next ?? null;
+    // Only what is there at mount can come from the server; a target that arrives later follows its stored place.
+    const first = hydrating;
+    hydrating = false;
     if (!next) return;
     const el = next;
     const cancel = () => {
@@ -393,9 +396,8 @@ export function useScrollMemory(
     };
     // The reader can scroll a page from the server before it hydrates. Without a stored place, that one stays.
     let opening: Position | undefined = { top: el.scrollTop, left: el.scrollLeft };
-    if (!hydrating || entry.hasStored.value || !(opening.top || opening.left)) opening = undefined;
+    if (!first || entry.hasStored.value || !(opening.top || opening.left)) opening = undefined;
     else entry.save(opening);
-    hydrating = false;
     const stop = watch(entry.state, (stored) => {
       const { top, left } = opening ?? stored;
       opening = undefined;
