@@ -45,6 +45,25 @@ it("renders a plain region-less viewport until labelled and leaves the bar out u
   wrapper.unmount();
 });
 
+it("gives up its touch room when the area starts to scroll both ways", async () => {
+  vi.spyOn(window, "matchMedia").mockImplementation(query => ({ matches: query.includes("coarse"), media: query } as MediaQueryList));
+  const wrapper = mount(J3ScrollArea, { props: { label: "Text" }, attachTo: document.body });
+  const view = wrapper.get(".j3-scroll-area-viewport").element as HTMLElement;
+  const content = wrapper.get(".j3-scroll-area-content").element as HTMLElement;
+  for (const [name, value] of [["clientHeight", 300], ["scrollHeight", 1200], ["clientWidth", 320], ["scrollWidth", 320]] as const)
+    Object.defineProperty(view, name, { value, configurable: true });
+  const measure = async () => { (wrapper.vm as unknown as { measure(): void }).measure(); await nextTick(); };
+  await measure();
+  expect(content.style.paddingInlineEnd).toBe(`${SCROLL.touchReserve}px`);
+  await wrapper.setProps({ both: true });
+  await measure();
+  expect(content.style.paddingInlineEnd).toBe("");
+  await wrapper.setProps({ both: false });
+  await measure();
+  expect(content.style.paddingInlineEnd).toBe(`${SCROLL.touchReserve}px`);
+  wrapper.unmount();
+});
+
 it("shows the gutter, arrows and a tab stop once measured content overflows", async () => {
   const wrapper = mount(J3ScrollArea, { props: { label: "Orders" }, attachTo: document.body });
   const view = wrapper.get(".j3-scroll-area-viewport").element as HTMLElement;

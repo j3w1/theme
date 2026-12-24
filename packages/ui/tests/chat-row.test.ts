@@ -234,6 +234,16 @@ describe("J3ChatRow", () => {
     expect(aExternal.classes()).toContain("j3-chat-row-hit--external");
     expect(aExternal.attributes("target")).toBe("_blank");
     expect(aExternal.attributes("rel")).toBe("noopener noreferrer");
+    // The row draws no arrow, so its name says that it opens a new tab (#795).
+    expect(aExternal.attributes("aria-label")).toBe("Portal (opens in a new tab)");
+    expect(aInternal.attributes("aria-label")).toBe("Orders");
+    const archivedExternal = mount(J3ChatRow, { props: { archived: true, count: 1, href: "https://example.com/c" } });
+    expect(archivedExternal.get("a").attributes("aria-label")).toBe("Archived · 1 chat (opens in a new tab)");
+    const slotted = mount(J3ChatRow, {
+      props: { name: "Portal", time: "10:31", href: "https://example.com/c" }, slots: { default: () => "Portal" },
+    });
+    const named = slotted.get("a.j3-chat-row-hit").attributes("aria-labelledby")!.split(" ").at(-1);
+    expect(slotted.get(`[id="${named}"]`).element.textContent).toBe("10:31 (opens in a new tab)");
 
     for (const bad of ["javascript:alert(1)", "data:text/html,hi", "vbscript:x", "file:///etc/passwd", "//evil.test/x"]) {
       const refused = mount(J3ChatRow, { props: { name: "Refused", href: bad } });

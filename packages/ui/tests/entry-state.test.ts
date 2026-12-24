@@ -125,3 +125,65 @@ it("takes a second token for a write that puts entry state back", async () => {
   expect(own).toEqual({ app: "n" });
   wrapper.unmount();
 });
+
+it("keeps the reserve for urgent writes when each write takes two calls", async () => {
+  const { wrapper, scroll } = await pane();
+  own = { app: "n" };
+  for (let top = 1; top <= 60; top++) scroll(top);
+  expect(vi.mocked(history.replaceState).mock.calls.length + update.mock.calls.length).toBeLessThanOrEqual(45);
+  wrapper.unmount();
+});
+
+it("leaves a page the app pushed during the replace alone", async () => {
+  const { wrapper, scroll } = await pane();
+  own = { app: "old" };
+  onReplace = () => { (window as unknown as { navigation: { currentEntry: { key: string } } }).navigation.currentEntry.key = "b"; };
+  scroll(10);
+  expect(update).not.toHaveBeenCalled();
+  expect(own).toBeUndefined();
+  wrapper.unmount();
+});
+
+it("saves the place when the app's entry state cannot be read", async () => {
+  const { wrapper, scroll } = await pane();
+  Object.assign((window as unknown as { navigation: { currentEntry: object } }).navigation.currentEntry, { getState: () => { throw new Error("no"); } });
+  scroll(10);
+  expect(place()).toEqual({ top: 10, left: 0 });
+  wrapper.unmount();
+});
+
+it("puts back a field named like an inherited one", async () => {
+  const { wrapper, scroll } = await pane();
+  own = { constructor: "app" };
+  onReplace = () => { own = { step: 2 }; };
+  scroll(10);
+  expect(own).toEqual({ constructor: "app", step: 2 });
+  wrapper.unmount();
+});
+
+it("ignores only scroll places in a state copied from another page", async () => {
+  history.replaceState({
+    "j3:entry": "another page",
+    "j3:scroll:pane": { top: 40, left: 0 },
+    "j3:scroll:closed": { top: 50, left: 0 },
+    "j3:document:x": { page: 3, zoom: 125 },
+    "j3:sidebar:nav": { groups: ["a"], current: "b", top: 0 },
+  }, "");
+  let shown: ReturnType<typeof memory.useDocumentMemory> | undefined;
+  const viewer = mount(defineComponent({
+    setup() { shown = memory.useDocumentMemory(() => "j3:document:x", () => undefined); },
+    render: () => h("div"),
+  }));
+  const { wrapper, scroll } = await pane();
+  expect(shown?.state.value).toEqual({ page: 3, zoom: 125 });
+  expect(wrapper.element.scrollTop).toBe(0);
+  scroll(10);
+  expect(history.state).toEqual({
+    "j3:entry": "a",
+    "j3:scroll:pane": { top: 10, left: 0 },
+    "j3:document:x": { page: 3, zoom: 125 },
+    "j3:sidebar:nav": { groups: ["a"], current: "b", top: 0 },
+  });
+  wrapper.unmount();
+  viewer.unmount();
+});

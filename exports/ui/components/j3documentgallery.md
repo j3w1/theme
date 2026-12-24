@@ -129,7 +129,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-line`
 - `--color-v5-raised`
 - `--color-v5-subtle`
-- `--v5-size-gutter`
 - `--v5-size-hair`
 - `--v5-size-space-10`
 - `--v5-size-space-6`
@@ -144,5 +143,5 @@ Import from `@j3w1/ui`.
 - [J3DocumentViewer](https://j3w1.github.io/theme/components/j3documentviewer/)
 - [J3ImageViewer](https://j3w1.github.io/theme/components/j3imageviewer/)
 - [J3Lightbox](https://j3w1.github.io/theme/components/j3lightbox/)
-- J3SheetViewer
+- [J3SheetViewer](https://j3w1.github.io/theme/components/j3sheetviewer/)
 - [J3TextViewer](https://j3w1.github.io/theme/components/j3textviewer/)

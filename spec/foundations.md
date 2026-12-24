@@ -6,75 +6,72 @@ summary: Surfaces, text ladder, borders, interaction states, focus, typography, 
 ---
 
 Values live in `tokens/`; this document says what each role means and where
-it may be used. Every rule is normative for the `default` profile.
+it may be used. The approved rules, by id, are in `spec/rules/`; a narrower
+rule there beats a general sentence here.
 
 ## Surfaces
 
-`surface.desktop` and `surface.canvas` are true black (`#000000`). Readable
-content sits on the canvas or on:
+`color.v5.canvas` is true black (`#000000`): the page, layout chrome, menus,
+dialogs and drawers. Content may sit on:
 
-- `default` (`#0d0707`) for panels and cards;
-- `raised` (`#140b0b`) for sticky headers, menus and popovers;
-- `overlay` (`#1c1010`) for dialogs and drawers;
-- `accent` (`#3d0c0a`) for the user's own content set apart from its neighbours, such as outgoing chat messages; secondary text on it uses `text.muted`, never `text.subtle`. Red links cap its brightness: at this hue it stays at or below `#3f0c0a` (D-035);
-- `sunken` (`#000000`) for reading and detail panes;
-- `input` for form-control fills;
-- true-black `chrome` and warm rose-black `chrome-alt` for window frames and bars.
+- `color.v5.raised` (`#070303`): cards, code blocks and other people's chat
+  bubbles;
+- `color.v5.hover` (`#0d0707`): the row or control under the pointer, header
+  strips and zebra rows;
+- `color.v5.selected` (`#140808`): the lift on keyboard-focused options and
+  highlighted code lines;
+- `color.v5.message-own` (`#1a0908`): your own chat bubble in the kit. App
+  ports use `color.v5.message-own-app` (`#3d0c0a`), where nothing but the fill
+  sets the message apart. Secondary text on it is `color.v5.muted`, never
+  `color.v5.subtle` (D-035, D-093);
+- `color.v5.backdrop`: the scrim behind a modal layer.
 
-D-041 keeps ordinary application layers warm rose-black, without a cool blue cast; `surface.accent` remains a
-bounded red message surface, not a tint for every panel.
-
-The layers differ only slightly, so controls also carry `border.control`.
-Never tint photos, video, document content or user-defined data colours.
+The steps differ only slightly, so controls also carry a frame. Never tint
+photos, video, document content or user-defined data colours. Rule:
+`colour.surfaces`.
 
 ## Text ladder
 
 | Role | Use |
 | --- | --- |
-| `text.prose` | long-form reading; aliases rose `text.default` |
-| `text.heading` | white document/content titles and H1–H6 |
-| `text.highlight` | deliberate exceptional white highlights |
-| `text.bright` | brighter rose UI labels |
-| `text.default` | rose interface and body text |
-| `text.muted` | secondary text; the darkest colour permitted for ordinary chrome text |
-| `text.subtle` | metadata, comments, line numbers |
-| `text.disabled` | disabled controls only (exempt under WCAG 1.4.3; at least 3:1 by policy) |
-| `text.peer-name` | Telegram Desktop sender names and the received-message quote bar and 12% derived quote fill they drive only (`#a3676b`, below 4.5:1 on message bubbles; owner-accepted decision limit, D-044) |
-| `text.accent` | restrained red accent text on canvas and default surfaces |
-| `text.accent-strong` | red emphasis suitable for raised surfaces |
-| `text.link` | underlined links; hover uses `text.link-hover` on `interaction.hover.bg` |
+| `color.v5.heading` | headings, emphasis, and selected or current items (`#f4eeee`) |
+| `color.v5.text` | body and reading text (`#e99499`) |
+| `color.v5.bright` | button labels and italic text in prose |
+| `color.v5.muted` | secondary text |
+| `color.v5.subtle` | captions, meta text and list markers |
+| `color.v5.hint` | line numbers, code comments and the disabled look of app themes |
+| `color.v5.link` | links, always with an underline or another cue |
+| `color.v5.danger` | danger text, with its `✕` glyph or a label |
+| `color.v5.peer-name-app` | Telegram Desktop sender names, and the received-message quote bar and 12% quote fill they drive (D-094); nothing else |
 
-D-041 uses rose for ordinary application text (`text.default`, `#e99499`).
-Terminal and agent prose uses `terminal.fg` (`#f2d6d8`, D-089); prompts keep
-bright rose (`terminal.prompt-text`, `#ffa2a7`). White is limited to document
-headings, exceptional highlights and contrast-critical roles. Exact values
-and ratios per surface are in the token and contrast reports. Metadata and
-comments people need to read use `text.subtle`, never a decorative border or
-historical ANSI primitive.
+`color.v5.heading` marks emphasis, never a block of text. Terminal and agent
+prose uses `color.terminal.fg` (`#f2d6d8`, D-089); prompts use
+`color.terminal.prompt-text` (`#ffa2a7`). Exact values and ratios per surface
+are in the token and contrast reports. Rule: `colour.text-roles`.
 
 ## Borders
 
-Every border is 1px (`border.width.default`). 2px (`border.width.emphasis`) is
-only for the selected indicator bar, the sticky-header rule and the invalid
-border. The quote rule, which marks a block rather than bounding a control, is
-the one wider edge, at twice the emphasis width.
+Lines are one hairline (`v5.size.hair`). 2px is only for the line under the
+selected tab.
 
-- `border.divider` (`#482b2b`) separates rows and sections.
-- `border.default` (`#482b2b`) is decorative, never the only visible edge of
-  a control.
-- `border.control` (`#c81a1a`) is the edge of every form control at rest.
-- `border.active` (`#e53935`) marks the focused or active control.
-- `border.overlay` (`#c81a1a`) frames every floating layer.
-- `border.quote-bar` (`#6e4448`) is a decorative quote and reply bar on Telegram
-  only, never a control boundary or state indicator; it sits below 3:1 on
-  message surfaces by design so Telegram's 12% derived quote fill stays dark,
-  while the quote text carries the meaning (D-043).
+- `color.v5.line` (`#482b2b`) is the quiet frame and separator, never the only
+  visible edge of a control that shows a state.
+- `color.v5.control` (`#c81a1a`) is the frame of overlays and of controls that
+  show a state.
+- `color.v5.active` (`#e53935`) marks the focused, active or invalid control.
+- `color.v5.disabled-border` frames a disabled control.
+- `color.v5.hairline`, `color.v5.divider` and `color.v5.structure` are
+  separators inside a component; `color.v5.title-line` is the line under a
+  title.
+- `color.v5.quote-bar-app` (`#6e4448`) is Telegram's decorative quote and
+  reply bar (D-094), never a control boundary or state indicator. It sits
+  below 3:1 on both message bubbles by design, so Telegram's 12% derived quote
+  fill stays dark; the quote text carries the meaning.
 
-Styles: solid by default; dashed only for focus, drop targets and read-only
-fields; dotted for hints; double for conflicts. Radius is `0` everywhere,
-including checkboxes, switches, chips, avatars, badges and tooltips.
+Boxes are square (`radius.none`); small marks, pills and round controls are
+listed in `density.shapes`. Rules: `line.where`, `line.shape`, `line.title`.
 
-In Theme 5.0, the hairline token `--hair` (`v5.size.hair`, base `1px`) steps at
+The hairline token `--hair` (`v5.size.hair`, base `1px`) steps at
 `1.25dppx` (`calc(1px / 1.25)`), `1.5dppx` (`calc(1px / 1.5)`), `1.75dppx`
 (`calc(1px / 1.75)`), `2dppx` (`calc(1px / 2)`), and `3dppx` (`calc(1px / 3)`)
 in ascending order so the highest matching resolution wins and a hairline stays
@@ -83,31 +80,24 @@ one device pixel; other fractional ratios fall back to the nearest lower step.
 <!-- @compact:start -->
 ## Interaction states
 
-Every interactive component declares which of these apply and demonstrates every applicable one, including the combinations. Precedence when several apply: disabled > loading > invalid > selected > pressed > hover; focus-visible is always drawn on top and never suppressed by another state.
-
-This table describes the 4.x tokens. For 5.0, the rules in `spec/rules/` apply where they differ. It is removed with the 4.x tokens.
+Every interactive component declares which of these apply and shows every applicable one, including the combinations. Precedence when several apply: disabled > loading > invalid > selected > pressed > hover; focus-visible is always drawn on top and never suppressed by another state.
 
 | State | Visual | Non-colour channel |
 | --- | --- | --- |
-| default | rest tokens | — |
-| hover (`@media (hover: hover)` only) | background → `interaction.hover.bg`; links use it too with `text.link-hover`, menu items → `interaction.hover.bg-strong` | link underline thickens 1px → 2px; cursor |
-| active / pressed | background → `interaction.pressed.bg`; border → `border.active` | border change; no translation |
-| focus-visible | the ring (below) | the ring itself; never a glow or a colour shift alone |
-| selected | fill `interaction.selection.bg` with `interaction.selection.text`; tabs and navigation use a 2px `border.selected-indicator` | `aria-selected` / `aria-current`; a check glyph in lists |
-| selected + focus-visible | the selection fill **and** the ordinary ring (rule 1; D-027) | both visible at once |
-| text selected, host keeps the text colour | translucent `interaction.text-selection.tint` (D-036), which also suits hosts that paint the fill over their content; where the host can recolour selected text, `interaction.text-selection.bg` with `interaction.text-selection.text` | the host's selection handles |
-| selected, container inactive | `interaction.selection.inactive-bg` with `interaction.selection.inactive-text`; no ring | lightness drop between the two fills |
-| disabled | `text.disabled`, `border.disabled`, `interaction.disabled.bg`; no hover or pressed styling; still focusable when `aria-disabled` | `disabled` / `aria-disabled`; `cursor: not-allowed` (rule 5) |
-| invalid | border → `status.danger.border` at 2px; message in `status.danger.text` with the `✕` glyph; `aria-invalid`; `aria-describedby` | border width 1 → 2px; glyph; message |
-| invalid + focus-visible | the 2px danger border **and** `focus.ring-contrast` at `focus.offset-invalid` | double boundary |
-| read-only | `text.default`; 1px dotted `border.divider` bottom; no fill; focusable; selectable | `readonly`; dotted edge |
-| loading | size unchanged; a static `⋯` glyph replaces the leading icon; `aria-busy` | glyph; no animation under reduced motion |
-| busy / indeterminate | static 45° stripes of `action.primary.bg` on `interaction.pressed.bg`; `aria-valuetext` | stripes |
-| checked / mixed | fill `action.primary.bg`, glyph `✓` or `–` in `action.primary.text` | glyph |
-| expanded / collapsed | SVG chevron rotated 0 / 90° within the motion budget | `aria-expanded` |
-| current | 2px `border.selected-indicator` and `text.bright` | indicator bar |
-| drop-target / dragging | dashed `interaction.drop-target` border; `interaction.marquee` fill | dashed pattern |
-| scrollbar (D-046) | `interaction.scrollbar.track` (`#000000`) with `interaction.scrollbar.thumb` (`#c81a1a`) and `interaction.scrollbar.thumb-hover` (`#9e231f`, darker, D-047) on hover/active where the engine exposes thumb states; the rest thumb meets the 3:1 non-text floor on the track and the hover colour is a waived supplementary cue; 12px square bar in engines without `scrollbar-color` and `scrollbar-width: thin` (`spec/components/scrollbar.md`) | native scroll thumb geometry, keyboard scroll and system colours under `forced-colors: active` |
+| hover (`@media (hover: hover)` only) | background → `color.v5.hover`; a primary fill → `color.v5.primary-hover`; a chosen item → `color.v5.on-hover` | cursor; a link's underline |
+| active / pressed | background → `color.v5.select`; a chosen item → `color.v5.on-press` | the control keeps its size and place |
+| focus-visible | the ring (rule 2) | the ring itself; never a glow or a colour shift alone |
+| selected | a dark fill, `color.v5.select` for segments and toggles, with `color.v5.heading` text; tabs keep the canvas and take a 2px `color.v5.accent` line | `aria-selected` / `aria-current` / `aria-pressed`; bold text or a check glyph |
+| selected + focus-visible | the selection fill **and** the ring | both visible at once |
+| text selected | `color.v5.selection` with `color.v5.heading` text; `color.v5.selection-inactive` when the window is inactive | the host's selection handles |
+| text selected, host keeps the text colour | a translucent tint of `color.v5.primary-hover` that keeps the text at 4.5:1 (Telegram for Android, 50%; D-036) | the host's selection handles |
+| disabled | rule 5; no hover or pressed styling; still focusable when `aria-disabled` | `disabled` / `aria-disabled`; `cursor: not-allowed` |
+| invalid | frame → `color.v5.active`; message in `color.v5.danger` with the `✕` glyph | `aria-invalid`; `aria-describedby`; glyph; message |
+| read-only | value in `color.v5.muted`; focusable; selectable | `readonly` |
+| loading | size unchanged; a turning arc, still under reduced motion | `aria-busy` |
+| checked / mixed | fill `color.v5.primary`, glyph in `color.v5.bright` | glyph |
+| expanded / collapsed | a chevron that turns | `aria-expanded` |
+| scrollbar (D-052) | `color.v5.thumb-indicator` (`#c81a1a`) at rest; `color.v5.thumb-expanded` (`#9e231f`) only while the pointer is on or dragging the thumb, a waived supplementary cue | the thumb's geometry, keyboard scroll and system colours under `forced-colors: active` |
 
 Rules that apply everywhere:
 
@@ -117,253 +107,133 @@ Rules that apply everywhere:
 4. **Hover changes fills and borders, never text colour alone**, and only on hover-capable pointers.
 5. **Disabled.** Disabled controls in the kit are the whole control at 38 % opacity, exempt from the contrast floor. Two controls dim less: a settings row that is off (48 %) and the composer's disabled send button (45 %); see `colour.contrast`. App themes use `color.v5.hint` at full opacity instead, with a `color.v5.disabled-border` frame and no fill.
 6. **Contrast floor.** Text ≥ 4.5:1 and control boundaries, rings and meaningful graphics ≥ 3:1 against the actual background of the state, measured after compositing translucent colours.
-7. **Motion.** Durations are 80 / 120 / 150 ms at most, on opacity, transform and background only; under `prefers-reduced-motion: reduce` every duration is 0.01 ms, nothing slides or shimmers, and no behaviour waits on `transitionend`.
+7. **Motion.** Durations are 100 / 140 / 240 ms (`v5.motion.motion-fast`, `motion-regular`, `motion-slow`); surfaces fade, slide a short way or grow, and nothing bounces. Under `prefers-reduced-motion: reduce` loops and moving surfaces hold still, and no behaviour waits on `transitionend`. The full rule is `motion.tokens` in `spec/rules/motion-mobile.md`.
 <!-- @compact:end -->
 
 ## Actions
 
-Four button tones:
+Button levels (rule `button.levels`):
 
-- `primary`, the only filled button at rest: `action.primary.bg` (`#7d1310`)
-  with `action.primary.text` (bright rose; D-041).
-- `secondary`, an outline: `border.control`, text `text.bright`.
-- `tertiary`, a ghost or icon button: `text.default`, hover
-  `interaction.hover.bg`.
-- `destructive`, an outline in `action.destructive.text` (`#f73f35`) that
-  fills on hover with `action.destructive.hover-bg` (`#dc282e`) and `#f9faf9`
-  text. A filled variant exists for confirm dialogs.
+- primary: a `color.v5.primary` fill (`#7d1310`) with a `color.v5.active`
+  frame and a `color.v5.bright` label, the one main action of an area;
+- secondary: a `color.v5.line` frame and a `color.v5.bright` label;
+- tertiary: no frame, a `color.v5.hover` fill under the pointer;
+- danger: `color.v5.danger` text. The filled form is for confirm dialogs:
+  `color.v5.danger-fill`, `color.v5.danger-fill-hover` and
+  `color.v5.danger-fill-border` (D-083).
 
 Destructive actions also need a confirmation step or an undo; the colour is
 not the safeguard.
 
-## Status, diagnostics and diffs (D-001)
+## Status and diffs
 
-D-041 updates the palette while preserving the D-001 semantic roles.
+Six status tones: `color.v5.status-danger`, `status-warn`, `status-ok`,
+`status-info`, `status-quiet` and `status-violet`, of equal lightness. Each
+pairs with one glyph. The hues red, gold, green, sky and violet also have a
+`-tint` (quiet fill), a `-line` (frame) and a `-solid` (strong fill, with
+`color.v5.heading` text). Measure contrast on the actual surface. Rule:
+`status.chip`.
 
-Five statuses: red `danger`, amber `warning`, green `success`, blue `info`,
-and grey `neutral`. Each has `text`, `fill`, `on-fill`, `tint` and `border`
-roles, a required glyph (`✕ ! ✓ i ·`) and its own underline or border pattern
-(wavy, dashed, solid, dotted, double). Use the explicit on-fill role on a
-status fill, not ordinary body text. Coding and terminal roles also have
-violet and cyan; these distinguish syntax and named terminal colours rather
-than tinting ordinary application chrome. Every use follows its role and
-measures contrast on the actual surface.
+Diffs (D-045, rule `code.diff-terminal`):
 
-Diagnostics:
-
-- error: wavy `#e53935` underline, `#f73f35` text, `#e53935` stripe, `#2b0e0d`
-  line background;
-- warning: wavy amber;
-- info: dotted blue;
-- hint: dotted `text.subtle`;
-- unused: `text.muted` with a dotted underline.
-
-Diffs (D-001, D-045):
-
-- added: `#0f1a0e` line background, green gutter mark (`color.diff.added.gutter`)
-  and `+`; word-level additions as a 2px green underline (no fill, so text
-  contrast is untouched);
-- removed: `#2b0e0d` background, red gutter mark (`color.diff.removed.gutter`)
-  and `−`; word-level removals underlined and struck through;
-- modified: `#1f1a0c` background, amber gutter mark (`color.diff.modified.gutter`)
-  and `~`;
-- conflicts: a double `#f73f35` border.
+- added lines take `color.v5.diff-add` and `+`, removed lines
+  `color.v5.diff-remove`, `color.v5.diff-remove-text` and `−`, changed lines
+  `color.v5.diff-change` and `~`;
+- changed words take `color.v5.diff-word-add` or `color.v5.diff-word-remove`
+  behind `color.v5.heading` text.
 - **Diff markers and counts (D-045).** Whenever diff markers or diff counts are
-  shown (`+N/-N`, added/removed line counts, `+/-` markers on diff lines, code
-  `▲`/`▼` deltas), the `+` part uses `color.status.success.text` (`#82d9a0`)
-  and the `-` part uses `color.status.danger.text` (`#f07178`), while a zero
-  count (`+0` or `-0`) stays muted (`color.text.muted`, `#d4868b`) and the
-  slash and surrounding text stay normal text (`color.text.default`, `#e99499`).
-  For diff line markers in a diff gutter, `color.diff.added.gutter` (`#82d9a0`)
-  and `color.diff.removed.gutter` (`#e53935`) are the sanctioned green and red
-  roles. Contrast must stay at least AA (`4.5:1` for text; `3:1` for the bold
-  gutter `−` glyph paired with its fill) on the canvas and on every surface
-  where the marker or count appears. A marker is never colour alone: the `+`/`-`
-  (or `−`) glyph always stays as text. This rule is normative everywhere a diff
-  count or diff marker appears, including outside `diff-view` (for example, a
-  file list showing `+36/-0`).
+  shown (`+N/-N`, line counts, `▲`/`▼` deltas), the `+` part uses
+  `color.v5.green` and the `-` part `color.v5.danger`; a zero count stays
+  `color.v5.muted`, and the slash and surrounding text stay normal text. Text
+  keeps 4.5:1 on every surface where a marker or count appears. A marker is
+  never colour alone: the `+`/`-` (or `−`) glyph always stays as text.
 
 Always keep textual markers and existing status icons.
 
 ## Code and terminal
 
-The surface and interior roles remain distinct in scope, but D-041 makes
-`surface.code`, `surface.terminal`, `code.bg`, `code.gutter-bg`, `terminal.bg`
-and default ANSI 0 all true black (`#000000`). This replaces the earlier
-`#0c0909` interior assignment without changing historical ANSI primitives.
+Code sits on `color.v5.code-surface`; the code editor and the terminal sit on
+the canvas. Syntax uses the `color.v5.syntax-*` roles on every code surface
+(rules `code.syntax-roles` and `code.punctuation`). Languages inherit these
+roles; a language-specific override needs a written reason. Selection and
+diff fills must be checked with the syntax foregrounds they retain. A search
+match in an app port takes `color.v5.search-hit`.
 
-Editor surfaces:
+Terminal slots, `color.terminal.*`, are for terminal themes; `J3Terminal`
+keeps its own `color.v5.terminal-text` (D-069):
 
-- `code.current-line` uses the neutral default layer;
-- `code.line-number` uses the readable subtle tier; active numbers and the
-  caret step up to the normal and bright text tiers;
-- `code.selection-bg` is a subdued red selection fill;
-- `code.search-match-bg` marks matches, with the current match inverted by
-  `code.search-current-bg` and `code.search-current-text`;
-- `code.bracket-match` is a 1px accent border;
-- `code.indent-guide` is a neutral separator and `code.whitespace` is a
-  decorative neutral mark.
-
-Syntax in `default` is semantic: violet keywords, green strings, amber
-numbers/constants/attributes/escapes, blue functions, cyan types/properties,
-coral tags/invalid text, rose variables/operators, muted punctuation and
-subtle italic comments. Headings use the bright text tier. The existing
-`code.hued.*` roles resolve to the corresponding semantic syntax assignments;
-ports need no separate palette. Invalid text takes a wavy underline and
-deprecated text a line-through. Languages inherit these roles; a
-language-specific override needs a written reason. Selection and diff fills
-must be checked with the syntax foregrounds they retain.
-
-Terminal slots:
-
-- `heritage-ansi` carries the sixteen `Xresources` slots exactly.
-  `color.primitive.ansi.*` remains byte-for-byte historical; the heritage
-  profile explicitly restores its historical slot and background assignments.
-- `default` uses the semantic sixteen (D-089): black, red, green, amber,
-  blue, violet, cyan and light rose, followed by their bright variants.
-  Slot 7 (`#f2d6d8`) is also the terminal text; slot 15 (`#f4eeee`) is bright
-  white. The cursor is `#e53935`.
-  Slot 0 is the true-black background; slots 1–15, including neutral bright
-  black, target at least 4.5:1 on it. Slots 2 and 10 remain green so programs
-  using ANSI additions can be read correctly.
-- `extended` remains a proposed overlay, not an approved alternative needed
-  to obtain coloured syntax or terminal slots.
+- The sixteen slots are semantic (D-089): black, red, green, amber, blue,
+  violet, cyan and light rose, followed by their bright variants. Slot 7
+  (`#f2d6d8`) is also the terminal text; slot 15 (`#f4eeee`) is bright white.
+  The cursor is `#e53935` and the selection `#420f0c` with `#f4eeee` text.
+- Slot 0 is the true-black background; slots 1–15, including bright black,
+  reach at least 4.5:1 on it. Slots 2 and 10 stay green so programs using ANSI
+  additions can be read correctly.
 
 Programs choose the slots and may emit 256-colour or true-colour values that
 bypass them. A theme cannot repair host dimming or independently recolour
 text that shares a host theme key with a background. Port guides record
 those limits; Claude Code's shared word-highlight and edit-summary keys are
-one example. Their dedicated `v5.diff-word-add-shared` and
-`v5.diff-word-remove-shared` roles reach about 3:1 for the summary on
-black and pass the 4.5:1 floor for terminal text on the highlight. These
-roles apply only where a host combines those two uses; they do not replace standard diff emphasis or relax the
-ordinary-text contrast floor. Syntax foregrounds require separate host review.
+one example. Their dedicated `color.v5.diff-word-add-shared` and
+`color.v5.diff-word-remove-shared` roles (D-091) reach about 3:1 for the
+summary on black and pass the 4.5:1 floor for terminal text on the highlight.
+These roles apply only where a host combines those two uses; they do not
+replace the diff word fills or relax the ordinary-text contrast floor.
 
 ## Typography
 
-One family: `SauceCodePro NFM` (Source Code Pro in the Nerd Fonts build),
-falling back to Source Code Pro, Cascadia Mono, Consolas, Liberation Mono,
-DejaVu Sans Mono and `monospace`. The site records `size-adjust` metrics for
-the fallbacks; no font file is distributed. Weights 400 and 700, plus italic.
+`v5.type.font-mono` (Hack Nerd Font) is the interface, reading and code
+family; `v5.type.font-sans` (Inter) is only for people's own words in a
+conversation; `v5.type.font-cjk` names the system's Chinese faces. Weights are
+400 and 700 (`font.weight.regular`, `font.weight.bold`), plus italic. The font
+files are in `fonts/`. Sizes are `v5.type.font-*`, in rem, and line heights
+`v5.type.leading-*`; the scale is in `type.sizes`. Hosts keep the size the user
+chose.
 
-Scale (size/line-height in px): `ui-sm` 12/16, `ui-md` 13/18, `ui-lg` 14/20,
-`reading` 15/24, `code` 13/19, `terminal` 13/19 with −0.5px letter-spacing,
-`h1` 20/28 bold, `h2` 16/24 bold, `h3` 13/18 bold in `text.heading`, `caption`
-11/16 only with `text.muted` or lighter. D-037: `display` 32/40 for
-page heroes and metric figures and `title` 24/32 for page titles above `h1`;
-components keep `h1`–`h3`. Hosts keep the size the user chose; tiny UI text is
-a metric of the reference implementation, not a rule.
+## Spacing and density (D-087)
 
-## Spacing and density (D-009)
+Spacing steps are `v5.size.space-*`: 2, 4, 6, 8, 10, 12, 16, 20 and 24px.
+`compact` is the only density, in components, the site and copied bundles.
+Setting any other `data-density` value changes nothing:
 
-Spacing steps: 0, 1, 2, 4, 8, 12, 16, 24, 32, 48 px. `compact` is the only
-density, in components, the site and copied bundles. Setting any other
-`data-density` value changes nothing:
+| Mode | Control | Row | Icon | Horizontal padding | Gaps |
+| --- | --- | --- | --- | --- | --- |
+| `density.compact.*` | 24px | 28px | 12px | 8px | 2px |
 
-| Mode | Control | Row | Type | Horizontal padding | Gaps | Use |
-| --- | --- | --- | --- | --- | --- | --- |
-| `compact` | 24px | 28px | `ui-sm` | 8px | 2px | matches the workstation |
-
-It meets the 24×24 CSS-pixel target minimum and needs 4px between
-neighbouring targets. The site's 3px i3 gap, 14/−2 window gaps and 28px bar
-are window-manager geometry, not theme tokens.
+It meets the 24×24 CSS-pixel target minimum. Rule: `density.compact`.
 
 ## Elevation and layering
 
-No shadows, except `shadow.floating` (`0 6px 22px rgb(0 0 0 / 55%)`) on the i3
-floating-window specimen. A floating layer is a 1px `border.overlay` on
-`surface.raised`; a modal adds `surface.backdrop` (`rgb(0 0 0 / 65%)`).
-Stacking: canvas 0 < raised 1 < popover 10 < drawer 20 < dialog 30 < toast 40 <
-skip link 1000.
-
-Every hover helper (a tooltip, a preview or an inspector that hovering
-reveals) behaves the same way (D-042):
-
-- **It follows the pointer.** Opened by a mouse or pen, it sits 12px right of
-  and below the pointer (left of it in right-to-left text) and moves with it,
-  once per animation frame. It flips to the pointer's other side instead of
-  crossing a viewport edge and keeps 8px from every edge, so it is never
-  clipped. Following never eases. While it follows it takes no pointer events.
-- **Without a pointer it anchors.** Opened by keyboard focus, or by touch
-  without hover, it sits 4px below its trigger, or above when there is no
-  room below, aligned with the trigger's start edge, inside the same gutter.
-  It moves again on scroll and resize.
-- **It opens after the component's delay and closes at once.** A tooltip opens
-  300 ms after the pointer arrives; the D-014 colour preview and the token
-  inspector open at once. It closes as soon as the pointer leaves its trigger,
-  with no close delay. Keyboard focus on the trigger, or inside the helper,
-  keeps it open, anchored. Escape closes it without moving focus. Scrolling
-  closes a following helper unless its trigger is still under the last
-  pointer position.
-- **A long helper scrolls.** It is at most 24rem wide and 40vh tall and
-  scrolls inside that cap. While the pointer is on the trigger, the mouse
-  wheel scrolls an overflowing helper and the page stays still; once the
-  helper cannot scroll further that way, the wheel scrolls the page again.
-  Ctrl+wheel and pinch stay the browser's zoom.
-- **A click pins it.** A click, tap or Enter on a trigger whose helper
-  overflows or holds a link or control pins it. A pinned helper is a popover
-  (`spec/components/popover.md`): it stops following, takes pointer events and
-  text selection, its links work, it shows a close button (×) and focus moves
-  into it, drawing the container focus ring for keyboard focus. Escape and
-  the close button close it and return focus to the trigger (or, for a
-  trigger with no tab stop, to where focus was before the press); a press
-  outside closes it and focus goes where the press puts it. The pinning
-  activation never reaches the trigger's own action, such as a link's
-  navigation or a button's handler; activating the pinned trigger again
-  performs it. When the content is still loading, the activation waits for
-  it: it pins a helper that needs pinning, and otherwise the activation goes
-  ahead at the element that received it, as an untrusted copy. Focus is
-  compared once, when the content arrives: if it is then anywhere other than
-  where it was at the activation, even on the page, the wait is abandoned.
-  Focus that leaves and returns before then may preserve it; closing the
-  helper, or opening it for another trigger, cancels a pending activation.
-  An activation inside a text field, a select or an editable region is never
-  held, even when the trigger sits within it, because a copy cannot perform
-  its own activation. Enter on a trigger that is not a link or button waits
-  the same way. A helper that fits and holds only text never pins: a short
-  tooltip stays a tooltip.
-  When a pinned helper holds focus, Escape closes it before any other open
-  helper, including one run by another copy of the implementation.
-- **Hovering never moves focus.**
-
-`@j3w1/ui/enhance/hover-helper` is the reference implementation; the tooltip
-component, the colour-circle preview and the token inspector all run it.
+No shadows and no glow. A floating layer is a 1px `color.v5.control` frame on
+the canvas; a modal adds `color.v5.backdrop`. Anchored popups sit next to
+their trigger and flip or shift only to stay on screen; nothing follows the
+pointer (D-054). Rules: `overlay.look`, `overlay.hovercard`.
 
 ## Icons
 
-SVG line icons on a 16px grid, `stroke: currentColor`,
-`fill: none`, sizes 12 / 16 / 20. For 5.0 (D-051), `J3Icon` draws on a
-24-unit viewBox with `icon.stroke` (`1.8` viewBox units) and has no colour of
-its own; `J3ActionIcon` uses `icon.stroke-action` (`1.5px`, non-scaling).
-In the UI kit, icons are light by default (`color.v5.icon`, the heading
-role), red when active and rose when secondary; the holding component sets
-the colour. `icon.default` stays rose for ports (D-041).
-No icon font is needed; Nerd Font glyphs appear only in terminal and heritage
-specimens. Icon-only controls carry
-`aria-label` and a tooltip. `icon.decorative` (`#986f72`) is for glyphs that
-mean nothing on their own.
+SVG line icons, `stroke: currentColor`, `fill: none`, 12px by default
+(`v5.size.icon-size` is the 14px size). `J3Icon` draws on a 24-unit viewBox
+with a `1.8` stroke and has no colour of its own (D-051). In the UI kit, icons
+are light by default (`color.v5.icon`, the heading role), red when active and
+rose when secondary; the holding component sets the colour. Icon-only controls
+carry `aria-label` and a tooltip. Rule: `icon.set`.
 
 ## Layout
 
-Reading measure 72ch, content column 680px, application layout 1440px.
-Breakpoints 320 (reflow floor), 600, 900, 1280.
+Reading measure is `v5.type.measure` (72ch, 80ch above 1440px viewports).
 
 - Components use container queries.
-- Sidebars collapse to drawers below 900px.
-- Data tables scroll horizontally, with a sticky first column, below 600px.
-- The page never scrolls horizontally at 320px.
+- Data tables scroll sideways inside their frame; the page never scrolls
+  horizontally at 320px.
 - Right-to-left mirrors breadcrumb separators, pagination, sidebar and drawer
   sides, wizard progression, affixes and tree indentation.
 
+Rules: `mobile.layout`, `mobile.reach`, `table.columns`.
+
 ## Typography semantics (D-033)
 
-All content titles and H1–H6 use `text.heading`; size, weight and spacing carry
-the hierarchy. Chrome and window titles use `text.default` or `text.bright`;
-body and long-form prose use `text.default` and `text.prose`. Bold inherits the
-current semantic colour, including inside headings, muted text, links and
-selections, and never requests white by itself. D-041 keeps ordinary application text and brighter UI labels rose,
-with white reserved for document headings, exceptional highlights and
-contrast-critical roles. Terminal and agent prose uses rose `terminal.fg`; the semantic hierarchy
-and inherited bold rule remain. Selection and on-fill roles are explicit and
-must be measured against their actual backgrounds. The historical D-033
-migration audit is `docs/rose-typography-migration.md`.
+All content titles and H1–H6 use `color.v5.heading`; size, weight and spacing
+carry the hierarchy. Body and long-form prose use `color.v5.text`. Bold
+inherits the current semantic colour, including inside headings, muted text,
+links and selections, and never asks for the heading colour by itself. Text on
+a selection or a fill must be measured against its actual background.

@@ -120,7 +120,8 @@
     },
     "events": {
       "select": {
-        "payload": []
+        "payload": [],
+        "description": "Fires when the chip is pressed."
       }
     },
     "methods": {},
