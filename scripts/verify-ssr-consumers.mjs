@@ -2,7 +2,7 @@
 /* Server-render proof for the packed @j3w1/ui (#882). Builds a Nuxt app and a VitePress site outside the workspace, each
    installing the packed tarball from a local registry, and opens both in Chromium.
 
-   1. scripts/ssr-consumers.data.mjs must list exactly the components of exports/ui/components.json.
+   1. scripts/ssr-consumers-entries.mjs must list exactly the components of exports/ui/components.json.
    2. The served HTML must hold every component, read before any script runs.
    3. The page must then hydrate with no mismatch, Vue warning, console error or page error. Components with an `open`
       prop also do this once each, open, on a page of their own.
@@ -10,6 +10,8 @@
    Each app is built twice. The first build is the one people ship, with __VUE_PROD_HYDRATION_MISMATCH_DETAILS__ on so
    that a mismatch says where it is. Production Vue has no other warnings, so the second build swaps in Vue's development
    code in the browser. A deliberate mismatch and a deliberate Vue warning must be reported, or the proof fails.
+
+   The entries file must not end in .data.mjs: VitePress runs such a file as a data loader.
 
    Neither optional peer (shiki, pdfjs-dist) is installed in the apps. */
 
@@ -20,7 +22,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
-import { entries } from "./ssr-consumers.data.mjs";
+import { entries } from "./ssr-consumers-entries.mjs";
 import { pnpmLaunch } from "./tooling/npm.mjs";
 import { resolveTarball, startDistServer, startLocalRegistry, verifyTarballContract } from "./verify-clean-install.mjs";
 
@@ -35,7 +37,7 @@ const READER_ZONE = "Pacific/Kiritimati";
 const PROOF_JS = String.raw`import { defineComponent, h, onErrorCaptured, onMounted } from "vue";
 import * as core from "@j3w1/ui";
 import * as docs from "@j3w1/ui/docs";
-import { entries } from "./ssr-consumers.data.mjs";
+import { entries } from "./ssr-consumers-entries.mjs";
 
 const kit = { ...core, ...docs };
 const nodes = (value) => [value].flat().map((item) => (item && typeof item === "object" ? element(item) : item));
@@ -387,7 +389,7 @@ async function verifyApp({ app, version, registryUrl, browser, openNames, failur
       mkdirSync(path.dirname(full), { recursive: true });
       writeFileSync(full, content);
     }
-    copyFileSync(path.join(repoRoot, "scripts/ssr-consumers.data.mjs"), path.join(dir, "ssr/ssr-consumers.data.mjs"));
+    copyFileSync(path.join(repoRoot, "scripts/ssr-consumers-entries.mjs"), path.join(dir, "ssr/ssr-consumers-entries.mjs"));
 
     await timed("install", () => run(pnpmLaunch(["install", "--no-lockfile"]), { cwd: dir }));
     for (const vue of ["production", "development"]) {
@@ -414,7 +416,7 @@ async function verifyApp({ app, version, registryUrl, browser, openNames, failur
 async function main(argv) {
   const { components } = JSON.parse(readFileSync(path.join(repoRoot, "exports/ui/components.json"), "utf8"));
   const uncovered = coverageProblems(components, entries);
-  if (uncovered.length) throw new Error(`scripts/ssr-consumers.data.mjs does not match exports/ui/components.json:\n${uncovered.join("\n")}`);
+  if (uncovered.length) throw new Error(`scripts/ssr-consumers-entries.mjs does not match exports/ui/components.json:\n${uncovered.join("\n")}`);
   const openNames = Object.keys(entries).filter((name) => entries[name].opened);
 
   const tarball = resolveTarball(argv);
