@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readJson, readText } from "../scripts/lib/fs.mjs";
 import {
+  docPageLead,
   buildPagesExport,
   getComponentPageText,
   getDocPageText,
@@ -69,7 +70,7 @@ test("page-text.json and exports/ui/pages.json cover all 153 components and 59 d
       assert.ok(twin.includes(src.usage), `Site twin ${route.markdownPath} missing usage`);
     } else {
       const src = getDocPageText(pageText, route.id);
-      assert.ok(twin.includes(src.description), `Site twin ${route.markdownPath} missing description`);
+      assert.ok(twin.includes(docPageLead(src)), `Site twin ${route.markdownPath} missing lead`);
       const firstPara = src.sections[0]?.paragraphs[0];
       if (firstPara) assert.ok(twin.includes(firstPara), `Site twin ${route.markdownPath} missing section text`);
       for (const { columns, rows } of src.sections.flatMap((section) => section.tables ?? [])) {

@@ -320,7 +320,7 @@ watch(
               <J3Breadcrumbs v-if="chrome.breadcrumbs.length" :items="chrome.breadcrumbs" />
               <J3Icon v-if="chrome.routeId === 'home'" name="j3w1" :size="56" class="docs-hero-mark" />
               <h1 tabindex="-1">{{ chrome.title }}</h1>
-              <p class="docs-lead">{{ 'purpose' in docs.model ? docs.model.purpose : docs.model.description }}</p>
+              <p class="docs-lead">{{ 'purpose' in docs.model ? docs.model.purpose : docs.model.lead }}</p>
               <J3PageActions
                 :key="chrome.routeId"
                 :text="docs.markdown"
