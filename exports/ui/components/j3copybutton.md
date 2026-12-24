@@ -117,6 +117,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-rose`
 - `--color-v5-text`
 - `--font-weight-regular`
+- `--j3-button-secondary-row-color`
 - `--j3-page-actions-font-size`
 - `--v5-motion-motion-ease`
 - `--v5-motion-motion-fast`

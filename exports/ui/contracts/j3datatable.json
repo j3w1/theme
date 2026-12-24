@@ -216,7 +216,6 @@
       "--v5-size-gap",
       "--v5-size-gutter",
       "--v5-size-hair",
-      "--v5-size-space-20",
       "--v5-size-space-4",
       "--v5-size-space-6",
       "--v5-size-space-8",
@@ -246,7 +245,7 @@
     },
     "examplesTitle": "Loading refresh (3 px solid red track) & error row",
     "states": [
-      "Selected row (checked, #0d0707 lift)",
+      "Selected row (checked, lift)",
       "Clickable hover (#0d0707 lift)"
     ],
     "related": [

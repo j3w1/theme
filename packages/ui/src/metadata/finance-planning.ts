@@ -200,17 +200,17 @@ export const cashFlowMetadata = {
 export type J3BudgetVariant = "bar" | "ring" | "both";
 
 export interface J3BudgetProps {
-  /** Name of the spending cap or category being tracked. */
+  /** Name of the spending cap or category being tracked. Without it the card is named "Budget". */
   label?: string;
   /** Amount spent so far in the current period. */
   spent?: number;
-  /** Total spending limit for the period; values <= 0 render the empty state. */
+  /** Total spending limit for the period. Without it, or with a value <= 0, the card shows the empty state ("No budget cap set"). */
   limit?: number;
   /** ISO 4217 currency code for spent, limit, and remaining figures. */
   currency?: string;
   /** Visual layout: progress bar, circular ring, or both together. */
   variant?: J3BudgetVariant;
-  /** Optional subtitle describing the budget window (for example "Dec 2026 · day 14 of 31"). */
+  /** Optional subtitle describing the budget window (for example "Dec 2026 · day 14 of 31"). Without it the subtitle is left out. */
   period?: string;
   /** Expected spend-to-date percentage (0–100) drawn as a vertical marker on the bar. */
   pacePct?: number;
@@ -220,12 +220,12 @@ export interface J3BudgetProps {
 }
 
 export const budgetDefaults = {
-  label: "Monthly logistics budget",
+  label: "Budget",
   spent: 0,
-  limit: 1000,
+  limit: undefined,
   currency: "USD",
   variant: "both",
-  period: "Dec 2026 · day 14 of 31",
+  period: undefined,
   pacePct: undefined,
   loading: false,
   selectable: undefined,
@@ -240,12 +240,12 @@ export const BUDGET_RUNTIME_TOKENS: readonly string[] = [
 
 export const budgetMetadata = {
   props: {
-    label: { required: false, type: "string", default: "Monthly logistics budget" },
+    label: { required: false, type: "string", default: "Budget" },
     spent: { required: false, type: "number", default: 0 },
-    limit: { required: false, type: "number", default: 1000 },
+    limit: { required: false, type: "number" },
     currency: { required: false, type: "string", default: "USD" },
     variant: { required: false, type: '"bar" | "ring" | "both"', default: "both" },
-    period: { required: false, type: "string", default: "Dec 2026 · day 14 of 31" },
+    period: { required: false, type: "string" },
     pacePct: { required: false, type: "number" },
     loading: { required: false, type: "boolean", default: false },
     selectable: { required: false, type: 'boolean | "all"' },
@@ -294,13 +294,13 @@ export interface J3PnLDay {
 }
 
 export interface J3PnLCalendarProps {
-  /** Month label rendered in the header and day readouts (for example "Dec 2026"). */
+  /** Month label rendered in the header and day readouts (for example "Dec 2026"). Without it the header names no month and a day shows only its number. */
   month?: string;
   /** ISO 4217 currency code for net and selected-day totals. */
   currency?: string;
   /** Daily profit/loss entries rendered across the 7-column calendar heat map. Entries for the same day add up, separately for each currency. */
   days?: readonly J3PnLDay[];
-  /** Leading weekday offset (0 = Sun .. 6 = Sat) before day 1. */
+  /** Leading weekday offset (0 = Sun .. 6 = Sat) before day 1. Without it day 1 sits under Sunday, so pass the weekday the month starts on. */
   startOffset?: number;
   /** Render a two-line J3Skeleton placeholder inside the framed card. */
   loading?: boolean;
@@ -313,10 +313,10 @@ export interface J3PnLCalendarEvents {
 }
 
 export const pnlCalendarDefaults = {
-  month: "Dec 2026",
+  month: undefined,
   currency: "USD",
   days: undefined,
-  startOffset: 2,
+  startOffset: 0,
   loading: false,
   selectable: undefined,
 } as const satisfies Partial<J3PnLCalendarProps>;
@@ -330,10 +330,10 @@ export const PNL_CALENDAR_RUNTIME_TOKENS: readonly string[] = [
 
 export const pnlCalendarMetadata = {
   props: {
-    month: { required: false, type: "string", default: "Dec 2026" },
+    month: { required: false, type: "string" },
     currency: { required: false, type: "string", default: "USD" },
     days: { required: false, type: "readonly J3PnLDay[]" },
-    startOffset: { required: false, type: "number", default: 2 },
+    startOffset: { required: false, type: "number", default: 0 },
     loading: { required: false, type: "boolean", default: false },
     selectable: { required: false, type: 'boolean | "all"' },
   },

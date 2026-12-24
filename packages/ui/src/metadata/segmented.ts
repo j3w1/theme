@@ -7,7 +7,7 @@ import type { ComponentMetadata } from "./component";
 
 /** A segment as an object: a choice with an optional count after its text. */
 export interface J3SegmentedOption extends J3ChoiceOption {
-  /** A number shown after the text, formatted in the provider locale. */
+  /** A number shown after the text, written as 1,200 in every locale. */
   count?: number;
 }
 

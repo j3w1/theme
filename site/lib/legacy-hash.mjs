@@ -43,6 +43,18 @@ export const COMPONENT_SECTION_ALIASES = Object.freeze({
 });
 
 export const PAGE_SECTION_ALIASES = Object.freeze({
+  "/": Object.freeze({
+    start: anchorFor.siteSection("start-here"),
+  }),
+  "/changelog/": Object.freeze({
+    releases: anchorFor.siteSection("v5-0-0"),
+  }),
+  "/playground/": Object.freeze({
+    "interactive-playground": anchorFor.siteSection("component"),
+  }),
+  "/app-themes/": Object.freeze({
+    "supported-apps": anchorFor.siteSection("all-apps"),
+  }),
   "/introduction/": Object.freeze({
     "principles-at-a-glance": anchorFor.siteSection("principles"),
   }),
@@ -52,12 +64,36 @@ export const PAGE_SECTION_ALIASES = Object.freeze({
   "/install/": Object.freeze({
     "add-the-package": anchorFor.siteSection("install-the-package"),
     "without-vue": anchorFor.siteSection("install-the-package"),
-    styles: anchorFor.siteSection("import-styles"),
+    styles: anchorFor.siteSection("import-the-styles-once"),
+    "import-styles": anchorFor.siteSection("import-the-styles-once"),
+  }),
+  "/use-in-vue/": Object.freeze({
+    "provider-setup": anchorFor.siteSection("provide-inject"),
+    "using-components": anchorFor.siteSection("connect-a-field"),
+  }),
+  "/use-with-agents/": Object.freeze({
+    "agent-prompt": anchorFor.siteSection("prompt"),
+    "machine-readable-files": anchorFor.siteSection("agent-files"),
+  }),
+  "/build-docs/": Object.freeze({
+    templates: anchorFor.siteSection("getting-started"),
   }),
   "/type/": Object.freeze({
-    scale: anchorFor.siteSection("type-scale"),
-    numbers: anchorFor.siteSection("numerals"),
-    "tabular-numerals": anchorFor.siteSection("numerals"),
+    scale: anchorFor.siteSection("reading"),
+    "type-scale": anchorFor.siteSection("reading"),
+    numbers: anchorFor.siteSection("values"),
+    numerals: anchorFor.siteSection("values"),
+    "tabular-numerals": anchorFor.siteSection("values"),
+    fonts: anchorFor.siteSection("families"),
+  }),
+  "/colour/": Object.freeze({
+    "status-colours": anchorFor.siteSection("statuses"),
+  }),
+  "/spacing-and-density/": Object.freeze({
+    scale: anchorFor.siteSection("spacing-steps"),
+  }),
+  "/motion/": Object.freeze({
+    durations: anchorFor.siteSection("tokens"),
   }),
   "/components/": Object.freeze({
     tools: anchorFor.siteCategory("Developer tools"),
@@ -81,16 +117,37 @@ export const PAGE_SECTION_ALIASES = Object.freeze({
     "cat-developer": anchorFor.siteCategory("Developer tools"),
     "cat-files": anchorFor.siteCategory("Documents and media"),
   }),
+  "/icons/": Object.freeze({
+    "icon-set": anchorFor.siteSection("the-set"),
+    "sizing-and-stroke": anchorFor.siteSection("sizes"),
+  }),
+  "/scrollbar/": Object.freeze({
+    "indicator-behaviour": anchorFor.siteSection("frozen-states"),
+    "scroll-memory": anchorFor.siteSection("state-table"),
+  }),
+  "/tokens/": Object.freeze({
+    "token-groups": anchorFor.siteSection("all-tokens"),
+  }),
+  "/checklist/": Object.freeze({
+    keyboard: anchorFor.siteSection("gates"),
+    "visual-and-motion": anchorFor.siteSection("gates"),
+  }),
+  "/focus-and-selection/": Object.freeze({
+    "focus-rings": anchorFor.siteSection("focus-ring"),
+    "selection-rules": anchorFor.siteSection("selection"),
+  }),
   "/contrast/": Object.freeze({
-    "contrast-report": anchorFor.siteSection("contrast-targets"),
+    "contrast-report": anchorFor.siteSection("pairs"),
+    "contrast-targets": anchorFor.siteSection("exceptions"),
+    "approved-exceptions": anchorFor.siteSection("exceptions"),
   }),
 });
 
 export const HISTORICAL_TOC_TARGETS = Object.freeze({
-  "for-agents": Object.freeze({ path: "/use-with-agents/", hash: `#${anchorFor.siteSection("agent-prompt")}` }),
-  "stress-and-non-examples": Object.freeze({ path: "/checklist/", hash: `#${anchorFor.siteSection("visual-and-motion")}` }),
+  "for-agents": Object.freeze({ path: "/use-with-agents/", hash: `#${anchorFor.siteSection("prompt")}` }),
+  "stress-and-non-examples": Object.freeze({ path: "/checklist/", hash: `#${anchorFor.siteSection("gates")}` }),
   references: Object.freeze({ path: "/introduction/", hash: `#${anchorFor.siteSection("principles")}` }),
-  "contrast-report": Object.freeze({ path: "/contrast/", hash: `#${anchorFor.siteSection("contrast-targets")}` }),
+  "contrast-report": Object.freeze({ path: "/contrast/", hash: `#${anchorFor.siteSection("pairs")}` }),
 });
 
 export const DOC_HUB_TARGETS = Object.freeze({
@@ -105,8 +162,8 @@ export const DOC_HUB_TARGETS = Object.freeze({
 });
 
 export const DOC_DEFAULT_HASHES = Object.freeze({
-  decisions: `#${anchorFor.siteSection("releases")}`,
-  "figma-bridge": `#${anchorFor.siteSection("token-groups")}`,
+  decisions: `#${anchorFor.siteSection("v5-0-0")}`,
+  "figma-bridge": `#${anchorFor.siteSection("all-tokens")}`,
 });
 
 export const DOC_SECTION_TARGETS = Object.freeze({
@@ -114,19 +171,19 @@ export const DOC_SECTION_TARGETS = Object.freeze({
     surfaces: { path: "/colour/", hash: `#${anchorFor.siteSection("canvas-and-text")}` },
     "text-ladder": { path: "/colour/", hash: `#${anchorFor.siteSection("canvas-and-text")}` },
     borders: { path: "/colour/", hash: `#${anchorFor.siteSection("canvas-and-text")}` },
-    "interaction-states": { path: "/focus-and-selection/", hash: `#${anchorFor.siteSection("focus-rings")}` },
+    "interaction-states": { path: "/focus-and-selection/", hash: `#${anchorFor.siteSection("focus-ring")}` },
     actions: { path: "/components/", hash: `#${anchorFor.siteCategory("Actions")}` },
-    "status-diagnostics-and-diffs-d-001": { path: "/colour/", hash: `#${anchorFor.siteSection("status-colours")}` },
+    "status-diagnostics-and-diffs-d-001": { path: "/colour/", hash: `#${anchorFor.siteSection("statuses")}` },
     "code-and-terminal": { path: "/editor-colour-scheme/", hash: `#${anchorFor.siteSection("syntax-roles")}` },
     type: { path: "/type/", hash: "" },
     typography: { path: "/type/", hash: "" },
-    "type-scale": { path: "/type/", hash: `#${anchorFor.siteSection("type-scale")}` },
-    "typography-semantics-d-033": { path: "/type/", hash: `#${anchorFor.siteSection("type-scale")}` },
+    "type-scale": { path: "/type/", hash: `#${anchorFor.siteSection("reading")}` },
+    "typography-semantics-d-033": { path: "/type/", hash: `#${anchorFor.siteSection("reading")}` },
     spacing: { path: "/spacing-and-density/", hash: "" },
     density: { path: "/spacing-and-density/", hash: "" },
-    "spacing-and-density-d-009": { path: "/spacing-and-density/", hash: `#${anchorFor.siteSection("scale")}` },
+    "spacing-and-density-d-009": { path: "/spacing-and-density/", hash: `#${anchorFor.siteSection("spacing-steps")}` },
     "elevation-and-layering": { path: "/spacing-and-density/", hash: `#${anchorFor.siteSection("shapes")}` },
-    layout: { path: "/spacing-and-density/", hash: `#${anchorFor.siteSection("scale")}` },
+    layout: { path: "/spacing-and-density/", hash: `#${anchorFor.siteSection("spacing-steps")}` },
     motion: { path: "/motion/", hash: "" },
     icons: { path: "/icons/", hash: "" },
     scrollbar: { path: "/scrollbar/", hash: "" },
@@ -135,15 +192,15 @@ export const DOC_SECTION_TARGETS = Object.freeze({
   }),
   accessibility: Object.freeze({
     contrast: { path: "/contrast/", hash: "" },
-    focus: { path: "/focus-and-selection/", hash: `#${anchorFor.siteSection("focus-rings")}` },
+    focus: { path: "/focus-and-selection/", hash: `#${anchorFor.siteSection("focus-ring")}` },
     motion: { path: "/motion/", hash: `#${anchorFor.siteSection("reduced-motion")}` },
-    keyboard: { path: "/checklist/", hash: `#${anchorFor.siteSection("keyboard")}` },
+    keyboard: { path: "/checklist/", hash: `#${anchorFor.siteSection("gates")}` },
   }),
   consume: Object.freeze({
-    "the-short-prompt": { path: "/use-with-agents/", hash: `#${anchorFor.siteSection("agent-prompt")}` },
+    "the-short-prompt": { path: "/use-with-agents/", hash: `#${anchorFor.siteSection("prompt")}` },
     "official-web-implementations": { path: "/install/", hash: `#${anchorFor.siteSection("install-the-package")}` },
-    "1-read-the-manifest": { path: "/use-with-agents/", hash: `#${anchorFor.siteSection("machine-readable-files")}` },
-    "theme-lock-json": { path: "/use-with-agents/", hash: `#${anchorFor.siteSection("machine-readable-files")}` },
+    "1-read-the-manifest": { path: "/use-with-agents/", hash: `#${anchorFor.siteSection("agent-files")}` },
+    "theme-lock-json": { path: "/use-with-agents/", hash: `#${anchorFor.siteSection("agent-files")}` },
   }),
 });
 
@@ -159,17 +216,17 @@ export const FAMILY_HUB_TARGETS = Object.freeze({
   composed: Object.freeze({ path: "/components/", hash: "" }),
 });
 
-const DECISIONS_TARGET_HASH = `#${anchorFor.siteSection("releases")}`;
-const TOKENS_TARGET_HASH = `#${anchorFor.siteSection("token-groups")}`;
-const FIXTURE_TARGET_HASH = `#${anchorFor.siteSection("visual-and-motion")}`;
+const DECISIONS_TARGET_HASH = `#${anchorFor.siteSection("v5-0-0")}`;
+const TOKENS_TARGET_HASH = `#${anchorFor.siteSection("all-tokens")}`;
+const FIXTURE_TARGET_HASH = `#${anchorFor.siteSection("gates")}`;
 const STATES_TARGET_HASH = `#${anchorFor.componentSection("states")}`;
 const COMPONENTS_OVERVIEW_HASH = `#${anchorFor.siteSection("overview")}`;
 
 export const SPECIMEN_HUB_TARGETS = Object.freeze({
   "text-ladder": Object.freeze({ path: "/colour/", hash: `#${anchorFor.siteSection("canvas-and-text")}` }),
-  "selection-focus": Object.freeze({ path: "/focus-and-selection/", hash: `#${anchorFor.siteSection("focus-rings")}` }),
+  "selection-focus": Object.freeze({ path: "/focus-and-selection/", hash: `#${anchorFor.siteSection("focus-ring")}` }),
   borders: Object.freeze({ path: "/colour/", hash: `#${anchorFor.siteSection("canvas-and-text")}` }),
-  status: Object.freeze({ path: "/colour/", hash: `#${anchorFor.siteSection("status-colours")}` }),
+  status: Object.freeze({ path: "/colour/", hash: `#${anchorFor.siteSection("statuses")}` }),
   "terminal-slots": Object.freeze({ path: "/editor-colour-scheme/", hash: `#${anchorFor.siteSection("syntax-roles")}` }),
   stress: Object.freeze({ path: "/checklist/", hash: FIXTURE_TARGET_HASH }),
   "non-examples": Object.freeze({ path: "/checklist/", hash: FIXTURE_TARGET_HASH }),

@@ -14,8 +14,7 @@
       "month": {
         "type": "string",
         "required": false,
-        "description": "Month shown in the calendar.",
-        "default": "Dec 2026"
+        "description": "Month shown in the calendar. Without it no month shows and a day has only its number."
       },
       "currency": {
         "type": "string",
@@ -31,8 +30,8 @@
       "startOffset": {
         "type": "number",
         "required": false,
-        "description": "Number of empty cells before the first day.",
-        "default": 2
+        "description": "Number of empty cells before the first day. Without it day 1 sits under Sunday.",
+        "default": 0
       },
       "loading": {
         "type": "boolean",

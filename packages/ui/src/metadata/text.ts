@@ -1,5 +1,6 @@
 import type { J3Selectable } from "../config";
 import type { ComponentMetadata } from "./component";
+import { numberText } from "../primitives/number.ts";
 import { STATUS_STATES, type J3StatusState } from "./display.ts";
 
 // J3Text and J3RelativeTime: short text and an elapsed time from the frozen v1.38 kit (layout.js J3Text and
@@ -64,7 +65,6 @@ export function textTone(tone: string | undefined): J3TextTone {
   return Object.hasOwn(STATUS_STATES, state) ? STATUS_STATES[state as keyof typeof STATUS_STATES][2] : "normal";
 }
 
-const numberFormats = new Map<string, Intl.NumberFormat>();
 const locales = new Map<string, boolean>();
 
 /** Whether Intl accepts a locale tag; a malformed one (such as "en_US") would throw in every Intl constructor. */
@@ -81,13 +81,9 @@ export function knownLocale(locale: string): boolean {
   return known;
 }
 
-/** v1.38 numberText: a finite number with grouped digits and a true minus (never "−0"); anything else as text, a dash when unset. */
-export function textOf(value: string | number | null | undefined, locale: string): string {
-  if (typeof value !== "number" || !Number.isFinite(value)) return String(value ?? "—");
-  const tag = knownLocale(locale) ? locale : "en";
-  let format = numberFormats.get(tag);
-  if (!format) numberFormats.set(tag, format = new Intl.NumberFormat(tag, { maximumFractionDigits: 15 }));
-  return format.format(value || 0).replace(/^-(?=0(?:\.0+)?$)/, "").replace(/^-/, "−");
+/** A finite number in the kit's one number format; anything else as text, a dash when unset. */
+export function textOf(value: string | number | null | undefined): string {
+  return numberText(value);
 }
 
 export interface J3RelativeTimeProps {

@@ -26,19 +26,19 @@ test("legacy reference and port redirect pages land on canonical routes with que
   await expect(page.locator("main#main h1")).toHaveText("Windows");
 
   await page.goto("reference/decisions/?ref=old#d-decisions--d-024");
-  await expect(page).toHaveURL(/\/theme\/changelog\/\?ref=old#releases$/);
+  await expect(page).toHaveURL(/\/theme\/changelog\/\?ref=old#v5-0-0$/);
   await expect(page.locator("main#main h1")).toHaveText("Changelog");
-  await expect(page.locator("#releases")).toBeVisible();
+  await expect(page.locator("#v5-0-0")).toBeVisible();
 
   await page.goto("reference/?profile=default#t-color-text-default");
-  await expect(page).toHaveURL(/\/theme\/tokens\/\?profile=default#token-groups$/);
+  await expect(page).toHaveURL(/\/theme\/tokens\/\?profile=default#all-tokens$/);
   await expect(page.locator("main#main h1")).toHaveText("Token reference");
-  await expect(page.locator("#token-groups")).toBeVisible();
+  await expect(page.locator("#all-tokens")).toBeVisible();
 
   await page.goto("reference/?from=old#s-stress");
-  await expect(page).toHaveURL(/\/theme\/checklist\/\?from=old#visual-and-motion$/);
+  await expect(page).toHaveURL(/\/theme\/checklist\/\?from=old#gates$/);
   await expect(page.locator("main#main h1")).toHaveText("Checklist");
-  await expect(page.locator("#visual-and-motion")).toBeVisible();
+  await expect(page.locator("#gates")).toBeVisible();
 
   await page.goto("reference/?from=hub#button-states");
   await expect(page).toHaveURL(/\/theme\/components\/j3button\/\?from=hub#states$/);
@@ -75,7 +75,7 @@ test("legacy 4.x component slugs redirect to landed v5 components or fall back t
   // Non-v5 retired 4.x slug falls back cleanly to /components/
   await page.goto("components/i3-window-frame/?q=1");
   await expect(page).toHaveURL(/\/theme\/components\/\?q=1$/);
-  await expect(page.locator("main#main h1")).toHaveText("Components");
+  await expect(page.locator("main#main h1")).toHaveText("Overview");
 });
 
 test("client-side legacy hash translation rewrites same-page v1.38 aliases, preserves query, and focuses the target", { annotation }, async ({ page }, info) => {
@@ -86,8 +86,8 @@ test("client-side legacy hash translation rewrites same-page v1.38 aliases, pres
   await expect(page.locator("#accessibility")).toBeFocused();
 
   await page.goto("type/?view=all#scale");
-  await expect(page).toHaveURL(/\/theme\/type\/\?view=all#type-scale$/);
-  await expect(page.locator("#type-scale")).toBeFocused();
+  await expect(page).toHaveURL(/\/theme\/type\/\?view=all#reading$/);
+  await expect(page.locator("#reading")).toBeFocused();
 
   await page.goto("components/?view=grid#cat-data");
   await expect(page).toHaveURL(/\/theme\/components\/\?view=grid#cat-data-display$/);
@@ -104,9 +104,9 @@ test("client-side legacy hash translation rewrites same-page v1.38 aliases, pres
     await expect(page.locator(`#${expectedId}`)).toBeFocused();
   }
 
-  // Normal canonical #scale on /spacing-and-density/ remains untouched.
-  await page.goto("spacing-and-density/#scale");
-  await expect(page).toHaveURL(/\/theme\/spacing-and-density\/#scale$/);
+  // A canonical section address stays as it is.
+  await page.goto("spacing-and-density/#spacing-steps");
+  await expect(page).toHaveURL(/\/theme\/spacing-and-density\/#spacing-steps$/);
 });
 
 test("unknown routes serve the real prerendered 404 page with /theme/ recovery links and do not trigger legacy hash redirects", { annotation }, async ({ page }, info) => {

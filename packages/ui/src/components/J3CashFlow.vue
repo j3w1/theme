@@ -217,9 +217,7 @@ function selectPeriod(period: J3CashFlowPeriod, index: number): void {
           :selectable="false"
           :aria-pressed="tableView"
           @click="tableView = !tableView"
-        >
-          {{ tableView ? "View as chart" : "View as table" }}
-        </J3Button>
+        >{{ tableView ? "View as chart" : "View as table" }}</J3Button>
       </div>
       <div v-if="mixedCurrencies" class="j3-cash-flow-head">
         <span role="img" aria-label="Mixed currencies">—</span>

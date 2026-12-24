@@ -10,12 +10,12 @@ const BINARY_ASSET_RE = /\.(?:png|jpe?g|webp|gif|ico|woff2?|ttf|otf|eot|pdf|tgz)
 const isVitePressTextSource = (file) =>
   !file.includes("/cache/") && !file.includes("/dist/") && !BINARY_ASSET_RE.test(file);
 
-const sources = (await Promise.all(["site/.vitepress", "site/lib", "site/pages"].map((dir) => listFiles(dir, { filter: isVitePressTextSource })))).flat();
-/* The files that hold page markup; site/lib builds data, routes and URLs. */
+const sources = (await Promise.all(["site/.vitepress", "site/lib", "site/pages", "packages/ui/src/docs"].map((dir) => listFiles(dir, { filter: isVitePressTextSource })))).flat();
+/* The files that hold page markup, the page frame in the package included; site/lib builds data, routes and URLs. */
 const templates = sources.filter((f) => !f.startsWith("site/lib/"));
 
 test("the site source is not empty and has both templates and libraries", () => {
-  assert.ok(templates.includes("site/.vitepress/theme/Layout.vue"));
+  for (const file of ["site/.vitepress/theme/Layout.vue", "packages/ui/src/docs/VitePressLayout.vue"]) assert.ok(templates.includes(file), file);
   assert.ok(sources.includes("site/lib/routes.mjs"));
 });
 

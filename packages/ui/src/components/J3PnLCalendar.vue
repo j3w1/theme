@@ -26,10 +26,10 @@ export type {
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
 
 const props = withDefaults(defineProps<J3PnLCalendarProps>(), {
-  month: "Dec 2026",
+  month: undefined,
   currency: "USD",
   days: undefined,
-  startOffset: 2,
+  startOffset: 0,
   loading: false,
   selectable: undefined,
 });
@@ -106,7 +106,7 @@ const cells = computed(() =>
     const amounts = totals.map((total) => ({ amount: finiteAmount(total.amount), currency: entryCurrency(total) }));
     const { amount, currency } = amounts[0]!;
     const paint = mixedCurrencies.value ? resolvePnLCellPaint(0, 1) : resolvePnLCellPaint(amount, peak.value);
-    const dateLabel = `${props.month} · ${day}`;
+    const dateLabel = props.month ? `${props.month} · ${day}` : String(day);
     return {
       index,
       day,
@@ -258,7 +258,7 @@ function onSliderPointerleave(): void {
     :data-j3-selectable="String(selectable)"
   >
     <div class="j3-pnl-cal-head">
-      <strong>{{ month }}</strong>
+      <strong v-if="month">{{ month }}</strong>
       <div class="j3-pnl-cal-net">
         <small>Month net </small>
         <span v-if="mixedCurrencies" role="img" aria-label="Mixed currencies">—</span>
@@ -284,9 +284,7 @@ function onSliderPointerleave(): void {
           :selectable="false"
           :aria-pressed="tableView"
           @click="tableView = !tableView"
-        >
-          {{ tableView ? "View as chart" : "View as table" }}
-        </J3Button>
+        >{{ tableView ? "View as chart" : "View as table" }}</J3Button>
       </div>
       <J3Table
         v-if="tableView"
@@ -342,7 +340,7 @@ function onSliderPointerleave(): void {
     </div>
 
     <div v-if="picked" class="j3-pnl-cal-detail" role="status">
-      <span>{{ month }} {{ picked.day }}</span>
+      <span>{{ month ? `${month} ${picked.day}` : picked.day }}</span>
       <J3Money
         v-for="total in picked.totals"
         :key="entryCurrency(total)"

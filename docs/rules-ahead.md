@@ -8,18 +8,14 @@ These approved rules stay as written. The code is not there yet. Every row is cl
 
 | Rule | What the code lacks today | Issue |
 | --- | --- | --- |
-| icon.set, icon.brand, overlay.hovercard | icon, brand, token and component cards with preview, search tags and copy fields | #381, #682 |
+| overlay.hovercard | component cards with copy fields | #381, #682 |
 | type.reading | the page rhythm around H2, H3 and H4 | #375, #381 |
 | type.sizes | a lead paragraph in the lead style | #381 |
-| table.lines | token tables | #381 |
 | pattern.dashboards | the three dashboards | #382 |
 | finance.kit | the Finance patterns page | #382 |
 | code.editor-pages | the six pages have short text but no specimens | #382 |
 | code.block | docs examples with script, template and style tabs | #376 to #380 |
-| component.tree | the Components overview | #381 |
-| component.selectable | one docs page with all four ways | #381 |
-| docs.pages, docs.foundation-pages, docs.agents | live component pages, Playground, Tokens, Icons, Build a docs site, gallery pages, the copy-ready prompt | #376 to #381, #682 |
-| docskit.layout, pkg.shape | the VitePress theme and its optional peer, with the 240/760/200 px layout, the Contents menu below 1200 px and the drawer inside the subpath | #703 |
+| docs.pages, docs.foundation-pages, docs.agents | live component pages, gallery pages | #376 to #381, #682 |
 | pattern.page-integrity, colour.white-mass, mobile.layout, pattern.phone | the site quality run, with its row and window measurement | #368 |
 | readme.style | screenshots of the real pages, the pinned install line | #566 |
 
@@ -27,4 +23,4 @@ These approved rules stay as written. The code is not there yet. Every row is cl
 
 | Rule | What the code lacks today | Issue and place |
 | --- | --- | --- |
-| docs.sync, pkg.distribution | the site deploy from a release tag is missing; the npm publish exists but has not run | #731; Job F |
+| docs.sync, pkg.distribution | the site deploy and the npm publish exist but have not run for a release | Job F |

@@ -77,7 +77,7 @@ Use stacked rows to compare fields within one record. The table view supports ho
 
 ## States
 
-- Selected row (checked, #0d0707 lift)
+- Selected row (checked, lift)
 - Clickable hover (#0d0707 lift)
 
 ## Keyboard
@@ -164,7 +164,6 @@ Import from `@j3w1/ui`.
 - `--v5-size-gap`
 - `--v5-size-gutter`
 - `--v5-size-hair`
-- `--v5-size-space-20`
 - `--v5-size-space-4`
 - `--v5-size-space-6`
 - `--v5-size-space-8`
