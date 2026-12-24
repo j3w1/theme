@@ -1231,6 +1231,38 @@ Import from `@j3w1/ui`.
 | `open` | — | `void` |
 | `close` | — | `void` |
 
+## J3ConfirmDialog
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `open` | `boolean` | No | `false` | Parent value for open. |
+| `title` | `string` | No | — | Heading for the content. |
+| `message` | `string` | No | — | Message to show the reader. |
+| `confirm` | `string` | No | — | Label for the confirmation action. |
+| `cancel` | `string` | No | — | Text for the cancellation action. |
+| `danger` | `boolean` | No | `false` | Use the destructive action treatment. |
+| `loading` | `boolean` | No | `false` | — |
+| `width` | `"sm" \| "md" \| "lg"` | No | `"sm"` | Width or size preset. |
+| `persistent` | `boolean` | No | `false` | — |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+
+| Slot | Props | Description |
+| --- | --- | --- |
+| `default` | — | Main content supplied by the caller. |
+
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:open` | `open: boolean` | Write the new value to open. |
+| `confirm` | — | Fires when the user requests confirm. |
+| `cancel` | — | Fires when the user requests cancel. |
+
+| Method | Parameters | Returns |
+| --- | --- | --- |
+| `open` | — | `void` |
+| `close` | — | `void` |
+
 ## J3Badge
 
 Import from `@j3w1/ui`.

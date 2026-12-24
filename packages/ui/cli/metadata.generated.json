@@ -151,6 +151,11 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3ConfirmDialog",
+      "id": "j3confirmdialog",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3CopyButton",
       "id": "j3copybutton",
       "import": "@j3w1/ui"
@@ -876,6 +881,7 @@
       "#ae1914",
       "#b06f73",
       "#b23a32",
+      "#b72420",
       "#bd787d",
       "#c7a0e8",
       "#c81a1a",
@@ -906,6 +912,7 @@
       "#ff4000",
       "#ff4a3d",
       "#ff5e73",
+      "#ff6f61",
       "#ff8a96",
       "#ff9095",
       "#ff9d99",
@@ -1334,6 +1341,9 @@
       "--color-v5-code-surface",
       "--color-v5-control",
       "--color-v5-danger",
+      "--color-v5-danger-fill",
+      "--color-v5-danger-fill-border",
+      "--color-v5-danger-fill-hover",
       "--color-v5-data-rule",
       "--color-v5-device-bezel",
       "--color-v5-diff-add",
@@ -1459,6 +1469,9 @@
       "--color-v5-zebra",
       "--control",
       "--danger",
+      "--danger-fill",
+      "--danger-fill-border",
+      "--danger-fill-hover",
       "--data-rule",
       "--device-bezel",
       "--diff-add",
@@ -2011,6 +2024,7 @@
     "j3-command-palette-text--matched",
     "j3-command-palette-tick",
     "j3-command-palette-title",
+    "j3-confirm-dialog",
     "j3-copy-button",
     "j3-copy-button--copied",
     "j3-copy-button--error",

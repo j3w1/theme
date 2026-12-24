@@ -54,6 +54,7 @@
   { "id": "j3menu", "group": "Navigation > Commands", "route": "/components/j3menu/" },
   { "id": "j3dialog", "group": "Overlays > Dialogs", "route": "/components/j3dialog/" },
   { "id": "j3drawer", "group": "Overlays > Dialogs", "route": "/components/j3drawer/" },
+  { "id": "j3confirmdialog", "group": "Overlays > Dialogs", "route": "/components/j3confirmdialog/" },
   { "id": "j3badge", "group": "Data display > Labels and status", "route": "/components/j3badge/" },
   { "id": "j3chip", "group": "Data display > Labels and status", "route": "/components/j3chip/" },
   { "id": "j3avatar", "group": "Data display > Labels and status", "route": "/components/j3avatar/" },
