@@ -48,6 +48,15 @@
   .j3-popover > .j3-popover-panel:popover-open { display: flex; flex-direction: column; }
   .j3-popover > .j3-popover-panel > .j3-scroll-area { display: flex; flex-direction: column; flex: 0 1 auto; min-height: 0; }
   .j3-popover > .j3-popover-panel > .j3-scroll-area > .j3-scroll-area-viewport { flex: 0 1 auto; height: auto; min-height: 0; }
+  /* Checkboxes in a panel are rows like a list's options: 4 px by 8 px of room and 16 px lines, still 24 px high for one
+     line at every text scale. */
+  .j3-popover > .j3-popover-panel .j3-checkbox > .j3-checkbox-control {
+    padding: var(--v5-size-space-4) var(--v5-size-space-8);
+    line-height: 0.9999998125rem;
+  }
+  .j3-popover > .j3-popover-panel .j3-checkbox > .j3-checkbox-control > .j3-checkbox-label {
+    margin-block: min(0px, round(down, (var(--v5-size-control-height) - 2 * var(--v5-size-space-4) - 1lh) / 2, 0.125px));
+  }
   /* A list popup's filter stays put and its rows scroll below it. At the end of the rows the wheel goes on to the page,
      as the scrolling rules say; only a sheet keeps it. Containing the sideways axis, which never scrolls here, makes
      Chromium draw the rows on whole device pixels at zoom 1.25 and 1.5. */
