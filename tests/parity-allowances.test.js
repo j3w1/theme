@@ -1134,3 +1134,44 @@ test("A291: the differences list marks an orZero pin as sometimes, and evidence 
     rmSync(tmp, { recursive: true, force: true });
   }
 });
+
+test("A386: the differences list names both kit forms, and evidence may show either", async () => {
+  const { runAllowances } = await import(libPath);
+  const capture = "j3money/rest/w1440-dpr1-s1";
+  const otherBytes = Buffer.from("the kit's other form");
+  const otherSha = sha256Hex(otherBytes);
+  const tmp = makeFixtureDir({
+    "parity/j3money.mjs": parityFileSource({
+      allow: [{
+        id: "a386-two-kit-forms", ruling: "Analyst A386", cause: "The browser draws the kit's picture in two ways.",
+        removalTrigger: "permanent", state: "rest",
+        pixels: {
+          "w1440-dpr1-s1": {
+            v138Size: "242x28", kitSize: "242x28", v138Sha256: VALID_V138_SHA, kitSha256: [VALID_KIT_SHA, otherSha],
+            changed: [56, 37], maxChannelDelta: 7,
+          },
+        },
+      }],
+    }),
+    [`first/${capture}/v138.png`]: VALID_V138_BYTES,
+    [`first/${capture}/kit.png`]: VALID_KIT_BYTES,
+    [`second/${capture}/v138.png`]: VALID_V138_BYTES,
+    [`second/${capture}/kit.png`]: otherBytes,
+    [`third/${capture}/v138.png`]: VALID_V138_BYTES,
+    [`third/${capture}/kit.png`]: Buffer.from("a third form"),
+  });
+  const run = evidence => runAllowances({
+    dir: path.join(tmp, "parity"), write: false, checkIssueState: () => ({ state: "CLOSED" }),
+    ...(evidence ? { evidence: path.join(tmp, evidence) } : {}),
+  });
+  try {
+    for (const [evidence, shown] of [[undefined, `\`${VALID_KIT_SHA}\` or \`${otherSha}\``], ["first", VALID_KIT_SHA], ["second", otherSha]]) {
+      const result = await run(evidence);
+      assert.equal(result.pass, true, `${evidence}: ${result.problems.join("; ")}`);
+      assert.ok(result.markdown.includes(shown), `${evidence}: the list shows ${shown}`);
+    }
+    assert.equal((await run("third")).pass, false);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});

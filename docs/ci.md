@@ -316,10 +316,11 @@ description is refused otherwise:
   needs; v1.38's `v138Sha256`, the exact `changed` count and `maxChannelDelta` are optional extra pins. Where v1.38's
   own picture has two forms between runs, `v138Sha256` may be a list of exactly two different checksums beside an exact
   `changed` count; either passes and a third fails (A255). Where the count belongs to the form, `changed` is a list of
-  two different counts in the same order (A264). The kit side stays one exact checksum, with one exception: under Analyst
-  ruling A386, a permanent pin with one `v138Sha256` may name a list of exactly two different `kitSha256` checksums, with
-  `changed` a list of two counts in the same order, each checksum only with its own count. It is not allowed beside two
-  v1.38 checksums or `orZero`, or inside `byRunnerClass`, and each use needs its own ruling. A pin on
+  two different counts in the same order (A264). The kit side stays one exact checksum, with two exceptions: `orZero`
+  below (A291), and Analyst ruling A386: a permanent pin with one `v138Sha256` may name a list of exactly two different
+  `kitSha256` checksums, with `changed` a list of two counts in the same order, each checksum only with its own count.
+  It is not allowed beside two v1.38 checksums or `orZero`, or inside `byRunnerClass`, and each use needs its own
+  ruling. A pin on
   `maxChannelDelta` is ruling B6's raster noise: it matches only where the capture's facts show equal values and equal
   rects, so a real difference is never accepted as noise. Under Analyst ruling A291, a permanent pin that names both
   checksums, `changed` and `maxChannelDelta` may add `orZero: true` for a capture the browser draws in one of two exact
