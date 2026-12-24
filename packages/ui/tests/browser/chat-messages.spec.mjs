@@ -57,7 +57,11 @@ async function expectSteadyPictures(page, root) {
   // At 200% text the tight column has no room for the word: the whole ring shows and no part of the word.
   const seen = (id) => root.locator(`#${id} .j3-loading-indicator`).evaluate((el) => {
     const box = el.getBoundingClientRect();
-    const ring = el.querySelector(".j3-loading-indicator-ring").getBoundingClientRect();
+    // The ring turns, and a turned square's box is larger than the circle drawn in it: take its centre and own size.
+    const arc = el.querySelector(".j3-loading-indicator-ring");
+    const turned = arc.getBoundingClientRect();
+    const [x, y, r] = [(turned.left + turned.right) / 2, (turned.top + turned.bottom) / 2, arc.offsetWidth / 2];
+    const ring = { left: x - r, right: x + r, top: y - r, bottom: y + r };
     const range = document.createRange();
     range.selectNodeContents([...el.childNodes].find((node) => node.nodeType === Node.TEXT_NODE && node.data.trim()));
     const word = range.getBoundingClientRect();
