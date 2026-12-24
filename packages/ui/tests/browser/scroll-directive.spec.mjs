@@ -73,6 +73,50 @@ test("the directive's bar shows on hover and scrolls its element by drag, page a
   await expect(gutter).not.toHaveClass(/j3-scroll-area-gutter--shown/, { timeout: 3000 });
 });
 
+test("the overlay of an element as wide as its page or pane never widens it when the window gets narrower, even before it is placed again", verification({
+  component: "j3scrollarea", category: "reflow",
+  states: ["rest"], variants: ["v-j3-scroll"],
+  note: "Chromium page width at 800 px right after 1440 px, with every ResizeObserver callback held back, for an element as wide as the page, and the same for a bordered pane of 480.24 px that gets 266.8 px wide. Then the bars of both and of a 200 px element are back over their elements, the last one also while the page is only 150 px wide and after it is 800 px again. No claim about what is painted in between.",
+}), async ({ page }) => {
+  await page.addInitScript(() => {
+    const Native = window.ResizeObserver;
+    window.ResizeObserver = class extends Native {
+      constructor(callback) { super((...args) => { if (!window.holdResize) callback(...args); }); }
+    };
+  });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const root = await fixture(page);
+  const thumb = root.locator("#full + .j3-scroll-overlay .j3-scroll-area-thumb");
+  await expect(thumb).toHaveCount(1);
+  await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+  await page.evaluate(() => { window.holdResize = true; });
+  await page.setViewportSize({ width: 800, height: 900 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), "overflow at 800 px").toBeLessThanOrEqual(0);
+  expect(await root.locator("#pane").evaluate(el => el.scrollWidth - el.clientWidth), "overflow in the pane").toBeLessThanOrEqual(0);
+
+  await page.evaluate(() => { window.holdResize = false; });
+  const ends = async (id, side) => {
+    // At its top left: the shown bar covers the middle of an element of one line.
+    await root.locator("#" + id).hover({ position: { x: 10, y: 2 } });
+    const inner = await root.locator("#" + id).evaluate(el => { const r = el.getBoundingClientRect(); return r.right - parseFloat(getComputedStyle(el).borderRightWidth); });
+    const gutter = root.locator(`#${id} + .j3-scroll-overlay > .j3-scroll-area-gutter${side}`);
+    await expect.poll(async () => { const r = await rect(gutter); return Math.abs(r.x + r.width - inner); }, { message: `${id}: the bar ends where its element ends, to the layout unit` }).toBeLessThanOrEqual(1 / 64 + 0.001);
+  };
+  await ends("full", "--across");
+  await ends("held", "--across");
+  await ends("log", "");
+  // A 200 px element that sticks out of a 150 px page keeps its whole bar, and widens nothing once there is room again.
+  await page.setViewportSize({ width: 150, height: 900 });
+  await ends("log", "");
+  // Away from it, and its bar hidden: a shown bar is placed again in every frame.
+  const over = await rect(root.locator("#log"));
+  await page.mouse.move(10, over.y > 20 ? over.y - 10 : over.y + over.height + 10);
+  await expect(root.locator("#log + .j3-scroll-overlay > .j3-scroll-area-gutter:not(.j3-scroll-area-gutter--across)")).not.toHaveClass(/j3-scroll-area-gutter--shown/, { timeout: 3000 });
+  await page.setViewportSize({ width: 800, height: 900 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), "overflow back at 800 px").toBeLessThanOrEqual(0);
+  await ends("log", "");
+});
+
 test("unmounting the element removes the overlay and nothing is left behind", verification({
   component: "j3scrollarea", category: "structure",
   states: ["unmounted"], variants: ["v-j3-scroll"],

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, defineComponent, h, onErrorCaptured, onMounted, onUnmounted, ref, shallowRef, useId, useTemplateRef, type Component } from "vue";
 import {
-  J3Badge, J3Button, J3Cluster, J3Code, J3Dialog, J3ErrorState, J3ListRow, J3NumberField, J3Provider, J3RouteProgress, J3Select,
+  J3Badge, J3Button, J3Cluster, J3Code, J3Dialog, J3Disclosure, J3ErrorState, J3Link, J3ListRow, J3NumberField, J3Provider, J3RouteProgress, J3Select,
   J3Skeleton, J3Switch, J3Table, J3Tabs, J3Text, J3TextField, J3Toast, vJ3Scroll,
 } from "@j3w1/ui";
 import type { DocPageModel } from "../types";
@@ -14,7 +14,17 @@ defineProps<{ model: DocPageModel }>();
 const JOBS = 24;
 const plural = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
 const workers = ref(4);
-const batches = computed(() => Math.ceil(JOBS / workers.value));
+// The component of the sample below it, with the counts in words.
+const ReleaseSummary = defineComponent({
+  props: { workers: { type: Number, default: 4 } },
+  setup(props) {
+    const batches = computed(() => Math.ceil(JOBS / props.workers));
+    return () => h("output", { "aria-live": "polite" },
+      `${JOBS} jobs · ${plural(props.workers, "worker")} · ${plural(batches.value, "batch", "batches")}`);
+  },
+});
+const noBuild = ref(false);
+const NODE = "Node.js version supported by Vue";
 
 const limit = ref(4);
 const limitOpen = ref(false);
@@ -87,37 +97,44 @@ const hintId = useId();
 const END = `</${"script"}>`;
 const code = {
   project: "npm create vue@latest\ncd theme-demo\nnpm install\nnpm run dev",
-  summary: `<script setup lang="ts">
-import { computed } from "vue";
+  summary: `<script setup>
+import { computed } from 'vue'
 
-const { workers = 4 } = defineProps<{ workers?: number }>();
-const batches = computed(() => Math.ceil(24 / workers));
+const { workers = 4 } = defineProps({ workers: Number })
+const batches = computed(() => Math.ceil(24 / workers))
 ${END}
 
 <template>
-  <output>24 jobs · Workers: {{ workers }} · Batches: {{ batches }}</output>
+  <output aria-live="polite">
+    24 jobs · Workers: {{ workers }} · Batches: {{ batches }}
+  </output>
 </template>`,
-  parent: `<script setup lang="ts">
-import { ref } from "vue";
-import { J3NumberField } from "@j3w1/ui";
-import ReleaseSummary from "./ReleaseSummary.vue";
+  parent: `<script setup>
+import { ref } from 'vue'
+import { J3NumberField } from '@j3w1/ui'
+import ReleaseSummary from './ReleaseSummary.vue'
 
-const workers = ref(4);
+const workers = ref(4)
 ${END}
 
 <template>
   <J3NumberField v-model="workers" label="Workers" :min="1" :max="12" />
   <ReleaseSummary :workers="workers" />
 </template>`,
-  models: `const workers = defineModel<number>({ required: true });
-const open = defineModel<boolean>("open", { required: true });`,
-  typed: `type Project = { id: string; label: string; count: number };
-const selected = ref<Project["id"]>("draft");`,
+  noBuild: `h(J3NumberField, {
+  modelValue: workers.value,
+  'onUpdate:modelValue': v => workers.value = v,
+  label: 'Workers'
+})`,
+  models: `const workers = defineModel<number>({ required: true })
+const open = defineModel<boolean>("open", { required: true })`,
+  typed: `type Project = { id: string, label: string, count: number }
+const selected = ref<Project["id"]>("draft")`,
   slots: `<script setup lang="ts">
-import { J3Badge, J3Table, J3Text } from "@j3w1/ui";
+import { J3Badge, J3Table, J3Text } from '@j3w1/ui'
 
-const projects = [{ id: "draft", label: "Draft", count: 5 }, { id: "review", label: "Review", count: 2 }];
-const columns = [{ key: "label", label: "Stage" }, { key: "count", label: "Items" }];
+const projects = [{ id: 'draft', label: 'Draft', count: 5 }, { id: 'review', label: 'Review', count: 2 }]
+const columns = [{ key: 'label', label: 'Stage' }, { key: 'count', label: 'Items' }]
 ${END}
 
 <template>
@@ -132,19 +149,19 @@ ${END}
   <J3Text text="Static label" />
   <J3Text selectable="all" text="release/R14" />
 </J3Provider>`,
-  composable: `import { onMounted, onUnmounted, ref } from "vue";
+  composable: `import { onMounted, onUnmounted, ref } from "vue"
 
 export function useBreakpoint(query: string) {
-  const matches = ref(false);
-  let media: MediaQueryList | undefined;
-  const sync = () => { matches.value = media?.matches ?? false; };
+  const matches = ref(false)
+  let media: MediaQueryList | undefined
+  const sync = () => { matches.value = media?.matches ?? false }
   onMounted(() => {
-    media = matchMedia(query);
-    sync();
-    media.addEventListener("change", sync);
-  });
-  onUnmounted(() => media?.removeEventListener("change", sync));
-  return matches;
+    media = matchMedia(query)
+    sync()
+    media.addEventListener("change", sync)
+  })
+  onUnmounted(() => media?.removeEventListener("change", sync))
+  return matches
 }`,
   transitions: `<TransitionGroup name="fade" tag="div">
   <J3Toast v-for="entry in feed" :key="entry" :title="entry" />
@@ -160,33 +177,45 @@ export function useBreakpoint(query: string) {
   <li v-for="order in orders" :key="order.id">{{ order.title }}</li>
 </ul>
 <code v-j3-selectable="'all'">release/R14</code>`,
-  router: `router.beforeEach(() => { loading.value = true; });
-router.afterEach(() => { loading.value = false; });
-router.onError(() => { loading.value = false; });`,
-  refs: `const input = useTemplateRef("tagInput");
-const hintId = useId();
-defineExpose({ focus: () => input.value?.focus() });`,
+  router: `router.beforeEach(() => { loading.value = true })
+router.afterEach(() => { loading.value = false })
+router.onError(() => { loading.value = false })`,
+  refs: `const input = useTemplateRef("tagInput")
+const hintId = useId()
+defineExpose({ focus: () => input.value?.focus() })`,
 };
 </script>
 
 <template>
-  <DocPageTemplate :model="model" related="links">
-    <template #section-start-a-vue-project>
+  <DocPageTemplate :model="model" related="links" class="docs-vue">
+    <template #intro>
+      <p class="docs-intro"><MarkedText :text="model.sections[0].paragraphs[0]" /></p>
+    </template>
+    <template #body-start-a-vue-project="{ section }">
+      <p>
+        <template v-for="(part, index) in section.paragraphs[1].split(NODE)" :key="index">
+          <J3Link v-if="index" href="https://vuejs.org/guide/quick-start.html" :label="NODE" /><MarkedText :text="part" />
+        </template>
+      </p>
       <J3Code lang="sh" label="Terminal" :text="code.project" />
     </template>
 
     <template #section-render-a-release-summary>
       <div class="docs-sample">
         <J3NumberField v-model="workers" label="Workers" :min="1" :max="12" />
-        <output>{{ JOBS }} jobs · {{ plural(workers, "worker") }} · {{ plural(batches, "batch", "batches") }}</output>
+        <ReleaseSummary :workers="workers" />
       </div>
-      <J3Code lang="vue" label="vue · src/App.vue" :text="code.summary" />
+      <J3Code lang="vue" label="App.vue · Vue 3.5" :text="code.summary" />
     </template>
 
     <template #body-connect-a-field="{ section }">
       <p><MarkedText :text="section.paragraphs[0]" /></p>
-      <J3Code lang="vue" label="vue · src/App.vue" :text="code.parent" />
-      <p>{{ section.paragraphs[1] }}</p>
+      <J3Code lang="vue" label="vue · App.vue" :text="code.parent" />
+      <J3Disclosure v-model:open="noBuild" label="Without a build step" class="docs-no-build">
+        <p>Keep the render function in <code>src/components/Workers.js</code>.</p>
+        <J3Code lang="js" label="Workers.js" :text="code.noBuild" />
+      </J3Disclosure>
+      <p><MarkedText :text="section.paragraphs[1]" /></p>
     </template>
 
     <template #section-define-model>
@@ -214,7 +243,7 @@ defineExpose({ focus: () => input.value?.focus() });`,
           <J3Text v-else :text="String(value)" />
         </template>
       </J3Table>
-      <J3Code lang="vue" label="vue" :text="code.slots" />
+      <J3Code lang="vue" label="vue · scoped slot" :text="code.slots" />
     </template>
 
     <template #section-provide-inject>
@@ -225,11 +254,11 @@ defineExpose({ focus: () => input.value?.focus() });`,
           <J3Text selectable="all" text="release/R14" />
         </J3Cluster>
       </J3Provider>
-      <J3Code lang="vue" label="vue" :text="code.provider" />
+      <J3Code lang="vue" label="vue · provider" :text="code.provider" />
     </template>
 
     <template #section-composables>
-      <J3Code lang="ts" label="ts · example composable" :text="code.composable" />
+      <J3Code lang="ts" label="Example composable" :text="code.composable" />
     </template>
 
     <template #section-teleport-transitions>
@@ -241,7 +270,7 @@ defineExpose({ focus: () => input.value?.focus() });`,
       <TransitionGroup tag="div" name="docs-fade" class="docs-feed">
         <J3Toast v-for="entry in feed" :key="entry" :title="entry" closable @close="feed = feed.filter((other) => other !== entry)" />
       </TransitionGroup>
-      <J3Code lang="vue" label="vue" :text="code.transitions" />
+      <J3Code lang="vue" label="Vue" :text="code.transitions" />
     </template>
 
     <template #section-suspense-errors>
@@ -252,27 +281,29 @@ defineExpose({ focus: () => input.value?.focus() });`,
         <template #fallback><J3Skeleton :lines="3" /></template>
       </Suspense>
       <J3Skeleton v-else :lines="3" />
-      <J3Code lang="vue" label="vue · experimental" :text="code.suspense" />
+      <J3Code lang="vue" label="Vue · experimental" :text="code.suspense" />
     </template>
 
     <template #section-keep-alive>
       <J3Tabs v-model="tab" label="Saved drafts" :items="Object.keys(panes)" />
       <KeepAlive :max="2"><component :is="panes[tab]" /></KeepAlive>
-      <J3Code lang="vue" label="vue" :text="code.keepAlive" />
+      <J3Code lang="vue" label="Vue" :text="code.keepAlive" />
     </template>
 
     <template #section-directives>
       <div v-j3-scroll class="docs-queue" role="region" aria-label="Review queue" tabindex="0">
         <J3ListRow v-for="n in 10" :key="n" :title="`Order ${n}`" meta="Awaiting review" />
       </div>
-      <J3Code lang="vue" label="vue" :text="code.directives" />
+      <J3Code lang="vue" label="vue · directives" :text="code.directives" />
     </template>
 
     <template #section-vue-router>
-      <J3Tabs label="Simulated route" :model-value="nextRoute" :items="['Queue', 'Reports']" @update:model-value="navigate" />
-      <div class="docs-route"><J3RouteProgress inline :loading="loading" /></div>
+      <div class="docs-route">
+        <J3Tabs label="Simulated route" :model-value="nextRoute" :items="['Queue', 'Reports']" @update:model-value="navigate" />
+        <J3RouteProgress inline :loading="loading" />
+      </div>
       <J3Text :text="loading ? `Opening ${nextRoute}` : `${route} ready`" />
-      <J3Code lang="ts" label="ts · router example" :text="code.router" />
+      <J3Code lang="ts" label="Router example" :text="code.router" />
     </template>
 
     <template #section-refs-ssr-hydration>
@@ -281,23 +312,46 @@ defineExpose({ focus: () => input.value?.focus() });`,
         <J3TextField ref="tagInput" v-model="tag" label="Tag" :aria-describedby="hintId" />
       </J3Cluster>
       <small :id="hintId">Use a version tag such as v5.0.0.</small>
-      <J3Code lang="ts" label="ts · script setup" :text="code.refs" />
+      <J3Code lang="ts" label="Vue 3.5 · script setup" :text="code.refs" />
     </template>
   </DocPageTemplate>
 </template>
 
 <style scoped>
+/* The first part is a guide, where v1.38 leaves 24 px between sections; the list of features keeps 32 px. */
+.docs-vue {
+  gap: var(--v5-size-space-24);
+}
+
+.docs-vue > :deep(#define-model ~ section) {
+  margin-top: var(--v5-size-space-8);
+}
+
+.docs-intro {
+  max-width: var(--measure);
+  margin: 0.3rem 0 0;
+}
+
+.docs-vue > :deep(.docs-next-links) {
+  margin-top: var(--v5-size-space-6);
+  line-height: 1.125rem;
+}
+
+.docs-no-build {
+  margin-top: var(--v5-size-space-8);
+}
+
 .docs-sample {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--v5-size-space-12) 32px;
+  gap: var(--v5-size-space-24);
   padding: var(--v5-size-space-16);
   border: 1px solid var(--color-v5-line);
 }
 
 .docs-sample > output {
-  color: var(--color-v5-heading);
+  color: var(--color-v5-text);
 }
 
 .docs-value,
@@ -320,9 +374,9 @@ defineExpose({ focus: () => input.value?.focus() });`,
   outline-offset: -1px;
 }
 
+/* The bar runs along the lower edge of the tabs and takes no room of its own. */
 .docs-route {
   position: relative;
-  height: 2px;
 }
 
 .docs-fade-enter-active,

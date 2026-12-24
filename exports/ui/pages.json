@@ -12000,7 +12000,8 @@
           "id": "start-a-vue-project",
           "title": "Start a Vue project",
           "paragraphs": [
-            "Write screens as single-file components: `<script setup>` for state, `<template>` for markup. Use a Node.js version supported by Vue and npm. Run the first command and choose the project name `theme-demo`. Skip optional features, then run the remaining commands."
+            "Write screens as single-file components: `<script setup>` for state, `<template>` for markup.",
+            "Use a Node.js version supported by Vue and npm. Run the first command and choose the project name `theme-demo`. Skip optional features, then run the remaining commands."
           ],
           "bullets": []
         },
@@ -12008,7 +12009,7 @@
           "id": "render-a-release-summary",
           "title": "Render a release summary",
           "paragraphs": [
-            "Save this as `src/App.vue`. The default is four workers. The example below passes a live worker count to the same calculation."
+            "Save this as `src/App.vue`. The default is four workers. The example below passes a live worker count to the same component."
           ],
           "bullets": []
         },
@@ -12017,7 +12018,7 @@
           "title": "Connect a field",
           "paragraphs": [
             "Add a kit field and pass its value down. Save the summary as `ReleaseSummary.vue` and use it as a child.",
-            "The parent owns the count. The field emits update:modelValue for a valid number. The summary’s computed value then updates. The child never changes its prop."
+            "The parent owns the count. The field emits `update:modelValue` for a valid integer. The summary’s computed value then updates. The child never changes its prop."
           ],
           "bullets": []
         },
