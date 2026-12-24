@@ -969,6 +969,20 @@ test(
 );
 
 test(
+  "the Usage sentence stands under the Do and Don't card on J3Status, J3Dialog, J3Code and J3Table, and over it elsewhere",
+  scope(["default"], "Order of the sentence and the card on these four pages and on J3Badge."),
+  async ({ page }) => {
+    for (const [id, below] of [["j3status", true], ["j3dialog", true], ["j3code", true], ["j3table", true], ["j3badge", false]]) {
+      await page.goto(`${origin}components/${id}/`, { waitUntil: "networkidle" });
+      const sentence = page.locator("#usage > p");
+      await expect(sentence, id).toHaveCount(1);
+      const [text, card] = await Promise.all([sentence.boundingBox(), page.locator("#usage .j3-dos-and-donts").boundingBox()]);
+      expect(text.y > card.y, id).toBe(below);
+    }
+  },
+);
+
+test(
   "a still picture beside the main example is drawn in place and is not in Show code",
   scope(["default"], "J3Popover's page at 1280 px: the picture takes no input, the live example beside it still opens, and the code holds only the live example."),
   async ({ page }) => {
