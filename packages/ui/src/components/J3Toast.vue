@@ -131,9 +131,7 @@ onUnmounted(clearDismissTimer);
         class="j3-toast-retry"
         :selectable="selectable"
         @click="emit('retry')"
-      >
-        Retry
-      </J3Button>
+      >Retry</J3Button>
     </template>
     <slot name="actions" />
     <J3Button
