@@ -27,12 +27,12 @@ const rows = (props.model.sections.find(({ id }) => id === "reference")!.tables[
   .map(([name, type, description]): J3ApiTableRow => [name, type, description]);
 const heading = (section: DocPageSection) => section.paragraphs[0].replaceAll("**", "");
 
-const parts: Record<string, { from: string; data?: string; markup: string }> = {
+const parts: Record<string, { from: string; core?: string; data?: string; markup: string }> = {
   "getting-started": {
-    from: "J3ExampleFrame",
+    from: "J3ExampleFrame", core: "J3Prose, J3Status",
     markup: `<J3ExampleFrame code="${saved.replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;")}">
-  ${saved}
-</J3ExampleFrame>`,
+      ${saved}
+    </J3ExampleFrame>`,
   },
   guides: { from: "J3Callout", markup: '<J3Callout kind="tip" text="Pin the container for updates." />' },
   reference: {
@@ -45,10 +45,10 @@ const parts: Record<string, { from: string; data?: string; markup: string }> = {
   },
 };
 function source(section: DocPageSection) {
-  const { from, data = "", markup } = parts[section.id];
+  const { from, core = "J3Prose", data = "", markup } = parts[section.id];
   return `<script setup>
 import { ${from} } from '@j3w1/ui/docs'
-import { J3Prose, J3Status } from '@j3w1/ui'
+import { ${core} } from '@j3w1/ui'
 ${data}${END}
 
 <template>
