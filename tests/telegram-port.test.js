@@ -169,7 +169,9 @@ test("inherited keys carry the value they inherit, so Telegram's Theme Editor ca
   assert.equal(editorKeys.android.length, 77);
   for (const key of editorKeys.android) { assert.ok(!registry.android.keys.includes(key), key); assert.ok(mappedKey("android", key), key); }
   assert.deepEqual(editorKeys.desktop, []);
-  for (const [key, inherits] of [["windowBackgroundWhiteBlueIcon", "windowBackgroundWhiteValueText"], ["dialogSearchText", "windowBackgroundWhiteBlackText"], ["chat_outSentCheckRead", "chat_outSentCheck"], ["chats_sentReadCheck", "chats_sentCheck"], ["switchTrackBlueChecked", "switchTrackChecked"], ["chat_attachPollBackground", "chat_attachAudioBackground"]]) assert.deepEqual(android.get(key), android.get(inherits), key);
+  for (const [key, inherits] of [["windowBackgroundWhiteBlueIcon", "windowBackgroundWhiteValueText"], ["dialogSearchText", "windowBackgroundWhiteBlackText"], ["switchTrackBlueChecked", "switchTrackChecked"], ["chat_attachPollBackground", "chat_attachAudioBackground"]]) assert.deepEqual(android.get(key), android.get(inherits), key);
+  // A read tick is green and a sent tick rose (A327), so these keys no longer share a value.
+  for (const [read, sent] of [["chat_outSentCheckRead", "chat_outSentCheck"], ["chats_sentReadCheck", "chats_sentCheck"]]) assert.notDeepEqual(android.get(read), android.get(sent), read);
 });
 
 test("file and voice buttons draw their icon on a dark-red circle on both clients", () => {
@@ -429,7 +431,7 @@ test("on-fill foregrounds retain contrast, rose reading is explicit and semantic
         assert.ok(registry[target].keys.includes(bg), `${target}:${bg} is a registry key`);
         const fill = effective(target, bg), fg = effective(target, key).color;
         assert.ok(fill && fills.has(fill.role), `${target}:${key} sits on ${bg} (${fill?.role ?? "host default"}), not a fill`);
-        if (fill.role === "color.v5.control") assert.equal(`${target}:${key}`, "android:chats_unreadCounterText", "only the unread count sits on control (A327)");
+        if (fill.role === "color.v5.control") assert.ok([["android:chats_unreadCounterText", "chats_unreadCounter"], ["android:chats_unreadCounterText", "chats_unreadCounterMuted"], ["android:checkboxCheck", "radioBackground"]].some(([name, on]) => name === `${target}:${key}` && on === bg), `${target}:${key} on ${bg}: only the unread count and the radio check sit on control (A327, A332)`);
         if (fill.role === "color.v5.backdrop") assert.ok((target === "desktop" && ["historyFileThumbIconFg", "historyFileThumbRadialFg", "historyFileThumbIconFgSelected", "historyFileThumbRadialFgSelected"].includes(key)) || (target === "android" && key === "chat_mediaLoaderPhotoIconSelected"), `${target}:${key} is an admitted contrast-critical control on a media scrim`);
         for (const result of contrastResults(fg, fill.color)) assert.ok(result.pass, `${target}:${key} on ${bg}${result.surface ? ` over ${result.surface}` : ""}: ${result.ratio}`);
       }
@@ -592,7 +594,9 @@ test("A327 marks take their ruled roles and stay visible where the clients draw 
       ["color.v5.danger", 3, [["spellUnderline", "historyComposeAreaBg"], ["spellUnderline", "boxBg"]]],
       ["color.v5.peer-name-app", 4.5, [["historyPeer1NameFg", "msgInBg"]]],
       // A332: played voice bars, and the loading ring of the transcribe button on its fill.
-      ["color.v5.heading", 3, [["msgWaveformInActive", "msgInBg"], ["msgWaveformOutActive", "msgOutBg"], ["msgWaveformInActiveSelected", "msgInBgSelected"], ["msgWaveformOutActiveSelected", "msgOutBgSelected"], ["msgWaveformInActive", "msgFileInBg"], ["msgWaveformOutActive", "msgFileOutBg"]]],
+      ["color.v5.heading", 3, [["msgWaveformInActive", "msgInBg"], ["msgWaveformOutActive", "msgOutBg"], ["msgWaveformInActiveSelected", "msgInBgSelected"], ["msgWaveformOutActiveSelected", "msgOutBgSelected"], ["msgWaveformInActive", "msgFileInBg"], ["msgWaveformOutActive", "msgFileOutBg"], ["msgWaveformInActive", "msgWaveformInInactive"], ["msgWaveformOutActive", "msgWaveformOutInactive"], ["msgWaveformInActiveSelected", "msgWaveformInInactiveSelected"], ["msgWaveformOutActiveSelected", "msgWaveformOutInactiveSelected"]]],
+      // A333: unplayed voice bars.
+      ["color.v5.hint", 3, [["msgWaveformInInactive", "msgInBg"], ["msgWaveformOutInactive", "msgOutBg"], ["msgWaveformInInactiveSelected", "msgInBgSelected"], ["msgWaveformOutInactiveSelected", "msgOutBgSelected"]]],
     ],
   };
   for (const [target, rows] of Object.entries(ruled)) for (const [role, min, pairs] of rows) for (const [key, bg] of pairs) {

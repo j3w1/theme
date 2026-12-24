@@ -522,8 +522,6 @@
       "desktop:boxTitleAdditionalFg",
       "desktop:contactsStatusFgOnline",
       "desktop:dialogsTextFgService",
-      "desktop:msgWaveformInInactive",
-      "desktop:msgWaveformOutInactive",
       "desktop:profileStatusFgOver",
       "desktop:mediaPlayerInactiveFg",
       "desktop:callStatusFg",
@@ -591,7 +589,11 @@
       "android:chat_inVoiceSeekbar",
       "android:chat_outVoiceSeekbar",
       "android:chat_inVoiceSeekbarSelected",
-      "android:chat_outVoiceSeekbarSelected"
+      "android:chat_outVoiceSeekbarSelected",
+      "desktop:msgWaveformInInactive",
+      "desktop:msgWaveformInInactiveSelected",
+      "desktop:msgWaveformOutInactive",
+      "desktop:msgWaveformOutInactiveSelected"
     ],
     "color.v5.accent": [
       "android:dialogScrollGlow",
@@ -802,9 +804,7 @@
       "desktop:historyFileOutIconFgSelected",
       "desktop:historyFileThumbIconFgSelected",
       "desktop:msgWaveformInActiveSelected",
-      "desktop:msgWaveformInInactiveSelected",
       "desktop:msgWaveformOutActiveSelected",
-      "desktop:msgWaveformOutInactiveSelected",
       "desktop:overviewCheckFgActive",
       "desktop:sideBarTextFgActive",
       "desktop:sideBarIconFgActive",

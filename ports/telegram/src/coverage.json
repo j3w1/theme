@@ -673,13 +673,7 @@
       "msgWaveformInActiveSelected": [
         "msgInBgSelected"
       ],
-      "msgWaveformInInactiveSelected": [
-        "msgInBgSelected"
-      ],
       "msgWaveformOutActiveSelected": [
-        "msgOutBgSelected"
-      ],
-      "msgWaveformOutInactiveSelected": [
         "msgOutBgSelected"
       ],
       "mediaInFgSelected": [
