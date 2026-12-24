@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { J3Checkbox, J3DataTable, J3Table, type J3TableColumn } from "@j3w1/ui";
+import { J3Checkbox, J3DataTable, J3Table, type J3TableColumnObject } from "@j3w1/ui";
 import StateGrid from "../parts/StateGrid.vue";
 
-const columns: J3TableColumn[] = [
+const columns: J3TableColumnObject[] = [
   { key: "pick", label: "" },
   { key: "label", label: "Order" },
   { key: "count", label: "Items", numeric: true },
@@ -29,7 +29,7 @@ const columns: J3TableColumn[] = [
           class="hug plain"
           select-rows
           label="Clickable rows"
-          :columns="columns.slice(1)"
+          :columns="columns.slice(1).map((column) => ({ ...column, sortable: false }))"
           :rows="[{ id: 'R15', label: 'Packing slips', count: 8 }]"
         />
       </div>
@@ -43,7 +43,7 @@ const columns: J3TableColumn[] = [
   max-width: 100%;
 }
 
-/* As on v1.38's page: one row under a plain header, without the table's toolbar. */
+/* As on v1.38's page: one row under a plain header, without sort buttons or the table's toolbar. */
 .plain :deep(:is(.j3-data-table-toolbar, thead .j3-checkbox)) {
   display: none;
 }

@@ -209,6 +209,8 @@
   @media (prefers-reduced-motion: reduce) {
     :where(.j3-provider),
     :where(.j3-provider) *,
+    :where(.j3-provider) *::before,
+    :where(.j3-provider) *::after,
     :where(.j3-toggle-button, .j3-button-group > .j3-button),
     :where(.j3-button-group > .j3-button)::before {
       transition-duration: 0.01ms !important;
@@ -218,6 +220,8 @@
 
   :where(.j3-provider[data-j3-motion="reduce"]),
   :where(.j3-provider[data-j3-motion="reduce"]) *,
+  :where(.j3-provider[data-j3-motion="reduce"]) *::before,
+  :where(.j3-provider[data-j3-motion="reduce"]) *::after,
   :where([data-j3-motion="reduce"] .j3-button-group > .j3-button)::before {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
