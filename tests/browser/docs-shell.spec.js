@@ -937,6 +937,7 @@ test(
     });
     await page.goto(`${origin}components/`, { waitUntil: "networkidle" });
     await expect(page.locator("[data-docs-late]")).toHaveCount(2);
+    await expect(page.getByRole("radiogroup", { name: "Token group" }), "a control comes with its block").toHaveCount(0);
     await page.locator("#all-apis").scrollIntoViewIfNeeded();
     await expect(page.getByRole("table", { name: "J3Button API", exact: true })).toBeVisible();
     await page.locator("#theme-tokens").scrollIntoViewIfNeeded();

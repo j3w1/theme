@@ -1034,7 +1034,17 @@ test("scripts/site-speed.mjs --budgets --json verifies built dist budgets determ
       }
       for (const child of node.childNodes ?? []) visit(child);
     };
-    visit(parse(html, { sourceCodeLocationInfo: true }));
+    const page = parse(html, { sourceCodeLocationInfo: true });
+    visit(page);
+    // The icons are spread over the parts above, so they are counted together as well.
+    const icons = [];
+    const collect = (node) => {
+      if (node.tagName === "svg" && node.sourceCodeLocation) icons.push(node.sourceCodeLocation);
+      else for (const child of node.childNodes ?? []) collect(child);
+    };
+    collect(page);
+    const plain = icons.reduceRight((text, at) => text.slice(0, at.startOffset) + text.slice(at.endOffset), html);
+    parts.push(`all ${icons.length} icons ${htmlGzipBytes - zlib.gzipSync(plain, { level: 9 }).length}`);
     t.diagnostic(`${route}: ${htmlGzipBytes} B of HTML; without a part it loses, in B: ${parts.join(", ")}`);
   }
   assert.equal(parsed.ok, true, `budget violations: ${JSON.stringify(parsed.violations)}`);

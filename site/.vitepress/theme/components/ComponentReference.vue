@@ -8,8 +8,8 @@ import type { ComponentPageModel } from "../types";
 import ArrowLinks from "./ArrowLinks.vue";
 import LateBlock from "./LateBlock.vue";
 
-/* The API table of any component. The first one comes with the page's script and its place keeps the height until it is
-   drawn, so nothing moves; each other contract is its own file, read when its component is chosen. */
+/* The API table of any component, with its picker. The first one comes with the page's script and its place keeps the
+   height until it is drawn, so nothing moves; each other contract is its own file, read when its component is chosen. */
 type Api = ComponentPageModel["api"];
 /* `interfaces` holds the second table of the components that have one, by component name. */
 const { first } = defineProps<{ names: readonly string[]; first: { name: string; rows: Api["rows"] }; interfaces: Readonly<Record<string, Api["contract"]>> }>();
@@ -33,28 +33,28 @@ async function load() {
 }
 watch(name, load);
 
-// The first table's height at the article's full width: 18 px of padding a row, then its longest cell's lines.
-const height = first.rows.reduce((sum, [, type, text]) => sum + 18 + 18.4 * Math.max(1, Math.ceil(text.length / 55), Math.ceil(type.length / 26)), 28);
+// The picker and its link take 61 px. The first table's height at the article's full width: 18 px of padding a row,
+// then its longest cell's lines.
+const height = first.rows.reduce((sum, [, type, text]) => sum + 18 + 18.4 * Math.max(1, Math.ceil(text.length / 55), Math.ceil(type.length / 26)), 61 + 28);
 </script>
 
 <template>
-  <div class="docs-reference">
+  <LateBlock class="docs-reference" :height="Math.round(height)" text="Every component's API is on its own page. Start with" :label="first.name" :href="withBase(`/components/${first.name.toLowerCase()}/#api`)">
     <J3Select v-model="name" searchable label="Component" :options="names" class="docs-reference-pick" />
     <ArrowLinks :links="[{ label: `View ${name} in the gallery`, href: withBase(`/components/${id}/`) }]" />
     <J3ErrorState v-if="error" title="API unavailable" :message="error" retry @retry="load" />
-    <LateBlock v-else class="docs-reference-tables" :height="Math.round(height)" text="Every component's API is on its own page. Start with" :label="first.name" :href="withBase(`/components/${first.name.toLowerCase()}/#api`)">
+    <template v-else>
       <J3ApiTable :name="shown.name" :rows="shown.rows" />
       <template v-if="interfaces[shown.name]">
         <h3>{{ interfaces[shown.name]!.title }}</h3>
         <J3ApiTable :name="interfaces[shown.name]!.title" :rows="interfaces[shown.name]!.rows" contract />
       </template>
-    </LateBlock>
-  </div>
+    </template>
+  </LateBlock>
 </template>
 
 <style scoped>
-.docs-reference,
-.docs-reference-tables {
+.docs-reference {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--v5-size-space-12);
