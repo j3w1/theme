@@ -34,11 +34,13 @@ import {
   readRegularNoFollow,
   REFERENCE_SHA256,
   REPO_ROOT,
+  publicProbe,
   ROLE_INKS,
   selectPlannedGroups,
   shardGroups,
   stageRcQualityArtifacts,
   summarizeRcQuality,
+  viewNameOf,
   writeExclusiveNoFollow,
 } from "./rc-site-quality-lib.mjs";
 
@@ -1132,9 +1134,9 @@ export async function runRcSiteQuality(options) {
           const views = options.widths.flatMap((width) => (width === 412 ? [{ width, isTouch: false }, { width, isTouch: true }] : [{ width, isTouch: false }]));
           for (const view of views) {
             const { width, isTouch } = view;
-            const viewName = `w${width}${isTouch ? "-touch" : ""}`;
             if (remaining() <= 0) { timedOut = true; break; }
             const profile = { width, dpr: 1, scale: 1, touch: isTouch };
+            const viewName = viewNameOf(profile);
             const ctxOpts = {
               ...contextOptions,
               viewport: { width, height: isTouch ? 915 : 900 },
@@ -1255,7 +1257,7 @@ export async function runRcSiteQuality(options) {
                     const asked = COMPARED_FAULTS.filter((id) => routeCoreFaults.some((f) => f.check === id && f.width === width));
                     if (asked.length) {
                       const own = await runCoreSuiteProbes(refPage, route, asked.map((id) => ({ id })), { themeVersion, paletteHexes, remaining });
-                      routeMetrics[viewName].v138 = { asked, faults: own.faults, metrics: own.metrics };
+                      routeMetrics[viewName].v138 = { asked, ...publicProbe(own) };
                     }
                     if (!refShot.belowFoldCovered || refShot.coverageError) {
                       pageCaptures.push({ state: "page", profile, error: refShot.coverageError || "v1.38 capture truncated below fold" });

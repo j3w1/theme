@@ -542,6 +542,15 @@ export function selectPlannedGroups(allGroups, { groups = null, routes = null } 
 }
 
 /** Every Nth route, so that parallel jobs share the heavy pages. Together the shards hold each planned route once. */
+// A page view's name, in the metrics and in its picture directory.
+export const viewNameOf = ({ width, touch }) => `w${width}${touch ? "-touch" : ""}`;
+
+// What v1.38 gives for a check, for a public report: numbers and the finding's kind, never v1.38's own words.
+export const publicProbe = ({ faults, metrics }) => ({
+  faults: faults.map(({ check, detail }) => ({ check, detail: detail.split(/: ?\[/)[0] })),
+  metrics: Object.fromEntries(Object.entries(metrics).filter(([, value]) => typeof value === "number")),
+});
+
 export function shardGroups(groups, shard) {
   if (!shard) return groups;
   let at = 0;
@@ -792,10 +801,9 @@ export function stageRcQualityArtifacts({ outDir, uploadDir, repoDir = REPO_ROOT
   const expectedImageDirs = new Set();
   for (const r of pageCompareReport?.routes ?? []) {
     for (const cap of r.pageCompare?.captures ?? []) {
-      const w = cap?.profile?.width;
       const changed = cap?.pixels?.changed ?? 0;
-      if (w && changed > 0) {
-        expectedImageDirs.add(`page-compare/${r.id}-w${w}`);
+      if (cap?.profile?.width && changed > 0) {
+        expectedImageDirs.add(`page-compare/${r.id}-${viewNameOf(cap.profile)}`);
       }
     }
   }

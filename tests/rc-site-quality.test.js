@@ -24,6 +24,7 @@ import {
   loadRouteAllowanceIndex,
   MAX_ALLOWED_MINUTES,
   parseRcQualityArgs,
+  publicProbe,
   partitionRouteGroups,
   REFERENCE_FILENAME,
   REPO_ROOT,
@@ -32,6 +33,7 @@ import {
   shardGroups,
   stageRcQualityArtifacts,
   summarizeRcQuality,
+  viewNameOf,
 } from "../scripts/ci/rc-site-quality-lib.mjs";
 
 function makeSolidPng(r, g, b, { width = 20, height = 20, singlePixelDelta = 0 } = {}) {
@@ -318,6 +320,14 @@ test("buildMappedPageCapture + real judgePageCaptures handles exact pass, raster
   );
 });
 
+test("v1.38's own values reach the report without its words", () => {
+  const own = publicProbe({
+    faults: [{ check: "white-mass", width: 412, detail: '240x240 window light share 57.1% (> 35%) at 480,200: ["Private words"]' }],
+    metrics: { maxLightWindowShare: 0.571, list: ["Private words"] },
+  });
+  assert.deepEqual(own, { faults: [{ check: "white-mass", detail: "240x240 window light share 57.1% (> 35%) at 480,200" }], metrics: { maxLightWindowShare: 0.571 } });
+});
+
 test("stageRcQualityArtifacts decodes real PNGs, rejects unicode-escaped HTML in JSON, and cross-checks reported diff image sets", () => {
   const root = mkdtempSync(path.join(os.tmpdir(), "j3w1-rcq-stage-"));
   const outDir = path.join(root, "out");
@@ -336,6 +346,21 @@ test("stageRcQualityArtifacts decodes real PNGs, rejects unicode-escaped HTML in
 
     const staged = stageRcQualityArtifacts({ outDir, uploadDir, repoDir: REPO_ROOT });
     assert.equal(staged.files.length, 6);
+
+    // The same width with touch has its own picture directory, and one under the wrong name is still refused.
+    const report = path.join(outDir, "page-compare-report.json");
+    const mouseOnly = readFileSync(report, "utf8");
+    const phone = { width: 412, touch: true };
+    const touchDir = path.join(outDir, "page-compare", `home-${viewNameOf(phone)}`);
+    assert.equal(path.basename(touchDir), "home-w412-touch");
+    mkdirSync(touchDir);
+    for (const name of ["site.png", "diff.png"]) writeFileSync(path.join(touchDir, name), PNG_RED);
+    assert.throws(() => stageRcQualityArtifacts({ outDir, uploadDir: path.join(root, "touch-unknown"), repoDir: REPO_ROOT }), /Unreferenced image directory.*w412-touch/);
+    const captures = [{ profile: { width: 1440 }, pixels: { changed: 4 } }, { profile: phone, pixels: { changed: 4 } }];
+    writeFileSync(report, JSON.stringify({ routes: [{ id: "home", pageCompare: { captures } }] }) + "\n");
+    assert.equal(stageRcQualityArtifacts({ outDir, uploadDir: path.join(root, "touch"), repoDir: REPO_ROOT }).files.length, 8);
+    rmSync(touchDir, { recursive: true });
+    writeFileSync(report, mouseOnly);
 
     const rawCapture = path.join(outDir, "page-compare/home-w1440/v138.png");
     writeFileSync(rawCapture, PNG_BLACK);
