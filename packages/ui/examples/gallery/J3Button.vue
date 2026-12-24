@@ -15,8 +15,7 @@ const message = ref("");
     <J3Button variant="tertiary" @click="message = 'Cancelled'">Cancel</J3Button>
     <J3Button variant="danger" icon="trash" @click="message = 'Simulated removal'">Delete workspace</J3Button>
     <J3Button @click="message = 'Sample destination selected'">
-      <template #icon><J3PlatformMark platform="north" /></template>Send to North
-    </J3Button>
+      <template #icon><J3PlatformMark platform="north" /></template>Send to North</J3Button>
     <span role="status">{{ message }}</span>
   </J3Cluster>
 </template>
