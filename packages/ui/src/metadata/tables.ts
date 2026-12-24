@@ -1,5 +1,6 @@
 import type { ComputedRef, InjectionKey } from "vue";
 import type { J3Selectable } from "../config";
+import { findFirstRowEndingAfter, findFirstRowStartingAtOrAfter } from "../primitives/messages.ts";
 import type { J3ChoiceItem, J3ChoiceValue } from "../primitives/options";
 import type { ComponentMetadata } from "./component";
 import type { J3MoneyKind } from "./money";
@@ -457,6 +458,8 @@ export function resolveTableMoneyKind(column: J3TableColumn, row: J3TableRow): J
 export interface DataTableWindowInput {
   count: number;
   rowHeight: number;
+  /** The top of each row and, last, the total height. Left out while every row is `rowHeight` tall. */
+  tops?: ArrayLike<number>;
   overscan: number;
   offset: number;
   viewport: number;
@@ -473,11 +476,29 @@ export function tableWindowOverscan(value: number | undefined): number {
 }
 
 /** The rows to render, `[start, end)`, and the heights of the spacer rows that stand in for the rest. */
-export function computeTableWindow({ count, rowHeight: itemHeight, overscan, offset, viewport }: DataTableWindowInput) {
+export function computeTableWindow({ count, rowHeight: itemHeight, tops, overscan, offset, viewport }: DataTableWindowInput) {
+  if (tops) {
+    const totalHeight = tops[count]!;
+    const top = Math.min(Math.max(0, offset), Math.max(0, totalHeight - viewport));
+    const last = Math.min(count, findFirstRowStartingAtOrAfter(tops, count, top + viewport) + overscan);
+    // J3Table needs six rows in the DOM to draw stripes instead of dividers.
+    const start = Math.max(0, Math.min(findFirstRowEndingAfter(tops, count, top) - overscan, last - DATA_TABLE_WINDOW.zebraFrom));
+    const end = Math.max(last, Math.min(count, start + DATA_TABLE_WINDOW.zebraFrom));
+    return { start, end, topSpacer: tops[start]!, bottomSpacer: totalHeight - tops[end]!, totalHeight };
+  }
   const { start, end } = virtualWindow({ count, itemHeight, overscan, offset, viewport });
   return {
     start, end, topSpacer: start * itemHeight, bottomSpacer: (count - end) * itemHeight, totalHeight: count * itemHeight,
   };
+}
+
+/** The row one viewport below row `index`, or above it with a negative distance; always at least one row away. */
+export function tableRowPage(index: number, distance: number, { count, rowHeight, tops }: Pick<DataTableWindowInput, "count" | "rowHeight" | "tops">): number {
+  if (!tops) return index + Math.sign(distance) * Math.max(1, Math.floor(Math.abs(distance) / rowHeight));
+  const to = tops[index]! + distance;
+  return distance > 0
+    ? Math.max(index + 1, findFirstRowEndingAfter(tops, count, to))
+    : Math.min(index - 1, findFirstRowStartingAtOrAfter(tops, count, to));
 }
 
 /** The scroll offset that shows row `index` with the given alignment, clamped to the table. */

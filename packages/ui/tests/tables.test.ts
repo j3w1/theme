@@ -20,6 +20,7 @@ import {
   tableColumnKey,
   tableFillIndex,
   tableRowIndexOffset,
+  tableRowPage,
   tableWindowOverscan,
   tableWindowRowHeight,
 } from "../src/metadata/tables";
@@ -1271,19 +1272,32 @@ describe("J3DataTable row windowing (A57 pattern)", () => {
   });
 
   // Lays rows out like Chromium: 31 px with money, 30 px without, and never below the height the table enforces.
+  // Rows with money are 31 px, rows whose text says "tall" 90 px and all others 30 px. The header is 30 px.
   function layoutRows(): void {
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
       let height = 0;
       if (this.matches("thead")) height = 30;
-      if (this.matches(".j3-data-table-row")) {
-        const enforced = this.closest<HTMLElement>(".j3-data-table-window")?.style.getPropertyValue("--_j3-table-row");
-        height = Math.max(this.querySelector(".j3-money") ? 31 : 30, Number.parseFloat(enforced || "0"));
-      }
+      if (this.matches(".j3-data-table-row")) height = this.textContent?.includes("tall") ? 90 : this.querySelector(".j3-money") ? 31 : 30;
       return { height, width: 100, top: 0, left: 0, right: 100, bottom: height, x: 0, y: 0, toJSON: () => ({}) } as DOMRect;
     });
   }
+  type Windowed = { element: Element };
+  const viewOf = (wrapper: Windowed) => wrapper.element.querySelector<HTMLElement>(".j3-scroll-area-viewport")!;
+  const spacer = (wrapper: Windowed, edge: "top" | "bottom") =>
+    Number.parseFloat(wrapper.element.querySelector<HTMLElement>(`.j3-data-table-spacer--${edge} td`)?.style.height || "0");
+  /** Where each rendered row starts, from the top spacer and the rows' own heights. */
+  function rowTopsIn(wrapper: Windowed): Map<number, number> {
+    let top = spacer(wrapper, "top");
+    const tops = new Map<number, number>();
+    for (const row of wrapper.element.querySelectorAll<HTMLElement>(".j3-data-table-row:not(.j3-data-table-row--pinned)")) {
+      tops.set(Number(row.dataset.rowIndex), top);
+      top += row.getBoundingClientRect().height;
+    }
+    return tops.set(-1, top + spacer(wrapper, "bottom"));
+  }
+  const settle = async () => { for (let i = 0; i < 6; i += 1) await nextTick(); };
 
-  it("settles on one row height when only some rows hold money", async () => {
+  it("settles with every row at its own height when only some rows hold money", async () => {
     layoutRows();
     const rows = makeRows(1000).map((row, i) => ({ ...row, total: i % 2 ? "" : 12.5 }));
     const wrapper = mount(J3DataTable, {
@@ -1301,8 +1315,12 @@ describe("J3DataTable row windowing (A57 pattern)", () => {
           await nextTick();
           expect(state()).toBe(settled);
         }
-        const heights = wrapper.findAll<HTMLElement>(".j3-data-table-row").map((row) => row.element.getBoundingClientRect().height);
-        expect(new Set(heights)).toEqual(new Set([31]));
+        for (const row of wrapper.findAll<HTMLElement>(".j3-data-table-row")) {
+          expect(row.element.getBoundingClientRect().height).toBe(Number(row.attributes("data-row-index")) % 2 ? 30 : 31);
+        }
+        // The 360 px region less the 30 px header shows 330 px of rows, so row 999 stops at the end of the table.
+        const tops = rowTopsIn(wrapper);
+        expect(viewOf(wrapper).scrollTop).toBe(index === 999 ? tops.get(-1)! - 330 : tops.get(index));
       }
     } finally {
       wrapper.unmount();
@@ -1319,9 +1337,113 @@ describe("J3DataTable row windowing (A57 pattern)", () => {
     try {
       await nextTick();
       wrapper.vm.scrollToIndex(700);
-      for (let i = 0; i < 6; i += 1) await nextTick();
-      expect(wrapper.get<HTMLElement>(".j3-scroll-area-viewport").element.scrollTop).toBe(700 * 31);
+      await settle();
+      // Rows 696 to 699 are rendered above row 700 and measured at 31 px; the rows before them count as 30 px.
+      expect(viewOf(wrapper).scrollTop).toBe(696 * 30 + 4 * 31);
+      expect(rowTopsIn(wrapper).get(700)).toBe(696 * 30 + 4 * 31);
       expect(wrapper.find('[data-row-index="700"]').exists()).toBe(true);
+    } finally {
+      wrapper.unmount();
+      vi.restoreAllMocks();
+    }
+  });
+
+  const tallRows = (...tall: number[]) => makeRows(1000).map((row, i) => ({ ...row, supplier: tall.includes(i) ? "tall" : "one line" }));
+
+  it("gives a tall row its own height and leaves the other rows at one line (#538)", async () => {
+    layoutRows();
+    const wrapper = mount(J3DataTable, { props: eligible({ rows: tallRows(3, 999) }) as never, attachTo: document.body });
+    try {
+      await settle();
+      const tops = rowTopsIn(wrapper);
+      expect([tops.get(2), tops.get(3), tops.get(4)]).toEqual([60, 90, 180]);
+      expect(tops.get(-1)).toBe(1000 * 30 + 60);
+      wrapper.vm.scrollToIndex(40);
+      await settle();
+      expect(spacer(wrapper, "top")).toBe(36 * 30 + 60);
+      expect(viewOf(wrapper).scrollTop).toBe(40 * 30 + 60);
+      // The last row is only now found to be tall, and is still shown to its end.
+      wrapper.vm.scrollToIndex(999, "end");
+      await settle();
+      expect(rowTopsIn(wrapper).get(-1)).toBe(1000 * 30 + 120);
+      expect(viewOf(wrapper).scrollTop).toBe(1000 * 30 + 120 - 330);
+    } finally {
+      wrapper.unmount();
+      vi.restoreAllMocks();
+    }
+  });
+
+  it("keeps the rows in view still when a tall row appears above them (#538)", async () => {
+    layoutRows();
+    const wrapper = mount(J3DataTable, { props: eligible({ rows: tallRows(490) }) as never, attachTo: document.body });
+    try {
+      await settle();
+      wrapper.vm.scrollToIndex(500);
+      await settle();
+      const view = viewOf(wrapper);
+      expect(view.scrollTop).toBe(500 * 30);
+      expect(wrapper.find('[data-row-index="490"]').exists()).toBe(false);
+      view.scrollTop -= 200;
+      view.dispatchEvent(new Event("scroll"));
+      await settle();
+      expect(wrapper.find('[data-row-index="490"]').exists()).toBe(true);
+      // Row 500 was 200 px below the top of the view after the scroll, and row 490 renders 60 px taller than expected.
+      expect(rowTopsIn(wrapper).get(500)! - view.scrollTop).toBe(200);
+      expect(view.scrollTop).toBe(500 * 30 - 200 + 60);
+    } finally {
+      wrapper.unmount();
+      vi.restoreAllMocks();
+    }
+  });
+
+  it("keeps a row's height with the row when the order changes (#538)", async () => {
+    layoutRows();
+    const rows = tallRows(0);
+    const wrapper = mount(J3DataTable, { props: eligible({ rows }) as never, attachTo: document.body });
+    try {
+      await settle();
+      expect(rowTopsIn(wrapper).get(1)).toBe(90);
+      await wrapper.setProps({ rows: [...rows].reverse() } as never);
+      await settle();
+      expect(rowTopsIn(wrapper).get(1)).toBe(30);
+      expect(rowTopsIn(wrapper).get(-1)).toBe(1000 * 30 + 60);
+      wrapper.vm.scrollToIndex(999, "end");
+      await settle();
+      expect(rowTopsIn(wrapper).get(999)).toBe(999 * 30);
+      expect(viewOf(wrapper).scrollTop).toBe(1000 * 30 + 60 - 330);
+    } finally {
+      wrapper.unmount();
+      vi.restoreAllMocks();
+    }
+  });
+
+  it("moves focus and keeps the selection over rows of different heights (#538)", async () => {
+    layoutRows();
+    const wrapper = mount(J3DataTable, {
+      props: eligible({ rows: tallRows(4, 5), selectRows: true }) as never, attachTo: document.body,
+    });
+    const focusedRow = () => Number(document.activeElement?.closest<HTMLElement>("tr")?.dataset.rowIndex);
+    const press = async (key: string) => {
+      document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+      await settle();
+    };
+    try {
+      await settle();
+      const first = wrapper.get<HTMLElement>('[data-row-index="0"] .j3-checkbox-control');
+      await first.trigger("click");
+      first.element.focus();
+      // Rows 0 to 3 and 6 are 30 px and rows 4 and 5 are 90 px, so row 7 starts 330 px below row 0: one full view.
+      await press("PageDown");
+      expect(focusedRow()).toBe(7);
+      await press("PageUp");
+      expect(focusedRow()).toBe(0);
+      await press("End");
+      expect(focusedRow()).toBe(999);
+      expect(wrapper.find('[data-row-index="0"][aria-selected="true"]').exists()).toBe(false);
+      await press("Home");
+      expect(focusedRow()).toBe(0);
+      expect(wrapper.get('[data-row-index="0"]').attributes("aria-selected")).toBe("true");
+      expect(wrapper.findAll('[aria-selected="true"]')).toHaveLength(1);
     } finally {
       wrapper.unmount();
       vi.restoreAllMocks();
@@ -1345,8 +1467,7 @@ describe("J3DataTable row windowing (A57 pattern)", () => {
     let row = 40;
     let size = "20px";
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
-      const enforced = this.closest<HTMLElement>(".j3-data-table-window")?.style.getPropertyValue("--_j3-table-row");
-      const height = this.matches(".j3-data-table-row") ? Math.max(row, Number.parseFloat(enforced || "0")) : 0;
+      const height = this.matches(".j3-data-table-row") ? row : 0;
       return { height, width: 0, top: 0, left: 0, right: 0, bottom: height, x: 0, y: 0, toJSON: () => ({}) } as DOMRect;
     });
     const real = window.getComputedStyle.bind(window);
@@ -1355,18 +1476,20 @@ describe("J3DataTable row windowing (A57 pattern)", () => {
       return el.matches("table") ? new Proxy(style, { get: (target, key) => (key === "fontSize" ? size : Reflect.get(target, key)) }) : style;
     });
     const wrapper = mount(J3DataTable, { props: eligible({ rows: makeRows(1000) }), attachTo: document.body });
-    const enforced = () => wrapper.get<HTMLElement>(".j3-data-table-window").element.style.getPropertyValue("--_j3-table-row");
+    const total = () => rowTopsIn(wrapper).get(-1);
+    const measuredRows = () => wrapper.findAll(".j3-data-table-row").length;
     try {
-      await nextTick();
-      expect(enforced()).toBe("40px");
+      await settle();
+      expect(total()).toBe(1000 * 40);
+      // The same text size: the rows in view have a new height, the others are still expected at 40 px.
       row = 30;
       wrapper.vm.measure();
-      await nextTick();
-      expect(enforced()).toBe("40px");
+      await settle();
+      expect(total()).toBe(measuredRows() * 30 + (1000 - measuredRows()) * 40);
       size = "15px";
       wrapper.vm.measure();
-      await nextTick();
-      expect(enforced()).toBe("30px");
+      await settle();
+      expect(total()).toBe(1000 * 30);
     } finally {
       wrapper.unmount();
       vi.restoreAllMocks();
@@ -1692,6 +1815,34 @@ describe("J3DataTable row windowing (A57 pattern)", () => {
     expect(tableRowIndexOffset(120, "nearest", offsetBase)).toBe(120 * 30 + 30 - 300); // below viewport -> align end
     expect(tableRowIndexOffset(99_999, "end", offsetBase)).toBe(10_000 * 30 - 300);
     expect(tableRowIndexOffset(5, "start", { ...offsetBase, count: 0 })).toBe(0);
+  });
+
+  it("computes windows, index offsets and pages for rows with their own heights (#538)", () => {
+    // Ten rows of 30 px, but row 3 is 90 px and row 7 is 400 px.
+    const heights = [30, 30, 30, 90, 30, 30, 30, 400, 30, 30];
+    const tops = heights.reduce((out, height) => [...out, out.at(-1)! + height], [0]);
+    const base = { count: 10, rowHeight: 30, tops, viewport: 100 };
+    expect(computeTableWindow({ ...base, overscan: 1, offset: 190 })).toEqual({
+      start: 3, end: 9, topSpacer: 90, bottomSpacer: 30, totalHeight: 730,
+    });
+    // Six rows stay rendered for the stripes, and a stale offset stops at the end.
+    expect(computeTableWindow({ ...base, overscan: 0, offset: 300 })).toMatchObject({ start: 2, end: 8 });
+    expect(computeTableWindow({ ...base, overscan: 0, offset: 9999 })).toEqual({
+      start: 4, end: 10, topSpacer: 180, bottomSpacer: 0, totalHeight: 730,
+    });
+    expect(tableRowIndexOffset(4, "start", { ...base, offset: 0 })).toBe(180);
+    expect(tableRowIndexOffset(4, "end", { ...base, offset: 0 })).toBe(110);
+    expect(tableRowIndexOffset(4, "center", { ...base, offset: 0 })).toBe(145);
+    expect(tableRowIndexOffset(4, "nearest", { ...base, offset: 150 })).toBe(150);
+    expect(tableRowIndexOffset(9, "start", { ...base, offset: 0 })).toBe(630);
+    // A row taller than the view shows its start, and asking again does not move it.
+    expect(tableRowIndexOffset(7, "nearest", { ...base, offset: 0 })).toBe(270);
+    expect(tableRowIndexOffset(7, "nearest", { ...base, offset: 270 })).toBe(270);
+    expect(tableRowPage(0, 100, base)).toBe(3);
+    expect(tableRowPage(7, 100, base)).toBe(8);
+    expect(tableRowPage(7, -100, base)).toBe(4);
+    expect(tableRowPage(5, 100, { count: 10, rowHeight: 30 })).toBe(8);
+    expect(tableRowPage(5, -20, { count: 10, rowHeight: 30 })).toBe(4);
   });
 
   it("keeps <= 200 rows, small-page tables and virtual=false on the non-windowed J3Table path", () => {

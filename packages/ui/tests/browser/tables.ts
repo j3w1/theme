@@ -87,6 +87,9 @@ const editorRows = windowedRows.slice(0, 201);
 // Every second amount is empty: a row with J3Money is naturally taller than one without.
 const moneyRows: J3TableRow[] = Array.from({ length: 1000 }, (_, i) => ({ id: `M-${i}`, total: i % 2 ? "" : 12.5 }));
 const lateMoneyRows: J3TableRow[] = Array.from({ length: 1000 }, (_, i) => ({ id: `L-${i}`, total: i < 500 ? "" : 12.5 }));
+// An application may show line breaks in its cells. Every 25th note has five lines, the others have one.
+const noteRows: J3TableRow[] = Array.from({ length: 1000 }, (_, i) => ({ id: `N-${i}`, note: i % 25 === 3 ? "one\ntwo\nthree\nfour\nfive" : "one" }));
+const noteTable = ref<InstanceType<typeof J3DataTable> | null>(null);
 const lateTable = ref<InstanceType<typeof J3DataTable> | null>(null);
 const editorQuery = ref("W-000");
 
@@ -264,6 +267,11 @@ createApp(() =>
           ref: lateTable, label: "Late amounts", rowKey: "id", rows: lateMoneyRows,
           columns: ["id", { key: "total", label: "Total", money: true }],
         }),
+      ]),
+      h("div", { id: "datatable-notes-host" }, [
+        h("style", "#datatable-notes-host tbody td { white-space: pre; }"),
+        h("button", { onClick: () => { noteTable.value?.scrollToIndex(700); } }, "Go to note 700"),
+        h(J3DataTable, { ref: noteTable, label: "Notes", rowKey: "id", rows: noteRows, columns: ["id", { key: "note", label: "Note" }], selectRows: true }),
       ]),
       h("div", { id: "datatable-more-host" }, [
         h(J3DataTable, { label: "Long pages", rowKey: "id", rows: moneyRows, columns: ["id"], pageSize: 150 }),
