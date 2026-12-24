@@ -1,6 +1,6 @@
 import { computed, createApp, h, ref } from "vue";
 import UI, {
-  J3Provider, J3SettingsPanel, J3Switch,
+  J3Provider, J3RadioGroup, J3SettingsPanel, J3Switch,
   type J3SettingsAction, type J3SettingsChange, type J3SettingsItem, type J3SettingsSection, type J3SettingsValue,
 } from "../../src/index";
 
@@ -71,6 +71,9 @@ const App = () => h(J3Provider, null, () => h("div", { id: "settings-fixture", s
   h("div", { id: "simple" }, h(J3SettingsPanel, {
     title: "Window", items: [{ label: "Smart gaps", help: "Collapse outer gaps for a single window." }, { label: "Focus follows pointer", help: "Move focus without a click." }],
   }, { control: ({ item }: { item: J3SettingsItem }) => h(J3Switch, { label: item.label, modelValue: true }) })),
+  h("div", { id: "options" }, h(J3SettingsPanel, {
+    title: "Layout", items: [{ label: "View", help: "Choose the view." }],
+  }, { control: ({ item }: { item: J3SettingsItem }) => h(J3RadioGroup, { label: item.label, orientation: "horizontal", items: ["Short", "Full", "Hidden"], modelValue: "Short" }) })),
   h("output", { id: "log", hidden: true }, JSON.stringify({ changes: changes.value, actions: actions.value, section: section.value })),
 ]));
 

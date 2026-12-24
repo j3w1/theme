@@ -264,7 +264,7 @@ test("two-release lifecycle: immutable store, promote 5.1.0, missing-page fallba
     assert.doesNotMatch(html, LITERAL_COLOR_RE, "missing-page HTML must contain zero literal colours");
     assert.doesNotMatch(html, /81\.25%/, "missing-page HTML must not set 81.25% root font-size");
     assert.doesNotMatch(html, /\bdashed\b/i, "focus outline must be solid, never dashed");
-    assert.match(html, /outline:\s*1px\s+solid\s+var\(--color-interaction-focus-ring\)/);
+    assert.match(html, /outline:\s*1px\s+solid\s+var\(--color-v5-focus\)/);
 
     const doc = parse(html);
     let mainTabindex = null;

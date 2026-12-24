@@ -24,12 +24,11 @@ const EXPECTED_SAMPLED_ROUTES = [
 ];
 
 const REQUIRED_TOKEN_ROLES = [
-  "color.surface.canvas",
-  "color.surface.chrome",
-  "color.border.control",
-  "color.text.heading",
-  "color.text.default",
-  "color.border.active",
+  "color.v5.canvas",
+  "color.v5.control",
+  "color.v5.heading",
+  "color.v5.text",
+  "color.v5.active",
 ];
 
 const sha256 = (buf) => crypto.createHash("sha256").update(buf).digest("hex");
