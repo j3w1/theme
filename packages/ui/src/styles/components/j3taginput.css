@@ -144,7 +144,7 @@
     line-height: calc(1.230769rem * 0.8125);
     outline: none;
     /* As in J3Popover, only the leave below transitions. The base layer gives reduced motion a 0.01 ms duration, which would
-       otherwise show the sheet with the anchored list's padding first (#475). */
+       otherwise show the sheet with the anchored list's padding first. */
     transition-property: none;
   }
   .j3-tag-input > .j3-tag-input-suggestions:not(:popover-open) { display: none; }
