@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { J3TextField } from "@j3w1/ui";
+import HeldNote from "../parts/HeldNote.vue";
 import StateGrid from "../parts/StateGrid.vue";
 </script>
 
@@ -48,12 +49,5 @@ import StateGrid from "../parts/StateGrid.vue";
       </div>
     </div>
   </StateGrid>
-  <p class="docs-state-note">Held states show the appearance for comparison. Try the live controls in Usage.</p>
+  <HeldNote />
 </template>
-
-<style scoped>
-.docs-state-note {
-  margin: 0;
-  color: var(--color-v5-muted);
-}
-</style>
