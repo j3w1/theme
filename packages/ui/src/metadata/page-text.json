@@ -9074,9 +9074,7 @@
         {
           "id": "side-by-side",
           "title": "Side by side",
-          "paragraphs": [
-            "Keep removed lines on the left and additions on the right. Use line signs with the tinted backgrounds."
-          ],
+          "paragraphs": [],
           "bullets": []
         },
         {
@@ -9158,11 +9156,16 @@
                 [
                   "ChatGPT",
                   "{ports/chatgpt}",
-                  "Accent, background, text, fonts"
+                  "Accent, background, text, font sizes"
                 ]
               ]
             }
-          ]
+          ],
+          "code": {
+            "lang": "json",
+            "label": "Ember · resolved roles",
+            "text": "{\n  \"plain\": \"{color.v5.syntax-plain}\",\n  \"property\": \"{color.v5.syntax-property}\",\n  \"tag\": \"{color.v5.syntax-tag}\",\n  \"keyword\": \"{color.v5.syntax-keyword}\",\n  \"function\": \"{color.v5.syntax-function}\",\n  \"type\": \"{color.v5.syntax-type}\",\n  \"string\": \"{color.v5.syntax-string}\",\n  \"number\": \"{color.v5.syntax-number}\",\n  \"bracket\": \"{color.v5.syntax-bracket}\",\n  \"operator\": \"{color.v5.syntax-operator}\",\n  \"punctuation\": \"{color.v5.syntax-punctuation}\",\n  \"comment\": \"{color.v5.syntax-comment}\",\n  \"background\": \"{color.v5.code-surface}\"\n}"
+          }
         }
       ],
       "related": [

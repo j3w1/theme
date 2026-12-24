@@ -3,19 +3,11 @@ import { J3Code, J3Link } from "@j3w1/ui";
 import type { DocPageModel } from "../types";
 import DocPageTemplate from "../components/DocPageTemplate.vue";
 import DocTable from "../components/DocTable.vue";
-import { data } from "./editor-exports.data";
+import { splitPortFiles } from "../../../lib/port-files.mjs";
+import { data as sourceUrl } from "./editor-exports.data";
 
 /* The files of each app port, and the colour of every syntax role. */
 defineProps<{ model: DocPageModel }>();
-
-// A port with more than five files shows its first four and a link to the folder that holds them all.
-const filesOf = (cell: string) => {
-  const files = cell.replaceAll("`", "").split(", ");
-  const folder = files[0].split("/").slice(0, 3).join("/");
-  return files.length > 5
-    ? { shown: files.slice(0, 4), rest: files.length - 4, total: files.length, href: data.sourceUrl + folder }
-    : { shown: files, rest: 0, total: files.length, href: "" };
-};
 </script>
 
 <template>
@@ -25,15 +17,15 @@ const filesOf = (cell: string) => {
       <DocTable v-for="table in section.tables" :key="table.label" v-bind="table">
         <template #cell="{ column, value, row }">
           <template v-if="column === 'File'">
-            <template v-for="{ shown, rest, total, href } in [filesOf(value)]" :key="href">
+            <template v-for="{ shown, rest, total, folder } in [splitPortFiles(value)]" :key="folder">
               <div v-for="file in shown" :key="file" class="docs-file">{{ file }}</div>
-              <J3Link v-if="rest" :href="href" :label="`and ${rest} more`" :aria-label="`and ${rest} more: all ${total} ${row[0]} files`" />
+              <J3Link v-if="rest" :href="sourceUrl + folder" :label="`and ${rest} more`" :aria-label="`and ${rest} more: all ${total} ${row[0]} files`" />
             </template>
           </template>
           <template v-else>{{ value }}</template>
         </template>
       </DocTable>
-      <J3Code lang="json" label="Ember · resolved roles" :text="JSON.stringify(data.roles, null, 2)" />
+      <J3Code v-bind="section.code" />
     </template>
   </DocPageTemplate>
 </template>

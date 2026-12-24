@@ -9,8 +9,10 @@ import {
   renderRouteMarkdown,
   validatePageText,
 } from "../scripts/lib/ui-page-text.mjs";
+import { contrastHex } from "../scripts/lib/contrast.mjs";
 import { describeApis } from "../scripts/lib/ui-metadata.mjs";
 import { buildDetailedRoutes } from "../site/lib/routes.mjs";
+import { splitPortFiles } from "../site/lib/port-files.mjs";
 import { generateAgentFiles } from "../site/lib/agent-files.mjs";
 
 test("page-text.json and exports/ui/pages.json cover all 153 components and 59 doc pages deterministically", async () => {
@@ -178,18 +180,38 @@ test("the editor tables take their colours from the tokens and their files from 
     assert.equal(normal, tokens[`color.terminal.ansi.${index}`].css);
     assert.equal(bright, tokens[`color.terminal.ansi.${index + 8}`].css);
   }
-  const plain = rowsOf("editor-colour-scheme", "tokens")[0];
-  assert.deepEqual(plain.slice(0, 2), ["plain", tokens["color.v5.syntax-plain"].css]);
-  assert.match(plain[2], /^\d+\.\d\d:1$/);
+  const roles = rowsOf("editor-colour-scheme", "tokens");
+  assert.equal(roles.length, 13);
+  for (const [role, colour, ratio] of roles) {
+    assert.equal(colour, tokens[role === "background" ? "color.v5.code-surface" : `color.v5.syntax-${role}`].css, role);
+    assert.equal(ratio, `${contrastHex(colour, "#000000").toFixed(2)}:1`, role);
+  }
+  const [{ code }] = getDocPageText(pageText, "editor-exports").sections;
+  assert.deepEqual(JSON.parse(code.text), Object.fromEntries(roles.map(([role, colour]) => [role, colour])));
 });
 
-test("the Markdown twin of the syntax page holds every sample", async () => {
+test("a port shows up to five files, or its first four and the folder that holds them all", () => {
+  const cell = (count) => Array.from({ length: count }, (_, index) => `\`ports/sample/dist/${index + 1}.json\``).join(", ");
+  const five = splitPortFiles(cell(5));
+  assert.equal(five.shown.length, 5);
+  assert.equal(five.rest, 0);
+  assert.deepEqual(splitPortFiles(cell(6)), {
+    shown: [1, 2, 3, 4].map((name) => `ports/sample/dist/${name}.json`),
+    rest: 2,
+    total: 6,
+    folder: "ports/sample/dist",
+  });
+});
+
+test("the Markdown twins hold the samples of the syntax page and the resolved roles", async () => {
   const detailed = await buildDetailedRoutes();
   const route = detailed.orderedRoutes.find(({ id }) => id === "editor-syntax");
   const twin = renderRouteMarkdown(route, detailed);
   const { sections } = getDocPageText(detailed.pageText, "editor-syntax");
   assert.equal(sections.length, 12);
   for (const { title, code } of sections) assert.ok(twin.includes(`\`\`\`${code.lang}\n${code.text}\n\`\`\``), title);
+  const exportsTwin = renderRouteMarkdown(detailed.orderedRoutes.find(({ id }) => id === "editor-exports"), detailed);
+  assert.match(exportsTwin, /"keyword": "#[0-9a-f]{6}"/);
 });
 
 test("every component needs either anatomy parts or an anatomy note, never both or neither", async () => {

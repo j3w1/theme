@@ -179,19 +179,16 @@ export function validatePageText(raw) {
   return parsed;
 }
 
-/* A table cell may name a value that lives elsewhere, so the text never repeats it:
+/* A table cell, or a colour in a code sample, may name a value that lives elsewhere, so the text never repeats it:
    {color.v5.syntax-tag} is the token's colour, {color.v5.syntax-tag:ratio} its contrast on black, and {ports/warp}
    the files that port ships. */
 const VALUE_CELL = /^\{([^{}]+)\}$/;
+const CODE_COLOUR = /\{(color\.[a-z0-9.-]+)\}/g;
 
 async function fillValueCells(pageText) {
   const { defaultProfile, profiles } = await readJson("exports/tokens.resolved.json");
   const { tokens } = profiles[defaultProfile];
-  const valueOf = async (name) => {
-    if (name.startsWith("ports/")) {
-      const { files } = await readJson(`${name}/port.json`);
-      return files.map(({ path }) => `\`${name}/${path}\``).join(", ");
-    }
+  const tokenValue = (name) => {
     const [path, measure] = name.split(":");
     if (!Object.hasOwn(tokens, path) || ![undefined, "ratio"].includes(measure)) {
       throw new Error(`page-text.json names the unknown value {${name}}`);
@@ -199,7 +196,15 @@ async function fillValueCells(pageText) {
     const { css } = tokens[path];
     return measure ? `${contrastHex(css, "#000000").toFixed(2)}:1` : css;
   };
+  const valueOf = async (name) => {
+    if (!name.startsWith("ports/")) return tokenValue(name);
+    const { files } = await readJson(`${name}/port.json`);
+    return files.map(({ path }) => `\`${name}/${path}\``).join(", ");
+  };
   for (const { sections } of Object.values(pageText.pages)) {
+    for (const { code } of sections) {
+      if (code) code.text = code.text.replace(CODE_COLOUR, (_, name) => tokenValue(name));
+    }
     for (const { rows } of sections.flatMap(({ tables = [] }) => tables)) {
       for (const row of rows) {
         for (const [index, cell] of row.entries()) {
