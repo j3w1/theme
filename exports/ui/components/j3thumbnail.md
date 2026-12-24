@@ -111,14 +111,14 @@ Import from `@j3w1/ui`.
 | `alt` | `string` | No | — | Text alternative for the image. |
 | `fit` | `"cover" \| "contain"` | No | `"cover"` | Use contain to keep a complete document visible, or cover for photos. |
 | `state` | `"loading" \| "failed"` | No | — | Current interaction or workflow state. |
-| `empty` | `string` | No | — | — |
+| `empty` | `string` | No | — | Text shown when there is no image source. |
 | `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Event | Payload | Description |
 | --- | --- | --- |
 | `zoom` | `src: string` | Emits the image or zoom request. |
-| `error` | — | — |
+| `error` | — | Fires when the image cannot be loaded. |
 
 ## Tokens
 
@@ -145,5 +145,5 @@ Import from `@j3w1/ui`.
 - [J3DocumentViewer](https://j3w1.github.io/theme/components/j3documentviewer/)
 - [J3ImageViewer](https://j3w1.github.io/theme/components/j3imageviewer/)
 - [J3Lightbox](https://j3w1.github.io/theme/components/j3lightbox/)
-- J3SheetViewer
+- [J3SheetViewer](https://j3w1.github.io/theme/components/j3sheetviewer/)
 - [J3TextViewer](https://j3w1.github.io/theme/components/j3textviewer/)

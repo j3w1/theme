@@ -18,7 +18,8 @@
       },
       "language": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Syntax grammar, loaded when needed. Omitted, the text stays plain."
       },
       "label": {
         "type": "string",
@@ -45,7 +46,8 @@
       },
       "markers": {
         "type": "J3CodeEditorMarkers",
-        "required": false
+        "required": false,
+        "description": "Gutter marks and underlines by line number, starting at 1: error, warning or info."
       },
       "activeLine": {
         "type": "number",

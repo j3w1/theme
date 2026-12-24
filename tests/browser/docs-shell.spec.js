@@ -352,6 +352,13 @@ test(
     await page.setViewportSize({ width: 412, height: 915 });
     await expect(head.getByRole("link", { name: /Edit on GitHub/ })).toBeHidden();
     await expect(head.locator(".j3-page-actions-more")).toBeVisible();
+    // An icon in a link that was folded away on arrival is trimmed like the others once the link shows.
+    await page.reload({ waitUntil: "networkidle" });
+    const edit = head.getByRole("link", { name: /Edit on GitHub/ });
+    await expect(edit).toBeHidden();
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect(edit).toBeVisible();
+    await expect(edit.locator("svg").first()).toHaveAttribute("preserveAspectRatio", "xMaxYMid meet");
 
     const phone = await browser.newContext({ viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true });
     try {
@@ -421,6 +428,33 @@ test(
     expect(await look()).toEqual(["9px", "9px", "12px", "12px", 2]);
     await page.setViewportSize({ width: 412, height: 900 });
     expect(await look()).toEqual(["9px", "9px", "8px", "8px", 1]);
+  },
+);
+
+test(
+  "long types leave the API descriptions room to read",
+  scope(["default"], "The three component pages with the longest types, at 1440 and 1024 px."),
+  async ({ page }) => {
+    for (const width of [1440, 1024]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const id of ["j3graph", "j3datatable", "j3filebrowser"]) {
+        await page.goto(`${origin}components/${id}/`, { waitUntil: "networkidle" });
+        const table = page.locator("#api .j3-api-table").first();
+        await expect(table).toBeVisible();
+        const facts = await table.evaluate((el) => {
+          const rail = el.closest(".j3-scroll-area-viewport");
+          return {
+            sideways: rail.scrollWidth - rail.clientWidth,
+            description: el.querySelector(".j3-api-table-note").getBoundingClientRect().width,
+            cut: [...el.querySelectorAll(".j3-api-table-name, .j3-api-table-type")]
+              .filter((cell) => cell.scrollWidth > cell.clientWidth).map((cell) => cell.textContent),
+          };
+        });
+        expect(facts.sideways, `${id} at ${width}`).toBeLessThanOrEqual(0);
+        expect(facts.cut, `${id} at ${width}`).toEqual([]);
+        if (width === 1440) expect(facts.description, id).toBeGreaterThanOrEqual(300);
+      }
+    }
   },
 );
 
@@ -692,8 +726,8 @@ test(
 
 test(
   "the Introduction shows its principles beside a working dispatch screen",
-  scope(["default"], "Pointing at a principle, sending an order, switching the view, and the two old section names."),
-  async ({ page }) => {
+  scope(["default"], "Pointing at a principle, sending an order, switching the view, the two old section names, and the links' columns on a touch phone."),
+  async ({ page, browser }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`${origin}introduction/#principles-at-a-glance`, { waitUntil: "networkidle" });
     await expect(page).toHaveURL(/introduction\/#principles$/);
@@ -723,6 +757,16 @@ test(
     await expect(page.locator("#people-and-agents h2")).toBeInViewport();
     await page.goto(`${origin}principles/#design-principles`, { waitUntil: "networkidle" });
     await expect(page).toHaveURL(/principles\/#black-first$/);
+
+    const phone = await browser.newContext({ viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true });
+    try {
+      const touch = await phone.newPage();
+      await touch.goto(`${origin}introduction/`, { waitUntil: "networkidle" });
+      const lefts = await touch.locator(".docs-principles a").evaluateAll((items) => items.map((item) => item.getBoundingClientRect().left));
+      expect(new Set(lefts).size, "v1.38 shows one column on a touch phone").toBe(1);
+    } finally {
+      await phone.close();
+    }
   },
 );
 
@@ -792,7 +836,7 @@ test(
 
 test(
   "a gallery page switches group from its picker, and the graph page opens its second view at full width",
-  scope(["gallery-group", "gallery-crown"], "The overview group picker opens the chosen page, and #crown hides both side columns until the reader returns."),
+  scope(["gallery-group", "gallery-crown"], "The overview group picker opens the chosen page, and #crown hides both side columns until the reader returns, by link or Back, at 1440 and 412 px. Focus by keyboard; no screen reader."),
   async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`${origin}components/j3graph/`);
@@ -804,8 +848,33 @@ test(
     await page.getByRole("link", { name: "Open compact crown layout at full width" }).click();
     await expect(page.getByRole("heading", { name: "Fixed layout · compact nodes" })).toBeVisible();
     await expect(outline).toBeHidden();
-    await page.getByRole("link", { name: "Return to examples" }).click();
+    const title = page.locator(".docs-page-head h1");
+    await page.getByRole("link", { name: "Return to examples" }).press("Enter");
     await expect(outline).toBeVisible();
+    await expect(title, "the link that had the focus is gone").toBeFocused();
+
+    // Back leaves the view too. A window taller than the page has no empty band above the article.
+    await page.setViewportSize({ width: 1440, height: 2400 });
+    await page.getByRole("link", { name: "Open compact crown layout at full width" }).press("Enter");
+    const back = page.getByRole("link", { name: "Return to examples" });
+    await expect(back).toBeVisible();
+    const bar = await page.locator(".docs-bar").boundingBox();
+    expect((await page.locator(".docs-page-head").boundingBox()).y - (bar.y + bar.height)).toBeLessThan(200);
+    await back.focus();
+    await page.goBack();
+    await expect(outline).toBeVisible();
+    await expect(title).toBeFocused();
+    await page.setViewportSize({ width: 412, height: 915 });
+    await page.getByRole("link", { name: "Open compact crown layout at full width" }).press("Enter");
+    await back.press("Enter");
+    await expect(back).toHaveCount(0);
+    await expect(title).toBeFocused();
+    await page.setViewportSize({ width: 1440, height: 900 });
+
+    // The old address typed on the page itself.
+    await page.evaluate(() => { window.location.hash = "#gallery-graph-crown"; });
+    await expect(page).toHaveURL(/gallery-graph\/#crown$/);
+    await expect(back).toBeVisible();
 
     await page.goto(`${origin}#gallery-graph-crown`);
     await expect(page.getByRole("heading", { name: "Fixed layout · compact nodes" })).toBeVisible();
@@ -952,3 +1021,128 @@ for (const name of HELD_PAGES) {
     },
   );
 }
+
+test(
+  "the article keeps 12 px on its right once while it scrolls, and v1.38's whole margin when it does not",
+  scope(["default"], "Introduction at 1440, 1024 and 412 px, in a short and a very tall window, with a mouse, and at 412 px as a touch phone."),
+  async ({ page, browser }) => {
+    const room = (target) => target.locator(".docs-main-wrap").evaluate((wrap) => {
+      const column = wrap.closest(".docs-article").getBoundingClientRect();
+      return Math.round((column.right - wrap.getBoundingClientRect().right + parseFloat(getComputedStyle(wrap).paddingRight)) * 100) / 100;
+    });
+    const scrolls = (target) => article(target).evaluate((view) => view.scrollHeight > view.clientHeight);
+    for (const width of [1440, 1024, 412]) {
+      for (const [height, scrolling] of [[900, true], [9000, false]]) {
+        await page.setViewportSize({ width, height });
+        await page.goto(`${origin}introduction/`, { waitUntil: "networkidle" });
+        expect(await scrolls(page), `${width} x ${height}`).toBe(scrolling);
+        const margin = scrolling ? 12 : width > 840 ? 32 : 16;
+        await expect.poll(() => room(page), { message: `${width} x ${height}` }).toBe(margin);
+      }
+    }
+    const phone = await browser.newContext({ viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true });
+    try {
+      const touch = await phone.newPage();
+      await touch.goto(`${origin}introduction/`, { waitUntil: "networkidle" });
+      expect(await room(touch)).toBe(12);
+    } finally {
+      await phone.close();
+    }
+  },
+);
+
+test(
+  "a section address typed in the graph page's full-width view opens that section",
+  scope(["gallery-crown"], "The address changes as it does when typed, without a click, at 1440 px. No screen reader."),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${origin}gallery-graph/#crown`, { waitUntil: "networkidle" });
+    await expect(page.getByRole("heading", { name: "Fixed layout · compact nodes" })).toBeVisible();
+    await page.evaluate(() => { window.location.hash = "#sample-j3nodechip"; });
+    await expect(page.locator(".docs-outline")).toBeVisible();
+    const section = page.locator("#sample-j3nodechip");
+    await expect(section).toBeFocused();
+    await expect(section.locator("h2")).toBeInViewport();
+  },
+);
+
+test(
+  "the header's icons sit where v1.38 puts them on a narrow window and a phone",
+  scope(["default"], "Measured icon positions at 1024 and 412 px, the search label's colour at 1440 px, and how the settings icon is drawn. Pixels are compared by the page compare."),
+  async ({ page }) => {
+    const place = async (selector) => {
+      const { x, width } = await page.locator(selector).first().boundingBox();
+      return [x, width];
+    };
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${origin}introduction/`, { waitUntil: "networkidle" });
+    await expect(page.locator(".docs-search button")).toHaveCSS("color", "rgb(255, 162, 167)");
+    await expect(page.locator(".docs-settings-toggle svg")).toHaveCSS("stroke-linejoin", "round");
+    expect(await place(".docs-github-link svg")).toEqual([1377, 14]);
+    await expect(page.locator(".docs-github-link svg")).toHaveCSS("padding-left", "0.875px");
+
+    await page.setViewportSize({ width: 1024, height: 900 });
+    await expect.poll(() => place(".docs-search button svg")).toEqual([151, 16]);
+
+    await page.setViewportSize({ width: 412, height: 900 });
+    await expect.poll(() => place(".docs-search button svg")).toEqual([380, 16]);
+    expect(await place(".docs-github-link")).toEqual([336, 24]);
+    expect(await place(".docs-settings-toggle")).toEqual([304, 24]);
+  },
+);
+
+test(
+  "a page that only fits with the narrow margin settles on it",
+  scope(["default"], "Introduction at 1024 px with two added boxes that share a line only beside the narrow margin, in one window height between the two page heights, with a mouse."),
+  async ({ page }) => {
+    const height = (margin) => page.evaluate((right) => {
+      const wrap = document.querySelector(".docs-main-wrap");
+      wrap.style.paddingRight = right;
+      const { height: used } = wrap.getBoundingClientRect();
+      wrap.style.paddingRight = "";
+      return Math.ceil(used);
+    }, margin);
+    await page.setViewportSize({ width: 1024, height: 9000 });
+    await page.goto(`${origin}introduction/`, { waitUntil: "networkidle" });
+    // The column is 740 px wide beside 12 px and 720 px beside 32, so 2 x 365 px need a second line there.
+    await page.evaluate(() => {
+      const line = document.createElement("div");
+      for (let i = 0; i < 2; i += 1) {
+        const box = document.createElement("span");
+        box.style.cssText = "display: inline-block; width: 365px; height: 60px";
+        line.append(box);
+      }
+      document.querySelector(".docs-main").append(line);
+    });
+    const bar = 9000 - await article(page).evaluate((view) => view.clientHeight);
+    const [narrow, wide] = [await height("12px"), await height("32px")];
+    expect(wide - narrow).toBeGreaterThanOrEqual(60);
+    // The page fits with 12 px here and not with 32.
+    await page.setViewportSize({ width: 1024, height: bar + narrow + Math.floor((wide - narrow) / 2) });
+    const wrap = page.locator(".docs-main-wrap");
+    await expect(wrap).toHaveCSS("padding-right", "12px");
+    const seen = await wrap.evaluate(async (el) => {
+      const pads = new Set();
+      for (let i = 0; i < 30; i += 1) {
+        await new Promise((done) => requestAnimationFrame(done));
+        pads.add(getComputedStyle(el).paddingRight);
+      }
+      return [...pads];
+    });
+    expect(seen).toEqual(["12px"]);
+  },
+);
+
+test(
+  "the gallery's time sample hydrates cleanly, then counts back from the reader's clock",
+  scope(["gallery-relative-time"], "Three labels after mount at a fixed clock, and no hydration message in the console."),
+  async ({ page }) => {
+    const messages = [];
+    page.on("console", (message) => messages.push(message.text()));
+    page.on("pageerror", (error) => messages.push(String(error)));
+    await page.clock.setFixedTime(new Date("2026-01-01T12:00:00Z"));
+    await page.goto(`${origin}gallery-timeline/`, { waitUntil: "networkidle" });
+    await expect(page.locator("#sample-j3relativetime time")).toHaveText(["3 min ago", "4 hr ago", "Nov 22"]);
+    expect(messages.filter((text) => /hydrat|mismatch/i.test(text))).toEqual([]);
+  },
+);

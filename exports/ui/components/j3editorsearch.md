@@ -130,7 +130,7 @@ Import from `@j3w1/ui`.
 | `replaceOpen` | `boolean` | No | `false` | Parent value for replaceOpen. |
 | `modes` | `readonly J3EditorSearchMode[]` | No | — | Active search options. |
 | `readonly` | `boolean` | No | `false` | Allow reading and selection without edits. |
-| `incomplete` | `boolean` | No | `false` | — |
+| `incomplete` | `boolean` | No | `false` | Say that the search stopped early, so a zero count does not read as no results. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Event | Payload | Description |

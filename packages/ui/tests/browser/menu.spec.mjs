@@ -333,6 +333,8 @@ test.describe("touch", () => {
     await expect(searchWrap).toBeVisible();
     const searchBox = await searchWrap.evaluate(el => el.getBoundingClientRect().toJSON());
     expect(Math.round(searchBox.height)).toBe(42);
+    // The bar is outside the scroller, so it stays put while the rows scroll (#586).
+    await expect(panel.locator(".j3-scroll-area .j3-menu-search")).toHaveCount(0);
     const filterInput = searchWrap.getByRole("textbox", { name: "Filter options" });
     await expect(filterInput).toBeVisible();
     await expect(filterInput).not.toBeFocused();
@@ -465,3 +467,117 @@ test("J3Menu in a shadow root judges where focus lands after an item blurred to 
     }
   }
 });
+
+test("the default trigger is v1.38's picker button, and its structure frame stays under the pointer (A308)", verification({
+  component: "j3menu", category: "appearance",
+  states: ["closed", "hover", "open"], variants: ["default", "custom-trigger"],
+  note: "Chromium desktop: the default trigger's canvas fill, 1 px structure frame, 400 rose label at rest and its frame under a hovering pointer, against v1.38 html:709 and html:3504; the open trigger leaves this look and a custom trigger slot never takes it.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const structure = await root.evaluate(el => {
+    const probe = el.appendChild(document.createElement("i"));
+    probe.style.color = "var(--color-v5-structure)";
+    const value = getComputedStyle(probe).color;
+    probe.remove();
+    return value;
+  });
+  expect(structure).not.toBe(V138.line);
+  const trigger = root.locator("#menu-full button.j3-button");
+  await page.mouse.move(0, 0);
+  await settle(page);
+  const frame = ["background-color", "border-top-color", "border-top-width", "border-bottom-color", "color", "font-weight"];
+  expect(await styleOf(trigger, frame)).toEqual({
+    "background-color": V138.canvas, "border-top-color": structure, "border-top-width": "1px", "border-bottom-color": structure, color: V138.text, "font-weight": "400",
+  });
+  await trigger.hover();
+  await settle(page);
+  expect((await styleOf(trigger, ["border-top-color"]))["border-top-color"]).toBe(structure);
+  await trigger.click();
+  await expect(trigger).toHaveAttribute("aria-expanded", "true");
+  await settle(page);
+  expect((await styleOf(trigger, ["border-top-color"]))["border-top-color"]).not.toBe(structure);
+  await expect(root.locator("#custom-trigger")).not.toHaveClass(/j3-menu-trigger/);
+});
+
+test.describe("on a phone", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 412, height: 915 } });
+
+  test("the default trigger keeps its label colour when :hover stays behind (A308)", verification({
+    component: "j3menu", category: "appearance",
+    states: ["closed", "hover"], variants: ["default", "touch"],
+    note: "Chromium phone emulation (hover: none), with :hover set through the mouse, as a tap can leave it: the label stays v5 text. The trigger stands outside a row, where J3Button alone would turn bright. No real phone.",
+  }), async ({ page }) => {
+    const root = await fixture(page);
+    expect(await page.evaluate(() => matchMedia("(hover: hover)").matches)).toBe(false);
+    const trigger = root.locator("#menu-plain button.j3-button");
+    await trigger.hover();
+    expect(await trigger.evaluate(el => el.matches(":hover"))).toBe(true);
+    await settle(page);
+    expect((await styleOf(trigger, ["color"])).color).toBe(V138.text);
+  });
+});
+
+for (const [id, variant] of [["menu-new-tab", "with-filter"], ["menu-new-tab-slot", "item-slot"]]) {
+  test(`J3Menu marks a row that opens a new tab with an arrow after its label and in its name (${variant}, #795)`, verification({
+    component: "j3menu", category: "appearance",
+    states: ["rest", "hover", "disabled"], variants: ["external-link", variant],
+    note: "Chromium desktop 1440 px, SPEC link.icons (A354): the 1em arrow stands 4 px plus the link icon gap after the label, in its colour and never underlined; count and keys keep the right edge of an ordinary row, a long label is cut before the arrow, and a disabled row has neither.",
+  }), async ({ page }) => {
+    const root = await fixture(page);
+    await root.locator(`#${id} button.j3-button`).click();
+    const rows = root.locator(`#${id} [role="menuitem"]`);
+    await expect(rows).toHaveCount(4);
+    const checkNames = async () => {
+      await expect(rows.nth(0)).toHaveAccessibleName(/^Guide \(opens in a new tab\)/);
+      await expect(rows.nth(1)).toHaveAccessibleName(/^Guide here(?!.*new tab)/);
+      await expect(rows.nth(2)).toHaveAccessibleName(/long name \(opens in a new tab\)/);
+      await expect(rows.nth(3)).toHaveAccessibleName("Guide locked");
+    };
+    await checkNames();
+    await settle(page);
+    const read = () => rows.evaluateAll(all => all.map(row => {
+      const box = selector => {
+        const el = row.querySelector(selector);
+        if (!el) return null;
+        const { left, right, width, height } = el.getBoundingClientRect();
+        return { left, right, width, height };
+      };
+      const label = row.querySelector(".j3-menu-label");
+      const out = row.querySelector(".j3-menu-out");
+      return {
+        height: row.getBoundingClientRect().height, right: row.getBoundingClientRect().right,
+        label: box(".j3-menu-label"), out: box(".j3-menu-out"), count: box(".j3-menu-count"), keys: box(".j3-menu-keys"),
+        cut: label.scrollWidth > label.clientWidth, colour: getComputedStyle(label).color,
+        ink: out && getComputedStyle(out).backgroundColor, line: getComputedStyle(row).textDecorationLine,
+      };
+    }));
+    const [guide, here, long, locked] = await read();
+    expect([guide, here, long, locked].map(row => row.height)).toEqual([24, 24, 24, 24]);
+    expect([here.out, locked.out]).toEqual([null, null]);
+    for (const row of [guide, long]) {
+      expect(row.out.width).toBeCloseTo(11.5, 1);
+      expect(row.out.height).toBeCloseTo(11.5, 1);
+      expect(row.out.left - row.label.right).toBeCloseTo(4 + 11.5 / 4, 1);
+      expect(row.ink).toBe(row.colour);
+      expect(row.line).toBe("none");
+      expect(row.keys.right).toBeCloseTo(row.right - 8, 1);
+    }
+    expect([guide.cut, long.cut]).toEqual([false, true]);
+    expect(long.out.right).toBeLessThanOrEqual(long.keys.left);
+    // The free space stays between the arrow and the count, as in a row without an arrow.
+    expect(guide.keys.left - guide.count.right).toBeCloseTo(here.keys.left - here.count.right, 1);
+
+    await rows.nth(0).hover();
+    await settle(page);
+    const [hovered] = await read();
+    expect(hovered.colour).toBe(V138.heading);
+    expect(hovered.ink).toBe(V138.heading);
+
+    if (variant === "with-filter") {
+      await root.locator(`#${id} input`).fill("guide");
+      await expect(rows.nth(0)).toHaveAttribute("aria-label", "Guide (opens in a new tab)");
+      await checkNames();
+      await expect(rows.nth(0).locator(".j3-menu-out")).toHaveCount(1);
+    }
+  });
+}

@@ -666,6 +666,63 @@ export function validateSerializedOrthogonalPath(d: string, minFinalRun = 16): b
   return lastCmd === "L" && cleanCoord(lastRun) >= minFinalRun;
 }
 
+/** True when p-q runs along one of the segments for more than 2 px, closer than 8 px beside it. */
+function sharesLine(p: GraphPoint, q: GraphPoint, segs: readonly [GraphPoint, GraphPoint][]): boolean {
+  return segs.some(([u, v]) => {
+    const h1 = Math.abs(p[1] - q[1]) < 0.5;
+    const h2 = Math.abs(u[1] - v[1]) < 0.5;
+    const v1 = Math.abs(p[0] - q[0]) < 0.5;
+    const v2 = Math.abs(u[0] - v[0]) < 0.5;
+    if (h1 && h2 && Math.abs(p[1] - u[1]) < 8) {
+      const lo = Math.max(Math.min(p[0], q[0]), Math.min(u[0], v[0]));
+      const hi = Math.min(Math.max(p[0], q[0]), Math.max(u[0], v[0]));
+      return hi - lo > 2;
+    }
+    if (v1 && v2 && Math.abs(p[0] - u[0]) < 8) {
+      const lo = Math.max(Math.min(p[1], q[1]), Math.min(u[1], v[1]));
+      const hi = Math.min(Math.max(p[1], q[1]), Math.max(u[1], v[1]));
+      return hi - lo > 2;
+    }
+    return false;
+  });
+}
+
+/** Offsets from the middle outwards, one step at a time, that stay within `reach` px. */
+function outwards(reach: number, step: number): number[] {
+  if (reach < 0) return [];
+  const out = [0];
+  for (let d = step; d <= reach; d += step) out.push(-d, d);
+  return out;
+}
+
+/** Every place a line may meet a card: 24 px apart from each side's middle, at least 12 px from the corners. */
+function sidePlaces(r: GraphRect): GraphPoint[] {
+  const across = outwards(r.w / 2 - 12, 24).map((d) => cleanCoord(r.x + r.w / 2 + d));
+  const down = outwards(r.h / 2 - 12, 24).map((d) => cleanCoord(r.y + r.h / 2 + d));
+  return [
+    ...across.flatMap((x): GraphPoint[] => [[x, r.y], [x, r.y + r.h]]),
+    ...down.flatMap((y): GraphPoint[] => [[r.x, y], [r.x + r.w, y]]),
+  ];
+}
+
+/** Straight lines between two cards that face each other: inside their shared stretch, from its middle outwards. */
+function facingLines(a: GraphRect, b: GraphRect): GraphPoint[][] {
+  const lines = (axis: 0 | 1): GraphPoint[][] => {
+    const [pos, size, side, depth] = axis === 0 ? (["x", "w", "y", "h"] as const) : (["y", "h", "x", "w"] as const);
+    const lo = Math.max(a[pos], b[pos]);
+    const hi = Math.min(a[pos] + a[size], b[pos] + b[size]);
+    const forward = a[side] + a[depth] <= b[side];
+    const from = forward ? a[side] + a[depth] : a[side];
+    const to = forward ? b[side] : b[side] + b[depth];
+    if (hi - lo < 24 || (forward ? to - from : from - to) < 16) return [];
+    return outwards((hi - lo) / 2 - 12, 4).map((d): GraphPoint[] => {
+      const at = cleanCoord((lo + hi) / 2 + d);
+      return axis === 0 ? [[at, from], [at, to]] : [[from, at], [to, at]];
+    });
+  };
+  return [...lines(0), ...lines(1)];
+}
+
 /** Orthogonal visibility-grid router with strict 12 px frame clearance, 8 px bends, distinct ports, and >= 16 px post-rounding final run. */
 export function route(
   a: GraphRect,
@@ -675,11 +732,13 @@ export function route(
   frames: readonly GraphRect[] = [],
   usedSegs: readonly [GraphPoint, GraphPoint][] = [],
   labelBoxes: readonly GraphRect[] = [],
-  customPorts?: { start?: GraphPoint[]; end?: GraphPoint[] },
+  customPorts?: { start?: GraphPoint[]; end?: GraphPoint[]; unshared?: boolean },
 ): GraphPoint[] {
   const containsBox = (f: GraphRect, r: GraphRect): boolean =>
     r.x >= f.x && r.y >= f.y && r.x + r.w <= f.x + f.w && r.y + r.h <= f.y + f.h;
   const outerFrames = frames.filter((f) => !containsBox(f, a) && !containsBox(f, b));
+  // Only the search for links without a route (A392): not through a frame of other cards, and 6 px beside an end's own frame.
+  const ownFrames = customPorts?.unshared ? frames.filter((f) => !outerFrames.includes(f)) : [];
   const blocked = (p: GraphPoint, q: GraphPoint, pad = 12): boolean => {
     if (
       boxes.some((r) =>
@@ -691,27 +750,12 @@ export function route(
       return true;
     }
     if (outerFrames.some((f) => nearFrame(p, q, f, pad, false))) return true;
+    if (customPorts?.unshared && outerFrames.some((f) => crosses(p, q, f))) return true;
+    if (ownFrames.some((f) => nearFrame(p, q, f, 6, true))) return true;
     if (labelBoxes.some((lb) => crosses(p, q, lb, 4))) return true;
     return false;
   };
-  const overlapsUsed = (p: GraphPoint, q: GraphPoint): boolean =>
-    usedSegs.some(([u, v]) => {
-      const h1 = Math.abs(p[1] - q[1]) < 0.5;
-      const h2 = Math.abs(u[1] - v[1]) < 0.5;
-      const v1 = Math.abs(p[0] - q[0]) < 0.5;
-      const v2 = Math.abs(u[0] - v[0]) < 0.5;
-      if (h1 && h2 && Math.abs(p[1] - u[1]) < 8) {
-        const lo = Math.max(Math.min(p[0], q[0]), Math.min(u[0], v[0]));
-        const hi = Math.min(Math.max(p[0], q[0]), Math.max(u[0], v[0]));
-        return hi - lo > 2;
-      }
-      if (v1 && v2 && Math.abs(p[0] - u[0]) < 8) {
-        const lo = Math.max(Math.min(p[1], q[1]), Math.min(u[1], v[1]));
-        const hi = Math.min(Math.max(p[1], q[1]), Math.max(u[1], v[1]));
-        return hi - lo > 2;
-      }
-      return false;
-    });
+  const overlapsUsed = (p: GraphPoint, q: GraphPoint): boolean => sharesLine(p, q, usedSegs);
   const isValidRoute = (pts: readonly GraphPoint[]): GraphPoint[] | null => {
     const clean = simplify(pts);
     if (!isStrictlyOrthogonal(clean) || finalStraightRun(clean, 8) < 16) return null;
@@ -908,11 +952,13 @@ export function route(
   const searchGrid = (offsets: readonly number[]): GraphPoint[] => {
     const xs = sortUniqueExact([
       ...allRects.flatMap((r) => offsets.flatMap((o) => [r.x - o, r.x + r.w + o])),
+      ...ownFrames.flatMap((f) => [f.x - 6, f.x + f.w + 6]),
       ...start.map((pt) => pt[0]),
       ...end.map((pt) => pt[0]),
     ]);
     const ys = sortUniqueExact([
       ...allRects.flatMap((r) => offsets.flatMap((o) => [r.y - o, r.y + r.h + o])),
+      ...ownFrames.flatMap((f) => [f.y - 6, f.y + f.h + 6]),
       ...start.map((pt) => pt[1]),
       ...end.map((pt) => pt[1]),
     ]);
@@ -996,6 +1042,7 @@ export function route(
         if (blocked(point, q, pad)) continue;
         const turn: "h" | "v" = nx === x ? "v" : "h";
         const overlapPen = overlapsUsed(point, q) ? 240 : 0;
+        if (overlapPen && customPorts?.unshared) continue;
         push(
           q,
           [...path.slice(0, turn === dir ? -1 : path.length), q],
@@ -1007,6 +1054,7 @@ export function route(
     return [];
   };
 
+  if (customPorts?.unshared) return searchGrid([14]);
   const v138Path = searchGrid([14]);
   if (v138Path.length) return v138Path;
   return searchGrid([14, 24]);
@@ -1351,12 +1399,45 @@ export function computeGraphEdges(
     }
   }
 
+  // A link still without a route (A344): a straight line where the cards face each other, else any free place on their
+  // sides. It runs last and keeps off every drawn line, so no other route or label moves.
+  const drawn = new Set(validRaw.map((e) => e.i));
+  const drawnSegs = validRaw.flatMap((e) => {
+    const pts = simplify(e.path);
+    return pts.slice(1).map((pt, j): [GraphPoint, GraphPoint] => [pts[j], pt]);
+  });
+  const late: Pick<RawEdge, "link" | "i" | "path">[] = [];
+  const undrawn: Pick<RawEdge, "link" | "i" | "a" | "b">[] = [];
+  const add = (link: J3GraphLink, index: number, path: GraphPoint[]): void => {
+    for (let j = 1; j < path.length; j += 1) drawnSegs.push([path[j - 1], path[j]]);
+    late.push({ link, i: index, path });
+  };
+  for (let i = 0; i < links.length; i += 1) {
+    const link = links[i];
+    if (!link || drawn.has(i)) continue;
+    const a = byId.get(link.from);
+    const b = byId.get(link.to);
+    if (!a || !b || a === b) continue;
+    const straight = facingLines(a, b).find(([p, q]) => isEdgePathValid([p, q], a, b) && !sharesLine(p, q, drawnSegs));
+    if (straight) add(link, i, straight);
+    else undrawn.push({ link, i, a, b });
+  }
+  // The searches follow all straight lines, so a detour never takes the only place of one.
+  for (const { link, i, a, b } of undrawn) {
+    const found = route(a, b, allBoxes, true, regionFrames, drawnSegs, regionTitleBoxes, {
+      start: sidePlaces(a),
+      end: sidePlaces(b),
+      unshared: true,
+    });
+    if (found.length >= 2 && isEdgePathValid(found, a, b)) add(link, i, found);
+  }
+
   const placed: GraphRect[] = [];
-  return validRaw.map((e) => {
+  const finished = [...validRaw, ...late].map((e) => {
     const pts = simplify(e.path);
     const [x, y, lw, lh] = labelPoint(pts, e.link.label ?? "", [...allBoxes, ...regionTitleBoxes, ...placed]);
     if (e.link.label) placed.push({ x: x - lw / 2, y: y - lh / 2, w: lw, h: lh });
-    return {
+    const edge: RoutedGraphEdge = {
       link: e.link,
       id: e.link.id ?? e.i,
       x,
@@ -1366,7 +1447,9 @@ export function computeGraphEdges(
       pts,
       path: roundedPath(pts, 8),
     };
+    return { i: e.i, edge };
   });
+  return finished.sort((u, v) => u.i - v.i).map(({ edge }) => edge);
 }
 
 /** Sample a small, slower comet along an SVG path element (v1.38 graph.js:230-246). */

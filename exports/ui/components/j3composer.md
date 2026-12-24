@@ -96,7 +96,7 @@ Import from `@j3w1/ui`.
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `modelValue` | `string` | No | — | Parent value for modelValue. |
-| `modelModifiers` | `{ trim?: boolean }` | No | — | — |
+| `modelModifiers` | `{ trim?: boolean }` | No | — | Holds the v-model trim modifier. Every edit updates v-model at once, so lazy has no effect. |
 | `label` | `string` | No | — | Accessible name of the reply field. |
 | `state` | `"draft" \| "proposed" \| "approved" \| "held" \| (string & {})` | No | — | Review stage shown above the draft, such as proposed, approved or held. |
 | `placeholder` | `string` | No | — | Prompt shown while the draft is empty. |

@@ -123,7 +123,7 @@ const node = ref<string | number>("plan");
 .cells {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
-  gap: var(--v5-size-space-24) 32px;
+  gap: var(--v5-size-space-24);
   padding: var(--v5-size-space-12);
   border: 1px solid var(--color-v5-line);
 }
@@ -150,5 +150,18 @@ const node = ref<string | number>("plan");
 .cell > header > small {
   font-size: var(--v5-type-font-caption);
   color: var(--color-v5-muted);
+}
+
+/* v1.38's page, not its component, draws these numbered charts without a frame or a visible caption (built html:6096, 6098; A371). */
+.cell :deep(.j3-chart) {
+  padding: 0;
+  background: none;
+  border: 0;
+}
+
+.cell :deep(.j3-chart > figcaption) {
+  position: absolute;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 </style>

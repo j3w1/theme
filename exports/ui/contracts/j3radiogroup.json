@@ -33,7 +33,8 @@
       },
       "legend": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Visible name of the group. It takes the place of label. Inside a J3Field, the field's label is shown instead."
       },
       "hint": {
         "type": "string",

@@ -107,7 +107,7 @@ Import from `@j3w1/ui`.
 | `label` | `string` | No | `"Terminal"` | Visible or accessible name of the control. |
 | `height` | `number` | No | `240` | Height of the visible area in pixels. |
 | `cursor` | `boolean` | No | `false` | Show the insertion point at the prompt. |
-| `running` | `string` | No | — | — |
+| `running` | `string` | No | — | Name of the running command. When set, a moving progress line shows along the bottom edge. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |

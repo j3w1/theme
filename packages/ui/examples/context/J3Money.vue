@@ -4,6 +4,7 @@ import {
   J3Button, J3Card, J3Chart, J3Cluster, J3Code, J3Icon, J3IconButton, J3ListRow, J3Money, J3StackBar, J3Status, J3Table,
   type J3MoneyKind, type J3TableColumn,
 } from "@j3w1/ui";
+import MovementIcon from "../parts/MovementIcon";
 
 const masked = ref(false);
 const change = { pct: 2.4, amount: 1240, currency: "CNY" };
@@ -32,6 +33,7 @@ const statement = [
 
 interface Movement {
   icon: string;
+  tone: "in" | "out" | "neutral";
   kind: J3MoneyKind;
   title: string;
   meta: string;
@@ -42,12 +44,12 @@ interface Movement {
 }
 
 const movements: Movement[] = [
-  { icon: "incoming", kind: "in", title: "Payment in · North Pier Logistics", meta: "Nov 9 · proven by DOC-102", currency: "CNY", amount: 12400, state: "Unmatched", verified: false },
-  { icon: "transfer", kind: "in", title: "Transfer settled · allocation confirmed", meta: "Oct 24 · proven by DOC-122", currency: "CNY", amount: 87450, state: "Settled", verified: true },
-  { icon: "bill", kind: "bill", title: "Freight bill, revised", meta: "Nov 14 · proven by DOC-104", currency: "USD", amount: 3720, state: "Verified", verified: true },
-  { icon: "credit", kind: "credit", title: "Freight credit", meta: "Nov 14 · proven by DOC-104", currency: "USD", amount: -150, state: "Verified", verified: true },
-  { icon: "charge", kind: "charge", title: "Bank charge", meta: "Nov 9 · proven by DOC-103", currency: "CNY", amount: 35, state: "Verified", verified: true },
-  { icon: "refund", kind: "refund", title: "Sample refund", meta: "Nov 6", currency: "CNY", amount: 800.4, state: "Unknown", verified: false },
+  { icon: "incoming", tone: "in", kind: "in", title: "Payment in · North Pier Logistics", meta: "Nov 9 · proven by DOC-102", currency: "CNY", amount: 12400, state: "Unmatched", verified: false },
+  { icon: "transfer", tone: "in", kind: "in", title: "Transfer settled · allocation confirmed", meta: "Oct 24 · proven by DOC-122", currency: "CNY", amount: 87450, state: "Settled", verified: true },
+  { icon: "bill", tone: "neutral", kind: "bill", title: "Freight bill, revised", meta: "Nov 14 · proven by DOC-104", currency: "USD", amount: 3720, state: "Verified", verified: true },
+  { icon: "credit", tone: "neutral", kind: "credit", title: "Freight credit", meta: "Nov 14 · proven by DOC-104", currency: "USD", amount: -150, state: "Verified", verified: true },
+  { icon: "charge", tone: "out", kind: "charge", title: "Bank charge", meta: "Nov 9 · proven by DOC-103", currency: "CNY", amount: 35, state: "Verified", verified: true },
+  { icon: "refund", tone: "neutral", kind: "refund", title: "Sample refund", meta: "Nov 6", currency: "CNY", amount: 800.4, state: "Unknown", verified: false },
 ];
 const allocationOpen = ref(true);
 
@@ -99,9 +101,11 @@ const source = movements
         :title="item.title"
         :meta="item.meta"
         :interactive="item.icon === 'transfer'"
+        :aria-expanded="item.icon === 'transfer' ? allocationOpen : undefined"
+        :aria-controls="item.icon === 'transfer' ? 'movement-allocation' : undefined"
         @activate="allocationOpen = !allocationOpen"
       >
-        <template #leading><J3Icon :name="item.icon" :size="20" /></template>
+        <template #leading><MovementIcon :kind="item.icon" :tone="item.tone" /></template>
         <template #trailing>
           <div class="total">
             <J3Money size="list" :amount="item.amount" :currency="item.currency" :kind="item.kind" :masked="masked" code />
@@ -109,7 +113,7 @@ const source = movements
           </div>
         </template>
       </J3ListRow>
-      <div v-if="item.icon === 'transfer' && allocationOpen" class="allocation">
+      <div v-if="item.icon === 'transfer'" v-show="allocationOpen" id="movement-allocation" class="allocation">
         <div><J3Icon name="check" /> Allocation confirmed · two components</div>
         <div>Previously accounted funds <J3Money size="row" currency="CNY" :amount="42450" kind="in" :masked="masked" code /></div>
         <div>Provided by M. Soto <J3Money size="row" currency="CNY" :amount="45000" kind="in" :masked="masked" code /></div>
@@ -161,22 +165,58 @@ const source = movements
   color: var(--color-v5-subtle);
 }
 
+/* v1.38's page, not its component, lays these six rows out: 50 px each, the amount on the title's line and the status on
+   the line below (built html:5881-5908; A371). */
 .movements {
   min-width: 0;
+  background: var(--color-v5-canvas);
+}
+
+.movements > h4 {
+  padding: 0 var(--v5-size-space-2) var(--v5-size-space-6);
 }
 
 .movements > article {
   padding: var(--v5-size-space-6) var(--v5-size-space-2);
 }
 
+.movements :deep(.j3-list-row) {
+  flex-wrap: nowrap;
+  gap: 0 var(--v5-size-space-12);
+  padding: 0;
+  border: 0;
+}
+
+.movements :deep(.j3-row-content > strong) {
+  font-size: var(--v5-type-font-panel);
+  font-weight: 700;
+  line-height: 1.25rem;
+  color: var(--color-v5-heading);
+}
+
+.movements :deep(.j3-row-content > small) {
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+  color: var(--color-v5-subtle);
+}
+
 .total {
   display: grid;
+  grid-template-rows: minmax(1.25rem, auto) minmax(1.125rem, auto);
+  align-items: center;
   justify-items: end;
 }
 
+.total :deep(.j3-status) {
+  height: 1.125rem;
+}
+
 .allocation {
-  font-size: var(--v5-type-font-ui);
-  line-height: 18px;
+  display: grid;
+  gap: var(--v5-size-space-4);
+  margin: var(--v5-size-space-4) 0 0 42px;
+  font-size: 0.75rem;
+  line-height: 1.125rem;
   color: var(--color-v5-subtle);
 }
 </style>

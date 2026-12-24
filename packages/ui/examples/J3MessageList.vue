@@ -18,7 +18,7 @@ const transcript: J3MessageItem[] = [
 
 <template>
   <J3Stack class="thread">
-    <div class="older"><J3LoadingIndicator label="Loading older messages" /><small>1,420 messages</small></div>
+    <div class="older"><J3LoadingIndicator size="sm" label="Loading older messages" /><small>1,420 messages</small></div>
     <J3MessageList
       v-model:selected="selected"
       :messages="transcript"

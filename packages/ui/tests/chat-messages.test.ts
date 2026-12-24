@@ -294,6 +294,7 @@ describe("J3MessageBubble", () => {
     expect(a.attributes("href")).toBe("https://j3w1.github.io/theme/");
     expect(a.attributes("target")).toBe("_blank");
     expect(a.attributes("rel")).toBe("noopener noreferrer");
+    expect(a.attributes("aria-label")).toBe("Theme guide · Tokens and components · j3w1.github.io (opens in a new tab)");
 
     for (const url of ["javascript:alert(1)", "data:text/html,hi", "//evil.example/x", "https://example.com/a\nb"]) {
       const bad = mount(J3MessageBubble, {
@@ -303,6 +304,7 @@ describe("J3MessageBubble", () => {
       const plain = bad.get("div.j3-message-bubble-link-card--plain");
       expect(plain.attributes("role")).toBe("group");
       expect(plain.text()).toContain("Bad link");
+      expect(plain.attributes("aria-label")).not.toContain("new tab");
     }
   });
 });
@@ -358,10 +360,18 @@ describe("J3MessageList", () => {
   it("supports loading skeleton, empty state, selection mode and bubble event forwarding", async () => {
     const loading = mount(J3MessageList, { props: { messages: [], loading: true } });
     expect(loading.find("[data-j3-cmp='J3Skeleton']").exists()).toBe(true);
-    expect(loading.find(".j3-message-list-empty").exists()).toBe(false);
+    expect(loading.find("[data-j3-cmp='J3EmptyState']").exists()).toBe(false);
 
     const empty = mount(J3MessageList, { props: { messages: [] } });
-    expect(empty.get(".j3-message-list-empty").text()).toContain("No messages");
+    expect(empty.get("[data-j3-cmp='J3EmptyState'] .j3-empty-state-title").text()).toBe("No messages");
+
+    // The slot is drawn as it is, without a wrapper around it, and only while there is nothing to show.
+    const slots = { empty: '<p id="own-empty">Start the thread below.</p>' };
+    const own = mount(J3MessageList, { props: { messages: [] }, slots });
+    expect(own.get("#own-empty").element.parentElement).toBe(own.get(".j3-message-list-log").element);
+    expect(own.find("[data-j3-cmp='J3EmptyState']").exists()).toBe(false);
+    const busy = mount(J3MessageList, { props: { messages: [], loading: true }, slots });
+    expect(busy.find("#own-empty").exists()).toBe(false);
 
     const sel = mount(J3MessageList, {
       props: {

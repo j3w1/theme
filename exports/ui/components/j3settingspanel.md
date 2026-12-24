@@ -12,7 +12,7 @@ Organise settings into a two-pane searchable panel or a compact list of rows.
 <script setup lang="ts">
 import { reactive } from "vue";
 import {
-  J3NumberField, J3RadioGroup, J3Select, J3SettingsPanel, J3Switch, J3TextField, type J3SettingsItem,
+  J3NumberField, J3RadioGroup, J3Select, J3SettingsPanel, J3Switch, J3TextField, type J3ChoiceValue, type J3SettingsItem,
 } from "@j3w1/ui";
 
 const items: J3SettingsItem[] = [
@@ -28,26 +28,28 @@ const values = reactive({
   wallpaper: "Black",
   workspaces: 14,
   colour: "Ember",
-  layout: "Short",
+  layout: "Short" as J3ChoiceValue,
   config: "~/.config/j3w1-theme",
 });
+// The slot also serves the two-pane panel, whose rows have a title instead of a label.
+const isRow = (item: object, label: string): boolean => "label" in item && item.label === label;
 </script>
 
 <template>
   <J3SettingsPanel title="Appearance" :items="items">
     <template #control="{ item }">
-      <J3Switch v-if="item.label === 'Smart gaps'" v-model="values.gaps" label="Smart gaps" />
-      <J3Select v-else-if="item.label === 'Wallpaper'" v-model="values.wallpaper" label="Wallpaper" :options="['Black', 'Solid']" />
-      <J3NumberField v-else-if="item.label === 'Workspaces'" v-model="values.workspaces" label="Count" :min="1" :max="20" />
-      <J3Select v-else-if="item.label === 'Colour'" v-model="values.colour" label="Scheme" :options="['Ember']" />
+      <J3Switch v-if="isRow(item, 'Smart gaps')" v-model="values.gaps" label="Smart gaps" />
+      <J3Select v-else-if="isRow(item, 'Wallpaper')" v-model="values.wallpaper" label="Wallpaper" :options="['Black', 'Solid']" />
+      <J3NumberField v-else-if="isRow(item, 'Workspaces')" v-model="values.workspaces" label="Count" :min="1" :max="20" />
+      <J3Select v-else-if="isRow(item, 'Colour')" v-model="values.colour" label="Scheme" :options="['Ember']" />
       <J3RadioGroup
-        v-else-if="item.label === 'Layout'"
+        v-else-if="isRow(item, 'Layout')"
         v-model="values.layout"
         label="Layout"
         orientation="horizontal"
         :items="['Short', 'Full', 'Hidden']"
       />
-      <J3TextField v-else-if="item.label === 'Config'" v-model="values.config" label="Folder" />
+      <J3TextField v-else-if="isRow(item, 'Config')" v-model="values.config" label="Folder" />
     </template>
   </J3SettingsPanel>
 </template>
@@ -106,7 +108,7 @@ Import from `@j3w1/ui`.
 | `sections` | `readonly J3SettingsSection[]` | No | — | Groups of settings and their controls. |
 | `activeSection` | `string` | No | — | Parent value for activeSection. |
 | `footerLink` | `J3SettingsFooterLink` | No | — | Destination placed below the navigation. |
-| `unsaved` | `number` | No | — | — |
+| `unsaved` | `number` | No | — | Number of changes waiting for Save. Above 0 a bar offers Reset and Save, and the browser warns before leaving. Omit it when changes apply at once. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
@@ -120,7 +122,7 @@ Import from `@j3w1/ui`.
 | `change` | `change: J3SettingsChange` | Fires when the user requests change. |
 | `action` | `row: J3SettingsAction` | Fires when the user requests action. |
 | `save` | — | Fires when the user requests save. |
-| `reset` | — | — |
+| `reset` | — | Fires when the user presses Reset. Discard the unsaved changes. |
 
 ## Tokens
 

@@ -27,7 +27,7 @@ const rows = ref<J3FileBrowserRow[]>([
   file("setup_x64.exe", "Dec 5, 11:50", 1205.115, "Application", "35.7 MB", 37434163, "Last week"),
   file("carton-front.jpg", "Dec 4, 16:43", 1204.1643, "JPG File", "187 KB", 191488, "Last week", "image"),
   file("carton-side.jpg", "Dec 4, 16:42", 1204.1642, "JPG File", "736 KB", 753664, "Last week", "image"),
-  file("pallet-label.jpg", "Dec 4, 16:42", 1204.1642, "JPG File", "183 KB", 187392, "Last week", "image"),
+  file("pallet-label.jpg", "Dec 4, 16:42", 1204.16421, "JPG File", "183 KB", 187392, "Last week", "image"),
   file("customs-form.jpg", "Dec 4, 16:41", 1204.1641, "JPG File", "116 KB", 118784, "Last week", "image"),
   file("Shipment photos", "Dec 4, 23:51", 1204.2351, "File folder", "", 0, "Last week", "folder"),
   file("Supplier invoices", "Dec 3, 09:35", 1203.0935, "File folder", "", 0, "Last week", "folder"),
@@ -96,10 +96,12 @@ function rename(): void {
     :clipboard="clipboard !== null"
     @command="run"
   />
-  <J3Cluster v-if="renaming">
-    <J3TextField v-model="newName" label="New name" @keydown.enter="rename" />
-    <J3Button variant="primary" @click="rename">Rename</J3Button>
-    <J3Button @click="renaming = false">Cancel</J3Button>
-  </J3Cluster>
+  <form v-if="renaming" @submit.prevent="rename">
+    <J3Cluster>
+      <J3TextField v-model="newName" label="New name" />
+      <J3Button variant="primary" type="submit">Rename</J3Button>
+      <J3Button @click="renaming = false">Cancel</J3Button>
+    </J3Cluster>
+  </form>
   <p v-if="note" role="status">{{ note }}</p>
 </template>

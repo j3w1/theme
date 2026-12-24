@@ -29,7 +29,7 @@ const transcript: J3MessageItem[] = [
 
 <template>
   <J3Stack class="thread">
-    <div class="older"><J3LoadingIndicator label="Loading older messages" /><small>1,420 messages</small></div>
+    <div class="older"><J3LoadingIndicator size="sm" label="Loading older messages" /><small>1,420 messages</small></div>
     <J3MessageList
       v-model:selected="selected"
       :messages="transcript"
@@ -156,7 +156,7 @@ Import from `@j3w1/ui`.
 
 | Slot | Props | Description |
 | --- | --- | --- |
-| `message` | `scope: { message: J3MessageItem; position: J3MessagePosition }` | — |
+| `message` | `scope: { message: J3MessageItem; position: J3MessagePosition }` | Replace the built-in bubble of each message. Receives message and position. |
 | `empty` | — | Message shown when there are no records. |
 
 | Event | Payload | Description |
@@ -190,14 +190,12 @@ Import from `@j3w1/ui`.
 - `--v5-size-gutter`
 - `--v5-size-hair`
 - `--v5-size-space-12`
-- `--v5-size-space-16`
 - `--v5-size-space-2`
 - `--v5-size-space-4`
 - `--v5-size-space-6`
 - `--v5-size-space-8`
 - `--v5-type-font-caption`
 - `--v5-type-font-reading`
-- `--v5-type-font-ui`
 - `--v5-type-mono`
 
 ## Related

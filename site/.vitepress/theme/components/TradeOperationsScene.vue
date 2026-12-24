@@ -4,11 +4,7 @@ import {
   J3AllocationSplit, J3BalanceHero, J3Budget, J3DocumentGallery, J3DocumentViewer, J3FxRate, J3Ledger, J3QuickActions, J3Reconcile, J3Stack,
   type J3DocumentCardView, type J3DocumentGalleryItem, type J3ReconcileRecord, type J3ReconcileState,
 } from "@j3w1/ui";
-import { costs } from "../../../../packages/ui/examples/J3AllocationSplit.vue";
-import { documents } from "../../../../packages/ui/examples/J3DocumentGallery.vue";
-import { earlierPages, pages } from "../../../../packages/ui/examples/J3DocumentViewer.vue";
-import { movements } from "../../../../packages/ui/examples/J3Ledger.vue";
-import { receipt, wire } from "../../../../packages/ui/examples/J3Reconcile.vue";
+import { costs, documents, earlierPages, movements, pages, receipt, wire } from "../../../../packages/ui/examples/gallery/trade-rows";
 import type { GalleryPageSection } from "../types";
 import GallerySection from "./GallerySection.vue";
 
@@ -123,7 +119,7 @@ function openDocument(document: J3DocumentGalleryItem) {
 .documents,
 .split {
   display: grid;
-  gap: 12px;
+  gap: var(--v5-size-space-12);
 }
 
 .documents {

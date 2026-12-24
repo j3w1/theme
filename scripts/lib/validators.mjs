@@ -13,11 +13,11 @@ import { safeKitPath } from "../../schemas/safe-path.mjs";
 import { portMappingSchema, assertPortMapping } from "../../schemas/usage.mjs";
 import { releaseCatalogueSchema } from "../../schemas/release-comparison.mjs";
 import { catalogueSchema, screenshotProvenanceSchema, sourcesSchema } from "../../schemas/provenance.mjs";
-import { EXTENSION_ALLOWED_GROUPS, EXTENSION_HUES, HERITAGE_ANSI, REQUIRED_ROLES } from "../../schemas/roles.mjs";
-import { cssVar, extensionOf, loadProfile, loadProfiles, loadResolvedProfile, resolveTokens, statusOf } from "./tokens.mjs";
+import { REQUIRED_ROLES } from "../../schemas/roles.mjs";
+import { cssVar, extensionOf, loadProfiles, loadResolvedProfile, resolveTokens, statusOf } from "./tokens.mjs";
 import { formatIssues } from "./schema-issues.mjs";
 import { evaluatePair } from "./contrast.mjs";
-import { loadComponents, loadDecisions, loadDoc, loadFamilies, listDocs, splitVariants, tokenRefsOf } from "./spec.mjs";
+import { loadDecisions, loadDoc, listDocs } from "./spec.mjs";
 import { scanFiles } from "./private-material.mjs";
 
 export class ValidationError extends Error {}
@@ -74,10 +74,6 @@ export const validateTokens = async ({ manifest, decisions } = {}) => {
   for (const profile of manifest.profiles) {
     const resolved = profiles.get(profile.id);
     for (const role of REQUIRED_ROLES) if (!resolved.has(role)) problems.push(`profile ${profile.id}: required role ${role} is missing`);
-    for (let i = 0; i < 16; i += 1) {
-      const token = resolved.get(`color.primitive.ansi.${i}`);
-      if (token && token.resolved.hex !== HERITAGE_ANSI[i]) problems.push(`profile ${profile.id}: color.primitive.ansi.${i} is ${token.resolved.hex}, expected ${HERITAGE_ANSI[i]}`);
-    }
     const vars = new Map();
     for (const path of resolved.keys()) {
       const v = cssVar(path);
@@ -86,10 +82,6 @@ export const validateTokens = async ({ manifest, decisions } = {}) => {
     }
     for (const [path, token] of resolved) {
       if (token.type !== "color" || !path.startsWith("color.") || path.startsWith("color.primitive.")) continue;
-      const group = path.split(".")[1];
-      if (EXTENSION_HUES.includes(token.resolved.hex) && !EXTENSION_ALLOWED_GROUPS.includes(group)) {
-        problems.push(`profile ${profile.id}: ${path} uses extension hue ${token.resolved.hex} outside the allowed groups (${EXTENSION_ALLOWED_GROUPS.join(", ")})`);
-      }
       const ext = extensionOf(token);
       if (ext?.status === "approved" && !ext.approval?.decision) problems.push(`profile ${profile.id}: ${path} is approved without a decision`);
       if (ext?.approval?.decision) {
@@ -104,13 +96,6 @@ export const validateTokens = async ({ manifest, decisions } = {}) => {
         }
       }
     }
-    if (profile.overlay) {
-      const base = profiles.get(profile.overlay);
-      const flat = await loadProfile(profile.tokens);
-      for (const [path, decl] of flat) {
-        if (decl.overrides && !base.has(path)) problems.push(`overlay ${profile.id} overrides ${path}, which ${profile.overlay} does not define`);
-      }
-    }
   }
   for (const [path, token] of profiles.get(defaultId)) {
     const ext = extensionOf(token);
@@ -120,10 +105,10 @@ export const validateTokens = async ({ manifest, decisions } = {}) => {
   return { profiles, defaultId };
 };
 
-/* Contrast pairs declared in spec/contrast.json and by components. */
-export const loadDeclaredPairs = async ({ profiles, defaultId, components }) => {
+/* Contrast pairs declared in spec/contrast.json. */
+export const loadDeclaredPairs = async ({ profiles, defaultId }) => {
   const resolved = profiles.get(defaultId);
-  const surface = resolved.get("color.surface.canvas").resolved;
+  const surface = resolved.get("color.v5.canvas").resolved;
   const pairs = [];
   const colorOf = (path, where) => {
     const token = resolved.get(path);
@@ -135,17 +120,6 @@ export const loadDeclaredPairs = async ({ profiles, defaultId, components }) => 
     const declared = await readJson("spec/contrast.json");
     for (const pair of declared.pairs ?? []) {
       pairs.push({ source: "spec/contrast.json", label: pair.label, fgPath: pair.fg, bgPath: pair.bg, ...evaluatePair({ fg: colorOf(pair.fg, "spec/contrast.json"), bg: colorOf(pair.bg, "spec/contrast.json"), min: pair.min ?? 4.5, kind: pair.kind ?? "text", surface, label: pair.label, waiver: pair.waiver ?? null }) });
-    }
-  }
-  for (const component of components ?? []) {
-    for (const [state, roles] of Object.entries(component.stateTokens)) {
-      if (roles.fg && roles.bg) pairs.push({ source: component.id, label: `${component.id} ${state} text`, fgPath: roles.fg, bgPath: roles.bg, ...evaluatePair({ fg: colorOf(roles.fg, component.file), bg: colorOf(roles.bg, component.file), min: 4.5, kind: "text", surface, state, label: `${component.id} ${state} text` }) });
-      for (const edge of ["border", "outline"]) {
-        if (roles[edge] && roles.bg) pairs.push({ source: component.id, label: `${component.id} ${state} ${edge}`, fgPath: roles[edge], bgPath: roles.bg, ...evaluatePair({ fg: colorOf(roles[edge], component.file), bg: colorOf(roles.bg, component.file), min: 3, kind: "ui", surface, state, label: `${component.id} ${state} ${edge}` }) });
-      }
-    }
-    for (const pair of component.contrast) {
-      pairs.push({ source: component.id, label: pair.label ?? `${component.id} ${pair.fg} on ${pair.bg}`, fgPath: pair.fg, bgPath: pair.bg, ...evaluatePair({ fg: colorOf(pair.fg, component.file), bg: colorOf(pair.bg, component.file), min: pair.min, kind: pair.kind, surface, state: pair.state ?? null, label: pair.label ?? null, waiver: pair.waiver ?? null }) });
     }
   }
   return pairs;
@@ -173,93 +147,6 @@ export const validateDocs = async (manifest) => {
     if (/\]\(\/|href="\//.test(doc.body)) fail(`${doc.file}: root-absolute links are forbidden (base path)`);
   }
   return docs;
-};
-
-export const loadInventory = async () => {
-  const inventory = await readJson("spec/inventory.json");
-  const ids = new Set();
-  for (const entry of inventory.components) {
-    if (!/^[a-z][a-z0-9-]*$/.test(entry.id)) fail(`spec/inventory.json: bad id ${entry.id}`);
-    if (ids.has(entry.id)) fail(`spec/inventory.json: duplicate ${entry.id}`);
-    if (!["R1", "R2", "L"].includes(entry.priority)) fail(`spec/inventory.json: ${entry.id} has priority ${entry.priority}`);
-    ids.add(entry.id);
-  }
-  for (const id of inventory.tested) if (!ids.has(id)) fail(`spec/inventory.json: tested ${id} is not in the inventory`);
-  return { ...inventory, ids };
-};
-
-export const validateSpec = async ({ profiles, defaultId } = {}) => {
-  ({ profiles, defaultId } = profiles ? { profiles, defaultId } : await validateTokens());
-  const resolved = profiles.get(defaultId);
-  const components = await loadComponents();
-  const inventory = await loadInventory();
-  const families = new Set((await loadFamilies()).map((f) => f.id));
-  for (const entry of inventory.components) if (!families.has(entry.family)) fail(`spec/inventory.json: ${entry.id} has unknown family ${entry.family}`);
-  const problems = [];
-  for (const component of components) {
-    const planned = inventory.components.find((e) => e.id === component.id);
-    if (!planned) problems.push(`${component.file}: ${component.id} is not in spec/inventory.json (adding a component is a decision)`);
-    else {
-      if (planned.family !== component.family) problems.push(`${component.file}: family ${component.family} differs from the inventory (${planned.family})`);
-      if (planned.priority !== component.priority) problems.push(`${component.file}: priority ${component.priority} differs from the inventory (${planned.priority})`);
-    }
-    for (const ref of tokenRefsOf(component)) if (!resolved.has(ref)) problems.push(`${component.file}: token ${ref} does not resolve in the ${defaultId} profile`);
-    for (const rel of component.related) if (!inventory.ids.has(rel)) problems.push(`${component.file}: related ${rel} is not in the inventory`);
-    for (const spec of component.specimens) if (!inventory.ids.has(spec)) problems.push(`${component.file}: specimen ${spec} is not in the inventory`);
-    for (const source of component.sources) if (!(await sourceExists(source))) problems.push(`${component.file}: source ${source} is not in references/sources.json`);
-    if (/\]\(\/|href="\//.test(component.body)) problems.push(`${component.file}: root-absolute links are forbidden (base path)`);
-    if (component.maturity !== "draft" && !component.demo) problems.push(`${component.file}: ${component.maturity} components need ${component.id}.demo.html`);
-    if (component.demo) {
-      if (/<script|\sstyle=|\son[a-z]+=/i.test(component.demo)) problems.push(`${component.demoFile}: no scripts, inline styles or inline handlers`);
-      if (/\]\(\/|href="\/|src="\//.test(component.demo)) problems.push(`${component.demoFile}: root-absolute links are forbidden (base path)`);
-      const variants = splitVariants(component.demo);
-      for (const v of component.variants) if (!variants.has(v.id)) problems.push(`${component.demoFile}: variant ${v.id} has no fragment (add <!-- @variant ${v.id} -->)`);
-      for (const id of variants.keys()) if (!component.variants.some((v) => v.id === id)) problems.push(`${component.demoFile}: fragment for undeclared variant ${id}`);
-    }
-    const statesTable = component.sections.get("States") ?? "";
-    for (const state of component.states) {
-      if (state === "default") continue;
-      if (!statesTable.includes(state)) problems.push(`${component.file}: state ${state} is declared but not described in ## States`);
-    }
-    if (component.maturity !== "draft") {
-      const stateRows = statesTable.split("\n").filter((line) => line.startsWith("|") && !/^\|\s*-/.test(line) && !/^\|\s*state\s*\|/i.test(line));
-      for (const row of stateRows) {
-        const cells = row.split("|").map((c) => c.trim()).filter(Boolean);
-        if (cells.length >= 3 && !cells[2]) problems.push(`${component.file}: state row "${cells[0]}" needs a non-colour channel`);
-      }
-    }
-    if (component.maturity !== "draft" && (await exists(`site/src/styles/components/${component.id}.css`))) {
-      const css = await readText(`site/src/styles/components/${component.id}.css`);
-      for (const match of css.matchAll(/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/gi)) problems.push(`site/src/styles/components/${component.id}.css: raw colour literal ${match[0]}; use token variables`);
-      for (const match of css.matchAll(/var\((--[a-z0-9-]+)\)/g)) {
-        const v = match[1];
-        if (v.startsWith("--_") || v.startsWith("--density-")) continue;
-        const known = [...resolved.keys()].some((p) => cssVar(p) === v);
-        if (!known) problems.push(`site/src/styles/components/${component.id}.css: ${v} is not a token variable`);
-      }
-      for (const state of component.states) {
-        if (state === "default" || state === "filled") continue;
-        /* "filled" is a data condition (the demo carries a value), not a style */
-        const parts = state.split("+").filter((p) => p !== "filled");
-        const covered = css.includes(`[data-state="${state}"]`) || parts.every((p) => css.includes(`[data-state-${p}]`));
-        if (!covered) problems.push(`site/src/styles/components/${component.id}.css: no forced-state selector for ${state} ([data-state="${state}"] or [data-state-<part>] for every part)`);
-      }
-    }
-  }
-  /* The compact export carries exactly the ten core (tested) components; in a partial checkout the rule is "compact ⇔ core and present". */
-  const core = new Set(inventory.tested);
-  for (const component of components) {
-    if (component.compact && !core.has(component.id)) problems.push(`${component.file}: compact is reserved for the core components (${inventory.tested.join(", ")})`);
-    if (!component.compact && core.has(component.id)) problems.push(`${component.file}: core components must be marked compact: true`);
-  }
-  if (problems.length) fail(`spec:\n  ${problems.join("\n  ")}`);
-  return components;
-};
-
-const sourceExists = async (id) => {
-  if (!(await exists("references/sources.json"))) return false;
-  const sources = await readJson("references/sources.json");
-  return Boolean(sources.repositories?.[id] || sources.external?.[id]);
 };
 
 export const validatePorts = async ({ requireArtifacts = true, generatedFormats = [] } = {}) => {
@@ -351,9 +238,7 @@ const STEPS = {
   docs: async (context) => { await validateDocs(context.manifest); },
   spec: async (context) => {
     const tokens = context.profiles ? { profiles: context.profiles, defaultId: context.defaultId } : await validateTokens();
-    const components = await validateSpec(tokens);
-    await validateContrast({ ...tokens, components });
-    context.components = components;
+    await validateContrast(tokens);
   },
   ports: async (context) => { await validatePorts({ requireArtifacts: context.requirePortArtifacts ?? true, generatedFormats: context.generatedPortFormats ?? [] }); },
   references: async () => { await validateReferences(); },
@@ -367,8 +252,8 @@ export const VALIDATORS = Object.fromEntries(Object.entries(STEPS).map(([name, s
 export const validateAll = async ({ requirePortArtifacts = true, generatedPortFormats = [] } = {}) => {
   const context = { requirePortArtifacts, generatedPortFormats };
   for (const step of Object.values(STEPS)) await step(context);
-  const { manifest, decisions, profiles, defaultId, components } = context;
-  return { manifest, decisions, profiles, defaultId, components };
+  const { manifest, decisions, profiles, defaultId } = context;
+  return { manifest, decisions, profiles, defaultId };
 };
 
-export { resolveTokens, EXTENSIONS_KEY, loadFamilies, loadProfiles };
+export { resolveTokens, EXTENSIONS_KEY, loadProfiles };

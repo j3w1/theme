@@ -11,6 +11,12 @@ import UI, {
 const sampleImg =
   "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAABQCAAAAAC7NiHoAAAATklEQVR42u3OMQEAAAwCIPsnM5YlduyABKTPRVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUPDSAEmsEkp0Z+95AAAAAElFTkSuQmCC";
 
+// 320 x 240: wider than the time row of a message being sent at 200% text, so that row never sets the bubble's width.
+const widePicture = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAADwAQAAAABZVoDGAAAAIElEQVR42u3BgQAAAADDoPlTH+ECVQEAAAAAAAAAAMA3JnAAAWMcpeUAAAAASUVORK5CYII=";
+const smallPicture = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAeAQAAAAB2pmFwAAAADElEQVR42mNgGHoAAAC0AAGxr1xMAAAAAElFTkSuQmCC";
+// Picture-only bubbles by the width of their picture (#791).
+const pictures: Record<number, string> = { 40: smallPicture, 160: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAAB4AQAAAABd2cTCAAAAGUlEQVR42u3BAQ0AAADCoPdPbQ8HFAAADwYJ2AABe5SMGwAAAABJRU5ErkJggg==", 320: widePicture };
+
 const target = document.body.appendChild(document.createElement("section"));
 target.id = "messages-fixture";
 target.style.cssText = "padding: 16px; max-width: 100%; box-sizing: border-box";
@@ -85,6 +91,10 @@ createApp({
         h("div", { style: "max-width: 480px" }, [
           h(J3MessageBubble, { id: "mb-incoming", sender: "Ana", senderNote: "+51 999 000", text: "Please confirm.", time: "15:20" }),
           h(J3MessageBubble, { id: "mb-own-read", text: "Confirmed.", own: true, state: "read", time: "15:21" }),
+          h(J3MessageBubble, { id: "mb-sending", text: "Thank you.", own: true, state: "sending", time: "09:17" }),
+          h(J3MessageBubble, { id: "mb-media-sending", images: [widePicture], alt: "Label", own: true, state: "sending", time: "09:17" }),
+          h(J3MessageBubble, { id: "mb-media-sent", images: [widePicture], alt: "Label", own: true, state: "sent", time: "09:17" }),
+          h(J3MessageBubble, { id: "mb-sending-long", text: "Thank you. The cartons left the warehouse this morning and the labels are already on all of them.", own: true, state: "sending", time: "09:17" }),
           h(J3MessageBubble, {
             id: "mb-failed",
             text: "Uploading build",
@@ -204,7 +214,16 @@ createApp({
             typing: "Lin",
             height: 320,
           }),
+          h(J3MessageList, { id: "ml-empty", messages: [], height: 200 }),
+          h(J3MessageList, { id: "ml-empty-slot", messages: [], height: 200 }, {
+            empty: () => h("div", { id: "ml-own-empty", style: "height: 40px" }, "Start the thread below."),
+          }),
         ]),
+        ...[["wide", "480px", "ltr"], ["narrow", "280px", "ltr"], ["rtl", "480px", "rtl"]].map(([column, width, dir]) =>
+          h("div", { style: `width: ${width}; max-width: 100%`, dir }, [40, 160, 320].flatMap((size) => ["sending", "sent"].map((state) =>
+            h(J3MessageBubble, { id: `mb-${column}-${size}-${state}`, images: [pictures[size]], alt: "Label", own: true, state: state as "sending" | "sent", time: "09:17" }))))),
+        h("div", { style: "width: 480px; max-width: 100%" }, [true, false].map((own) =>
+          h(J3MessageBubble, { id: own ? "mb-forward-own" : "mb-forward-other", images: [smallPicture], alt: "Label", own, forward: true, state: "sent", time: "09:17" }))),
       ]);
   },
 })

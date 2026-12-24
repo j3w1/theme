@@ -1,5 +1,5 @@
 /* The generator registry. Each generator receives the validated context
-   (manifest, decisions, profiles, defaultId, components, check), may add
+   (manifest, decisions, profiles, defaultId, check), may add
    what it computed for later generators, and returns
    { files, changed, orphans?, note? }. Files it produces are
    listed so the digests generator can hash them and orphan detection can
@@ -16,21 +16,18 @@ import { POLICY_TEXT, releaseOf, eligibilityOf, eligibilityText } from "./eligib
 import { repoRoot, exists, listFiles, pruneOrphans, readJson, readText, replaceMarkerBlock, sha256, stableJson, writeOrCheck } from "./fs.mjs";
 import { digestsGenerator } from "./digest-ledger.mjs";
 import { statusOf, toCss, toResolvedExport } from "./tokens.mjs";
-import { buildCss, buildDensityCss } from "./css.mjs";
+import { buildCss } from "./css.mjs";
 import { loadDeclaredPairs, validateDocs, validatePorts, validateReferences } from "./validators.mjs";
-import { buildBrief, buildCompact, buildComponentJson, buildFull, buildTokenTables, contrastTable, coverageTable, demoVariantsOf, downloadsTable, portsTable, portGuidesTable, sourceDigestOf } from "./exports.mjs";
-import { frontmatterPattern, loadFamilies } from "./spec.mjs";
+import { buildCompact, buildFull, buildTokenTables, contrastTable, downloadsTable, portsTable, portGuidesTable, sourceDigestOf } from "./exports.mjs";
+import { frontmatterPattern } from "./spec.mjs";
 import { themeSchema } from "../../schemas/theme.mjs";
-import { componentSchema } from "../../schemas/component.mjs";
 import { portSchema } from "../../schemas/port.mjs";
 import { lockSchema } from "../../schemas/lock.mjs";
-import { docSchema, familySchema } from "../../schemas/doc.mjs";
+import { docSchema } from "../../schemas/doc.mjs";
 import { catalogueSchema, screenshotProvenanceSchema, sourcesSchema } from "../../schemas/provenance.mjs";
 import { provenanceExtensionSchema } from "../../schemas/tokens.mjs";
 import { usageSchema, portMappingSchema } from "../../schemas/usage.mjs";
 import { usageGenerator } from "./usage-generator.mjs";
-import { recipeGenerator } from "./recipe-generator.mjs";
-import { recipeDependenciesSchema } from "../../schemas/recipe.mjs";
 import { uiContractSchema } from "../../schemas/ui-contract.mjs";
 import { uiSkillGenerator } from "./ui-skill.mjs";
 import { uiCliMetadataGenerator } from "./ui-cli-metadata.mjs";
@@ -51,7 +48,7 @@ const write = async (relative, content, { check, changed, files }) => {
   if (await writeOrCheck(relative, content, { check })) changed.push(relative);
 };
 
-/* Inputs whose bytes define the source digest: token files, spec, families, decisions. */
+/* Inputs whose bytes define the source digest: token files and everything under spec/. */
 const sourceInputs = async (manifest) => {
   const files = new Set();
   for (const p of manifest.profiles) for (const f of p.tokens) files.add(f);
@@ -75,16 +72,13 @@ export const schemasGenerator = {
     await emit("port-capabilities", portCapabilitiesSchema(z));
     await emit("port-catalogue", portCatalogueSchema(z));
     await emit("port-import-evidence", portImportEvidenceSchema(z));
-    await emit("recipe-dependencies", recipeDependenciesSchema(z));
     await emit("release-comparison", releaseComparisonSchema(z));
     await emit("release-catalogue", releaseCatalogueSchema(z));
     await emit("release-migration", releaseMigrationSchema(z));
     await emit("verification-evidence", evidenceSchema(z));
-    await emit("component-frontmatter", componentSchema(z));
     await emit("port", portSchema(z));
     await emit("theme.lock", lockSchema(z));
     await emit("doc-frontmatter", docSchema(z));
-    await emit("families", familySchema(z));
     await emit("sources", sourcesSchema(z));
     await emit("catalogue", catalogueSchema(z));
     await emit("screenshot-provenance", screenshotProvenanceSchema(z));
@@ -102,7 +96,7 @@ export const tokensGenerator = {
     const files = [];
     const resolved = {};
     for (const profile of manifest.profiles) {
-      resolved[profile.id] = { status: profile.status, default: profile.default, overlay: profile.overlay ?? null, tokens: toResolvedExport(profiles.get(profile.id), profile) };
+      resolved[profile.id] = { status: profile.status, default: profile.default, tokens: toResolvedExport(profiles.get(profile.id), profile) };
     }
     const json = { schemaVersion: 1, theme: manifest.name, version: manifest.version, tokenFormat: manifest.tokenFormat.spec, defaultProfile: defaultId, release: releaseOf(manifest.version), profiles: resolved };
     const resolvedText = stableJson(json);
@@ -111,9 +105,7 @@ export const tokensGenerator = {
     context.tokenDigest = digest;
     await write("exports/tokens.resolved.json", resolvedText, { check, changed, files });
     await write("exports/token-tables/default.md", tables, { check, changed, files });
-    const css = buildCss({ profiles, defaultId });
-    await write("exports/tokens.css", css, { check, changed, files });
-    await write("site/src/styles/tokens.generated.css", `${css}\n${buildDensityCss(profiles.get(defaultId))}`, { check, changed, files });
+    await write("exports/tokens.css", buildCss({ profiles, defaultId }), { check, changed, files });
     const orphans = await pruneOrphans("exports/token-tables", files, { check });
     return { files, changed, orphans, note: `${profiles.get(defaultId).size} tokens × ${profiles.size} profiles` };
   },
@@ -140,10 +132,10 @@ export const portTokenDigestGenerator = {
 
 export const contrastGenerator = {
   name: "contrast report",
-  async run({ manifest, profiles, defaultId, components, check }) {
+  async run({ manifest, profiles, defaultId, check }) {
     const changed = [];
     const files = [];
-    const pairs = await loadDeclaredPairs({ profiles, defaultId, components });
+    const pairs = await loadDeclaredPairs({ profiles, defaultId });
     const json = {
       schemaVersion: 1,
       theme: manifest.name,
@@ -166,52 +158,16 @@ export const contrastGenerator = {
   },
 };
 
-export const coverageOf = async (components) => {
-  const coverage = {};
-  for (const component of components) {
-    const variants = demoVariantsOf(component);
-    const demonstrated = Boolean(component.demo) && component.variants.every((v) => variants.includes(v.id));
-    const tested = await exists(`tests/browser/components/${component.id}.spec.js`);
-    coverage[component.id] = { family: component.family, priority: component.priority, maturity: component.maturity, specified: true, demonstrated, tested, testImplemented: tested, states: component.states.length };
-  }
-  return coverage;
-};
-
-export const componentsGenerator = {
-  name: "component exports",
+export const docsGenerator = {
+  name: "markdown exports",
   async run(context) {
-    const { manifest, profiles, defaultId, components, check } = context;
+    const { manifest, profiles, defaultId, check } = context;
     const changed = [];
     const files = [];
     const resolved = profiles.get(defaultId);
     const sourceDigest = sourceDigestOf(await sourceInputs(manifest));
-    const contrastPairs = await loadDeclaredPairs({ profiles, defaultId, components });
-    const coverage = await coverageOf(components);
-    for (const component of components) {
-      const json = buildComponentJson({ manifest, profileId: defaultId, sourceDigest, resolved, component, contrastPairs, coverage: coverage[component.id] });
-      await write(`exports/components/${component.id}.json`, stableJson(json), { check, changed, files });
-      await write(`exports/components/${component.id}.brief.txt`, buildBrief({ manifest, profileId: defaultId, sourceDigest, resolved, component }), { check, changed, files });
-    }
-    const orphans = await pruneOrphans("exports/components", files, { check });
-    context.sourceDigest = sourceDigest;
-    context.coverage = coverage;
-    context.contrastPairs = contrastPairs;
-    return { files, changed, orphans, note: `${components.length} components` };
-  },
-};
-
-export const docsGenerator = {
-  name: "markdown exports",
-  async run(context) {
-    const { manifest, profiles, defaultId, components, check } = context;
-    const changed = [];
-    const files = [];
-    const resolved = profiles.get(defaultId);
-    const sourceDigest = context.sourceDigest ?? sourceDigestOf(await sourceInputs(manifest));
-    const coverage = context.coverage ?? (await coverageOf(components));
-    const contrastPairs = context.contrastPairs ?? (await loadDeclaredPairs({ profiles, defaultId, components }));
+    const contrastPairs = await loadDeclaredPairs({ profiles, defaultId });
     const docs = await validateDocs(manifest);
-    const families = await loadFamilies();
     const ports = [];
     for (const port of await validatePorts()) {
       const description = context.portDescriptions?.find(item => item.id === port.id) ?? await readPortDescription(port, await readJson("exports/tokens.resolved.json"));
@@ -219,35 +175,14 @@ export const docsGenerator = {
     }
     const { catalogue } = await validateReferences();
     const decisionsMarkdown = (await readText("spec/decisions.md")).replace(frontmatterPattern, "$2");
-    const compact = buildCompact({ manifest, profileId: defaultId, sourceDigest, resolved, docs, components, coverage });
+    const compact = buildCompact({ manifest, profileId: defaultId, sourceDigest, resolved, docs });
     const compactLines = compact.split("\n").length;
     if (compactLines > 300) throw new Error(`theme.compact.md is ${compactLines} lines; the limit is 300`);
     await write("exports/theme.compact.md", compact, { check, changed, files });
-    await write("exports/theme.full.md", buildFull({ manifest, profileId: defaultId, sourceDigest, profiles, docs, components, families, coverage, contrastPairs, ports, catalogue, decisionsMarkdown }), { check, changed, files });
+    await write("exports/theme.full.md", buildFull({ manifest, profileId: defaultId, sourceDigest, profiles, docs, contrastPairs, ports, catalogue, decisionsMarkdown }), { check, changed, files });
     context.ports = ports;
     context.catalogue = catalogue;
     return { files, changed, note: `compact ${compactLines} lines` };
-  },
-};
-
-export const coverageGenerator = {
-  name: "coverage ledger",
-  async run(context) {
-    const { manifest, components, check } = context;
-    const changed = [];
-    const files = [];
-    const coverage = context.coverage ?? (await coverageOf(components));
-    const summary = {};
-    for (const [id, c] of Object.entries(coverage)) {
-      summary[c.family] ??= { specified: 0, demonstrated: 0, tested: 0, testImplemented: 0, total: 0 };
-      summary[c.family].total += 1;
-      if (c.specified) summary[c.family].specified += 1;
-      if (c.demonstrated) summary[c.family].demonstrated += 1;
-      if (c.tested) { summary[c.family].tested += 1; summary[c.family].testImplemented += 1; }
-      void id;
-    }
-    await write("exports/coverage.json", stableJson({ schemaVersion: 1, theme: manifest.name, version: manifest.version, definitions: { specified: "spec/components/<id>.md validates", demonstrated: "<id>.demo.html exists with a fragment for every declared variant and renders on the site", tested: "Compatibility alias for testImplemented; never an execution result", testImplemented: "tests/browser/components/<id>.spec.js exists; does not establish a pass" }, byFamily: summary, components: coverage }), { check, changed, files });
-    return { files, changed };
   },
 };
 
@@ -345,10 +280,9 @@ export const updateAgentGuides = async (root, check) => {
 export const readmeGenerator = {
   name: "README blocks",
   async run(context) {
-    const { manifest, components, profiles, defaultId, check } = context;
+    const { manifest, profiles, defaultId, check } = context;
     const { files, changed } = await updateAgentGuides(repoRoot, check);
     files.push("README.md");
-    const coverage = context.coverage ?? (await coverageOf(components));
     const ports = context.ports ?? (await validatePorts());
     let readme = await readText("README.md");
     if (readme.includes("<!-- ports:start -->")) readme = replaceMarkerBlock(readme, "ports", portsTable(ports).join("\n"));
@@ -357,9 +291,8 @@ export const readmeGenerator = {
       readme = replaceMarkerBlock(readme, "ports-list", list.join("\n"));
     }
     if (readme.includes("<!-- downloads:start -->")) readme = replaceMarkerBlock(readme, "downloads", downloadsTable(manifest, ports).join("\n"));
-    if (readme.includes("<!-- coverage:start -->")) readme = replaceMarkerBlock(readme, "coverage", components.length ? coverageTable(components, coverage).join("\n") : "No components are specified yet.");
     const resolved = profiles.get(defaultId);
-    const keyRoles = ["color.surface.canvas", "color.surface.default", "color.surface.raised", "color.text.default", "color.text.bright", "color.text.prose", "color.text.muted", "color.text.subtle", "color.border.control", "color.border.default", "color.interaction.focus.ring", "color.interaction.selection.bg", "color.action.primary.bg", "color.status.danger.text", "color.status.warning.text", "color.status.success.text", "color.status.info.text"];
+    const keyRoles = ["color.v5.canvas", "color.v5.raised", "color.v5.hover", "color.v5.text", "color.v5.heading", "color.v5.bright", "color.v5.muted", "color.v5.subtle", "color.v5.control", "color.v5.line", "color.v5.focus", "color.v5.select", "color.v5.selection", "color.v5.primary", "color.v5.status-danger", "color.v5.status-warn", "color.v5.status-ok", "color.v5.status-info"];
     const rows = keyRoles.map((path) => {
       const token = resolved.get(path);
       return `| \`${path}\` | \`${toCss(token.type, token.resolved)}\` | ${statusOf(token)}; ${eligibilityText(eligibilityOf(manifest.profiles.find((p) => p.id === defaultId), token, resolved))} | ${token.description ?? ""} |`;
@@ -420,4 +353,4 @@ export const parityPermanentDifferencesGenerator = {
   },
 };
 
-export const GENERATORS = [schemasGenerator, tokensGenerator, portTokenDigestGenerator, contrastGenerator, componentsGenerator, portArtifactsGenerator, usageGenerator, installerSpecimenGenerator, portCatalogueGenerator, recipeGenerator, docsGenerator, coverageGenerator, readmeGenerator, uiMetadataGenerator, uiSkillGenerator, uiCliMetadataGenerator, parityPermanentDifferencesGenerator, digestsGenerator];
+export const GENERATORS = [schemasGenerator, tokensGenerator, portTokenDigestGenerator, contrastGenerator, portArtifactsGenerator, usageGenerator, installerSpecimenGenerator, portCatalogueGenerator, docsGenerator, readmeGenerator, uiMetadataGenerator, uiSkillGenerator, uiCliMetadataGenerator, parityPermanentDifferencesGenerator, digestsGenerator];

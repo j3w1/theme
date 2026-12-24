@@ -35,6 +35,6 @@ const breakDuration = ref("1 h");
   margin-bottom: var(--v5-size-space-6);
   color: var(--color-v5-subtle);
   font-size: var(--v5-type-font-caption);
-  line-height: 16px;
+  line-height: calc(1.230769rem * 0.8125);
 }
 </style>

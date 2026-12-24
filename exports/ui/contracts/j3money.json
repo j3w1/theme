@@ -57,11 +57,13 @@
       "tint": {
         "type": "boolean",
         "required": false,
+        "description": "Add side padding for a tinted table cell.",
         "default": false
       },
       "disabled": {
         "type": "boolean",
         "required": false,
+        "description": "Dim the amount and stop its change flash.",
         "default": false
       },
       "signed": {
@@ -73,6 +75,7 @@
       "flash": {
         "type": "boolean",
         "required": false,
+        "description": "Accepted for compatibility and has no effect. Amount changes flash on their own.",
         "default": false
       },
       "change": {
@@ -105,6 +108,7 @@
       "--color-v5-money-out",
       "--color-v5-surface",
       "--color-v5-text",
+      "--color-v5-thumb-indicator",
       "--j3-money-end-room",
       "--j3-money-out-dec-mix",
       "--j3-money-start-room",

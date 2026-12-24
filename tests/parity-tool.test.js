@@ -314,6 +314,72 @@ test("A255: a pin may name exactly two v1.38 checksums; everything else stays on
   assert.throws(() => validate({ "w1440-dpr1-s1": { byRunnerClass: { aws: pin() } } }), /must be one checksum here/);
 });
 
+test("A264: a two-form pin may hold two counts, and each v1.38 checksum takes only its own (#293)", async () => {
+  const [a, b, c, kit] = ["a", "b", "c", "f"].map(digit => digit.repeat(64));
+  const pin = extra => ({ v138Size: "168x128", kitSize: "80x62", v138Sha256: [a, b], kitSha256: kit, changed: [775, 777], ...extra });
+  const entry = pixels => [{
+    id: "a264-two-counts", ruling: "A264", cause: "v1.38's own picture has two forms.", removalTrigger: "permanent", state: "rest", pixels,
+  }];
+  const passes = (v138Sha256, changed, sha = kit) => {
+    const taken = shot("rest", changed, { sha });
+    taken.pixels.v138Sha256 = v138Sha256;
+    return judge([taken], entry({ "w1440-dpr1-s1": pin() }), ["rest"]).pass;
+  };
+  assert.equal(passes(a, 775), true);
+  assert.equal(passes(b, 777), true);
+  assert.equal(passes(a, 777), false, "the other form's count");
+  assert.equal(passes(b, 775), false, "the other form's count");
+  assert.equal(passes(a, 776), false, "a third count");
+  for (const changed of [775, 777]) assert.equal(passes(c, changed), false, "a third v1.38 picture");
+  assert.equal(passes(a, 775, c), false, "another kit picture");
+
+  const thumbnail = await loadComponent("j3thumbnail");
+  const validate = extra => validateComponent({ ...structuredClone(thumbnail), allow: entry({ "w1440-dpr1-s1": pin(extra) }) }, "j3thumbnail");
+  validate();
+  for (const changed of [[], [775], [775, 775], [775, 776, 777]]) {
+    assert.throws(() => validate({ changed }), /exactly two different counts/, JSON.stringify(changed));
+  }
+  for (const changed of [[775, 0], [775, "777"], [775, 1.5]]) assert.throws(() => validate({ changed }), /positive whole number/);
+  assert.throws(() => validate({ v138Sha256: a }), /changed list needs a v138Sha256 list/);
+});
+
+test("A386: a permanent pin may name two exact kit forms, each with only its own count (#803)", async () => {
+  const [a, b, c, v138] = ["a", "b", "c", "f"].map(digit => digit.repeat(64));
+  const pin = extra => ({ v138Size: "168x128", kitSize: "80x62", v138Sha256: v138, kitSha256: [a, b], changed: [120, 130], ...extra });
+  const entry = (pixels, extra) => [{
+    id: "a386-two-kit-forms", ruling: "A386", cause: "The kit's picture has two forms.", removalTrigger: "permanent", state: "rest", pixels, ...extra,
+  }];
+  const passes = (kitSha256, changed, v138Sha256 = v138) => {
+    const taken = shot("rest", changed, { sha: kitSha256 });
+    taken.pixels.v138Sha256 = v138Sha256;
+    return judge([taken], entry({ "w1440-dpr1-s1": pin() }), ["rest"]).pass;
+  };
+  assert.equal(passes(a, 120), true);
+  assert.equal(passes(b, 130), true);
+  assert.equal(passes(a, 130), false, "the other form's count");
+  assert.equal(passes(b, 120), false, "the other form's count");
+  assert.equal(passes(a, 125), false, "a third count");
+  for (const changed of [120, 130]) assert.equal(passes(c, changed), false, "a third kit picture");
+  assert.equal(passes(a, 120, c), false, "another v1.38 picture");
+
+  const thumbnail = await loadComponent("j3thumbnail");
+  const validate = (value, extra) => validateComponent({ ...structuredClone(thumbnail), allow: entry({ "w1440-dpr1-s1": value }, extra) }, "j3thumbnail");
+  validate(pin());
+  for (const kitSha256 of [[], [a], [a, a], [a, b, c]]) {
+    assert.throws(() => validate(pin({ kitSha256 })), /exactly two different checksums/, JSON.stringify(kitSha256));
+  }
+  assert.throws(() => validate(pin({ kitSha256: [a, "abc"] })), /kitSha256 must be 64 hex digits/);
+  for (const changed of [null, 120, [120], [120, 120], [120, 125, 130]]) {
+    assert.throws(() => validate(pin({ changed })), /exactly two different counts/, JSON.stringify(changed));
+  }
+  assert.throws(() => validate(pin({ changed: [120, 0] })), /positive whole number/);
+  const alone = /needs one v138Sha256, no orZero and no byRunnerClass/;
+  assert.throws(() => validate(pin({ v138Sha256: [v138, c] })), alone);
+  assert.throws(() => validate(pin({ orZero: true, maxChannelDelta: 1 })), alone);
+  assert.throws(() => validate({ byRunnerClass: { aws: pin() } }), alone);
+  assert.throws(() => validate(pin(), { removalTrigger: 803 }), /a kitSha256 list needs removalTrigger "permanent"/);
+});
+
 test("a description whose allowance does not pin exact values is refused (#193 a2.2)", async () => {
   const thumbnail = await loadComponent("j3thumbnail");
   const refused = allow => {
@@ -1246,6 +1312,26 @@ test("viewportHeight gives only the named state, scale and pointer captures a ta
   ]) {
     const spec = field();
     spec.states.help.viewportHeight = bad;
+    assert.throws(() => validateComponent(spec, "j3field"), message, JSON.stringify(bad));
+  }
+});
+
+test("viewportHeight per width leaves every other width alone (#782)", () => {
+  const { viewportOf } = parityLib;
+  const tall = { viewportHeight: { 2: { 412: 1000 } } };
+  for (const p of profiles({ widths: [1440, 1280, 1024, 412], dprs: DPRS, scales: parityLib.TEXT_SCALES, touch: true })) {
+    const height = !p.touch && p.scale === 2 && p.width === 412 ? 1000 : undefined;
+    assert.deepEqual(viewportOf(p, tall), { width: p.width, height: height ?? (p.touch ? 915 : 900) }, profileName(p));
+    assert.equal(parityLib.planCapture({ states: { tall } }, "tall", p).viewportHeight, height, profileName(p));
+  }
+  const spec = field();
+  spec.states.help.viewportHeight = { 1.15: 1000, 2: { 412: 1000, 1024: 1400 } };
+  validateComponent(spec, "j3field");
+  for (const [bad, message] of [
+    [{}, /non-empty \{ \[viewport width\]/], [{ wide: 1000 }, /non-empty \{ \[viewport width\]/], [{ 412: 900 }, /whole number above 900/],
+    [{ 412: 4001 }, /at most 4000/], [{ 412: { 1: 1000 } }, /whole number above 900/],
+  ]) {
+    spec.states.help.viewportHeight = { 2: bad };
     assert.throws(() => validateComponent(spec, "j3field"), message, JSON.stringify(bad));
   }
 });
@@ -2948,6 +3034,18 @@ test("A126: runner-class accepted-SHA sets, passAtZero swap, third-value rejecti
   assert.throws(() => validateComponent(tempNoV138, "j3field", { strictAllowances: true }), Refusal);
 });
 
+test("v138Hash names a v1.38 page, or the component is refused (#683)", () => {
+  const withHash = v138Hash => {
+    const spec = field();
+    spec.states = { help: { ...spec.states.help, v138Hash } };
+    return spec;
+  };
+  assert.doesNotThrow(() => validateComponent(withHash("gallery-shell"), "j3field"));
+  for (const bad of [null, undefined, 3, "", "#gallery-shell", "Gallery", "a/b", " a"]) {
+    assert.throws(() => validateComponent(withHash(bad), "j3field"), /v138Hash must name a v1\.38 page/, String(bad));
+  }
+});
+
 test("A133: v138Open validation and kind='not-comparable' exemption, summary, and strict guards (#451)", () => {
   const { notComparableFor, NOT_COMPARABLE_PREFIX } = parityLib;
   const baseSpec = () => {
@@ -3225,11 +3323,28 @@ test("A168: a live sheet's paint must be contained and its scrim is compared by 
   assert.equal(judge([capture("rgba(0, 0, 0, 0.7)")], allow, ["example"]).pass, false);
 });
 
-test("A168: every committed sheet pin accepts its capture together with the ruled scrim, and nothing else (#524 review a3.1)", async () => {
+// The ten sheet pins J3Menu carried until #586 made them unnecessary (A283), kept as examples of the rule.
+const A168_SHEET_PINS = Object.entries({
+  "w412-touch-dpr1.25-s0.8": { v138Size: "494x236", kitSize: "494x236", changed: 1939, v138Sha256: "f0c0821ac5fc524171c304e84aa0d50a7fe5094152f2e1e854adbba7e74b9ae4", kitSha256: "b7cda52e823bf98aebead0fcd1bba7db31b2187c0295a6e125fe5a0d2ec2fe96" },
+  "w412-touch-dpr1.25-s1": { v138Size: "515x236", kitSize: "515x236", changed: 2329, v138Sha256: "c77a02610f023f6703cecba890d4bdedcc952524b21e5be7dcc5eb035b1d1a17", kitSha256: "ebcc24c6c3f8947114ecb9e70c78cc6a7ba02e520a206eb3f027c9cf9cb02cad" },
+  "w412-touch-dpr1.25-s1.15": { v138Size: "515x236", kitSize: "515x236", changed: 1868, v138Sha256: "1e82b6331a0a24a7c862ee1ec244689455f20627bb1f0b34227d5b1548c39c2d", kitSha256: "51dc54eccf8f905d88071c3102747587bf9dc241f598f81a91aabc440c0f09e2" },
+  "w412-touch-dpr1.25-s1.3": { v138Size: "515x236", kitSize: "515x236", changed: 3814, v138Sha256: "a7b5b7627c02f8b9b28f4fdd359ac63d7c960d7871efbdcf4f9ce8cb44c06b07", kitSha256: "36b056b2a8ff1d0cb522cb65948bdaf12caa51af35ca4b4b2c9c8596c9415f96" },
+  "w412-touch-dpr1.25-s2": { v138Size: "515x236", kitSize: "515x236", changed: 1891, v138Sha256: "5fb7ba370979be63ac85214a7684e21de1c871f29c69458a566791e55d3a1a68", kitSha256: "9153075154251c0bcbc3b0dd7218d3e0874c8a750682d25e14085dfb1787fb08" },
+  "w412-touch-dpr1.5-s0.8": { v138Size: "593x284", kitSize: "593x284", changed: 4994, v138Sha256: "b3057f42583265f338e757eda406048ec7ffbda6c250c5151f93f2e2ce5e7beb", kitSha256: "e91f100d24e34692e575989aa81cd092210ff0540110c4e9742f26d0692cb477" },
+  "w412-touch-dpr1.5-s1": { v138Size: "618x284", kitSize: "618x284", changed: 4727, v138Sha256: "b0809478d3f23824ff3ca8643eb380e275c8182cda28f1a3bc36c731ada396df", kitSha256: "cc38d00ead5345bd3bec640b453a69b9a8c52171ce90099eb2bdb3afd8f45ec0" },
+  "w412-touch-dpr1.5-s1.15": { v138Size: "618x284", kitSize: "618x284", changed: 3825, v138Sha256: "2b5cac56d213fbb652dd0f5ba5dc559ea21bf3903f9aad1fbe3532011eec9ae3", kitSha256: "a7566aa980453d4db7e360cd98e33884ec410c460f2cdc9ebccfe63f4232e02b" },
+  "w412-touch-dpr1.5-s1.3": { v138Size: "618x284", kitSize: "618x284", changed: 5901, v138Sha256: "5ec74845c661b1b59040fdf921c784aaab5719b4f41dde60849135cd67132aae", kitSha256: "804e63333887d1e2dd326c4ade921ca3411c9fda224982b53c1857e38a820a9c" },
+  "w412-touch-dpr1.5-s2": { v138Size: "618x284", kitSize: "618x284", changed: 5514, v138Sha256: "488512cb7a3b5e64d2fc7431ffcd427c8e65213956f45923ee23961f0b06aaa7", kitSha256: "27449306b2f05ad0ff4982d8230e42875b81650e30463db62f51a489f13b58d1" },
+}).map(([name, pin]) => ({
+  id: `a168-example-${name}`, ruling: "Analyst A168", cause: "A168: fractional-DPR raster of a live phone sheet", removalTrigger: "permanent",
+  state: "example", pixels: { [name]: pin },
+}));
+
+test("A168: a sheet pin accepts its capture together with the ruled scrim, and nothing else (#524 review a3.1)", async () => {
   const { judge, profileName, profiles } = parityLib;
   const { default: menu } = await import("../packages/ui/tests/parity/j3menu.mjs");
   const scrim = menu.allow.find(entry => entry.id === "a12-touch-sheet-scrim");
-  const pins = menu.allow.filter(entry => entry.id.startsWith("a168-example-"));
+  const pins = A168_SHEET_PINS;
   assert.equal(pins.length, 10);
   const matrix = profiles({ widths: [], touch: true, dprs: [1.25, 1.5], scales: [0.8, 1, 1.15, 1.3, 2] });
   for (const entry of pins) {
@@ -3836,8 +3951,9 @@ test("A132/A170/A236/A251: only the listed components launch with --disable-skia
     assert.deepEqual(parityLib.parityBrowserArgs(id), fullRaster.includes(id) ? [flag, "--disable-partial-raster"] : [flag], id);
   }
   const others = readdirSync(path.join(parityLib.repoRoot, "packages/ui/tests/parity"))
-    .filter(name => name.endsWith(".mjs")).map(name => name.slice(0, -4)).filter(id => !flagged.includes(id) && id !== "j3textviewer");
+    .filter(name => name.endsWith(".mjs")).map(name => name.slice(0, -4)).filter(id => !flagged.includes(id) && !["j3sheetviewer", "j3textviewer"].includes(id));
   assert.deepEqual(parityLib.parityBrowserArgs("j3textviewer"), ["--disable-partial-raster"], "A256");
+  assert.deepEqual(parityLib.parityBrowserArgs("j3sheetviewer"), ["--disable-partial-raster"], "A264");
   for (const id of ["j3prose", "j3splitbutton", "j3nodechip"]) assert.ok(others.includes(id), id);
   for (const id of others) assert.deepEqual(parityLib.parityBrowserArgs(id), [], id);
   const src = readFileSync(path.join(parityLib.repoRoot, "scripts/tooling/parity.mjs"), "utf8");
@@ -3871,6 +3987,66 @@ test("A152 records each Markdown fence, line and title rule before and after the
   assert.equal(after.rules[0].y, 0);
   assert.equal(before.fences[0].bars[0].height, 29);
   assert.equal(after.fences[0].bars[0].height, 28);
+});
+
+test("A245: v138Remeasure sizes v1.38's thumb from the final table width, and only where a state asks", async () => {
+  const { remeasureScrollAreas } = await import("../scripts/tooling/parity.mjs");
+  // v1.38's ScrollArea: it sizes the thumb when its own box changes, not when the table widens inside it.
+  const length = (client, total) => Number(((client - 32) * client / total).toPrecision(6));
+  const scrollArea = ({ client = 374, first = 1460, final = 1462, style = null, observes = true, restores = true } = {}) => {
+    let width = client;
+    let seen = client;
+    let css = style;
+    const thumb = { style: { width: `${length(client, first)}px` }, parentElement: { classList: { contains: name => name === "across" } } };
+    const restore = value => { css = value; if (restores) width = client; };
+    return {
+      thumb, css: () => css,
+      frame() { if (observes && width !== seen) { seen = width; thumb.style.width = `${length(width, final)}px`; } },
+      view: {
+        get clientWidth() { return width; }, scrollWidth: final, clientHeight: 240, scrollHeight: 240, scrollLeft: 0, scrollTop: 0,
+        getBoundingClientRect: () => ({ width }), getAttribute: () => css,
+        setAttribute: (name, value) => restore(value), removeAttribute: () => restore(null),
+        style: { setProperty: (name, value) => { width = parseFloat(value); } },
+        parentElement: { querySelectorAll: () => [thumb] },
+      },
+    };
+  };
+  const areas = [];
+  const run = (...list) => {
+    areas.splice(0, areas.length, ...list);
+    return remeasureScrollAreas({ querySelectorAll: () => list.map(area => area.view) }, ".viewport");
+  };
+  const before = globalThis.requestAnimationFrame;
+  globalThis.requestAnimationFrame = next => { queueMicrotask(() => { for (const area of areas) area.frame(); next(); }); };
+  try {
+    const late = scrollArea();
+    late.frame();
+    assert.equal(late.thumb.style.width, "87.6082px", "without it, the late table leaves the old length");
+    const styled = scrollArea({ style: "height: 9px", first: 1462 });
+    assert.deepEqual(await run(late, styled), [
+      { axis: "x", before: 87.6082, after: 87.4884, formula: 342 * 374 / 1462 },
+      { axis: "x", before: 87.4884, after: 87.4884, formula: 342 * 374 / 1462 },
+    ]);
+    assert.equal(late.thumb.style.width, "87.4884px");
+    assert.deepEqual([late.css(), styled.css()], [null, "height: 9px"], "the style comes back as it was");
+    await assert.rejects(run(scrollArea({ observes: false })), /left the x thumb at 87\.6082 px/);
+    await assert.rejects(run(scrollArea({ restores: false })), /changed the scroll area/);
+    await assert.rejects(run(), /v138Remeasure \.viewport matched nothing/);
+  } finally {
+    globalThis.requestAnimationFrame = before;
+  }
+
+  const spec = await parityLib.loadComponent("j3sheetviewer");
+  for (const v138Remeasure of ["", " ", 1, null]) {
+    const broken = { ...spec, states: { ...spec.states, loading: { ...spec.states.loading, v138Remeasure } } };
+    assert.throws(() => validateComponent(broken, "j3sheetviewer"), /state loading v138Remeasure must be a non-empty CSS selector/);
+  }
+  const asking = readdirSync(path.join(parityLib.repoRoot, "packages/ui/tests/parity")).filter(name => name.endsWith(".mjs") &&
+    readFileSync(path.join(parityLib.repoRoot, "packages/ui/tests/parity", name), "utf8").includes("v138Remeasure"));
+  assert.deepEqual(asking, ["j3sheetviewer.mjs"]);
+  const src = readFileSync(path.join(parityLib.repoRoot, "scripts/tooling/parity.mjs"), "utf8");
+  assert.match(src, /if \(state\.v138Remeasure\) \{\s*const scrollThumbs = await page\.\$eval\(v138Selector, remeasureScrollAreas,/);
+  assert.equal(src.match(/remeasureScrollAreas/g).length, 2, "defined once and used once, on v1.38's side only");
 });
 
 test("a visual viewport offset is cleared before a capture is measured, and one that stays is an error (#597)", () => {

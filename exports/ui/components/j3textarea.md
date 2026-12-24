@@ -11,19 +11,17 @@ Collect a multi-line note with a bounded reading area.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Field, J3Textarea } from "@j3w1/ui";
+import { J3Stack, J3Text, J3Textarea } from "@j3w1/ui";
 
-const notes = ref("Plain notes.");
-const summary = ref("");
-const sent = ref("");
+const summary = ref("Compact Vue 3.5 components on a true black canvas.");
 </script>
 
 <template>
-  <!-- Three lines show; longer text scrolls inside. Control or Command plus Enter submits. -->
-  <J3Textarea v-model="notes" label="Notes" :rows="3" :max-length="500" @submit="sent = $event" />
-  <J3Field label="Release summary" :error="summary ? '' : 'Summary required.'">
-    <J3Textarea v-model="summary" placeholder="What changed and why" />
-  </J3Field>
+  <!-- Three lines show; longer text scrolls inside. -->
+  <J3Stack>
+    <J3Textarea v-model="summary" label="Release summary" :max-length="400" :rows="3" />
+    <J3Text kind="small" :text="`${summary.length} / 400`" />
+  </J3Stack>
 </template>
 ```
 
@@ -81,10 +79,10 @@ Import from `@j3w1/ui`.
 | `rows` | `number` | No | `3` | Rows of content to show. |
 | `maxLength` | `number` | No | — | Maximum length of the entered text. |
 | `lang` | `string` | No | — | Language of the supplied content. |
-| `modelModifiers` | `{ trim?: boolean; lazy?: boolean }` | No | — | — |
-| `autocomplete` | `string` | No | — | — |
-| `name` | `string` | No | — | — |
-| `inputmode` | `"none" \| "text" \| "decimal" \| "numeric" \| "tel" \| "search" \| "email" \| "url"` | No | — | — |
+| `modelModifiers` | `{ trim?: boolean; lazy?: boolean }` | No | — | Use .trim to send the value without outer spaces, or .lazy to send it on change instead of on each edit. |
+| `autocomplete` | `string` | No | — | Autofill hint for the browser, such as username or off. |
+| `name` | `string` | No | — | Name the value submits under in a form. |
+| `inputmode` | `"none" \| "text" \| "decimal" \| "numeric" \| "tel" \| "search" \| "email" \| "url"` | No | — | Keyboard a phone shows when the default one does not fit. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Event | Payload | Description |

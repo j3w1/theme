@@ -244,6 +244,7 @@ defineExpose({
         class="j3-inline-edit-field"
         v-model="draft"
         v-bind="{
+          enterkeyhint: 'done',
           ...attrs.control.value,
           id: wiring.inField ? undefined : wiring.id,
           lang,

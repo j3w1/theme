@@ -11,19 +11,14 @@ Edit a single value in place while preserving its origin.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Field, J3InlineEdit } from "@j3w1/ui";
+import { J3InlineEdit } from "@j3w1/ui";
 
-const name = ref("Release");
-const branch = ref("main");
+const name = ref("theme-renovation");
 </script>
 
 <template>
-  <!-- Alone with origin chip, required validation and a character limit. -->
-  <J3InlineEdit v-model="name" label="Product name" origin="Agent guess" :max-length="24" required />
-  <!-- Inside a J3Field, the field's label and help wire directly to the control. -->
-  <J3Field label="Release branch" hint="Press Enter to save or Escape to revert.">
-    <J3InlineEdit v-model="branch" required />
-  </J3Field>
+  <!-- Enter saves a valid value; Escape restores the original. -->
+  <J3InlineEdit v-model="name" label="Product name" origin="Workspace" :max-length="40" lang="en" required />
 </template>
 ```
 
@@ -72,22 +67,22 @@ Import from `@j3w1/ui`.
 | `modelValue` | `string` | No | — | Parent value for modelValue. |
 | `label` | `string` | No | — | Visible or accessible name of the control. |
 | `placeholder` | `string` | No | — | Hint shown while the input is empty. |
-| `origin` | `string` | No | — | — |
+| `origin` | `string` | No | — | Where the value comes from. It shows as a chip beside the value, with the full text in a tooltip. |
 | `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
 | `readonly` | `boolean` | No | `false` | Allow reading and selection without edits. |
 | `required` | `boolean` | No | `false` | Identify the field as required. |
 | `maxLength` | `number` | No | — | Maximum length of the entered text. |
 | `lang` | `string` | No | — | Language of the supplied content. |
 | `error` | `string` | No | — | Display the supplied error message. |
-| `editing` | `boolean` | No | — | — |
-| `name` | `string` | No | — | — |
-| `autocomplete` | `string` | No | — | — |
+| `editing` | `boolean` | No | — | Control edit mode from the parent. Left unset, the component keeps its own state. |
+| `name` | `string` | No | — | Name of the text field while it is being edited. At rest there is no field, so a form sends nothing for it. |
+| `autocomplete` | `string` | No | — | Autofill hint for the browser, such as username or off. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Event | Payload | Description |
 | --- | --- | --- |
 | `update:modelValue` | `value: string` | Write the new value to modelValue. |
-| `update:editing` | `editing: boolean` | — |
+| `update:editing` | `editing: boolean` | Write the new value to editing. |
 | `save` | `value: string` | Fires when the user requests save. |
 | `cancel` | — | Fires when the user requests cancel. |
 

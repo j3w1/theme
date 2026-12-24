@@ -2,7 +2,6 @@
 import { ref } from "vue";
 import { J3PriceChart, type J3ChoiceValue, type J3PriceChartPoint } from "@j3w1/ui";
 
-/* The gallery page shows J3TimeRange as its own sample below, so the chart hides its period options. */
 const range = ref<J3ChoiceValue>("1M");
 const points: readonly J3PriceChartPoint[] = [
   { label: "Nov 15", value: 118200 },
@@ -24,7 +23,6 @@ const points: readonly J3PriceChartPoint[] = [
     title="Treasury net value"
     currency="USD"
     :points="points"
-    :ranges="[]"
     as-of="14:02"
     source="Desk mark"
   />

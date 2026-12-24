@@ -41,7 +41,8 @@
       },
       "state": {
         "type": "\"copied\" | \"error\"",
-        "required": false
+        "required": false,
+        "description": "Show the copied or error result without writing to the clipboard."
       },
       "selectable": {
         "type": "boolean | \"all\"",

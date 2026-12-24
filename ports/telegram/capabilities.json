@@ -17,7 +17,7 @@
     },
     "wallpaper": {
       "state": "supported",
-      "reason": "Two existing dark surface roles produce a static Android wallpaper and a 1\u00d72 Desktop RGB background."
+      "reason": "The canvas role fills both ends of a static Android wallpaper and a 1\u00d72 Desktop RGB background."
     },
     "typography": {
       "state": "inherited",
@@ -45,816 +45,6 @@
     }
   },
   "roles": {
-    "border.width.default": {
-      "state": "unsupported",
-      "surface": "geometry",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "border.width.emphasis": {
-      "state": "unsupported",
-      "surface": "geometry",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "breakpoint.lg": {
-      "state": "unsupported",
-      "surface": "geometry",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "breakpoint.md": {
-      "state": "unsupported",
-      "surface": "geometry",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "breakpoint.sm": {
-      "state": "unsupported",
-      "surface": "geometry",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "breakpoint.xs": {
-      "state": "unsupported",
-      "surface": "geometry",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "color.action.destructive.border": {
-      "state": "unsupported",
-      "surface": "controls",
-      "reason": "color.action.destructive.border has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.action.destructive.filled-bg": {
-      "state": "unsupported",
-      "surface": "controls",
-      "reason": "color.action.destructive.filled-bg has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.action.destructive.filled-text": {
-      "state": "unsupported",
-      "surface": "controls",
-      "reason": "color.action.destructive.filled-text has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.action.destructive.hover-bg": {
-      "state": "unsupported",
-      "surface": "controls",
-      "reason": "color.action.destructive.hover-bg has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.action.destructive.hover-text": {
-      "state": "unsupported",
-      "surface": "controls",
-      "reason": "color.action.destructive.hover-text has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.action.destructive.pressed-bg": {
-      "state": "unsupported",
-      "surface": "controls",
-      "reason": "color.action.destructive.pressed-bg has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.action.destructive.text": {
-      "state": "unsupported",
-      "surface": "controls",
-      "reason": "color.action.destructive.text has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.action.primary.bg": {
-      "state": "mapped",
-      "surface": "controls",
-      "reason": "Canonical color.action.primary.bg; native keys are listed in mapping.json and use no derived colours."
-    },
-    "color.action.primary.border": {
-      "state": "unsupported",
-      "surface": "controls",
-      "reason": "color.action.primary.border has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.action.primary.hover-bg": {
-      "state": "mapped",
-      "surface": "controls",
-      "reason": "Canonical color.action.primary.hover-bg; native keys are listed in mapping.json and use no derived colours."
-    },
-    "color.action.primary.pressed-bg": {
-      "state": "mapped",
-      "surface": "controls",
-      "reason": "Canonical color.action.primary.pressed-bg; native keys are listed in mapping.json and use no derived colours."
-    },
-    "color.action.primary.text": {
-      "state": "unsupported",
-      "surface": "controls",
-      "reason": "color.action.primary.text has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.action.secondary.bg": {
-      "state": "unsupported",
-      "surface": "controls",
-      "reason": "color.action.secondary.bg has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.action.secondary.border": {
-      "state": "unsupported",
-      "surface": "controls",
-      "reason": "color.action.secondary.border has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.action.secondary.hover-bg": {
-      "state": "unsupported",
-      "surface": "controls",
-      "reason": "color.action.secondary.hover-bg has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.action.secondary.pressed-bg": {
-      "state": "unsupported",
-      "surface": "controls",
-      "reason": "color.action.secondary.pressed-bg has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.action.secondary.text": {
-      "state": "unsupported",
-      "surface": "controls",
-      "reason": "color.action.secondary.text has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.action.tertiary.hover-bg": {
-      "state": "unsupported",
-      "surface": "controls",
-      "reason": "color.action.tertiary.hover-bg has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.action.tertiary.text": {
-      "state": "unsupported",
-      "surface": "controls",
-      "reason": "color.action.tertiary.text has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.border.active": {
-      "state": "mapped",
-      "surface": "controls",
-      "reason": "Canonical color.border.active; native keys are listed in mapping.json and use no derived colours."
-    },
-    "color.border.control": {
-      "state": "mapped",
-      "surface": "controls",
-      "reason": "Canonical color.border.control; native keys are listed in mapping.json and use no derived colours."
-    },
-    "color.border.default": {
-      "state": "mapped",
-      "surface": "controls",
-      "reason": "Canonical color.border.default; native keys are listed in mapping.json and use no derived colours."
-    },
-    "color.border.disabled": {
-      "state": "unsupported",
-      "surface": "controls",
-      "reason": "color.border.disabled has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.border.divider": {
-      "state": "mapped",
-      "surface": "controls",
-      "reason": "Canonical color.border.divider; native keys are listed in mapping.json and use no derived colours."
-    },
-    "color.border.overlay": {
-      "state": "unsupported",
-      "surface": "controls",
-      "reason": "color.border.overlay has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.border.quote-bar": {
-      "state": "mapped",
-      "surface": "controls",
-      "reason": "Canonical color.border.quote-bar (D-043); decorative Telegram quote and reply bars keeping the 12% derived quote fill dark."
-    },
-    "color.border.selected-indicator": {
-      "state": "unsupported",
-      "surface": "controls",
-      "reason": "color.border.selected-indicator has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.border.selected-indicator-inactive": {
-      "state": "unsupported",
-      "surface": "controls",
-      "reason": "color.border.selected-indicator-inactive has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.border.strong": {
-      "state": "unsupported",
-      "surface": "controls",
-      "reason": "color.border.strong has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.chart.axis": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port."
-    },
-    "color.chart.grid": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port."
-    },
-    "color.chart.label": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port."
-    },
-    "color.chart.series-1": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port."
-    },
-    "color.chart.series-2": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port."
-    },
-    "color.chart.series-3": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port."
-    },
-    "color.chart.series-4": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port."
-    },
-    "color.code.bg": {
-      "state": "unsupported",
-      "surface": "interface",
-      "reason": "color.code.bg has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.code.bracket-match": {
-      "state": "unsupported",
-      "surface": "interface",
-      "reason": "color.code.bracket-match has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.code.caret": {
-      "state": "unsupported",
-      "surface": "interface",
-      "reason": "color.code.caret has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.code.current-line": {
-      "state": "unsupported",
-      "surface": "interface",
-      "reason": "color.code.current-line has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.code.gutter-bg": {
-      "state": "unsupported",
-      "surface": "interface",
-      "reason": "color.code.gutter-bg has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.code.gutter-rule": {
-      "state": "unsupported",
-      "surface": "interface",
-      "reason": "color.code.gutter-rule has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.code.hued.attribute": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port."
-    },
-    "color.code.hued.constant": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port."
-    },
-    "color.code.hued.escape": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port."
-    },
-    "color.code.hued.function": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port."
-    },
-    "color.code.hued.number": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port."
-    },
-    "color.code.hued.operator": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port."
-    },
-    "color.code.hued.property": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port."
-    },
-    "color.code.hued.string": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port."
-    },
-    "color.code.hued.type": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port."
-    },
-    "color.code.indent-guide": {
-      "state": "unsupported",
-      "surface": "interface",
-      "reason": "color.code.indent-guide has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.code.line-number": {
-      "state": "unsupported",
-      "surface": "interface",
-      "reason": "color.code.line-number has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.code.line-number-active": {
-      "state": "unsupported",
-      "surface": "interface",
-      "reason": "color.code.line-number-active has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.code.search-current-bg": {
-      "state": "unsupported",
-      "surface": "interface",
-      "reason": "color.code.search-current-bg has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.code.search-current-text": {
-      "state": "unsupported",
-      "surface": "interface",
-      "reason": "color.code.search-current-text has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.code.search-match-bg": {
-      "state": "unsupported",
-      "surface": "interface",
-      "reason": "color.code.search-match-bg has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.code.selection-bg": {
-      "state": "unsupported",
-      "surface": "interface",
-      "reason": "color.code.selection-bg has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.code.syntax.attribute": {
-      "state": "unsupported",
-      "surface": "interface",
-      "reason": "color.code.syntax.attribute has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.code.syntax.comment": {
-      "state": "mapped",
-      "surface": "messages",
-      "reason": "Canonical color.code.syntax.comment for code-block comments; native keys are listed in mapping.json and use no derived colours."
-    },
-    "color.code.syntax.constant": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Canonical color.code.syntax.constant; native keys are listed in mapping.json and use no derived colours."
-    },
-    "color.code.syntax.deprecated": {
-      "state": "unsupported",
-      "surface": "interface",
-      "reason": "color.code.syntax.deprecated has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.code.syntax.escape": {
-      "state": "unsupported",
-      "surface": "interface",
-      "reason": "color.code.syntax.escape has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.code.syntax.function": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Canonical color.code.syntax.function; native keys are listed in mapping.json and use no derived colours."
-    },
-    "color.code.syntax.heading": {
-      "state": "unsupported",
-      "surface": "interface",
-      "reason": "color.code.syntax.heading has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.code.syntax.invalid": {
-      "state": "unsupported",
-      "surface": "interface",
-      "reason": "color.code.syntax.invalid has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.code.syntax.keyword": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Canonical color.code.syntax.keyword; native keys are listed in mapping.json and use no derived colours."
-    },
-    "color.code.syntax.number": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Canonical color.code.syntax.number; native keys are listed in mapping.json and use no derived colours."
-    },
-    "color.code.syntax.operator": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Canonical color.code.syntax.operator; native keys are listed in mapping.json and use no derived colours."
-    },
-    "color.code.syntax.property": {
-      "state": "unsupported",
-      "surface": "interface",
-      "reason": "color.code.syntax.property has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.code.syntax.punctuation": {
-      "state": "unsupported",
-      "surface": "interface",
-      "reason": "color.code.syntax.punctuation has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.code.syntax.string": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Canonical color.code.syntax.string; native keys are listed in mapping.json and use no derived colours."
-    },
-    "color.code.syntax.tag": {
-      "state": "unsupported",
-      "surface": "interface",
-      "reason": "color.code.syntax.tag has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.code.syntax.type": {
-      "state": "unsupported",
-      "surface": "interface",
-      "reason": "color.code.syntax.type has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.code.syntax.variable": {
-      "state": "unsupported",
-      "surface": "interface",
-      "reason": "color.code.syntax.variable has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.code.whitespace": {
-      "state": "unsupported",
-      "surface": "interface",
-      "reason": "color.code.whitespace has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.diagnostic.error.bg": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port."
-    },
-    "color.diagnostic.error.stripe": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port."
-    },
-    "color.diagnostic.error.text": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port."
-    },
-    "color.diagnostic.error.underline": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port."
-    },
-    "color.diagnostic.hint.underline": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port."
-    },
-    "color.diagnostic.info.text": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port."
-    },
-    "color.diagnostic.info.underline": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port."
-    },
-    "color.diagnostic.unused.text": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port."
-    },
-    "color.diagnostic.warning.stripe": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port."
-    },
-    "color.diagnostic.warning.text": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port."
-    },
-    "color.diagnostic.warning.underline": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port."
-    },
-    "color.diff.added.bg": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port."
-    },
-    "color.diff.added.emphasis": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port."
-    },
-    "color.diff.added.gutter": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port."
-    },
-    "color.diff.added.shared-word": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Host-specific shared diff foreground/background compromise; this port has no such shared role."
-    },
-    "color.diff.conflict-border": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port."
-    },
-    "color.diff.header-bg": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port."
-    },
-    "color.diff.modified.bg": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port."
-    },
-    "color.diff.modified.gutter": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port."
-    },
-    "color.diff.removed.bg": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port."
-    },
-    "color.diff.removed.emphasis": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port."
-    },
-    "color.diff.removed.gutter": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port."
-    },
-    "color.diff.removed.shared-word": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Host-specific shared diff foreground/background compromise; this port has no such shared role."
-    },
-    "color.icon.decorative": {
-      "state": "unsupported",
-      "surface": "controls",
-      "reason": "color.icon.decorative has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.icon.default": {
-      "state": "unsupported",
-      "surface": "controls",
-      "reason": "color.icon.default has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.interaction.disabled.bg": {
-      "state": "mapped",
-      "surface": "controls",
-      "reason": "Canonical color.interaction.disabled.bg; native keys are listed in mapping.json and use no derived colours."
-    },
-    "color.interaction.drop-target": {
-      "state": "unsupported",
-      "surface": "controls",
-      "reason": "color.interaction.drop-target has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.interaction.focus.ring": {
-      "state": "mapped",
-      "surface": "controls",
-      "reason": "Canonical color.interaction.focus.ring; native keys are listed in mapping.json and use no derived colours."
-    },
-    "color.interaction.focus.ring-container": {
-      "state": "unsupported",
-      "surface": "controls",
-      "reason": "color.interaction.focus.ring-container has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.interaction.hover.bg": {
-      "state": "mapped",
-      "surface": "controls",
-      "reason": "Canonical color.interaction.hover.bg; native keys are listed in mapping.json and use no derived colours."
-    },
-    "color.interaction.hover.bg-strong": {
-      "state": "mapped",
-      "surface": "controls",
-      "reason": "Canonical color.interaction.hover.bg-strong; native keys are listed in mapping.json and use no derived colours."
-    },
-    "color.interaction.marquee": {
-      "state": "mapped",
-      "surface": "controls",
-      "reason": "Canonical color.interaction.marquee; native keys are listed in mapping.json and use no derived colours."
-    },
-    "color.interaction.pressed.bg": {
-      "state": "mapped",
-      "surface": "controls",
-      "reason": "Canonical color.interaction.pressed.bg; native keys are listed in mapping.json and use no derived colours."
-    },
-    "color.interaction.scrollbar.thumb": {
-      "state": "mapped",
-      "surface": "controls",
-      "reason": "Canonical color.interaction.scrollbar.thumb; native keys are listed in mapping.json and use no derived colours."
-    },
-    "color.interaction.scrollbar.thumb-hover": {
-      "state": "unsupported",
-      "surface": "controls",
-      "reason": "color.interaction.scrollbar.thumb-hover has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.interaction.scrollbar.track": {
-      "state": "unsupported",
-      "surface": "controls",
-      "reason": "color.interaction.scrollbar.track has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.interaction.selection.bg": {
-      "state": "mapped",
-      "surface": "controls",
-      "reason": "Canonical color.interaction.selection.bg; native keys are listed in mapping.json and use no derived colours."
-    },
-    "color.interaction.selection.inactive-bg": {
-      "state": "mapped",
-      "surface": "controls",
-      "reason": "Canonical color.interaction.selection.inactive-bg as the quiet dark-red fill for muted badges and counters, so their near-white glyphs stay on a fill. Native keys are listed in mapping.json and use no derived colours."
-    },
-    "color.interaction.selection.inactive-text": {
-      "state": "unsupported",
-      "surface": "controls",
-      "reason": "color.interaction.selection.inactive-text has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.interaction.selection.text": {
-      "state": "mapped",
-      "surface": "controls",
-      "reason": "Canonical color.interaction.selection.text; native keys are listed in mapping.json and use no derived colours."
-    },
-    "color.interaction.text-selection.bg": {
-      "state": "unsupported",
-      "surface": "controls",
-      "reason": "Android cannot recolour text inside a selection, so Android text selection takes the translucent text-selection.tint (D-036); Desktop selection takes selection.bg with near-white selected text."
-    },
-    "color.interaction.text-selection.text": {
-      "state": "unsupported",
-      "surface": "controls",
-      "reason": "Android keeps the text colour inside a selection; Desktop's selected-text keys take interaction.selection.text. No native key takes this role."
-    },
-    "color.interaction.text-selection.tint": {
-      "state": "mapped",
-      "surface": "controls",
-      "reason": "Android text selection: chat_textSelectBackground, which the incoming and outgoing selection highlights inherit. Android keeps the text colour inside a selection and some paths paint the fill over their content, so the translucent tint (D-036)."
-    },
-    "color.primitive.alpha.black-55": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.alpha.black-65": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.alpha.red-12": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.alpha.red-50": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.alpha.red-6": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.alpha.transparent": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.amber.500": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.amber.600": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.amber.tint": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.ansi-readable.1": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.ansi-readable.10": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.ansi-readable.12": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.ansi-readable.13": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.ansi-readable.14": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.ansi-readable.15": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.ansi-readable.4": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.ansi-readable.8": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.ansi-readable.9": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.ansi.0": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.ansi.1": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.ansi.10": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.ansi.11": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.ansi.12": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.ansi.13": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.ansi.14": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.ansi.15": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.ansi.2": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.ansi.3": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.ansi.4": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.ansi.5": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.ansi.6": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.ansi.7": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.ansi.8": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.ansi.9": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.blue.500": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.blue.600": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.blue.tint": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
     "color.primitive.brand.1688-brand": {
       "state": "out-of-scope",
       "surface": "primitives",
@@ -921,211 +111,6 @@
       "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
     },
     "color.primitive.brand.yape": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.coral.700": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.green.500": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.green.600": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.green.tint": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.ink.0": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.ink.14": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.ink.15": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.ink.20": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.ink.25": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.ink.28": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.ink.30": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.ink.40": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.ink.52": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.ink.60": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.modern.amber": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.modern.blue": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.modern.bright": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.modern.bright-amber": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.modern.bright-blue": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.modern.bright-cyan": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.modern.bright-green": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.modern.bright-red": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.modern.bright-violet": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.modern.control": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.modern.cyan": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.modern.diff-shared-green": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.modern.diff-shared-red": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.modern.disabled": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.modern.divider": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.modern.green": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.modern.hover": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.modern.muted": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.modern.overlay": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.modern.panel": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.modern.raised": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.modern.red": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.modern.subtle": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.modern.text": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.modern.violet": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.paper.100": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.paper.90": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
@@ -1470,346 +455,6 @@
       "surface": "primitives",
       "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
     },
-    "color.primitive.red.100": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.red.150": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.red.200": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.red.250": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.red.300": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.red.350": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.red.40": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.red.400": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.red.450": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.red.50": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.red.500": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.red.550": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.red.650": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.red.750": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.red.760": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.red.770": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.red.800": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.red.810": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.red.850": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.red.860": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.rose.200": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.rose.300": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.rose.320": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.rose.350": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.rose.450": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.rose.550": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.rose.600": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.rose.650": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.rose.700": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.rose.800": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.status.danger.border": {
-      "state": "unsupported",
-      "surface": "controls",
-      "reason": "color.status.danger.border has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.status.danger.fill": {
-      "state": "mapped",
-      "surface": "controls",
-      "reason": "Canonical color.status.danger.fill; native keys are listed in mapping.json and use no derived colours."
-    },
-    "color.status.danger.on-fill": {
-      "state": "unsupported",
-      "surface": "controls",
-      "reason": "color.status.danger.on-fill has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.status.danger.text": {
-      "state": "mapped",
-      "surface": "controls",
-      "reason": "Canonical color.status.danger.text; native keys are listed in mapping.json and use no derived colours."
-    },
-    "color.status.danger.tint": {
-      "state": "mapped",
-      "surface": "controls",
-      "reason": "Canonical color.status.danger.tint; native keys are listed in mapping.json and use no derived colours."
-    },
-    "color.status.info.border": {
-      "state": "unsupported",
-      "surface": "controls",
-      "reason": "color.status.info.border has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.status.info.fill": {
-      "state": "unsupported",
-      "surface": "controls",
-      "reason": "color.status.info.fill has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.status.info.on-fill": {
-      "state": "unsupported",
-      "surface": "controls",
-      "reason": "color.status.info.on-fill has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.status.info.text": {
-      "state": "unsupported",
-      "surface": "controls",
-      "reason": "color.status.info.text has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.status.info.tint": {
-      "state": "unsupported",
-      "surface": "controls",
-      "reason": "color.status.info.tint has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.status.neutral.border": {
-      "state": "unsupported",
-      "surface": "controls",
-      "reason": "color.status.neutral.border has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.status.neutral.fill": {
-      "state": "unsupported",
-      "surface": "controls",
-      "reason": "color.status.neutral.fill has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.status.neutral.on-fill": {
-      "state": "unsupported",
-      "surface": "controls",
-      "reason": "color.status.neutral.on-fill has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.status.neutral.text": {
-      "state": "unsupported",
-      "surface": "controls",
-      "reason": "color.status.neutral.text has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.status.neutral.tint": {
-      "state": "unsupported",
-      "surface": "controls",
-      "reason": "color.status.neutral.tint has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.status.success.border": {
-      "state": "unsupported",
-      "surface": "controls",
-      "reason": "color.status.success.border has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.status.success.fill": {
-      "state": "mapped",
-      "surface": "controls",
-      "reason": "Canonical color.status.success.fill; native keys are listed in mapping.json and use no derived colours."
-    },
-    "color.status.success.on-fill": {
-      "state": "unsupported",
-      "surface": "controls",
-      "reason": "color.status.success.on-fill has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.status.success.text": {
-      "state": "mapped",
-      "surface": "controls",
-      "reason": "Canonical color.status.success.text; native keys are listed in mapping.json and use no derived colours."
-    },
-    "color.status.success.tint": {
-      "state": "mapped",
-      "surface": "controls",
-      "reason": "Canonical color.status.success.tint; native keys are listed in mapping.json and use no derived colours."
-    },
-    "color.status.warning.border": {
-      "state": "unsupported",
-      "surface": "controls",
-      "reason": "color.status.warning.border has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.status.warning.fill": {
-      "state": "unsupported",
-      "surface": "controls",
-      "reason": "color.status.warning.fill has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.status.warning.on-fill": {
-      "state": "unsupported",
-      "surface": "controls",
-      "reason": "color.status.warning.on-fill has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.status.warning.text": {
-      "state": "unsupported",
-      "surface": "controls",
-      "reason": "color.status.warning.text has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.status.warning.tint": {
-      "state": "unsupported",
-      "surface": "controls",
-      "reason": "color.status.warning.tint has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.surface.accent": {
-      "state": "mapped",
-      "surface": "messages",
-      "reason": "Canonical color.surface.accent for outgoing message bubbles (D-035); native keys are listed in mapping.json and use no derived colours."
-    },
-    "color.surface.backdrop": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Canonical color.surface.backdrop; native keys are listed in mapping.json and use no derived colours."
-    },
-    "color.surface.canvas": {
-      "state": "mapped",
-      "surface": "wallpaper",
-      "reason": "Canonical color.surface.canvas; native keys are listed in mapping.json and use no derived colours."
-    },
-    "color.surface.chrome": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Canonical color.surface.chrome; native keys are listed in mapping.json and use no derived colours."
-    },
-    "color.surface.chrome-alt": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Canonical color.surface.chrome-alt; native keys are listed in mapping.json and use no derived colours."
-    },
-    "color.surface.code": {
-      "state": "unsupported",
-      "surface": "interface",
-      "reason": "color.surface.code has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.surface.default": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Canonical color.surface.default; native keys are listed in mapping.json and use no derived colours."
-    },
-    "color.surface.desktop": {
-      "state": "unsupported",
-      "surface": "interface",
-      "reason": "color.surface.desktop has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.surface.input": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Canonical color.surface.input; native keys are listed in mapping.json and use no derived colours."
-    },
-    "color.surface.overlay": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Canonical color.surface.overlay; native keys are listed in mapping.json and use no derived colours."
-    },
-    "color.surface.raised": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Canonical color.surface.raised; native keys are listed in mapping.json and use no derived colours."
-    },
-    "color.surface.sunken": {
-      "state": "unsupported",
-      "surface": "interface",
-      "reason": "color.surface.sunken has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.surface.terminal": {
-      "state": "unsupported",
-      "surface": "interface",
-      "reason": "color.surface.terminal has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
     "color.terminal.ansi.0": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
@@ -1925,835 +570,740 @@
       "surface": "developer-surfaces",
       "reason": "No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port."
     },
-    "color.text.accent": {
-      "state": "unsupported",
-      "surface": "interface",
-      "reason": "color.text.accent has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.text.accent-strong": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Canonical color.text.accent-strong; native keys are listed in mapping.json and use no derived colours."
-    },
-    "color.text.bright": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Canonical color.text.bright; native keys are listed in mapping.json and use no derived colours."
-    },
-    "color.text.default": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Canonical color.text.default; native keys are listed in mapping.json and use no derived colours."
-    },
-    "color.text.disabled": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Canonical color.text.disabled; native keys are listed in mapping.json and use no derived colours."
-    },
-    "color.text.heading": {
-      "state": "unsupported",
-      "surface": "interface",
-      "reason": "The pinned Telegram theme formats expose shared names and chrome titles, but no independent content-heading foreground; UI titles remain canonical bright rose under D-033."
-    },
-    "color.text.highlight": {
-      "state": "mapped",
-      "surface": "controls",
-      "reason": "The two Desktop thumbnail controls use an explicit near-white highlight over the media scrim: canonical bright-rose on-action text falls to 3.66:1 over white media. All ordinary action foregrounds remain bright rose under D-033."
-    },
-    "color.text.inverse": {
-      "state": "unsupported",
-      "surface": "interface",
-      "reason": "color.text.inverse has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.text.link": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Canonical color.text.link; native keys are listed in mapping.json and use no derived colours."
-    },
-    "color.text.link-hover": {
-      "state": "unsupported",
-      "surface": "interface",
-      "reason": "color.text.link-hover has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.text.link-underline": {
-      "state": "unsupported",
-      "surface": "interface",
-      "reason": "color.text.link-underline has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.text.muted": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Canonical color.text.muted; native keys are listed in mapping.json and use no derived colours."
-    },
-    "color.text.on-action": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Canonical color.text.on-action; native keys are listed in mapping.json and use no derived colours."
-    },
-    "color.text.on-danger": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Canonical color.text.on-danger; native keys are listed in mapping.json and use no derived colours."
-    },
-    "color.text.on-light": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Canonical color.text.on-light for the dark count on light Telegram Desktop badge pills; Desktop reuses the draft and poll text colours as badge fills, so badge text must be dark to read on both. Native keys are listed in mapping.json and use no derived colours."
-    },
-    "color.text.on-selection": {
-      "state": "unsupported",
-      "surface": "interface",
-      "reason": "color.text.on-selection has no separate native hook in this projection; related controls share the declared canonical role instead."
-    },
-    "color.text.peer-name": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Canonical color.text.peer-name (D-044); Telegram Desktop sender names (historyPeer1NameFg..historyPeer8NameFg) keeping the 12% derived received-quote fill dark (decision-backed below-4.5:1 text limit)."
-    },
-    "color.text.placeholder": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Canonical color.text.placeholder; native keys are listed in mapping.json and use no derived colours."
-    },
-    "color.text.prose": {
-      "state": "inherited",
-      "surface": "typography",
-      "reason": "Messages, reading and Instant View use rose color.text.default; no near-white prose override or bold-to-white mapping."
-    },
-    "color.text.subtle": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Canonical color.text.subtle; native keys are listed in mapping.json and use no derived colours."
-    },
     "color.v5.1688-brand": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.accent": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Canonical color.v5.accent; native keys are listed in mapping.json and use no derived colours."
     },
     "color.v5.active": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "state": "mapped",
+      "surface": "controls",
+      "reason": "Canonical color.v5.active; native keys are listed in mapping.json and use no derived colours."
     },
     "color.v5.alipay": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.backdrop": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Canonical color.v5.backdrop; native keys are listed in mapping.json and use no derived colours."
     },
     "color.v5.bright": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Canonical color.v5.bright; native keys are listed in mapping.json and use no derived colours."
     },
     "color.v5.callout-warning": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.canvas": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "state": "mapped",
+      "surface": "wallpaper",
+      "reason": "Canonical color.v5.canvas; native keys are listed in mapping.json and use no derived colours."
     },
     "color.v5.cap": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.chip-remove": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.code-line": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.code-surface": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.control": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "state": "mapped",
+      "surface": "controls",
+      "reason": "Canonical color.v5.control; native keys are listed in mapping.json and use no derived colours."
     },
     "color.v5.danger": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "state": "mapped",
+      "surface": "controls",
+      "reason": "Canonical color.v5.danger; native keys are listed in mapping.json and use no derived colours."
     },
     "color.v5.diff-add": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.diff-change": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.diff-remove": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.disabled-border": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.divider": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.divider-accent": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.divider-start": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.edge": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.ember": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.facebook": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.focus": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "state": "mapped",
+      "surface": "controls",
+      "reason": "Canonical color.v5.focus; native keys are listed in mapping.json and use no derived colours."
     },
     "color.v5.frame-hover": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.ghost-hover": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.gold": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.gold-line": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.gold-solid": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.gold-tint": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.green": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Canonical color.v5.green; native keys are listed in mapping.json and use no derived colours."
     },
     "color.v5.green-line": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.green-solid": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.green-tint": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "state": "mapped",
+      "surface": "controls",
+      "reason": "Canonical color.v5.green-tint; native keys are listed in mapping.json and use no derived colours."
     },
     "color.v5.hairline": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.header-separator": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.heading": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Canonical color.v5.heading; native keys are listed in mapping.json and use no derived colours."
     },
     "color.v5.icon": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.hint": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Canonical color.v5.hint; native keys are listed in mapping.json and use no derived colours."
     },
     "color.v5.hover": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "state": "mapped",
+      "surface": "controls",
+      "reason": "Canonical color.v5.hover; native keys are listed in mapping.json and use no derived colours."
     },
     "color.v5.inline-frame": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.inline-tint": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.instagram": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.jd": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.key-legend-pressed": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
-    },
-    "color.v5.key-lit-edge": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.keyword": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.line": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "state": "mapped",
+      "surface": "controls",
+      "reason": "Canonical color.v5.line; native keys are listed in mapping.json and use no derived colours."
     },
     "color.v5.link": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Canonical color.v5.link; native keys are listed in mapping.json and use no derived colours."
     },
     "color.v5.message-own": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.money-in": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.money-label": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.money-neutral": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.money-note": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.money-out": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.money-out-fill": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.muted": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Canonical color.v5.muted; native keys are listed in mapping.json and use no derived colours."
     },
     "color.v5.panel": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.pinduoduo": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.primary": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "state": "mapped",
+      "surface": "controls",
+      "reason": "Canonical color.v5.primary; native keys are listed in mapping.json and use no derived colours."
     },
     "color.v5.primary-hover": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "state": "mapped",
+      "surface": "controls",
+      "reason": "Canonical color.v5.primary-hover; native keys are listed in mapping.json. Overlay keys take it at 12% and text selection at 50%, as src/coverage.json lists."
     },
     "color.v5.raised": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Canonical color.v5.raised; native keys are listed in mapping.json and use no derived colours."
     },
     "color.v5.red-line": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.red-solid": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "state": "mapped",
+      "surface": "controls",
+      "reason": "Canonical color.v5.red-solid; native keys are listed in mapping.json and use no derived colours."
     },
     "color.v5.red-tint": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "state": "mapped",
+      "surface": "controls",
+      "reason": "Canonical color.v5.red-tint; native keys are listed in mapping.json and use no derived colours."
     },
     "color.v5.rose": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Canonical color.v5.rose; native keys are listed in mapping.json and use no derived colours."
     },
     "color.v5.search-hit": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "state": "mapped",
+      "surface": "controls",
+      "reason": "Canonical color.v5.search-hit; native keys are listed in mapping.json and use no derived colours."
     },
     "color.v5.select": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "state": "mapped",
+      "surface": "controls",
+      "reason": "Canonical color.v5.select; native keys are listed in mapping.json and use no derived colours."
     },
     "color.v5.selected": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.selection": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "state": "mapped",
+      "surface": "messages",
+      "reason": "Canonical color.v5.selection; native keys are listed in mapping.json and use no derived colours."
     },
     "color.v5.selection-inactive": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "state": "mapped",
+      "surface": "controls",
+      "reason": "Canonical color.v5.selection-inactive; native keys are listed in mapping.json and use no derived colours."
     },
     "color.v5.skeleton": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.title-line": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.time-rule": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.strip": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Canonical color.v5.strip; native keys are listed in mapping.json and use no derived colours."
     },
     "color.v5.on-hover": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "color.v5.on-hover: accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "color.v5.on-hover: accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.on-press": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "color.v5.on-press: accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "color.v5.on-press: accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.print-surface": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "color.v5.print-surface: accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "color.v5.print-surface: accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.aliwangwang": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "color.v5.aliwangwang: accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "color.v5.aliwangwang: accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.diff-remove-text": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "color.v5.diff-remove-text: accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "color.v5.diff-remove-text: accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.diff-word-add": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "color.v5.diff-word-add: accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "color.v5.diff-word-add: accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.diff-word-remove": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "color.v5.diff-word-remove: accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "color.v5.diff-word-remove: accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.terminal-text": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "color.v5.terminal-text: accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "color.v5.terminal-text: accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.typing-pill": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "color.v5.typing-pill: accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "color.v5.typing-pill: accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.latest-count": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "color.v5.latest-count: accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "color.v5.latest-count: accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.media-scrim": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "color.v5.media-scrim: accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "color.v5.media-scrim: accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.data-rule": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "color.v5.data-rule: accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "color.v5.data-rule: accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.toggle-rest": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "color.v5.toggle-rest: accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "color.v5.toggle-rest: accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.tool-frame": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "color.v5.tool-frame: accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "color.v5.tool-frame: accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.device-bezel": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "color.v5.device-bezel: accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "color.v5.device-bezel: accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.remote-scrim": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "color.v5.remote-scrim: accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "color.v5.remote-scrim: accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.explorer-selected": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "color.v5.explorer-selected: accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "color.v5.explorer-selected: accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.explorer-selected-border": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "color.v5.explorer-selected-border: accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "color.v5.explorer-selected-border: accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.optical-white": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "color.v5.optical-white: accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "color.v5.optical-white: accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.danger-fill": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "color.v5.danger-fill: accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "color.v5.danger-fill: accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.danger-fill-border": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "color.v5.danger-fill-border: accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "color.v5.danger-fill-border: accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.danger-fill-hover": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "color.v5.danger-fill-hover: accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "color.v5.danger-fill-hover: accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.diff-word-add-shared": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "color.v5.diff-word-add-shared: accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.diff-word-remove-shared": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "color.v5.diff-word-remove-shared: accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.message-own-app": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "color.v5.message-own-app: accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "state": "mapped",
+      "surface": "messages",
+      "reason": "Canonical color.v5.message-own-app; native keys are listed in mapping.json and use no derived colours."
+    },
+    "color.v5.quote-bar-app": {
+      "state": "mapped",
+      "surface": "messages",
+      "reason": "Canonical color.v5.quote-bar-app; native keys are listed in mapping.json and use no derived colours."
+    },
+    "color.v5.peer-name-app": {
+      "state": "mapped",
+      "surface": "messages",
+      "reason": "Canonical color.v5.peer-name-app; native keys are listed in mapping.json and use no derived colours."
     },
     "color.v5.document-page": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "color.v5.document-page: accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "color.v5.document-page: accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.busy-ring": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "color.v5.busy-ring: accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "color.v5.busy-ring: accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.sky": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.sky-line": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.sky-solid": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.sky-tint": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.status-danger": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.status-info": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.status-ok": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "state": "mapped",
+      "surface": "controls",
+      "reason": "Canonical color.v5.status-ok; native keys are listed in mapping.json and use no derived colours."
     },
     "color.v5.status-quiet": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.status-violet": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.status-warn": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.string": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.structure": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.subtle": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Canonical color.v5.subtle; native keys are listed in mapping.json and use no derived colours."
     },
     "color.v5.surface": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.syntax-bracket": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.syntax-comment": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "code_comment, the only comment key, takes color.v5.muted: this role is only 4.04:1 on Telegram's outgoing code block (A319)."
     },
     "color.v5.syntax-function": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Canonical color.v5.syntax-function; native keys are listed in mapping.json and use no derived colours."
     },
     "color.v5.syntax-keyword": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Canonical color.v5.syntax-keyword; native keys are listed in mapping.json and use no derived colours."
     },
     "color.v5.syntax-number": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Canonical color.v5.syntax-number; native keys are listed in mapping.json and use no derived colours."
     },
     "color.v5.syntax-operator": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Canonical color.v5.syntax-operator; native keys are listed in mapping.json and use no derived colours."
     },
     "color.v5.syntax-plain": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.syntax-property": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.syntax-punctuation": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.syntax-string": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Canonical color.v5.syntax-string; native keys are listed in mapping.json and use no derived colours."
     },
     "color.v5.syntax-tag": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.syntax-type": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.taobao": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.telegram": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.text": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Canonical color.v5.text; native keys are listed in mapping.json and use no derived colours."
     },
     "color.v5.thumb-expanded": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "state": "mapped",
+      "surface": "controls",
+      "reason": "Canonical color.v5.thumb-expanded; native keys are listed in mapping.json and use no derived colours."
     },
     "color.v5.thumb-indicator": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "state": "mapped",
+      "surface": "controls",
+      "reason": "Canonical color.v5.thumb-indicator; native keys are listed in mapping.json and use no derived colours."
     },
     "color.v5.tiktok": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.tmall": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.track": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "state": "mapped",
+      "surface": "controls",
+      "reason": "Canonical color.v5.track; native keys are listed in mapping.json and use no derived colours."
     },
     "color.v5.violet": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.violet-line": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.violet-solid": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.violet-tint": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.wechat": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.whatsapp": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.xiaohongshu": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.yape": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.zebra": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "density.compact.control-height": {
       "state": "unsupported",
@@ -2780,166 +1330,6 @@
       "surface": "geometry",
       "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
     },
-    "focus.offset": {
-      "state": "unsupported",
-      "surface": "geometry",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "focus.offset-container": {
-      "state": "unsupported",
-      "surface": "geometry",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "focus.offset-invalid": {
-      "state": "unsupported",
-      "surface": "geometry",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "focus.ring": {
-      "state": "unsupported",
-      "surface": "geometry",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "focus.ring-container": {
-      "state": "unsupported",
-      "surface": "geometry",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "focus.ring-contrast": {
-      "state": "unsupported",
-      "surface": "geometry",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "font.family.mono": {
-      "state": "inherited",
-      "surface": "typography",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "font.letter-spacing.terminal": {
-      "state": "inherited",
-      "surface": "typography",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "font.line-height.caption": {
-      "state": "inherited",
-      "surface": "typography",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "font.line-height.code": {
-      "state": "inherited",
-      "surface": "typography",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "font.line-height.display": {
-      "state": "inherited",
-      "surface": "typography",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "font.line-height.h1": {
-      "state": "inherited",
-      "surface": "typography",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "font.line-height.h2": {
-      "state": "inherited",
-      "surface": "typography",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "font.line-height.h3": {
-      "state": "inherited",
-      "surface": "typography",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "font.line-height.reading": {
-      "state": "inherited",
-      "surface": "typography",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "font.line-height.terminal": {
-      "state": "inherited",
-      "surface": "typography",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "font.line-height.title": {
-      "state": "inherited",
-      "surface": "typography",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "font.line-height.ui-lg": {
-      "state": "inherited",
-      "surface": "typography",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "font.line-height.ui-md": {
-      "state": "inherited",
-      "surface": "typography",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "font.line-height.ui-sm": {
-      "state": "inherited",
-      "surface": "typography",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "font.size.caption": {
-      "state": "inherited",
-      "surface": "typography",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "font.size.code": {
-      "state": "inherited",
-      "surface": "typography",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "font.size.display": {
-      "state": "inherited",
-      "surface": "typography",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "font.size.h1": {
-      "state": "inherited",
-      "surface": "typography",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "font.size.h2": {
-      "state": "inherited",
-      "surface": "typography",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "font.size.h3": {
-      "state": "inherited",
-      "surface": "typography",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "font.size.reading": {
-      "state": "inherited",
-      "surface": "typography",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "font.size.terminal": {
-      "state": "inherited",
-      "surface": "typography",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "font.size.title": {
-      "state": "inherited",
-      "surface": "typography",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "font.size.ui-lg": {
-      "state": "inherited",
-      "surface": "typography",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "font.size.ui-md": {
-      "state": "inherited",
-      "surface": "typography",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "font.size.ui-sm": {
-      "state": "inherited",
-      "surface": "typography",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
     "font.weight.bold": {
       "state": "inherited",
       "surface": "typography",
@@ -2950,117 +1340,7 @@
       "surface": "typography",
       "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
     },
-    "icon.size.lg": {
-      "state": "unsupported",
-      "surface": "geometry",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "icon.size.md": {
-      "state": "unsupported",
-      "surface": "geometry",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "icon.size.sm": {
-      "state": "unsupported",
-      "surface": "geometry",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "icon.stroke": {
-      "state": "unsupported",
-      "surface": "geometry",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "icon.stroke-action": {
-      "state": "unsupported",
-      "surface": "geometry",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "layout.app-max": {
-      "state": "unsupported",
-      "surface": "geometry",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "layout.content-max": {
-      "state": "unsupported",
-      "surface": "geometry",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "layout.measure": {
-      "state": "unsupported",
-      "surface": "geometry",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "motion.duration.base": {
-      "state": "inherited",
-      "surface": "motion",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "motion.duration.fast": {
-      "state": "inherited",
-      "surface": "motion",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "motion.duration.slow": {
-      "state": "inherited",
-      "surface": "motion",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
     "radius.none": {
-      "state": "unsupported",
-      "surface": "geometry",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "shadow.floating": {
-      "state": "unsupported",
-      "surface": "geometry",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "space.0": {
-      "state": "unsupported",
-      "surface": "geometry",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "space.1": {
-      "state": "unsupported",
-      "surface": "geometry",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "space.12": {
-      "state": "unsupported",
-      "surface": "geometry",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "space.16": {
-      "state": "unsupported",
-      "surface": "geometry",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "space.2": {
-      "state": "unsupported",
-      "surface": "geometry",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "space.24": {
-      "state": "unsupported",
-      "surface": "geometry",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "space.32": {
-      "state": "unsupported",
-      "surface": "geometry",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "space.4": {
-      "state": "unsupported",
-      "surface": "geometry",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "space.48": {
-      "state": "unsupported",
-      "surface": "geometry",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "space.8": {
       "state": "unsupported",
       "surface": "geometry",
       "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
@@ -3409,41 +1689,6 @@
       "state": "inherited",
       "surface": "motion",
       "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or opacity; host settings own these."
-    },
-    "z.canvas": {
-      "state": "unsupported",
-      "surface": "geometry",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "z.dialog": {
-      "state": "unsupported",
-      "surface": "geometry",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "z.drawer": {
-      "state": "unsupported",
-      "surface": "geometry",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "z.popover": {
-      "state": "unsupported",
-      "surface": "geometry",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "z.raised": {
-      "state": "unsupported",
-      "surface": "geometry",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "z.skip-link": {
-      "state": "unsupported",
-      "surface": "geometry",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "z.toast": {
-      "state": "unsupported",
-      "surface": "geometry",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
     }
   },
   "rollback": "Choose the previous Telegram theme in Settings \u2192 Chat Settings/Appearance; restore the previous chat background if it was customised.",

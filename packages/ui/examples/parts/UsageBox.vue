@@ -10,6 +10,6 @@
   gap: var(--v5-size-space-8);
   min-width: 0;
   font-size: var(--v5-type-font-panel);
-  line-height: 18px;
+  line-height: calc(1.384615rem * 0.8125);
 }
 </style>

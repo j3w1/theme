@@ -12,6 +12,6 @@ const items = [
 </script>
 
 <template>
-  <J3DocsSearch v-model:open="open" :items="items" title="Search Portlight" @select="last = $event.label ?? ''" />
+  <J3DocsSearch v-model:open="open" :items="items" title="Search Portlight" @select="last = typeof $event === 'object' ? $event.label ?? '' : String($event)" />
   <small v-if="last" role="status">{{ last }}</small>
 </template>

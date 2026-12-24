@@ -92,7 +92,7 @@ it("draws only the window inside a labelled scroll area, each row placed and num
   expect(area.get(".j3-scroll-area-viewport").attributes("aria-label")).toBe("Orders");
   const list = wrapper.get('[role="list"]');
   expect(list.attributes("style")).toContain(`height: ${10000 * 26}px`);
-  expect(list.classes()).toContain("j3-virtual-list-rows--zebra");
+  expect(list.classes()).toEqual(["j3-virtual-list-rows"]);
   sized(wrapper, 260, 10000 * 26);
   await nextTick();
   expect(drawn(wrapper)).toEqual(Array.from({ length: 14 }, (_, i) => i));
@@ -103,7 +103,7 @@ it("draws only the window inside a labelled scroll area, each row placed and num
     expect(row.attributes("style")).toContain(`top: ${index * 26}px`);
     expect(row.attributes("style")).toContain("height: 26px");
     expect(row.text()).toBe("Row " + (index + 1));
-    expect(row.classes().includes("j3-virtual-list-row--even")).toBe(index % 2 === 1);
+    expect(row.classes()).toEqual(["j3-virtual-list-row"]);
   }
   wrapper.unmount();
 });
@@ -150,12 +150,12 @@ it("scrollToIndex clamps to the list and aligns the row", async () => {
   wrapper.unmount();
 });
 
-it("separates fewer than six rows with hairlines and none after the last", () => {
+it("draws a short list with the same plain rows as a long one", () => {
   const wrapper = mount(J3VirtualList, { props: { items: ["One", "Two", "Three"] } });
-  expect(wrapper.get('[role="list"]').classes()).toContain("j3-virtual-list-rows--lined");
+  expect(wrapper.get('[role="list"]').classes()).toEqual(["j3-virtual-list-rows"]);
   const rows = wrapper.findAll('[role="listitem"]');
   expect(rows.map(row => row.text())).toEqual(["One", "Two", "Three"]);
-  expect(rows.map(row => row.classes().includes("j3-virtual-list-row--last"))).toEqual([false, false, true]);
+  for (const row of rows) expect(row.classes()).toEqual(["j3-virtual-list-row"]);
   wrapper.unmount();
 });
 

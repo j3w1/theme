@@ -378,14 +378,14 @@ test("Tab reaches both halves with 1 px inset focus ring, Down opens and Escape 
 
   await page.keyboard.press("Tab");
   await expect(primaryMain).toBeFocused();
-  await expect(primaryMain).toHaveCSS("outline", `1px solid ${FOCUS}`);
+  await expect(primaryMain).toHaveCSS("outline", `1px solid ${HEADING}`);
   await expect(primaryMain).toHaveCSS("outline-offset", "-1px");
   await page.keyboard.press("Enter");
   await expect(log).toHaveText("primary");
 
   await page.keyboard.press("Tab");
   await expect(primaryTrigger).toBeFocused();
-  await expect(primaryTrigger).toHaveCSS("outline", `1px solid ${FOCUS}`);
+  await expect(primaryTrigger).toHaveCSS("outline", `1px solid ${HEADING}`);
   await expect(primaryTrigger).toHaveCSS("outline-offset", "-1px");
 
   // ArrowDown opens, Escape closes and keeps/returns focus on trigger

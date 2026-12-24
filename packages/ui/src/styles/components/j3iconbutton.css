@@ -6,18 +6,18 @@
    (v1.38's ghost icon-only rule outranks its press fill, html:302): pressed by touch or a held Space it keeps no
    fill, or the lift if toggled, and under a hovering pointer the lift. */
 @layer j3.components {
-  .j3-icon-button[aria-pressed="true"]:not(:disabled, .j3-button--danger) {
+  .j3-icon-button[aria-pressed="true"]:not(:disabled, .j3-button--disabled, .j3-button--danger) {
     background-color: var(--color-v5-hover);
     color: var(--color-v5-heading);
   }
 
-  .j3-icon-button.j3-button--tertiary:active:not(:disabled) { background-color: transparent; }
-  .j3-icon-button.j3-button--tertiary[aria-pressed="true"]:active:not(:disabled) { background-color: var(--color-v5-hover); }
+  .j3-icon-button.j3-button--tertiary:active:not(:disabled, .j3-button--disabled) { background-color: transparent; }
+  .j3-icon-button.j3-button--tertiary[aria-pressed="true"]:active:not(:disabled, .j3-button--disabled) { background-color: var(--color-v5-hover); }
 
   @media (hover: hover) {
-    .j3-icon-button.j3-button--tertiary:active:hover:not(:disabled) { background-color: var(--color-v5-hover); }
+    .j3-icon-button.j3-button--tertiary:active:hover:not(:disabled, .j3-button--disabled) { background-color: var(--color-v5-hover); }
 
-    .j3-icon-button.j3-button--tertiary[aria-pressed="true"]:not([data-j3-in-row], :disabled, .j3-button--busy):hover {
+    .j3-icon-button.j3-button--tertiary[aria-pressed="true"]:not([data-j3-in-row], :disabled, .j3-button--disabled, .j3-button--busy):hover {
       color: var(--color-v5-text);
     }
   }

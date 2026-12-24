@@ -9,10 +9,10 @@ Read multi-page PDFs with a thumbnail rail, zoom, drag pan, J3Match search and v
 ## Example
 
 ```vue
-<script lang="ts">
-import type { J3DocumentViewerPage } from "@j3w1/ui";
+<script setup lang="ts">
+import { J3DocumentViewer, type J3DocumentViewerPage } from "@j3w1/ui";
 
-export const pages: readonly J3DocumentViewerPage[] = [
+const pages: readonly J3DocumentViewerPage[] = [
   {
     page: 1, label: "Settlement cover & wire summary",
     header: "BRAMBLEQUAY FREIGHT LTD · COMMERCIAL SETTLEMENT PACK",
@@ -68,7 +68,7 @@ export const pages: readonly J3DocumentViewerPage[] = [
   },
 ];
 
-export const earlierPages: readonly J3DocumentViewerPage[] = [
+const earlierPages: readonly J3DocumentViewerPage[] = [
   {
     page: 1, label: "Settlement cover (rev 1 · superseded)",
     header: "BRAMBLEQUAY FREIGHT LTD · COMMERCIAL SETTLEMENT PACK (REV 1)",
@@ -90,10 +90,6 @@ export const earlierPages: readonly J3DocumentViewerPage[] = [
   pages[1],
   pages[2],
 ];
-</script>
-
-<script setup lang="ts">
-import { J3DocumentViewer } from "@j3w1/ui";
 </script>
 
 <template>
@@ -201,7 +197,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-subtle`
 - `--color-v5-text`
 - `--font-weight-bold`
-- `--v5-size-gutter`
 - `--v5-size-hair`
 - `--v5-size-space-10`
 - `--v5-size-space-12`
@@ -220,5 +215,5 @@ Import from `@j3w1/ui`.
 - [J3Thumbnail](https://j3w1.github.io/theme/components/j3thumbnail/)
 - [J3ImageViewer](https://j3w1.github.io/theme/components/j3imageviewer/)
 - [J3Lightbox](https://j3w1.github.io/theme/components/j3lightbox/)
-- J3SheetViewer
+- [J3SheetViewer](https://j3w1.github.io/theme/components/j3sheetviewer/)
 - [J3TextViewer](https://j3w1.github.io/theme/components/j3textviewer/)

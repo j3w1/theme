@@ -40,11 +40,13 @@
       },
       "count": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Current length of the value. It shows beside the label as count / max when max is set."
       },
       "max": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Highest allowed length. It turns the counter on, and the counter turns red above it."
       },
       "selectable": {
         "type": "boolean | \"all\"",

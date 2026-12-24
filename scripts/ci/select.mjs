@@ -147,17 +147,16 @@ const corePaths = [
   /^(?:docs|agents|spec)\/.+\.(?:md|html|json)$/,
   /^packages\/ui\/(?:src\/|tests\/|README\.md$|LICENSE\.md$)/,
   /^site\/(?:\.vitepress|lib|pages)\//,
-  /^site\/src\/(?:components|pages|layouts|styles\/components)\//,
   /^lighthouserc\.json$/,
   /^scripts\/site-(?:check|routes|speed|versions)\.mjs$/,
   /^exports\/(?:token-tables|ui|parity)\//,
-  /^exports\/(?:components\/|recipes\/|(?:theme\.(?:full|compact)\.md|llms\.txt|(?:digests|coverage|token-usage|contrast)\.json|contrast\.md)$)/,
-  /^schemas\/(?:component|doc|playground|recipe|release-comparison)\.mjs$/,
-  /^schemas\/json\/(?:component-frontmatter|doc-frontmatter|families|recipe-dependencies|release-(?:catalogue|comparison|migration))\.schema\.json$/,
+  /^exports\/(?:theme\.(?:full|compact)\.md|llms\.txt|(?:digests|token-usage|contrast)\.json|contrast\.md)$/,
+  /^schemas\/(?:doc|release-comparison)\.mjs$/,
+  /^schemas\/json\/(?:doc-frontmatter|release-(?:catalogue|comparison|migration))\.schema\.json$/,
   /^scripts\/tooling\/(?:cli|page-check|static-server)\.mjs$/,
   /^tests\/browser\/components\/[^/]+\.spec\.js$/,
   /^tests\/browser\/site-(?:links|speed)\.spec\.js$/,
-  /^tests\/(?:chrome-controls|component-decisions|css-closure|css-prefix|density-default|encoding|evidence-scope|exports|fonts|foundation-selection|hex-literals|manifest|private-material|q6-removal|readable-heritage|recipes|references|release-comparison|site-agent-files|site-links|site-page-map|site-seo|site-source|site-versions|site-vitepress|spec-prose|specimen-markup)\.test\.js$/,
+  /^tests\/(?:chrome-controls|css-prefix|density-default|encoding|evidence-scope|exports|fonts|foundation-selection|hex-literals|manifest|private-material|q6-removal|readable-heritage|references|release-comparison|site-agent-files|site-links|site-page-map|site-seo|site-source|site-versions|site-vitepress|spec-prose)\.test\.js$/,
 ];
 
 function portsFor(file, controls, reasons) {

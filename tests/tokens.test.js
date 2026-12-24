@@ -2,19 +2,21 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { z } from "zod";
 import { tokenFileSchema } from "../schemas/tokens.mjs";
-import { HERITAGE_ANSI, REQUIRED_ROLES, EXTENSION_HUES, EXTENSION_ALLOWED_GROUPS } from "../schemas/roles.mjs";
+import { REQUIRED_ROLES } from "../schemas/roles.mjs";
 import { cssVar, flattenTree, hexToColor, loadResolvedProfile, resolveTokens, toCss, TokenError } from "../scripts/lib/tokens.mjs";
 import { loadManifest, validateTokens } from "../scripts/lib/validators.mjs";
+import { loadTokenExports } from "./helpers/tokens.mjs";
 
 const color = (hex) => ({ $type: "color", $value: hexToColor(hex) });
 
-test("every profile resolves every required role and keeps the heritage ANSI slots exact", async () => {
+test("default is the only profile and defines exactly the 5.0 roles, the kept names and their primitives", async () => {
   const manifest = await loadManifest();
-  for (const profile of manifest.profiles) {
-    const resolved = await loadResolvedProfile(profile.tokens);
-    for (const role of REQUIRED_ROLES) assert.ok(resolved.has(role), `${profile.id} lacks ${role}`);
-    for (let i = 0; i < 16; i += 1) assert.equal(resolved.get(`color.primitive.ansi.${i}`).resolved.hex, HERITAGE_ANSI[i], `${profile.id} ansi ${i}`);
-  }
+  assert.deepEqual(manifest.profiles.map((profile) => profile.id), ["default"]);
+  const resolved = await loadResolvedProfile(manifest.profiles[0].tokens);
+  for (const role of REQUIRED_ROLES) assert.ok(resolved.has(role), `default lacks ${role}`);
+  const primitives = [...resolved.keys()].filter((path) => path.startsWith("color.primitive."));
+  for (const path of primitives) assert.match(path, /^color\.primitive\.(ramp|brand)\./);
+  assert.deepEqual([...resolved.keys()].filter((path) => !path.startsWith("color.primitive.")).sort(), [...REQUIRED_ROLES].sort());
 });
 
 test("the token validator accepts the committed sources", async () => {
@@ -23,36 +25,19 @@ test("the token validator accepts the committed sources", async () => {
   assert.ok(profiles.get("default").size >= 300);
 });
 
-test("D-041 rose typography and semantic hues carry the expected values", async () => {
+test("rose typography and the semantic hues carry the expected values", async () => {
   const { profiles } = await validateTokens();
   const d = profiles.get("default");
-  for (const role of ["color.surface.default", "color.surface.raised", "color.surface.overlay", "color.border.default", "color.border.control"]) {
+  for (const role of ["raised", "hover", "selected", "line", "control"].map((name) => `color.v5.${name}`)) {
     const [r, g, b] = d.get(role).resolved.components;
-    assert.ok(r > b && b >= g, `${role} must remain warm rose-gray, without a blue cast`);
+    assert.ok(r > b && b >= g, `${role} must remain warm, without a blue cast`);
   }
-  assert.equal(d.get("color.text.subtle").resolved.hex, "#bd787d");
-  assert.equal(d.get("color.text.disabled").resolved.hex, "#a3676b");
-  assert.equal(d.get("color.code.line-number").resolved.hex, "#bd787d");
-  assert.equal(d.get("color.status.warning.text").resolved.hex, "#e5c07b");
-  assert.equal(d.get("color.status.success.text").resolved.hex, "#82d9a0");
-  assert.equal(d.get("color.status.info.text").resolved.hex, "#82b4ff");
-  assert.equal(d.get("color.interaction.focus.ring").resolved.hex, "#e53935");
-  assert.equal(d.get("color.interaction.selection.bg").resolved.hex, "#531310");
+  for (const [role, hex] of Object.entries({
+    canvas: "#000000", text: "#e99499", subtle: "#bd787d", hint: "#b06f73", "status-warn": "#e5c07b", "status-ok": "#6fd698",
+    "status-info": "#8ac4ff", focus: "#e53935", selection: "#5a1512",
+  })) assert.equal(d.get(`color.v5.${role}`).resolved.hex, hex, role);
   assert.equal(d.get("radius.none").resolved.value, 0);
-  assert.equal(toCss("border", d.get("focus.ring").resolved), "1px dashed #e53935");
-  const h = profiles.get("heritage-ansi");
-  assert.equal(h.get("color.text.subtle").resolved.hex, "#a3676b");
-  assert.ok(h.get("color.text.subtle").deprecated, "heritage text.subtle is flagged deprecated");
-});
-
-test("extension hues never leak outside status, diagnostic, diff, code, terminal and chart", async () => {
-  const { profiles } = await validateTokens();
-  for (const [id, resolved] of profiles) {
-    for (const [path, token] of resolved) {
-      if (token.type !== "color" || !path.startsWith("color.") || path.startsWith("color.primitive.")) continue;
-      if (EXTENSION_HUES.includes(token.resolved.hex)) assert.ok(EXTENSION_ALLOWED_GROUPS.includes(path.split(".")[1]), `${id}: ${path}`);
-    }
-  }
+  assert.equal(toCss("dimension", d.get("v5.size.hair").resolved), "1px", "the focus ring's width");
 });
 
 test("css variable names are unique per profile and derived from paths", async () => {
@@ -65,7 +50,7 @@ test("css variable names are unique per profile and derived from paths", async (
       seen.add(v);
     }
   }
-  assert.equal(cssVar("color.interaction.focus.ring"), "--color-interaction-focus-ring");
+  assert.equal(cssVar("color.v5.status-ok"), "--color-v5-status-ok");
 });
 
 test("the resolver detects cycles, dangling references and type mismatches", () => {
@@ -102,8 +87,10 @@ test("the structural schema rejects a hex that disagrees with its components and
   assert.equal(schema.safeParse({ ok: { $type: "number", $value: 1, $description: "d" } }).success, true);
 });
 
-test("hexToColor round-trips every heritage slot", () => {
-  for (const hex of HERITAGE_ANSI) {
+test("hexToColor round-trips every exported opaque colour", async () => {
+  const tokens = Object.values((await loadTokenExports()).profiles.default.tokens).filter((token) => token.type === "color" && (token.value.alpha ?? 1) === 1);
+  assert.equal(tokens.length, 249); // 250 before D-090 removed color.v5.key-lit-edge
+  for (const { value: { hex } } of tokens) {
     const value = hexToColor(hex);
     assert.equal(value.hex, hex);
     assert.deepEqual(value.components.map((c) => Math.round(c * 255)), [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)));
