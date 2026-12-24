@@ -327,7 +327,7 @@ function main(argv) {
   if (argv.includes("--npm-request")) {
     const env = process.env;
     const refusal = npmRefusal({
-      requested: env.NPM_REQUESTED === "true", ref: env.GITHUB_REF, publish: env.NPM_PUBLISH === "enabled", dryRun: env.NPM_PUBLISH_DRY_RUN === "true",
+      requested: env.NPM_REQUESTED === "true", ref: env.GITHUB_REF, publish: env.NPM_PUBLISH === "enabled", dryRun: env.NPM_PUBLISH_DRY_RUN?.toLowerCase() === "true", // GitHub compares without case.
     });
     if (refusal) throw new Error(refusal);
     console.log(env.NPM_REQUESTED === "true" ? "npm requested for this tag." : "npm not requested by hand.");

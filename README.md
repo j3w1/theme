@@ -29,7 +29,7 @@
 
 ## Quick start
 
-Starting with `5.0.0`, `@j3w1/ui` is published to npm (see [`docs/release.md`](docs/release.md)).
+Starting with `5.0.0`, `@j3w1/ui` is published to npm (see [`docs/release.md`](docs/release.md)). While npm does not have a version yet, install the `.tgz` named in its [GitHub release](https://github.com/j3w1/theme/releases).
 
 ```sh
 pnpm add @j3w1/ui

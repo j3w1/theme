@@ -200,6 +200,8 @@ test("a request for npm fails when it could only be skipped", () => {
   const refused = request({ NPM_REQUESTED: "true", GITHUB_REF: "refs/heads/v5", NPM_PUBLISH: "enabled" });
   assert.notEqual(refused.status, 0);
   assert.match(refused.stderr, /needs a release tag/);
+  const dry = request({ NPM_REQUESTED: "true", GITHUB_REF: "refs/tags/v5.0.0", NPM_PUBLISH: "enabled", NPM_PUBLISH_DRY_RUN: "True" });
+  assert.notEqual(dry.status, 0, "GitHub reads 'True' as 'true' and would skip the job");
 });
 
 test("ci.yml uses pnpm throughout and has no remaining npm ci or deleted site/smoke commands", () => {

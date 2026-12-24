@@ -50,9 +50,12 @@ to proceed if `theme.json`, the packed `package.json`, `release.json`, and the
 - **First-publish bootstrap token (Job F only):** npm trusted publishing
   requires the package to exist on npm before an OIDC publisher can be bound to
   it. For the very first publish only, the owner places a short-lived (7-day)
-  granular publish token in the `npm` environment secret `NPM_BOOTSTRAP_TOKEN`,
-  binds trusted publishing immediately after, and revokes/deletes the bootstrap
-  token before Job F closes. No secret is stored in the repository.
+  granular publish token in the `npm` environment secret `NPM_BOOTSTRAP_TOKEN` and
+  deletes it right after the publish. No secret is stored in the repository.
+- **Bind the trusted publisher on the day of the second publish.** npm drops a new
+  one that has not published within 2 days. Enter repository `j3w1/theme`, workflow
+  `ci.yml`, environment `npm`, and allow `npm publish`: by default npm allows only
+  `npm stage publish` ([npm's guide](https://docs.npmjs.com/trusted-publishers)).
 - **Dry-run:** `vars.NPM_PUBLISH_DRY_RUN == 'true'` (or running
   `node scripts/ci/release-dry-run.mjs --dry-run`) verifies the single pack,
   digest, notices (`LICENSE.md`, `THIRD-PARTY-NOTICES.md`), and publish command
