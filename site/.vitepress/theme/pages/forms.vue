@@ -211,11 +211,6 @@ const error = ref('')
   }
 }
 
-.docs-settings :deep(h2) {
-  margin-top: var(--v5-size-space-12);
-  padding-bottom: var(--v5-size-space-8);
-}
-
 .docs-recipe {
   position: relative;
   font-size: 0.75rem;
