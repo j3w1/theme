@@ -435,7 +435,7 @@
           {
             "text": " > a message you sent, on userMessageBackground ",
             "fgToken": "color.terminal.fg",
-            "bgToken": "color.v5.message-own"
+            "bgToken": "color.v5.message-own-app"
           }
         ],
         [

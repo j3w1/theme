@@ -2509,6 +2509,11 @@
       "surface": "outside-codex",
       "reason": "color.v5.diff-word-remove-shared: accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
     },
+    "color.v5.message-own-app": {
+      "state": "out-of-scope",
+      "surface": "outside-codex",
+      "reason": "color.v5.message-own-app: accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
+    },
     "color.v5.document-page": {
       "state": "out-of-scope",
       "surface": "outside-codex",

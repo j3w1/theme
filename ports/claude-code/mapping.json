@@ -36,7 +36,9 @@
       "suggestion"
     ],
     "color.v5.select": [
-      "selectionBg",
+      "selectionBg"
+    ],
+    "color.v5.selection": [
       "userMessageBackgroundHover"
     ],
     "color.v5.diff-add": [
@@ -47,7 +49,7 @@
       "diffRemoved",
       "diffRemovedDimmed"
     ],
-    "color.v5.message-own": [
+    "color.v5.message-own-app": [
       "userMessageBackground"
     ],
     "color.v5.danger": [
@@ -555,7 +557,6 @@
     "color.v5.rose": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.search-hit": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.selected": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
-    "color.v5.selection": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.selection-inactive": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.skeleton": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.title-line": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
@@ -783,6 +784,7 @@
     "color.text.subtle": "Not used: this port takes 5.0 roles only (#746).",
     "color.diff.added.shared-word": "Not used: this port takes 5.0 roles only (#746).",
     "color.diff.removed.shared-word": "Not used: this port takes 5.0 roles only (#746).",
-    "color.v5.hover": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    "color.v5.hover": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
+    "color.v5.message-own": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
   }
 }

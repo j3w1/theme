@@ -301,12 +301,12 @@
       "why": "Owner-selected rose ordinary terminal and agent foreground, independent of the host base ANSI slot."
     },
     "userMessageBackground": {
-      "token": "color.v5.message-own",
-      "why": "Your own message takes the kit's fill for own messages."
+      "token": "color.v5.message-own-app",
+      "why": "Your own message takes the stronger own-message fill, because here only the fill sets it apart (D-093)."
     },
     "userMessageBackgroundHover": {
-      "token": "color.v5.select",
-      "why": "Hovered and expanded user messages take the select fill, which is lighter than the message itself."
+      "token": "color.v5.selection",
+      "why": "Hovered and expanded user messages take the selection fill, which is clearly lighter than the message itself."
     },
     "warning": {
       "token": "color.v5.status-warn",

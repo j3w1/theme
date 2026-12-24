@@ -2256,9 +2256,9 @@
       "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
     },
     "color.v5.message-own": {
-      "state": "mapped",
-      "surface": "theme-roles",
-      "reason": "Written to the theme's userMessageBackground key."
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
     },
     "color.v5.money-in": {
       "state": "out-of-scope",
@@ -2348,7 +2348,7 @@
     "color.v5.select": {
       "state": "mapped",
       "surface": "theme-roles",
-      "reason": "Written to the theme's selectionBg and userMessageBackgroundHover keys."
+      "reason": "Written to the theme's selectionBg key."
     },
     "color.v5.selected": {
       "state": "out-of-scope",
@@ -2356,9 +2356,9 @@
       "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
     },
     "color.v5.selection": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+      "state": "mapped",
+      "surface": "theme-roles",
+      "reason": "Written to the theme's userMessageBackgroundHover key."
     },
     "color.v5.selection-inactive": {
       "state": "out-of-scope",
@@ -2504,6 +2504,11 @@
       "state": "mapped",
       "surface": "theme-roles",
       "reason": "Shared summary foreground and word background, balanced ~3:1 on black and rose; host-specific compromise, not generic text acceptance."
+    },
+    "color.v5.message-own-app": {
+      "state": "mapped",
+      "surface": "theme-roles",
+      "reason": "Written to the theme's userMessageBackground key."
     },
     "color.v5.document-page": {
       "state": "out-of-scope",

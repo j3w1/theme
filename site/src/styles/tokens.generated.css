@@ -456,6 +456,7 @@
     --color-v5-danger-fill-hover: #b72420;
     --color-v5-diff-word-add-shared: #2c6540;
     --color-v5-diff-word-remove-shared: #953d46;
+    --color-v5-message-own-app: #3d0c0a;
     --color-v5-document-page: #0d0707;
     --color-v5-busy-ring: #2a1414;
     --color-v5-sky: #82b4ff;
@@ -813,6 +814,7 @@
     --danger-fill-hover: #b72420;
     --diff-word-add-shared: #2c6540;
     --diff-word-remove-shared: #953d46;
+    --message-own-app: #3d0c0a;
     --document-page: var(--wine-100);
     --busy-ring: #2a1414;
     --sky: var(--sky-200);

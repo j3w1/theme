@@ -2525,6 +2525,11 @@
       "surface": "developer-surfaces",
       "reason": "color.v5.diff-word-remove-shared: accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
     },
+    "color.v5.message-own-app": {
+      "state": "out-of-scope",
+      "surface": "developer-surfaces",
+      "reason": "color.v5.message-own-app: accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
+    },
     "color.v5.document-page": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
