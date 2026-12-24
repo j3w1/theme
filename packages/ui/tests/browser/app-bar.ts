@@ -1,5 +1,6 @@
 import { createApp, h, ref } from "vue";
 import UI, { J3AppBar, J3Button, J3Provider, J3RouteProgress, J3Tabs, J3Text } from "../../src/index";
+import "./long-version.css";
 
 const host = window as unknown as {
   setNarrowWidth: (px: number) => void;
@@ -76,7 +77,7 @@ createApp(() =>
         },
       ),
     ]),
-    h("div", { "data-id": "overflow", style: `width: ${narrowWidth.value}px; max-width: 100%` }, [
+    h("div", { class: "long-version", "data-id": "overflow", style: `width: ${narrowWidth.value}px; max-width: 100%` }, [
       h(
         J3AppBar,
         { brand: "Workspace", appVersion: "China v21.1" },
@@ -86,7 +87,7 @@ createApp(() =>
         },
       ),
     ]),
-    h("div", { "data-id": "overflow-long", style: "width: 240px; max-width: 100%" }, [
+    h("div", { class: "long-version", "data-id": "overflow-long", style: "width: 240px; max-width: 100%" }, [
       h(
         J3AppBar,
         { brand: "Workspace", appVersion: "China v21.1 Production workspace release 2026.12.20" },
@@ -96,7 +97,7 @@ createApp(() =>
         },
       ),
     ]),
-    h("div", { "data-id": "overflow-long-200", style: "width: 240px; max-width: 100%" }, [
+    h("div", { class: "long-version", "data-id": "overflow-long-200", style: "width: 240px; max-width: 100%" }, [
       h(J3AppBar, {
         brand: "Workspace",
         appVersion: "China v21.1 Production workspace release 2026.12.20",
