@@ -52,10 +52,11 @@ to proceed if `theme.json`, the packed `package.json`, `release.json`, and the
   it. For the very first publish only, the owner places a short-lived (7-day)
   granular publish token in the `npm` environment secret `NPM_BOOTSTRAP_TOKEN` and
   deletes it right after the publish. No secret is stored in the repository.
-- **Bind the trusted publisher on the day of the second publish.** npm drops a new
-  one that has not published within 2 days. Enter repository `j3w1/theme`, workflow
-  `ci.yml`, environment `npm`, and allow `npm publish`: by default npm allows only
-  `npm stage publish` ([npm's guide](https://docs.npmjs.com/trusted-publishers)).
+- **Bind the trusted publisher on the day of the second publish.** A new one that has
+  not published within 2 days expires; then delete it and create it again. Enter
+  repository `j3w1/theme`, workflow `ci.yml`, environment `npm`, and allow
+  `npm publish`: by default npm allows only `npm stage publish`
+  ([npm's guide](https://docs.npmjs.com/trusted-publishers)).
 - **Dry-run:** `vars.NPM_PUBLISH_DRY_RUN == 'true'` (or running
   `node scripts/ci/release-dry-run.mjs --dry-run`) verifies the single pack,
   digest, notices (`LICENSE.md`, `THIRD-PARTY-NOTICES.md`), and publish command
@@ -126,8 +127,9 @@ workflow repeats the allowances and ledger checks before publication:
   fails when it matches nothing any more. `exports/` and the ports are reported
   on every run. The `release` job, which passes `--tag`, fails on any hit there
   and on any exception that names an end (`until`), also in a dry run.
-- **Pre-tag operator requirement:** `exports/parity/permanent-differences.md` lists
-  only differences with a recorded ruling. For 5.0.0: "Released on j3w1's go of Fri Dec 25, 03:34 (no further confirmation); the list was reviewed by the Analyst".
+- **Pre-tag operator requirement:** the owner (`j3w1`) has signed
+  `exports/parity/permanent-differences.md`. The list holds only differences with a
+  recorded ruling. 5.0.0 alone goes without the signature: "Released on j3w1's go of Fri Dec 25, 03:34 (no further confirmation); the list was reviewed by the Analyst".
 - **Pre-tag operator requirement:** the release-candidate site quality job
   (`#368`, core mockup suite + page compare vs v1.38) has passed on the
   release-candidate build.
@@ -139,3 +141,24 @@ workflow repeats the allowances and ledger checks before publication:
 - **Topics:** `vue`, `vue3`, `ui-kit`, `component-library`, `design-system`,
   `design-tokens`, `dark-theme`, `typescript`, `css`, `npm-package`,
   `ai-agents`, `llms-txt`, `color-scheme`, `terminal-theme`
+
+## Rolling back
+
+Never move or delete a tag. The normal way back is a corrected patch release: its
+site takes the root, and npm's `latest` moves to it. While that is made:
+
+- **The site, when an earlier release has a site file:** hide the bad release with
+  `gh release edit v<bad> --draft`, then run the `deploy` job of the earlier tag again:
+  `gh run rerun --job <id>`, with the id from
+  `gh run view <run> --json jobs -q '.jobs[]|select(.name=="deploy").databaseId'`.
+  `deploy` leaves drafts out, so the earlier release is at the root again. The bad
+  release's `.tgz` address stops working too. Do not run the bad tag's own CI again:
+  it would publish the draft.
+- **The site, for 5.0.0:** no earlier release has a site file. `gh run rerun 50641990783`
+  repeats the last CI run of 4.x on `main` and puts that site back.
+- **npm:** do not unpublish. Run
+  `npm deprecate @j3w1/ui@<bad> "Use <good>"`, and if an earlier version is there,
+  `npm dist-tag add @j3w1/ui@<earlier> latest`.
+
+GitHub repeats a run only within 30 days of its start, so the way back to 4.x ends on
+Jan 19, 2027. After that, only a corrected release helps.
