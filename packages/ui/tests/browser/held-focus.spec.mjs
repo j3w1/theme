@@ -22,7 +22,7 @@ const PLACES = {
   j3fileinput: {
     control: "#file .j3-file-input-name > :first-child",
     change: root => root.locator("#file").evaluate(el => { el.style.width = "900px"; }),
-    changed: root => expect(root.locator("#file .j3-file-input-name > :first-child")).toHaveText("Settlement pack for the north dock, second revision.pdf"),
+    changed: root => expect(root.locator("#file .j3-file-input-name > :first-child")).toHaveText("Settlement pack, north dock.pdf"),
   },
 };
 

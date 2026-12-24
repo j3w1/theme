@@ -872,6 +872,7 @@ export default /* @__PURE__ */ defineComponent({
         tableObserver?.disconnect();
         tableObserver = undefined;
         measureTableOverflow();
+        if (!wrap) held.value = false;
         if (!wrap || typeof ResizeObserver === "undefined") return;
         tableObserver = new ResizeObserver(() => measureTableOverflow());
         tableObserver.observe(wrap);
@@ -896,7 +897,7 @@ export default /* @__PURE__ */ defineComponent({
       [tableView, tableContentKey],
       () => {
         if (tableView.value) measureTableOverflow();
-        else tableOverflow.value = held.value = false;
+        else tableOverflow.value = false;
       },
       { flush: "post" },
     );

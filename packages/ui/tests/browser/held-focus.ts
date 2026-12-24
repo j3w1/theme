@@ -15,6 +15,6 @@ createApp(() => h(J3Provider, null, () => [
     h(J3Code, { label: "Labels", tabs: [{ label: "labels.ts", lang: "ts", text: code }, { label: "again.ts", lang: "ts", text: code }] }),
   ]),
   h("div", { id: "file", style: "width: 260px" }, [
-    h(J3FileInput, { label: "Attachment", modelValue: [new File(["x"], "Settlement pack for the north dock, second revision.pdf")] }),
+    h(J3FileInput, { label: "Attachment", modelValue: [new File(["x"], "Settlement pack, north dock.pdf")] }),
   ]),
 ])).use(UI).mount(host);
