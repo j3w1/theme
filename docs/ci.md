@@ -232,7 +232,11 @@ Accepted differences that look the same in every page's top bar live once in `te
 ruling, a trigger and, per profile, a tight rectangle with its changed count and the checksums of its pixels. A
 rectangle comes off a page only when all three match, and an entry that does not match fails the page. A page's own pin is
 taken after that, so a change to one of these places touches one file. The report names what came off and prints the found values
-of an entry that did not match. The release gate reads this file too. The artifact has the same name and holds `parity-report.json`, each page's
+of an entry that did not match. The release gate reads this file too.
+One entry there has the kind `box` (A491): the breadcrumb. What is inside its box comes off every page when the box has
+the same place and size on both sides and, at 1440, the same level names; `/components/j3badge/` also keeps its pins.
+The version and date need no entry: before v1.38's page is measured, the tool writes our page's texts into its version
+switch, sidebar foot and footer and removes its own stamp from the top bar. The report lists them. The artifact has the same name and holds `parity-report.json`, each page's
 `summary.json` and `summary.md`, and the `values.json` and `diff.png` of each capture.
 
 Inputs: `components` (comma-separated kebab-case IDs; leave blank to run parity components changed relative to

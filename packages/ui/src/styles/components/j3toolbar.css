@@ -10,7 +10,7 @@
   .j3-toolbar {
     display: inline-flex;
     align-items: stretch;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     gap: 0;
     width: fit-content;
     max-width: 100%;
