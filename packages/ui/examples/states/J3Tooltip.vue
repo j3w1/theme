@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import HeldNote from "../parts/HeldNote.vue";
 import StateGrid from "../parts/StateGrid.vue";
 </script>
 
@@ -14,6 +15,7 @@ import StateGrid from "../parts/StateGrid.vue";
       <div class="docs-state-render docs-state-render--hug"><span class="hint">Copy · Ctrl C</span></div>
     </div>
   </StateGrid>
+  <HeldNote />
 </template>
 
 <style scoped>

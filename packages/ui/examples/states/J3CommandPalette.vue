@@ -13,7 +13,7 @@ const matches: J3CommandPaletteItem[] = [
     <div class="docs-state-unit">
       <small>Active match</small>
       <div class="docs-state-render">
-        <Stage>
+        <Stage class="docs-stage--wide">
           <J3CommandPalette open title="Commands" :items="matches" data-j3-component="J3CommandPalette" data-j3-state="activeMatch" />
         </Stage>
       </div>
@@ -21,7 +21,7 @@ const matches: J3CommandPaletteItem[] = [
     <div class="docs-state-unit">
       <small>Empty results</small>
       <div class="docs-state-render">
-        <Stage>
+        <Stage class="docs-stage--wide">
           <J3CommandPalette open title="Commands" :items="[]" />
         </Stage>
       </div>
