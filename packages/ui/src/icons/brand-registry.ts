@@ -20,7 +20,7 @@ const appRenderers = /*#__PURE__*/ new WeakMap<object, ShallowRef<BrandRenderer 
 /** The drawing of a name in v1.38's second icon table, or null. */
 export type GlyphResolver = (name: string) => (() => VNode) | null;
 
-// The 59 names of glyphs.ts, registered by app.use(UI) as the brand marks are, so J3Icon alone never carries them (A278).
+// The names of glyphs.ts, registered by app.use(UI) as the brand marks are, so J3Icon alone never carries them (A278).
 const appGlyphs = /*#__PURE__*/ new WeakMap<object, GlyphResolver>();
 
 export function registerAppGlyphs(appContext: object | null | undefined, resolver: GlyphResolver): void {
