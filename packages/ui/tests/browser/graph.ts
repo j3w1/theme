@@ -56,6 +56,7 @@ createApp(() =>
           "onUpdate:modelValue": (v: string | number) => {
             selected.value = v;
           },
+          legend: [{ state: "working" }, { state: "ok" }],
           height: 360,
         },
         {
@@ -98,6 +99,7 @@ createApp(() =>
         ],
         links: [{ id: "ab", from: "a", to: "b", label: "Dispatch" }],
         groups: [{ id: "g1", label: "Team", nodes: ["a", "b"], color: "green" }],
+        legend: [{ label: "Assignment", color: "bright" }, { label: "Review", color: "violet" }],
         height: 200,
       }),
     ]),
