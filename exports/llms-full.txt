@@ -16066,7 +16066,7 @@ const sheets: readonly J3Sheet[] = [
 
 ## Usage
 
-Drag to select a range. Shift extends it. Hold Control or Command to add more ranges. Copy the selection into a spreadsheet. Press ? for keyboard shortcuts.
+Drag to select a range. Shift extends it. Hold Control or Command to add more ranges. Copy the selection into a spreadsheet.
 
 ### Do and don't
 
@@ -16818,6 +16818,11 @@ const transcript: J3MessageItem[] = [
   padding: 4px 0;
 }
 
+.thread > small,
+.older small {
+  line-height: 16px;
+}
+
 .older small {
   color: var(--color-v5-muted);
   font-size: 11px;
@@ -16825,6 +16830,8 @@ const transcript: J3MessageItem[] = [
 
 .line {
   display: flex;
+  flex: 1;
+  min-width: 0;
   align-items: flex-end;
   gap: 8px;
 }
@@ -17025,17 +17032,24 @@ const upload = ref<"failed" | "sent">("failed");
 .variants {
   width: min(100%, 560px);
   margin-inline: auto;
+  padding-bottom: var(--v5-size-space-6);
 }
 
 .caption {
   display: block;
-  margin-block: 12px 4px;
+  margin-block: 12px 0;
   color: var(--color-v5-subtle);
   font-size: 11px;
+  line-height: 1rem;
 }
 
 .caption:first-child {
   margin-top: 0;
+}
+
+/* Only for the layout of this page: the bubbles stand 8 px apart, as in a J3MessageList. An app uses the list. */
+.variants :deep(.j3-message-bubble:not(.j3-message-bubble--grouped)) {
+  margin-top: var(--v5-size-space-8);
 }
 
 .caption.own {

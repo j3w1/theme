@@ -58,17 +58,24 @@ const upload = ref<"failed" | "sent">("failed");
 .variants {
   width: min(100%, 560px);
   margin-inline: auto;
+  padding-bottom: var(--v5-size-space-6);
 }
 
 .caption {
   display: block;
-  margin-block: 12px 4px;
+  margin-block: 12px 0;
   color: var(--color-v5-subtle);
   font-size: 11px;
+  line-height: 1rem;
 }
 
 .caption:first-child {
   margin-top: 0;
+}
+
+/* Only for the layout of this page: the bubbles stand 8 px apart, as in a J3MessageList. An app uses the list. */
+.variants :deep(.j3-message-bubble:not(.j3-message-bubble--grouped)) {
+  margin-top: var(--v5-size-space-8);
 }
 
 .caption.own {
