@@ -729,7 +729,7 @@ export function validatePageAllowList(allow, { states = ["page"], file = "<allow
   return { entries, p5Allow };
 }
 
-// The docs top bar, in CSS px. A frame entry may name a place inside it only.
+// The docs top bar, in CSS px. A frame entry names a place inside it; only the one of kind "box" lies below it.
 const TOP_BAR_HEIGHT = 40;
 const FRAME_KEYS = ["id", "cause", "ruling", "removalTrigger", "profiles"];
 const FRAME_PIN_KEYS = ["rect", "changed", "v138Sha256", "kitSha256"];
@@ -788,6 +788,7 @@ export function validateFrameList(frame, { file = "<frame>" } = {}) {
       if (!Number.isInteger(changed) || changed < 1 || changed > width * height) fail(`"${id}" ${name} changed does not fit its rect`);
       // A424: the browser may draw ours in exactly two forms, both with the one count.
       if (Array.isArray(kitSha256)) {
+        if (box) fail(`"${id}" ${name} kitSha256 must be one checksum: the box rule compares it exactly`);
         if (kitSha256.length !== 2 || kitSha256[0] === kitSha256[1]) fail(`"${id}" ${name} kitSha256 list must hold exactly two different checksums`);
         if (removalTrigger !== "permanent") fail(`"${id}" ${name} kitSha256 list needs removalTrigger "permanent"`);
       }
@@ -844,7 +845,8 @@ function checkBox(v138, site, entry, profile, { page, boxes }) {
 
 /**
  * Take the accepted top-bar differences off a pair of page captures (A396). A rectangle comes off only when its count and
- * both checksums match; it is then blank on both sides. `checks` says for every rectangle of the profile what was found.
+ * both checksums match; it is then blank on both sides. The entry of kind "box" needs that on its one pinned page only: on
+ * the others its box comes off when both sides measure the same box and level names. `checks` says for every rectangle of the profile what was found.
  * The page's own checksums are taken after that, from the pixels, so a new PNG encoder cannot change them.
  * `page` is the page's id and `boxes` the breadcrumb measured on each side, for the entry of kind "box".
  */

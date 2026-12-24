@@ -146,7 +146,7 @@
     "id": "breadcrumb",
     "kind": "box",
     "page": "j3badge",
-    "cause": "A297: the docs use J3Breadcrumbs instead of v1.38's docs-only trail.",
+    "cause": "A297: the docs use J3Breadcrumbs instead of v1.38's docs-only trail. Its whole box comes off every docs page when both sides measure the same box and level names; the pins are those of the J3Badge page.",
     "ruling": "A491",
     "removalTrigger": "permanent",
     "profiles": {

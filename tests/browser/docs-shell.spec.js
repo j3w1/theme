@@ -1674,7 +1674,13 @@ test(
   async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`${origin}principles/`, { waitUntil: "networkidle" });
+    const html = () => page.evaluate(() => document.body.innerHTML);
+    const before = await html();
     const ours = await page.evaluate(readReleaseTexts);
+    expect(await html()).toBe(before);
+    // The compare copies our version into the other page, so a wrong one would pass there: it is checked here.
+    const { version } = JSON.parse(await fs.readFile(path.join(repoRoot, "packages/ui/package.json"), "utf8"));
+    expect(ours["version switch"]).toEqual([version]);
     for (const place of ["version switch", "sidebar foot", "footer version"]) expect(ours[place], place).toHaveLength(1);
     expect(ours["footer version"][0]).toContain(ours["version switch"][0]);
     expect(ours["footer date"].length).toBeLessThan(2);
@@ -1708,6 +1714,10 @@ test(
     await expect(page.evaluate(writeReleaseTexts, texts)).rejects.toThrow(/sidebar foot 2 times/);
     await standIn();
     await expect(page.evaluate(writeReleaseTexts, { ...texts, "version switch": [] })).rejects.toThrow(/version switch 0 times/);
+    await standIn();
+    await expect(page.evaluate(writeReleaseTexts, { ...texts, "sidebar foot": ["2.0", "2.0"] })).rejects.toThrow(/sidebar foot 2 times/);
+    await page.setContent('<div class="side-foot"></div>');
+    await expect(page.evaluate(writeReleaseTexts, texts)).rejects.toThrow(/sidebar foot has no text/);
   },
 );
 
