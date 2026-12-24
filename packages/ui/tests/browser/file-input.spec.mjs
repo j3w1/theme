@@ -672,7 +672,8 @@ for (const hasTouch of [false, true]) {
       const compact = () => area("compact").locator(".j3-file-input-drop").evaluate(el => [getComputedStyle(el).display, el.offsetHeight]);
       await resize("compact", 448);
       const row = await compact();
-      expect(row[0]).toBe("inline-flex");
+      // The field is a grid, so its inline-flex row computes to flex.
+      expect(row[0]).toBe("flex");
       await resize("compact", 520);
       await expect(area("compact").locator(".j3-file-input--wide")).toHaveCount(1);
       expect(await compact()).toEqual(row);
