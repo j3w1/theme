@@ -50,7 +50,7 @@ Every upstream colour key is in exactly one of three states, and `tests/telegram
 | Target | Keys | Mapped | Inherited | Unset | Legacy editor keys |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Android | 819 | 664 | 88 | 67 | 77 |
-| Desktop | 586 | 445 | 96 | 45 | 0 |
+| Desktop | 586 | 442 | 99 | 45 | 0 |
 <!-- coverage:end -->
 
 Non-colour keys (`wallpaperFileOffset`, `chat_wallpaper_gradient_rotation`, `chat_outBubbleGradientAnimated`) and animated-wallpaper keys are never written.
