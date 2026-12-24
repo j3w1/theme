@@ -305,9 +305,6 @@
                       "kind": {
                         "type": "string",
                         "enum": [
-                          "part",
-                          "state",
-                          "prose",
                           "contrast",
                           "port"
                         ]

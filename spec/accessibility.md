@@ -29,9 +29,8 @@ under Limitations.
   are flagged `$deprecated` in the `heritage-ansi` profile, never shown as
   ordinary passes.
 
-`exports/contrast.md` lists every declared pair (the global pairs in
-`spec/contrast.json` and every component's `stateTokens` and `contrast[]`
-entries) with its computed ratio. Waived pairs carry their reason; a waiver is
+`exports/contrast.md` lists every pair declared in `spec/contrast.json` with
+its computed ratio. Waived pairs carry their reason; a waiver is
 valid only for decorative graphics that are never the only boundary of a
 control.
 
@@ -173,11 +172,9 @@ recorded limit.
 
 ## Verification evidence and freshness
 
-**Source coverage.** The coverage ledger records source facts: specified,
-demonstrated and test implemented. `exports/coverage.json` schemaVersion 1
-adds `testImplemented` and keeps `tested` as a compatibility alias meaning the
-test file exists; component JSON and family totals use the same definitions.
-No coverage Boolean proves an execution or WCAG conformance.
+**Source coverage.** `exports/ui/components.json` lists each shipped component
+with its states, keys and accessibility notes. A listed state, or a test file
+that exists, proves neither an execution nor WCAG conformance.
 
 **Execution evidence.** Evidence schemaVersion 1 records the following
 for each result.

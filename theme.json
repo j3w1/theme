@@ -89,8 +89,7 @@
     "accessibility": "spec/accessibility.md",
     "portability": "spec/portability.md",
     "decisions": "spec/decisions.md",
-    "families": "spec/families.json",
-    "componentsDir": "spec/components/"
+    "rules": "spec/rules/README.md"
   },
   "agents": {
     "consume": "agents/consume.md",
@@ -102,14 +101,15 @@
       "exports/theme.compact.md",
       "exports/tokens.resolved.json",
       "exports/token-usage.json",
-      "exports/components/",
+      "exports/ui/components.json",
+      "exports/ui/briefs/",
+      "exports/ui/contracts/",
       "exports/digests.json"
     ],
     "derivative": [
       "exports/theme.full.md",
       "exports/llms.txt",
       "exports/tokens.css",
-      "exports/coverage.json",
       "exports/contrast.json",
       "exports/contrast.md"
     ],

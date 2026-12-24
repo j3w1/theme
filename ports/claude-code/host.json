@@ -266,7 +266,7 @@
     },
     "rate_limit_fill": {
       "token": "color.chart.series-2",
-      "why": "A single-series meter uses the approved red chart role (spec/components/chart.md)."
+      "why": "A single-series meter uses the approved red chart role (rule chart.style)."
     },
     "red_FOR_SUBAGENTS_ONLY": {
       "token": "color.terminal.ansi.9",

@@ -95,8 +95,7 @@ export const themeSchema = (z) =>
           accessibility: z.string(),
           portability: z.string(),
           decisions: z.string(),
-          families: z.string(),
-          componentsDir: z.string().regex(/\/$/),
+          rules: z.string(),
         })
         .strict(),
       agents: z.object({ consume: z.string(), contributors: z.string() }).strict(),
