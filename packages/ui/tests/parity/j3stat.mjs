@@ -2898,6 +2898,214 @@ export default {
           "changed": 6251
         }
       }
+    },
+    {
+      "id": "a444-amount-w1440-dpr1-25-s0-8",
+      "ruling": "Analyst A444: A53(a) for the label and the detail, A59(b) for the amount (permanent)",
+      "cause": "667 px in the label and the detail: v1.38's page rule for small text (html:3502) makes them 11 px, the component 12 px (A53(a)). 2 px at the amount's edge: v1.38's sample stands on a part of a pixel and the tool moves it by dx -0.328125 (A59(b)); the amount's box and values are equal. Same bytes in hosted runs 51600505506 and 51603234816.",
+      "removalTrigger": "permanent",
+      "state": "amount",
+      "pixels": {
+        "w1440-dpr1.25-s0.8": {
+          "v138Size": "303x118",
+          "kitSize": "303x118",
+          "v138Sha256": "dfdd832115d2741ee5702fd38ea5b138a8d246bda33747ba39b38a38d5f4c018",
+          "kitSha256": "f1e1d1a8ce22648cdb660677bdb0f8b46e9cb95b69e174027b385cbfbd447fa9",
+          "changed": 669
+        }
+      }
+    },
+    {
+      "id": "a444-amount-w1440-dpr1-25-s1",
+      "ruling": "Analyst A444: A53(a) for the label and the detail, A59(b) for the amount (permanent)",
+      "cause": "772 px in the label and the detail: v1.38's page rule for small text (html:3502) makes them 11 px, the component 12 px (A53(a)). 2 px at the amount's edge: v1.38's sample stands on a part of a pixel and the tool moves it by dx -0.328125 (A59(b)); the amount's box and values are equal. Same bytes in hosted runs 51600505506 and 51603234816.",
+      "removalTrigger": "permanent",
+      "state": "amount",
+      "pixels": {
+        "w1440-dpr1.25-s1": {
+          "v138Size": "303x135",
+          "kitSize": "303x135",
+          "v138Sha256": "4ee4d076d52ffdfe513a1b242e75c2d30aa59596447eae575816d69cdcc67656",
+          "kitSha256": "5e4d8ba0ad6c6ad47fd26f4246f6b8951f3c5177f26448326d837c3f14ecadf7",
+          "changed": 774
+        }
+      }
+    },
+    {
+      "id": "a444-amount-w1440-dpr1-5-s1",
+      "ruling": "Analyst A444: A53(a) for the label and the detail, A59(b) for the amount (permanent)",
+      "cause": "938 px in the label and the detail: v1.38's page rule for small text (html:3502) makes them 11 px, the component 12 px (A53(a)). 4 px at the amount's edge: v1.38's sample stands on a part of a pixel and the tool moves it by dx -0.328125 (A59(b)); the amount's box and values are equal. Same bytes in hosted runs 51600505506 and 51603234816.",
+      "removalTrigger": "permanent",
+      "state": "amount",
+      "pixels": {
+        "w1440-dpr1.5-s1": {
+          "v138Size": "363x162",
+          "kitSize": "363x162",
+          "v138Sha256": "23d51637956bc4fd89836cb891b1d4c32c1734546131fbcd7392c35a384ba446",
+          "kitSha256": "15d27045ddd8fe9010ee653f00c07e97ce8ccca6d041b7073101feb7232aa0e9",
+          "changed": 942
+        }
+      }
+    },
+    {
+      "id": "a444-amount-w1440-dpr2-s0-8",
+      "ruling": "Analyst A444: A53(a) for the label and the detail, A59(b) for the amount (permanent)",
+      "cause": "1483 px in the label and the detail: v1.38's page rule for small text (html:3502) makes them 11 px, the component 12 px (A53(a)). 3 px at the amount's edge: v1.38's sample stands on a part of a pixel and the tool moves it by dx 0.171875 (A59(b)); the amount's box and values are equal. Same bytes in hosted runs 51600505506 and 51603234816.",
+      "removalTrigger": "permanent",
+      "state": "amount",
+      "pixels": {
+        "w1440-dpr2-s0.8": {
+          "v138Size": "484x188",
+          "kitSize": "484x188",
+          "v138Sha256": "8906ff069cbd305541fc7555496375e2b88d0845d9b138fc407b7c65a33d4260",
+          "kitSha256": "ecb307f3f2fb33aff8332da916d76a5ffa9bebca40ec3a19329298e9a126a8ec",
+          "changed": 1486
+        }
+      }
+    },
+    {
+      "id": "a444-amount-w1440-dpr2-s1",
+      "ruling": "Analyst A444: A53(a) for the label and the detail, A59(b) for the amount (permanent)",
+      "cause": "1545 px in the label and the detail: v1.38's page rule for small text (html:3502) makes them 11 px, the component 12 px (A53(a)). 3 px at the amount's edge: v1.38's sample stands on a part of a pixel and the tool moves it by dx 0.171875 (A59(b)); the amount's box and values are equal. Same bytes in hosted runs 51600505506 and 51603234816.",
+      "removalTrigger": "permanent",
+      "state": "amount",
+      "pixels": {
+        "w1440-dpr2-s1": {
+          "v138Size": "484x216",
+          "kitSize": "484x216",
+          "v138Sha256": "7c7d40c76c27ddb8ad1b9a703995b99a91a7577cc3ef1b5c56d217087a3b96a1",
+          "kitSha256": "31ec80a71f02dd7aa125a5edeeaa21413acbf8b68da6472cb1eedeaf725f50a3",
+          "changed": 1548
+        }
+      }
+    },
+    {
+      "id": "a444-amount-w1280-dpr1-25-s0-8",
+      "ruling": "Analyst A444: A53(a) for the label and the detail, A59(b) for the amount (permanent)",
+      "cause": "667 px in the label and the detail: v1.38's page rule for small text (html:3502) makes them 11 px, the component 12 px (A53(a)). 2 px at the amount's edge: v1.38's sample stands on a part of a pixel and the tool moves it by dx -0.328125 (A59(b)); the amount's box and values are equal. Same bytes in hosted runs 51600505506 and 51603234816.",
+      "removalTrigger": "permanent",
+      "state": "amount",
+      "pixels": {
+        "w1280-dpr1.25-s0.8": {
+          "v138Size": "303x118",
+          "kitSize": "303x118",
+          "v138Sha256": "dfdd832115d2741ee5702fd38ea5b138a8d246bda33747ba39b38a38d5f4c018",
+          "kitSha256": "f1e1d1a8ce22648cdb660677bdb0f8b46e9cb95b69e174027b385cbfbd447fa9",
+          "changed": 669
+        }
+      }
+    },
+    {
+      "id": "a444-amount-w1280-dpr1-25-s1",
+      "ruling": "Analyst A444: A53(a) for the label and the detail, A59(b) for the amount (permanent)",
+      "cause": "772 px in the label and the detail: v1.38's page rule for small text (html:3502) makes them 11 px, the component 12 px (A53(a)). 2 px at the amount's edge: v1.38's sample stands on a part of a pixel and the tool moves it by dx -0.328125 (A59(b)); the amount's box and values are equal. Same bytes in hosted runs 51600505506 and 51603234816.",
+      "removalTrigger": "permanent",
+      "state": "amount",
+      "pixels": {
+        "w1280-dpr1.25-s1": {
+          "v138Size": "303x135",
+          "kitSize": "303x135",
+          "v138Sha256": "4ee4d076d52ffdfe513a1b242e75c2d30aa59596447eae575816d69cdcc67656",
+          "kitSha256": "5e4d8ba0ad6c6ad47fd26f4246f6b8951f3c5177f26448326d837c3f14ecadf7",
+          "changed": 774
+        }
+      }
+    },
+    {
+      "id": "a444-amount-w1280-dpr1-5-s1",
+      "ruling": "Analyst A444: A53(a) for the label and the detail, A59(b) for the amount (permanent)",
+      "cause": "938 px in the label and the detail: v1.38's page rule for small text (html:3502) makes them 11 px, the component 12 px (A53(a)). 4 px at the amount's edge: v1.38's sample stands on a part of a pixel and the tool moves it by dx -0.328125 (A59(b)); the amount's box and values are equal. Same bytes in hosted runs 51600505506 and 51603234816.",
+      "removalTrigger": "permanent",
+      "state": "amount",
+      "pixels": {
+        "w1280-dpr1.5-s1": {
+          "v138Size": "363x162",
+          "kitSize": "363x162",
+          "v138Sha256": "23d51637956bc4fd89836cb891b1d4c32c1734546131fbcd7392c35a384ba446",
+          "kitSha256": "15d27045ddd8fe9010ee653f00c07e97ce8ccca6d041b7073101feb7232aa0e9",
+          "changed": 942
+        }
+      }
+    },
+    {
+      "id": "a444-amount-w1280-dpr2-s0-8",
+      "ruling": "Analyst A444: A53(a) for the label and the detail, A59(b) for the amount (permanent)",
+      "cause": "1483 px in the label and the detail: v1.38's page rule for small text (html:3502) makes them 11 px, the component 12 px (A53(a)). 3 px at the amount's edge: v1.38's sample stands on a part of a pixel and the tool moves it by dx 0.171875 (A59(b)); the amount's box and values are equal. Same bytes in hosted runs 51600505506 and 51603234816.",
+      "removalTrigger": "permanent",
+      "state": "amount",
+      "pixels": {
+        "w1280-dpr2-s0.8": {
+          "v138Size": "484x188",
+          "kitSize": "484x188",
+          "v138Sha256": "8906ff069cbd305541fc7555496375e2b88d0845d9b138fc407b7c65a33d4260",
+          "kitSha256": "ecb307f3f2fb33aff8332da916d76a5ffa9bebca40ec3a19329298e9a126a8ec",
+          "changed": 1486
+        }
+      }
+    },
+    {
+      "id": "a444-amount-w1280-dpr2-s1",
+      "ruling": "Analyst A444: A53(a) for the label and the detail, A59(b) for the amount (permanent)",
+      "cause": "1545 px in the label and the detail: v1.38's page rule for small text (html:3502) makes them 11 px, the component 12 px (A53(a)). 3 px at the amount's edge: v1.38's sample stands on a part of a pixel and the tool moves it by dx 0.171875 (A59(b)); the amount's box and values are equal. Same bytes in hosted runs 51600505506 and 51603234816.",
+      "removalTrigger": "permanent",
+      "state": "amount",
+      "pixels": {
+        "w1280-dpr2-s1": {
+          "v138Size": "484x216",
+          "kitSize": "484x216",
+          "v138Sha256": "7c7d40c76c27ddb8ad1b9a703995b99a91a7577cc3ef1b5c56d217087a3b96a1",
+          "kitSha256": "31ec80a71f02dd7aa125a5edeeaa21413acbf8b68da6472cb1eedeaf725f50a3",
+          "changed": 1548
+        }
+      }
+    },
+    {
+      "id": "a444-amount-w1024-dpr1-5-s1",
+      "ruling": "Analyst A444: A53(a) for the label and the detail, A59(b) for the amount (permanent)",
+      "cause": "938 px in the label and the detail: v1.38's page rule for small text (html:3502) makes them 11 px, the component 12 px (A53(a)). 4 px at the amount's edge: v1.38's sample stands on a part of a pixel and the tool moves it by dx -0.328125 (A59(b)); the amount's box and values are equal. Same bytes in hosted runs 51600505506 and 51603234816.",
+      "removalTrigger": "permanent",
+      "state": "amount",
+      "pixels": {
+        "w1024-dpr1.5-s1": {
+          "v138Size": "360x162",
+          "kitSize": "360x162",
+          "v138Sha256": "0f1c01ec116938a195e936b48c3540319468d8397a50e0c6dae0aebfe4e7303d",
+          "kitSha256": "e01e3c950b804320ae1b31e9730b9653112e1f958d6a341fbc15a6264578b9ff",
+          "changed": 942
+        }
+      }
+    },
+    {
+      "id": "a444-amount-w1024-dpr2-s0-8",
+      "ruling": "Analyst A444: A53(a) for the label and the detail, A59(b) for the amount (permanent)",
+      "cause": "1483 px in the label and the detail: v1.38's page rule for small text (html:3502) makes them 11 px, the component 12 px (A53(a)). 3 px at the amount's edge: v1.38's sample stands on a part of a pixel and the tool moves it by dx 0.171875 (A59(b)); the amount's box and values are equal. Same bytes in hosted runs 51600505506 and 51603234816.",
+      "removalTrigger": "permanent",
+      "state": "amount",
+      "pixels": {
+        "w1024-dpr2-s0.8": {
+          "v138Size": "480x188",
+          "kitSize": "480x188",
+          "v138Sha256": "a70b0071238669061584d9bd209dd0999e8c085e477bd7f2b8fe8cba06405dfe",
+          "kitSha256": "e547b846254b27214bab403c731dd8923da787abd3b3c92c8182df2af9ec2672",
+          "changed": 1486
+        }
+      }
+    },
+    {
+      "id": "a444-amount-w1024-dpr2-s1",
+      "ruling": "Analyst A444: A53(a) for the label and the detail, A59(b) for the amount (permanent)",
+      "cause": "1545 px in the label and the detail: v1.38's page rule for small text (html:3502) makes them 11 px, the component 12 px (A53(a)). 3 px at the amount's edge: v1.38's sample stands on a part of a pixel and the tool moves it by dx 0.171875 (A59(b)); the amount's box and values are equal. Same bytes in hosted runs 51600505506 and 51603234816.",
+      "removalTrigger": "permanent",
+      "state": "amount",
+      "pixels": {
+        "w1024-dpr2-s1": {
+          "v138Size": "480x216",
+          "kitSize": "480x216",
+          "v138Sha256": "222d3031188a3d372e8fa193791177af1ef63aa62ee4f5879a6c43337322ff71",
+          "kitSha256": "9457713cc0d598a0e5f9819bd7e7163f288f38bdd16acb7ca99da3507e90fd18",
+          "changed": 1548
+        }
+      }
     }
   ],
 };
