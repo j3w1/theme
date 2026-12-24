@@ -33,6 +33,7 @@ import { J3Page, J3PageHeader } from "../../src/index";
 import { J3CommandPalette } from "../../src/index";
 import { J3Tabs } from "../../src/index";
 import { J3AppBar } from "../../src/index";
+import { J3WorkspaceSwitcher } from "../../src/index";
 import { J3Disclosure, J3Tree } from "../../src/index";
 import { J3Menu } from "../../src/index";
 import { J3Card, J3Panel } from "../../src/index";
@@ -64,6 +65,7 @@ import { J3PlatformMark } from "../../src/index";
 import { J3BarcodeLabel } from "../../src/index";
 import { J3DocumentCard, J3DocumentGallery } from "../../src/index";
 import { J3FileBrowser } from "../../src/index";
+import { J3RemoteFrame } from "../../src/index";
 import { J3TextViewer } from "../../src/index";
 // C6 components: one import statement each (C5/C6 coordinator).
 import { J3Code, J3CodeEditor, J3Diagnostics, J3DiffView, J3EditorSearch, J3JsonViewer, J3LogViewer, J3SettingsPanel, J3Terminal } from "../../src/index";
@@ -210,6 +212,7 @@ createApp(() => [
       { brand: () => h("span", { style: "display: inline-block; width: 110px" }, "Workspace") },
     ),
   ]),
+  box("J3WorkspaceSwitcher", h(J3WorkspaceSwitcher, { items: [{ id: "work", label: "Workboard" }, { id: "trade", label: "Trade" }], modelValue: "work" })),
   box("J3Disclosure", h(J3Disclosure, { label: "Details" }, { default: () => "No unresolved changes." })),
   box("J3Tree", h(J3Tree, {
     label: "Evidence",
@@ -540,6 +543,10 @@ createApp(() => [
     modelValue: "tokens.css",
     footer: "2 items · 1 selected",
   }, { detail: () => "tokens.css · 18 KB" })),
+  box("J3RemoteFrame", [
+    h(J3RemoteFrame, { state: "connected", label: "Pixel 8", device: "phone" }),
+    h(J3RemoteFrame, { state: "disconnected", label: "Office PC", device: "desktop" }),
+  ]),
   box("J3TextViewer", h(J3TextViewer, {
     title: "payment-instruction.txt",
     text: Array.from({ length: 24 }, (_, index) => `Line ${index + 1}`).join("\n"),

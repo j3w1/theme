@@ -1,5 +1,5 @@
 j3w1/theme implementation brief — editor-search
-theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-76lbH1yC+wWMURw2Xsy0K/gYk1YJCqQlWQm7S/uVciA=
+theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-ETdr7c9M1cJ/ZQATxuZjkhNR7CHCO8QKwAM7UbQ9uPM=
 pin: https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/components/editor-search.json
 spec: spec/components/editor-search.md  site: https://j3w1.github.io/theme/reference/#c-editor-search
 maturity: stable  priority: R2
@@ -28,7 +28,6 @@ Tokens (resolved):
   dependency.role-color-code-search-match-bg              #630f0d  ({color.code.search-match-bg})  use
   dependency.role-color-interaction-focus-ring-container  #ffa2a7  ({color.interaction.focus.ring-container})  use
   dependency.role-color-surface-code                      #000000  ({color.surface.code})  use
-  dependency.role-density-comfortable-control-height      32px  ({density.comfortable.control-height})  use
   dependency.role-density-compact-control-height          24px  ({density.compact.control-height})  use
   dependency.role-focus-offset                            -2px  ({focus.offset})  use
   dependency.role-radius-none                             0px  ({radius.none})  use
@@ -47,7 +46,7 @@ Keyboard:
   Escape: Clear the query and retain focus.
 
 ARIA: Native search input, buttons, pre and mark
-Responsive: Wrap labels and actions without changing source order. Use logical spacing in RTL. Preserve native target sizes at both densities; only bounded data regions may scroll horizontally.
+Responsive: Wrap labels and actions without changing source order. Use logical spacing in RTL. Preserve native target sizes at compact density; only bounded data regions may scroll horizontally.
 Portability: Find literal text in a read-only code sample. Search, previous and next expose exact match counts and the current match. The component does not execute regexes, mutate source text or provide a code editor backend.
   native: Use equivalent native semantics and approved roles; record any unsupported behavior as a mapping deviation.
 

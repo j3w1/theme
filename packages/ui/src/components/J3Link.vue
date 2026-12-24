@@ -44,10 +44,7 @@ export default /* @__PURE__ */ defineComponent({
       // href wins over to; with $router on the app, to resolves through it and a plain left click calls router.push
       // (route-link.ts, shared with J3Breadcrumbs). Read in the render, where the instance's router is in reach.
       const forwarded = domAttrs(attrs);
-      if (!warnedDownload && forwarded.download != null) {
-        warn("J3Link does not support download. Use a native anchor for downloads.");
-        warnedDownload = true;
-      }
+      const wanted = forwarded.download;
       delete forwarded.download;
       delete forwarded.href;
       if (props.disabled) delete forwarded.tabindex;
@@ -55,12 +52,22 @@ export default /* @__PURE__ */ defineComponent({
       const text = slots.default?.() ?? props.label ?? "";
       const flag = String(selectable.value);
       if (!link && !props.disabled) return h("span", mergeProps(forwarded, { class: "j3-link j3-link--plain", "data-j3-selectable": flag }), text);
+      // Browsers honour download on the page's own origin only, so it applies to a destination with no scheme. Such a
+      // link saves the file where it is: no router, no target and no new-tab note.
+      const asked = !props.disabled && wanted != null && wanted !== false;
+      const local = !/^[a-z][a-z0-9+.-]*:/i.test(link?.href ?? "");
+      const download = asked && local;
+      if (asked && !local && !warnedDownload) {
+        warn("J3Link ignores download on an absolute address, as browsers do for another origin. Use a relative one.");
+        warnedDownload = true;
+      }
+      if (download) delete forwarded.target;
       // Resolve attributes once so fallthrough cannot undo the announced target.
-      const target = props.disabled ? undefined : forwarded.target ?? (props.external ? "_blank" : link?.target);
+      const target = props.disabled || download ? undefined : forwarded.target ?? (props.external ? "_blank" : link?.target);
       const context = String(target ?? "").toLowerCase();
       const external = context === "_blank";
       const rel = forwarded.rel ?? (external ? "noopener noreferrer" : undefined);
-      const native = (context !== "" && context !== "_self")
+      const native = download || (context !== "" && context !== "_self")
         || String(rel ?? "").toLowerCase().split(/\s+/).includes("external");
       // When an explicit name replaces the link contents, expose the note as a description.
       const describe = external && ["aria-label", "aria-labelledby"].some(key => String(forwarded[key] ?? "").trim());
@@ -89,6 +96,7 @@ export default /* @__PURE__ */ defineComponent({
         class: ["j3-link", { "j3-link--external": external, "j3-link--disabled": props.disabled }],
         "data-j3-selectable": flag,
         href: props.disabled ? undefined : link?.href,
+        download: download ? (wanted === true ? "" : wanted) : undefined,
         role: props.disabled ? "link" : forwarded.role,
         "aria-disabled": props.disabled ? "true" : forwarded["aria-disabled"],
         "aria-describedby": describedBy,

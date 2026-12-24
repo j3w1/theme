@@ -20,7 +20,7 @@ variants:
   - id: static
     name: Static
     description: A read-only tag; no hover, no focus.
-sizes: [compact, comfortable]
+sizes: [compact]
 states:
   - default
   - hover

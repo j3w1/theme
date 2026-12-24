@@ -18,7 +18,7 @@ variants:
   - id: overflow
     name: Overflow
     description: Many tabs in a horizontally scrolling strip; the strip scrolls, the page never does.
-sizes: [compact, comfortable]
+sizes: [compact]
 states:
   - default
   - hover

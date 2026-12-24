@@ -184,6 +184,97 @@ test("a long chip wraps inside a narrow field at 200% text size", verification({
   expect(await field.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
 });
 
+const widthTopics = ["Releases", "Components", "Guides", "App themes"];
+const longer = "Release notes for the next version now"; // past 260 px, inside 360 px
+const longest = longer + " with every component change listed";
+async function openWidth(page, kind, options, textSize = 1) {
+  await page.goto("/tests/browser/harness.html");
+  await page.evaluate(async ([kind, options, textSize]) => {
+    if (textSize !== 1) document.documentElement.style.fontSize = 16 * textSize + "px";
+    const { renderWidth } = await import("/tests/browser/multiselect.ts");
+    renderWidth(kind, options);
+    await document.fonts.ready;
+  }, [kind, options, textSize]);
+  await page.locator("#width").click();
+  const panel = page.locator(".j3-popover-panel");
+  await expect(panel).toBeVisible();
+  return panel;
+}
+const cut = locator => locator.evaluate(el => el.scrollWidth > el.clientWidth);
+
+for (const kind of ["multiselect", "select"]) {
+  test(`the ${kind} list grows with its options up to 360 px, then ends them in an ellipsis`, verification({
+    component: "j3" + kind, category: "appearance", states: ["open"], variants: ["searchable"],
+    note: "Chromium layout of the anchored list, one option past 260 px and one past the 360 px limit (A207).",
+  }), async ({ page }) => {
+    let panel = await openWidth(page, kind, [...widthTopics, longer]);
+    const width = await panel.evaluate(el => el.getBoundingClientRect().width);
+    expect(width).toBeGreaterThan(262);
+    expect(width).toBeLessThanOrEqual(Math.min(360, page.viewportSize().width - 12));
+    expect(await cut(panel.locator(".j3-select-text").last())).toBe(false);
+    expect(await cut(panel.getByRole("option").last())).toBe(false);
+
+    panel = await openWidth(page, kind, [...widthTopics, longest]);
+    const limit = Math.min(360, page.viewportSize().width - 12);
+    expect(await panel.evaluate(el => el.getBoundingClientRect().width)).toBeCloseTo(limit, 0);
+    const text = panel.locator(".j3-select-text").last();
+    expect(await cut(text)).toBe(true);
+    await expect(text).toHaveCSS("text-overflow", "ellipsis");
+    // The text gives way, so the row itself never cuts a letter.
+    expect(await cut(panel.getByRole("option").last())).toBe(false);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+}
+
+test("the filter's text is not cut at 200% text size", verification({
+  component: "j3multiselect", category: "reflow", states: ["open"], variants: ["searchable"],
+  note: "Chromium at a 32 px root font: the placeholder's measured width against the filter input (A207).",
+}), async ({ page }) => {
+  const panel = await openWidth(page, "multiselect", widthTopics, 2);
+  const [room, text] = await panel.locator(".j3-select-filter input").evaluate(input => {
+    const probe = document.body.appendChild(document.createElement("span"));
+    probe.style.cssText = `position:absolute;white-space:pre;font:${getComputedStyle(input).font}`;
+    probe.textContent = input.placeholder;
+    const width = probe.getBoundingClientRect().width;
+    probe.remove();
+    return [input.clientWidth, width];
+  });
+  expect(text).toBeGreaterThan(100);
+  expect(room).toBeGreaterThanOrEqual(text);
+  // Clear's text stays centred in its button, though its line is taller than the button here.
+  const off = await panel.locator(".j3-multiselect-clear").evaluate(button => {
+    const range = document.createRange();
+    range.selectNodeContents(button);
+    const [line, box] = [range.getBoundingClientRect(), button.getBoundingClientRect()];
+    return line.top + line.height / 2 - (box.top + box.height / 2);
+  });
+  expect(Math.abs(off)).toBeLessThanOrEqual(1);
+  // Four short rows fit, so letters that hang below a row must not make the list scroll.
+  const scroll = await panel.locator(".j3-scroll-area-viewport").evaluate(el => el.scrollHeight - el.clientHeight);
+  expect(scroll).toBe(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test("the list has its full width from its first frame under reduced motion", verification({
+  component: "j3multiselect", category: "motion", states: ["open"], variants: ["searchable", "reduced-motion"],
+  note: "Chromium with prefers-reduced-motion: every width the opening list shows, frame by frame (A207).",
+}), async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await fixture(page);
+  const widths = await page.evaluate(async () => {
+    document.querySelector("#topics").click();
+    const seen = [];
+    for (let frame = 0; frame < 60 && seen.length < 6; frame++) {
+      await new Promise(done => requestAnimationFrame(done));
+      const panel = document.querySelector(".j3-popover-panel:popover-open");
+      if (panel) seen.push(panel.getBoundingClientRect().width);
+    }
+    return seen;
+  });
+  expect(widths).toHaveLength(6);
+  expect(new Set(widths).size).toBe(1);
+});
+
 test.describe("coarse pointer", () => {
   test.use({ hasTouch: true, viewport: { width: 412, height: 800 } });
   test("long choices open in a searchable bottom sheet at desktop sizes", verification({
@@ -208,5 +299,38 @@ test.describe("coarse pointer", () => {
     await row.tap();
     await expect(row).toHaveAttribute("aria-selected", "true");
     await expect(sheet).toBeVisible();
+  });
+
+  test("Escape in the sheet's filter clears its text first, then closes", verification({
+    component: "j3multiselect", category: "keyboard", states: ["open", "filtered"],
+    variants: ["sheet"], note: "Chromium touch emulation at 412 px with a hardware keyboard (#626). No device or soft keyboard claim.",
+  }), async ({ page }) => {
+    await fixture(page);
+    const trigger = page.locator("#long");
+    const sheet = page.locator(".j3-popover-panel[data-sheet]");
+    const filter = sheet.getByRole("textbox", { name: "Filter options" });
+    await trigger.tap();
+    await expect(sheet).toBeVisible();
+    // Only a focused option hands its keys to the filter.
+    await page.keyboard.press("7");
+    await expect(filter).toHaveValue("");
+    await filter.tap();
+    await page.keyboard.type("79");
+    await expect(sheet.getByRole("option")).toHaveCount(1);
+    await page.keyboard.press("Escape");
+    await expect(filter).toHaveValue("");
+    await expect(filter).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(sheet).toBeHidden();
+    await expect(trigger).toBeFocused();
+    // From an option it closes at once, with text in the filter.
+    await trigger.tap();
+    await filter.tap();
+    await page.keyboard.type("79");
+    await page.keyboard.press("ArrowDown");
+    await expect(sheet.getByRole("option")).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(sheet).toBeHidden();
+    await expect(trigger).toBeFocused();
   });
 });

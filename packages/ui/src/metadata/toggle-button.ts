@@ -1,6 +1,6 @@
 import type { J3Selectable } from "../config";
 import type { ComponentMetadata } from "./component";
-import { buttonDefaults, buttonMetadata, type J3ButtonVariant } from "./button.ts";
+import { buttonMetadata, type J3ButtonVariant } from "./button.ts";
 
 export interface J3ButtonGroupProps {
   label?: string;
@@ -25,11 +25,12 @@ interface Slots {
 }
 
 export const groupDefaults = { selectable: undefined } as const;
+// Literals, not buttonDefaults.x: a bundler keeps those reads, and the object, in imports that use neither button.
 export const toggleDefaults = {
   ...groupDefaults,
   modelValue: false,
-  disabled: buttonDefaults.disabled,
-  loading: buttonDefaults.loading,
+  disabled: false,
+  loading: false,
 } as const satisfies Partial<J3ToggleButtonProps>;
 
 export const buttonGroupMetadata = {

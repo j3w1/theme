@@ -54,6 +54,7 @@ const names = [
   "J3CommandPalette",
   "J3Tabs",
   "J3AppBar",
+  "J3WorkspaceSwitcher",
   "J3Disclosure", "J3Tree",
   "J3Menu",
   "J3Dialog", "J3Drawer",
@@ -82,6 +83,7 @@ const names = [
   "J3DocumentGallery",
   "J3DocumentCard",
   "J3FileBrowser",
+  "J3RemoteFrame",
   "J3TextViewer",
   // C6 components (C5/C6 coordinator).
   "J3Code", "J3DiffView", "J3Terminal",
@@ -154,6 +156,7 @@ const requiredTokens = {
   J3CommandPalette: ["--color-v5-canvas", "--color-v5-control", "--color-v5-line", "--color-v5-edge", "--color-v5-active", "--color-v5-focus", "--color-v5-backdrop", "--color-v5-title-line", "--color-v5-text", "--color-v5-rose", "--color-v5-heading", "--color-v5-bright", "--color-v5-muted", "--color-v5-subtle", "--color-v5-hover", "--v5-size-control-height", "--v5-size-option-height", "--v5-size-option-inset", "--v5-size-check-slot", "--v5-size-gutter", "--v5-type-font-panel", "--v5-type-font-ui", "--v5-type-font-caption", "--v5-type-mono"], // C2 row 20
   J3Tabs: ["--color-v5-text", "--color-v5-muted", "--color-v5-heading", "--color-v5-bright", "--color-v5-canvas", "--color-v5-accent", "--color-v5-hover", "--color-v5-ghost-hover", "--color-v5-focus", "--color-v5-disabled-border", "--v5-state-disabled-opacity", "--v5-size-control-height", "--v5-size-space-4", "--v5-size-space-8", "--v5-size-gutter", "--v5-size-hair", "--v5-type-font-panel", "--v5-type-font-caption", "--v5-type-leading-reading", "--v5-type-mono", "--v5-motion-motion", "--v5-motion-motion-fast", "--v5-motion-motion-ease"], // C2 row 13
   J3AppBar: ["--color-v5-canvas", "--color-v5-text", "--color-v5-heading", "--color-v5-muted", "--color-v5-line", "--color-v5-focus", "--v5-size-hair", "--v5-size-gap", "--v5-size-space-4", "--v5-size-space-10", "--v5-type-font-panel", "--v5-type-font-caption", "--v5-type-mono"], // C2 row 9
+  J3WorkspaceSwitcher: [], // C2 row 10: J3Select draws it
   J3Disclosure: ["--color-v5-text", "--color-v5-heading", "--color-v5-rose", "--color-v5-subtle", "--color-v5-selected", "--color-v5-focus", "--v5-state-disabled-opacity", "--v5-size-hair", "--v5-size-space-2", "--v5-size-space-4", "--v5-size-space-6", "--v5-size-space-8", "--v5-size-space-12", "--v5-size-space-16", "--v5-size-space-24", "--v5-type-font-ui", "--v5-type-font-panel", "--v5-type-leading-ui", "--v5-type-leading-reading", "--v5-type-measure", "--v5-type-mono", "--v5-motion-motion-fast", "--v5-motion-motion-regular"], // C2 row 17
   J3Tree: ["--color-v5-text", "--color-v5-muted", "--color-v5-rose", "--color-v5-heading", "--color-v5-hover", "--color-v5-active", "--color-v5-focus", "--v5-state-disabled-opacity", "--v5-size-gap", "--v5-size-space-8", "--v5-size-space-12", "--v5-size-hair", "--v5-type-font-panel", "--v5-type-font-ui", "--v5-type-mono", "--v5-motion-motion-fast", "--v5-motion-motion-ease"], // C2 row 18
   J3Menu: ["--color-v5-text", "--color-v5-hover", "--color-v5-heading", "--color-v5-selected", "--color-v5-focus", "--color-v5-danger", "--color-v5-line", "--color-v5-icon", "--color-v5-bright", "--color-v5-muted", "--v5-size-option-height", "--v5-size-option-inset", "--v5-size-check-slot", "--v5-size-hair", "--v5-state-disabled-opacity", "--v5-type-font-ui", "--v5-type-font-caption"], // C2 row 19
@@ -296,6 +299,7 @@ const requiredTokens = {
   J3DocumentGallery: ["--color-v5-raised", "--color-v5-line", "--color-v5-heading", "--color-v5-data-rule", "--color-v5-subtle", "--v5-size-hair", "--v5-size-space-6", "--v5-size-space-8", "--v5-size-space-10", "--v5-type-font-caption"], // C5 row 3
   J3DocumentCard: ["--color-v5-focus", "--color-v5-select", "--color-v5-raised", "--color-v5-data-rule", "--color-v5-subtle", "--color-v5-canvas", "--color-v5-heading", "--v5-size-hair", "--v5-size-space-2", "--v5-size-space-4", "--v5-size-space-6", "--v5-size-space-8", "--v5-type-font-caption", "--font-weight-bold", "--v5-motion-motion-fast", "--v5-motion-motion-ease"], // C5 row 4
   J3FileBrowser: ["--color-v5-line", "--color-v5-canvas", "--color-v5-text", "--color-v5-muted", "--color-v5-hover", "--color-v5-heading", "--color-v5-focus", "--color-v5-control", "--color-v5-active", "--color-v5-select", "--color-v5-bright", "--color-v5-explorer-selected", "--color-v5-explorer-selected-border", "--v5-size-hair", "--v5-size-space-2", "--v5-size-space-4", "--v5-size-space-6", "--v5-size-space-8", "--v5-size-space-10", "--v5-size-space-12", "--v5-type-mono", "--v5-type-font-caption", "--v5-type-font-panel", "--v5-state-disabled-opacity"], // C5 row 2
+  J3RemoteFrame: ["--v5-size-hair", "--color-v5-line", "--color-v5-canvas", "--color-v5-text", "--v5-type-mono", "--v5-type-font-panel", "--v5-size-space-8", "--v5-size-space-12", "--v5-size-space-4", "--color-v5-heading", "--font-weight-bold", "--color-v5-green", "--color-v5-gold", "--color-v5-danger", "--color-v5-muted", "--v5-size-space-10", "--color-v5-device-bezel", "--v5-size-space-6", "--color-v5-active", "--v5-motion-progress-slide", "--color-v5-track", "--v5-type-font-caption", "--v5-size-space-16", "--color-v5-remote-scrim", "--v5-motion-motion-fast", "--color-v5-rose"], // C5 row 10
   J3TextViewer: ["--color-v5-canvas", "--color-v5-data-rule", "--color-v5-focus", "--color-v5-gold", "--color-v5-heading", "--color-v5-raised", "--color-v5-select", "--color-v5-subtle", "--color-v5-text", "--v5-size-gap", "--v5-size-gutter", "--v5-size-hair", "--v5-size-space-4", "--v5-size-space-6", "--v5-size-space-10", "--v5-size-space-12", "--v5-type-font-caption", "--v5-type-mono", "--font-weight-bold"], // C5 row 9
   // C6 components (C5/C6 coordinator).
   J3Code: ["--color-v5-line", "--color-v5-code-surface", "--color-v5-text", "--color-v5-terminal-text", "--color-v5-strip", "--color-v5-subtle", "--color-v5-title-line", "--color-v5-muted", "--color-v5-selected", "--color-v5-heading", "--color-v5-active", "--color-v5-focus", "--color-v5-hint", "--color-v5-bright", "--color-v5-inline-frame", "--color-v5-structure", "--color-v5-canvas", "--color-v5-hairline", "--color-v5-green", "--color-v5-danger", "--color-v5-syntax-plain", "--color-v5-syntax-keyword", "--color-v5-syntax-string", "--color-v5-syntax-number", "--color-v5-syntax-function", "--color-v5-syntax-type", "--color-v5-syntax-property", "--color-v5-syntax-tag", "--color-v5-syntax-bracket", "--color-v5-syntax-operator", "--color-v5-syntax-comment", "--v5-type-mono", "--v5-type-font-ui", "--v5-type-font-inline", "--v5-type-font-caption", "--v5-motion-motion-fast", "--v5-motion-copy-hold"], // C6 row 11
@@ -358,9 +362,10 @@ test("every inventory entry rejects missing required tokens", async () => {
 const pathOf = (name) => `exports/ui/components/${name.toLowerCase()}.md`;
 const title = `${pkg.name} ${pkg.version}`;
 
-test("J3NumberField documents the limit on grids with an unrepresentable last step", async () => {
+test("J3NumberField documents where End and Increase stop on grids with an unrepresentable last step", async () => {
   const { component } = await readJson("exports/ui/contracts/j3numberfield.json");
-  assert.match(component.keyboard, /last step.*#326/);
+  assert.match(component.keyboard, /exact last step, End and Increase reach the highest step it can represent/);
+  assert.doesNotMatch(component.keyboard, /#326/);
 });
 
 test("generated UI headers use @j3w1/ui package version and never emit 4.0.0 (A49.3)", async () => {
@@ -383,9 +388,10 @@ test("generated UI headers use @j3w1/ui package version and never emit 4.0.0 (A4
   }
 });
 
-test("J3FileInput documents the same-task reset limit", async () => {
+test("J3FileInput documents what a form reset does and how to restore default files (A239)", async () => {
   const { component } = await readJson("exports/ui/contracts/j3fileinput.json");
-  assert.match(component.accessibility, /reset.*same task.*FileList.*#315/i);
+  assert.match(component.accessibility, /A form reset empties the list\. To restore default files, set them after update:modelValue reports the empty list\./);
+  assert.doesNotMatch(component.accessibility, /#315/);
 });
 
 test("the toggle contract asks the caller to announce the busy action outside the button", async () => {
@@ -393,9 +399,10 @@ test("the toggle contract asks the caller to announce the busy action outside th
   assert.match(component.accessibility, /announce.*action.*polite.*status.*outside.*button/i);
 });
 
-test("the toggle contract flags the width limit for child-owned slot text", async () => {
+test("the toggle contract says the bold width follows child-owned slot text", async () => {
   const { component } = await readJson("exports/ui/contracts/j3togglebutton.json");
-  assert.match(component.accessibility, /slotted child.*text.*width.*#306/i);
+  assert.match(component.accessibility, /slotted child changes its own text, the reserved bold width follows it/);
+  assert.doesNotMatch(component.accessibility, /#306/);
 });
 
 test("catalogue and Markdown twins share the public API, examples and usage notes", async () => {
@@ -474,6 +481,7 @@ test("the focus table covers every shipped component in it and only them", async
     "J3CommandPalette",
     "J3Tabs",
     "J3AppBar",
+    "J3WorkspaceSwitcher",
     "J3SkipLink", "J3Breadcrumbs",
     "J3SidebarNav",
     "J3Disclosure", "J3Tree",
@@ -517,6 +525,7 @@ test("the focus table covers every shipped component in it and only them", async
     "J3DocumentGallery",
     "J3DocumentCard",
     "J3FileBrowser",
+    "J3RemoteFrame",
     "J3TextViewer",
   ];
   const c6 = [

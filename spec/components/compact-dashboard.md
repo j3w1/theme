@@ -16,7 +16,6 @@ variants:
     name: Default
 sizes:
   - compact
-  - comfortable
 states:
   - default
   - loading
@@ -38,7 +37,6 @@ tokens:
   dependency.role-border-width-default: border.width.default
   dependency.role-color-border-divider: color.border.divider
   dependency.role-color-surface-chrome: color.surface.chrome
-  dependency.role-density-comfortable-control-height: density.comfortable.control-height
   dependency.role-density-compact-control-height: density.compact.control-height
   dependency.role-focus-offset: focus.offset
   dependency.role-font-size-h2: font.size.h2
@@ -81,7 +79,7 @@ keyboard:
   - key: Enter / Space
     action: Request the chosen record through an event.
 responsive: Wrap labels and actions without changing source order. Use logical
-  spacing in RTL. Preserve native target sizes at both densities; only bounded
+  spacing in RTL. Preserve native target sizes at compact density; only bounded
   data regions may scroll horizontally.
 portability:
   web: Compose a small operational overview from named metrics, a complete chart

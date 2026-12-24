@@ -43,7 +43,7 @@
     "tagPattern": "^v\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.]+)?$",
     "resolveTag": "https://api.github.com/repos/j3w1/theme/git/ref/tags/{tag}",
     "rawBase": "https://raw.githubusercontent.com/j3w1/theme/{rev}/",
-    "note": "This file cannot contain its own commit. Consumers record the commit they fetched in theme.lock.json; exports/digests.json lets them prove every file came from one revision."
+    "note": "This file cannot contain its own commit. Consumers record the commit they fetched in theme.lock.json; exports/digests.json at a release tag lets them prove every file came from one revision; other commits list only exports/tokens.resolved.json."
   },
   "profiles": [
     {

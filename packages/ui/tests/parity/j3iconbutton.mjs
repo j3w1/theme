@@ -63,13 +63,5 @@ export default {
     removalTrigger: "permanent",
     state, width, dpr, scale, touch,
     shift: { dx: 0, dy: 1 },
-  })), {
-    id: "a218-touch-focus-visual-viewport",
-    kind: "named",
-    ruling: "Analyst A218: no pin or shift entry; stays failing until the tool is fixed",
-    cause: "On touch, focus scrolls v1.38's visual viewport by 3 CSS px, which the tool's crop ignores; moved by 5 device pixels the scale 1 pictures are identical.",
-    removalTrigger: 597,
-    scope: { states: ["toggle-focus"], widths: [412], dprs: [1.5], scales: [0.8, 1, 2], touch: [true] },
-    count: 3,
-  }],
+  }))],
 };

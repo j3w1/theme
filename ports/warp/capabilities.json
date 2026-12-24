@@ -2704,31 +2704,6 @@
       "surface": "outside-terminal",
       "reason": "Accepted 5.0 colour role; a Warp theme file carries terminal colours only."
     },
-    "density.comfortable.control-height": {
-      "state": "out-of-scope",
-      "surface": "outside-terminal",
-      "reason": "Not a colour; a terminal theme file carries colours only."
-    },
-    "density.comfortable.control-padding-x": {
-      "state": "out-of-scope",
-      "surface": "outside-terminal",
-      "reason": "Not a colour; a terminal theme file carries colours only."
-    },
-    "density.comfortable.gap": {
-      "state": "out-of-scope",
-      "surface": "outside-terminal",
-      "reason": "Not a colour; a terminal theme file carries colours only."
-    },
-    "density.comfortable.icon": {
-      "state": "out-of-scope",
-      "surface": "outside-terminal",
-      "reason": "Not a colour; a terminal theme file carries colours only."
-    },
-    "density.comfortable.row-height": {
-      "state": "out-of-scope",
-      "surface": "outside-terminal",
-      "reason": "Not a colour; a terminal theme file carries colours only."
-    },
     "density.compact.control-height": {
       "state": "out-of-scope",
       "surface": "outside-terminal",
