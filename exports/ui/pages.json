@@ -8472,7 +8472,7 @@
                 ],
                 [
                   "Tokens",
-                  "Use --color-v5-* for colours and --v5-* for sizes, type and motion. The older names are removed."
+                  "Use --color-v5-* for colours and --v5-* for sizes, type and motion. The older names are removed, except --font-weight-* and --radius-none."
                 ],
                 [
                   "Density",
@@ -8500,7 +8500,7 @@
                 ],
                 [
                   "Navigation",
-                  "Old section addresses lead to the matching section. Every component has its own page and gallery links."
+                  "Retain existing subject anchors and add direct component and gallery links."
                 ]
               ]
             }
