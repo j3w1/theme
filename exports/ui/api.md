@@ -357,7 +357,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `steps` | `readonly J3WizardStep[]` | Yes | — | Ordered stages of the workflow. |
 | `modelValue` | `number` | No | `0` | Parent value for modelValue. |
-| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `disabled` | `boolean` | No | `false` | — |
 | `busy` | `boolean` | No | `false` | Show progress and ignore repeated actions. |
 | `backLabel` | `string` | No | `"Back"` | — |
 | `nextLabel` | `string` | No | `"Next"` | — |
@@ -456,7 +456,7 @@ Import from `@j3w1/ui`.
 | `label` | `string` | No | `"Copy"` | Visible or accessible name of the control. |
 | `showLabel` | `boolean` | No | `false` | Keep the label visible while the icon shows the result. |
 | `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
-| `state` | `"copied" \| "error"` | No | — | Current interaction or workflow state. |
+| `state` | `"copied" \| "error"` | No | — | — |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Event | Payload | Description |
@@ -1212,7 +1212,7 @@ Import from `@j3w1/ui`.
 | `title` | `string` | No | — | Heading for the content. |
 | `side` | `"right" \| "left"` | No | `"right"` | Edge the panel opens from. |
 | `width` | `"sm" \| "md" \| "lg"` | No | `"sm"` | Width or size preset. |
-| `persistent` | `boolean` | No | `false` | Keep the dialog open on outside taps. |
+| `persistent` | `boolean` | No | `false` | — |
 | `busy` | `boolean` | No | `false` | — |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
@@ -1361,7 +1361,7 @@ Import from `@j3w1/ui`.
 | `code` | `boolean` | No | `false` | Show the currency code beside the amount. |
 | `masked` | `boolean` | No | — | Hide the value while preserving its width. |
 | `tint` | `boolean` | No | `false` | — |
-| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `disabled` | `boolean` | No | `false` | — |
 | `signed` | `boolean` | No | `false` | Compatibility flag. Movements always show a sign before the symbol. |
 | `flash` | `boolean` | No | `false` | — |
 | `change` | `J3MoneyChange` | No | — | A signed change amount or percentage, displayed as unsigned figures with one arrow. |
@@ -1632,7 +1632,7 @@ Import from `@j3w1/ui`.
 | `forecastFrom` | `number` | No | — | First point drawn as a forecast. |
 | `unit` | `string` | No | — | Unit printed beside the value. |
 | `height` | `number` | No | — | Also sets a treemap’s height (default 160 px). Tile area follows the value. Keep room between neighbouring targets. |
-| `compact` | `boolean` | No | `false` | Use smaller internal spacing. |
+| `compact` | `boolean` | No | `false` | — |
 | `grouped` | `boolean` | No | `false` | Use grouped or type="grouped" with bars or values per category. |
 | `series` | `readonly J3ChartSeries[]` | No | — | Give each series a readable label in column order. |
 | `values` | `"all" \| "none"` | No | — | — |
@@ -2486,7 +2486,7 @@ Import from `@j3w1/ui`.
 | `modelValue` | `string \| number` | No | — | Parent value for modelValue. |
 | `expanded` | `readonly (string \| number)[]` | No | — | Parent value for expanded. |
 | `places` | `readonly J3FileBrowserPlace[]` | No | — | Navigation destinations. |
-| `treeLabel` | `string` | No | — | Accessible name of the folder tree. |
+| `treeLabel` | `string` | No | — | — |
 | `footer` | `string` | No | — | Content below the main body. |
 | `explorer` | `boolean` | No | `false` | The Explorer layout includes tabs, Back / Forward / Up / Refresh, breadcrumb, command bar, navigation pane, details columns with date groups, status bar. |
 | `tabs` | `readonly J3FileBrowserTab[]` | No | — | Destinations shown in the tab strip. |
@@ -2579,7 +2579,7 @@ Import from `@j3w1/ui`.
 | `quality` | `"good" \| "fair" \| "poor"` | No | — | Connection quality shown in the toolbar. |
 | `latency` | `number` | No | — | Round-trip time in milliseconds. |
 | `resolution` | `string` | No | — | Dimensions of the displayed screen. |
-| `step` | `string` | No | — | Increment between allowed values. |
+| `step` | `string` | No | — | — |
 | `reason` | `string` | No | — | Explanation for the current state. |
 | `status` | `string \| readonly string[]` | No | — | The device’s own status line inside the screen, [start, end] (e.g. ['16:18', 'Fold 7 · MQ']). Kept clear of the rounded corners and the notch; the start stays whole and the end ends in an ellipsis on a narrow screen. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
@@ -2825,7 +2825,7 @@ Import from `@j3w1/ui/docs`.
 | --- | --- | --- | --- | --- |
 | `playground` | `string` | No | — | Local route to the interactive example. |
 | `code` | `string` | No | — | Plain Vue source. |
-| `lang` | `string` | No | `"vue"` | Language of the supplied content. |
+| `lang` | `string` | No | `"vue"` | — |
 | `tabs` | `readonly J3CodeTab[]` | No | — | — |
 | `label` | `string` | No | — | Visible or accessible name of the control. |
 | `lineNumbers` | `boolean` | No | `false` | Show line numbers beside the content. |
@@ -3085,7 +3085,7 @@ Import from `@j3w1/ui`.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `markdown` | `string` | No | — | Markdown content or active reading mode. |
+| `markdown` | `string` | No | — | — |
 | `copyable` | `boolean` | No | `true` | Set false to disable copying inline values. |
 | `compact` | `boolean` | No | `false` | Use smaller internal spacing. |
 | `as` | `"article" \| "section" \| "div" \| "aside" \| "main"` | No | `"article"` | HTML element used for the outer container. |
@@ -3142,7 +3142,7 @@ Import from `@j3w1/ui`.
 | `delay` | `number` | No | `300` | Delay before the detail appears, in milliseconds. |
 | `width` | `number` | No | `300` | Width or size preset. |
 | `maxWidth` | `number` | No | `420` | Maximum width in pixels. |
-| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `disabled` | `boolean` | No | `false` | — |
 | `open` | `boolean` | No | — | Parent value for open. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
@@ -3170,7 +3170,7 @@ Import from `@j3w1/ui`.
 | `title` | `string` | No | — | Heading for the content. |
 | `items` | `readonly J3Shortcut[]` | No | — | Ordered entries to display. |
 | `width` | `"sm" \| "md" \| "lg"` | No | `"sm"` | Width or size preset. |
-| `persistent` | `boolean` | No | `false` | Keep the dialog open on outside taps. |
+| `persistent` | `boolean` | No | `false` | — |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Event | Payload | Description |
