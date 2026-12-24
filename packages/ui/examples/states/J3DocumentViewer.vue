@@ -10,7 +10,7 @@ import { earlierSettlementPages, settlementPages } from "../parts/document-sampl
       <small>Ready · multi-page PDF</small>
       <div class="docs-state-render">
         <J3DocumentViewer
-          doc-id="doc-w12"
+          doc-id="doc-w12-states"
           title="W12 · Commercial settlement pack.pdf"
           :pages="settlementPages"
           :compare-pages="earlierSettlementPages"

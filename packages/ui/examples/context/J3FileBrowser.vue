@@ -17,14 +17,13 @@ function toggle(name: string): void {
 
 <template>
   <div class="view">
-    <div class="files" role="listbox" aria-label="Files" aria-multiselectable="true">
+    <div class="files" role="group" aria-label="Files">
       <button
         v-for="file in files"
         :key="file.name"
         type="button"
-        role="option"
         class="tile"
-        :aria-selected="selected.includes(file.name)"
+        :aria-pressed="selected.includes(file.name)"
         @click="toggle(file.name)"
       >
         <span class="check" aria-hidden="true"><J3Icon v-if="selected.includes(file.name)" name="check" :size="12" /></span>
@@ -34,7 +33,7 @@ function toggle(name: string): void {
       </button>
     </div>
     <footer class="summary" role="status">
-      {{ files.length }} items · {{ selected.length }} selected<template v-if="selected.length"> · {{ total }} KB</template>
+      {{ files.length }} items · {{ selected.length }} selected {{ selected.length === 1 ? "item" : "items" }}<template v-if="selected.length"> · {{ total }} KB</template>
     </footer>
   </div>
 </template>
@@ -66,11 +65,13 @@ function toggle(name: string): void {
   cursor: pointer;
 }
 
-.tile:hover {
-  background: var(--color-v5-hover);
+@media (hover: hover) {
+  .tile:hover {
+    background: var(--color-v5-hover);
+  }
 }
 
-.tile[aria-selected="true"] {
+.tile[aria-pressed="true"] {
   border-color: var(--color-v5-active);
   background: var(--color-v5-select);
   color: var(--color-v5-heading);
@@ -97,7 +98,7 @@ function toggle(name: string): void {
   border: 1px solid var(--color-v5-control);
 }
 
-.tile[aria-selected="true"] .check {
+.tile[aria-pressed="true"] .check {
   border-color: var(--color-v5-active);
   background: var(--color-v5-primary);
   color: var(--color-v5-bright);

@@ -6,6 +6,6 @@ import { earlierSettlementPages, settlementPages } from "../parts/document-sampl
 
 <template>
   <ExampleGroup caption="Offline vector PDF · search with J3Match, version compare with synced scroll, rotate, zoom &amp; ? shortcuts">
-    <J3DocumentViewer doc-id="doc-w12" title="W12 · Commercial settlement pack.pdf" :pages="settlementPages" :compare-pages="earlierSettlementPages" />
+    <J3DocumentViewer doc-id="doc-w12-examples" title="W12 · Commercial settlement pack.pdf" :pages="settlementPages" :compare-pages="earlierSettlementPages" />
   </ExampleGroup>
 </template>

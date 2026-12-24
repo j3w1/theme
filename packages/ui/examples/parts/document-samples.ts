@@ -150,3 +150,6 @@ export const documents: readonly J3DocumentGalleryItem[] = [
   { id: "doc-tx1", type: "TEXT", kind: "note", title: "Supplier payment instruction · Tallowbox", parties: "Tallowbox Packaging Co · R. Chen", date: "Dec 12", account: "•••• 7710", amount: 4320.5, currency: "USD", status: "warning", statusLabel: "Partial · $25 fee", thumb: text, redacted: true, version: "v1" },
   { id: "doc-im1", type: "JPG", kind: "photo", title: "Carton lot HL-14 warehouse intake photo", parties: "North Pier Logistics · Bay 4", date: "Dec 14", account: "•••• 4812", amount: 0, currency: "USD", status: "ok", statusLabel: "42 cartons verified", thumb: photo, redacted: false, version: "v1" },
 ];
+
+/* The same documents with only the properties J3DocumentCard has. */
+export const documentCards = documents.map(({ kind: _kind, version: _version, pages: _pages, ...card }) => card);

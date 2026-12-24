@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { J3DocumentCard } from "@j3w1/ui";
 import StateGrid from "../parts/StateGrid.vue";
-import { documents } from "../parts/document-samples";
+import { documentCards } from "../parts/document-samples";
 </script>
 
 <template>
@@ -9,25 +9,25 @@ import { documents } from "../parts/document-samples";
     <div class="docs-state-unit">
       <small>Redacted default · matched</small>
       <div class="docs-state-render">
-        <J3DocumentCard v-bind="documents[0]" data-j3-component="J3DocumentCard" data-j3-state="redacted-default" />
+        <J3DocumentCard v-bind="documentCards[0]" data-j3-component="J3DocumentCard" data-j3-state="redacted-default" />
       </div>
     </div>
     <div class="docs-state-unit">
       <small>Selected · awaiting</small>
       <div class="docs-state-render">
-        <J3DocumentCard v-bind="documents[2]" selected />
+        <J3DocumentCard v-bind="documentCards[2]" selected />
       </div>
     </div>
     <div class="docs-state-unit">
       <small>Superseded version</small>
       <div class="docs-state-render">
-        <J3DocumentCard v-bind="documents[4]" />
+        <J3DocumentCard v-bind="documentCards[4]" />
       </div>
     </div>
     <div class="docs-state-unit">
       <small>List layout</small>
       <div class="docs-state-render">
-        <J3DocumentCard v-bind="documents[5]" view="list" />
+        <J3DocumentCard v-bind="documentCards[5]" view="list" />
       </div>
     </div>
     <div class="docs-state-unit">
