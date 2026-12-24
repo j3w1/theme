@@ -391,14 +391,16 @@ test(
     await page.emulateMedia({ forcedColors: "active" });
     const disabled = page.locator("#chart-donut-long .j3-donut-key > button:disabled");
     await expect(disabled).toHaveCount(1);
-    const colours = await disabled.evaluate((entry) => {
+    const grey = await page.evaluate(() => {
       const probe = document.body.appendChild(document.createElement("span"));
       probe.style.color = "GrayText";
-      const read = [entry, entry.querySelector("strong"), probe].map((node) => getComputedStyle(node).color);
+      const value = getComputedStyle(probe).color;
       probe.remove();
-      return read;
+      return value;
     });
-    expect(colours, "a disabled entry and its value are GrayText").toEqual([colours[2], colours[2], colours[2]]);
+    // These retry: the button's colour changes over 100 ms.
+    await expect(disabled, "a disabled entry").toHaveCSS("color", grey);
+    await expect(disabled.locator("strong"), "a disabled entry's value").toHaveCSS("color", grey);
   },
 );
 
