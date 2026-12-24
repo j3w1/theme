@@ -141,12 +141,14 @@ onBeforeUnmount(clear);
             />
             <J3NumberField
               v-else-if="control.kind === 'number'"
+              class="docs-play-field"
               :label="labelOf(control.name)"
               :model-value="Number(valueOf(control))"
               @update:model-value="change(control, $event)"
             />
             <J3TextField
               v-else
+              class="docs-play-field"
               :label="labelOf(control.name)"
               :model-value="String(valueOf(control) ?? '')"
               @update:model-value="change(control, $event)"
@@ -245,6 +247,10 @@ onBeforeUnmount(clear);
   gap: var(--v5-size-space-12) var(--v5-size-space-16);
   padding: 7px var(--v5-size-space-10);
   background: var(--color-v5-surface);
+}
+
+.docs-play-field {
+  width: min(100%, 244px);
 }
 
 @media (max-width: 680px) {
