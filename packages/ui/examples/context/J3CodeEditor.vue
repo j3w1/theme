@@ -25,7 +25,7 @@ const source = [
 .snippet > p {
   margin: 0;
   color: var(--color-v5-muted);
-  font-size: var(--v5-type-font-panel);
+  font-size: 0.75rem;
   line-height: 1.25rem;
 }
 </style>
