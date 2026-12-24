@@ -83,3 +83,4 @@
   - `J3ScrollArea`: an area that has the focus keeps it when its content starts to fit, for example when a viewer goes full screen or the window grows. The focus was lost to the page.
 - 9265344: J3VirtualList rows have no padding at their end, so end content stands 8 px further right, as in v1.38.
 - 5de5082: `highlightCode` colours a part of a Vue template as inside a template, and the code between `{{ }}` in Vue samples.
+- The docs layout keeps your place when a page you went Back to loads late and you have just used a section link. In a rare case it showed the older section.
