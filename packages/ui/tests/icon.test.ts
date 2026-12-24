@@ -192,7 +192,10 @@ it("draws every icon name written in the kit's components, examples and page tex
   const used = files.flatMap(file => [...readFileSync(path.join(root, file), "utf8").matchAll(literal)]
     .map(match => ({ file, name: (match[1] ?? match[2] ?? match[3])! })));
   expect(used.length).toBeGreaterThan(50);
-  expect(used.filter(({ name }) => !draws(name))).toEqual([]);
+  // J3FileBrowser draws its tabs and pinned places from its own small set, so its example may also use those names.
+  const explorer = readFileSync(path.join(root, "packages/ui/src/components/J3FileBrowser.vue"), "utf8");
+  const inExplorer = (file: string, name: string) => file.endsWith("/J3FileBrowser.vue") && explorer.includes(`\n  ${name}: "M`);
+  expect(used.filter(({ file, name }) => !draws(name) && !inExplorer(file, name))).toEqual([]);
 });
 
 /** The source from start to the end of one expression: its closing quote, or a comma, semicolon or bracket outside it. */
