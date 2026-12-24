@@ -4840,8 +4840,8 @@
           "status": "observed",
           "deprecated": false,
           "eligibility": {
-            "action": "use",
-            "reason": "Use within the role's documented scope and restrictions.",
+            "action": "blocked",
+            "reason": "A role or dependency has a status this policy does not know.",
             "decisionIds": []
           },
           "source": {
@@ -4880,8 +4880,8 @@
           "status": "observed",
           "deprecated": false,
           "eligibility": {
-            "action": "use",
-            "reason": "Use within the role's documented scope and restrictions.",
+            "action": "blocked",
+            "reason": "A role or dependency has a status this policy does not know.",
             "decisionIds": []
           },
           "source": {
@@ -6636,7 +6636,7 @@
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.code-surface","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/233","line":1231}}
           ],
           "contrast": [
-            {"fg":"color.v5.subtle","bg":"color.v5.code-surface","label":"v5 line number on code-surface","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/233","line":1231}},
+            {"fg":"color.v5.hint","bg":"color.v5.code-surface","label":"v5 line number on code-surface","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/233","line":1231}},
             {"fg":"color.v5.syntax-bracket","bg":"color.v5.code-surface","label":"v5 syntax-bracket on code-surface","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/134","line":704}},
             {"fg":"color.v5.syntax-comment","bg":"color.v5.code-surface","label":"v5 syntax-comment on code-surface","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/132","line":694}},
             {"fg":"color.v5.syntax-function","bg":"color.v5.code-surface","label":"v5 syntax-function on code-surface","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/129","line":679}},
@@ -9069,6 +9069,7 @@
           ],
           "uses": [
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.canvas","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/39","line":225}},
+            {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.code-surface","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/233","line":1231}},
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.hover","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/75","line":407}},
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.message-own","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/111","line":589}},
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.raised","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/57","line":316}},
@@ -9205,6 +9206,7 @@
           ],
           "contrast": [
             {"fg":"color.v5.hint","bg":"color.v5.canvas","label":"v5 hint on canvas","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/39","line":225}},
+            {"fg":"color.v5.hint","bg":"color.v5.code-surface","label":"v5 line number on code-surface","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/233","line":1231}},
             {"fg":"color.v5.hint","bg":"color.v5.hover","label":"v5 hint on hover","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/75","line":407}},
             {"fg":"color.v5.hint","bg":"color.v5.message-own","label":"v5 hint on message-own","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/111","line":589}},
             {"fg":"color.v5.hint","bg":"color.v5.raised","label":"v5 hint on raised","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/57","line":316}},
@@ -13239,7 +13241,6 @@
           ],
           "uses": [
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.canvas","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/38","line":220}},
-            {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.code-surface","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/233","line":1231}},
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.diff-add","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/149","line":779}},
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.diff-change","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/175","line":909}},
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.diff-remove","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/162","line":844}},
@@ -13295,7 +13296,6 @@
           ],
           "contrast": [
             {"fg":"color.v5.subtle","bg":"color.v5.canvas","label":"v5 subtle on canvas","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/38","line":220}},
-            {"fg":"color.v5.subtle","bg":"color.v5.code-surface","label":"v5 line number on code-surface","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/233","line":1231}},
             {"fg":"color.v5.subtle","bg":"color.v5.diff-add","label":"v5 diff line comment on diff-add","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/149","line":779}},
             {"fg":"color.v5.subtle","bg":"color.v5.diff-change","label":"v5 diff line comment on diff-change","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/175","line":909}},
             {"fg":"color.v5.subtle","bg":"color.v5.diff-remove","label":"v5 diff line comment on diff-remove","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/162","line":844}},
@@ -15657,8 +15657,8 @@
           "status": "observed",
           "deprecated": false,
           "eligibility": {
-            "action": "use",
-            "reason": "Use within the role's documented scope and restrictions.",
+            "action": "blocked",
+            "reason": "A role or dependency has a status this policy does not know.",
             "decisionIds": []
           },
           "source": {
@@ -15692,8 +15692,8 @@
           "status": "observed",
           "deprecated": false,
           "eligibility": {
-            "action": "use",
-            "reason": "Use within the role's documented scope and restrictions.",
+            "action": "blocked",
+            "reason": "A role or dependency has a status this policy does not know.",
             "decisionIds": []
           },
           "source": {
@@ -15729,8 +15729,8 @@
           "status": "observed",
           "deprecated": false,
           "eligibility": {
-            "action": "use",
-            "reason": "Use within the role's documented scope and restrictions.",
+            "action": "blocked",
+            "reason": "A role or dependency has a status this policy does not know.",
             "decisionIds": []
           },
           "source": {
@@ -15764,8 +15764,8 @@
           "status": "observed",
           "deprecated": false,
           "eligibility": {
-            "action": "use",
-            "reason": "Use within the role's documented scope and restrictions.",
+            "action": "blocked",
+            "reason": "A role or dependency has a status this policy does not know.",
             "decisionIds": []
           },
           "source": {
@@ -15799,8 +15799,8 @@
           "status": "observed",
           "deprecated": false,
           "eligibility": {
-            "action": "use",
-            "reason": "Use within the role's documented scope and restrictions.",
+            "action": "blocked",
+            "reason": "A role or dependency has a status this policy does not know.",
             "decisionIds": []
           },
           "source": {
@@ -15835,8 +15835,8 @@
           "status": "observed",
           "deprecated": false,
           "eligibility": {
-            "action": "use",
-            "reason": "Use within the role's documented scope and restrictions.",
+            "action": "blocked",
+            "reason": "A role or dependency has a status this policy does not know.",
             "decisionIds": []
           },
           "source": {
@@ -15871,8 +15871,8 @@
           "status": "observed",
           "deprecated": false,
           "eligibility": {
-            "action": "use",
-            "reason": "Use within the role's documented scope and restrictions.",
+            "action": "blocked",
+            "reason": "A role or dependency has a status this policy does not know.",
             "decisionIds": []
           },
           "source": {
@@ -15907,8 +15907,8 @@
           "status": "observed",
           "deprecated": false,
           "eligibility": {
-            "action": "use",
-            "reason": "Use within the role's documented scope and restrictions.",
+            "action": "blocked",
+            "reason": "A role or dependency has a status this policy does not know.",
             "decisionIds": []
           },
           "source": {

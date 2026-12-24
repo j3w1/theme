@@ -237,7 +237,7 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 | v5 bright on primary-hover | — | text | `color.v5.bright` #ffa2a7 | `color.v5.primary-hover` #911410 | 4.75 | 4.5 | pass |
 | v5 text on selection-inactive | — | text | `color.v5.text` #e99499 | `color.v5.selection-inactive` #420f0c | 7.02 | 4.5 | pass |
 | v5 muted on select | — | text | `color.v5.muted` #d4868b | `color.v5.select` #420f0c | 5.81 | 4.5 | pass |
-| v5 line number on code-surface | — | text | `color.v5.subtle` #bd787d | `color.v5.code-surface` #070303 | 6.01 | 4.5 | pass |
+| v5 line number on code-surface | — | text | `color.v5.hint` #b06f73 | `color.v5.code-surface` #070303 | 5.24 | 4.5 | pass |
 | v5 text on diff-add | — | text | `color.v5.text` #e99499 | `color.v5.diff-add` #0f2a17 | 6.72 | 4.5 | pass |
 | v5 text on diff-remove | — | text | `color.v5.text` #e99499 | `color.v5.diff-remove` #3a1110 | 7.23 | 4.5 | pass |
 | v5 text on diff-change | — | text | `color.v5.text` #e99499 | `color.v5.diff-change` #2a2210 | 6.86 | 4.5 | pass |
