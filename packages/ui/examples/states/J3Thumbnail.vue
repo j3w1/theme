@@ -12,5 +12,17 @@ import parcel from "../assets/parcel.svg";
         <J3Thumbnail :src="parcel" alt="Package" data-j3-component="J3Thumbnail" data-j3-state="rest" />
       </div>
     </div>
+    <div class="docs-state-unit">
+      <small>Hover (border #e53935)</small>
+      <div class="docs-state-render docs-state-render--hug docs-state-render--hover">
+        <J3Thumbnail :src="parcel" alt="Package" />
+      </div>
+    </div>
+    <div class="docs-state-unit">
+      <small>Focus</small>
+      <div class="docs-state-render docs-state-render--hug docs-state-render--focus">
+        <J3Thumbnail :src="parcel" alt="Package" />
+      </div>
+    </div>
   </StateGrid>
 </template>
