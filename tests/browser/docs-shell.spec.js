@@ -397,7 +397,9 @@ test(
       for (const path of ["components/j3button/", "gallery-tools/", "gallery-graph/#crown"]) {
         const at = `${path} touch ${width}`;
         const { context, page, box } = await open(width, height, true, path);
-        await expect.poll(async () => (await box("main")).slice(0, 3), { message: at }).toEqual([12, 64, width - 24]);
+        // An address with a #section may open at that section. The places below are those of the page's top.
+        const toTop = () => page.locator("main").evaluate((el) => { for (let view = el; view; view = view.parentElement) view.scrollTop = 0; });
+        await expect.poll(async () => { await toTop(); return (await box("main")).slice(0, 3); }, { message: at }).toEqual([12, 64, width - 24]);
         expect((await box(".docs-bar"))[3], at).toBe(48);
         // Menu, name, search and settings, each in its own place and as small as with a mouse.
         const across = async (selector) => [(await box(selector))[0], (await box(selector))[2]];
