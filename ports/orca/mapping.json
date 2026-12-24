@@ -1,10 +1,11 @@
 {
   "schemaVersion": 1,
   "mappings": {
-    "color.border.divider": [
+    "color.v5.line": [
       "split-divider-color",
       "app.tokens.--sidebar-border",
-      "app.tokens.--worktree-sidebar-border"
+      "app.tokens.--worktree-sidebar-border",
+      "app.tokens.--border"
     ],
     "color.terminal.ansi.0": [
       "palette[0]",
@@ -95,10 +96,10 @@
     "v5.type.mono": [
       "font-family"
     ],
-    "font.size.terminal": [
+    "v5.type.font-panel": [
       "font-size"
     ],
-    "color.surface.canvas": [
+    "color.v5.canvas": [
       "app.tokens.--background",
       "app.tokens.--editor-surface",
       "app.tokens.--card",
@@ -116,9 +117,10 @@
       "app.tokens.--tab-active",
       "app.tokens.--tab-inactive",
       "app.tokens.--chat-user-message",
-      "app.tokens.--input"
+      "app.tokens.--input",
+      "app.tokens.--primary-foreground"
     ],
-    "color.text.default": [
+    "color.v5.text": [
       "app.tokens.--foreground",
       "app.tokens.--card-foreground",
       "app.tokens.--popover-foreground",
@@ -130,42 +132,40 @@
       "shell.LS_COLORS.no",
       "shell.LS_COLORS.fi"
     ],
-    "color.surface.raised": [
+    "color.v5.raised": [
       "prompt.AGNOSTER_GIT_CLEAN_BG",
       "prompt.AGNOSTER_GIT_DIRTY_BG"
     ],
-    "color.text.muted": [
+    "color.v5.muted": [
       "app.tokens.--muted-foreground",
       "app.tokens.--git-decoration-ignored",
       "prompt.AGNOSTER_STATUS_JOB_FG",
       "shell.LS_COLORS.ln"
     ],
-    "color.border.control": [
+    "color.v5.control": [
       "app.tokens.--split-divider"
     ],
-    "color.interaction.focus.ring": [
+    "color.v5.focus": [
       "app.tokens.--ring",
       "app.tokens.--sidebar-ring",
       "app.tokens.--worktree-sidebar-ring",
       "app.tokens.--split-divider-hover"
     ],
-    "color.chart.series-1": [
+    "color.v5.money-in": [
       "app.tokens.--chart-1"
     ],
-    "color.chart.series-2": [
+    "color.v5.money-out": [
       "app.tokens.--chart-2"
     ],
-    "color.chart.series-3": [
+    "color.v5.violet": [
       "app.tokens.--chart-3"
     ],
-    "color.chart.series-4": [
+    "color.v5.rose": [
       "app.tokens.--chart-4"
     ],
-    "color.status.info.text": [
-      "app.tokens.--chart-5"
-    ],
-    "color.v5.syntax-comment": [
-      "app.tokenColors.comment.foreground"
+    "color.v5.heading": [
+      "app.tokens.--chart-5",
+      "app.tokenColors.heading.foreground"
     ],
     "color.v5.syntax-keyword": [
       "app.tokenColors.keyword.foreground"
@@ -179,35 +179,32 @@
     "color.v5.syntax-punctuation": [
       "app.tokenColors.punctuation.foreground"
     ],
-    "color.v5.syntax-bracket": [
-      "app.tokenColors.bracket.foreground"
-    ],
-    "color.text.heading": [
-      "app.tokenColors.heading.foreground"
-    ],
-    "color.text.link": [
-      "app.tokenColors.link.foreground",
+    "color.v5.link": [
       "app.tokens.--text-link"
     ],
-    "color.diff.added.gutter": [
+    "color.v5.green": [
       "app.tokenColors.inserted.foreground",
       "app.tokens.--diff-added",
       "app.tokens.--diff-added-gutter",
       "app.tokens.--git-decoration-added",
       "app.tokens.--git-decoration-untracked"
     ],
-    "color.diff.removed.gutter": [
+    "color.v5.diff-remove-text": [
       "app.tokenColors.deleted.foreground",
       "app.tokens.--diff-removed",
       "app.tokens.--diff-removed-gutter",
       "app.tokens.--git-decoration-deleted"
     ],
-    "color.diff.modified.gutter": [
+    "color.v5.status-warn": [
       "app.tokenColors.changed.foreground",
-      "app.tokens.--git-decoration-modified"
+      "app.tokens.--git-decoration-modified",
+      "prompt.AGNOSTER_STATUS_ROOT_FG"
     ],
-    "color.diagnostic.error.text": [
-      "app.tokenColors.invalid.foreground"
+    "color.v5.danger": [
+      "app.tokenColors.invalid.foreground",
+      "prompt.AGNOSTER_STATUS_RETVAL_FG",
+      "shell.LS_COLORS.or",
+      "shell.LS_COLORS.mi"
     ],
     "color.v5.syntax-operator": [
       "app.tokenColors.operator.foreground"
@@ -230,7 +227,7 @@
       "app.tokenColors.escape.foreground",
       "app.tokenColors.string.foreground"
     ],
-    "color.text.bright": [
+    "color.v5.bright": [
       "app.tokens.--sidebar-primary-foreground",
       "app.tokens.--worktree-sidebar-accent-foreground",
       "app.tokens.--worktree-sidebar-foreground",
@@ -240,15 +237,15 @@
       "shell.LS_COLORS.di",
       "app.tokens.--accent-foreground"
     ],
-    "color.border.selected-indicator": [
+    "color.v5.active": [
       "app.tokens.--worktree-sidebar-active-border",
       "app.tokens.--tab-active-indicator"
     ],
-    "color.diff.added.bg": [
+    "color.v5.diff-add": [
       "app.tokens.--diff-added-background",
       "app.tokens.--diff-added-emphasis"
     ],
-    "color.diff.removed.bg": [
+    "color.v5.diff-remove": [
       "app.tokens.--diff-removed-background",
       "app.tokens.--diff-removed-emphasis"
     ],
@@ -279,28 +276,23 @@
       "prompt.AGNOSTER_AWS_FG",
       "prompt.AGNOSTER_STATUS_FG"
     ],
-    "color.status.danger.text": [
-      "prompt.AGNOSTER_STATUS_RETVAL_FG",
-      "shell.LS_COLORS.or",
-      "shell.LS_COLORS.mi"
-    ],
-    "color.status.warning.text": [
-      "prompt.AGNOSTER_STATUS_ROOT_FG"
-    ],
-    "color.interaction.text-selection.bg": [
+    "color.v5.select": [
       "prompt.AGNOSTER_DIR_BG"
     ],
-    "color.border.strong": [
-      "app.tokens.--border"
-    ],
-    "color.text.accent-strong": [
+    "color.v5.accent": [
       "app.tokens.--primary"
     ],
-    "color.text.inverse": [
-      "app.tokens.--primary-foreground"
-    ],
-    "color.action.primary.bg": [
+    "color.v5.primary": [
       "app.tokens.--accent"
+    ],
+    "color.v5.subtle": [
+      "app.tokenColors.comment.foreground"
+    ],
+    "color.v5.ember": [
+      "app.tokenColors.bracket.foreground"
+    ],
+    "color.v5.sky": [
+      "app.tokenColors.link.foreground"
     ]
   },
   "unmapped": {
@@ -635,43 +627,31 @@
     "color.text.prose": "No separately mapped public Orca theme key for this role; the host derives or retains this state. The app plugin maps supported chrome and editor keys independently of terminal colours.",
     "color.text.subtle": "No separately mapped public Orca theme key for this role; the host derives or retains this state. The app plugin maps supported chrome and editor keys independently of terminal colours.",
     "color.v5.1688-brand": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
-    "color.v5.accent": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
-    "color.v5.active": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.alipay": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.backdrop": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
-    "color.v5.bright": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.callout-warning": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
-    "color.v5.canvas": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.cap": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.chip-remove": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.code-line": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.code-surface": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
-    "color.v5.control": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
-    "color.v5.danger": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
-    "color.v5.diff-add": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.diff-change": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
-    "color.v5.diff-remove": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.disabled-border": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.divider": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.divider-accent": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.divider-start": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.edge": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
-    "color.v5.ember": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.facebook": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
-    "color.v5.focus": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.frame-hover": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.ghost-hover": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.gold": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.gold-line": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.gold-solid": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.gold-tint": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
-    "color.v5.green": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.green-line": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.green-solid": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.green-tint": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.hairline": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.header-separator": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
-    "color.v5.heading": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.icon": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.hint": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.hover": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
@@ -681,27 +661,18 @@
     "color.v5.jd": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.key-legend-pressed": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.keyword": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
-    "color.v5.line": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
-    "color.v5.link": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.message-own": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
-    "color.v5.money-in": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.money-label": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.money-neutral": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.money-note": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
-    "color.v5.money-out": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.money-out-fill": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
-    "color.v5.muted": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.panel": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.pinduoduo": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
-    "color.v5.primary": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.primary-hover": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
-    "color.v5.raised": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.red-line": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.red-solid": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.red-tint": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
-    "color.v5.rose": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.search-hit": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
-    "color.v5.select": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.selected": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.selection": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.selection-inactive": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
@@ -713,9 +684,6 @@
     "color.v5.on-press": "color.v5.on-press: accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.print-surface": "color.v5.print-surface: accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.aliwangwang": "color.v5.aliwangwang: accepted 5.0 colour role not mapped to an Orca port key prior to release.",
-    "color.v5.diff-remove-text": "color.v5.diff-remove-text: accepted 5.0 colour role not mapped to an Orca port key prior to release.",
-    "color.v5.diff-word-add": "color.v5.diff-word-add: accepted 5.0 colour role not mapped to an Orca port key prior to release.",
-    "color.v5.diff-word-remove": "color.v5.diff-word-remove: accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.terminal-text": "color.v5.terminal-text: accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.typing-pill": "color.v5.typing-pill: accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.latest-count": "color.v5.latest-count: accepted 5.0 colour role not mapped to an Orca port key prior to release.",
@@ -731,9 +699,11 @@
     "color.v5.danger-fill": "color.v5.danger-fill: accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.danger-fill-border": "color.v5.danger-fill-border: accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.danger-fill-hover": "color.v5.danger-fill-hover: accepted 5.0 colour role not mapped to an Orca port key prior to release.",
+    "color.v5.diff-word-add-shared": "color.v5.diff-word-add-shared: accepted 5.0 colour role not mapped to an Orca port key prior to release.",
+    "color.v5.diff-word-remove-shared": "color.v5.diff-word-remove-shared: accepted 5.0 colour role not mapped to an Orca port key prior to release.",
+    "color.v5.message-own-app": "color.v5.message-own-app: accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.document-page": "color.v5.document-page: accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.busy-ring": "color.v5.busy-ring: accepted 5.0 colour role not mapped to an Orca port key prior to release.",
-    "color.v5.sky": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.sky-line": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.sky-solid": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.sky-tint": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
@@ -742,20 +712,16 @@
     "color.v5.status-ok": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.status-quiet": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.status-violet": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
-    "color.v5.status-warn": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.string": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.structure": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
-    "color.v5.subtle": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.surface": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.taobao": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.telegram": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
-    "color.v5.text": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.thumb-expanded": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.thumb-indicator": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.tiktok": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.tmall": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.track": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
-    "color.v5.violet": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.violet-line": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.violet-solid": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.violet-tint": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
@@ -884,7 +850,6 @@
     "v5.type.font-inline": "Not a mapped Orca key prior to the 5.0 release.",
     "v5.type.font-lead": "Not a mapped Orca key prior to the 5.0 release.",
     "v5.type.font-mono": "Not a mapped Orca key prior to the 5.0 release.",
-    "v5.type.font-panel": "Not a mapped Orca key prior to the 5.0 release.",
     "v5.type.font-reading": "Not a mapped Orca key prior to the 5.0 release.",
     "v5.type.font-sans": "Not a mapped Orca key prior to the 5.0 release.",
     "v5.type.font-ui": "Not a mapped Orca key prior to the 5.0 release.",
@@ -899,7 +864,7 @@
     "z.raised": "Not a colour; a terminal theme file carries colours only.",
     "z.skip-link": "Not a colour; a terminal theme file carries colours only.",
     "z.toast": "Not a colour; a terminal theme file carries colours only.",
-    "color.code.syntax.comment": "Replaced by color.v5.syntax-comment: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
+    "color.code.syntax.comment": "Replaced by color.v5.subtle: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
     "color.code.syntax.keyword": "Replaced by color.v5.syntax-keyword: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
     "color.code.syntax.punctuation": "Replaced by color.v5.syntax-punctuation: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
     "color.code.syntax.tag": "Replaced by color.v5.syntax-tag: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
@@ -913,6 +878,40 @@
     "color.code.syntax.property": "Replaced by color.v5.syntax-property: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
     "color.code.syntax.string": "Replaced by color.v5.syntax-string: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
     "color.code.syntax.type": "Replaced by color.v5.syntax-type: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
-    "font.family.mono": "Replaced by v5.type.mono: app themes that set a font set Hack Nerd Font (platform.app-themes)."
+    "font.family.mono": "Replaced by v5.type.mono: app themes that set a font set Hack Nerd Font (platform.app-themes).",
+    "color.border.divider": "Not used: this port takes 5.0 roles only (issue 746).",
+    "font.size.terminal": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.surface.canvas": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.text.default": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.surface.raised": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.text.muted": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.border.control": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.interaction.focus.ring": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.chart.series-1": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.chart.series-2": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.chart.series-3": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.chart.series-4": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.status.info.text": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.text.heading": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.text.link": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.diff.added.gutter": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.diff.removed.gutter": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.diff.modified.gutter": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.diagnostic.error.text": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.text.bright": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.border.selected-indicator": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.diff.added.bg": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.diff.removed.bg": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.status.danger.text": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.status.warning.text": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.interaction.text-selection.bg": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.border.strong": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.text.accent-strong": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.text.inverse": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.action.primary.bg": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.v5.diff-word-add": "Orca draws its ordinary text on a changed word and has no key for that text, so changed words keep the line fill.",
+    "color.v5.diff-word-remove": "Orca draws its ordinary text on a changed word and has no key for that text, so changed words keep the line fill.",
+    "color.v5.syntax-comment": "Comments take color.v5.subtle here: the port has one comment colour, and it must also read on diff lines.",
+    "color.v5.syntax-bracket": "Brackets take color.v5.ember here, which also reads on diff lines."
   }
 }

@@ -2494,6 +2494,21 @@
       "surface": "unsupported",
       "reason": "color.v5.danger-fill-hover: Outside Windows visual adapter scope; preserve host semantics."
     },
+    "color.v5.diff-word-add-shared": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "color.v5.diff-word-add-shared: Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.diff-word-remove-shared": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "color.v5.diff-word-remove-shared: Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.message-own-app": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "color.v5.message-own-app: Outside Windows visual adapter scope; preserve host semantics."
+    },
     "color.v5.document-page": {
       "state": "unsupported",
       "surface": "unsupported",

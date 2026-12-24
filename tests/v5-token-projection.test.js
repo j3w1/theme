@@ -151,7 +151,11 @@ test("the layered v5 token projection matches the frozen v1.38 bundle", async ()
   // D-085 adds the quiet sides of J3Switch's busy ring (A205, value census v24
   // row 119; docs-site-v1.38.html line 1041).
   const d085 = { "--busy-ring": "#2a1414" };
-  for (const name of [...Object.keys(d066), ...Object.keys(d067), ...Object.keys(d068), ...Object.keys(d069), ...Object.keys(d070), ...Object.keys(d071), ...Object.keys(d072), ...Object.keys(d073), ...Object.keys(d074), ...Object.keys(d075), ...Object.keys(d077), ...Object.keys(d078), ...Object.keys(d079), ...Object.keys(d080), ...Object.keys(d081), ...Object.keys(d083), ...Object.keys(d084), ...Object.keys(d085)]) {
+  // D-091 carries the 4.x shared Claude Code diff word colours (D-041) into 5.0.
+  const d091 = { "--diff-word-add-shared": "#2c6540", "--diff-word-remove-shared": "#953d46" };
+  // D-093 carries the 4.x own-message fill of the app ports (D-035) into 5.0.
+  const d093 = { "--message-own-app": "#3d0c0a" };
+  for (const name of [...Object.keys(d066), ...Object.keys(d067), ...Object.keys(d068), ...Object.keys(d069), ...Object.keys(d070), ...Object.keys(d071), ...Object.keys(d072), ...Object.keys(d073), ...Object.keys(d074), ...Object.keys(d075), ...Object.keys(d077), ...Object.keys(d078), ...Object.keys(d079), ...Object.keys(d080), ...Object.keys(d081), ...Object.keys(d083), ...Object.keys(d084), ...Object.keys(d085), ...Object.keys(d091), ...Object.keys(d093)]) {
     assert.ok(!Object.hasOwn(root, name), `the frozen bundle does not set ${name}`);
   }
   // D-056 writes the ten frozen px font sizes in rem so they follow the
@@ -170,7 +174,7 @@ test("the layered v5 token projection matches the frozen v1.38 bundle", async ()
   // line 798), which is not the ramp step the frozen bundle names.
   const d090 = { "--cap": "#050303" };
   assert.ok(Object.hasOwn(root, "--cap"));
-  const expectedRoot = { ...canonical, ...root, ...d090, ...d051, ...d053, ...d055, ...d061, ...d057, ...d058, ...d059, ...d060, ...d062, ...d064, ...d065, ...d066, ...d067, ...d068, ...d069, ...d070, ...d071, ...d072, ...d073, ...d074, ...d075, ...d077, ...d078, ...d079, ...d080, ...d081, ...d083, ...d084, ...d085 };
+  const expectedRoot = { ...canonical, ...root, ...d090, ...d051, ...d053, ...d055, ...d061, ...d057, ...d058, ...d059, ...d060, ...d062, ...d064, ...d065, ...d066, ...d067, ...d068, ...d069, ...d070, ...d071, ...d072, ...d073, ...d074, ...d075, ...d077, ...d078, ...d079, ...d080, ...d081, ...d083, ...d084, ...d085, ...d091, ...d093 };
   assert.deepEqual(Object.keys(actual).sort(), Object.keys(expectedRoot).sort());
   for (const [name, value] of Object.entries(expectedRoot)) assert.equal(actual[name], value, name);
 

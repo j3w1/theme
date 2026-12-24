@@ -22,14 +22,10 @@
     "color.v5.syntax-type": [
       "Type.foreground"
     ],
-    "color.v5.syntax-comment": [
-      "Comment.foreground",
-      "Deprecated.foreground"
-    ],
-    "color.code.syntax.heading": [
+    "color.v5.heading": [
       "Heading.foreground"
     ],
-    "color.code.syntax.invalid": [
+    "color.v5.danger": [
       "Invalid.foreground"
     ],
     "color.v5.syntax-keyword": [
@@ -41,27 +37,30 @@
     "color.v5.syntax-tag": [
       "Tag.foreground"
     ],
-    "color.v5.syntax-bracket": [
-      "Bracket.foreground"
-    ],
     "color.v5.syntax-plain": [
       "Variable.foreground",
       "globals.foreground"
     ],
-    "color.diff.added.bg": [
+    "color.v5.diff-add": [
       "Inserted.background"
     ],
-    "color.diff.modified.gutter": [
+    "color.v5.status-warn": [
       "Changed.foreground"
     ],
-    "color.diff.removed.bg": [
+    "color.v5.diff-remove": [
       "Deleted.background"
     ],
-    "color.text.link": [
-      "Link.foreground"
+    "color.v5.ember": [
+      "Codex accent.foreground",
+      "Bracket.foreground"
     ],
-    "color.text.accent-strong": [
-      "Codex accent.foreground"
+    "color.v5.subtle": [
+      "Comment.foreground",
+      "Deprecated.foreground",
+      "globals.gutterForeground"
+    ],
+    "color.v5.sky": [
+      "Link.foreground"
     ]
   },
   "unmapped": {
@@ -107,19 +106,19 @@
     "color.chart.series-2": "Interface colour role; a Codex tmTheme colours code only.",
     "color.chart.series-3": "Interface colour role; a Codex tmTheme colours code only.",
     "color.chart.series-4": "Interface colour role; a Codex tmTheme colours code only.",
-    "color.code.bg": "The file carries it as globals.background; Codex paints no code background from a tmTheme and keeps the terminal background.",
+    "color.code.bg": "Not used: this port takes 5.0 roles only (issue 746).",
     "color.code.bracket-match": "Codex reads scope foregrounds and two diff backgrounds from a tmTheme; nothing in it takes this role.",
-    "color.code.caret": "The file carries it as globals.caret; Codex paints no caret from a tmTheme and keeps the terminal background.",
-    "color.code.current-line": "The file carries it as globals.lineHighlight; Codex paints no current-line highlight from a tmTheme and keeps the terminal background.",
-    "color.code.gutter-bg": "The file carries it as globals.gutter; Codex paints no gutter from a tmTheme and keeps the terminal background.",
+    "color.code.caret": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.code.current-line": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.code.gutter-bg": "Not used: this port takes 5.0 roles only (issue 746).",
     "color.code.gutter-rule": "Codex reads scope foregrounds and two diff backgrounds from a tmTheme; nothing in it takes this role.",
     "color.code.indent-guide": "Codex reads scope foregrounds and two diff backgrounds from a tmTheme; nothing in it takes this role.",
-    "color.code.line-number": "The file carries it as globals.gutterForeground; Codex paints no line numbers from a tmTheme and keeps the terminal background.",
+    "color.code.line-number": "Not used: this port takes 5.0 roles only (issue 746).",
     "color.code.line-number-active": "Codex reads scope foregrounds and two diff backgrounds from a tmTheme; nothing in it takes this role.",
     "color.code.search-current-bg": "Codex reads scope foregrounds and two diff backgrounds from a tmTheme; nothing in it takes this role.",
     "color.code.search-current-text": "Codex reads scope foregrounds and two diff backgrounds from a tmTheme; nothing in it takes this role.",
-    "color.code.search-match-bg": "The file carries it as globals.findHighlight; Codex paints no find highlight from a tmTheme and keeps the terminal background.",
-    "color.code.selection-bg": "The file carries it as globals.selection; Codex paints no selection from a tmTheme and keeps the terminal background.",
+    "color.code.search-match-bg": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.code.selection-bg": "Not used: this port takes 5.0 roles only (issue 746).",
     "color.code.syntax.attribute": "Replaced by color.v5.syntax-property: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
     "color.code.syntax.constant": "Replaced by color.v5.syntax-number: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
     "color.code.syntax.escape": "Replaced by color.v5.syntax-string: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
@@ -129,7 +128,7 @@
     "color.code.syntax.property": "Replaced by color.v5.syntax-property: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
     "color.code.syntax.string": "Replaced by color.v5.syntax-string: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
     "color.code.syntax.type": "Replaced by color.v5.syntax-type: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
-    "color.code.whitespace": "The file carries it as globals.invisibles; Codex paints no whitespace marks from a tmTheme and keeps the terminal background.",
+    "color.code.whitespace": "Not used: this port takes 5.0 roles only (issue 746).",
     "color.diagnostic.error.bg": "Interface colour role; a Codex tmTheme colours code only.",
     "color.diagnostic.error.stripe": "Interface colour role; a Codex tmTheme colours code only.",
     "color.diagnostic.error.text": "Interface colour role; a Codex tmTheme colours code only.",
@@ -146,7 +145,7 @@
     "color.diff.added.shared-word": "Only for a host sharing diff-summary foreground and word-highlight background; this port uses independent semantic roles.",
     "color.diff.conflict-border": "Codex draws diff signs in fixed ANSI slots and no word emphasis; only the added and removed line tints come from the tmTheme.",
     "color.diff.header-bg": "Codex draws diff signs in fixed ANSI slots and no word emphasis; only the added and removed line tints come from the tmTheme.",
-    "color.diff.modified.bg": "The file carries it as Changed.background; Codex reads backgrounds only for markup.inserted and markup.deleted, so modified lines get no tint.",
+    "color.diff.modified.bg": "Not used: this port takes 5.0 roles only (issue 746).",
     "color.diff.removed.emphasis": "Codex draws diff signs in fixed ANSI slots and no word emphasis; only the added and removed line tints come from the tmTheme.",
     "color.diff.removed.gutter": "Codex draws diff signs in fixed ANSI slots and no word emphasis; only the added and removed line tints come from the tmTheme.",
     "color.diff.removed.shared-word": "Only for a host sharing diff-summary foreground and word-highlight background; this port uses independent semantic roles.",
@@ -421,7 +420,7 @@
     "color.terminal.prompt-text": "The terminal draws this; a tmTheme has no key for it, so it comes from the terminal's own palette (the Orca port sets it).",
     "color.terminal.selection-bg": "The terminal draws this; a tmTheme has no key for it, so it comes from the terminal's own palette (the Orca port sets it).",
     "color.terminal.selection-text": "The terminal draws this; a tmTheme has no key for it, so it comes from the terminal's own palette (the Orca port sets it).",
-    "color.text.accent": "The strong accent is used for Codex accent.foreground because code may appear on diff tints.",
+    "color.text.accent": "Not used: this port takes 5.0 roles only (issue 746).",
     "color.text.bright": "Interface colour role; a Codex tmTheme colours code only.",
     "color.text.default": "Interface colour role; a Codex tmTheme colours code only.",
     "color.text.disabled": "Interface colour role; a Codex tmTheme colours code only.",
@@ -440,28 +439,23 @@
     "color.text.prose": "Interface colour role; a Codex tmTheme colours code only.",
     "color.text.subtle": "Interface colour role; a Codex tmTheme colours code only.",
     "color.v5.1688-brand": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
-    "color.v5.accent": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
     "color.v5.active": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
     "color.v5.alipay": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
     "color.v5.backdrop": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
-    "color.v5.bright": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
+    "color.v5.bright": "The file carries it as globals.caret; Codex paints no caret from a tmTheme and keeps the terminal background.",
     "color.v5.callout-warning": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
-    "color.v5.canvas": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
+    "color.v5.canvas": "The file carries it as globals.background and globals.gutter; Codex paints no code background or gutter from a tmTheme and keeps the terminal background.",
     "color.v5.cap": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
     "color.v5.chip-remove": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
     "color.v5.code-line": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
     "color.v5.code-surface": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
     "color.v5.control": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
-    "color.v5.danger": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
-    "color.v5.diff-add": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
-    "color.v5.diff-change": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
-    "color.v5.diff-remove": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
+    "color.v5.diff-change": "The file carries it as Changed.background and globals.findHighlight; Codex reads backgrounds only for markup.inserted and markup.deleted, and paints no find highlight from a tmTheme.",
     "color.v5.disabled-border": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
     "color.v5.divider": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
     "color.v5.divider-accent": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
     "color.v5.divider-start": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
-    "color.v5.edge": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
-    "color.v5.ember": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
+    "color.v5.edge": "The file carries it as globals.invisibles; Codex paints no whitespace marks from a tmTheme and keeps the terminal background.",
     "color.v5.facebook": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
     "color.v5.focus": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
     "color.v5.frame-hover": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
@@ -476,10 +470,9 @@
     "color.v5.green-tint": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
     "color.v5.hairline": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
     "color.v5.header-separator": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
-    "color.v5.heading": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
     "color.v5.icon": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
     "color.v5.hint": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
-    "color.v5.hover": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
+    "color.v5.hover": "The file carries it as globals.lineHighlight; Codex paints no current-line highlight from a tmTheme and keeps the terminal background.",
     "color.v5.inline-frame": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
     "color.v5.inline-tint": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
     "color.v5.instagram": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
@@ -487,7 +480,6 @@
     "color.v5.key-legend-pressed": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
     "color.v5.keyword": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
     "color.v5.line": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
-    "color.v5.link": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
     "color.v5.message-own": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
     "color.v5.money-in": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
     "color.v5.money-label": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
@@ -505,8 +497,8 @@
     "color.v5.red-solid": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
     "color.v5.red-tint": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
     "color.v5.rose": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
-    "color.v5.search-hit": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
-    "color.v5.select": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
+    "color.v5.search-hit": "This fill is made for its own gold text, which a tmTheme cannot set on a match; globals.findHighlight takes color.v5.diff-change.",
+    "color.v5.select": "The file carries it as globals.selection; Codex paints no selection from a tmTheme and keeps the terminal background.",
     "color.v5.selected": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
     "color.v5.selection": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
     "color.v5.selection-inactive": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
@@ -536,9 +528,11 @@
     "color.v5.danger-fill": "color.v5.danger-fill: accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
     "color.v5.danger-fill-border": "color.v5.danger-fill-border: accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
     "color.v5.danger-fill-hover": "color.v5.danger-fill-hover: accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
+    "color.v5.diff-word-add-shared": "color.v5.diff-word-add-shared: accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
+    "color.v5.diff-word-remove-shared": "color.v5.diff-word-remove-shared: accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
+    "color.v5.message-own-app": "color.v5.message-own-app: accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
     "color.v5.document-page": "color.v5.document-page: accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
     "color.v5.busy-ring": "color.v5.busy-ring: accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
-    "color.v5.sky": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
     "color.v5.sky-line": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
     "color.v5.sky-solid": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
     "color.v5.sky-tint": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
@@ -547,10 +541,8 @@
     "color.v5.status-ok": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
     "color.v5.status-quiet": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
     "color.v5.status-violet": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
-    "color.v5.status-warn": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
     "color.v5.string": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
     "color.v5.structure": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
-    "color.v5.subtle": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
     "color.v5.surface": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
     "color.v5.taobao": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
     "color.v5.telegram": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
@@ -707,8 +699,8 @@
     "z.raised": "Not a colour; a tmTheme carries colours only.",
     "z.skip-link": "Not a colour; a tmTheme carries colours only.",
     "z.toast": "Not a colour; a tmTheme carries colours only.",
-    "color.code.syntax.comment": "Replaced by color.v5.syntax-comment: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
-    "color.code.syntax.deprecated": "Replaced by color.v5.syntax-comment: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
+    "color.code.syntax.comment": "Replaced by color.v5.subtle: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
+    "color.code.syntax.deprecated": "Replaced by color.v5.subtle: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
     "color.code.syntax.keyword": "Replaced by color.v5.syntax-keyword: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
     "color.code.syntax.punctuation": "Replaced by color.v5.syntax-punctuation: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
     "color.code.syntax.tag": "Replaced by color.v5.syntax-tag: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
@@ -721,6 +713,17 @@
     "color.code.hued.operator": "Replaced by color.v5.syntax-operator: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
     "color.code.hued.property": "Replaced by color.v5.syntax-property: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
     "color.code.hued.string": "Replaced by color.v5.syntax-string: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
-    "color.code.hued.type": "Replaced by color.v5.syntax-type: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
+    "color.code.hued.type": "Replaced by color.v5.syntax-type: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
+    "color.code.syntax.heading": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.code.syntax.invalid": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.diff.added.bg": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.diff.modified.gutter": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.diff.removed.bg": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.text.link": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.text.accent-strong": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.v5.accent": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
+    "color.v5.syntax-comment": "Comments take color.v5.subtle here: the port has one comment colour, and it must also read on diff lines.",
+    "color.v5.syntax-bracket": "Brackets take color.v5.ember here, which also reads on diff lines.",
+    "color.v5.link": "Links in code take color.v5.sky, as in the kit's code components."
   }
 }

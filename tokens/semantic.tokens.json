@@ -3019,6 +3019,69 @@
           }
         }
       },
+      "diff-word-add-shared": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1725,
+            0.3961,
+            0.251
+          ],
+          "alpha": 1,
+          "hex": "#2c6540"
+        },
+        "$description": "Theme 5.0 colour role diff-word-add-shared (#2c6540): changed words in an added diff line where a host uses one key as text on black and as the fill behind text, as Claude Code does. Everything else uses color.v5.diff-word-add (D-091).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-091"
+            }
+          }
+        }
+      },
+      "diff-word-remove-shared": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.5843,
+            0.2392,
+            0.2745
+          ],
+          "alpha": 1,
+          "hex": "#953d46"
+        },
+        "$description": "Theme 5.0 colour role diff-word-remove-shared (#953d46): changed words in a removed diff line where a host uses one key as text on black and as the fill behind text, as Claude Code does. Everything else uses color.v5.diff-word-remove (D-091).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-091"
+            }
+          }
+        }
+      },
+      "message-own-app": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.2392,
+            0.0471,
+            0.0392
+          ],
+          "alpha": 1,
+          "hex": "#3d0c0a"
+        },
+        "$description": "Theme 5.0 colour role message-own-app (#3d0c0a): the fill of your own message in the Telegram and Claude Code ports, where nothing but the fill sets it apart. J3MessageBubble keeps color.v5.message-own. Secondary text on it is color.v5.muted, never color.v5.subtle (D-093).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-093"
+            }
+          }
+        }
+      },
       "document-page": {
         "$value": "{color.primitive.ramp.wine-100}",
         "$description": "Theme 5.0 colour role document-page aliasing ramp step wine-100: the page sheet in J3DocumentViewer and nothing else, inside a color.v5.line frame; its own role, separate from color.v5.strip (header strips) and color.v5.hover at the same hex, so each can change separately (D-084).",

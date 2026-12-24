@@ -242,7 +242,7 @@
     "color.code.bg": {
       "state": "unsupported",
       "surface": "editor-surfaces",
-      "reason": "The file carries it as globals.background; Codex paints no code background from a tmTheme and keeps the terminal background."
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.code.bracket-match": {
       "state": "unsupported",
@@ -252,17 +252,17 @@
     "color.code.caret": {
       "state": "unsupported",
       "surface": "editor-surfaces",
-      "reason": "The file carries it as globals.caret; Codex paints no caret from a tmTheme and keeps the terminal background."
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.code.current-line": {
       "state": "unsupported",
       "surface": "editor-surfaces",
-      "reason": "The file carries it as globals.lineHighlight; Codex paints no current-line highlight from a tmTheme and keeps the terminal background."
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.code.gutter-bg": {
       "state": "unsupported",
       "surface": "editor-surfaces",
-      "reason": "The file carries it as globals.gutter; Codex paints no gutter from a tmTheme and keeps the terminal background."
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.code.gutter-rule": {
       "state": "unsupported",
@@ -322,7 +322,7 @@
     "color.code.line-number": {
       "state": "unsupported",
       "surface": "editor-surfaces",
-      "reason": "The file carries it as globals.gutterForeground; Codex paints no line numbers from a tmTheme and keeps the terminal background."
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.code.line-number-active": {
       "state": "unsupported",
@@ -342,12 +342,12 @@
     "color.code.search-match-bg": {
       "state": "unsupported",
       "surface": "editor-surfaces",
-      "reason": "The file carries it as globals.findHighlight; Codex paints no find highlight from a tmTheme and keeps the terminal background."
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.code.selection-bg": {
       "state": "unsupported",
       "surface": "editor-surfaces",
-      "reason": "The file carries it as globals.selection; Codex paints no selection from a tmTheme and keeps the terminal background."
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.code.syntax.attribute": {
       "state": "out-of-scope",
@@ -357,7 +357,7 @@
     "color.code.syntax.comment": {
       "state": "out-of-scope",
       "surface": "theme-scopes",
-      "reason": "Replaced by color.v5.syntax-comment: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
+      "reason": "Replaced by color.v5.subtle: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.syntax.constant": {
       "state": "out-of-scope",
@@ -367,7 +367,7 @@
     "color.code.syntax.deprecated": {
       "state": "out-of-scope",
       "surface": "theme-scopes",
-      "reason": "Replaced by color.v5.syntax-comment: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
+      "reason": "Replaced by color.v5.subtle: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.syntax.escape": {
       "state": "out-of-scope",
@@ -380,14 +380,14 @@
       "reason": "Replaced by color.v5.syntax-function: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.syntax.heading": {
-      "state": "mapped",
-      "surface": "theme-scopes",
-      "reason": "Written to the theme's Heading.foreground setting."
+      "state": "out-of-scope",
+      "surface": "outside-codex",
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.code.syntax.invalid": {
-      "state": "mapped",
-      "surface": "theme-scopes",
-      "reason": "Written to the theme's Invalid.foreground setting."
+      "state": "out-of-scope",
+      "surface": "outside-codex",
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.code.syntax.keyword": {
       "state": "out-of-scope",
@@ -437,7 +437,7 @@
     "color.code.whitespace": {
       "state": "unsupported",
       "surface": "editor-surfaces",
-      "reason": "The file carries it as globals.invisibles; Codex paints no whitespace marks from a tmTheme and keeps the terminal background."
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.diagnostic.error.bg": {
       "state": "out-of-scope",
@@ -495,9 +495,9 @@
       "reason": "Interface colour role; a Codex tmTheme colours code only."
     },
     "color.diff.added.bg": {
-      "state": "mapped",
-      "surface": "theme-scopes",
-      "reason": "Written to the theme's Inserted.background setting."
+      "state": "out-of-scope",
+      "surface": "outside-codex",
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.diff.added.emphasis": {
       "state": "unsupported",
@@ -527,17 +527,17 @@
     "color.diff.modified.bg": {
       "state": "unsupported",
       "surface": "editor-surfaces",
-      "reason": "The file carries it as Changed.background; Codex reads backgrounds only for markup.inserted and markup.deleted, so modified lines get no tint."
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.diff.modified.gutter": {
-      "state": "mapped",
-      "surface": "theme-scopes",
-      "reason": "Written to the theme's Changed.foreground setting."
+      "state": "out-of-scope",
+      "surface": "outside-codex",
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.diff.removed.bg": {
-      "state": "mapped",
-      "surface": "theme-scopes",
-      "reason": "Written to the theme's Deleted.background setting."
+      "state": "out-of-scope",
+      "surface": "outside-codex",
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.diff.removed.emphasis": {
       "state": "unsupported",
@@ -1912,12 +1912,12 @@
     "color.text.accent": {
       "state": "out-of-scope",
       "surface": "theme-scopes",
-      "reason": "The strong accent is used for Codex accent.foreground because code may appear on diff tints."
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.text.accent-strong": {
-      "state": "mapped",
-      "surface": "theme-scopes",
-      "reason": "Mapped to Codex accent.foreground; strong accent supports diff-tinted code."
+      "state": "out-of-scope",
+      "surface": "outside-codex",
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.text.bright": {
       "state": "out-of-scope",
@@ -1950,9 +1950,9 @@
       "reason": "Interface colour role; a Codex tmTheme colours code only."
     },
     "color.text.link": {
-      "state": "mapped",
-      "surface": "theme-scopes",
-      "reason": "Written to the theme's Link.foreground setting."
+      "state": "out-of-scope",
+      "surface": "outside-codex",
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.text.link-hover": {
       "state": "out-of-scope",
@@ -2037,7 +2037,7 @@
     "color.v5.bright": {
       "state": "out-of-scope",
       "surface": "outside-codex",
-      "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
+      "reason": "The file carries it as globals.caret; Codex paints no caret from a tmTheme and keeps the terminal background."
     },
     "color.v5.callout-warning": {
       "state": "out-of-scope",
@@ -2047,7 +2047,7 @@
     "color.v5.canvas": {
       "state": "out-of-scope",
       "surface": "outside-codex",
-      "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
+      "reason": "The file carries it as globals.background and globals.gutter; Codex paints no code background or gutter from a tmTheme and keeps the terminal background."
     },
     "color.v5.cap": {
       "state": "out-of-scope",
@@ -2075,24 +2075,24 @@
       "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
     },
     "color.v5.danger": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
+      "state": "mapped",
+      "surface": "theme-scopes",
+      "reason": "Written to the theme's Invalid.foreground key."
     },
     "color.v5.diff-add": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
+      "state": "mapped",
+      "surface": "theme-scopes",
+      "reason": "Written to the theme's Inserted.background key."
     },
     "color.v5.diff-change": {
       "state": "out-of-scope",
       "surface": "outside-codex",
-      "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
+      "reason": "The file carries it as Changed.background and globals.findHighlight; Codex reads backgrounds only for markup.inserted and markup.deleted, and paints no find highlight from a tmTheme."
     },
     "color.v5.diff-remove": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
+      "state": "mapped",
+      "surface": "theme-scopes",
+      "reason": "Written to the theme's Deleted.background key."
     },
     "color.v5.disabled-border": {
       "state": "out-of-scope",
@@ -2117,12 +2117,12 @@
     "color.v5.edge": {
       "state": "out-of-scope",
       "surface": "outside-codex",
-      "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
+      "reason": "The file carries it as globals.invisibles; Codex paints no whitespace marks from a tmTheme and keeps the terminal background."
     },
     "color.v5.ember": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
+      "state": "mapped",
+      "surface": "theme-scopes",
+      "reason": "Written to the theme's Codex accent.foreground, Bracket.foreground settings."
     },
     "color.v5.facebook": {
       "state": "out-of-scope",
@@ -2195,9 +2195,9 @@
       "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
     },
     "color.v5.heading": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
+      "state": "mapped",
+      "surface": "theme-scopes",
+      "reason": "Written to the theme's Heading.foreground key."
     },
     "color.v5.icon": {
       "state": "out-of-scope",
@@ -2212,7 +2212,7 @@
     "color.v5.hover": {
       "state": "out-of-scope",
       "surface": "outside-codex",
-      "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
+      "reason": "The file carries it as globals.lineHighlight; Codex paints no current-line highlight from a tmTheme and keeps the terminal background."
     },
     "color.v5.inline-frame": {
       "state": "out-of-scope",
@@ -2252,7 +2252,7 @@
     "color.v5.link": {
       "state": "out-of-scope",
       "surface": "outside-codex",
-      "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
+      "reason": "Links in code take color.v5.sky, as in the kit's code components."
     },
     "color.v5.message-own": {
       "state": "out-of-scope",
@@ -2342,12 +2342,12 @@
     "color.v5.search-hit": {
       "state": "out-of-scope",
       "surface": "outside-codex",
-      "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
+      "reason": "This fill is made for its own gold text, which a tmTheme cannot set on a match; globals.findHighlight takes color.v5.diff-change."
     },
     "color.v5.select": {
       "state": "out-of-scope",
       "surface": "outside-codex",
-      "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
+      "reason": "The file carries it as globals.selection; Codex paints no selection from a tmTheme and keeps the terminal background."
     },
     "color.v5.selected": {
       "state": "out-of-scope",
@@ -2494,6 +2494,21 @@
       "surface": "outside-codex",
       "reason": "color.v5.danger-fill-hover: accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
     },
+    "color.v5.diff-word-add-shared": {
+      "state": "out-of-scope",
+      "surface": "outside-codex",
+      "reason": "color.v5.diff-word-add-shared: accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
+    },
+    "color.v5.diff-word-remove-shared": {
+      "state": "out-of-scope",
+      "surface": "outside-codex",
+      "reason": "color.v5.diff-word-remove-shared: accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
+    },
+    "color.v5.message-own-app": {
+      "state": "out-of-scope",
+      "surface": "outside-codex",
+      "reason": "color.v5.message-own-app: accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
+    },
     "color.v5.document-page": {
       "state": "out-of-scope",
       "surface": "outside-codex",
@@ -2505,9 +2520,9 @@
       "reason": "color.v5.busy-ring: accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
     },
     "color.v5.sky": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
+      "state": "mapped",
+      "surface": "theme-scopes",
+      "reason": "Written to the theme's Link.foreground setting."
     },
     "color.v5.sky-line": {
       "state": "out-of-scope",
@@ -2550,9 +2565,9 @@
       "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
     },
     "color.v5.status-warn": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
+      "state": "mapped",
+      "surface": "theme-scopes",
+      "reason": "Written to the theme's Changed.foreground key."
     },
     "color.v5.string": {
       "state": "out-of-scope",
@@ -2565,9 +2580,9 @@
       "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
     },
     "color.v5.subtle": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
+      "state": "mapped",
+      "surface": "theme-scopes",
+      "reason": "Written to the theme's Comment.foreground and Deprecated.foreground settings. The file also carries it as globals.gutterForeground, which Codex does not paint."
     },
     "color.v5.surface": {
       "state": "out-of-scope",
@@ -2575,14 +2590,14 @@
       "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
     },
     "color.v5.syntax-bracket": {
-      "state": "mapped",
-      "surface": "theme-scopes",
-      "reason": "Written to the theme's Bracket.foreground setting."
+      "state": "out-of-scope",
+      "surface": "outside-codex",
+      "reason": "Brackets take color.v5.ember here, which also reads on diff lines."
     },
     "color.v5.syntax-comment": {
-      "state": "mapped",
-      "surface": "theme-scopes",
-      "reason": "Written to the theme's Comment.foreground, Deprecated.foreground settings."
+      "state": "out-of-scope",
+      "surface": "outside-codex",
+      "reason": "Comments take color.v5.subtle here: the port has one comment colour, and it must also read on diff lines."
     },
     "color.v5.syntax-function": {
       "state": "mapped",
