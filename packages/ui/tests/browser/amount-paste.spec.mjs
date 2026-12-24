@@ -34,7 +34,7 @@ test("J3AmountField reads a pasted German amount and refuses one with two readin
 
 test("J3FxConverter reads a dropped German amount and refuses one with two readings", verification({
   component: "j3fxconverter",
-  category: "pointer",
+  category: "rendering",
   states: ["default", "invalid"],
   variants: ["pasteLocale de-DE", "text drop"],
   note: "Chromium drop events with a text DataTransfer: 1.234,56 becomes 1,234.56; 1,234 is refused, keeps the text and amount, shows an example in the stated format where the result stood, and disables the convert button.",
