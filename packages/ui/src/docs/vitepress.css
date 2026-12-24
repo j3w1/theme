@@ -536,7 +536,8 @@ body {
     padding: var(--v5-size-space-16) max(0px, calc(100% - 100vw + max(var(--v5-size-space-12), env(safe-area-inset-right)))) max(var(--v5-size-space-16), env(safe-area-inset-bottom)) max(var(--v5-size-space-12), env(safe-area-inset-left));
   }
 
-  .docs-main {
+  /* The gallery and chat pages have a wider column with a mouse; on touch every page takes the whole width. */
+  .docs-shell .docs-main {
     max-width: none;
   }
 }
