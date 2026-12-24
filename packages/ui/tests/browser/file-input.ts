@@ -28,26 +28,45 @@ export function mountForm(external = false) {
   host.id = "upload";
   const selection = ref<File[]>([]);
   const readonly = ref(false);
+  const accept = ref<string>();
+  const note = ref(0);
+  let held: File[] = [];
   const names = (form: HTMLFormElement) => (new FormData(form).getAll("docs") as File[]).map(f => f.name).join(",");
   const picker = () => h(J3FileInput, {
     id: "documents", label: "Documents", name: "docs", form: external ? "owner" : undefined,
-    required: true, multiple: true, readonly: readonly.value, modelValue: selection.value,
+    required: true, multiple: true, readonly: readonly.value, accept: accept.value, "data-note": note.value,
+    // data-answer="render": an inline array, new on every render.
+    modelValue: host.dataset.answer === "render" ? [...selection.value] : selection.value,
     "onUpdate:modelValue": (next: File[]) => {
       const form = host.querySelector("form")!;
       form.dataset.update = names(form);
       delete form.dataset.submitted;
       form.requestSubmit();
-      if (!host.hasAttribute("data-ignore")) selection.value = next;
+      // An ignoring parent declines new files but still accepts a clear.
+      if (!next.length || !host.hasAttribute("data-ignore")) selection.value = next;
+      if (!next.length) host.dataset.cleared = String(Number(host.dataset.cleared ?? 0) + 1);
+      // The same files again, once the empty list has been reported: at once or a task later.
+      if (!next.length && host.dataset.answer === "after") selection.value = [...held];
+      if (!next.length && host.dataset.answer === "later") setTimeout(() => { selection.value = [...held]; });
     },
   });
   createApp(() => h(J3Provider, null, () => [
-    h("form", { id: "owner", onSubmit(event: SubmitEvent) {
+    h("form", { id: "owner", onReset() {
+      // An app that answers a reset with its default files.
+      if (host.hasAttribute("data-restore")) selection.value = [new File([], "default.txt")];
+      held = [...selection.value];
+      if (host.dataset.answer === "render") note.value++;
+      if (host.dataset.answer === "same") selection.value = [...selection.value];
+    }, onSubmit(event: SubmitEvent) {
       event.preventDefault();
       const form = event.target as HTMLFormElement;
       form.dataset.submitted = names(form);
+      // An app that clears its form as soon as it has read it (#315).
+      if (host.hasAttribute("data-reset")) form.reset();
     } }, [external ? null : picker(), h("button", { type: "reset" }, "Reset")]),
     external ? picker() : null,
     h("button", { onClick: () => { readonly.value = true; } }, "Lock"),
+    h("button", { onClick: () => { accept.value = ".txt"; } }, "Limit"),
     h("button", { onClick: () => { selection.value = [new File([], "parent.txt")]; } }, "Replace"),
   ])).use(UI).mount(host);
 }
