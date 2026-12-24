@@ -297,7 +297,9 @@ export async function runCoreSuiteProbes(page, route, applicableChecks, { themeV
         // Named emphasis: it counts in a window's total, not in its light share. The row rule counts it like any other text.
         const ALWAYS = [
           "h1, h2, h3, h4, h5, h6, figcaption, .j3-ex-caption, .j3-plot-title",
-          ".j3-money, .j3-stat-value, .j3-select-value, .j3-node-chip-line--title, .j3-terminal-t-cmd, .j3-terminal-t-path",
+          ".j3-money, .j3-stat-value, .j3-select-value, .j3-node-chip-line--title",
+          // A terminal's command, path, progress label and bold text (A484).
+          ".j3-terminal-t-cmd, .j3-terminal-t-path, .j3-terminal-t-hi, .j3-terminal-t-bold, .j3-terminal-t-select",
           ".j3-sidebar-nav-caption, .j3-ex-group",
           // The title a component or a shown document draws for itself, and a ring's one total (A474).
           ".j3-budget-title > strong, .j3-price-chart-title, .j3-image-viewer-title, .j3-text-viewer-title, .j3-sheet-viewer-title, .j3-doc-viewer-title",
@@ -501,6 +503,8 @@ export async function runCoreSuiteProbes(page, route, applicableChecks, { themeV
           let absolute = false;
           for (let box = run.el; box && box !== document.body; box = box.parentElement) {
             const s = getComputedStyle(box);
+            // It draws no box, so it has no edge to pass.
+            if (s.display === "contents") continue;
             if (/auto|scroll/.test(s.overflowX) && box.scrollWidth > box.clientWidth + 1) break;
             if (s.overflowX !== "visible" && s.textOverflow === "ellipsis") break;
             const left = px(s.borderLeftWidth); const right = px(s.borderRightWidth);
