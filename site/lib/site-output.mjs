@@ -5,8 +5,10 @@ import { parse } from "parse5";
 import { attribute, walkMarkup } from "../../scripts/lib/markup.mjs";
 import { SITE_BASE, SITE_URL } from "./routes.mjs";
 
-/** Hosts a page may link to or load from; 1688.com is the sample link in J3Prose. Text in a code sample is not a link. */
-export const OUTSIDE_HOSTS = ["github.com", "www.1688.com"];
+/** Hosts a page may link to. Text in a code sample is not a link. */
+export const OUTSIDE_HOSTS = ["github.com"];
+/** The sample link in J3Prose; nothing may be loaded from there. */
+const isSampleLink = (tag, host) => tag === "a" && host === "www.1688.com";
 /** The one place for data: in a page: a picture that the build put into its own <img>. */
 const isInlinePicture = (tag, name, value) => tag === "img" && name === "src" && /^data:image\//i.test(value);
 /**
@@ -16,7 +18,7 @@ const isInlinePicture = (tag, name, value) => tag === "img" && name === "src" &&
 export const SCRIPT_CONSTANTS = ["/__VP_BASE__/", "/index", "/deep/"];
 
 const URL_ATTRIBUTES = ["href", "src", "action", "formaction", "poster"];
-const CSS_URL_RE = /(?:url\(\s*|@import\s+)["']?\s*((?:https?:)?\/\/[^"')\s;]+)/gi;
+const CSS_URL_RE = /(?:url\(\s*|@import\s*)["']?\s*((?:https?:)?\/\/[^"')\s;]+)/gi;
 const SCRIPT_PATH_RE = /["'`](\/[a-z0-9_.][a-z0-9_./-]*)\\?["'`]/gi;
 
 export async function checkSiteOutput(distDir) {
@@ -49,7 +51,7 @@ export async function checkSiteOutput(distDir) {
     if (!/^(?:https?:)?\/\//i.test(value)) return;
     const url = URL.canParse(value, site) ? new URL(value, site) : null;
     if (!url) fail(file, "outside-host", `${name} is not a valid address: ${value}`);
-    else if (url.host === site.host ? !url.pathname.startsWith(SITE_BASE) : !OUTSIDE_HOSTS.includes(url.host)) {
+    else if (url.host === site.host ? !url.pathname.startsWith(SITE_BASE) : !OUTSIDE_HOSTS.includes(url.host) && !isSampleLink(tag, url.host)) {
       fail(file, "outside-host", `${name} leaves the site for an address that is not on the list: ${value}`);
     }
   };
