@@ -496,6 +496,11 @@ body {
   padding-top: 48px;
 }
 
+/* v1.38 keeps the stacked bar's frame narrow. */
+.docs-narrow-frame {
+  max-width: 560px;
+}
+
 /* A single control keeps its own width; panels, lists and tables fill the frame. */
 .docs-gallery-live > :is(a, button, kbd, span, svg) {
   justify-self: start;
@@ -521,6 +526,12 @@ body {
   line-height: 18px;
 }
 
+@media (pointer: coarse) {
+  .docs-gallery-api {
+    gap: var(--v5-size-space-12);
+  }
+}
+
 .docs-gallery-api > small {
   color: var(--color-v5-muted);
   font-size: inherit;
@@ -528,8 +539,12 @@ body {
 }
 
 .docs-gallery-api > a {
-  padding-block: 0;
+  color: var(--color-v5-bright);
   text-decoration: none;
+}
+
+.docs-gallery-api > a:hover {
+  color: var(--color-v5-heading);
 }
 
 .docs-gallery-open {

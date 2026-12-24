@@ -32,7 +32,7 @@ const liveProps = computed(() =>
         <component
           :is="liveExample"
           v-if="liveExample"
-          :class="['docs-example-live', { 'docs-tip-room': model.name === 'J3Tooltip' }]"
+          :class="['docs-example-live', { 'docs-tip-room': model.name === 'J3Tooltip', 'docs-narrow-frame': model.name === 'J3StackBar' }]"
           v-bind="liveProps"
         />
         <p v-else>Import {{ model.name }} from {{ model.importPath }}.</p>
