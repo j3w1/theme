@@ -85,13 +85,15 @@ function send(text: string) {
         <J3IconButton icon="more" label="More" />
       </div>
       <div class="docs-chat-find">
-        <J3SearchField v-model="query" aria-label="Search chats" :placeholder="view === 'desktop' ? 'Search or start a new chat' : 'Search'" />
+        <J3SearchField v-model="query" class="docs-chat-search" aria-label="Search chats" :placeholder="view === 'desktop' ? 'Search or start a new chat' : 'Search'" />
       </div>
-      <div class="docs-chat-filters" role="group" aria-label="Filter chats">
-        <J3Chip v-for="item in filters" :key="item.label" :pressed="filter.label === item.label" @click="filter = item">
-          {{ item.label }}<template v-if="item.count"> {{ item.count }}</template>
-        </J3Chip>
-      </div>
+      <J3ScrollArea horizontal label="Chat filters">
+        <div class="docs-chat-filters" role="group" aria-label="Filter chats">
+          <J3Chip v-for="item in filters" :key="item.label" class="docs-chat-filter" :pressed="filter.label === item.label" @click="filter = item">
+            {{ item.label }}<span v-if="item.count">{{ item.count }}</span>
+          </J3Chip>
+        </div>
+      </J3ScrollArea>
       <J3ScrollArea class="docs-chat-rows" label="Chats">
         <J3ChatRow v-if="!searching" archived name="Archived" :count="6" />
         <J3ChatRow
@@ -157,14 +159,26 @@ function send(text: string) {
 .docs-chat-place {
   position: relative;
   display: grid;
-  place-items: center;
+}
+
+/* The kit's parts take this app's shapes and resting colours. Their hover, press and focus looks stay the kit's. */
+.docs-chat-place > :deep(button) {
   width: 40px;
   height: 40px;
   border-radius: 50%;
 }
 
-.docs-chat-place.is-open {
+.docs-chat-place > :deep(button:not(:hover, :active)),
+.docs-chat-place > :deep(button:not(:hover, :active) [data-j3-cmp="J3Icon"]) {
+  color: var(--color-v5-rose);
+}
+
+.docs-chat-place.is-open > :deep(button:not(:hover, :active)) {
   background: var(--color-v5-track);
+}
+
+.docs-chat-place.is-open > :deep(button:not(:hover, :active) [data-j3-cmp="J3Icon"]) {
+  color: var(--color-v5-heading);
 }
 
 .docs-chat-place > b {
@@ -247,11 +261,80 @@ function send(text: string) {
   padding: 0 var(--v5-size-space-12) var(--v5-size-space-8);
 }
 
+.docs-chat-search > :deep(div) {
+  height: 34px;
+  gap: 0;
+  padding-inline: 11px 0;
+  border-radius: 17px;
+  background: var(--color-v5-track);
+}
+
+.docs-chat-search > :deep(div:not(:hover, :focus-within)) {
+  border-color: var(--color-v5-line);
+}
+
+/* The icon's own size is an inline style. */
+.docs-chat-search :deep(div > [data-j3-cmp="J3Icon"]) {
+  width: 14px !important;
+  height: 14px !important;
+  margin-inline-end: 8px;
+  color: var(--color-v5-rose);
+}
+
+.docs-chat-search :deep(input) {
+  padding-inline: 0 var(--v5-size-space-12);
+  font-size: var(--v5-type-font-panel);
+}
+
+.docs-chat-search :deep(button) {
+  border-radius: 0 16px 16px 0;
+}
+
 .docs-chat-filters {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--v5-size-space-8);
+  gap: var(--v5-size-space-4);
   padding: var(--v5-size-space-4) var(--v5-size-space-8);
+}
+
+.docs-chat-filter {
+  flex: none;
+  gap: 0;
+  height: 24px;
+  padding: 0 var(--v5-size-space-8);
+  border-radius: 12px;
+  font-size: var(--v5-type-font-ui);
+  font-weight: 400;
+}
+
+.docs-chat-filter:not(:hover, :active) {
+  border-color: var(--color-v5-line);
+  background: none;
+  color: var(--color-v5-rose);
+}
+
+.docs-chat-filter[aria-pressed="true"]:not(:hover, :active) {
+  border-color: var(--color-v5-active);
+  background: var(--color-v5-select);
+  color: var(--color-v5-heading);
+}
+
+.docs-chat-filter > span {
+  margin-inline-start: 6px;
+  color: var(--color-v5-bright);
+}
+
+.docs-chat-filter[aria-pressed="true"] > span {
+  color: var(--color-v5-heading);
+}
+
+/* On touch the filters stay on one row that scrolls sideways. */
+@media (pointer: coarse) {
+  .docs-chat-filters {
+    flex-wrap: nowrap;
+    gap: var(--v5-size-space-8);
+    width: max-content;
+  }
 }
 
 .docs-chat-none {
@@ -268,6 +351,13 @@ function send(text: string) {
 .docs-chat-new {
   position: absolute;
   inset: auto var(--v5-size-space-16) var(--v5-size-space-16) auto;
+}
+
+.docs-chat-new > :deep(button) {
+  width: 52px;
+  height: 52px;
+  border: 0;
+  border-radius: 16px;
 }
 
 .docs-chat-messages {
