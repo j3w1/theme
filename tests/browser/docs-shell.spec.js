@@ -548,3 +548,30 @@ test(
     await expect(page.locator(".docs-app")).toHaveAttribute("data-j3-motion", "reduce");
   },
 );
+
+test(
+  "a gallery page switches group from its picker, and the graph page opens its second view at full width",
+  scope(["gallery-group", "gallery-crown"], "The overview group picker opens the chosen page, and #crown hides both side columns until the reader returns."),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${origin}components/j3graph/`);
+    await page.getByRole("link", { name: "See it with its group in Live specimens" }).click();
+    await arrived(page, `${origin}gallery-graph/`, "Graph and nodes");
+    const outline = page.locator(".docs-outline");
+    await expect(outline).toBeVisible();
+
+    await page.getByRole("link", { name: "Open compact crown layout at full width" }).click();
+    await expect(page.getByRole("heading", { name: "Fixed layout · compact nodes" })).toBeVisible();
+    await expect(outline).toBeHidden();
+    await page.getByRole("link", { name: "Return to examples" }).click();
+    await expect(outline).toBeVisible();
+
+    await page.goto(`${origin}#gallery-graph-crown`);
+    await expect(page.getByRole("heading", { name: "Fixed layout · compact nodes" })).toBeVisible();
+
+    await page.goto(`${origin}gallery-shell/`);
+    await page.locator(".docs-gallery-nav").getByRole("button", { name: /Overview group/ }).click();
+    await page.getByRole("option", { name: "Chat and composer" }).click();
+    await arrived(page, `${origin}gallery-messages/`, "Chat and composer");
+  },
+);

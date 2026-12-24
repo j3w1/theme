@@ -330,6 +330,11 @@ test("resolveLegacyHash translates 4.x hub anchors and v1.38 aliases, preserves 
     samePage: false,
     targetId: "usage",
   });
+  // v1.38's gallery pages, and the second view of the graph page.
+  assert.equal(resolveLegacyHash("/theme/", "#gallery-trade-operations", "", routeIndex)?.url, "/theme/gallery-trade-operations/");
+  assert.equal(resolveLegacyHash("/theme/", "#gallery-graph-crown", "", routeIndex)?.url, "/theme/gallery-graph/#crown");
+  assert.equal(resolveLegacyHash("/theme/", "#gallery-unknown", "", routeIndex), null);
+
   assert.deepEqual(resolveLegacyHash("/theme/", "#c-button--anatomy", "", routeIndex), {
     path: "/components/j3button/",
     fullPath: "/theme/components/j3button/",

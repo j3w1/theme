@@ -11,6 +11,7 @@ import {
   loadPageText,
   renderRouteMarkdown as renderPageTextMarkdown,
 } from "../../scripts/lib/ui-page-text.mjs";
+import { GALLERY_FAMILIES } from "./gallery.mjs";
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -108,8 +109,11 @@ const DOC_PAGES = Object.freeze([
     sections: [
       section("overview", "Overview"),
       ...COMPONENT_TREE.map((cat) => ({ id: cat.slug, title: cat.name })),
+      section("live-specimens", "Live specimens"),
     ],
   },
+  // Their sections come from page-text.json, one for each component that ships.
+  ...GALLERY_FAMILIES.map(({ id, path, icon }) => ({ id, kind: "gallery", path, group: "Specimen gallery", subgroup: null, tab: "Components", icon })),
   { id: "forms", kind: "doc", path: "/forms/", group: "Patterns", subgroup: null, tab: "Docs", sections: [section("validation-and-recovery", "Validation and recovery")] },
   { id: "tables-and-filters", kind: "doc", path: "/tables-and-filters/", group: "Patterns", subgroup: null, tab: "Docs", sections: [section("filtering-and-selection", "Filtering and selection")] },
   { id: "chat", kind: "doc", path: "/chat/", group: "Patterns", subgroup: null, tab: "Docs", sections: [section("conversation-flow", "Conversation flow")] },
@@ -238,10 +242,14 @@ export async function buildDetailedRoutes(inputs = {}) {
     ...PORTS.filter((port) => !PORT_ORDER.includes(port)).sort(),
   ];
 
+  const shipping = new Set(componentsExport.components.map(({ id }) => id));
+  const unshipped = new Set(Object.keys(pageText.components).filter((id) => !shipping.has(id)).map(anchorFor.gallerySample));
+
   const docEntries = DOC_PAGES.map((doc) => {
     const text = getDocPageText(pageText, doc.id);
-    return makeRouteEntry({
+    const entry = makeRouteEntry({
       ...doc,
+      sections: doc.sections ?? text.sections.filter(({ id }) => !unshipped.has(id)).map(({ id, title }) => ({ id, title })),
       title: text.title,
       description: text.description,
       version,
@@ -249,6 +257,7 @@ export async function buildDetailedRoutes(inputs = {}) {
       siteOrigin,
       routePath: doc.path,
     });
+    return doc.icon ? { ...entry, icon: doc.icon } : entry;
   });
 
   const componentEntries = [...componentsExport.components]
@@ -344,6 +353,7 @@ export async function buildDetailedRoutes(inputs = {}) {
     shippedIds,
     docEntries,
     componentEntries,
+    galleryEntries: docEntries.filter((entry) => entry.kind === "gallery"),
     portEntries,
     orderedRoutes,
   };
@@ -379,7 +389,7 @@ export async function buildRouteTable(inputs = {}) {
       appThemes: portEntries.length,
     },
     routes: orderedRoutes.map(
-      ({ sections: _sections, importPath: _importPath, port: _port, routeParam: _routeParam, ...route }) => route,
+      ({ sections: _sections, importPath: _importPath, port: _port, routeParam: _routeParam, icon: _icon, ...route }) => route,
     ),
   };
 }

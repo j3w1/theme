@@ -6,6 +6,10 @@ export interface DocsLink {
   href: string;
 }
 
+export interface DocsIconLink extends DocsLink {
+  icon?: string;
+}
+
 export interface DocsSectionRef {
   id: string;
   title: string;
@@ -102,6 +106,7 @@ export interface ComponentPageModel {
   related: {
     components: DocsLink[];
     guides: DocsLink[];
+    gallery: string | null;
   };
   change: string | null;
   sections: readonly DocsSectionRef[];
@@ -112,7 +117,7 @@ export interface DocPageSection {
   title: string;
   paragraphs: string[];
   bullets: string[];
-  links: DocsLink[];
+  links: DocsIconLink[];
 }
 
 export interface DocPageModel {
@@ -122,4 +127,13 @@ export interface DocPageModel {
   description: string;
   sections: DocPageSection[];
   related: DocsLink[];
+}
+
+export interface GalleryPageSection extends DocPageSection {
+  component: string | null;
+}
+
+export interface GalleryPageModel extends DocPageModel {
+  sections: GalleryPageSection[];
+  groups: DocsIconLink[];
 }

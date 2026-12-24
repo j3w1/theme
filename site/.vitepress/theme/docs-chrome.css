@@ -379,6 +379,114 @@ body {
   margin-top: var(--v5-size-space-8);
 }
 
+/* Lists of links with icons, such as the gallery pages on the components index. */
+.docs-icon-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 0 24px;
+}
+
+.docs-icon-links > a {
+  display: flex;
+  align-items: center;
+  gap: var(--v5-size-space-8);
+  padding: 7px var(--v5-size-space-4);
+  border-bottom: 1px solid var(--color-v5-line);
+  font-size: var(--v5-type-font-ui);
+  text-decoration: none;
+}
+
+.docs-icon-links > a > :last-child {
+  margin-left: auto;
+}
+
+/* Example gallery pages. */
+.docs-main--gallery {
+  max-width: 960px;
+}
+
+.docs-gallery-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--v5-size-space-8);
+}
+
+.docs-gallery-live {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--v5-size-space-8);
+  position: relative;
+  padding: var(--v5-size-space-12);
+  border: 1px solid var(--color-v5-primary);
+  background: var(--color-v5-canvas);
+  font-size: var(--v5-type-font-panel);
+  line-height: 18px;
+}
+
+/* Each part of the combined scene draws its own frames. */
+.docs-gallery-live--scene {
+  display: block;
+  padding: 0;
+  border: 0;
+}
+
+.docs-gallery-api {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--v5-size-space-8);
+  padding: var(--v5-size-space-6) var(--v5-size-space-12);
+  border: 1px solid var(--color-v5-line);
+  border-top: 0;
+  background: var(--color-v5-surface);
+  font-size: var(--v5-type-font-caption);
+}
+
+.docs-gallery-api > small {
+  color: var(--color-v5-muted);
+  font-size: inherit;
+  letter-spacing: 1px;
+}
+
+.docs-gallery-api > a {
+  text-decoration: none;
+}
+
+.docs-gallery-open {
+  margin-left: auto;
+}
+
+.docs-gallery-note {
+  margin: 0;
+  color: var(--color-v5-muted);
+  font-size: var(--v5-type-font-ui);
+  line-height: 18px;
+}
+
+/* The second view of the graph page takes the whole window width. */
+.docs-shell.docs-shell--wide {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.docs-shell--wide :is(.docs-side, .docs-outline) {
+  display: none;
+}
+
+.docs-shell--wide .docs-main {
+  max-width: 1420px;
+}
+
+@media (max-width: 580px) {
+  .docs-gallery-live:not(.docs-gallery-live--scene) {
+    padding: var(--v5-size-space-10);
+  }
+
+  .docs-gallery-nav > * {
+    flex-basis: 100%;
+  }
+}
+
 /* Footer with J3Pager and metadata strip. */
 .docs-footer {
   display: block;

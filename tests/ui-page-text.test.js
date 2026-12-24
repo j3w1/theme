@@ -12,7 +12,7 @@ import { describeApis } from "../scripts/lib/ui-metadata.mjs";
 import { buildDetailedRoutes } from "../site/lib/routes.mjs";
 import { generateAgentFiles } from "../site/lib/agent-files.mjs";
 
-test("page-text.json and exports/ui/pages.json cover all 153 components and 41 doc pages deterministically", async () => {
+test("page-text.json and exports/ui/pages.json cover all 153 components and 59 doc pages deterministically", async () => {
   const pageText = await loadPageText();
   const pagesExport = await readJson("exports/ui/pages.json");
   const catalogue = await readJson("exports/ui/components.json");
@@ -22,11 +22,11 @@ test("page-text.json and exports/ui/pages.json cover all 153 components and 41 d
   const shippedIds = new Set(catalogue.components.map((c) => c.id));
 
   assert.equal(Object.keys(pageText.components).length, 153);
-  assert.equal(Object.keys(pageText.pages).length, 41);
+  assert.equal(Object.keys(pageText.pages).length, 59);
   assert.equal(pagesExport.counts.components, 153);
   assert.equal(pagesExport.counts.shippedComponents, shippedIds.size);
-  assert.equal(pagesExport.counts.pages, 41);
-  assert.equal(pagesExport.counts.total, 194);
+  assert.equal(pagesExport.counts.pages, 59);
+  assert.equal(pagesExport.counts.total, 212);
   assert.equal(pagesExport.version, pkg.version);
 
   // Generated export matches fresh deterministic build byte-for-byte.

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { J3Icon } from "@j3w1/ui";
 import type { DocPageModel } from "../types";
 
 defineProps<{
@@ -20,7 +21,12 @@ defineProps<{
       <ul v-if="section.bullets.length">
         <li v-for="(bullet, idx) in section.bullets" :key="idx">{{ bullet }}</li>
       </ul>
-      <ul v-if="section.links.length">
+      <div v-if="section.links.some((link) => link.icon)" class="docs-icon-links">
+        <a v-for="link in section.links" :key="link.id" :href="link.href">
+          <J3Icon v-if="link.icon" :name="link.icon" />{{ link.label }}<J3Icon name="arrow" />
+        </a>
+      </div>
+      <ul v-else-if="section.links.length">
         <li v-for="link in section.links" :key="link.id">
           <a :href="link.href">{{ link.label }}</a>
         </li>

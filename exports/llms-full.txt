@@ -4288,7 +4288,7 @@ import { J3Cluster, J3Link } from "@j3w1/ui";
 
 <template>
   <J3Cluster :gap="16">
-    <J3Link href="/theme/changelog/" label="Read the changelog" />
+    <J3Link href="#main" label="Read the changelog" />
     <J3Link href="https://github.com/j3w1/theme/releases" label="GitHub releases" external />
   </J3Cluster>
 </template>
@@ -13828,7 +13828,7 @@ const images = [
   { alt: "Whiteboard review plan", src: drawing("M40 30H320V220H40ZM64 60H152V104H64ZM208 60H296V104H208Z") },
   { alt: "Packing list", src: drawing("M110 30H250V240H110ZM130 70H230M130 110H230M130 150H190") },
 ];
-const open = ref(true);
+const open = ref(false);
 const at = ref(1);
 const neighbours = computed(() => [images[at.value - 1]?.src, images[at.value + 1]?.src].filter((src) => src !== undefined));
 </script>
@@ -15406,7 +15406,7 @@ function apply({ id, value }: J3SettingsChange) {
 </script>
 
 <template>
-  <J3SettingsPanel v-model:active-section="section" :sections="sections" :footer-link="{ label: 'API keys', href: '#api' }" @change="apply" />
+  <J3SettingsPanel v-model:active-section="section" :sections="sections" :footer-link="{ label: 'API keys', href: '#main' }" @change="apply" />
 </template>
 ```
 
@@ -16688,8 +16688,8 @@ import { J3Breadcrumbs, type J3BreadcrumbItem } from "@j3w1/ui";
 
 // The full trail renders: every level stays visible.
 const trail: J3BreadcrumbItem[] = [
-  { label: "Library", href: "/theme/components/" },
-  { label: "Gallery", href: "/theme/gallery-shell/" },
+  { label: "Library", href: "#main" },
+  { label: "Gallery", href: "#main" },
   { label: "Workboard" },
 ];
 </script>
@@ -16907,7 +16907,7 @@ import { J3Card, J3Grid } from "@j3w1/ui";
 <template>
   <J3Grid :min="200">
     <J3Card title="Static card (no hover)">Holds grouped information or a J3Stat strip without pretending to be clickable.</J3Card>
-    <J3Card title="Clickable card" href="/theme/components/">Open the Components index</J3Card>
+    <J3Card title="Clickable card" href="#main">Open the Components index</J3Card>
   </J3Grid>
 </template>
 ```
@@ -17151,7 +17151,7 @@ import { J3Prose } from "@j3w1/ui";
 const notes = [
   "## Packing notes",
   "",
-  "Every carton gets **one label** and *one mark*. Read [the label guide](/theme/components/j3barcodelabel/) or the [1688 seller page](https://www.1688.com/).",
+  "Every carton gets **one label** and *one mark*. Read [the label guide](#main) or the [1688 seller page](https://www.1688.com/).",
   "",
   "- Print at `40 × 20 mm`",
   "- Check the code band",
@@ -17534,7 +17534,7 @@ import { J3HoverCard, J3Stack, J3Text } from "@j3w1/ui";
 
 <template>
   <J3HoverCard label="Token accent">
-    <a href="#usage">--accent</a>
+    <a href="#main">--accent</a>
     <template #card>
       <J3Stack :gap="4">
         <J3Text kind="strong" text="--accent" />
