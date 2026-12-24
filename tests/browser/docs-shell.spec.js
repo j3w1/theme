@@ -1023,7 +1023,6 @@ test(
       await page.setViewportSize({ width, height: 900 });
       await page.goto(`${origin}app-themes/`, { waitUntil: "networkidle" });
       const sent = page.locator(".docs-theme-card-picture.is-chat > .is-own").first();
-      await expect(sent).toHaveCSS("line-height", "20px");
       // The text ends inside the bubble's 6 px of padding, and the bubble inside its picture.
       const room = await sent.evaluate((el) => {
         const text = document.createRange();
