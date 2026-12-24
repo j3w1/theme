@@ -7755,19 +7755,19 @@
                 ],
                 [
                   "Obsidian",
-                  "Theme for notes and commands"
+                  "Obsidian theme stylesheet"
                 ],
                 [
                   "Ghostty",
-                  "Terminal colours"
+                  "Ghostty colour file"
                 ],
                 [
                   "Warp",
-                  "Terminal theme file"
+                  "Warp theme YAML"
                 ],
                 [
                   "Claude Code",
-                  "Command line theme"
+                  "Claude Code palette"
                 ],
                 [
                   "Codex",
@@ -7784,12 +7784,10 @@
         {
           "id": "install-any",
           "title": "Use an app profile",
-          "paragraphs": [
-            "The setup takes several names at once, separated by commas."
-          ],
+          "paragraphs": [],
           "bullets": [
             "Check out the release in a clone of the theme repository, with Node 24 and Git installed.",
-            "Run `node setup.mjs --ports <app>`, or `node setup.mjs` to pick from a list.",
+            "Run `node setup.mjs --ports <app>`, with commas between several names, or `node setup.mjs` to pick from a list.",
             "Follow the last step on the app's page: most apps need you to select the theme."
           ]
         }

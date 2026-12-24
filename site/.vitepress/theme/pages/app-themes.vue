@@ -40,10 +40,9 @@ const pictureOf = (id: string) => PICTURES[id] ?? "terminal";
       </div>
     </template>
     <template #body-install-any="{ section }">
-      <ol>
+      <ol class="docs-theme-steps">
         <li v-for="step in section.bullets" :key="step"><MarkedText :text="step" /></li>
       </ol>
-      <p>{{ section.paragraphs[0] }}</p>
     </template>
   </DocPageTemplate>
 </template>
@@ -95,7 +94,7 @@ const pictureOf = (id: string) => PICTURES[id] ?? "terminal";
   background: var(--color-v5-canvas);
   color: var(--color-v5-text);
   font-size: var(--v5-type-font-reading);
-  line-height: 1.3125rem;
+  line-height: 1.25rem;
 }
 
 .docs-theme-card-picture > span:not(.docs-theme-card-bar) {
@@ -145,6 +144,11 @@ const pictureOf = (id: string) => PICTURES[id] ?? "terminal";
 .docs-theme-card-picture.is-terminal b {
   color: var(--color-v5-accent);
   font-weight: 700;
+}
+
+/* v1.38's indent; the page template gives a page's lists three characters. */
+.docs-section > ol.docs-theme-steps {
+  padding-inline-start: 18px;
 }
 
 .docs-theme-card-code {
