@@ -11216,16 +11216,14 @@
         {
           "id": "component",
           "title": "Component",
-          "paragraphs": [
-            "Choose any component. The address keeps your choice, so you can share it."
-          ],
+          "paragraphs": [],
           "bullets": []
         },
         {
           "id": "props",
           "title": "Props",
           "paragraphs": [
-            "Change the props under the preview. The code below follows each change. Where an example shows a component more than once, the controls change the first one."
+            "Change props under the preview; the generated Vue updates below it."
           ],
           "bullets": []
         }

@@ -994,7 +994,7 @@ test(
     const code = page.locator(".docs-play pre");
     const first = view.locator(".j3-badge").first();
     await expect(first).toContainText("ok");
-    const label = page.locator(".docs-play-controls").getByLabel("label", { exact: true });
+    const label = page.locator(".docs-play-controls").getByLabel("Label", { exact: true });
     await label.fill("ready to ship");
     await expect(first).toContainText("ready to ship");
     await expect(code).toContainText('label="ready to ship"');
