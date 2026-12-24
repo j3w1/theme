@@ -77,7 +77,7 @@ describe("J3DocsSearch", () => {
     });
 
     const trigger = wrapper.get("button.j3-docs-search-trigger");
-    expect(trigger.attributes("aria-label")).toBe("Search a new workspace");
+    expect(trigger.attributes("aria-label")).toBe("Search Ctrl K");
     expect(trigger.get(".j3-docs-search-label").text()).toBe("Search");
     expect(trigger.get(".j3-docs-search-kbd").text()).toBe("Ctrl K");
     expect(wrapper.get("[data-j3-cmp='J3DocsSearch']").attributes("data-j3-selectable")).toBe("false");
@@ -302,7 +302,9 @@ describe("J3DocsSearch", () => {
     }).use(UI);
     const html = await renderToString(app);
     expect(html).toContain('data-j3-cmp="J3DocsSearch"');
-    expect(html).toContain("Search a new workspace");
+    expect(html).toContain('aria-label="Search Ctrl K"');
+    // The dialog, which carries the title, is not rendered while it is closed.
+    expect(html).not.toContain("Search a new workspace");
     expect(html).toContain("Ctrl K");
   });
 });
