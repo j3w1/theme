@@ -102,3 +102,9 @@ const dailyResults = [
 ];
 
 export const pnlDays: readonly J3PnLDay[] = dailyResults.map((amount, index) => ({ day: index + 1, amount }));
+
+export const watchlistSummary = [
+  { label: "USD / CNY", value: "7.2485", changePct: 0.42 },
+  { label: "USD / PEN", value: "3.7420", changePct: -0.18 },
+  { label: "EUR / USD", value: "1.0842", changePct: 0.15 },
+];
