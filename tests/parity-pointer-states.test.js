@@ -6,6 +6,7 @@ import path from "node:path";
 import test from "node:test";
 import * as parityLib from "../scripts/tooling/parity-lib.mjs";
 import { summarizeCaptures } from "../scripts/ci/hosted-parity.mjs";
+import { visualClock } from "../scripts/ci/visual.mjs";
 const { judge, loadPreviousSummary, profileName, profiles, Refusal, summarizeRasterOnly, summaryMarkdown, validateComponent } = parityLib;
 
 const TOUCH = { only: "touch", ruling: "A191" };
@@ -253,7 +254,11 @@ test("the v1.38 trigger opens by tap, by click, or by a touch pointerdown and a 
     getBoundingClientRect: () => ({ x: 10, y: 20, width: 40, height: 10 }),
     dispatchEvent: event => log.push(event), click: () => log.push("element click"),
   };
-  const trigger = { tap: async () => log.push("tap"), click: async () => log.push("mouse click"), evaluate: async fn => fn(element) };
+  const clock = [];
+  const trigger = {
+    tap: async () => log.push("tap"), click: async () => log.push("mouse click"), evaluate: async fn => { clock.push("open"); fn(element); },
+    page: () => ({ clock: { setFixedTime: async time => clock.push(time) } }),
+  };
   const opened = async (open, touch) => { log.length = 0; await openV138Trigger(trigger, open, { touch }); return [...log]; };
   assert.deepEqual(await opened({}, true), ["tap"]);
   assert.deepEqual(await opened({}, false), ["mouse click"]);
@@ -264,6 +269,9 @@ test("the v1.38 trigger opens by tap, by click, or by a touch pointerdown and a 
   assert.equal(down.bubbles, true);
   assert.equal(click, "element click");
   assert.deepEqual(rest, []);
+  // Vue drops an event whose time is not later than its handler's, and the tool's clock stands still: without a step
+  // forward v1.38 ignores the tap and follows the link.
+  assert.deepEqual(clock, [visualClock + 1, "open"], "only the touch opener moves the clock, before it opens");
 });
 
 test("a touch-opened state's fixed card follows the holder by a resize before the root is read again; others get none", async () => {

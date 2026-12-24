@@ -76,7 +76,11 @@ function add(incoming?: FileList | null, items?: DataTransferItemList) {
   if (!incoming?.length || locked.value) return;
   // FileList follows the file items in drag order, omitting strings. A directory can have a File facade.
   const entries = items && Array.from(items).filter(item => item.kind === "file");
-  const accepted = props.multiple ? [...files.value] : [];
+  const current = selected();
+  const cleared = resets.filter(completed);
+  // The deferred clear keeps this add's rejections.
+  for (const reset of cleared) reset.answered = true;
+  const accepted = props.multiple ? [...current] : [];
   const before = accepted.length;
   problems.value = [];
   for (const [index, file] of Array.from(incoming).entries()) {
@@ -91,8 +95,10 @@ function add(incoming?: FileList | null, items?: DataTransferItemList) {
     } else if (props.multiple || !accepted.length) accepted.push(file);
   }
   if (accepted.length > before) {
+    // The same file can be picked again after the reset that cleared it.
+    for (const reset of cleared) if (clearedBy(reset, accepted)) reset.shown = reset.sent = [];
     update(accepted);
-  } else syncFiles(files.value);
+  } else syncFiles(current);
 }
 
 // Native validation, form submission and the announced selection must also follow drops, removals and parent updates.
@@ -108,12 +114,35 @@ function syncFiles(selection: File[]) {
   }
   el.files = data.files;
 }
-watchPostEffect(() => syncFiles(files.value));
+
+// A native reset clears the FileList at once, while the model follows in a task (a later listener may still cancel it).
+// Until then a completed reset wins over the selection it cleared: the one shown, and what the parent makes of the one
+// just sent to it, in whatever array they come back (Analyst A239): a parent with an inline array gives a new one when it
+// only renders again. Other files the parent sets are its answer to the reset, so they stay. To bring the same files back,
+// it sets them after update:modelValue has reported the empty list.
+// A parent that maps the files it was just sent looks the same as one that answers.
+interface PendingReset { event: Event; shown: File[]; sent: File[]; answered: boolean }
+let resets: PendingReset[] = [];
+let sent: File[] = [];
+const completed = ({ event }: PendingReset) => event.eventPhase === Event.NONE && !event.defaultPrevented;
+const clearedBy = (reset: PendingReset, now: File[]) => now.length > 0 && (
+  (now.length === reset.shown.length && now.every(file => reset.shown.includes(file)))
+  || now.every(file => reset.sent.includes(file)));
+function selected() {
+  const now = files.value;
+  return resets.some(reset => completed(reset) && clearedBy(reset, now)) ? [] : now;
+}
+
+watchPostEffect(() => syncFiles(selected()));
 function update(selection: File[]) {
   // A listener can submit immediately, then replace or decline the model update.
   syncFiles(selection);
+  sent = selection;
   model.value = selection;
-  void nextTick(() => syncFiles(files.value));
+  void nextTick(() => {
+    if (sent === selection) sent = [];
+    syncFiles(selected());
+  });
 }
 
 // Resolve the owner at reset time, including a separate form named by the form attribute.
@@ -121,11 +150,21 @@ watchPostEffect(onCleanup => {
   const root = input.value?.getRootNode();
   if (!root) return;
   function reset(event: Event) {
-    if (event.target !== input.value?.form) return;
+    const form = input.value?.form;
+    // A scripted "reset" event resets nothing.
+    if (!form || event.target !== form || !event.isTrusted) return;
+    const mine: PendingReset = { event, shown: [...files.value], sent, answered: false };
+    resets.push(mine);
     // Let later listeners cancel the reset and the browser clear the native selection first.
     setTimeout(() => {
-      if (event.defaultPrevented || event.target !== input.value?.form || input.value.files?.length) return;
-      problems.value = [];
+      const current = selected();
+      resets = resets.filter(reset => reset !== mine);
+      if (!completed(mine) || input.value?.form !== form) return;
+      // Of several resets in one task the last one acts, so the empty list is reported once and what follows it stays.
+      if (resets.some(completed)) return;
+      if (!mine.answered) problems.value = [];
+      // On a real click the parent's own files reach the input before the browser clears it, so give them again.
+      if (current.length) { syncFiles(current); return; }
       if (files.value.length) update([]);
     });
   }
@@ -134,7 +173,7 @@ watchPostEffect(onCleanup => {
 });
 
 function pick() {
-  if (locked.value || !input.value?.files?.length) syncFiles(files.value);
+  if (locked.value || !input.value?.files?.length) syncFiles(selected());
   else add(input.value.files);
 }
 function dragOver(event: DragEvent) {
@@ -150,9 +189,10 @@ function leave(event: DragEvent) {
   if (!(event.relatedTarget instanceof Node) || !(event.currentTarget as Element).contains(event.relatedTarget)) over.value = false;
 }
 function remove(index: number) {
-  if (locked.value) return;
-  const removed = files.value[index];
-  update(props.compact ? [] : files.value.filter((_, i) => i !== index));
+  const current = selected();
+  if (locked.value || !current[index]) return;
+  const removed = current[index];
+  update(props.compact ? [] : current.filter((_, i) => i !== index));
   problems.value = [];
   emit("remove", removed);
   input.value?.focus();
