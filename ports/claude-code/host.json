@@ -262,7 +262,7 @@
     },
     "rate_limit_empty": {
       "token": "color.v5.track",
-      "why": "The unfilled track is chart grid."
+      "why": "The empty track takes the kit's track colour."
     },
     "rate_limit_fill": {
       "token": "color.v5.accent",

@@ -1726,9 +1726,9 @@
       "reason": "Interface colour role that no Claude Code theme key takes."
     },
     "color.surface.accent": {
-      "state": "not-implemented",
-      "surface": "theme-roles",
-      "reason": "Claude Code's userMessageBackground keeps color.interaction.selection.bg; adopting color.surface.accent there is a separate change for this port."
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Not used: this port takes 5.0 roles only (#746)."
     },
     "color.surface.backdrop": {
       "state": "out-of-scope",

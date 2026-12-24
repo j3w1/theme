@@ -385,7 +385,7 @@
     "color.code.syntax.comment": {
       "state": "out-of-scope",
       "surface": "app-chrome",
-      "reason": "Replaced by color.v5.syntax-comment: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
+      "reason": "Replaced by color.v5.subtle: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.syntax.constant": {
       "state": "out-of-scope",
@@ -2148,9 +2148,9 @@
       "reason": "Accepted 5.0 colour role not mapped to an Orca port key prior to release."
     },
     "color.v5.ember": {
-      "state": "out-of-scope",
-      "surface": "outside-terminal",
-      "reason": "Accepted 5.0 colour role not mapped to an Orca port key prior to release."
+      "state": "mapped",
+      "surface": "app-chrome",
+      "reason": "Generated from canonical roles into supported Orca theme or shell prompt keys."
     },
     "color.v5.facebook": {
       "state": "out-of-scope",
@@ -2553,9 +2553,9 @@
       "reason": "color.v5.busy-ring: accepted 5.0 colour role not mapped to an Orca port key prior to release."
     },
     "color.v5.sky": {
-      "state": "out-of-scope",
-      "surface": "outside-terminal",
-      "reason": "Accepted 5.0 colour role not mapped to an Orca port key prior to release."
+      "state": "mapped",
+      "surface": "app-chrome",
+      "reason": "Generated from canonical roles into supported Orca theme or shell prompt keys."
     },
     "color.v5.sky-line": {
       "state": "out-of-scope",
@@ -2613,9 +2613,9 @@
       "reason": "Accepted 5.0 colour role not mapped to an Orca port key prior to release."
     },
     "color.v5.subtle": {
-      "state": "out-of-scope",
-      "surface": "outside-terminal",
-      "reason": "Accepted 5.0 colour role not mapped to an Orca port key prior to release."
+      "state": "mapped",
+      "surface": "app-chrome",
+      "reason": "Generated from canonical roles into supported Orca theme or shell prompt keys."
     },
     "color.v5.surface": {
       "state": "out-of-scope",
@@ -2623,14 +2623,14 @@
       "reason": "Accepted 5.0 colour role not mapped to an Orca port key prior to release."
     },
     "color.v5.syntax-bracket": {
-      "state": "mapped",
-      "surface": "app-chrome",
-      "reason": "Generated from canonical roles into supported Orca theme or shell prompt keys."
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "Brackets take color.v5.ember here, which also reads on diff lines."
     },
     "color.v5.syntax-comment": {
-      "state": "mapped",
-      "surface": "app-chrome",
-      "reason": "Generated from canonical roles into supported Orca theme or shell prompt keys."
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "Comments take color.v5.subtle here: the port has one comment colour, and it must also read on diff lines."
     },
     "color.v5.syntax-function": {
       "state": "mapped",

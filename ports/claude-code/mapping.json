@@ -463,7 +463,7 @@
     "color.status.warning.fill": "Interface colour role that no Claude Code theme key takes.",
     "color.status.warning.on-fill": "Interface colour role that no Claude Code theme key takes.",
     "color.status.warning.tint": "Interface colour role that no Claude Code theme key takes.",
-    "color.surface.accent": "Claude Code's userMessageBackground keeps color.interaction.selection.bg; adopting color.surface.accent there is a separate change for this port.",
+    "color.surface.accent": "Not used: this port takes 5.0 roles only (#746).",
     "color.surface.backdrop": "Interface colour role that no Claude Code theme key takes.",
     "color.surface.canvas": "Interface colour role that no Claude Code theme key takes.",
     "color.surface.chrome-alt": "Interface colour role that no Claude Code theme key takes.",
