@@ -31,9 +31,18 @@ const periods: readonly J3CashFlowPeriod[] = [
 
 Keep in green and out red with zero blue. Selecting a period inspects its exact inflow and outflow.
 
+### Do and don't
+
+- Do: Keep in green and out red with zero blue. Selecting a period inspects its exact inflow and outflow.
+- Don't: Avoid using colour as the only indication of a change.
+
 ### On phones
 
 Tap a period for inflow and outflow. The table shows exact totals.
+
+### Anatomy
+
+Each pair compares receipts and payments for one period. The summary shows the net movement.
 
 ## States
 
@@ -59,19 +68,19 @@ Compares incoming (color.v5.money-in) and outgoing (color.v5.money-out) bars on 
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `title` | `string` | No | `"Cash flow"` |
-| `currency` | `string` | No | `"USD"` |
-| `periods` | `readonly J3CashFlowPeriod[]` | No | — |
-| `loading` | `boolean` | No | `false` |
-| `error` | `string` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `title` | `string` | No | `"Cash flow"` | Heading for the content. |
+| `currency` | `string` | No | `"USD"` | Currency code used for monetary values. |
+| `periods` | `readonly J3CashFlowPeriod[]` | No | — | Time intervals and their amounts. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Event | Payload |
-| --- | --- |
-| `select` | `period: J3CashFlowPeriod` |
-| `retry` | — |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `select` | `period: J3CashFlowPeriod` | Emits the chosen entry. |
+| `retry` | — | Emits the request to retry the operation. |
 
 ## Tokens
 
@@ -109,6 +118,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- [J3Ledger](https://j3w1.github.io/theme/components/j3ledger/)
-- [J3Reconcile](https://j3w1.github.io/theme/components/j3reconcile/)
-- [J3AllocationSplit](https://j3w1.github.io/theme/components/j3allocationsplit/)
+- [J3Money](https://j3w1.github.io/theme/components/j3money/)
+- [J3CurrencyCoin](https://j3w1.github.io/theme/components/j3currencycoin/)
+- [J3BalanceHero](https://j3w1.github.io/theme/components/j3balancehero/)
+- [J3AmountField](https://j3w1.github.io/theme/components/j3amountfield/)
+- [J3QuickActions](https://j3w1.github.io/theme/components/j3quickactions/)
+- [J3FxRate](https://j3w1.github.io/theme/components/j3fxrate/)
+- [J3FxConverter](https://j3w1.github.io/theme/components/j3fxconverter/)
+- [J3AssetRow](https://j3w1.github.io/theme/components/j3assetrow/)

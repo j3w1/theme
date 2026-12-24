@@ -13,28 +13,34 @@
     "props": {
       "gap": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Space between adjacent children in pixels."
       },
       "align": {
         "type": "\"start\" | \"center\" | \"end\" | \"stretch\" | \"baseline\"",
-        "required": false
+        "required": false,
+        "description": "Alignment across the short axis."
       },
       "justify": {
         "type": "\"start\" | \"center\" | \"end\" | \"space-between\" | \"space-around\" | \"space-evenly\"",
-        "required": false
+        "required": false,
+        "description": "Alignment along the main axis."
       },
       "padding": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Inner spacing in pixels."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "default": {
-        "props": []
+        "props": [],
+        "description": "Main content supplied by the caller."
       }
     },
     "events": {},
@@ -46,17 +52,39 @@
     "usage": "Use a cluster for independent controls. Choose a toolbar when one arrow-key group is required.",
     "onPhones": "Actions wrap as a group and leave space between tap targets.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Keep the most common action first when the row wraps."
+      ],
+      "dont": [
+        "Avoid a second frame around an already bordered region."
+      ]
     },
+    "anatomy": {
+      "parts": [
+        "**Items** share a row when space permits.",
+        "**Wrapping** moves whole controls onto the next line."
+      ],
+      "note": null
+    },
+    "examplesTitle": "In context",
     "states": [
       "The component has one state; the examples above show it."
     ],
     "related": [
+      "j3provider",
+      "j3page",
+      "j3pageheader",
+      "j3panel",
+      "j3splitter",
+      "j3scrollarea",
       "j3stack",
       "j3grid"
     ],
     "change": null,
+    "a11y": {
+      "keys": [],
+      "notes": []
+    },
     "keyboard": "The layout adds no tab stop. Its children keep their own keyboard behavior and source order.",
     "accessibility": "Arranges children in a wrapping row without adding a role or landmark. Reading and focus order follow the source, never reversed. The gap defaults to v5.size.gap; gap and padding take pixels. Selection follows the provider and defaults to on for content.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3cluster/",

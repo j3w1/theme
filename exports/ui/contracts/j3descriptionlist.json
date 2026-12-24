@@ -13,23 +13,27 @@
     "props": {
       "items": {
         "type": "readonly J3DescriptionListItem[] | Readonly<Record<string, unknown>>",
-        "required": false
+        "required": false,
+        "description": "Ordered entries to display."
       },
       "loading": {
         "type": "boolean",
         "required": false,
+        "description": "Show a loading state until content is available.",
         "default": false
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "value": {
         "props": [
           "item: J3DescriptionListNormalizedItem"
-        ]
+        ],
+        "description": "Current value to display."
       }
     },
     "events": {},
@@ -56,16 +60,33 @@
         "Don’t use a multi-column table for a single record’s key-value fields."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Term** identifies each value.",
+        "**Description aligns** with its term and can contain a component."
+      ],
+      "note": null
+    },
+    "examplesTitle": "With inline copy button",
     "states": [
       "Default (selectable=\"all\" on hashes)",
       "Loading skeleton"
     ],
     "related": [
+      "j3badge",
+      "j3chip",
+      "j3status",
+      "j3avatar",
+      "j3stat",
+      "j3statlist",
       "j3list",
-      "j3listrow",
-      "j3activityrow"
+      "j3listrow"
     ],
     "change": null,
+    "a11y": {
+      "keys": [],
+      "notes": []
+    },
     "keyboard": "The description list adds no tab stop. Any interactive control placed inside the value slot keeps its own tab order.",
     "accessibility": "Renders a native semantic dl of dt terms and dd values on v5 canvas with a 1 px v5 line border, 10 px 12 px padding, 8 px 16 px gaps, baseline alignment, muted terms in a minmax(80 px, 32 %) column and wrapping text-rose values (overflow-wrap anywhere) on D-061 12 / 18 px text. Accepts either an array of objects or a plain record, formatting finite numbers with comma grouping and a true minus sign and exposing the value scoped slot with { item }. Set selectable to \"all\" on hashes, commit SHAs or identifiers for one-click copy-whole selection. loading sets aria-busy true and renders a three-line J3Skeleton placeholder. Selection follows the provider and defaults to on for content.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3descriptionlist/",

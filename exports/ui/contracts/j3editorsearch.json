@@ -13,34 +13,41 @@
     "props": {
       "modelValue": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Parent value for modelValue."
       },
       "count": {
         "type": "number",
         "required": false,
+        "description": "Number of associated items.",
         "default": 0
       },
       "index": {
         "type": "number",
         "required": false,
+        "description": "Zero-based position in the collection.",
         "default": 0
       },
       "replaceText": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Parent value for replaceText."
       },
       "replaceOpen": {
         "type": "boolean",
         "required": false,
+        "description": "Parent value for replaceOpen.",
         "default": false
       },
       "modes": {
         "type": "readonly J3EditorSearchMode[]",
-        "required": false
+        "required": false,
+        "description": "Active search options."
       },
       "readonly": {
         "type": "boolean",
         "required": false,
+        "description": "Allow reading and selection without edits.",
         "default": false
       },
       "incomplete": {
@@ -50,7 +57,8 @@
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -58,47 +66,57 @@
       "update:modelValue": {
         "payload": [
           "value: string"
-        ]
+        ],
+        "description": "Write the new value to modelValue."
       },
       "update:replaceText": {
         "payload": [
           "value: string"
-        ]
+        ],
+        "description": "Write the new value to replaceText."
       },
       "update:replaceOpen": {
         "payload": [
           "open: boolean"
-        ]
+        ],
+        "description": "Write the new value to replaceOpen."
       },
       "next": {
-        "payload": []
+        "payload": [],
+        "description": "Fires when the user requests next."
       },
       "previous": {
-        "payload": []
+        "payload": [],
+        "description": "Fires when the user requests previous."
       },
       "close": {
-        "payload": []
+        "payload": [],
+        "description": "Fires when the user requests close."
       },
       "options": {
         "payload": [
           "modes: J3EditorSearchMode[]"
-        ]
+        ],
+        "description": "Emits the enabled case, word and expression modes."
       },
       "replace": {
         "payload": [
           "text: string"
-        ]
+        ],
+        "description": "Fires when the user requests replace."
       },
       "replace-all": {
         "payload": [
           "text: string"
-        ]
+        ],
+        "description": "Fires when the user requests replace all."
       }
     },
     "methods": {
       "focus": {
         "parameters": [],
-        "returns": "void"
+        "returns": "void",
+        "description": "Focus the underlying control."
       }
     },
     "tokens": [
@@ -125,14 +143,21 @@
     "onPhones": "Match and replace actions wrap below the query when the row is full.",
     "doAndDont": {
       "do": [
-        "Dock J3EditorSearch at the top-right of the editor without shifting document line numbers."
+        "Keep the active match visible as the reader moves through results."
       ],
       "dont": [
-        "Don’t use browser",
-        "window.find()",
-        "chrome when editing inside J3CodeEditor."
+        "Avoid shifting line numbers when the search panel opens."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Query** matches text in the editor.",
+        "**Counter** identifies the current match.",
+        "**Arrows** step through the results."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Find & Replace expanded with match counter",
     "states": [
       "Matches found",
       "Zero matches"
@@ -140,9 +165,31 @@
     "related": [
       "j3code",
       "j3codeeditor",
-      "j3diffview"
+      "j3diffview",
+      "j3terminal",
+      "j3logviewer",
+      "j3jsonviewer",
+      "j3diagnostics",
+      "j3settingspanel"
     ],
     "change": null,
+    "a11y": {
+      "keys": [
+        [
+          "Enter",
+          "Request the next match."
+        ],
+        [
+          "Shift Enter",
+          "Request the previous match."
+        ],
+        [
+          "Escape",
+          "Request dismissal."
+        ]
+      ],
+      "notes": []
+    },
     "keyboard": "Tab moves through the Replace disclosure toggle, the Find input, the Aa / ab / .* mode toggle buttons, Previous match, Next match, Close search, and when expanded the Replace input, Replace and All buttons. Inside the Find input, Enter emits next, Shift+Enter emits previous, and Escape stops propagation and emits close. Inside the Replace input, Enter emits replace when matches exist and readonly is false, and Escape emits close.",
     "accessibility": "Compact find-and-replace bar on v5 canvas with a 1 px v5 tool-frame border (D-075), 3 px padding and a flush 32 x 30 px inline-end close button (30 px height with 32 px minimum width; 40 px end inset on coarse pointers). The disclosure button exposes aria-expanded and links to the expanded replace row with aria-controls (useId). The Find and Replace J3TextField inputs keep visually hidden labels for screen readers; when a non-empty query completes with zero matches, the Find box border turns v5 active red and the polite live match counter announces \"No results\" in bold danger text instead of \"X of Y\". When incomplete is true (the regex safety guard tripped on runaway backtracking, time, or match-count limits), the counter announces \"Search limit reached\" at zero matches or \"X of Y+\" when partial matches exist without the danger zero-results frame. Mode buttons expose aria-pressed and adopt the D-062 pressed toggle fill (v5 select, v5 on-hover, v5 on-press) with bold heading text. Previous and Next disable cleanly when count is zero; Replace disables when count is zero or readonly is true (making the Replace input read-only), and All also disables whenever incomplete is true so partial searches never perform an unintended global replace. Selection defaults to off for bar chrome while the inputs remain selectable.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3editorsearch/",
