@@ -200,6 +200,8 @@ jobs:
           path: .cache/packages
       - name: Verify clean install outside the workspace
         run: node scripts/verify-clean-install.mjs
+      - name: Verify server rendering in a Nuxt app and a VitePress site
+        run: node scripts/verify-ssr-consumers.mjs
 
   release-dry-run:
     needs: [pack]
