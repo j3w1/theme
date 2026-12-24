@@ -232,7 +232,7 @@ export default {
     },
     {
       "id": "a377-stepper-list-s1p15-w412-pixels",
-      "ruling": "Analyst A377, A381 (#810, A372, A15): permanent, stepper-list state at 412 px only. Values from hosted run 51560810195, equal bytes in run 51560815955",
+      "ruling": "Analyst A377, A381 (#810, A372, A15): permanent, stepper-list state at 412 px only. Values from hosted run 51560810195, equal bytes in run 51560815955. At touch, dpr 1, two exact kit forms (A390): both seen on one head in runs 51563092188, 51566193310 and 51566212676",
       "cause": "A377 (A372, A15): v1.38's docs page sets row-gap 0 on lists (html:6533); the stepper's own gap is 8 px (html:2016)",
       "removalTrigger": "permanent",
       "state": "stepper-list",
@@ -270,8 +270,11 @@ export default {
           "v138Size": "370x56",
           "kitSize": "370x64",
           "v138Sha256": "02227c54dd04dcf00086badcc8c54fe75b989ba7916d969fc9a3c6e4f874b12e",
-          "kitSha256": "c5aff6fb69dcc6a47af743716edf1099fe0079ea9ede9e0b511fa6eaa1920534",
-          "changed": 3438
+          "kitSha256": [
+            "c5aff6fb69dcc6a47af743716edf1099fe0079ea9ede9e0b511fa6eaa1920534",
+            "b2c973a277d7e2c2bddcc911273a6ba1061cb8b2fa4ecc71c97e9b400aa56ddc"
+          ],
+          "changed": [3438, 3426]
         },
         "w412-touch-dpr1.25-s1.15": {
           "v138Size": "463x70",
@@ -311,7 +314,7 @@ export default {
     },
     {
       "id": "a377-stepper-list-s1p3-w412-pixels",
-      "ruling": "Analyst A377, A381 (#810, A372, A15): permanent, stepper-list state at 412 px only. Values from hosted run 51560810195, equal bytes in run 51560815955",
+      "ruling": "Analyst A377, A381 (#810, A372, A15): permanent, stepper-list state at 412 px only. Values from hosted run 51560810195, equal bytes in run 51560815955. At touch, dpr 1, two exact kit forms (A390): both seen on one head in runs 51563092188, 51566193310 and 51566212676",
       "cause": "A377 (A372, A15): v1.38's docs page sets row-gap 0 on lists (html:6533); the stepper's own gap is 8 px (html:2016)",
       "removalTrigger": "permanent",
       "state": "stepper-list",
@@ -344,6 +347,16 @@ export default {
           "v138Sha256": "31d1ea8deedaa2d6826259cbc503ab7d1031e70af7ad7709acbfbb2fde9594b0",
           "kitSha256": "ad3bfae1ad2e966779df8402e61bb8e36049f4b1cc46affe6eb61797dd0fe8b8",
           "changed": 13504
+        },
+        "w412-touch-dpr1-s1.3": {
+          "v138Size": "370x56",
+          "kitSize": "370x64",
+          "v138Sha256": "ddf7ab812336111ba40db2f2cb40c996f53aff37a76307586890c7c33dad3dc6",
+          "kitSha256": [
+            "374c43c7536d82670c2023512dd61d79bb58bfd073ff99ca01f03d31aa61711e",
+            "fac9007df0dc051ee356fd46bf0bf34a25cda8d657a84b678298bd03e20e665e"
+          ],
+          "changed": [3510, 3500]
         },
         "w412-touch-dpr1.25-s1.3": {
           "v138Size": "463x70",
