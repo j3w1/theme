@@ -67,17 +67,30 @@ test("J3FileBrowser matches D-079/D-080 explorer roles, keyboard navigation, sor
   const group = explorer.locator(".j3-ex-group").first();
   await expect(group).toHaveCSS("font-weight", "700");
   await expect(group).toHaveCSS("color", V5.text);
+  await expect(explorer.locator(".j3-ex-pane .j3-scroll-area-content")).toHaveCSS("row-gap", "4px");
+  // Short text in every cell keeps one line at any project width; a long name, date or type then grows the row, a size does not.
   const heights = await explorer.locator(".j3-ex-row").first().evaluate((row) => {
-    const cell = row.querySelector(".j3-ex-cell-name > span");
-    const before = cell.textContent;
-    const one = row.getBoundingClientRect().height;
-    cell.textContent = "a long file name ".repeat(24);
-    const wrapped = row.getBoundingClientRect().height;
-    cell.textContent = before;
-    return { one, wrapped };
+    const cells = [row.querySelector(".j3-ex-cell-name > span"), ...[...row.children].slice(1)];
+    const before = cells.map((cell) => cell.textContent);
+    for (const cell of cells) cell.textContent = "a";
+    const height = () => row.getBoundingClientRect().height;
+    const one = height();
+    const long = cells.map((cell) => {
+      const shown = getComputedStyle(cell).display !== "none";
+      cell.textContent = "a long value ".repeat(24);
+      const grown = height();
+      cell.textContent = "a";
+      return shown ? grown : null;
+    });
+    cells.forEach((cell, index) => { cell.textContent = before[index]; });
+    return { one, long };
   });
   expect(heights.one).toBe(26);
-  expect(heights.wrapped).toBeGreaterThan(41);
+  const [longName, longDate, longType, longSize] = heights.long;
+  expect(longName).toBeGreaterThan(41);
+  expect(longDate).toBeGreaterThan(41);
+  if (longType !== null) expect(longType).toBeGreaterThan(41);
+  expect(longSize).toBe(26);
 
   const selectedRow = explorer.locator('.j3-ex-row[aria-selected="true"]');
   await expect(selectedRow).toHaveCSS("background-color", V5.explorerSelected);
