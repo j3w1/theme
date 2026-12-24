@@ -8,37 +8,37 @@ import StateGrid from "../parts/StateGrid.vue";
     <div class="docs-state-unit">
       <small>Icon-only · rest</small>
       <div class="docs-state-render docs-state-render--hug">
-        <J3CopyButton text="var(--color-action-bg)" label="Copy token" data-j3-component="J3CopyButton" data-j3-state="icon-rest" />
+        <J3CopyButton text="var(--color-v5-primary)" label="Copy token" data-j3-component="J3CopyButton" data-j3-state="icon-rest" />
       </div>
     </div>
     <div class="docs-state-unit">
       <small>Icon-only · hover</small>
       <div class="docs-state-render docs-state-render--hug docs-state-render--hover">
-        <J3CopyButton text="var(--color-action-bg)" label="Copy token" />
+        <J3CopyButton text="var(--color-v5-primary)" label="Copy token" />
       </div>
     </div>
     <div class="docs-state-unit">
       <small>Icon-only · keyboard focus</small>
       <div class="docs-state-render docs-state-render--hug docs-state-render--focus">
-        <J3CopyButton text="var(--color-action-bg)" label="Copy token" />
+        <J3CopyButton text="var(--color-v5-primary)" label="Copy token" />
       </div>
     </div>
     <div class="docs-state-unit">
       <small>Icon-only · copied</small>
       <div class="docs-state-render docs-state-render--hug">
-        <J3CopyButton text="var(--color-action-bg)" label="Copy token" state="copied" />
+        <J3CopyButton text="var(--color-v5-primary)" label="Copy token" state="copied" />
       </div>
     </div>
     <div class="docs-state-unit">
       <small>Icon-only · failed</small>
       <div class="docs-state-render docs-state-render--hug">
-        <J3CopyButton text="var(--color-action-bg)" label="Copy token" state="error" />
+        <J3CopyButton text="var(--color-v5-primary)" label="Copy token" state="error" />
       </div>
     </div>
     <div class="docs-state-unit">
       <small>Icon-only · disabled (38%)</small>
       <div class="docs-state-render docs-state-render--hug">
-        <J3CopyButton text="var(--color-action-bg)" label="Copy token" disabled />
+        <J3CopyButton text="var(--color-v5-primary)" label="Copy token" disabled />
       </div>
     </div>
     <div class="docs-state-unit">
