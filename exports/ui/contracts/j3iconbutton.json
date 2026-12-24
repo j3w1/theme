@@ -41,9 +41,7 @@
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false,
-        "inherits": true,
-        "fallback": false
+        "required": false
       }
     },
     "slots": {

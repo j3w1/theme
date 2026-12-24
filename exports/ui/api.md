@@ -137,7 +137,7 @@ Import from `@j3w1/ui`.
 | `disabled` | `boolean` | No | `false` |
 | `loading` | `boolean` | No | `false` |
 | `icon` | `string` | No | — |
-| `selectable` | `boolean \| "all"` | No | Inherited (fallback `false`) |
+| `selectable` | `boolean \| "all"` | No | — |
 
 | Slot | Props |
 | --- | --- |
@@ -790,7 +790,7 @@ Import from `@j3w1/ui`.
 | `type` | `"button" \| "submit" \| "reset"` | No | `"button"` |
 | `disabled` | `boolean` | No | `false` |
 | `loading` | `boolean` | No | `false` |
-| `selectable` | `boolean \| "all"` | No | Inherited (fallback `false`) |
+| `selectable` | `boolean \| "all"` | No | — |
 
 | Slot | Props |
 | --- | --- |
