@@ -13,7 +13,7 @@ it("renders decorative icons in currentColor with density sizing, brand class an
   expect(wrapper.attributes("style")).toBeUndefined();
   expect(wrapper.get("svg").attributes("focusable")).toBe("false");
   expect(wrapper.get("svg").attributes("stroke")).toBe("currentColor");
-  // Presentation fallback for pages without styles.css; the --icon-stroke rule overrides it.
+  // Presentation fallback for pages without styles.css; the stylesheet sets the same width.
   expect(wrapper.get("svg").attributes("stroke-width")).toBe("1.8");
   expect(wrapper.get("svg").attributes("viewBox")).toBe("0 0 24 24");
   expect(wrapper.get("path").attributes("d")).toBeTruthy();

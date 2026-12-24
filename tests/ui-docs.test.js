@@ -112,10 +112,10 @@ const requiredTokens = {
   J3Stack: ["--v5-size-gap"], // C0 row 3
   J3Cluster: ["--v5-size-gap"], // C0 row 4
   J3Grid: ["--v5-size-gap"], // C0 row 5
-  J3Icon: ["--density-icon", "--icon-stroke"], // C0 row 8
+  J3Icon: ["--density-icon"], // C0 row 8
   J3Kbd: ["--v5-size-key-radius", "--color-v5-canvas", "--color-v5-line", "--color-v5-text", "--v5-type-font-caption", "--color-v5-key-legend-pressed", "--color-v5-key-lit-edge"], // C0 row 6
   J3Match: ["--color-v5-heading"], // C0 row 7
-  J3Button: ["--mono", "--color-action-primary-bg"], // C1 row 1
+  J3Button: ["--mono", "--color-v5-primary"], // C1 row 1
   // C1 components (C1 coordinator).
   J3Field: ["--v5-size-space-4", "--v5-size-space-8", "--color-v5-text", "--color-v5-muted", "--color-v5-active", "--color-v5-danger", "--v5-type-font-panel", "--v5-type-font-caption", "--v5-type-mono"], // C1 row 26
   J3Fieldset: ["--v5-size-space-12", "--v5-size-space-4", "--v5-size-hair", "--color-v5-line", "--color-v5-canvas", "--color-v5-text", "--color-v5-heading", "--color-v5-disabled-border", "--v5-state-disabled-opacity", "--v5-type-font-panel"], // C1 row 27

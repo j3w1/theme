@@ -59,7 +59,7 @@
 
   .j3-button--primary {
     border-color: var(--color-v5-active);
-    background-color: var(--color-action-primary-bg);
+    background-color: var(--color-v5-primary);
     font-weight: var(--font-weight-bold);
   }
 

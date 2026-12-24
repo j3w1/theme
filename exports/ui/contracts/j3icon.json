@@ -34,8 +34,7 @@
     "methods": {},
     "tokens": [
       "--color-v5-rose",
-      "--density-icon",
-      "--icon-stroke"
+      "--density-icon"
     ],
     "purpose": "Use a familiar symbol at a consistent optical size.",
     "usage": "Icons are decorative. For an action, use a named J3IconButton. Browse all available symbols on the Icons page.",
