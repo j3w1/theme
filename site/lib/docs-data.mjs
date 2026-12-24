@@ -24,6 +24,7 @@ import {
   TOP_TABS,
 } from "./routes.mjs";
 import { anchorFor } from "../../scripts/lib/anchors.mjs";
+import { splitMarks } from "./marks.mjs";
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -438,14 +439,6 @@ export function buildImportSnippet(componentName, importPath = "@j3w1/ui") {
   return `import { ${exported} } from '${importPath}'`;
 }
 
-/** Split a line of page text at its **words** and `code` marks, for the template to render without raw HTML. */
-export function splitMarks(line) {
-  return line.split(/(\*\*.+?\*\*|`.+?`)/).filter(Boolean).map((part) =>
-    part.startsWith("**") ? { tag: "b", text: part.slice(2, -2) }
-      : part.startsWith("`") ? { tag: "code", text: part.slice(1, -1) }
-        : { tag: null, text: part });
-}
-
 /**
  * Build the complete component page template model strictly from D2-07 page-text.json,
  * D1 exports/ui/contracts/<id>.json, and packages/ui/examples/<Name>.vue.
@@ -565,6 +558,7 @@ export function buildDocPageModel(route, { pageText, portEntries = [], galleryEn
       title: entry.title,
       paragraphs: content ? [...content.paragraphs] : [],
       bullets: content ? [...content.bullets] : [],
+      tables: content?.tables ? [...content.tables] : [],
       links,
     };
   });

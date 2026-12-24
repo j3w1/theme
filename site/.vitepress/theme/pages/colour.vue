@@ -1,0 +1,221 @@
+<script setup lang="ts">
+import { computed, ref } from "vue";
+import { withBase } from "vitepress";
+import { J3Button, J3Callout, J3Cluster, J3Icon, J3Status } from "@j3w1/ui";
+import type { DocPageModel, DocPageTable } from "../types";
+import DocPageTemplate from "../components/DocPageTemplate.vue";
+import DocTable from "../components/DocTable.vue";
+import { data as colour } from "./colour.data";
+
+/* The tone ramps with a swatch to pick, the surfaces, each text role's measured contrast, and status and notes in
+   use. */
+defineProps<{ model: DocPageModel }>();
+
+type StatusState = "ok" | "working" | "waiting" | "failed" | "idle";
+type NoteKind = "note" | "tip" | "warning" | "danger";
+
+const picked = ref("red-300");
+const swatch = computed(() => Object.values(colour.ramps).flat().find(({ name }) => name === picked.value));
+
+/* The text names each role and its token; the measured contrast comes from the tokens. */
+const withContrast = ({ label, columns, rows }: DocPageTable) => ({
+  label,
+  columns: [...columns, "Canvas", "Own bubble"],
+  rows: rows.map(([role, token]) => [role, token, colour.contrast[token].canvas, colour.contrast[token].own]),
+});
+</script>
+
+<template>
+  <DocPageTemplate :model="model" related="none">
+    <template #body-ramps="{ section }">
+      <div class="docs-ramps">
+        <div v-for="[hue, use] in section.tables[0].rows" :key="hue" class="docs-ramp">
+          <span>{{ hue }}</span>
+          <div>
+            <button
+              v-for="step in colour.ramps[hue]"
+              :key="step.name"
+              type="button"
+              :style="{ background: `var(--${step.name})` }"
+              :aria-label="step.name"
+              :aria-pressed="picked === step.name"
+              @click="picked = step.name"
+            />
+          </div>
+          <small>{{ use }}</small>
+        </div>
+        <div v-if="swatch" class="docs-swatch">
+          <code><i class="docs-swatch-dot" :style="{ background: `var(--${swatch.name})` }" />--{{ swatch.name }}</code>
+          <code>{{ swatch.hex }}</code>
+          <small>{{ swatch.ratio }}:1 on black</small>
+        </div>
+      </div>
+    </template>
+
+    <template #body-surfaces="{ section }">
+      <div class="docs-surfaces">
+        <div
+          v-for="[name, token] in section.tables[0].rows"
+          :key="token"
+          :style="{ background: `var(--color-v5-${token})` }"
+        >
+          <span>{{ name }}</span><small>{{ colour.hex[token] }}</small>
+        </div>
+      </div>
+    </template>
+
+    <template #body-contrast="{ section }">
+      <p v-for="paragraph in section.paragraphs" :key="paragraph">{{ paragraph }}</p>
+      <DocTable
+        v-for="table in section.tables"
+        :key="table.label"
+        v-bind="withContrast(table)"
+        :numeric="['Canvas', 'Own bubble']"
+      >
+        <template #cell="{ column, value, row }">
+          <template v-if="column === 'Role'">
+            <a v-if="row[1] === 'link'" :href="withBase('/type/#values')">{{ value }}</a>
+            <span v-else :style="{ color: `var(--color-v5-${row[1]})` }">
+              <J3Icon v-if="row[1] === 'danger'" name="close" :size="12" class="docs-role-icon" />{{ value }}
+            </span>
+          </template>
+          <code v-else-if="column === 'Token'">
+            <i class="docs-swatch-dot" :style="{ background: `var(--color-v5-${value})` }" />--{{ value }}
+          </code>
+          <template v-else>{{ value }}</template>
+        </template>
+      </DocTable>
+    </template>
+
+    <template #section-red-for-interaction>
+      <J3Cluster>
+        <J3Button>Cancel</J3Button>
+        <J3Button variant="primary">Save</J3Button>
+        <J3Status state="failed" label="Failed" />
+      </J3Cluster>
+    </template>
+
+    <template #body-statuses="{ section }">
+      <J3Cluster>
+        <J3Status v-for="[state] in section.tables[0].rows" :key="state" :state="state as StatusState" />
+      </J3Cluster>
+    </template>
+
+    <template #body-meaning="{ section }">
+      <div class="docs-notes">
+        <J3Callout
+          v-for="[kind, title, text] in section.tables[0].rows"
+          :key="kind"
+          :kind="kind as NoteKind"
+          :title="title"
+          :text="text"
+        />
+      </div>
+    </template>
+  </DocPageTemplate>
+</template>
+
+<style scoped>
+.docs-ramps {
+  display: grid;
+  gap: var(--v5-size-space-8);
+}
+
+.docs-ramp {
+  display: grid;
+  grid-template-columns: 7ch minmax(0, 1fr) 12ch;
+  align-items: center;
+  gap: var(--v5-size-space-12);
+  font-size: var(--v5-type-font-ui);
+}
+
+.docs-ramp > div {
+  display: flex;
+  gap: var(--v5-size-space-2);
+}
+
+.docs-ramp button {
+  flex: 1;
+  height: 28px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-v5-line) 28%, transparent);
+  cursor: pointer;
+}
+
+.docs-ramp button:is(:hover, [aria-pressed="true"]) {
+  box-shadow: inset 0 0 0 1px var(--color-v5-heading);
+}
+
+.docs-ramp button:focus-visible {
+  outline: 1px solid var(--color-v5-focus);
+  outline-offset: 2px;
+}
+
+.docs-swatch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--v5-size-space-12);
+  margin-top: var(--v5-size-space-4);
+}
+
+.docs-swatch-dot {
+  display: inline-block;
+  width: 0.78em;
+  height: 0.78em;
+  margin-inline-end: 0.45em;
+  border-radius: 2px;
+}
+
+.docs-surfaces {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.docs-surfaces > div {
+  display: grid;
+  flex: 1 0 116px;
+  align-content: end;
+  min-height: 80px;
+  padding: var(--v5-size-space-12);
+  color: var(--color-v5-text);
+  font: 400 var(--v5-type-font-ui) / 1.5 var(--v5-type-mono);
+}
+
+.docs-role-icon {
+  margin-inline-end: 3px;
+  vertical-align: -0.12em;
+}
+
+.docs-notes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: var(--v5-size-space-8);
+}
+
+/* On phones each ramp stands under its name, and a long one wraps into aligned rows. */
+@media (max-width: 600px) {
+  .docs-ramp {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--v5-size-space-4);
+  }
+
+  .docs-ramp > div {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(24px, 1fr));
+  }
+}
+
+@media (forced-colors: active) {
+  .docs-ramp button {
+    forced-color-adjust: none;
+  }
+
+  .docs-ramp button[aria-pressed="true"] {
+    outline: 2px solid Highlight;
+  }
+}
+</style>

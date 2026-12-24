@@ -112,11 +112,18 @@ export interface ComponentPageModel {
   sections: readonly DocsSectionRef[];
 }
 
+export interface DocPageTable {
+  label: string;
+  columns: string[];
+  rows: string[][];
+}
+
 export interface DocPageSection {
   id: string;
   title: string;
   paragraphs: string[];
   bullets: string[];
+  tables: DocPageTable[];
   links: DocsIconLink[];
 }
 

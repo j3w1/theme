@@ -8288,15 +8288,162 @@
     {
       "id": "colour",
       "title": "Colour",
-      "description": "Semantic colour roles across canvas, surfaces, text, borders and status.",
+      "description": "Choose a role to keep text readable across the wine surfaces.",
       "sections": [
+        {
+          "id": "ramps",
+          "title": "Tone ramps",
+          "paragraphs": [],
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Tone ramps",
+              "columns": [
+                "Ramp",
+                "Use"
+              ],
+              "rows": [
+                [
+                  "wine",
+                  "Depth"
+                ],
+                [
+                  "rose",
+                  "Reading"
+                ],
+                [
+                  "red",
+                  "Actions"
+                ],
+                [
+                  "green",
+                  "Success"
+                ],
+                [
+                  "gold",
+                  "Warning"
+                ],
+                [
+                  "violet",
+                  "Agents"
+                ],
+                [
+                  "sky",
+                  "Information"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "surfaces",
+          "title": "Surfaces",
+          "paragraphs": [],
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Surfaces",
+              "columns": [
+                "Surface",
+                "Token"
+              ],
+              "rows": [
+                [
+                  "Canvas",
+                  "canvas"
+                ],
+                [
+                  "Raised",
+                  "raised"
+                ],
+                [
+                  "Hover",
+                  "hover"
+                ],
+                [
+                  "Selected",
+                  "selected"
+                ],
+                [
+                  "Own message",
+                  "message-own"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "contrast",
+          "title": "Text contrast",
+          "paragraphs": [
+            "Keep body text at 7∶1 or higher. All other text needs at least 4.5∶1."
+          ],
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Text contrast",
+              "columns": [
+                "Role",
+                "Token"
+              ],
+              "rows": [
+                [
+                  "Headings",
+                  "heading"
+                ],
+                [
+                  "Body",
+                  "text"
+                ],
+                [
+                  "Secondary",
+                  "muted"
+                ],
+                [
+                  "Captions",
+                  "subtle"
+                ],
+                [
+                  "Hints",
+                  "hint"
+                ],
+                [
+                  "Links",
+                  "link"
+                ],
+                [
+                  "Errors",
+                  "danger"
+                ],
+                [
+                  "Inline code",
+                  "bright"
+                ],
+                [
+                  "Success",
+                  "green"
+                ],
+                [
+                  "Warnings",
+                  "gold"
+                ],
+                [
+                  "Agents",
+                  "violet"
+                ],
+                [
+                  "Notes",
+                  "sky"
+                ]
+              ]
+            }
+          ]
+        },
         {
           "id": "canvas-and-text",
           "title": "Canvas and text",
           "paragraphs": [
-            "Use the accent for the current action, the quieter red for dividers and semantic tones for outcomes. Pair status colours with words. Only the sample printed barcode has a proposed white margin.",
-            "Choose a role to keep text readable across the wine surfaces.",
-            "Set body text in rose on black. Use bold rose for emphasis in a sentence and near-white for headings."
+            "Set body text in rose on black. Use **bold rose** for emphasis in a sentence and near-white for headings."
           ],
           "bullets": []
         },
@@ -8309,16 +8456,86 @@
           "bullets": []
         },
         {
-          "id": "status-colours",
+          "id": "lines",
+          "title": "Lines",
+          "paragraphs": [
+            "Let space separate fields. Mark a section with a short fade and a table header with a solid line across its columns."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "statuses",
           "title": "Status colours",
           "paragraphs": [],
-          "bullets": [
-            "status-info · #8ac4ff",
-            "status-warn · #e5c07b",
-            "status-ok · #6fd698",
-            "status-danger · #ffacac",
-            "status-quiet · #d8bbbe",
-            "status-violet · #e2afff"
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Status colours",
+              "columns": [
+                "State",
+                "Token"
+              ],
+              "rows": [
+                [
+                  "ok",
+                  "status-ok"
+                ],
+                [
+                  "working",
+                  "status-info"
+                ],
+                [
+                  "waiting",
+                  "status-warn"
+                ],
+                [
+                  "failed",
+                  "status-danger"
+                ],
+                [
+                  "idle",
+                  "status-quiet"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "meaning",
+          "title": "Colour in use",
+          "paragraphs": [],
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Colour in use",
+              "columns": [
+                "Kind",
+                "Title",
+                "Example"
+              ],
+              "rows": [
+                [
+                  "note",
+                  "Note",
+                  "Times use the local clock."
+                ],
+                [
+                  "tip",
+                  "Tip",
+                  "Pin a frequent destination."
+                ],
+                [
+                  "warning",
+                  "Warning",
+                  "Two labels need review."
+                ],
+                [
+                  "danger",
+                  "Error",
+                  "The address is missing."
+                ]
+              ]
+            }
           ]
         }
       ],
@@ -10193,29 +10410,121 @@
     {
       "id": "motion",
       "title": "Motion",
-      "description": "Duration tokens, easing curves and reduced-motion rules.",
+      "description": "Use a transition to show what changed and preserve the same information when animation stops.",
       "sections": [
         {
-          "id": "durations",
-          "title": "Durations",
-          "paragraphs": [
-            "Use the arc on a busy action and a solid bar for measured work. The scrollbar expands in 80 ms and collapses in 200 ms. A reduced-motion preference removes movement from both.",
-            "Use a transition to show what changed and preserve the same information when animation stops.",
-            "Use the arc on a busy action and a solid bar for measured work. The scrollbar expands in 80 ms and collapses in 200 ms. A reduced-motion preference removes movement from both. Use a short slide or fade with ease-out."
-          ],
-          "bullets": [
-            "Controls: Move the thumb without moving its label.",
-            "Overlays: Fade and shift by up to 8 px.",
-            "Reduced motion: Show the final state immediately."
+          "id": "tokens",
+          "title": "Motion tokens",
+          "paragraphs": [],
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Motion tokens",
+              "columns": [
+                "Token",
+                "Used for"
+              ],
+              "rows": [
+                [
+                  "motion-fast",
+                  "Hover, focus colours, copy and key feedback"
+                ],
+                [
+                  "motion-regular",
+                  "Switches, overlays, tab and segment transitions"
+                ],
+                [
+                  "motion-slow",
+                  "Scroll fade and page transitions"
+                ],
+                [
+                  "expand-time",
+                  "Scrollbar expansion"
+                ],
+                [
+                  "collapse-time",
+                  "Scrollbar collapse"
+                ],
+                [
+                  "rest-delay",
+                  "Scrollbar idle delay"
+                ],
+                [
+                  "busy-turn",
+                  "Spinner rotation"
+                ],
+                [
+                  "progress-slide",
+                  "Progress and skeleton loops"
+                ],
+                [
+                  "copy-hold",
+                  "Copy result hold"
+                ]
+              ]
+            }
           ]
         },
         {
+          "id": "allowed",
+          "title": "Allowed motions",
+          "paragraphs": [
+            "Use the arc on a busy action and a solid bar for measured work. The scrollbar expands in 80 ms and collapses in 200 ms. A reduced-motion preference removes movement from both. Use a short slide or fade with ease-out."
+          ],
+          "bullets": [
+            "**Controls**: Move the thumb without moving its label.",
+            "**Overlays**: Fade and shift by up to 8 px.",
+            "**Reduced motion**: Show the final state immediately."
+          ]
+        },
+        {
+          "id": "vue-transitions",
+          "title": "Vue transitions",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
           "id": "reduced-motion",
-          "title": "Reduced motion",
+          "title": "Reduced-motion still states",
           "paragraphs": [
             "These examples force the reduced-motion preference. The browser preference also applies across the site."
           ],
-          "bullets": []
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Reduced-motion still states",
+              "columns": [
+                "Motion",
+                "Still state"
+              ],
+              "rows": [
+                [
+                  "Switch thumb, selection indicators, tab underline",
+                  "Jump to the new position"
+                ],
+                [
+                  "Menus, popovers, tooltips, dialogs, drawers, toasts",
+                  "Appear and disappear at once"
+                ],
+                [
+                  "Checkbox and radio marks",
+                  "Shown at once"
+                ],
+                [
+                  "Busy arc",
+                  "Still 270° arc; the label stays"
+                ],
+                [
+                  "Indeterminate progress",
+                  "Still bar segment"
+                ],
+                [
+                  "Kbd press",
+                  "Colour only (no glow, halo or sink)"
+                ]
+              ]
+            }
+          ]
         }
       ],
       "related": [
@@ -10250,7 +10559,7 @@
     {
       "id": "principles",
       "title": "Principles",
-      "description": "Design principles for compact, dark j3w1 interfaces.",
+      "description": "Use these principles to design and review an interface.",
       "sections": [
         {
           "id": "black-first",
@@ -10359,15 +10668,74 @@
     {
       "id": "spacing-and-density",
       "title": "Spacing and density",
-      "description": "Compact visual scale, spacing tokens, square shapes and touch hit areas.",
+      "description": "Keep one compact visual scale while preserving room for keyboard focus and touch.",
       "sections": [
         {
-          "id": "scale",
-          "title": "Spacing scale",
+          "id": "spacing-steps",
+          "title": "Spacing steps",
           "paragraphs": [
-            "A control draws at 24 px and answers across at least 24 px. Where there is room, its reach extends to the middle of the gap. Rows never spread apart to make more.",
-            "Keep one compact visual scale while preserving room for keyboard focus and touch.",
             "Use the 4 px grid. Leave 8 px between separate actions and 12 px around an action card."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "compact-sizes",
+          "title": "Compact component sizes",
+          "paragraphs": [],
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Compact component sizes",
+              "columns": [
+                "Component",
+                "Size"
+              ],
+              "rows": [
+                [
+                  "Button / Input / Select / Switch",
+                  "24 px high · 8 px inline padding · 11.5 px text"
+                ],
+                [
+                  "Chip / Small button",
+                  "22 px high · 7 px inline padding"
+                ],
+                [
+                  "Menu, option, tree & file rows",
+                  "24 px options on every screen"
+                ],
+                [
+                  "List rows (J3List)",
+                  "5 / 10 px padding (28 px one-line, 44 px two-line)"
+                ],
+                [
+                  "Tabs & segmented controls",
+                  "24 px high"
+                ],
+                [
+                  "Table cells / headers",
+                  "11.5 px cells · 11 px headers"
+                ],
+                [
+                  "Overlays",
+                  "Dialog padding 12 px; Toast & Alert padding 6 / 9 px"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "touch-hit-areas",
+          "title": "Touch: at least 24 px of reach",
+          "paragraphs": [
+            "A control draws at 24 px and answers across at least 24 px. Where there is room, its reach extends to the middle of the gap. Rows never spread apart to make more."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "reading-measure",
+          "title": "Reading measure",
+          "paragraphs": [
+            "Keep reading text within 72 characters per line. Let tables use the full width for comparing columns."
           ],
           "bullets": []
         },
@@ -10440,37 +10808,186 @@
     {
       "id": "type",
       "title": "Typography and fonts",
-      "description": "Font families, fallback stacks, type scale and tabular numerals.",
+      "description": "Set the interface in Hack Nerd Font and messages in Inter.",
       "sections": [
         {
-          "id": "type-scale",
-          "title": "Type scale",
-          "paragraphs": [
-            "Keep long prose within 72 characters per line. Shorten labels before shrinking controls. Line up figures with tabular numerals.",
-            "Set the interface in Hack Nerd Font and messages in Inter.",
-            "Read the street and unit number aloud. Ask the sender to confirm the postal code before you print the label.",
-            "请核对收件地址，确认后再打印标签。"
-          ],
+          "id": "reading",
+          "title": "Reading standard",
+          "paragraphs": [],
           "bullets": [
             "Lead with the action. Keep each paragraph to one idea.",
             "Limit a line to 72 characters and a paragraph to four lines.",
             "Leave twice as much room above a heading as below it.",
             "Separate paragraphs by 12 px and list items by 6 px."
+          ],
+          "tables": [
+            {
+              "label": "Type scale",
+              "columns": [
+                "Role",
+                "Size",
+                "Leading",
+                "Weight"
+              ],
+              "rows": [
+                [
+                  "Page title",
+                  "font-h1",
+                  "leading-heading",
+                  "700"
+                ],
+                [
+                  "Section",
+                  "font-h2",
+                  "leading-heading",
+                  "700"
+                ],
+                [
+                  "Subsection",
+                  "font-h3",
+                  "leading-heading",
+                  "700"
+                ],
+                [
+                  "Heading",
+                  "font-h4",
+                  "leading-heading",
+                  "700"
+                ],
+                [
+                  "Lead",
+                  "font-lead",
+                  "leading-reading",
+                  "400"
+                ],
+                [
+                  "Body",
+                  "font-reading",
+                  "leading-reading",
+                  "400"
+                ],
+                [
+                  "Control",
+                  "font-ui",
+                  "leading-ui",
+                  "400"
+                ],
+                [
+                  "Caption",
+                  "font-caption",
+                  "leading-ui",
+                  "400"
+                ]
+              ]
+            }
           ]
         },
         {
-          "id": "numerals",
-          "title": "Numerals",
+          "id": "values",
+          "title": "Values in a sentence",
           "paragraphs": [
-            "Set tone to link in src/theme.css. Press Enter to apply --link."
+            "Set `tone` to `link` in `src/theme.css`. Press `Enter` to apply `--link`."
           ],
           "bullets": []
         },
         {
-          "id": "fonts",
-          "title": "Fonts",
+          "id": "families",
+          "title": "Font families",
+          "paragraphs": [],
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Font families",
+              "columns": [
+                "Family",
+                "Role",
+                "Platform"
+              ],
+              "rows": [
+                [
+                  "Hack Nerd Font",
+                  "UI and code",
+                  "Any"
+                ],
+                [
+                  "Hack Nerd Font Mono",
+                  "Terminal",
+                  "Any"
+                ],
+                [
+                  "Inter",
+                  "Messages",
+                  "Any"
+                ],
+                [
+                  "J3 CJK",
+                  "Chinese",
+                  "Any"
+                ],
+                [
+                  "Microsoft YaHei UI",
+                  "Chinese",
+                  "Windows"
+                ],
+                [
+                  "Microsoft YaHei",
+                  "Chinese",
+                  "Windows"
+                ],
+                [
+                  "PingFang SC",
+                  "Chinese",
+                  "macOS"
+                ],
+                [
+                  "HarmonyOS Sans SC",
+                  "Chinese",
+                  "Android"
+                ],
+                [
+                  "Noto Sans CJK SC",
+                  "Chinese",
+                  "Linux"
+                ],
+                [
+                  "Source Han Sans SC",
+                  "Chinese",
+                  "Any"
+                ],
+                [
+                  "Apple Color Emoji",
+                  "Emoji",
+                  "macOS"
+                ],
+                [
+                  "Segoe UI Emoji",
+                  "Emoji",
+                  "Windows"
+                ],
+                [
+                  "Noto Color Emoji",
+                  "Emoji",
+                  "Linux"
+                ],
+                [
+                  "monospace",
+                  "Fallback",
+                  "Any"
+                ],
+                [
+                  "sans-serif",
+                  "Fallback",
+                  "Any"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "focus",
+          "title": "Keyboard focus",
           "paragraphs": [
-            "Press Tab to follow the active control."
+            "Press `Tab` to follow the active control."
           ],
           "bullets": []
         }

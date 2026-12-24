@@ -63,6 +63,12 @@ export const docPageSectionSchema = (zod = z) =>
     title: zod.string().min(1),
     paragraphs: zod.array(zod.string().min(1)),
     bullets: zod.array(zod.string().min(1)),
+    // Tables shown under the text. Every row has one cell per column.
+    tables: zod.array(zod.object({
+      label: zod.string().min(1),
+      columns: zod.array(zod.string().min(1)).min(2),
+      rows: zod.array(zod.array(zod.string().min(1))).min(1),
+    }).strict()).min(1).optional(),
   }).strict();
 
 export const docPageTextSchema = (zod = z) =>
@@ -132,6 +138,13 @@ export function validatePageText(raw) {
   }
   for (const [key, page] of Object.entries(parsed.pages)) {
     if (page.id !== key) throw new Error(`page-text.json page key ${key} mismatches id ${page.id}`);
+    for (const { id, tables = [] } of page.sections) {
+      for (const { label, columns, rows } of tables) {
+        if (rows.some((row) => row.length !== columns.length)) {
+          throw new Error(`page-text.json page ${key}#${id} table ${label} has a row without one cell per column`);
+        }
+      }
+    }
     for (const rel of page.related) {
       if (!allIds.has(rel)) {
         throw new Error(`page-text.json page ${key} references unknown related id ${rel}`);
@@ -278,6 +291,8 @@ function escapeVitePressProse(text) {
     .join("");
 }
 
+const tableRow = (cells) => `| ${cells.map((cell) => escapeVitePressProse(cell).replaceAll("|", "\\|")).join(" | ")} |`;
+
 /**
  * Deterministic Markdown renderer for any VitePress route (doc, index, app-theme, or component)
  * reading exclusively from page-text.json (zero duplicated text in site/).
@@ -346,6 +361,9 @@ export function renderRouteMarkdown(route, { pageText, portEntries = [], gallery
       if (content.bullets.length) {
         for (const b of content.bullets) lines.push(`- ${escapeVitePressProse(b)}`);
         lines.push("");
+      }
+      for (const { columns, rows } of content.tables ?? []) {
+        lines.push(tableRow(columns), tableRow(columns.map(() => "---")), ...rows.map(tableRow), "");
       }
     }
     if (route.id === "home" && entry.id === "start") {

@@ -71,6 +71,11 @@ test("page-text.json and exports/ui/pages.json cover all 153 components and 59 d
       assert.ok(twin.includes(src.description), `Site twin ${route.markdownPath} missing description`);
       const firstPara = src.sections[0]?.paragraphs[0];
       if (firstPara) assert.ok(twin.includes(firstPara), `Site twin ${route.markdownPath} missing section text`);
+      for (const { columns, rows } of src.sections.flatMap((section) => section.tables ?? [])) {
+        for (const cells of [columns, ...rows]) {
+          assert.ok(twin.includes(`| ${cells.join(" | ")} |`), `Site twin ${route.markdownPath} missing table row ${cells[0]}`);
+        }
+      }
     }
   }
 });
@@ -111,6 +116,11 @@ test("validatePageText rejects banned wording, unsorted keys, and unknown relate
     mutated.components.j3button.purpose = bad;
     assert.throws(() => validatePageText(mutated), /forbidden/i, `Expected rejection for ${bad}`);
   }
+
+  // A table row without one cell per column rejected
+  const ragged = structuredClone(valid);
+  ragged.pages.motion.sections[0].tables[0].rows[0].pop();
+  assert.throws(() => validatePageText(ragged), /one cell per column/);
 
   // Unknown related id rejected
   const badRelated = structuredClone(valid);

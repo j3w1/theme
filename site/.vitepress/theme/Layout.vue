@@ -12,6 +12,7 @@ import ComponentPageTemplate from "./components/ComponentPageTemplate.vue";
 import DocPageTemplate from "./components/DocPageTemplate.vue";
 import GalleryPage from "./components/GalleryPage.vue";
 import IntroductionPage from "./components/IntroductionPage.vue";
+import { resolveDocPage } from "./pages";
 import type { ComponentPageModel, DocPageModel, DocsChromeModel, GalleryPageModel } from "./types";
 import { applyLegacyHashTranslation } from "../../lib/legacy-hash.mjs";
 
@@ -26,6 +27,8 @@ const route = useRoute();
 const router = useRouter();
 const docs = computed(() => (page.value as { docs?: DocsPage }).docs);
 const chrome = computed(() => docs.value?.chrome);
+// The page's own component, for the doc pages that draw live content.
+const docPage = computed(() => (docs.value ? resolveDocPage(docs.value.model.id) : null));
 const markdown = ref(false);
 watch(() => route.path, () => { markdown.value = false; });
 const settings = reactive({ motion: true, selectable: false });
@@ -314,6 +317,7 @@ watch(
               />
               <GalleryPage v-else-if="'groups' in docs.model" :key="docs.model.id" :model="docs.model" :crown="crown" />
               <IntroductionPage v-else-if="docs.model.id === 'introduction'" :model="docs.model" />
+              <component :is="docPage" v-else-if="docPage" :key="docs.model.id" :model="docs.model" />
               <DocPageTemplate v-else :model="docs.model" />
             </J3Prose>
             <footer class="docs-footer">

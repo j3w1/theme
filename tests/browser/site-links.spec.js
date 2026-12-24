@@ -86,8 +86,8 @@ test("client-side legacy hash translation rewrites same-page v1.38 aliases, pres
   await expect(page.locator("#accessibility")).toBeFocused();
 
   await page.goto("type/?view=all#scale");
-  await expect(page).toHaveURL(/\/theme\/type\/\?view=all#type-scale$/);
-  await expect(page.locator("#type-scale")).toBeFocused();
+  await expect(page).toHaveURL(/\/theme\/type\/\?view=all#reading$/);
+  await expect(page.locator("#reading")).toBeFocused();
 
   await page.goto("components/?view=grid#cat-data");
   await expect(page).toHaveURL(/\/theme\/components\/\?view=grid#cat-data-display$/);
@@ -104,9 +104,9 @@ test("client-side legacy hash translation rewrites same-page v1.38 aliases, pres
     await expect(page.locator(`#${expectedId}`)).toBeFocused();
   }
 
-  // Normal canonical #scale on /spacing-and-density/ remains untouched.
-  await page.goto("spacing-and-density/#scale");
-  await expect(page).toHaveURL(/\/theme\/spacing-and-density\/#scale$/);
+  // A canonical section address stays as it is.
+  await page.goto("spacing-and-density/#spacing-steps");
+  await expect(page).toHaveURL(/\/theme\/spacing-and-density\/#spacing-steps$/);
 });
 
 test("unknown routes serve the real prerendered 404 page with /theme/ recovery links and do not trigger legacy hash redirects", { annotation }, async ({ page }, info) => {
