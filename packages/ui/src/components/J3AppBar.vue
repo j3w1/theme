@@ -130,6 +130,15 @@ function measure(): void {
         (viewport) => viewport.scrollWidth > viewport.clientWidth + 1,
       );
 
+    // The end group's controls share one line: a cluster in it may break into lines of its own.
+    const endOnOneLine = (): boolean => {
+      const boxes = [...row.querySelectorAll<HTMLElement>(".j3-app-bar-end > *, .j3-app-bar-end .j3-cluster > *")]
+        .filter((el) => !el.closest(".j3-popover-panel"))
+        .map((el) => el.getBoundingClientRect())
+        .filter((rect) => rect.width);
+      return !boxes.length || Math.max(...boxes.map((rect) => rect.top)) < Math.min(...boxes.map((rect) => rect.bottom));
+    };
+
     delete row.dataset.wrap;
     row.dataset.fit = "full";
     let nextFit: J3AppBarFit = "full";
@@ -161,6 +170,7 @@ function measure(): void {
 
     // Last-resort wrap: inline tabs move onto their own full-width row below the brand and end group,
     // and bars without inline tabs reflow their control groups so nothing overflows in LTR or RTL.
+    // It takes the roomiest step that keeps the end group on one line; if none does, the group breaks at the densest (A274).
     if (!fits() || clipped()) {
       row.dataset.wrap = "true";
       nextWrap = true;
@@ -174,7 +184,7 @@ function measure(): void {
       for (const level of wrapLevels) {
         row.dataset.fit = level;
         nextFit = level;
-        if (fits()) break;
+        if (fits() && endOnOneLine()) break;
       }
     }
 

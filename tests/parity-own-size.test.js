@@ -1,10 +1,10 @@
-// Parity states with their own size: one capture at 412 or 360 px, whatever the run's matrix (#579, Analyst A267).
+// Parity states with their own size: one capture at 412 or 384 px, whatever the run's matrix (#579, Analyst A267).
 import assert from "node:assert/strict";
 import test from "node:test";
 import { loadComponent, matrixName, plannedCaptures, profileName, Refusal, snapshotPlainData, validateComponent } from "../scripts/tooling/parity-lib.mjs";
 
 const FULL = { widths: [1440, 1280, 1024, 412], dprs: [1, 1.25, 1.5, 2], scales: [0.8, 1, 1.15, 1.3, 2], touch: true };
-const at = { width: 360, ruling: "A267" };
+const at = { width: 384, ruling: "A267" };
 const description = own => ({
   id: "j3field", route: "/components/j3field/", v138: { hash: "j3field" },
   kit: { fixture: "/tests/browser/parity.ts", component: "J3Field", props: { id: "parity-field" } },
@@ -21,9 +21,9 @@ test("a state with its own size is captured once; the others keep the whole matr
   validateComponent(spec, spec.id);
   const planned = plannedCaptures(spec, ["rest", "small"], FULL);
   assert.equal(planned.filter(([name]) => name === "rest").length, 100);
-  assert.deepEqual(planned.filter(([name]) => name === "small").map(([, profile]) => profile), [{ width: 360, touch: false, dpr: 1, scale: 1 }]);
-  assert.match(matrixName(FULL, ["rest", "small"], ["rest", "small"], spec.states), /; own size: small w360-dpr1-s1$/);
-  assert.match(matrixName(FULL, ["small"], ["rest", "small"], spec.states), /^own size: small w360-dpr1-s1; narrow run/);
+  assert.deepEqual(planned.filter(([name]) => name === "small").map(([, profile]) => profile), [{ width: 384, touch: false, dpr: 1, scale: 1 }]);
+  assert.match(matrixName(FULL, ["rest", "small"], ["rest", "small"], spec.states), /; own size: small w384-dpr1-s1$/);
+  assert.match(matrixName(FULL, ["small"], ["rest", "small"], spec.states), /^own size: small w384-dpr1-s1; narrow run/);
 });
 
 test("without an own size the capture order is unchanged: every state of a profile before the next profile", () => {
@@ -34,17 +34,17 @@ test("without an own size the capture order is unchanged: every state of a profi
 
 test("an own size is refused without a listed width and an A-number, or beside a pointer limit", () => {
   for (const own of [
-    { at: 360 }, { at: { ...at, width: 390 } }, { at: { width: 360 } }, { at: { width: 360, ruling: "agreed" } },
+    { at: 384 }, { at: { ...at, width: 390 } }, { at: { width: 384 } }, { at: { width: 384, ruling: "agreed" } },
     { at: { ...at, dpr: 2 } }, { at, pointer: { only: "fine", ruling: "A191" } },
   ]) assert.throws(() => validateComponent(description(own), "j3field"), Refusal, JSON.stringify(own));
 });
 
-test("the gallery app bar is compared at 412 px as more and at 360 px as dense, with nothing allowed (A267)", async () => {
+test("the gallery app bar is compared at 412 px as more and at 384 px as dense, with nothing allowed (A267, A274)", async () => {
   const spec = snapshotPlainData(await loadComponent("j3appbar-gallery"), "j3appbar-gallery");
   const planned = plannedCaptures(spec, Object.keys(spec.states), FULL);
   assert.deepEqual(planned.map(([name, profile]) => [name, profileName(profile), spec.states[name].parts.fit]), [
     ["more", "w412-dpr1-s1", ':is(.j3-bar, .j3-app-bar-row)[data-fit="more"]'],
-    ["dense", "w360-dpr1-s1", ':is(.j3-bar, .j3-app-bar-row)[data-fit="dense"]'],
+    ["dense", "w384-dpr1-s1", ':is(.j3-bar, .j3-app-bar-row)[data-fit="dense"]'],
   ]);
   assert.deepEqual(spec.allow, []);
 });

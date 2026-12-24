@@ -21,8 +21,8 @@ export const SCALES = [0.8, 1, 2];
 // The text scales --scale accepts: the Job C matrix plus ruling A16's 1.15 and 1.3.
 export const TEXT_SCALES = [0.8, 1, 1.15, 1.3, 2];
 export const TOUCH_WIDTH = 412;
-// A267: the widths a state may name as its own single capture (state.at). 360 is not part of any run's matrix.
-export const OWN_WIDTHS = [412, 360];
+// A267: the widths a state may name as its own single capture (state.at). 384 is not part of any run's matrix.
+export const OWN_WIDTHS = [412, 384];
 export const DRIVES = ["rest", "hover", "focus", "pressed"];
 export const MARGIN = 4;
 export const MAX_DATA_DEPTH = 32;

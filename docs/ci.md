@@ -350,7 +350,7 @@ state compares nothing fails, unless the caller selected only the other pointer 
 profile that can only match profiles its states do not apply to fails as stale, whatever profiles ran; an entry that
 also covers applicable ones stays valid.
 
-A state may have its own size instead of the run's matrix: `at: { width: 412 | 360, ruling: "A267" }` (A267). It is
+A state may have its own size instead of the run's matrix: `at: { width: 412 | 384, ruling: "A267" }` (A267). It is
 captured once, with a fine pointer at that width, DPR 1 and text scale 1, whatever `--widths`, `--dpr`, `--scale` and
 `--touch` say, and `summary.md` names its size apart from the matrix. It takes no `pointer` limit. `j3appbar-gallery`
 uses it to compare the full app bar of v1.38's Shell gallery page in the bar's two tightest layouts.
