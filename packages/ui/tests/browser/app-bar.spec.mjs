@@ -835,3 +835,19 @@ test("a wrapped app bar keeps its end group on one line while any step can (A274
   expect(await readWrapped(page, "gallery", 200)).toMatchObject({ wrap: true, fit: "dense", outside: 0 });
   expect((await readWrapped(page, "gallery", 200)).endLines).toBeGreaterThan(1);
 });
+
+test("the app bar picks the same steps with reduced motion as without (#579)", verification({
+  component: "j3appbar", category: "motion",
+  states: ["dense", "fallback-dense"], variants: ["gallery-384", "reduced-motion"],
+  note: "Chromium, fine pointer. 334 px is the bar's width on v1.38's gallery page at 384 px, where its dense step fits on one row. Reduced motion gives every element a 0.01 ms transition, which must not reach the sizes the bar reads.",
+}), async ({ page }) => {
+  const seen = [];
+  for (const reducedMotion of ["no-preference", "reduce"]) {
+    await page.emulateMedia({ reducedMotion });
+    await openDense(page);
+    expect(await readWrapped(page, "gallery", 334), reducedMotion).toMatchObject({ wrap: false, fit: "dense", endLines: 1, outside: 0, height: 36 });
+    seen.push([await narrowTo(page, "dense", "dense"), await narrowTo(page, "fallback-dense", "fallback-dense")]);
+  }
+  expect(seen[0]).not.toContain(null);
+  expect(seen[1]).toEqual(seen[0]);
+});

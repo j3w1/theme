@@ -45,6 +45,14 @@
     display: contents;
   }
 
+  /* The bar reads its sizes in the same moment it changes step. Reduced motion shortens every transition instead of
+     removing it (base.css), and a running one still reports the old size, so these boxes never have one. */
+  .j3-app-bar,
+  .j3-app-bar > .j3-app-bar-chrome > .j3-app-bar-row,
+  .j3-app-bar .j3-app-bar-end {
+    transition-property: none;
+  }
+
   .j3-app-bar > .j3-app-bar-tabs {
     display: contents;
   }
