@@ -12,7 +12,7 @@ const fewest = ref(0);
     <div class="docs-state-unit">
       <small>Default</small>
       <div class="docs-state-render">
-        <J3NumberField v-model="workers" label="Workers" :min="0" :max="10" data-j3-component="J3NumberField" data-j3-state="rest" />
+        <J3NumberField v-model="workers" label="Workers" :min="0" :max="10" />
       </div>
     </div>
     <div class="docs-state-unit">
