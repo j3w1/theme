@@ -380,6 +380,71 @@ test(
 );
 
 test(
+  "a touch screen of any width has v1.38's bar and one column, and a mouse keeps its layout",
+  scope(["default", "expanded"], "J3Button, the tools gallery and the graph gallery's full-width view. Touch at 412, 768, 1180 and 1366 px, also with a page shorter than the screen, a mouse at 412, 1024 and 1440 px. Places as measured in v1.38 at 412 px."),
+  async ({ browser }) => {
+    test.setTimeout(120_000);
+    const open = async (width, height, touch, path) => {
+      const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch });
+      const page = await context.newPage();
+      await page.goto(`${origin}${path}`, { waitUntil: "networkidle" });
+      const box = (selector) => page.locator(selector).first().evaluate((el) => {
+        const { x, y, width: w, height: h } = el.getBoundingClientRect();
+        return [x, y, w, h];
+      });
+      return { context, page, box };
+    };
+    for (const [width, height] of [[412, 915], [768, 1024], [1180, 820], [1366, 1024]]) {
+      for (const path of ["components/j3button/", "gallery-tools/", "gallery-graph/#crown"]) {
+        const at = `${path} touch ${width}`;
+        const { context, page, box } = await open(width, height, true, path);
+        // An address with a #section may open at that section. The places below are those of the page's top.
+        const toTop = () => page.locator("main").evaluate((el) => { for (let view = el; view; view = view.parentElement) view.scrollTop = 0; });
+        await expect.poll(async () => { await toTop(); return (await box("main")).slice(0, 3); }, { message: at }).toEqual([12, 64, width - 24]);
+        expect((await box(".docs-bar"))[3], at).toBe(48);
+        // Menu, name, search and settings, each in its own place and as small as with a mouse.
+        const across = async (selector) => [(await box(selector))[0], (await box(selector))[2]];
+        expect(await across(".docs-nav-toggle"), at).toEqual([14, 32]);
+        expect((await across(".docs-brand"))[0], at).toBe(56);
+        expect(await across(".docs-search button"), at).toEqual([width - 94, 32]);
+        expect(await across(".docs-settings-toggle"), at).toEqual([width - 42, 24]);
+        for (const gone of [".docs-side", ".docs-outline", ".docs-tabs", ".docs-github-link"]) {
+          await expect(page.locator(gone).filter({ visible: true }), `${at} ${gone}`).toHaveCount(0);
+        }
+        expect(await windowOverflow(page), at).toEqual([0, 0, 0]);
+        if (path === "components/j3button/") {
+          await page.getByRole("button", { name: "Contents" }).tap();
+          await expect(page.getByRole("menuitem", { name: "API", exact: true }), at).toBeVisible();
+          await page.keyboard.press("Escape");
+          await page.getByRole("button", { name: "Open navigation" }).tap();
+          await expect(page.locator("dialog[open]").getByRole("link", { name: "Principles", exact: true }), at).toBeVisible();
+        }
+        if (path === "components/j3button/") {
+          // A page shorter than the screen still starts right under the bar.
+          await page.keyboard.press("Escape");
+          await page.locator("main").evaluate((el) => {
+            const line = document.createElement("div");
+            line.textContent = "One line.";
+            el.replaceChildren(line);
+          });
+          await expect.poll(async () => (await box("main")).slice(0, 3), { message: `${at}, short page` }).toEqual([12, 64, width - 24]);
+        }
+        await context.close();
+      }
+    }
+    for (const [width, columns] of [[412, 1], [1024, 2], [1440, 3]]) {
+      const { context, page, box } = await open(width, 900, false, "components/j3button/");
+      expect((await box(".docs-bar"))[3], `mouse ${width}`).toBe(40);
+      await expect(page.locator(".docs-github-link")).toBeVisible();
+      await expect(page.locator(".docs-side")).toBeVisible({ visible: columns > 1 });
+      await expect(page.locator(".docs-outline")).toBeVisible({ visible: columns > 2 });
+      if (columns === 1) expect((await box("main")).slice(0, 3)).toEqual([16, 56, 384]);
+      await context.close();
+    }
+  },
+);
+
+test(
   "a narrow page head folds the extra page actions, and a touch screen has no version picker",
   scope(["default"], "J3Badge at 1440 and 412 px with a mouse, then at 412 px as a touch phone."),
   async ({ page, browser }) => {
