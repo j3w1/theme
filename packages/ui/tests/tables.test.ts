@@ -1420,7 +1420,11 @@ describe("J3DataTable row windowing (A57 pattern)", () => {
   it("moves focus and keeps the selection over rows of different heights (#538)", async () => {
     layoutRows();
     const wrapper = mount(J3DataTable, {
-      props: eligible({ rows: tallRows(4, 5), selectRows: true }) as never, attachTo: document.body,
+      props: eligible({
+        rows: tallRows(4, 5), selectRows: true, selected: [],
+        "onUpdate:selected": (selected: Array<string | number>) => { void wrapper.setProps({ selected } as never); },
+      }) as never,
+      attachTo: document.body,
     });
     const focusedRow = () => Number(document.activeElement?.closest<HTMLElement>("tr")?.dataset.rowIndex);
     const press = async (key: string) => {
