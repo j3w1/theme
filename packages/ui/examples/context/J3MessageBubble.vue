@@ -2,7 +2,7 @@
 import { ref } from "vue";
 import { J3Button, J3MessageBubble, J3MessageList, type J3MessageItem } from "@j3w1/ui";
 
-const held = ref(false);
+const held = ref(true);
 const delivery = ref<J3MessageItem[]>([
   { id: "a", day: "Today", sender: "Lin", text: "请确认标签的数量。", translation: "Please confirm the number of labels.", lang: "zh", time: "09:11" },
   { id: "b", own: true, text: "I will check the packing list and mark each carton before the driver collects the shipment.", state: "sending", time: "09:12" },

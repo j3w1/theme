@@ -34,7 +34,7 @@ function send(text: string): void {
   </div>
   <J3MessageList class="empty" :messages="[]" :loading="loading" :height="120">
     <template #empty>
-      <p class="line">Today</p>
+      <div class="day">Today</div>
       <p class="line">No messages yet. Start the thread below.</p>
     </template>
   </J3MessageList>
@@ -59,6 +59,14 @@ function send(text: string): void {
 .empty {
   max-width: 320px;
   border: 1px solid var(--color-v5-line);
+}
+
+/* v1.38's page sets this day line as small centred text (built html:624, 2774; A376). */
+.day {
+  margin: var(--v5-size-space-12) 0 var(--v5-size-space-4);
+  font-size: var(--v5-type-font-caption);
+  color: var(--color-v5-muted);
+  text-align: center;
 }
 
 .line {
