@@ -137,7 +137,7 @@ onBeforeUnmount(clear);
             {{ all ? "Fewer controls" : "More controls" }}
           </J3Button>
         </div>
-        <div class="docs-play-status" role="status">{{ changed.length ? `Changed: ${changed.join(", ")}` : "No props changed" }}</div>
+        <p class="docs-play-status" role="status">{{ changed.length ? `Changed: ${changed.join(", ")}` : "No props changed" }}</p>
         <J3Segmented v-model="format" label="Code format" :items="['Template', 'Full SFC']" />
         <J3Code lang="vue" :label="`${shown.name}.vue`" :text="code" />
       </div>

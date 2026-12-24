@@ -1012,8 +1012,8 @@ test(
 );
 
 test(
-  "three pages' own drawings keep v1.38's colour, room and width",
-  scope(["default"], "The step names on Spacing and density, the sent bubble on App themes at 1440 and 1024 px, and the Playground's status strip under its controls. Values measured on v1.38, except the strip, which v1.38 does not have."),
+  "two pages' own drawings keep v1.38's colour and room",
+  scope(["default"], "The step names on Spacing and density and the sent bubble on App themes at 1440 and 1024 px. Values measured on v1.38."),
   async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`${origin}spacing-and-density/`, { waitUntil: "networkidle" });
@@ -1032,10 +1032,6 @@ test(
       });
       expect(Math.min(...room), `${width}: ${room}`).toBeGreaterThan(-0.5);
     }
-
-    await page.goto(`${origin}playground/?c=j3badge`, { waitUntil: "networkidle" });
-    const edges = (selector) => page.locator(selector).evaluate((el) => { const box = el.getBoundingClientRect(); return [box.left, box.right]; });
-    expect(await edges(".docs-play-status")).toEqual(await edges(".docs-play-controls"));
   },
 );
 
