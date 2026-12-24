@@ -132,8 +132,8 @@ function conditionalJobsFor(registry, event, ref) {
   const jobs = [];
   for (const [name, meta] of entries) {
     if (!Array.isArray(meta.events) || !meta.events.includes(event)) continue;
+    if (ref && ["release", "deploy", "npm"].includes(name) && !ref.startsWith("refs/tags/v")) continue;
     if (event === "push" && ref) {
-      if ((name === "release" || name === "deploy") && !ref.startsWith("refs/tags/v")) continue;
       if ((name === "telegram-gate" || name === "telegram") && ref !== "refs/heads/main") continue;
     }
     jobs.push(name);
@@ -311,7 +311,28 @@ export function summary(p) {
   ].join("\n");
 }
 
+/**
+ * Why a run started by hand with npm=true can not publish, or null. Without this check the `npm` job would only be
+ * skipped, and the run would end green with nothing published.
+ */
+export function npmRefusal({ requested, ref, publish, dryRun }) {
+  if (!requested) return null;
+  if (!ref?.startsWith("refs/tags/v")) return `npm=true needs a release tag, not ${ref}: gh workflow run ci.yml --ref v<version> -f npm=true`;
+  if (dryRun) return "The repository variable NPM_PUBLISH_DRY_RUN is 'true', so nothing may be published.";
+  if (!publish) return "The repository variable NPM_PUBLISH is not 'enabled'. Set it once the npm environment is ready (docs/release.md).";
+  return null;
+}
+
 function main(argv) {
+  if (argv.includes("--npm-request")) {
+    const env = process.env;
+    const refusal = npmRefusal({
+      requested: env.NPM_REQUESTED === "true", ref: env.GITHUB_REF, publish: env.NPM_PUBLISH === "enabled", dryRun: env.NPM_PUBLISH_DRY_RUN?.toLowerCase() === "true", // GitHub compares without case.
+    });
+    if (refusal) throw new Error(refusal);
+    console.log(env.NPM_REQUESTED === "true" ? "npm requested for this tag." : "npm not requested by hand.");
+    return;
+  }
   if (argv.includes("--gate")) {
     verifyGate(JSON.parse(process.env.NEEDS), process.env.GITHUB_EVENT_NAME, process.env.GITHUB_REF, process.env.GITHUB_HEAD_REF);
     verifySizeBudgets(process.env.GITHUB_REF, JSON.parse(readFileSync(path.join(root, "lighthouserc.json"), "utf8")));

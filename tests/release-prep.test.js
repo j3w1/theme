@@ -70,13 +70,13 @@ test("release docs document SemVer boundaries, synchronized theme.json bump, and
   assert.match(readme, /Starting with `5\.0\.0`/);
 });
 
-test("release job binds registry-url for bootstrap token auth and handles idempotent retry", () => {
+test("npm job binds registry-url for bootstrap token auth and handles idempotent retry", () => {
   const workflow = parseYaml(readFileSync(".github/workflows/ci.yml", "utf8"));
-  const release = workflow.jobs.release;
-  const setupNode = release.steps.find((s) => s.uses?.startsWith("actions/setup-node@"));
-  assert.ok(setupNode, "release job sets up Node");
+  const { release, npm } = workflow.jobs;
+  const setupNode = npm.steps.find((s) => s.uses?.startsWith("actions/setup-node@"));
+  assert.ok(setupNode, "npm job sets up Node");
   assert.equal(setupNode.with["registry-url"], "https://registry.npmjs.org");
-  const publishStep = release.steps.find((s) => s.run?.includes("npm publish"));
+  const publishStep = npm.steps.find((s) => s.run?.includes("npm publish"));
   assert.match(publishStep.run, /--check-npm-state/);
   const ghStep = release.steps.find((s) => s.run?.includes("gh release create"));
   assert.match(ghStep.run, /gh release view/);
