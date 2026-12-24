@@ -110,6 +110,7 @@
       ],
       "note": null
     },
+    "exampleTitle": "Usage (click folders to expand / collapse)",
     "examplesTitle": "File tree with badges and icons",
     "states": [
       "Selected row (file icon, bold text, #0d0707 lift, aria-selected)",

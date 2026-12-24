@@ -158,6 +158,7 @@
       ],
       "note": null
     },
+    "exampleTitle": "Find and replace",
     "examplesTitle": "Find & Replace expanded with match counter",
     "states": [
       "Matches found",

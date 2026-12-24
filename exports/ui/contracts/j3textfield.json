@@ -166,6 +166,7 @@
       ],
       "note": null
     },
+    "exampleTitle": "Editable repository name",
     "examplesTitle": "Prefix, suffix & busy validation",
     "states": [
       "Default",

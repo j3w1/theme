@@ -28,6 +28,7 @@ const liveProps = computed(() =>
   <div class="docs-component-body">
     <section id="example" class="docs-section" tabindex="-1">
       <h2>Example</h2>
+      <h3 v-if="model.exampleTitle">{{ model.exampleTitle }}</h3>
       <J3ExampleFrame
         class="docs-example"
         :playground="model.example.playgroundHref"
@@ -35,12 +36,13 @@ const liveProps = computed(() =>
         :tabs="model.example.tabs"
         :label="model.example.label"
       >
-        <component
-          :is="liveExample"
+        <!-- A box of its own: a sample whose root is a kit component, such as J3Fieldset, would keep that component's padding. -->
+        <div
           v-if="liveExample"
           :class="['docs-example-live', { 'docs-tip-room': model.name === 'J3Tooltip', 'docs-narrow-frame': model.name === 'J3StackBar' }]"
-          v-bind="liveProps"
-        />
+        >
+          <component :is="liveExample" v-bind="liveProps" />
+        </div>
         <p v-else>Import {{ model.name }} from {{ model.importPath }}.</p>
         <component :is="still" v-if="still" />
       </J3ExampleFrame>

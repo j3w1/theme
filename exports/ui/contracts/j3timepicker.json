@@ -183,6 +183,7 @@
       ],
       "note": null
     },
+    "exampleTitle": "Select a time",
     "examplesTitle": "Quiet hours and durations",
     "states": [
       "Default (~128 px)",
