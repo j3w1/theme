@@ -87,7 +87,7 @@ ordered by topic.
 | D-082 | parity tolerance: bounded SVG anti-aliasing (named captures) | accepted | 2026-12-21 | owner (j3w1, words "Allow with hard limits") |
 | D-083 | color.v5.danger-fill, danger-fill-border, danger-fill-hover | accepted | 2026-12-21 | owner (j3w1, decision 236 v1.38 final look, Analyst A183) |
 | D-085 | color.v5.busy-ring | accepted | 2026-12-22 | owner (j3w1, decision 236 v1.38 final look; Analyst A205) |
-| D-089 | The 5.0 terminal palette | accepted | 2026-12-24 | — |
+| D-089 | The 5.0 terminal palette | accepted | 2026-12-24 | owner (j3w1, Telegram card oq-3d242b7dfedff5e94e8fa7aa) |
 
 ### Typography and density
 
