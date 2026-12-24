@@ -976,6 +976,22 @@ test(
 );
 
 test(
+  "a table of short values fits a phone without a scrollbar",
+  scope(["default"], "The scrollbar contrast table of the Contrast page at 412 px."),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 412, height: 900 });
+    await page.goto(`${origin}contrast/`, { waitUntil: "networkidle" });
+    const table = page.getByRole("table", { name: "Scrollbar contrast" });
+    await expect(table).toBeVisible();
+    const { inner, outer } = await table.evaluate((node) => {
+      const view = node.closest(".j3-scroll-area-viewport");
+      return { inner: view.scrollWidth, outer: view.clientWidth };
+    });
+    expect(inner).toBeLessThanOrEqual(outer);
+  },
+);
+
+test(
   "Token reference holds every token in the page, and each row works once it is reached",
   scope(["default", "filtered"], "Every row is in the served HTML. The last row opens its card on keyboard focus, before anything scrolled to it, and the filter works on rows that were never seen."),
   async ({ page }) => {
