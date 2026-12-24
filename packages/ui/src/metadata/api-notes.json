@@ -775,7 +775,7 @@
     "J3Provider": {
       "dev": "Development messages in the console, off by default: J3Graph logs each region colour it lightens (once per colour per mount). See Getting started › Installation › Configuration.",
       "icons": "Icons available in this scope.",
-      "locale": "Locale for language-sensitive labels.",
+      "locale": "Language of dates, times and sorting. Numbers read 1,234,567.89 in every locale.",
       "motion": "Animation preference for this scope.",
       "timeZone": "Time zone for the times in this scope, such as Asia/Shanghai. Left unset, the reader's own zone is used."
     },

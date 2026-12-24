@@ -1,18 +1,18 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { useJ3Config, useSelectable } from "../config";
+import { useSelectable } from "../config";
 import { resolveStatus, STATUS_GLYPHS, statusDefaults, type J3StatusProps } from "../metadata/display";
+import { numberText } from "../primitives/number";
 
 export type { J3StatusGlyph, J3StatusProps, J3StatusState, J3StatusTone, J3StatusVariant } from "../metadata/display";
 
 const props = withDefaults(defineProps<J3StatusProps>(), statusDefaults);
 defineSlots<{ default?(): unknown; glyph?(): unknown }>();
-const config = useJ3Config();
 const selectable = useSelectable("content", () => props.selectable);
 const status = computed(() => resolveStatus(props));
 const glyph = computed(() => STATUS_GLYPHS[status.value.glyph]);
 const counted = computed(() => props.count != null && Number.isFinite(props.count));
-const number = computed(() => counted.value ? new Intl.NumberFormat(config.value.locale).format(props.count!) : "");
+const number = computed(() => counted.value ? numberText(props.count) : "");
 </script>
 
 <template>

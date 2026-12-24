@@ -12,7 +12,7 @@ import {
   type PropType,
   type VNode,
 } from "vue";
-import { useJ3Config, useSelectable, type J3Selectable } from "../config";
+import { useSelectable, type J3Selectable } from "../config";
 import type { J3StatusState } from "../metadata/display";
 import { textOf } from "../metadata/text";
 import { EXTERNAL_LINK_SUFFIX } from "../primitives/external-link";
@@ -89,7 +89,6 @@ export default /* @__PURE__ */ defineComponent({
     activate: (_event: MouseEvent) => true,
   },
   setup(props, { attrs, emit, slots }) {
-    const config = useJ3Config();
     const selectable = useSelectable("content", () => props.selectable);
     const rowActions = useRowActions();
     const rootRef = ref<HTMLElement | null>(null);
@@ -1231,7 +1230,7 @@ export default /* @__PURE__ */ defineComponent({
         props.value === undefined || props.value === ""
           ? undefined
           : typeof props.value === "number"
-            ? textOf(props.value, config.value.locale)
+            ? textOf(props.value)
             : props.value;
       const hasCount = props.count != null && Number.isFinite(props.count) && props.count !== 0;
 

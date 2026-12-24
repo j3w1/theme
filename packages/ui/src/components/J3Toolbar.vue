@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, getCurrentInstance, ref, useAttrs, type Component } from "vue";
-import { useJ3Config, useSelectable } from "../config";
+import { useSelectable } from "../config";
 import {
   toolbarDefaults,
   type J3ToolbarEvents,
@@ -9,6 +9,7 @@ import {
   type J3ToolbarProps,
   type J3ToolbarSlots,
 } from "../metadata/toolbar";
+import { numberText } from "../primitives/number";
 import { optionDisabled, optionText, optionValue, useChoiceFocus } from "../primitives/options";
 import J3Button from "./J3Button.vue";
 import J3Icon from "./J3Icon.vue";
@@ -27,7 +28,6 @@ const emit = defineEmits<J3ToolbarEvents>();
 defineSlots<J3ToolbarSlots>();
 
 const selectable = useSelectable("chrome", () => props.selectable);
-const config = useJ3Config();
 const attrs = useAttrs();
 const appContext = getCurrentInstance()?.appContext;
 
@@ -52,14 +52,6 @@ const platformMarkComponent = computed<Component | null>(() => {
   const registered = appContext?.components?.J3PlatformMark;
   return (registered as Component | undefined) ?? null;
 });
-
-function formatCount(value: number): string {
-  if (!Number.isFinite(value)) return String(value);
-  return new Intl.NumberFormat(config.value.locale, { maximumFractionDigits: 15 })
-    .format(value || 0)
-    .replace(/^-(?=0(?:\.0+)?$)/, "")
-    .replace(/^-/, "\u2212");
-}
 
 const rootAttrs = computed(() => {
   const { "aria-label": _ariaLabel, "aria-labelledby": _ariaLabelledby, ...rest } = attrs;
@@ -126,6 +118,6 @@ function itemAttrs(item: J3ToolbarItem): Record<string, unknown> {
       :disabled="isOff(item)"
       :loading="isBusy(item)"
       @click="choose(item)"
-    ><slot name="item" :item="item" :active="isActive(item)"><component :is="platformMarkComponent" v-if="platformOf(item) && platformMarkComponent" :platform="platformOf(item)" /><J3Icon v-else-if="platformOf(item)" :name="platformOf(item)!" :size="16" brand /><J3Icon v-if="iconOf(item)" :name="iconOf(item)!" :size="14" />{{ optionText(item) }}</slot><small v-if="countOf(item) !== undefined" class="j3-toolbar-count">{{ formatCount(countOf(item)!) }}</small></J3Button>
+    ><slot name="item" :item="item" :active="isActive(item)"><component :is="platformMarkComponent" v-if="platformOf(item) && platformMarkComponent" :platform="platformOf(item)" /><J3Icon v-else-if="platformOf(item)" :name="platformOf(item)!" :size="16" brand /><J3Icon v-if="iconOf(item)" :name="iconOf(item)!" :size="14" />{{ optionText(item) }}</slot><small v-if="countOf(item) !== undefined" class="j3-toolbar-count">{{ numberText(countOf(item)) }}</small></J3Button>
   </div>
 </template>

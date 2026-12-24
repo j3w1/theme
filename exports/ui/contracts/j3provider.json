@@ -28,7 +28,7 @@
       "locale": {
         "type": "string",
         "required": false,
-        "description": "Locale for language-sensitive labels.",
+        "description": "Language of dates, times and sorting. Numbers read 1,234,567.89 in every locale.",
         "inherits": true,
         "fallback": "en"
       },
