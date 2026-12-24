@@ -27,7 +27,6 @@ Three components are not on v5 yet: J3DocumentViewer, J3SheetViewer and J3PriceC
 | docskit.layout, pkg.shape | the VitePress theme and its optional peer, with the 240/760/200 px layout, the Contents menu below 1200 px and the drawer inside the subpath | #703 |
 | chart.style | the treemap without a frame, and series without hatches or dashes outside forced colours | #755 (PR #758) |
 | focus.ring, app themes | the solid ring in the Obsidian and Windows app themes; they still draw the dashed one | #746 |
-| focus.ring | the light ring wherever a ring is drawn inside a primary or danger fill. It is still red and hard to see (2.52 or less): filled halves of J3SplitButton, and a primary button or a pressed danger J3ToggleButton inside J3ButtonGroup, J3Table or J3DataTable | #766 |
 | colour.contrast, app themes | the disabled look with `color.v5.hint` and `color.v5.disabled-border` (`spec/foundations.md`, Interaction states, rule 5) | #746 |
 | pattern.page-integrity, colour.white-mass, mobile.layout, pattern.phone | the site quality run, with its row and window measurement | #368 |
 | readme.style | screenshots of the real pages, the pinned install line | #566 |

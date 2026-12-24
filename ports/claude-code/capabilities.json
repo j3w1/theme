@@ -2515,6 +2515,16 @@
       "surface": "outside-claude",
       "reason": "color.v5.busy-ring: accepted 5.0 colour role not mapped to a Claude Code theme key."
     },
+    "color.v5.quote-bar-app": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Telegram-only decorative quote-bar role (D-094); no Claude Code theme key takes it."
+    },
+    "color.v5.peer-name-app": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Telegram-only Desktop sender-name role (D-094); no Claude Code theme key takes it."
+    },
     "color.v5.sky": {
       "state": "out-of-scope",
       "surface": "outside-claude",

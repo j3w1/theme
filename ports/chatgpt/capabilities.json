@@ -2529,6 +2529,16 @@
       "surface": "interface-colours",
       "reason": "color.v5.message-own-app: ChatGPT has no setting for this accepted 5.0 colour role."
     },
+    "color.v5.quote-bar-app": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "Telegram-only decorative quote-bar role (D-094); ChatGPT draws its own borders; there is no border colour setting."
+    },
+    "color.v5.peer-name-app": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "Telegram-only Desktop sender-name role (D-094); ChatGPT has no peer-name colour setting."
+    },
     "color.v5.document-page": {
       "state": "unsupported",
       "surface": "interface-colours",

@@ -2509,6 +2509,16 @@
       "surface": "outside-terminal",
       "reason": "color.v5.message-own-app: accepted 5.0 colour role; a Warp theme file carries terminal colours only."
     },
+    "color.v5.quote-bar-app": {
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "Telegram-only decorative quote-bar role (D-094); a Warp theme file carries terminal colours only."
+    },
+    "color.v5.peer-name-app": {
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "Telegram-only Desktop sender-name role (D-094); a Warp theme file carries terminal colours only."
+    },
     "color.v5.document-page": {
       "state": "out-of-scope",
       "surface": "outside-terminal",

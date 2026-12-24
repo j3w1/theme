@@ -2517,6 +2517,16 @@
       "surface": "extended-content",
       "reason": "color.v5.message-own-app: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
     },
+    "color.v5.quote-bar-app": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "Telegram-only decorative quote-bar role (D-094); Obsidian blockquotes keep their existing border role."
+    },
+    "color.v5.peer-name-app": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "Telegram-only Desktop sender-name role (D-094); Obsidian has no peer-name colour role."
+    },
     "color.v5.document-page": {
       "state": "out-of-scope",
       "surface": "extended-content",

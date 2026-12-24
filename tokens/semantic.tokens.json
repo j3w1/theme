@@ -3082,6 +3082,48 @@
           }
         }
       },
+      "quote-bar-app": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.4314,
+            0.2667,
+            0.2824
+          ],
+          "alpha": 1,
+          "hex": "#6e4448"
+        },
+        "$description": "Theme 5.0 colour role quote-bar-app (#6e4448): the decorative quote and reply bar of the Telegram port, nothing else. Below 3:1 on both message bubbles (2.52:1 on color.v5.raised, 2.06:1 on color.v5.message-own-app) so Telegram's 12% derived quote fill stays dark; the quote text carries the meaning (D-094, value of D-043).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-094"
+            }
+          }
+        }
+      },
+      "peer-name-app": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.6392,
+            0.4039,
+            0.4196
+          ],
+          "alpha": 1,
+          "hex": "#a3676b"
+        },
+        "$description": "Theme 5.0 colour role peer-name-app (#a3676b): Telegram Desktop sender names (historyPeer1NameFg..historyPeer8NameFg) and the received-message quote bar and 12% derived quote fill they drive, nothing else. 4.60:1 on color.v5.raised; 3.75:1 on color.v5.message-own-app is the accepted limit of D-044 (D-094).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-094"
+            }
+          }
+        }
+      },
       "document-page": {
         "$value": "{color.primitive.ramp.wine-100}",
         "$description": "Theme 5.0 colour role document-page aliasing ramp step wine-100: the page sheet in J3DocumentViewer and nothing else, inside a color.v5.line frame; its own role, separate from color.v5.strip (header strips) and color.v5.hover at the same hex, so each can change separately (D-084).",

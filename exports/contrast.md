@@ -82,6 +82,7 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 | muted text on the own-message fill of app ports (D-093) | — | text | `color.v5.muted` #d4868b | `color.v5.message-own-app` #3d0c0a | 6.04 | 4.5 | pass |
 | bright text on the own-message fill of app ports (D-093) | — | text | `color.v5.bright` #ffa2a7 | `color.v5.message-own-app` #3d0c0a | 8.74 | 4.5 | pass |
 | link on the own-message fill of app ports (D-093) | — | text | `color.v5.link` #f73f35 | `color.v5.message-own-app` #3d0c0a | 4.55 | 4.5 | pass |
+| Telegram Desktop sender name on the incoming bubble (D-094) | — | text | `color.v5.peer-name-app` #a3676b | `color.v5.raised` #070303 | 4.60 | 4.5 | pass |
 | default text on text-selection tint | — | text | `color.text.default` #e99499 | `color.interaction.text-selection.tint` #480a08 | 6.91 | 4.5 | pass |
 | bright text on text-selection tint | — | text | `color.text.bright` #ffa2a7 | `color.interaction.text-selection.tint` #480a08 | 8.28 | 4.5 | pass |
 | quote bar on raised surface (decorative; D-043) | — | ui | `color.border.quote-bar` #6e4448 | `color.surface.raised` #140b0b | 2.39 | 3 | waived: decorative Telegram quote/reply bar only; quote text carries the meaning and Telegram derives the 12% quote fill from the bar (D-043) |

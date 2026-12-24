@@ -8,7 +8,7 @@ import { crc32, inflateSync } from "node:zlib";
 import { unzipSync, strFromU8 } from "fflate";
 import { readJson, readText, sha256 } from "../scripts/lib/fs.mjs";
 import { loadResolvedProfile, toResolvedExport, hexToColor } from "../scripts/lib/tokens.mjs";
-import { telegramArtifacts, telegramColor, telegramReadmeBlock, telegramPublishingBlock } from "../scripts/lib/telegram-port.mjs";
+import { telegramAlpha, telegramArtifacts, telegramColor, telegramReadmeBlock, telegramPublishingBlock } from "../scripts/lib/telegram-port.mjs";
 import { PORT_EMITTERS, assertPortArtifacts } from "../scripts/lib/port-artifacts.mjs";
 import { assertPortMapping } from "../schemas/usage.mjs";
 import { assertCapabilities } from "../schemas/port-capabilities.mjs";
@@ -118,7 +118,7 @@ test("emission is byte-identical across repeats and time zones", () => {
 });
 
 test("every token and upstream key has one classification with direct, non-redundant inheritance", () => {
-  assert.equal(resolved.size, 679); // 387 (D-041/D-043/D-044) + 262 approved Theme 5.0 tokens (D-048/D-049) + icon.stroke-action and color.v5.icon (D-051) + color.v5.key-legend-pressed (D-053; D-090 removed its second role) + color.v5.backdrop (D-055) + color.v5.skeleton (D-057) + color.v5.title-line (D-058) + color.v5.time-rule (D-059) + color.v5.strip (D-060) + color.v5.on-hover and color.v5.on-press (D-062) + color.v5.print-surface (D-064) + color.v5.aliwangwang (D-065) + color.v5.diff-remove-text (D-066) + color.v5.diff-word-add (D-067) + color.v5.diff-word-remove (D-068) + color.v5.terminal-text (D-069) + color.v5.typing-pill (D-070) + color.v5.latest-count (D-071) + color.v5.media-scrim (D-072) + color.v5.data-rule (D-073) + color.v5.toggle-rest (D-074) + color.v5.tool-frame (D-075) + color.v5.device-bezel (D-077) + color.v5.remote-scrim (D-078) + color.v5.explorer-selected (D-079) + color.v5.explorer-selected-border (D-080) + color.v5.optical-white (D-081) + color.v5.danger-fill, danger-fill-border and danger-fill-hover (D-083) + color.v5.document-page (D-084) + color.v5.busy-ring (D-085) + color.v5.diff-word-add-shared and color.v5.diff-word-remove-shared (D-091) + color.v5.message-own-app (D-093) - 5 density.comfortable tokens removed (D-087, #654).
+  assert.equal(resolved.size, 681); // 387 (D-041/D-043/D-044) + 262 approved Theme 5.0 tokens (D-048/D-049) + icon.stroke-action and color.v5.icon (D-051) + color.v5.key-legend-pressed (D-053; D-090 removed its second role) + color.v5.backdrop (D-055) + color.v5.skeleton (D-057) + color.v5.title-line (D-058) + color.v5.time-rule (D-059) + color.v5.strip (D-060) + color.v5.on-hover and color.v5.on-press (D-062) + color.v5.print-surface (D-064) + color.v5.aliwangwang (D-065) + color.v5.diff-remove-text (D-066) + color.v5.diff-word-add (D-067) + color.v5.diff-word-remove (D-068) + color.v5.terminal-text (D-069) + color.v5.typing-pill (D-070) + color.v5.latest-count (D-071) + color.v5.media-scrim (D-072) + color.v5.data-rule (D-073) + color.v5.toggle-rest (D-074) + color.v5.tool-frame (D-075) + color.v5.device-bezel (D-077) + color.v5.remote-scrim (D-078) + color.v5.explorer-selected (D-079) + color.v5.explorer-selected-border (D-080) + color.v5.optical-white (D-081) + color.v5.danger-fill, danger-fill-border and danger-fill-hover (D-083) + color.v5.document-page (D-084) + color.v5.busy-ring (D-085) + color.v5.diff-word-add-shared and color.v5.diff-word-remove-shared (D-091) + color.v5.message-own-app (D-093) + color.v5.quote-bar-app and color.v5.peer-name-app (D-094) - 5 density.comfortable tokens removed (D-087, #654).
   assertPortMapping({ ...port, mapping }, resolved.keys());
   assertCapabilities({ ...port, mapping }, capabilities);
   const keys = Object.values(mapping.mappings).flat(); assert.equal(new Set(keys).size, keys.length);
@@ -169,7 +169,9 @@ test("inherited keys carry the value they inherit, so Telegram's Theme Editor ca
   assert.equal(editorKeys.android.length, 77);
   for (const key of editorKeys.android) { assert.ok(!registry.android.keys.includes(key), key); assert.ok(mappedKey("android", key), key); }
   assert.deepEqual(editorKeys.desktop, []);
-  for (const [key, inherits] of [["windowBackgroundWhiteBlueIcon", "windowBackgroundWhiteValueText"], ["dialogSearchText", "windowBackgroundWhiteBlackText"], ["chat_outSentCheckRead", "chat_outSentCheck"], ["chats_sentReadCheck", "chats_sentCheck"], ["switchTrackBlueChecked", "switchTrackChecked"], ["chat_attachPollBackground", "chat_attachAudioBackground"]]) assert.deepEqual(android.get(key), android.get(inherits), key);
+  for (const [key, inherits] of [["windowBackgroundWhiteBlueIcon", "windowBackgroundWhiteValueText"], ["dialogSearchText", "windowBackgroundWhiteBlackText"], ["switchTrackBlueChecked", "switchTrackChecked"], ["chat_attachPollBackground", "chat_attachAudioBackground"]]) assert.deepEqual(android.get(key), android.get(inherits), key);
+  // A read tick is green and a sent tick rose (A327), so these keys no longer share a value.
+  for (const [read, sent] of [["chat_outSentCheckRead", "chat_outSentCheck"], ["chats_sentReadCheck", "chats_sentCheck"]]) assert.notDeepEqual(android.get(read), android.get(sent), read);
 });
 
 test("file and voice buttons draw their icon on a dark-red circle on both clients", () => {
@@ -178,7 +180,7 @@ test("file and voice buttons draw their icon on a dark-red circle on both client
   const pairs = [["android", "chat_inMediaIcon", "chat_inLoader"], ["android", "chat_outMediaIcon", "chat_outLoader"], ["android", "chat_inMediaIconSelected", "chat_inLoaderSelected"], ["android", "chat_outMediaIconSelected", "chat_outLoaderSelected"], ["desktop", "historyFileInIconFg", "msgFileInBg"], ["desktop", "historyFileOutIconFg", "msgFileOutBg"], ["desktop", "historyFileInIconFgSelected", "msgFileInBgSelected"], ["desktop", "historyFileOutIconFgSelected", "msgFileOutBgSelected"]];
   for (const [target, icon, circle] of pairs) {
     assert.ok(pairRatio(icon, circle, target).ratio >= 4.5, `${target}:${icon} on ${circle}`);
-    assert.match(effective(target, circle).role, /^color\.(action\.primary\.bg|interaction\.selection\.bg)$/, `${target}:${circle}`);
+    assert.match(effective(target, circle).role, /^color\.v5\.(primary|select)$/, `${target}:${circle}`);
   }
   for (const side of ["in", "out"]) assert.deepEqual(android.get(`chat_${side}Loader`), desktop.get("msgFileOutBg"), `${side} circles match Desktop's file circles`);
 });
@@ -188,8 +190,8 @@ test("Android list section headers are readable accent text, not a background co
   // windowBackgroundWhiteBlueHeader (pinned Cells/HeaderCell.java); despite its
   // name it is a text colour. The owner saw "Help" vanish when it held a surface.
   // Desktop's settings section titles use windowActiveTextFg; both match.
-  assert.equal(roleOf("android", "windowBackgroundWhiteBlueHeader"), "color.text.accent-strong");
-  assert.equal(roleOf("desktop", "windowActiveTextFg"), "color.text.accent-strong");
+  assert.equal(roleOf("android", "windowBackgroundWhiteBlueHeader"), "color.v5.accent");
+  assert.equal(roleOf("desktop", "windowActiveTextFg"), "color.v5.accent");
   for (const bg of ["windowBackgroundWhite", "windowBackgroundGray"]) assert.ok(pairRatio("windowBackgroundWhiteBlueHeader", bg, "android").ratio >= 4.5, bg);
 });
 
@@ -208,7 +210,7 @@ test("Desktop text buttons stay readable on the backgrounds their pinned styles 
   assert.deepEqual(desktop.get("historyComposeButtonBgOver"), desktop.get("windowBgOver"));
   // lib_ui backgrounds keep surface roles: the emoji category strip and the
   // media viewer's transparency checkerboard showed rose to the owner.
-  for (const key of ["emojiPanCategories", "mediaviewTransparentBg", "mediaviewTransparentFg"]) assert.match(roleOf("desktop", key), /^color\.surface\./, key);
+  for (const key of ["emojiPanCategories", "mediaviewTransparentBg", "mediaviewTransparentFg"]) assert.match(roleOf("desktop", key), /^color\.v5\.(canvas|raised|strip)$/, key);
   // The main menu's rows draw on windowBg; lib_ui aliases mainMenuBg to it. A
   // separate panel colour left the owner a black row band on a red-brown menu.
   assert.deepEqual(desktop.get("mainMenuBg"), desktop.get("windowBg"));
@@ -216,23 +218,23 @@ test("Desktop text buttons stay readable on the backgrounds their pinned styles 
 
 test("unknown, duplicate, nonColor, animated and ineligible keys fail before emission", () => {
   const add = (role, key) => { const clone = structuredClone(mapping); (clone.mappings[role] ??= []).push(key); return clone; };
-  for (const key of ["android:not_a_key", "desktop:notAKey", "ios:windowBg", "android:chat_wallpaper:extra"]) assert.throws(() => telegramArtifacts({ ...args, mapping: add("color.text.default", key) }), /Unknown Telegram/);
-  assert.throws(() => telegramArtifacts({ ...args, mapping: add("color.text.default", "android:chat_wallpaper") }), /Duplicate Telegram/);
-  for (const key of [...registry.android.nonColor, ...registry.android.animated]) assert.throws(() => telegramArtifacts({ ...args, mapping: add("color.text.default", `android:${key}`) }), /nonColor\/animated/);
+  for (const key of ["android:not_a_key", "desktop:notAKey", "ios:windowBg", "android:chat_wallpaper:extra"]) assert.throws(() => telegramArtifacts({ ...args, mapping: add("color.v5.text", key) }), /Unknown Telegram/);
+  assert.throws(() => telegramArtifacts({ ...args, mapping: add("color.v5.text", "android:chat_wallpaper") }), /Duplicate Telegram/);
+  for (const key of [...registry.android.nonColor, ...registry.android.animated]) assert.throws(() => telegramArtifacts({ ...args, mapping: add("color.v5.text", `android:${key}`) }), /nonColor\/animated/);
   const blocked = add("color.primitive.ink.0", "desktop:windowBg");
   assert.throws(() => telegramArtifacts({ ...args, mapping: blocked }), /eligible semantic role/);
-  const noRole = structuredClone(mapping); delete noRole.mappings["color.text.default"];
+  const noRole = structuredClone(mapping); delete noRole.mappings["color.v5.text"];
   assert.throws(() => telegramArtifacts({ ...args, mapping: noRole }), /each role exactly once/);
-  const badExport = structuredClone(exported); badExport["color.text.default"].eligibility.action = "blocked";
+  const badExport = structuredClone(exported); badExport["color.v5.text"].eligibility.action = "blocked";
   assert.throws(() => telegramArtifacts({ ...args, exported: badExport }), /eligible semantic role/);
-  const wrongType = new Map(resolved); wrongType.set("color.text.default", resolved.get("space.4"));
+  const wrongType = new Map(resolved); wrongType.set("color.v5.text", resolved.get("space.4"));
   assert.throws(() => telegramArtifacts({ ...args, resolved: wrongType }), /requires color/);
 });
 
 test("unsupported colour syntax, spaces, components and alpha values are rejected", () => {
   for (const bad of ["#fff", "#123456ff", "red", "rgba(1, 2, 3, .5)", "rgb(256 0 0 / 12%)", "rgb(0 0 0 / 101%)", "rgb(0 0 0 / -1%)", "hsl(0 0% 0%)", null]) assert.throws(() => telegramColor(bad), /malformed or unsupported colour/);
-  for (const bad of [{ ...resolved.get("color.text.default").resolved, hex: "invalid" }, { ...resolved.get("color.text.default").resolved, alpha: -1 }, { ...resolved.get("color.text.default").resolved, alpha: 2 }, { ...resolved.get("color.text.default").resolved, components: [1, 0, 2] }, { ...resolved.get("color.text.default").resolved, colorSpace: "display-p3" }]) {
-    const changed = new Map(resolved); changed.set("color.text.default", { ...resolved.get("color.text.default"), resolved: bad });
+  for (const bad of [{ ...resolved.get("color.v5.text").resolved, hex: "invalid" }, { ...resolved.get("color.v5.text").resolved, alpha: -1 }, { ...resolved.get("color.v5.text").resolved, alpha: 2 }, { ...resolved.get("color.v5.text").resolved, components: [1, 0, 2] }, { ...resolved.get("color.v5.text").resolved, colorSpace: "display-p3" }]) {
+    const changed = new Map(resolved); changed.set("color.v5.text", { ...resolved.get("color.v5.text"), resolved: bad });
     assert.throws(() => telegramArtifacts({ ...args, resolved: changed }), /malformed or unsupported colour/);
   }
 });
@@ -240,12 +242,18 @@ test("unsupported colour syntax, spaces, components and alpha values are rejecte
 test("ARGB and Desktop RGBA preserve canonical values and alpha without derivation", () => {
   for (const [role, names] of Object.entries(mapping.mappings)) for (const native of names) {
     const [target, key] = native.split(":"), token = resolved.get(role).resolved;
-    const expected = [...token.components.map(c => Math.round(c * 255)), Math.round((token.alpha ?? 1) * 255)];
+    const expected = [...token.components.map(c => Math.round(c * 255)), Math.round((token.alpha ?? 1) * (telegramAlpha(target, role, key) ?? 100) / 100 * 255)];
     assert.deepEqual(values[target].get(key), expected, native);
   }
   assert.equal(android.get("chat_wallpaper")[3], 255);
   assert.match(artifacts[0].text, /chat_wallpaper=-16777216\n/);
   assert.deepEqual(desktop.get("msgSelectOverlay"), [145, 20, 16, 31]);
+  // A310: overlays keep 12% and the Android text-selection tint 50% of primary-hover.
+  assert.deepEqual(android.get("chat_textSelectBackground"), [145, 20, 16, 128]);
+  for (const target of ["android", "desktop"]) {
+    assert.deepEqual(Object.keys(coverage[target].alpha), ["color.v5.primary-hover"]);
+    assert.deepEqual(Object.entries(coverage[target].alpha["color.v5.primary-hover"]).filter(([percent]) => percent !== "12"), target === "android" ? [["50", ["chat_textSelectBackground"]]] : []);
+  }
   assert.ok(palette.includes("msgSelectOverlay: #9114101f;"));
   assert.ok(palette.includes("layerBg: #000000a6;"));
   for (const target of ["android", "desktop"]) {
@@ -256,22 +264,28 @@ test("ARGB and Desktop RGBA preserve canonical values and alpha without derivati
       // acceptable for text and icon glyphs (upstream's own fallback design).
       if (mappedKey(target, key) || !/Text|Icon/.test(key)) assert.ok(rgba(target, key)[3] < 255, `${target}:${key}`);
     }
-    // The only opaque exceptions are reviewed text keys, set from text roles.
+    // The only opaque exceptions are reviewed text keys, set from text roles,
+    // Desktop's four scrollbar thumbs, set from the 5.0 thumb roles (A310), and
+    // its spelling underline, danger at full strength (A327).
+    const marks = { spellUnderline: "color.v5.danger", scrollBarBg: "color.v5.thumb-indicator", historyScrollBarBg: "color.v5.thumb-indicator", scrollBarBgOver: "color.v5.thumb-expanded", historyScrollBarBgOver: "color.v5.thumb-expanded" };
     for (const [key, reason] of Object.entries(coverage[target].opaqueAllowed ?? {})) {
-      assert.match(key, /Text|comment/, `${target}:${key} is a text key`);
-      assert.match(roleOf(target, key), /^color\.(text|code\.syntax)\./, `${target}:${key}`);
+      if (target === "desktop" && Object.hasOwn(marks, key)) assert.equal(roleOf(target, key), marks[key], `${target}:${key}`);
+      else {
+        assert.match(key, /Text|comment/, `${target}:${key} is a text key`);
+        assert.match(roleOf(target, key), /^color\.v5\.(text|muted)$/, `${target}:${key}`);
+      }
       assert.ok(reason.length > 20);
     }
   }
   const opaque = structuredClone(mapping), key = "desktop:msgSelectOverlay";
-  opaque.mappings["color.interaction.marquee"] = opaque.mappings["color.interaction.marquee"].filter(native => native !== key);
-  opaque.mappings["color.text.default"].push(key);
+  opaque.mappings["color.v5.primary-hover"] = opaque.mappings["color.v5.primary-hover"].filter(native => native !== key);
+  opaque.mappings["color.v5.text"].push(key);
   assert.throws(() => telegramArtifacts({ ...args, mapping: opaque }), /translucent overlay cannot be opaque/);
   // Some pinned paths paint the text-selection fill over their content
   // (rich editor, rich translation preview), so it may never be opaque (r10-1).
   const wrongFill = structuredClone(mapping), selectKey = "android:chat_textSelectBackground";
-  wrongFill.mappings["color.interaction.text-selection.tint"] = wrongFill.mappings["color.interaction.text-selection.tint"].filter(native => native !== selectKey);
-  wrongFill.mappings["color.interaction.selection.bg"].push(selectKey);
+  wrongFill.mappings["color.v5.primary-hover"] = wrongFill.mappings["color.v5.primary-hover"].filter(native => native !== selectKey);
+  wrongFill.mappings["color.v5.select"].push(selectKey);
   assert.throws(() => telegramArtifacts({ ...args, mapping: wrongFill }), /translucent overlay cannot be opaque: android:chat_textSelectBackground/);
   assert.ok(artifacts[0].text.endsWith("\n") && palette.endsWith("\n"));
   assert.doesNotMatch(artifacts[0].text + palette, /\r|\b[0-9a-f]{40}\b|\d{4}-\d{2}-\d{2}/);
@@ -312,13 +326,13 @@ test("Desktop zip has ordered STORED entries, fixed metadata and a minimal valid
 });
 
 test("wallpaper, solid bubbles, rose messages, chrome emphasis and avatars keep the requested hierarchy", async () => {
-  assert.equal(roleOf("android", "chat_wallpaper"), "color.surface.canvas");
-  assert.equal(roleOf("android", "chat_wallpaper_gradient_to"), "color.surface.chrome");
+  assert.equal(roleOf("android", "chat_wallpaper"), "color.v5.canvas");
+  assert.equal(roleOf("android", "chat_wallpaper_gradient_to"), "color.v5.canvas");
   const wallpaper = [android.get("chat_wallpaper"), android.get("chat_wallpaper_gradient_to")];
   for (const [target, incoming, outgoing, inSelected, outSelected] of [["android", "chat_inBubble", "chat_outBubble", "chat_inBubbleSelected", "chat_outBubbleSelected"], ["desktop", "msgInBg", "msgOutBg", "msgInBgSelected", "msgOutBgSelected"]]) {
-    assert.equal(roleOf(target, incoming), "color.surface.raised"); assert.equal(roleOf(target, outgoing), "color.surface.accent");
+    assert.equal(roleOf(target, incoming), "color.v5.raised"); assert.equal(roleOf(target, outgoing), "color.v5.message-own-app");
     // D-035: the owner found own and other people's messages too alike at
-    // ΔE 7.4, and still too alike at 12.6; the accent surface keeps them ΔE ≥ 20 apart (CIE76).
+    // ΔE 7.4, and still too alike at 12.6; own bubbles stay ΔE ≥ 20 apart (CIE76).
     assert.ok(deltaE(values[target].get(incoming), values[target].get(outgoing)) >= 20, `${target} bubbles are visibly apart`);
     // Bubbles must stand out from each other, from their selected state and
     // from both wallpaper colours, or they vanish into the chat background.
@@ -331,76 +345,80 @@ test("wallpaper, solid bubbles, rose messages, chrome emphasis and avatars keep 
     assert.ok(Math.max(...wallpaper.map(luminance)) < luminance(rgba(target, incoming)), `${target}: incoming is lighter than the wallpaper`);
     assert.ok(luminance(rgba(target, incoming)) < luminance(rgba(target, outgoing)), `${target}: outgoing is lighter than incoming`);
   }
-  for (const [target, keys] of [["android", ["chat_messageTextIn", "chat_messageTextOut", "chat_messagePanelText", "chat_inReplyMessageText", "chat_outReplyMessageText"]], ["desktop", ["historyTextInFg", "historyTextOutFg", "historyComposeAreaFg", "msgInMonoFg", "msgOutMonoFg"]]]) for (const key of keys) assert.equal(roleOf(target, key), "color.text.default", key);
+  for (const [target, keys] of [["android", ["chat_messageTextIn", "chat_messageTextOut", "chat_messagePanelText", "chat_inReplyMessageText", "chat_outReplyMessageText"]], ["desktop", ["historyTextInFg", "historyTextOutFg", "historyComposeAreaFg", "msgInMonoFg", "msgOutMonoFg"]]]) for (const key of keys) assert.equal(roleOf(target, key), "color.v5.text", key);
   for (const key of registry.android.keys.filter(key => key.startsWith("chat_outBubbleGradient"))) { assert.ok(coverage.android.unset[key]); assert.ok(!android.has(key)); }
   for (const key of [...registry.android.nonColor, ...registry.android.animated]) assert.ok(!android.has(key), key);
-  for (const key of registry.android.keys.filter(key => /^avatar_background/.test(key))) assert.match(roleOf("android", key), /^color\.action\.primary\.(bg|hover-bg|pressed-bg)$/);
-  for (const key of ["windowBoldFg", "windowBoldFgOver", "dialogsNameFg", "boxTitleFg"]) assert.equal(roleOf("desktop", key), "color.text.bright", key);
-  assert.equal(roleOf("android", "actionBarDefaultTitle"), "color.text.bright");
-  for (const key of registry.android.keys.filter(key => /^windowBackgroundWhiteGray(?:Text\d*|Icon)$/.test(key))) assert.equal(roleOf("android", key), "color.text.muted", key);
-  for (const key of registry.android.keys.filter(key => /^windowBackgroundWhiteBlue(?:Text\d*|Icon|Button)$/.test(key))) assert.equal(roleOf("android", key), "color.text.accent-strong", key);
-  assert.equal(roleOf("android", "voipgroup_lastSeenTextUnscrolled"), "color.text.subtle");
-  assert.equal(roleOf("android", "voipgroup_mutedIconUnscrolled"), "color.text.muted");
-  // D-043: incoming and outgoing quote/reply bars use dim rose border.quote-bar (#6e4448)
+  for (const key of registry.android.keys.filter(key => /^avatar_background/.test(key))) assert.match(roleOf("android", key), /^color\.v5\.primary(-hover)?$/);
+  for (const key of ["windowBoldFg", "windowBoldFgOver", "dialogsNameFg", "boxTitleFg"]) assert.equal(roleOf("desktop", key), "color.v5.bright", key);
+  assert.equal(roleOf("android", "actionBarDefaultTitle"), "color.v5.bright");
+  for (const key of registry.android.keys.filter(key => /^windowBackgroundWhiteGray(?:Text\d*|Icon)$/.test(key))) assert.equal(roleOf("android", key), "color.v5.muted", key);
+  for (const key of registry.android.keys.filter(key => /^windowBackgroundWhiteBlue(?:Text\d*|Icon|Button)$/.test(key))) assert.equal(roleOf("android", key), "color.v5.accent", key);
+  assert.equal(roleOf("android", "voipgroup_lastSeenTextUnscrolled"), "color.v5.subtle");
+  assert.equal(roleOf("android", "voipgroup_mutedIconUnscrolled"), "color.v5.muted");
+  // D-043: incoming and outgoing quote/reply bars use color.v5.quote-bar-app (#6e4448, D-094, A327),
   // so Telegram's 12% derived quote fill stays dark; sticker and media reply bars keep their roles.
   for (const [target, key] of [["android", "chat_inReplyLine"], ["android", "chat_outReplyLine"], ["desktop", "msgInReplyBarColor"], ["desktop", "msgOutReplyBarColor"]]) {
-    assert.equal(roleOf(target, key), "color.border.quote-bar", `${target}:${key}`);
+    assert.equal(roleOf(target, key), "color.v5.quote-bar-app", `${target}:${key}`);
     assert.equal(rgbHex(rgba(target, key)), "#6e4448", `${target}:${key}`);
   }
   assert.match(artifacts[0].text, /^chat_inReplyLine=-9550776$/m);
   assert.match(artifacts[0].text, /^chat_outReplyLine=-9550776$/m);
   assert.match(palette, /^msgInReplyBarColor: #6e4448;$/m);
   assert.match(palette, /^msgOutReplyBarColor: #6e4448;$/m);
-  assert.equal(roleOf("android", "chat_stickerReplyLine"), "color.border.active");
-  assert.equal(roleOf("desktop", "msgImgReplyBarColor"), "color.text.accent-strong");
+  // The recorded limit of the decorative bars (spec/accessibility.md), pinned so it cannot drift.
+  assert.equal(pairRatio("msgInReplyBarColor", "msgInBg").display, "2.52");
+  assert.equal(pairRatio("msgOutReplyBarColor", "msgOutBg").display, "2.06");
+  assert.equal(roleOf("android", "chat_stickerReplyLine"), "color.v5.active");
+  assert.equal(roleOf("desktop", "msgImgReplyBarColor"), "color.v5.accent");
   // D-044: Telegram Desktop sender names drive the received-message quote bar and 12% quote fill;
-  // map historyPeer1NameFg..historyPeer8NameFg to text.peer-name (#a3676b, aliasing rose.350)
+  // map historyPeer1NameFg..historyPeer8NameFg to color.v5.peer-name-app (#a3676b, D-094, A327)
   // while leaving Selected, UserpicBg and Android avatar_nameInMessage* unchanged.
   for (let n = 1; n <= 8; n++) {
     const nameKey = `historyPeer${n}NameFg`, selectedKey = `historyPeer${n}NameFgSelected`, userpicKey = `historyPeer${n}UserpicBg`;
-    assert.equal(roleOf("desktop", nameKey), "color.text.peer-name", nameKey);
+    assert.equal(roleOf("desktop", nameKey), "color.v5.peer-name-app", nameKey);
     assert.equal(rgbHex(rgba("desktop", nameKey)), "#a3676b", nameKey);
     assert.match(palette, new RegExp(`^${nameKey}: #a3676b;$`, "m"));
-    assert.equal(roleOf("desktop", selectedKey), "color.interaction.selection.text", selectedKey);
-    assert.notEqual(roleOf("desktop", userpicKey), "color.text.peer-name", userpicKey);
+    assert.equal(roleOf("desktop", selectedKey), "color.v5.heading", selectedKey);
+    assert.notEqual(roleOf("desktop", userpicKey), "color.v5.peer-name-app", userpicKey);
   }
   for (const key of registry.android.keys.filter(key => key.startsWith("avatar_nameInMessage"))) {
-    assert.equal(roleOf("android", key), "color.text.bright", `android:${key}`);
+    assert.equal(roleOf("android", key), "color.v5.bright", `android:${key}`);
   }
-  // D-044 honest contrast limit: #a3676b is below the 4.5:1 ordinary-text floor on message
-  // surfaces (4.35 on surface.raised #140b0b, 4.33 on ink.30 #160b0b, 3.75 on surface.accent #3d0c0a).
+  // Sender names pass the 4.5:1 ordinary-text floor on the incoming bubble. The limit j3w1
+  // accepted in D-044 stays for the own bubble (3.75) and for ink.30, the 4.x bubble (4.33).
   const peerOnIn = pairRatio("historyPeer1NameFg", "msgInBg");
   const peerOnOut = pairRatio("historyPeer1NameFg", "msgOutBg");
-  const peerOnInk30 = evaluatePair({ fg: hexToColor("#a3676b"), bg: hexToColor("#160b0b"), min: 4.5 });
-  assert.equal(peerOnIn.pass, false, "peer-name on msgInBg is below 4.5:1");
-  assert.equal(peerOnIn.display, "4.35");
-  assert.equal(peerOnInk30.pass, false, "peer-name on ink.30 is below 4.5:1");
-  assert.equal(peerOnInk30.display, "4.33");
-  assert.equal(peerOnOut.pass, false, "peer-name on msgOutBg is below 4.5:1");
+  assert.equal(peerOnIn.pass, true, "sender names on msgInBg reach 4.5:1");
+  assert.equal(peerOnIn.display, "4.60");
+  assert.equal(peerOnOut.pass, false, "sender names on msgOutBg stay below 4.5:1");
   assert.equal(peerOnOut.display, "3.75");
+  const peerOnInk30 = evaluatePair({ fg: hexToColor("#a3676b"), bg: hexToColor("#160b0b"), min: 4.5 });
+  assert.equal(peerOnInk30.pass, false, "sender names on ink.30 stay below 4.5:1");
+  assert.equal(peerOnInk30.display, "4.33");
   const contrastReport = await readJson("exports/contrast.json");
   assert.equal(contrastReport.pairs.filter(p => (p.fg === "color.text.peer-name" || p.bg === "color.text.peer-name") && p.pass).length, 0, "contrast report must never show text.peer-name as a pass");
 });
 
 test("on-fill foregrounds retain contrast, rose reading is explicit and semantic hues stay scoped", () => {
-  const whiteRoles = ["color.text.on-selection", "color.interaction.selection.text", "color.text.on-action", "color.text.on-danger", "color.status.danger.on-fill", "color.text.link-hover", "color.text.highlight"];
-  assert.deepEqual(mapping.mappings["color.text.highlight"], ["desktop:historyFileThumbIconFg"], "only the contrast-critical thumbnail control owns a deliberate highlight");
-  assert.equal(effective("desktop", "historyFileThumbRadialFg").role, "color.text.highlight", "the thumbnail radial control inherits the same contrast-critical highlight");
+  const whiteRoles = ["color.v5.heading", "color.v5.bright"];
+  // 5.0 has one near-white role, so its keys outside a selected or active state are listed exactly.
+  assert.deepEqual(mapping.mappings["color.v5.heading"].filter(native => !/Selected|Active/.test(native)).sort(), ["android:chat_inVoiceSeekbarFill", "android:chat_outVoiceSeekbarFill", "android:chat_sentErrorIcon", "android:chats_sentErrorIcon", "android:chats_unreadCounterText", "android:checkboxCheck", "android:featuredStickers_buttonText", "desktop:activeButtonFgOver", "desktop:activeButtonSecondaryFg", "desktop:attentionButtonFgOver", "desktop:callIconFg", "desktop:historyFileThumbIconFg", "desktop:searchedTextCurrentMatchFg", "desktop:searchedTextMatchFg"], "near-white outside selection is limited to reviewed controls");
+  assert.equal(effective("desktop", "historyFileThumbRadialFg").role, "color.v5.heading", "the thumbnail radial control inherits the same contrast-critical highlight");
   // D-041 keeps ordinary interface reading rose; near-white is reserved
-  // for headings and the reviewed on-fill ledger.
-  const readingRoles = ["color.text.default", "color.text.prose", "color.text.bright", "color.text.heading", "color.icon.default", "color.code.syntax.operator"];
+  // for the reviewed on-fill ledger.
+  // Two 5.0 code colours are lighter than the 0.6 near-white limit. Only these three code keys may use them.
+  const codeRoles = { "color.v5.syntax-string": ["android:code_string"], "color.v5.syntax-number": ["android:code_constant", "android:code_number"] };
+  for (const [role, keys] of Object.entries(codeRoles)) assert.deepEqual([...mapping.mappings[role]].sort(), keys, `${role} colours only code`);
+  const readingRoles = ["color.v5.text", "color.v5.bright", "color.v5.syntax-operator", ...Object.keys(codeRoles)];
   const neutralRoles = new Set([
-    "color.surface.chrome-alt", "color.surface.default", "color.surface.raised", "color.surface.overlay",
-    "color.border.divider", "color.border.default", "color.border.control", "color.border.overlay", "color.border.disabled",
-    "color.interaction.hover.bg", "color.interaction.hover.bg-strong", "color.interaction.disabled.bg",
-    "color.interaction.scrollbar.thumb", "color.interaction.scrollbar.thumb-hover",
-    "color.action.secondary.border",
+    "color.v5.raised", "color.v5.strip", "color.v5.line", "color.v5.control", "color.v5.hover",
+    "color.v5.thumb-indicator", "color.v5.thumb-expanded",
   ]);
-  const roseText = { "color.text.default": "#e99499", "color.text.prose": "#e99499", "color.text.bright": "#ffa2a7", "color.text.muted": "#d4868b", "color.text.subtle": "#bd787d", "color.text.placeholder": "#bd787d", "color.text.disabled": "#a3676b" };
+  const roseText = { "color.v5.text": "#e99499", "color.v5.bright": "#ffa2a7", "color.v5.muted": "#d4868b", "color.v5.subtle": "#bd787d", "color.v5.hint": "#b06f73" };
   for (const [role, expected] of Object.entries(roseText)) assert.equal(resolved.get(role).resolved.hex, expected, `${role} remains rose`);
   // Fills a near-white glyph may sit on, plus the dark media scrim behind
   // loader icons over photos.
-  const fills = new Set(["color.action.primary.bg", "color.action.primary.hover-bg", "color.action.primary.pressed-bg", "color.interaction.selection.bg", "color.interaction.selection.inactive-bg", "color.interaction.hover.bg-strong", "color.status.danger.fill", "color.interaction.text-selection.bg", "color.surface.backdrop"]);
+  const fills = new Set(["color.v5.primary", "color.v5.primary-hover", "color.v5.select", "color.v5.selection", "color.v5.selection-inactive", "color.v5.search-hit", "color.v5.hover", "color.v5.red-solid", "color.v5.control", "color.v5.backdrop"]);
   for (const target of ["android", "desktop"]) {
     // Every non-reading near-white key is in the reviewed on-fill table.
     // Reading colours cannot remove or skip any on-fill pair checks.
@@ -413,11 +431,14 @@ test("on-fill foregrounds retain contrast, rose reading is explicit and semantic
         assert.ok(registry[target].keys.includes(bg), `${target}:${bg} is a registry key`);
         const fill = effective(target, bg), fg = effective(target, key).color;
         assert.ok(fill && fills.has(fill.role), `${target}:${key} sits on ${bg} (${fill?.role ?? "host default"}), not a fill`);
-        if (effective(target, key).role === "color.text.highlight") assert.ok(target === "desktop" && ["historyFileThumbIconFg", "historyFileThumbRadialFg"].includes(key), `${target}:${key} is an admitted contrast-critical thumbnail control`);
+        if (fill.role === "color.v5.control") assert.ok([["android:chats_unreadCounterText", "chats_unreadCounter"], ["android:chats_unreadCounterText", "chats_unreadCounterMuted"], ["android:checkboxCheck", "radioBackground"]].some(([name, on]) => name === `${target}:${key}` && on === bg), `${target}:${key} on ${bg}: only the unread count and the radio check sit on control (A327, A332)`);
+        if (fill.role === "color.v5.backdrop") assert.ok((target === "desktop" && ["historyFileThumbIconFg", "historyFileThumbRadialFg", "historyFileThumbIconFgSelected", "historyFileThumbRadialFgSelected"].includes(key)) || (target === "android" && key === "chat_mediaLoaderPhotoIconSelected"), `${target}:${key} is an admitted contrast-critical control on a media scrim`);
         for (const result of contrastResults(fg, fill.color)) assert.ok(result.pass, `${target}:${key} on ${bg}${result.surface ? ` over ${result.surface}` : ""}: ${result.ratio}`);
       }
     }
   }
+  // A327: green means only "read" or "online", so exactly these keys take it.
+  assert.deepEqual([...mapping.mappings["color.v5.green"]].sort(), ["android:chat_outSentCheckRead", "android:chat_outSentCheckReadSelected", "android:chats_onlineCircle", "android:chats_sentReadCheck", "desktop:dialogsOnlineBadgeFg"], "color.v5.green marks only read ticks and online dots");
   for (const [native, role] of Object.entries(owner)) {
     const [target, key] = native.split(":"), color = rgba(target, key), hex = rgbHex(color);
     if (luminance(color) > 0.6) {
@@ -428,7 +449,7 @@ test("on-fill foregrounds retain contrast, rose reading is explicit and semantic
       assert.equal(hex, resolved.get(role).resolved.hex, `${native}: neutral value follows its canonical role`);
       continue;
     }
-    if (/^color\.(status|code|terminal|chart|diagnostic)\./.test(role)) continue;
+    if (/^color\.v5\.(status-ok|green|green-tint|syntax-[a-z]+|search-hit)$/.test(role)) continue;
     const [r, g, b] = color.slice(0, 3).map(n => n / 255), max = Math.max(r, g, b), min = Math.min(r, g, b), delta = max - min;
     if (delta === 0) continue;
     const hue = ((max === r ? (g - b) / delta : max === g ? (b - r) / delta + 2 : (r - g) / delta + 4) * 60 + 360) % 360;
@@ -496,7 +517,7 @@ test("Android text selection is visible and keeps the text readable", () => {
     ["chat_outTextSelectionHighlight", "chat_outBubble", "chat_messageTextOut"],
   ]) {
     const [f, b, t] = [fill, surface, text].map(key => rgba("android", key));
-    assert.equal(effective("android", fill).role, "color.interaction.text-selection.tint", fill);
+    assert.equal(effective("android", fill).role, "color.v5.primary-hover", fill);
     assert.ok(f[3] < 255, `${fill} stays translucent`);
     assert.equal(b[3], 255, `${surface} is opaque`);
     const shown = over(f, b);
@@ -511,9 +532,9 @@ test("main native text/background pairs pass 4.5:1 without rounding", () => {
     android: [["chat_messageTextIn", "chat_inBubble"], ["chat_messageTextOut", "chat_outBubble"], ["chat_inTimeText", "chat_inBubble"], ["chat_outTimeText", "chat_outBubble"], ["chat_inReplyMessageText", "chat_inBubble"], ["chat_outReplyMessageText", "chat_outBubble"], ["chat_messageLinkIn", "chat_inBubble"], ["chat_messageLinkOut", "chat_outBubble"], ["chats_name", "windowBackgroundWhite"], ["chats_message", "windowBackgroundWhite"], ["chat_messagePanelText", "chat_messagePanelBackground"], ["dialogTextBlack", "dialogBackground"], ["windowBackgroundWhiteBlackText", "windowBackgroundWhite"]],
     desktop: [["historyTextInFg", "msgInBg"], ["historyTextOutFg", "msgOutBg"], ["msgInDateFg", "msgInBg"], ["msgOutDateFg", "msgOutBg"], ["historyLinkInFg", "msgInBg"], ["historyLinkOutFg", "msgOutBg"], ["dialogsNameFg", "dialogsBg"], ["dialogsTextFg", "dialogsBg"], ["historyComposeAreaFg", "historyComposeAreaBg"], ["boxTextFg", "boxBg"], ["windowFg", "windowBg"], ["historyTextInFgSelected", "msgInBgSelected"], ["historyTextOutFgSelected", "msgOutBgSelected"]],
   };
-  // D-035 moved bubble durations to text.muted: audio time (ChatMessageCell
+  // D-035 moved bubble durations to the muted role: audio time (ChatMessageCell
   // chat_audioTimePaint) and link-preview video duration (chat_durationPaint)
-  // are drawn on both bubbles. text.subtle would be 4.30:1 on the accent (r7-1).
+  // are drawn on both bubbles. They keep color.v5.muted (r7-1).
   pairs.android.push(["chat_inAudioDurationText", "chat_inBubble"], ["chat_outAudioDurationText", "chat_outBubble"], ["chat_previewDurationText", "chat_inBubble"], ["chat_previewDurationText", "chat_outBubble"]);
   // Desktop document links beside the file thumbnail are drawn on the bubble
   // (history_view_document.cpp, the msgFileThumbLink*Fg style fields; r8-1).
@@ -523,14 +544,18 @@ test("main native text/background pairs pass 4.5:1 without rounding", () => {
     const result = evaluatePair({ fg: hexToColor(rgbHex(fg), fg[3] / 255), bg: hexToColor(rgbHex(bg), bg[3] / 255), min: 4.5 });
     assert.ok(result.pass, `${target}:${fgKey} on ${bgKey}: ${result.ratio}`);
   }
+  // A319: code comments on the outgoing code block, a translucent fill over the bubble.
+  const [comment, block, bubble] = ["code_comment", "chat_outCodeBackground", "chat_outBubble"].map(key => rgba("android", key));
+  const commentPair = evaluatePair({ fg: hexToColor(rgbHex(comment), comment[3] / 255), bg: hexToColor(rgbHex(block), block[3] / 255), surface: hexToColor(rgbHex(bubble)), min: 4.5 });
+  assert.ok(commentPair.pass, `android:code_comment on the outgoing code block: ${commentPair.ratio}`);
   // D-035's rule as a role check: no outgoing-bubble key, and none of the keys
-  // D-035 moved, may resolve to text.subtle. Outgoing keys are the chat_out*
+  // D-035 moved, may resolve to color.v5.subtle. Outgoing keys are the chat_out*
   // prefix or "Out" as a camel-case word (msgFileThumbLinkOutFg,
   // chat_messageLinkOut), but not Outer or Desktop's slide-fade animation.
   const isOutgoing = key => /^chat_out/.test(key) || (/Out(?=[A-Z]|$)/.test(key) && !/^slideFadeOut/.test(key));
   const moved = ["chat_inSentClock", "chat_outSentClock", "chat_inTimeText", "chat_outTimeText", "chat_inAudioDurationText", "chat_outAudioDurationText", "chat_previewDurationText", "chat_secretTimeText"];
   for (const target of ["android", "desktop"]) for (const key of registry[target].keys) {
-    if (isOutgoing(key) || (target === "android" && moved.includes(key))) assert.notEqual(effective(target, key)?.role, "color.text.subtle", `${target}:${key} must not use text.subtle (D-035)`);
+    if (isOutgoing(key) || (target === "android" && moved.includes(key))) assert.notEqual(effective(target, key)?.role, "color.v5.subtle", `${target}:${key} must not use color.v5.subtle (D-035)`);
   }
   for (const key of registry.android.keys.filter(key => /^windowBackgroundWhite(?:GrayText\d*|BlueText\d*|GreenText\d*|ValueText)$/.test(key))) {
     const fg = rgba("android", key), bg = rgba("android", "windowBackgroundGray");
@@ -539,13 +564,79 @@ test("main native text/background pairs pass 4.5:1 without rounding", () => {
   }
 });
 
+test("A327 marks take their ruled roles and stay visible where the clients draw them", () => {
+  // Role, minimum contrast, then [key, background]. 4.5:1 for text, 3:1 for marks.
+  const ruled = {
+    android: [
+      ["color.v5.rose", 3, [["chats_sentCheck", "windowBackgroundWhite"], ["chat_outSentCheck", "chat_outBubble"], ["chat_outSentCheckSelected", "chat_outBubbleSelected"]]],
+      ["color.v5.green", 3, [["chats_sentReadCheck", "windowBackgroundWhite"], ["chat_outSentCheckRead", "chat_outBubble"], ["chat_outSentCheckReadSelected", "chat_outBubbleSelected"], ["chats_onlineCircle", "windowBackgroundWhite"]]],
+      ["color.v5.heading", 4.5, [["chats_unreadCounterText", "chats_unreadCounter"], ["chats_unreadCounterText", "chats_unreadCounterMuted"]]],
+      ["color.v5.control", 3, [["chats_unreadCounter", "windowBackgroundWhite"], ["chats_unreadCounterMuted", "windowBackgroundWhite"]]],
+      ["color.v5.muted", 4.5, [["actionBarTabUnactiveText", "actionBarDefault"], ["chat_attachUnactiveTab", "dialogBackground"]]],
+      // Progress and audio seek: the filled part on its track.
+      ["color.v5.accent", 3, [["dialogLineProgress", "dialogLineProgressBackground"], ["contextProgressOuter1", "contextProgressInner1"], ["contextProgressOuter2", "contextProgressInner2"], ["contextProgressOuter3", "contextProgressInner3"], ["contextProgressOuter4", "contextProgressInner4"], ["login_progressOuter", "login_progressInner"], ["player_progress", "player_progressBackground"], ["chat_inAudioSeekbarFill", "chat_inAudioSeekbar"], ["chat_outAudioSeekbarFill", "chat_outAudioSeekbar"], ["chat_inAudioSeekbarFill", "chat_inAudioSeekbarSelected"], ["chat_outAudioSeekbarFill", "chat_outAudioSeekbarSelected"]]],
+      // Voice waveform (SeekBarWaveform.drawFill): unplayed bars on the bubble,
+      // then played bars on the bubble and beside the unplayed ones.
+      ["color.v5.hint", 3, [["chat_inVoiceSeekbar", "chat_inBubble"], ["chat_outVoiceSeekbar", "chat_outBubble"], ["chat_inVoiceSeekbarSelected", "chat_inBubbleSelected"], ["chat_outVoiceSeekbarSelected", "chat_outBubbleSelected"]]],
+      ["color.v5.heading", 3, [["chat_inVoiceSeekbarFill", "chat_inBubble"], ["chat_outVoiceSeekbarFill", "chat_outBubble"], ["chat_inVoiceSeekbarFill", "chat_inVoiceSeekbar"], ["chat_outVoiceSeekbarFill", "chat_outVoiceSeekbar"], ["chat_inVoiceSeekbarFill", "chat_inVoiceSeekbarSelected"], ["chat_outVoiceSeekbarFill", "chat_outVoiceSeekbarSelected"]]],
+      // A332: every fill with a theme key that checkboxCheck is set on (CheckBoxBase, CheckBox, poll_add_plus).
+      ["color.v5.heading", 3, ["checkbox", "checkboxDisabled", "dialogRoundCheckBox", "radioBackground", "radioBackgroundChecked", "switch2TrackChecked", "switchTrackChecked", "featuredStickers_addButton", "telegram_color", "chat_inAudioSeekbarFill", "chat_outAudioSeekbarFill"].map(bg => ["checkboxCheck", bg])],
+      // Polls cut the tick out of its circle, so the bubble shows through: the circle on the bubble.
+      ["color.v5.accent", 3, [["chat_inAudioSeekbarFill", "chat_inBubble"], ["chat_inAudioSeekbarFill", "chat_inBubbleSelected"], ["chat_outAudioSeekbarFill", "chat_outBubble"], ["chat_outAudioSeekbarFill", "chat_outBubbleSelected"]]],
+    ],
+    desktop: [
+      // One Desktop key paints both the sent and the read tick, so it is rose.
+      ["color.v5.rose", 3, [["dialogsSentIconFg", "dialogsBg"], ["dialogsSentIconFgOver", "dialogsBgOver"], ["historyOutIconFg", "msgOutBg"]]],
+      ["color.v5.green", 3, [["dialogsOnlineBadgeFg", "dialogsBg"], ["dialogsOnlineBadgeFg", "dialogsBgOver"]]],
+      ["color.v5.heading", 3, [["dialogsOnlineBadgeFgActive", "dialogsBgActive"]]],
+      ["color.v5.heading", 4.5, [["attentionButtonFgOver", "attentionButtonBgOver"], ["attentionButtonFgOver", "windowBgOver"]]],
+      ["color.v5.accent", 3, [["mediaviewPlaybackActive", "mediaviewPlaybackInactive"], ["mediaviewPlaybackActiveOver", "mediaviewPlaybackInactiveOver"]]],
+      ["color.v5.danger", 3, [["spellUnderline", "historyComposeAreaBg"], ["spellUnderline", "boxBg"]]],
+      ["color.v5.peer-name-app", 4.5, [["historyPeer1NameFg", "msgInBg"]]],
+      // A332: played voice bars, and the loading ring of the transcribe button on its fill.
+      ["color.v5.heading", 3, [["msgWaveformInActive", "msgInBg"], ["msgWaveformOutActive", "msgOutBg"], ["msgWaveformInActiveSelected", "msgInBgSelected"], ["msgWaveformOutActiveSelected", "msgOutBgSelected"], ["msgWaveformInActive", "msgFileInBg"], ["msgWaveformOutActive", "msgFileOutBg"], ["msgWaveformInActive", "msgWaveformInInactive"], ["msgWaveformOutActive", "msgWaveformOutInactive"], ["msgWaveformInActiveSelected", "msgWaveformInInactiveSelected"], ["msgWaveformOutActiveSelected", "msgWaveformOutInactiveSelected"]]],
+      // A333: unplayed voice bars.
+      ["color.v5.hint", 3, [["msgWaveformInInactive", "msgInBg"], ["msgWaveformOutInactive", "msgOutBg"], ["msgWaveformInInactiveSelected", "msgInBgSelected"], ["msgWaveformOutInactiveSelected", "msgOutBgSelected"]]],
+    ],
+  };
+  for (const [target, rows] of Object.entries(ruled)) for (const [role, min, pairs] of rows) for (const [key, bg] of pairs) {
+    assert.equal(effective(target, key)?.role, role, `${target}:${key}`);
+    const { ratio } = pairRatio(key, bg, target);
+    assert.ok(ratio >= min, `${target}:${key} on ${bg}: ${ratio}`);
+  }
+  const tracks = { android: ["dialogLineProgressBackground", "contextProgressInner1", "contextProgressInner2", "contextProgressInner3", "contextProgressInner4", "login_progressInner", "player_progressBackground", "chat_inAudioSeekbar", "chat_outAudioSeekbar", "chat_inAudioSeekbarSelected", "chat_outAudioSeekbarSelected"], desktop: ["mediaviewPlaybackInactive", "mediaviewPlaybackInactiveOver"] };
+  for (const [target, keys] of Object.entries(tracks)) for (const key of keys) assert.equal(effective(target, key).role, "color.v5.track", `${target}:${key}`);
+  // A332: a never-opened topic paints its count and the pill under it from one key,
+  // the pill at 40/255 or, when muted, 30/255 (DialogCell), on plain and pinned rows.
+  const over = (src, alpha, dst) => [0, 1, 2].map(i => Math.round((src[i] * alpha + dst[i] * (255 - alpha)) / 255));
+  const plain = rgba("android", "windowBackgroundWhite"), overlay = rgba("android", "chats_pinnedOverlay");
+  for (const [key, role] of [["topics_unreadCounter", "color.v5.accent"], ["topics_unreadCounterMuted", "color.v5.muted"]]) {
+    assert.equal(owner[`android:${key}`], role, `${key} is mapped directly`);
+    const count = rgba("android", key);
+    for (const row of [plain, over(overlay, overlay[3], plain)]) for (const alpha of [30, 40]) {
+      const { pass, ratio } = evaluatePair({ fg: hexToColor(rgbHex(count)), bg: hexToColor(rgbHex(over(count, alpha, row))), min: 4.5 });
+      assert.ok(pass, `${key} on its ${alpha}/255 pill over ${rgbHex(row)}: ${ratio}`);
+    }
+  }
+  // Ticks over photos: the keys that paint both states there are rose too.
+  assert.equal(effective("android", "chat_mediaSentCheck").role, "color.v5.rose");
+  assert.equal(effective("desktop", "historyIconFgInverted").role, "color.v5.rose");
+  assert.equal(effective("desktop", "contactsStatusFgOnline").role, "color.v5.muted", 'the word "online" stays muted');
+  assert.equal(desktop.get("spellUnderline")[3], 255, "the spelling underline is at full strength");
+});
+
 test("roles mapped on both targets project the same resolved role bytes", () => {
   let shared = 0;
   for (const [role, native] of Object.entries(mapping.mappings)) {
-    const a = native.filter(key => key.startsWith("android:")), d = native.filter(key => key.startsWith("desktop:"));
-    if (!a.length || !d.length) continue;
-    shared++;
-    for (const left of a) for (const right of d) assert.deepEqual(android.get(left.slice(8)), desktop.get(right.slice(8)), role);
+    // primary-hover also serves overlays at a stated alpha; compare like with like.
+    const alphaOf = name => { const [target, key] = name.split(":"); return telegramAlpha(target, role, key); };
+    for (const alpha of new Set(native.map(alphaOf))) {
+      const same = native.filter(name => alphaOf(name) === alpha);
+      const a = same.filter(key => key.startsWith("android:")), d = same.filter(key => key.startsWith("desktop:"));
+      if (!a.length || !d.length) continue;
+      shared++;
+      for (const left of a) for (const right of d) assert.deepEqual(android.get(left.slice(8)), desktop.get(right.slice(8)), role);
+    }
   }
   assert.ok(shared > 10);
 });

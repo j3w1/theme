@@ -517,6 +517,8 @@
     "color.v5.diff-word-add-shared": "color.v5.diff-word-add-shared: ChatGPT has no setting for this accepted 5.0 colour role.",
     "color.v5.diff-word-remove-shared": "color.v5.diff-word-remove-shared: ChatGPT has no setting for this accepted 5.0 colour role.",
     "color.v5.message-own-app": "color.v5.message-own-app: ChatGPT has no setting for this accepted 5.0 colour role.",
+    "color.v5.quote-bar-app": "Telegram-only decorative quote-bar role (D-094); ChatGPT draws its own borders; there is no border colour setting.",
+    "color.v5.peer-name-app": "Telegram-only Desktop sender-name role (D-094); ChatGPT has no peer-name colour setting.",
     "color.v5.document-page": "color.v5.document-page: ChatGPT has no setting for this accepted 5.0 colour role.",
     "color.v5.busy-ring": "color.v5.busy-ring: ChatGPT has no setting for this accepted 5.0 colour role.",
     "color.v5.sky": "ChatGPT has no setting for this accepted 5.0 colour role.",

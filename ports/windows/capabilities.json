@@ -2509,6 +2509,16 @@
       "surface": "unsupported",
       "reason": "color.v5.message-own-app: Outside Windows visual adapter scope; preserve host semantics."
     },
+    "color.v5.quote-bar-app": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Telegram-only decorative quote-bar role (D-094); outside Windows visual adapter scope."
+    },
+    "color.v5.peer-name-app": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Telegram-only Desktop sender-name role (D-094); outside Windows visual adapter scope."
+    },
     "color.v5.document-page": {
       "state": "unsupported",
       "surface": "unsupported",
