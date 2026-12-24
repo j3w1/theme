@@ -10,6 +10,16 @@ import { anchorFor } from "./anchors.mjs";
 import { readJson } from "./fs.mjs";
 import navigation from "../../packages/ui/src/metadata/navigation.json" with { type: "json" };
 
+/** The first page of each part of the site, on the home page. Its text there is one bullet each, in this order. */
+export const HOME_STARTS = Object.freeze([
+  { id: "install", label: "Getting started" },
+  { id: "colour", label: "Foundations" },
+  { id: "components", label: "Components" },
+  { id: "forms", label: "Patterns" },
+  { id: "app-themes", label: "App themes" },
+  { id: "playground", label: "Playground" },
+]);
+
 export const PAGE_TEXT_PATH = "packages/ui/src/metadata/page-text.json";
 
 const FORBIDDEN_PATTERNS = [
@@ -370,11 +380,12 @@ export function renderRouteMarkdown(route, { pageText, portEntries = [], gallery
   for (const entry of route.sections) {
     lines.push(`## ${entry.title} {#${entry.id}}`, "");
     const content = Object.hasOwn(sectionById, entry.id) ? sectionById[entry.id] : null;
+    const startsHere = route.id === "home" && entry.id === "start-here";
     if (content) {
       for (const p of content.paragraphs) {
         lines.push(escapeVitePressProse(p), "");
       }
-      if (content.bullets.length) {
+      if (content.bullets.length && !startsHere) {
         for (const b of content.bullets) lines.push(`- ${escapeVitePressProse(b)}`);
         lines.push("");
       }
@@ -382,14 +393,9 @@ export function renderRouteMarkdown(route, { pageText, portEntries = [], gallery
         lines.push(tableRow(columns), tableRow(columns.map(() => "---")), ...rows.map(tableRow), "");
       }
     }
-    if (route.id === "home" && entry.id === "start") {
-      lines.push(
-        "- [Introduction](/introduction/)",
-        "- [Components](/components/)",
-        "- [Token reference](/tokens/)",
-        "- [App themes](/app-themes/)",
-        "",
-      );
+    if (startsHere) {
+      HOME_STARTS.forEach(({ id, label }, index) => lines.push(`- [${label}](${routePathForId(id)}) · ${escapeVitePressProse(content.bullets[index])}`));
+      lines.push("");
     } else if (route.id === "introduction" && entry.id === "principles") {
       for (const { id, title } of getDocPageText(pageText, "principles").sections) {
         lines.push(`- [${title}](/principles/#${id})`);

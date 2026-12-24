@@ -122,7 +122,7 @@ test("VitePress programmatic build (isolated outDir) emits Markdown twins, alter
   }
 
   const homeTwin = await fs.readFile(path.join(distDir, "index.md"), "utf8");
-  assert.match(homeTwin, /^## Start here \{#start\}$/m, "index.md must retain ## Start here {#start}");
+  assert.match(homeTwin, /^## Start here \{#start-here\}$/m, "index.md must retain ## Start here {#start-here}");
 
   // 3. dist/llms.txt names @j3w1/ui <version>, includes shared reuse rules, links to llms-full.txt & components.json,
   //    and lists every canonical route twin in exact sidebar order.

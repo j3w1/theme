@@ -8231,7 +8231,7 @@
           "id": "setup",
           "title": "Set up Portlight docs",
           "paragraphs": [
-            "Use the optional docs entry, `@j3w1/ui/docs`, for the site shell. Keep application controls in the core entry. The shell works in any Vue app, VitePress included.",
+            "Use the optional docs entry for the site shell. Keep application controls in the core entry. VitePress is optional for the site.",
             "Write the task first. Show one result per step. Capture the same invented record on desktop and phone, keep the controls visible and give the image a useful text alternative."
           ],
           "bullets": []
@@ -8312,16 +8312,60 @@
     {
       "id": "changelog",
       "title": "Changelog",
-      "description": "Release notes for @j3w1/ui, design tokens and app themes.",
+      "description": "Version 5.0.0 includes 153 Vue components and nine app themes.",
       "sections": [
         {
           "id": "releases",
-          "title": "Releases",
-          "paragraphs": [
-            "The package provides Vue 3.5 components, shared styles and theme tokens.",
-            "Version 5.0.0 includes 153 Vue components and nine app themes."
-          ],
-          "bullets": []
+          "title": "5.0.0 · Vue components",
+          "paragraphs": [],
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Version 5.0",
+              "columns": [
+                "Area",
+                "Version 5.0"
+              ],
+              "rows": [
+                [
+                  "Package",
+                  "Use @j3w1/ui with Vue 3.5."
+                ],
+                [
+                  "Tokens",
+                  "Use --color-v5-* for colours and --v5-* for sizes, type and motion. The older names are removed."
+                ],
+                [
+                  "Density",
+                  "One compact scale with 24 px controls and 12 px labels."
+                ],
+                [
+                  "Controls",
+                  "Use the same fields and dropdowns in examples, applications and docs."
+                ],
+                [
+                  "Messaging",
+                  "Split conversation grouping, individual bubbles and composing into three components."
+                ],
+                [
+                  "Tools",
+                  "Share one Ember palette across code, diffs and logs."
+                ],
+                [
+                  "Status",
+                  "Use offline for a person’s quiet ring. A down connection or an absent machine labelled offline shows a danger cross."
+                ],
+                [
+                  "Search",
+                  "Use J3Match to show matches in custom rows."
+                ],
+                [
+                  "Navigation",
+                  "Old section addresses lead to the matching section. Every component has its own page and gallery links."
+                ]
+              ]
+            }
+          ]
         }
       ],
       "related": [
@@ -10675,28 +10719,45 @@
     {
       "id": "home",
       "title": "j3w1/theme",
-      "description": "Compact, dark Vue 3.5 components, design tokens and app themes.",
+      "description": "Compact, dark Vue components for j3w1 interfaces.",
       "sections": [
         {
           "id": "overview",
           "title": "Overview",
           "paragraphs": [
-            "Start with a working Vue example, compare components by task or inspect the rules behind an interaction. All controls on this site run from the same prototype bundle.",
-            "Compact, dark Vue components for j3w1 interfaces.",
-            "Black canvas, rose text and red for interaction. One size on every screen. Install a pinned package from GitHub releases."
+            "Black canvas, rose text and red for interaction. One size on every screen. Install an exact version of the package.",
+            "`pnpm add -E @j3w1/ui vue@^3.5`"
           ],
+          "bullets": []
+        },
+        {
+          "id": "whats-new",
+          "title": "Vue components in 5.0",
+          "paragraphs": [],
           "bullets": [
-            "Vue 3.5 components, including J3Button, J3DatePicker and 151 more.",
+            "153 Vue 3.5 components, including J3Button and J3DatePicker.",
+            "J3AppBar J3Status J3Stat J3StackBar J3RangeSlider J3MessageList J3Money J3Thumbnail",
             "Controls keep their 24 px height with 11.5 px labels.",
-            "Search by task or name across every component and guide."
+            "Search by task or name across every component and guide. Explore related states in the Live specimens."
           ]
         },
         {
-          "id": "start",
+          "id": "start-here",
           "title": "Start here",
-          "paragraphs": [
-            "Introduction · Installation · Component index"
-          ],
+          "paragraphs": [],
+          "bullets": [
+            "Installation, usage with Vue, use with agents.",
+            "Colour, type, spacing and density, focus, motion, icons, tokens.",
+            "One page each for usage, examples, states, API and keyboard.",
+            "Forms, tables and filters, chat, dashboards.",
+            "Nine apps themed from the same 5.0 tokens.",
+            "Try the props of any component."
+          ]
+        },
+        {
+          "id": "try",
+          "title": "Try the components",
+          "paragraphs": [],
           "bullets": []
         }
       ],
@@ -11657,7 +11718,7 @@
       "description": "Run a Vue 3.5 example and see how the components fit.",
       "sections": [
         {
-          "id": "start-a-project",
+          "id": "start-a-vue-project",
           "title": "Start a Vue project",
           "paragraphs": [
             "Write screens as single-file components: `<script setup>` for state, `<template>` for markup. Use a Node.js version supported by Vue and npm. Run the first command and choose the project name `theme-demo`. Skip optional features, then run the remaining commands."
@@ -11665,7 +11726,7 @@
           "bullets": []
         },
         {
-          "id": "release-summary",
+          "id": "render-a-release-summary",
           "title": "Render a release summary",
           "paragraphs": [
             "Save this as `src/App.vue`. The default is four workers. The example below passes a live worker count to the same calculation."
@@ -11809,9 +11870,7 @@
         {
           "id": "entry-points",
           "title": "Entry points",
-          "paragraphs": [
-            "Start from the file that answers the question. Each one is generated from the kit."
-          ],
+          "paragraphs": [],
           "bullets": [],
           "tables": [
             {
@@ -11846,7 +11905,7 @@
           ]
         },
         {
-          "id": "must-keep",
+          "id": "what-an-agent-must-keep",
           "title": "What an agent must keep",
           "paragraphs": [
             "Read the generated contract for the chosen component. Use its documented model and events. Reproduce the empty, loading and failure paths in addition to a successful submit."
@@ -11854,7 +11913,7 @@
           "bullets": []
         },
         {
-          "id": "agents-md-rule",
+          "id": "agents-rule",
           "title": "The AGENTS.md rule",
           "paragraphs": [
             "Use the pinned j3w1 theme. Read the component contract before adding props. Test keyboard and narrow layouts. Keep draft values on errors."

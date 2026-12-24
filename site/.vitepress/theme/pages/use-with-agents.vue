@@ -63,14 +63,13 @@ watch(file, show);
 <template>
   <DocPageTemplate :model="model" related="links">
     <template #body-entry-points="{ section }">
-      <p>{{ section.paragraphs[0] }}</p>
       <DocTable v-bind="section.tables[0]" />
       <J3Select v-model="name" searchable label="Inspect a contract" :options="data.names" class="docs-contract" />
       <J3ErrorState v-if="contractError" title="Contract unavailable" :message="contractError" retry @retry="inspect" />
       <J3Code v-else lang="json" :label="contract.name" :text="JSON.stringify(contract, null, 2)" />
     </template>
 
-    <template #body-agents-md-rule="{ section }">
+    <template #body-agents-rule="{ section }">
       <J3Code lang="text" label="Example project rule" :text="section.paragraphs[0]" />
     </template>
 

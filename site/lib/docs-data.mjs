@@ -14,6 +14,7 @@ import {
   formatComponentMetaDescription,
   getComponentPageText,
   getDocPageText,
+  HOME_STARTS,
   labelForId,
   routePathForId,
 } from "../../scripts/lib/ui-page-text.mjs";
@@ -468,15 +469,8 @@ export function buildDocPageModel(route, { pageText, portEntries = [], galleryEn
   const sections = route.sections.map((entry) => {
     const content = sectionById.get(entry.id) ?? null;
     const links = [];
-    if (route.id === "home" && entry.id === "start") {
-      for (const target of [
-        { id: "introduction", label: "Introduction", path: "/introduction/" },
-        { id: "components", label: "Components", path: "/components/" },
-        { id: "tokens", label: "Token reference", path: "/tokens/" },
-        { id: "app-themes", label: "App themes", path: "/app-themes/" },
-      ]) {
-        links.push({ id: target.id, label: target.label, href: withSiteBase(siteBase, target.path) });
-      }
+    if (route.id === "home" && entry.id === "start-here") {
+      for (const { id, label } of HOME_STARTS) links.push({ id, label, href: withSiteBase(siteBase, routePathForId(id)) });
     } else if (route.id === "introduction" && entry.id === "principles") {
       for (const { id, title } of getDocPageText(pageText, "principles").sections) {
         links.push({ id, label: title, href: `${withSiteBase(siteBase, "/principles/")}#${id}` });
