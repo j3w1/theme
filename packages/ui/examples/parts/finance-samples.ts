@@ -103,6 +103,13 @@ const dailyResults = [
 
 export const pnlDays: readonly J3PnLDay[] = dailyResults.map((amount, index) => ({ day: index + 1, amount }));
 
+/* The assets again, marked for the Watchlist tab, and two that are not watched. */
+export const watchlistItems = [
+  ...assets.map((asset) => ({ ...asset, watched: true })),
+  { code: "EUR", name: "Euro Escrows", subtitle: "Freight Buffer · EUR", amount: 14600, currency: "EUR", changePct: -0.92, sparkline: [14920, 14850, 14790, 14720, 14680, 14600], watched: false },
+  { code: "GBP", name: "Sterling Hold", subtitle: "Sample Accounts · GBP", amount: 8940, currency: "GBP", changePct: 0.28, sparkline: [8890, 8900, 8915, 8910, 8925, 8940], watched: false },
+];
+
 export const watchlistSummary = [
   { label: "USD / CNY", value: "7.2485", changePct: 0.42 },
   { label: "USD / PEN", value: "3.7420", changePct: -0.18 },
