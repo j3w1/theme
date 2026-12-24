@@ -1034,9 +1034,9 @@ export function route(
         if (nx === undefined || ny === undefined) continue;
         const q: GraphPoint = [nx, ny];
         if (blocked(point, q, pad)) continue;
-        if (customPorts?.unshared && overlapsUsed(point, q)) continue;
         const turn: "h" | "v" = nx === x ? "v" : "h";
         const overlapPen = overlapsUsed(point, q) ? 240 : 0;
+        if (overlapPen && customPorts?.unshared) continue;
         push(
           q,
           [...path.slice(0, turn === dir ? -1 : path.length), q],
@@ -1401,24 +1401,29 @@ export function computeGraphEdges(
     return pts.slice(1).map((pt, j): [GraphPoint, GraphPoint] => [pts[j], pt]);
   });
   const late: Pick<RawEdge, "link" | "i" | "path">[] = [];
+  const undrawn: Pick<RawEdge, "link" | "i" | "a" | "b">[] = [];
+  const add = (link: J3GraphLink, index: number, path: GraphPoint[]): void => {
+    for (let j = 1; j < path.length; j += 1) drawnSegs.push([path[j - 1], path[j]]);
+    late.push({ link, i: index, path });
+  };
   for (let i = 0; i < links.length; i += 1) {
     const link = links[i];
     if (!link || drawn.has(i)) continue;
     const a = byId.get(link.from);
     const b = byId.get(link.to);
     if (!a || !b || a === b) continue;
-    let path = facingLines(a, b).find(([p, q]) => isEdgePathValid([p, q], a, b) && !sharesLine(p, q, drawnSegs));
-    if (!path) {
-      const found = route(a, b, allBoxes, true, regionFrames, drawnSegs, regionTitleBoxes, {
-        start: sidePlaces(a),
-        end: sidePlaces(b),
-        unshared: true,
-      });
-      if (found.length < 2 || !isEdgePathValid(found, a, b)) continue;
-      path = found;
-    }
-    for (let j = 1; j < path.length; j += 1) drawnSegs.push([path[j - 1], path[j]]);
-    late.push({ link, i, path });
+    const straight = facingLines(a, b).find(([p, q]) => isEdgePathValid([p, q], a, b) && !sharesLine(p, q, drawnSegs));
+    if (straight) add(link, i, straight);
+    else undrawn.push({ link, i, a, b });
+  }
+  // The searches follow all straight lines, so a detour never takes the only place of one.
+  for (const { link, i, a, b } of undrawn) {
+    const found = route(a, b, allBoxes, true, regionFrames, drawnSegs, regionTitleBoxes, {
+      start: sidePlaces(a),
+      end: sidePlaces(b),
+      unshared: true,
+    });
+    if (found.length >= 2 && isEdgePathValid(found, a, b)) add(link, i, found);
   }
 
   const placed: GraphRect[] = [];

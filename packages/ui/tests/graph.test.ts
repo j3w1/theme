@@ -542,6 +542,15 @@ describe("graph primitives: rectilinear routing and coordinate guards", () => {
       expect(edge.path).toBe("M126 144 L126 400");
     });
 
+    it("keeps the order of the links and leaves the other line as it was", () => {
+      const cards = [...walls, card("b", 0, 400, 300, 44), card("c", 600, 100, 200, 44), card("d", 600, 400, 200, 44)];
+      const other = { id: "other", from: "c", to: "d", label: "Check" };
+      const [alone] = computeGraphEdges([other], cards, []);
+      const both = computeGraphEdges([{ ...link[0], label: "Late" }, other], cards, []);
+      expect(both.map((edge) => edge.id)).toEqual(["link", "other"]);
+      expect(both[1]).toEqual(alone);
+    });
+
     it("starts and ends at a free place on the sides when the cards do not face each other", () => {
       const [edge] = computeGraphEdges(link, [...walls, card("b", 500, 400, 300, 44)], []);
       expect(edge.path).toBe("M270 144 L270 414 Q270 422 278 422 L500 422");
