@@ -958,3 +958,65 @@ test("J3Dialog and J3Drawer close and footer buttons take v1.38's tones through 
   await expect(page.locator("#tone-dialog .j3-dialog-close")).toHaveCSS("border-top-width", "1px");
   await expect(page.locator("#tone-dialog .j3-dialog-close")).toHaveCSS("border-top-style", "solid");
 });
+
+test("J3Dialog and J3Drawer keep Tab and Shift+Tab in a loop that includes tab stops inside open shadow roots (#466)", verification({
+  component: "j3dialog",
+  category: "keyboard",
+  states: ["open", "focus"],
+  variants: ["J3Dialog", "J3Drawer", "shadow root first", "shadow root last", "nested shadow root", "slotted button", "tabindex in a shadow root", "tabindex=-1 host"],
+  note: "Chromium: open shadow roots are added as the first and last tab stops of a live dialog and drawer. One full Tab loop and one full Shift+Tab loop visit every stop in the browser's own order (a positive tabindex counts only within its shadow root, a slotted button sits at its slot, a tabindex=-1 host hides its content) and never leave the modal. Closed shadow roots are out of scope.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const focused = () => page.evaluate(() => {
+    let el = document.activeElement;
+    while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
+    return el?.matches(".j3-dialog-close") ? "close" : el?.id || el?.tagName;
+  });
+  const walk = async (key, count) => {
+    const seen = [];
+    for (let i = 0; i < count; i += 1) {
+      await page.keyboard.press(key);
+      seen.push(await focused());
+    }
+    return seen;
+  };
+
+  for (const [opener, id, footer] of [
+    ["#open-standard", "live-dialog-standard", ["std-cancel", "std-confirm"]],
+    ["#open-right-drawer", "live-drawer-right", ["drawer-right-reset", "drawer-right-apply"]],
+  ]) {
+    await root.locator(opener).click();
+    const surface = page.locator(`dialog#${id}[open]`);
+    await expect(surface.locator(`#${footer[0]}`)).toBeFocused();
+    await surface.evaluate((dialog) => {
+      const host = (html, light = "") => {
+        const el = document.createElement("div");
+        el.innerHTML = light;
+        el.attachShadow({ mode: "open" }).innerHTML = html;
+        return el;
+      };
+      dialog.prepend(host('<button id="shadow-first">First</button>'));
+      const last = host(
+        '<button id="shadow-a">A</button><slot></slot><div id="nest"></div><button id="shadow-early" tabindex="1">Early</button><span id="shadow-plain" tabindex="-1">Plain</span>',
+        '<button id="slotted">Slotted</button>',
+      );
+      last.shadowRoot.querySelector("#nest").attachShadow({ mode: "open" }).innerHTML = '<button id="nested">Nested</button>';
+      const skipped = host('<button id="skipped">Skipped</button>');
+      skipped.tabIndex = -1;
+      dialog.append(last, skipped);
+    });
+
+    const loop = ["shadow-first", "close", ...footer, "shadow-early", "shadow-a", "slotted", "nested"];
+    const from = loop.indexOf(footer[0]);
+    const forward = [...loop.slice(from + 1), ...loop.slice(0, from + 1)];
+    expect(await walk("Tab", loop.length), `${id} Tab`).toEqual(forward);
+    expect(await walk("Shift+Tab", loop.length), `${id} Shift+Tab`).toEqual([...forward.slice(0, -1).reverse(), footer[0]]);
+
+    // Focus on a shadow element that is no tab stop, with none after it, wraps to the first stop.
+    await surface.locator("#shadow-plain").focus();
+    expect(await walk("Tab", 1), `${id} Tab from a non-stop`).toEqual(["shadow-first"]);
+
+    await page.keyboard.press("Escape");
+    await expect(surface).toBeHidden();
+  }
+});
