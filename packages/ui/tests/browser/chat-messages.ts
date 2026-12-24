@@ -229,9 +229,27 @@ createApp({
             height: 200,
           }),
         ]),
-        ...[["wide", "480px", "ltr"], ["narrow", "280px", "ltr"], ["rtl", "480px", "rtl"]].map(([column, width, dir]) =>
+        // One long and one short day label, in a short list and in one long enough to be windowed.
+        h("div", { style: "max-width: 480px; margin-top: 16px" }, [["ml-days", 30], ["ml-days-windowed", 260]].map(([id, count]) =>
+          h(J3MessageList, {
+            id: String(id),
+            messages: Array.from({ length: Number(count) }, (_, i) => ({
+              id: i + 1,
+              day: i < 4 ? "Wednesday, December 9" : "Today",
+              sender: i % 2 ? "Lin" : "Ana",
+              text: `Message ${i + 1}`,
+              time: "09:11",
+            })),
+            height: 200,
+          }))),
+        ...([["wide", "480px", "ltr", {}], ["narrow", "280px", "ltr", {}], ["rtl", "480px", "rtl", {}],
+          ["tight", "200px", "ltr", {}], ["tightrtl", "200px", "rtl", {}], ["group", "200px", "ltr", { group: "general" }], ["forward", "200px", "ltr", { forward: true }]] as const).map(([column, width, dir, extra]) =>
           h("div", { style: `width: ${width}; max-width: 100%`, dir }, [40, 160, 320].flatMap((size) => ["sending", "sent"].map((state) =>
-            h(J3MessageBubble, { id: `mb-${column}-${size}-${state}`, images: [pictures[size]], alt: "Label", own: true, state: state as "sending" | "sent", time: "09:17" }))))),
+            h(J3MessageBubble, { id: `mb-${column}-${size}-${state}`, images: [pictures[size]], alt: "Label", own: true, state: state as "sending" | "sent", time: "09:17", ...extra }))))),
+        h("div", { style: "width: 200px; max-width: 100%" }, [
+          h(J3MessageBubble, { id: "mb-tight-failed", images: [pictures[160]], alt: "Label", own: true, state: "failed", time: "09:17", error: "Offline" }),
+          h(J3MessageBubble, { id: "mb-tight-edited", images: [pictures[160]], alt: "Label", own: true, state: "edited", time: "09:17" }),
+        ]),
         h("div", { style: "width: 480px; max-width: 100%" }, [true, false].map((own) =>
           h(J3MessageBubble, { id: own ? "mb-forward-own" : "mb-forward-other", images: [smallPicture], alt: "Label", own, forward: true, state: "sent", time: "09:17" }))),
       ]);

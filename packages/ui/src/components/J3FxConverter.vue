@@ -3,14 +3,13 @@ import { computed, nextTick, ref, useAttrs, useId, watch, type VNode } from "vue
 import { useSelectable } from "../config";
 import {
   DEFAULT_FX_FROM_CURRENCIES,
-  DEFAULT_FX_RATES,
   DEFAULT_FX_TO_CURRENCIES,
   type J3FxConverterEvents,
   type J3FxConverterProps,
 } from "../metadata/markets";
 import { CURRENCY_COIN_META, DEFAULT_CURRENCY_COIN } from "../metadata/money";
 import { currencyMarks, pasteFormat, pasteHint, readPastedAmount } from "../primitives/amount-paste";
-import { finIcon, groupDraft, numberText, rememberEdit } from "../primitives/money";
+import { finIcon, freshnessLine, groupDraft, numberText, rememberEdit } from "../primitives/money";
 import J3Button from "./J3Button.vue";
 import J3CurrencyCoin from "./J3CurrencyCoin.vue";
 import J3ErrorState from "./J3ErrorState.vue";
@@ -114,14 +113,14 @@ function isSafeRootAttr(key: string): boolean {
 }
 
 const props = withDefaults(defineProps<J3FxConverterProps>(), {
-  amount: 10000,
+  amount: 0,
   from: "USD",
   to: "CNY",
   rates: undefined,
-  feePct: 0.25,
-  asOf: "14:02",
-  source: "Desk quote",
-  ageMinutes: 3,
+  feePct: undefined,
+  asOf: undefined,
+  source: undefined,
+  ageMinutes: undefined,
   stale: false,
   pasteLocale: undefined,
   loading: false,
@@ -196,7 +195,7 @@ watch(
 );
 
 const resolvedRates = computed<Readonly<Record<string, number>>>(() =>
-  props.rates && typeof props.rates === "object" ? props.rates : DEFAULT_FX_RATES,
+  props.rates && typeof props.rates === "object" ? props.rates : {},
 );
 
 const safeFeePct = computed(() => {
@@ -265,9 +264,7 @@ const unavailableText = computed(() => {
   if (pasteInvalid.value) return pasteHint(pasteSource.value);
   return pairRate.value === null ? "Quote unavailable" : "Amount out of range";
 });
-const freshnessText = computed(() =>
-  isStale.value ? `⚠ Stale · as of ${props.asOf}` : `As of ${props.asOf} · ${props.source}`,
-);
+const freshnessText = computed(() => freshnessLine(isStale.value, props.asOf, props.source));
 const swapLabel = computed(() => `Swap ${fromC.value} and ${toC.value}`);
 const exchangeIconNode = computed(() => finIcon("exchange", 24, "neutral"));
 
@@ -493,7 +490,7 @@ const RenderNode = (p: { node: VNode | null }) => p.node;
       </J3Button>
       <div class="j3-fxc-rate-line">
         <strong>{{ rateLineText }}</strong>
-        <span :class="['j3-fxc-fresh', { 'j3-fxc-fresh--stale': isStale }]">{{ freshnessText }}</span>
+        <span v-if="freshnessText" :class="['j3-fxc-fresh', { 'j3-fxc-fresh--stale': isStale }]">{{ freshnessText }}</span>
       </div>
     </div>
     <div class="j3-fxc-result">
@@ -523,7 +520,7 @@ const RenderNode = (p: { node: VNode | null }) => p.node;
       </div>
     </div>
     <div class="j3-fxc-foot">
-      <span class="j3-fxc-fee">
+      <span v-if="feePct != null" class="j3-fxc-fee">
         Desk fee ({{ safeFeePct }}%):
         <J3Money :amount="fee" :currency="fromC" size="row" kind="fee" :selectable="selectable" />
       </span>
@@ -533,9 +530,7 @@ const RenderNode = (p: { node: VNode | null }) => p.node;
         :disabled="!canConvert"
         :selectable="selectable"
         @click="onConvert"
-      >
-        {{ isStale ? "Refresh quote" : "Lock & convert" }}
-      </J3Button>
+      >{{ isStale ? "Refresh quote" : "Lock & convert" }}</J3Button>
     </div>
   </section>
 </template>

@@ -2,10 +2,17 @@
 // Inventory C4 row 3 draws Incoming (#070303 via html:3420, Analyst A43.1), Sent and read (own #1a0908 + #6b2a28),
 // and Square (controls: #actions slot with Approve/Hold and held status) in #states.
 // The first bubble of the live example (Usage.vue:77) is the page's only one with reactions (A406).
+// The sender's note and the link preview are in the sample conversation on J3MessageList's page (A417), so the kit
+// side draws them inside the list's own class (inList), which sets a bubble's padding, margins and line.
 const unit = n => `#states .state-grid > .state-unit:nth-child(${n}) > .state-render > .j3-message`;
+
+// The picture of the link preview in v1.38's sample conversation.
+const PLATE = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200"><rect width="200" height="200" fill="#141010"/><ellipse cx="100" cy="110" rx="70" ry="28" fill="none" stroke="#f2c672" stroke-width="4"/><ellipse cx="100" cy="106" rx="40" ry="14" fill="none" stroke="#f2c672" stroke-width="3"/></svg>')}`;
 
 const A411 = "Analyst A411 (permanent)";
 const A411_LINE = "A411: the live example around v1.38's sample passes on an 18 px line; its #states samples, like the kit, have 20.8. All boxes are equal.";
+const A435 = "Analyst A411.1, A435 (permanent)";
+const A411_THREAD = "A411: v1.38's conversation passes an 18 px line to the message box; its #states samples, like the kit, have 20.8. All boxes are equal.";
 
 export default {
   id: "j3messagebubble",
@@ -59,8 +66,78 @@ export default {
         reactions: ["✓ 3", "🔥 1"],
       },
     },
+    "sender-note": {
+      inventory: "Incoming, with a note beside the sender",
+      drive: "rest",
+      parts: { note: ":is(.j3-sender, .j3-message-bubble-sender) > small" },
+      v138Hash: "j3messagelist",
+      v138: "#examples .chat-thread.solo .j3-message:has(.j3-sender > small)",
+      kit: "#pm-bubble-sender-note",
+      props: {
+        id: "pm-bubble-sender-note",
+        inList: true,
+        sender: "+51 900 000 123",
+        senderNote: "~ Cliente nuevo",
+        text: "¿Tienen el set de 6 en stock?",
+        time: "18:20",
+      },
+    },
+    "link-preview": {
+      inventory: "Sent, with a link preview: picture, title, text and address",
+      drive: "rest",
+      parts: {
+        text: ":is(.j3-link-card, .j3-message-bubble-link-card) small:not(.j3-link-host, .j3-message-bubble-link-host)",
+        address: ":is(.j3-link-host, .j3-message-bubble-link-host)",
+        title: ":is(.j3-link-card, .j3-message-bubble-link-card) strong",
+        arrow: ":is(.j3-link-card, .j3-message-bubble-link-card) :is(.j3-link-out, .j3-message-bubble-link-out)",
+      },
+      v138Hash: "j3messagelist",
+      v138: "#examples .chat-thread.solo .j3-message:has(.j3-link-card)",
+      kit: "#pm-bubble-link-preview",
+      props: {
+        id: "pm-bubble-link-preview",
+        inList: true,
+        above: {
+          own: true,
+          text: "Sí, 18 cajas listas para el lunes.",
+          time: "09:02",
+          state: "read",
+          quote: { sender: "+51 900 000 123", text: "¿Tienen el set de 6 en stock?" },
+          position: "first",
+        },
+        own: true,
+        text: "Catálogo actualizado:",
+        link: {
+          url: "https://example.com/catalogo",
+          title: "Catálogo de cerámica",
+          description: "Tazas, platos y juegos de mesa · precios en soles",
+          image: PLATE,
+        },
+        time: "09:03",
+        state: "delivered",
+        position: "last",
+      },
+    },
   },
   allow: [
+    ...[1440, 1280, 1024].map((width) => ({
+      id: `a435-sender-note-w${width}-dpr1-5-s2-shift`,
+      ruling: "Analyst A36(a), A54.1, A435 (permanent)",
+      cause: "At DPR 1.5 and text scale 2 v1.38's conversation stands on half a device pixel, so the whole message is drawn one device pixel lower; every box is equal and no pixel differs after that shift.",
+      removalTrigger: "permanent",
+      state: "sender-note",
+      width,
+      dpr: 1.5,
+      scale: 2,
+      touch: false,
+      shift: { dx: 0, dy: 1 },
+    })),
+    { id: "a411-sender-note-root-line-height-s0-8", ruling: A435, cause: A411_THREAD, removalTrigger: "permanent", state: "sender-note", scale: 0.8, part: "root", property: "line-height", v138: "14.4px", kit: "16.64px" },
+    { id: "a411-sender-note-root-line-height-s1", ruling: A435, cause: A411_THREAD, removalTrigger: "permanent", state: "sender-note", scale: 1, part: "root", property: "line-height", v138: "18px", kit: "20.8px" },
+    { id: "a411-sender-note-root-line-height-s2", ruling: A435, cause: A411_THREAD, removalTrigger: "permanent", state: "sender-note", scale: 2, part: "root", property: "line-height", v138: "36px", kit: "41.6px" },
+    { id: "a411-link-preview-root-line-height-s0-8", ruling: A435, cause: A411_THREAD, removalTrigger: "permanent", state: "link-preview", scale: 0.8, part: "root", property: "line-height", v138: "14.4px", kit: "16.64px" },
+    { id: "a411-link-preview-root-line-height-s1", ruling: A435, cause: A411_THREAD, removalTrigger: "permanent", state: "link-preview", scale: 1, part: "root", property: "line-height", v138: "18px", kit: "20.8px" },
+    { id: "a411-link-preview-root-line-height-s2", ruling: A435, cause: A411_THREAD, removalTrigger: "permanent", state: "link-preview", scale: 2, part: "root", property: "line-height", v138: "36px", kit: "41.6px" },
     { id: "a411-reactions-root-line-height-s0-8", ruling: A411, cause: A411_LINE, removalTrigger: "permanent", state: "reactions", scale: 0.8, part: "root", property: "line-height", v138: "14.4px", kit: "16.64px" },
     { id: "a411-reactions-reactions-line-height-s0-8", ruling: A411, cause: A411_LINE, removalTrigger: "permanent", state: "reactions", scale: 0.8, part: "reactions", property: "line-height", v138: "14.4px", kit: "16.64px" },
     { id: "a411-reactions-root-line-height-s1", ruling: A411, cause: A411_LINE, removalTrigger: "permanent", state: "reactions", scale: 1, part: "root", property: "line-height", v138: "18px", kit: "20.8px" },
@@ -119,5 +196,10 @@ export default {
     {"id":"a26-2-square-w412-touch-dpr1-s1-3","ruling":"Analyst A26.2 (permanent, id j3messagebubble/square/w412-touch-dpr1-s1.3, trigger P5 raster alignment): equal computed values and rects, 3 antialiased edge pixels with maxChannelDelta=1 (<= 3)","cause":"Antialiased rounded-corner edge pixels (3 px, max channel delta 1) with equal computed values and rects (Analyst A26.2).","removalTrigger":"permanent","state":"square","width":412,"touch":true,"dpr":1,"scale":1.3,"pixels":{"w412-touch-dpr1-s1.3":{"v138Size":"370x106","kitSize":"370x106","v138Sha256":"bf809bc3cad01c66504893bc695dcab6ea77304c795afec65de70d0bbf823558","kitSha256":"25bc9a69a09d3de1808fdabbca8e12fda56be914ec5c67fe7685af12d845d80e","changed":3,"maxChannelDelta":1}}},
     {"id":"a59b-incoming-w412-touch-dpr1-s2","ruling":"Analyst A59(b) (interim, id j3messagebubble/incoming/w412-touch-dpr1-s2, trigger j3w1/theme#354): v1.38 placement shifted div.state-render by dx=0, dy=-0.234375 with equal computed values and rects","cause":"v1.38 div.state-render subpixel placement shift at integer DPR produces localized antialiased pixel differences with equal computed values and rects (Analyst A59(b), unaffected by #354/#395).","removalTrigger":"permanent","state":"incoming","width":412,"touch":true,"dpr":1,"scale":2,"pixels":{"w412-touch-dpr1-s2":{"v138Size":"370x100","kitSize":"370x100","v138Sha256":"cfdd7b651b8c9f3797dfd40914489e8d2ef0be47e56899d4aa63d52f00fc0dfe","kitSha256":"756013e4456cd211233fd962a1a80b0d982c5387f1d9cb82d31390d8c9bc2ef1","changed":8,"maxChannelDelta":1}}},
     {"id":"a59b-square-w412-touch-dpr1-s2","ruling":"Analyst A59(b) (interim, id j3messagebubble/square/w412-touch-dpr1-s2, trigger j3w1/theme#354): v1.38 placement shifted div.state-render by dx=0, dy=0.203125 with equal computed values and rects","cause":"v1.38 div.state-render subpixel placement shift at integer DPR produces localized antialiased pixel differences with equal computed values and rects (Analyst A59(b), unaffected by #354/#395).","removalTrigger":"permanent","state":"square","width":412,"touch":true,"dpr":1,"scale":2,"pixels":{"w412-touch-dpr1-s2":{"v138Size":"370x131","kitSize":"370x131","v138Sha256":"7b79e3c8eeae023a6863fa297203f80363ec0a84b1443bb24bb489697a8a179a","kitSha256":"d9d998a7ee0859441ef0b9143f82ee657b2caa9bdbfd75fbdfd9d266fb87a714","changed":3,"maxChannelDelta":1}}},
+    {"id": "a435-link-preview-w1280-dpr1-s1", "ruling": "Analyst A59(b), A411.2, A435 (permanent)", "cause": "v1.38's conversation stands on a part of a pixel and the tool moves it by dy -0.40625: 16 px, at most 2 steps, with equal boxes. Same bytes in hosted runs 51603234816 and 51608667938.", "removalTrigger": "permanent", "state": "link-preview", "width": 1280, "touch": false, "dpr": 1, "scale": 1, "pixels": {"w1280-dpr1-s1": {"v138Size": "688x111", "kitSize": "688x111", "v138Sha256": "4ec5f3cc5e4fe737030c86ba6e7e1d59375d6b5d0fb0e01237527714d3e4ecd3", "kitSha256": "e311b7388fca00d31ffab12b02b199ea4211d920a29a7729cd5307b2e8ec257b", "changed": 16}}},
+    {"id": "a435-link-preview-w1024-dpr1-s1", "ruling": "Analyst A59(b), A411.2, A435 (permanent)", "cause": "v1.38's conversation stands on a part of a pixel and the tool moves it by dy -0.40625: 16 px, at most 2 steps, with equal boxes. Same bytes in hosted runs 51603234816 and 51608667938.", "removalTrigger": "permanent", "state": "link-preview", "width": 1024, "touch": false, "dpr": 1, "scale": 1, "pixels": {"w1024-dpr1-s1": {"v138Size": "668x111", "kitSize": "668x111", "v138Sha256": "5620c88fdc1baa9804d22c6353b292866d9cfb44a214b2e8eff24f51f403e867", "kitSha256": "aa79fe74dde1b040cb1f8ca5216284be107c0cda00a0a93d9d447738bef2c5ca", "changed": 16}}},
+    {"id": "a435-link-preview-w1024-dpr1-s2", "ruling": "Analyst A59(b), A411.2, A435 (permanent)", "cause": "v1.38's conversation stands on a part of a pixel and the tool moves it by dy -0.109375: 10 px, at most 2 steps, with equal boxes. Same bytes in hosted runs 51603234816 and 51608667938.", "removalTrigger": "permanent", "state": "link-preview", "width": 1024, "touch": false, "dpr": 1, "scale": 2, "pixels": {"w1024-dpr1-s2": {"v138Size": "668x201", "kitSize": "668x201", "v138Sha256": "e3d02bb489036b7e951f494b4b4d520849e541e2648aede3eac44486f7a257f3", "kitSha256": "bce08b47a67a15e768fabfacef650695094deb5860fdee2b48e02d41391cdb7f", "changed": 10}}},
+    {"id": "a451-link-preview-w412-touch-dpr1-s0-8", "ruling": "Analyst A451, A457, A59(b) (permanent)", "cause": "A451 (A59(b)): v1.38's sample starts at y .046875 here and the tool moves it by dy -0.046875; the arrow, a masked box, is drawn one screen pixel apart (29 px). All boxes equal. Likely the browser's rounding, not proven. Same bytes in hosted runs 51608667938 and 51611785870. A457 (A255, A361.2): v1.38's own picture has two forms at the bubble's bottom corner (38 px in run 51614715400); the kit's is always the same.", "removalTrigger": "permanent", "state": "link-preview", "width": 412, "touch": true, "dpr": 1, "scale": 0.8, "pixels": {"w412-touch-dpr1-s0.8": {"v138Size": "316x106", "kitSize": "316x106", "v138Sha256": ["e2d151316b3c9bff9f7d673108d80365da1fbe9e915b7f191ad59fd76e1b5fdc", "dba5990f312e10cc02f7d6e908b4892de4d676244c7e8fa377b7eedda1a688a0"], "kitSha256": "458f5a45ecb8ba6c80d08e06969b32273f6841e20687189343608ef9bfc6ff34", "changed": [29, 38]}}},
+    {"id": "a451-link-preview-w412-touch-dpr2-s0-8", "ruling": "Analyst A451, A59(b) (permanent)", "cause": "A451 (A59(b)): v1.38's sample starts at y .046875 here and the tool moves it by dy -0.046875; the arrow, a masked box, is drawn one screen pixel apart (104 px). All boxes equal. Likely the browser's rounding, not proven. Same bytes in hosted runs 51608667938 and 51611785870.", "removalTrigger": "permanent", "state": "link-preview", "width": 412, "touch": true, "dpr": 2, "scale": 0.8, "pixels": {"w412-touch-dpr2-s0.8": {"v138Size": "632x212", "kitSize": "632x212", "v138Sha256": "ed70257d62f235fa3c82cc3a829e8a698a4ac0a100859414dd57d14dfc2f9634", "kitSha256": "342df92be030befcaaee0ba266bf6a0190edecaf8e7d416c7ed841e4e9b8399e", "changed": 104}}},
   ],
 };

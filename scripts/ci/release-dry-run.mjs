@@ -287,6 +287,7 @@ if (isMain) {
       assets: [
         { name: release.file, path: tarballPath },
         { name: "release.json", path: releasePath },
+        { name: `site-${release.version}.tar.gz`, path: path.join(pkgDir, `site-${release.version}.tar.gz`) },
       ],
     });
     console.log(
@@ -307,6 +308,6 @@ if (isMain) {
     const distTag = release.version.includes("-") ? " --tag next" : "";
     console.log(`DRY RUN (no publish, no GitHub release created):`);
     console.log(`  npm publish ${tarballPath} --provenance --access public${distTag}`);
-    console.log(`  gh release create ${displayTag} ${tarballPath} ${releasePath} --verify-tag --generate-notes`);
+    console.log(`  gh release create ${displayTag} ${tarballPath} ${releasePath} ${path.join(pkgDir, `site-${release.version}.tar.gz`)} --verify-tag --generate-notes`);
   }
 }

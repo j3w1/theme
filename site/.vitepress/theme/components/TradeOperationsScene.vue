@@ -92,7 +92,7 @@ function openDocument(document: J3DocumentGalleryItem) {
           :age-minutes="2"
           :sparkline="[7.21, 7.22, 7.218, 7.232, 7.241, 7.239, 7.2485]"
         />
-        <J3Budget label="Container HL-14 budget" :spent="18400" :limit="26000" currency="USD" variant="bar" :pace-pct="55" />
+        <J3Budget label="Container HL-14 budget" period="Dec 2026 · day 14 of 31" :spent="18400" :limit="26000" currency="USD" variant="bar" :pace-pct="55" />
       </J3Stack>
     </div>
     <div v-else-if="section.id === 'documents'" class="documents">

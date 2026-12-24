@@ -90,7 +90,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `left` | `J3ReconcileRecord \| null` | No | — | Source record to reconcile. |
 | `right` | `J3ReconcileRecord \| null` | No | — | Counterpart record to reconcile. |
-| `state` | `"matched" \| "partial" \| "awaiting" \| "unmatched"` | No | `"matched"` | Current interaction or workflow state. |
+| `state` | `"matched" \| "partial" \| "awaiting" \| "unmatched"` | No | — | Match status of the two records. Without it the pair reads as Unmatched, without a note. |
 | `note` | `string` | No | — | Supporting note shown with the value. |
 | `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
 | `error` | `string` | No | — | Display the supplied error message. |

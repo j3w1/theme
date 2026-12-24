@@ -32,14 +32,16 @@ export function parseArgs(argv) {
 
 export async function runSiteChecks(distDir) {
   const { checkAgentDrift, checkAnchors, checkDocsLint } = await import("../site/lib/agent-files.mjs");
+  const { checkSiteOutput } = await import("../site/lib/site-output.mjs");
   const resolvedDist = distDir ? path.resolve(process.cwd(), distDir) : path.join(repoRoot, "dist");
-  const [agentDrift, docsLint, anchors] = await Promise.all([
+  const [agentDrift, docsLint, anchors, siteOutput] = await Promise.all([
     checkAgentDrift(resolvedDist),
     checkDocsLint(resolvedDist),
     checkAnchors(resolvedDist),
+    checkSiteOutput(resolvedDist),
   ]);
-  const ok = agentDrift.ok && docsLint.ok && anchors.ok;
-  const errorCount = agentDrift.errors.length + docsLint.errors.length + anchors.errors.length;
+  const ok = agentDrift.ok && docsLint.ok && anchors.ok && siteOutput.ok;
+  const errorCount = agentDrift.errors.length + docsLint.errors.length + anchors.errors.length + siteOutput.errors.length;
   return {
     ok,
     errorCount,
@@ -48,6 +50,7 @@ export async function runSiteChecks(distDir) {
       agentDrift,
       docsLint,
       anchors,
+      siteOutput,
     },
   };
 }
@@ -58,7 +61,8 @@ export function formatTextReport(report) {
     ["llms-proof (agent-drift)", report.checks.agentDrift],
     ["content.current-only (docs-lint)", report.checks.docsLint],
     ["anchor-check (anchors)", report.checks.anchors],
-  ];
+    ["site-output (hosts, data: links, script paths, ids, .nojekyll)", report.checks.siteOutput],
+  ].filter(([, result]) => result);
   for (const [label, result] of entries) {
     const warningSuffix =
       result.check === "docs-lint"

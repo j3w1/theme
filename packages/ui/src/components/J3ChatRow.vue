@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, h, provide, useId, useSlots } from "vue";
-import { selectionKey, useJ3Config, useSelectable } from "../config";
+import { selectionKey, useSelectable } from "../config";
 import {
   chatRowDefaults,
   type J3ChatRowEvents,
@@ -10,6 +10,7 @@ import {
 import { matchRuns } from "../metadata/display";
 import { EXTERNAL_LINK_SUFFIX } from "../primitives/external-link";
 import { CHAT_MEDIA_MAP, chatInitials, countText, senderColour, unreadText } from "../primitives/messages";
+import { numberText } from "../primitives/number";
 import { useRowActions } from "../primitives/row";
 import { linkAttrs } from "../primitives/row-url";
 import J3Button from "./J3Button.vue";
@@ -30,7 +31,6 @@ const emit = defineEmits<J3ChatRowEvents>();
 defineSlots<J3ChatRowSlots>();
 const slots = useSlots();
 const rowId = useId();
-const config = useJ3Config();
 const selectable = useSelectable("content", () => props.selectable);
 provide(selectionKey, selectable);
 const rowActions = useRowActions();
@@ -102,7 +102,7 @@ const tickLabel = computed(() => {
 const archivedLabel = computed(() =>
   [
     displayName.value || "Archived",
-    numericCount.value ? countText(numericCount.value, "chat", "chats", config.value.locale) : null,
+    numericCount.value ? countText(numericCount.value, "chat", "chats") : null,
   ]
     .filter(Boolean)
     .join(" · "),
@@ -110,7 +110,7 @@ const archivedLabel = computed(() =>
 
 const rowStatus = computed(() =>
   [
-    isUnread.value ? unreadText(numericCount.value, config.value.locale) : null,
+    isUnread.value ? unreadText(numericCount.value) : null,
     props.time,
     props.muted ? "muted" : null,
     props.pinned ? "pinned" : null,
@@ -182,7 +182,7 @@ function onTouchcancel(): void {
         <J3Icon name="archive" :size="18" :selectable="selectable" />
       </span>
       <strong class="j3-chat-row-name">{{ displayName || "Archived" }}</strong>
-      <small v-if="numericCount" class="j3-chat-row-archived-count">{{ String(numericCount) }}</small>
+      <small v-if="numericCount" class="j3-chat-row-archived-count">{{ numberText(numericCount) }}</small>
     </component>
   </div>
   <div

@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, ref, useAttrs, watch, type VNode } from "vue";
 import { useJ3Config, useSelectable } from "../config";
 import type { J3FxRateEvents, J3FxRateProps } from "../metadata/markets";
-import { changePill, FLASH_HOLD_MS, miniSparkline, numberText } from "../primitives/money";
+import { changePill, FLASH_HOLD_MS, freshnessLine, miniSparkline, numberText } from "../primitives/money";
 import J3CurrencyCoin from "./J3CurrencyCoin.vue";
 import J3ErrorState from "./J3ErrorState.vue";
 import J3Skeleton from "./J3Skeleton.vue";
@@ -48,16 +48,16 @@ function isSafeRootAttr(key: string): boolean {
 }
 
 const props = withDefaults(defineProps<J3FxRateProps>(), {
-  base: "USD",
-  quote: "CNY",
-  rate: 7.2485,
+  base: undefined,
+  quote: undefined,
+  rate: undefined,
   bid: undefined,
   ask: undefined,
   changePct: undefined,
   sparkline: undefined,
-  asOf: "14:02",
-  source: "Interbank mid",
-  ageMinutes: 2,
+  asOf: undefined,
+  source: undefined,
+  ageMinutes: undefined,
   stale: false,
   loading: false,
   empty: false,
@@ -71,9 +71,10 @@ const attrs = useAttrs();
 const config = useJ3Config();
 const selectable = useSelectable("content", () => props.selectable);
 
-const baseCode = computed(() => String(props.base || "USD").toUpperCase());
-const quoteCode = computed(() => String(props.quote || "CNY").toUpperCase());
-const pairAttr = computed(() => `${baseCode.value}/${quoteCode.value}`);
+const baseCode = computed(() => String(props.base ?? "").trim().toUpperCase());
+const quoteCode = computed(() => String(props.quote ?? "").trim().toUpperCase());
+// The card never makes up a pair: it names one only when the app gives both sides.
+const pair = computed(() => (baseCode.value && quoteCode.value ? `${baseCode.value}/${quoteCode.value}` : ""));
 const hasValidRate = computed(() => isValidRate(props.rate));
 const resolvedDecimals = computed(() => {
   const raw = typeof props.decimals === "number" && Number.isFinite(props.decimals) ? props.decimals : 4;
@@ -123,22 +124,22 @@ function isReducedMotion(): boolean {
 
 const isQuoteAvailable = computed(() => !props.loading && !props.error && !props.empty && hasValidRate.value);
 let lastValidRate: number | undefined = isQuoteAvailable.value ? props.rate : undefined;
-let lastPair: string = pairAttr.value;
+let lastPair: string = pair.value;
 
 watch(
-  [isQuoteAvailable, pairAttr, () => props.rate] as const,
-  ([available, pair, next]) => {
+  [isQuoteAvailable, pair, () => props.rate] as const,
+  ([available, nextPair, next]) => {
     if (!available || !isValidRate(next)) {
       resetFlash();
       liveMsg.value = "";
       lastValidRate = undefined;
-      lastPair = pair;
+      lastPair = nextPair;
       return;
     }
-    if (pair !== lastPair) {
+    if (nextPair !== lastPair) {
       resetFlash();
       liveMsg.value = "";
-      lastPair = pair;
+      lastPair = nextPair;
       lastValidRate = next;
       return;
     }
@@ -146,7 +147,7 @@ watch(
     lastValidRate = next;
     if (prev === undefined || next === prev) return;
     const up = next > prev;
-    liveMsg.value = `${pair} ${up ? "up" : "down"} to ${numberText(next, resolvedDecimals.value)}`;
+    liveMsg.value = `${nextPair || "Rate"} ${up ? "up" : "down"} to ${numberText(next, resolvedDecimals.value)}`;
     if (isReducedMotion()) {
       resetFlash();
       return;
@@ -178,25 +179,16 @@ const rateParts = computed(() => {
   };
 });
 
-const bidVal = computed(() => {
-  if (typeof props.bid === "number" && Number.isFinite(props.bid)) return props.bid;
-  if (!hasValidRate.value) return 0;
-  const derived = props.rate! - 0.0012;
-  return Number.isFinite(derived) ? derived : props.rate!;
-});
-
-const askVal = computed(() => {
-  if (typeof props.ask === "number" && Number.isFinite(props.ask)) return props.ask;
-  if (!hasValidRate.value) return 0;
-  const derived = props.rate! + 0.0012;
-  return Number.isFinite(derived) ? derived : props.rate!;
-});
-
-const bidStr = computed(() => numberText(bidVal.value, resolvedDecimals.value));
-const askStr = computed(() => numberText(askVal.value, resolvedDecimals.value));
-const spreadStr = computed(() => {
-  const bp = (askVal.value - bidVal.value) * 10000;
-  return Number.isFinite(bp) ? numberText(bp, 1) : "—";
+// The card never makes up a side: the line shows only when the app quotes both.
+const spread = computed(() => {
+  const { bid, ask } = props;
+  if (typeof bid !== "number" || typeof ask !== "number" || !Number.isFinite(bid) || !Number.isFinite(ask)) return null;
+  const bp = (ask - bid) * 10000;
+  return {
+    bid: numberText(bid, resolvedDecimals.value),
+    ask: numberText(ask, resolvedDecimals.value),
+    bp: Number.isFinite(bp) ? numberText(bp, 1) : "—",
+  };
 });
 
 const changeNode = computed(() =>
@@ -209,8 +201,8 @@ const sparkNode = computed(() => {
   return miniSparkline(finiteSparkline.value, { width: 84, height: 26, tone });
 });
 
-const freshText = computed(() => `As of ${props.asOf} · ${props.source}`);
-const staleText = computed(() => ` Stale · as of ${props.asOf} · ${props.source}`);
+const freshText = computed(() => freshnessLine(false, props.asOf, props.source));
+const staleText = computed(() => ` ${["Stale", props.asOf && `as of ${props.asOf}`, props.source].filter(Boolean).join(" · ")}`);
 
 // Read attrs at render time (never cached in computed) so dynamic root attributes forward cleanly
 // while keeping internal component identity and state attributes authoritative.
@@ -277,15 +269,15 @@ const RenderNode = (p: { node: VNode | null }) => p.node;
           'j3-fx-rate--flash-down': flashDir === 'down',
         },
       ],
-      { 'data-pair': pairAttr },
+      { 'data-pair': pair || undefined },
     )"
   >
-    <div class="j3-fx-head">
+    <div v-if="pair || isStale || freshText || changeNode" class="j3-fx-head">
       <div class="j3-fx-pair">
-        <J3CurrencyCoin :code="baseCode" :quote="quoteCode" :size="24" :selectable="selectable" />
-        <div class="j3-fx-pair-meta">
-          <strong class="j3-fx-code">{{ baseCode }} / {{ quoteCode }}</strong>
-          <span :class="['j3-fx-fresh', { 'j3-fx-fresh--stale': isStale }]">
+        <J3CurrencyCoin v-if="pair" :code="baseCode" :quote="quoteCode" :size="24" :selectable="selectable" />
+        <div v-if="pair || isStale || freshText" class="j3-fx-pair-meta">
+          <strong v-if="pair" class="j3-fx-code">{{ baseCode }} / {{ quoteCode }}</strong>
+          <span v-if="isStale || freshText" :class="['j3-fx-fresh', { 'j3-fx-fresh--stale': isStale }]">
             <template v-if="isStale">
               <span class="j3-fx-stale-glyph" aria-hidden="true">⚠</span>{{ staleText }}
             </template>
@@ -296,17 +288,17 @@ const RenderNode = (p: { node: VNode | null }) => p.node;
       <RenderNode v-if="changeNode" :node="changeNode" />
     </div>
     <div class="j3-fx-mid">
-      <div class="j3-fx-quote" :aria-label="`${baseCode} to ${quoteCode} rate ${rateStr}`">
+      <div class="j3-fx-quote" :aria-label="pair ? `${baseCode} to ${quoteCode} rate ${rateStr}` : `Rate ${rateStr}`">
         <span class="j3-fx-main">{{ rateParts.main }}</span>
         <span v-if="rateParts.fraction" class="j3-fx-dec">{{ rateParts.fraction }}</span>
       </div>
       <RenderNode v-if="sparkNode" :node="sparkNode" />
     </div>
-    <div class="j3-fx-spread">
-      <span class="j3-fx-side"><small>Bid </small><strong>{{ bidStr }}</strong></span>
+    <div v-if="spread" class="j3-fx-spread">
+      <span class="j3-fx-side"><small>Bid </small><strong>{{ spread.bid }}</strong></span>
       <span class="j3-fx-sep" aria-hidden="true">·</span>
-      <span class="j3-fx-side"><small>Ask </small><strong>{{ askStr }}</strong></span>
-      <span class="j3-fx-spread-val">Spread {{ spreadStr }} bp</span>
+      <span class="j3-fx-side"><small>Ask </small><strong>{{ spread.ask }}</strong></span>
+      <span class="j3-fx-spread-val">Spread {{ spread.bp }} bp</span>
     </div>
     <span class="j3-fx-sr" aria-live="polite" aria-atomic="true">{{ liveMsg }}</span>
   </section>

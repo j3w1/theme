@@ -293,7 +293,7 @@ BusyBox. A hosted end-to-end median cannot be derived from this run.
 
 The selector computes the union over changed paths including both sides of renames and
 deletions. It uses the PR merge base or the push before/after pair. A tag push
-of **any** name, a manual dispatch, missing history, an incomplete diff or
+of **any** name, a push to `v5`, a batch pull request (`theme5/batch-<number>`), a manual dispatch, missing history, an incomplete diff or
 unclassified routing inputs select **all nine ports and all four Windows
 jobs**. Ordinary docs and UI-only changes stay on core. Treat generated
 source drift as a failure even when no port test lane is selected.
@@ -302,7 +302,8 @@ source drift as a failure even when no port test lane is selected.
 | --- | --- |
 | `ports/<id>/**` including generated files and evidence | Select that ID and its shared contracts. The two agent host maps also feed the Orca specimen. A change to shared `ports/README.md` selects the catalogue and all ports. |
 | `theme.json`, `tokens/**`, `exports/tokens.resolved.json` | All nine. Every `port.json` hashes the **whole** resolved export including non-default profiles. A role-only diff misses digest invalidation. |
-| `exports/token-tables/**`, `exports/ui/**` | Generated documentation stays on core, including regeneration and drift checks. |
+| `exports/token-tables/**`, `exports/ui/**`, `exports/llms-full.txt` | Generated documentation stays on core, including regeneration and drift checks. |
+| `.changeset/*.{md,json}`, `packages/ui/{examples,cli}/**`, `scripts/lib/ui-{cli-metadata,metadata,page-text,skill}.mjs`, `scripts/lib/retired-values.json`, `scripts/verify-clean-install.mjs`, `schemas/ui-contract.mjs` and its JSON, `tests/{site,ui}-*.test.js`, `tests/browser/docs-shell.spec.js`, `tests/page-{allow,leak}/*.json` | Core. No port, host, Orca, Telegram or Windows suite imports or names them (`tests/ci-select.test.js`). The credential scan over `scripts/` and `schemas/` runs in core (`tests/credential-readers.test.js`). `scripts/lib/ui-rules.mjs` selects all nine: port tests import it through `exports.mjs`. |
 | `scripts/generate.mjs`, `scripts/lib/{generators,exports}.mjs` | All nine ports on Linux. Native Windows also runs when the diff includes a path under `ports/`, a Windows-specific input or an input requiring the full matrix. |
 | `scripts/lib/{port-artifacts,validators,tokens,color,contrast,eligibility,fs,port-capabilities,port-presentation,install-guides,usage,usage-generator}.mjs` | All nine with native Windows. Shared validation, format dispatch, mappings, guides, catalogue, usage and export digests cross port boundaries. Ghostty and Warp emit inline in `port-artifacts.mjs`. Orca also calls the Ghostty formatter. |
 | `schemas/{theme,tokens,roles,port,port-capabilities,usage,safe-path,eligibility}.mjs` and corresponding emitted schemas | All nine through profile validation, mapping checks, safe filenames and catalogue validation. Route `schemas/chatgpt.mjs` to ChatGPT and `schemas/lock.mjs` to Claude Code, Codex and Orca. Other proven UI-only schemas stay on core. Unknown schema edges widen to all. |
