@@ -621,12 +621,19 @@ export function versionDate(changelog, version) {
   return entry ? `${MONTHS[Number(entry[2]) - 1]} ${Number(entry[3])}` : null;
 }
 
+/** The version switch: the version this site documents, then the changelog. */
+export function buildVersions({ version, siteBase }) {
+  return [
+    { id: version, label: `${version} · current`, href: siteBase },
+    { id: "changelog", label: "Changelog", href: withSiteBase(siteBase, "/changelog/") },
+  ];
+}
+
 /**
  * Build per-route chrome metadata (active tab, breadcrumbs, outline items,
- * pager prev/next, page actions links, and version switch options).
+ * pager prev/next and page actions links).
  */
 export function buildPageChromeModel(route, detailed, readingOrder = buildReadingOrder(detailed), updated = null) {
-  const version = detailed.version;
   return {
     routeId: route.id,
     kind: route.kind,
@@ -650,10 +657,6 @@ export function buildPageChromeModel(route, detailed, readingOrder = buildReadin
           ? withSiteBase(detailed.siteBase, `/playground/?c=${route.id}`)
           : undefined,
     },
-    versions: [
-      { id: version, label: `${version} · current`, href: detailed.siteBase },
-      { id: "changelog", label: "Changelog", href: withSiteBase(detailed.siteBase, "/changelog/") },
-    ],
     updated,
   };
 }

@@ -7,6 +7,8 @@ const dist = (changes = {}) => new Map(Object.entries({
   "code.js": 'import { r } from "./primitives/code-registry.js";\nconst load = () => import("shiki");\nr(load);',
   "docs.js": 'import d from "./components/J3Doc.vue.js";\nexport { d as J3Doc };',
   "documents.js": "",
+  "docs/vitepress.js": 'import "@j3w1/ui/docs/vitepress.css";\nimport "../index.js";\nimport { useData } from "vitepress";',
+  "docs/vitepress-config.js": 'import path from "node:path";',
   "components/J3A.vue.js": 'import { h } from "vue";\nimport { w } from "../metadata/editor.js";\nexport { w as default };',
   "components/J3Doc.vue.js": 'import a from "./J3A.vue.js";\nexport { a as default };',
   "metadata/editor.js": 'var w = () => new Worker(new URL("../regex-worker.js", import.meta.url), { type: "module" });\nexport { w };',
@@ -18,7 +20,7 @@ const verify = (changes) => verifyPackageModules(dist(changes), ["J3A", "J3Doc"]
 
 test("the packed package ships one module per component and reports the core module graph (#556)", () => {
   const result = verify();
-  assert.equal(result.modules, 9);
+  assert.equal(result.modules, 11);
   assert.equal(result.coreModules, 3);
   assert.ok(result.coreGzipBytes > 0);
 });
@@ -32,6 +34,7 @@ test("core must not reach shiki, the code entry or a docs component through any 
   assert.throws(() => verify({ "metadata/editor.js": 'export const w = () => import("shiki");' }), /must import only vue, found shiki/);
   assert.throws(() => verify({ "metadata/editor.js": 'import "../primitives/x.js";', "primitives/x.js": 'import "../code.js";' }),
     /must import only vue, found shiki|must not reach dist\/code\.js/);
+  assert.throws(() => verify({ "metadata/editor.js": 'import "../docs/vitepress.js";', "docs/vitepress.js": "" }), /must not reach dist\/docs\/vitepress\.js/);
   assert.throws(() => verify({ "metadata/editor.js": 'import d from "../components/J3Doc.vue.js";' }), /must not reach dist\/components\/J3Doc/);
 });
 

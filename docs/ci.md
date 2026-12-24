@@ -27,7 +27,7 @@ run whole root test files in parallel jobs. Each selected shard needs both
 | `linux-windows` | Windows | Windows files except the long generated port suite |
 | `linux-windows-port` | Windows | All of `tests/windows-port.test.js` on Linux |
 | `pack` | After `check` | Build the UI package, run `tests/density-default.test.js` and `tests/css-prefix.test.js` with `REQUIRE_UI_DIST=1`, run `pnpm run ui:pack` and upload the tarball and `release.json` |
-| `clean-install-proof` | After `pack` | Install Chromium, download that artifact and run `node scripts/verify-clean-install.mjs` outside the workspace in a fresh Vue/Vite app (installing `@j3w1/ui` through a local registry). Check declarations with `vue-tsc --noEmit` and `skipLibCheck: false`, CSS, production build, a real click, notices, and the optional code entry without Shiki. Then run `node scripts/verify-ssr-consumers.mjs`: build a Nuxt app and a VitePress site from the same tarball with every component in `exports/ui/components.json`, check the served HTML, and hydrate both in Chromium with no mismatch, Vue warning, console error or page error. A new component needs an entry in `scripts/ssr-consumers-entries.mjs` |
+| `clean-install-proof` | After `pack` | Install Chromium, download that artifact and run `node scripts/verify-clean-install.mjs` outside the workspace in a fresh Vue/Vite app (installing `@j3w1/ui` through a local registry). Check declarations with `vue-tsc --noEmit` and `skipLibCheck: false`, CSS, production build, a real click, notices, and the optional code entry without Shiki. Then build a two-page VitePress docs site from the same package and open it in Chromium. Then run `node scripts/verify-ssr-consumers.mjs`: build a Nuxt app and a VitePress site from the same tarball with every component in `exports/ui/components.json`, check the served HTML, and hydrate both in Chromium with no mismatch, Vue warning, console error or page error. A new component needs an entry in `scripts/ssr-consumers-entries.mjs` |
 | `release-dry-run` | After `pack` | Read-only dry run (`node scripts/ci/release-dry-run.mjs --dry-run`) verifying one pack, digest, and notices on every push and PR with no publish, environment, or secrets |
 | `ui-browser` | After `check` | Three parallel Playwright shards, each with its own 15-minute limit. `release-gate` needs all of them. Use the pinned Playwright image and run `pnpm run test:browser:ui` (one shard per job) for the Vue harness and visual self-test, then build `@j3w1/ui`. Shard 1 also runs `pnpm run test:browser:ports` for generated Markdown and Search CSS, the site speed checks and the docs shell, which each build the site |
 | `windows-port` | Native Windows group selected | Run `tests/windows-port.test.js` serially excluding names matching `lock-screen` |
@@ -37,6 +37,9 @@ run whole root test files in parallel jobs. Each selected shard needs both
 
 ## Selection and gate
 
+Pushes to `v5` and pull requests from a batch branch named `theme5/batch-<number>` always run
+everything, and `release-gate` refuses a narrower selection for them. Name a batch branch that way.
+
 Pull requests compare the merge base with the PR head. Pushes compare the
 before and after commits directly. Both sides of renames and deleted paths
 count. The selector takes the union over all paths. Docs and UI changes
@@ -44,7 +47,9 @@ stay on core. Port files select their owner, with Orca also selected for
 Claude Code and Codex host maps. Dedicated generators follow their ports.
 Shared setup, host-install code, tokens, shared generators and CI controls
 select every port. Changes to the contrast source or report select Telegram
-because its suite checks the report for peer-name contrast. See the [input table](ci-measurements.md#selection-inputs)
+because its suite checks the report for peer-name contrast. Kit-only and
+docs-site inputs stay on core only when no port suite reads them; a test in
+`tests/ci-select.test.js` follows those suites' imports to prove it. See the [input table](ci-measurements.md#selection-inputs)
 for schema, tooling and test edges.
 
 Generated documentation in `exports/token-tables/` and `exports/ui/` stays

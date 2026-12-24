@@ -8,6 +8,9 @@ Vue 3.5 + TypeScript component library for the j3w1 theme.
 - `@j3w1/ui/code` — Peer dependency — `shiki` (optional).
 - `@j3w1/ui/documents` — Peer dependency — `pdfjs-dist` (optional).
 - `@j3w1/ui/docs`
+- `@j3w1/ui/docs/vitepress` — Peer dependency — `vitepress` (optional).
+- `@j3w1/ui/docs/vitepress-config` — Peer dependency — `vitepress` (optional).
+- `@j3w1/ui/docs/vitepress.css`
 - `@j3w1/ui/styles.css`
 - `@j3w1/ui/tokens.css`
 
@@ -18,7 +21,10 @@ Vue 3.5 + TypeScript component library for the j3w1 theme.
 - `@j3w1/ui/tokens.css` — design token custom properties only.
 - `@j3w1/ui/code` — syntax highlighting with a plain-text fallback for `text`, unknown languages or installs without Shiki.
 - `@j3w1/ui/documents` — `readPdfPages(source, { workerSrc })` reads a PDF's text with PDF.js into the pages `J3DocumentViewer` draws. The viewer itself is in `@j3w1/ui` and needs no PDF.js.
-- `@j3w1/ui/docs` — reserved for the documentation theme. This alpha exports no theme yet.
+- `@j3w1/ui/docs` — the parts of a docs page, such as the example frame, API table, outline and search. It needs no VitePress.
+- `@j3w1/ui/docs/vitepress` — the page frame of the theme's own docs site as a VitePress theme. It draws an app's Markdown pages from `themeConfig`: name, tabs, sidebar, search items, versions, edit link and repository. For pages of its own an app extends it, wraps its exported `Layout` and sets the `page` prop. Route hooks of the app belong in `enhanceApp`.
+- `@j3w1/ui/docs/vitepress-config` — `defineDocsConfig(config)` for `.vitepress/config.mts`. Code blocks and notes become kit components, and the build writes each page's Markdown beside it and an `llms.txt`. Code is coloured only when the theme file also imports `@j3w1/ui/code`, which needs `shiki`.
+- `@j3w1/ui/docs/vitepress.css` — the frame's styles. The theme imports them itself.
 
 ## Usage
 
@@ -80,6 +86,36 @@ async function remove() {
   <J3ShortcutsDialog v-model:open="open" :items="shortcuts" />
 </template>
 ```
+
+## A docs site
+
+Install VitePress 2 beside the kit, and Shiki for coloured code: `pnpm add -D vitepress@^2.0.0-alpha.21 shiki`. Two files give an app's Markdown pages the look of the theme's own docs:
+
+```ts
+// docs/.vitepress/config.mts
+import { defineDocsConfig } from "@j3w1/ui/docs/vitepress-config";
+
+export default defineDocsConfig({
+  title: "Acme",
+  lastUpdated: true,
+  themeConfig: {
+    brand: { name: "Acme / docs" },
+    tabs: [{ id: "docs", label: "Docs", path: "/" }],
+    sidebarGroups: [{ id: "guide", label: "Guide", items: [{ id: "start", label: "Start", href: "/guide/start.html" }] }],
+    editLink: { pattern: "https://github.com/acme/ui/edit/main/docs/:path" },
+  },
+});
+```
+
+```ts
+// docs/.vitepress/theme/index.ts
+import "@j3w1/ui/code"; // Colours the code; needs shiki.
+export { default } from "@j3w1/ui/docs/vitepress";
+```
+
+Previous and Next, the breadcrumbs and `llms.txt` follow the sidebar. Its links include the site's `base`. The outline
+lists the page's `##` headings, and the sentence under the title is the page's `description`. The files of a code group
+are drawn below each other, and `[!code ++]` marks in a code block are shown as written.
 
 ## Session privacy before hydration
 

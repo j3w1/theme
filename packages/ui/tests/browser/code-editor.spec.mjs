@@ -680,7 +680,7 @@ test("J3CodeEditor and J3EditorSearch support keyboard save, find toggle, Enter/
           const w = new OrigWorker(url, opts);
           const startedAt = performance.now();
           let settledByEvent = false;
-          w.addEventListener("message", () => { settledByEvent = true; });
+          w.addEventListener("message", (event) => { if (!event.data?.started) settledByEvent = true; });
           w.addEventListener("error", () => { settledByEvent = true; });
           const origTerm = w.terminate.bind(w);
           w.terminate = () => {
