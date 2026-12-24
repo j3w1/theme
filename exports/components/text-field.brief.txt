@@ -1,5 +1,5 @@
 j3w1/theme implementation brief — text-field
-theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-GUa0m+/gE7Sb65GkkMhGH0nYDHZG8eNeLs7SXCHiO+0=
+theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-1s3BQYUVNt8xA+oTXrCZztHBvRf4tye5/xlFg5grNFY=
 pin: https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/components/text-field.json
 spec: spec/components/text-field.md  site: https://j3w1.github.io/theme/reference/#c-text-field
 maturity: stable  priority: R1

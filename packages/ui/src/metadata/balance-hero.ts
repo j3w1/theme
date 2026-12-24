@@ -112,6 +112,8 @@ export interface J3AmountFieldProps {
   readonly?: boolean;
   /** Sets required on the native input; an enclosing required J3Field does the same. */
   required?: boolean;
+  /** BCP 47 tag of the format pasted and dropped text is written in, for example "de-DE" for 1.234,56. It has no fallback; unset, only the kit's 1,234.56 is read. Typing and display do not change. */
+  pasteLocale?: string;
   /** Renders a two-line J3Skeleton placeholder in place of the field. */
   loading?: boolean;
   selectable?: J3Selectable;
@@ -138,6 +140,7 @@ export const amountFieldDefaults = {
   disabled: false,
   readonly: false,
   required: false,
+  pasteLocale: undefined,
   loading: false,
   selectable: undefined,
 } as const satisfies Partial<J3AmountFieldProps>;
@@ -155,6 +158,7 @@ export const amountFieldMetadata = {
     disabled: { required: false, type: "boolean", default: false },
     readonly: { required: false, type: "boolean", default: false },
     required: { required: false, type: "boolean", default: false },
+    pasteLocale: { required: false, type: "string" },
     loading: { required: false, type: "boolean", default: false },
     selectable: { required: false, type: 'boolean | "all"' },
   },
@@ -177,19 +181,6 @@ export function parseCleanAmount(str: string): number | null {
   const value = cents / 100;
   const [units, decimal = ""] = String(value).split(".");
   return Number(units + decimal.padEnd(2, "0")) === cents ? value : null;
-}
-
-/** A153: v1.38 mis-parses non-US paste silently; the kit rejects it. */
-export function parseAmountPaste(text: string, symbols: readonly string[]): number | null {
-  let digits = text.trim();
-  const negative = /^[-−]/.test(digits);
-  if (negative) digits = digits.slice(1).trimStart();
-  const symbol = symbols.find(mark => mark && digits.startsWith(mark));
-  if (symbol) digits = digits.slice(symbol.length).trimStart();
-  if (!/^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?$/.test(digits)) return null;
-  const value = parseCleanAmount(digits);
-  if (value === null) return null;
-  return negative ? 0 : value;
 }
 
 export type J3QuickActionTone = "in" | "out" | "neutral" | "warn";

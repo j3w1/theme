@@ -35,18 +35,9 @@ const to = ref("CNY");
 
 Swap exchanges source and target currencies in place. Stale quotes prompt a refresh before locking the conversion.
 
-### Do and don't
-
-- Do: Swap exchanges source and target currencies in place. Stale quotes prompt a refresh before locking the conversion.
-- Don't: Avoid using colour as the only indication of a change.
-
 ### On phones
 
 Currency choices open in sheets. Swap keeps both amounts in the same column.
-
-### Anatomy
-
-The swap button reverses the pair. The result shows what the recipient gets after fees.
 
 ## States
 
@@ -61,7 +52,7 @@ Tab moves in source order across the send amount input (whose 1 px box border tu
 
 ## Accessibility
 
-Interactive currency converter card on v5 canvas with a 1 px v5 control frame, container-type inline-size, and live comma-grouped numeric input parsing that rejects signs, scientific notation, and invalid characters while enforcing a consistent maximum supported amount across initial props, edits, paste, and converted results without leaking NaN or Infinity. The source currency selector sits inside the amount box at 82 px width with its label visually hidden while keeping its full accessible name; the swap button carries a dynamic aria-label naming both currencies and exchanges source and target in place. Shows the live 4-decimal pair rate (resolving same-currency pairs to 1 and cross-currency pairs from positive finite direct or inverse rates in rates, or an em dash when no valid quote exists), quote freshness with v5 gold stale warning past 15 minutes, recipient output with fixed-pixel J3CurrencyCoin and card-size J3Money (or a polite status unavailable-result message—"Amount out of range" on input or converted-result overflow, or "Quote unavailable" on an invalid cross-currency quote—rather than substituting zero or rate 1), desk fee breakdown, and a primary Lock & convert (or Refresh quote when stale) button disabled whenever the amount is 0 or invalid, the input or converted result overflows the supported range, or the cross-currency quote is unavailable. Loading delegates to J3Skeleton and error delegates to J3ErrorState forwarding retry. Selection follows the provider and defaults to on for content.
+Interactive currency converter card on v5 canvas with a 1 px v5 control frame, container-type inline-size, and live comma-grouped numeric input parsing that rejects signs, scientific notation, and invalid characters while enforcing a consistent maximum supported amount across initial props, edits, paste, and converted results without leaking NaN or Infinity. The source currency selector sits inside the amount box at 82 px width with its label visually hidden while keeping its full accessible name; the swap button carries a dynamic aria-label naming both currencies and exchanges source and target in place. Shows the live 4-decimal pair rate (resolving same-currency pairs to 1 and cross-currency pairs from positive finite direct or inverse rates in rates, or an em dash when no valid quote exists), quote freshness with v5 gold stale warning past 15 minutes, recipient output with fixed-pixel J3CurrencyCoin and card-size J3Money (or a polite status unavailable-result message—"Amount out of range" on input or converted-result overflow, or "Quote unavailable" on an invalid cross-currency quote—rather than substituting zero or rate 1), desk fee breakdown, and a primary Lock & convert (or Refresh quote when stale) button disabled whenever the amount is 0 or invalid, the input or converted result overflows the supported range, a refused paste is showing its error, or the cross-currency quote is unavailable. Pasted or dropped text is read as in J3AmountField, with the same pasteLocale (D-088), except that a negative amount is refused: refused text changes nothing, sets aria-invalid and shows an example such as "Use digits like 1,234.56" in the result’s place until the next edit or amount. Loading delegates to J3Skeleton and error delegates to J3ErrorState forwarding retry. Selection follows the provider and defaults to on for content.
 
 ## Focus ring
 
@@ -75,28 +66,29 @@ Interactive currency converter card on v5 canvas with a 1 px v5 control frame, c
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `amount` | `number` | No | `10000` | Numeric amount in the selected currency. |
-| `from` | `string` | No | `"USD"` | Parent value for from. |
-| `to` | `string` | No | `"CNY"` | — |
-| `rates` | `Readonly<Record<string, number>>` | No | — | Exchange rates indexed by currency pair. |
-| `feePct` | `number` | No | `0.25` | Fee charged as a percentage of the source amount. |
-| `asOf` | `string` | No | `"14:02"` | Time of the latest update. |
-| `source` | `string` | No | `"Desk quote"` | Origin of the displayed data. |
-| `ageMinutes` | `number` | No | `3` | Age of the latest quote in minutes. |
-| `stale` | `boolean` | No | `false` | Warn that the data may be out of date. |
-| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
-| `error` | `string` | No | — | Display the supplied error message. |
-| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `amount` | `number` | No | `10000` |
+| `from` | `string` | No | `"USD"` |
+| `to` | `string` | No | `"CNY"` |
+| `rates` | `Readonly<Record<string, number>>` | No | — |
+| `feePct` | `number` | No | `0.25` |
+| `asOf` | `string` | No | `"14:02"` |
+| `source` | `string` | No | `"Desk quote"` |
+| `ageMinutes` | `number` | No | `3` |
+| `stale` | `boolean` | No | `false` |
+| `pasteLocale` | `string` | No | — |
+| `loading` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
 
-| Event | Payload | Description |
-| --- | --- | --- |
-| `convert` | `payload: J3FxConvertPayload` | Fires when the user requests convert. |
-| `update:amount` | `value: number` | Write the new value to amount. |
-| `update:from` | `value: string` | Write the new value to from. |
-| `update:to` | `value: string` | Write the new value to to. |
-| `retry` | — | Emits the request to retry the operation. |
+| Event | Payload |
+| --- | --- |
+| `convert` | `payload: J3FxConvertPayload` |
+| `update:amount` | `value: number` |
+| `update:from` | `value: string` |
+| `update:to` | `value: string` |
+| `retry` | — |
 
 ## Tokens
 
@@ -126,11 +118,6 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- [J3Money](https://j3w1.github.io/theme/components/j3money/)
-- [J3CurrencyCoin](https://j3w1.github.io/theme/components/j3currencycoin/)
-- [J3BalanceHero](https://j3w1.github.io/theme/components/j3balancehero/)
-- [J3AmountField](https://j3w1.github.io/theme/components/j3amountfield/)
-- [J3QuickActions](https://j3w1.github.io/theme/components/j3quickactions/)
 - [J3FxRate](https://j3w1.github.io/theme/components/j3fxrate/)
 - [J3AssetRow](https://j3w1.github.io/theme/components/j3assetrow/)
-- [J3Watchlist](https://j3w1.github.io/theme/components/j3watchlist/)
+- J3Watchlist
