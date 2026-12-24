@@ -24,7 +24,7 @@ function openGroup(id: string) {
 </script>
 
 <template>
-  <div class="docs-page-body">
+  <div class="docs-page-body docs-gallery-body">
     <div class="docs-gallery-nav">
       <J3Select label="Overview group" :model-value="model.id" :options="options" @update:model-value="openGroup" />
     </div>

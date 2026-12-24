@@ -45,6 +45,8 @@ const marker = ref({ top: 0, height: 0 });
 const positions = new Map<string, number>();
 let shown = "";
 let shownPath = route.path;
+// True from Back or Forward until the saved place is back: where the page stands meanwhile is not the reader's place.
+let restoring = false;
 const entryKey = () =>
   (window as { navigation?: { currentEntry?: { key: string } | null } }).navigation?.currentEntry?.key ?? "";
 
@@ -68,7 +70,7 @@ watch([active, () => chrome.value?.routeId], () => nextTick(() => {
 }));
 
 function keepPlace() {
-  if (shown && article.value?.view) positions.set(shown, article.value.view.scrollTop);
+  if (shown && !restoring && article.value?.view) positions.set(shown, article.value.view.scrollTop);
 }
 
 function onScroll() {
@@ -127,6 +129,7 @@ function settle(to: string) {
   crown.value = showsCrown();
   browse.value = false;
   const saved = sameEntry ? undefined : positions.get(entry);
+  restoring = saved !== undefined;
   void nextTick(() => {
     const view = article.value?.view;
     // A new page without the #section in the address opens at its title, like one without a #section. An old
@@ -136,9 +139,14 @@ function settle(to: string) {
     if (view && saved !== undefined) {
       // VitePress scrolls to a #section one frame after the change, so the saved place goes in after it,
       // unless the reader has moved on by then.
-      requestAnimationFrame(() => requestAnimationFrame(() => { if (shown === entry) view.scrollTop = saved; }));
-    } else if (view && atTop) {
-      view.scrollTop = 0;
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (shown !== entry) return;
+        view.scrollTop = saved;
+        restoring = false;
+      }));
+    } else {
+      restoring = false;
+      if (view && atTop) view.scrollTop = 0;
     }
     // VitePress itself moves the focus to a #section.
     if (!samePage && atTop) focusTitle();
@@ -215,7 +223,7 @@ watch(
         />
         <a class="docs-brand" :href="withBase('/')">
           <img class="docs-brand-mark" :src="withBase('/favicon.svg')" alt="" width="16" height="16" />
-          {{ site.title }}
+          j3w1 / theme
         </a>
         <div class="docs-search">
           <J3DocsSearch :items="theme.searchItems" @select="openResult" />
@@ -323,6 +331,7 @@ watch(
             <footer class="docs-footer">
               <J3Pager :previous="chrome.pager.previous ?? undefined" :next="chrome.pager.next ?? undefined" />
               <div class="docs-footer-meta">
+                <span v-if="chrome.updated">Last updated {{ chrome.updated }}</span>
                 <span>{{ site.title }} {{ chrome.versions[0].id }}</span>
                 <J3Button class="docs-footer-top" variant="tertiary" icon="up" @click="backToTop">Back to top</J3Button>
               </div>
