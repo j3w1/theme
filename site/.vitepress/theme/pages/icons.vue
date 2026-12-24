@@ -114,11 +114,10 @@ const tags = (icon: IconEntry) => {
   font-size: 0.6875rem;
 }
 
-/* In a full row the link gives way before the copy button leaves the row; its name stays whole. */
+/* In a full row only the search word gives way: the name stays whole and the copy button inside the row. */
 .docs-icon-link,
-.docs-icon-set a {
-  min-width: 0;
-  max-width: 100%;
+.docs-icon-copy {
+  flex: none;
 }
 
 .docs-icon-set a {
