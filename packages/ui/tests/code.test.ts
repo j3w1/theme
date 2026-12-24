@@ -194,6 +194,9 @@ describe("@j3w1/ui/code optional Shiki subpath", () => {
     ["a whole file", '<script setup>\nconst a = 1\n</script>\n\n<template>\n  <p>{{ a }}</p>\n</template>', undefined],
     ["a template block", "<template>\n  <p>Ready</p>\n</template>", undefined],
     ["a part of a template", "<p>Ready</p>", "<template>\n"],
+    ["a slot at the start of a line", "<template #header>\n  <b>Ready</b>\n</template>\n<p>{{ total }}</p>", "<template>\n"],
+    ["a slot with v-slot", "<template v-slot:header>Ready</template>", "<template>\n"],
+    ["a template block with a language", '<template lang="html">\n  <p>Ready</p>\n</template>', undefined],
   ])("starts the Vue grammar inside a template only for a part of one: %s", async (_, source, expected) => {
     let context: string | undefined;
     await highlightCode(source, "vue", {

@@ -28,14 +28,14 @@ interface CodeToHtmlOptions {
 
 export interface ShikiHighlighterLike {
   codeToHtml: (code: string, options: CodeToHtmlOptions) => string;
-  loadLanguage?: (...langs: unknown[]) => Promise<void>;
+  loadLanguage?(...langs: unknown[]): Promise<void>;
   getLoadedLanguages?: () => string[];
   dispose?: () => void;
 }
 
 export interface ShikiLike {
   createCssVariablesTheme?: (options: { name: string; variablePrefix: string }) => unknown;
-  createHighlighter: (options: { themes: unknown[]; langs: unknown[] }) => Promise<ShikiHighlighterLike>;
+  createHighlighter(options: { themes: unknown[]; langs: unknown[] }): Promise<ShikiHighlighterLike>;
   bundledLanguages?: Record<string, unknown>;
 }
 
@@ -252,8 +252,11 @@ const BRACKET = "var(--j3-code-token-bracket)";
  */
 const BARE_DECLARATIONS = /^\s*(?:\/\*(?:(?!\*\/)[^])*\*\/\s*)*[-\w]+\s*:(?!:)/;
 
-/** A block that starts a line of a whole Vue file. Without one, the grammar reads the outer tag as a block of raw text. */
-const VUE_BLOCK = /^<(?:script|template|style)[\s>]/m;
+/**
+ * A block that starts a line of a whole Vue file. Without one, the grammar reads the outer tag as a block of raw text.
+ * `<template #name>` fills a slot, so it is no block.
+ */
+const VUE_BLOCK = /^<(?:script|style|template(?![^>]*\s(?:#|v-slot)))[\s>]/m;
 
 /**
  * Gives every ( ) [ ] { } the bracket colour (rule code.punctuation). Each grammar names its brackets differently and some
@@ -314,8 +317,9 @@ const defaultLoadShiki = async (): Promise<ShikiLike | null> => {
  */
 async function grammarsOf(shiki: ShikiLike, lang: string): Promise<unknown[]> {
   const load = shiki.bundledLanguages?.[lang];
-  if (typeof load !== "function") return [lang];
-  const { default: grammars } = (await load()) as { default: { injectTo?: string[] }[] };
+  if (lang !== "vue" || typeof load !== "function") return [lang];
+  const grammars = ((await load()) as { default?: { injectTo?: string[] }[] }).default;
+  if (!Array.isArray(grammars)) return [lang];
   return grammars.map((grammar) =>
     grammar.injectTo?.includes("source.vue") ? { ...grammar, injectTo: [...grammar.injectTo, "text.html.vue"] } : grammar);
 }

@@ -123,7 +123,7 @@ onBeforeUnmount(clear);
         <div :key="`${shown.name}-${revision}`" class="docs-play-view">
           <component :is="example" v-bind="examplePropsFor(shown.name)" />
         </div>
-        <div v-if="controls.length" class="docs-play-controls">
+        <div v-if="controls.length" :key="revision" class="docs-play-controls">
           <template v-for="control in controls" :key="`${shown.name}-${control.name}`">
             <J3Switch
               v-if="control.kind === 'switch'"
