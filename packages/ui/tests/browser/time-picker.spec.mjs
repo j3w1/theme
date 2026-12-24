@@ -425,7 +425,7 @@ test(
     category: "appearance",
     states: ["invalid", "open", "focus-visible", "disabled"],
     variants: ["time", "duration", "range"],
-    note: "Chromium computed styles: every trigger's frame and fill and the error line's colour and size equal those of an invalid J3TextField; the frame stays active red while open, clears for the focus ring, and a disabled one keeps the disabled frame. Not Firefox or WebKit; no screen reader claim.",
+    note: "Chromium computed styles: every trigger's frame and fill and the error line's colour and size equal those of an invalid J3TextField; an open list gives its trigger the frame they share, as on every joined popup, and closing it brings the error frame back; it clears for the focus ring, and a disabled one keeps the disabled frame. Not Firefox or WebKit; no screen reader claim.",
   }),
   async ({ page }) => {
     await fixture(page);
@@ -450,8 +450,10 @@ test(
     await trigger.click();
     await page.mouse.move(0, 0);
     await expect(trigger).toHaveAttribute("aria-expanded", "true");
-    await expect(trigger).toHaveCSS("border-top-color", V138.active);
+    await expect(trigger).toHaveAttribute("data-j3-join", /./);
+    await expect(trigger).toHaveCSS("border-top-color", V138.control);
     await page.keyboard.press("Escape");
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
     await expect(trigger).toBeFocused();
     await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("Tab");
