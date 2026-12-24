@@ -2,6 +2,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfigWithTheme, type HeadConfig } from "vitepress";
 import { agentFilesTransformHead, emitAgentFiles } from "../lib/agent-files.mjs";
+import { ICON_LINKS } from "../lib/mark.mjs";
 import { buildRedirectContext, writeRedirectPages } from "../lib/redirects.mjs";
 import { buildSearchItems, buildSidebarGroups } from "../lib/docs-data.mjs";
 import { SITE_BASE, TOP_TABS } from "../lib/routes.mjs";
@@ -40,7 +41,7 @@ export default defineConfigWithTheme<SiteThemeConfig>({
   },
   head: [
     ["meta", { name: "color-scheme", content: "dark" }],
-    ["link", { rel: "icon", type: "image/svg+xml", href: `${SITE_BASE}favicon.svg` }],
+    ...ICON_LINKS.map(({ href, ...link }): [string, Record<string, string>] => ["link", { ...link, href: `${SITE_BASE}${href}` }]),
   ],
   themeConfig: {
     tabs: TOP_TABS,

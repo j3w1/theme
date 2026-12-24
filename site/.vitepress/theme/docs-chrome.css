@@ -34,6 +34,7 @@ body {
   --j3-app-bar-padding-x: var(--v5-size-space-12);
   --j3-docs-search-key-padding-x: var(--v5-size-space-4);
   --j3-docs-search-height: var(--v5-size-control-height);
+  --j3-docs-search-icon-color: var(--color-v5-bright);
   min-height: 40px;
 }
 
@@ -43,10 +44,14 @@ body {
   gap: var(--v5-size-space-4);
   font-size: var(--v5-type-font-reading);
   font-weight: 700;
-  color: var(--color-v5-heading);
+  color: var(--color-v5-rose);
   text-decoration: none;
   white-space: nowrap;
   min-width: 0;
+}
+
+.docs-brand:is(:hover, :focus-visible) {
+  color: var(--color-v5-heading);
 }
 
 .docs-brand:focus-visible {
@@ -59,6 +64,13 @@ body {
   width: 16px;
   height: 16px;
   flex: none;
+}
+
+/* The home page's mark, 51 x 56 px in v1.38, with the title and lead beside it. */
+.docs-hero-mark {
+  display: block;
+  float: inline-start;
+  margin-inline-end: var(--v5-size-space-16);
 }
 
 .docs-search {
@@ -138,7 +150,7 @@ body {
 }
 
 .docs-settings-toggle {
-  --j3-button-tertiary-icon-only-color: var(--color-v5-rose);
+  --j3-button-tertiary-icon-only-color: var(--color-v5-heading);
   width: var(--v5-size-control-height);
   height: var(--v5-size-control-height);
 }
@@ -165,10 +177,6 @@ body {
   border-top: 1px solid var(--color-v5-line);
   font-size: var(--v5-type-font-caption);
   color: var(--color-v5-rose);
-}
-
-.docs-side-foot span {
-  color: var(--color-v5-subtle);
 }
 
 /* Three columns, each scrolling on its own: 240, up to 760 of reading width, 200. */
