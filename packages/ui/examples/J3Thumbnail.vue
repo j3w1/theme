@@ -47,4 +47,8 @@ figcaption {
   text-align: center;
   white-space: nowrap;
 }
+
+figure:first-child figcaption {
+  margin-top: 4px;
+}
 </style>

@@ -15098,6 +15098,10 @@ figcaption {
   text-align: center;
   white-space: nowrap;
 }
+
+figure:first-child figcaption {
+  margin-top: 4px;
+}
 </style>
 ```
 
@@ -15917,28 +15921,21 @@ Show the sender, latest message and unread count in a conversation list.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3ChatRow } from "@j3w1/ui";
+import { J3Avatar, J3ChatRow } from "@j3w1/ui";
 
-const selected = ref(false);
+const active = ref(false);
 const unread = ref(true);
 
 function openChat(): void {
-  selected.value = true;
+  active.value = true;
   unread.value = false;
 }
 </script>
 
 <template>
-  <J3ChatRow
-    name="Lin · Yiwu supplier"
-    time="10:31"
-    preview="今天可以发货。"
-    :unread="unread"
-    :count="unread ? 2 : 0"
-    :selected="selected"
-    pinned
-    @select="openChat"
-  />
+  <J3ChatRow title="Lin" detail="请确认标签的数量。" time="09:11" :count="2" :unread="unread" :active="active" interactive @select="openChat">
+    <template #leading><J3Avatar name="Li" /></template>
+  </J3ChatRow>
 </template>
 ```
 
@@ -16516,25 +16513,33 @@ Review and send a multi-line reply without losing a local draft.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Composer } from "@j3w1/ui";
+import { J3Composer, J3Stack } from "@j3w1/ui";
 
-const reply = ref("");
-const sent = ref<string[]>([]);
-
-function onSend(text: string): void {
-  sent.value.push(text);
-  reply.value = "";
-}
+const states = ["draft", "proposed", "approved", "held"] as const;
+const reply = ref("Confirm the packing list.");
+const empty = ref("");
+const lines = ref("First line of the draft\nSecond line\nThird line");
+const long = ref(Array.from({ length: 14 }, (_, index) => `Line ${index + 1} of the draft`).join("\n"));
+const message = ref("");
 </script>
 
 <template>
-  <J3Composer
-    v-model="reply"
-    label="Reply"
-    state="draft"
-    attach
-    @send="onSend"
-  />
+  <J3Stack>
+    <J3Composer
+      v-for="state in states"
+      :key="state"
+      v-model="reply"
+      :state="state"
+      label="Reply"
+      attach
+      @attach="message = 'Attachment selected locally'"
+      @send="message = 'Simulated send'"
+    />
+    <J3Composer v-model="empty" label="Empty reply" attach />
+    <J3Composer v-model="lines" label="Multi-line draft" attach />
+    <J3Composer v-model="long" label="Long draft" attach />
+    {{ message }}
+  </J3Stack>
 </template>
 ```
 
@@ -18041,7 +18046,7 @@ Move between matches without replacing the current document.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3EditorSearch, J3Stack, J3Text, type J3EditorSearchMode } from "@j3w1/ui";
+import { J3EditorSearch, J3Stack, type J3EditorSearchMode } from "@j3w1/ui";
 
 const query = ref("radius");
 const replacement = ref("border-radius");
@@ -18056,8 +18061,8 @@ function step(delta: number): void {
 </script>
 
 <template>
-  <J3Stack>
-    <J3Text kind="strong" text="Find" />
+  <J3Stack class="bars">
+    <strong>Find</strong>
     <J3EditorSearch
       v-model="query"
       :count="query ? count : 0"
@@ -18068,7 +18073,7 @@ function step(delta: number): void {
       @previous="step(-1)"
       @close="query = ''"
     />
-    <J3Text kind="strong" text="Replace" />
+    <strong>Replace</strong>
     <J3EditorSearch
       v-model="query"
       v-model:replace-text="replacement"
@@ -18083,6 +18088,22 @@ function step(delta: number): void {
     />
   </J3Stack>
 </template>
+
+<style scoped>
+/* The column may shrink, so a bar wraps inside its frame on phones. */
+.bars {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+strong {
+  color: var(--color-v5-rose);
+  font-size: 11.5px;
+}
+
+strong:not(:first-child) {
+  margin-top: 8px;
+}
+</style>
 ```
 
 ## Usage

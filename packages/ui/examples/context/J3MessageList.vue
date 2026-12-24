@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3MessageList, J3Switch, type J3MessageItem } from "@j3w1/ui";
+import { J3Composer, J3MessageList, J3Switch, type J3MessageItem } from "@j3w1/ui";
 import cup from "./assets/chat-cup.svg";
 import plate from "./assets/chat-plate.svg";
 import carton from "./assets/chat-carton.svg";
@@ -8,7 +8,8 @@ import glass from "./assets/chat-glass.svg";
 import bowl from "./assets/chat-bowl.svg";
 
 const loading = ref(false);
-const thread: J3MessageItem[] = [
+const draft = ref("");
+const thread = ref<J3MessageItem[]>([
   { id: 1, system: true, text: "Rosa added Luis" },
   { id: 2, day: "Yesterday", sender: "Rosa", text: "Llegó la muestra de tazas. ¿Confirmamos el color?", translation: "杯子样品到了。可以确认颜色吗？", lang: "es", time: "18:02" },
   { id: 3, day: "Yesterday", sender: "Rosa", images: [cup, plate, carton, glass, bowl], time: "18:03", forward: true },
@@ -18,11 +19,19 @@ const thread: J3MessageItem[] = [
   { id: 7, day: "Today", sender: "Luis", text: "Perfecto 👍", lang: "es", time: "09:10", reactions: ["❤️ 2"] },
   { id: 8, day: "Today", sender: "Luis", state: "deleted", time: "09:11" },
   { id: 9, day: "Today", sender: "Rosa", image: carton, text: "Las cajas ya están rotuladas.", lang: "es", time: "10:42", forward: true },
-];
+]);
+
+function send(text: string): void {
+  thread.value = [...thread.value, { id: Date.now(), day: "Today", own: true, text, time: "10:45", state: "sent" }];
+  draft.value = "";
+}
 </script>
 
 <template>
-  <J3MessageList :messages="thread" :height="420" :unread-count="2" label="Pedidos Arequipa" scroll-key="docs-thread" />
+  <div class="thread">
+    <J3MessageList class="messages" :messages="thread" :height="420" :unread-count="2" label="Pedidos Arequipa" scroll-key="docs-thread" />
+    <J3Composer v-model="draft" class="composer" @send="send" />
+  </div>
   <J3MessageList class="empty" :messages="[]" :loading="loading" :height="120">
     <template #empty>
       <p class="line">Today</p>
@@ -33,6 +42,21 @@ const thread: J3MessageItem[] = [
 </template>
 
 <style scoped>
+.thread {
+  display: grid;
+  min-width: 0;
+  border: 1px solid var(--color-v5-line);
+}
+
+.messages {
+  padding: 0 var(--v5-size-space-12);
+}
+
+.composer {
+  padding: var(--v5-size-space-8) var(--v5-size-space-12);
+  border-top: 1px solid var(--color-v5-line);
+}
+
 .empty {
   max-width: 320px;
   border: 1px solid var(--color-v5-line);
