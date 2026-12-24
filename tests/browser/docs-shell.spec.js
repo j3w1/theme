@@ -13,7 +13,8 @@ let scratchDir = "";
 let server;
 let origin = "";
 
-test.describe.configure({ mode: "serial" });
+// In order and on one site build, but a failure does not skip the tests after it.
+test.describe.configure({ mode: "default" });
 
 test.beforeAll(async () => {
   test.setTimeout(180_000);

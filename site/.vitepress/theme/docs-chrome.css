@@ -150,9 +150,13 @@ body {
 }
 
 .docs-settings-toggle {
-  --j3-button-tertiary-icon-only-color: var(--color-v5-heading);
   width: var(--v5-size-control-height);
   height: var(--v5-size-control-height);
+}
+
+/* The button shares the bar with other controls, so the kit draws its label rose; v1.38's icon here is brighter. */
+.docs-settings-toggle svg {
+  color: var(--color-v5-heading);
 }
 
 .docs-settings-body {
