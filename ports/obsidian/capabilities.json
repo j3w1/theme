@@ -363,9 +363,9 @@
       "reason": "Native --code-property also styles attributes; property owns that key without claiming distinct attribute coverage."
     },
     "color.code.syntax.comment": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "markdown",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.syntax-comment: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.syntax.constant": {
       "state": "unsupported",
@@ -378,14 +378,14 @@
       "reason": "No independent deprecated-code token/strike-through contract is exposed by the mapped native syntax variables."
     },
     "color.code.syntax.escape": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "markdown",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.syntax-string: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.syntax.function": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "markdown",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.syntax-function: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.syntax.heading": {
       "state": "unsupported",
@@ -398,39 +398,39 @@
       "reason": "Native invalid code uses --text-error; no separate syntax-invalid color plus wavy-underline contract is installed."
     },
     "color.code.syntax.keyword": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "markdown",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.syntax-keyword: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.syntax.number": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "markdown",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.syntax-number: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.syntax.operator": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "markdown",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.syntax-operator: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.syntax.property": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "markdown",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.syntax-property: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.syntax.punctuation": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "markdown",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.syntax-punctuation: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.syntax.string": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "markdown",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.syntax-string: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.syntax.tag": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "markdown",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.syntax-tag: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.syntax.type": {
       "state": "unsupported",
@@ -438,9 +438,9 @@
       "reason": "Native --code-function conflates types/classes with functions; function owns that key."
     },
     "color.code.syntax.variable": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "markdown",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.syntax-plain: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.whitespace": {
       "state": "inherited",
@@ -2590,62 +2590,62 @@
     "color.v5.syntax-bracket": {
       "state": "out-of-scope",
       "surface": "extended-content",
-      "reason": "color.v5.syntax-bracket: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+      "reason": "Obsidian has one --code-punctuation key for all punctuation; color.v5.syntax-punctuation owns it."
     },
     "color.v5.syntax-comment": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.v5.syntax-comment: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+      "state": "mapped",
+      "surface": "markdown",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
     },
     "color.v5.syntax-function": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.v5.syntax-function: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+      "state": "mapped",
+      "surface": "markdown",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
     },
     "color.v5.syntax-keyword": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.v5.syntax-keyword: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+      "state": "mapped",
+      "surface": "markdown",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
     },
     "color.v5.syntax-number": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.v5.syntax-number: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+      "state": "mapped",
+      "surface": "markdown",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
     },
     "color.v5.syntax-operator": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.v5.syntax-operator: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+      "state": "mapped",
+      "surface": "markdown",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
     },
     "color.v5.syntax-plain": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.v5.syntax-plain: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+      "state": "mapped",
+      "surface": "markdown",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
     },
     "color.v5.syntax-property": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.v5.syntax-property: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+      "state": "mapped",
+      "surface": "markdown",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
     },
     "color.v5.syntax-punctuation": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.v5.syntax-punctuation: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+      "state": "mapped",
+      "surface": "markdown",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
     },
     "color.v5.syntax-string": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.v5.syntax-string: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+      "state": "mapped",
+      "surface": "markdown",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
     },
     "color.v5.syntax-tag": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.v5.syntax-tag: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+      "state": "mapped",
+      "surface": "markdown",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
     },
     "color.v5.syntax-type": {
       "state": "out-of-scope",
       "surface": "extended-content",
-      "reason": "color.v5.syntax-type: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+      "reason": "Obsidian has no separate code variable for types."
     },
     "color.v5.taobao": {
       "state": "out-of-scope",
@@ -2788,9 +2788,9 @@
       "reason": "focus.ring-contrast: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
     },
     "font.family.mono": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "state": "out-of-scope",
+      "surface": "host-behavior",
+      "reason": "Replaced by v5.type.mono: app themes that set a font set Hack Nerd Font (platform.app-themes)."
     },
     "font.letter-spacing.terminal": {
       "state": "inherited",
@@ -3383,9 +3383,9 @@
       "reason": "v5.type.measure: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
     },
     "v5.type.mono": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "v5.type.mono: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
     },
     "z.canvas": {
       "state": "inherited",

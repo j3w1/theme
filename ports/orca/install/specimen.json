@@ -321,107 +321,107 @@
         [
           {
             "text": "import",
-            "fgToken": "color.code.syntax.keyword"
+            "fgToken": "color.v5.syntax-keyword"
           },
           {
             "text": " { resolve } ",
-            "fgToken": "color.code.syntax.variable"
+            "fgToken": "color.v5.syntax-plain"
           },
           {
             "text": "from",
-            "fgToken": "color.code.syntax.keyword"
+            "fgToken": "color.v5.syntax-keyword"
           },
           {
             "text": " "
           },
           {
             "text": "\"./tokens.mjs\"",
-            "fgToken": "color.code.hued.string"
+            "fgToken": "color.v5.syntax-string"
           },
           {
             "text": ";",
-            "fgToken": "color.code.syntax.punctuation"
+            "fgToken": "color.v5.syntax-punctuation"
           }
         ],
         [
           {
             "text": "const",
-            "fgToken": "color.code.syntax.keyword"
+            "fgToken": "color.v5.syntax-keyword"
           },
           {
             "text": " limit ",
-            "fgToken": "color.code.syntax.variable"
+            "fgToken": "color.v5.syntax-plain"
           },
           {
             "text": "=",
-            "fgToken": "color.code.hued.operator"
+            "fgToken": "color.v5.syntax-operator"
           },
           {
             "text": " "
           },
           {
             "text": "42",
-            "fgToken": "color.code.hued.number"
+            "fgToken": "color.v5.syntax-number"
           },
           {
             "text": ";  ",
-            "fgToken": "color.code.syntax.punctuation"
+            "fgToken": "color.v5.syntax-punctuation"
           },
           {
             "text": "// comment",
-            "fgToken": "color.code.syntax.comment"
+            "fgToken": "color.v5.syntax-comment"
           }
         ],
         [
           {
             "text": "function",
-            "fgToken": "color.code.syntax.keyword"
+            "fgToken": "color.v5.syntax-keyword"
           },
           {
             "text": " "
           },
           {
             "text": "apply",
-            "fgToken": "color.code.hued.function"
+            "fgToken": "color.v5.syntax-function"
           },
           {
             "text": "(path: ",
-            "fgToken": "color.code.syntax.punctuation"
+            "fgToken": "color.v5.syntax-punctuation"
           },
           {
             "text": "Path",
-            "fgToken": "color.code.hued.type"
+            "fgToken": "color.v5.syntax-type"
           },
           {
             "text": ") { ",
-            "fgToken": "color.code.syntax.punctuation"
+            "fgToken": "color.v5.syntax-punctuation"
           },
           {
             "text": "this",
-            "fgToken": "color.code.hued.constant"
+            "fgToken": "color.v5.syntax-number"
           },
           {
             "text": ".",
-            "fgToken": "color.code.syntax.punctuation"
+            "fgToken": "color.v5.syntax-punctuation"
           },
           {
             "text": "size",
-            "fgToken": "color.code.hued.property"
+            "fgToken": "color.v5.syntax-property"
           },
           {
             "text": " }",
-            "fgToken": "color.code.syntax.punctuation"
+            "fgToken": "color.v5.syntax-punctuation"
           }
         ],
         [
           {
             "text": "+ added line  ",
-            "fgToken": "color.code.syntax.variable",
+            "fgToken": "color.v5.syntax-plain",
             "bgToken": "color.diff.added.bg"
           },
           {
             "text": "- removed line ",
-            "fgToken": "color.code.syntax.variable",
+            "fgToken": "color.v5.syntax-plain",
             "bgToken": "color.diff.removed.bg"
           }
         ]
