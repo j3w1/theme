@@ -259,8 +259,6 @@ body {
 .docs-main {
   font-size: calc(0.923077rem * 0.8125);
   line-height: 1.5;
-  /* The room between the page head and the text; a page whose text starts closer subtracts it. */
-  --docs-head-gap: 32px;
   max-width: 760px;
   margin: 0 auto;
   min-width: 0;
@@ -297,7 +295,7 @@ body {
 .docs-page-head {
   container: page-actions / inline-size;
   --j3-page-actions-font-size: var(--v5-type-font-ui);
-  margin: 0 0 var(--docs-head-gap);
+  margin: 0 0 32px;
 }
 
 /* Touch screens have no room for the picker; the sidebar's foot names the version. */
@@ -500,8 +498,8 @@ body {
 /* v1.38 on a touch screen of any width: a 48 px bar with a place of at least 44 px for each button, which keeps its
    size, and one column with 12 px on both sides. J3ScrollArea may keep the right 12 px itself, as above. */
 @media (pointer: coarse) {
-  .docs-main {
-    --docs-head-gap: 20px;
+  .docs-page-head {
+    margin-bottom: var(--v5-size-space-20);
   }
 
   .docs-lead {
