@@ -597,6 +597,7 @@ test("a component without a parity description gets its page compared and its le
 
   // The CLI no longer refuses the page in mode both (it stops later, at the missing reference); mode leak still does.
   const fs = await import("node:fs/promises");
+  const os = await import("node:os");
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), "page-check-norun-"));
   t.after(() => fs.rm(dir, { recursive: true, force: true }));
   const refusal = async (mode) => {
