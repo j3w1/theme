@@ -14,8 +14,8 @@
       "label": {
         "type": "string",
         "required": false,
-        "description": "Visible or accessible name of the control.",
-        "default": "Monthly logistics budget"
+        "description": "Name of the budget. Without it the card is named “Budget”.",
+        "default": "Budget"
       },
       "spent": {
         "type": "number",
@@ -26,8 +26,7 @@
       "limit": {
         "type": "number",
         "required": false,
-        "description": "Maximum allowed amount.",
-        "default": 1000
+        "description": "Maximum allowed amount. Without it the card shows “No budget cap set”."
       },
       "currency": {
         "type": "string",
@@ -44,8 +43,7 @@
       "period": {
         "type": "string",
         "required": false,
-        "description": "Reporting interval.",
-        "default": "Dec 2026 · day 14 of 31"
+        "description": "Reporting interval. Without it the line under the name is left out."
       },
       "pacePct": {
         "type": "number",

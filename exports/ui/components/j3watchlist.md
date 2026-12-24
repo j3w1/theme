@@ -87,8 +87,8 @@ Import from `@j3w1/ui`.
 | `items` | `readonly J3WatchlistItem[]` | No | — | Ordered entries to display. |
 | `summary` | `readonly J3WatchlistSummaryTile[]` | No | — | Summary displayed before the details. |
 | `tab` | `string` | No | `"Watchlist"` | Parent value for tab. |
-| `asOf` | `string` | No | `"14:02"` | Time of the latest update. |
-| `source` | `string` | No | `"Delayed 10 min"` | Origin of the displayed data. |
+| `asOf` | `string` | No | — | Time of the latest quotes. Without it the “As of” part is left out. |
+| `source` | `string` | No | — | Origin or delay of the quotes. Without it the list names no source. |
 | `stale` | `boolean` | No | `false` | Warn that the data may be out of date. |
 | `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
 | `error` | `string` | No | — | Display the supplied error message. |

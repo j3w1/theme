@@ -38,6 +38,16 @@ const customRange = ref<string | number>("1D");
 const convAmount = ref(10000);
 const convFrom = ref("USD");
 const convTo = ref("CNY");
+const convRates = {
+  "USD/CNY": 7.2485,
+  "CNY/USD": 0.13796,
+  "USD/PEN": 3.742,
+  "PEN/USD": 0.26724,
+  "EUR/USD": 1.0842,
+  "USD/EUR": 0.9223,
+  "CNY/PEN": 0.5162,
+  "PEN/CNY": 1.9371,
+};
 const watchlistTab = ref<J3WatchlistTab>("Watchlist");
 
 const watchlistSummary = [
@@ -175,6 +185,7 @@ createApp(() =>
         changePct: 1e40,
         asOf: "14:05",
         source: "Tokyo desk",
+        ageMinutes: 2,
       }),
     ]),
     h("div", { style: "width: 380px; max-width: 100%;" }, [
@@ -196,8 +207,11 @@ createApp(() =>
         amount: convAmount.value,
         from: convFrom.value,
         to: convTo.value,
+        rates: convRates,
+        feePct: 0.25,
         asOf: "14:02",
         source: "Desk quote",
+        ageMinutes: 3,
         "onUpdate:amount": (v: number) => { convAmount.value = v; },
         "onUpdate:from": (v: string) => { convFrom.value = v; },
         "onUpdate:to": (v: string) => { convTo.value = v; },
@@ -210,8 +224,11 @@ createApp(() =>
         amount: 10000,
         from: "USD",
         to: "CNY",
+        rates: convRates,
+        feePct: 0.25,
         asOf: "14:04",
         source: "SuperLongUnbrokenDeskQuoteSourceLabelForReflowCheck",
+        ageMinutes: 3,
         stale: false,
       }),
     ]),
@@ -221,8 +238,11 @@ createApp(() =>
         amount: 10000,
         from: "USD",
         to: "CNY",
+        rates: convRates,
+        feePct: 0.25,
         asOf: "13:20",
         source: "Desk quote",
+        ageMinutes: 3,
         stale: true,
       }),
     ]),
@@ -275,7 +295,7 @@ createApp(() =>
     ]),
     h(J3Provider, { motion: "reduce" }, () =>
       h("div", { style: "width: 380px; max-width: 100%;" }, [
-        h(J3FxRate, { id: "fx-reduced", rate: liveRate.value }),
+        h(J3FxRate, { id: "fx-reduced", rate: liveRate.value, asOf: "14:02", source: "Interbank mid", ageMinutes: 2 }),
       ]),
     ),
     h("div", { style: "width: 380px; max-width: 100%;" }, [
@@ -341,6 +361,7 @@ createApp(() =>
         summary: watchlistSummary,
         items: watchlistItems,
         asOf: "13:05",
+        source: "Delayed 10 min",
         stale: true,
       }),
     ]),
@@ -384,9 +405,11 @@ createApp(() =>
     ]),
     ...(["area", "candlestick"] as const).map((mode) => h(J3PriceChart, {
       id: `pc-dates-${mode}`,
+      title: "Portfolio value",
       mode,
       points: [{ label: "十一月十五日", value: 118200 }, { label: "十二月十四日", value: 126480 }],
       ranges: [],
+      asOf: "14:02",
     })),
     h("div", { style: "width: 640px; max-width: 100%;" }, [
       h(J3PriceChart, {
@@ -398,6 +421,7 @@ createApp(() =>
           { label: "Dec 10", open: 7.2412, close: 7.2411, low: 7.19, high: 7.25 },
           { label: "Dec 11", open: 7.2411, close: 7.2412, low: 7.20, high: 7.26 },
         ],
+        asOf: "14:02",
       }),
     ]),
     h("div", { style: "width: 640px; max-width: 100%;" }, [

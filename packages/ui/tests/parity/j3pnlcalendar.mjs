@@ -57,7 +57,7 @@ export default {
       drive: "rest",
       v138: unit(1),
       kit,
-      props: { month: "Dec 2026", currency: "USD", days: PNL_DAYS },
+      props: { month: "Dec 2026", currency: "USD", days: PNL_DAYS, startOffset: 2 },
     },
     loading: {
       inventory: "Loading",
