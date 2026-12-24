@@ -267,7 +267,7 @@ body {
   line-height: var(--v5-type-leading-reading);
   margin: var(--v5-size-space-4) 0 var(--v5-size-space-10);
   color: var(--color-v5-rose);
-  max-width: 68ch;
+  max-width: var(--v5-type-measure);
 }
 
 .docs-contents-menu {
