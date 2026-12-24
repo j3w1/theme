@@ -10,9 +10,9 @@ const App = {
     provide("j3-specimen", true);
     return () => h(J3Provider, null, () => [
       box("in-popover", h(J3Popover, { label: "Filters", open: true }, () => "Last checked at 14:00")),
-      box("in-menu", h(J3Menu, { label: "File", items: [{ label: "Rename" }, { label: "Delete" }], open: true })),
-      box("in-select", h(J3Select, { label: "Workspace", options: ["1: terminal", "2: editor"], modelValue: "2: editor", open: true })),
-      box("in-multiselect", h(J3Multiselect, { label: "Topics", options: ["Releases", "Guides"], modelValue: ["Guides"], open: true })),
+      box("in-menu", h(J3Menu, { label: "File", items: ["Rename", "Copy", "Move", "Share", "Delete"].map(label => ({ label })), open: true })),
+      box("in-select", h(J3Select, { label: "Workspace", options: Array.from({ length: 14 }, (_, i) => `${i + 1}: editor`), modelValue: "14: editor", open: true })),
+      box("in-multiselect", h(J3Multiselect, { label: "Topics", options: ["Releases", "Components", "Icons", "Tokens", "Guides"], modelValue: ["Guides"], open: true })),
       box("in-date", h(J3DatePicker, { label: "Release date", modelValue: "2026-12-12" })),
       box("in-time", h(J3TimePicker, { label: "End time", modelValue: "14:30" })),
       box("in-closed", h(J3Popover, { label: "Filters" }, () => "Hidden")),

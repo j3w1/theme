@@ -548,6 +548,10 @@ function syncNativeValidity(rawDraft: string = currentDraft.value): void {
 if (popOpen.value) showMonth();
 
 onMounted(() => {
+  if (popOpen.value) {
+    showMonth();
+    scheduleMidnightRefresh();
+  }
   syncNativeValidity();
   bindSubmitTarget();
 });

@@ -3,7 +3,7 @@ import { computed, customRef, h, inject, onDeactivated, onMounted, provide, ref,
 import { useSelectable } from "../config";
 import { buttonGroupKey } from "../primitives/button-row";
 import { returnFocus } from "../primitives/interaction";
-import { popupAnchorKey, usePopup } from "../primitives/popup";
+import { headOf, isFramedTrigger, popupAnchorKey, usePopup } from "../primitives/popup";
 import J3Badge from "./J3Badge.vue";
 import J3Button from "./J3Button.vue";
 import J3ScrollArea from "./J3ScrollArea.vue";
@@ -38,6 +38,13 @@ const anchorOverride = resolveAnchor
   ? customRef<HTMLElement | null>(() => ({ get: () => resolveAnchor(trigger.value), set: () => {} }))
   : undefined;
 const { id, anchor } = usePopup(computed(() => isOpen.value && !specimen), trigger, panel, () => set(false), true, anchorOverride);
+// A framed trigger shares its border with the panel here too, as it does when usePopup places the panel.
+if (specimen) onMounted(() => watch(isOpen, (shown, _, cleanup) => {
+  const head = shown ? anchorOverride?.value ?? headOf(trigger.value) : null;
+  if (!head || !isFramedTrigger(head)) return;
+  head.dataset.j3Join = "below";
+  cleanup(() => head.removeAttribute("data-j3-join"));
+}, { immediate: true, flush: "post" }));
 // Disabling closes it for good: an uncontrolled popover stays closed when re-enabled, and a bound open hears
 // that it closed.
 watch(() => props.disabled, (disabled, was) => {
