@@ -8018,7 +8018,7 @@ const events = Array.from({ length: 10000 }, (_, i) => `#${String(i + 1).padStar
 
 <template>
   <J3Stack>
-    <small>10,000 rows · 26 px per row</small>
+    <small style="line-height: calc(16 / 11)">10,000 rows · 26 px per row</small>
     <J3VirtualList :items="events" label="Token events" :height="182" :item-height="26">
       <template #item="{ item }">
         <div style="display: flex; justify-content: space-between; gap: 8px; width: 100%; min-width: 0">
@@ -12376,9 +12376,12 @@ Import from `@j3w1/ui`.
 - `--v5-motion-motion-ease`
 - `--v5-motion-motion-fast`
 - `--v5-motion-motion-regular`
+- `--v5-size-control-height`
 - `--v5-size-hair`
 - `--v5-size-option-inset`
 - `--v5-size-panel-padding`
+- `--v5-size-space-4`
+- `--v5-size-space-8`
 - `--v5-type-font-ui`
 
 ## Related
