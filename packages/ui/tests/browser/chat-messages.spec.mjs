@@ -33,6 +33,31 @@ const fixture = async (page, { reduced = false } = {}) => {
   return root;
 };
 
+test("J3MessageBubble keeps the time and loading mark of a message being sent clear of its text", verification({
+  component: "j3messagebubble",
+  category: "rendering",
+  states: ["sending"],
+  variants: ["own", "text-100", "text-200"],
+  note: "Chromium layout check: the trailing time and loading indicator start after the last letter at 100% and 200% text, and the one-line bubble has the height of a sent one.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  for (const scale of ["100%", "200%"]) {
+    await page.evaluate((size) => { document.documentElement.style.fontSize = size; }, scale);
+    const box = await root.locator("#mb-sending").evaluate((el) => {
+      const range = document.createRange();
+      const text = el.querySelector(".j3-message-bubble-text");
+      range.selectNodeContents([...text.childNodes].find((node) => node.nodeType === Node.TEXT_NODE && node.data.trim()));
+      const words = range.getBoundingClientRect();
+      const meta = el.querySelector(".j3-message-bubble-card > .j3-message-bubble-meta").getBoundingClientRect();
+      return { textRight: words.right, textBottom: words.bottom, metaLeft: meta.left, metaTop: meta.top, height: el.querySelector(".j3-message-bubble-card").getBoundingClientRect().height };
+    });
+    expect(box.metaTop, `one line at ${scale}`).toBeLessThan(box.textBottom);
+    expect(box.metaLeft, `time after the text at ${scale}`).toBeGreaterThanOrEqual(box.textRight);
+    const sent = await root.locator("#mb-own-read .j3-message-bubble-card").evaluate((el) => el.getBoundingClientRect().height);
+    expect(box.height, `height at ${scale}`).toBeCloseTo(sent, 1);
+  }
+});
+
 test("J3MessageBubble computes approved v5 fills, 2 px failed border, media scrim, safe links and built-in zoom", verification({
   component: "j3messagebubble",
   category: "appearance",

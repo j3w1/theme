@@ -467,6 +467,12 @@
     pointer-events: none;
     user-select: none;
   }
+  /* Room for the whole small loading indicator drawn over it: 12 px ring, gap and word. */
+  .j3-message-bubble .j3-message-bubble-sending-ghost {
+    align-self: center;
+    padding-inline-start: calc(12px + var(--v5-size-gap));
+    font-size: var(--v5-type-font-ui);
+  }
   .j3-message-bubble .j3-message-bubble-card--square .j3-message-bubble-meta-spacer {
     margin-inline-start: var(--v5-size-space-16);
   }

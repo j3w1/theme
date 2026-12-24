@@ -85,6 +85,7 @@ createApp({
         h("div", { style: "max-width: 480px" }, [
           h(J3MessageBubble, { id: "mb-incoming", sender: "Ana", senderNote: "+51 999 000", text: "Please confirm.", time: "15:20" }),
           h(J3MessageBubble, { id: "mb-own-read", text: "Confirmed.", own: true, state: "read", time: "15:21" }),
+          h(J3MessageBubble, { id: "mb-sending", text: "Thank you.", own: true, state: "sending", time: "09:17" }),
           h(J3MessageBubble, {
             id: "mb-failed",
             text: "Uploading build",
