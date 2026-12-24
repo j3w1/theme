@@ -514,6 +514,23 @@ test(
 );
 
 test(
+  "the outline marks the first section of a page that cannot scroll, and the last at the end of one that can",
+  scope(["default"], "Analyst A439. Editor diff at 1440 × 900, and the same page in a window too low for it."),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${origin}editor-diff/`, { waitUntil: "networkidle" });
+    const room = () => article(page).evaluate((el) => el.scrollHeight - el.clientHeight);
+    const active = page.locator('.docs-outline a[data-active="true"]');
+    expect(await room()).toBe(0);
+    await expect(active).toHaveText("Side by side");
+    await page.setViewportSize({ width: 1440, height: 500 });
+    await expect.poll(room).toBeGreaterThan(0);
+    await article(page).evaluate((el) => { el.scrollTop = el.scrollHeight; });
+    await expect(active).toHaveText("Inline");
+  },
+);
+
+test(
   "the folded search button shows its whole focus ring",
   scope(["focus-visible"], "Every ancestor inside the bar leaves room for the ring at 1024 and 412 px."),
   async ({ page }) => {
