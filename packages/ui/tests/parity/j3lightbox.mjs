@@ -5,10 +5,10 @@ const kit = "#parity-at > .j3-lightbox";
 const src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="360" height="270" viewBox="0 0 360 270"><rect width="360" height="270" fill="#0d0707"/><g fill="none" stroke="#e99499" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M80 92 180 48 280 92 180 136Z"/><path d="M80 92V188L180 232V136"/><path d="M280 92V188L180 232"/></g><g fill="none" stroke="#b06f73" stroke-width="2"><path d="M130 70 230 114V150"/><path d="M98 146 148 168V196L98 174Z"/></g></svg>')}`;
 
 // PINS START: exact differences, generated from a hosted report
-const A87_1 = {
-  ruling: "A87.1 (A195): v1.38 restyles the header close button in dialog context (docs-site-v1.38.html:1310, 0 px border and --bright color); the kit uses the shipped J3Button until #450 adds its tone hook",
-  cause: "J3Button has no dialog header tone hook yet (#450); J3Lightbox turns it on when it lands.",
-  removalTrigger: 450,
+const A87_3 = {
+  ruling: "A87(3), A195 B5: edges of the close glyph's tips",
+  cause: "Six DPR 2 captures, 14 to 81 px each, all in the close glyph. Same bytes before and after #450.",
+  removalTrigger: "permanent",
 };
 const A82 = {
   ruling: "A82 (A195): v1.38's root line height comes from the docs page; the kit keeps the component's own",
@@ -59,19 +59,6 @@ export default {
     { id: "a82-fit-root-line-height-s1-15", ...A82, state: "fit", scale: 1.15, part: "root", property: "line-height", v138: "23.92px", kit: "20.7px" },
     { id: "a82-fit-root-line-height-s1-3", ...A82, state: "fit", scale: 1.3, part: "root", property: "line-height", v138: "27.04px", kit: "23.4px" },
     { id: "a82-fit-root-line-height-s2", ...A82, state: "fit", scale: 2, part: "root", property: "line-height", v138: "41.6px", kit: "36px" },
-    { id: "a87-1-fit-close-border-bottom-color", ...A87_1, state: "fit", part: "close", property: "border-bottom-color", v138: "rgb(255, 162, 167)", kit: "rgba(0, 0, 0, 0)" },
-    { id: "a87-1-fit-close-border-bottom-style", ...A87_1, state: "fit", part: "close", property: "border-bottom-style", v138: "none", kit: "solid" },
-    { id: "a87-1-fit-close-border-bottom-width", ...A87_1, state: "fit", part: "close", property: "border-bottom-width", v138: "0px", kit: "1px" },
-    { id: "a87-1-fit-close-border-left-color", ...A87_1, state: "fit", part: "close", property: "border-left-color", v138: "rgb(255, 162, 167)", kit: "rgba(0, 0, 0, 0)" },
-    { id: "a87-1-fit-close-border-left-style", ...A87_1, state: "fit", part: "close", property: "border-left-style", v138: "none", kit: "solid" },
-    { id: "a87-1-fit-close-border-left-width", ...A87_1, state: "fit", part: "close", property: "border-left-width", v138: "0px", kit: "1px" },
-    { id: "a87-1-fit-close-border-right-color", ...A87_1, state: "fit", part: "close", property: "border-right-color", v138: "rgb(255, 162, 167)", kit: "rgba(0, 0, 0, 0)" },
-    { id: "a87-1-fit-close-border-right-style", ...A87_1, state: "fit", part: "close", property: "border-right-style", v138: "none", kit: "solid" },
-    { id: "a87-1-fit-close-border-right-width", ...A87_1, state: "fit", part: "close", property: "border-right-width", v138: "0px", kit: "1px" },
-    { id: "a87-1-fit-close-border-top-color", ...A87_1, state: "fit", part: "close", property: "border-top-color", v138: "rgb(255, 162, 167)", kit: "rgba(0, 0, 0, 0)" },
-    { id: "a87-1-fit-close-border-top-style", ...A87_1, state: "fit", part: "close", property: "border-top-style", v138: "none", kit: "solid" },
-    { id: "a87-1-fit-close-border-top-width", ...A87_1, state: "fit", part: "close", property: "border-top-width", v138: "0px", kit: "1px" },
-    { id: "a87-1-fit-close-color", ...A87_1, state: "fit", part: "close", property: "color", v138: "rgb(255, 162, 167)", kit: "rgb(233, 148, 153)" },
     { id: "a87-2-fit-caption-width-w412-tfalse-s2", ...A87_2, state: "fit", width: 412, touch: false, scale: 2, part: "caption", property: "width", v138: 264, kit: 254 },
     { id: "a87-2-fit-caption-width-w1024-tfalse-s2", ...A87_2, state: "fit", width: 1024, touch: false, scale: 2, part: "caption", property: "width", v138: 264, kit: 246 },
     { id: "a87-2-fit-caption-width-w1280-tfalse-s2", ...A87_2, state: "fit", width: 1280, touch: false, scale: 2, part: "caption", property: "width", v138: 264, kit: 246 },
@@ -109,19 +96,6 @@ export default {
     { id: "a82-zoomed-root-line-height-s1-15", ...A82, state: "zoomed", scale: 1.15, part: "root", property: "line-height", v138: "23.92px", kit: "20.7px" },
     { id: "a82-zoomed-root-line-height-s1-3", ...A82, state: "zoomed", scale: 1.3, part: "root", property: "line-height", v138: "27.04px", kit: "23.4px" },
     { id: "a82-zoomed-root-line-height-s2", ...A82, state: "zoomed", scale: 2, part: "root", property: "line-height", v138: "41.6px", kit: "36px" },
-    { id: "a87-1-zoomed-close-border-bottom-color", ...A87_1, state: "zoomed", part: "close", property: "border-bottom-color", v138: "rgb(255, 162, 167)", kit: "rgba(0, 0, 0, 0)" },
-    { id: "a87-1-zoomed-close-border-bottom-style", ...A87_1, state: "zoomed", part: "close", property: "border-bottom-style", v138: "none", kit: "solid" },
-    { id: "a87-1-zoomed-close-border-bottom-width", ...A87_1, state: "zoomed", part: "close", property: "border-bottom-width", v138: "0px", kit: "1px" },
-    { id: "a87-1-zoomed-close-border-left-color", ...A87_1, state: "zoomed", part: "close", property: "border-left-color", v138: "rgb(255, 162, 167)", kit: "rgba(0, 0, 0, 0)" },
-    { id: "a87-1-zoomed-close-border-left-style", ...A87_1, state: "zoomed", part: "close", property: "border-left-style", v138: "none", kit: "solid" },
-    { id: "a87-1-zoomed-close-border-left-width", ...A87_1, state: "zoomed", part: "close", property: "border-left-width", v138: "0px", kit: "1px" },
-    { id: "a87-1-zoomed-close-border-right-color", ...A87_1, state: "zoomed", part: "close", property: "border-right-color", v138: "rgb(255, 162, 167)", kit: "rgba(0, 0, 0, 0)" },
-    { id: "a87-1-zoomed-close-border-right-style", ...A87_1, state: "zoomed", part: "close", property: "border-right-style", v138: "none", kit: "solid" },
-    { id: "a87-1-zoomed-close-border-right-width", ...A87_1, state: "zoomed", part: "close", property: "border-right-width", v138: "0px", kit: "1px" },
-    { id: "a87-1-zoomed-close-border-top-color", ...A87_1, state: "zoomed", part: "close", property: "border-top-color", v138: "rgb(255, 162, 167)", kit: "rgba(0, 0, 0, 0)" },
-    { id: "a87-1-zoomed-close-border-top-style", ...A87_1, state: "zoomed", part: "close", property: "border-top-style", v138: "none", kit: "solid" },
-    { id: "a87-1-zoomed-close-border-top-width", ...A87_1, state: "zoomed", part: "close", property: "border-top-width", v138: "0px", kit: "1px" },
-    { id: "a87-1-zoomed-close-color", ...A87_1, state: "zoomed", part: "close", property: "color", v138: "rgb(255, 162, 167)", kit: "rgb(233, 148, 153)" },
     { id: "a87-2-zoomed-caption-width-w412-tfalse-s2", ...A87_2, state: "zoomed", width: 412, touch: false, scale: 2, part: "caption", property: "width", v138: 264, kit: 254 },
     { id: "a87-2-zoomed-caption-width-w1024-tfalse-s2", ...A87_2, state: "zoomed", width: 1024, touch: false, scale: 2, part: "caption", property: "width", v138: 264, kit: 246 },
     { id: "a87-2-zoomed-caption-width-w1280-tfalse-s2", ...A87_2, state: "zoomed", width: 1280, touch: false, scale: 2, part: "caption", property: "width", v138: 264, kit: 246 },
@@ -175,7 +149,7 @@ export default {
     { id: "a48-edge-zoomed-pixels", ...A48_EDGE, state: "zoomed", pixels: {
       "w1440-dpr1.25-s1.3": { v138Size: "360x310", kitSize: "360x310", v138Sha256: "e1804dbf21b62cb9ce827697aff5ade097894054302f6a73dbd317d0078c8181", kitSha256: "6ec1dcb9fe6787214e8a7ac1a41bcd25558f357e6c3d84e4f09cc5bd58075de6" },
     } },
-    { id: "a87-3-zoomed-pixels", ...A87_1, ruling: "A87(3), A195 B5: edges of the close glyph's tips; looked at again when #450 lands", cause: "The tips of the close glyph differ by a few pixels at DPR 2; every other capture with the same close button values has none.", state: "zoomed", pixels: {
+    { id: "a87-3-zoomed-pixels", ...A87_3, state: "zoomed", pixels: {
       "w1440-dpr2-s0.8": { v138Size: "576x484", kitSize: "576x484", v138Sha256: "f28ee17ff905f8348739c6843ecf72986362d8f34db80a4cb30db37f10f1f0f0", kitSha256: "f5cae6a2d1198661bd9cb3d676cb4daab3ad076fcdc9cb2cc841884eb1bf3505" },
       "w1440-dpr2-s1.3": { v138Size: "576x496", kitSize: "576x496", v138Sha256: "44e54ba53341170606f52539ed9f238c34c75caf73ff9f4f96482f9dec584dac", kitSha256: "75a12c786c1fd2983bce67293049bf5bb30dac01a4b83e21a0815ff47aff492a" },
       "w412-dpr2-s0.8": { v138Size: "576x468", kitSize: "576x468", v138Sha256: "0df5eb3141aa21a72ec94f21628ea801fef82fd2dd57aea0d5fcd53dddc86b0b", kitSha256: "aae1e87d40346d2954cf2b142b29ca0bdf4a97d969084fec572fe2fe2dbef9d4" },

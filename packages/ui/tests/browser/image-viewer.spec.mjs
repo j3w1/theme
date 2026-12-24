@@ -126,12 +126,15 @@ test("J3ImageViewer zooms around the pointer, pans 1:1 and frames the view in th
     expect(await css(map.locator("i"), "background-color", "border-top-color")).toEqual(["color(srgb 0.968627 0.247059 0.207843 / 0.22)", V5.heading]);
     const frame = await inside(map.locator("i"), ".j3-image-viewer-map");
     const start = await inside(image, ".j3-image-viewer-stage");
+    const resting = await stage.boundingBox();
     await page.mouse.down();
     await page.mouse.move(point.x - 30, point.y + 20, { steps: 4 });
     await page.mouse.up();
     const moved = await inside(image, ".j3-image-viewer-stage");
     expect(moved.x - start.x).toBeCloseTo(-30, 0);
     expect(moved.y - start.y).toBeCloseTo(20, 0);
+    // Only the picture moves: the viewer keeps its place on the page.
+    expect(await stage.boundingBox()).toEqual(resting);
     const shifted = await inside(map.locator("i"), ".j3-image-viewer-map");
     expect(shifted.x).toBeGreaterThanOrEqual(frame.x);
     expect(shifted.y).toBeLessThan(frame.y);
