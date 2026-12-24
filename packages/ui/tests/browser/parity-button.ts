@@ -49,7 +49,12 @@ const groups = () => [
     button("disabled-danger", { variant: "danger", disabled: true }, "Delete"),
     button("disabled-icon", { variant: "secondary", disabled: true, icon: "refresh" }),
   ]),
-  h("div", [button("alone-primary", { variant: "primary" }, "Save changes")]),
+  // The tool reaches focus with Shift+Tab, then Tab. Without a stop of its own here, Shift+Tab would land on the busy
+  // row's last button, which is off screen at 412 px, and scroll the page sideways (#557, A175). It draws nothing.
+  h("div", { style: "position: relative" }, [
+    h("span", { tabindex: 0, style: "position: absolute; top: 0; left: 0; width: 0; height: 0; outline: none" }),
+    button("alone-primary", { variant: "primary" }, "Save changes"),
+  ]),
 ];
 
 document.getElementById("app")?.setAttribute("hidden", "");

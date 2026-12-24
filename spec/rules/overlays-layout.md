@@ -58,7 +58,8 @@ J3TextViewer and J3LogViewer marks its matches the same way; J3TextViewer also t
 corners, #000 face, 1 px #482b2b frame, rose legend at 11 px, no glow at rest. Pressed: the legend lights red
 (#ff4a3d) with a glow on the text, the frame turns #c81a1a with a faint red glare of about 2 px around it, and
 the key sinks 1 px, changing with `--motion-fast`; under reduced motion only the colours change.
-`variant="lit"` is the opt-in showcase look, with a 2 px #801f1a bottom edge.
+`variant="lit"` is the opt-in showcase look: a #050303 face, a bold backlit red legend at 12 px, a red rim and
+a soft red glow under the key.
 
 **Why:** keys appear in many places and must stay quiet.
 
