@@ -1314,6 +1314,8 @@ export async function runRcSiteQuality(options) {
                 // The interaction checks change the page, so they run once per route, after its first capture.
                 const interact = async () => {
                   if (view !== views[0]) return;
+                  // Time runs again from the same moment: with a fixed clock Vue calls only the first listener of an event.
+                  await withDeadline(sitePage.clock.setSystemTime(visualClock), remaining(), "site-clock-runs");
                   await withDeadline(siteCtx.grantPermissions(["clipboard-read", "clipboard-write"]), remaining(), "clipboard");
                   const acted = await runInteractionProbes(sitePage, route, applicable, { remaining });
                   for (const f of acted.faults) routeCoreFaults.push({ ...f, width });

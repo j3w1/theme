@@ -1504,7 +1504,7 @@ test(
 
 test(
   "the fixed agents maps are larger on touch, and a stat's trend line keeps clear of its value",
-  scope(["gallery-crown"], "Map sizes at 412 px with a mouse and as a touch phone; J3Stat's example at 360 and 412 px as a touch phone."),
+  scope(["default", "gallery-crown"], "Map sizes at 412 px with a mouse and as a touch phone; J3Stat's example at 360 and 412 px as a touch phone."),
   async ({ browser }) => {
     for (const [touch, size] of [[false, [1260, 550]], [true, [1500, 720]]]) {
       const context = await browser.newContext({ viewport: { width: 412, height: 915 }, hasTouch: touch, isMobile: touch });
