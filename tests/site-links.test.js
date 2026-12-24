@@ -405,15 +405,15 @@ test("resolveLegacyHash translates 4.x hub anchors and v1.38 aliases, preserves 
   assert.equal(resolveLegacyHash("/theme/", "#s-text-ladder", "", routeIndex)?.url, "/theme/colour/#canvas-and-text");
   assert.equal(
     resolveLegacyHash("/theme/", "#s-selection-focus", "", routeIndex)?.url,
-    "/theme/focus-and-selection/#focus-rings",
+    "/theme/focus-and-selection/#focus-ring",
   );
   assert.equal(
     resolveLegacyHash("/theme/reference/", "#s-stress", "?from=old", routeIndex)?.url,
-    "/theme/checklist/?from=old#visual-and-motion",
+    "/theme/checklist/?from=old#gates",
   );
   assert.equal(
     resolveLegacyHash("/theme/reference/", "#fx-overflow", "", routeIndex)?.url,
-    "/theme/checklist/#visual-and-motion",
+    "/theme/checklist/#gates",
   );
   assert.equal(
     resolveLegacyHash("/theme/reference/", "#button-states", "?from=hub", routeIndex)?.url,
@@ -461,6 +461,12 @@ test("resolveLegacyHash translates 4.x hub anchors and v1.38 aliases, preserves 
     ["/theme/colour/", "#status-colours", "", "/theme/colour/#statuses", "statuses"],
     ["/theme/spacing-and-density/", "#scale", "", "/theme/spacing-and-density/#spacing-steps", "spacing-steps"],
     ["/theme/motion/", "#durations", "", "/theme/motion/#tokens", "tokens"],
+    ["/theme/checklist/", "#keyboard", "", "/theme/checklist/#gates", "gates"],
+    ["/theme/checklist/", "#visual-and-motion", "", "/theme/checklist/#gates", "gates"],
+    ["/theme/focus-and-selection/", "#focus-rings", "", "/theme/focus-and-selection/#focus-ring", "focus-ring"],
+    ["/theme/focus-and-selection/", "#selection-rules", "", "/theme/focus-and-selection/#selection", "selection"],
+    ["/theme/contrast/", "#contrast-targets", "", "/theme/contrast/#exceptions", "exceptions"],
+    ["/theme/contrast/", "#approved-exceptions", "", "/theme/contrast/#exceptions", "exceptions"],
     ["/theme/components/", "#tools", "?from=bookmark", "/theme/components/?from=bookmark#cat-developer-tools", "cat-developer-tools"],
     ["/theme/components/", "#editors-and-tools", "?from=bookmark", "/theme/components/?from=bookmark#cat-developer-tools", "cat-developer-tools"],
     ["/theme/components/", "#data", "?from=bookmark", "/theme/components/?from=bookmark#cat-data-display", "cat-data-display"],
@@ -975,12 +981,12 @@ test("built site emits valid redirect pages and real prerendered 404.html under 
     ["#d-decisions--d-024", "?q=1", "/theme/changelog/?q=1#releases"],
     ["#t-color-text-default", "?q=1", "/theme/tokens/?q=1#token-groups"],
     ["#tp-extended-color-text-default", "?q=1", "/theme/tokens/?q=1#token-groups"],
-    ["#s-stress", "?q=1", "/theme/checklist/?q=1#visual-and-motion"],
-    ["#s-non-examples", "?q=1", "/theme/checklist/?q=1#visual-and-motion"],
-    ["#x-glass", "?q=1", "/theme/checklist/?q=1#visual-and-motion"],
-    ["#fx-overflow", "?q=1", "/theme/checklist/?q=1#visual-and-motion"],
+    ["#s-stress", "?q=1", "/theme/checklist/?q=1#gates"],
+    ["#s-non-examples", "?q=1", "/theme/checklist/?q=1#gates"],
+    ["#x-glass", "?q=1", "/theme/checklist/?q=1#gates"],
+    ["#fx-overflow", "?q=1", "/theme/checklist/?q=1#gates"],
     ["#for-agents", "?q=1", "/theme/use-with-agents/?q=1#agent-prompt"],
-    ["#stress-and-non-examples", "?q=1", "/theme/checklist/?q=1#visual-and-motion"],
+    ["#stress-and-non-examples", "?q=1", "/theme/checklist/?q=1#gates"],
     ["#references", "?q=1", "/theme/introduction/?q=1#principles"],
     ["#d-consume--the-short-prompt", "?q=1", "/theme/use-with-agents/?q=1#agent-prompt"],
     ["#d-figma-bridge", "?q=1", "/theme/tokens/?q=1#token-groups"],
@@ -998,14 +1004,14 @@ test("built site emits valid redirect pages and real prerendered 404.html under 
     "/theme/introduction/?q=1#custom-anchor",
   );
 
-  // Verify /reference/fixtures/ redirect script translates #s-non-examples and #x-* to /theme/checklist/#visual-and-motion (a4.3)
+  // Verify /reference/fixtures/ redirect script translates #s-non-examples and #x-* to /theme/checklist/#gates (a4.3)
   const fixturesDoc = parse(await fs.readFile(path.join(outDir, "reference/fixtures/index.html"), "utf8"));
   const fixturesScript = extractInlineScripts(fixturesDoc)[0];
   for (const [hash, expected] of [
-    ["#s-non-examples", "/theme/checklist/?from=fixtures#visual-and-motion"],
-    ["#x-glass", "/theme/checklist/?from=fixtures#visual-and-motion"],
-    ["#x-pills", "/theme/checklist/?from=fixtures#visual-and-motion"],
-    ["#fx-fx-long", "/theme/checklist/?from=fixtures#visual-and-motion"],
+    ["#s-non-examples", "/theme/checklist/?from=fixtures#gates"],
+    ["#x-glass", "/theme/checklist/?from=fixtures#gates"],
+    ["#x-pills", "/theme/checklist/?from=fixtures#gates"],
+    ["#fx-fx-long", "/theme/checklist/?from=fixtures#gates"],
   ]) {
     const out = runRedirectScript(fixturesScript, {
       pathname: "/theme/reference/fixtures/",
@@ -1016,7 +1022,7 @@ test("built site emits valid redirect pages and real prerendered 404.html under 
     assertFragmentExists(out, `reference/fixtures/index.html ${hash}`);
   }
 
-  // Verify /reference/contrast/#contrast-report redirects to /theme/contrast/#contrast-targets (a5.3)
+  // Verify /reference/contrast/#contrast-report redirects to /theme/contrast/#pairs (a5.3)
   const contrastDoc = parse(await fs.readFile(path.join(outDir, "reference/contrast/index.html"), "utf8"));
   const contrastScript = extractInlineScripts(contrastDoc)[0];
   const contrastOut = runRedirectScript(contrastScript, {
@@ -1024,7 +1030,7 @@ test("built site emits valid redirect pages and real prerendered 404.html under 
     search: "?from=summary",
     hash: "#contrast-report",
   });
-  assert.equal(contrastOut, "/theme/contrast/?from=summary#contrast-targets");
+  assert.equal(contrastOut, "/theme/contrast/?from=summary#pairs");
   assertFragmentExists(contrastOut, "reference/contrast/index.html #contrast-report");
 
   // Crawl EVERY historical published anchor from tests/fixtures/reference-anchors.txt + retired figma-bridge & TOC anchors (a4.2, a4.3, a5.3)

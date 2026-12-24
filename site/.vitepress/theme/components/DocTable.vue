@@ -36,14 +36,14 @@ const cellClass = (column: string, index: number) => ({
           </tr>
         </thead>
         <tbody>
-          <tr v-for="(row, index) in rows" :key="row[0]">
+          <tr v-for="(row, index) in rows" :key="index">
             <td v-for="(column, cell) in columns" :key="column" :class="cellClass(column, cell)">
               <slot name="cell" :column="column" :value="row[cell]" :row="row" :index="index"><MarkedText :text="row[cell]" /></slot>
             </td>
           </tr>
         </tbody>
         <tbody v-if="columnSet" aria-hidden="true" inert class="docs-column-set">
-          <tr v-for="(row, index) in columnSet" :key="row[0]">
+          <tr v-for="(row, index) in columnSet" :key="index">
             <td v-for="(column, cell) in columns" :key="column" :class="cellClass(column, cell)">
               <slot name="cell" :column="column" :value="row[cell]" :row="row" :index="index"><MarkedText :text="row[cell]" /></slot>
             </td>

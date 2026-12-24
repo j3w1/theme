@@ -7745,26 +7745,55 @@
     "checklist": {
       "id": "checklist",
       "title": "Checklist",
-      "description": "Accessibility checklist for keyboard navigation, narrow viewports and reduced motion.",
+      "description": "Walk through a real task with a keyboard, a narrow viewport and reduced motion.",
       "sections": [
         {
-          "id": "keyboard",
-          "title": "Keyboard",
+          "id": "gates",
+          "title": "Per-component gates",
           "paragraphs": [
             "Tab and Shift + Tab must preserve a visible focus path. Escape returns to the opener. Confirm every error has a correction and that changing a state never moves a neighbouring control.",
-            "Walk through a real task with a keyboard, a narrow viewport and reduced motion.",
-            "Reach the first action by Tab and close overlays with Escape.",
-            "Check for one red indicator. The field must keep its original dimensions."
+            "These checks are local to this page. Mark each one after you try it on your own screen."
           ],
-          "bullets": []
-        },
-        {
-          "id": "visual-and-motion",
-          "title": "Visual and motion",
-          "paragraphs": [
-            "Accessibility checklist for keyboard navigation, narrow viewports and reduced motion."
-          ],
-          "bullets": []
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Checks",
+              "columns": [
+                "Check",
+                "How to test it"
+              ],
+              "rows": [
+                [
+                  "Keyboard",
+                  "Reach the first action by Tab and close overlays with Escape."
+                ],
+                [
+                  "Focus",
+                  "Check for one red indicator. The field must keep its original dimensions."
+                ],
+                [
+                  "Contrast",
+                  "Body text needs at least 7 to 1 contrast. Check captions and syntax at 4.5 to 1."
+                ],
+                [
+                  "Touch",
+                  "Verify each control answers across at least 24 × 24 px."
+                ],
+                [
+                  "Motion",
+                  "Use reduced motion and confirm every final state remains visible."
+                ],
+                [
+                  "Selection",
+                  "Select a sentence, a message and some code. Check the wine fill."
+                ],
+                [
+                  "Errors",
+                  "Describe the correction and keep the entered value."
+                ]
+              ]
+            }
+          ]
         }
       ],
       "related": [
@@ -8339,25 +8368,195 @@
     "contrast": {
       "id": "contrast",
       "title": "Contrast",
-      "description": "Computed foreground and background luminance ratios for approved token pairs.",
+      "description": "Compare computed foreground and background luminance for the current token pairs.",
       "sections": [
         {
-          "id": "contrast-targets",
-          "title": "Contrast targets",
-          "paragraphs": [
-            "Text requires 4.5 to 1. Focus rings and control edges target 3 to 1. The approved expanded thumb is darker than the indicator and falls below target on black. Disabled controls retain their approved reduced opacity.",
-            "Compare computed foreground and background luminance for the current token pairs.",
-            "The 38% disabled treatment and the single white barcode print margin remain separate review items."
-          ],
-          "bullets": []
+          "id": "pairs",
+          "title": "Measured colour pairs",
+          "paragraphs": [],
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Measured colour pairs",
+              "columns": [
+                "Role",
+                "Ink",
+                "Surface"
+              ],
+              "rows": [
+                [
+                  "Heading",
+                  "heading",
+                  "canvas"
+                ],
+                [
+                  "Body",
+                  "text",
+                  "canvas"
+                ],
+                [
+                  "Body",
+                  "text",
+                  "message-own"
+                ],
+                [
+                  "Secondary",
+                  "muted",
+                  "raised"
+                ],
+                [
+                  "Caption",
+                  "subtle",
+                  "hover"
+                ],
+                [
+                  "Hint",
+                  "hint",
+                  "message-own"
+                ],
+                [
+                  "Link",
+                  "link",
+                  "selected"
+                ],
+                [
+                  "Danger",
+                  "danger",
+                  "selected"
+                ],
+                [
+                  "Primary action",
+                  "heading",
+                  "primary"
+                ],
+                [
+                  "Text selection",
+                  "heading",
+                  "selection"
+                ],
+                [
+                  "Inactive selection",
+                  "heading",
+                  "selection-inactive"
+                ],
+                [
+                  "Status ok",
+                  "status-ok",
+                  "raised"
+                ],
+                [
+                  "Status info",
+                  "status-info",
+                  "raised"
+                ],
+                [
+                  "Status warn",
+                  "status-warn",
+                  "raised"
+                ],
+                [
+                  "Status danger",
+                  "status-danger",
+                  "raised"
+                ],
+                [
+                  "Status quiet",
+                  "status-quiet",
+                  "raised"
+                ],
+                [
+                  "Status violet",
+                  "status-violet",
+                  "raised"
+                ],
+                [
+                  "Ember plain",
+                  "syntax-plain",
+                  "code-surface"
+                ],
+                [
+                  "Ember property",
+                  "syntax-property",
+                  "code-surface"
+                ],
+                [
+                  "Ember tag",
+                  "syntax-tag",
+                  "code-surface"
+                ],
+                [
+                  "Ember keyword",
+                  "syntax-keyword",
+                  "code-surface"
+                ],
+                [
+                  "Ember function",
+                  "syntax-function",
+                  "code-surface"
+                ],
+                [
+                  "Ember type",
+                  "syntax-type",
+                  "code-surface"
+                ],
+                [
+                  "Ember string",
+                  "syntax-string",
+                  "code-surface"
+                ],
+                [
+                  "Ember number",
+                  "syntax-number",
+                  "code-surface"
+                ],
+                [
+                  "Ember bracket",
+                  "syntax-bracket",
+                  "code-surface"
+                ],
+                [
+                  "Ember operator",
+                  "syntax-operator",
+                  "code-surface"
+                ],
+                [
+                  "Ember punctuation",
+                  "syntax-punctuation",
+                  "code-surface"
+                ],
+                [
+                  "Ember comment",
+                  "syntax-comment",
+                  "code-surface"
+                ]
+              ]
+            }
+          ]
         },
         {
-          "id": "approved-exceptions",
-          "title": "Approved exceptions",
+          "id": "exceptions",
+          "title": "Known exceptions",
           "paragraphs": [
-            "Computed foreground and background luminance ratios for approved token pairs."
+            "Text requires 4.5 to 1. Focus rings and control edges target 3 to 1. The approved expanded thumb is darker than the indicator and falls below target on black. Disabled controls retain their approved reduced opacity.",
+            "The 38% disabled treatment and the single white barcode print margin remain separate review items."
           ],
-          "bullets": []
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Scrollbar contrast",
+              "columns": [
+                "Role"
+              ],
+              "rows": [
+                [
+                  "thumb-indicator"
+                ],
+                [
+                  "thumb-expanded"
+                ]
+              ]
+            }
+          ]
         }
       ],
       "related": [
@@ -8543,23 +8742,37 @@
     "focus-and-selection": {
       "id": "focus-and-selection",
       "title": "Focus and selection",
-      "description": "Focus ring placement, keyboard visibility and content selection defaults.",
+      "description": "Tab to a control to see its inset ring. Select content to see the dark red highlight.",
       "sections": [
         {
-          "id": "focus-rings",
-          "title": "Focus rings",
+          "id": "focus-ring",
+          "title": "Focus ring and filled surfaces",
           "paragraphs": [
-            "Chrome normally excludes selection. Content permits it. Use all for complete identifiers. A field still lets the reader select its value when selection is off on surrounding text.",
-            "Tab to a control to see its inset ring. Select content to see the dark red highlight.",
             "Tab across the group. Controls use one red focus ring. Fields use their existing border."
           ],
           "bullets": []
         },
         {
-          "id": "selection-rules",
-          "title": "Selection rules",
+          "id": "selection",
+          "title": "Text selection colour",
           "paragraphs": [
             "Select part of this sentence or edit the value below. Both use the same dark-red selection and light text."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "hover",
+          "title": "Hover (border-only on fields, clickable only)",
+          "paragraphs": [
+            "Compare an actionable row with a static label. Hover stays quiet and the label keeps its position."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "per-component-selectable",
+          "title": "Selection by component",
+          "paragraphs": [
+            "Chrome normally excludes selection. Content permits it. Use all for complete identifiers. A field still lets the reader select its value when selection is off on surrounding text."
           ],
           "bullets": []
         }

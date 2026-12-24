@@ -1,6 +1,7 @@
 /* The colour ramps, and the contrast of each text role, read from the tokens when the site is built. */
 
 import { defineLoader } from "vitepress";
+import { contrastHex } from "../../../../scripts/lib/contrast.mjs";
 import { readJson } from "../../../../scripts/lib/fs.mjs";
 import { getDocPageText, loadPageText } from "../../../../scripts/lib/ui-page-text.mjs";
 
@@ -18,18 +19,7 @@ export { data };
 
 const RAMP = "color.primitive.ramp.";
 
-function luminance(hex: string) {
-  const [r, g, b] = [1, 3, 5].map((at) => {
-    const channel = Number.parseInt(hex.slice(at, at + 2), 16) / 255;
-    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-
-function ratio(one: string, two: string) {
-  const [dark, light] = [luminance(one), luminance(two)].sort((a, b) => a - b);
-  return ((light + 0.05) / (dark + 0.05)).toFixed(2);
-}
+const ratio = (one: string, two: string) => (contrastHex(one, two) as number).toFixed(2);
 
 export default defineLoader({
   async load(): Promise<ColourData> {

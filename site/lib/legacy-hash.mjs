@@ -93,16 +93,26 @@ export const PAGE_SECTION_ALIASES = Object.freeze({
     "cat-developer": anchorFor.siteCategory("Developer tools"),
     "cat-files": anchorFor.siteCategory("Documents and media"),
   }),
+  "/checklist/": Object.freeze({
+    keyboard: anchorFor.siteSection("gates"),
+    "visual-and-motion": anchorFor.siteSection("gates"),
+  }),
+  "/focus-and-selection/": Object.freeze({
+    "focus-rings": anchorFor.siteSection("focus-ring"),
+    "selection-rules": anchorFor.siteSection("selection"),
+  }),
   "/contrast/": Object.freeze({
-    "contrast-report": anchorFor.siteSection("contrast-targets"),
+    "contrast-report": anchorFor.siteSection("pairs"),
+    "contrast-targets": anchorFor.siteSection("exceptions"),
+    "approved-exceptions": anchorFor.siteSection("exceptions"),
   }),
 });
 
 export const HISTORICAL_TOC_TARGETS = Object.freeze({
   "for-agents": Object.freeze({ path: "/use-with-agents/", hash: `#${anchorFor.siteSection("agent-prompt")}` }),
-  "stress-and-non-examples": Object.freeze({ path: "/checklist/", hash: `#${anchorFor.siteSection("visual-and-motion")}` }),
+  "stress-and-non-examples": Object.freeze({ path: "/checklist/", hash: `#${anchorFor.siteSection("gates")}` }),
   references: Object.freeze({ path: "/introduction/", hash: `#${anchorFor.siteSection("principles")}` }),
-  "contrast-report": Object.freeze({ path: "/contrast/", hash: `#${anchorFor.siteSection("contrast-targets")}` }),
+  "contrast-report": Object.freeze({ path: "/contrast/", hash: `#${anchorFor.siteSection("pairs")}` }),
 });
 
 export const DOC_HUB_TARGETS = Object.freeze({
@@ -126,7 +136,7 @@ export const DOC_SECTION_TARGETS = Object.freeze({
     surfaces: { path: "/colour/", hash: `#${anchorFor.siteSection("canvas-and-text")}` },
     "text-ladder": { path: "/colour/", hash: `#${anchorFor.siteSection("canvas-and-text")}` },
     borders: { path: "/colour/", hash: `#${anchorFor.siteSection("canvas-and-text")}` },
-    "interaction-states": { path: "/focus-and-selection/", hash: `#${anchorFor.siteSection("focus-rings")}` },
+    "interaction-states": { path: "/focus-and-selection/", hash: `#${anchorFor.siteSection("focus-ring")}` },
     actions: { path: "/components/", hash: `#${anchorFor.siteCategory("Actions")}` },
     "status-diagnostics-and-diffs-d-001": { path: "/colour/", hash: `#${anchorFor.siteSection("statuses")}` },
     "code-and-terminal": { path: "/editor-colour-scheme/", hash: `#${anchorFor.siteSection("syntax-roles")}` },
@@ -147,9 +157,9 @@ export const DOC_SECTION_TARGETS = Object.freeze({
   }),
   accessibility: Object.freeze({
     contrast: { path: "/contrast/", hash: "" },
-    focus: { path: "/focus-and-selection/", hash: `#${anchorFor.siteSection("focus-rings")}` },
+    focus: { path: "/focus-and-selection/", hash: `#${anchorFor.siteSection("focus-ring")}` },
     motion: { path: "/motion/", hash: `#${anchorFor.siteSection("reduced-motion")}` },
-    keyboard: { path: "/checklist/", hash: `#${anchorFor.siteSection("keyboard")}` },
+    keyboard: { path: "/checklist/", hash: `#${anchorFor.siteSection("gates")}` },
   }),
   consume: Object.freeze({
     "the-short-prompt": { path: "/use-with-agents/", hash: `#${anchorFor.siteSection("agent-prompt")}` },
@@ -173,13 +183,13 @@ export const FAMILY_HUB_TARGETS = Object.freeze({
 
 const DECISIONS_TARGET_HASH = `#${anchorFor.siteSection("releases")}`;
 const TOKENS_TARGET_HASH = `#${anchorFor.siteSection("token-groups")}`;
-const FIXTURE_TARGET_HASH = `#${anchorFor.siteSection("visual-and-motion")}`;
+const FIXTURE_TARGET_HASH = `#${anchorFor.siteSection("gates")}`;
 const STATES_TARGET_HASH = `#${anchorFor.componentSection("states")}`;
 const COMPONENTS_OVERVIEW_HASH = `#${anchorFor.siteSection("overview")}`;
 
 export const SPECIMEN_HUB_TARGETS = Object.freeze({
   "text-ladder": Object.freeze({ path: "/colour/", hash: `#${anchorFor.siteSection("canvas-and-text")}` }),
-  "selection-focus": Object.freeze({ path: "/focus-and-selection/", hash: `#${anchorFor.siteSection("focus-rings")}` }),
+  "selection-focus": Object.freeze({ path: "/focus-and-selection/", hash: `#${anchorFor.siteSection("focus-ring")}` }),
   borders: Object.freeze({ path: "/colour/", hash: `#${anchorFor.siteSection("canvas-and-text")}` }),
   status: Object.freeze({ path: "/colour/", hash: `#${anchorFor.siteSection("statuses")}` }),
   "terminal-slots": Object.freeze({ path: "/editor-colour-scheme/", hash: `#${anchorFor.siteSection("syntax-roles")}` }),
