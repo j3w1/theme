@@ -555,8 +555,12 @@ test("J3NumberField sends the plain number and answers a real form reset", verif
 
   // A refused draft goes and every model stays.
   await limit.fill("9999");
+  // Leaving the field shows the range message, which moves the button: let it settle before the click.
+  await limit.blur();
+  await expect(form.getByRole("alert")).toBeVisible();
   await reset.click();
   await expect(limit).toHaveValue("−2,345");
+  expect(await limit.evaluate(el => el.validity.customError)).toBe(false);
   await expect(boxes).toHaveValue("7");
   await expect(form.getByRole("alert")).toHaveCount(0);
   expect(await sent()).toBe("limit=-2345&boxes=7");
@@ -578,6 +582,8 @@ test("J3NumberField sends the plain number and answers a real form reset", verif
 
   await form.evaluate(el => { el.dataset.stop = "1"; });
   await boxes.fill("99");
+  await boxes.blur();
+  await expect(form.getByRole("alert")).toBeVisible();
   await reset.click();
   await expect(boxes).toHaveValue("7");
 
