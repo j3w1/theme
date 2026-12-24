@@ -20,7 +20,7 @@ export interface CodeHighlightResult {
 }
 
 export interface ShikiHighlighterLike {
-  codeToHtml: (code: string, options: { lang: string; theme: string }) => string;
+  codeToHtml: (code: string, options: { lang: string; theme: string; transformers?: unknown[] }) => string;
   loadLanguage?: (...langs: string[]) => Promise<void>;
   getLoadedLanguages?: () => string[];
   dispose?: () => void;
@@ -246,6 +246,40 @@ const J3W1_CSS_VARIABLES_THEME = {
   ],
 };
 
+interface ShikiToken {
+  content: string;
+  offset: number;
+  color?: string;
+}
+
+/** Languages whose grammar gives some brackets no bracket name of their own, and those brackets. */
+const UNNAMED_BRACKETS: Record<string, RegExp> = {
+  kotlin: /([()[\]{}]+)/,
+  kt: /([()[\]{}]+)/,
+  kts: /([()[\]{}]+)/,
+  php: /([{}]+)/,
+  sql: /([()[\]]+)/,
+  vue: /(\{\{|\}\})/,
+};
+const UNNAMED_COLORS = new Set(["var(--j3-code-foreground)", "var(--j3-code-token-punctuation)"]);
+
+/** Cuts those brackets out of plain and punctuation tokens and gives them the bracket colour; strings and comments keep theirs. */
+function highlightOptions(lang: string): { lang: string; theme: string; transformers?: unknown[] } {
+  const brackets = UNNAMED_BRACKETS[lang];
+  if (!brackets) return { lang, theme: THEME_NAME };
+  const tokens = (lines: ShikiToken[][]): ShikiToken[][] => lines.map((line) => line.flatMap((token) => {
+    if (!UNNAMED_COLORS.has(token.color ?? "") || !brackets.test(token.content)) return [token];
+    let offset = token.offset;
+    return token.content.split(brackets).flatMap((content, index) => {
+      if (!content) return [];
+      const part = { ...token, content, offset, color: index % 2 ? "var(--j3-code-token-bracket)" : token.color };
+      offset += content.length;
+      return [part];
+    });
+  }));
+  return { lang, theme: THEME_NAME, transformers: [{ name: "j3w1-brackets", tokens }] };
+}
+
 const escapeHtml = (input: string): string =>
   input
     .replaceAll("&", "&amp;")
@@ -327,7 +361,7 @@ export async function highlightCode(
         }
         await pending;
       }
-      const html = highlighter.codeToHtml(code, { lang: normalized, theme: THEME_NAME });
+      const html = highlighter.codeToHtml(code, highlightOptions(normalized));
       return {
         html,
         lang: normalized,
@@ -357,7 +391,7 @@ export async function highlightCode(
       themes: [theme],
       langs: [normalized],
     });
-    const html = highlighter.codeToHtml(code, { lang: normalized, theme: THEME_NAME });
+    const html = highlighter.codeToHtml(code, highlightOptions(normalized));
     return {
       html,
       lang: normalized,

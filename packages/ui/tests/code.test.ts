@@ -68,6 +68,8 @@ describe("@j3w1/ui/code optional Shiki subpath", () => {
     ["python", 'def f(a, b=[1]):\n    return {"k": (a[0], g(b))}\nclass A(B):\n    h = lambda x: (x)'],
     ["bash", "f() { echo ${HOME} $(date); }\nif [[ -n $1 ]]; then a=(1 2); fi"],
     ["yaml", "a: [1, { b: 2 }]"],
+    ["kotlin", "fun f(a: List<Int>): Int { return g(a[0]) }"],
+    ["php", "class A { function f($a) { return [$a[0]]; } }"],
   ])("colours every bracket in %s as a bracket, and nothing else (code.punctuation)", async (lang, source) => {
     const lines = source.split("\n");
     const tokens = parseShikiHtmlLines((await highlightCode(source, lang)).html, lines)!.flat();
