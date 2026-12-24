@@ -9,8 +9,8 @@ import {
 import { numberText } from "../primitives/money";
 import { MEDIA, STAGE, useImagePreload, useStageFocus, useViewerImage } from "../primitives/viewer-image";
 import { useViewerMotion } from "../primitives/viewer-motion";
-import J3Button from "./J3Button.vue";
 import J3Dialog from "./J3Dialog.vue";
+import J3IconButton from "./J3IconButton.vue";
 
 export type { J3LightboxEvents, J3LightboxProps, J3LightboxSlots } from "../metadata/lightbox";
 
@@ -114,12 +114,11 @@ function onKeydown(event: KeyboardEvent): void {
     @update:open="emit('update:open', $event)"
   >
     <div ref="view" class="j3-lightbox-view" v-bind="FIRST" tabindex="0" role="group" :aria-label="name" @keydown="onKeydown">
-      <J3Button
+      <J3IconButton
         v-if="total"
         class="j3-lightbox-step j3-lightbox-step--previous"
-        variant="tertiary"
         icon="left"
-        aria-label="Previous image"
+        label="Previous image"
         :disabled="index <= 0"
         @click="stepFromButton(-1)"
       />
@@ -147,12 +146,11 @@ function onKeydown(event: KeyboardEvent): void {
           <span v-else class="j3-lightbox-missing">Preview unavailable</span>
         </Transition>
       </div>
-      <J3Button
+      <J3IconButton
         v-if="total"
         class="j3-lightbox-step j3-lightbox-step--next"
-        variant="tertiary"
         icon="right"
-        aria-label="Next image"
+        label="Next image"
         :disabled="index >= total - 1"
         @click="stepFromButton(1)"
       />
