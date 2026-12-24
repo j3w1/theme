@@ -67,7 +67,6 @@
     "tokens": [
       "--color-v5-heading",
       "--color-v5-hover",
-      "--color-v5-selected",
       "--color-v5-text"
     ],
     "purpose": "Put a frequent action in a tight toolbar when the symbol is familiar.",

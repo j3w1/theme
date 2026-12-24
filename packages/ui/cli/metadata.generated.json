@@ -1836,6 +1836,7 @@
     "j3-bottom-tabs",
     "j3-breadcrumbs",
     "j3-breadcrumbs-current",
+    "j3-breadcrumbs-dots",
     "j3-breadcrumbs-item",
     "j3-breadcrumbs-link",
     "j3-breadcrumbs-link--external",
