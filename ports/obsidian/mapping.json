@@ -139,7 +139,9 @@
       "--code-border-color",
       "--tab-outline-color",
       ".theme-dark button:not(.clickable-icon)[disabled] | border-color",
-      ".theme-dark button:not(.clickable-icon)[aria-disabled=\"true\"] | border-color"
+      ".theme-dark button:not(.clickable-icon)[aria-disabled=\"true\"] | border-color",
+      "--indentation-guide-color",
+      "--indentation-guide-color-active"
     ],
     "color.v5.focus": [
       "--background-modifier-border-focus",
@@ -210,10 +212,6 @@
     ],
     "color.v5.search-hit": [
       "--text-highlight-bg"
-    ],
-    "color.code.indent-guide": [
-      "--indentation-guide-color",
-      "--indentation-guide-color-active"
     ],
     "color.v5.syntax-plain": [
       "--code-normal"
@@ -990,6 +988,7 @@
     "focus.ring": "Replaced by a solid ring: v5.size.hair wide in color.v5.focus. 5.0 draws no dashed ring.",
     "focus.offset": "Written as a plain -2px on the prompt field, whose host clips an outside ring; 5.0 has no token for this offset.",
     "border.width.emphasis": "Written as a plain 2px on the selection indicators; 5.0 has no width token of this size.",
-    "space.32": "Written as a plain 32px minimum height on the prompt field; 5.0 has no size token of this value."
+    "space.32": "Written as a plain 32px minimum height on the prompt field; 5.0 has no size token of this value.",
+    "color.code.indent-guide": "Replaced by color.v5.line, the 5.0 role for what these keys paint."
   }
 }

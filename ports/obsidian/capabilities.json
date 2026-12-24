@@ -323,9 +323,9 @@
       "reason": "color.code.hued.type: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
     },
     "color.code.indent-guide": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "markdown",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.line, the 5.0 role for what these keys paint."
     },
     "color.code.line-number": {
       "state": "inherited",
