@@ -53,6 +53,7 @@ Keep ids stable across sorting. The header checkbox targets the filtered set. Li
 ### Do and don't
 
 - Do: Use J3DataTable whenever rows can be sorted, filtered or selected.
+- Do: Give every row a unique, stable ID. Without one, a tick or an unsaved edit can land on a different row when the rows change.
 - Don't: Don’t count on virtual mode for a table with custom cells, editable content, a stacked layout or no explicit row-key: it renders every row. Paginate it instead.
 
 ### On phones

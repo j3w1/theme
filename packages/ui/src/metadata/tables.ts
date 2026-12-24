@@ -144,7 +144,8 @@ export const tableMetadata = {
 } satisfies ComponentMetadata<J3TableProps, J3TableSlots, J3TableEvents>;
 
 export interface J3DataTableProps extends Omit<J3TableProps, "selected"> {
-  /** Property holding each row's unique ID (reads `"id"` when omitted). Row windowing needs it to be set explicitly. */
+  /** Property holding each row's unique ID (reads `"id"` when omitted). Row windowing needs it to be set explicitly.
+   * Without an ID, a tick or an unsaved edit can land on a different row when the rows change. */
   rowKey?: string;
   /** Controlled active sort state (`v-model:sort`). */
   sort?: J3TableSort;
@@ -360,8 +361,6 @@ export interface J3TableRowWindow {
 export interface J3DataTableBridge {
   rows: readonly J3TableRow[];
   rowKeys: readonly J3TableRowKey[];
-  /** Follows a row without an ID when it moves; never handed to a different row. */
-  renderKeys: readonly PropertyKey[];
   windowFor(rows: readonly J3TableRow[]): J3TableRowWindow | undefined;
 }
 
