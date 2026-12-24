@@ -52,7 +52,6 @@ Three components are not on v5 yet: J3DocumentViewer, J3SheetViewer and J3PriceC
 | icon.j3w1 | favicon.svg is a placeholder; ICO, PNG, Apple icon and the mark in the social image, the top bar and the home hero are missing. Likely part of #381 or Job E | #721 (PR #739); site/public/, site/lib/seo.mjs |
 | field.look | an invalid J3TimePicker looks like a valid one: it sets the class and `aria-invalid`, but no style uses them | #722; J3TimePicker.vue:459, 514, 540 |
 | link.text | two links still use `text-decoration`: the pressed evidence link in J3Ledger, and a plain link in the text of J3MessageBubble (the browser's own underline) | #723; j3ledger.css:162, j3messagebubble.css:378 |
-| link.icons | one wording: J3Link says "(opens in a new tab)", J3Prose "(opens in new tab)" | #724; J3Prose.vue:64, prose-render.ts:49 |
 | platform.terminals | the editor themes of Codex, Orca and Obsidian still use the 4.x syntax colours (#82d9a0, #c7a0e8, #78d4d4). Job E | #725 (PR #743); ports/codex/dist/j3w1.tmTheme:55, ports/orca/dist/app-theme.json:88, ports/obsidian/dist/theme.css:133 |
 | ci.fast-lane | tests of the removed 4.0 site are still there | #726 (PR #738); tests/dist/, tests/browser/portal.spec.js, reference-hub.spec.js |
 | component.instance-marker, text.keycaps | the command palette draws its row keys with its own `<kbd>` and styles; they should be J3Kbd | #727; J3CommandPalette.vue:404, j3commandpalette.css:522 |
