@@ -92,6 +92,7 @@ ordered by topic.
 | D-091 | color.v5.diff-word-add-shared, diff-word-remove-shared | accepted | 2026-12-24 | owner (j3w1, D-041 Shared Claude diff colours; renamed only, Analyst A310) |
 | D-093 | color.v5.message-own-app | accepted | 2026-12-24 | owner (j3w1, D-035; renamed only, Analyst A317) |
 | D-094 | color.v5.quote-bar-app and color.v5.peer-name-app | accepted | 2026-12-24 | owner (j3w1, D-043 and D-044; renamed only, Analyst A327) |
+| D-095 | The 4.x tokens and the heritage and extended profiles are removed | accepted | 2026-12-24 | owner (j3w1, Dec 18 instruction and card oq-72546c8cae6d576d86dae89a, "Delete both") |
 
 ### Typography and density
 
@@ -189,7 +190,8 @@ and menus use black fills,
 with semantic green reserved for meaningful code/status rather than shell prompt
 branding. Host-default chrome is a port coverage gap, not approved styling.
 It does not claim visual acceptance, a release,
-publication or merge. Superseded in part by D-089 (terminal slots, text and cursor).
+publication or merge. Superseded in part by D-089 (terminal slots, text and cursor) and D-095 (the
+historical ANSI primitives and profile are not kept).
 
 ## D-000 Responsibility split
 
@@ -1678,7 +1680,7 @@ A delta of 2–3 at integer DPR stays an exact pin, and above 3 goes to the Anal
 
 ## D-079 color.v5.explorer-selected
 
-**Decision.** `color.v5.explorer-selected` = `#4a1010`: the fill of the selected row in J3FileBrowser (`aria-selected=true`), with heading text (`#f4eeee`, 13.34:1). It follows j3w1's explicit explorer reference (ref-10; v1.38 html:2435 notes the exception to the no-brown-red-fill rule). It is only for this explorer row. The sidebar place uses `color.v5.select`, and other lists keep their own selection roles. Source: `design/docs-site-v1.38.html:2511`. Census v20 row 112 (`VALUE-CENSUS-v20.md`, sha256 `2f0b6563b4702fe241371014e4bb989f162ed08b06cf5412f9630023614b2156`).
+**Decision.** `color.v5.explorer-selected` = `#4a1010`: the fill of the selected row in J3FileBrowser (`aria-selected=true`), with heading text (`#f4eeee`, 13.34:1). It follows j3w1's explicit explorer reference (ref-10; v1.38 html:2435 notes the exception to the no-brown-red-fill rule). It is only for this explorer row. The current sidebar place uses a `color.v5.hover` fill with bold heading text (Analyst A336, v1.38 html:5001), and other lists keep their own selection roles. Source: `design/docs-site-v1.38.html:2511`. Census v20 row 112 (`VALUE-CENSUS-v20.md`, sha256 `2f0b6563b4702fe241371014e4bb989f162ed08b06cf5412f9630023614b2156`).
 
 **Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look, Analyst A93).
 
@@ -1796,3 +1798,11 @@ The label and the busy arc use `color.v5.heading` (`#f4eeee`: 6.92:1 on the fill
 **Why.** The 4.x roles are being removed (#746). j3w1 asked for "a really dark background to the quotes" and chose both values by eye in the real app. Telegram makes the quote fill from 12% of this colour, so `color.v5.muted` for the names would make the received fill visibly lighter (colour difference 8.7 from the bubble instead of 5.9). Sender names now reach 4.60:1 on the incoming bubble (`color.v5.raised`), which is a pass. The accepted limits stay for names on your own bubble (3.75:1) and for the bars (2.52:1 on `color.v5.raised`, 2.06:1 on `color.v5.message-own-app`), where the quote text carries the meaning. This corrects A310, which gave the bars `color.v5.primary` and the names `color.v5.muted`.
 
 **Status.** accepted · 2026-12-24 · owner (j3w1, D-043 and D-044; renamed only, Analyst A327).
+
+## D-095 The 4.x tokens and the heritage and extended profiles are removed
+
+**Decision.** Theme 5.0 ships only its own tokens. Every 4.x role and primitive is removed, and so are the profiles `heritage-ansi` and `extended`; `default` is the only profile. What stays is what 5.0 reads: `color.v5.*` and `v5.*`, the `color.primitive.ramp.*` and `color.primitive.brand.*` primitives behind them, the terminal slots `color.terminal.*` (D-089), `font.weight.*`, `radius.none` and `density.compact.*` (D-087). No value that stays changes. An app that used a 4.x name moves to the `--color-v5-*` role for the same job. Rules: `spec/foundations.md`, `spec/identity.md` (Profile, Naming).
+
+**Why.** j3w1 asked on Dec 18: "make sure the whole implementation focuses on a total renovation and not stay shy to delete or refactor or edit parts of the whole codebase . what matters is that the whole new codebase focuses solely on 5..0 and removes anything that will not be related to the new vue 5.0.0 version". The kit, the site and all nine app themes already read only 5.0 roles (#746), so the old names were a second palette that nothing used and that the release scan refuses. Asked about the two profiles, j3w1 answered "Delete both". Rejected: keeping `heritage-ansi` as an archive, because the v3.0.0 tag still holds its exact values.
+
+**Status.** accepted · 2026-12-24 · owner (j3w1, instruction of Dec 18 and card oq-72546c8cae6d576d86dae89a, "Delete both", Telegram update 250261753). Supersedes the sentence in D-041 that preserves the historical ANSI primitives and the historical profile.

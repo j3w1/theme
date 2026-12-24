@@ -28,7 +28,7 @@ const rows = [
 </script>
 
 <template>
-  <J3Table label="Order totals" :columns="columns" :rows="rows" />
+  <J3Table label="Component inventory" :columns="columns" :rows="rows" />
 </template>
 ```
 
@@ -89,7 +89,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- |
 | `default` | — | Main content supplied by the caller. |
 | `header` | `scope: { column: J3TableColumn }` | Provide custom header content. |
-| `filters` | — | — |
+| `filters` | — | Extra header rows below the column names. |
 | `cell` | `scope: { row: J3TableRow; column: J3TableColumn; value: unknown; index: number }` | Provide custom cell content. |
 | `row` | `scope: { row: J3TableRow; index: number }` | Provide custom row content. |
 | `empty` | — | Message shown when there are no records. |

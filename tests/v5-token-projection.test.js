@@ -181,16 +181,12 @@ test("the layered v5 token projection matches the frozen v1.38 bundle", async ()
   for (const [name, value] of Object.entries(expectedRoot)) assert.equal(actual[name], value, name);
 
   const overrides = {};
-  const profiles = [];
   for (const rule of rules) {
-    if (rule.type === "atrule") {
-      assert.equal(rule.name, "media");
-      assert.equal(rule.nodes.length, 1);
-      assert.ok(!Object.hasOwn(overrides, rule.params), `duplicate media query ${rule.params}`);
-      overrides[rule.params] = declarations(rule.nodes[0], ":root");
-    } else {
-      profiles.push(rule);
-    }
+    assert.equal(rule.type, "atrule", `only media queries follow :root, got ${rule.selector}`);
+    assert.equal(rule.name, "media");
+    assert.equal(rule.nodes.length, 1);
+    assert.ok(!Object.hasOwn(overrides, rule.params), `duplicate media query ${rule.params}`);
+    overrides[rule.params] = declarations(rule.nodes[0], ":root");
   }
   // Issue #262 (A29) adds the 1.25, 1.5 and 1.75 dppx --hair steps in CSS, and
   // issue #273 (A32) emits all five steps as exact calc(1px / N) values,
@@ -220,14 +216,7 @@ test("the layered v5 token projection matches the frozen v1.38 bundle", async ()
     "(min-resolution: 3dppx)",
   ]);
 
-  const overlays = Object.entries(resolved.profiles).filter(([id]) => id !== resolved.defaultProfile);
-  assert.equal(profiles.length, overlays.length);
-  for (const [index, [id, profile]] of overlays.entries()) {
-    const expected = Object.fromEntries(Object.entries(profile.tokens)
-      .map(([path, token]) => [`--${path.replaceAll(".", "-")}`, token.css])
-      .filter(([name, value]) => canonical[name] !== value));
-    assert.deepEqual(declarations(profiles[index], `[data-profile="${id}"]`), expected);
-  }
+  assert.deepEqual(Object.keys(resolved.profiles), [resolved.defaultProfile], "one profile, so no profile block");
 
   assert.equal(Object.keys(fontSizesRem).length, 10);
   for (const [name, rem] of Object.entries(fontSizesRem)) {

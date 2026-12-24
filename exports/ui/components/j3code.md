@@ -106,13 +106,13 @@ Import from `@j3w1/ui`.
 | `wrap` | `boolean` | No | `false` | Allow content to continue on another line. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `default` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `default` | — | Extra header content between the label and the tabs or actions. |
 
 | Event | Payload | Description |
 | --- | --- | --- |
-| `copy` | `value: string` | — |
+| `copy` | `value: string` | Emits the copied text when an inline value or the code block is copied. |
 | `error` | `error: unknown` | Emits the error returned by the operation. |
 
 ## Tokens
@@ -154,6 +154,22 @@ Import from `@j3w1/ui`.
 - `--color-v5-text`
 - `--color-v5-title-line`
 - `--font-weight-regular`
+- `--j3-code-foreground`
+- `--j3-code-token-changed`
+- `--j3-code-token-constant`
+- `--j3-code-token-deleted`
+- `--j3-code-token-function`
+- `--j3-code-token-inserted`
+- `--j3-code-token-keyword`
+- `--j3-code-token-link`
+- `--j3-code-token-operator`
+- `--j3-code-token-parameter`
+- `--j3-code-token-property`
+- `--j3-code-token-punctuation`
+- `--j3-code-token-string`
+- `--j3-code-token-string-expression`
+- `--j3-code-token-tag`
+- `--j3-code-token-type`
 - `--v5-motion-copy-hold`
 - `--v5-motion-motion-fast`
 - `--v5-size-hair`

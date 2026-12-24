@@ -1,12 +1,17 @@
 import { createApp, h, nextTick } from "vue";
-import UI, { J3AppBar, J3Provider, J3RouteProgress, J3Tabs } from "../../src/index";
+import UI, {
+  J3AppBar, J3Button, J3Cluster, J3Icon, J3IconButton, J3Menu, J3Popover, J3Provider, J3RouteProgress, J3Select, J3Status, J3Switch, J3Tabs,
+  J3ToggleButton,
+} from "../../src/index";
 import { assertParityProps } from "./parity-guard";
 
-// Kit side of the J3AppBar v1.38 parity description (packages/ui/tests/parity/j3appbar.mjs); no spec imports it.
+// Kit side of the J3AppBar v1.38 parity descriptions (packages/ui/tests/parity/j3appbar.mjs and j3appbar-gallery.mjs);
+// no spec imports it.
 // Mounts J3AppBar with inline J3Tabs inside a box matching the v1.38 .appbar-usage container width (kit.width "container",
 // page layout per A15). For the route-navigating state, mounts inline J3RouteProgress in J3AppBar's #route slot
 // (spec shell.app-bar / A84.2: immediately below the header's bottom border, never covering it).
-export const parityInputs = ["tabs", "activeTab", "tabsLabel", "routeProgress"];
+// With gallery set, the bar holds the same children as v1.38's full app-bar sample on its Shell gallery page (A267).
+export const parityInputs = ["tabs", "activeTab", "tabsLabel", "routeProgress", "gallery"];
 
 type Box = {
   x: number;
@@ -26,6 +31,7 @@ type ParityInput = {
     activeTab?: string;
     tabsLabel?: string;
     routeProgress?: number | null;
+    gallery?: boolean;
   };
   at: { x: number; y: number };
   scroller: Box | null;
@@ -39,14 +45,36 @@ if (input) {
     throw new Error(`parity-appbar.ts mounts J3AppBar, not ${input.component}`);
   }
   const props = assertParityProps(input.component, input.props);
-  const { tabs = ["Work", "Logs"], activeTab = "Work", tabsLabel = "Sections", routeProgress = null } = input.inputs;
+  const { tabs = ["Work", "Logs"], activeTab = "Work", tabsLabel = "Sections", routeProgress = null, gallery = false } = input.inputs;
 
   document.getElementById("app")?.setAttribute("hidden", "");
   const target = document.body.appendChild(document.createElement("section"));
   target.id = "parity";
   target.style.cssText = "position: fixed; inset: 0; margin: 0";
 
-  const barNode = () =>
+  const galleryBar = () =>
+    h(J3AppBar, props, {
+      brand: () =>
+        h(J3Select<string>, { options: ["Overview", "Releases", "Settings"], modelValue: "Overview" }, {
+          trigger: ({ toggle, open }: { toggle: () => void; open: boolean }) =>
+            h(J3Button, { icon: "globe", "aria-label": "Workspace", "aria-expanded": open, onClick: toggle }, () => h(J3Icon, { name: "down", size: 12 })),
+        }),
+      actions: () => [
+        h(J3Popover, { label: "0", icon: "agents" }, () => h(J3Status, { state: "idle", label: "No active agents" })),
+        h(J3Cluster, { gap: 8 }, () => [
+          h(J3Popover, { label: "Inbox" }, {
+            trigger: ({ toggle }: { toggle: () => void }) => h(J3IconButton, { icon: "inbox", label: "Inbox", onClick: toggle }),
+            default: () => "Nothing new",
+          }),
+          h(J3Switch, { label: "Auto", modelValue: false }),
+          h(J3ToggleButton, { label: "Stop", icon: "stop", variant: "danger", modelValue: false }),
+          h(J3Menu, { label: "More", items: ["Activity", "Settings"] }, {
+            default: ({ toggle }: { toggle: () => void }) => h(J3IconButton, { icon: "more", label: "More", onClick: toggle }),
+          }),
+        ]),
+      ],
+    });
+  const barNode = () => gallery ? galleryBar() :
     h(J3AppBar, props, {
       default: () => h(J3Tabs, { label: tabsLabel, items: tabs, modelValue: activeTab }),
       ...(typeof routeProgress === "number"

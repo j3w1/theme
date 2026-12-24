@@ -50,7 +50,7 @@ test("J3Kbd at rest is one minimal black key: 20 px tall, 3 px corners, line fra
 test("J3Kbd pressed lights the legend red with a glow and a 2 px glare, and sinks 1 px", verification({
   component: "j3kbd", category: "appearance",
   states: ["pressed"], variants: ["quiet", "lit"],
-  note: "Chromium computed style for the pressed prop and for a real mouse press; inventory row 6 (pressed, 1 px sink). The legend and lit edge use the D-053 keycap roles.",
+  note: "Chromium computed style for the pressed prop and for a real mouse press; inventory row 6 (pressed, 1 px sink). The legend uses the D-053 keycap role; the lit key's bottom edge is the v5 canvas (D-090).",
 }), async ({ page }) => {
   const root = await fixture(page);
   const pressed = root.locator("#kbd-pressed");

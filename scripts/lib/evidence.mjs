@@ -7,7 +7,7 @@ import { evidenceSchema, scopeSchema } from "../../schemas/evidence.mjs";
 // Conservative invalidation: every tracked source/dependency input can affect
 // every claim. Run metadata never participates in the source digest.
 export const sourceFingerprint = async () => {
-  const files = [...new Set(gitFiles())].filter((file) => /^(?:packages\/ui\/src\/|packages\/ui\/package\.json$|apps\/demo\/(?!dist\/|node_modules\/)|tokens\/|references\/|ports\/|templates\/|spec\/|schemas\/|scripts\/|site\/|tests\/|agents\/|\.github\/workflows\/|(?:theme\.json|package(?:-lock)?\.json|astro\.config\.mjs|playwright(?:\.verification|\.ui)?\.config\.mjs|AGENTS\.md|README\.md)$)/.test(file) && !file.startsWith("schemas/json/") && file !== "site/src/styles/tokens.generated.css");
+  const files = [...new Set(gitFiles())].filter((file) => /^(?:packages\/ui\/src\/|packages\/ui\/package\.json$|apps\/demo\/(?!dist\/|node_modules\/)|tokens\/|references\/|ports\/|templates\/|spec\/|schemas\/|scripts\/|site\/|tests\/|agents\/|\.github\/workflows\/|(?:theme\.json|package(?:-lock)?\.json|astro\.config\.mjs|playwright(?:\.verification|\.ui)?\.config\.mjs|AGENTS\.md|README\.md)$)/.test(file) && !file.startsWith("schemas/json/"));
   const digests = {};
   for (const file of files) digests[file] = sha256(await readText(file));
   return sha256(stableJson(digests));
@@ -23,15 +23,22 @@ export const artifactFingerprint = (files) => sha256(stableJson(files));
 export const freshnessOf = (evidence, subject) => evidence.sourceDigest === subject.sourceDigest && evidence.artifactDigest === subject.artifactDigest ? "current" : "stale";
 export const displayResult = (record, freshness) => freshness === "stale" ? `stale (${record.result})` : record.result;
 
+/* The values of a string-union prop type such as `"primary" | "danger"`. */
+const unionOf = (type = "") => [...type.matchAll(/"([^"]+)"/g)].map((match) => match[1]);
+
+/* A scope may name only what the shipped component has: its catalogue id,
+   the states of its record, the values of its `variant` prop, and "default"
+   for the component as it renders without a state or variant. */
 export const validateEvidenceScope = async (input) => {
   const scope = scopeSchema(z).parse(input);
   const { component, states, variants } = scope;
   if (component === "page") return scope;
-  const coverage = await readJson("exports/coverage.json");
-  if (!coverage.components[component]) throw new Error(`Unknown evidence component: ${component}`);
-  const spec = await readJson(`exports/components/${component}.json`);
-  if (states.some((s) => !spec.states.includes(s))) throw new Error(`Unknown state for ${component}`);
-  if (variants.some((v) => !spec.variants.some((entry) => entry.id === v))) throw new Error(`Unknown variant for ${component}`);
+  const record = (await readJson("exports/ui/components.json")).components.find((entry) => entry.id === component);
+  if (!record) throw new Error(`Unknown evidence component: ${component}`);
+  const knownStates = new Set(["default", ...record.states]);
+  const knownVariants = new Set(["default", ...unionOf(record.props?.variant?.type)]);
+  if (states.some((s) => !knownStates.has(s))) throw new Error(`Unknown state for ${component}`);
+  if (variants.some((v) => !knownVariants.has(v))) throw new Error(`Unknown variant for ${component}`);
   return scope;
 };
 

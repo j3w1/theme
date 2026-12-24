@@ -118,7 +118,7 @@ test("emission is byte-identical across repeats and time zones", () => {
 });
 
 test("every token and upstream key has one classification with direct, non-redundant inheritance", () => {
-  assert.equal(resolved.size, 681); // 387 (D-041/D-043/D-044) + 262 approved Theme 5.0 tokens (D-048/D-049) + icon.stroke-action and color.v5.icon (D-051) + color.v5.key-legend-pressed (D-053; D-090 removed its second role) + color.v5.backdrop (D-055) + color.v5.skeleton (D-057) + color.v5.title-line (D-058) + color.v5.time-rule (D-059) + color.v5.strip (D-060) + color.v5.on-hover and color.v5.on-press (D-062) + color.v5.print-surface (D-064) + color.v5.aliwangwang (D-065) + color.v5.diff-remove-text (D-066) + color.v5.diff-word-add (D-067) + color.v5.diff-word-remove (D-068) + color.v5.terminal-text (D-069) + color.v5.typing-pill (D-070) + color.v5.latest-count (D-071) + color.v5.media-scrim (D-072) + color.v5.data-rule (D-073) + color.v5.toggle-rest (D-074) + color.v5.tool-frame (D-075) + color.v5.device-bezel (D-077) + color.v5.remote-scrim (D-078) + color.v5.explorer-selected (D-079) + color.v5.explorer-selected-border (D-080) + color.v5.optical-white (D-081) + color.v5.danger-fill, danger-fill-border and danger-fill-hover (D-083) + color.v5.document-page (D-084) + color.v5.busy-ring (D-085) + color.v5.diff-word-add-shared and color.v5.diff-word-remove-shared (D-091) + color.v5.message-own-app (D-093) + color.v5.quote-bar-app and color.v5.peer-name-app (D-094) - 5 density.comfortable tokens removed (D-087, #654).
+  assert.equal(resolved.size, 329); // 682 minus the 352 4.x tokens D-095 removed and color.v5.key-lit-edge (D-090)
   assertPortMapping({ ...port, mapping }, resolved.keys());
   assertCapabilities({ ...port, mapping }, capabilities);
   const keys = Object.values(mapping.mappings).flat(); assert.equal(new Set(keys).size, keys.length);
@@ -221,13 +221,13 @@ test("unknown, duplicate, nonColor, animated and ineligible keys fail before emi
   for (const key of ["android:not_a_key", "desktop:notAKey", "ios:windowBg", "android:chat_wallpaper:extra"]) assert.throws(() => telegramArtifacts({ ...args, mapping: add("color.v5.text", key) }), /Unknown Telegram/);
   assert.throws(() => telegramArtifacts({ ...args, mapping: add("color.v5.text", "android:chat_wallpaper") }), /Duplicate Telegram/);
   for (const key of [...registry.android.nonColor, ...registry.android.animated]) assert.throws(() => telegramArtifacts({ ...args, mapping: add("color.v5.text", `android:${key}`) }), /nonColor\/animated/);
-  const blocked = add("color.primitive.ink.0", "desktop:windowBg");
+  const blocked = add("color.primitive.ramp.wine-0", "desktop:windowBg");
   assert.throws(() => telegramArtifacts({ ...args, mapping: blocked }), /eligible semantic role/);
   const noRole = structuredClone(mapping); delete noRole.mappings["color.v5.text"];
   assert.throws(() => telegramArtifacts({ ...args, mapping: noRole }), /each role exactly once/);
   const badExport = structuredClone(exported); badExport["color.v5.text"].eligibility.action = "blocked";
   assert.throws(() => telegramArtifacts({ ...args, exported: badExport }), /eligible semantic role/);
-  const wrongType = new Map(resolved); wrongType.set("color.v5.text", resolved.get("space.4"));
+  const wrongType = new Map(resolved); wrongType.set("color.v5.text", resolved.get("v5.size.space-4"));
   assert.throws(() => telegramArtifacts({ ...args, resolved: wrongType }), /requires color/);
 });
 
@@ -396,7 +396,7 @@ test("wallpaper, solid bubbles, rose messages, chrome emphasis and avatars keep 
   assert.equal(peerOnInk30.pass, false, "sender names on ink.30 stay below 4.5:1");
   assert.equal(peerOnInk30.display, "4.33");
   const contrastReport = await readJson("exports/contrast.json");
-  assert.equal(contrastReport.pairs.filter(p => (p.fg === "color.text.peer-name" || p.bg === "color.text.peer-name") && p.pass).length, 0, "contrast report must never show text.peer-name as a pass");
+  assert.deepEqual(contrastReport.pairs.filter(p => [p.fg, p.bg].includes("color.v5.peer-name-app") && p.pass).map(p => p.bg), ["color.v5.raised"], "the contrast report shows sender names as a pass on the incoming bubble only");
 });
 
 test("on-fill foregrounds retain contrast, rose reading is explicit and semantic hues stay scoped", () => {
