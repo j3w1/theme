@@ -1846,8 +1846,8 @@ async function verifyDocsSite(distDir) {
     await page.locator("h1", { hasText: /^Start$/ }).waitFor();
     assert.equal(await page.evaluate(() => window.sameDocument), true, "a link must open the page without loading the site again");
     assert.equal((await page.locator('.docs-side-nav [aria-current="page"]').textContent())?.trim(), "Start");
-    assert.match(await page.locator('#main [data-j3-cmp="J3Code"]').innerText(), /pnpm add acme/);
-    assert.match(await page.locator('#main [data-j3-cmp="J3Callout"]').innerText(), /Tip\s+One import is enough\./);
+    assert.match(await page.locator("#main .docs-code").innerText(), /pnpm add acme/);
+    assert.match(await page.locator("#main .docs-note").innerText(), /Tip\s+One import is enough\./);
     assert.equal(await page.locator(".docs-outline a").first().getAttribute("href"), "#install");
     assert.equal(await page.locator(".j3-page-actions-edit").getAttribute("href"), "https://github.com/acme/ui/edit/main/docs/guide/start.md");
     const frame = await page.evaluate(() => ({
