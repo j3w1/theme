@@ -143,7 +143,8 @@ they would fall below 4.5:1; the input of J3CodeEditor selects in #420f0c.
 
 **Do / Don't:** Do rely on the kit's own `::selection` rules. Don't invent a selection colour in an app.
 
-**Check:** `browser/provider-icon.spec.mjs`, `tests/css-prefix.test.js`, review.
+**Check:** `browser/provider-icon.spec.mjs`, `browser/code.spec.mjs`, `tests/contrast.test.js`,
+`tests/css-prefix.test.js`, review.
 
 ## colour.contrast
 

@@ -125,11 +125,12 @@ keep their `+ − ~` markers. Charts carry pattern fills and a table fallback.
   line contrast.
 - Selected code: in an app that keeps each word's colour on selected text and
   gives a theme no way to change it, such as Obsidian, code comments
-  (`color.v5.syntax-comment`) and brackets (`color.v5.syntax-bracket`) stay
-  below 4.5:1 on the selection fill (`color.v5.select`). Every other syntax
-  colour reaches 4.5:1 there. This is a limit of those apps only: where a theme
-  can set the colour of selected text, it is `color.v5.heading`, and J3Code
-  turns selected comments and brackets to it (rule `colour.selection`).
+  (`color.v5.syntax-comment`) stay below 4.5:1 on the selection fill
+  (`color.v5.select`). Brackets (`color.v5.syntax-bracket`) would too; no app
+  theme uses that role today. Every other syntax colour reaches 4.5:1 there.
+  This is a limit of those apps only: where a theme can set the colour of
+  selected text, it is `color.v5.heading`, and J3Code turns selected comments
+  and brackets to it (rule `colour.selection`).
 - A translucent text-selection tint (D-036) requires the host's compositing
   behavior to be known. A tint under text and the same tint painted over text
   have different contrast. Telegram for Android takes `color.v5.primary-hover`
