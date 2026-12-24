@@ -353,6 +353,8 @@ function recomputeRowIdentity(together = false): void {
   }
   for (const number of numberByOwner.values()) taken.add(number);
 
+  // The first rows are the ones that the selection was made for. A later row must not get a tick by its number.
+  const firstRows = !previous.entries.length;
   const selectedKeys = new Set(knownSelected);
   const refByKey = new Map<J3TableRowKey, RowRef>();
   const keyByOwner = new Map<RowOwner, J3TableRowKey>();
@@ -371,7 +373,7 @@ function recomputeRowIdentity(together = false): void {
     if (number === undefined) {
       number = sourceIndex;
       if (taken.has(number) || reserved.has(number)) {
-        while (taken.has(free) || reserved.has(free) || selectedKeys.has(free)) free += 1;
+        while (taken.has(free) || reserved.has(free) || (!firstRows && selectedKeys.has(free))) free += 1;
         number = free;
       }
       taken.add(number);
