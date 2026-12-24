@@ -212,6 +212,16 @@ createApp({
             height: 320,
           }),
         ]),
+        h("div", { style: "max-width: 480px; margin-top: 16px" }, [
+          h(J3MessageList, {
+            id: "ml-reactions",
+            messages: [
+              { id: 1, sender: "Lin", text: "Ships today.", time: "09:11", reactions: ["✓ 3", "🔥 1"] },
+              { id: 2, sender: "Lin", text: "Label attached.", time: "09:12" },
+            ],
+            height: 200,
+          }),
+        ]),
       ]);
   },
 })

@@ -192,6 +192,37 @@ test(
 );
 
 test(
+  "A horizontal bar is rose until hovered, and keeps a colour of its own",
+  verification({
+    component: "j3chart",
+    category: "appearance",
+    states: ["rest", "hover"],
+    variants: ["hbar", "default-colour", "item-colour", "money-tone"],
+    note: "Chromium computed bar colours of a J3Chart hbar at rest and under the pointer (A406): bars without a colour take rose and turn to the heading colour, a gold bar and a money-out bar keep theirs.",
+  }),
+  async ({ page }) => {
+    const root = await fixture(page);
+    const rows = root.locator("#chart-hbar button.j3-hbar");
+    await expect(rows).toHaveCount(4);
+    const bar = (i) => rows.nth(i).locator(".j3-hbar-track > i");
+    for (const i of [0, 1]) await expect(bar(i)).toHaveCSS("background-color", V138.rose);
+    const own = [];
+    for (const i of [2, 3]) own.push((await styleOf(bar(i), ["background-color"]))["background-color"]);
+    expect(own[0]).toBe("rgb(242, 198, 114)");
+    expect(own[1]).not.toBe(V138.rose);
+
+    for (const i of [0, 1]) {
+      await rows.nth(i).hover();
+      await expect(bar(i)).toHaveCSS("background-color", V138.heading);
+    }
+    for (const i of [2, 3]) {
+      await rows.nth(i).hover();
+      await expect(bar(i)).toHaveCSS("background-color", own[i - 2]);
+    }
+  },
+);
+
+test(
   "J3Chart passes axe-core with zero violations in both chart and table views",
   verification({
     component: "j3chart",

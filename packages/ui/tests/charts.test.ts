@@ -740,7 +740,8 @@ describe("J3Chart (C3-05)", () => {
     });
     const fills = hbar.findAll(".j3-hbar-track > i");
     expect(fills[0]!.attributes("style")).not.toContain("blue");
-    expect(fills[0]!.attributes("style")).toContain("var(--color-v5-");
+    // A bar without an approved colour of its own carries none inline: the stylesheet paints it rose.
+    expect(fills[0]!.attributes("style")).not.toContain("background");
     expect(fills[1]!.attributes("style")).toContain("var(--color-v5-green)");
     hbar.unmount();
   });

@@ -1,6 +1,7 @@
 // J3MessageBubble against the pinned v1.38 docs page, for scripts/tooling/parity.mjs (docs/ci.md).
 // Inventory C4 row 3 draws Incoming (#070303 via html:3420, Analyst A43.1), Sent and read (own #1a0908 + #6b2a28),
 // and Square (controls: #actions slot with Approve/Hold and held status) in #states.
+// The first bubble of the usage sample (Usage.vue:77) is the page's only one with reactions (A406).
 const unit = n => `#states .state-grid > .state-unit:nth-child(${n}) > .state-render > .j3-message`;
 
 export default {
@@ -37,6 +38,23 @@ export default {
       v138: unit(3),
       kit: "#pm-bubble-square",
       props: { id: "pm-bubble-square", state: "held" },
+    },
+    reactions: {
+      inventory: "Edited, with two reactions",
+      drive: "rest",
+      parts: {
+        reactions: ":is(.j3-reactions, .j3-message-bubble-reactions)",
+        reaction: ":is(.j3-reaction, .j3-message-bubble-reaction):first-child",
+      },
+      v138: "#usage .bubble-variants .j3-message:has(.j3-reactions)",
+      kit: "#pm-bubble-reactions",
+      props: {
+        id: "pm-bubble-reactions",
+        text: "Updated the Ember syntax contrast ratios on #000000.",
+        time: "09:12",
+        state: "edited",
+        reactions: ["✓ 3", "🔥 1"],
+      },
     },
   },
   allow: [

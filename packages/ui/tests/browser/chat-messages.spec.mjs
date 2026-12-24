@@ -145,6 +145,27 @@ test("J3MessageBubble computes approved v5 fills, 2 px failed border, media scri
   await expect(root.locator("#mb-system > span")).toHaveCSS("background-color", V5.track);
 });
 
+test("Reactions stand 12 px below their bubble and 8 px apart, alone and in a list", verification({
+  component: "j3messagebubble", category: "rendering",
+  states: ["rest"], variants: ["reaction", "in-list"],
+  note: "Chromium layout check (A406): the reaction row starts 12 px below the bubble (its 8 px margin and the column's 4 px gap), in a single J3MessageBubble and in a J3MessageList row, and two reactions stand 8 px apart.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const box = (locator) => locator.evaluate((el) => {
+    const { top, bottom, left, right } = el.getBoundingClientRect();
+    return { top, bottom, left, right };
+  });
+  for (const scope of ["#mb-rich", "#ml-reactions"]) {
+    const message = root.locator(scope);
+    const row = await box(message.locator(".j3-message-bubble-row").first());
+    const first = await box(message.locator(".j3-message-bubble-reaction").first());
+    expect(first.top - row.bottom, scope).toBeCloseTo(12, 1);
+  }
+  const pills = root.locator("#ml-reactions .j3-message-bubble-reaction");
+  await expect(pills).toHaveCount(2);
+  expect((await box(pills.nth(1))).left - (await box(pills.nth(0))).right).toBeCloseTo(8, 1);
+});
+
 test("J3MessageList renders day pill, typing pill (D-070), latest count (D-071), keyboard rings and reduced motion", verification({
   component: "j3messagelist",
   category: "keyboard",
