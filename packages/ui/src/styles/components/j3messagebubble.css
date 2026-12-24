@@ -201,6 +201,7 @@
     overflow-wrap: anywhere;
     color: var(--color-v5-muted);
     font-size: var(--v5-type-font-caption);
+    line-height: calc(1.230769rem * 0.8125);
   }
   .j3-message-bubble .j3-message-bubble-card--media > .j3-message-bubble-sender {
     padding: 3px 5px 0;
@@ -253,7 +254,7 @@
   }
   .j3-message-bubble .j3-message-bubble-media-grid {
     display: grid;
-    gap: 3px;
+    gap: var(--v5-size-space-4);
     border-radius: 6px;
     overflow: hidden;
     width: min(280px, 100%);
@@ -262,6 +263,11 @@
   .j3-message-bubble .j3-message-bubble-media-grid--n3,
   .j3-message-bubble .j3-message-bubble-media-grid--n4 {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, max(70px, 45%)), 1fr));
+  }
+  @media (pointer: coarse) {
+    .j3-message-bubble .j3-message-bubble-media-grid {
+      gap: 3px;
+    }
   }
   .j3-message-bubble .j3-message-bubble-media-grid--n3 > .j3-message-bubble-media-cell:first-child {
     grid-column: 1 / -1;
@@ -320,6 +326,7 @@
     margin-left: auto;
     color: var(--color-v5-muted);
     font-size: var(--v5-type-font-caption);
+    line-height: calc(1.230769rem * 0.8125);
   }
   .j3-message-bubble .j3-message-bubble-link-tip {
     display: flex;
@@ -364,15 +371,32 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  /* v1.38's external link arrow, 0.25em after the title. */
   .j3-message-bubble .j3-message-bubble-link-out {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
     margin-inline-start: var(--v5-size-link-icon-gap);
+    line-height: 1;
+    vertical-align: -0.11em;
+    pointer-events: none;
+  }
+  @media (forced-colors: none) {
+    .j3-message-bubble .j3-message-bubble-link-out {
+      stroke: none;
+      background: currentColor;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww%2Ew3%2Eorg%2F2000%2Fsvg' viewBox='0 0 12 12'%3E%3Cpath d='M1 11L11 1M2 1h9v9' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") left center / 70% 70% no-repeat;
+    }
   }
   .j3-message-bubble .j3-message-bubble-link-card small {
     color: var(--color-v5-rose);
+    font-size: var(--v5-type-font-caption);
+    line-height: calc(1.230769rem * 0.8125);
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
+    white-space: pre-wrap;
   }
   .j3-message-bubble .j3-message-bubble-link-card .j3-message-bubble-link-host {
     color: var(--color-v5-muted);
@@ -658,6 +682,7 @@
   .j3-message-bubble .j3-message-bubble-failed-reason {
     color: var(--color-v5-money-out);
     font-size: var(--v5-type-font-caption);
+    line-height: calc(1.230769rem * 0.8125);
   }
   .j3-message-bubble .j3-message-bubble-lightbox {
     position: fixed;

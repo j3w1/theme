@@ -47,6 +47,18 @@ test("select field states and mouse focus", verification({
   await expect(trigger).toHaveCSS("outline-style", "none");
 });
 
+test("an option's count is 11 px on a 16 px line (A417)", verification({
+  component: "j3select", category: "appearance", states: ["open"], variants: ["count"],
+  note: "Chromium computed values of the count in an open list; J3Multiselect draws the same row and style. No manual checks.",
+}), async ({ page }) => {
+  await fixture(page);
+  await page.locator("#counted").click();
+  const count = page.getByRole("option").filter({ hasText: "Open" }).locator("small");
+  await expect(count).toHaveText("12");
+  await expect(count).toHaveCSS("font-size", "11px");
+  await expect(count).toHaveCSS("line-height", "16px");
+});
+
 test("arrows, Home, End and type-ahead rove independently of selection", verification({
   component: "j3select", category: "keyboard", states: ["closed", "open", "selected", "disabled", "focus-visible"], variants: ["secondary"],
   note: "Chromium keyboard and ARIA assertions on the listbox. No screen reader claim.",
