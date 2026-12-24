@@ -36,13 +36,14 @@
   scroll-margin-top: var(--v5-size-space-12);
 }
 
-.docs-section > :is(h2, p, ul) {
+/* A section styles the page's own text only; a kit component standing directly in it keeps its look. */
+.docs-section > :is(h2, p, ul):where(:not([data-j3-cmp])) {
   margin: 0;
 }
 
 /* A list has the whole column and its items the reading width, so the indent takes nothing from them. */
-.docs-section > p,
-.docs-section > ul > li,
+.docs-section > p:where(:not([data-j3-cmp])),
+.docs-section > ul:where(:not([data-j3-cmp])) > li,
 .docs-phone-note > p {
   max-width: var(--measure);
 }
@@ -267,6 +268,11 @@
   .docs-main--gallery {
     max-width: 960px;
   }
+}
+
+/* A guide that shows a whole app takes the gallery width; its reading text keeps the guide width. */
+.docs-main--app :is(.docs-page-head, .docs-section > p) {
+  max-width: 760px;
 }
 
 /* v1.38 sets its gallery pages closer than its guides: 16 px under the page head and 26 px above each heading. */
