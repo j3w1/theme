@@ -684,6 +684,9 @@
   }
 
   @media (forced-colors: active) {
+    /* A disabled entry stays GrayText as a whole. */
+    .j3-donut-key strong { color: inherit; }
+
     .j3-chart .j3-point:focus-visible,
     .j3-plot-body[role="slider"]:focus-visible,
     .j3-plot-table-wrap:focus-visible,
