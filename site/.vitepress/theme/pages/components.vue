@@ -85,7 +85,7 @@ const section = (id: string) => model.sections.find((entry) => entry.id === id);
     <section id="theme-tokens" class="docs-section" tabindex="-1">
       <h2>{{ section("theme-tokens")?.title }}</h2>
       <J3Segmented v-model="tokenGroup" class="docs-overview-tokens-pick" label="Token group" :items="TOKEN_GROUPS" />
-      <LateBlock :height="29 + 44 * tokens.length" text="Every token and its value is in the" label="Token reference" :href="withBase('/tokens/')">
+      <LateBlock :height="22 + 44 * tokens.length" text="Every token and its value is in the" label="Token reference" :href="withBase('/tokens/')">
         <div role="table" :aria-label="`Theme tokens: ${tokenGroup}`" class="docs-overview-tokens">
           <div role="row" class="is-head"><span role="columnheader">Token</span><span role="columnheader">Value</span></div>
           <div v-for="token in tokens" :key="token.name" role="row">
@@ -207,6 +207,8 @@ const section = (id: string) => model.sections.find((entry) => entry.id === id);
 /* The names take the width they need, and each value starts beside them. */
 .docs-overview-tokens {
   display: grid;
+  /* v1.38 sets the list this much closer to its neighbours. */
+  margin-block: calc(-1 * var(--v5-size-space-2)) -5px;
   grid-template-columns: minmax(0, max-content) minmax(12ch, 1fr);
   font-size: var(--v5-type-font-ui);
 }
