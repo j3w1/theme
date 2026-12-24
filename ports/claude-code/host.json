@@ -33,23 +33,23 @@
   "note": "Every role listed in the observed versions is set, so nothing falls through to a dark-ansi slot. Unknown tokens are ignored by Claude Code, so a role a newer version drops is harmless.",
   "roles": {
     "autoAccept": {
-      "token": "color.status.warning.text",
+      "token": "color.v5.status-warn",
       "why": "Accept-edits mode skips review: a caution state."
     },
     "autoAcceptShimmer": {
-      "token": "color.status.warning.text",
+      "token": "color.v5.status-warn",
       "why": "Accept-edits shimmer (2.1.281 only); flat, as warningShimmer."
     },
     "background": {
-      "token": "color.text.bright",
+      "token": "color.v5.bright",
       "why": "Background-task labels are a rose text accent beside the lighter body text."
     },
     "bashBorder": {
-      "token": "color.border.active",
+      "token": "color.v5.active",
       "why": "The shell-mode input still holds focus: the active border. The `!` marker, not a second border colour, carries the mode (see deviations)."
     },
     "bashMessageBackgroundColor": {
-      "token": "color.surface.default",
+      "token": "color.v5.strip",
       "why": "Shell entries on the default surface, distinct from your messages."
     },
     "blue_FOR_SUBAGENTS_ONLY": {
@@ -57,31 +57,31 @@
       "why": "Preserve the named categorical terminal hue so concurrent agents remain distinguishable (D-089)."
     },
     "briefLabelClaude": {
-      "token": "color.text.accent",
+      "token": "color.v5.active",
       "why": "Claude's label takes the brand accent."
     },
     "briefLabelYou": {
-      "token": "color.text.bright",
+      "token": "color.v5.bright",
       "why": "Your label, in rose beside the lighter body text."
     },
     "chromeYellow": {
-      "token": "color.text.bright",
+      "token": "color.v5.bright",
       "why": "A product label; no yellow outside status roles (D-001)."
     },
     "claude": {
-      "token": "color.text.accent",
+      "token": "color.v5.active",
       "why": "The brand accent and assistant label are emphasis, not links."
     },
     "claudeBlueShimmer_FOR_SYSTEM_SPINNER": {
-      "token": "color.text.default",
+      "token": "color.v5.text",
       "why": "Shimmer step of the system spinner."
     },
     "claudeBlue_FOR_SYSTEM_SPINNER": {
-      "token": "color.text.muted",
+      "token": "color.v5.muted",
       "why": "The system spinner is secondary activity."
     },
     "claudeShimmer": {
-      "token": "color.text.accent-strong",
+      "token": "color.v5.accent",
       "why": "Shimmer step of the accent."
     },
     "clawd_background": {
@@ -89,11 +89,11 @@
       "why": "The mascot sits on the terminal background."
     },
     "clawd_body": {
-      "token": "color.text.accent",
+      "token": "color.v5.active",
       "why": "The mascot is drawn in the brand accent."
     },
     "composerSidebarBackground": {
-      "token": "color.surface.chrome",
+      "token": "color.v5.canvas",
       "why": "The fullscreen sidebar is window chrome."
     },
     "cyan_FOR_SUBAGENTS_ONLY": {
@@ -101,43 +101,43 @@
       "why": "Preserve the named categorical terminal hue so concurrent agents remain distinguishable (D-089)."
     },
     "diffAdded": {
-      "token": "color.diff.added.bg",
+      "token": "color.v5.diff-add",
       "why": "Added line background."
     },
     "diffAddedDimmed": {
-      "token": "color.diff.added.bg",
+      "token": "color.v5.diff-add",
       "why": "Dimmed/rejected lines retain the corresponding semantic line tint; the host key is a background, not disabled text."
     },
     "diffAddedWord": {
-      "token": "color.diff.added.shared-word",
-      "why": "Shared summary foreground and word background: balanced ~3:1 against black and rose text; an explicit host limitation, not an ordinary-text contrast pass."
+      "token": "color.v5.diff-word-add-shared",
+      "why": "Shared summary foreground and word background: about 3:1 as text on black and 5:1 under the terminal text; an explicit host limitation, not an ordinary-text contrast pass."
     },
     "diffRemoved": {
-      "token": "color.diff.removed.bg",
+      "token": "color.v5.diff-remove",
       "why": "Removed line background."
     },
     "diffRemovedDimmed": {
-      "token": "color.diff.removed.bg",
+      "token": "color.v5.diff-remove",
       "why": "Dimmed/rejected lines retain the corresponding semantic line tint; the host key is a background, not disabled text."
     },
     "diffRemovedWord": {
-      "token": "color.diff.removed.shared-word",
-      "why": "Shared summary foreground and word background: balanced ~3:1 against black and rose text; an explicit host limitation, not an ordinary-text contrast pass."
+      "token": "color.v5.diff-word-remove-shared",
+      "why": "Shared summary foreground and word background: about 3:1 as text on black and 5:1 under the terminal text; an explicit host limitation, not an ordinary-text contrast pass."
     },
     "effortUltra": {
-      "token": "color.text.accent-strong",
+      "token": "color.v5.accent",
       "why": "A mode accent."
     },
     "error": {
-      "token": "color.status.danger.text",
+      "token": "color.v5.danger",
       "why": "Status danger."
     },
     "fastMode": {
-      "token": "color.text.accent-strong",
+      "token": "color.v5.accent",
       "why": "A mode accent."
     },
     "fastModeShimmer": {
-      "token": "color.text.bright",
+      "token": "color.v5.bright",
       "why": "Shimmer step of the fast-mode accent."
     },
     "green_FOR_SUBAGENTS_ONLY": {
@@ -145,27 +145,27 @@
       "why": "Preserve the named categorical terminal hue so concurrent agents remain distinguishable (D-089)."
     },
     "ide": {
-      "token": "color.text.muted",
+      "token": "color.v5.muted",
       "why": "The IDE connection indicator is secondary status text."
     },
     "inactive": {
-      "token": "color.text.muted",
+      "token": "color.v5.muted",
       "why": "Secondary text: hints, timestamps and disabled items take the muted rung of the text ladder."
     },
     "inactiveShimmer": {
-      "token": "color.text.default",
+      "token": "color.v5.text",
       "why": "The lighter step of the inactive shimmer is the next rung up."
     },
     "inverseText": {
-      "token": "color.text.inverse",
+      "token": "color.v5.canvas",
       "why": "Text on status fills; the badge on-fill rule for warning, success and info."
     },
     "memoryBackgroundColor": {
-      "token": "color.surface.overlay",
-      "why": "Memory entries on the overlay surface."
+      "token": "color.v5.raised",
+      "why": "Memory entries on the raised surface."
     },
     "merged": {
-      "token": "color.status.info.text",
+      "token": "color.v5.status-info",
       "why": "Informational end state; uses the shared information role."
     },
     "orange_FOR_SUBAGENTS_ONLY": {
@@ -173,11 +173,11 @@
       "why": "Preserve the named categorical terminal hue so concurrent agents remain distinguishable (D-089)."
     },
     "permission": {
-      "token": "color.text.accent-strong",
+      "token": "color.v5.accent",
       "why": "Shared dialog border and inline-code foreground: use readable strong red rather than a decorative border role."
     },
     "permissionShimmer": {
-      "token": "color.text.accent-strong",
+      "token": "color.v5.accent",
       "why": "Shimmer step of the permission accent."
     },
     "pink_FOR_SUBAGENTS_ONLY": {
@@ -185,19 +185,19 @@
       "why": "Preserve the named categorical terminal hue so concurrent agents remain distinguishable (D-089)."
     },
     "planMode": {
-      "token": "color.status.info.text",
+      "token": "color.v5.status-info",
       "why": "Plan mode is an informational state (status.info)."
     },
     "professionalBlue": {
-      "token": "color.status.info.text",
+      "token": "color.v5.status-info",
       "why": "Informational application indicator uses the blue informational role."
     },
     "promptBorder": {
-      "token": "color.border.active",
+      "token": "color.v5.active",
       "why": "The input box always holds focus while you type: the active border."
     },
     "promptBorderShimmer": {
-      "token": "color.text.accent-strong",
+      "token": "color.v5.accent",
       "why": "Shimmer step of the input border."
     },
     "purple_FOR_SUBAGENTS_ONLY": {
@@ -205,91 +205,91 @@
       "why": "Preserve the named categorical terminal hue so concurrent agents remain distinguishable (D-089)."
     },
     "rainbow_blue": {
-      "token": "color.text.accent",
+      "token": "color.v5.active",
       "why": "The ultrathink keyword is emphasis; j3w1 draws no gradients."
     },
     "rainbow_blue_shimmer": {
-      "token": "color.text.accent-strong",
+      "token": "color.v5.accent",
       "why": "Shimmer step of the flat accent."
     },
     "rainbow_green": {
-      "token": "color.text.accent",
+      "token": "color.v5.active",
       "why": "The ultrathink keyword is emphasis; j3w1 draws no gradients."
     },
     "rainbow_green_shimmer": {
-      "token": "color.text.accent-strong",
+      "token": "color.v5.accent",
       "why": "Shimmer step of the flat accent."
     },
     "rainbow_indigo": {
-      "token": "color.text.accent",
+      "token": "color.v5.active",
       "why": "The ultrathink keyword is emphasis; j3w1 draws no gradients."
     },
     "rainbow_indigo_shimmer": {
-      "token": "color.text.accent-strong",
+      "token": "color.v5.accent",
       "why": "Shimmer step of the flat accent."
     },
     "rainbow_orange": {
-      "token": "color.text.accent",
+      "token": "color.v5.active",
       "why": "The ultrathink keyword is emphasis; j3w1 draws no gradients."
     },
     "rainbow_orange_shimmer": {
-      "token": "color.text.accent-strong",
+      "token": "color.v5.accent",
       "why": "Shimmer step of the flat accent."
     },
     "rainbow_red": {
-      "token": "color.text.accent",
+      "token": "color.v5.active",
       "why": "The ultrathink keyword is emphasis; j3w1 draws no gradients."
     },
     "rainbow_red_shimmer": {
-      "token": "color.text.accent-strong",
+      "token": "color.v5.accent",
       "why": "Shimmer step of the flat accent."
     },
     "rainbow_violet": {
-      "token": "color.text.accent",
+      "token": "color.v5.active",
       "why": "The ultrathink keyword is emphasis; j3w1 draws no gradients."
     },
     "rainbow_violet_shimmer": {
-      "token": "color.text.accent-strong",
+      "token": "color.v5.accent",
       "why": "Shimmer step of the flat accent."
     },
     "rainbow_yellow": {
-      "token": "color.text.accent",
+      "token": "color.v5.active",
       "why": "The ultrathink keyword is emphasis; j3w1 draws no gradients."
     },
     "rainbow_yellow_shimmer": {
-      "token": "color.text.accent-strong",
+      "token": "color.v5.accent",
       "why": "Shimmer step of the flat accent."
     },
     "rate_limit_empty": {
-      "token": "color.chart.grid",
-      "why": "The unfilled track is chart grid."
+      "token": "color.v5.track",
+      "why": "The empty track takes the kit's track colour."
     },
     "rate_limit_fill": {
-      "token": "color.chart.series-2",
-      "why": "A single-series meter uses the approved red chart role (spec/components/chart.md)."
+      "token": "color.v5.accent",
+      "why": "A single-series meter uses the approved red chart role (rule chart.style)."
     },
     "red_FOR_SUBAGENTS_ONLY": {
       "token": "color.terminal.ansi.9",
       "why": "Preserve the named categorical terminal hue so concurrent agents remain distinguishable (D-089)."
     },
     "remember": {
-      "token": "color.text.bright",
+      "token": "color.v5.bright",
       "why": "Memory and CLAUDE.md indicators read as a rose label beside the lighter body text."
     },
     "selectionBg": {
-      "token": "color.code.selection-bg",
+      "token": "color.v5.select",
       "why": "Mouse selection keeps each span's own colour (Claude has no selection-text token), which is the editor-selection case: text stays readable on it (spec/foundations.md, Code and terminal)."
     },
     "skill": {
-      "token": "color.text.bright",
+      "token": "color.v5.bright",
       "why": "Skill labels are a text accent."
     },
     "subtle": {
-      "token": "color.text.subtle",
+      "token": "color.v5.subtle",
       "why": "Faint borders and de-emphasised text: metadata, comments and line numbers (D-003)."
     },
     "success": {
-      "token": "color.status.success.text",
+      "token": "color.v5.status-ok",
       "why": "Status success (D-001)."
     },
     "suggestion": {
@@ -301,19 +301,19 @@
       "why": "The terminal and agent text colour (D-089), independent of the host base ANSI slot."
     },
     "userMessageBackground": {
-      "token": "color.interaction.selection.bg",
-      "why": "Selected-row fill distinguishes the user message without tinting its readable neutral text."
+      "token": "color.v5.message-own-app",
+      "why": "Your own message takes the stronger own-message fill, because here only the fill sets it apart (D-093)."
     },
     "userMessageBackgroundHover": {
-      "token": "color.interaction.hover.bg-strong",
-      "why": "Expanded and hovered user messages use the stronger hover fill."
+      "token": "color.v5.selection",
+      "why": "Hovered and expanded user messages take the selection fill, which is clearly lighter than the message itself."
     },
     "warning": {
-      "token": "color.status.warning.text",
+      "token": "color.v5.status-warn",
       "why": "Status warning (D-001); Claude also uses it for the auto-mode indicator."
     },
     "warningShimmer": {
-      "token": "color.status.warning.text",
+      "token": "color.v5.status-warn",
       "why": "The default profile has one approved amber; the shimmer stays flat."
     },
     "yellow_FOR_SUBAGENTS_ONLY": {
@@ -326,7 +326,7 @@
       "component": "code-editor",
       "target": "code blocks with a language",
       "kind": "unsupported",
-      "specValue": "code.syntax.* roles",
+      "specValue": "color.v5.syntax-* roles",
       "applied": "semantic ANSI slots chosen by Claude Code",
       "reason": "Claude Code colours highlighted code from fixed ANSI slots that a theme cannot override; the terminal spec lets programs choose slot semantics."
     },
@@ -334,7 +334,7 @@
       "component": "link",
       "target": "clickable links",
       "kind": "unsupported",
-      "specValue": "color.text.link",
+      "specValue": "color.v5.link",
       "applied": "ANSI slot 12",
       "reason": "Claude Code draws OSC 8 links in bright blue (slot 12) regardless of theme."
     },
@@ -342,7 +342,7 @@
       "component": "diff-view",
       "target": "line + and - markers, file preview colours",
       "kind": "unsupported",
-      "specValue": "color.diff.*.gutter",
+      "specValue": "color.v5.green / color.v5.diff-remove-text",
       "applied": "host-selected ANSI slots or inherited row foreground",
       "reason": "Line-marker rendering depends on Claude Code renderer and syntax path; no independent line-marker theme key exists. The +N/-N edit summary is separately reached through the shared word-emphasis tokens."
     },
@@ -350,15 +350,15 @@
       "component": "diff-view",
       "target": "word-level change",
       "kind": "substituted",
-      "specValue": "color.diff.*.emphasis underline",
-      "applied": "color.diff.added.shared-word / color.diff.removed.shared-word",
-      "reason": "Claude Code 2.1.303 reuses diffAddedWord/diffRemovedWord for summary foreground and word background. Dedicated shared-word roles balance both at about 3:1 for black and ordinary rose; neither a 4.5:1 pass nor a guarantee for every syntax foreground. No separate summary or word-foreground setting exists."
+      "specValue": "color.v5.diff-word-add / color.v5.diff-word-remove fills",
+      "applied": "color.v5.diff-word-add-shared / color.v5.diff-word-remove-shared",
+      "reason": "Claude Code 2.1.303 reuses diffAddedWord/diffRemovedWord for summary foreground and word background. Dedicated shared-word roles reach about 3:1 as text on black and about 5:1 under the terminal text; the summary is no 4.5:1 pass, and there is no guarantee for every syntax foreground. No separate summary or word-foreground setting exists."
     },
     {
       "component": "menu",
       "target": "picker selection",
       "kind": "substituted",
-      "specValue": "color.interaction.selection.bg fill with color.interaction.selection.text",
+      "specValue": "color.v5.select fill with color.v5.heading",
       "applied": "color.v5.accent text on the default background",
       "reason": "Claude Code colours the selected item's text only; it has no selection-fill token for pickers. The near-white selected-item text is hard to tell from ordinary text without the fill, so the item takes the red accent."
     },
@@ -367,7 +367,7 @@
       "target": "shell-mode input border",
       "kind": "substituted",
       "specValue": "a distinct border for a distinct input mode",
-      "applied": "color.border.active, as in normal mode",
+      "applied": "color.v5.active, as in normal mode",
       "reason": "j3w1 defines one focused-input border; the `!` prompt marker carries the mode."
     },
     {
@@ -375,7 +375,7 @@
       "target": "inline code",
       "kind": "substituted",
       "specValue": "code roles",
-      "applied": "color.text.accent-strong",
+      "applied": "color.v5.accent",
       "reason": "Claude Code shares permission between dialog borders and inline-code text. Strong red preserves readable inline code while keeping dialogs red."
     },
     {
@@ -390,8 +390,8 @@
       "component": "terminal",
       "target": "mouse selection",
       "kind": "substituted",
-      "specValue": "color.interaction.text-selection.bg with color.interaction.text-selection.text",
-      "applied": "color.code.selection-bg; spans keep their own colour",
+      "specValue": "color.v5.selection with color.v5.heading",
+      "applied": "color.v5.select; spans keep their own colour",
       "reason": "Claude Code has only a selection-background token; spans keep their own foreground. Contrast depends on each foreground, the selection fill and any host dimming; no selection-text override exists."
     }
   ]

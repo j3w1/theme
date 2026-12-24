@@ -18,7 +18,8 @@
       },
       "modelModifiers": {
         "type": "{ trim?: boolean }",
-        "required": false
+        "required": false,
+        "description": "Holds the v-model trim modifier. Every edit updates v-model at once, so lazy has no effect."
       },
       "label": {
         "type": "string",

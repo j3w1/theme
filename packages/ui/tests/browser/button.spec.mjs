@@ -543,3 +543,70 @@ test("A busy J3Button keeps its accessible name, with a text label and with an e
   await expect(label).toHaveCSS("opacity", "0");
   await expect(label).toHaveCSS("visibility", "visible");
 });
+
+test("An app's aria-disabled gives J3Button the disabled look and no activation, and keeps its tab stop with a full-strength ring", verification({
+  component: "j3button", category: "keyboard",
+  states: ["disabled", "hover", "focus-visible"], variants: ["primary", "secondary", "tertiary", "danger", "aria-disabled"],
+  note: "Chromium: with aria-disabled and no disabled prop, each level computes the same label colour, frame, fill, opacity and cursor as its disabled button, at rest and under the pointer; a real mouse press, Enter and Space emit nothing; Tab reaches it, and its ring is 1 px solid rgb(229, 57, 53) on a button at opacity 1 whose content is at 0.38; under forced colours its label and frame are GrayText, as on the disabled button. Not Firefox or WebKit; no screen reader claim.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  for (const level of LEVELS) {
+    const button = root.locator(`#${level}-aria`);
+    const look = { color: V138[level].disabled, bg: C.none, border: C.disabledBorder };
+    await expect(button).toHaveJSProperty("disabled", false);
+    await expectLook(button, look, `${level} aria-disabled`);
+    await expect(button).toHaveCSS("opacity", "0.38");
+    await expect(button).toHaveCSS("cursor", "not-allowed");
+    await expect(button.locator(".j3-icon")).toHaveCSS("color", V138[level].disabled);
+    await button.scrollIntoViewIfNeeded();
+    const box = await rect(button);
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await settled(button);
+    await expectLook(button, look, `${level} aria-disabled under the pointer`);
+    await page.mouse.down();
+    await page.mouse.up();
+    await page.mouse.move(0, 0);
+    await focusBefore(page, button);
+    await page.keyboard.press("Tab");
+    await expect(button).toBeFocused();
+    await expect(button).toHaveCSS("outline", "1px solid rgb(229, 57, 53)");
+    await expect(button).toHaveCSS("opacity", "1");
+    await expect(button.locator(".j3-button-label")).toHaveCSS("opacity", "0.38");
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Space");
+    expect(await clicks(page, `${level}-aria`)).toBe(0);
+  }
+  await page.evaluate(() => document.activeElement?.blur());
+  await page.emulateMedia({ forcedColors: "active" });
+  const grey = await page.evaluate(() => {
+    const probe = document.body.appendChild(document.createElement("i"));
+    probe.style.color = "GrayText";
+    const value = getComputedStyle(probe).color;
+    probe.remove();
+    return value;
+  });
+  for (const level of LEVELS) for (const kind of ["disabled", "aria"]) {
+    const button = root.locator(`#${level}-${kind}`);
+    await expect(button, `${level} ${kind} forced colours`).toHaveCSS("color", grey);
+    await expect(button, `${level} ${kind} forced colours`).toHaveCSS("border-top-color", grey);
+  }
+});
+
+test("A drag across a J3Button does not select its label unless selectable is set", verification({
+  component: "j3button", category: "rendering",
+  states: ["default"], variants: ["selectable"],
+  note: "Chromium with a real mouse drag from the text before two buttons to the text after them: the selected text holds both paragraphs and the label of the button with selectable, not the label of the one at its default. Not Firefox or WebKit; no touch selection claim.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  await root.locator("#drag").scrollIntoViewIfNeeded();
+  const [from, to] = [await rect(root.locator("#drag-from")), await rect(root.locator("#drag-to"))];
+  await page.mouse.move(from.x + 1, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(to.x + to.width - 1, to.y + to.height / 2, { steps: 8 });
+  await page.mouse.up();
+  const text = await page.evaluate(() => getSelection().toString());
+  expect(text).toContain("First words");
+  expect(text).toContain("Last word");
+  expect(text).toContain("Chosen label");
+  expect(text).not.toContain("Plain label");
+});

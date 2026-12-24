@@ -211,7 +211,7 @@ describe("J3SettingsPanel sections", () => {
     const w = panel({ footerLink: { label: "API keys", href: "#keys", external: true } });
     const link = w.find("a.j3-settings-panel-foot--link");
     expect(link.attributes()).toMatchObject({ href: "#keys", target: "_blank", rel: "noopener noreferrer" });
-    expect(link.text()).toContain("(opens in new tab)");
+    expect(link.text()).toContain("(opens in a new tab)");
     for (const href of ["javascript:alert(1)", "//host.example", undefined]) {
       await w.setProps({ footerLink: { label: "API keys", href } });
       expect(w.find(".j3-settings-panel-nav a").exists()).toBe(false);

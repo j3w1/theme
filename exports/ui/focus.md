@@ -2,7 +2,7 @@
 
 Theme 5.0.0-alpha.0
 
-A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only, never after a mouse click; a part built from another component draws that component's ring. Offsets are v1.38's exact values, outside or inside the part's edge. The check is packages/ui/tests/browser/focus.spec.mjs.
+A component's own ring is 1 px solid v5 focus red, or v5 heading where it sits on a red fill, shown on keyboard focus only, never after a mouse click; a part built from another component draws that component's ring. Offsets are v1.38's exact values, outside or inside the part's edge. The check is packages/ui/tests/browser/focus.spec.mjs.
 
 | Component | Part | Ring |
 | --- | --- | --- |
@@ -44,7 +44,7 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3CopyButton | The copy button, icon-only or labelled | 1 px solid v5 focus red, 2 px outside its edge |
 | J3CopyButton | The value viewport when it scrolls | J3ScrollArea's ring |
 | J3ToggleButton | The standalone toggle | 1 px solid v5 focus red, 1 px outside its edge |
-| J3ButtonGroup | Each enabled button, including a busy button or toggle | 1 px solid v5 focus red, 3 px inside its edge |
+| J3ButtonGroup | Each enabled button, including a busy button or toggle (v5 heading on a primary button and a pressed primary or danger toggle) | 1 px solid v5 focus red, 3 px inside its edge |
 | J3Select | The listbox trigger | 1 px solid v5 focus red, 2 px outside its edge |
 | J3TimePicker | The time trigger button | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Range | The slider handle (whose border clears while the ring shows) | 1 px solid v5 focus red, 1 px outside its edge |
@@ -61,14 +61,15 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3ColorField | The open-picker button | 1 px solid v5 focus red, 1 px inside its edge |
 | J3ColorField | The saturation and value plane (while open) | 1 px solid v5 focus red, 1 px inside its edge |
 | J3ColorField | The swatches group's one tab stop: the selected swatch, else the first | 1 px solid v5 focus red, 3 px inside its edge |
-| J3SplitButton | The main action button | 1 px solid v5 focus red, 1 px inside its edge |
-| J3SplitButton | The menu trigger button | 1 px solid v5 focus red, 1 px inside its edge |
+| J3SplitButton | The main action button (focus red on the outline variant) | 1 px solid v5 heading, 1 px inside its edge |
+| J3SplitButton | The menu trigger button (focus red on the outline variant) | 1 px solid v5 heading, 1 px inside its edge |
 | J3IconButton | The button, a J3Button with no label | J3Button's ring |
 | J3Link | The link (a disabled link has no destination and takes no focus) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Text | none | no focusable element of its own |
 | J3RelativeTime | The time (tabindex 0) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3SkipLink | The link, shown while it has focus | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Breadcrumbs | Each level's link, or the parent link or button on a coarse pointer | 1 px solid v5 focus red, 2 px outside its edge |
+| J3Breadcrumbs | The … button of collapsed levels | J3Button's ring |
 | J3SidebarNav | An item of a flat list (items) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3SidebarNav | An item in a group | 1 px solid v5 focus red, 3 px inside its edge |
 | J3SidebarNav | A group's title, the button that opens and closes it | 1 px solid v5 focus red, 3 px inside its edge |
@@ -175,9 +176,9 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3DataTable | The Show numbers switch | 1 px solid v5 focus red, 2 px outside its edge |
 | J3DataTable | The bulk apply button (when rows are selected) | J3Button's ring |
 | J3DataTable | The Clear selection button (when rows are selected) | J3Button's ring |
-| J3DataTable | The select-all header checkbox (when selectRows is enabled) | 1 px solid v5 focus red, 3 px inside its edge |
+| J3DataTable | The select-all header checkbox (when selectRows is enabled; focus red while no row is selected) | 1 px solid v5 heading, 3 px inside its edge |
 | J3DataTable | Each sortable column header button | 1 px solid v5 focus red, 3 px inside its edge |
-| J3DataTable | Each enabled row selection checkbox (when selectRows is enabled) | 1 px solid v5 focus red, 3 px inside its edge |
+| J3DataTable | Each enabled row selection checkbox (when selectRows is enabled; focus red while unchecked) | 1 px solid v5 heading, 3 px inside its edge |
 | J3DataTable | The Next page button (when paginated) | 1 px solid v5 focus red, 1 px inside its edge |
 | J3DataTable | The current page button (when paginated) | 1 px solid v5 focus red, 1 px inside its edge |
 | J3DataTable | An inactive page button (when paginated) | 1 px solid v5 focus red, 1 px inside its edge |
@@ -289,6 +290,13 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3RemoteFrame | The Full screen button (while connected) | J3Button's ring |
 | J3RemoteFrame | The Pause button (while connected) | J3Button's ring |
 | J3RemoteFrame | Connect, Reconnect or Resume on the screen (its frame clears while the ring shows) | 1 px solid v5 focus red, 1 px outside its edge |
+| J3SheetViewer | The workbook, where spreadsheet keys work (the ring moves to -1 px in full screen) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3SheetViewer | The Copy selection button | J3Button's ring |
+| J3SheetViewer | The Copy sheet button | J3Button's ring |
+| J3SheetViewer | The ? button, which opens the shortcuts sheet | J3Button's ring |
+| J3SheetViewer | The Full screen button | J3Button's ring |
+| J3SheetViewer | The grid's scroll viewport (when the sheet overflows) | J3ScrollArea's ring |
+| J3SheetViewer | The sheet tabs' one tab stop (when the workbook has two or more sheets) | 1 px solid v5 focus red, 3 px inside its edge |
 | J3TextViewer | The viewer, whose keys work while it or a control inside it has focus (the ring moves 1 px inside the edge in full screen) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3TextViewer | The Find in text input | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
 | J3TextViewer | The Wrap button | J3Button's ring |

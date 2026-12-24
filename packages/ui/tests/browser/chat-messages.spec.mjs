@@ -33,6 +33,42 @@ const fixture = async (page, { reduced = false } = {}) => {
   return root;
 };
 
+test("J3MessageBubble keeps the time and loading mark of a message being sent clear of its text", verification({
+  component: "j3messagebubble",
+  category: "rendering",
+  states: ["sending"],
+  variants: ["own", "short", "wrapped", "media-only", "text-80", "text-100", "text-115", "text-130", "text-200"],
+  note: "Chromium layout check (A328): at all five text sizes the trailing time and 16 px loading mark touch no line of a short or wrapped text and fit the room kept for them, the time stays on the text line, a picture-only bubble has the height of a sent one, and at 100% a one-line bubble has too.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const heightOf = (id) => root.locator(`#${id} .j3-message-bubble-card`).evaluate((el) => el.getBoundingClientRect().height);
+  for (const id of ["mb-media-sending", "mb-media-sent"]) {
+    await expect.poll(() => root.locator(`#${id} img`).evaluate((img) => img.complete && img.naturalWidth)).toBe(320);
+  }
+  for (const scale of [80, 100, 115, 130, 200]) {
+    await page.evaluate((size) => { document.documentElement.style.fontSize = `${size}%`; }, scale);
+    expect(Math.abs(await heightOf("mb-media-sending") - await heightOf("mb-media-sent")), `picture-only height at ${scale}%`).toBeLessThanOrEqual(0.1);
+    for (const id of ["mb-sending", "mb-sending-long"]) {
+      const box = await root.locator(`#${id}`).evaluate((el) => {
+        const text = el.querySelector(".j3-message-bubble-text");
+        const range = document.createRange();
+        range.selectNodeContents([...text.childNodes].find((node) => node.nodeType === Node.TEXT_NODE && node.data.trim()));
+        const meta = el.querySelector(".j3-message-bubble-card > .j3-message-bubble-meta").getBoundingClientRect();
+        const covered = [...range.getClientRects()].filter((line) =>
+          Math.min(line.right, meta.right) - Math.max(line.left, meta.left) > 0.5 && Math.min(line.bottom, meta.bottom) - Math.max(line.top, meta.top) > 0.5);
+        return { lines: range.getClientRects().length, covered: covered.length, meta: meta.width, timeDrop: el.querySelector(".j3-message-bubble-card > .j3-message-bubble-meta time").getBoundingClientRect().top - text.querySelector("time").getBoundingClientRect().top, room: el.querySelector(".j3-message-bubble-meta-spacer").getBoundingClientRect().width };
+      });
+      expect(box.lines, `${id} has text at ${scale}%`).toBeGreaterThan(id === "mb-sending" ? 0 : 1);
+      expect(box.covered, `${id} lines under the time at ${scale}%`).toBe(0);
+      expect(Math.abs(box.timeDrop), `${id} time off the text line at ${scale}%`).toBeLessThanOrEqual(0.6);
+      expect(box.room, `${id} room at ${scale}%`).toBeGreaterThanOrEqual(box.meta - 0.5);
+    }
+  }
+  await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+  await expect(root.locator("#mb-sending .j3-loading-indicator-ring").last()).toHaveCSS("width", "16px");
+  expect(await heightOf("mb-sending")).toBeCloseTo(await heightOf("mb-own-read"), 1);
+});
+
 test("J3MessageBubble computes approved v5 fills, 2 px failed border, media scrim, safe links and built-in zoom", verification({
   component: "j3messagebubble",
   category: "appearance",
@@ -320,4 +356,77 @@ test("J3MessageBubble and J3MessageList hydrate from SSR with zero warnings and 
   expect(scaled.docOverflow, "200% text scale document overflow").toBeLessThanOrEqual(0);
   expect(scaled.cardOverflow, "200% text scale #mb-square card box overflow").toBeLessThanOrEqual(0);
   expect(scaled.actionsOverflow, "200% text scale #mb-square actions footer box overflow").toBeLessThanOrEqual(0);
+});
+
+/** A colour token as the browser computes it, optionally mixed with transparent. */
+const colour = (root, name, alpha = 100) => root.evaluate((el, [name, alpha]) => {
+  const probe = el.appendChild(document.createElement("i"));
+  probe.style.color = alpha === 100 ? `var(${name})` : `color-mix(in srgb, var(${name}) ${alpha}%, transparent)`;
+  const value = getComputedStyle(probe).color;
+  probe.remove();
+  return value;
+}, [name, alpha]);
+const strip = ink => `linear-gradient(${ink} 0px, ${ink} 1px, rgba(0, 0, 0, 0) 1px)`;
+
+test("A plain link in J3MessageBubble text draws the shared underline at rest, hovered and pressed", verification({
+  component: "j3messagebubble", category: "appearance",
+  states: ["rest", "hover", "pressed", "focus-visible", "forced-colors"], variants: ["text-link"],
+  note: "Chromium computed style (rule link.text, #723): no text decoration, a one-pixel painted line at 60 % at rest and full on hover and focus, 0.8 opacity while pressed, a 1 px focus ring; a LinkText underline in forced colours.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const link = root.locator("#mb-text-link .j3-message-bubble-text a");
+  const full = await colour(root, "--color-v5-link"), faint = await colour(root, "--color-v5-link", 60);
+  await expect(link).toHaveCSS("color", full);
+  await expect(link).toHaveCSS("text-decoration-line", "none");
+  await expect(link).toHaveCSS("background-image", strip(faint));
+  await link.hover();
+  await expect(link).toHaveCSS("background-image", strip(full));
+  await expect(link).toHaveCSS("opacity", "1");
+  await page.mouse.down();
+  await expect(link).toHaveCSS("opacity", "0.8");
+  await expect(link).toHaveCSS("text-decoration-line", "none");
+  await page.mouse.up();
+  await page.mouse.move(0, 0);
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  await expect(link).toBeFocused();
+  await expect(link).toHaveCSS("background-image", strip(full));
+  await expect(link).toHaveCSS("outline-style", "solid");
+  await expect(link).toHaveCSS("outline-width", "1px");
+  await expect(link).toHaveCSS("outline-color", V5.focus);
+  await page.emulateMedia({ forcedColors: "active" });
+  await expect(link).toHaveCSS("text-decoration-line", "underline");
+  await expect(link).toHaveCSS("background-image", "none");
+});
+
+test.describe("J3MessageBubble on a touch device", () => {
+  test.use({ viewport: { width: 412, height: 900 }, hasTouch: true, isMobile: true });
+
+  test("tapped J3MessageBubble controls keep no hover look", verification({
+    component: "j3messagebubble", category: "enhancements",
+    states: ["rest", "tapped"], variants: ["forward", "reaction", "lightbox-close", "text-link", "coarse-pointer"],
+    note: "Chromium mobile emulation (hasTouch, isMobile; hover: none): each control matches :hover after a tap or under the pointer and still computes its resting colours (rule mobile.layout, #717).",
+  }), async ({ page }) => {
+    const root = await fixture(page);
+    expect(await page.evaluate(() => matchMedia("(hover: hover)").matches)).toBe(false);
+    const looks = ["color", "background-color"];
+    for (const selector of ["#mb-rich .j3-message-bubble-forward", "#mb-rich .j3-message-bubble-reaction"]) {
+      const control = root.locator(selector).first();
+      const rest = await styleOf(control, looks);
+      await control.tap();
+      expect(await control.evaluate(el => el.matches(":hover")), selector).toBe(true);
+      expect(await styleOf(control, looks), selector).toEqual(rest);
+    }
+    const link = root.locator("#mb-text-link .j3-message-bubble-text a");
+    const faint = await colour(root, "--color-v5-link", 60);
+    await link.hover();
+    expect(await link.evaluate(el => el.matches(":hover"))).toBe(true);
+    await expect(link).toHaveCSS("background-image", strip(faint));
+    await root.locator("#mb-media button.j3-message-bubble-media-cell").first().tap();
+    const close = root.locator("#mb-media .j3-message-bubble-lightbox-close");
+    await expect(close).toBeVisible();
+    await close.hover();
+    expect(await close.evaluate(el => el.matches(":hover"))).toBe(true);
+    expect(await styleOf(close, looks)).toEqual({ color: V5.rose, "background-color": V5.canvas });
+  });
 });

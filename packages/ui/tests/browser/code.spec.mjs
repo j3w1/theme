@@ -265,3 +265,29 @@ test("J3Code has zero horizontal overflow at 1440 px and 412 px and hydrates SSR
   expect(await ssrPanel.getAttribute("aria-labelledby")).toBe(await ssrTab.getAttribute("id"));
   expect(warnings).toEqual([]);
 });
+
+test("selected code keeps its syntax colours, and comments and brackets turn the heading colour", verification({
+  component: "j3code",
+  category: "appearance",
+  states: ["selected-text", "window-inactive"],
+  variants: ["block"],
+  note: "Chromium computed ::selection colours of highlighted words, on the wine fill and on the fill of an inactive window. Does not certify other engines or forced colours.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  await page.evaluate(() => window.loadCodeShiki());
+  const block = root.locator("#code-tabs");
+  const word = (token) => block.locator(`.j3-code-line span[style*="--j3-code-token-${token}"]`).first();
+  const selected = (token) => word(token).evaluate((el) => {
+    const style = getComputedStyle(el, "::selection");
+    return { color: style.color, fill: style.backgroundColor, own: getComputedStyle(el).color };
+  });
+  await expect(word("comment")).toBeVisible();
+
+  for (const [inactive, fill] of [[false, "rgb(90, 21, 18)"], [true, "rgb(66, 15, 12)"]]) {
+    await root.evaluate((el, on) => el.toggleAttribute("data-window-inactive", on), inactive);
+    for (const [token, own] of [["comment", "rgb(176, 111, 115)"], ["bracket", "rgb(247, 63, 53)"]]) {
+      expect(await selected(token), token).toEqual({ color: V5.heading, fill, own });
+    }
+    expect(await selected("string"), "string").toEqual({ color: "rgb(126, 227, 168)", fill, own: "rgb(126, 227, 168)" });
+  }
+});

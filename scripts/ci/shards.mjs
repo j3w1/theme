@@ -22,7 +22,7 @@ export function linuxJobs(ports) {
 }
 
 function owner(name, ports) {
-  if (/^(exports|tokens|token-digest|usage|manifest|contrast|eligibility|recipes|references)$/.test(name)) return "linux-exports";
+  if (/^(exports|tokens|token-digest|usage|manifest|contrast|eligibility|references)$/.test(name)) return "linux-exports";
   if (/^(host-install|agent-port-colors)$/.test(name)) return "linux-host";
   if (name.startsWith("orca-")) return "linux-orca";
   if (name === "windows-port") return "linux-windows-port";
