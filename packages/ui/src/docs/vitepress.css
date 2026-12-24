@@ -464,7 +464,8 @@ body {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .docs-side,
+  /* The empty column goes too, or it takes the full-height row and pushes a short article down. */
+  .docs-shell > aside,
   .docs-tabs {
     display: none;
   }
@@ -537,7 +538,7 @@ body {
   }
 
   /* The gallery and chat pages have a wider column with a mouse; on touch every page takes the whole width. */
-  .docs-shell .docs-main {
+  .docs-shell:not(.docs-shell--wide) .docs-main {
     max-width: none;
   }
 }
@@ -555,8 +556,11 @@ body {
     grid-template-rows: 40% minmax(0, 1fr);
   }
 
+  .docs-shell > aside {
+    display: block;
+  }
+
   .docs-side {
-    display: grid;
     border-right: 0;
     border-bottom: 1px solid var(--color-v5-line);
   }

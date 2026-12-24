@@ -380,7 +380,7 @@ test(
 
 test(
   "a touch screen of any width has v1.38's bar and one column, and a mouse keeps its layout",
-  scope(["default", "expanded"], "J3Button, the tools gallery and the graph gallery's full-width view. Touch at 412, 768 and 1180 px, a mouse at 412, 1024 and 1440 px. Places as measured in v1.38 at 412 px."),
+  scope(["default", "expanded"], "J3Button, the tools gallery and the graph gallery's full-width view. Touch at 412, 768, 1180 and 1366 px, also with a page shorter than the screen, a mouse at 412, 1024 and 1440 px. Places as measured in v1.38 at 412 px."),
   async ({ browser }) => {
     test.setTimeout(120_000);
     const open = async (width, height, touch, path) => {
@@ -393,7 +393,7 @@ test(
       });
       return { context, page, box };
     };
-    for (const [width, height] of [[412, 915], [768, 1024], [1180, 820]]) {
+    for (const [width, height] of [[412, 915], [768, 1024], [1180, 820], [1366, 1024]]) {
       for (const path of ["components/j3button/", "gallery-tools/", "gallery-graph/#crown"]) {
         const at = `${path} touch ${width}`;
         const { context, page, box } = await open(width, height, true, path);
@@ -417,6 +417,12 @@ test(
           await page.keyboard.press("Escape");
           await page.getByRole("button", { name: "Open navigation" }).tap();
           await expect(page.locator("dialog[open]").getByRole("link", { name: "Principles", exact: true }), at).toBeVisible();
+        }
+        if (path === "components/j3button/") {
+          // A page shorter than the screen still starts right under the bar.
+          await page.keyboard.press("Escape");
+          await page.locator("main").evaluate((el) => el.replaceChildren(el.querySelector("h1")));
+          await expect.poll(async () => (await box("main")).slice(0, 3), { message: `${at}, short page` }).toEqual([12, 64, width - 24]);
         }
         await context.close();
       }
