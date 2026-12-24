@@ -786,3 +786,15 @@ test("J3AppBar's dense step leaves a filled multiselect's frame and an opened po
   })).toEqual({ selectLabel: "static", triggerMin: "112px", triggerMax: "100%", switchLabel: "static", switchMin: "0px", tab: "8px" });
   expect(await size()).toEqual(closed);
 });
+
+test("a button that is a picker's own trigger is in the app bar's row (A18 B1, #579)", verification({
+  component: "j3appbar", category: "appearance",
+  states: ["default"], variants: ["picker-button"],
+  note: "The row state and the computed icon colour in Chromium. As in v1.38 the whole bar is one row, so the icon takes the button's own colour.",
+}), async ({ page }) => {
+  const root = await openDense(page);
+  const button = root.locator('[data-id="picker-button"] button[aria-label="Workspace"]');
+  await expect(button).toHaveAttribute("data-j3-in-row", "");
+  const [icon, own] = await button.evaluate(el => [getComputedStyle(el.querySelector('[data-j3-cmp="J3Icon"]')).color, getComputedStyle(el).color]);
+  expect(icon).toBe(own);
+});

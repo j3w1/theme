@@ -7,6 +7,8 @@ export const buttonGroupKey = Symbol("j3-button-group");
 // Each row container has one ResizeObserver and one MutationObserver, shared by its buttons and released with the last.
 // A line break inside a row container does not make one of its buttons standalone.
 const rowContainers = ".j3-cluster,.j3-button-group,.j3-split-button,[role=toolbar]";
+// An app bar is one row, whatever holds the button in it (v1.38 looks for .j3-bar first): a picker's trigger is not alone.
+const appBar = ".j3-app-bar-row";
 // Wrappers that only carry the button: its row is their parent's.
 const wrappers = ".j3-popover-trigger,.j3-popover,.j3-tooltip";
 const controls = "button,a[href],[role=button],[role=tab]";
@@ -42,7 +44,7 @@ function observeRow(scope: Element, view: Window & typeof globalThis): Row {
       if (box.width && box.height && view.getComputedStyle(el).visibility !== "hidden") visible.set(el, box);
     }
     const style = view.getComputedStyle(scope);
-    const wrapped = scope.matches(rowContainers)
+    const wrapped = scope.matches(`${rowContainers},${appBar}`)
       || (style.display.includes("flex") && style.flexDirection.startsWith("row") && style.flexWrap !== "nowrap");
     for (const [button, flag] of members) {
       const box = visible.get(button);
@@ -80,7 +82,7 @@ export function useButtonRow(target: Readonly<Ref<HTMLElement | null>>) {
     if (!button || !view?.ResizeObserver || !view.MutationObserver) return;
     let parent = button.parentElement;
     while (parent?.matches(wrappers)) parent = parent.parentElement;
-    const scope = button.closest(rowContainers) ?? parent;
+    const scope = button.closest(appBar) ?? button.closest(rowContainers) ?? parent;
     if (!scope) return;
     let row = rows.get(scope);
     if (!row) rows.set(scope, row = observeRow(scope, view));

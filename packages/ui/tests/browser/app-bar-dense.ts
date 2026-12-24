@@ -3,7 +3,7 @@ import { createApp, defineComponent, h, provide, ref } from "vue";
 import UI, { J3AppBar, J3Button, J3Dialog, J3Menu, J3Multiselect, J3Popover, J3Provider, J3Select, J3Switch, J3Tabs } from "../../src/index";
 
 // J3AppBar's dense steps (#448): one bar with an inline menu, which steps to dense, and one without, which steps to
-// fallback-dense. "overlay" holds a filled multiselect and a popover with its own controls. Two more hold a picker without its own label, and no picker. The same controls stand alone under "defaults", with no hook set.
+// fallback-dense. "overlay" holds a filled multiselect and a popover with its own controls. Two more hold a picker without its own label, and no picker. "picker-button" has a button as its picker's own trigger. The same controls stand alone under "defaults", with no hook set.
 const host = window as unknown as { setDenseWidth: (px: number) => void; setOverlayOpen: (open: boolean) => void };
 
 document.getElementById("app")?.setAttribute("hidden", "");
@@ -86,6 +86,13 @@ createApp(() =>
       })),
     bar("no-picker", () =>
       h(J3AppBar, { brand: "app" }, { default: () => [h(J3Switch, { label: "Strict mode", modelValue: true })] })),
+    bar("picker-button", () =>
+      h(J3AppBar, { brand: "app" }, {
+        default: () => h(J3Select<string>, { "aria-label": "Workspace", options: ["Overview", "Releases"], modelValue: "Overview" }, {
+          trigger: ({ toggle }: { toggle: () => void }) => h(J3Button, { icon: "grid", "aria-label": "Workspace", onClick: toggle }),
+        }),
+        actions: () => h(J3Button, null, () => "Save"),
+      })),
     h("div", { "data-id": "defaults", style: "display: grid; justify-items: start; gap: 8px" }, [
       strictSwitch(), environmentSelect(), tabs(), h(J3Button, { variant: "danger" }, () => "Stop"),
     ]),
