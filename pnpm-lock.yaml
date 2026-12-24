@@ -201,9 +201,6 @@ importers:
       '@vitejs/plugin-vue':
         specifier: 6.1.1
         version: 6.1.1(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
-      es-module-lexer:
-        specifier: 3.0.6
-        version: 3.0.6
       esbuild:
         specifier: 0.28.2
         version: 0.28.2
@@ -1242,9 +1239,6 @@ packages:
 
   es-module-lexer@2.3.2:
     resolution: {integrity: sha512-poHGpORABojJJucnV9KbOavETW8lBVnphkW77ER5/BQ5Fz7oXSoCNek7IH3vR5nRjdsEz926ibFYX8KtLQmdyw==}
-
-  es-module-lexer@3.0.6:
-    resolution: {integrity: sha512-dxejjGGOnn4W1HOwgTTXHJS6aFcjtxe78wgC5RqzukY/OtlU7xkXmWN0EwNfYvMO1obVaWVrghLsyqm8ego/qw==}
 
   esbuild@0.28.2:
     resolution: {integrity: sha512-HKVLS8dvII+xoKW9kmqxbRKrnWEXfJJr/FZhhJmiqIB0e053QNYFqOBouTMO/k5sID4MvCiUCvv8b9M4h32wIA==}
@@ -2648,8 +2642,6 @@ snapshots:
   entities@9.0.0: {}
 
   es-module-lexer@2.3.2: {}
-
-  es-module-lexer@3.0.6: {}
 
   esbuild@0.28.2:
     optionalDependencies:

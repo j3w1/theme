@@ -63,7 +63,7 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 | default text on added-line background | — | text | `color.text.default` #e99499 | `color.diff.added.bg` #0f1a0e | 7.80 | 4.5 | pass |
 | default text on removed-line background | — | text | `color.text.default` #e99499 | `color.diff.removed.bg` #2b0e0d | 7.82 | 4.5 | pass |
 | default text on modified-line background | — | text | `color.text.default` #e99499 | `color.diff.modified.bg` #1f1a0c | 7.56 | 4.5 | pass |
-| terminal foreground | — | text | `color.terminal.fg` #ffa2a7 | `color.terminal.bg` #000000 | 10.98 | 4.5 | pass |
+| terminal foreground | — | text | `color.terminal.fg` #f2d6d8 | `color.terminal.bg` #000000 | 15.39 | 4.5 | pass |
 | chart label on canvas | — | text | `color.chart.label` #d4868b | `color.surface.canvas` #000000 | 7.58 | 4.5 | pass |
 | chart series 4 on canvas (graphic) | — | ui | `color.chart.series-4` #a3676b | `color.surface.canvas` #000000 | 4.71 | 3 | pass |
 | decorative icon on canvas (graphic) | — | ui | `color.icon.decorative` #986f72 | `color.surface.canvas` #000000 | 4.85 | 3 | pass |
@@ -227,6 +227,45 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 | v5 syntax-bracket on selected | — | text | `color.v5.syntax-bracket` #f73f35 | `color.v5.selected` #140808 | 5.35 | 4.5 | pass |
 | v5 syntax-operator on selected | — | text | `color.v5.syntax-operator` #d4868b | `color.v5.selected` #140808 | 7.10 | 4.5 | pass |
 | v5 syntax-tag on selected | — | text | `color.v5.syntax-tag` #f07178 | `color.v5.selected` #140808 | 6.87 | 4.5 | pass |
+| v5 diff line comment on diff-add | — | text | `color.v5.subtle` #bd787d | `color.v5.diff-add` #0f2a17 | 4.51 | 4.5 | pass |
+| v5 diff line bracket on diff-add | — | text | `color.v5.ember` #ff5e73 | `color.v5.diff-add` #0f2a17 | 5.21 | 4.5 | pass |
+| v5 diff line syntax-keyword on diff-add | — | text | `color.v5.syntax-keyword` #ff5e73 | `color.v5.diff-add` #0f2a17 | 5.21 | 4.5 | pass |
+| v5 diff line syntax-property on diff-add | — | text | `color.v5.syntax-property` #ffa2a7 | `color.v5.diff-add` #0f2a17 | 8.05 | 4.5 | pass |
+| v5 diff line syntax-string on diff-add | — | text | `color.v5.syntax-string` #7ee3a8 | `color.v5.diff-add` #0f2a17 | 9.85 | 4.5 | pass |
+| v5 diff line syntax-function on diff-add | — | text | `color.v5.syntax-function` #82b4ff | `color.v5.diff-add` #0f2a17 | 7.28 | 4.5 | pass |
+| v5 diff line syntax-number on diff-add | — | text | `color.v5.syntax-number` #f2c672 | `color.v5.diff-add` #0f2a17 | 9.60 | 4.5 | pass |
+| v5 diff line syntax-type on diff-add | — | text | `color.v5.syntax-type` #d9a6ff | `color.v5.diff-add` #0f2a17 | 7.96 | 4.5 | pass |
+| v5 diff line syntax-punctuation on diff-add | — | text | `color.v5.syntax-punctuation` #d4868b | `color.v5.diff-add` #0f2a17 | 5.56 | 4.5 | pass |
+| v5 diff line syntax-operator on diff-add | — | text | `color.v5.syntax-operator` #d4868b | `color.v5.diff-add` #0f2a17 | 5.56 | 4.5 | pass |
+| v5 diff line syntax-tag on diff-add | — | text | `color.v5.syntax-tag` #f07178 | `color.v5.diff-add` #0f2a17 | 5.38 | 4.5 | pass |
+| v5 diff line syntax-plain on diff-add | — | text | `color.v5.syntax-plain` #d8bbbe | `color.v5.diff-add` #0f2a17 | 8.63 | 4.5 | pass |
+| v5 diff line code link on diff-add | — | text | `color.v5.sky` #82b4ff | `color.v5.diff-add` #0f2a17 | 7.28 | 4.5 | pass |
+| v5 diff line comment on diff-remove | — | text | `color.v5.subtle` #bd787d | `color.v5.diff-remove` #3a1110 | 4.85 | 4.5 | pass |
+| v5 diff line bracket on diff-remove | — | text | `color.v5.ember` #ff5e73 | `color.v5.diff-remove` #3a1110 | 5.60 | 4.5 | pass |
+| v5 diff line syntax-keyword on diff-remove | — | text | `color.v5.syntax-keyword` #ff5e73 | `color.v5.diff-remove` #3a1110 | 5.60 | 4.5 | pass |
+| v5 diff line syntax-property on diff-remove | — | text | `color.v5.syntax-property` #ffa2a7 | `color.v5.diff-remove` #3a1110 | 8.66 | 4.5 | pass |
+| v5 diff line syntax-string on diff-remove | — | text | `color.v5.syntax-string` #7ee3a8 | `color.v5.diff-remove` #3a1110 | 10.60 | 4.5 | pass |
+| v5 diff line syntax-function on diff-remove | — | text | `color.v5.syntax-function` #82b4ff | `color.v5.diff-remove` #3a1110 | 7.83 | 4.5 | pass |
+| v5 diff line syntax-number on diff-remove | — | text | `color.v5.syntax-number` #f2c672 | `color.v5.diff-remove` #3a1110 | 10.33 | 4.5 | pass |
+| v5 diff line syntax-type on diff-remove | — | text | `color.v5.syntax-type` #d9a6ff | `color.v5.diff-remove` #3a1110 | 8.56 | 4.5 | pass |
+| v5 diff line syntax-punctuation on diff-remove | — | text | `color.v5.syntax-punctuation` #d4868b | `color.v5.diff-remove` #3a1110 | 5.98 | 4.5 | pass |
+| v5 diff line syntax-operator on diff-remove | — | text | `color.v5.syntax-operator` #d4868b | `color.v5.diff-remove` #3a1110 | 5.98 | 4.5 | pass |
+| v5 diff line syntax-tag on diff-remove | — | text | `color.v5.syntax-tag` #f07178 | `color.v5.diff-remove` #3a1110 | 5.79 | 4.5 | pass |
+| v5 diff line syntax-plain on diff-remove | — | text | `color.v5.syntax-plain` #d8bbbe | `color.v5.diff-remove` #3a1110 | 9.29 | 4.5 | pass |
+| v5 diff line code link on diff-remove | — | text | `color.v5.sky` #82b4ff | `color.v5.diff-remove` #3a1110 | 7.83 | 4.5 | pass |
+| v5 diff line comment on diff-change | — | text | `color.v5.subtle` #bd787d | `color.v5.diff-change` #2a2210 | 4.61 | 4.5 | pass |
+| v5 diff line bracket on diff-change | — | text | `color.v5.ember` #ff5e73 | `color.v5.diff-change` #2a2210 | 5.32 | 4.5 | pass |
+| v5 diff line syntax-keyword on diff-change | — | text | `color.v5.syntax-keyword` #ff5e73 | `color.v5.diff-change` #2a2210 | 5.32 | 4.5 | pass |
+| v5 diff line syntax-property on diff-change | — | text | `color.v5.syntax-property` #ffa2a7 | `color.v5.diff-change` #2a2210 | 8.23 | 4.5 | pass |
+| v5 diff line syntax-string on diff-change | — | text | `color.v5.syntax-string` #7ee3a8 | `color.v5.diff-change` #2a2210 | 10.07 | 4.5 | pass |
+| v5 diff line syntax-function on diff-change | — | text | `color.v5.syntax-function` #82b4ff | `color.v5.diff-change` #2a2210 | 7.43 | 4.5 | pass |
+| v5 diff line syntax-number on diff-change | — | text | `color.v5.syntax-number` #f2c672 | `color.v5.diff-change` #2a2210 | 9.81 | 4.5 | pass |
+| v5 diff line syntax-type on diff-change | — | text | `color.v5.syntax-type` #d9a6ff | `color.v5.diff-change` #2a2210 | 8.13 | 4.5 | pass |
+| v5 diff line syntax-punctuation on diff-change | — | text | `color.v5.syntax-punctuation` #d4868b | `color.v5.diff-change` #2a2210 | 5.68 | 4.5 | pass |
+| v5 diff line syntax-operator on diff-change | — | text | `color.v5.syntax-operator` #d4868b | `color.v5.diff-change` #2a2210 | 5.68 | 4.5 | pass |
+| v5 diff line syntax-tag on diff-change | — | text | `color.v5.syntax-tag` #f07178 | `color.v5.diff-change` #2a2210 | 5.50 | 4.5 | pass |
+| v5 diff line syntax-plain on diff-change | — | text | `color.v5.syntax-plain` #d8bbbe | `color.v5.diff-change` #2a2210 | 8.82 | 4.5 | pass |
+| v5 diff line code link on diff-change | — | text | `color.v5.sky` #82b4ff | `color.v5.diff-change` #2a2210 | 7.43 | 4.5 | pass |
 | v5 text on green-tint | — | text | `color.v5.text` #e99499 | `color.v5.green-tint` #07160d | 8.11 | 7 | pass |
 | v5 text on red-tint | — | text | `color.v5.text` #e99499 | `color.v5.red-tint` #230b0a | 8.15 | 7 | pass |
 | v5 text on sky-tint | — | text | `color.v5.text` #e99499 | `color.v5.sky-tint` #08121e | 8.21 | 7 | pass |
@@ -934,35 +973,35 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 | inactive indicator (decorative; the selected tab keeps aria-selected and bright text) | selected+container-inactive | ui | `color.border.selected-indicator-inactive` #9e231f | `color.surface.default` #0d0707 | 2.58 | 1 | pass |
 | disabled tab text (exempt; house floor 3:1) | disabled | ui | `color.text.disabled` #a3676b | `color.surface.default` #0d0707 | 4.48 | 3 | pass |
 | tablist bottom rule (decorative) | — | ui | `color.border.divider` #482b2b | `color.surface.default` #0d0707 | 1.58 | 1 | pass |
-| terminal default text | default | text | `color.terminal.fg` #ffa2a7 | `color.terminal.bg` #000000 | 10.98 | 4.5 | pass |
+| terminal default text | default | text | `color.terminal.fg` #f2d6d8 | `color.terminal.bg` #000000 | 15.39 | 4.5 | pass |
 | terminal default border | default | ui | `color.border.control` #c81a1a | `color.terminal.bg` #000000 | 3.62 | 3 | pass |
-| terminal focus-visible text | focus-visible | text | `color.terminal.fg` #ffa2a7 | `color.terminal.bg` #000000 | 10.98 | 4.5 | pass |
+| terminal focus-visible text | focus-visible | text | `color.terminal.fg` #f2d6d8 | `color.terminal.bg` #000000 | 15.39 | 4.5 | pass |
 | terminal focus-visible outline | focus-visible | ui | `color.interaction.focus.ring-container` #ffa2a7 | `color.terminal.bg` #000000 | 10.98 | 3 | pass |
 | terminal selected text | selected | text | `color.terminal.selection-text` #f4eeee | `color.terminal.selection-bg` #420f0c | 14.03 | 4.5 | pass |
-| terminal busy text | busy | text | `color.terminal.bg` #000000 | `color.terminal.cursor` #ffa2a7 | 10.98 | 4.5 | pass |
-| terminal current text | current | text | `color.terminal.fg` #ffa2a7 | `color.code.current-line` #0d0707 | 10.45 | 4.5 | pass |
-| hollow cursor outline at rest | — | ui | `color.terminal.cursor` #ffa2a7 | `color.terminal.bg` #000000 | 10.98 | 3 | pass |
-| cursor on the cursor line | current | ui | `color.terminal.cursor` #ffa2a7 | `color.code.current-line` #0d0707 | 10.45 | 3 | pass |
+| terminal busy text | busy | text | `color.terminal.bg` #000000 | `color.terminal.cursor` #e53935 | 4.97 | 4.5 | pass |
+| terminal current text | current | text | `color.terminal.fg` #f2d6d8 | `color.code.current-line` #0d0707 | 14.64 | 4.5 | pass |
+| hollow cursor outline at rest | — | ui | `color.terminal.cursor` #e53935 | `color.terminal.bg` #000000 | 4.97 | 3 | pass |
+| cursor on the cursor line | current | ui | `color.terminal.cursor` #e53935 | `color.code.current-line` #0d0707 | 4.73 | 3 | pass |
 | prompt segment text on the prompt background | — | text | `color.terminal.prompt-text` #ffa2a7 | `color.terminal.prompt-bg` #000000 | 10.98 | 4.5 | pass |
-| branch segment text on slot 3 | — | text | `color.terminal.bg` #000000 | `color.terminal.ansi.3` #e5c07b | 12.16 | 4.5 | pass |
+| branch segment text on slot 3 | — | text | `color.terminal.bg` #000000 | `color.terminal.ansi.3` #f2c672 | 13.10 | 4.5 | pass |
 | prompt arrow (the segment's own colour, decorative) | — | ui | `color.terminal.prompt-bg` #000000 | `color.terminal.bg` #000000 | 1.00 | 1 | pass |
 | dim text and grid labels | — | text | `color.text.muted` #d4868b | `color.terminal.bg` #000000 | 7.58 | 4.5 | pass |
-| inverse text | — | text | `color.terminal.bg` #000000 | `color.terminal.fg` #ffa2a7 | 10.98 | 4.5 | pass |
-| slot 2 | — | text | `color.terminal.ansi.2` #82d9a0 | `color.terminal.bg` #000000 | 12.38 | 4.5 | pass |
-| slot 3 | — | text | `color.terminal.ansi.3` #e5c07b | `color.terminal.bg` #000000 | 12.16 | 4.5 | pass |
-| slot 5 | — | text | `color.terminal.ansi.5` #c7a0e8 | `color.terminal.bg` #000000 | 9.62 | 4.5 | pass |
-| slot 7 | — | text | `color.terminal.ansi.7` #ffa2a7 | `color.terminal.bg` #000000 | 10.98 | 4.5 | pass |
-| slot 11 | — | text | `color.terminal.ansi.11` #f2d49b | `color.terminal.bg` #000000 | 14.67 | 4.5 | pass |
-| slot 1 | — | text | `color.terminal.ansi.1` #f07178 | `color.terminal.bg` #000000 | 7.34 | 4.5 | pass |
-| slot 4 | — | text | `color.terminal.ansi.4` #82b4ff | `color.terminal.bg` #000000 | 9.92 | 4.5 | pass |
-| slot 6 | — | text | `color.terminal.ansi.6` #78d4d4 | `color.terminal.bg` #000000 | 12.17 | 4.5 | pass |
-| slot 8 (3.01:1, the dim tier) | — | text | `color.terminal.ansi.8` #bd787d | `color.terminal.bg` #000000 | 6.15 | 4.5 | pass |
-| slot 9 | — | text | `color.terminal.ansi.9` #ff9095 | `color.terminal.bg` #000000 | 9.68 | 4.5 | pass |
-| slot 10 | — | text | `color.terminal.ansi.10` #a2edb8 | `color.terminal.bg` #000000 | 15.34 | 4.5 | pass |
-| slot 12 | — | text | `color.terminal.ansi.12` #a4caff | `color.terminal.bg` #000000 | 12.47 | 4.5 | pass |
-| slot 13 | — | text | `color.terminal.ansi.13` #dec0f4 | `color.terminal.bg` #000000 | 12.95 | 4.5 | pass |
-| slot 14 | — | text | `color.terminal.ansi.14` #a0e7e7 | `color.terminal.bg` #000000 | 15.08 | 4.5 | pass |
-| slot 15 | — | text | `color.terminal.ansi.15` #ffa2a7 | `color.terminal.bg` #000000 | 10.98 | 4.5 | pass |
+| inverse text | — | text | `color.terminal.bg` #000000 | `color.terminal.fg` #f2d6d8 | 15.39 | 4.5 | pass |
+| slot 2 | — | text | `color.terminal.ansi.2` #7ee3a8 | `color.terminal.bg` #000000 | 13.44 | 4.5 | pass |
+| slot 3 | — | text | `color.terminal.ansi.3` #f2c672 | `color.terminal.bg` #000000 | 13.10 | 4.5 | pass |
+| slot 5 | — | text | `color.terminal.ansi.5` #d9a6ff | `color.terminal.bg` #000000 | 10.85 | 4.5 | pass |
+| slot 7 | — | text | `color.terminal.ansi.7` #f2d6d8 | `color.terminal.bg` #000000 | 15.39 | 4.5 | pass |
+| slot 11 | — | text | `color.terminal.ansi.11` #fae0a2 | `color.terminal.bg` #000000 | 16.25 | 4.5 | pass |
+| slot 1 | — | text | `color.terminal.ansi.1` #ff6e75 | `color.terminal.bg` #000000 | 7.74 | 4.5 | pass |
+| slot 4 | — | text | `color.terminal.ansi.4` #8ac4ff | `color.terminal.bg` #000000 | 11.42 | 4.5 | pass |
+| slot 6 | — | text | `color.terminal.ansi.6` #7de0d6 | `color.terminal.bg` #000000 | 13.50 | 4.5 | pass |
+| slot 8 (3.01:1, the dim tier) | — | text | `color.terminal.ansi.8` #bd7178 | `color.terminal.bg` #000000 | 5.80 | 4.5 | pass |
+| slot 9 | — | text | `color.terminal.ansi.9` #ff999e | `color.terminal.bg` #000000 | 10.30 | 4.5 | pass |
+| slot 10 | — | text | `color.terminal.ansi.10` #a4f0c4 | `color.terminal.bg` #000000 | 15.84 | 4.5 | pass |
+| slot 12 | — | text | `color.terminal.ansi.12` #b3d9ff | `color.terminal.bg` #000000 | 14.29 | 4.5 | pass |
+| slot 13 | — | text | `color.terminal.ansi.13` #e8c7ff | `color.terminal.bg` #000000 | 14.04 | 4.5 | pass |
+| slot 14 | — | text | `color.terminal.ansi.14` #a8efe8 | `color.terminal.bg` #000000 | 16.18 | 4.5 | pass |
+| slot 15 | — | text | `color.terminal.ansi.15` #f4eeee | `color.terminal.bg` #000000 | 18.31 | 4.5 | pass |
 | slot 0 (1.00:1; it is the background) | — | text | `color.terminal.ansi.0` #000000 | `color.terminal.bg` #000000 | 1.00 | 4.5 | waived: heritage slot; slot 0 is the terminal background and is never a foreground on it |
 | text-field default text | default | text | `color.text.default` #e99499 | `color.surface.input` #000000 | 9.16 | 4.5 | pass |
 | text-field default border | default | ui | `color.border.control` #c81a1a | `color.surface.input` #000000 | 3.62 | 3 | pass |

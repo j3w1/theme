@@ -1572,6 +1572,7 @@
       "onPhones": "Use stacked rows to compare fields within one record. The table view supports horizontal scrolling.",
       "doAndDont": {
         "do": [
+          "Give every row a unique, stable ID. Without one, a tick or an unsaved edit can land on a different row when the rows change.",
           "Keep every candidate row in columnSet when filtering outside the table."
         ],
         "dont": [
@@ -2131,7 +2132,7 @@
       "id": "j3documentviewer",
       "name": "J3DocumentViewer",
       "group": "Documents and media > Viewers",
-      "purpose": "Read multi-page PDF documents with a thumbnail rail, zoom around pointer, drag pan with inertia, J3Match search, version compare and session memory.",
+      "purpose": "Read multi-page PDFs with a thumbnail rail, zoom, drag pan, J3Match search and version compare. Page and zoom stay with the browser history entry.",
       "usage": "Renders offline vector pages with a selectable text layer and local PDF download. Press ? for shortcuts.",
       "onPhones": "Pinch or double-tap to zoom. Pan after zooming and release to settle the page.",
       "doAndDont": {
@@ -4603,7 +4604,7 @@
       "group": "Finance > Markets",
       "purpose": "Track portfolio values or inspect exchange rates with open, high, low and close candles.",
       "usage": "Compare against the opening level. Use candlestick mode to expose the full trading range.",
-      "onPhones": "Tap the curve or candle to inspect a date. The table preserves quote precision.",
+      "onPhones": "Tap the curve or candle to inspect a date. On narrow plots, prices may be abbreviated and some dates may be omitted. Choose View as table for candlestick prices to four decimal places and area prices with up to 15 decimal places.",
       "doAndDont": {
         "do": [
           "Compare against the opening level. Use candlestick mode to expose the full trading range."
@@ -8048,7 +8049,7 @@
             "J3BarcodeLabel: Print a product barcode or carton mark with the carton label layout.",
             "J3DocumentCard: Represent one financial or trade document with a redaction-safe thumbnail, type badge, parties, masked account, J3Money and J3Status.",
             "J3DocumentGallery: Browse, filter and multi-select hundreds of documents in grid or list view using virtual scrolling and lazy thumbnails.",
-            "J3DocumentViewer: Read multi-page PDF documents with a thumbnail rail, zoom around pointer, drag pan with inertia, J3Match search, version compare and session memory.",
+            "J3DocumentViewer: Read multi-page PDFs with a thumbnail rail, zoom, drag pan, J3Match search and version compare. Page and zoom stay with the browser history entry.",
             "J3FileBrowser: Browse nested files beside a detail pane.",
             "J3ImageViewer: Inspect photos and receipts with wheel, pinch and double-tap zoom, drag pan with inertia, a zoomed minimap, rotate, swipe navigation and an info panel.",
             "J3Lightbox: Inspect an image at a larger size without losing the current page.",
