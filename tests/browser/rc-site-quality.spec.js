@@ -47,6 +47,10 @@ const overList = (room) =>
 const bottomTabs = (position) =>
   page_(`<div style="height:900px"></div><div style="position:relative;width:300px;height:300px"><p style="margin:0;height:260px">${LONG}<br>${LONG}</p><div style="position:${position};${position === "sticky" ? "bottom:0" : "top:0"}"><button style="width:300px;height:40px">Orders</button></div></div><div style="height:900px"></div>`);
 
+const stamps = (version, foot = version) =>
+  `<div class="docs-version"><span class="j3-menu-trigger-label">${version}</span></div><div class="docs-side-foot">${version}</div><div class="docs-footer-meta"><span>Last updated 2026-12-24</span><span>j3w1 theme ${version}</span></div>`.replace(`docs-side-foot">${version}`, `docs-side-foot">${foot}`);
+const price = (ink) => `<div class="j3-price-chart"><svg width="80" height="40"><rect width="40" height="20" fill="${ink}"/></svg></div>`;
+
 // [check, what, route, good fixture, bad fixture, expected fault]
 const CASES = [
   ["body-colour", "white body copy", "home", page_(`<p>${LONG}</p><strong>Short</strong>`), page_(`<div style="color:#fff">${LONG}</div>`), /not permitted/],
@@ -80,7 +84,8 @@ const CASES = [
   ["colour-share", "a blue mark in a full-size J3Chart plot", "home", page_(plot(TEXT)), page_(plot("#005aff")), /Forbidden blue/],
   ["graph", "an edge through a node, away from its midpoint", "j3graph", page_(graph("M80 20H150")), page_(graph("M80 20H380V190H20")), /crosses a node box/],
   ["graph", "an edge that goes on inside its card's border", "j3graph", page_(graph("M81.006 20H151.006")), page_(graph("M81.006 20H156")), /crosses a node box/],
-  ["stamp", "another version", "home", page_('<i data-theme-version="5.0.0">v</i>'), page_('<i data-theme-version="4.0.0">v</i>'), /Version stamp/],
+  ["stamp", "another version", "home", page_(stamps("5.0.0")), page_(stamps("5.0.0", "4.0.0")), /Version stamp 4\.0\.0/],
+  ["colour-share", "a blue mark in J3PriceChart", "home", page_(price(TEXT)), page_(price("#005aff")), /Forbidden blue/],
 ];
 
 for (const [check, what, id, good, bad, fault] of CASES) {

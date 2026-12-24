@@ -559,7 +559,7 @@ export async function waitForSteadyHeight(readHeight, { quietMs = 1000, limitMs 
   return { height, steady: quiet >= quietMs };
 }
 
-const steadyPage = (page, rootSelector, remaining, withDeadline) =>
+export const steadyPage = (page, rootSelector, remaining, withDeadline) =>
   waitForSteadyHeight(() =>
     withDeadline(
       page.evaluate((selector) => {
@@ -573,7 +573,7 @@ const steadyPage = (page, rootSelector, remaining, withDeadline) =>
   );
 
 /* A block of the site that is drawn only when the reader comes near has to be there before the page is measured. */
-const drawLateBlocks = (page, remaining, withDeadline) =>
+export const drawLateBlocks = (page, remaining, withDeadline) =>
   withDeadline(
     page.evaluate(async () => {
       const late = "[data-docs-late]";

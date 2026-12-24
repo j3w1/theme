@@ -14,7 +14,7 @@ defineOptions({ name: "J3TimeRange", inheritAttrs: false });
 export type { J3TimeRangeEvents, J3TimeRangeProps, J3TimeRangeSlots } from "../metadata/markets";
 
 const props = withDefaults(defineProps<J3TimeRangeProps>(), {
-  modelValue: "1M",
+  modelValue: undefined,
   options: undefined,
   label: "Time range",
   disabled: false,

@@ -17,13 +17,16 @@ import {
   assertSafeDirs,
   buildMappedPageCapture,
   checksForRoute,
+  coarseDiff,
   CORE_SUITE_CHECKS,
+  idleFaults,
   WHOLE_PAGE_CHECKS,
   DROPPED_MOCKUP_ONLY,
   loadApprovedTokenHexes,
   loadRouteAllowanceIndex,
   MAX_ALLOWED_MINUTES,
   parseRcQualityArgs,
+  publicPageCompare,
   publicProbe,
   partitionRouteGroups,
   REFERENCE_FILENAME,
@@ -323,6 +326,33 @@ test("v1.38's own values reach the report without its words", () => {
     metrics: { maxLightWindowShare: 0.571, list: ["Private words"] },
   });
   assert.deepEqual(own, { faults: [{ check: "white-mass", detail: "240x240 window light share 57.1% (> 35%) at 480,200" }], metrics: { maxLightWindowShare: 0.571 } });
+});
+
+test("a page compare names no heading that only v1.38 has, and keeps the names of shared ones", () => {
+  const absent = { part: "section:private", property: "present", v138: "yes", kit: "no" };
+  const shared = { part: "section:private-too", property: "height", v138: 10, kit: 12, delta: 2 };
+  const own = publicPageCompare({ problems: ["section:private is missing"], captures: [{ differences: [absent], rectDeltas: [absent, shared] }] });
+  assert.deepEqual(own.problems, ["v138-only:1 is missing"]);
+  assert.deepEqual(own.captures[0].differences, [{ ...absent, part: "v138-only:1" }]);
+  assert.deepEqual(own.captures[0].rectDeltas, [{ ...absent, part: "v138-only:1" }, shared]);
+});
+
+test("the public diff picture fills whole blocks and keeps the unchanged ones", () => {
+  const image = new PNG({ width: 40, height: 20 });
+  image.data.fill(255);
+  for (let o = 0; o < image.data.length; o += 4) image.data.set([9, 9, 9, 255], o);
+  image.data.set([255, 0, 255, 255], (3 * 40 + 5) * 4);
+  const out = PNG.sync.read(coarseDiff(PNG.sync.write(image), { PNG }));
+  const at = (x, y) => [...out.data.subarray((y * 40 + x) * 4, (y * 40 + x) * 4 + 3)];
+  for (const [x, y] of [[0, 0], [15, 15], [5, 3]]) assert.deepEqual(at(x, y), [255, 0, 255]);
+  for (const [x, y] of [[16, 0], [0, 16], [39, 19]]) assert.deepEqual(at(x, y), [9, 9, 9]);
+});
+
+test("a check that finds nothing on a page it must cover is a fault", () => {
+  const route = { id: "j3pricechart", kind: "component" };
+  const all = new Set(checksForRoute(route).map(({ id }) => id));
+  assert.deepEqual(idleFaults(route, all), []);
+  assert.deepEqual(idleFaults(route, new Set([...all].filter((id) => !["stamp", "colour-share", "scroll-all"].includes(id)))).map(({ check }) => check), ["colour-share", "stamp"]);
 });
 
 test("stageRcQualityArtifacts decodes real PNGs, rejects unicode-escaped HTML in JSON, and cross-checks reported diff image sets", () => {

@@ -4,7 +4,7 @@ import StateGrid from "../parts/StateGrid.vue";
 </script>
 
 <template>
-  <StateGrid>
+  <StateGrid subtle>
     <div class="docs-state-unit">
       <small>Two words</small>
       <div class="docs-state-render"><J3Match text="Café delivery · Lima" query="cafe lim" /></div>

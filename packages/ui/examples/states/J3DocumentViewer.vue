@@ -5,7 +5,7 @@ import { earlierSettlementPages, settlementPages } from "../parts/document-sampl
 </script>
 
 <template>
-  <StateGrid single style="padding: 0; border: 0">
+  <StateGrid subtle single style="padding: 0; border: 0">
     <div class="docs-state-unit">
       <small>Ready · multi-page PDF</small>
       <div class="docs-state-render">

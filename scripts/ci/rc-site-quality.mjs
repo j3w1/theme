@@ -18,8 +18,8 @@ import { PNG } from "pngjs";
 import { buildPageMap } from "../../site/lib/page-map.mjs";
 import { judgePageCaptures, stitchVerticalPngs, takeOffFrame, validateFrameList, withDeadline } from "../../site/lib/page-check.mjs";
 import {
-  captureFullScrollablePng, diffImages, KIT_MOTION_CSS_INLINE, measurePageLandmarks, prepare, readBreadcrumb, readReleaseTexts,
-  SITE_BREADCRUMB, V138_BREADCRUMB, watchRequests, writeReleaseTexts,
+  captureFullScrollablePng, diffImages, drawLateBlocks, KIT_MOTION_CSS_INLINE, measurePageLandmarks, prepare, readBreadcrumb, readReleaseTexts,
+  requireSteady, SITE_BREADCRUMB, steadyPage, V138_BREADCRUMB, watchRequests, writeReleaseTexts,
 } from "../tooling/page-check.mjs";
 import { assertVisualBrowser, assertVisualEnvironment, visualClock, visualOptions } from "./visual.mjs";
 import {
@@ -27,8 +27,10 @@ import {
   assertSafeDirs,
   buildMappedPageCapture,
   checksForRoute,
+  coarseDiff,
   CORE_SUITE_CHECKS,
   DROPPED_MOCKUP_ONLY,
+  idleFaults,
   WHOLE_PAGE_CHECKS,
   loadApprovedTokenHexes,
   loadRouteAllowanceIndex,
@@ -37,6 +39,7 @@ import {
   readRegularNoFollow,
   REFERENCE_SHA256,
   REPO_ROOT,
+  publicPageCompare,
   publicProbe,
   ROLE_INKS,
   selectPlannedGroups,
@@ -705,7 +708,7 @@ export async function runCoreSuiteProbes(page, route, applicableChecks, { themeV
       if (has("colour-share")) {
         const badBlue = [];
         const STATUS = ".j3-node-chip, .j3-platform-mark, .j3-status, .j3-badge, .j3-chip, [data-state], button";
-        for (const root of document.querySelectorAll(".j3-chart, .j3-plot, .j3-stack-bar, .j3-gauge, .j3-graph")) {
+        for (const root of document.querySelectorAll(".j3-chart, .j3-plot, .j3-price-chart, .j3-stack-bar, .j3-gauge, .j3-graph")) {
           if (!visible(root)) continue;
           exercised.add("colour-share");
           for (const el of root.querySelectorAll("*")) {
@@ -754,14 +757,16 @@ export async function runCoreSuiteProbes(page, route, applicableChecks, { themeV
         }
       }
 
-      // 14. stamp: no v1.38-bad stamp; a rendered [data-theme-version] matches theme.json.
+      // 14. stamp: no v1.38-bad stamp, and every place that shows the release shows the package's version.
       if (has("stamp")) {
         if ((document.body?.textContent || "").includes("v1.38-bad")) {
           faults.push({ check: "stamp", route: routeId, detail: "Stale v1.38-bad stamp found in rendered page" });
         }
-        for (const el of document.querySelectorAll("[data-theme-version]")) {
+        for (const el of document.querySelectorAll(".docs-version .j3-menu-trigger-label, .docs-side-foot, .docs-footer-meta > span")) {
+          const text = el.textContent.trim();
+          if (!visible(el) || text.startsWith("Last updated")) continue;
           exercised.add("stamp");
-          const v = el.getAttribute("data-theme-version");
+          const v = /\d+\.\d+\.\d+(-[\w.]+)?/.exec(text)?.[0] ?? "(none)";
           if (v !== expectedVersion) {
             faults.push({ check: "stamp", route: routeId, detail: `Version stamp ${v} !== expected ${expectedVersion}` });
           }
@@ -1229,7 +1234,7 @@ export async function runRcSiteQuality(options) {
     if (actualSha !== REFERENCE_SHA256) {
       throw new Error(`v1.38 reference SHA-256 mismatch: expected ${REFERENCE_SHA256}, got ${actualSha}`);
     }
-    const themeVersion = JSON.parse(readFileSync(path.join(REPO_ROOT, "theme.json"), "utf8")).version;
+    const themeVersion = JSON.parse(readFileSync(path.join(REPO_ROOT, "packages", "ui", "package.json"), "utf8")).version;
     const paletteHexes = loadApprovedTokenHexes(REPO_ROOT);
     const fontManifest = JSON.parse(readFileSync(path.join(REPO_ROOT, "fonts", "manifest.json"), "utf8"));
     const fontFamilies = fontManifest.families.map(({ family }) => family);
@@ -1298,6 +1303,7 @@ export async function runRcSiteQuality(options) {
                 pageCaptures.push({ state: "page", profile, error: `HTTP ${status} for ${route.fullPath}` });
               } else {
                 await withDeadline(sitePage.evaluate(() => document.fonts?.ready), remaining(), `fonts(${route.id},w${width})`);
+                await drawLateBlocks(sitePage, remaining, withDeadline);
 
                 // 1. Core mockup suite probes on the ALREADY-LOADED site page.
                 const probe = await runCoreSuiteProbes(sitePage, route, applicable, { themeVersion, paletteHexes, remaining });
@@ -1319,6 +1325,7 @@ export async function runRcSiteQuality(options) {
                   const fresh = await withDeadline(siteCtx.newPage(), remaining(), `freshPage(${route.id})`);
                   await withDeadline(fresh.goto(`${siteSrv.baseUrl}${route.fullPath}`, { waitUntil: "networkidle" }), remaining(), `fresh-goto(${route.fullPath})`);
                   await withDeadline(fresh.evaluate(() => document.fonts.ready.then(() => true)), remaining(), `fresh-fonts(${route.id})`);
+                  await drawLateBlocks(fresh, remaining, withDeadline);
                   const whole = await runWholePageProbes(fresh, route, applicable, { remaining });
                   for (const f of whole.faults) routeCoreFaults.push({ ...f, width });
                   for (const id of whole.exercised) exercised.add(id);
@@ -1333,6 +1340,7 @@ export async function runRcSiteQuality(options) {
                   const motionTag = await withDeadline(sitePage.addStyleTag({ content: KIT_MOTION_CSS_INLINE }), remaining(), "site-motion-css");
                   await withDeadline(assertVisualEnvironment(sitePage, visualOptions), remaining(), "site-env");
                   await prepare(sitePage, 1, remaining, withDeadline);
+                  const siteSteady = await steadyPage(sitePage, siteRoot, remaining, withDeadline);
                   const siteLandmarks = await measurePageLandmarks(sitePage, siteRoot, fontFamilies, remaining, withDeadline);
                   const siteTrail = await withDeadline(sitePage.evaluate(readBreadcrumb, SITE_BREADCRUMB), remaining(), "site-breadcrumb");
                   const releaseTexts = await withDeadline(sitePage.evaluate(readReleaseTexts), remaining(), "site-release-texts");
@@ -1345,6 +1353,7 @@ export async function runRcSiteQuality(options) {
                     stitchVerticalPngs,
                     PNG,
                   });
+                  requireSteady(siteShot, siteSteady);
                   siteRequestsClean("site");
                   // P5's override would hide a long transition from the motion check.
                   await withDeadline(motionTag.evaluate((el) => el.remove()), remaining(), "site-motion-css-off");
@@ -1373,9 +1382,12 @@ export async function runRcSiteQuality(options) {
                     await withDeadline(assertVisualEnvironment(refPage, visualOptions), remaining(), "ref-env");
                     const written = await withDeadline(refPage.evaluate(writeReleaseTexts, releaseTexts), remaining(), "ref-release-texts");
                     await prepare(refPage, 1, remaining, withDeadline);
+                    const refSteady = await steadyPage(refPage, refRoot, remaining, withDeadline);
                     const refLandmarks = await measurePageLandmarks(refPage, refRoot, fontFamilies, remaining, withDeadline);
                     const refTrail = await withDeadline(refPage.evaluate(readBreadcrumb, V138_BREADCRUMB), remaining(), "ref-breadcrumb");
                     if (!refLandmarks.found) throw new Error(`Missing v1.38 content landmark for ${route.v138Hash}`);
+                    // v1.38 hides its sidebar's scroll thumb 1 s after the page opened; ours is hidden by now.
+                    await withDeadline(refPage.waitForTimeout(1300), remaining(), "ref-sidebar-thumb");
                     const refShot = await captureFullScrollablePng(refPage, {
                       rootSelector: refRoot,
                       dpr: 1,
@@ -1384,6 +1396,7 @@ export async function runRcSiteQuality(options) {
                       stitchVerticalPngs,
                       PNG,
                     });
+                    requireSteady(refShot, refSteady);
                     refRequestsClean("v1.38");
                     // What v1.38 itself gives for a finding that may come from its design, so that a person can rule on it.
                     const asked = COMPARED_FAULTS.filter((id) => routeCoreFaults.some((f) => f.check === id && f.width === width));
@@ -1421,7 +1434,8 @@ export async function runRcSiteQuality(options) {
                         writeExclusiveNoFollow(path.join(pairDir, "v138.png"), refShot.png, 0o600);
                       }
                       writeExclusiveNoFollow(path.join(pairDir, "site.png"), siteShot.png, 0o600);
-                      writeExclusiveNoFollow(path.join(pairDir, "diff.png"), diff.png, 0o600);
+                      // The exact diff shows v1.38's letters, so it stays in a private run.
+                      writeExclusiveNoFollow(path.join(pairDir, "diff.png"), options.privateImages ? diff.png : coarseDiff(diff.png, { PNG }), 0o600);
                     }
                     pageCaptures.push(cap);
                   } finally {
@@ -1434,6 +1448,7 @@ export async function runRcSiteQuality(options) {
             }
           }
 
+          if (!timedOut) routeCoreFaults.push(...idleFaults(route, exercised));
           const routeAllow = allowanceIndex.get(route.id) ?? [];
           const pageCompare = timedOut
             ? { pass: false, status: "timed-out", problems: ["Timed out before completing all viewports"], stale: [], captures: pageCaptures, diagnostics: [] }
@@ -1503,7 +1518,7 @@ export async function runRcSiteQuality(options) {
   // Always write reports exclusively into the fresh outDir before staging.
   writeExclusiveNoFollow(path.join(safe.out, "rc-site-quality-summary.json"), Buffer.from(reportJson(summary)), 0o600);
   writeExclusiveNoFollow(path.join(safe.out, "core-suite-report.json"), Buffer.from(reportJson({ checks: [...CORE_SUITE_CHECKS, ...WHOLE_PAGE_CHECKS], routes: routeResults.map(({ id, group, fullPath, checksRun, notExercised, coreFaults, metrics }) => ({ id, group, fullPath, checksRun, notExercised, coreFaults, metrics })) })), 0o600);
-  writeExclusiveNoFollow(path.join(safe.out, "page-compare-report.json"), Buffer.from(reportJson({ routes: routeResults.map(({ id, group, fullPath, v138Hash, pageCompare }) => ({ id, group, fullPath, v138Hash, pageCompare })) })), 0o600);
+  writeExclusiveNoFollow(path.join(safe.out, "page-compare-report.json"), Buffer.from(reportJson({ routes: routeResults.map(({ id, group, fullPath, v138Hash, pageCompare }) => ({ id, group, fullPath, v138Hash, pageCompare: options.privateImages ? pageCompare : publicPageCompare(pageCompare) })) })), 0o600);
   writeExclusiveNoFollow(path.join(safe.out, "dropped-mockup-checks.json"), Buffer.from(reportJson({ dropped: DROPPED_MOCKUP_ONLY })), 0o600);
 
   let staged = null;

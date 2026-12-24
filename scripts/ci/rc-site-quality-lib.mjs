@@ -58,7 +58,7 @@ export const CORE_SUITE_CHECKS = Object.freeze([
   { id: "graph", source: "graph-check.mjs", scope: "graph-routes", description: "J3Graph renders nodes and no edge, sampled every 2 units along its length, runs through a node box (1 px inset, R07)." },
   { id: "motion", source: "motion-check.mjs", scope: "motion-routes", description: "Listed components, and the select, menu, tooltip and dialog popups they open, run no transition or animation > 50 ms under prefers-reduced-motion: reduce (first width only)." },
   { id: "copy", source: "copy-check.mjs", scope: "all-routes", description: "Enabled copy buttons are focusable, one press is announced by exactly one live region, and there is at most one copy region per mounted Vue app (first width only)." },
-  { id: "stamp", source: "stamp-check.mjs", scope: "all-routes", description: "No stale v1.38-bad stamp, and any rendered [data-theme-version] matches theme.json." },
+  { id: "stamp", source: "stamp-check.mjs", scope: "all-routes", description: "No stale v1.38-bad stamp, and the version switch, sidebar foot and footer show the version of @j3w1/ui." },
   { id: "regression-list", source: "regression-list-check.mjs", scope: "all-routes", description: "Zero pageerror, zero console.error, and zero retired 4.0-only CSS custom properties in active stylesheets." },
 ]);
 
@@ -286,6 +286,22 @@ export function partitionRouteGroups(routes, { groupSize = DEFAULT_GROUP_SIZE } 
 }
 
 /** Select the core-suite and whole-page checks that apply to a given route. */
+// Pages on which a check must find something to test. An idle check there is a fault, so none can go silent unseen.
+const MUST_RUN = Object.freeze({
+  "overlay-collision": ["j3graph", "j3imageviewer"],
+  "scroll-all": ["j3scrollarea", "j3textviewer", "j3virtuallist"],
+  prose: ["j3prose", "use-in-vue", "motion"],
+  "colour-share": ["j3allocationsplit", "j3chart", "j3gauge", "j3graph", "j3heatmap", "j3pricechart", "j3sparkline", "j3stackbar"],
+  graph: ["j3graph"],
+});
+
+/** The faults of a finished page's idle checks. A check without a list above has something to test on every page it applies to. */
+export function idleFaults(route, exercised) {
+  return checksForRoute(route)
+    .filter(({ id }) => !exercised.has(id) && (MUST_RUN[id] ?? [route.id]).includes(route.id))
+    .map(({ id }) => ({ check: id, route: route.id, detail: "This check must find something to test on this page, and found nothing" }));
+}
+
 export function checksForRoute(route) {
   const id = String(route?.id ?? "").toLowerCase();
   const isComponent = route?.kind === "component";
@@ -550,6 +566,43 @@ export const publicProbe = ({ faults, metrics }) => ({
   faults: faults.map(({ check, detail }) => ({ check, detail: detail.split(/: ?\[/)[0] })),
   metrics: Object.fromEntries(Object.entries(metrics).filter(([, value]) => typeof value === "number")),
 });
+
+/**
+ * The page compare for the public report: a part that only v1.38 has carries a slug of v1.38's own heading, so its name
+ * becomes a number.
+ */
+export function publicPageCompare(pageCompare) {
+  const names = new Set();
+  for (const { differences = [], rectDeltas: deltas = [] } of pageCompare?.captures ?? []) {
+    for (const { part, property, v138, kit } of [...differences, ...deltas]) {
+      if (property === "present" && v138 === "yes" && kit === "no") names.add(part);
+    }
+  }
+  let text = JSON.stringify(pageCompare);
+  [...names].forEach((name, index) => {
+    const literal = JSON.stringify(name).slice(1, -1).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    text = text.replace(new RegExp(`(?<![\\w-])${literal}(?![\\w-])`, "g"), () => `v138-only:${index + 1}`);
+  });
+  return JSON.parse(text);
+}
+
+const DIFF_BLOCK = 16;
+/** The diff picture for the public report: a block that holds a changed pixel is filled, so v1.38's letters cannot be read. */
+export function coarseDiff(png, { PNG }) {
+  const image = PNG.sync.read(png);
+  const { width, height, data } = image;
+  const changed = (o) => data[o] === 255 && data[o + 1] === 0 && data[o + 2] === 255;
+  for (let top = 0; top < height; top += DIFF_BLOCK) {
+    for (let left = 0; left < width; left += DIFF_BLOCK) {
+      const block = [];
+      for (let y = top; y < Math.min(top + DIFF_BLOCK, height); y += 1) {
+        for (let x = left; x < Math.min(left + DIFF_BLOCK, width); x += 1) block.push((y * width + x) * 4);
+      }
+      if (block.some(changed)) for (const o of block) data.set([255, 0, 255, 255], o);
+    }
+  }
+  return PNG.sync.write(image);
+}
 
 export function shardGroups(groups, shard) {
   if (!shard) return groups;

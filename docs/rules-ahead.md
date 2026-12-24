@@ -8,8 +8,6 @@ These approved rules stay as written. The code is not there yet. Every row is cl
 
 | Rule | What the code lacks today | Issue |
 | --- | --- | --- |
-| pattern.dashboards | the three dashboards | #382 |
-| finance.kit | the Finance patterns page | #382 |
 | code.block | docs examples with script, template and style tabs | #376 to #380 |
 | docs.pages, docs.foundation-pages, docs.agents | live component pages, gallery pages | #376 to #381, #682 |
 | readme.style | screenshots of the real pages, the pinned install line | #566 |
@@ -19,3 +17,4 @@ These approved rules stay as written. The code is not there yet. Every row is cl
 | Rule | What the code lacks today | Issue and place |
 | --- | --- | --- |
 | docs.sync, pkg.distribution | the site deploy and the npm publish exist but have not run for a release | Job F |
+| pattern.page-integrity, colour.white-mass, mobile.layout, pattern.phone | the site quality run measures white rows and windows at 1440, 1024 and 412 px and reflow at 360 and 320 px; still by review only: 360 px with touch, the phone drawer and pop-ups opened, 390 and 768 px and 844 × 390, an empty column, a missing scroll cue, and the "On phones" note | #368 |

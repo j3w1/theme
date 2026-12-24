@@ -133,8 +133,6 @@ workflow repeats the allowances and ledger checks before publication:
 - **Pre-tag operator requirement:** the release-candidate site quality job
   (`#368`, core mockup suite + page compare vs v1.38) has passed on the
   release-candidate build.
-- Confirm the RC workflow's temporary `pull_request` trigger is gone and
-  its `workflow_dispatch` inputs are unchanged.
 
 Start the job on the release candidate with
 `gh workflow run rc-site-quality.yml --repo j3w1/theme --ref v5`. The workflow

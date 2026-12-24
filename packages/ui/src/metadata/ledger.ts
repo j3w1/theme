@@ -42,7 +42,7 @@ export interface J3LedgerProps {
   items?: readonly J3LedgerItem[];
   /** Fallback ISO 4217 currency code when a row omits currency. */
   currency?: string;
-  /** Group rows under sticky day headers with net day totals when rows carry a day. */
+  /** Group rows under sticky day headers with net day totals when rows carry a day. Rows without a day come first, with no header and no total. */
   grouped?: boolean;
   /** Accessible name for the movements list and optional scroll region. */
   label?: string;
@@ -108,11 +108,13 @@ export const LEDGER_STATUS_MAP: Readonly<Record<string, readonly [J3StatusState,
   failed: ["failed", "Failed"],
 };
 
-export function resolveLedgerStatus(status: string | undefined): readonly [J3StatusState, string] {
-  if (status && Object.hasOwn(LEDGER_STATUS_MAP, status)) {
+/** Undefined for a missing status: the row then shows none. */
+export function resolveLedgerStatus(status: string | undefined): readonly [J3StatusState, string] | undefined {
+  if (!status) return undefined;
+  if (Object.hasOwn(LEDGER_STATUS_MAP, status)) {
     return LEDGER_STATUS_MAP[status]!;
   }
-  return ["queued", status || "Recorded"];
+  return ["queued", status];
 }
 
 export function ledgerInitials(name: string | undefined): string {
@@ -156,6 +158,7 @@ export interface J3LedgerDayTotal {
 }
 
 export interface J3LedgerDayGroup {
+  /** Empty for the rows that name no day. */
   readonly day: string;
   readonly rows: J3LedgerItem[];
   readonly totals: J3LedgerDayTotal[];
@@ -163,6 +166,7 @@ export interface J3LedgerDayGroup {
   readonly cur: string;
 }
 
+/** Rows without a day come first, so they never read as part of the day above them. */
 export function groupLedgerItems(
   items: readonly J3LedgerItem[],
   fallbackCurrency = "USD",
@@ -170,14 +174,15 @@ export function groupLedgerItems(
   const groups: J3LedgerDayGroup[] = [];
   const byDay = new Map<string, { group: J3LedgerDayGroup; byCurrency: Map<string, J3LedgerDayTotal> }>();
   for (const row of items) {
-    const day = row.day || "Recent";
+    const day = row.day || "";
     const rowCurrency = normalizeCurrency(row.currency, fallbackCurrency);
     let entry = byDay.get(day);
     if (!entry) {
       const group: J3LedgerDayGroup = { day, rows: [], totals: [], net: 0, cur: rowCurrency };
       entry = { group, byCurrency: new Map() };
       byDay.set(day, entry);
-      groups.push(group);
+      if (day) groups.push(group);
+      else groups.unshift(group);
     }
     entry.group.rows.push(row);
     if (row.status !== "declined") {
