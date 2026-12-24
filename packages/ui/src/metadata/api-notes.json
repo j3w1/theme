@@ -792,7 +792,7 @@
     "J3QuickActions": {
       "@select": "Emits the chosen action.",
       "items": "Actions with an id, label and icon. Each can be disabled independently.",
-      "stickyMobile": "Keep the row within reach at the bottom of a phone view."
+      "stickyMobile": "Keep the row within reach at the bottom of a phone view. Sticks inside its parent, so put it last in the section that scrolls. Give the element that scrolls a bottom scroll-padding as high as the row, so keyboard focus never ends behind it."
     },
     "J3RadioGroup": {
       "hint": "One line of guidance below the options. Error replaces it.",

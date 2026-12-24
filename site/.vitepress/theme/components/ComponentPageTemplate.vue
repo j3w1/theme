@@ -4,6 +4,7 @@ import { J3Button, J3Code, J3Kbd } from "@j3w1/ui";
 import { J3ApiTable, J3DosAndDonts, J3ExampleFrame } from "@j3w1/ui/docs";
 import { examplePropsFor, resolveExampleComponent, resolveSectionExample, resolveStillExample } from "../examples";
 import type { ComponentPageModel } from "../types";
+import RelatedComponent from "./RelatedComponent.vue";
 
 const props = defineProps<{
   model: ComponentPageModel;
@@ -147,11 +148,7 @@ const liveProps = computed(() =>
     <section id="related" class="docs-section" tabindex="-1">
       <h2>Related</h2>
       <div v-if="model.related.components.length" class="docs-related-list">
-        <a
-          v-for="item in model.related.components"
-          :key="item.id"
-          :href="item.href"
-        >{{ item.label }}</a>
+        <RelatedComponent v-for="item in model.related.components" :key="item.id" :item="item" />
       </div>
       <p v-if="model.related.guides.length" class="docs-related-guides">
         <span>Guides:</span>

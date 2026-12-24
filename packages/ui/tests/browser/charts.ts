@@ -286,6 +286,27 @@ createApp(() =>
         max: 100,
       }),
       h(J3Chart, {
+        id: "chart-gauge-full",
+        label: "Longest reading in the ring",
+        type: "gauge",
+        items: [{ value: 72, detail: "MMMMMMMMMMMMMMMMMMMM" }],
+        max: 100,
+      }),
+      h(J3Chart, {
+        id: "chart-gauge-zh",
+        label: "Chinese reading",
+        type: "gauge",
+        items: [{ value: 72, detail: "已用四成一共六十千字" }],
+        max: 100,
+      }),
+      h(J3Chart, {
+        id: "chart-gauge-long",
+        label: "Long reading",
+        type: "gauge",
+        items: [{ value: 72, detail: "Seventy-two of one hundred render minutes used this week" }],
+        max: 100,
+      }),
+      h(J3Chart, {
         id: "chart-waterfall",
         label: "Cash bridge",
         type: "waterfall",

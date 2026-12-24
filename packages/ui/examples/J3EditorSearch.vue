@@ -51,7 +51,7 @@ function step(delta: number): void {
 
 strong {
   color: var(--color-v5-rose);
-  font-size: 11.5px;
+  font-size: calc(0.884615rem * 0.8125);
 }
 
 strong:not(:first-child) {

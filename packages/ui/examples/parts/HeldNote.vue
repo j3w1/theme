@@ -5,6 +5,5 @@
 <style>
 .docs-held-note {
   margin: 0;
-  color: var(--color-v5-muted);
 }
 </style>

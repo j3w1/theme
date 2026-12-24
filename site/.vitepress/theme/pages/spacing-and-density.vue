@@ -63,7 +63,7 @@ const term = ref("");
 
 .docs-steps code {
   justify-self: start;
-  color: var(--color-v5-heading);
+  color: var(--color-v5-syntax-plain);
   font-size: var(--v5-type-font-panel);
   white-space: nowrap;
 }

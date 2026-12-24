@@ -150,6 +150,12 @@
   max-width: 100%;
 }
 
+/* So do a field, a chip and the version menu (html:5759). */
+.docs-case > :is([data-j3-cmp="J3TextField"], [data-j3-cmp="J3SearchField"], [data-j3-cmp="J3Chip"], [data-j3-cmp="J3VersionSwitch"]) {
+  justify-self: start;
+  max-width: 100%;
+}
+
 /* v1.38's tighter boxes on phones; its labelled States grid keeps 12 px. Touch screens keep the 12 px around the main
    example. */
 @media (max-width: 580px) {
@@ -294,10 +300,18 @@
   gap: var(--v5-size-space-8);
 }
 
+/* The full-width graph loads after its link was followed. The browser would hold the sections below it in place and so
+   push the reader past the graph. */
+#crown:not(.docs-gallery-second-view) ~ .docs-section {
+  overflow-anchor: none;
+}
+
 /* The link to the graph page's second view stands directly under the picker, and the first sample 18 px lower than on
    other pages. The link's grid row is already 0 px high, so the last 8 px come off the sample's own margin. */
 .docs-gallery-second-view {
   margin-top: -26px;
+  /* A direct visit to #crown scrolls here before the graph replaces the link, 26 px lower. */
+  scroll-margin-top: calc(var(--v5-size-space-12) - 26px);
   font-size: var(--v5-type-font-ui);
   line-height: 18px;
 }
