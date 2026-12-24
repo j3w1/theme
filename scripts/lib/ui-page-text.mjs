@@ -7,6 +7,7 @@
 
 import { z } from "zod";
 import { anchorFor } from "./anchors.mjs";
+import { contrastHex } from "./contrast.mjs";
 import { readJson } from "./fs.mjs";
 import navigation from "../../packages/ui/src/metadata/navigation.json" with { type: "json" };
 
@@ -87,6 +88,12 @@ export const docPageSectionSchema = (zod = z) =>
       columns: zod.array(zod.string().min(1)).min(2),
       rows: zod.array(zod.array(zod.string().min(1))).min(1),
     }).strict()).min(1).optional(),
+    // A code sample the page shows. The Markdown twin prints it after the tables.
+    code: zod.object({
+      lang: zod.string().regex(/^[a-z]+$/),
+      label: zod.string().min(1),
+      text: zod.string().min(1),
+    }).strict().optional(),
   }).strict();
 
 export const docPageTextSchema = (zod = z) =>
@@ -178,6 +185,44 @@ export function validatePageText(raw) {
   return parsed;
 }
 
+/* A table cell, or a colour in a code sample, may name a value that lives elsewhere, so the text never repeats it:
+   {color.v5.syntax-tag} is the token's colour, {color.v5.syntax-tag:ratio} its contrast on black, and {ports/warp}
+   the files that port ships. */
+const VALUE_CELL = /^\{([^{}]+)\}$/;
+const CODE_COLOUR = /\{(color\.[a-z0-9.-]+)\}/g;
+
+async function fillValueCells(pageText) {
+  const { defaultProfile, profiles } = await readJson("exports/tokens.resolved.json");
+  const { tokens } = profiles[defaultProfile];
+  const tokenValue = (name) => {
+    const [path, measure] = name.split(":");
+    if (!Object.hasOwn(tokens, path) || ![undefined, "ratio"].includes(measure)) {
+      throw new Error(`page-text.json names the unknown value {${name}}`);
+    }
+    const { css } = tokens[path];
+    return measure ? `${contrastHex(css, "#000000").toFixed(2)}:1` : css;
+  };
+  const valueOf = async (name) => {
+    if (!name.startsWith("ports/")) return tokenValue(name);
+    const { files } = await readJson(`${name}/port.json`);
+    return files.map(({ path }) => `\`${name}/${path}\``).join(", ");
+  };
+  for (const { sections } of Object.values(pageText.pages)) {
+    for (const { code } of sections) {
+      if (code) code.text = code.text.replace(CODE_COLOUR, (_, name) => tokenValue(name));
+    }
+    for (const { rows } of sections.flatMap(({ tables = [] }) => tables)) {
+      for (const row of rows) {
+        for (const [index, cell] of row.entries()) {
+          const name = VALUE_CELL.exec(cell)?.[1];
+          if (name) row[index] = await valueOf(name);
+        }
+      }
+    }
+  }
+  return pageText;
+}
+
 export async function loadPageText(file = PAGE_TEXT_PATH) {
   // {n} stands for the number of components that ship, {n-2} for the rest of them after two that a sentence names,
   // and {pages} for every page of the site.
@@ -189,7 +234,7 @@ export async function loadPageText(file = PAGE_TEXT_PATH) {
   };
   let text = JSON.stringify(source);
   for (const [mark, count] of Object.entries(counts)) text = text.replaceAll(mark, String(count));
-  return validatePageText(JSON.parse(text));
+  return validatePageText(await fillValueCells(JSON.parse(text)));
 }
 
 export function getComponentPageText(pageText, id) {
@@ -411,6 +456,7 @@ export function renderRouteMarkdown(route, { pageText, portEntries = [], gallery
       for (const { columns, rows } of content.tables ?? []) {
         lines.push(tableRow(columns), tableRow(columns.map(() => "---")), ...rows.map(tableRow), "");
       }
+      if (content.code) lines.push(`\`\`\`${content.code.lang}`, content.code.text, "```", "");
     }
     if (startsHere) {
       HOME_STARTS.forEach(({ id, label }, index) => lines.push(`- [${label}](${routePathForId(id)}) · ${escapeVitePressProse(content.bullets[index])}`));
