@@ -1679,25 +1679,34 @@
         }
       },
       "fg": {
-        "$value": "{color.text.bright}",
-        "$description": "D-041: bright rose terminal text for readable black-background shells.",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.949,
+            0.8392,
+            0.8471
+          ],
+          "alpha": 1,
+          "hex": "#f2d6d8"
+        },
+        "$description": "D-089 terminal text: warm rose (#f2d6d8), the same as ANSI 7 in the default profile.",
         "$extensions": {
           "io.github.j3w1.theme": {
             "status": "approved",
             "approval": {
-              "decision": "D-041"
+              "decision": "D-089"
             }
           }
         }
       },
       "cursor": {
-        "$value": "{color.text.bright}",
-        "$description": "D-041 owner correction: rose is the default UI and reading foreground; near-white is reserved for document headings, highlights and contrast-critical fills.",
+        "$value": "{color.primitive.red.800}",
+        "$description": "D-089 terminal cursor: brand red.",
         "$extensions": {
           "io.github.j3w1.theme": {
             "status": "approved",
             "approval": {
-              "decision": "D-041"
+              "decision": "D-089"
             }
           }
         }
@@ -1748,186 +1757,312 @@
           }
         },
         "1": {
-          "$value": "{color.primitive.modern.red}",
-          "$description": "D-041 terminal.ansi.1: color.primitive.modern.red.",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              1.0,
+              0.4314,
+              0.4588
+            ],
+            "alpha": 1,
+            "hex": "#ff6e75"
+          },
+          "$description": "D-089 ANSI 1: red (#ff6e75).",
           "$extensions": {
             "io.github.j3w1.theme": {
               "status": "approved",
               "approval": {
-                "decision": "D-041"
+                "decision": "D-089"
               }
             }
           }
         },
         "2": {
-          "$value": "{color.primitive.modern.green}",
-          "$description": "D-041 terminal.ansi.2: color.primitive.modern.green.",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.4941,
+              0.8902,
+              0.6588
+            ],
+            "alpha": 1,
+            "hex": "#7ee3a8"
+          },
+          "$description": "D-089 ANSI 2: mint (#7ee3a8).",
           "$extensions": {
             "io.github.j3w1.theme": {
               "status": "approved",
               "approval": {
-                "decision": "D-041"
+                "decision": "D-089"
               }
             }
           }
         },
         "3": {
-          "$value": "{color.primitive.modern.amber}",
-          "$description": "D-041 terminal.ansi.3: color.primitive.modern.amber.",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.949,
+              0.7765,
+              0.4471
+            ],
+            "alpha": 1,
+            "hex": "#f2c672"
+          },
+          "$description": "D-089 ANSI 3: amber (#f2c672).",
           "$extensions": {
             "io.github.j3w1.theme": {
               "status": "approved",
               "approval": {
-                "decision": "D-041"
+                "decision": "D-089"
               }
             }
           }
         },
         "4": {
-          "$value": "{color.primitive.modern.blue}",
-          "$description": "D-041 terminal.ansi.4: color.primitive.modern.blue.",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.5412,
+              0.7686,
+              1.0
+            ],
+            "alpha": 1,
+            "hex": "#8ac4ff"
+          },
+          "$description": "D-089 ANSI 4: sky blue (#8ac4ff).",
           "$extensions": {
             "io.github.j3w1.theme": {
               "status": "approved",
               "approval": {
-                "decision": "D-041"
+                "decision": "D-089"
               }
             }
           }
         },
         "5": {
-          "$value": "{color.primitive.modern.violet}",
-          "$description": "D-041 terminal.ansi.5: color.primitive.modern.violet.",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.851,
+              0.651,
+              1.0
+            ],
+            "alpha": 1,
+            "hex": "#d9a6ff"
+          },
+          "$description": "D-089 ANSI 5: lavender (#d9a6ff).",
           "$extensions": {
             "io.github.j3w1.theme": {
               "status": "approved",
               "approval": {
-                "decision": "D-041"
+                "decision": "D-089"
               }
             }
           }
         },
         "6": {
-          "$value": "{color.primitive.modern.cyan}",
-          "$description": "D-041 terminal.ansi.6: color.primitive.modern.cyan.",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.4902,
+              0.8784,
+              0.8392
+            ],
+            "alpha": 1,
+            "hex": "#7de0d6"
+          },
+          "$description": "D-089 ANSI 6: aqua (#7de0d6).",
           "$extensions": {
             "io.github.j3w1.theme": {
               "status": "approved",
               "approval": {
-                "decision": "D-041"
+                "decision": "D-089"
               }
             }
           }
         },
         "7": {
-          "$value": "{color.text.bright}",
-          "$description": "D-041 ordinary ANSI foreground: rose.",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.949,
+              0.8392,
+              0.8471
+            ],
+            "alpha": 1,
+            "hex": "#f2d6d8"
+          },
+          "$description": "D-089 ANSI 7: warm rose, the normal text (#f2d6d8).",
           "$extensions": {
             "io.github.j3w1.theme": {
               "status": "approved",
               "approval": {
-                "decision": "D-041"
+                "decision": "D-089"
               }
             }
           }
         },
         "8": {
-          "$value": "{color.text.subtle}",
-          "$description": "D-041 owner correction: rose is the default UI and reading foreground; near-white is reserved for document headings, highlights and contrast-critical fills.",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.7412,
+              0.4431,
+              0.4706
+            ],
+            "alpha": 1,
+            "hex": "#bd7178"
+          },
+          "$description": "D-089 ANSI 8: bright black, a dim rose (#bd7178).",
           "$extensions": {
             "io.github.j3w1.theme": {
               "status": "approved",
               "approval": {
-                "decision": "D-041"
+                "decision": "D-089"
               }
             }
           }
         },
         "9": {
-          "$value": "{color.primitive.modern.bright-red}",
-          "$description": "D-041 terminal.ansi.9: color.primitive.modern.bright-red.",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              1.0,
+              0.6,
+              0.6196
+            ],
+            "alpha": 1,
+            "hex": "#ff999e"
+          },
+          "$description": "D-089 ANSI 9: bright red (#ff999e).",
           "$extensions": {
             "io.github.j3w1.theme": {
               "status": "approved",
               "approval": {
-                "decision": "D-041"
+                "decision": "D-089"
               }
             }
           }
         },
         "10": {
-          "$value": "{color.primitive.modern.bright-green}",
-          "$description": "D-041 terminal.ansi.10: color.primitive.modern.bright-green.",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6431,
+              0.9412,
+              0.7686
+            ],
+            "alpha": 1,
+            "hex": "#a4f0c4"
+          },
+          "$description": "D-089 ANSI 10: bright mint (#a4f0c4).",
           "$extensions": {
             "io.github.j3w1.theme": {
               "status": "approved",
               "approval": {
-                "decision": "D-041"
+                "decision": "D-089"
               }
             }
           }
         },
         "11": {
-          "$value": "{color.primitive.modern.bright-amber}",
-          "$description": "D-041 terminal.ansi.11: color.primitive.modern.bright-amber.",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9804,
+              0.8784,
+              0.6353
+            ],
+            "alpha": 1,
+            "hex": "#fae0a2"
+          },
+          "$description": "D-089 ANSI 11: bright amber (#fae0a2).",
           "$extensions": {
             "io.github.j3w1.theme": {
               "status": "approved",
               "approval": {
-                "decision": "D-041"
+                "decision": "D-089"
               }
             }
           }
         },
         "12": {
-          "$value": "{color.primitive.modern.bright-blue}",
-          "$description": "D-041 terminal.ansi.12: color.primitive.modern.bright-blue.",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.702,
+              0.851,
+              1.0
+            ],
+            "alpha": 1,
+            "hex": "#b3d9ff"
+          },
+          "$description": "D-089 ANSI 12: bright sky (#b3d9ff).",
           "$extensions": {
             "io.github.j3w1.theme": {
               "status": "approved",
               "approval": {
-                "decision": "D-041"
+                "decision": "D-089"
               }
             }
           }
         },
         "13": {
-          "$value": "{color.primitive.modern.bright-violet}",
-          "$description": "D-041 terminal.ansi.13: color.primitive.modern.bright-violet.",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9098,
+              0.7804,
+              1.0
+            ],
+            "alpha": 1,
+            "hex": "#e8c7ff"
+          },
+          "$description": "D-089 ANSI 13: bright lavender (#e8c7ff).",
           "$extensions": {
             "io.github.j3w1.theme": {
               "status": "approved",
               "approval": {
-                "decision": "D-041"
+                "decision": "D-089"
               }
             }
           }
         },
         "14": {
-          "$value": "{color.primitive.modern.bright-cyan}",
-          "$description": "D-041 terminal.ansi.14: color.primitive.modern.bright-cyan.",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6588,
+              0.9373,
+              0.9098
+            ],
+            "alpha": 1,
+            "hex": "#a8efe8"
+          },
+          "$description": "D-089 ANSI 14: bright aqua (#a8efe8).",
           "$extensions": {
             "io.github.j3w1.theme": {
               "status": "approved",
               "approval": {
-                "decision": "D-041"
+                "decision": "D-089"
               }
             }
           }
         },
         "15": {
-          "$value": "{color.primitive.rose.800}",
-          "$description": "D-041 bright ANSI foreground: brighter rose; near-white reserved for exceptional highlights.",
+          "$value": "{color.primitive.modern.bright}",
+          "$description": "D-089 ANSI 15: bright white (#f4eeee).",
           "$extensions": {
             "io.github.j3w1.theme": {
               "status": "approved",
               "approval": {
-                "decision": "D-041"
+                "decision": "D-089"
               }
             }
           }
         },
-        "$description": "D-041 semantic ANSI slots: black, red, green, amber, blue, violet, cyan, neutral white, and readable bright counterparts."
+        "$description": "D-089 ANSI slots: true black, then the 5.0 code hues, warm rose text and readable bright counterparts."
       }
     },
     "chart": {

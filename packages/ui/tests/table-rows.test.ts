@@ -611,8 +611,8 @@ describe("data table rows without an ID, and rows listed more than once", () => 
     } finally { table.unmount(); }
   });
 
-  const ticks = (table: { findAll: (selector: string) => Array<{ attributes: (name: string) => string | undefined }> }) =>
-    table.findAll("tbody tr").map((row) => row.attributes("aria-selected"));
+  const ticks = (table: { element: Element }) =>
+    [...table.element.querySelectorAll("tbody tr")].map((row) => row.getAttribute("aria-selected") ?? undefined);
 
   it("keeps a tick when a removed row comes back with an ID, or after a row with its number as ID", async () => {
     const [a, c]: J3TableRow[] = [{ name: "A" }, { name: "C" }];
