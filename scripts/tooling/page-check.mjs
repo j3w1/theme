@@ -654,7 +654,8 @@ async function measurePageLandmarks(page, rootSelector, families, remaining, wit
         for (const heading of root.querySelectorAll(headingSelector)) {
           if (seenNodes.has(heading)) continue;
           seenNodes.add(heading);
-          if (!isVisibleHeading(heading)) continue;
+          // A heading inside a gallery sample belongs to the component, not to the page.
+          if (heading.closest(".spec-live, .docs-gallery-live") || !isVisibleHeading(heading)) continue;
 
           const explicitHeadingId = heading.id && !/^section-\d+$/.test(heading.id) ? heading.id : "";
           const parent = heading.parentElement;
@@ -664,13 +665,15 @@ async function measurePageLandmarks(page, rootSelector, families, remaining, wit
           const explicitParentId =
             parentIsSection && parent.id && !/^section-\d+$/.test(parent.id) ? parent.id : "";
           const textSlug = slugify(heading.textContent);
-          const baseKey =
+          // v1.38 writes a component's name into some ids (sample-J3Page); the site's ids are lower case.
+          const baseKey = (
             explicitHeadingId ||
             explicitParentId ||
             textSlug ||
             heading.id ||
             (parentIsSection ? parent.id : "") ||
-            `section-${idx}`;
+            `section-${idx}`
+          ).toLowerCase();
 
           let stableKey = baseKey;
           if (usedKeys.has(stableKey)) {

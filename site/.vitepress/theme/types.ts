@@ -56,6 +56,7 @@ export interface DocsChromeModel {
   pager: DocsPager;
   actions: DocsPageActionsModel;
   versions: DocsVersionOption[];
+  updated: string | null;
 }
 
 export interface DocsCodeTab {

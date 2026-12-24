@@ -89,12 +89,15 @@ test(
 
 test(
   "Back returns to the last place even when a link is followed before the scroll event",
-  scope(["default"], "A scroll and a pager link in one task, so no frame passes between them."),
+  scope(["default"], "The scroll event is held back until the next page shows, so only leaving the page can save the place."),
   async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`${origin}components/j3button/#api`, { waitUntil: "networkidle" });
     await expect.poll(() => articleTop(page)).toBeGreaterThan(200);
     await article(page).evaluate((el) => {
+      window.addEventListener("scroll", (event) => {
+        if (document.querySelector(".docs-page-head h1")?.textContent !== "J3ButtonGroup") event.stopImmediatePropagation();
+      }, { capture: true });
       el.scrollTop = 150;
       [...document.querySelectorAll(".docs-footer a")].at(-1).click();
     });
@@ -535,6 +538,37 @@ test(
     await expect(page.locator("#people-and-agents h2")).toBeInViewport();
     await page.goto(`${origin}principles/#design-principles`, { waitUntil: "networkidle" });
     await expect(page).toHaveURL(/principles\/#black-first$/);
+  },
+);
+
+test(
+  "the header, sidebar and page actions sit where v1.38 puts them",
+  scope(["default"], "Measured boxes at 1440 px and the header's phone order (ruling A285)."),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${origin}introduction/`, { waitUntil: "networkidle" });
+    const box = async (selector) => {
+      const { x, y, width, height } = await page.locator(selector).first().boundingBox();
+      return [x, y, width, height].map(Math.round);
+    };
+    expect(await box(".docs-brand")).toEqual([12, 11, 116, 18]);
+    expect((await box(".docs-search button")).filter((_, i) => i !== 1)).toEqual([144, 200, 24]);
+    expect(await box(".docs-tabs")).toEqual([364, 0, 435, 39]);
+    const [x, , width, height] = await box(".docs-settings-toggle");
+    expect([x + width, width, height]).toEqual([1428, 24, 24]);
+    await expect(page.locator(".docs-bar")).toHaveCSS("border-width", "0px 0px 1px");
+    await expect(page.locator(".docs-bar :is(.j3-app-bar-version, .j3-app-bar-stamp-fallback)")).toHaveCount(0);
+    expect((await box(".docs-side-nav"))[2]).toBe(227);
+    await expect(page.locator(".docs-rail-link").first()).toHaveCSS("padding-left", "8px");
+    await expect(page.locator(".docs-rail-link").first()).toHaveCSS("column-gap", "3px");
+
+    await page.setViewportSize({ width: 412, height: 900 });
+    const left = async (selector) => (await box(selector))[0];
+    const order = [".docs-nav-toggle", ".docs-brand", ".docs-settings-toggle", ".docs-github-link", ".docs-search button"];
+    const starts = await Promise.all(order.map(left));
+    expect(starts).toEqual([...starts].sort((a, b) => a - b));
+    const search = await box(".docs-search button");
+    expect(search[0] + search[2]).toBeLessThanOrEqual(404);
   },
 );
 

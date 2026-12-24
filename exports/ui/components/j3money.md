@@ -86,7 +86,7 @@ Import from `@j3w1/ui`.
 | `code` | `boolean` | No | `false` | Show the currency code beside the amount. |
 | `masked` | `boolean` | No | — | Hide the value while preserving its width. |
 | `tint` | `boolean` | No | `false` | — |
-| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `disabled` | `boolean` | No | `false` | — |
 | `signed` | `boolean` | No | `false` | Compatibility flag. Movements always show a sign before the symbol. |
 | `flash` | `boolean` | No | `false` | — |
 | `change` | `J3MoneyChange` | No | — | A signed change amount or percentage, displayed as unsigned figures with one arrow. |

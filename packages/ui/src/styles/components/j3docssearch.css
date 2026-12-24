@@ -1,5 +1,6 @@
 /* J3DocsSearch: docs-kit command-palette trigger button and search dialog (C6 row 3, RULEBOOK §18,
-   v1.38 docs-kit source and docs-site lines 4939, 5429-5430, 6891-6894). */
+   v1.38 docs-kit source and docs-site lines 4939, 5429-5430, 6891-6894). A page header sets
+   --j3-docs-search-height, the trigger's height (32 px when unset); v1.38's docs header draws it 24 px high. */
 @layer j3.components {
   .j3-docs-search {
     display: contents;
@@ -9,7 +10,7 @@
     width: 220px;
     max-width: 100%;
     min-width: 0;
-    height: 32px;
+    height: var(--j3-docs-search-height, 32px);
     margin: 0;
     padding: 0 var(--v5-size-control-padding);
     justify-content: flex-start;

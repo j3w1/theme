@@ -51,13 +51,7 @@
       color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
   }
 
-  .j3-page-actions > .j3-copy-button.j3-page-actions-copy > .j3-button {
-    font-size: var(--v5-type-font-caption);
-  }
-
   .j3-page-actions > .j3-page-actions-link {
-    /* v1.38 caption typography inside 24 px anchor chips (D-061). */
-    font-size: var(--v5-type-font-caption);
     line-height: calc(1.384615rem * 0.8125);
   }
 
@@ -120,7 +114,7 @@
   .j3-page-actions .j3-page-actions-external-label {
     display: inline-flex;
     align-items: center;
-    column-gap: var(--v5-size-link-icon-gap);
+    column-gap: var(--v5-size-control-icon-gap);
     white-space: nowrap;
     line-height: inherit;
   }
