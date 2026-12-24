@@ -87,12 +87,15 @@ export function mountWidths() {
   host.id = "widths";
   host.style.width = "900px";
   const uncapped = { style: "max-width: none" };
-  createApp(() => h(J3Provider, null, () => [
+  const app = createApp(() => h(J3Provider, null, () => [
     h("div", { "data-case": "sized" }, [h(J3FileInput, { ...types, ...uncapped, label: "Sized", multiple: true })]),
     h("div", { "data-case": "disabled" }, [h(J3FileInput, { ...types, ...uncapped, label: "Off", disabled: true })]),
     h("div", { "data-case": "compact" }, [h(J3FileInput, { ...uncapped, label: "Small", compact: true })]),
     h("div", { "data-case": "capped" }, [h(J3FileInput, { ...types, label: "Capped" })]),
     h("div", { "data-case": "flex", style: "display: flex" }, [h(J3FileInput, { ...types, label: "Flex" })]),
     h("div", { "data-case": "inline-grid", style: "display: inline-grid" }, [h(J3FileInput, { ...types, label: "Grid" })]),
-  ])).use(UI).mount(host);
+  ]));
+  // The module mounts its main fixture too. Without a prefix both apps count their ids from the same start.
+  app.config.idPrefix = "widths";
+  app.use(UI).mount(host);
 }
