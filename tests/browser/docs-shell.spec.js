@@ -954,6 +954,28 @@ test(
 );
 
 test(
+  "the spacing steps keep name, size and bar apart, and the bars keep their proportions on a phone",
+  scope(["default"], "All nine rows at 1440 and 412 px: nothing touches, and each bar is its step's share of the longest."),
+  async ({ page }) => {
+    for (const width of [1440, 412]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`${origin}spacing-and-density/`, { waitUntil: "networkidle" });
+      const rows = await page.locator(".docs-steps > div").evaluateAll((all) => all.map((row) => {
+        const [name, size, bar] = ["code", "small", "i"].map((tag) => row.querySelector(tag).getBoundingClientRect());
+        return { step: Number.parseInt(row.querySelector("small").textContent, 10), gaps: [size.left - name.right, bar.left - size.right], bar: bar.width };
+      }));
+      expect(rows.map(({ step }) => step)).toEqual([2, 4, 6, 8, 10, 12, 16, 20, 24]);
+      const longest = rows.at(-1).bar;
+      for (const { step, gaps, bar } of rows) {
+        for (const gap of gaps) expect(gap, `${step} at ${width} px`).toBeGreaterThan(0);
+        expect(Math.abs(bar - (longest * step) / 24), `${step} at ${width} px`).toBeLessThanOrEqual(1);
+      }
+      if (width === 1440) expect(longest).toBe(288);
+    }
+  },
+);
+
+test(
   "Token reference holds every token in the page, and each row works once it is reached",
   scope(["default", "filtered"], "Every row is in the served HTML. The last row opens its card on keyboard focus, before anything scrolled to it, and the filter works on rows that were never seen."),
   async ({ page }) => {
