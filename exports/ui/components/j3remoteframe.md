@@ -26,7 +26,7 @@ const states = [
 
 <template>
   <J3Stack>
-    <J3Segmented v-model="state" label="State" :items="states" />
+    <J3Segmented :model-value="state" label="State" :items="states" @update:model-value="state = $event as J3RemoteFrameState" />
     <J3RemoteFrame
       device="phone"
       :state="state"

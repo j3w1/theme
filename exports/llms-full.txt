@@ -11269,10 +11269,10 @@ Inspect relationships between labelled nodes and directed links.
 import { ref, useTemplateRef } from "vue";
 import {
   J3Button, J3Cluster, J3Graph, J3Stack, J3Text,
-  type J3GraphGroup, type J3GraphLegendItem, type J3GraphLink, type J3GraphNode, type J3GraphNodeId,
+  type J3GraphGroup, type J3GraphLegendItem, type J3GraphLink, type J3GraphMethods, type J3GraphNode, type J3GraphNodeId,
 } from "@j3w1/ui";
 
-const graph = useTemplateRef("graph");
+const graph = useTemplateRef<J3GraphMethods>("graph");
 const selected = ref<J3GraphNodeId>("plan");
 const note = ref("One pulse per click");
 const groups: J3GraphGroup[] = [
@@ -14082,7 +14082,7 @@ const rows = ref<J3FileBrowserRow[]>([
   file("setup_x64.exe", "Dec 5, 11:50", 1205.115, "Application", "35.7 MB", 37434163, "Last week"),
   file("carton-front.jpg", "Dec 4, 16:43", 1204.1643, "JPG File", "187 KB", 191488, "Last week", "image"),
   file("carton-side.jpg", "Dec 4, 16:42", 1204.1642, "JPG File", "736 KB", 753664, "Last week", "image"),
-  file("pallet-label.jpg", "Dec 4, 16:42", 1204.1642, "JPG File", "183 KB", 187392, "Last week", "image"),
+  file("pallet-label.jpg", "Dec 4, 16:42", 1204.16421, "JPG File", "183 KB", 187392, "Last week", "image"),
   file("customs-form.jpg", "Dec 4, 16:41", 1204.1641, "JPG File", "116 KB", 118784, "Last week", "image"),
   file("Shipment photos", "Dec 4, 23:51", 1204.2351, "File folder", "", 0, "Last week", "folder"),
   file("Supplier invoices", "Dec 3, 09:35", 1203.0935, "File folder", "", 0, "Last week", "folder"),
@@ -14842,7 +14842,7 @@ const states = [
 
 <template>
   <J3Stack>
-    <J3Segmented v-model="state" label="State" :items="states" />
+    <J3Segmented :model-value="state" label="State" :items="states" @update:model-value="state = $event as J3RemoteFrameState" />
     <J3RemoteFrame
       device="phone"
       :state="state"
@@ -15715,9 +15715,9 @@ Edit a small source file while keeping search and copy nearby.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3CodeEditor, J3Stack, J3Tabs, type J3CodeEditorMarkers } from "@j3w1/ui";
+import { J3CodeEditor, J3Stack, J3Tabs, type J3ChoiceValue, type J3CodeEditorMarkers } from "@j3w1/ui";
 
-const file = ref("clamp.ts");
+const file = ref<J3ChoiceValue>("clamp.ts");
 const source = ref([
   "export function clamp(n: number, lo: number, hi: number) {",
   "  const val = Math.min(hi, Math.max(lo, n))",
@@ -16472,7 +16472,7 @@ Organise settings into a two-pane searchable panel or a compact list of rows.
 <script setup lang="ts">
 import { reactive } from "vue";
 import {
-  J3NumberField, J3RadioGroup, J3Select, J3SettingsPanel, J3Switch, J3TextField, type J3SettingsItem,
+  J3NumberField, J3RadioGroup, J3Select, J3SettingsPanel, J3Switch, J3TextField, type J3ChoiceValue, type J3SettingsItem,
 } from "@j3w1/ui";
 
 const items: J3SettingsItem[] = [
@@ -16488,26 +16488,28 @@ const values = reactive({
   wallpaper: "Black",
   workspaces: 14,
   colour: "Ember",
-  layout: "Short",
+  layout: "Short" as J3ChoiceValue,
   config: "~/.config/j3w1-theme",
 });
+// The slot also serves the two-pane panel, whose rows have a title instead of a label.
+const isRow = (item: object, label: string): boolean => "label" in item && item.label === label;
 </script>
 
 <template>
   <J3SettingsPanel title="Appearance" :items="items">
     <template #control="{ item }">
-      <J3Switch v-if="item.label === 'Smart gaps'" v-model="values.gaps" label="Smart gaps" />
-      <J3Select v-else-if="item.label === 'Wallpaper'" v-model="values.wallpaper" label="Wallpaper" :options="['Black', 'Solid']" />
-      <J3NumberField v-else-if="item.label === 'Workspaces'" v-model="values.workspaces" label="Count" :min="1" :max="20" />
-      <J3Select v-else-if="item.label === 'Colour'" v-model="values.colour" label="Scheme" :options="['Ember']" />
+      <J3Switch v-if="isRow(item, 'Smart gaps')" v-model="values.gaps" label="Smart gaps" />
+      <J3Select v-else-if="isRow(item, 'Wallpaper')" v-model="values.wallpaper" label="Wallpaper" :options="['Black', 'Solid']" />
+      <J3NumberField v-else-if="isRow(item, 'Workspaces')" v-model="values.workspaces" label="Count" :min="1" :max="20" />
+      <J3Select v-else-if="isRow(item, 'Colour')" v-model="values.colour" label="Scheme" :options="['Ember']" />
       <J3RadioGroup
-        v-else-if="item.label === 'Layout'"
+        v-else-if="isRow(item, 'Layout')"
         v-model="values.layout"
         label="Layout"
         orientation="horizontal"
         :items="['Short', 'Full', 'Hidden']"
       />
-      <J3TextField v-else-if="item.label === 'Config'" v-model="values.config" label="Folder" />
+      <J3TextField v-else-if="isRow(item, 'Config')" v-model="values.config" label="Folder" />
     </template>
   </J3SettingsPanel>
 </template>

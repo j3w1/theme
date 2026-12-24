@@ -2,10 +2,10 @@
 import { ref, useTemplateRef } from "vue";
 import {
   J3Button, J3Cluster, J3Graph, J3Stack, J3Text,
-  type J3GraphGroup, type J3GraphLegendItem, type J3GraphLink, type J3GraphNode, type J3GraphNodeId,
+  type J3GraphGroup, type J3GraphLegendItem, type J3GraphLink, type J3GraphMethods, type J3GraphNode, type J3GraphNodeId,
 } from "@j3w1/ui";
 
-const graph = useTemplateRef("graph");
+const graph = useTemplateRef<J3GraphMethods>("graph");
 const selected = ref<J3GraphNodeId>("plan");
 const note = ref("One pulse per click");
 const groups: J3GraphGroup[] = [
