@@ -85,10 +85,10 @@ test("page map covers every orderedRoute with verified v1.38 hashes and zero unm
   assert.deepEqual(NO_V138_REFERENCE, {});
 
   // Confirmed in docs-site-v1.38.html (pages.js + topics.js + App.vue):
-  // 41 doc/index/app-theme pages + 153 components = 194 canonical v1.38 pages.
-  assert.equal(V138_DOC_PAGE_IDS.length, 41);
+  // 59 doc/index/gallery/app-theme pages + 153 components = 212 canonical v1.38 pages.
+  assert.equal(V138_DOC_PAGE_IDS.length, 59);
   assert.equal(V138_COMPONENT_PAGE_IDS.length, 153);
-  assert.equal(V138_PAGE_IDS.size, 194);
+  assert.equal(V138_PAGE_IDS.size, 212);
 
   for (const confirmedId of [
     "home",
@@ -226,6 +226,7 @@ test("page map reuses D2-02 legacy-hash tables for section aliases and reverse h
   // Reverse legacyHashes populated from legacy-hash.mjs tables
   assert.ok(pageMap.byId["use-with-agents"].legacyHashes.includes("#for-agents"));
   assert.ok(pageMap.byId.introduction.legacyHashes.includes("#d-identity"));
+  assert.ok(pageMap.byId["gallery-shell"].legacyHashes.includes("#gallery-shell"));
   assert.equal(pageMap.byId.j3button.sectionAliases["do-and-dont"], "usage");
 });
 

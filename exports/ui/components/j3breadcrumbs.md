@@ -15,8 +15,8 @@ import { J3Breadcrumbs, type J3BreadcrumbItem } from "@j3w1/ui";
 
 // The full trail renders: every level stays visible.
 const trail: J3BreadcrumbItem[] = [
-  { label: "Library", href: "#usage" },
-  { label: "Gallery", href: "#examples" },
+  { label: "Library", href: "#main" },
+  { label: "Gallery", href: "#main" },
   { label: "Workboard" },
 ];
 const picked = ref("");

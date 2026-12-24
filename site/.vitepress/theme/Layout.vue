@@ -10,13 +10,14 @@ import {
 } from "@j3w1/ui/docs";
 import ComponentPageTemplate from "./components/ComponentPageTemplate.vue";
 import DocPageTemplate from "./components/DocPageTemplate.vue";
+import GalleryPage from "./components/GalleryPage.vue";
 import IntroductionPage from "./components/IntroductionPage.vue";
-import type { ComponentPageModel, DocPageModel, DocsChromeModel } from "./types";
+import type { ComponentPageModel, DocPageModel, DocsChromeModel, GalleryPageModel } from "./types";
 import { applyLegacyHashTranslation } from "../../lib/legacy-hash.mjs";
 
 interface DocsPage {
   chrome: DocsChromeModel;
-  model: ComponentPageModel | DocPageModel;
+  model: ComponentPageModel | DocPageModel | GalleryPageModel;
   markdown: string;
 }
 
@@ -29,6 +30,8 @@ const markdown = ref(false);
 watch(() => route.path, () => { markdown.value = false; });
 const settings = reactive({ motion: true, selectable: false });
 const browse = ref(false);
+// The graph gallery page has a second view that takes the whole width. Its address is #crown.
+const crown = ref(false);
 
 // The article scrolls inside its own column, so the window never does: this keeps the outline marker on the
 // section in view, starts a new page at its top, and returns Back and Forward to where the reader was.
@@ -96,6 +99,8 @@ const pagePath = (href: string) => {
   return path.endsWith("/") || path.endsWith(".html") ? path : `${path}.html`;
 };
 
+const showsCrown = () => chrome.value?.routeId === "gallery-graph" && window.location.hash === "#crown";
+
 function hasSection(hash: string) {
   try {
     return document.getElementById(decodeURIComponent(hash).slice(1)) !== null;
@@ -116,6 +121,7 @@ function settle(to: string) {
   const sameEntry = shown !== "" && shown === entry && new URL(to, window.location.origin).hash === hash;
   shownPath = route.path;
   shown = entry;
+  crown.value = showsCrown();
   browse.value = false;
   const saved = sameEntry ? undefined : positions.get(entry);
   void nextTick(() => {
@@ -163,6 +169,7 @@ onMounted(() => {
   translateLegacyHash();
   window.addEventListener("hashchange", translateLegacyHash);
   shown = entryKey();
+  crown.value = showsCrown();
   // A scroll event comes a frame after the scroll, so a link followed within that frame would keep an older place.
   router.onBeforeRouteChange = keepPlace;
   router.onAfterRouteChange = settle;
@@ -265,7 +272,7 @@ watch(
         </nav>
       </section>
     </main>
-    <J3DocsLayout v-else-if="docs && chrome" class="docs-shell">
+    <J3DocsLayout v-else-if="docs && chrome" :class="['docs-shell', { 'docs-shell--wide': crown }]" :wide="crown">
       <template #navigation>
         <div class="docs-side">
           <J3ScrollArea label="Page navigation" scroll-key="docs-nav">
@@ -276,7 +283,7 @@ watch(
       </template>
       <J3ScrollArea ref="article" class="docs-article" label="Documentation" :restore="false">
         <div class="docs-main-wrap">
-          <main id="main" class="docs-main" :data-route="page.relativePath">
+          <main id="main" :class="['docs-main', { 'docs-main--gallery': 'groups' in docs.model }]" :data-route="page.relativePath">
             <header class="docs-page-head">
               <J3Breadcrumbs v-if="chrome.breadcrumbs.length" :items="chrome.breadcrumbs" />
               <h1 tabindex="-1">{{ chrome.title }}</h1>
@@ -305,6 +312,7 @@ watch(
                 :model="docs.model"
                 :markdown-text="docs.markdown"
               />
+              <GalleryPage v-else-if="'groups' in docs.model" :key="docs.model.id" :model="docs.model" :crown="crown" />
               <IntroductionPage v-else-if="docs.model.id === 'introduction'" :model="docs.model" />
               <DocPageTemplate v-else :model="docs.model" />
             </J3Prose>

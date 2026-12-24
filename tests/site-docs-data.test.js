@@ -150,6 +150,42 @@ test("reading order, pager neighbors, breadcrumbs, and search items cover every 
   }
 });
 
+test("the 18 gallery pages show every component once, outside the sidebar, and link both ways", async () => {
+  const detailed = await buildDetailedRoutes();
+  const data = await loadDocsData({ detailed });
+  const galleries = detailed.orderedRoutes.filter((r) => r.kind === "gallery");
+  assert.equal(galleries.length, 18);
+
+  const shown = new Map();
+  for (const route of galleries) {
+    const model = data.pages[route.id];
+    assert.equal(route.path, `/${route.id}/`);
+    assert.equal(route.tab, "Components");
+    assert.equal(data.readingOrder.includes(route.id), false, `${route.id} is in Previous / Next`);
+    assert.deepEqual(data.chrome[route.id].pager, { previous: null, next: null });
+    assert.deepEqual(buildBreadcrumbs(route, detailed).map(({ label }) => label), ["Components", "Overview", route.title]);
+    assert.deepEqual(model.groups.map(({ id }) => id), galleries.map(({ id }) => id));
+    for (const { id, title, component } of model.sections) {
+      if (route.id === "gallery-trade-operations") {
+        assert.equal(component, null, `${route.id} ${id}`);
+        continue;
+      }
+      assert.equal(component, title);
+      assert.equal(shown.has(component), false, `${component} is on two gallery pages`);
+      shown.set(component, route);
+    }
+  }
+  assert.deepEqual([...shown.keys()].sort(), detailed.componentEntries.map((entry) => entry.title).sort());
+  for (const entry of detailed.componentEntries) {
+    assert.equal(data.pages[entry.id].related.gallery, shown.get(entry.title).fullPath, entry.id);
+  }
+
+  const index = data.pages.components.sections.at(-1);
+  assert.equal(index.title, "Live specimens");
+  assert.deepEqual(index.links.map(({ label, href }) => [label, href]), galleries.map((r) => [r.title, r.fullPath]));
+  assert.ok(index.links.every((link) => link.icon));
+});
+
 test("component page models load live example source, API rows, and all seven canonical sections", async () => {
   const detailed = await buildDetailedRoutes();
   const data = await loadDocsData({ detailed });

@@ -49,6 +49,7 @@ export const anchorFor = {
     if (!id) throw new Error(`Invalid site section anchor name: ${JSON.stringify(name)}`);
     return id;
   },
+  gallerySample: (componentId) => `sample-${componentId}`,
   componentSection: (id) => {
     const normalized = slugify(id);
     if (!COMPONENT_SECTION_SET.has(normalized)) {

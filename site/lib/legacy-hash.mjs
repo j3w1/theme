@@ -1,9 +1,10 @@
 /* Browser-safe legacy hash translation for 4.x reference-hub anchors and
-   v1.38 renamed section aliases. Imports only scripts/lib/anchors.mjs (no Node
-   built-ins) so VitePress can bundle it directly into Layout.vue while Node
+   v1.38 renamed section aliases. Imports only scripts/lib/anchors.mjs and
+   gallery.mjs (no Node built-ins) so VitePress can bundle it directly into Layout.vue while Node
    tests and build-time redirect generation reuse the exact same tables. */
 
 import { anchorFor, SITE_COMPONENT_SECTIONS } from "../../scripts/lib/anchors.mjs";
+import { GALLERY_PATHS } from "./gallery.mjs";
 
 const COMPONENT_SECTION_SET = new Set(SITE_COMPONENT_SECTIONS);
 
@@ -429,6 +430,16 @@ export function resolveLegacyHash(pathname, hash, search = "", routeIndex = {}) 
     const toc = /** @type {Record<string, { path: string, hash: string }>} */ (HISTORICAL_TOC_TARGETS)[id];
     targetPath = toc.path;
     targetHash = toc.hash;
+  }
+
+  // 9. v1.38 example gallery pages, and the second view of the graph page
+  if (!targetPath) {
+    if (id === "gallery-graph-crown") {
+      targetPath = GALLERY_PATHS["gallery-graph"];
+      targetHash = `#${anchorFor.siteSection("crown")}`;
+    } else if (Object.hasOwn(GALLERY_PATHS, id)) {
+      targetPath = /** @type {Record<string, string>} */ (GALLERY_PATHS)[id];
+    }
   }
 
   if (!targetPath) return null;

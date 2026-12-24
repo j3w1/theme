@@ -1,11 +1,12 @@
 /* Single typed source reader and deterministic renderer for Theme 5.0 page text
    (D2-07, #373). Reads packages/ui/src/metadata/page-text.json (all 153 components
-   and all 41 doc/index/app-theme pages) for both D1 metadata exports
+   and all 59 doc/index/gallery/app-theme pages) for both D1 metadata exports
    (scripts/lib/ui-metadata.mjs -> components.json, pages.json, contracts, twins, llms)
    and the VitePress site (site/lib/routes.mjs, site/pages/[route].paths.mjs,
    site/lib/agent-files.mjs). */
 
 import { z } from "zod";
+import { anchorFor } from "./anchors.mjs";
 import { readJson } from "./fs.mjs";
 
 export const PAGE_TEXT_PATH = "packages/ui/src/metadata/page-text.json";
@@ -190,6 +191,11 @@ export function labelForId(pageText, id) {
   return id;
 }
 
+/** The component a gallery section shows, or null for a section of the combined scene. */
+export function componentForGallerySection(pageText, sectionId) {
+  return Object.values(pageText.components).find(({ id }) => anchorFor.gallerySample(id) === sectionId) ?? null;
+}
+
 function formatRelatedItem(id, { pageText, shippedIds, siteUrl }) {
   const label = labelForId(pageText, id);
   const isDocPage = Object.hasOwn(pageText.pages, id);
@@ -276,7 +282,7 @@ function escapeVitePressProse(text) {
  * Deterministic Markdown renderer for any VitePress route (doc, index, app-theme, or component)
  * reading exclusively from page-text.json (zero duplicated text in site/).
  */
-export function renderRouteMarkdown(route, { pageText, portEntries = [], shippedIds = null } = {}) {
+export function renderRouteMarkdown(route, { pageText, portEntries = [], galleryEntries = [], shippedIds = null } = {}) {
   if (!pageText) {
     throw new Error("renderRouteMarkdown requires pageText from loadPageText()");
   }
@@ -360,6 +366,12 @@ export function renderRouteMarkdown(route, { pageText, portEntries = [], shipped
         lines.push(`- [${portRoute.title}](${portRoute.path})`);
       }
       lines.push("");
+    } else if (route.id === "components" && entry.id === "live-specimens") {
+      for (const gallery of galleryEntries) lines.push(`- [${gallery.title}](${gallery.path})`);
+      lines.push("");
+    } else if (route.kind === "gallery") {
+      const component = componentForGallerySection(pageText, entry.id);
+      if (component) lines.push(`[Open the ${component.name} page](${routePathForId(component.id)})`, "");
     }
   }
 
@@ -376,7 +388,7 @@ export function renderRouteMarkdown(route, { pageText, portEntries = [], shipped
 
 /**
  * Build deterministic exports/ui/pages.json covering all 153 components' page text
- * and all 41 doc/index/app-theme pages (no timestamps, sorted keys).
+ * and all 59 doc/index/gallery/app-theme pages (no timestamps, sorted keys).
  * Only currently shipped components (present in shippedIds) advertise live docsUrl
  * and markdownUrl; unshipped components record shipped: false with null URLs so
  * pages.json never advertises 404 routes.

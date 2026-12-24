@@ -13868,7 +13868,7 @@ const images = [
   { alt: "Whiteboard review plan", src: drawing("M40 30H320V220H40ZM64 60H152V104H64ZM208 60H296V104H208Z") },
   { alt: "Packing list", src: drawing("M110 30H250V240H110ZM130 70H230M130 110H230M130 150H190") },
 ];
-const open = ref(true);
+const open = ref(false);
 const at = ref(1);
 const neighbours = computed(() => [images[at.value - 1]?.src, images[at.value + 1]?.src].filter((src) => src !== undefined));
 </script>
@@ -15446,7 +15446,7 @@ function apply({ id, value }: J3SettingsChange) {
 </script>
 
 <template>
-  <J3SettingsPanel v-model:active-section="section" :sections="sections" :footer-link="{ label: 'API keys', href: '#api' }" @change="apply" />
+  <J3SettingsPanel v-model:active-section="section" :sections="sections" :footer-link="{ label: 'API keys', href: '#main' }" @change="apply" />
 </template>
 ```
 
@@ -16729,8 +16729,8 @@ import { J3Breadcrumbs, type J3BreadcrumbItem } from "@j3w1/ui";
 
 // The full trail renders: every level stays visible.
 const trail: J3BreadcrumbItem[] = [
-  { label: "Library", href: "#usage" },
-  { label: "Gallery", href: "#examples" },
+  { label: "Library", href: "#main" },
+  { label: "Gallery", href: "#main" },
   { label: "Workboard" },
 ];
 const picked = ref("");
@@ -16946,7 +16946,7 @@ import { J3Button, J3Card, J3Grid } from "@j3w1/ui";
 <template>
   <J3Grid :min="220">
     <J3Card title="Shipment 4471">Cleared customs on Friday.</J3Card>
-    <J3Card title="All shipments" href="#usage">Open the shipment list.</J3Card>
+    <J3Card title="All shipments" href="#main">Open the shipment list.</J3Card>
     <J3Card title="Delivery" loading>
       <template #actions><J3Button>Show result</J3Button></template>
       Delivery window confirmed.
@@ -17573,7 +17573,7 @@ import { J3HoverCard, J3Stack, J3Text } from "@j3w1/ui";
 
 <template>
   <J3HoverCard label="Token accent">
-    <a href="#usage">--accent</a>
+    <a href="#main">--accent</a>
     <template #card>
       <J3Stack :gap="4">
         <J3Text kind="strong" text="--accent" />

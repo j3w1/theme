@@ -120,6 +120,9 @@ const liveProps = computed(() =>
           :href="guide.href"
         >{{ guide.label }}</a>
       </p>
+      <p v-if="model.related.gallery" class="docs-related-guides">
+        <a :href="model.related.gallery">See it with its group in Live specimens</a>
+      </p>
       <p v-if="model.change">{{ model.change }}</p>
     </section>
   </div>
