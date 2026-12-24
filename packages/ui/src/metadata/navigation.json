@@ -111,6 +111,8 @@
   { "id": "j3documentcard", "group": "Documents and media > Files", "route": "/components/j3documentcard/" },
   { "id": "j3filebrowser", "group": "Documents and media > Files", "route": "/components/j3filebrowser/" },
   { "id": "j3documentviewer", "group": "Documents and media > Viewers", "route": "/components/j3documentviewer/" },
+  { "id": "j3imageviewer", "group": "Documents and media > Viewers", "route": "/components/j3imageviewer/" },
+  { "id": "j3lightbox", "group": "Documents and media > Viewers", "route": "/components/j3lightbox/" },
   { "id": "j3remoteframe", "group": "Documents and media > Media", "route": "/components/j3remoteframe/" },
   { "id": "j3textviewer", "group": "Documents and media > Viewers", "route": "/components/j3textviewer/" },
   { "id": "j3code", "group": "Developer tools > Code", "route": "/components/j3code/" },

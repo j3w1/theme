@@ -169,8 +169,10 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3BarcodeLabel: 11 * 1024, // measured 9724 B (+10 % = 10697 B, next KiB): includes zero-dependency CODE128 auto encoder, pHYs PNG dpi writer, SVG recorder and local logo crop
   J3DocumentCard: 19 * 1024, // measured 16894 B hosted CI 156730322038 (+10 % = 18584 B, next KiB; composes J3Card, J3Checkbox, J3Badge, J3Button, J3Icon, J3Match, J3Money, J3Status, J3Skeleton)
   J3DocumentGallery: 38 * 1024, // measured 35181 B hosted CI 156730322038 (+10 % = 38700 B, next KiB; composes J3Card, J3DocumentCard, J3SearchField, J3Select, J3Segmented, J3ScrollArea, J3Button, J3EmptyState, J3ErrorState, J3Skeleton)
-  J3DocumentViewer: 36 * 1024, // measured 32761 B in hosted clean-install-proof (run 51452446901, single import, gzip 9; +10 % = 36037.1 B, next KiB); composes J3ShortcutsDialog, J3Card, J3Button, J3CopyButton, J3SearchField, J3ScrollArea, J3Badge, J3Match, J3EmptyState, J3ErrorState, J3Skeleton and the shared viewer motion
+  J3DocumentViewer: 36 * 1024, // measured 33137 B in hosted clean-install-proof (run 51483703339, single import, gzip 9; +10 % = 36450.7 B, next KiB); composes J3ShortcutsDialog, J3Card, J3Button, J3CopyButton, J3SearchField, J3ScrollArea, J3Badge, J3Match, J3EmptyState, J3ErrorState, J3Skeleton and the shared viewer motion
   J3FileBrowser: 38 * 1024, // calibrated from hosted clean-install-proof (measured + 10 %, next KiB; composes J3Splitter, J3Tree, J3Menu, J3Tooltip, J3ScrollArea and J3EmptyState)
+  J3ImageViewer: 30 * 1024, // measured 27718 B hosted CI 159018037433 (+10 % = 30489.8 B, next KiB); composes J3Card, J3Button, J3Icon, J3ScrollArea, J3Skeleton, J3ErrorState, J3EmptyState and J3ShortcutsDialog
+  J3Lightbox: 23 * 1024, // measured 21188 B from a local single-import build (gzip 9; +10 % = 23306.8 B, next KiB); composes J3Dialog -> J3ScrollArea, J3Button and J3Icon
   J3RemoteFrame: 12 * 1024, // measured 10506 B from a local single-import build (gzip 9; +10 % = 11556.6 B, next KiB); composes J3Button, J3Icon, J3LoadingIndicator and J3Status
   J3TextViewer: 31 * 1024, // measured 28612 B hosted CI 158989406032 (+10 % = 31473.2 B, next KiB); composes J3Card, J3SearchField, J3Match, J3Button, J3CopyButton, J3ScrollArea, J3Icon, J3Skeleton, J3EmptyState, J3ErrorState and J3ShortcutsDialog
   // C6 components (C5/C6 coordinator).
@@ -731,6 +733,8 @@ export default defineConfig({
       <J3DocumentGallery :items="[{ id: 'doc-w12', type: 'PDF', title: 'W12 · SWIFT transfer', amount: 18400, currency: 'USD', status: 'ok' }]" :selected="['doc-w12']" :height="300" />
       <J3DocumentViewer doc-id="doc-w12" title="W12.pdf" :pages="[{ page: 1, label: 'Cover', header: 'Settlement pack', blocks: [{ title: 'Parties', lines: ['Sender: North Pier Trading LLC'] }] }]" :initial-page="1" :initial-zoom="100" @page-change="(page: number) => page" @zoom-change="(zoom: number) => zoom" @retry="() => undefined" />
       <J3FileBrowser :items="[{ id: 'tokens.css', label: 'tokens.css' }]" model-value="tokens.css" footer="1 item" />
+      <J3ImageViewer :model-value="0" :items="[{ title: 'Carton lot HL-14', src: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAGCAAAAADbboAnAAAADklEQVR42mNYAAUMpDAAKmMeAdTuzdEAAAAASUVORK5CYII=', alt: 'Carton lot', meta: { Format: 'PNG' } }]" @update:model-value="(index: number) => index" />
+      <J3Lightbox :open="false" title="Parcel preview" src="./parcel.png" alt="Parcel outline" :index="0" :total="3" :preload="['./next.png']" @next="() => {}" />
       <J3RemoteFrame device="phone" state="connected" label="Pixel 8" quality="good" :latency="42" :status="['16:18', '5G 87 %']" @pause="() => undefined">Simulated screen</J3RemoteFrame>
       <J3RemoteFrame label="Office PC" device="desktop" @connect="() => undefined" />
       <J3TextViewer title="payment-instruction.txt" :text="'Amount due\\nReference'" :wrap="false" @retry="() => undefined" />
@@ -961,6 +965,7 @@ import type { J3DocumentCardProps, J3DocumentCardView, J3DocumentGalleryBulkPayl
 import type { J3DocumentViewerBlock, J3DocumentViewerEvents, J3DocumentViewerPage, J3DocumentViewerProps } from "@j3w1/ui";
 import { readPdfPages, type J3PdfReadOptions } from "@j3w1/ui/documents";
 import type { J3FileBrowserEvents, J3FileBrowserProps, J3FileBrowserRow, J3FileBrowserRowKind, J3FileBrowserTimeUnit } from "@j3w1/ui";
+import type { J3ImageViewerEvents, J3ImageViewerItem, J3ImageViewerProps, J3LightboxEvents, J3LightboxProps } from "@j3w1/ui";
 import type { J3RemoteFrameDevice, J3RemoteFrameEvents, J3RemoteFrameProps, J3RemoteFrameQuality, J3RemoteFrameSlots, J3RemoteFrameState } from "@j3w1/ui";
 import type { J3TextViewerEvents, J3TextViewerProps, J3TextViewerSlots } from "@j3w1/ui";
 // C6 components: one import type statement each (C5/C6 coordinator).
@@ -1547,6 +1552,15 @@ export const fileBrowserProps: J3FileBrowserProps = { items: [{ id: "tokens.css"
 export type FileBrowserEventsCheck = J3FileBrowserEvents;
 // @ts-expect-error J3FileBrowser explorer is a boolean.
 export const badFileBrowserExplorer: J3FileBrowserProps = { explorer: "yes" };
+export const imageViewerItem: J3ImageViewerItem = { title: "Carton lot HL-14", src: "./carton.png", alt: "Carton lot", meta: { Format: "PNG", Pages: 1 } };
+export const imageViewerProps: J3ImageViewerProps = { items: [imageViewerItem], modelValue: 0, loading: false, error: "Image failed to decode." };
+export type ImageViewerEventsCheck = J3ImageViewerEvents;
+// @ts-expect-error J3ImageViewer modelValue is an index.
+export const badImageViewerIndex: J3ImageViewerProps = { modelValue: "first" };
+export const lightboxProps: J3LightboxProps = { open: true, title: "Parcel preview", src: "./parcel.png", alt: "Parcel outline", index: 0, total: 3, zoomed: false, preload: ["./next.png"], width: "md", persistent: false };
+export type LightboxEventsCheck = J3LightboxEvents;
+// @ts-expect-error J3Lightbox width is sm, md or lg only.
+export const badLightboxWidth: J3LightboxProps = { width: "xl" };
 export const remoteFrameState: J3RemoteFrameState = "lost";
 export const remoteFrameDevice: J3RemoteFrameDevice = "phone";
 export const remoteFrameQuality: J3RemoteFrameQuality = "fair";

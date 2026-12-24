@@ -81,6 +81,8 @@ test("UI API tables and catalogue regenerate together and report drift without w
     "J3DocumentCard",
     "J3FileBrowser",
     "J3DocumentViewer",
+    "J3ImageViewer",
+    "J3Lightbox",
     "J3RemoteFrame",
     "J3TextViewer",
     // C6 components (C5/C6 coordinator).
