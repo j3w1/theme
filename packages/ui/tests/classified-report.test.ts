@@ -286,6 +286,9 @@ describe("classified-report.mjs (A91(2) / A99)", () => {
       for (const edit of [
         { pass: true }, { rasterOnly: true }, { status: "pass", pass: true }, { status: "raster-only" }, { notApplicable: undefined },
         { notApplicable: { only: "touch" } }, { notApplicable: { only: "fine", ruling: "A191" } }, { pixels: { changed: 4 } },
+        // Everything the tool itself calls a comparison result.
+        { rectsAllowed: true }, { record: { kit: {} } }, { record: { v138: {} } }, { rectDeltas: [{}] }, { allowed: [{}] },
+        { shiftAttempts: [{}] }, { shifted: { dx: 1 } }, { pixels: { changed: 0, kitSha256: "a" } },
         { error: "failed" }, { differences: [{ part: "root", property: "color", v138: "a", kit: "b" }] },
       ]) {
         const bad = classify(edit);
