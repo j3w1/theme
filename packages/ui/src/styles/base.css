@@ -18,7 +18,7 @@
 }
 
 @layer j3.base {
-  /* The one polite status an app's controls share (primitives/live-status.ts): for the accessibility tree only. */
+  /* The one polite status an app's controls share (useLiveStatus): for the accessibility tree only. */
   .j3-live-status {
     position: fixed;
     inset: 0 auto auto 0;
