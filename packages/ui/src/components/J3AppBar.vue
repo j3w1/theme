@@ -50,7 +50,7 @@ const rowAttrs = computed<Record<string, string | undefined>>(() => ({
 
 const release = appBarThemeVersion(pkgVersion);
 const short = appBarShortVersion(release);
-const full = computed(() => appBarFullVersion(release, props.version, props.appVersion));
+const full = computed(() => (props.stamp ? appBarFullVersion(release, props.version, props.appVersion) : ""));
 
 provide(J3_APP_BAR_VERSION_KEY, { menu, text: full });
 
@@ -180,7 +180,7 @@ function measure(): void {
 
     fit.value = nextFit;
     wrap.value = nextWrap;
-    menu.value = nextFit === "more" || nextFit === "dense" ? more : null;
+    menu.value = props.stamp && (nextFit === "more" || nextFit === "dense") ? more : null;
   } finally {
     measuring = false;
   }
@@ -226,7 +226,7 @@ onBeforeUnmount(() => {
         <slot />
         <slot v-if="$slots.agents" name="actions" />
         <div class="j3-app-bar-end">
-          <span class="j3-app-bar-stamp-host">
+          <span v-if="stamp" class="j3-app-bar-stamp-host">
             <J3Tooltip :text="full">
               <small class="j3-app-bar-version" tabindex="0" :aria-label="full">
                 <span class="j3-app-bar-stamp-full">{{ full }}</span>
@@ -236,7 +236,7 @@ onBeforeUnmount(() => {
           </span>
           <slot v-if="$slots.agents" name="agents" />
           <slot v-else-if="$slots.actions" name="actions" />
-          <span class="j3-app-bar-stamp-fallback">
+          <span v-if="stamp" class="j3-app-bar-stamp-fallback">
             <J3Popover label="More">
               <template #trigger="{ toggle, open }">
                 <J3Button variant="tertiary" aria-label="More" :aria-expanded="String(open)" @click="toggle">

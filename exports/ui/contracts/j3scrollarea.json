@@ -31,13 +31,11 @@
       "restore": {
         "type": "boolean",
         "required": false,
-        "description": "On by default. the position is kept in the history entry, so Back, Forward and reload return it. No web storage. Set :restore=\"false\" to opt out.",
         "default": true
       },
       "scrollKey": {
         "type": "string",
-        "required": false,
-        "description": "Names the area in scroll memory when its label is not unique on the page."
+        "required": false
       },
       "selectable": {
         "type": "boolean | \"all\"",

@@ -17,7 +17,7 @@ const pageOf = (name: string) => withBase(`/components/${name.toLowerCase()}/`);
   <section :id="id" class="docs-section" tabindex="-1">
     <h2>{{ title }}</h2>
     <div>
-      <div :class="['docs-gallery-live', { 'docs-gallery-live--scene': note }]"><slot /></div>
+      <div :class="['docs-gallery-live', { 'docs-gallery-live--scene': note, 'docs-tip-room': !note && parts[0] === 'J3Tooltip' }]"><slot /></div>
       <div class="docs-gallery-api">
         <small>API</small>
         <a v-for="part in parts" :key="part" :href="`${pageOf(part)}#api`">{{ part }}</a>

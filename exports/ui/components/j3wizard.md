@@ -84,7 +84,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `steps` | `readonly J3WizardStep[]` | Yes | — | Ordered stages of the workflow. |
 | `modelValue` | `number` | No | `0` | Parent value for modelValue. |
-| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `disabled` | `boolean` | No | `false` | — |
 | `busy` | `boolean` | No | `false` | Show progress and ignore repeated actions. |
 | `backLabel` | `string` | No | `"Back"` | — |
 | `nextLabel` | `string` | No | `"Next"` | — |

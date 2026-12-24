@@ -607,3 +607,14 @@ describe("C6-03 @j3w1/ui/docs isolation and stylesheet contracts", () => {
     }
   });
 });
+
+it("reads the search trigger's height hook with the shipped 32 px as its fallback (#375)", () => {
+  const css = readFileSync(path.join(rootDir, "src/styles/components/j3docssearch.css"), "utf8");
+  expect(css).toContain("height: var(--j3-docs-search-height, 32px);");
+});
+
+it("draws page action chips at one text size with the arrow a control gap from its label (#375)", () => {
+  const css = readFileSync(path.join(rootDir, "src/styles/components/j3pageactions.css"), "utf8");
+  expect(css).not.toContain("font-size: var(--v5-type-font-caption)");
+  expect(css.match(/\.j3-page-actions-external-label \{([^}]*)\}/)?.[1]).toContain("column-gap: var(--v5-size-control-icon-gap)");
+});

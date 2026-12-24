@@ -28,6 +28,8 @@
   .j3-sidebar-nav > .j3-sidebar-nav-item {
     display: flex;
     align-items: center;
+    /* A page may part the icon from the label, as v1.38's dispatch screen does. */
+    column-gap: var(--j3-sidebar-nav-icon-gap, 0px);
     box-sizing: border-box;
     width: 100%;
     height: var(--v5-size-control-height);

@@ -78,7 +78,7 @@ Import from `@j3w1/ui`.
 | `title` | `string` | No | — | Heading for the content. |
 | `side` | `"right" \| "left"` | No | `"right"` | Edge the panel opens from. |
 | `width` | `"sm" \| "md" \| "lg"` | No | `"sm"` | Width or size preset. |
-| `persistent` | `boolean` | No | `false` | Keep the dialog open on outside taps. |
+| `persistent` | `boolean` | No | `false` | — |
 | `busy` | `boolean` | No | `false` | — |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 

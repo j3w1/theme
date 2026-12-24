@@ -138,6 +138,10 @@
     "wrap": "Allow content to continue on another line."
   },
   "components": {
+    "J3ActivityRow": {
+      "@select": null,
+      "@activate": null
+    },
     "J3AmountField": {
       "@update:currency": "Write the new value to currency.",
       "currencies": "Codes available in the selector.",
@@ -157,8 +161,9 @@
       "#tabs": "Destinations shown in the tab strip.",
       "appVersion": "The app version keeps its own version numbers. Outer spaces are trimmed and a blank version adds no suffix.",
       "bottomTabs": "Place slotted tabs above the bottom safe area on phones.",
+      "stamp": "Shows the version stamp. Set it to false to leave out the stamp, its tooltip and its More menu, for example when the page shows the version itself.",
       "brand": null,
-      "version": "Legacy app version. Theme text is ignored. The compact pin always comes from J3.version."
+      "version": null
     },
     "J3AssetRow": {
       "code": "Short identifier shown beside the value.",
@@ -241,6 +246,7 @@
       "#detail": null,
       "@select": "Receive the item, category index and series index. The plot is one continuous pointer target.",
       "axis": "Draw numeric ticks and the category axis.",
+      "compact": null,
       "forecastFrom": "First point drawn as a forecast.",
       "grouped": "Use grouped or type=\"grouped\" with bars or values per category.",
       "height": "Also sets a treemap’s height (default 160 px). Tile area follows the value. Keep room between neighbouring targets.",
@@ -316,6 +322,7 @@
     "J3CopyButton": {
       "@copy": "Emits the copied value.",
       "showLabel": "Keep the label visible while the icon shows the result.",
+      "state": null,
       "text": "Clipboard payload for a standalone button.",
       "value": "Display this value and copy it from the trailing icon."
     },
@@ -421,6 +428,7 @@
       "good": "Recommended practice."
     },
     "J3Drawer": {
+      "persistent": null,
       "side": "Edge the panel opens from."
     },
     "J3EditorSearch": {
@@ -438,6 +446,7 @@
       "#source": "Optional custom source tabs.",
       "code": "Plain Vue source.",
       "expanded": "Show the code initially.",
+      "lang": null,
       "playground": "Local route to the interactive example."
     },
     "J3Field": {
@@ -461,7 +470,7 @@
       "places": "Navigation destinations.",
       "rows": "Items for the details view: name, date, time (orders Date modified), type, size, bytes, group (Today, Earlier this week, Last week) and kind (file, folder, image, zip).",
       "tabs": "Destinations shown in the tab strip.",
-      "treeLabel": "Accessible name of the folder tree."
+      "treeLabel": null
     },
     "J3FileInput": {
       "@reject": null,
@@ -469,7 +478,8 @@
       "dragging": "Show the active drop area.",
       "maxBytes": "Maximum file size in bytes.",
       "maxFiles": "Maximum number of files accepted.",
-      "multiple": "Allow more than one selection."
+      "multiple": "Allow more than one selection.",
+      "compact": null
     },
     "J3FilterBar": {
       "@clear": "Fires when the user requests clear.",
@@ -545,6 +555,7 @@
       "#card": "Provide custom card content.",
       "#default": null,
       "delay": "Delay before the detail appears, in milliseconds.",
+      "disabled": null,
       "hide()": "Close the detail panel.",
       "maxWidth": "Maximum width in pixels.",
       "show()": "Open the detail panel."
@@ -590,6 +601,10 @@
       "sortable": "Show reorder handles. Drag or use the arrow keys to move a row.",
       "v-model:items": "Ordered entries to display."
     },
+    "J3ListRow": {
+      "@select": null,
+      "@activate": null
+    },
     "J3LogViewer": {
       "@update:follow": "Write the new value to follow.",
       "v-model:follow": "Parent value for follow."
@@ -634,6 +649,7 @@
       "change": "A signed change amount or percentage, displayed as unsigned figures with one arrow.",
       "code": "Show the currency code beside the amount.",
       "currency": "Currency code that sets the symbol and decimal precision.",
+      "disabled": null,
       "flash": null,
       "locale": "Accepted for compatibility. Grouping and decimal marks stay consistent.",
       "masked": "Hide the value while preserving its width.",
@@ -646,7 +662,8 @@
       "counts": "Summary counts below the title.",
       "density": "Compact puts the title and state together, then metadata and a single count line.",
       "model": "Model identifier shown in supporting text.",
-      "role": "Role shown with this item."
+      "role": "Role shown with this item.",
+      "@select": null
     },
     "J3NumberField": {
       "#prefix": "Keep units outside the numeric value.",
@@ -661,6 +678,9 @@
       "selectable": "Controls the label. Input values stay selectable.",
       "step": null,
       "v-model": null
+    },
+    "J3Page": {
+      "compact": null
     },
     "J3PageActions": {
       "editHref": "Edit destination.",
@@ -684,7 +704,7 @@
     "J3PlatformMark": {
       "brand": null,
       "name": "Alternate registry key when platform is omitted.",
-      "platform": "Look up a name supplied by the app through J3.registerMarks({ name: { svg, color } })."
+      "platform": null
     },
     "J3PnLCalendar": {
       "days": "Days included in the view.",
@@ -705,7 +725,7 @@
     "J3Prose": {
       "as": "HTML element used for the outer container.",
       "copyable": "Set false to disable copying inline values.",
-      "markdown": "Markdown content or active reading mode."
+      "markdown": null
     },
     "J3Provider": {
       "dev": "Development messages in the console, off by default: J3Graph logs each region colour it lightens (once per colour per mount). See Getting started › Installation › Configuration.",
@@ -744,14 +764,15 @@
       "quality": "Connection quality shown in the toolbar.",
       "reason": "Explanation for the current state.",
       "resolution": "Dimensions of the displayed screen.",
-      "status": "The device’s own status line inside the screen, [start, end] (e.g. ['16:18', 'Fold 7 · MQ']). Kept clear of the rounded corners and the notch; the start stays whole and the end ends in an ellipsis on a narrow screen."
+      "status": "The device’s own status line inside the screen, [start, end] (e.g. ['16:18', 'Fold 7 · MQ']). Kept clear of the rounded corners and the notch; the start stays whole and the end ends in an ellipsis on a narrow screen.",
+      "step": null
     },
     "J3ScrollArea": {
       "both": "Allow scrolling on both axes.",
       "horizontal": "Scroll along the horizontal axis.",
       "measure()": "Recalculate the scroll range after layout changes.",
-      "restore": "On by default. the position is kept in the history entry, so Back, Forward and reload return it. No web storage. Set :restore=\"false\" to opt out.",
-      "scrollKey": "Names the area in scroll memory when its label is not unique on the page.",
+      "restore": null,
+      "scrollKey": null,
       "toTop()": "Return to the start of the scroll area."
     },
     "J3SearchField": {
@@ -769,6 +790,9 @@
     "J3SheetViewer": {
       "@select": "Returns the sheet name, active cell, raw value and selected ranges.",
       "sheets": "Named sheets containing column labels and rows of values."
+    },
+    "J3ShortcutsDialog": {
+      "persistent": null
     },
     "J3SidebarNav": {
       "@select": "Returns the original item after updating the model. Modified link clicks stay native.",
@@ -845,7 +869,8 @@
     },
     "J3Thumbnail": {
       "empty": null,
-      "fit": "Use contain to keep a complete document visible, or cover for photos."
+      "fit": "Use contain to keep a complete document visible, or cover for photos.",
+      "@error": null
     },
     "J3TimePicker": {
       "@update:days": "Write the new value to days.",
@@ -867,6 +892,9 @@
       "day": null,
       "progress": null,
       "stepper": null
+    },
+    "J3Toast": {
+      "@close": null
     },
     "J3Tooltip": {
       "#default": null,
@@ -893,6 +921,7 @@
     "J3Wizard": {
       "@finish": "Fires when the user requests finish.",
       "busy": "Show progress and ignore repeated actions.",
+      "disabled": null,
       "steps": "Ordered stages of the workflow."
     }
   }

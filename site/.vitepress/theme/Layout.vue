@@ -42,6 +42,8 @@ const marker = ref({ top: 0, height: 0 });
 const positions = new Map<string, number>();
 let shown = "";
 let shownPath = route.path;
+// True from Back or Forward until the saved place is back: where the page stands meanwhile is not the reader's place.
+let restoring = false;
 const entryKey = () =>
   (window as { navigation?: { currentEntry?: { key: string } | null } }).navigation?.currentEntry?.key ?? "";
 
@@ -65,7 +67,7 @@ watch([active, () => chrome.value?.routeId], () => nextTick(() => {
 }));
 
 function keepPlace() {
-  if (shown && article.value?.view) positions.set(shown, article.value.view.scrollTop);
+  if (shown && !restoring && article.value?.view) positions.set(shown, article.value.view.scrollTop);
 }
 
 function onScroll() {
@@ -124,6 +126,7 @@ function settle(to: string) {
   crown.value = showsCrown();
   browse.value = false;
   const saved = sameEntry ? undefined : positions.get(entry);
+  restoring = saved !== undefined;
   void nextTick(() => {
     const view = article.value?.view;
     // A new page without the #section in the address opens at its title, like one without a #section. An old
@@ -133,9 +136,14 @@ function settle(to: string) {
     if (view && saved !== undefined) {
       // VitePress scrolls to a #section one frame after the change, so the saved place goes in after it,
       // unless the reader has moved on by then.
-      requestAnimationFrame(() => requestAnimationFrame(() => { if (shown === entry) view.scrollTop = saved; }));
-    } else if (view && atTop) {
-      view.scrollTop = 0;
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (shown !== entry) return;
+        view.scrollTop = saved;
+        restoring = false;
+      }));
+    } else {
+      restoring = false;
+      if (view && atTop) view.scrollTop = 0;
     }
     // VitePress itself moves the focus to a #section.
     if (!samePage && atTop) focusTitle();
@@ -200,7 +208,7 @@ watch(
     :selectable="settings.selectable ? 'all' : undefined"
   >
     <J3SkipLink href="#main" />
-    <J3AppBar class="docs-bar">
+    <J3AppBar class="docs-bar" :stamp="false">
       <template #brand>
         <J3Button
           v-if="chrome"
@@ -212,7 +220,7 @@ watch(
         />
         <a class="docs-brand" :href="withBase('/')">
           <img class="docs-brand-mark" :src="withBase('/favicon.svg')" alt="" width="16" height="16" />
-          {{ site.title }}
+          j3w1 / theme
         </a>
         <div class="docs-search">
           <J3DocsSearch :items="theme.searchItems" @select="openResult" />
@@ -234,13 +242,14 @@ watch(
         <J3Popover label="Settings">
           <template #trigger="{ toggle, open }">
             <J3Button
+              class="docs-settings-toggle"
               variant="tertiary"
               aria-label="Settings"
               :aria-expanded="String(open)"
               @click="toggle"
             >
               <template #icon>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                   <path d="M10 2h4l.6 2.7 2.1 1.2 2.7-.8 2 3.5-2 1.9v3l2 1.9-2 3.5-2.7-.8-2.1 1.2L14 22h-4l-.6-2.7-2.1-1.2-2.7.8-2-3.5 2-1.9v-3l-2-1.9 2-3.5 2.7.8 2.1-1.2Z M15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0Z" />
                 </svg>
               </template>
@@ -319,6 +328,7 @@ watch(
             <footer class="docs-footer">
               <J3Pager :previous="chrome.pager.previous ?? undefined" :next="chrome.pager.next ?? undefined" />
               <div class="docs-footer-meta">
+                <span v-if="chrome.updated">Last updated {{ chrome.updated }}</span>
                 <span>{{ site.title }} {{ chrome.versions[0].id }}</span>
                 <J3Button class="docs-footer-top" variant="tertiary" icon="up" @click="backToTop">Back to top</J3Button>
               </div>
@@ -334,8 +344,8 @@ watch(
           :marker="marker"
         >
           <template #extra>
-            <a href="https://github.com/j3w1/theme/issues/new"><J3Icon name="warning" :size="12" />Report an issue</a>
-            <a :href="chrome.actions.sourceHref"><J3Icon name="code" :size="12" />View source</a>
+            <a class="docs-rail-link" href="https://github.com/j3w1/theme/issues/new"><J3Icon name="warning" :size="12" />Report an issue</a>
+            <a class="docs-rail-link" :href="chrome.actions.sourceHref"><J3Icon name="code" :size="12" />View source</a>
           </template>
         </J3DocsOutline>
       </template>
