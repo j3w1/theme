@@ -13,55 +13,67 @@
     "props": {
       "title": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Heading for the content."
       },
       "message": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Message to show the reader."
       },
       "state": {
         "type": "\"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"ok\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"info\" | \"warn\" | \"fail\" | \"down\" | \"danger\"",
         "required": false,
+        "description": "Current interaction or workflow state.",
         "default": "info"
       },
       "closable": {
         "type": "boolean",
         "required": false,
+        "description": "Provide a dismiss button.",
         "default": false
       },
       "details": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Additional context or error details."
       },
       "retry": {
         "type": "boolean",
         "required": false,
+        "description": "Offer another attempt after an error.",
         "default": false
       },
       "inline": {
         "type": "boolean",
         "required": false,
+        "description": "Use the compact inline presentation.",
         "default": false
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "default": {
-        "props": []
+        "props": [],
+        "description": "Main content supplied by the caller."
       },
       "actions": {
-        "props": []
+        "props": [],
+        "description": "Provide custom actions content."
       }
     },
     "events": {
       "close": {
-        "payload": []
+        "payload": [],
+        "description": "Fires when the user requests close."
       },
       "retry": {
-        "payload": []
+        "payload": [],
+        "description": "Emits the request to retry the operation."
       }
     },
     "methods": {},
@@ -98,17 +110,39 @@
     "usage": "Keep the action and the explanation together. Use a toast for short confirmations.",
     "onPhones": "Actions wrap beneath a long notice to preserve the full message.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Offer a concrete action when the reader can resolve the issue."
+      ],
+      "dont": [
+        "Do not rely on colour alone to explain a result."
+      ]
     },
+    "anatomy": {
+      "parts": [
+        "**Message** applies to the current view.",
+        "**Action** resolves or dismisses the notice."
+      ],
+      "note": null
+    },
+    "examplesTitle": "In context",
     "states": [
       "The component has one state; the examples above show it."
     ],
     "related": [
       "j3alert",
-      "j3toast"
+      "j3toast",
+      "j3progress",
+      "j3routeprogress",
+      "j3loadingindicator",
+      "j3skeleton",
+      "j3emptystate",
+      "j3errorstate"
     ],
     "change": null,
+    "a11y": {
+      "keys": [],
+      "notes": []
+    },
     "keyboard": "Adds no tab stop when rendered without actions, retry, closable or details. Optional details toggle, Retry, actions-slot controls and Dismiss buttons follow source order in Tab and activate with Enter or Space; the private inline details toggle updates aria-expanded and aria-controls and draws a 1 px solid v5 focus ring 1 px inside its edge on keyboard focus only (Highlight under forced colours).",
     "accessibility": "Exposes role status by default and role alert when state resolves to a danger tone (error, failed, fail, down, busy or danger). Renders a workspace-wide status banner with an 8 % tinted fill, 1 px 30 % frame, bold hue-tinted title and decorative 14 px leading J3Icon (aria-hidden; note, check, warning or close) from its own hue over v5 canvas (v5 sky, v5 green, v5 gold or v5 danger), with v5 rose supporting copy stacked beneath the title (or inline when inline is true) at 11.5 px / 1.5 UI typography and 6 / 9 px padding (4 / 8 px when inline). Dismissal is controlled by the caller through closable and the close event. Optional technical details render through a private internal inline toggle (not exported) until J3Disclosure ships. Selection follows the provider, defaults to on for content, and forwards to composed icon and button children.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3banner/",

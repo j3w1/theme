@@ -73,16 +73,4 @@
     white-space: pre;
     cursor: text;
   }
-
-  .j3-copy-button-live {
-    position: fixed;
-    inset: 0 auto auto 0;
-    width: 1px;
-    height: 1px;
-    clip-path: inset(50%);
-    contain: strict;
-    overflow: hidden;
-    white-space: nowrap;
-    pointer-events: none;
-  }
 }

@@ -32,16 +32,17 @@ Explicit child settings take precedence. Editable values stay selectable. Reduce
 
 ### Do and don't
 
-- Do: Mount one root J3Provider at app entry and nest a second only where a pane needs different defaults.
-- Don't: Don’t prop-drill
-- Don't: selectable
-- Don't: and
-- Don't: motion
-- Don't: manually through 20 leaf components.
+- Do: Set shared defaults at the application root.
+- Don't: Avoid repeating the same settings on every child.
 
 ### On phones
 
 Keep motion and selection preferences on the outer provider so nested panels share them.
+
+### Anatomy
+
+1. **Defaults** flow to descendant controls.
+2. **Local** settings override the inherited value for one component.
 
 ## States
 
@@ -65,23 +66,23 @@ It adds no focusable element of its own, so it draws no focus ring.
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `selectable` | `boolean \| "all"` | No | Inherited (fallback `true`) |
-| `motion` | `"auto" \| "reduce"` | No | Inherited (fallback `"auto"`) |
-| `locale` | `string` | No | Inherited (fallback `"en"`) |
-| `timeZone` | `string` | No | — |
-| `icons` | `Readonly<Record<string, Component>>` | No | — |
-| `dev` | `boolean` | No | Inherited (fallback `false`) |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `selectable` | `boolean \| "all"` | No | Inherited (fallback `true`) | Inherit selection or choose true, false or all. |
+| `motion` | `"auto" \| "reduce"` | No | Inherited (fallback `"auto"`) | Animation preference for this scope. |
+| `locale` | `string` | No | Inherited (fallback `"en"`) | Locale for language-sensitive labels. |
+| `timeZone` | `string` | No | — | — |
+| `icons` | `Readonly<Record<string, Component>>` | No | — | Icons available in this scope. |
+| `dev` | `boolean` | No | Inherited (fallback `false`) | Development messages in the console, off by default: J3Graph logs each region colour it lightens (once per colour per mount). See Getting started › Installation › Configuration. |
 
-| Slot | Props |
-| --- | --- |
-| `default` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `default` | — | Main content supplied by the caller. |
 
 ## Tokens
 
-- `--color-surface-canvas`
-- `--color-text-default`
+- `--color-v5-canvas`
+- `--color-v5-text`
 - `--heading`
 - `--mono`
 - `--selection`
@@ -93,3 +94,8 @@ Import from `@j3w1/ui`.
 - [J3Page](https://j3w1.github.io/theme/components/j3page/)
 - [J3PageHeader](https://j3w1.github.io/theme/components/j3pageheader/)
 - [J3Panel](https://j3w1.github.io/theme/components/j3panel/)
+- [J3Splitter](https://j3w1.github.io/theme/components/j3splitter/)
+- [J3ScrollArea](https://j3w1.github.io/theme/components/j3scrollarea/)
+- [J3Stack](https://j3w1.github.io/theme/components/j3stack/)
+- [J3Cluster](https://j3w1.github.io/theme/components/j3cluster/)
+- [J3Grid](https://j3w1.github.io/theme/components/j3grid/)

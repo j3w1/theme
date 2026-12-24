@@ -42,9 +42,18 @@ const shown = ref(0);
 
 Use keyboard shortcuts for actual size, fit to view, rotate, metadata, focus-trapped full screen and help.
 
+### Do and don't
+
+- Do: Use keyboard shortcuts for actual size, fit to view, rotate, metadata, focus-trapped full screen and help.
+- Don't: Avoid hiding essential information behind a hover action.
+
 ### On phones
 
 Swipe between images at fit. Double-tap or pinch to zoom into a detail.
+
+### Anatomy
+
+The toolbar controls scale and rotation. Thumbnails select an image and the info panel describes it.
 
 ## States
 
@@ -58,7 +67,7 @@ Tab reaches the viewer, its toolbar buttons (Zoom out, Zoom in, 1:1, Fit, Rotate
 
 ## Accessibility
 
-A J3Card named by the image's title (else "Image viewer") with a toolbar, a stage (role group, "Image canvas"), an optional Image details panel and, for two or more images, a thumbnail strip in J3ScrollArea. The count and the zoom value are polite live regions; 1:1, Fit, Info and Full screen carry aria-pressed, and so does each thumbnail ("Show" plus its title). Zoom keeps the point under the pointer in place, from 25 % to 800 % of fit, by wheel (at fit, only scrolling up zooms, so the page keeps scrolling down), pinch, double-click or double-tap, and the buttons; double-click switches between fit and the image's own size, or 200 % when they are the same. A zoomed image follows the pointer 1:1, glides only from the last 80 ms of movement and stops at its edges; at fit a sideways swipe over 48 px moves to the next image. A new image always opens at fit and fades in over 140 ms; the images before and after it load ahead. Above fit, a decorative 96 x 64 px minimap (aria-hidden) frames the visible part. With a mouse the Previous and Next buttons appear while the pointer or focus is on the stage; on touch they always show. Reduced motion removes the fade and the glide. Two fills are translucent mixes: a hovered or keyboard-focused Previous or Next button is color.v5.hover at 85 %, and the minimap frame is color.v5.accent at 22 %. An image that fails to load, or whose address is refused (javascript:, data: other than a PNG, JPEG, WebP, GIF, AVIF or SVG image, //host), shows "Preview unavailable". Loading shows a two-line J3Skeleton, error a J3ErrorState whose Retry emits retry, and no images a J3EmptyState, each in the middle of the frame. Forced colours draw focus rings, pressed frames and the minimap frame in Highlight. The ? button opens a J3ShortcutsDialog that lists the keys. Selection follows the provider and defaults to on for content.
+A J3Card named by the image's title (else "Image viewer") with a toolbar (its icon-only buttons are J3IconButtons), a stage (role group, "Image canvas"), an optional Image details panel and, for two or more images, a thumbnail strip in J3ScrollArea. The count and the zoom value are polite live regions; 1:1, Fit, Info and Full screen carry aria-pressed, and so does each thumbnail ("Show" plus its title). Zoom keeps the point under the pointer in place, from 25 % to 800 % of fit, by wheel (at fit, only scrolling up zooms, so the page keeps scrolling down), pinch, double-click or double-tap, and the buttons; double-click switches between fit and the image's own size, or 200 % when they are the same. A zoomed image follows the pointer 1:1, glides only from the last 80 ms of movement and stops at its edges; at fit a sideways swipe over 48 px moves to the next image. A new image always opens at fit and fades in over 140 ms; the images before and after it load ahead. Above fit, a decorative 96 x 64 px minimap (aria-hidden) frames the visible part. With a mouse the Previous and Next buttons appear while the pointer or focus is on the stage; on touch they always show. Reduced motion removes the fade and the glide. Two fills are translucent mixes: a hovered or keyboard-focused Previous or Next button is color.v5.hover at 85 %, and the minimap frame is color.v5.accent at 22 %. An image that fails to load, or whose address is refused (javascript:, data: other than a PNG, JPEG, WebP, GIF, AVIF or SVG image, //host), shows "Preview unavailable". Loading shows a two-line J3Skeleton, error a J3ErrorState whose Retry emits retry, and no images a J3EmptyState, each in the middle of the frame. Forced colours draw focus rings, pressed frames and the minimap frame in Highlight. The ? button opens a J3ShortcutsDialog that lists the keys. Selection follows the provider and defaults to on for content.
 
 ## Focus ring
 
@@ -83,18 +92,18 @@ A J3Card named by the image's title (else "Image viewer") with a toolbar, a stag
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `items` | `readonly J3ImageViewerItem[]` | No | — |
-| `modelValue` | `number` | No | `0` |
-| `loading` | `boolean` | No | `false` |
-| `error` | `string` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `items` | `readonly J3ImageViewerItem[]` | No | — | Images with a local source, title and alternative text. |
+| `modelValue` | `number` | No | `0` | Zero-based index of the displayed image. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Event | Payload |
-| --- | --- |
-| `update:modelValue` | `index: number` |
-| `retry` | — |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:modelValue` | `index: number` | Write the new value to modelValue. |
+| `retry` | — | Emits the request to retry the operation. |
 
 ## Tokens
 
@@ -123,6 +132,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- J3DocumentViewer
+- [J3FileBrowser](https://j3w1.github.io/theme/components/j3filebrowser/)
+- [J3DocumentGallery](https://j3w1.github.io/theme/components/j3documentgallery/)
+- [J3DocumentCard](https://j3w1.github.io/theme/components/j3documentcard/)
+- [J3Thumbnail](https://j3w1.github.io/theme/components/j3thumbnail/)
+- [J3DocumentViewer](https://j3w1.github.io/theme/components/j3documentviewer/)
 - [J3Lightbox](https://j3w1.github.io/theme/components/j3lightbox/)
 - J3SheetViewer
+- [J3TextViewer](https://j3w1.github.io/theme/components/j3textviewer/)

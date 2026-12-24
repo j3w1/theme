@@ -74,6 +74,7 @@ Reuse shipped components, layouts, sidebars and tokens as they are. Extend only 
 - [J3Menu](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3menu.md)
 - [J3Dialog](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3dialog.md)
 - [J3Drawer](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3drawer.md)
+- [J3ConfirmDialog](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3confirmdialog.md)
 - [J3Badge](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3badge.md)
 - [J3Chip](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3chip.md)
 - [J3Avatar](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3avatar.md)
@@ -115,7 +116,9 @@ Reuse shipped components, layouts, sidebars and tokens as they are. Extend only 
 - [J3FxRate](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3fxrate.md)
 - [J3FxConverter](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3fxconverter.md)
 - [J3AssetRow](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3assetrow.md)
+- [J3Watchlist](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3watchlist.md)
 - [J3TimeRange](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3timerange.md)
+- [J3PriceChart](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3pricechart.md)
 - [J3Ledger](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3ledger.md)
 - [J3Reconcile](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3reconcile.md)
 - [J3BalanceHero](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3balancehero.md)
@@ -130,6 +133,7 @@ Reuse shipped components, layouts, sidebars and tokens as they are. Extend only 
 - [J3DocumentGallery](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3documentgallery.md)
 - [J3DocumentCard](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3documentcard.md)
 - [J3FileBrowser](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3filebrowser.md)
+- [J3DocumentViewer](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3documentviewer.md)
 - [J3ImageViewer](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3imageviewer.md)
 - [J3Lightbox](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3lightbox.md)
 - [J3RemoteFrame](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3remoteframe.md)
@@ -165,6 +169,8 @@ Reuse shipped components, layouts, sidebars and tokens as they are. Extend only 
 - [J3ShortcutsDialog](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3shortcutsdialog.md)
 - [J3MessageList](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3messagelist.md)
 - [J3MessageBubble](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3messagebubble.md)
+- [J3ChatRow](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3chatrow.md)
+- [J3Composer](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3composer.md)
 
 ## Data
 

@@ -13,35 +13,41 @@
     "props": {
       "items": {
         "type": "readonly J3LogViewerItem[]",
-        "required": false
+        "required": false,
+        "description": "Ordered entries to display."
       },
       "height": {
         "type": "number",
         "required": false,
+        "description": "Height of the visible area in pixels.",
         "default": 240
       },
       "follow": {
         "type": "boolean",
         "required": false,
+        "description": "Parent value for follow.",
         "default": false
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "line": {
         "props": [
           "scope: { item: J3LogViewerItem; index: number }"
-        ]
+        ],
+        "description": "Provide custom line content."
       }
     },
     "events": {
       "update:follow": {
         "payload": [
           "follow: boolean"
-        ]
+        ],
+        "description": "Write the new value to follow."
       }
     },
     "methods": {},
@@ -76,16 +82,34 @@
         "Don’t auto-snap scroll back to the bottom while someone is copying an error line."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Rows** pair severity with a message.",
+        "**Filter** limits visible entries.",
+        "**Follow** keeps the latest entry in view."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Level filtering with virtual scroll",
     "states": [
       "Following tail",
       "Paused (scrolled up)"
     ],
     "related": [
+      "j3code",
+      "j3codeeditor",
+      "j3editorsearch",
+      "j3diffview",
       "j3terminal",
       "j3jsonviewer",
-      "j3diagnostics"
+      "j3diagnostics",
+      "j3settingspanel"
     ],
     "change": null,
+    "a11y": {
+      "keys": [],
+      "notes": []
+    },
     "keyboard": "Tab moves from the filter J3SearchField (and its clear × while a query is present) to the Follow tail J3Switch, then to the virtualized J3VirtualList viewport when rows overflow height (default 240 px). Inside the viewport, arrow keys, Page Up, Page Down, Home, End and Space scroll natively.",
     "accessibility": "Combines a J3SearchField filter bar and a Follow tail J3Switch above a virtualized J3VirtualList window named \"Log\" on v5 canvas in a 1 px v5 line frame. Each 26 px tabular-nums line renders its 1-based index in v5 muted, its 5 ch bold severity badge (WARN, ERR, OK, INFO) in approved v5 semantic roles, and message text with J3Match highlighting (or custom #line slot content). Turning Follow tail off or scrolling upward pauses tailing and preserves the current reading position without snapping back. Selection follows the provider and defaults to on for content.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3logviewer/",

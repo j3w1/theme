@@ -30,9 +30,18 @@ const stages: J3FunnelItem[] = [
 
 Use the same starting group for every stage. Each percentage compares with the first count.
 
+### Do and don't
+
+- Do: Start with a clearly defined cohort.
+- Don't: Avoid mixing counts from different cohorts.
+
 ### On phones
 
 Tap a stage for its count and share. The label remains beside the bar.
+
+### Anatomy
+
+Each bar compares a stage count with the first stage. The right column shows the share that remains.
 
 ## States
 
@@ -57,18 +66,18 @@ Displays centred stage bars scaled against the first stage's cohort count alongs
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `label` | `string` | No | — |
-| `items` | `readonly J3FunnelItem[]` | No | — |
-| `loading` | `boolean` | No | `false` |
-| `error` | `string` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `items` | `readonly J3FunnelItem[]` | No | — | Stages in process order, each with a label and a count. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Event | Payload |
-| --- | --- |
-| `select` | `item: J3FunnelItem, index: number` |
-| `retry` | — |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `select` | `item: J3FunnelItem, index: number` | Emits the chosen entry. |
+| `retry` | — | Emits the request to retry the operation. |
 
 ## Tokens
 
@@ -101,5 +110,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3Chart](https://j3w1.github.io/theme/components/j3chart/)
+- [J3Sparkline](https://j3w1.github.io/theme/components/j3sparkline/)
+- [J3StackBar](https://j3w1.github.io/theme/components/j3stackbar/)
+- [J3Heatmap](https://j3w1.github.io/theme/components/j3heatmap/)
 - [J3Graph](https://j3w1.github.io/theme/components/j3graph/)
 - [J3NodeChip](https://j3w1.github.io/theme/components/j3nodechip/)
+- [J3Gantt](https://j3w1.github.io/theme/components/j3gantt/)
+- [J3MilestoneTrack](https://j3w1.github.io/theme/components/j3milestonetrack/)

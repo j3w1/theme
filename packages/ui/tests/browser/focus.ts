@@ -37,7 +37,7 @@ import { J3WorkspaceSwitcher } from "../../src/index";
 import { J3Disclosure, J3Tree } from "../../src/index";
 import { J3Menu } from "../../src/index";
 import { J3Card, J3Panel } from "../../src/index";
-import { J3Dialog, J3Drawer } from "../../src/index";
+import { J3ConfirmDialog, J3Dialog, J3Drawer } from "../../src/index";
 import { J3Prose } from "../../src/index";
 import { J3Pagination, J3Toolbar } from "../../src/index";
 import { J3HoverCard } from "../../src/index";
@@ -56,7 +56,7 @@ import { J3Gauge, J3Latency, J3StackBar } from "../../src/index";
 import { J3Funnel, J3Gantt, J3Heatmap, J3MilestoneTrack, J3UptimeBar } from "../../src/index";
 import { J3DataTable, J3FilterBar, J3Table } from "../../src/index";
 import { J3Graph, J3NodeChip } from "../../src/index";
-import { J3AssetRow, J3FxConverter, J3FxRate, J3TimeRange } from "../../src/index";
+import { J3AssetRow, J3FxConverter, J3FxRate, J3PriceChart, J3TimeRange, J3Watchlist } from "../../src/index";
 import { J3Ledger, J3Reconcile } from "../../src/index";
 import { J3AmountField, J3BalanceHero, J3QuickActions } from "../../src/index";
 import { J3AllocationSplit, J3Budget, J3CashFlow, J3PnLCalendar } from "../../src/index";
@@ -64,6 +64,7 @@ import { J3AllocationSplit, J3Budget, J3CashFlow, J3PnLCalendar } from "../../sr
 import { J3PlatformMark } from "../../src/index";
 import { J3BarcodeLabel } from "../../src/index";
 import { J3DocumentCard, J3DocumentGallery } from "../../src/index";
+import { J3DocumentViewer } from "../../src/index";
 import { J3FileBrowser } from "../../src/index";
 import { J3ImageViewer, J3Lightbox } from "../../src/index";
 import { J3RemoteFrame } from "../../src/index";
@@ -84,6 +85,7 @@ import {
 } from "../../src/docs";
 // C4 components: one import statement each (C4 coordinator).
 import { J3MessageBubble, J3MessageList } from "../../src/index";
+import { J3ChatRow, J3Composer } from "../../src/index";
 
 // One instance of every component in the focus table, each in a box named after it, so the check can find each part the focus
 // table lists. A standalone J3Button is the reference for the popover's default trigger.
@@ -107,6 +109,10 @@ const drawerOpen = ref(false);
 };
 (window as unknown as { __setFocusDrawerOpen?: (value: boolean) => void }).__setFocusDrawerOpen = (value) => {
   drawerOpen.value = value;
+};
+const confirmDialogOpen = ref(false);
+(window as unknown as { __setFocusConfirmDialogOpen?: (value: boolean) => void }).__setFocusConfirmDialogOpen = (value) => {
+  confirmDialogOpen.value = value;
 };
 // C5 components (C5 coordinator): the lightbox shown inline, as the docs show it.
 const LightboxSpecimen = defineComponent(() => {
@@ -243,6 +249,12 @@ createApp(() => [
     title: "Details",
     "onUpdate:open": (value: boolean) => { drawerOpen.value = value; },
   }, () => Array.from({ length: 80 }, (_, index) => h("p", { style: "margin: 0" }, `Drawer line ${index + 1}`)))),
+  box("J3ConfirmDialog", h(J3ConfirmDialog, {
+    open: confirmDialogOpen.value,
+    title: "Delete drafts?",
+    danger: true,
+    "onUpdate:open": (value: boolean) => { confirmDialogOpen.value = value; },
+  }, () => Array.from({ length: 80 }, (_, index) => h("p", { style: "margin: 0" }, `Draft ${index + 1}`)))),
   // A link, an inline copyable code chip, and a table wider than the 320 px box, so the table's scroll area viewport is a tab stop.
   box("J3Prose", h(J3Prose, { markdown: "Read [the guide](#j3prose) and run `pnpm test`.\n\n| Reference | Note |\n| --- | --- |\n| R-1 | " + "a long note that never wraps ".repeat(4).trim() + " |" })),
   // One enabled page button: the walk names a stop by its part, so a second enabled button would read as a repeat.
@@ -431,6 +443,32 @@ createApp(() => [
     changePct: 1.84,
     sparkline: [81200, 82100, 81950, 83100, 83800, 84240.5],
   })),
+  box("J3Watchlist", h(J3Watchlist, {
+    summary: [{ label: "USD / CNY", value: "7.2485", changePct: 0.42 }],
+    items: [
+      {
+        code: "USD",
+        name: "US Dollar Reserve",
+        subtitle: "Alderstone Operating · USD",
+        amount: 84240.5,
+        currency: "USD",
+        changePct: 1.84,
+        watched: true,
+      },
+    ],
+  })),
+  box("J3PriceChart", h(J3PriceChart, {
+    title: "Treasury net value",
+    currency: "USD",
+    points: [
+      { label: "Nov 15", value: 118200 },
+      { label: "Nov 19", value: 119450 },
+      { label: "Dec 14", value: 126480 },
+    ],
+    baseline: 119000,
+    asOf: "14:02",
+    source: "Desk mark",
+  })),
   box("J3Ledger", h(J3Ledger, {
     height: 76,
     items: [
@@ -549,6 +587,18 @@ createApp(() => [
     modelValue: "tokens.css",
     footer: "2 items · 1 selected",
   }, { detail: () => "tokens.css · 18 KB" })),
+  // The middle page, so Previous and Next both work; Find is opened below. The long thumbnail labels make the rail
+  // scroll with three pages, one for each listed thumbnail. A second viewer shows Retry.
+  box("J3DocumentViewer", [h(J3DocumentViewer, {
+    docId: "focus-doc",
+    title: "W12.pdf",
+    initialPage: 2,
+    pages: [1, 2, 3].map((page) => ({
+      page, label: `Sheet ${page}: ${"charges, credits and settled amounts, ".repeat(6)}`, header: page === 2 ? "Middle sheet" : `Sheet ${page}`,
+      blocks: [{ title: "Lines", lines: Array.from({ length: 30 }, (_, index) => `Line ${index + 1}`) }],
+    })),
+    comparePages: [{ page: 1, header: "Sheet 1, first draft" }],
+  }), h(J3DocumentViewer, { error: "The file stream stopped." })]),
   // Both bodies are held short so their scroll areas scroll and become tab stops.
   box("J3ImageViewer", [
     h("style", "#focus-rings .j3-image-viewer-strip, #focus-rings .j3-lightbox .j3-dialog-body { height: 80px; }"),
@@ -708,11 +758,42 @@ createApp(() => [
       time: "09:01",
     }],
   })),
+  box("J3ChatRow", h(J3ChatRow, {
+    name: "Lin · Yiwu supplier",
+    time: "10:31",
+    preview: "今天可以发货。",
+    unread: true,
+    count: 2,
+    pinned: true,
+  }, { actions: () => h("span", "Archive") })),
+  box("J3Composer", h(J3Composer, {
+    modelValue: "",
+    emoji: true,
+    attach: true,
+    camera: true,
+    voice: true,
+  })),
 ]).use(UI).mount(target);
 
 // Expand the single long J3Code specimen so both expand/collapse (.j3-code-expand) and fullscreen (.j3-code-screen)
 // controls are mounted together on one block without duplicating wrap, copy or viewport stops.
 (target.querySelector('[data-c0="J3Code"] button.j3-code-expand') as HTMLButtonElement | null)?.click();
+
+// Open Find in the document viewer with a query that matches the middle page only, so its field and match buttons
+// are there and the page stays. focus.spec.mjs presses every part and then Escape, and Clear and Escape empty the
+// field, so the query is put back for the next part.
+const documentViewer = target.querySelector('[data-c0="J3DocumentViewer"]');
+const fillDocumentSearch = async () => {
+  await nextTick();
+  const field = documentViewer?.querySelector<HTMLInputElement>(".j3-doc-viewer-search input");
+  if (!field || field.value) return;
+  field.value = "Middle";
+  field.dispatchEvent(new Event("input", { bubbles: true }));
+};
+documentViewer?.querySelector<HTMLButtonElement>("button.j3-doc-viewer-find")?.click();
+await fillDocumentSearch();
+documentViewer?.addEventListener("click", fillDocumentSearch);
+documentViewer?.addEventListener("keyup", fillDocumentSearch);
 
 // Open the overflowing table view on the first J3Chart so focus.spec.mjs verifies .j3-plot-table-wrap[tabindex="0"].
 const chartToggle = target.querySelector('[data-c0="J3Chart"] button.j3-plot-toggle') as HTMLButtonElement | null;

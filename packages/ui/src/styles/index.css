@@ -60,6 +60,7 @@
 @import "./components/j3card.css";
 @import "./components/j3dialog.css";
 @import "./components/j3drawer.css";
+@import "./components/j3confirmdialog.css";
 @import "./components/j3sidebarnav.css";
 @import "./components/j3prose.css";
 @import "./components/j3pagination.css";
@@ -104,6 +105,8 @@
 @import "./components/j3fxconverter.css";
 @import "./components/j3timerange.css";
 @import "./components/j3assetrow.css";
+@import "./components/j3watchlist.css";
+@import "./components/j3pricechart.css";
 @import "./components/j3ledger.css";
 @import "./components/j3reconcile.css";
 @import "./components/j3balancehero.css";
@@ -123,6 +126,7 @@
 @import "./components/j3barcodelabel.css";
 @import "./components/j3documentcard.css";
 @import "./components/j3documentgallery.css";
+@import "./components/j3documentviewer.css";
 @import "./components/j3filebrowser.css";
 @import "./components/j3imageviewer.css";
 @import "./components/j3lightbox.css";
@@ -150,3 +154,5 @@
 @import "./components/j3pageactions.css";
 @import "./components/j3messagebubble.css";
 @import "./components/j3messagelist.css";
+@import "./components/j3chatrow.css";
+@import "./components/j3composer.css";

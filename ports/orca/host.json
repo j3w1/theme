@@ -135,7 +135,7 @@
       },
       {
         "key": "font-family",
-        "token": "font.family.mono",
+        "token": "v5.type.mono",
         "pick": "first"
       },
       {
@@ -178,7 +178,7 @@
         "token": "color.border.divider"
       },
       "terminalFontFamily": {
-        "token": "font.family.mono",
+        "token": "v5.type.mono",
         "pick": "first"
       },
       "terminalFontSize": {

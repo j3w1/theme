@@ -6,7 +6,12 @@
      --j3-button-tertiary-press-bg         a tertiary button's fill while pressed with no pointer over it; default v5 select
      --j3-button-secondary-row-color       a secondary button's resting label in a row; default v5 text
      --j3-button-danger-bg                 a danger button's fill at rest and pressed; default none, then v5 select
-     --j3-button-danger-hover-color        a danger button's label under the pointer; default v5 heading */
+     --j3-button-danger-hover-color        a danger button's label under the pointer; default v5 heading
+     --j3-button-danger-color              a danger button's resting label; default v5 danger
+     --j3-button-danger-border             an enabled danger button's border colour; default v5 active
+     --j3-button-danger-hover-bg           a danger button's fill under the pointer, busy or not; default v5 hover
+     --j3-button-danger-hover-border       a danger button's border colour under the pointer, not while busy; default its resting border
+     --j3-button-danger-arc                a danger button's busy arc; default v5 danger */
 
   /* J3Button (C1 row 1): v1.38's final computed values for each level and state, measured in Chromium on a button
      rendered outside the docs-page containers (A15) and rebuilt from tokens. The look is the standalone button's. */
@@ -59,7 +64,7 @@
 
   .j3-button--primary {
     border-color: var(--color-v5-active);
-    background-color: var(--color-action-primary-bg);
+    background-color: var(--color-v5-primary);
     font-weight: var(--font-weight-bold);
   }
 
@@ -71,9 +76,9 @@
   .j3-button--tertiary { border: var(--j3-button-tertiary-border, var(--v5-size-hair) solid transparent); }
 
   .j3-button--danger {
-    border-color: var(--color-v5-active);
+    border-color: var(--j3-button-danger-border, var(--color-v5-active));
     background-color: var(--j3-button-danger-bg, transparent);
-    color: var(--color-v5-danger);
+    color: var(--j3-button-danger-color, var(--color-v5-danger));
     font-weight: var(--font-weight-bold);
   }
 
@@ -113,7 +118,12 @@
       background-color: var(--color-v5-hover);
     }
 
+    .j3-button.j3-button--danger:hover:not(:disabled) {
+      background-color: var(--j3-button-danger-hover-bg, var(--color-v5-hover));
+    }
+
     .j3-button--danger:hover:not(:disabled, .j3-button--busy) {
+      border-color: var(--j3-button-danger-hover-border, var(--j3-button-danger-border, var(--color-v5-active)));
       color: var(--j3-button-danger-hover-color, var(--color-v5-heading));
     }
   }
@@ -168,7 +178,7 @@
 
   .j3-button--primary > .j3-button-arc { color: var(--color-v5-heading); }
   .j3-button--secondary > .j3-button-arc { color: var(--color-v5-active); }
-  .j3-button--danger > .j3-button-arc { color: var(--color-v5-danger); }
+  .j3-button--danger > .j3-button-arc { color: var(--j3-button-danger-arc, var(--color-v5-danger)); }
 
   @keyframes j3-button-turn { to { transform: rotate(1turn); } }
 

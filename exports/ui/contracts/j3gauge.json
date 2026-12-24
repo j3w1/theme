@@ -13,53 +13,65 @@
     "props": {
       "value": {
         "type": "number | null",
-        "required": false
+        "required": false,
+        "description": "Current value to display."
       },
       "max": {
         "type": "number",
         "required": false,
+        "description": "Upper bound of the control.",
         "default": 100
       },
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Visible or accessible name of the control."
       },
       "caption": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Short supporting text."
       },
       "unit": {
         "type": "string",
         "required": false,
+        "description": "Unit printed beside the value.",
         "default": "%"
       },
       "valueText": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Text shown instead of the automatic reading."
       },
       "forecast": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Expected future reading."
       },
       "marker": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Position of the reference mark."
       },
       "markerLabel": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Caption describing the reference mark."
       },
       "paceWarning": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Warning shown when usage exceeds the expected pace."
       },
       "items": {
         "type": "readonly J3GaugeItem[]",
-        "required": false
+        "required": false,
+        "description": "Ordered entries to display."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -91,9 +103,22 @@
     "usage": "Place label and reset caption on the left, the 6 px bar with its 2 px black-edged marker in the middle, and tabular figures on the right. Pass items to stack aligned meters.",
     "onPhones": "The bar moves below the label on narrow cards to keep the reading legible.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Label the reset time and the expected pace."
+      ],
+      "dont": [
+        "Avoid using the same mark for a target and the current reading."
+      ]
     },
+    "anatomy": {
+      "parts": [
+        "**Bar** measures usage against the limit.",
+        "**Marker** shows the target or expected pace.",
+        "**Value** gives the exact reading."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Compare usage and pace",
     "states": [
       "Under pace",
       "At pace",
@@ -101,10 +126,20 @@
       "100% · danger ✕"
     ],
     "related": [
-      "j3latency",
-      "j3uptimebar"
+      "j3chart",
+      "j3sparkline",
+      "j3stackbar",
+      "j3heatmap",
+      "j3funnel",
+      "j3graph",
+      "j3nodechip",
+      "j3gantt"
     ],
     "change": null,
+    "a11y": {
+      "keys": [],
+      "notes": []
+    },
     "keyboard": "The gauge adds no tab stop. It renders read-only meter rows with role meter.",
     "accessibility": "Displays one or more aligned usage meters in a three-column grid (label and optional caption, 6 px pill bar on v5 track with a 2 px near-white v5 heading limit marker edged in 1 px v5 canvas, and right-aligned tabular reading) that stacks the bar below the label and reading on narrow containers (440 px container or 520 px viewport). Each bar exposes role meter with aria-valuemin 0, aria-valuemax, aria-valuenow clamped to the valid range, aria-label and descriptive aria-valuetext naming usage and expected pace. Ahead-of-pace readings display a polite status banner (role status) with a gold ⚠ glyph and paceWarning text (default \"Ahead of expected pace\"), and 100 % readings switch the fill and value to v5 danger paired with a hidden ✕ prefix so status never relies on colour alone. Pass items to stack aligned meters, and forecast or marker to place the limit line with an optional markerLabel clamped inside the bar ends. Animations and width transitions stop under prefers-reduced-motion or a provider with motion reduce, and forced colours draw the track, fill and limit marker in system colours. Selection follows the provider and defaults to on for content.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3gauge/",

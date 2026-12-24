@@ -293,8 +293,8 @@
       "why": "Status success (D-001)."
     },
     "suggestion": {
-      "token": "color.interaction.selection.text",
-      "why": "The selected picker item takes the menu's selected-item text; Claude cannot paint the selection fill (see deviations)."
+      "token": "color.v5.accent",
+      "why": "The selected picker item takes the red accent, which stands out from the text beside it; Claude cannot paint the selection fill (see deviations)."
     },
     "text": {
       "token": "color.terminal.fg",
@@ -359,8 +359,8 @@
       "target": "picker selection",
       "kind": "substituted",
       "specValue": "color.interaction.selection.bg fill with color.interaction.selection.text",
-      "applied": "color.interaction.selection.text on the default background",
-      "reason": "Claude Code colours the selected item's text only; it has no selection-fill token for pickers."
+      "applied": "color.v5.accent text on the default background",
+      "reason": "Claude Code colours the selected item's text only; it has no selection-fill token for pickers. The near-white selected-item text is hard to tell from ordinary text without the fill, so the item takes the red accent."
     },
     {
       "component": "textarea",

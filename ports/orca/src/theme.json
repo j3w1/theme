@@ -87,7 +87,10 @@
     },
     {
       "name": "string",
-      "scope": "string"
+      "scope": [
+        "string",
+        "punctuation.definition.string"
+      ]
     },
     {
       "name": "number",
@@ -114,7 +117,12 @@
     },
     {
       "name": "property",
-      "scope": "variable.other.property"
+      "scope": [
+        "variable.other.property",
+        "meta.object-literal.key",
+        "support.type.property-name",
+        "punctuation.support.type.property-name"
+      ]
     },
     {
       "name": "attribute",
@@ -131,6 +139,19 @@
     {
       "name": "punctuation",
       "scope": "punctuation"
+    },
+    {
+      "name": "bracket",
+      "scope": [
+        "meta.brace",
+        "punctuation.definition.block",
+        "punctuation.definition.parameters",
+        "punctuation.definition.arguments",
+        "punctuation.definition.dictionary",
+        "punctuation.definition.array",
+        "punctuation.section",
+        "punctuation.definition.tag"
+      ]
     },
     {
       "name": "heading",

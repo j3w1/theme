@@ -25,9 +25,18 @@ const selection = ref<string | number>("1M");
 
 Use arrow keys to move across periods. Selected chips take the wine fill without moving neighbours.
 
+### Do and don't
+
+- Do: Use arrow keys to move across periods. Selected chips take the wine fill without moving neighbours.
+- Don't: Avoid using colour as the only indication of a change.
+
 ### On phones
 
 Period options wrap below the heading on narrow cards.
+
+### Anatomy
+
+The wine segment marks the selected period. Custom opens the range supplied by the app.
 
 ## States
 
@@ -51,18 +60,18 @@ Compact segmented time-period radio group delegating to J3Segmented with standar
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `modelValue` | `string \| number` | No | `"1M"` |
-| `options` | `readonly J3SegmentedItem[]` | No | — |
-| `label` | `string` | No | `"Time range"` |
-| `disabled` | `boolean` | No | `false` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `modelValue` | `string \| number` | No | `"1M"` | Parent value for modelValue. |
+| `options` | `readonly J3SegmentedItem[]` | No | — | Selectable choices in display order. |
+| `label` | `string` | No | `"Time range"` | Visible or accessible name of the control. |
+| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Event | Payload |
-| --- | --- |
-| `update:modelValue` | `value: string \| number` |
-| `custom` | — |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:modelValue` | `value: string \| number` | Write the new value to modelValue. |
+| `custom` | — | Fires when the user requests custom. |
 
 ## Tokens
 
@@ -89,6 +98,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3Money](https://j3w1.github.io/theme/components/j3money/)
+- [J3CurrencyCoin](https://j3w1.github.io/theme/components/j3currencycoin/)
+- [J3BalanceHero](https://j3w1.github.io/theme/components/j3balancehero/)
+- [J3AmountField](https://j3w1.github.io/theme/components/j3amountfield/)
+- [J3QuickActions](https://j3w1.github.io/theme/components/j3quickactions/)
 - [J3FxRate](https://j3w1.github.io/theme/components/j3fxrate/)
 - [J3FxConverter](https://j3w1.github.io/theme/components/j3fxconverter/)
 - [J3AssetRow](https://j3w1.github.io/theme/components/j3assetrow/)

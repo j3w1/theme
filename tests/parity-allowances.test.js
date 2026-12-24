@@ -274,6 +274,47 @@ test("A61.1 validation: rejects permanent entry without cause, missing v138Sha25
   }
 });
 
+test("A255: the permanent list shows both v1.38 checksums of a two-form pin and accepts either as evidence (#261)", async () => {
+  const { runAllowances } = await import(libPath);
+  const otherForm = Buffer.from("fake-v138-png-bytes-second-form");
+  const forms = [VALID_V138_SHA, sha256Hex(otherForm)];
+  const shotDir = "j3money/rest/w1440-dpr1-s1";
+  const tmp = makeFixtureDir({
+    "parity/j3money.mjs": parityFileSource({
+      allow: [{
+        id: "a255-two-forms", ruling: "A255", cause: "v1.38's own picture has two forms.", removalTrigger: "permanent", state: "rest",
+        pixels: { "w1440-dpr1-s1": { v138Size: "242x28", kitSize: "242x28", v138Sha256: forms, kitSha256: VALID_KIT_SHA, changed: 84 } },
+      }],
+    }),
+    [`first/${shotDir}/v138.png`]: VALID_V138_BYTES,
+    [`first/${shotDir}/kit.png`]: VALID_KIT_BYTES,
+    [`second/${shotDir}/v138.png`]: otherForm,
+    [`second/${shotDir}/kit.png`]: VALID_KIT_BYTES,
+    [`third/${shotDir}/v138.png`]: Buffer.from("fake-v138-png-bytes-third-form"),
+    [`third/${shotDir}/kit.png`]: VALID_KIT_BYTES,
+  });
+  const run = (name, evidence) => runAllowances({
+    dir: path.join(tmp, "parity"), out: path.join(tmp, `${name}.md`),
+    ...(evidence ? { evidence: path.join(tmp, name), imagesOut: path.join(tmp, `${name}-images`) } : {}),
+    checkIssueState: () => ({ state: "CLOSED" }),
+  });
+  try {
+    const listed = await run("listed", false);
+    assert.equal(listed.pass, true, listed.problems.join("; "));
+    const md = readFileSync(path.join(tmp, "listed.md"), "utf8");
+    for (const form of forms) assert.ok(md.includes(form), form);
+    for (const name of ["first", "second"]) {
+      const verdict = await run(name, true);
+      assert.equal(verdict.pass, true, `${name}: ${verdict.problems.join("; ")}`);
+    }
+    const third = await run("third", true);
+    assert.equal(third.pass, false);
+    assert.ok(third.problems.some(problem => /v1\.38 PNG SHA-256 mismatch/.test(problem)));
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
 test("A61.1 paired images: --evidence verifies exact SHAs, fails on mismatch, copies pairs to --images-out, and refuses --images-out inside exports/ (#367)", async () => {
   const { runAllowances } = await import(libPath);
   const tmp = makeFixtureDir({
@@ -1053,4 +1094,43 @@ test("A191: an entry counts only the profiles its states' pointer limits leave",
   assert.deepEqual(count({}), ["rest,tap,anchored", 5, "false,true", 240]);
   assert.deepEqual(count({ touch: true }), ["rest,tap", 5, "true", 40]);
   assert.deepEqual(count({ state: "tap", touch: false }), ["", 0, "", 0], "no profile is left");
+});
+
+test("A291: the differences list marks an orZero pin as sometimes, and evidence may show either form", async () => {
+  const { runAllowances } = await import(libPath);
+  const capture = "j3money/rest/w1440-dpr1-s1";
+  const tmp = makeFixtureDir({
+    "parity/j3money.mjs": parityFileSource({
+      allow: [{
+        id: "a291-two-forms", ruling: "Analyst A291", cause: "The browser smooths one line in two ways.",
+        removalTrigger: "permanent", state: "rest",
+        pixels: {
+          "w1440-dpr1-s1": {
+            v138Size: "242x28", kitSize: "242x28", v138Sha256: VALID_V138_SHA, kitSha256: VALID_KIT_SHA,
+            changed: 56, maxChannelDelta: 7, orZero: true,
+          },
+        },
+      }],
+    }),
+    [`second/${capture}/v138.png`]: VALID_V138_BYTES,
+    [`second/${capture}/kit.png`]: VALID_KIT_BYTES,
+    [`equal/${capture}/v138.png`]: VALID_V138_BYTES,
+    [`equal/${capture}/kit.png`]: VALID_V138_BYTES,
+    [`third/${capture}/v138.png`]: VALID_V138_BYTES,
+    [`third/${capture}/kit.png`]: Buffer.from("a third form"),
+  });
+  const run = evidence => runAllowances({
+    dir: path.join(tmp, "parity"), write: false, checkIssueState: () => ({ state: "CLOSED" }),
+    ...(evidence ? { evidence: path.join(tmp, evidence) } : {}),
+  });
+  try {
+    for (const evidence of [undefined, "second", "equal"]) {
+      const result = await run(evidence);
+      assert.equal(result.pass, true, `${evidence}: ${result.problems.join("; ")}`);
+      assert.match(result.markdown, /sometimes \(56 px or 0 px\)/);
+    }
+    assert.equal((await run("third")).pass, false);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
 });

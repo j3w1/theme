@@ -97,6 +97,10 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3Dialog | The body scroll area viewport, when the content scrolls (tabindex 0) | J3ScrollArea's ring |
 | J3Drawer | The close button (when open) | J3Button's ring |
 | J3Drawer | The body scroll area viewport, when the content scrolls (tabindex 0) | J3ScrollArea's ring |
+| J3ConfirmDialog | The close button (when open) | J3Button's ring |
+| J3ConfirmDialog | The body scroll area viewport, when the content scrolls (tabindex 0) | J3ScrollArea's ring |
+| J3ConfirmDialog | The safe action (when open) | J3Button's ring |
+| J3ConfirmDialog | The danger confirm button (when open) | J3Button's ring |
 | J3Pagination | An enabled pagination button (Previous, page number, Next, or Show more / Load more) | 1 px solid v5 focus red, 1 px inside its edge |
 | J3Toolbar | The toolbar's one tab stop: the focused or active enabled tool button | 1 px solid v5 focus red, 1 px inside its edge |
 | J3HoverCard | The close button (on the phone sheet, when open) | J3Button's ring |
@@ -194,6 +198,11 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3FxConverter | The primary convert or refresh button | 1 px solid v5 focus red, 1 px outside its edge |
 | J3TimeRange | The group's one tab stop: the chosen period, else the first enabled period | 1 px solid v5 focus red, 1 px inside its edge |
 | J3AssetRow | The interactive asset row button | 1 px solid v5 focus red, 2 px outside its edge |
+| J3Watchlist | The active market filter tab stop | 1 px solid v5 focus red, 3 px inside its edge |
+| J3Watchlist | Each interactive tracked asset row button | 1 px solid v5 focus red, 2 px outside its edge |
+| J3PriceChart | The interactive price chart slider (area canvas or candlestick plot) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3PriceChart | The time-range group's one tab stop (area mode) | 1 px solid v5 focus red, 1 px inside its edge |
+| J3PriceChart | The View as table toggle button | J3Button's ring |
 | J3Ledger | Its scroll area's viewport, when height is set and the list scrolls (tabindex 0) | J3ScrollArea's ring |
 | J3Ledger | Each movement row select button | 1 px solid v5 focus red, 2 px inside its edge |
 | J3Ledger | A movement's evidence link (when evidence is set) | 1 px solid v5 focus red, 2 px outside its edge |
@@ -229,6 +238,31 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3FileBrowser | Each pinned place button (when places is set in classic mode) | 1 px solid v5 focus red, 1 px inside its edge |
 | J3FileBrowser | The folder tree's one tab stop: the focused or first enabled tree item | 1 px solid v5 focus red, 3 px inside its edge |
 | J3FileBrowser | The pane splitter handle (classic mode) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3DocumentViewer | The Previous page button (when not on the first page) | J3Button's ring |
+| J3DocumentViewer | The Next page button (when not on the last page) | J3Button's ring |
+| J3DocumentViewer | The Zoom out button | J3Button's ring |
+| J3DocumentViewer | The Zoom in button | J3Button's ring |
+| J3DocumentViewer | The 1:1 button | J3Button's ring |
+| J3DocumentViewer | The Fit button | J3Button's ring |
+| J3DocumentViewer | The Rotate 90 degrees button | J3Button's ring |
+| J3DocumentViewer | The Compare versions button (when comparePages has pages) | J3Button's ring |
+| J3DocumentViewer | The Copy page text button | J3Button's ring |
+| J3DocumentViewer | The Copy link button (when docId is set) | J3Button's ring |
+| J3DocumentViewer | The Download PDF button | J3Button's ring |
+| J3DocumentViewer | The Print document button | J3Button's ring |
+| J3DocumentViewer | The ? button, which opens the shortcuts sheet | J3Button's ring |
+| J3DocumentViewer | The Full screen button, which reads Exit in full screen | J3Button's ring |
+| J3DocumentViewer | The search field (when Find is on) | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
+| J3DocumentViewer | The previous match button (when Find has matches) | J3Button's ring |
+| J3DocumentViewer | The next match button (when Find has matches) | J3Button's ring |
+| J3DocumentViewer | The search field's Clear button (when it has text) | 1 px solid v5 focus red, 1 px inside its edge |
+| J3DocumentViewer | The Find text in document button | J3Button's ring |
+| J3DocumentViewer | The thumbnail list's scroll viewport (when it overflows) | J3ScrollArea's ring |
+| J3DocumentViewer | The current page's thumbnail button | J3Button's ring |
+| J3DocumentViewer | The first page's thumbnail button | J3Button's ring |
+| J3DocumentViewer | The last page's thumbnail button | J3Button's ring |
+| J3DocumentViewer | A page's scroll viewport (when the page overflows) | J3ScrollArea's ring |
+| J3DocumentViewer | The Retry button (in the error state) | 1 px solid v5 focus red, 1 px outside its edge |
 | J3ImageViewer | The viewer itself (its ring moves 1 px inside in full screen) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3ImageViewer | The Zoom out button | J3Button's ring |
 | J3ImageViewer | The Zoom in button | J3Button's ring |
@@ -327,3 +361,10 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3MessageList | The Load earlier button (when hasMore is set) | J3Button's ring |
 | J3MessageList | A message selection checkbox (when selection is enabled) | 1 px solid v5 focus red, 1 px outside its edge |
 | J3MessageList | The jump-to-latest button | 1 px solid v5 focus red, 2 px outside its edge |
+| J3ChatRow | The conversation row hit button or link | 1 px solid v5 focus red, 3 px inside its edge |
+| J3ChatRow | The mobile actions toggle (coarse pointer, when actions slot is set) | J3Button's ring |
+| J3Composer | The emoji button inside the pill (when emoji is enabled) | J3Button's ring |
+| J3Composer | The message draft textarea | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
+| J3Composer | The attach file button inside the pill (when attach is enabled) | J3Button's ring |
+| J3Composer | The camera button inside the pill (when camera is enabled and draft is empty) | J3Button's ring |
+| J3Composer | The primary record or send button beside the pill | 1 px solid v5 focus red, 1 px outside its edge |

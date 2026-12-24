@@ -1,37 +1,29 @@
 {
   "schemaVersion": 1,
   "mappings": {
-    "color.code.hued.attribute": [
-      "Attribute.foreground"
-    ],
-    "color.code.hued.constant": [
-      "Constant.foreground"
-    ],
-    "color.code.hued.escape": [
-      "Escape.foreground"
-    ],
-    "color.code.hued.function": [
-      "Function.foreground"
-    ],
-    "color.code.hued.number": [
-      "Number.foreground"
-    ],
-    "color.code.hued.operator": [
-      "Operator.foreground"
-    ],
-    "color.code.hued.property": [
+    "color.v5.syntax-property": [
+      "Attribute.foreground",
       "Property.foreground"
     ],
-    "color.code.hued.string": [
+    "color.v5.syntax-number": [
+      "Constant.foreground",
+      "Number.foreground"
+    ],
+    "color.v5.syntax-string": [
+      "Escape.foreground",
       "String.foreground"
     ],
-    "color.code.hued.type": [
+    "color.v5.syntax-function": [
+      "Function.foreground"
+    ],
+    "color.v5.syntax-operator": [
+      "Operator.foreground"
+    ],
+    "color.v5.syntax-type": [
       "Type.foreground"
     ],
-    "color.code.syntax.comment": [
-      "Comment.foreground"
-    ],
-    "color.code.syntax.deprecated": [
+    "color.v5.syntax-comment": [
+      "Comment.foreground",
       "Deprecated.foreground"
     ],
     "color.code.syntax.heading": [
@@ -40,16 +32,19 @@
     "color.code.syntax.invalid": [
       "Invalid.foreground"
     ],
-    "color.code.syntax.keyword": [
+    "color.v5.syntax-keyword": [
       "Keyword.foreground"
     ],
-    "color.code.syntax.punctuation": [
+    "color.v5.syntax-punctuation": [
       "Punctuation.foreground"
     ],
-    "color.code.syntax.tag": [
+    "color.v5.syntax-tag": [
       "Tag.foreground"
     ],
-    "color.code.syntax.variable": [
+    "color.v5.syntax-bracket": [
+      "Bracket.foreground"
+    ],
+    "color.v5.syntax-plain": [
       "Variable.foreground",
       "globals.foreground"
     ],
@@ -125,15 +120,15 @@
     "color.code.search-current-text": "Codex reads scope foregrounds and two diff backgrounds from a tmTheme; nothing in it takes this role.",
     "color.code.search-match-bg": "The file carries it as globals.findHighlight; Codex paints no find highlight from a tmTheme and keeps the terminal background.",
     "color.code.selection-bg": "The file carries it as globals.selection; Codex paints no selection from a tmTheme and keeps the terminal background.",
-    "color.code.syntax.attribute": "The Codex theme opts in to the hued roles (D-030): color.code.hued.attribute carries this scope.",
-    "color.code.syntax.constant": "The Codex theme opts in to the hued roles (D-030): color.code.hued.constant carries this scope.",
-    "color.code.syntax.escape": "The Codex theme opts in to the hued roles (D-030): color.code.hued.escape carries this scope.",
-    "color.code.syntax.function": "The Codex theme opts in to the hued roles (D-030): color.code.hued.function carries this scope.",
-    "color.code.syntax.number": "The Codex theme opts in to the hued roles (D-030): color.code.hued.number carries this scope.",
-    "color.code.syntax.operator": "The Codex theme opts in to the hued roles (D-030): color.code.hued.operator carries this scope.",
-    "color.code.syntax.property": "The Codex theme opts in to the hued roles (D-030): color.code.hued.property carries this scope.",
-    "color.code.syntax.string": "The Codex theme opts in to the hued roles (D-030): color.code.hued.string carries this scope.",
-    "color.code.syntax.type": "The Codex theme opts in to the hued roles (D-030): color.code.hued.type carries this scope.",
+    "color.code.syntax.attribute": "Replaced by color.v5.syntax-property: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
+    "color.code.syntax.constant": "Replaced by color.v5.syntax-number: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
+    "color.code.syntax.escape": "Replaced by color.v5.syntax-string: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
+    "color.code.syntax.function": "Replaced by color.v5.syntax-function: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
+    "color.code.syntax.number": "Replaced by color.v5.syntax-number: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
+    "color.code.syntax.operator": "Replaced by color.v5.syntax-operator: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
+    "color.code.syntax.property": "Replaced by color.v5.syntax-property: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
+    "color.code.syntax.string": "Replaced by color.v5.syntax-string: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
+    "color.code.syntax.type": "Replaced by color.v5.syntax-type: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
     "color.code.whitespace": "The file carries it as globals.invisibles; Codex paints no whitespace marks from a tmTheme and keeps the terminal background.",
     "color.diagnostic.error.bg": "Interface colour role; a Codex tmTheme colours code only.",
     "color.diagnostic.error.stripe": "Interface colour role; a Codex tmTheme colours code only.",
@@ -539,6 +534,10 @@
     "color.v5.explorer-selected": "color.v5.explorer-selected: accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
     "color.v5.explorer-selected-border": "color.v5.explorer-selected-border: accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
     "color.v5.optical-white": "color.v5.optical-white: accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
+    "color.v5.danger-fill": "color.v5.danger-fill: accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
+    "color.v5.danger-fill-border": "color.v5.danger-fill-border: accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
+    "color.v5.danger-fill-hover": "color.v5.danger-fill-hover: accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
+    "color.v5.document-page": "color.v5.document-page: accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
     "color.v5.busy-ring": "color.v5.busy-ring: accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
     "color.v5.sky": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
     "color.v5.sky-line": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
@@ -554,18 +553,6 @@
     "color.v5.structure": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
     "color.v5.subtle": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
     "color.v5.surface": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
-    "color.v5.syntax-bracket": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
-    "color.v5.syntax-comment": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
-    "color.v5.syntax-function": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
-    "color.v5.syntax-keyword": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
-    "color.v5.syntax-number": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
-    "color.v5.syntax-operator": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
-    "color.v5.syntax-plain": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
-    "color.v5.syntax-property": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
-    "color.v5.syntax-punctuation": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
-    "color.v5.syntax-string": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
-    "color.v5.syntax-tag": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
-    "color.v5.syntax-type": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
     "color.v5.taobao": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
     "color.v5.telegram": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
     "color.v5.text": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
@@ -720,6 +707,21 @@
     "z.popover": "Not a colour; a tmTheme carries colours only.",
     "z.raised": "Not a colour; a tmTheme carries colours only.",
     "z.skip-link": "Not a colour; a tmTheme carries colours only.",
-    "z.toast": "Not a colour; a tmTheme carries colours only."
+    "z.toast": "Not a colour; a tmTheme carries colours only.",
+    "color.code.syntax.comment": "Replaced by color.v5.syntax-comment: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
+    "color.code.syntax.deprecated": "Replaced by color.v5.syntax-comment: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
+    "color.code.syntax.keyword": "Replaced by color.v5.syntax-keyword: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
+    "color.code.syntax.punctuation": "Replaced by color.v5.syntax-punctuation: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
+    "color.code.syntax.tag": "Replaced by color.v5.syntax-tag: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
+    "color.code.syntax.variable": "Replaced by color.v5.syntax-plain: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
+    "color.code.hued.attribute": "Replaced by color.v5.syntax-property: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
+    "color.code.hued.constant": "Replaced by color.v5.syntax-number: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
+    "color.code.hued.escape": "Replaced by color.v5.syntax-string: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
+    "color.code.hued.function": "Replaced by color.v5.syntax-function: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
+    "color.code.hued.number": "Replaced by color.v5.syntax-number: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
+    "color.code.hued.operator": "Replaced by color.v5.syntax-operator: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
+    "color.code.hued.property": "Replaced by color.v5.syntax-property: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
+    "color.code.hued.string": "Replaced by color.v5.syntax-string: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
+    "color.code.hued.type": "Replaced by color.v5.syntax-type: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
   }
 }

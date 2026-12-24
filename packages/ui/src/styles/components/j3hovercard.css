@@ -37,8 +37,12 @@
     outline-offset: 2px;
   }
   @media (forced-colors: active) {
+    /* Forced colours drop gradients, so the strip becomes a real underline in LinkText. */
     .j3-hovercard-trigger > a[href]:not([class]) {
-      --_j3-hc-link-ink: LinkText;
+      background-image: none;
+      text-decoration: underline LinkText;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.24em;
     }
   }
 
@@ -63,6 +67,9 @@
     line-height: calc(1.384615rem * 0.8125);
     overflow: hidden;
     outline: none;
+    /* As in J3Popover, only the leave below transitions. The base layer gives reduced motion a 0.01 ms duration, which would
+       otherwise show the sheet with the anchored card's padding first. */
+    transition-property: none;
   }
   .j3-hovercard:not(:popover-open) { display: none; }
   .j3-hovercard:popover-open { display: flex; flex-direction: column; }
@@ -79,15 +86,16 @@
     margin: 2px 0 4px;
     font-size: calc(0.923077rem * 0.8125);
     line-height: calc(1.384615rem * 0.8125);
-    color: var(--color-v5-text);
   }
   .j3-hovercard code {
     font-size: var(--v5-type-font-caption);
-    color: var(--color-v5-heading);
     overflow-wrap: normal;
     word-break: keep-all;
     white-space: nowrap;
   }
+  /* A normal, bright or violet J3Text keeps its tone in the card; a status tone takes the card's colour, as in v1.38. */
+  .j3-hovercard p:where(:not(.j3-text--normal, .j3-text--bright, .j3-text--violet)) { color: var(--color-v5-text); }
+  .j3-hovercard code:where(:not(.j3-text--normal, .j3-text--bright, .j3-text--violet)) { color: var(--color-v5-heading); }
   .j3-hovercard a {
     color: var(--color-v5-bright);
   }

@@ -1123,7 +1123,7 @@ function scanMarkdownWithInheritedD1(
       for (const finding of unitFindings) {
         const clampedLine = Math.min(unitMaxLine, Math.max(unitStartLine, finding.line));
         seenSectionRules.add(finding.rule);
-        if (inherited) {
+        if (inherited && finding.rule !== HIDDEN_RULE) {
           recordInheritedWarning({
             file: relFile,
             line: clampedLine,
@@ -1157,7 +1157,7 @@ function scanMarkdownWithInheritedD1(
     const wholeBodyInherited = isBlockInherited([0, bodyLines.length], bodyLines, isInheritedLine);
     for (const finding of fullFindings) {
       if (seenSectionRules.has(finding.rule)) continue;
-      if (wholeBodyInherited) {
+      if (wholeBodyInherited && finding.rule !== HIDDEN_RULE) {
         recordInheritedWarning({
           file: relFile,
           line: bodyStartLine,
@@ -1196,6 +1196,9 @@ function lineForChunkOffset(chunks, offset) {
   return chunks[0]?.startLine ?? 1;
 }
 
+/* Always an error, also in text taken over from the component sources. */
+const HIDDEN_RULE = "normative-in-details";
+
 function inspectHtmlForLint(relFile, html, errors, baseLine = 1) {
   const doc = parse(html, { sourceCodeLocationInfo: true });
   /** @type {Array<{ text: string, chunks: Array<{ text: string, startLine: number }> }>} */
@@ -1205,6 +1208,20 @@ function inspectHtmlForLint(relFile, html, errors, baseLine = 1) {
   let badgeNewClassLine = null;
   let dataNewAttrLine = null;
   let badgeNewSemanticLine = null;
+  let hiddenInDetails = null;
+
+  /* Headings and tables carry the rules, so none may sit inside <details>.
+     Only the outer box's own <summary> is visible while it is closed. */
+  const findHidden = (node, visible) => {
+    if (node === visible) return null;
+    if (/^(?:h[1-6]|table)$/.test(node.tagName ?? "")) return node;
+    if (node.tagName && /^(?:heading|table|grid)$/i.test((attribute(node, "role") ?? "").trim())) return node;
+    for (const child of node.childNodes ?? []) {
+      const found = findHidden(child, visible);
+      if (found) return found;
+    }
+    return null;
+  };
 
   const flushSegment = () => {
     if (currentChunks.length > 0) {
@@ -1242,6 +1259,10 @@ function inspectHtmlForLint(relFile, html, errors, baseLine = 1) {
       }
       if (!isInline) {
         flushSegment();
+      }
+
+      if (node.tagName === "details") {
+        hiddenInDetails ??= findHidden(node, (node.childNodes ?? []).find((child) => child.tagName === "summary"));
       }
 
       const classAttr = attribute(node, "class") ?? "";
@@ -1300,6 +1321,14 @@ function inspectHtmlForLint(relFile, html, errors, baseLine = 1) {
   visit(doc);
   flushSegment();
 
+  if (hiddenInDetails !== null) {
+    errors.push({
+      file: relFile,
+      line: nodeLine(hiddenInDetails, baseLine),
+      rule: HIDDEN_RULE,
+      message: `A <${hiddenInDetails.tagName}> sits inside <details>; headings and tables must stay visible`,
+    });
+  }
   if (badgeNewClassLine !== null) {
     errors.push({
       file: relFile,

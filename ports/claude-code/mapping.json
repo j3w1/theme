@@ -28,9 +28,6 @@
     "color.interaction.selection.bg": [
       "userMessageBackground"
     ],
-    "color.interaction.selection.text": [
-      "suggestion"
-    ],
     "color.status.danger.text": [
       "error"
     ],
@@ -142,6 +139,9 @@
     ],
     "color.diff.removed.shared-word": [
       "diffRemovedWord"
+    ],
+    "color.v5.accent": [
+      "suggestion"
     ]
   },
   "unmapped": {
@@ -256,6 +256,7 @@
     "color.interaction.scrollbar.track": "Interface colour role that no Claude Code theme key takes.",
     "color.interaction.selection.inactive-bg": "Interface colour role that no Claude Code theme key takes.",
     "color.interaction.selection.inactive-text": "Interface colour role that no Claude Code theme key takes.",
+    "color.interaction.selection.text": "Interface colour role that no Claude Code theme key takes.",
     "color.interaction.text-selection.bg": "Interface colour role that no Claude Code theme key takes.",
     "color.interaction.text-selection.text": "Interface colour role that no Claude Code theme key takes.",
     "color.interaction.text-selection.tint": "Interface colour role that no Claude Code theme key takes.",
@@ -507,7 +508,6 @@
     "color.text.placeholder": "Interface colour role that no Claude Code theme key takes.",
     "color.text.prose": "No longer consumed by a Claude Code theme key; the host retains its other uses.",
     "color.v5.1688-brand": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
-    "color.v5.accent": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.active": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.alipay": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.backdrop": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
@@ -601,6 +601,10 @@
     "color.v5.explorer-selected": "color.v5.explorer-selected: accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.explorer-selected-border": "color.v5.explorer-selected-border: accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.optical-white": "color.v5.optical-white: accepted 5.0 colour role not mapped to a Claude Code theme key.",
+    "color.v5.danger-fill": "color.v5.danger-fill: accepted 5.0 colour role not mapped to a Claude Code theme key.",
+    "color.v5.danger-fill-border": "color.v5.danger-fill-border: accepted 5.0 colour role not mapped to a Claude Code theme key.",
+    "color.v5.danger-fill-hover": "color.v5.danger-fill-hover: accepted 5.0 colour role not mapped to a Claude Code theme key.",
+    "color.v5.document-page": "color.v5.document-page: accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.busy-ring": "color.v5.busy-ring: accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.sky": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.sky-line": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
