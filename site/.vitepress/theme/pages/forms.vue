@@ -173,7 +173,7 @@ const error = ref('')
 }
 
 .docs-intro {
-  max-width: var(--v5-type-measure);
+  max-width: var(--measure);
   margin: calc(-1 * var(--v5-size-space-16)) 0 0;
 }
 

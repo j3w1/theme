@@ -107,7 +107,7 @@ ${data ? `\n${data}\n` : ""}${END}
 
 <style scoped>
 .docs-template-text {
-  max-width: var(--v5-type-measure);
+  max-width: var(--measure);
   margin: 0;
   font-size: var(--v5-type-font-reading);
   line-height: var(--v5-type-leading-reading);

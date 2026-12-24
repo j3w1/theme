@@ -148,7 +148,7 @@ const dev = import.meta.env.DEV;
 }
 
 .docs-single p {
-  max-width: var(--v5-type-measure);
+  max-width: var(--measure);
   margin-block: var(--v5-size-space-8);
 }
 </style>
