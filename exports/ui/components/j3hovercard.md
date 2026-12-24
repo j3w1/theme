@@ -70,13 +70,13 @@ Import from `@j3w1/ui`.
 | `delay` | `number` | No | `300` | Delay before the detail appears, in milliseconds. |
 | `width` | `number` | No | `300` | Width or size preset. |
 | `maxWidth` | `number` | No | `420` | Maximum width in pixels. |
-| `disabled` | `boolean` | No | `false` | — |
+| `disabled` | `boolean` | No | `false` | Keep the card closed. |
 | `open` | `boolean` | No | — | Parent value for open. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
 | --- | --- | --- |
-| `default` | — | — |
+| `default` | — | The content that shows the card on hover, focus or tap. |
 | `card` | `scope: { close: () => void }` | Provide custom card content. |
 
 | Event | Payload | Description |

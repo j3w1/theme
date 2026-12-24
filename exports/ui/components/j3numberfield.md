@@ -72,11 +72,11 @@ Import from `@j3w1/ui`.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `modelValue` | `number` | No | — | — |
+| `modelValue` | `number` | No | — | The number. Left unset, the field shows the minimum. Only a number in range and on a step is emitted. |
 | `label` | `string` | No | — | Names the input and the increase and decrease buttons. |
 | `min` | `number` | Yes | — | Set inclusive bounds. The last reachable step can fall below max. |
 | `max` | `number` | Yes | — | Set inclusive bounds. The last reachable step can fall below max. |
-| `step` | `number` | No | `1` | — |
+| `step` | `number` | No | `1` | Increment between allowed values, counted from min. It must be above 0. |
 | `readonly` | `boolean` | No | `false` | Allow copying and focus. Block edits and both buttons. |
 | `disabled` | `boolean` | No | `false` | Skip the whole control in the tab order. |
 | `required` | `boolean` | No | `false` | Identify the field as required. |
@@ -135,7 +135,3 @@ Import from `@j3w1/ui`.
 - [J3RadioGroup](https://j3w1.github.io/theme/components/j3radiogroup/)
 - [J3Switch](https://j3w1.github.io/theme/components/j3switch/)
 - [Forms](https://j3w1.github.io/theme/forms/)
-
-## Change note
-
-Side buttons replace stacked browser arrows. The input takes its width from the bounds. Hold a button for 400 ms to repeat every 80 ms.

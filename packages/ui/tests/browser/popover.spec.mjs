@@ -577,6 +577,21 @@ test("J3Popover scrolls long content inside its scroll area, never past the view
   expect((await rect(panel)).bottom).toBe(size.height - 6);
 });
 
+test("A popover that is no picker stays at most 320 px wide", verification({
+  component: "j3popover", category: "reflow",
+  states: ["open-trigger"], variants: ["default"],
+  note: "Chromium layout: one unbreakable line wider than the limit. Only the pickers' option lists may grow to 360 px (A207).",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const size = await view(page);
+  await root.locator("#words-trigger").click();
+  const panel = panelOf(root, "words");
+  await expect.poll(() => isOpen(panel)).toBe(true);
+  await panel.locator("#words-text").evaluate(el => { el.style.width = "500px"; });
+  await settle(page);
+  expect((await rect(panel)).width).toBeCloseTo(Math.min(320, size.width - 12), 1);
+});
+
 test("A provider's reduced motion drops the rise and the leave fade", verification({
   component: "j3popover", category: "motion",
   states: ["open-trigger"], variants: ["default"],

@@ -37,6 +37,7 @@
       "disabled": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the card closed.",
         "default": false
       },
       "open": {
@@ -52,7 +53,8 @@
     },
     "slots": {
       "default": {
-        "props": []
+        "props": [],
+        "description": "The content that shows the card on hover, focus or tap."
       },
       "card": {
         "props": [

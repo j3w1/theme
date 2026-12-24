@@ -737,6 +737,8 @@ export function route(
   const containsBox = (f: GraphRect, r: GraphRect): boolean =>
     r.x >= f.x && r.y >= f.y && r.x + r.w <= f.x + f.w && r.y + r.h <= f.y + f.h;
   const outerFrames = frames.filter((f) => !containsBox(f, a) && !containsBox(f, b));
+  // Only the search for links without a route (A392): not through a frame of other cards, and 6 px beside an end's own frame.
+  const ownFrames = customPorts?.unshared ? frames.filter((f) => !outerFrames.includes(f)) : [];
   const blocked = (p: GraphPoint, q: GraphPoint, pad = 12): boolean => {
     if (
       boxes.some((r) =>
@@ -748,6 +750,8 @@ export function route(
       return true;
     }
     if (outerFrames.some((f) => nearFrame(p, q, f, pad, false))) return true;
+    if (customPorts?.unshared && outerFrames.some((f) => crosses(p, q, f))) return true;
+    if (ownFrames.some((f) => nearFrame(p, q, f, 6, true))) return true;
     if (labelBoxes.some((lb) => crosses(p, q, lb, 4))) return true;
     return false;
   };
@@ -948,11 +952,13 @@ export function route(
   const searchGrid = (offsets: readonly number[]): GraphPoint[] => {
     const xs = sortUniqueExact([
       ...allRects.flatMap((r) => offsets.flatMap((o) => [r.x - o, r.x + r.w + o])),
+      ...ownFrames.flatMap((f) => [f.x - 6, f.x + f.w + 6]),
       ...start.map((pt) => pt[0]),
       ...end.map((pt) => pt[0]),
     ]);
     const ys = sortUniqueExact([
       ...allRects.flatMap((r) => offsets.flatMap((o) => [r.y - o, r.y + r.h + o])),
+      ...ownFrames.flatMap((f) => [f.y - 6, f.y + f.h + 6]),
       ...start.map((pt) => pt[1]),
       ...end.map((pt) => pt[1]),
     ]);

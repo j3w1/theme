@@ -339,3 +339,105 @@ test.describe("coarse pointer", () => {
     await expect(trigger).toBeFocused();
   });
 });
+
+for (const kind of ["multiselect", "select"]) {
+  test(`the ${kind} filter stays put while only the rows scroll`, verification({
+    component: "j3" + kind, category: "reflow", states: ["open"], variants: ["searchable"],
+    note: "Chromium layout of a long anchored list (#586): the filter is outside the scroller. Sideways containment is what draws the rows on whole device pixels.",
+  }), async ({ page }) => {
+    // The opening rise moves the list 2 px, so it is off while places are measured.
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/tests/browser/harness.html");
+    await page.evaluate(async (value) => {
+      const { renderWidth } = await import("/tests/browser/multiselect.ts");
+      renderWidth(value, Array.from({ length: 80 }, (_, n) => "Branch " + n));
+      await document.fonts.ready;
+    }, kind);
+    await page.locator("#width").click();
+    const panel = page.locator(".j3-popover-panel");
+    const viewport = panel.locator(":scope > .j3-scroll-area > .j3-scroll-area-viewport");
+    const filter = panel.locator(":scope > .j3-select-search");
+    await expect(filter).toBeVisible();
+    await expect(viewport).toHaveCSS("overscroll-behavior-x", "contain");
+    const before = await filter.boundingBox();
+    await viewport.evaluate(el => { el.scrollTop = 300; });
+    await expect.poll(() => viewport.evaluate(el => el.scrollTop)).toBe(300);
+    expect(await filter.boundingBox()).toEqual(before);
+    expect((await viewport.boundingBox()).y).toBeGreaterThanOrEqual(before.y + before.height - 0.01);
+    // From the filter, the arrow keys still bring the first row back into view.
+    await page.getByRole("textbox", { name: "Filter options" }).press("ArrowDown");
+    const row = await panel.locator('[role="option"]:focus').boundingBox();
+    const box = await viewport.boundingBox();
+    expect(row.y).toBeGreaterThanOrEqual(box.y - 0.5);
+    expect(row.y + row.height).toBeLessThanOrEqual(box.y + box.height + 0.5);
+  });
+
+  test(`Tab goes from the ${kind} filter straight to an option of a long list, and back`, verification({
+    component: "j3" + kind, category: "keyboard", states: ["open", "focus-visible"], variants: ["searchable"],
+    note: "Chromium keyboard events on an 80-row anchored list with nothing chosen, so Clear is disabled (#586): the scrolling list is no Tab stop of its own.",
+  }), async ({ page }) => {
+    await page.goto("/tests/browser/harness.html");
+    await page.evaluate(async (value) => {
+      const { renderWidth } = await import("/tests/browser/multiselect.ts");
+      renderWidth(value, Array.from({ length: 80 }, (_, n) => "Branch " + n));
+      await document.fonts.ready;
+    }, kind);
+    await page.locator("#width").click();
+    const panel = page.locator(".j3-popover-panel");
+    const viewport = panel.locator(":scope > .j3-scroll-area > .j3-scroll-area-viewport");
+    const filter = page.getByRole("textbox", { name: "Filter options" });
+    // The list does scroll: without that it would be no Tab stop anyway.
+    await expect.poll(() => viewport.evaluate(el => el.scrollHeight > el.clientHeight + 1)).toBe(true);
+    await filter.focus();
+    await page.keyboard.press("Tab");
+    await expect(panel.getByRole("option").first()).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expect(filter).toBeFocused();
+  });
+
+  test(`at the end of the ${kind} list the wheel goes on to the page`, verification({
+    component: "j3" + kind, category: "reflow", states: ["open"], variants: ["searchable"],
+    note: "Chromium mouse wheel over an 80-row anchored list on a tall page (scroll.behaviour): the list scrolls first, and from its end the page does.",
+  }), async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/tests/browser/harness.html");
+    await page.evaluate(async (value) => {
+      const { renderWidth } = await import("/tests/browser/multiselect.ts");
+      renderWidth(value, Array.from({ length: 80 }, (_, n) => "Branch " + n));
+      const tall = document.body.appendChild(document.createElement("div"));
+      tall.style.height = "3000px";
+      await document.fonts.ready;
+    }, kind);
+    await page.locator("#width").click();
+    const viewport = page.locator(".j3-popover-panel > .j3-scroll-area > .j3-scroll-area-viewport");
+    await expect(viewport).toHaveCSS("overscroll-behavior-y", "auto");
+    await viewport.hover();
+    await page.mouse.wheel(0, 60);
+    await expect.poll(() => viewport.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    await viewport.evaluate(el => { el.scrollTop = el.scrollHeight; });
+    // A new wheel gesture: Chromium keeps one gesture on the scroller it began on.
+    await page.waitForTimeout(700);
+    await page.mouse.wheel(0, 60);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  });
+}
+
+test.describe("list sheet", () => {
+  test.use({ hasTouch: true, viewport: { width: 412, height: 800 } });
+  for (const kind of ["multiselect", "select"]) {
+    test(`the ${kind} sheet keeps its scrolling to itself`, verification({
+      component: "j3" + kind, category: "reflow", states: ["open"], variants: ["sheet"],
+      note: "Computed style in Chromium with a coarse pointer (scroll.behaviour): an open sheet contains its scroll. No real touch scrolling.",
+    }), async ({ page }) => {
+      await page.goto("/tests/browser/harness.html");
+      await page.evaluate(async (value) => {
+        const { renderWidth } = await import("/tests/browser/multiselect.ts");
+        renderWidth(value, Array.from({ length: 80 }, (_, n) => "Branch " + n));
+      }, kind);
+      await page.locator("#width").tap();
+      const viewport = page.locator(".j3-popover-panel[data-sheet] > .j3-scroll-area > .j3-scroll-area-viewport");
+      await expect(viewport).toHaveCSS("overscroll-behavior-y", "contain");
+    });
+  }
+});
