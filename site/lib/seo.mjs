@@ -7,10 +7,10 @@ import { parse } from "parse5";
 import { PNG } from "pngjs";
 import { attribute } from "../../scripts/lib/markup.mjs";
 import { drawMark, emitIcons, loadMark } from "./mark.mjs";
-import { buildRedirectContext } from "./redirects.mjs";
 import { buildRouteTable, SITE_BASE, SITE_URL } from "./routes.mjs";
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const VALIDATED_PNG_DIMENSIONS = new Map();
 
 export const SITE_NAME = "j3w1/theme";
 export const SOCIAL_IMAGE_WIDTH = 1200;
@@ -1357,11 +1357,9 @@ export async function buildSeoReport(distDir) {
   const routeSummaries = [];
   let validSocialImages = 0;
 
-  // Enumerate all built HTML files and fail closed on any unexpected HTML page outside canonical routes, generated redirects, and 404.html (a2.6).
-  const { redirects } = await buildRedirectContext();
+  // Enumerate all built HTML files and fail closed on any unexpected HTML page outside canonical routes and 404.html (a2.6).
   const expectedHtmlFiles = new Set([
     ...routeTable.routes.map((r) => r.outputHtml),
-    ...redirects.map((r) => r.outputHtml),
     "404.html",
   ]);
   try {
@@ -1507,9 +1505,15 @@ export async function buildSeoReport(distDir) {
     const pngRelPath = `og/${slug}.png`;
     try {
       const bytes = await fs.readFile(path.join(distDir, pngRelPath));
-      const decoded = PNG.sync.read(bytes);
-      if (decoded.width !== SOCIAL_IMAGE_WIDTH || decoded.height !== SOCIAL_IMAGE_HEIGHT) {
-        errors.push(`${pngRelPath}: expected ${SOCIAL_IMAGE_WIDTH}x${SOCIAL_IMAGE_HEIGHT}, got ${decoded.width}x${decoded.height}`);
+      const hash = crypto.createHash("sha256").update(bytes).digest("hex");
+      let dims = VALIDATED_PNG_DIMENSIONS.get(hash);
+      if (!dims) {
+        const parsed = PNG.sync.read(bytes);
+        dims = { width: parsed.width, height: parsed.height };
+        VALIDATED_PNG_DIMENSIONS.set(hash, dims);
+      }
+      if (dims.width !== SOCIAL_IMAGE_WIDTH || dims.height !== SOCIAL_IMAGE_HEIGHT) {
+        errors.push(`${pngRelPath}: expected ${SOCIAL_IMAGE_WIDTH}x${SOCIAL_IMAGE_HEIGHT}, got ${dims.width}x${dims.height}`);
       } else {
         validSocialImages += 1;
       }

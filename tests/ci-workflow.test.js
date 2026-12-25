@@ -10,7 +10,7 @@ const workflow = parseYaml(source);
 
 test("ci.yml runs check -> pack -> clean-install-proof plus ui-browser on eligible pushes and PRs", () => {
   assert.ok("push" in workflow.on, "push trigger present");
-  assert.deepEqual(workflow.on.push?.branches, ["main", "v5"]);
+  assert.deepEqual(workflow.on.push?.branches, ["main"]);
   assert.deepEqual(workflow.on.push?.tags, ["v*"]);
   assert.equal(workflow.on.push?.["branches-ignore"], undefined, "push trigger must not ignore branches");
   assert.equal(workflow.on.push?.["tags-ignore"], undefined, "push trigger must not ignore tags");
@@ -181,14 +181,14 @@ test("npm publishes only the GitHub release's own file, on a tag, and never hold
 test("a request for npm fails when it could only be skipped", () => {
   const ready = { requested: true, ref: "refs/tags/v5.0.0", publish: true, dryRun: false };
   assert.equal(npmRefusal(ready), null);
-  assert.equal(npmRefusal({ requested: false, ref: "refs/heads/v5" }), null);
-  assert.match(npmRefusal({ ...ready, ref: "refs/heads/v5" }), /needs a release tag/);
+  assert.equal(npmRefusal({ requested: false, ref: "refs/heads/main" }), null);
+  assert.match(npmRefusal({ ...ready, ref: "refs/heads/main" }), /needs a release tag/);
   assert.match(npmRefusal({ ...ready, ref: "refs/tags/5.0.0" }), /needs a release tag/);
   assert.match(npmRefusal({ ...ready, publish: false }), /NPM_PUBLISH is not 'enabled'/);
   assert.match(npmRefusal({ ...ready, dryRun: true }), /DRY_RUN/);
   const request = (env) => spawnSync(process.execPath, ["scripts/ci/select.mjs", "--npm-request"], { encoding: "utf8", env: { ...process.env, ...env } });
-  assert.equal(request({ NPM_REQUESTED: "", GITHUB_REF: "refs/heads/v5" }).status, 0);
-  const refused = request({ NPM_REQUESTED: "true", GITHUB_REF: "refs/heads/v5", NPM_PUBLISH: "enabled" });
+  assert.equal(request({ NPM_REQUESTED: "", GITHUB_REF: "refs/heads/main" }).status, 0);
+  const refused = request({ NPM_REQUESTED: "true", GITHUB_REF: "refs/heads/main", NPM_PUBLISH: "enabled" });
   assert.notEqual(refused.status, 0);
   assert.match(refused.stderr, /needs a release tag/);
   const dry = request({ NPM_REQUESTED: "true", GITHUB_REF: "refs/tags/v5.0.0", NPM_PUBLISH: "enabled", NPM_PUBLISH_DRY_RUN: "True" });
@@ -225,7 +225,7 @@ test("the workflow routes each optional job through select and reports one uncon
     HEAD_SHA: "${{ github.event.pull_request.head.sha || github.sha }}",
   });
   assert.deepEqual(workflow.on, {
-    push: { branches: ["main", "v5"], tags: ["v*"] },
+    push: { branches: ["main"], tags: ["v*"] },
     pull_request: null,
     workflow_dispatch: {
       inputs: { npm: { description: "Publish the release of this tag to npm (run it on the tag)", type: "boolean", default: false } },

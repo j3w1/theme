@@ -9,6 +9,11 @@ import { parse } from "parse5";
 import { repoRoot } from "../scripts/lib/fs.mjs";
 import { attribute, walkMarkup } from "../scripts/lib/markup.mjs";
 import { buildRouteTable } from "../site/lib/routes.mjs";
+import { cleanupSharedSiteDist, getSharedSiteDist } from "./helpers/site-dist.mjs";
+
+test.after(async () => {
+  await cleanupSharedSiteDist();
+});
 
 const LITERAL_COLOR_RE = /#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i;
 
@@ -669,20 +674,11 @@ test("a4.4: unmanaged file or directory anywhere inside destination or exportDir
 
 test("a4.5 & a4.8: two complete real VitePress builds preserve pinned /theme/v/5.0.0/ links and distinct stylesheets across all HTML pages through promote and rollback", async (t) => {
   const { assembleVersionedSite, switchCurrentVersion } = await import("../site/lib/versions.mjs");
-  const { withVitePressBuildLock } = await import("../site/lib/build-lock.mjs");
 
   const scratch = await fs.mkdtemp(path.join(tmpdir(), "site-versions-a4-5-"));
   t.after(() => fs.rm(scratch, { recursive: true, force: true }));
 
-  const vpOut = path.join(scratch, "vp-dist");
-  const vpCache = path.join(scratch, "vp-cache");
-  const build = await withVitePressBuildLock(() =>
-    spawnSync("pnpm", ["exec", "vitepress", "build", "site", "--outDir", vpOut, "--cacheDir", vpCache], {
-      cwd: repoRoot,
-      encoding: "utf8",
-    }),
-  );
-  assert.equal(build.status, 0, `vitepress build failed:\n${build.stdout}\n${build.stderr}`);
+  const vpOut = await getSharedSiteDist();
 
   const releasesDir = path.join(scratch, "releases");
   const dir500 = path.join(releasesDir, "5.0.0");
@@ -1784,20 +1780,11 @@ test("a6.9 & a6.10: real VitePress flat guide.html pages and Vue-bound compiled 
 
 test("a6.11: real VitePress 5.0.0-alpha.0 -> 5.1.0 -> 5.0.0-alpha.0 rollback matches every file byte-for-byte and falls back cleanly on newer-only routes", async (t) => {
   const { assembleVersionedSite, switchCurrentVersion, resolveVersionSwitchTarget } = await import("../site/lib/versions.mjs");
-  const { withVitePressBuildLock } = await import("../site/lib/build-lock.mjs");
 
   const scratch = await fs.mkdtemp(path.join(tmpdir(), "site-versions-a6-11-"));
   t.after(() => fs.rm(scratch, { recursive: true, force: true }));
 
-  const vpOut = path.join(scratch, "vp-dist");
-  const vpCache = path.join(scratch, "vp-cache");
-  const build = await withVitePressBuildLock(() =>
-    spawnSync("pnpm", ["exec", "vitepress", "build", "site", "--outDir", vpOut, "--cacheDir", vpCache], {
-      cwd: repoRoot,
-      encoding: "utf8",
-    }),
-  );
-  assert.equal(build.status, 0, `vitepress build failed:\n${build.stdout}\n${build.stderr}`);
+  const vpOut = await getSharedSiteDist();
 
   const releasesDir = path.join(scratch, "releases");
   const dirAlpha = path.join(releasesDir, "5.0.0-alpha.0");

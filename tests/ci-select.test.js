@@ -169,7 +169,7 @@ test("a release tag cannot pass while site size budgets are report-only (A173)",
     for (const tag of ["refs/tags/v5.0.0", "refs/tags/v5.0.0-rc.1"]) {
       assert.throws(() => verifySizeBudgets(tag, open), new RegExp(`report-only \\(${kind}\\)`));
     }
-    for (const ref of ["refs/heads/v5", "refs/pull/1/merge", undefined]) verifySizeBudgets(ref, open);
+    for (const ref of ["refs/heads/main", "refs/pull/1/merge", undefined]) verifySizeBudgets(ref, open);
   }
   assert.throws(() => verifySizeBudgets("refs/tags/v5.0.0", {}), /report-only/, "a missing assertion fails closed");
 });
@@ -186,7 +186,7 @@ test("the release-gate command reads the real lighthouserc.json on a tag (A173)"
   const tagged = gate("refs/tags/v5.0.0");
   assert.equal(tagged.status === 0, !reportOnly, tagged.stderr);
   if (reportOnly) assert.match(tagged.stderr, /size budgets are still report-only/);
-  assert.equal(gate("refs/heads/v5").status, 0);
+  assert.equal(gate("refs/heads/main").status, 0);
 });
 
 test("generated doc tables and UI references stay on core", () => {
@@ -211,21 +211,20 @@ const KIT_ONLY = [
   ["scripts/verify-clean-install.mjs", "scripts/verify-other.mjs"],
   ["schemas/ui-contract.mjs", "schemas/ui-other.mjs"],
   ["schemas/json/ui-contract.schema.json", "schemas/json/ui-other.schema.json"],
+  ["tests/helpers/site-dist.mjs", "tests/helpers/other.mjs"],
   ["tests/site-docs-layout.test.js", "tests/site-docs-layout.mjs"],
   ["tests/ui-docs.test.js", "tests/helpers/ui-docs.mjs"],
   ["tests/browser/docs-shell.spec.js", "tests/browser/docs-other.spec.js"],
 ];
 
 for (const [file, neighbour] of KIT_ONLY) {
-  test(`${file} stays on core, and everything runs with ${neighbour}, in a batch, on v5 and on a tag`, () => {
-    const p = run("pull_request", [file], { headRef: "theme5/703-docs-pages" });
+  test(`${file} stays on core, and everything runs with ${neighbour}, on a tag, and on workflow_dispatch`, () => {
+    const p = run("pull_request", [file]);
     assert.deepEqual(p.ports, []);
     assert.deepEqual(p.proofs, EXPECTED_MANDATORY);
-    verifyGate(results(p), "pull_request", "refs/pull/1/merge", "theme5/703-docs-pages");
+    verifyGate(results(p), "pull_request", "refs/pull/1/merge");
     for (const [event, paths, extra] of [
       ["pull_request", [file, neighbour], {}],
-      ["pull_request", [file], { headRef: "theme5/batch-34" }],
-      ["push", [file], { ref: "refs/heads/v5" }],
       ["push", [file], { ref: "refs/tags/v5.0.0" }],
       ["workflow_dispatch", [file], {}],
     ]) assert.deepEqual(run(event, paths, extra).proofs, ALL, `${event} ${JSON.stringify(extra)}`);
@@ -262,34 +261,30 @@ test("no port, host, Orca, Telegram or Windows suite imports or names a kit-only
   assert.deepEqual(naming, ["scripts/lib/exports.mjs"]);
 });
 
-test("v5 pushes and batch pull requests run everything, and the gate refuses a narrow one", () => {
+test("tag pushes and workflow_dispatch run everything, and the gate refuses a narrow one", () => {
   const narrow = results(run("pull_request", ["docs/ci.md"]));
-  const batch = run("pull_request", ["docs/ci.md"], { headRef: "theme5/batch-34" });
-  assert.deepEqual(batch.proofs, ALL);
-  assert.ok(batch.reasons.includes("batch pull request"));
-  verifyGate(results(batch), "pull_request", "refs/pull/1/merge", "theme5/batch-34");
-  assert.throws(() => verifyGate(narrow, "pull_request", "refs/pull/1/merge", "theme5/batch-34"), /Invalid port selection/);
-  const push = run("push", ["docs/ci.md"], { ref: "refs/heads/v5" });
-  assert.ok(push.reasons.includes("push to v5"));
-  verifyGate(results(push), "push", "refs/heads/v5");
-  assert.throws(() => verifyGate(narrow, "push", "refs/heads/v5"), /Invalid port selection/);
-  // A documentation generator alone skips the native Windows jobs; a batch may not.
-  const generators = results(run("pull_request", ["scripts/lib/generators.mjs"]));
-  assert.throws(() => verifyGate(generators, "pull_request", undefined, "theme5/batch-34"), /Invalid native Windows/);
-  assert.deepEqual(run("pull_request", ["scripts/lib/generators.mjs"], { headRef: "theme5/batch-34" }).proofs, ALL);
-  for (const headRef of ["theme5/batch", "theme5/batch-34-fix", "x/theme5/batch-34", "", undefined]) {
-    assert.deepEqual(run("pull_request", ["docs/ci.md"], { headRef }).proofs, EXPECTED_MANDATORY, String(headRef));
-    verifyGate(narrow, "pull_request", "refs/pull/1/merge", headRef);
-  }
+  const tag = run("push", ["docs/ci.md"], { ref: "refs/tags/v5.0.0" });
+  assert.deepEqual(tag.proofs, ALL);
+  assert.ok(tag.reasons.includes("tag push"));
+  verifyGate(results(tag), "push", "refs/tags/v5.0.0");
+  assert.throws(() => verifyGate(narrow, "push", "refs/tags/v5.0.0"), /Invalid port selection/);
 
-  // The commands read the branch name that GitHub sets for a pull request.
-  const env = { ...process.env, GITHUB_EVENT_NAME: "pull_request", GITHUB_REF: "refs/pull/1/merge", GITHUB_HEAD_REF: "theme5/batch-34" };
+  const manual = run("workflow_dispatch", ["docs/ci.md"], { ref: "refs/heads/main" });
+  assert.deepEqual(manual.proofs, ALL);
+  assert.ok(manual.reasons.includes("full run requested"));
+  verifyGate(results(manual), "workflow_dispatch", "refs/heads/main");
+  assert.throws(() => verifyGate(narrow, "workflow_dispatch", "refs/heads/main"), /Invalid port selection/);
+
+  // A documentation generator alone skips the native Windows jobs; tags and manual runs may not.
+  const generators = results(run("pull_request", ["scripts/lib/generators.mjs"]));
+  assert.throws(() => verifyGate(generators, "push", "refs/tags/v5.0.0"), /Invalid native Windows/);
+  assert.throws(() => verifyGate(generators, "workflow_dispatch", "refs/heads/main"), /Invalid native Windows/);
+
+  const env = { ...process.env, GITHUB_EVENT_NAME: "workflow_dispatch", GITHUB_REF: "refs/heads/main" };
   for (const name of ["GITHUB_OUTPUT", "GITHUB_STEP_SUMMARY"]) delete env[name];
   const cli = (args, extra) => spawnSync(process.execPath, ["scripts/ci/select.mjs", ...args], { encoding: "utf8", env: { ...env, ...extra } });
-  const selected = JSON.parse(cli(["--event", "pull_request", "--base", "HEAD", "--head", "HEAD"], {}).stdout);
-  assert.deepEqual(selected.proofs, ALL);
   assert.equal(cli(["--gate"], { NEEDS: JSON.stringify(narrow) }).status, 1);
-  assert.equal(cli(["--gate"], { NEEDS: JSON.stringify(results(batch)) }).status, 0);
+  assert.equal(cli(["--gate"], { NEEDS: JSON.stringify(results(manual)) }).status, 0);
 });
 
 test("documentation generators run every Linux shard and widen to Windows for qualifying changes", () => {
@@ -424,18 +419,18 @@ test("push and workflow_dispatch events report matching mandatory and conditiona
   assert.deepEqual(pushMain.proofs, [...EXPECTED_MANDATORY, "linux-ports", ...WINDOWS].sort());
   assert.deepEqual(pushMain.conditional, ["telegram", "telegram-gate"]);
 
-  const pushBranch = run("push", ["docs/ci.md"], { ref: "refs/heads/v5" });
-  assert.deepEqual(pushBranch.proofs, ALL);
+  const pushBranch = run("push", ["docs/ci.md"], { ref: "refs/heads/feature" });
+  assert.deepEqual(pushBranch.proofs, EXPECTED_MANDATORY);
   assert.deepEqual(pushBranch.conditional, []);
 
   const manual = run("workflow_dispatch", null, { full: true });
   assert.equal(manual.floor, true);
   assert.deepEqual(manual.proofs, ALL);
   assert.deepEqual(manual.conditional, ["npm"]);
-  assert.deepEqual(run("workflow_dispatch", null, { ref: "refs/heads/v5" }).conditional, []);
+  assert.deepEqual(run("workflow_dispatch", null, { ref: "refs/heads/main" }).conditional, []);
 });
 
-test("control files are recorded in reasons and browserImporters discovers active v5 browser fixtures", () => {
+test("control files are recorded in reasons and browserImporters discovers active browser fixtures", () => {
   for (const file of [
     "package.json",
     "pnpm-lock.yaml",

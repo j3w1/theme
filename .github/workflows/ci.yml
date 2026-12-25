@@ -5,7 +5,7 @@ name: ci
 
 on:
   push:
-    branches: [main, v5]
+    branches: [main]
     tags: ['v*']
   pull_request:
   workflow_dispatch:
@@ -109,6 +109,12 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Build @j3w1/ui, which the site build imports
         run: pnpm --filter @j3w1/ui build
+      - name: Build the site once for the read-only tests in this shard
+        env:
+          J3W1_SITE_DIST: ${{ runner.temp }}/site-dist
+        run: |
+          pnpm exec vitepress build site --outDir "$J3W1_SITE_DIST" --cacheDir "${{ runner.temp }}/site-cache"
+          echo "J3W1_SITE_DIST=$J3W1_SITE_DIST" >> "$GITHUB_ENV"
       - name: Run the files of this half
         env:
           PORTS: ${{ needs.select.outputs.ports }}

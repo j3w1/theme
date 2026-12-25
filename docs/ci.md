@@ -1,12 +1,10 @@
-# CI on v5
+# CI
 
-The [workflow](../.github/workflows/ci.yml) runs on pushes to `main` and
-`v5`, pushes of `v*` tags, pull requests and manual dispatch. A topic branch
-with a PR into `v5` gets a PR run when its head changes.
+The [workflow](../.github/workflows/ci.yml) runs on pushes to `main`,
+pushes of `v*` tags, pull requests and manual dispatch.
 The [measurements](ci-measurements.md)
 explain the 180 second median target for docs and component PRs. Hosted timing
-of the new lane remains to be measured. See the [4.x inventory](ci-4x-inventory.md)
-for the D2 site cutover.
+of the new lane remains to be measured.
 
 ## What runs
 
@@ -19,7 +17,7 @@ run whole root test files in parallel jobs. Each selected shard needs both
 | --- | --- | --- |
 | `select` | Always | Compute port IDs and required jobs from the Git diff using Node alone |
 | `check` | Always | Regenerate ports and all outputs, reject tracked and untracked drift, validate including the private-material scan, run `pnpm run check`, UI typecheck and Vitest |
-| `linux-core` | Always | Two parallel shards of whole files, each with its own 15-minute limit. `release-gate` needs both. Build `@j3w1/ui`, then the remaining root tests including CI, private material, components, forms, styling and new unassigned files. Shard 1 runs the files named in `CORE_FIRST_SHARD` (`scripts/ci/shards.mjs`), shard 2 all others |
+| `linux-core` | Always | Two parallel shards of whole files, each with its own 15-minute limit. `release-gate` needs both. Build `@j3w1/ui` and build the site once per shard for read-only site tests, then run the remaining root tests including CI, private material, components, forms, styling and new unassigned files. Shard 1 runs the files named in `CORE_FIRST_SHARD` (`scripts/ci/shards.mjs`), shard 2 all others |
 | `linux-exports` | Always | Exports, tokens, token digests, usage, manifest, contrast, eligibility and references |
 | `linux-ports` | Any port | Shared port tests and install guides plus each selected ChatGPT, Obsidian and Telegram suite |
 | `linux-host` | Claude Code, Codex or Orca | Shared host installation and agent colors |
@@ -37,9 +35,6 @@ run whole root test files in parallel jobs. Each selected shard needs both
 | `windows-native` | Native Windows group selected | Prepare the pinned compiler with `scripts/ci/prepare-windows-compiler.ps1` and run `tests/windows-native.test.js` with `J3W1_WINDHAWK_ROOT` pointing at that toolchain |
 
 ## Selection and gate
-
-Pushes to `v5` and pull requests from a batch branch named `theme5/batch-<number>` always run
-everything, and `release-gate` refuses a narrower selection for them. Name a batch branch that way.
 
 Pull requests compare the merge base with the PR head. Pushes compare the
 before and after commits directly. Both sides of renames and deleted paths
@@ -118,7 +113,7 @@ Checks run on GitHub, never on the shared development host; see `AGENTS.md`,
 The check loop. The commands in this section are for another computer.
 
 ```sh
-node scripts/ci/select.mjs --event pull_request --base origin/v5 --head HEAD
+node scripts/ci/select.mjs --event pull_request --base origin/main --head HEAD
 ```
 
 The workflow uses the same selector. Its `ports` and `proofs` name the
@@ -166,10 +161,9 @@ version together when upgrading Playwright.
 
 ## Root browser suites
 
-The tests of the removed 4.0 Astro site are deleted (#726). The unit tests in
-`tests/site-*.test.js` build and check the VitePress site.
-`tests/browser/site-links.spec.js` covers its redirects in a browser, with and
-without JavaScript.
+The unit tests in `tests/site-*.test.js` build and check the VitePress site.
+`tests/browser/site-links.spec.js` covers the 404 page and canonical section
+links in a browser, with and without JavaScript.
 
 Both active configs (`packages/ui/playwright.config.mjs` and
 `playwright.ui.config.mjs`) use the list reporter. All active specs

@@ -65,7 +65,7 @@ function Get-J3w1SetupFile([string]$Uri,[string]$Path,[string]$Sha256,[switch]$O
 function Resolve-J3w1SetupRevision([string]$Revision,[string]$Version) {
  if($Revision -and $Version){throw 'Choose either -Revision or -Version, not both.'}
  if($Version){
-  if($Version -cnotmatch '^v\d+\.\d+\.\d+$'){throw 'Use an explicit release tag such as v4.0.0.'}
+  if($Version -cnotmatch '^v\d+\.\d+\.\d+$'){throw 'Use an explicit release tag such as v5.0.0.'}
   $readTimeout=@{};if($PSVersionTable.PSVersion -ge [version]'7.4'){$readTimeout.OperationTimeoutSeconds=60}
   $ref=Invoke-RestMethod -Uri "https://api.github.com/repos/j3w1/theme/git/ref/tags/$Version" -TimeoutSec 60 @readTimeout -ErrorAction Stop
   if($ref.object.type -eq 'tag'){

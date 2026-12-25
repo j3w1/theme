@@ -5,26 +5,15 @@ import type { J3DocsThemeConfig } from "@j3w1/ui/docs/vitepress";
 import { agentFilesTransformHead, emitAgentFiles } from "../lib/agent-files.mjs";
 import { emitFontLicences } from "../lib/font-licences.mjs";
 import { ICON_LINKS } from "../lib/mark.mjs";
-import { buildRedirectContext, writeRedirectPages } from "../lib/redirects.mjs";
 import { buildSearchItems, buildSidebarGroups, buildVersions } from "../lib/docs-data.mjs";
 import { playgroundPlugin } from "../lib/playground.mjs";
-import { SITE_BASE, TOP_TABS } from "../lib/routes.mjs";
+import { buildDetailedRoutes, SITE_BASE, TOP_TABS } from "../lib/routes.mjs";
 import { buildHeadForPage, emitSeoArtifacts } from "../lib/seo.mjs";
 
-interface SiteRouteIndex {
-  base: string;
-  components: ReadonlyArray<string>;
-  legacyComponents: Readonly<Record<string, string>>;
-}
-
-interface SiteThemeConfig extends J3DocsThemeConfig {
-  routeIndex: SiteRouteIndex;
-}
-
 const siteDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const { routeIndex, detailed } = await buildRedirectContext();
+const detailed = await buildDetailedRoutes();
 
-export default defineConfigWithTheme<SiteThemeConfig>({
+export default defineConfigWithTheme<J3DocsThemeConfig>({
   lang: "en",
   title: "j3w1/theme",
   description: "Compact black-and-red UI kit for Vue 3.5: components, design tokens and app themes.",
@@ -48,7 +37,6 @@ export default defineConfigWithTheme<SiteThemeConfig>({
     repository: "https://github.com/j3w1/theme",
     versions: buildVersions(detailed),
     tabs: TOP_TABS,
-    routeIndex,
     sidebarGroups: buildSidebarGroups(detailed),
     searchItems: buildSearchItems(detailed),
   },
@@ -69,7 +57,6 @@ export default defineConfigWithTheme<SiteThemeConfig>({
     return [...fontHead, ...agentHead, ...seoHead];
   },
   async buildEnd(siteConfig) {
-    await writeRedirectPages(siteConfig.outDir);
     await emitAgentFiles({ distDir: siteConfig.outDir });
     await emitSeoArtifacts(siteConfig.outDir);
     await emitFontLicences(siteConfig.outDir);
