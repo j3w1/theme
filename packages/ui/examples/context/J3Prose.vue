@@ -26,11 +26,5 @@ const notes = [
 </script>
 
 <template>
-  <J3Prose class="prose-sample" :markdown="notes" />
+  <J3Prose :markdown="notes" />
 </template>
-
-<style scoped>
-.prose-sample {
-  max-width: 560px;
-}
-</style>
