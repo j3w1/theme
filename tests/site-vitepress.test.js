@@ -352,6 +352,10 @@ test("VitePress builds and prerenders static HTML for every canonical route unde
   assert.match(chatgptHtml, /Appearance/i);
   assert.doesNotMatch(chatgptHtml, /user stylesheet/i);
 
+  const installHtml = await fs.readFile(path.join(distDir, "install/index.html"), "utf8");
+  assert.match(installHtml, /Packages awaiting approval: @j3w1\/ui skills/);
+  assert.match(installHtml, /work without approving it/);
+
   const assetsDir = path.join(distDir, "assets");
   const assetEntries = await fs.readdir(assetsDir);
   const cssFiles = assetEntries.filter((f) => f.endsWith(".css"));

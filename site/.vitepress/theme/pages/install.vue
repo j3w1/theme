@@ -79,10 +79,11 @@ const dev = import.meta.env.DEV
 
 <template>
   <DocPageTemplate :model="model" class="docs-install" related="none">
-    <template #body-install-the-package>
+    <template #body-install-the-package="{ section }">
       <J3Tabs v-model="manager" class="docs-managers" label="Package manager" :items="managers" />
       <J3Code lang="sh" :label="`sh · ${manager}`" :text="commands[manager].add" />
       <p>Find the package for your version on <J3Link href="https://github.com/j3w1/theme/releases" label="GitHub releases" />.</p>
+      <p><MarkedText :text="section.paragraphs[1]" /></p>
     </template>
 
     <template #section-import-the-styles-once>
