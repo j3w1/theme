@@ -33,17 +33,16 @@ its position on Back, Forward and reload. J3ScrollArea, J3Panel, J3SidebarNav an
 when the app gives them a `scrollKey`: the place is stored per history entry, never in web storage, and the
 app's own navigation state is never overwritten. Two areas with the same key: only the first remembers while
 it is mounted, and development builds warn. An area opened before its content has arrived goes to the saved place as
-soon as there is room for it, however late, unless the reader scrolls or a new page opens first. Browsers without
-the Navigation API can't tell a new page at the same address. When content shrinks in an open area, the area goes
-back to its place if the content returns within 1.5 seconds and before the reader's next press, key or wheel turn
-there; after that, the place it shows is the saved one. A script that moves a J3ScrollArea to the top and replaces
-its content uses `toTop()`. J3MessageList looks for its saved message until the reader scrolls, and follows new
+soon as there is room for it, however late. The wait ends when the reader scrolls, or opens or closes something in
+the area with a press; and, once 1.5 seconds have passed, when a new page opens or the address changes. A script
+that wants a J3ScrollArea at the top ends the wait with `toTop()`. An area that already shows its place doesn't
+wait again: when its content goes and comes back, the place it then shows is the saved one. J3MessageList looks for its saved message until the reader scrolls, and follows new
 messages at the end. The saved place is kept for the next visit, unless the reader scrolls; then the new
-place is saved. A pane that is too short to reach the saved place never overwrites it. On the docs site, Back
+place is saved. A pane that opens too short to reach the saved place doesn't overwrite it. On the docs site, Back
 to top goes to the top and moves focus to the page title, and every page ends at its footer.
 
 **Why:** people expect the browser's own scroll behaviour, kept.
 
 **Do / Don't:** Do give each area its own `scrollKey`. Don't use localStorage for positions.
 
-**Check:** `browser/scroll-memory.spec.mjs`, `browser/scroll-memory-limit.spec.mjs`.
+**Check:** `browser/scroll-memory.spec.mjs`, `browser/scroll-memory-limit.spec.mjs`, `browser/scroll-memory-late.spec.mjs`.

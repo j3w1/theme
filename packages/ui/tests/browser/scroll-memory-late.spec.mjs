@@ -51,13 +51,14 @@ for (const [component, selector] of Object.entries(PANES)) {
     return it;
   };
 
-  test(`${component}: content that arrives late brings the pane to its place`, about(["restore", "late"], "saved 500, reopened with ten rows, more rows in two steps after the retries"), async ({ page }) => {
+  test(`${component}: content that arrives late brings the pane to its place`, about(["restore", "late"], "saved 500, reopened with ten rows, more too few and then enough rows after the retries"), async ({ page }) => {
     const it = await open(page);
     await it.scroll(500);
     const end = await it.reopenShort();
+    // Not enough room yet: the pane is not pulled along.
     await it.set({ rows: 14 });
-    await expect.poll(it.top).toBeGreaterThan(end);
-    expect(await it.saved()).toBe(500);
+    await page.waitForTimeout(200);
+    expect([await it.top(), await it.saved()]).toEqual([end, 500]);
     await it.set({ rows: 60 });
     await it.shows(500);
   });
@@ -79,7 +80,7 @@ for (const [component, selector] of Object.entries(PANES)) {
     await it.shows(end - 20);
   });
 
-  test(`${component}: a quick refresh of the content keeps the place`, about(["restore", "refresh"], "#584 a1.5: emptied and filled again after 0, 8, 24, 60 and 300 ms, in a pane that shows its place and in one that waits for it"), async ({ page }) => {
+  test(`${component}: content that comes and goes while the pane waits doesn't end the wait`, about(["restore", "late", "refresh"], "ten rows, such as placeholders, emptied and filled again after 0, 8, 24, 60 and 300 ms, then taken away before all rows"), async ({ page }) => {
     const it = await open(page);
     const refresh = (rows, wait) => page.evaluate(async ([rows, wait]) => {
       window.shortPane.rows = 0;
@@ -87,130 +88,111 @@ for (const [component, selector] of Object.entries(PANES)) {
       window.shortPane.rows = rows;
     }, [rows, wait]);
     await it.scroll(500);
-    for (const wait of [0, 8, 24, 60, 300]) {
-      await refresh(60, wait);
-      await it.shows(500);
-    }
     await it.reopenShort();
-    for (const wait of [0, 8, 24, 60]) {
+    for (const wait of [0, 8, 24, 60, 300]) {
       await refresh(10, wait);
       await page.waitForTimeout(100);
       expect(await it.saved()).toBe(500);
     }
-    await it.set({ rows: 60 });
+    await refresh(60, 100);
     await it.shows(500);
   });
 
-  test(`${component}: the reader's input ends the wait after the content shrank`, about(["restore", "refresh", "wheel"], "rows removed under the reader, a press in the pane, then rows again: the pane stays"), async ({ page }) => {
+  test(`${component}: what the reader closes or opens in the pane doesn't move it later`, about(["restore", "late", "press"], "reviews a1 finding 2 and a2 finding 3: a press held for 250 ms that takes rows away in a pane at its place, and one that adds rows in a pane that waits"), async ({ page }) => {
     const it = await open(page);
+    const press = async (rows) => {
+      await it.pane().evaluate((el, rows) => el.addEventListener("click", () => { window.shortPane.rows = rows; }, { once: true }), rows);
+      await it.pane().hover();
+      await page.mouse.down();
+      await page.waitForTimeout(250);
+      await page.mouse.up();
+      await page.waitForTimeout(300);
+    };
     await it.scroll(500);
-    await it.set({ rows: 12 });
-    await expect.poll(it.top).toBeLessThan(500);
+    await press(12);
     const end = await it.top();
-    await it.pane().dispatchEvent("pointerdown");
-    await it.set({ rows: 60 });
-    await page.waitForTimeout(300);
-    expect(await it.top()).toBe(end);
-    expect(await it.anchor()).toBe("");
-    // It is the place now, so the next visit doesn't jump to 500 either.
+    expect(end).toBeLessThan(200);
     expect(await it.saved()).toBe(end);
-    await it.set({ rows: 12, mounted: false });
+    // The next visit doesn't wait for 500 either.
+    await it.set({ mounted: false });
     await it.set({ mounted: true });
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(RETRIED);
     await it.set({ rows: 60 });
     await page.waitForTimeout(300);
     expect([await it.top(), await it.saved()]).toEqual([end, end]);
+    await it.scroll(500);
+    const short = await it.reopenShort();
+    await press(60);
+    expect([await it.top(), await it.saved()]).toEqual([short, short]);
+    expect(await it.anchor()).toBe("");
   });
 
-  test(`${component}: content that shrank for good leaves the pane where it is`, about(["restore", "refresh"], "review a1 finding 2: rows removed, no input, the rows back after 1.7 s"), async ({ page }) => {
+  test(`${component}: a press that hides a waiting pane keeps its place`, about(["restore", "late", "press", "hidden"], "a click in the pane that hides it, then all rows, then shown"), async ({ page }) => {
     const it = await open(page);
     await it.scroll(500);
-    await it.set({ rows: 12 });
-    await page.waitForTimeout(300);
+    await it.reopenShort();
+    await it.pane().evaluate(el => el.addEventListener("click", () => { window.shortPane.shown = false; }, { once: true }));
+    await it.pane().click();
+    await page.waitForTimeout(200);
     expect(await it.saved()).toBe(500);
-    await page.waitForTimeout(RETRIED);
-    const end = await it.top();
-    expect(end).toBeLessThan(200);
-    expect(await it.saved()).toBe(end);
     await it.set({ rows: 60 });
-    await it.shows(end);
-  });
-
-  test(`${component}: a long press that closes something in the pane counts as the reader's`, about(["restore", "refresh", "press"], "review a1 finding 2: held for 250 ms, the rows go at its click"), async ({ page }) => {
-    const it = await open(page);
-    await it.scroll(500);
-    await it.pane().evaluate(el => el.addEventListener("click", () => { window.shortPane.rows = 12; }, { once: true }));
-    await it.pane().hover();
-    await page.mouse.down();
-    await page.waitForTimeout(250);
-    await page.mouse.up();
-    await page.waitForTimeout(300);
-    const end = await it.top();
-    expect(end).toBeLessThan(200);
-    expect(await it.saved()).toBe(end);
-  });
-
-  test(`${component}: a wheel turn after the content shrank scrolls the pane`, about(["restore", "refresh", "wheel"], "review a1: the turn that ends the wait is not stopped"), async ({ page }) => {
-    const it = await open(page);
-    await it.scroll(500);
-    await it.set({ rows: 14 });
-    await expect.poll(it.top).toBeLessThan(500);
-    const end = await it.top();
-    await it.pane().hover();
-    await page.mouse.wheel(0, -40);
-    await expect.poll(it.top).toBe(end - 40);
-    await it.set({ rows: 60 });
-    await it.shows(end - 40);
-  });
-
-  test(`${component}: without the Navigation API a place stays on its own page`, about(["restore", "late", "refresh", "push", "no-navigation-api"], "review a1 finding 3: a push, then the rows go and come back; and a push while the pane waits"), async ({ page }) => {
-    await page.addInitScript(() => Object.defineProperty(window, "navigation", { configurable: true, value: undefined }));
-    const it = await open(page);
-    await it.scroll(500);
-    await page.evaluate(() => history.pushState({}, "", "#next"));
-    await it.set({ rows: 0 });
-    await page.waitForTimeout(100);
-    const start = await it.top();
-    expect(start).toBeLessThan(100);
-    await it.set({ rows: 60 });
-    await page.waitForTimeout(300);
-    expect(await it.top()).toBe(start);
-    await it.back();
+    await it.set({ shown: true });
     await it.shows(500);
-    const end = await it.reopenShort();
-    await page.evaluate(() => history.pushState({}, "", "#third"));
-    await it.set({ rows: 60 });
-    await page.waitForTimeout(300);
-    expect(await it.top()).toBe(end);
   });
 
-  test(`${component}: the wait leaves the app's own style, and ends without a key`, about(["restore", "late", "key"], "an inline overflow-anchor from the app; then the scrollKey is taken away while the pane waits"), async ({ page }) => {
+  test(`${component}: without the Navigation API a place stays on its own page`, about(["restore", "late", "push", "no-navigation-api"], "reviews a1 finding 3 and a2 finding 2: the rows go after a push, before a push, and a push while the pane waits, during and after the retries; then all rows"), async ({ page }) => {
+    await page.addInitScript(() => Object.defineProperty(window, "navigation", { configurable: true, value: undefined }));
+    for (const before of [false, true]) {
+      const it = await open(page);
+      await it.scroll(500);
+      const push = () => page.evaluate(() => history.pushState({}, "", "#next"));
+      if (!before) await push();
+      await it.set({ rows: 0 });
+      await page.waitForTimeout(60);
+      if (before) await push();
+      const start = await it.top();
+      expect(start).toBeLessThan(100);
+      await it.set({ rows: 60 });
+      await page.waitForTimeout(300);
+      expect(await it.top()).toBe(start);
+    }
+    for (const wait of [100, RETRIED]) {
+      const it = await open(page);
+      await it.scroll(500);
+      await it.set({ mounted: false, rows: 10 });
+      await it.set({ mounted: true });
+      await page.waitForTimeout(wait);
+      const end = await it.top();
+      await page.evaluate(() => history.pushState({}, "", "#third"));
+      await it.set({ rows: 60 });
+      await page.waitForTimeout(300);
+      expect(await it.top()).toBe(end);
+    }
+  });
+
+  test(`${component}: the wait leaves the app's own style, and ends without a key`, about(["restore", "late", "key"], "the scrollKey taken away while the pane waits; an inline overflow-anchor the app sets before the wait, and one it sets during it"), async ({ page }) => {
     const it = await open(page);
     await it.scroll(500);
     await it.reopenShort();
     expect(await it.anchor()).toBe("none");
     await it.set({ keyed: false });
     await expect.poll(it.anchor).toBe("");
-    await it.set({ keyed: true });
-    await it.set({ rows: 60 });
-    await it.scroll(500);
+    await it.set({ keyed: true, rows: 60 });
     await it.shows(500);
     const style = value => it.pane().evaluate((el, value) => el.style.setProperty("overflow-anchor", value), value);
-    await style("auto");
-    await it.set({ rows: 0 });
-    await expect.poll(it.anchor).toBe("none");
-    await it.set({ rows: 60 });
-    await expect.poll(() => it.top()).toBe(500);
-    await expect.poll(it.anchor).toBe("auto");
-    // One the app sets while the pane waits stays too, instead of the empty one from before.
-    await style("");
-    await it.set({ rows: 0 });
-    await expect.poll(it.anchor).toBe("none");
-    await style("auto");
-    await it.set({ rows: 60 });
-    await expect.poll(() => it.top()).toBe(500);
-    await page.waitForTimeout(300);
-    expect(await it.anchor()).toBe("auto");
+    for (const during of [false, true]) {
+      await style(during ? "" : "auto");
+      await page.evaluate(() => history.pushState({}, "", "#next"));
+      await page.waitForTimeout(100);
+      await it.set({ rows: 10 });
+      await it.back();
+      await expect.poll(it.anchor).toBe("none");
+      if (during) await style("auto");
+      await it.set({ rows: 60 });
+      await expect.poll(() => it.top()).toBe(500);
+      await page.waitForTimeout(300);
+      expect(await it.anchor()).toBe("auto");
+    }
   });
 
   test(`${component}: a scroll one pixel up from the end counts`, about(["restore", "short"], "a script or a dragged scroll bar, without input in the pane"), async ({ page }) => {
@@ -300,6 +282,17 @@ for (const [component, selector] of Object.entries(PANES)) {
     expect(await page.evaluate(() => history.state.app)).toBe(1);
   });
 
+  test(`${component}: a place is not kept for another address the app puts in this entry`, about(["restore", "close", "app-state"], "review a1 finding 5: history.replaceState with a new address and without the pane's field, then closed and opened"), async ({ page }) => {
+    const it = await open(page);
+    await it.scroll(500);
+    await page.evaluate(() => history.replaceState({ app: 1 }, "", "#other"));
+    await it.set({ mounted: false });
+    await expect(it.pane()).toHaveCount(0);
+    await it.set({ mounted: true });
+    await page.waitForTimeout(300);
+    expect(await it.top()).toBe(0);
+  });
+
   if (component === "j3sidebarnav") continue;
   test(`${component}: the wait goes on in a new scrolling element`, about(["restore", "late", "replaced"], "#584 a3 finding 5: the element or its memory taken away and back while waiting"), async ({ page }) => {
     const it = await open(page);
@@ -313,21 +306,33 @@ for (const [component, selector] of Object.entries(PANES)) {
   });
 
   if (component === "j3scrollarea") {
-    test("j3scrollarea: toTop() before new content stays at the top", about(["restore", "refresh", "to-top"], "review a1 finding 1: toTop, the rows gone in the same task, then new rows"), async ({ page }) => {
-      const it = await open(page);
-      await it.scroll(500);
-      await page.evaluate(() => {
-        window.shortAreas.a.toTop();
-        window.shortPane.rows = 0;
-      });
-      await page.waitForTimeout(100);
-      await it.set({ rows: 60 });
-      await it.shows(0);
+    test("j3scrollarea: toTop() stays at the top when new content comes", about(["restore", "late", "to-top"], "reviews a1 finding 1 and a2 finding 1: called before the rows go, after they went, smoothly, and in an area that still waits"), async ({ page }) => {
+      const top = (behavior) => page.evaluate(behavior => window.shortAreas.a.toTop(behavior), behavior);
+      for (const order of ["before", "after", "smooth", "waiting"]) {
+        const it = await open(page);
+        await it.scroll(500);
+        if (order === "waiting") {
+          await it.reopenShort();
+          await it.set({ rows: 0 });
+          await page.waitForTimeout(100);
+          await top();
+        } else if (order === "after") {
+          await it.set({ rows: 0 });
+          await top();
+        } else {
+          await page.evaluate((behavior) => {
+            window.shortAreas.a.toTop(behavior);
+            window.shortPane.rows = 0;
+          }, order === "smooth" ? "smooth" : undefined);
+        }
+        await page.waitForTimeout(100);
+        await it.set({ rows: 60 });
+        await it.shows(0);
+      }
     });
 
-    test("j3scrollarea: narrower content keeps a scroll the other way", about(["restore", "refresh", "both"], "review a1 finding 1: scrolled down in the task that makes the rows narrow, then wide again"), async ({ page }) => {
+    test("j3scrollarea: narrower content leaves a scroll the other way alone", about(["restore", "both"], "review a1 finding 1: scrolled down in the task that makes the rows narrow, then wide again"), async ({ page }) => {
       const it = await open(page, "&both");
-      const left = () => it.pane().evaluate(el => Math.round(el.scrollLeft));
       await it.scroll(300);
       await it.pane().evaluate(el => { el.scrollLeft = 200; });
       await expect.poll(() => page.evaluate(() => history.state?.["j3:scroll:a"]?.left)).toBe(200);
@@ -335,10 +340,8 @@ for (const [component, selector] of Object.entries(PANES)) {
         el.scrollTop = 500;
         window.shortPane.wide = false;
       });
-      await page.waitForTimeout(100);
-      expect(await it.top()).toBe(500);
+      await it.shows(500);
       await it.set({ wide: true });
-      await expect.poll(left).toBe(200);
       await it.shows(500);
     });
   }
