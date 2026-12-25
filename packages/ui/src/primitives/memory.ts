@@ -396,9 +396,15 @@ export function useScrollMemory(
     if (!entry.here() || !keyed()) return;
     const own = entry.own();
     const now = shown(own);
+    if (own && !entry.kept()) {
+      // Also from a pane that is hidden or already taken out: its place is known.
+      const place = now ?? entry.state.value;
+      if (place.top || place.left) entry.save(place);
+      return;
+    }
     if (!element || !now) return;
     const { scrollTop: top, scrollLeft: left } = element;
-    if (own ? top !== applied.top || left !== applied.left || ((now.top || now.left) && !entry.kept()) : stayed && (top || left)) entry.save(now);
+    if (own ? top !== applied.top || left !== applied.left : stayed && (top || left)) entry.save(now);
   };
   const moved = (push: boolean) => {
     stayed = false;
