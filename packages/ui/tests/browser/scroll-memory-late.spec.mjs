@@ -247,6 +247,34 @@ for (const [component, selector] of Object.entries(PANES)) {
     }
   });
 
+  test(`${component}: a pane whose rows come and go while it is not rendered keeps its place`, about(["restore", "late", "hidden", "content-visibility"], "review a4 finding 1: content-visibility: hidden around the pane, as in a closed details, which still has its box; opened with ten rows, more rows in steps, closed or shown before all rows"), async ({ page }) => {
+    const skip = value => page.evaluate(value => { document.getElementById("short").style.contentVisibility = value; }, value);
+    for (const reopen of [true, false]) {
+      const it = await open(page);
+      await it.scroll(500);
+      await it.set({ mounted: false, rows: 10 });
+      await skip("hidden");
+      await it.set({ mounted: true });
+      for (const rows of [12, 10, 0, 12]) {
+        await page.waitForTimeout(100);
+        await it.set({ rows });
+      }
+      await page.waitForTimeout(RETRIED);
+      expect(await it.saved()).toBe(500);
+      if (reopen) {
+        await it.set({ mounted: false });
+        await expect(it.pane()).toHaveCount(0);
+        await it.set({ mounted: true });
+        await page.waitForTimeout(100);
+      }
+      await skip("");
+      await page.waitForTimeout(100);
+      expect(await it.saved()).toBe(500);
+      await it.set({ rows: 60 });
+      await it.shows(500);
+    }
+  });
+
   test(`${component}: a pane that is on a new page when its content arrives stays`, about(["restore", "late", "push"], "a push while the pane waits, then all rows, then Back"), async ({ page }) => {
     const it = await open(page);
     await it.scroll(500);

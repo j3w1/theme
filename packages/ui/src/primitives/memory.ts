@@ -390,6 +390,8 @@ export function useScrollMemory(
     left: el.scrollLeft === applied.left ? entry.state.value.left : el.scrollLeft,
   });
   const hidden = (el: HTMLElement) => el.isConnected && el.checkVisibility?.() === false;
+  // Not displayed: it reads 0, and is back where it was when it shows again. In a closed details a pane does move.
+  const gone = (el: HTMLElement) => hidden(el) && !el.clientHeight;
   // The content shrank below what the pane showed, so the browser put the pane at its new end.
   const cut = (was: number, now: number, size: number, room: number) =>
     Math.abs(was) > size - room + 1 && Math.abs(Math.abs(now) - size + room) <= 1;
@@ -455,6 +457,8 @@ export function useScrollMemory(
     element = next ?? null;
     if (!next) return;
     const el = next;
+    // The place reached belongs to the element before.
+    if (previous) applied = { top: 0, left: 0 };
     const cancel = () => {
       cancelAnimationFrame(retry);
       retry = 0;
@@ -536,11 +540,9 @@ export function useScrollMemory(
         return close();
       }
       if (stale) observe();
-      // A hidden pane reads 0, and is back where it was when it shows again.
       const read = () => {
-        if (hidden(el)) return;
-        applied = at(el);
         less = false;
+        if (!gone(el)) applied = at(el);
       };
       // After the first tries the pane moves once, when there is room for its place.
       if (late && (el.scrollHeight - el.clientHeight < Math.abs(top) - 1 || el.scrollWidth - el.clientWidth < Math.abs(left) - 1)) {
@@ -578,7 +580,7 @@ export function useScrollMemory(
     }, { immediate: !stays || entry.hasStored.value, flush: "post" });
     const save = () => {
       const { scrollTop: top, scrollLeft: left } = el;
-      if (top === applied.top && left === applied.left) return;
+      if ((top === applied.top && left === applied.left) || gone(el)) return;
       if (from && top && top < from) {
         from = top;
         return;
