@@ -87,3 +87,4 @@
 - J3CopyButton with a `value` keeps its normal icon colour beside another button, unless both stand in a J3Cluster or another row container.
 - A J3PlatformMark without text stands in the middle of a grouped J3ToggleButton. It stood 2 px too high.
 - J3Link draws its letters at the same size as v1.38 at 115 % text size.
+- A J3Card or J3Panel in a J3MessageBubble keeps its mono font. It took the font of the message.
