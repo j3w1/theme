@@ -554,18 +554,22 @@ for (const [component, selector] of Object.entries(PANES)) {
       // Review a5.1: reader input interrupting a deferred hold=2 glide clears wait(false) so overflow-anchor does not dangle and later widening does not snap back.
       await it.scroll(1200);
       await it.pane().evaluate(el => { el.scrollLeft = 400; });
+      await expect.poll(left).toBe(400);
       await expect.poll(savedLeft).toBe(400);
-      await it.pane().evaluate(async (el) => {
+      const box = await it.pane().boundingBox();
+      expect(box).not.toBeNull();
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await page.evaluate(async () => {
         window.shortAreas.a.toTop("smooth");
         window.shortPane.refreshing = true;
         window.shortPane.wide = false;
         await new Promise(done => setTimeout(done, 24));
         window.shortPane.refreshing = false;
         await new Promise(done => setTimeout(done, 16));
-        el.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
       });
-      await page.waitForTimeout(200);
-      expect(await it.anchor()).toBe("");
+      await page.mouse.down();
+      await page.mouse.up();
+      await expect.poll(() => it.anchor()).toBe("");
       await it.set({ wide: true });
       await page.waitForTimeout(200);
       expect(await left()).toBeLessThan(200);
