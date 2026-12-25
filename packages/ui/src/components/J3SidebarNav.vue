@@ -127,7 +127,7 @@ const key = useAreaKey(() => props.scrollKey ?? "", () => {
   restoreGroups(true);
   arrive();
 }, undefined, () => memory.close());
-const memory = useScrollMemory(key, root);
+const memory = useScrollMemory(key, root, undefined, undefined, () => props.refreshing);
 let mounted = false;
 let navToken = 0;
 

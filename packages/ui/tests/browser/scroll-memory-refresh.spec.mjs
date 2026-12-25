@@ -1,0 +1,306 @@
+import { expect, test } from "../../../../tests/browser/evidence-fixture.mjs";
+import { verification } from "../../../../tests/browser/verification.mjs";
+
+// Refreshing an open pane keeps the saved place when refreshing is set, without breaking any #1034 finding (c1, c2).
+const RETRIED = 1700;
+// The panes have a fixed size, so the narrow project would repeat the same cases.
+test.skip(({ viewport }) => viewport.width < 600, "same layout as desktop");
+const PANES = { j3scrollarea: id => `#${id} > .j3-scroll-area-viewport`, j3panel: id => `#${id} .j3-panel-body`, j3sidebarnav: id => `#${id}` };
+
+for (const [component, selector] of Object.entries(PANES)) {
+  const about = (states, note) => verification({
+    component, category: "structure", states, variants: ["scroll-key"], note: `Chromium, real layout and history (#1034): ${note}. Firefox, WebKit and touch hardware not run.`,
+  });
+  const open = async (page, query = "") => {
+    await page.goto(`/tests/browser/harness.html?pane=${component}${query}`);
+    await page.evaluate(() => import("/tests/browser/scroll-memory-short.ts").then(() => undefined));
+    const pane = (id = "a") => page.locator(selector(id));
+    const it = {
+      pane,
+      top: (id = "a") => pane(id).evaluate(el => Math.round(el.scrollTop)),
+      anchor: () => pane().evaluate(el => el.style.getPropertyValue("overflow-anchor")),
+      saved: (id = "a") => page.evaluate(id => history.state?.["j3:scroll:" + id]?.top, id),
+      set: change => page.evaluate(change => { Object.assign(window.shortPane, change); }, change),
+      scroll: async (to, id = "a") => {
+        await pane(id).evaluate((el, to) => { el.scrollTop = to; }, to);
+        await expect.poll(() => it.saved(id)).toBe(to);
+      },
+      shows: async (to, id = "a") => {
+        await expect.poll(() => it.top(id)).toBe(to);
+        await page.waitForTimeout(200);
+        expect([await it.top(id), await it.saved(id)]).toEqual([to, to]);
+        expect(await it.anchor()).toBe("");
+      },
+      refresh: (wait, rows = 60) => page.evaluate(async ([wait, rows]) => {
+        window.shortPane.refreshing = true;
+        window.shortPane.rows = 0;
+        if (wait) await new Promise(done => setTimeout(done, wait));
+        else await Promise.resolve();
+        window.shortPane.rows = rows;
+        window.shortPane.refreshing = false;
+      }, [wait, rows]),
+      back: async (hash = "") => {
+        await page.goBack();
+        await expect.poll(() => new URL(page.url()).hash).toBe(hash);
+      },
+    };
+    return it;
+  };
+
+  test(`${component}: refreshing keeps the saved place across quick and slow empties`, about(["restore", "refresh"], "#1034 c1 (a1.5): settled at 500, refreshing=true with rows emptied and refilled after 0, 2, 8, 16, 24, 60, 300 and 1800 ms, rows before refreshing=false, hidden refresh, unflushed scroll, and default off"), async ({ page }) => {
+    const it = await open(page);
+    await it.scroll(500);
+    for (const wait of [0, 2, 8, 16, 24, 60, 300]) {
+      await it.refresh(wait, 60);
+      await it.shows(500);
+    }
+    // Slow refresh past the 1.5 s opening-retry window.
+    await it.refresh(RETRIED, 60);
+    await it.shows(500);
+    // Rows arrive before refreshing flips back to false.
+    await page.evaluate(async () => {
+      window.shortPane.refreshing = true;
+      window.shortPane.rows = 0;
+      await new Promise(done => setTimeout(done, 40));
+      window.shortPane.rows = 60;
+      await new Promise(done => setTimeout(done, 80));
+      window.shortPane.refreshing = false;
+    });
+    await it.shows(500);
+    // Unflushed scroll in the same task as refreshing=true is preserved.
+    await it.pane().evaluate(async (el) => {
+      el.scrollTop = 420;
+      window.shortPane.refreshing = true;
+      window.shortPane.rows = 0;
+      await new Promise(done => setTimeout(done, 24));
+      window.shortPane.rows = 60;
+      window.shortPane.refreshing = false;
+    });
+    await it.shows(420);
+    // Refresh while hidden restores once shown.
+    await it.scroll(500);
+    await it.set({ shown: false });
+    await page.waitForTimeout(60);
+    await it.refresh(24, 60);
+    await page.waitForTimeout(60);
+    await it.set({ shown: true });
+    await it.shows(500);
+    // Without refreshing (default false), emptying and refilling keeps the browser clamp (5.0.0 behaviour).
+    await page.evaluate(async () => {
+      window.shortPane.rows = 0;
+      await new Promise(done => setTimeout(done, 60));
+      window.shortPane.rows = 60;
+    });
+    await it.shows(0);
+  });
+
+  test(`${component}: a refresh that returns fewer rows ends its wait cleanly, and an opening wait continues`, about(["restore", "refresh", "short"], "#1034 c1: shorter refreshed content moves to the new end without leaving an open-ended wait; an existing #1028 opening wait is unaffected by refreshing"), async ({ page }) => {
+    const it = await open(page);
+    await it.scroll(500);
+    await it.refresh(24, 10);
+    await page.waitForTimeout(200);
+    const end = await it.top();
+    expect(end).toBeGreaterThan(0);
+    expect(end).toBeLessThan(200);
+    expect(await it.saved()).toBe(500);
+    expect(await it.anchor()).toBe("");
+    // Later content growth does not pull the pane back once the refresh ended.
+    await it.set({ rows: 60 });
+    await page.waitForTimeout(200);
+    expect(await it.top()).toBe(end);
+    // An opening wait from #1028 survives a refreshing toggle and still restores when enough rows arrive.
+    await it.scroll(500);
+    await it.set({ mounted: false, rows: 10 });
+    await expect(it.pane()).toHaveCount(0);
+    await it.set({ mounted: true });
+    await page.waitForTimeout(RETRIED);
+    await it.refresh(24, 10);
+    await page.waitForTimeout(100);
+    expect(await it.saved()).toBe(500);
+    await it.set({ rows: 60 });
+    await it.shows(500);
+  });
+
+  test(`${component}: a reader scroll during refreshing cancels the refresh wait`, about(["restore", "refresh", "wheel"], "#1034 c2: reader wheel while refreshing=true replaces the saved place"), async ({ page }) => {
+    const it = await open(page);
+    await it.scroll(500);
+    await it.set({ refreshing: true });
+    await it.pane().hover();
+    await page.mouse.wheel(0, -100);
+    await expect.poll(it.top).toBe(400);
+    await expect.poll(it.saved).toBe(400);
+    await it.set({ refreshing: false });
+    await it.shows(400);
+  });
+
+  test(`${component}: a script jump to the top together with emptied rows stays at the top`, about(["restore", "script-scroll"], "#1034 review 1 finding 1: el.scrollTop = 0 and rows = [] in one task, then rows refilled after 0, 8, 24 and 60 ms"), async ({ page }) => {
+    for (const delay of [0, 8, 24, 60]) {
+      const it = await open(page);
+      await it.scroll(500);
+      await it.pane().evaluate(async (el, delay) => {
+        el.scrollTop = 0;
+        window.shortPane.rows = 0;
+        if (delay) await new Promise(done => setTimeout(done, delay));
+        else await Promise.resolve();
+        window.shortPane.rows = 60;
+      }, delay);
+      await it.shows(0);
+    }
+  });
+
+  test(`${component}: closing a section with a held press saves the new end and stays there after Back and reopen`, about(["restore", "press", "collapse"], "#1034 review 1 finding 2: a 150 ms press on a real disclosure/group button clamps the pane, saves the new end, then pushState, Back and reopen stay at the new end"), async ({ page }) => {
+    const query = component === "j3sidebarnav" ? "&groups" : "&toggle";
+    const it = await open(page, query);
+    await it.scroll(500);
+    const trigger = component === "j3sidebarnav"
+      ? page.locator("#a .j3-sidebar-nav-title").nth(1)
+      : page.locator("#a .collapse-toggle");
+    await expect(trigger).toBeVisible();
+    const box = await trigger.boundingBox();
+    expect(box).not.toBeNull();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.waitForTimeout(150);
+    await page.mouse.up();
+    await page.waitForTimeout(250);
+    const end = await it.top();
+    expect(end).toBeGreaterThan(100);
+    expect(end).toBeLessThan(480);
+    expect(await it.saved()).toBe(end);
+    // Follow a link (pushState), come Back, and reopen the section: the pane stays at end and does not jump to 500.
+    await page.evaluate(() => history.pushState({}, "", "#next"));
+    await page.waitForTimeout(100);
+    await it.back();
+    await page.waitForTimeout(200);
+    await trigger.click();
+    await page.waitForTimeout(300);
+    expect([await it.top(), await it.saved()]).toEqual([end, end]);
+  });
+
+  test(`${component}: replacing the address in the same entry cancels a refresh and stays at the top`, about(["restore", "refresh", "replace-state"], "#1034 review 2 finding 5: history.replaceState to another address on the same entry without refreshing, and before/during refreshing within 1.5 s"), async ({ page }) => {
+    for (const mode of ["plain", "replace-before", "replace-during"]) {
+      const it = await open(page);
+      await it.scroll(500);
+      await page.evaluate(async (mode) => {
+        if (mode === "plain") {
+          history.replaceState(history.state, "", "#other");
+          window.shortPane.rows = 0;
+          await new Promise(done => setTimeout(done, 24));
+          window.shortPane.rows = 60;
+        } else if (mode === "replace-before") {
+          history.replaceState({ app: 1 }, "", "#other");
+          window.shortPane.refreshing = true;
+          window.shortPane.rows = 0;
+          await new Promise(done => setTimeout(done, 24));
+          window.shortPane.rows = 60;
+          window.shortPane.refreshing = false;
+        } else {
+          window.shortPane.refreshing = true;
+          window.shortPane.rows = 0;
+          await new Promise(done => setTimeout(done, 24));
+          history.replaceState(history.state, "", "#other");
+          window.shortPane.rows = 60;
+          window.shortPane.refreshing = false;
+        }
+      }, mode);
+      await page.waitForTimeout(250);
+      expect(await it.top()).toBe(0);
+      expect(await it.anchor()).toBe("");
+    }
+  });
+
+  test(`${component}: a new page cancels a refresh and stays at the top, with and without the Navigation API`, about(["restore", "refresh", "push", "no-navigation-api"], "#1034 review 1 finding 3 and review 2 finding 2: push before and after emptying, both without refreshing and during refreshing, with and without Navigation API"), async ({ page }) => {
+    for (const withNav of [true, false]) {
+      const ctx = withNav ? page : await page.context().newPage();
+      if (!withNav) await ctx.addInitScript(() => Object.defineProperty(window, "navigation", { configurable: true, value: undefined }));
+      try {
+        for (const useRefresh of [false, true]) for (const pushAfter of [false, true]) {
+          const it = await open(ctx);
+          await it.scroll(500);
+          await ctx.evaluate(async ([useRefresh, pushAfter]) => {
+            if (!pushAfter) history.pushState({}, "", "#next");
+            if (useRefresh) window.shortPane.refreshing = true;
+            window.shortPane.rows = 0;
+            await new Promise(done => setTimeout(done, 40));
+            if (pushAfter) history.pushState({}, "", "#next");
+            window.shortPane.rows = 60;
+            window.shortPane.refreshing = false;
+          }, [useRefresh, pushAfter]);
+          await ctx.waitForTimeout(250);
+          expect(await it.top()).toBe(0);
+          expect(await it.anchor()).toBe("");
+        }
+      } finally {
+        if (!withNav) await ctx.close();
+      }
+    }
+  });
+
+  if (component === "j3scrollarea") {
+    test("j3scrollarea: toTop() during refreshing cancels the refresh wait, and both-axis refresh keeps both axes", about(["restore", "refresh", "to-top", "both"], "#1034 review 2 finding 1 and c1: toTop() and toTop('smooth') during refreshing stay at 0; both-axis refresh keeps top and left"), async ({ page }) => {
+      for (const behavior of [undefined, "smooth"]) {
+        const it = await open(page);
+        await it.scroll(500);
+        await page.evaluate(async (behavior) => {
+          window.shortPane.refreshing = true;
+          window.shortPane.rows = 0;
+          await new Promise(done => setTimeout(done, 24));
+          window.shortAreas.a.toTop(behavior);
+          window.shortPane.rows = 60;
+          window.shortPane.refreshing = false;
+        }, behavior);
+        await it.shows(0);
+      }
+      // Both-axis refresh keeps vertical and horizontal places.
+      const it = await open(page, "&both");
+      const left = () => it.pane().evaluate(el => Math.round(el.scrollLeft));
+      const savedLeft = () => page.evaluate(() => history.state?.["j3:scroll:a"]?.left);
+      await it.scroll(500);
+      await it.pane().evaluate(el => { el.scrollLeft = 400; });
+      await expect.poll(savedLeft).toBe(400);
+      await page.evaluate(async () => {
+        window.shortPane.refreshing = true;
+        window.shortPane.rows = 0;
+        window.shortPane.wide = false;
+        await new Promise(done => setTimeout(done, 24));
+        window.shortPane.rows = 60;
+        window.shortPane.wide = true;
+        window.shortPane.refreshing = false;
+      });
+      await it.shows(500);
+      await expect.poll(left).toBe(400);
+      expect(await savedLeft()).toBe(400);
+    });
+  }
+
+  if (component === "j3panel") {
+    test("j3panel: waiting on a large pane observes only newly added direct children", about(["restore", "late", "performance"], "#1034 review 1 finding 9: streaming 5 rows into a waiting 500-row J3Panel calls ResizeObserver.observe once per added row, not per existing child"), async ({ page }) => {
+      const it = await open(page);
+      await it.set({ rows: 500 });
+      await it.scroll(5000);
+      await it.set({ mounted: false, rows: 100 });
+      await expect(it.pane()).toHaveCount(0);
+      await it.set({ mounted: true });
+      await page.waitForTimeout(RETRIED);
+      const calls = await page.evaluate(async () => {
+        let count = 0;
+        const orig = ResizeObserver.prototype.observe;
+        ResizeObserver.prototype.observe = function (...args) {
+          count += 1;
+          return orig.apply(this, args);
+        };
+        try {
+          for (let i = 1; i <= 5; i++) {
+            window.shortPane.rows = 100 + i;
+            await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+          }
+          return count;
+        } finally {
+          ResizeObserver.prototype.observe = orig;
+        }
+      });
+      // Five single-row additions into a 100-row waiting panel must observe only the 5 added rows (not 500+ re-observes).
+      expect(calls).toBeLessThanOrEqual(10);
+    });
+  }
+}

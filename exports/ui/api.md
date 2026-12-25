@@ -70,6 +70,7 @@ Import from `@j3w1/ui`.
 | `height` | `number \| string` | No | — | Height of the visible area in pixels. |
 | `label` | `string` | No | — | Visible or accessible name of the control. |
 | `scrollKey` | `string` | No | — | Remember the scroll position for each history entry under this key. Without a key, nothing is kept. It needs a height. |
+| `refreshing` | `boolean` | No | `false` | Set while replacing content in place to keep the scroll position until the refreshed content is back. It has an effect only with height and a scrollKey. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
@@ -112,6 +113,7 @@ Import from `@j3w1/ui`.
 | `both` | `boolean` | No | `false` | Allow scrolling on both axes. |
 | `restore` | `boolean` | No | `true` | Set it to false to stop keeping the scroll position. It has an effect only with a scrollKey. |
 | `scrollKey` | `string` | No | — | Remember the scroll position for each history entry under this key. Without a key, nothing is kept. |
+| `refreshing` | `boolean` | No | `false` | Set while replacing content in place to keep the scroll position until the refreshed content is back. It has an effect only with a scrollKey and restore. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
@@ -1038,6 +1040,7 @@ Import from `@j3w1/ui`.
 | `label` | `string` | No | `"Pages"` | Visible or accessible name of the control. |
 | `modelValue` | `string \| number` | No | — | Parent value for modelValue. |
 | `scrollKey` | `string` | No | — | Remember the scroll position for each history entry under this key. Without a key, nothing is kept. |
+| `refreshing` | `boolean` | No | `false` | Set while replacing items or groups in place to keep the scroll position until the refreshed content is back. It has an effect only with a scrollKey. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
