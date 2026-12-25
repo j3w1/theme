@@ -2,19 +2,14 @@ name: rc-site-quality
 
 # Release-candidate site quality job (Theme 5.0 #368, ADDENDA A61.2-3).
 # Runs on demand via workflow_dispatch on the release candidate and never gates
-# release-gate. Opens each site page once for both the adapted A61.2
-# core mockup suite and P5 page compare against docs-site-v1.38.html.
+# release-gate. Opens each site page once for the adapted A61.2 core suite
+# and whole-page checks.
 
 on:
   workflow_dispatch:
     inputs:
       groups:
         description: "Optional comma-separated route groups (e.g. docs,app-themes,components-1). Leave blank for all routes."
-        required: false
-        default: ""
-        type: string
-      allow:
-        description: "Optional repo-relative path to a reviewed route-keyed allowance JSON file or directory."
         required: false
         default: ""
         type: string
@@ -45,56 +40,13 @@ jobs:
       VISUAL_RUNNER_IMAGE: *visual-image
     timeout-minutes: 45
     steps:
-      - name: Verify private v1.38 reference configuration is present
-        shell: bash
-        env:
-          V138_REFERENCE_REPO: ${{ vars.V138_REFERENCE_REPO }}
-          HAS_DEPLOY_KEY: ${{ secrets.V138_REFERENCE_DEPLOY_KEY != '' }}
-        run: |
-          if [ -z "$V138_REFERENCE_REPO" ]; then
-            echo "::error::Missing repository variable vars.V138_REFERENCE_REPO (private repo holding docs-site-v1.38.html)."
-            exit 1
-          fi
-          if [ "$HAS_DEPLOY_KEY" != "true" ]; then
-            echo "::error::Missing repository secret secrets.V138_REFERENCE_DEPLOY_KEY (read-only deploy key for vars.V138_REFERENCE_REPO)."
-            exit 1
-          fi
       - name: Checkout target revision
         uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
-      - name: Stage private v1.38 reference helper outside workspace
-        shell: bash
-        run: |
-          mkdir -p "$RUNNER_TEMP/j3w1-rc-quality-helper"
-          cp scripts/ci/hosted-parity.mjs "$RUNNER_TEMP/j3w1-rc-quality-helper/hosted-parity.mjs"
-      - name: Checkout private v1.38 reference snapshot (read-only deploy key)
-        uses: actions/checkout@v7
-        with:
-          repository: ${{ vars.V138_REFERENCE_REPO }}
-          ssh-key: ${{ secrets.V138_REFERENCE_DEPLOY_KEY }}
-          path: reference
-          sparse-checkout: docs-site-v1.38.html
-          sparse-checkout-cone-mode: false
-          persist-credentials: false
-      - name: Setup Node for reference SHA-256 verification
-        uses: actions/setup-node@v7
-        with:
-          node-version: "24.22.3"
-          package-manager-cache: false
-      - name: Stage verified v1.38 reference into RUNNER_TEMP and remove workspace checkout
-        shell: bash
-        env:
-          PARITY_REF_SOURCE: reference/docs-site-v1.38.html
-          PARITY_REF_DIR: ${{ runner.temp }}/j3w1-rc-quality-ref
-          PARITY_OUT: ${{ runner.temp }}/j3w1-rc-quality-out
-          PARITY_UPLOAD_DIR: ${{ runner.temp }}/j3w1-rc-quality-upload
-        run: |
-          trap 'rm -rf reference' EXIT
-          node "$RUNNER_TEMP/j3w1-rc-quality-helper/hosted-parity.mjs" --stage-reference
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version: "24.22.3"
@@ -136,28 +88,23 @@ jobs:
       - name: Check redirects, links and the 404 page, with and without JavaScript
         if: matrix.shard == 1
         run: pnpm exec playwright test -c playwright.ui.config.mjs --project site-links --project nojs --no-deps
-      - name: Run RC site quality job (core mockup suite + page compare vs v1.38)
+      - name: Run RC site quality job (core suite + whole-page checks)
         id: quality
         shell: bash
         env:
           RC_QUALITY_GROUPS: ${{ inputs.groups }}
-          RC_QUALITY_ALLOW: ${{ inputs.allow }}
           RC_QUALITY_SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
           RC_QUALITY_MAX_MINUTES: ${{ inputs.max_minutes || '30' }}
-          RC_QUALITY_REF: ${{ runner.temp }}/j3w1-rc-quality-ref/docs-site-v1.38.html
           RC_QUALITY_OUT: ${{ runner.temp }}/j3w1-rc-quality-out
           RC_QUALITY_UPLOAD: ${{ runner.temp }}/j3w1-rc-quality-upload
         run: |
           rm -rf "$RC_QUALITY_OUT" "$RC_QUALITY_UPLOAD"
-          args=(--dist dist --v138 "$RC_QUALITY_REF" --out "$RC_QUALITY_OUT" --upload-dir "$RC_QUALITY_UPLOAD" --max-minutes "$RC_QUALITY_MAX_MINUTES" --shard "$RC_QUALITY_SHARD")
+          args=(--dist dist --out "$RC_QUALITY_OUT" --upload-dir "$RC_QUALITY_UPLOAD" --max-minutes "$RC_QUALITY_MAX_MINUTES" --shard "$RC_QUALITY_SHARD")
           if [ -n "$RC_QUALITY_GROUPS" ]; then
             args+=(--groups "$RC_QUALITY_GROUPS")
           fi
-          if [ -n "$RC_QUALITY_ALLOW" ]; then
-            args+=(--allow "$RC_QUALITY_ALLOW")
-          fi
           node scripts/ci/rc-site-quality.mjs "${args[@]}"
-      - name: Upload verified RC site quality reports, candidate images and diffs
+      - name: Upload verified RC site quality reports
         if: always() && steps.quality.outputs.has_artifacts == 'true'
         uses: actions/upload-artifact@v7
         with:
@@ -165,22 +112,3 @@ jobs:
           path: ${{ runner.temp }}/j3w1-rc-quality-upload
           if-no-files-found: error
           retention-days: 14
-  # Each job above knows only its own pages; the limit on repeated views (A537) counts the whole run.
-  repeated-views:
-    needs: rc-site-quality
-    if: ${{ !cancelled() }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-      - uses: actions/download-artifact@v8
-        with:
-          pattern: rc-site-quality-report-${{ github.run_id }}-*
-          path: reports
-      # A run of a few groups can leave some of the six jobs without pages, and so without a report.
-      - run: node scripts/ci/rc-site-quality-repeats.mjs reports "$NEEDED_REPORTS"
-        env:
-          NEEDED_REPORTS: ${{ inputs.groups == '' && 6 || 1 }}

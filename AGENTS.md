@@ -68,11 +68,7 @@ Checks run only on GitHub's hosted CI, never on the shared development host
    done only when the hosted gate (`release-gate` on pull requests,
    `release-gate (non-PR)` on `workflow_dispatch` / push runs) is green on the
    exact head.
-3. **Parity:** run the P5 v1.38 matrix with `.github/workflows/parity.yml`
-   (`workflow_dispatch`, inputs `components`, `ref`, `scales`; never a required
-   gate). Download its artifacts (`parity-report.json`, `summary.json`,
-   per-capture `diff.png`, `allowances.json`) with `gh run download`.
-4. **Unrelated hosted failures:** on a hosted failure in code the change does
+3. **Unrelated hosted failures:** on a hosted failure in code the change does
    not touch, re-run the failed jobs once; a second failure means diagnose. No
    gate, tolerance or test is weakened, and the evidence rules in "Execution
    evidence" are unchanged.

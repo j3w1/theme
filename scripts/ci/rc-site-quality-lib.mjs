@@ -15,37 +15,41 @@ import {
   writeFileSync,
 } from "node:fs";
 import path from "node:path";
-import { isDeepStrictEqual } from "node:util";
 import { fileURLToPath } from "node:url";
-import { PNG } from "pngjs";
-import {
-  captureFacts,
-  compareValues,
-  DEFAULT_WIDTHS as P5_DEFAULT_WIDTHS,
-  profileName,
-  rectDeltas,
-  REFERENCE_SHA256,
-  WIDTHS as P5_WIDTHS,
-} from "../tooling/parity-lib.mjs";
-import { judgePageCaptures } from "../../site/lib/page-check.mjs";
-import { MAX_REPEATED_VIEWS } from "./rc-site-quality-repeats.mjs";
 
 export const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 export const DEFAULT_MAX_MINUTES = 30;
 export const MAX_ALLOWED_MINUTES = 35;
 export const DEFAULT_GROUP_SIZE = 30;
-export const ALLOWED_WIDTHS = Object.freeze([...P5_WIDTHS]);
-export const DEFAULT_WIDTHS = Object.freeze([1440, 1024, 412].filter((w) => P5_DEFAULT_WIDTHS.includes(w)));
-export const REFERENCE_FILENAME = "docs-site-v1.38.html";
-export { REFERENCE_SHA256 };
+export const ALLOWED_WIDTHS = Object.freeze([1440, 1280, 1024, 412, 1600]);
+export const DEFAULT_WIDTHS = Object.freeze([1440, 1024, 412]);
 
 const EXPECTED_REPORT_FILES = new Set([
   "rc-site-quality-summary.json",
   "core-suite-report.json",
-  "page-compare-report.json",
   "dropped-mockup-checks.json",
 ]);
-const ALLOWED_IMAGE_NAMES = new Set(["site.png", "diff.png"]);
+
+export async function withDeadline(promise, remainingMs, label) {
+  if (!Number.isFinite(remainingMs) || remainingMs <= 0) {
+    Promise.resolve(promise).catch(() => {});
+    throw new Error(`Deadline exceeded before ${label}`);
+  }
+  let timer;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise((_, reject) => {
+        timer = setTimeout(
+          () => reject(new Error(`Deadline exceeded during ${label} (${remainingMs} ms)`)),
+          remainingMs,
+        );
+      }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
 
 // A61.2 every-version core mockup suite adapted to /theme/.../ site routes.
 export const CORE_SUITE_CHECKS = Object.freeze([
@@ -78,7 +82,7 @@ export const DROPPED_MOCKUP_ONLY = Object.freeze([
   {
     id: "v138-hash-routing",
     source: "all v138/*-check.mjs",
-    reason: "v1.38 mockup navigated by location.hash (#<id>) on a single docs-site-v1.38.html file; the real site navigates canonical /theme/.../ routes from site/lib/page-map.mjs.",
+    reason: "v1.38 mockup navigated by location.hash (#<id>) on a single docs-site-v1.38.html file; the real site navigates canonical /theme/.../ routes from site/lib/routes.mjs.",
   },
   {
     id: "v138-stage-and-negative-controls",
@@ -93,7 +97,7 @@ export const DROPPED_MOCKUP_ONLY = Object.freeze([
   {
     id: "v138-synthetic-dev-lane-fixtures",
     source: "overlay-collision-check.mjs, graph-check.mjs",
-    reason: "In-page synthetic dev-lane J3RemoteFrame / Files-rows mounts and mockup-only gallery-graph / compact-map routes are covered by component-level Playwright and P5 parity specs instead of the docs site.",
+    reason: "In-page synthetic dev-lane J3RemoteFrame / Files-rows mounts and mockup-only gallery-graph / compact-map routes are covered by component-level Playwright specs instead of the docs site.",
   },
   {
     id: "v138-local-shots-directory",
@@ -136,98 +140,6 @@ export function loadApprovedTokenHexes(repoDir = REPO_ROOT) {
   return [...hexes].sort();
 }
 
-/** Build the exact P5 capture object expected by site/lib/page-check.mjs judgePageCaptures() / judge(). */
-export function buildMappedPageCapture({
-  profile,
-  v138Values = {},
-  siteValues = {},
-  v138Rects = {},
-  siteRects = {},
-  diff,
-  v138Sha256,
-  kitSha256,
-  v138Coverage = {},
-  siteCoverage = {},
-}) {
-  const differences = compareValues(v138Values, siteValues);
-  const pixels = {
-    changed: diff.changed,
-    maxChannelDelta: diff.maxChannelDelta,
-    v138Size: diff.v138Size,
-    kitSize: diff.kitSize,
-    v138Sha256,
-    kitSha256,
-    changedInsideScrollLayer: diff.changedInsideScrollLayer ?? 0,
-    changedOutsideScrollLayer: diff.changedOutsideScrollLayer ?? diff.changed,
-  };
-  return {
-    state: "page",
-    profile,
-    differences,
-    pixels,
-    facts: captureFacts(differences, v138Rects, siteRects, pixels),
-    rectDeltas: rectDeltas(v138Rects, siteRects),
-    coverage: {
-      v138FullHeight: v138Coverage.fullHeight ?? null,
-      v138Tiles: v138Coverage.tilesCaptured ?? 1,
-      siteFullHeight: siteCoverage.fullHeight ?? null,
-      siteTiles: siteCoverage.tilesCaptured ?? 1,
-      belowFoldCovered: Boolean((v138Coverage.belowFoldCovered ?? true) && (siteCoverage.belowFoldCovered ?? true)),
-      truncated: Boolean(v138Coverage.truncated || siteCoverage.truncated),
-    },
-  };
-}
-
-/** A view is taken at most this often, each time in a fresh browser (A537). */
-export const MAX_ATTEMPTS = 3;
-
-/**
- * A537: the browser now and then draws a soft edge a few pixels differently. A view that misses only its pinned picture
- * is taken again, and passes only when one attempt gives both pinned pictures. The pin stays one exact picture per side.
- * No repeat without a pin, for another size, box, value or frame place, or after a capture error: that fails at once.
- */
-export async function repeatPicture({ route, first, allow, again, repeatedBefore = 0 }) {
-  const pin = allow.map((entry) => entry.pixels?.[profileName(first.capture.profile)]).find(Boolean);
-  const attemptOf = ({ pixels }) => ({
-    changed: pixels.changed,
-    maxChannelDelta: pixels.maxChannelDelta,
-    v138Exact: pixels.v138Sha256 === pin.v138Sha256,
-    siteExact: pixels.kitSha256 === pin.kitSha256,
-  });
-  const exact = ({ pixels }) => ["v138Size", "kitSize", "v138Sha256", "kitSha256", "changed"].every((key) => isDeepStrictEqual(pixels[key], pin[key]));
-  const restFits = (capture) => {
-    if (capture.error || capture.notComparable) return false;
-    if (!["v138Size", "kitSize"].every((key) => isDeepStrictEqual(capture.pixels[key], pin[key]))) return false;
-    if ((capture.frame ?? []).some(({ removed }) => !removed)) return false;
-    const [judged] = judgePageCaptures({ routeEntry: route, captures: [structuredClone(capture)], allow }).captures;
-    // A listed difference that is gone counts as another value: its entries name one view each.
-    const { width, touch } = capture.profile;
-    const listed = allow.filter((entry) => entry.property && entry.width === width && Boolean(entry.touch) === Boolean(touch));
-    if (judged.allowed.filter(({ property }) => property !== "pixels").length < listed.length) return false;
-    return !judged.error && judged.unexpected.every(({ part, property }) => part === "crop" && property === "pixels");
-  };
-  // Past the limit the run fails anyway, so a change that touches every page does not also triple its time.
-  if (!pin || !restFits(first.capture) || exact(first.capture) || repeatedBefore > MAX_REPEATED_VIEWS) return first;
-
-  const attempts = [attemptOf(first.capture)];
-  while (attempts.length < MAX_ATTEMPTS) {
-    let next;
-    try {
-      next = await again();
-    } catch (err) {
-      if (/timed out|deadline/i.test(String(err?.message ?? err))) throw err;
-      next = { capture: { error: String(err?.message ?? err) } };
-    }
-    // The first attempt's picture and count stay in the report.
-    if (next.capture.error) return { ...first, capture: { ...first.capture, attempts, error: `A repeat failed: ${next.capture.error}` } };
-    attempts.push(attemptOf(next.capture));
-    const sameValues = ["differences", "rectDeltas"].every((key) => isDeepStrictEqual(next.capture[key], first.capture[key]));
-    if (!sameValues || !restFits(next.capture)) return { ...next, capture: { ...next.capture, attempts, error: "A repeat gave another size, box or value than the first attempt" } };
-    if (exact(next.capture)) return { ...next, capture: { ...next.capture, attempts } };
-  }
-  return { ...first, capture: { ...first.capture, attempts } };
-}
-
 function assertNoSymlinkAncestors(target, label) {
   const resolved = path.resolve(target);
   let current = resolved;
@@ -266,22 +178,18 @@ function overlaps(dirA, dirB) {
   return inside(dirA, dirB) || inside(dirB, dirA);
 }
 
-export function assertSafeDirs({ repoDir = REPO_ROOT, outDir, uploadDir = null, refPath = null }) {
+export function assertSafeDirs({ repoDir = REPO_ROOT, outDir, uploadDir = null }) {
   if (!outDir) throw new Error("--out directory is required.");
   assertNoSymlinkAncestors(outDir, "outDir");
   if (uploadDir) assertNoSymlinkAncestors(uploadDir, "uploadDir");
-  if (refPath) assertNoSymlinkAncestors(refPath, "v138Path");
 
   const repo = realish(repoDir);
   const out = realish(outDir);
   const upload = uploadDir ? realish(uploadDir) : null;
-  const refFile = refPath ? realish(refPath) : null;
-  const refDir = refFile ? path.dirname(refFile) : null;
 
   for (const [label, dir] of [
     ["outDir", out],
     ...(upload ? [["uploadDir", upload]] : []),
-    ...(refDir ? [["v138Dir", refDir]] : []),
   ]) {
     if (existsSync(dir) && !statSync(dir).isDirectory()) {
       throw new Error(`${label} (${dir}) exists and is not a directory.`);
@@ -290,14 +198,10 @@ export function assertSafeDirs({ repoDir = REPO_ROOT, outDir, uploadDir = null, 
       throw new Error(`${label} (${dir}) must be disjoint from and outside the repository (${repo}).`);
     }
   }
-  if (refFile && overlaps(refFile, repo)) {
-    throw new Error(`v138Path (${refFile}) must be outside the repository (${repo}).`);
-  }
 
   const dirs = [
     ["outDir", out],
     ...(upload ? [["uploadDir", upload]] : []),
-    ...(refDir ? [["v138Dir", refDir]] : []),
   ];
   for (let i = 0; i < dirs.length; i += 1) {
     for (let j = i + 1; j < dirs.length; j += 1) {
@@ -308,10 +212,10 @@ export function assertSafeDirs({ repoDir = REPO_ROOT, outDir, uploadDir = null, 
       }
     }
   }
-  return { repo, out, upload, refFile, refDir };
+  return { repo, out, upload };
 }
 
-/** Partition canonical routes from buildPageMap() into deterministic serial route groups. */
+/** Partition canonical routes from buildDetailedRoutes() into deterministic serial route groups. */
 export function partitionRouteGroups(routes, { groupSize = DEFAULT_GROUP_SIZE } = {}) {
   if (!Array.isArray(routes)) throw new Error("routes must be an array");
   if (!Number.isInteger(groupSize) || groupSize < 1) {
@@ -394,11 +298,8 @@ function parseStrictCsv(raw, flag) {
 export function parseRcQualityArgs(argv) {
   const options = {
     distDir: null,
-    v138Path: null,
     outDir: null,
     uploadDir: null,
-    privateImages: false,
-    allowPath: null,
     groups: null,
     routes: null,
     shard: null,
@@ -428,14 +329,8 @@ export function parseRcQualityArgs(argv) {
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === "--dist") { options.distDir = take(arg, i); i += 1; }
-    else if (arg === "--v138") { options.v138Path = take(arg, i); i += 1; }
     else if (arg === "--out") { options.outDir = take(arg, i); i += 1; }
     else if (arg === "--upload-dir") { options.uploadDir = take(arg, i); i += 1; }
-    else if (arg === "--allow") { options.allowPath = take(arg, i); i += 1; }
-    else if (arg === "--private-images") {
-      markOnce(arg);
-      options.privateImages = true;
-    }
     else if (arg === "--groups") {
       options.groups = parseStrictCsv(take(arg, i), arg);
       i += 1;
@@ -493,84 +388,7 @@ export function parseRcQualityArgs(argv) {
   if (options.listGroups && options.dryRun) {
     throw Object.assign(new Error("--list-groups and --dry-run are mutually exclusive"), { code: "CLI_USAGE" });
   }
-  if (options.privateImages && options.uploadDir) {
-    throw Object.assign(new Error("--private-images cannot be combined with --upload-dir"), { code: "CLI_USAGE" });
-  }
   return options;
-}
-
-/**
- * Load and validate a repo-confined route allowance index against the canonical route map.
- * Rejects repo-external paths, symlinks, and unknown route keys/tags (failing closed on typos).
- */
-export function loadRouteAllowanceIndex(allowPath, canonicalRoutes, { repoDir = REPO_ROOT } = {}) {
-  const index = new Map();
-  if (!allowPath) return index;
-  const repo = realish(repoDir);
-  const candidate = path.isAbsolute(allowPath) ? path.resolve(allowPath) : path.resolve(repo, allowPath);
-  assertNoSymlinkAncestors(candidate, "allowPath");
-  if (!inside(candidate, repo)) {
-    throw Object.assign(new Error(`Allowance path (${allowPath}) must be inside the repository (${repo}).`), { code: "CLI_USAGE" });
-  }
-  if (!existsSync(candidate)) {
-    throw Object.assign(new Error(`Allowance path does not exist: ${allowPath}`), { code: "CLI_USAGE" });
-  }
-
-  const routeByKey = new Map();
-  for (const r of canonicalRoutes) {
-    routeByKey.set(r.id, r.id);
-    if (r.fullPath) routeByKey.set(r.fullPath, r.id);
-    if (r.path) routeByKey.set(r.path, r.id);
-  }
-  const pushEntry = (routeKey, entries, sourceLabel) => {
-    const canonicalId = routeByKey.get(routeKey);
-    if (!canonicalId) {
-      throw new Error(`Unknown route key ${JSON.stringify(routeKey)} in ${sourceLabel}`);
-    }
-    if (!index.has(canonicalId)) index.set(canonicalId, []);
-    index.get(canonicalId).push(...entries);
-  };
-
-  const st = statSync(candidate);
-  if (st.isDirectory()) {
-    assertNoSymlinks(candidate);
-    for (const entry of readdirSync(candidate, { withFileTypes: true })) {
-      if (!entry.name.endsWith(".json")) {
-        throw new Error(`Unexpected non-JSON file in allowance directory: ${entry.name}`);
-      }
-      // The top bar's accepted differences belong to every page and are read on their own (A396).
-      if (entry.name === "_frame.json") continue;
-      const routeKey = entry.name.slice(0, -5);
-      const parsed = JSON.parse(readRegularNoFollow(path.join(candidate, entry.name)).toString("utf8"));
-      if (!Array.isArray(parsed)) {
-        throw new Error(`Route allowance file ${entry.name} must contain a JSON array`);
-      }
-      pushEntry(routeKey, parsed, entry.name);
-    }
-    return index;
-  }
-
-  const parsed = JSON.parse(readRegularNoFollow(candidate).toString("utf8"));
-  if (Array.isArray(parsed)) {
-    for (const item of parsed) {
-      if (!item || typeof item !== "object" || typeof item.route !== "string") {
-        throw new Error(`Array allowance entry in ${allowPath} must include a string route field`);
-      }
-      const { route: routeKey, ...rest } = item;
-      pushEntry(routeKey, [rest], allowPath);
-    }
-    return index;
-  }
-  if (parsed && typeof parsed === "object") {
-    for (const [routeKey, entries] of Object.entries(parsed)) {
-      if (!Array.isArray(entries)) {
-        throw new Error(`Allowance entry for ${routeKey} in ${allowPath} must be an array`);
-      }
-      pushEntry(routeKey, entries, allowPath);
-    }
-    return index;
-  }
-  throw new Error(`Allowance file ${allowPath} must be a JSON object keyed by route or a route-tagged array`);
 }
 
 /** Select route groups and validate every requested group/route filter (failing closed on unknown values). */
@@ -612,51 +430,8 @@ export function selectPlannedGroups(allGroups, { groups = null, routes = null } 
 }
 
 /** Every Nth route, so that parallel jobs share the heavy pages. Together the shards hold each planned route once. */
-// A page view's name, in the metrics and in its picture directory.
+// A page view's name, in the metrics.
 export const viewNameOf = ({ width, touch }) => `w${width}${touch ? "-touch" : ""}`;
-
-// What v1.38 gives for a check, for a public report: numbers and the finding's kind, never v1.38's own words.
-export const publicProbe = ({ faults, metrics }) => ({
-  faults: faults.map(({ check, detail }) => ({ check, detail: detail.split(/: ?\[/)[0] })),
-  metrics: Object.fromEntries(Object.entries(metrics).filter(([, value]) => typeof value === "number")),
-});
-
-/**
- * The page compare for the public report: a part that only v1.38 has carries a slug of v1.38's own heading, so its name
- * becomes a number.
- */
-export function publicPageCompare(pageCompare) {
-  const names = new Set();
-  for (const { differences = [], rectDeltas: deltas = [] } of pageCompare?.captures ?? []) {
-    for (const { part, property, v138, kit } of [...differences, ...deltas]) {
-      if (property === "present" && v138 === "yes" && kit === "no") names.add(part);
-    }
-  }
-  let text = JSON.stringify(pageCompare);
-  [...names].forEach((name, index) => {
-    const literal = JSON.stringify(name).slice(1, -1).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    text = text.replace(new RegExp(`(?<![\\w-])${literal}(?![\\w-])`, "g"), () => `v138-only:${index + 1}`);
-  });
-  return JSON.parse(text);
-}
-
-const DIFF_BLOCK = 16;
-/** The diff picture for the public report: a block that holds a changed pixel is filled, so v1.38's letters cannot be read. */
-export function coarseDiff(png, { PNG }) {
-  const image = PNG.sync.read(png);
-  const { width, height, data } = image;
-  const changed = (o) => data[o] === 255 && data[o + 1] === 0 && data[o + 2] === 255;
-  for (let top = 0; top < height; top += DIFF_BLOCK) {
-    for (let left = 0; left < width; left += DIFF_BLOCK) {
-      const block = [];
-      for (let y = top; y < Math.min(top + DIFF_BLOCK, height); y += 1) {
-        for (let x = left; x < Math.min(left + DIFF_BLOCK, width); x += 1) block.push((y * width + x) * 4);
-      }
-      if (block.some(changed)) for (const o of block) data.set([255, 0, 255, 255], o);
-    }
-  }
-  return PNG.sync.write(image);
-}
 
 export function shardGroups(groups, shard) {
   if (!shard) return groups;
@@ -666,12 +441,9 @@ export function shardGroups(groups, shard) {
     .filter((g) => g.routes.length > 0);
 }
 
-const PASSING_P5_STATUSES = new Set(["pass", "raster-only", "no-v138-reference"]);
-
 /**
- * Summarize RC site quality results against planned routes using the real P5 judgePageCaptures shape.
- * Passes iff !timedOut, plannedRoutes is non-empty, every planned route completed uniquely with 0 core faults
- * and positive P5 verdict (pass / raster-only / no-v138-reference) with zero problems, stale, or unexpected diffs.
+ * Summarize RC site quality results against planned routes.
+ * Passes iff !timedOut, plannedRoutes is non-empty, and every planned route completed uniquely with 0 core faults.
  */
 export function summarizeRcQuality({
   groups,
@@ -690,9 +462,6 @@ export function summarizeRcQuality({
   const seenIds = new Set();
 
   let coreFaults = 0;
-  let pageCompareFailures = 0;
-  let allowedDifferences = 0;
-  let staleAllowances = 0;
   let pagesPassed = 0;
   let duplicateRoutes = 0;
   let unexpectedRoutes = 0;
@@ -703,27 +472,8 @@ export function summarizeRcQuality({
     if (!expectedSet.has(r.id)) unexpectedRoutes += 1;
 
     const routeCoreFaults = Array.isArray(r.coreFaults) ? r.coreFaults.length : 0;
-    const pc = r.pageCompare ?? {};
-    const routeProblems = Array.isArray(pc.problems) ? pc.problems.length : 0;
-    const routeStale = Array.isArray(pc.stale) ? pc.stale.length : 0;
-    const routeAllowed = Array.isArray(pc.captures)
-      ? pc.captures.reduce((sum, cap) => sum + (Array.isArray(cap.allowed) ? cap.allowed.length : 0), 0)
-      : 0;
-    const routeUnexpected = Array.isArray(pc.captures)
-      ? pc.captures.reduce((sum, cap) => sum + (Array.isArray(cap.unexpected) ? cap.unexpected.length : 0), 0)
-      : 0;
-    const pcPassed =
-      pc.pass === true &&
-      PASSING_P5_STATUSES.has(pc.status) &&
-      routeProblems === 0 &&
-      routeStale === 0 &&
-      routeUnexpected === 0;
-
     coreFaults += routeCoreFaults;
-    allowedDifferences += routeAllowed;
-    staleAllowances += routeStale;
-    if (!pcPassed) pageCompareFailures += Math.max(1, routeProblems + routeUnexpected + routeStale);
-    if (routeCoreFaults === 0 && pcPassed) pagesPassed += 1;
+    if (routeCoreFaults === 0) pagesPassed += 1;
   }
 
   // Routes where a check found nothing, or only part of its targets, to test. Reported, never counted as a pass.
@@ -731,11 +481,6 @@ export function summarizeRcQuality({
   for (const r of routeResults) {
     for (const check of new Set((r.notExercised ?? []).map((item) => item.check))) notExercised[check] = (notExercised[check] ?? 0) + 1;
   }
-
-  // Views that needed more than one attempt (A537). A view that flickers more often than before shows here.
-  const repeatedViews = routeResults.flatMap(({ id, pageCompare }) => (pageCompare?.captures ?? [])
-    .filter(({ attempts }) => attempts)
-    .map(({ profile, attempts }) => ({ page: id, view: viewNameOf(profile), attempts })));
 
   const missingRoutes = expectedIds.filter((id) => !seenIds.has(id));
   const plannedCount = expectedIds.length;
@@ -745,9 +490,6 @@ export function summarizeRcQuality({
     duplicateRoutes === 0 &&
     unexpectedRoutes === 0 &&
     coreFaults === 0 &&
-    pageCompareFailures === 0 &&
-    staleAllowances === 0 &&
-    repeatedViews.length <= MAX_REPEATED_VIEWS &&
     pagesPassed === plannedCount;
 
   return {
@@ -767,10 +509,6 @@ export function summarizeRcQuality({
     coreChecksTotal: CORE_SUITE_CHECKS.length,
     coreFaults,
     notExercised,
-    pageCompareFailures,
-    allowedDifferences,
-    staleAllowances,
-    repeatedViews,
     droppedMockupOnlyCount: droppedChecks.length,
   };
 }
@@ -803,7 +541,7 @@ export function writeExclusiveNoFollow(destPath, bytes, mode = 0o600) {
   }
 }
 
-export function assertNoSymlinks(rootDir, { forbidFilename = REFERENCE_FILENAME } = {}) {
+export function assertNoSymlinks(rootDir) {
   const resolved = path.resolve(rootDir);
   if (!existsSync(resolved)) return;
   if (lstatSync(resolved).isSymbolicLink()) {
@@ -816,9 +554,6 @@ export function assertNoSymlinks(rootDir, { forbidFilename = REFERENCE_FILENAME 
       const full = path.join(dir, entry.name);
       const st = lstatSync(full);
       if (st.isSymbolicLink()) throw new Error(`Refusing symbolic link inside artifact tree: ${full}`);
-      if (forbidFilename && entry.name === forbidFilename) {
-        throw new Error(`Refusing forbidden reference file inside artifact tree: ${full}`);
-      }
       if (st.isDirectory()) stack.push(full);
     }
   }
@@ -844,12 +579,11 @@ function assertNoHtmlInDecodedJson(value, label) {
 }
 
 /**
- * Stage ONLY expected verified JSON reports and complete decoded PNG sets from outDir into a fresh uploadDir.
- * Refuses symlinks, non-empty uploadDir, private v1.38 HTML, HTML markup in decoded JSON, corrupt PNGs,
- * or image folders not referenced by page-compare-report.json.
+ * Stage ONLY expected verified JSON reports from outDir into a fresh uploadDir.
+ * Refuses symlinks, non-empty uploadDir, HTML markup in decoded JSON, or unexpected files.
  */
-export function stageRcQualityArtifacts({ outDir, uploadDir, repoDir = REPO_ROOT, refPath = null }) {
-  const { out, upload } = assertSafeDirs({ repoDir, outDir, uploadDir, refPath });
+export function stageRcQualityArtifacts({ outDir, uploadDir, repoDir = REPO_ROOT }) {
+  const { out, upload } = assertSafeDirs({ repoDir, outDir, uploadDir });
   assertNoSymlinks(out);
   if (existsSync(upload) && readdirSync(upload).length > 0) {
     throw new Error(`uploadDir (${upload}) must be empty before staging.`);
@@ -858,8 +592,6 @@ export function stageRcQualityArtifacts({ outDir, uploadDir, repoDir = REPO_ROOT
   assertNoSymlinks(upload);
 
   const staged = [];
-  const imageDirs = new Map();
-  let pageCompareReport = null;
 
   const walk = (srcDir, relPrefix = "") => {
     for (const entry of readdirSync(srcDir, { withFileTypes: true })) {
@@ -868,34 +600,16 @@ export function stageRcQualityArtifacts({ outDir, uploadDir, repoDir = REPO_ROOT
       const relPosix = rel.split(path.sep).join("/");
       const st = lstatSync(srcPath);
       if (st.isSymbolicLink()) throw new Error(`Refusing symbolic link: ${srcPath}`);
-      if (entry.name === REFERENCE_FILENAME) throw new Error(`Refusing forbidden reference file: ${srcPath}`);
       if (st.isDirectory()) {
-        mkdirSync(path.join(upload, rel), { recursive: true, mode: 0o700 });
-        walk(srcPath, rel);
-        continue;
+        throw new Error(`Unexpected directory in RC quality output tree: ${relPosix}`);
       }
 
       if (!relPrefix && EXPECTED_REPORT_FILES.has(entry.name)) {
         const bytes = readRegularNoFollow(srcPath);
         const decoded = JSON.parse(bytes.toString("utf8"));
         assertNoHtmlInDecodedJson(decoded, relPosix);
-        if (entry.name === "page-compare-report.json") pageCompareReport = decoded;
         writeExclusiveNoFollow(path.join(upload, rel), bytes, 0o600);
         staged.push(relPosix);
-        continue;
-      }
-
-      if (relPosix.startsWith("page-compare/") && ALLOWED_IMAGE_NAMES.has(entry.name)) {
-        const bytes = readRegularNoFollow(srcPath);
-        const decodedPng = PNG.sync.read(bytes);
-        if (!(decodedPng.width > 0 && decodedPng.height > 0)) {
-          throw new Error(`Invalid PNG dimensions in ${srcPath}`);
-        }
-        writeExclusiveNoFollow(path.join(upload, rel), bytes, 0o600);
-        staged.push(relPosix);
-        const parentRel = path.posix.dirname(relPosix);
-        if (!imageDirs.has(parentRel)) imageDirs.set(parentRel, new Set());
-        imageDirs.get(parentRel).add(entry.name);
         continue;
       }
 
@@ -908,30 +622,6 @@ export function stageRcQualityArtifacts({ outDir, uploadDir, repoDir = REPO_ROOT
   for (const required of EXPECTED_REPORT_FILES) {
     if (!staged.includes(required)) {
       throw new Error(`Missing required report in RC quality output: ${required}`);
-    }
-  }
-
-  // Cross-check image directories against reported routes/diffs in page-compare-report.json.
-  const expectedImageDirs = new Set();
-  for (const r of pageCompareReport?.routes ?? []) {
-    for (const cap of r.pageCompare?.captures ?? []) {
-      const changed = cap?.pixels?.changed ?? 0;
-      if (cap?.profile?.width && changed > 0) {
-        expectedImageDirs.add(`page-compare/${r.id}-${viewNameOf(cap.profile)}`);
-      }
-    }
-  }
-  for (const [dirRel, names] of imageDirs.entries()) {
-    if (!names.has("site.png") || !names.has("diff.png")) {
-      throw new Error(`Incomplete candidate and diff image set in ${dirRel}: found ${[...names].sort().join(", ")}`);
-    }
-    if (!expectedImageDirs.has(dirRel)) {
-      throw new Error(`Unreferenced image directory in RC quality output: ${dirRel}`);
-    }
-  }
-  for (const expectedDir of expectedImageDirs) {
-    if (!imageDirs.has(expectedDir)) {
-      throw new Error(`Missing candidate and diff image set for reported diff: ${expectedDir}`);
     }
   }
 

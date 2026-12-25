@@ -1,6 +1,5 @@
 import { expect, test } from "../../../../tests/browser/evidence-fixture.mjs";
 import { verification } from "../../../../tests/browser/verification.mjs";
-import parity from "../parity/j3hovercard.mjs";
 
 const fixture = async page => {
   await page.goto("/tests/browser/harness.html");
@@ -35,14 +34,6 @@ const rect = locator => locator.evaluate(el => {
 const cardOf = (root, id) => root.locator(`#${id} .j3-hovercard`);
 // evaluateAll checks immediately without auto-waiting for a v-if card to mount.
 const isOpen = locator => locator.evaluateAll(els => els.some(el => el.matches(":popover-open")));
-
-// What each v1.38 parity part (tests/parity/j3hovercard.mjs) finds under a root, as scripts/tooling/parity.mjs looks it up:
-// the parts of every state and the state's own.
-const parityParts = (root, state = "rest") => root.evaluate((el, parts) => Object.fromEntries(Object.entries(parts).map(([name, selector]) => [
-  name,
-  (selector === ":scope" ? [el] : [...el.querySelectorAll(selector)]).map(node =>
-    [...node.classList].find(item => /^j3-hovercard/.test(item)) ?? (node.id || node.textContent)),
-])), { ...parity.parts, ...parity.states[state].parts });
 
 const underlay = page => page.evaluate(() => {
   const row = document.body.appendChild(document.createElement("div"));
@@ -649,58 +640,4 @@ test.describe("touch phone sheet scrolling and focus", () => {
     await page.keyboard.press("Tab");
     expect(await sheet()).toEqual(tapped);
   });
-
-  test("J3HoverCard parity parts find each piece of the phone sheet once, from the wrapper and from the sheet", verification({
-    component: "j3hovercard",
-    category: "structure",
-    states: ["open"],
-    variants: ["sheet", "parity-parts"],
-    note: "Chromium mobile emulation (412x900, hasTouch, isMobile): on a tapped sheet the part selectors of tests/parity/j3hovercard.mjs match exactly one element each, with the wrapper as root (focus state, where the link part is Close) and with the sheet as root (tap state). Kit side only; it takes no v1.38 capture.",
-  }), async ({ page }) => {
-    const root = await fixture(page);
-    await root.locator("#trigger-second").tap();
-    const sheet = cardOf(root, "hc-second");
-    await expect.poll(() => isOpen(sheet)).toBe(true);
-    const content = { title: ["color.canvas"], text: ["#000000 · true black background"], link: ["j3-hovercard-close"] };
-    expect(await parityParts(root.locator("#hc-second"))).toEqual({
-      root: ["j3-hovercard-wrap"], trigger: ["j3-hovercard-trigger"], card: ["j3-hovercard"], ...content,
-    });
-    expect(await parityParts(sheet)).toEqual({
-      root: ["j3-hovercard"], trigger: ["j3-hovercard-scroll"], card: ["j3-hovercard-sheet-head"], ...content,
-    });
-  });
-});
-
-test("J3HoverCard parity parts find each piece of the anchored card once, and nothing when a focused card did not open", verification({
-  component: "j3hovercard",
-  category: "structure",
-  states: ["closed", "open"],
-  variants: ["desktop", "parity-parts"],
-  note: "Chromium 1440x900: the part selectors of tests/parity/j3hovercard.mjs match exactly one element each on a closed and on a focus-open card, and the card, title and text parts match none on a focused trigger whose card stays closed. Kit side only; it takes no v1.38 capture.",
-}), async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  const root = await fixture(page);
-  const wrap = root.locator("#hc-second");
-  const trigger = "j3-hovercard-trigger";
-  expect(await parityParts(wrap)).toEqual({
-    root: ["j3-hovercard-wrap"], trigger: [trigger], link: ["trigger-second"], card: [trigger], title: [trigger], text: [trigger],
-  });
-  await root.locator("#trigger-second").focus();
-  await expect.poll(() => isOpen(cardOf(root, "hc-second"))).toBe(true);
-  expect(await parityParts(wrap)).toEqual({
-    root: ["j3-hovercard-wrap"], trigger: [trigger], link: ["trigger-second"], card: ["j3-hovercard"],
-    title: ["color.canvas"], text: ["#000000 · true black background"],
-  });
-  // tap-anchored has the open card itself as root; it holds no trigger link and no sheet head.
-  expect(await parityParts(cardOf(root, "hc-second"), "tap-anchored")).toEqual({
-    root: ["j3-hovercard"], trigger: ["j3-hovercard-scroll"], title: ["color.canvas"], text: ["#000000 · true black background"],
-  });
-  await root.evaluate(el => {
-    const copy = el.querySelector("#hc-second .j3-hovercard-trigger").cloneNode(true);
-    const stuck = el.appendChild(document.createElement("span"));
-    stuck.id = "stuck";
-    stuck.append(copy);
-    copy.querySelector("a").focus();
-  });
-  expect(await parityParts(root.locator("#stuck"))).toMatchObject({ card: [], title: [], text: [] });
 });

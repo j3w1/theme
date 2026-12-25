@@ -9,7 +9,59 @@ import { test, expect } from "./evidence-fixture.mjs";
 import { verification } from "./verification.mjs";
 import { repoRoot } from "../../scripts/lib/fs.mjs";
 import { serveTree } from "../../scripts/tooling/static-server.mjs";
-import { readBreadcrumb, readReleaseTexts, writeReleaseTexts } from "../../scripts/tooling/page-check.mjs";
+
+function readBreadcrumb(selector) {
+  const found = [...document.querySelectorAll(selector)].filter((node) => node.getClientRects().length);
+  if (found.length !== 1) return null;
+  const { x, y, width, height } = found[0].getBoundingClientRect();
+  const levels = [...found[0].querySelectorAll("li")].map((level) => level.textContent.replace(/\s+/g, " ").trim());
+  return { box: [x, y, width, height], levels };
+}
+
+function readReleaseTexts() {
+  const texts = (selector) => [...document.querySelectorAll(selector)].map((node) => node.textContent.replace(/\s+/g, " ").trim());
+  const footer = texts(".docs-footer-meta > span");
+  const dated = (text) => text.startsWith("Last updated");
+  return {
+    "version switch": texts(".docs-version .j3-menu-trigger-label"),
+    "sidebar foot": texts(".docs-side-foot"),
+    "footer version": footer.filter((text) => !dated(text)),
+    "footer date": footer.filter(dated),
+  };
+}
+
+function writeReleaseTexts(ours) {
+  const all = (selector) => [...document.querySelectorAll(selector)];
+  const footer = all(".doc-footer .footer-meta > span");
+  const dated = (node) => node.textContent.startsWith("Last updated");
+  const places = {
+    "version switch": all(".top .vchip > .j3-anchor > .btn"),
+    "sidebar foot": all(".side-foot"),
+    "footer version": footer.filter((node) => !dated(node)),
+    "footer date": footer.filter(dated),
+    "version stamp": all(".top .stamp"),
+  };
+  const written = [];
+  for (const [place, nodes] of Object.entries(places)) {
+    if (!nodes.length) continue;
+    if (nodes.length > 1) throw new Error(`v1.38 has the ${place} ${nodes.length} times`);
+    const texts = ours[place] ?? [];
+    const removed = place === "version stamp" || (place === "footer date" && !texts.length);
+    if (!removed && texts.length !== 1) throw new Error(`The page has the ${place} ${texts.length} times, v1.38 once`);
+    if (removed) {
+      nodes[0].remove();
+    } else {
+      const walker = document.createTreeWalker(nodes[0], NodeFilter.SHOW_TEXT);
+      const pieces = [];
+      while (walker.nextNode()) if (walker.currentNode.data.trim()) pieces.push(walker.currentNode);
+      if (!pieces.length) throw new Error(`v1.38's ${place} has no text`);
+      pieces[0].data = texts[0];
+      for (const piece of pieces.slice(1)) (piece.parentNode === nodes[0] ? piece : piece.parentNode).remove();
+    }
+    written.push({ place, text: removed ? null : texts[0] });
+  }
+  return written;
+}
 
 let scratchDir = "";
 let server;

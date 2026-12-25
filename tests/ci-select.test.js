@@ -214,8 +214,6 @@ const KIT_ONLY = [
   ["tests/site-docs-layout.test.js", "tests/site-docs-layout.mjs"],
   ["tests/ui-docs.test.js", "tests/helpers/ui-docs.mjs"],
   ["tests/browser/docs-shell.spec.js", "tests/browser/docs-other.spec.js"],
-  ["tests/page-allow/_frame.json", "tests/page-allow/_frame.mjs"],
-  ["tests/page-leak/j3button.json", "tests/page-other/j3button.json"],
 ];
 
 for (const [file, neighbour] of KIT_ONLY) {
@@ -258,7 +256,7 @@ test("no port, host, Orca, Telegram or Windows suite imports or names a kit-only
   assert.ok(seen.has("scripts/lib/ui-rules.mjs"), "ui-rules.mjs is a port input and must not be listed as kit-only");
   assert.deepEqual(KIT_ONLY.map(([file]) => file).filter(file => seen.has(file)), []);
 
-  const names = /llms-full|\.changeset|packages\/ui\/(?:examples|cli)|ui-(?:cli-metadata|metadata|page-text|skill|contract)|retired-values|verify-clean-install|docs-shell|page-(?:allow|leak)|tests\/(?:site|ui)-/;
+  const names = /llms-full|\.changeset|packages\/ui\/(?:examples|cli)|ui-(?:cli-metadata|metadata|page-text|skill|contract)|retired-values|verify-clean-install|docs-shell|tests\/(?:site|ui)-/;
   const naming = [...seen].filter(file => names.test(readFileSync(file, "utf8")));
   // The compact export's text links to exports/llms-full.txt; no port suite builds that export.
   assert.deepEqual(naming, ["scripts/lib/exports.mjs"]);
