@@ -257,7 +257,7 @@ for (const [component, selector] of Object.entries(PANES)) {
     await it.shows(500);
   });
 
-  test(`${component}: starting refreshing from a scroll listener keeps the new place across empty and refill`, about(["restore", "refresh", "scroll-listener"], "#1034 review a3.1: setting refreshing=true inside a scroll event listener keeps the refresh hold after post-flush watch(entry.state), both when rows empty later and in the same tick"), async ({ page }) => {
+  test(`${component}: starting refreshing from a scroll listener keeps the new place across empty and refill`, about(["restore", "refresh", "scroll-listener"], "#1034 review a3.1 and a4.1: setting refreshing=true inside a scroll event listener keeps the refresh hold after post-flush watch(entry.state), including later-tick empty, same-tick empty, and first scroll after replaceState or pushState"), async ({ page }) => {
     const it = await open(page);
     await it.scroll(500);
     // Scroll event handler turns refreshing on; rows empty on a later tick after flush completes.
@@ -313,6 +313,41 @@ for (const [component, selector] of Object.entries(PANES)) {
     await it.set({ rows: 60 });
     await page.waitForTimeout(200);
     expect(await it.top()).toBe(end);
+    // Review a4.1: first scroll listener refresh after replaceState to a new URL keeps the new place.
+    await it.pane().evaluate(async (el) => {
+      history.replaceState(history.state, "", "#filtered");
+      await new Promise((done) => {
+        el.addEventListener("scroll", () => {
+          window.shortPane.refreshing = true;
+          done();
+        }, { once: true });
+        el.scrollTop = 440;
+      });
+      await new Promise(done => setTimeout(done, 40));
+      window.shortPane.rows = 0;
+      await new Promise(done => setTimeout(done, 40));
+      window.shortPane.rows = 60;
+      window.shortPane.refreshing = false;
+    });
+    await it.shows(440);
+    // Review a4.1: first scroll listener refresh after pushState while a persistent pane is at 0 keeps the new place.
+    const pushed = await open(page);
+    await pushed.pane().evaluate(async (el) => {
+      history.pushState({}, "", "#pushed");
+      await new Promise((done) => {
+        el.addEventListener("scroll", () => {
+          window.shortPane.refreshing = true;
+          done();
+        }, { once: true });
+        el.scrollTop = 380;
+      });
+      await new Promise(done => setTimeout(done, 40));
+      window.shortPane.rows = 0;
+      await new Promise(done => setTimeout(done, 40));
+      window.shortPane.rows = 60;
+      window.shortPane.refreshing = false;
+    });
+    await pushed.shows(380);
   });
 
   test(`${component}: a script jump to the top together with emptied rows stays at the top`, about(["restore", "script-scroll"], "#1034 review 1 finding 1: el.scrollTop = 0 and rows = [] in one task, then rows refilled after 0, 8, 24 and 60 ms"), async ({ page }) => {
@@ -452,6 +487,52 @@ for (const [component, selector] of Object.entries(PANES)) {
       await it.shows(500);
       await expect.poll(left).toBe(400);
       expect(await savedLeft()).toBe(400);
+      // Review a4.2: same-tick toTop("smooth") + refreshing=true in either order on a both-axis pane keeps top=0 and left=400.
+      for (const refreshFirst of [false, true]) {
+        await it.scroll(500);
+        await it.pane().evaluate(el => { el.scrollLeft = 400; });
+        await expect.poll(savedLeft).toBe(400);
+        await page.evaluate(async (refreshFirst) => {
+          if (refreshFirst) {
+            window.shortPane.refreshing = true;
+            window.shortAreas.a.toTop("smooth");
+          } else {
+            window.shortAreas.a.toTop("smooth");
+            window.shortPane.refreshing = true;
+          }
+          await new Promise(done => setTimeout(done, 40));
+          window.shortPane.rows = 0;
+          window.shortPane.wide = false;
+          await new Promise(done => setTimeout(done, 40));
+          window.shortPane.rows = 60;
+          window.shortPane.wide = true;
+          window.shortPane.refreshing = false;
+        }, refreshFirst);
+        await it.shows(0);
+        await expect.poll(left).toBe(400);
+        expect(await savedLeft()).toBe(400);
+      }
+      // Same-tick empty + shorter narrow refill after toTop("smooth") + refreshing=true ends its wait cleanly.
+      await it.scroll(500);
+      await it.pane().evaluate(el => { el.scrollLeft = 400; });
+      await expect.poll(savedLeft).toBe(400);
+      await page.evaluate(async () => {
+        window.shortAreas.a.toTop("smooth");
+        window.shortPane.refreshing = true;
+        window.shortPane.rows = 0;
+        window.shortPane.wide = false;
+        await new Promise(done => setTimeout(done, 40));
+        window.shortPane.rows = 10;
+        window.shortPane.refreshing = false;
+      });
+      await page.waitForTimeout(200);
+      expect(await it.top()).toBe(0);
+      expect(await left()).toBe(0);
+      expect(await savedLeft()).toBe(400);
+      expect(await it.anchor()).toBe("");
+      await it.set({ rows: 60, wide: true });
+      await page.waitForTimeout(200);
+      expect(await left()).toBe(0);
     });
   }
 

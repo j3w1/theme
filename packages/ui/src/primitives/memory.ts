@@ -527,6 +527,7 @@ export function useScrollMemory(
     };
     const keep = (pos: Position) => {
       stopWait();
+      if (entry.keyed()) page = window.location.href;
       entry.save(pos);
       canceled = entry.state.value;
     };
@@ -548,10 +549,7 @@ export function useScrollMemory(
       for (const rec of records) {
         if (rec.target === el) {
           for (const node of rec.addedNodes) if (node.nodeType === 1) added.add(node as Element);
-          for (const node of rec.removedNodes) if (node.nodeType === 1) {
-            added.delete(node as Element);
-            sizes?.unobserve(node as Element);
-          }
+          for (const node of rec.removedNodes) if (node.nodeType === 1) sizes?.unobserve(node as Element);
         }
         if (!gone(el) && (rec.removedNodes.length || rec.type === "characterData")) less = 2;
       }
@@ -677,10 +675,11 @@ export function useScrollMemory(
         }
         const { top, left } = entry.state.value;
         if (!opening && !top && !left) return;
-        if (!from && canceled === entry.state.value) {
+        if (canceled === entry.state.value) {
           canceled = null;
           if (!inactive && !gone(el)) applied = at(el);
           savingHold = entry.state.value;
+          if (from && !hidden(el)) watchGlide();
         }
         hold = 1;
         wait(true);
