@@ -567,12 +567,47 @@ for (const [component, selector] of Object.entries(PANES)) {
         window.shortPane.refreshing = false;
         await new Promise(done => setTimeout(done, 16));
       });
+      expect(await it.top()).toBeGreaterThan(0);
+      expect(await it.anchor()).toBe("none");
       await page.mouse.down();
       await page.mouse.up();
       await expect.poll(() => it.anchor()).toBe("");
       await it.set({ wide: true });
       await page.waitForTimeout(200);
       expect(await left()).toBeLessThan(200);
+      // Review a6.1: hiding a pane mid-glide during hold=1 or hold=2 does not leak opening=true / wait(true) after a narrow refresh finishes.
+      for (const hideWhileRefreshing of [false, true]) {
+        await it.set({ rows: 120, wide: true, shown: true });
+        await it.scroll(1200);
+        await it.pane().evaluate(el => { el.scrollLeft = 400; });
+        await expect.poll(left).toBe(400);
+        await expect.poll(savedLeft).toBe(400);
+        await page.evaluate(async (hideWhileRefreshing) => {
+          window.shortAreas.a.toTop("smooth");
+          window.shortPane.refreshing = true;
+          window.shortPane.wide = false;
+          await new Promise(done => setTimeout(done, 24));
+          if (hideWhileRefreshing) {
+            window.shortPane.shown = false;
+            await new Promise(done => setTimeout(done, 32));
+            window.shortPane.refreshing = false;
+          } else {
+            window.shortPane.refreshing = false;
+            await new Promise(done => setTimeout(done, 16));
+            window.shortPane.shown = false;
+          }
+        }, hideWhileRefreshing);
+        await page.waitForTimeout(60);
+        await it.set({ shown: true });
+        await expect.poll(() => it.anchor()).toBe("");
+        expect(await it.top()).toBe(0);
+        const clampedLeft = await left();
+        expect(clampedLeft).toBeGreaterThan(0);
+        expect(clampedLeft).toBeLessThan(200);
+        await it.set({ wide: true });
+        await page.waitForTimeout(200);
+        expect(await left()).toBe(clampedLeft);
+      }
     });
   }
 

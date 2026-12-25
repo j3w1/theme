@@ -475,7 +475,7 @@ export function useScrollMemory(
     let release: (() => void) | undefined;
     let less = 0;
     let opening = false;
-    // 0: idle, 1: refreshing is true, 2: refresh ended while hidden and will finish when shown.
+    // 0: idle, 1: refreshing is true, 2: refresh ended while hidden or gliding and will finish once visible and settled.
     let hold: 0 | 1 | 2 = 0;
     let savingHold: Position | null = null;
     let canceled: Position | null = null;
@@ -496,8 +496,10 @@ export function useScrollMemory(
         if (!from || !el.isConnected) return;
         if (hidden(el)) {
           stopGlide();
-          started = performance.now();
-          opening = true;
+          if (!hold) {
+            started = performance.now();
+            opening = true;
+          }
           return apply();
         }
         if (!el.scrollTop || (still = el.scrollTop === prev ? still + 1 : 0) >= 6) {
