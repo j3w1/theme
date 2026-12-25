@@ -701,7 +701,7 @@ test(
     expect(await style(".thread > .composer", "paddingLeft", "paddingRight")).toEqual(["8px", "8px"]);
     expect(await style(".empty .day", "marginTop", "marginBottom", "color")).toEqual(["8px", "0px", text]);
     await open("components/j3chart/");
-    const diagram = page.locator(".diagram");
+    const diagram = page.locator(".diagram .j3-graph");
     await expect(diagram).toHaveCSS("border-top-width", "1px");
     expect(await diagram.evaluate((el) => el.getBoundingClientRect().height)).toBeCloseTo(286, 1);
     expect(await style(".docs-related-guides", "columnGap")).toEqual(["16px"]);
