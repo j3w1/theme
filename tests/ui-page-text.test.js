@@ -8,9 +8,11 @@ import {
   getComponentPageText,
   getDocPageText,
   loadPageText,
+  parseChangelogReleases,
   renderRouteMarkdown,
   validatePageText,
 } from "../scripts/lib/ui-page-text.mjs";
+import { anchorFor } from "../scripts/lib/anchors.mjs";
 import { contrastHex } from "../scripts/lib/contrast.mjs";
 import { describeApis } from "../scripts/lib/ui-metadata.mjs";
 import { buildDetailedRoutes } from "../site/lib/routes.mjs";
@@ -269,4 +271,91 @@ test("API notes prefer the component's own wording, and null keeps unfitting sha
   assert.throws(() => describe({}, { J3Smaple: { label: "Typo." } }), /unknown component: J3Smaple/);
   assert.throws(() => describe({ label: "" }));
   assert.throws(() => describeApis({ common, components: {}, extra: {} }, [record]));
+});
+
+test("changelog page loads releases after 5.0.0 from CHANGELOG.md alongside 5.0.0", async () => {
+  const pageText = await loadPageText();
+  const uiPkg = await readJson("packages/ui/package.json");
+  const changelog = getDocPageText(pageText, "changelog");
+  assert.ok(changelog.description.includes(uiPkg.version), `expected ${uiPkg.version} in description: ${changelog.description}`);
+  assert.equal(changelog.sections[0].id, anchorFor.siteSection(`v${uiPkg.version}`));
+  assert.equal(changelog.sections.at(-1).id, "v5-0-0");
+  assert.equal(changelog.sections.at(-1).title, "5.0.0 · Vue components");
+  const v510 = changelog.sections.find((section) => section.id === "v5-1-0");
+  assert.ok(v510, "expected v5-1-0 section on /changelog/");
+  assert.equal(v510.title, "5.1.0 · Dec 25, 2026");
+  const rows = v510.tables[0].rows;
+  assert.equal(rows[0][0], "Added");
+  assert.match(rows[0][1], /Remembered sidebar groups/);
+  assert.ok(rows.some(([type, text]) => type === "Fixed" && text.includes("**Reduced motion in J3TimeRange:**")));
+  assert.ok(rows.every(([, text]) => !/\bD-\d{3}\b/.test(text)), "internal decision IDs must not appear on /changelog/");
+
+  const detailed = await buildDetailedRoutes();
+  const route = detailed.orderedRoutes.find(({ id }) => id === "changelog");
+  assert.deepEqual(route.anchors, changelog.sections.map((section) => section.id));
+  const twin = renderRouteMarkdown(route, detailed);
+  assert.match(twin, /^## 5\.1\.0 · Dec 25, 2026 \{#v5-1-0\}$/m);
+  assert.match(twin, /^## 5\.0\.0 · Vue components \{#v5-0-0\}$/m);
+});
+
+test("parseChangelogReleases parses releases after 5.0.0, strips internal decision ids, and ignores older or unreleased entries", () => {
+  const sample = [
+    "# Changelog",
+    "",
+    "## [Unreleased]",
+    "",
+    "- Not shipped yet.",
+    "",
+    "## [5.2.0] - 2027-01-10",
+    "",
+    "Summary intro across",
+    "two lines.",
+    "",
+    "### Added",
+    "",
+    "- **New `J3Sample` feature:** works cleanly (D-101) with [docs](https://example.com) and",
+    "  wrapped continuation text (#1100, D-102).",
+    "  - Sub-item detail.",
+    "",
+    "## [5.0.1] - 2026-12-26",
+    "",
+    "- Direct bullet without a subheading.",
+    "",
+    "## [5.0.0] - 2026-12-25",
+    "",
+    "- Should stay curated in page-text.json.",
+    "",
+    "## [4.0.0] - 2026-09-28",
+    "",
+    "- Legacy 4.0.0 entry must be ignored.",
+    "",
+    "[5.2.0]: https://github.com/j3w1/theme/releases/tag/v5.2.0",
+  ].join("\n");
+
+  const parsed = parseChangelogReleases(sample);
+  assert.deepEqual(parsed.map(({ id, title }) => [id, title]), [
+    ["v5-2-0", "5.2.0 · Jan 10, 2027"],
+    ["v5-0-1", "5.0.1 · Dec 26, 2026"],
+  ]);
+  assert.deepEqual(parsed[0].paragraphs, ["Summary intro across two lines."]);
+  assert.deepEqual(parsed[0].bullets, []);
+  assert.deepEqual(parsed[0].tables, [
+    {
+      label: "Version 5.2.0",
+      columns: ["Type", "Version 5.2.0"],
+      rows: [
+        [
+          "Added",
+          "**New J3Sample feature:** works cleanly with docs and wrapped continuation text (#1100). Sub-item detail.",
+        ],
+      ],
+    },
+  ]);
+  assert.deepEqual(parsed[1].bullets, ["Direct bullet without a subheading."]);
+  assert.equal(parsed[1].tables, undefined);
+
+  assert.throws(
+    () => parseChangelogReleases("## [5.1.0] - 2026-12-25\n\n- A.\n\n## [5.1.0] - 2026-12-26\n\n- B.\n"),
+    /repeats release section v5-1-0/,
+  );
 });

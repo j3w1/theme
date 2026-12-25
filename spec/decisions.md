@@ -115,7 +115,7 @@ ordered by topic.
 | # | Title | Status | Date | Decided by |
 | --- | --- | --- | --- | --- |
 | D-006 | Focus-ring rule, including invalid + focus | proposed | 2026-09-06 | — |
-| D-014 | Automatic inline literal color previews | proposed | 2026-09-07 | — |
+| D-014 | Automatic inline literal color previews | rejected | 2026-12-26 | owner (j3w1, card oq-25f62f745cea44ff9a52921c, "Drop it: remove the leftover code") |
 | D-015 | Clarify component mappings exposed by consumption acceptance | proposed | 2026-09-07 | — |
 | D-024 | Distinguish links from body text and headings | accepted | 2026-09-08 | owner (explicit preview correction) |
 | D-025 | Theme interactive controls throughout the portal and demo | accepted | 2026-09-09 | owner (explicit native-control replacement request) |
@@ -850,15 +850,17 @@ previews with the syntax specimens `#f00`, `#f008`, `#ff0000`, `#ff000080`,
 **Why.** Issue #1 asks for circular previews and a transparency checkerboard,
 against the square and no-gradient rules.
 
-**Status.** proposed · 2026-09-07 (formal log status remains owner-controlled).
-Owner direction, 2026-09-07: the narrow exception explicitly approved,
-implementation authorized. D-042 moves the preview to 12px from the pointer
-and lets a match list longer than 40vh scroll and pin.
+**Status.** rejected · 2026-12-26 · owner (j3w1, card
+`oq-25f62f745cea44ff9a52921c`: "Drop it: remove the leftover code"). Not
+adopted; the unused preview code, tests and exception text in
+`spec/identity.md` and `AGENTS.md` were removed (#1046). Originally proposed
+2026-09-07 (narrow exception earlier directed 2026-09-07; pointer-following
+behaviour later described in D-042).
 
 ### Follow the pointer hovering effect
 
-Part of this exception only; the rules are in `spec/identity.md`, What
-"modern" means here.
+Historical note: part of this rejected exception only (removed from
+`spec/identity.md` with D-014).
 
 ## D-015 Clarify component mappings exposed by consumption acceptance
 

@@ -7968,7 +7968,7 @@
     "changelog": {
       "id": "changelog",
       "title": "Changelog",
-      "description": "Version 5.0.0 includes {n} Vue components and nine app themes.",
+      "description": "Version {version} includes {n} Vue components and nine app themes.",
       "sections": [
         {
           "id": "v5-0-0",

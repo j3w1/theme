@@ -35,29 +35,6 @@ support, exact states, pleasant controls. Not pill buttons, glass panels,
 gradients, neon glows, a Material-style redesign, or red on every surface; the
 site draws such misreadings as labelled non-examples.
 
-One exception (D-014): the generated preview beside each visible CSS hex
-literal on the spec page. It adds no palette, role or geometry rule, and text,
-copying, keyboard order and no-JS access stay intact.
-
-- A 16px circle with its theme-derived 1px boundary; alpha shows over a
-  checkerboard of theme tokens.
-- On CSS `:hover` it becomes a 17.4px square (fast duration, ease-out on
-  transform and border-radius; none under reduced motion).
-- Mouse and pen pointers also open a non-interactive popup with the exact
-  value; touch and unknown pointers do not. CSS `:hover` alone drives both,
-  never the `hover` or `any-hover` media features, which can report no hover
-  despite a mouse.
-- The popup follows the pointer inside the circle 12px right of and below
-  it, flips when needed and keeps an 8px viewport gutter (D-042). Tracking has no animation.
-- It closes when the pointer leaves the circle, on an outside press, Escape,
-  loss of window focus, and on page or nested scrolling unless the circle is
-  still under the last pointer position.
-- A list of matches longer than its 40vh cap scrolls with the wheel while the
-  pointer is on the circle, and a click on the circle pins it (D-042). Only a
-  pinned popup takes input and focus, until Escape, its close button or an
-  outside press. It never adds a keyboard stop; token tables and the token
-  inspector keep the persistent information.
-
 ## Profile
 
 There is one profile, `default`: the approved everyday composition. The

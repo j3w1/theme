@@ -10,11 +10,7 @@ import Stage from "../parts/Stage.vue";
 </template>
 
 <style>
-/* Both fields' labels are 18 px high here, and the open one is as wide as its list. */
-.docs-example:has(> .docs-time-still) .j3-time-picker-label {
-  line-height: 18px;
-}
-
+/* The open picture is as wide as its list; both fields keep J3TimePicker's own label line height. */
 .docs-time-still :is(.j3-time-picker, .j3-popover, .j3-time-picker-trigger) {
   width: 176px;
 }
