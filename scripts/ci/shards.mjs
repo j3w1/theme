@@ -10,7 +10,7 @@ export const HOSTS = ["claude-code", "codex", "orca"];
 
 // linux-core runs as two matrix shards. Shard 1 holds the files named below,
 // about half of the time; every other file, new ones included, is in shard 2.
-export const CORE_FIRST_SHARD = ["site-agent-files.test.js", "site-links.test.js"];
+export const CORE_FIRST_SHARD = ["site-agent-files.test.js", "site-versions.test.js"];
 
 export function linuxJobs(ports) {
   const jobs = ["linux-core", "linux-exports"];
