@@ -257,6 +257,64 @@ for (const [component, selector] of Object.entries(PANES)) {
     await it.shows(500);
   });
 
+  test(`${component}: starting refreshing from a scroll listener keeps the new place across empty and refill`, about(["restore", "refresh", "scroll-listener"], "#1034 review a3.1: setting refreshing=true inside a scroll event listener keeps the refresh hold after post-flush watch(entry.state), both when rows empty later and in the same tick"), async ({ page }) => {
+    const it = await open(page);
+    await it.scroll(500);
+    // Scroll event handler turns refreshing on; rows empty on a later tick after flush completes.
+    await it.pane().evaluate(async (el) => {
+      await new Promise((done) => {
+        el.addEventListener("scroll", () => {
+          window.shortPane.refreshing = true;
+          done();
+        }, { once: true });
+        el.scrollTop = 420;
+      });
+      await new Promise(done => setTimeout(done, 40));
+      window.shortPane.rows = 0;
+      await new Promise(done => setTimeout(done, 40));
+      window.shortPane.rows = 60;
+      window.shortPane.refreshing = false;
+    });
+    await it.shows(420);
+    // Scroll event handler turns refreshing on and empties rows in the same tick; full refill restores, shorter refill ends cleanly.
+    await it.pane().evaluate(async (el) => {
+      await new Promise((done) => {
+        el.addEventListener("scroll", () => {
+          window.shortPane.refreshing = true;
+          window.shortPane.rows = 0;
+          done();
+        }, { once: true });
+        el.scrollTop = 360;
+      });
+      await new Promise(done => setTimeout(done, 40));
+      window.shortPane.rows = 60;
+      window.shortPane.refreshing = false;
+    });
+    await it.shows(360);
+    await it.pane().evaluate(async (el) => {
+      await new Promise((done) => {
+        el.addEventListener("scroll", () => {
+          window.shortPane.refreshing = true;
+          window.shortPane.rows = 0;
+          done();
+        }, { once: true });
+        el.scrollTop = 320;
+      });
+      await new Promise(done => setTimeout(done, 40));
+      window.shortPane.rows = 10;
+      window.shortPane.refreshing = false;
+    });
+    await page.waitForTimeout(200);
+    const end = await it.top();
+    expect(end).toBeGreaterThan(0);
+    expect(end).toBeLessThan(200);
+    expect(await it.saved()).toBe(320);
+    expect(await it.anchor()).toBe("");
+    await it.set({ rows: 60 });
+    await page.waitForTimeout(200);
+    expect(await it.top()).toBe(end);
+  });
+
   test(`${component}: a script jump to the top together with emptied rows stays at the top`, about(["restore", "script-scroll"], "#1034 review 1 finding 1: el.scrollTop = 0 and rows = [] in one task, then rows refilled after 0, 8, 24 and 60 ms"), async ({ page }) => {
     for (const delay of [0, 8, 24, 60]) {
       const it = await open(page);

@@ -489,6 +489,7 @@ export function useScrollMemory(
       glide = 0;
     };
     const watchGlide = () => {
+      cancelAnimationFrame(glide);
       if (!from || !el.scrollTop) return stopGlide();
       const prev = el.scrollTop;
       glide = requestAnimationFrame(() => {
@@ -591,7 +592,7 @@ export function useScrollMemory(
       if (hold && !ok) {
         hold = 0;
         if (!opening) {
-          wait(false);
+          stopWait();
           return close();
         }
         if (finishing) return;
@@ -631,7 +632,7 @@ export function useScrollMemory(
       // A smaller pane can clamp either axis. Remember what the browser
       // applied so its queued scroll event cannot overwrite the shared value.
       read();
-      if (el.scrollTop !== before.top || el.scrollLeft !== before.left) onApply?.();
+      if (el.scrollTop !== before.top || el.scrollLeft !== before.left) tell();
       // A hidden pane reads 0, also when that is the place: the browser brings back another one as it shows.
       const reached = !entry.keyed() || (!hidden(el) && (from > 0 || Math.abs(applied.top - top) < 2) && Math.abs(applied.left - left) < 2);
       if (reached) opening = false;
@@ -646,18 +647,17 @@ export function useScrollMemory(
     if (stays) entry.save(at(el));
     // An area without a key stores nothing, so it has no place to apply here.
     const stop = watch(entry.state, (stored) => {
+      showing = stored;
       if (stored === savingHold) {
         savingHold = null;
-        showing = stored;
         return;
       }
       const cancelled = stored === canceled;
       canceled = null;
-      showing = stored;
       stopWait();
       started = performance.now();
       page = window.location.href;
-      if (cancelled && from > 0 && !hidden(el)) watchGlide();
+      if (cancelled && from && !hidden(el)) watchGlide();
       else stopGlide();
       opening = true;
       if (!cancelled && refreshing?.() && same() && (stored.top || stored.left)) {
@@ -677,6 +677,11 @@ export function useScrollMemory(
         }
         const { top, left } = entry.state.value;
         if (!opening && !top && !left) return;
+        if (!from && canceled === entry.state.value) {
+          canceled = null;
+          if (!inactive && !gone(el)) applied = at(el);
+          savingHold = entry.state.value;
+        }
         hold = 1;
         wait(true);
         return;
