@@ -1,6 +1,6 @@
-# @j3w1/ui 5.0.0 — J3FilterBar
+# @j3w1/ui 5.1.0 — J3FilterBar
 
-Theme 5.0.0 · Data display > Tables
+Theme 5.1.0 · Data display > Tables
 
 [Documentation](https://j3w1.github.io/theme/components/j3filterbar/)
 

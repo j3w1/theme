@@ -7,7 +7,7 @@ optional official implementations**. The consumer project's own instructions
 always win over anything in this repository.
 
 <!-- ui-rules:start -->
-## @j3w1/ui 5.0.0 reuse rules
+## @j3w1/ui 5.1.0 reuse rules
 
 Reuse shipped components, layouts, sidebars and tokens as they are. Extend only through props, slots, tokens and scoped styles. Do not restyle a core component. Fonts live in `fonts/`. Run `j3w1-ui check` before finishing consumer work.
 

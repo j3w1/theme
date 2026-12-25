@@ -1,6 +1,6 @@
-# @j3w1/ui 5.0.0 — J3Pager brief
+# @j3w1/ui 5.1.0 — J3Pager brief
 
-Theme 5.0.0 · Docs kit > Navigation
+Theme 5.1.0 · Docs kit > Navigation
 
 Import `J3Pager` from `@j3w1/ui/docs`.
 

@@ -1,6 +1,6 @@
-# @j3w1/ui 5.0.0 — J3Skeleton brief
+# @j3w1/ui 5.1.0 — J3Skeleton brief
 
-Theme 5.0.0 · Feedback > Progress
+Theme 5.1.0 · Feedback > Progress
 
 Import `J3Skeleton` from `@j3w1/ui`.
 

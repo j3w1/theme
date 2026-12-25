@@ -3,7 +3,7 @@
   "schemaVersion": 1,
   "name": "j3w1-theme",
   "displayName": "j3w1 UI Theme Spec",
-  "version": "5.0.0",
+  "version": "5.1.0",
   "description": "Canonical versioned theme specification for the j3w1 identity: true-black canvas, editor and terminal interiors, neutral near-black surfaces, rose application text and terminal/agent prose, white document headings and exceptional highlights, semantic syntax colours, restrained red focus and selection, 1px square borders, zero radii and monospace character.",
   "repository": "https://github.com/j3w1/theme",
   "tokenFormat": {

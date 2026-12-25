@@ -1,6 +1,6 @@
-# @j3w1/ui 5.0.0 — J3TagInput brief
+# @j3w1/ui 5.1.0 — J3TagInput brief
 
-Theme 5.0.0 · Forms > Text entry
+Theme 5.1.0 · Forms > Text entry
 
 Import `J3TagInput` from `@j3w1/ui`.
 

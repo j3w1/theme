@@ -1,6 +1,6 @@
-# @j3w1/ui 5.0.0 — J3EditorSearch brief
+# @j3w1/ui 5.1.0 — J3EditorSearch brief
 
-Theme 5.0.0 · Developer tools > Code
+Theme 5.1.0 · Developer tools > Code
 
 Import `J3EditorSearch` from `@j3w1/ui`.
 
