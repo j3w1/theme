@@ -1,9 +1,9 @@
-import { createApp, h, reactive, vShow, withDirectives } from "vue";
+import { KeepAlive, createApp, h, reactive, vShow, withDirectives } from "vue";
 import UI, { J3Panel, J3ScrollArea, J3SidebarNav } from "../../src/index";
 
 // Two panes of the component the query names, whose content comes and goes, for scroll-memory-short.spec.mjs (#582).
 // text: plain text straight in the panel; pane: false takes the scrolling element away and keeps the component.
-const state = reactive({ rows: 60, text: false, pane: true, wide: true, shown: true, open: true, refreshing: false, mounted: true, keyed: true, order: ["a", "b"] });
+const state = reactive({ rows: 60, text: false, pane: true, wide: true, shown: true, open: true, refreshing: false, mounted: true, keyed: true, keyA: "a", active: true, order: ["a", "b"] });
 (window as unknown as { shortPane: typeof state }).shortPane = state;
 // The mounted J3ScrollAreas, for their exposed methods.
 const areas: Record<string, unknown> = {};
@@ -19,6 +19,7 @@ const details = query.has("details");
 const flex = query.has("flex");
 const groups = query.has("groups");
 const toggle = query.has("toggle");
+const keepAlive = query.has("keepalive");
 const row = () => "height: 24px" + (both ? `; width: ${state.wide ? 900 : 300}px` : "");
 const size = flex ? "flex: 1; min-height: 0; width: 240px" : "height: 200px; width: 240px";
 const rows = () => {
@@ -33,7 +34,8 @@ const rows = () => {
   ];
 };
 const pane = (id: string) => {
-  const props = { key: id, id, scrollKey: state.keyed ? id : undefined, refreshing: state.refreshing };
+  const scrollKey = state.keyed ? (id === "a" ? state.keyA : id) : undefined;
+  const props = { key: id, id, scrollKey, refreshing: state.refreshing };
   if (kind === "j3panel") return h(J3Panel, { ...props, title: id, height: state.pane ? "200px" : undefined, style: state.text ? "white-space: pre" : undefined }, state.text ? () => Array.from({ length: state.rows }, (_, i) => "Line " + (i + 1)).join("\n") : rows);
   if (kind === "j3scrollarea") return h(J3ScrollArea, { ...props, ref: (area: unknown) => { areas[id] = area; }, both, restore: state.pane, label: id, style: size }, rows);
   const navGroups = groups
@@ -45,6 +47,7 @@ const pane = (id: string) => {
   return h(J3SidebarNav, { ...props, label: id, style: size, groups: navGroups });
 };
 createApp(() => {
+  if (keepAlive) return h(KeepAlive, null, { default: () => (state.active ? pane("a") : h("div", { key: "other" }, "Other")) });
   const body = state.mounted
     ? state.order.map(id => {
         const node = withDirectives(pane(id), [[vShow, state.shown]]);

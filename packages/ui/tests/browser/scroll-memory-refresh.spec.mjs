@@ -190,6 +190,73 @@ for (const [component, selector] of Object.entries(PANES)) {
     await it.shows(400);
   });
 
+  test(`${component}: switching scrollKey or traversing Back while refreshing=true keeps the refresh hold`, about(["restore", "refresh", "key", "traversal"], "#1034 review a2.1: non-mount entry.state loads (scrollKey change and Back traversal) re-arm the refresh hold while refreshing stays true"), async ({ page }) => {
+    const it = await open(page);
+    await it.scroll(500);
+    await it.set({ keyA: "alt" });
+    await expect.poll(it.top).toBe(0);
+    await it.pane().evaluate((el) => { el.scrollTop = 300; });
+    await expect.poll(() => it.saved("alt")).toBe(300);
+    await it.set({ keyA: "a" });
+    await it.shows(500);
+    // Switch scrollKey to "alt" while turning refreshing on; prior rows stay rendered briefly before clearing.
+    await it.set({ keyA: "alt", refreshing: true });
+    await expect.poll(it.top).toBe(300);
+    await page.waitForTimeout(80);
+    await it.set({ rows: 0 });
+    await page.waitForTimeout(40);
+    await it.set({ rows: 60, refreshing: false });
+    await expect.poll(it.top).toBe(300);
+    await page.waitForTimeout(200);
+    expect([await it.top(), await it.saved("alt")]).toEqual([300, 300]);
+    expect(await it.anchor()).toBe("");
+    // Back traversal on a persistent pane while refreshing=true keeps the refresh hold across an empty/refill.
+    await it.set({ keyA: "a" });
+    await it.shows(500);
+    await page.evaluate(() => history.pushState({}, "", "#next"));
+    await page.waitForTimeout(100);
+    await it.scroll(200);
+    await it.set({ refreshing: true });
+    await it.back();
+    await expect.poll(it.top).toBe(500);
+    await page.waitForTimeout(80);
+    await it.set({ rows: 0 });
+    await page.waitForTimeout(40);
+    await it.set({ rows: 60, refreshing: false });
+    await it.shows(500);
+  });
+
+  test(`${component}: KeepAlive reactivation or DOM reorder with refreshing=true preserves the saved place`, about(["restore", "refresh", "keep-alive", "reorder"], "#1034 review a2.2: KeepAlive reactivation in the same update as refreshing=true and keyed DOM reorder with refreshing=true do not overwrite the saved place with 0"), async ({ page }) => {
+    const ka = await open(page, "&keepalive");
+    await ka.scroll(500);
+    await ka.set({ active: false });
+    await expect(ka.pane()).toHaveCount(0);
+    // Reactivate and set refreshing=true in one synchronous update before onActivated runs.
+    await page.evaluate(() => {
+      window.shortPane.active = true;
+      window.shortPane.refreshing = true;
+    });
+    await expect.poll(ka.top).toBe(500);
+    await page.waitForTimeout(60);
+    await ka.set({ rows: 0 });
+    await page.waitForTimeout(40);
+    await ka.set({ rows: 60, refreshing: false });
+    await ka.shows(500);
+    // Keyed DOM reorder in the same synchronous update as refreshing=true does not mistake reset-to-zero for a reader scroll.
+    const it = await open(page);
+    await it.scroll(500);
+    await page.evaluate(async () => {
+      window.shortPane.order = ["b", "a"];
+      window.shortPane.refreshing = true;
+      await Promise.resolve();
+      window.shortPane.rows = 0;
+      await new Promise(done => setTimeout(done, 40));
+      window.shortPane.rows = 60;
+      window.shortPane.refreshing = false;
+    });
+    await it.shows(500);
+  });
+
   test(`${component}: a script jump to the top together with emptied rows stays at the top`, about(["restore", "script-scroll"], "#1034 review 1 finding 1: el.scrollTop = 0 and rows = [] in one task, then rows refilled after 0, 8, 24 and 60 ms"), async ({ page }) => {
     for (const delay of [0, 8, 24, 60]) {
       const it = await open(page);
