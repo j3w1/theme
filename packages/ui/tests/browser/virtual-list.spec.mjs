@@ -219,3 +219,15 @@ test("without a height prop the list stays bounded: 240 px by default, or the si
     expect(await rows.count()).toBeLessThanOrEqual(Math.ceil(height / ROW) + 1 + 2 * OVERSCAN);
   }
 });
+
+test("the rows keep an 18 px line whatever line height stands around the list", verification({
+  component: "j3virtuallist", category: "appearance",
+  states: ["windowed-rows"], variants: ["default"],
+  note: "Chromium computed line height of the first row, with the list in a parent with line-height 2 (A535).",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const { node, rows } = list(root, "parented");
+  await node.evaluate(el => { el.parentElement.style.lineHeight = "2"; });
+  await expect(node.locator("xpath=..")).toHaveCSS("line-height", /^(2[0-9]|3[0-9])/);
+  expect(await rows.first().evaluate(el => parseFloat(getComputedStyle(el).lineHeight))).toBeCloseTo(18, 1);
+});
