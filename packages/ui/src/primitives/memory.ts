@@ -461,9 +461,13 @@ export function useScrollMemory(
     };
     let release: (() => void) | undefined;
     let stale = false;
+    let less = false;
+    // Where a smooth jump to the top has come, until it is there or the reader does something.
+    let from = 0;
     let clicked = -Infinity;
     const input = () => {
       acted = performance.now();
+      from = 0;
       cancel();
     };
     // What the reader opens or closes in the pane changes right after the click. Then they are using what it shows.
@@ -471,21 +475,28 @@ export function useScrollMemory(
       if (event.isTrusted) clicked = performance.now();
     };
     const byReader = () => performance.now() - clicked < 100;
-    jumped = () => {
+    const keep = (now: Position) => {
       cancel();
       wait(false);
-      entry.save(at(el));
+      entry.save(now);
+    };
+    jumped = () => {
+      if (!entry.keyed()) return;
+      applied = at(el);
+      from = applied.top;
+      keep({ top: 0, left: applied.left });
     };
     // A frame later, a scroll made together with the growth has told of itself.
     const sizes = window.ResizeObserver && new ResizeObserver(() => {
       if (release && !retry) again();
     });
-    const changes = window.MutationObserver && new MutationObserver(() => {
+    const changes = window.MutationObserver && new MutationObserver((records) => {
       stale = true;
+      less ||= records.some((record) => record.removedNodes.length || record.type === "characterData");
       if (!retry) again();
     });
     const observe = () => {
-      stale = false;
+      stale = less = false;
       sizes?.disconnect();
       for (const box of [el, ...el.children]) sizes?.observe(box);
     };
@@ -509,7 +520,7 @@ export function useScrollMemory(
       retry = requestAnimationFrame(() => {
         retry = 0;
         if (!el.isConnected) return;
-        if (byReader() && !hidden(el)) jumped();
+        if (byReader() && !hidden(el)) keep(at(el));
         else apply();
       });
     };
@@ -522,9 +533,14 @@ export function useScrollMemory(
         wait(false);
         return close();
       }
+      const shrunk = less;
       if (stale) observe();
       // After the first tries the pane moves once, when there is room for its place.
-      if (late && (el.scrollHeight - el.clientHeight < Math.abs(top) - 1 || el.scrollWidth - el.clientWidth < Math.abs(left) - 1)) return;
+      if (late && (el.scrollHeight - el.clientHeight < Math.abs(top) - 1 || el.scrollWidth - el.clientWidth < Math.abs(left) - 1)) {
+        // The browser's own move after content went. Its scroll event can come when the content is back.
+        if (shrunk) applied = at(el);
+        return;
+      }
       const before = at(el);
       el.scrollTop = top;
       el.scrollLeft = left;
@@ -549,14 +565,23 @@ export function useScrollMemory(
       wait(false);
       started = performance.now();
       page = window.location.href;
+      if (from && !stored.top && stored.left === el.scrollLeft) return;
+      from = 0;
       apply();
     }, { immediate: !stays || entry.hasStored.value, flush: "post" });
     const save = () => {
       const { scrollTop: top, scrollLeft: left } = el;
       if (top === applied.top && left === applied.left) return;
+      if (from && top && top < from) {
+        from = top;
+        return;
+      }
+      from = 0;
       // Content that shrinks while the pane waits, such as a placeholder that goes, doesn't end the wait.
-      if (release && !byReader() && (top === applied.top || cut(applied.top, top, el.scrollHeight, el.clientHeight))
-        && (left === applied.left || cut(applied.left, left, el.scrollWidth, el.clientWidth))) {
+      const browsers = (was: number, now: number, size: number, room: number) =>
+        now === was || (less && Math.abs(now) < Math.abs(was)) || cut(was, now, size, room);
+      if (release && !byReader() && browsers(applied.top, top, el.scrollHeight, el.clientHeight)
+        && browsers(applied.left, left, el.scrollWidth, el.clientWidth)) {
         applied = { top, left };
         return;
       }

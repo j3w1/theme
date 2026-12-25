@@ -306,9 +306,9 @@ for (const [component, selector] of Object.entries(PANES)) {
   });
 
   if (component === "j3scrollarea") {
-    test("j3scrollarea: toTop() stays at the top when new content comes", about(["restore", "late", "to-top"], "reviews a1 finding 1 and a2 finding 1: called before the rows go, after they went, smoothly, and in an area that still waits"), async ({ page }) => {
+    test("j3scrollarea: toTop() stays at the top when new content comes", about(["restore", "late", "to-top"], "reviews a1 finding 1 and a2 finding 1: called before the rows go, after they went, smoothly with and without rows that go, and in an area that still waits"), async ({ page }) => {
       const top = (behavior) => page.evaluate(behavior => window.shortAreas.a.toTop(behavior), behavior);
-      for (const order of ["before", "after", "smooth", "waiting"]) {
+      for (const order of ["before", "after", "smooth", "smooth alone", "waiting"]) {
         const it = await open(page);
         await it.scroll(500);
         if (order === "waiting") {
@@ -316,6 +316,9 @@ for (const [component, selector] of Object.entries(PANES)) {
           await it.set({ rows: 0 });
           await page.waitForTimeout(100);
           await top();
+        } else if (order === "smooth alone") {
+          await top("smooth");
+          await it.shows(0);
         } else if (order === "after") {
           await it.set({ rows: 0 });
           await top();
