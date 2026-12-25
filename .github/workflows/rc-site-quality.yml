@@ -56,7 +56,7 @@ jobs:
         run: |
           echo "path=$(pnpm store path)" >> "$GITHUB_OUTPUT"
           echo "runtime=${VISUAL_RUNNER_IMAGE:-$ImageOS}-$(node -v)-$(pnpm -v)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v5
+      - uses: actions/cache@v6
         with:
           path: ${{ steps.store.outputs.path }}
           key: pnpm-${{ runner.os }}-${{ runner.arch }}-${{ steps.store.outputs.runtime }}-${{ github.event_name }}-${{ github.ref_type }}-${{ github.job }}-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml', 'package.json') }}
