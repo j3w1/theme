@@ -675,6 +675,38 @@ for (const [component, selector] of Object.entries(PANES)) {
           expect(await hSavedLeft()).toBe(400);
         }
       }
+      // Review a8.1: hiding a vertical J3ScrollArea with wrapping rows keeps its 12 px gutter mounted (#1048/#1049), so reshowing short wrapping rows mid-refresh preserves saved 500 during hold=1 and hold=2.
+      for (const finishWhileHidden of [false, true]) {
+        const hid = await open(page, "&wrap");
+        await hid.set({ rows: 30, shown: true });
+        await hid.scroll(500);
+        await hid.set({ shown: false });
+        await page.waitForTimeout(60);
+        await hid.set({ refreshing: true, rows: 10 });
+        await page.waitForTimeout(60);
+        if (finishWhileHidden) {
+          await hid.set({ refreshing: false });
+          await page.waitForTimeout(60);
+        }
+        expect(await hid.anchor()).toBe("none");
+        await hid.set({ shown: true });
+        if (finishWhileHidden) {
+          await expect.poll(() => hid.anchor()).toBe("");
+          const clampedTop = await hid.top();
+          expect(await hid.saved()).toBe(500);
+          expect(clampedTop).toBeGreaterThan(200);
+          expect(clampedTop).toBeLessThan(400);
+          await hid.set({ rows: 30 });
+          await page.waitForTimeout(200);
+          expect(await hid.top()).toBe(clampedTop);
+        } else {
+          await page.waitForTimeout(100);
+          expect(await hid.saved()).toBe(500);
+          expect(await hid.anchor()).toBe("none");
+          await hid.set({ rows: 30, refreshing: false });
+          await hid.shows(500);
+        }
+      }
     });
   }
 
