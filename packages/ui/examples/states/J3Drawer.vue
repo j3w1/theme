@@ -9,7 +9,7 @@ import StateGrid from "../parts/StateGrid.vue";
     <div class="docs-state-unit">
       <small>Right side (320 px)</small>
       <div class="docs-state-render">
-        <Stage>
+        <Stage class="frames">
           <div class="side side--right">
             <div class="pane">
               <J3Drawer open title="Right" data-j3-component="J3Drawer" data-j3-state="rightSide">
@@ -23,7 +23,7 @@ import StateGrid from "../parts/StateGrid.vue";
     <div class="docs-state-unit">
       <small>Left side (320 px)</small>
       <div class="docs-state-render">
-        <Stage>
+        <Stage class="frames">
           <div class="side">
             <div class="pane">
               <J3Drawer open side="left" title="Left">
@@ -55,8 +55,12 @@ import StateGrid from "../parts/StateGrid.vue";
   width: 120px;
 }
 
-/* As on v1.38's page: on touch the frame is as wide as its sample. */
+/* As on v1.38's page: on touch the frame is as wide as its sample, past the 300 px of an open dialog. */
 @media (pointer: coarse) {
+  .docs-state-render > .frames.docs-stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .side {
     width: 100%;
   }

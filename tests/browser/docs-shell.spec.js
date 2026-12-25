@@ -663,7 +663,7 @@ test(
     expect(mouse.drawers.map(([width]) => width)).toEqual([200, 200]);
     expect(touch.drawers).toHaveLength(2);
     for (const [width, room] of touch.drawers) {
-      expect(room).toBeGreaterThan(200);
+      expect(room).toBeGreaterThan(300);
       expect(width).toBe(room);
     }
     expect(touch.link - mouse.link).toBeCloseTo(8, 1);
