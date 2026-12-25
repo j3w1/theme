@@ -133,12 +133,12 @@ get it; `-SkipFontCheck` goes on without it.
 ## Legacy install
 
 <!-- install:start -->
-Release v3.0.0 (commit `f0e9e25a00357c0b47ae3d1392b87e5bc0aa91e6`).
+Release v5.0.0 (commit `5b5c91cc4a06406829b42690b8e9cb3ff86d3b97`).
 
 1. Quit Orca, including its tray icon. Then paste this into PowerShell 7 (`pwsh`):
 
    ```powershell
-   & ([scriptblock]::Create((Invoke-RestMethod https://raw.githubusercontent.com/j3w1/theme/f0e9e25a00357c0b47ae3d1392b87e5bc0aa91e6/ports/orca/install/Get-J3w1Orca.ps1))) -Revision f0e9e25a00357c0b47ae3d1392b87e5bc0aa91e6 -Apply
+   & ([scriptblock]::Create((Invoke-RestMethod https://raw.githubusercontent.com/j3w1/theme/5b5c91cc4a06406829b42690b8e9cb3ff86d3b97/ports/orca/install/Get-J3w1Orca.ps1))) -Revision 5b5c91cc4a06406829b42690b8e9cb3ff86d3b97 -Apply
    ```
 
    It downloads this release, checks it, applies it and runs the checks.
@@ -146,7 +146,7 @@ Release v3.0.0 (commit `f0e9e25a00357c0b47ae3d1392b87e5bc0aa91e6`).
 3. Open a terminal in Orca and run the test. It draws the colours and prints PASS or FAIL for each setting:
 
    ```powershell
-   pwsh -NoProfile -File "$env:LOCALAPPDATA\j3w1-theme\orca\releases\f0e9e25a00357c0b47ae3d1392b87e5bc0aa91e6\ports\orca\install\Test-J3w1OrcaTheme.ps1"
+   pwsh -NoProfile -File "$env:LOCALAPPDATA\j3w1-theme\orca\releases\5b5c91cc4a06406829b42690b8e9cb3ff86d3b97\ports\orca\install\Test-J3w1OrcaTheme.ps1"
    ```
 <!-- install:end -->
 
@@ -185,7 +185,7 @@ installer and are refused.
 Quit Orca (tray icon too), then run:
 
 ```powershell
-pwsh -NoProfile -File "$env:LOCALAPPDATA\j3w1-theme\orca\releases\f0e9e25a00357c0b47ae3d1392b87e5bc0aa91e6\ports\orca\install\Restore-J3w1OrcaTheme.ps1"
+pwsh -NoProfile -File "$env:LOCALAPPDATA\j3w1-theme\orca\releases\5b5c91cc4a06406829b42690b8e9cb3ff86d3b97\ports\orca\install\Restore-J3w1OrcaTheme.ps1"
 ```
 <!-- restore:end -->
 

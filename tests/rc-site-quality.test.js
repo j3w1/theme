@@ -37,7 +37,7 @@ test("rc-site-quality.yml runs only on demand, uses bash and root dist, has no v
   const job = rcYaml.jobs["rc-site-quality"];
   assert.ok(job, "rc-site-quality job present");
   assert.equal(job["timeout-minutes"], 45, "capped runtime <= 45m");
-  assert.match(job.container.image, /^mcr\.microsoft\.com\/playwright:v1\.66\.0-noble@sha256:[0-9a-f]{64}$/);
+  assert.match(job.container.image, /^mcr\.microsoft\.com\/playwright:v1\.66\.1-noble@sha256:[0-9a-f]{64}$/);
 
   const checkoutStep = job.steps.find((s) => s.uses?.startsWith("actions/checkout@") && s.with?.ref);
   assert.equal(checkoutStep.with.ref, "${{ github.sha }}");
