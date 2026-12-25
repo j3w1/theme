@@ -405,7 +405,7 @@ export function useScrollMemory(
   const shown = (own: boolean) => {
     const el = element;
     if (!el?.isConnected || hidden(el)) return undefined;
-    const { scrollTop: top, scrollLeft: left } = el;
+    const { top, left } = at(el);
     if (!own) return { top, left };
     if (entry.state.value !== showing) return undefined;
     const pushedBack = (!top && !left && (applied.top || applied.left))
@@ -435,7 +435,7 @@ export function useScrollMemory(
       const known = now ?? entry.state.value;
       if (known.top || known.left) entry.save(known);
     } else if (element && now) {
-      const { scrollTop: top, scrollLeft: left } = element;
+      const { top, left } = at(element);
       if (own ? top !== applied.top || left !== applied.left : stayed && (top || left)) entry.save(now);
     }
   };
@@ -484,9 +484,8 @@ export function useScrollMemory(
     let glide = 0;
     let still = 0;
     const stopGlide = () => {
-      from = still = 0;
       cancelAnimationFrame(glide);
-      glide = 0;
+      glide = from = still = 0;
     };
     const watchGlide = () => {
       cancelAnimationFrame(glide);
@@ -501,14 +500,17 @@ export function useScrollMemory(
           opening = true;
           return apply();
         }
-        if (!el.scrollTop || (still = el.scrollTop === prev ? still + 1 : 0) >= 6) stopGlide();
-        else watchGlide();
+        if (!el.scrollTop || (still = el.scrollTop === prev ? still + 1 : 0) >= 6) {
+          stopGlide();
+          if (release) again();
+        } else watchGlide();
       });
     };
     let clicked = -Infinity;
     const input = () => {
       acted = performance.now();
       less = 0;
+      if (from && hold === 2) stopWait();
       stopGlide();
       cancel();
     };
@@ -543,7 +545,7 @@ export function useScrollMemory(
     const added = new Set<Element>();
     // A frame later, a scroll made together with the growth has told of itself.
     const sizes = window.ResizeObserver && new ResizeObserver(() => {
-      if (release && !retry) again();
+      if (release) again();
     });
     const changes = window.MutationObserver && new MutationObserver((records) => {
       for (const rec of records) {
@@ -553,7 +555,7 @@ export function useScrollMemory(
         }
         if (!gone(el) && (rec.removedNodes.length || rec.type === "characterData")) less = 2;
       }
-      if (!retry) again();
+      again();
     });
     const wait = (on: boolean) => {
       if (on === !!release) return;
@@ -575,6 +577,7 @@ export function useScrollMemory(
       if (!retry || !opening) stopWait();
     };
     const again = () => {
+      if (retry) return;
       retry = requestAnimationFrame(() => {
         retry = 0;
         if (!el.isConnected) return;
@@ -595,7 +598,7 @@ export function useScrollMemory(
         }
         if (finishing) return;
       }
-      const done = finishing || (hold === 2 && !hidden(el));
+      const done = finishing || (hold === 2 && !hidden(el) && !from);
       if (!hold && !done && (late ? !ok : window.location.href !== page && !navKey())) {
         stopWait();
         return close();
@@ -616,11 +619,11 @@ export function useScrollMemory(
         // The browser's own move after content went. Its scroll event can come when the content is back.
         if (less) {
           read();
-          if (less && !retry) again();
+          if (less) again();
         }
         return;
       }
-      if (done && !hidden(el)) hold = 0;
+      if (done) hold = 0;
       const before = at(el);
       // Assigning scrollLeft while a smooth vertical jump runs cancels the browser's animation.
       if (!from) {
@@ -634,7 +637,7 @@ export function useScrollMemory(
       // A hidden pane reads 0, also when that is the place: the browser brings back another one as it shows.
       const reached = !entry.keyed() || (!hidden(el) && (from > 0 || Math.abs(applied.top - top) < 2) && Math.abs(applied.left - left) < 2);
       if (reached) opening = false;
-      if (finishing && hidden(el) && !reached) hold = 2;
+      if (done && !reached && (hidden(el) || from)) hold = 2;
       wait(el.isConnected && (hold > 0 || (!reached && opening)));
       if (release && opening && !late) again();
       else if (!entry.own()) close();
@@ -691,7 +694,7 @@ export function useScrollMemory(
       });
     }, { flush: "sync" });
     const save = () => {
-      const { scrollTop: top, scrollLeft: left } = el;
+      const { top, left } = at(el);
       if (gone(el)) {
         less = 0;
         return;
@@ -702,7 +705,7 @@ export function useScrollMemory(
         from = top;
         if (!from) {
           stopGlide();
-          if (release && !retry) again();
+          if (release) again();
         }
         if (left === applied.left) return;
       } else {

@@ -535,6 +535,40 @@ for (const [component, selector] of Object.entries(PANES)) {
       await it.set({ rows: 60, wide: true });
       await page.waitForTimeout(200);
       expect(await left()).toBe(endLeft);
+      // Review a5.1: narrow both-axis refresh ending while toTop("smooth") is still gliding defers completion with hold=2 and restores left=400 once the glide ends.
+      await it.set({ rows: 120, wide: true });
+      await it.scroll(1200);
+      await it.pane().evaluate(el => { el.scrollLeft = 400; });
+      await expect.poll(savedLeft).toBe(400);
+      await page.evaluate(async () => {
+        window.shortAreas.a.toTop("smooth");
+        window.shortPane.refreshing = true;
+        window.shortPane.wide = false;
+        await new Promise(done => setTimeout(done, 32));
+        window.shortPane.wide = true;
+        window.shortPane.refreshing = false;
+      });
+      await it.shows(0);
+      await expect.poll(left).toBe(400);
+      expect(await savedLeft()).toBe(400);
+      // Review a5.1: reader input interrupting a deferred hold=2 glide clears wait(false) so overflow-anchor does not dangle and later widening does not snap back.
+      await it.scroll(1200);
+      await it.pane().evaluate(el => { el.scrollLeft = 400; });
+      await expect.poll(savedLeft).toBe(400);
+      await it.pane().evaluate(async (el) => {
+        window.shortAreas.a.toTop("smooth");
+        window.shortPane.refreshing = true;
+        window.shortPane.wide = false;
+        await new Promise(done => setTimeout(done, 24));
+        window.shortPane.refreshing = false;
+        await new Promise(done => setTimeout(done, 16));
+        el.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+      });
+      await page.waitForTimeout(200);
+      expect(await it.anchor()).toBe("");
+      await it.set({ wide: true });
+      await page.waitForTimeout(200);
+      expect(await left()).toBeLessThan(200);
     });
   }
 
