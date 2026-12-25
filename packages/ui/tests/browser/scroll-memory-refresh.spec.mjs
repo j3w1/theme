@@ -582,25 +582,38 @@ for (const [component, selector] of Object.entries(PANES)) {
         await it.pane().evaluate(el => { el.scrollLeft = 400; });
         await expect.poll(left).toBe(400);
         await expect.poll(savedLeft).toBe(400);
-        await page.evaluate(async (hideWhileRefreshing) => {
+        const beforeHide = await page.evaluate(async (hideWhileRefreshing) => {
           window.shortAreas.a.toTop("smooth");
           window.shortPane.refreshing = true;
           window.shortPane.wide = false;
           await new Promise(done => setTimeout(done, 24));
+          const el = document.querySelector("#a > .j3-scroll-area-viewport");
+          const snap = () => ({ top: Math.round(el.scrollTop), left: Math.round(el.scrollLeft), anchor: el.style.getPropertyValue("overflow-anchor"), saved: history.state?.["j3:scroll:a"] });
           if (hideWhileRefreshing) {
+            const s = snap();
             window.shortPane.shown = false;
             await new Promise(done => setTimeout(done, 32));
             window.shortPane.refreshing = false;
-          } else {
-            window.shortPane.refreshing = false;
-            await new Promise(done => setTimeout(done, 16));
-            window.shortPane.shown = false;
+            return s;
           }
+          window.shortPane.refreshing = false;
+          await new Promise(done => setTimeout(done, 16));
+          const s = snap();
+          window.shortPane.shown = false;
+          return s;
         }, hideWhileRefreshing);
         await page.waitForTimeout(60);
+        const whileHiddenAnchor = await it.anchor();
         await it.set({ shown: true });
         await expect.poll(() => it.anchor()).toBe("");
-        expect(await it.top()).toBe(0);
+        expect({
+          hideWhileRefreshing,
+          beforeHide,
+          whileHiddenAnchor,
+          top: await it.top(),
+          saved: await it.saved(),
+          savedLeft: await savedLeft(),
+        }).toMatchObject({ whileHiddenAnchor: "none", top: 0, saved: 0, savedLeft: 400 });
         const clampedLeft = await left();
         expect(clampedLeft).toBeGreaterThan(0);
         expect(clampedLeft).toBeLessThan(200);

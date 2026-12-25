@@ -493,8 +493,9 @@ export function useScrollMemory(
       const prev = el.scrollTop;
       glide = requestAnimationFrame(() => {
         glide = 0;
-        if (!el.isConnected) return;
+        if (!from || !el.isConnected) return;
         if (hidden(el)) {
+          stopGlide();
           if (!hold) {
             started = performance.now();
             opening = true;
@@ -511,7 +512,7 @@ export function useScrollMemory(
     const input = () => {
       acted = performance.now();
       less = 0;
-      if (glide && hold === 2) stopWait();
+      if (from && hold === 2) stopWait();
       stopGlide();
       cancel();
     };
@@ -599,7 +600,7 @@ export function useScrollMemory(
         }
         if (finishing) return;
       }
-      const done = finishing || (hold === 2 && !hidden(el) && !glide);
+      const done = finishing || (hold === 2 && !hidden(el) && !from);
       if (!hold && !done && (late ? !ok : window.location.href !== page && !navKey())) {
         stopWait();
         return close();
@@ -626,8 +627,7 @@ export function useScrollMemory(
       }
       const before = at(el);
       // Assigning scrollLeft while a smooth vertical jump runs cancels the browser's animation.
-      if (!glide) {
-        if (!hidden(el)) from = 0;
+      if (!from) {
         el.scrollTop = top;
         el.scrollLeft = left;
       }
@@ -636,9 +636,9 @@ export function useScrollMemory(
       read();
       if (el.scrollTop !== before.top || el.scrollLeft !== before.left) tell();
       // A hidden pane reads 0, also when that is the place: the browser brings back another one as it shows.
-      const reached = !entry.keyed() || (!hidden(el) && (glide > 0 || Math.abs(applied.top - top) < 2) && Math.abs(applied.left - left) < 2);
+      const reached = !entry.keyed() || (!hidden(el) && (from > 0 || Math.abs(applied.top - top) < 2) && Math.abs(applied.left - left) < 2);
       if (reached) opening = false;
-      if (done) hold = !reached && (hidden(el) || glide) ? 2 : 0;
+      if (done) hold = !reached && (hidden(el) || from) ? 2 : 0;
       wait(el.isConnected && (hold > 0 || (!reached && opening)));
       if (release && opening && !late) again();
       else if (!entry.own()) close();
