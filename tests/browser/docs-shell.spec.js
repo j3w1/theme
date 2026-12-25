@@ -673,8 +673,8 @@ test(
 );
 
 test(
-  "the samples and Use in Vue keep v1.38's colours, spaces and widths",
-  scope(["default"], "Computed styles and widths of ten samples and the draft field at 1440 px with a mouse (A529). Not the parts' own look."),
+  "the samples, Components and Use in Vue keep v1.38's colours, spaces and sizes",
+  scope(["default"], "Computed styles and sizes of eleven samples, the Components page, the Guides links and the draft field at 1440 px with a mouse (A529, A534). Not the parts' own look."),
   async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     const open = (path) => page.goto(origin + path, { waitUntil: "networkidle" });
@@ -700,6 +700,14 @@ test(
     await open("components/j3messagelist/");
     expect(await style(".thread > .composer", "paddingLeft", "paddingRight")).toEqual(["8px", "8px"]);
     expect(await style(".empty .day", "marginTop", "marginBottom", "color")).toEqual(["8px", "0px", text]);
+    await open("components/j3chart/");
+    const diagram = page.locator(".diagram .j3-graph");
+    await expect(diagram).toHaveCSS("border-top-width", "1px");
+    expect(await diagram.evaluate((el) => el.getBoundingClientRect().height)).toBeCloseTo(286, 1);
+    expect(await style(".docs-related-guides", "columnGap")).toEqual(["16px"]);
+    await open("components/");
+    expect(await style("#all-apis > p", "fontSize", "height")).toEqual(["12px", "44px"]);
+    expect(await style(".docs-overview-rules", "fontSize")).toEqual(["12px"]);
     await open("use-in-vue/");
     expect(await style(".docs-draft", "width")).toEqual(["300px"]);
   },

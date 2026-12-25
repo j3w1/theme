@@ -88,3 +88,4 @@
 - A J3PlatformMark without text stands in the middle of a grouped J3ToggleButton. It stood 2 px too high.
 - J3Link draws its letters at the same size as v1.38 at 115 % text size.
 - A J3Card or J3Panel in a J3MessageBubble keeps its mono font. It took the font of the message. A J3Card there has 8 px of padding instead of 12, and 8 px of space above it.
+- J3VirtualList sets its own 18 px line height. Its rows took the line height of whatever stood around the list.
