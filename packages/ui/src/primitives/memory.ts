@@ -324,18 +324,35 @@ export function useSidebarMemory(id: string, routerKey?: () => string) {
 }
 
 const anchors = new WeakMap<HTMLElement, { holds: number; value: string }>();
-/** Keeps the browser from moving a pane for content that changes above what it shows, until the returned function runs. */
-export function holdAnchor(el: HTMLElement) {
+/** Keeps the browser from moving a pane for content that changes above what it shows, until the returned function runs.
+ *  onSettle is told of the one scroll event that follows, which the reader did not cause. */
+export function holdAnchor(el: HTMLElement, onSettle?: () => void) {
   const held = anchors.get(el) ?? { holds: 0, value: el.style.getPropertyValue("overflow-anchor") };
   held.holds += 1;
   anchors.set(el, held);
   el.style.setProperty("overflow-anchor", "none");
-  return () => {
-    held.holds -= 1;
-    if (held.holds) return;
+  // Chromium keeps the row it last anchored to meanwhile, and would jump back to it at the next change. Only a scroll
+  // makes it forget; that would stop a scroll of the reader, so it waits until the pane rests.
+  let last = Number.NaN;
+  const settle = () => {
+    if (held.holds || anchors.get(el) !== held) return;
+    const top = el.scrollTop;
+    if (el.isConnected && top !== last) {
+      last = top;
+      requestAnimationFrame(settle);
+      return;
+    }
     anchors.delete(el);
     if (held.value) el.style.setProperty("overflow-anchor", held.value);
     else el.style.removeProperty("overflow-anchor");
+    if (!top || !el.isConnected) return;
+    onSettle?.();
+    el.scrollTop = top - 1;
+    el.scrollTop = top;
+  };
+  return () => {
+    held.holds -= 1;
+    settle();
   };
 }
 
@@ -452,7 +469,7 @@ export function useScrollMemory(
     const wait = (on: boolean) => {
       if (on === !!release) return;
       if (on) {
-        release = holdAnchor(el);
+        release = holdAnchor(el, onApply);
         observe();
       } else {
         release?.();

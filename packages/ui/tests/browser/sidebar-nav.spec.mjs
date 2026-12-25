@@ -836,8 +836,10 @@ test("J3SidebarNav memory: the list keeps its place when a group above it comes 
   await page.goBack();
   await it.set("page", "p3-6");
   await stays("Back");
-  // Afterwards the browser may anchor the list again.
+  // Afterwards the browser may anchor the list again, but not to a row from before.
   await expect(it.nav).toHaveCSS("overflow-anchor", "auto");
+  await it.nav.evaluate(el => { el.append(Object.assign(document.createElement("div"), { style: "height: 50px" })); });
+  await stays("a change below, after Back");
 });
 
 test("J3SidebarNav memory: a link to a place on the same page is not taken for Back", memory("review a3, finding 2; A234"), async ({ page }) => {
