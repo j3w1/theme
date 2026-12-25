@@ -9,6 +9,7 @@ import {
   type J3MessageBubbleSlots,
   type J3MessageQuote,
 } from "../metadata/chat-messages";
+import { EXTERNAL_LINK_SUFFIX, externalLinkArrow } from "../primitives/external-link";
 import { returnFocus } from "../primitives/interaction";
 import { MESSAGE_LIST_ITEM_KEY, createZoomListenerTracker, linkAttrs, reactionLabel, senderColour } from "../primitives/messages";
 import J3Button from "./J3Button.vue";
@@ -132,6 +133,7 @@ onBeforeUnmount(() => {
 });
 
 const isDeleted = computed(() => props.state === "deleted");
+const ExternalArrow = () => externalLinkArrow("j3-message-bubble-link-out");
 const isGrouped = computed(() => props.position === "middle" || props.position === "last");
 const pics = computed<readonly string[]>(() => {
   if (props.images?.length) return props.images;
@@ -273,7 +275,7 @@ const accessibleLabel = computed(() =>
             :key="`${index}-${src}`"
             type="button"
             class="j3-message-bubble-media-cell"
-            :aria-label="index === 3 && extraPics > 0 ? `Open photo 4 of ${pics.length} (+${extraPics} more)` : `Open photo ${index + 1}`"
+            :aria-label="index === 3 && extraPics > 0 ? `Open photo 4 of ${pics.length}, +${extraPics} more` : `Open photo ${index + 1}`"
             @click="openZoom(src, $event)"
           >
             <img :src="src" :alt="alt || ''" />
@@ -294,16 +296,16 @@ const accessibleLabel = computed(() =>
               :href="safeLink.href"
               :target="safeLink.target"
               :rel="safeLink.rel"
-              :aria-label="linkAriaLabel"
             >
               <img v-if="link.image" :src="link.image" alt="" />
               <span>
                 <strong>
-                  {{ link.title }}<span v-if="safeLink.external" class="j3-message-bubble-link-out" aria-hidden="true">↗</span>
+                  {{ link.title }}<ExternalArrow v-if="safeLink.external" />
                 </strong>
                 <small v-if="link.description">{{ link.description }}</small>
                 <small v-if="linkHost" class="j3-message-bubble-link-host">{{ linkHost }}</small>
               </span>
+              <span v-if="safeLink.external" class="j3-message-bubble-sr">{{ EXTERNAL_LINK_SUFFIX }}</span>
             </a>
           </J3Tooltip>
           <div
@@ -375,7 +377,7 @@ const accessibleLabel = computed(() =>
             <span v-if="group">{{ group }}</span>
             <em v-if="state === 'edited'" class="j3-message-bubble-edited">edited</em>
             <time v-if="time">{{ time }}</time>
-            <J3LoadingIndicator v-if="isOwnTickState && state === 'sending'" size="sm" label="Sending" :selectable="selectable" />
+            <J3LoadingIndicator v-if="isOwnTickState && state === 'sending'" label="Sending" :selectable="selectable" />
             <span
               v-else-if="isOwnTickState && tickGlyph"
               :class="['j3-message-bubble-ticks', { 'j3-message-bubble-ticks--read': state === 'read' }]"
@@ -399,7 +401,7 @@ const accessibleLabel = computed(() =>
             <span v-if="group">{{ group }}</span>
             <em v-if="state === 'edited'" class="j3-message-bubble-edited">edited</em>
             <time v-if="time">{{ time }}</time>
-            <J3LoadingIndicator v-if="isOwnTickState && state === 'sending'" size="sm" label="Sending" :selectable="selectable" />
+            <J3LoadingIndicator v-if="isOwnTickState && state === 'sending'" label="Sending" :selectable="selectable" />
             <span
               v-else-if="isOwnTickState && tickGlyph"
               :class="['j3-message-bubble-ticks', { 'j3-message-bubble-ticks--read': state === 'read' }]"

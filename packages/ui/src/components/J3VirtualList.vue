@@ -29,7 +29,6 @@ const rows = computed(() => {
   const { start, end } = range.value;
   return props.items.slice(start, end).map((item, i) => ({ item, index: start + i, key: itemKeyOf(item, start + i, props.itemKey) }));
 });
-const zebra = computed(() => count.value >= VIRTUAL.zebraFrom);
 
 const view = computed(() => area.value?.view ?? null);
 
@@ -97,17 +96,14 @@ defineExpose({ view, measure, scrollToIndex });
     <J3ScrollArea ref="area" :label="label" :selectable="selectable">
       <div
         v-if="count"
-        :class="['j3-virtual-list-rows', zebra ? 'j3-virtual-list-rows--zebra' : 'j3-virtual-list-rows--lined']"
+        class="j3-virtual-list-rows"
         role="list"
         :style="{ height: count * size + 'px' }"
       >
         <div
           v-for="row in rows"
           :key="row.key"
-          :class="['j3-virtual-list-row', {
-            'j3-virtual-list-row--even': row.index % 2 === 1,
-            'j3-virtual-list-row--last': row.index === count - 1,
-          }]"
+          class="j3-virtual-list-row"
           role="listitem"
           :aria-setsize="count"
           :aria-posinset="row.index + 1"

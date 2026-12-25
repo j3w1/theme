@@ -1,4 +1,4 @@
-import { computed, h, nextTick, onMounted, onUnmounted, ref, toRaw, watch } from "vue";
+import { computed, h, inject, nextTick, onMounted, onUnmounted, ref, toRaw, watch } from "vue";
 import { matches, matchRuns } from "../metadata/display";
 import type { J3SelectItem, J3SelectProps, J3SelectValue } from "../metadata/select";
 import { rovingTarget } from "./options";
@@ -33,11 +33,13 @@ export function useChooser(
   watch(disabled, off => {
     if (off && (props.open ?? own.value)) setOpen(false);
   });
+  // In the docs' specimen mode the list is a picture in the page: it is never a sheet and never takes focus.
+  const specimen = inject<boolean>("j3-specimen", false);
   const coarse = ref(false);
   onMounted(() => {
     if (typeof matchMedia !== "function") return;
     const media = matchMedia("(pointer: coarse)");
-    const sync = () => { coarse.value = media.matches; };
+    const sync = () => { coarse.value = media.matches && !specimen; };
     sync();
     media.addEventListener("change", sync);
     onUnmounted(() => media.removeEventListener("change", sync));
@@ -89,7 +91,13 @@ export function useChooser(
   // Popover moves focus without scrolling the page. Reveal an initially selected row in a long list.
   watch(list, () => {
     const stop = rovingStop();
-    if (stop && stop === stop.ownerDocument.activeElement) stop.scrollIntoView({ block: "nearest" });
+    if (!stop) return;
+    if (stop === stop.ownerDocument.activeElement) stop.scrollIntoView({ block: "nearest" });
+    else if (specimen) {
+      // Only the list scrolls, never the page around the picture.
+      const view = stop.closest<HTMLElement>(".j3-scroll-area-viewport");
+      if (view) view.scrollTop += Math.max(0, stop.getBoundingClientRect().bottom - view.getBoundingClientRect().bottom);
+    }
   }, { flush: "post" });
 
   // Read focus before Vue patches the keyed rows. A removal or move can leave focus on the document.

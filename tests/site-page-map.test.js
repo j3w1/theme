@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { promisify } from "node:util";
@@ -31,6 +32,8 @@ import {
   resolveScrollLayerFlag,
   runCleanupAll,
   stitchVerticalPngs,
+  takeOffFrame,
+  validateFrameList,
   validatePageAllowList,
   withDeadline,
 } from "../site/lib/page-check.mjs";
@@ -85,10 +88,10 @@ test("page map covers every orderedRoute with verified v1.38 hashes and zero unm
   assert.deepEqual(NO_V138_REFERENCE, {});
 
   // Confirmed in docs-site-v1.38.html (pages.js + topics.js + App.vue):
-  // 41 doc/index/app-theme pages + 153 components = 194 canonical v1.38 pages.
-  assert.equal(V138_DOC_PAGE_IDS.length, 41);
+  // 59 doc/index/gallery/app-theme pages + 153 components = 212 canonical v1.38 pages.
+  assert.equal(V138_DOC_PAGE_IDS.length, 59);
   assert.equal(V138_COMPONENT_PAGE_IDS.length, 153);
-  assert.equal(V138_PAGE_IDS.size, 194);
+  assert.equal(V138_PAGE_IDS.size, 212);
 
   for (const confirmedId of [
     "home",
@@ -219,13 +222,14 @@ test("page map reuses D2-02 legacy-hash tables for section aliases and reverse h
   assert.deepEqual(resolveRouteForV138Hash("#for-agents", pageMap, { routeIndex }), {
     route: pageMap.byId["use-with-agents"],
     path: "/use-with-agents/",
-    hash: "#agent-prompt",
+    hash: "#prompt",
     source: "legacy-hash",
   });
 
   // Reverse legacyHashes populated from legacy-hash.mjs tables
   assert.ok(pageMap.byId["use-with-agents"].legacyHashes.includes("#for-agents"));
   assert.ok(pageMap.byId.introduction.legacyHashes.includes("#d-identity"));
+  assert.ok(pageMap.byId["gallery-shell"].legacyHashes.includes("#gallery-shell"));
   assert.equal(pageMap.byId.j3button.sectionAliases["do-and-dont"], "usage");
 });
 
@@ -587,6 +591,25 @@ test("CLI argument parser and JSON/Markdown formatters enforce A52 contract", as
   };
   assert.deepEqual(JSON.parse(formatPageCheckJson(report)), report);
   assert.match(formatPageCheckMarkdown(report), /Page check: \/introduction\//);
+});
+
+test("a component without a parity description gets its page compared and its leak check reported as not run", async (t) => {
+  const md = formatPageCheckMarkdown({ ok: true, mode: "both", route: "/components/j3tooltip/", diagnostics: [], leakCheck: null, leakNotRun: "no file" });
+  assert.match(md, /Result: \*\*PASS\*\* \(page compare only; leak check not run\)/);
+  assert.match(md, /Status: \*\*NOT RUN\*\*/);
+
+  // The CLI no longer refuses the page in mode both (it stops later, at the missing reference); mode leak still does.
+  const fs = await import("node:fs/promises");
+  const os = await import("node:os");
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "page-check-norun-"));
+  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+  const refusal = async (mode) => {
+    const args = [PAGE_CHECK_BIN, "--mode", mode, "--route", "/components/j3tooltip/", "--out", path.join(dir, "out"), "--json"];
+    const failed = await execFileAsync(process.execPath, args, { cwd: repoRoot }).then(() => null, (error) => error);
+    return JSON.parse(failed.stdout).diagnostics[0].message;
+  };
+  assert.match(await refusal("both"), /Missing --v138/);
+  assert.match(await refusal("leak"), /No parity description/);
 });
 
 test("A48.4 round-trip: loadPreviousPageSummary reads page-check summary.json and computes same-Chromium delta (a1.1)", async (t) => {
@@ -1340,8 +1363,9 @@ test("A61.3 behavioral replay covers both 42px and 43px DPR 1.25 inner-scroller 
   const img42 = PNG.sync.read(res42.png);
   assert.equal(img42.height, res42.scrollLayerRect.y + res42.scrollLayerRect.height);
 
-  // a5.1 case 3 + a6.4: exact 1-device-row gap at DPR 1 MUST fail belowFoldCovered.
-  const pageGap = makeMockScrollPage({ clipY: 40, clipHeight: 860, scrollHeight: 2675, dpr: 1, jumpOffset: 1 });
+  // a5.1 case 3 + a6.4: exact 1-device-row gap at DPR 1 MUST fail belowFoldCovered. The tiles overlap by 2 px, so
+  // landing 3 px too far leaves one row out.
+  const pageGap = makeMockScrollPage({ clipY: 40, clipHeight: 860, scrollHeight: 2675, dpr: 1, jumpOffset: 3 });
   const resGap = await captureFullScrollablePng(pageGap, {
     rootSelector: "main",
     dpr: 1,
@@ -1352,6 +1376,20 @@ test("A61.3 behavioral replay covers both 42px and 43px DPR 1.25 inner-scroller 
   });
   assert.equal(resGap.belowFoldCovered, false);
   assert.match(resGap.coverageError, /skipped 1 device rows/i);
+
+  // Landing 1 px too far, as Chromium does at 412 px, leaves nothing out, and the joined picture has its full height.
+  const pageLate = makeMockScrollPage({ clipY: 40, clipHeight: 860, scrollHeight: 2675, dpr: 1, jumpOffset: 1 });
+  const resLate = await captureFullScrollablePng(pageLate, {
+    rootSelector: "main",
+    dpr: 1,
+    remaining: () => 10_000,
+    withDeadline,
+    stitchVerticalPngs,
+    PNG,
+  });
+  assert.equal(resLate.belowFoldCovered, true);
+  assert.equal(resLate.coverageError, null);
+  assert.equal(PNG.sync.read(resLate.png).height, 40 + 2675);
 
   // a5.1 case 4: 901 CSS px document in 900 px viewport MUST use fullPage screenshot, NOT single-viewport shortcut.
   const page901 = makeMockScrollPage({
@@ -1375,6 +1413,22 @@ test("A61.3 behavioral replay covers both 42px and 43px DPR 1.25 inner-scroller 
   assert.equal(page901.fullPageCalled, true);
   assert.equal(res901.belowFoldCovered, true);
   assert.equal(PNG.sync.read(res901.png).height, 901);
+
+  // A page in its own scroller is joined from screens, so 23,237 px is captured whole; past 32,000 px it is refused.
+  const captureTall = (options) => captureFullScrollablePng(makeMockScrollPage({ viewportWidth: 40, clipX: 0, clipY: 40, clipWidth: 40, clipHeight: 860, dpr: 1, ...options }), {
+    rootSelector: "main", dpr: 1, remaining: () => 10_000, withDeadline, stitchVerticalPngs, PNG,
+  });
+  const tall = await captureTall({ scrollHeight: 23_237 });
+  assert.equal(tall.belowFoldCovered, true);
+  assert.equal(tall.coverageError, null);
+  assert.equal(PNG.sync.read(tall.png).height, 40 + 23_237);
+  const tooTall = await captureTall({ scrollHeight: 32_001 });
+  assert.equal(tooTall.belowFoldCovered, false);
+  assert.match(tooTall.coverageError, /Inner scrollHeight 32001px exceeds capture limit 32000px/);
+  // One browser screenshot stops near 16,384 px, so a scrolling document keeps the lower limit.
+  const tallDocument = await captureTall({ isDocument: true, clipY: 0, clipHeight: 900, scrollHeight: 16_001 });
+  assert.equal(tallDocument.belowFoldCovered, false);
+  assert.match(tallDocument.coverageError, /Document scrollHeight 16001px exceeds capture limit 16000px/);
 
   // a5.2: bare { state: "page" } without profile, facts, or pixel comparison MUST be refused.
   const bareStubPath = path.join(dir, "bare-stub.json");
@@ -1807,4 +1861,267 @@ test("A48.4 filters error/notComparable rows symmetrically across current and pr
       return true;
     },
   );
+});
+
+test("the leak check reads an enabled control's missing disabled attribute, and refuses any other missing value", async () => {
+  const { missingCopyInput } = await import("../scripts/tooling/page-check.mjs");
+  const spec = {
+    label: { part: "label", text: true },
+    disabled: { part: "root", attribute: "disabled" },
+    name: { part: "root", attribute: "aria-label" },
+  };
+  assert.equal(missingCopyInput(spec, { label: "Motion", disabled: null, name: "Motion" }), null);
+  assert.equal(missingCopyInput(spec, { label: "Motion", disabled: "", name: "Motion" }), null);
+  assert.match(missingCopyInput(spec, { label: "Motion", disabled: null, name: null }), /kit\.copy\.name produced null \(attribute aria-label\)/);
+  assert.match(missingCopyInput(spec, { disabled: null, name: "Motion" }), /kit\.copy\.label produced null \(textContent\)/);
+  assert.equal(missingCopyInput(undefined, {}), null);
+});
+
+test("the page compare measures a page only after its height has stopped changing", async () => {
+  const { requireSteady, waitForSteadyHeight } = await import("../scripts/tooling/page-check.mjs");
+  const run = async (heightAt) => {
+    let now = 0;
+    const result = await waitForSteadyHeight(async () => heightAt(now), { sleep: async (ms) => { now += ms; } });
+    return { ...result, waited: now };
+  };
+  assert.deepEqual(await run(() => 5874), { height: 5874, steady: true, waited: 1000 });
+  // v1.38's Vue page: a sample arrives after 650 ms and the page gets 23 px shorter.
+  assert.deepEqual(await run((ms) => (ms < 650 ? 5874 : 5851)), { height: 5851, steady: true, waited: 1700 });
+  const restless = await run((ms) => ms);
+  assert.deepEqual(restless, { height: 5000, steady: false, waited: 5000 });
+  assert.deepEqual(requireSteady({ belowFoldCovered: true, coverageError: null }, { steady: true }), { belowFoldCovered: true, coverageError: null });
+  const refused = requireSteady({ belowFoldCovered: true, coverageError: null }, restless);
+  assert.equal(refused.belowFoldCovered, false);
+  assert.match(refused.coverageError, /still changed/);
+});
+
+test("only the listed components may go without a parity file", async () => {
+  const { NO_PARITY_FILE } = await import("../scripts/tooling/page-check.mjs");
+  const { existsSync } = await import("node:fs");
+  const { components } = JSON.parse(await (await import("node:fs/promises")).readFile(path.join(repoRoot, "exports/ui/components.json"), "utf8"));
+  const without = components.map(({ name }) => name.toLowerCase()).filter((id) => !existsSync(path.join(repoRoot, `packages/ui/tests/parity/${id}.mjs`)));
+  assert.deepEqual(without.sort(), [...NO_PARITY_FILE]);
+});
+
+const framePin = (overrides = {}) => ({ rect: [2, 1, 2, 2], changed: 3, v138Sha256: "a".repeat(64), kitSha256: "b".repeat(64), ...overrides });
+const frameEntry = (overrides = {}) => ({
+  id: "mark", cause: "The mark is drawn from another file.", ruling: "A389", removalTrigger: "permanent",
+  profiles: { "w412-dpr1-s1": framePin() }, ...overrides,
+});
+
+test("the frame file refuses an entry without its facts, outside the top bar, or over another one (A396)", async () => {
+  assert.equal(validateFrameList([frameEntry()]).length, 1);
+  const profiles = (pin, name = "w412-dpr1-s1") => ({ profiles: { [name]: framePin(pin) } });
+  const { cause, ...noCause } = frameEntry();
+  assert.ok(cause);
+  for (const [list, message] of [
+    [[], /non-empty/], [{}, /non-empty/], [[noCause], /exactly id, cause/], [[{ ...frameEntry(), note: "x" }], /exactly id, cause/],
+    [[frameEntry({ cause: " " })], /requires a cause/], [[frameEntry({ ruling: "yes" })], /A-number/],
+    [[frameEntry({ removalTrigger: "5.0.0 is dated" })], /removalTrigger/], [[frameEntry({ profiles: {} })], /name its profiles/],
+    [[frameEntry(profiles({}, "w413-dpr1-s1"))], /not one the page compare takes/],
+    ...["w1600-dpr1-s1", "w412-touch-dpr1-s1", "w1440-dpr2-s1", "w1440-dpr1-s2"].map((name) => [[frameEntry(profiles({}, name))], /not one the page compare takes/]), [[frameEntry(profiles({ note: "x" }))], /exactly rect/],
+    [[frameEntry(profiles({ rect: [2, 1, 0, 2] }))], /whole px/], [[frameEntry(profiles({ rect: [2, 1.5, 2, 2] }))], /whole px/],
+    [[frameEntry(profiles({ rect: [2, 39, 2, 2] }))], /inside the top bar/], [[frameEntry(profiles({ rect: [411, 1, 2, 2] }))], /inside the top bar/],
+    [[frameEntry(profiles({ changed: 5 }))], /does not fit/], [[frameEntry(profiles({ changed: 0 }))], /does not fit/],
+    [[frameEntry(profiles({ kitSha256: "b" }))], /64-hex/],
+    [[frameEntry(), frameEntry()], /duplicate id/], [[frameEntry(), frameEntry({ id: "key", ...profiles({ rect: [3, 2, 4, 4] }) })], /overlap at w412/],
+  ]) assert.throws(() => validateFrameList(list, { file: "f.json" }), message);
+  // Side by side is no overlap.
+  assert.equal(validateFrameList([frameEntry(), frameEntry({ id: "key", ...profiles({ rect: [4, 1, 2, 2] }) })]).length, 2);
+
+  const committed = await readJson("tests/page-allow/_frame.json");
+  validateFrameList(committed);
+  assert.deepEqual(committed.map(({ id, ruling, removalTrigger }) => [id, ruling, removalTrigger]), [
+    ["j3w1-mark", "A389", "permanent"], ["search-key-box", "A389", "permanent"], ["github-mark", "A393", "permanent"],
+    ["breadcrumb", "A491", "permanent"],
+  ]);
+  assert.doesNotMatch(JSON.stringify(committed), /"0{64}"/, "every checksum is measured");
+});
+
+const BOX_WIDTHS = [1440, 1280, 1024, 412];
+const boxEntry = (pin = {}, overrides = {}) => ({
+  ...frameEntry({ id: "breadcrumb", cause: "The docs use J3Breadcrumbs.", ruling: "A491" }), kind: "box", page: "j3badge",
+  profiles: Object.fromEntries(BOX_WIDTHS.map((width) => [`w${width}-dpr1-s1`, framePin({ rect: [2, 42, 3, 2], ...pin })])), ...overrides,
+});
+
+test("the box kind is for the breadcrumb alone, below the top bar, with a pin at every width (A491)", () => {
+  assert.equal(validateFrameList([frameEntry(), boxEntry()]).length, 2);
+  const { page, ...noPage } = boxEntry();
+  assert.ok(page);
+  const { "w1024-dpr1-s1": gone, ...three } = boxEntry().profiles;
+  assert.ok(gone);
+  for (const [entry, message] of [
+    [boxEntry({}, { id: "footer" }), /only \(A491\)/], [boxEntry({}, { page: "introduction" }), /only \(A491\)/], [noPage, /exactly id, cause.*page/],
+    [boxEntry({}, { kind: "area" }), /exactly id, cause/], [{ ...frameEntry(), page: "j3badge" }, /exactly id, cause/],
+    [boxEntry({}, { profiles: three }), /a pin at every width/], [boxEntry({ rect: [2, 39, 3, 2] }), /below the top bar/],
+    [boxEntry({ kitSha256: ["a".repeat(64), "b".repeat(64)] }, { removalTrigger: "permanent" }), /must be one checksum/],
+  ]) assert.throws(() => validateFrameList([entry], { file: "f.json" }), message);
+});
+
+test("the breadcrumb comes off when its boxes and level names agree, and one page keeps its pins (A491)", async () => {
+  const { PNG } = await import("pngjs");
+  const picture = (points) => {
+    const png = new PNG({ width: 8, height: 48 });
+    for (let at = 0; at < png.data.length; at += 4) png.data.set([10, 20, 30, 255], at);
+    for (const [x, y] of points) png.data.set([200, 0, 0, 255], (y * 8 + x) * 4);
+    return PNG.sync.write(png);
+  };
+  const profile = { width: 1440, touch: false, dpr: 1, scale: 1 };
+  const narrow = { ...profile, width: 412 };
+  const [old, now] = [picture([[2, 42]]), picture([[3, 42], [4, 43]])];
+  const trail = (change = {}) => ({ box: [2, 42, 3, 2], levels: ["Docs", "Badge"], ...change });
+  const check = (site, { page = "introduction", at = profile, entry = boxEntry(), v138 = trail(), ours = trail() } = {}) =>
+    takeOffFrame(old, site, [entry], at, { page, boxes: { v138, site: ours } });
+
+  const taken = check(now);
+  assert.deepEqual([taken.checks[0].removed, taken.checks[0].found.changed], [true, 3]);
+  assert.equal(taken.v138Sha256, taken.kitSha256);
+  // A changed pixel beside the box stays a difference.
+  const beside = check(picture([[3, 42], [6, 42]]));
+  assert.notEqual(beside.v138Sha256, beside.kitSha256);
+  // Part of a pixel belongs to the box.
+  assert.deepEqual(check(now, { v138: trail({ box: [2.5, 42.25, 2, 1.5] }), ours: trail({ box: [2.5, 42.25, 2, 1.5] }) }).checks[0].rect, [2, 42, 3, 2]);
+
+  for (const [change, why] of [
+    [{ ours: trail({ box: [2, 42, 3, 4] }) }, /its box is/], [{ ours: trail({ box: [2, 42.5, 3, 2] }) }, /its box is/],
+    [{ ours: trail({ levels: ["Badge", "Docs"] }) }, /level names/], [{ ours: trail({ levels: ["Docs"] }) }, /level names/],
+    [{ ours: null }, /once on our page/], [{ v138: null }, /once in v1\.38/], [{ v138: null, ours: null }, /either side/],
+  ]) {
+    const kept = check(now, change);
+    assert.equal(kept.checks[0].removed, false);
+    assert.match(kept.checks[0].why, why);
+    assert.equal(kept.site, now);
+  }
+  // v1.38 leaves levels out on narrow screens, so the names count at 1440 only.
+  assert.equal(check(now, { at: narrow, ours: trail({ levels: ["Docs"] }) }).checks[0].removed, true);
+
+  // The named page: the measured pins pass, any other look fails.
+  const [{ found, rect, why }] = check(now, { page: "j3badge" }).checks;
+  assert.match(why, /pins/);
+  assert.equal((await buildPageMap()).byId.j3badge?.id, "j3badge");
+  // Without the page's id those pins would never be checked, so both compares must hand it over.
+  for (const [file, id] of [["../scripts/tooling/page-check.mjs", "routeEntry.id"], ["../scripts/ci/rc-site-quality.mjs", "route.id"]]) {
+    assert.match(readFileSync(new URL(file, import.meta.url), "utf8"), new RegExp(`takeOffFrame\\([^{]*\\{\\s*page: ${id.replace(".", "\\.")},`), file);
+  }
+  const pinned = boxEntry({ rect, ...found });
+  assert.equal(check(now, { page: "j3badge", entry: pinned }).checks[0].removed, true);
+  assert.equal(check(picture([[3, 42], [4, 42]]), { page: "j3badge", entry: pinned }).checks[0].removed, false);
+
+  const routeEntry = (await buildPageMap()).byId.introduction;
+  const report = (frame) => {
+    const pageCompare = judgePageCaptures({
+      routeEntry,
+      captures: [{
+        state: "page", profile, differences: [], rectDeltas: [], frame,
+        releaseTexts: [{ place: "version switch", text: "5.0.0-alpha.0" }, { place: "version stamp", text: null }],
+        facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [], maxChannelDelta: 0 },
+        pixels: { changed: 0, maxChannelDelta: 0, v138Size: "8x48", kitSize: "8x48" },
+      }],
+    });
+    return [pageCompare, formatPageCheckMarkdown({ ok: pageCompare.pass, mode: "page", route: "/introduction/", pageCompare })];
+  };
+  const [passed, text] = report(taken.checks);
+  assert.equal(passed.pass, true);
+  assert.match(text, /Taken off by the box rule at w1440-dpr1-s1: breadcrumb 3 px/);
+  assert.doesNotMatch(text, /top bar/);
+  assert.match(text, /Written into v1.38's page at w1440-dpr1-s1: version switch "5.0.0-alpha.0", version stamp removed/);
+  const [failed, failure] = report(check(now, { ours: null }).checks);
+  assert.equal(failed.pass, false);
+  assert.match(failure, /FAIL \(breadcrumb\)/);
+  assert.match(failed.problems.join(), /"breadcrumb" does not match at w1440-dpr1-s1: not found exactly once on our page/);
+});
+
+test("a frame rectangle comes off only on an exact match, and one that does not match fails the page (A396)", async () => {
+  const { PNG } = await import("pngjs");
+  const picture = (points) => {
+    const png = new PNG({ width: 8, height: 6 });
+    for (let at = 0; at < png.data.length; at += 4) png.data.set([10, 20, 30, 255], at);
+    for (const [x, y] of points) png.data.set([200, 0, 0, 255], (y * 8 + x) * 4);
+    return PNG.sync.write(png);
+  };
+  const profile = { width: 412, touch: false, dpr: 1, scale: 1 };
+  const old = picture([]);
+  const now = picture([[2, 1], [3, 1], [2, 2]]);
+  const [{ found }] = takeOffFrame(old, now, [frameEntry()], profile).checks;
+  assert.equal(found.changed, 3);
+  const exact = [frameEntry({ profiles: { "w412-dpr1-s1": framePin(found) } })];
+  validateFrameList(exact);
+
+  const same = takeOffFrame(old, old, [], profile);
+  const taken = takeOffFrame(old, now, exact, profile);
+  assert.deepEqual(taken.checks.map(({ id, removed }) => [id, removed]), [["mark", true]]);
+  assert.equal(taken.v138Sha256, taken.kitSha256, "nothing else differs");
+  assert.notEqual(taken.v138Sha256, same.v138Sha256, "the place is blank on both sides");
+
+  // A pixel outside stays, and the page's own pin sees only that one, whatever stands in the rectangle.
+  const outside = takeOffFrame(old, picture([[2, 1], [3, 1], [2, 2], [7, 5]]), exact, profile);
+  assert.equal(outside.checks[0].removed, true);
+  assert.notEqual(outside.v138Sha256, outside.kitSha256);
+  const { data } = PNG.sync.read(outside.site);
+  assert.deepEqual([...data.subarray((5 * 8 + 7) * 4, (5 * 8 + 7) * 4 + 3)], [200, 0, 0]);
+
+  // Another count, another colour or place, a wrong checksum on either side: nothing comes off.
+  const pinned = (change) => [frameEntry({ profiles: { "w412-dpr1-s1": framePin({ ...found, ...change }) } })];
+  for (const [site, frame] of [
+    [picture([[2, 1], [3, 1]]), exact], [picture([[2, 1], [3, 1], [3, 2]]), exact], [old, exact],
+    [now, pinned({ changed: 2 })], [now, pinned({ v138Sha256: "c".repeat(64) })], [now, pinned({ kitSha256: "c".repeat(64) })],
+    [now, pinned({ rect: [7, 5, 2, 2] })],
+  ]) {
+    const kept = takeOffFrame(old, site, frame, profile);
+    assert.equal(kept.checks[0].removed, false);
+    assert.equal(kept.site, site);
+  }
+  assert.deepEqual(takeOffFrame(old, now, exact, { ...profile, width: 1440 }).checks, [], "a width the entry does not name");
+
+  const routeEntry = (await buildPageMap()).byId.introduction;
+  const judged = (frame) => judgePageCaptures({
+    routeEntry,
+    captures: [{
+      state: "page", profile, differences: [], rectDeltas: [], frame,
+      facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [], maxChannelDelta: 0 },
+      pixels: { changed: 0, maxChannelDelta: 0, v138Size: "8x6", kitSize: "8x6" },
+    }],
+  });
+  const passed = judged(taken.checks);
+  assert.equal(passed.pass, true);
+  assert.match(formatPageCheckMarkdown({ ok: true, mode: "page", route: "/introduction/", pageCompare: passed }), /Taken off the top bar at w412-dpr1-s1: mark 3 px/);
+  // The difference is gone, so the page itself is equal: the entry is stale and fails.
+  const stale = judged(takeOffFrame(old, old, exact, profile).checks);
+  assert.equal(stale.pass, false);
+  assert.equal(stale.status, "FAIL");
+  assert.match(formatPageCheckMarkdown({ ok: false, mode: "page", route: "/introduction/", pageCompare: stale }), /\| page \| w412-dpr1-s1 \|.*\| FAIL \(top bar\) \|/);
+  assert.match(stale.problems.join(), /"mark" does not match at w412-dpr1-s1 \[2, 1, 2, 2\]: found 0 changed px/);
+});
+
+test("the mark may have exactly two forms of ours, each with the one count (A424)", async () => {
+  const { PNG } = await import("pngjs");
+  const picture = (points, red = 200) => {
+    const png = new PNG({ width: 8, height: 6 });
+    for (let at = 0; at < png.data.length; at += 4) png.data.set([10, 20, 30, 255], at);
+    for (const [x, y] of points) png.data.set([red, 0, 0, 255], (y * 8 + x) * 4);
+    return PNG.sync.write(png);
+  };
+  const profile = { width: 412, touch: false, dpr: 1, scale: 1 };
+  const old = picture([]);
+  const spots = [[2, 1], [3, 1], [2, 2]];
+  const [first, second, third] = [200, 199, 198].map((red) => picture(spots, red));
+  const [one, two] = [first, second].map((site) => takeOffFrame(old, site, [frameEntry()], profile).checks[0].found);
+  const listed = (pin = {}, entry = {}) => [frameEntry({ profiles: { "w412-dpr1-s1": framePin({ ...one, kitSha256: [one.kitSha256, two.kitSha256], ...pin }) }, ...entry })];
+  validateFrameList(listed());
+  const removed = (site, frame) => takeOffFrame(old, site, frame, profile).checks[0].removed;
+  assert.deepEqual([first, second].map((site) => removed(site, listed())), [true, true]);
+  assert.equal(removed(third, listed()), false, "a third form fails");
+  assert.deepEqual([first, second].map((site) => removed(site, listed({ changed: 2 }))), [false, false], "another count fails");
+  assert.equal(removed(second, listed({ v138Sha256: "c".repeat(64) })), false, "another v1.38 picture fails");
+
+  const [a, b, c] = ["a", "b", "c"].map((digit) => digit.repeat(64));
+  for (const [list, message] of [
+    [listed({ kitSha256: [a] }), /exactly two different/], [listed({ kitSha256: [a, b, c] }), /exactly two different/],
+    [listed({ kitSha256: [a, a] }), /exactly two different/], [listed({ kitSha256: [a, "b"] }), /64-hex/],
+    [listed({ v138Sha256: [a, b] }), /64-hex/], [listed({}, { removalTrigger: 848 }), /needs removalTrigger "permanent"/],
+  ]) assert.throws(() => validateFrameList(list, { file: "f.json" }), message);
+
+  const committed = await readJson("tests/page-allow/_frame.json");
+  const twoForms = committed.flatMap(({ id, profiles }) => Object.entries(profiles).filter(([, pin]) => Array.isArray(pin.kitSha256)).map(([name]) => `${id} ${name}`));
+  assert.deepEqual(twoForms, ["j3w1-mark w1440-dpr1-s1", "j3w1-mark w1280-dpr1-s1", "j3w1-mark w1024-dpr1-s1"]);
 });

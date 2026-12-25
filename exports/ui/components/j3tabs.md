@@ -1,6 +1,6 @@
-# @j3w1/ui 5.0.0-alpha.0 — J3Tabs
+# @j3w1/ui 5.0.0 — J3Tabs
 
-Theme 5.0.0-alpha.0 · Navigation > In the page
+Theme 5.0.0 · Navigation > In the page
 
 [Documentation](https://j3w1.github.io/theme/components/j3tabs/)
 
@@ -32,6 +32,10 @@ const items = [
 
 Arrow keys move between enabled tabs. Preserve the selected key when counts change.
 
+### Styling hooks
+
+Density hook: a parent short of room sets `--j3-tabs-tab-padding-x`, the side padding of each tab (v5 space-8 when unset). J3AppBar sets v5 space-6 at its fallback-dense step.
+
 ### Do and don't
 
 - Do: Keep tab labels to 1–2 words and keep the active tab scrolled in view.
@@ -40,6 +44,12 @@ Arrow keys move between enabled tabs. Preserve the selected key when counts chan
 ### On phones
 
 Swipe the tab strip sideways. The edge cue indicates more destinations.
+
+### Anatomy
+
+1. **Labels** identify the views.
+2. **Underline** marks the active view.
+3. **Strip** scrolls horizontally when the tabs need more room.
 
 ## States
 
@@ -52,7 +62,7 @@ The tablist is one tab stop: the active tab, else the first enabled one. Left, R
 
 ## Accessibility
 
-A horizontal single-row tablist inside an embedded J3ScrollArea (named by label, else "Tabs"; its viewport adds no extra tab stop). Each tab is a native button with role tab and aria-selected true or false, emitting update:modelValue with the key and select with the raw item. Items accept strings, numbers or objects with label, value, disabled, icon (14 px J3Icon), platform (resolved from registered J3PlatformMark or brand-registered J3Icon) and count (formatted in the provider locale in tabular 11 / 18 px v5 caption); the item slot replaces the icon and label while keeping live counts visible. Inactive tabs draw 12 / 18 px (D-061 rem products) in v5 muted on transparent; the active tab draws bold v5 heading on v5 canvas with a 2 px sliding v5 accent underline (140 ms ease-out, instant on first paint, resize and under reduced motion; SSR draws a static 2 px accent fallback before hydration). Hover lifts idle tabs to v5 text on v5 ghost-hover and active tabs to v5 hover (hover pointers only). Disabled tabs fade to 38 % with a 1 px v5 disabled border and not-allowed cursor. Keyboard focus draws the 1 px solid v5 focus ring 3 px inside the tab (v1.38 html:3428), never after a mouse press. Tabs never wrap: overflowing strips scroll sideways, keep the active tab in view with 24 px edge-fade clearance, and on coarse pointers span full width with a visible horizontal indicator and a static canvas edge fade. Selection follows the provider and defaults to off for chrome.
+A horizontal single-row tablist inside an embedded J3ScrollArea (named by label, else "Tabs"; its viewport adds no extra tab stop). Each tab is a native button with role tab and aria-selected true or false, emitting update:modelValue with the key and select with the raw item. Items accept strings, numbers or objects with label, value, disabled, icon (14 px J3Icon), platform (resolved from registered J3PlatformMark or brand-registered J3Icon) and count (written as 1,200 in every locale, in tabular 11 / 18 px v5 caption); the item slot replaces the icon and label while keeping live counts visible. Inactive tabs draw 12 / 18 px (rem sizes) in v5 muted on transparent; the active tab draws bold v5 heading on v5 canvas with a 2 px sliding v5 accent underline (140 ms ease-out, instant on first paint, resize and under reduced motion; SSR draws a static 2 px accent fallback before hydration). Hover lifts idle tabs to v5 text on v5 ghost-hover and active tabs to v5 hover (hover pointers only). Disabled tabs fade to 38 % with a 1 px v5 disabled border and not-allowed cursor. Keyboard focus draws the 1 px solid v5 focus ring 3 px inside the tab, never after a mouse press. Tabs never wrap: overflowing strips scroll sideways, keep the active tab in view with 24 px edge-fade clearance, and on coarse pointers span full width with a visible horizontal indicator and a static canvas edge fade. Selection follows the provider and defaults to off for chrome.
 
 ## Focus ring
 
@@ -62,22 +72,22 @@ A horizontal single-row tablist inside an embedded J3ScrollArea (named by label,
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `label` | `string` | No | — |
-| `items` | `readonly J3TabsItem[]` | No | — |
-| `modelValue` | `string \| number` | No | — |
-| `disabled` | `boolean` | No | `false` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `items` | `readonly J3TabsItem[]` | No | — | Ordered entries to display. |
+| `modelValue` | `string \| number` | No | — | Parent value for modelValue. |
+| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `item` | `scope: { item: J3TabsItem; active: boolean }` |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `item` | `scope: { item: J3TabsItem; active: boolean }` | Provide custom item content. |
 
-| Event | Payload |
-| --- | --- |
-| `update:modelValue` | `value: string \| number` |
-| `select` | `item: J3TabsItem` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:modelValue` | `value: string \| number` | Write the new value to modelValue. |
+| `select` | `item: J3TabsItem` | Emits the chosen entry. |
 
 ## Tokens
 
@@ -91,6 +101,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-hover`
 - `--color-v5-muted`
 - `--color-v5-text`
+- `--j3-tabs-tab-padding-x`
 - `--v5-motion-motion`
 - `--v5-motion-motion-ease`
 - `--v5-motion-motion-fast`
@@ -107,6 +118,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3AppBar](https://j3w1.github.io/theme/components/j3appbar/)
+- [J3WorkspaceSwitcher](https://j3w1.github.io/theme/components/j3workspaceswitcher/)
+- [J3SidebarNav](https://j3w1.github.io/theme/components/j3sidebarnav/)
+- [J3SkipLink](https://j3w1.github.io/theme/components/j3skiplink/)
 - [J3Breadcrumbs](https://j3w1.github.io/theme/components/j3breadcrumbs/)
 - [J3Pagination](https://j3w1.github.io/theme/components/j3pagination/)
 - [J3Toolbar](https://j3w1.github.io/theme/components/j3toolbar/)
+- [J3Disclosure](https://j3w1.github.io/theme/components/j3disclosure/)

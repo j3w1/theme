@@ -1,6 +1,6 @@
 import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
-import { createSSRApp, defineComponent, h, nextTick, useTemplateRef } from "vue";
+import { createSSRApp, defineComponent, h, nextTick, ref, useTemplateRef } from "vue";
 import { afterEach, expect, it, vi } from "vitest";
 import UI, { J3Provider, J3ScrollArea } from "../src/index";
 import { SCROLL, scrollTrack } from "../src/metadata/scroll-area";
@@ -10,6 +10,12 @@ import { heldKeys, waitedKeys } from "../src/primitives/scroll-keys";
 afterEach(() => {
   vi.restoreAllMocks();
 });
+
+// A keyed area applies its position in the flush after it mounts.
+const settled = async () => {
+  await nextTick();
+  await nextTick();
+};
 
 it("computes thumb geometry with the long and short insets and a minimum length", () => {
   expect(scrollTrack({ size: 300, total: 300, offset: 0 }, false)).toBeNull();
@@ -42,6 +48,25 @@ it("renders a plain region-less viewport until labelled and leaves the bar out u
   expect(wrapper.classes()).toContain("j3-scroll-area--horizontal");
   await wrapper.setProps({ horizontal: false, both: true });
   expect(wrapper.classes()).toEqual(["j3-scroll-area", "j3-scroll-area--both"]);
+  wrapper.unmount();
+});
+
+it("gives up its touch room when the area starts to scroll both ways", async () => {
+  vi.spyOn(window, "matchMedia").mockImplementation(query => ({ matches: query.includes("coarse"), media: query } as MediaQueryList));
+  const wrapper = mount(J3ScrollArea, { props: { label: "Text" }, attachTo: document.body });
+  const view = wrapper.get(".j3-scroll-area-viewport").element as HTMLElement;
+  const content = wrapper.get(".j3-scroll-area-content").element as HTMLElement;
+  for (const [name, value] of [["clientHeight", 300], ["scrollHeight", 1200], ["clientWidth", 320], ["scrollWidth", 320]] as const)
+    Object.defineProperty(view, name, { value, configurable: true });
+  const measure = async () => { (wrapper.vm as unknown as { measure(): void }).measure(); await nextTick(); };
+  await measure();
+  expect(content.style.paddingInlineEnd).toBe(`${SCROLL.touchReserve}px`);
+  await wrapper.setProps({ both: true });
+  await measure();
+  expect(content.style.paddingInlineEnd).toBe("");
+  await wrapper.setProps({ both: false });
+  await measure();
+  expect(content.style.paddingInlineEnd).toBe(`${SCROLL.touchReserve}px`);
   wrapper.unmount();
 });
 
@@ -92,6 +117,64 @@ it("renders on the server without browser access and hydrates without mismatches
   host.remove();
 });
 
+it("keeps the place of a server-rendered area that was scrolled before it hydrates, unless one is stored (#906)", async () => {
+  history.replaceState({ "j3:scroll:stored": { top: 30, left: 0 } }, "");
+  const tree = () => ["bare", "keyed", "stored"].map((name) =>
+    h(J3ScrollArea, { class: name, scrollKey: name === "bare" ? undefined : name }, () => [h("p", name)]));
+  const host = document.body.appendChild(document.createElement("div"));
+  host.innerHTML = await renderToString(createSSRApp(tree).use(UI));
+  const view = (name: string) => host.querySelector(`.${name} > .j3-scroll-area-viewport`) as HTMLElement;
+  const before = ["bare", "keyed", "stored"].map(view);
+  for (const el of before) el.scrollTop = 40;
+  const app = createSSRApp(tree).use(UI);
+  app.mount(host);
+  await settled();
+  expect(["bare", "keyed", "stored"].map(view)).toEqual(before);
+  expect(before.map((el) => el.scrollTop)).toEqual([40, 40, 30]);
+  // The browser reports the finished load after hydration, and the areas read their stored places again.
+  window.dispatchEvent(new Event("pageshow"));
+  await settled();
+  expect(before.map((el) => el.scrollTop)).toEqual([40, 40, 30]);
+  app.unmount();
+  host.remove();
+});
+
+it("does not remember the place from before hydration in an area without a key (#906)", async () => {
+  const restore = ref(true);
+  const tree = () => h(J3ScrollArea, { restore: restore.value }, () => [h("p", "Line")]);
+  const host = document.body.appendChild(document.createElement("div"));
+  host.innerHTML = await renderToString(createSSRApp(tree).use(UI));
+  const view = host.querySelector(".j3-scroll-area-viewport") as HTMLElement;
+  view.scrollTop = 40;
+  const app = createSSRApp(tree).use(UI);
+  app.mount(host);
+  await settled();
+  expect(view.scrollTop).toBe(40);
+  restore.value = false;
+  await settled();
+  view.scrollTop = 12;
+  restore.value = true;
+  await settled();
+  expect(view.scrollTop).toBe(0);
+  app.unmount();
+  host.remove();
+});
+
+it("opens a new page at its start when an area begins to restore after a scroll (#906)", async () => {
+  history.replaceState(null, "");
+  const area = mount(J3ScrollArea, { props: { restore: false, scrollKey: "home" }, attachTo: document.body });
+  await settled();
+  const view = area.element.querySelector(".j3-scroll-area-viewport") as HTMLElement;
+  view.scrollTop = 500;
+  view.dispatchEvent(new Event("scroll"));
+  history.pushState(null, "");
+  await area.setProps({ restore: true, scrollKey: "two" });
+  await settled();
+  expect(view.scrollTop).toBe(0);
+  expect(JSON.stringify(history.state) ?? "").not.toContain("500");
+  area.unmount();
+});
+
 it("reports only scroll memory writes that move the element", async () => {
   const applied = vi.fn();
   const Area = defineComponent({
@@ -115,12 +198,6 @@ it("reports only scroll memory writes that move the element", async () => {
   expect(applied).toHaveBeenCalledTimes(1);
   first.unmount();
 });
-
-// A keyed area applies its position in the flush after it mounts.
-const settled = async () => {
-  await nextTick();
-  await nextTick();
-};
 
 it("remembers only under a scrollKey: labelled areas without one neither restore nor write", async () => {
   history.replaceState({ "j3:scroll:shared": { top: 30, left: 0 }, "j3:scroll:Code": { top: 70, left: 0 }, "j3:scroll:Code#0": { top: 70, left: 0 } }, "");

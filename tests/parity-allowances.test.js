@@ -135,7 +135,7 @@ test("A61.1 CLI gate: fails while a trigger issue is open and passes once closed
     assert.equal(closedJson.openTriggers.length, 0);
 
     const md = readFileSync(outMd, "utf8");
-    assert.match(md, /5\.0\.0-alpha\.0/);
+    assert.match(md, /`@j3w1\/ui` `5\.0\.0` /);
     assert.doesNotMatch(md, /\b4\.0\.0\b/);
     assert.match(md, /a42-outflow-contrast/);
     assert.match(md, /4\.5:1 contrast floor/);
@@ -274,6 +274,47 @@ test("A61.1 validation: rejects permanent entry without cause, missing v138Sha25
   }
 });
 
+test("A255: the permanent list shows both v1.38 checksums of a two-form pin and accepts either as evidence (#261)", async () => {
+  const { runAllowances } = await import(libPath);
+  const otherForm = Buffer.from("fake-v138-png-bytes-second-form");
+  const forms = [VALID_V138_SHA, sha256Hex(otherForm)];
+  const shotDir = "j3money/rest/w1440-dpr1-s1";
+  const tmp = makeFixtureDir({
+    "parity/j3money.mjs": parityFileSource({
+      allow: [{
+        id: "a255-two-forms", ruling: "A255", cause: "v1.38's own picture has two forms.", removalTrigger: "permanent", state: "rest",
+        pixels: { "w1440-dpr1-s1": { v138Size: "242x28", kitSize: "242x28", v138Sha256: forms, kitSha256: VALID_KIT_SHA, changed: 84 } },
+      }],
+    }),
+    [`first/${shotDir}/v138.png`]: VALID_V138_BYTES,
+    [`first/${shotDir}/kit.png`]: VALID_KIT_BYTES,
+    [`second/${shotDir}/v138.png`]: otherForm,
+    [`second/${shotDir}/kit.png`]: VALID_KIT_BYTES,
+    [`third/${shotDir}/v138.png`]: Buffer.from("fake-v138-png-bytes-third-form"),
+    [`third/${shotDir}/kit.png`]: VALID_KIT_BYTES,
+  });
+  const run = (name, evidence) => runAllowances({
+    dir: path.join(tmp, "parity"), out: path.join(tmp, `${name}.md`),
+    ...(evidence ? { evidence: path.join(tmp, name), imagesOut: path.join(tmp, `${name}-images`) } : {}),
+    checkIssueState: () => ({ state: "CLOSED" }),
+  });
+  try {
+    const listed = await run("listed", false);
+    assert.equal(listed.pass, true, listed.problems.join("; "));
+    const md = readFileSync(path.join(tmp, "listed.md"), "utf8");
+    for (const form of forms) assert.ok(md.includes(form), form);
+    for (const name of ["first", "second"]) {
+      const verdict = await run(name, true);
+      assert.equal(verdict.pass, true, `${name}: ${verdict.problems.join("; ")}`);
+    }
+    const third = await run("third", true);
+    assert.equal(third.pass, false);
+    assert.ok(third.problems.some(problem => /v1\.38 PNG SHA-256 mismatch/.test(problem)));
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
 test("A61.1 paired images: --evidence verifies exact SHAs, fails on mismatch, copies pairs to --images-out, and refuses --images-out inside exports/ (#367)", async () => {
   const { runAllowances } = await import(libPath);
   const tmp = makeFixtureDir({
@@ -397,6 +438,43 @@ test("A61.1 repo inventory: every committed packages/ui/tests/parity/*.mjs entry
     }
   }
   assert.ok(collected.entries.every(e => e.removalTrigger !== "permanent" || (typeof e.cause === "string" && e.cause.trim().length > 0)));
+});
+
+test("the release gate reads the docs frame file: a temporary entry waits on its issue, a broken file fails (A396)", async () => {
+  const { DEFAULT_FRAME_FILE, collectAllowances, renderPermanentDifferencesMarkdown, runAllowances } = await import(libPath);
+  const { entries } = await collectAllowances();
+  const committed = JSON.parse(readFileSync(DEFAULT_FRAME_FILE, "utf8"));
+  const frame = entries.filter(({ component }) => component === "docs-page-frame");
+  assert.deepEqual(frame.map(({ entryId }) => entryId).sort(), committed.map(({ id }) => id).sort());
+  const markdown = renderPermanentDifferencesMarkdown({ entries: frame, version: "5.0.0" });
+  for (const { id, ruling } of committed) {
+    const place = id === "breadcrumb" ? "breadcrumb" : "top bar";
+    assert.match(markdown, new RegExp(`docs-page-frame/${id}\` \\| Docs page ${place} \\| ${ruling} `));
+  }
+
+  const dir = makeFixtureDir({
+    "parity/.keep": "",
+    // The j3w1 mark has two forms of ours, which only a permanent entry may name (A424).
+    "frame.json": JSON.stringify([{ ...committed.find(({ id }) => id === "github-mark"), removalTrigger: 999 }]),
+    "broken.json": JSON.stringify([{ ...committed[0], cause: "" }]),
+  });
+  const collect = (name) => collectAllowances({ dir: path.join(dir, "parity"), root: dir, frameFile: path.join(dir, name) });
+  assert.deepEqual((await collect("frame.json")).entries.map(({ removalTrigger }) => removalTrigger), [999]);
+  assert.match((await collect("broken.json")).schemaErrors.join(), /broken\.json.*requires a cause/);
+  assert.deepEqual((await collectAllowances({ dir: path.join(dir, "parity"), root: dir })).entries, [], "another folder has no frame file");
+
+  writeFileSync(path.join(dir, "cut.json"), "[{");
+  const gate = (name, state) => runAllowances({
+    dir: path.join(dir, "parity"), root: dir, frameFile: path.join(dir, name), write: false, version: "5.0.0",
+    checkIssueState: () => ({ state }),
+  });
+  assert.equal((await gate("frame.json", "OPEN")).pass, false);
+  assert.equal((await gate("frame.json", "CLOSED")).pass, true);
+  for (const [name, message] of [["broken.json", /broken\.json.*requires a cause/], ["cut.json", /Cannot read cut\.json/]]) {
+    const result = await gate(name, "CLOSED");
+    assert.equal(result.pass, false);
+    assert.match(result.problems.join(), message);
+  }
 });
 
 test("A61.1 review a1 regressions: mixed comment-only scan, nested symlink guard, scope enforcement in judge, and getter/TOCTOU rejection (#367 a1.1-a1.5)", async () => {
@@ -1052,4 +1130,85 @@ test("A191: an entry counts only the profiles its states' pointer limits leave",
   assert.deepEqual(count({ state: "anchored" }), ["anchored", 5, "false", 100]);
   assert.deepEqual(count({}), ["rest,tap,anchored", 5, "false,true", 240]);
   assert.deepEqual(count({ touch: true }), ["rest,tap", 5, "true", 40]);
+  assert.deepEqual(count({ state: "tap", touch: false }), ["", 0, "", 0], "no profile is left");
+});
+
+test("A291: the differences list marks an orZero pin as sometimes, and evidence may show either form", async () => {
+  const { runAllowances } = await import(libPath);
+  const capture = "j3money/rest/w1440-dpr1-s1";
+  const tmp = makeFixtureDir({
+    "parity/j3money.mjs": parityFileSource({
+      allow: [{
+        id: "a291-two-forms", ruling: "Analyst A291", cause: "The browser smooths one line in two ways.",
+        removalTrigger: "permanent", state: "rest",
+        pixels: {
+          "w1440-dpr1-s1": {
+            v138Size: "242x28", kitSize: "242x28", v138Sha256: VALID_V138_SHA, kitSha256: VALID_KIT_SHA,
+            changed: 56, maxChannelDelta: 7, orZero: true,
+          },
+        },
+      }],
+    }),
+    [`second/${capture}/v138.png`]: VALID_V138_BYTES,
+    [`second/${capture}/kit.png`]: VALID_KIT_BYTES,
+    [`equal/${capture}/v138.png`]: VALID_V138_BYTES,
+    [`equal/${capture}/kit.png`]: VALID_V138_BYTES,
+    [`third/${capture}/v138.png`]: VALID_V138_BYTES,
+    [`third/${capture}/kit.png`]: Buffer.from("a third form"),
+  });
+  const run = evidence => runAllowances({
+    dir: path.join(tmp, "parity"), write: false, checkIssueState: () => ({ state: "CLOSED" }),
+    ...(evidence ? { evidence: path.join(tmp, evidence) } : {}),
+  });
+  try {
+    for (const evidence of [undefined, "second", "equal"]) {
+      const result = await run(evidence);
+      assert.equal(result.pass, true, `${evidence}: ${result.problems.join("; ")}`);
+      assert.match(result.markdown, /sometimes \(56 px or 0 px\)/);
+    }
+    assert.equal((await run("third")).pass, false);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("A386: the differences list names both kit forms, and evidence may show either", async () => {
+  const { runAllowances } = await import(libPath);
+  const capture = "j3money/rest/w1440-dpr1-s1";
+  const otherBytes = Buffer.from("the kit's other form");
+  const otherSha = sha256Hex(otherBytes);
+  const tmp = makeFixtureDir({
+    "parity/j3money.mjs": parityFileSource({
+      allow: [{
+        id: "a386-two-kit-forms", ruling: "Analyst A386", cause: "The browser draws the kit's picture in two ways.",
+        removalTrigger: "permanent", state: "rest",
+        pixels: {
+          "w1440-dpr1-s1": {
+            v138Size: "242x28", kitSize: "242x28", v138Sha256: VALID_V138_SHA, kitSha256: [VALID_KIT_SHA, otherSha],
+            changed: [56, 37], maxChannelDelta: 7,
+          },
+        },
+      }],
+    }),
+    [`first/${capture}/v138.png`]: VALID_V138_BYTES,
+    [`first/${capture}/kit.png`]: VALID_KIT_BYTES,
+    [`second/${capture}/v138.png`]: VALID_V138_BYTES,
+    [`second/${capture}/kit.png`]: otherBytes,
+    [`third/${capture}/v138.png`]: VALID_V138_BYTES,
+    [`third/${capture}/kit.png`]: Buffer.from("a third form"),
+  });
+  const run = evidence => runAllowances({
+    dir: path.join(tmp, "parity"), write: false, checkIssueState: () => ({ state: "CLOSED" }),
+    ...(evidence ? { evidence: path.join(tmp, evidence) } : {}),
+  });
+  try {
+    for (const [evidence, shown] of [[undefined, `\`${VALID_KIT_SHA}\` or \`${otherSha}\``], ["first", VALID_KIT_SHA], ["second", otherSha]]) {
+      const result = await run(evidence);
+      assert.equal(result.pass, true, `${evidence}: ${result.problems.join("; ")}`);
+      assert.ok(result.markdown.includes(shown), `${evidence}: the list shows ${shown}`);
+    }
+    assert.equal((await run("third")).pass, false);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
 });

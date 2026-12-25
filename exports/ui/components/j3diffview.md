@@ -1,6 +1,6 @@
-# @j3w1/ui 5.0.0-alpha.0 — J3DiffView
+# @j3w1/ui 5.0.0 — J3DiffView
 
-Theme 5.0.0-alpha.0 · Developer tools > Code
+Theme 5.0.0 · Developer tools > Code
 
 [Documentation](https://j3w1.github.io/theme/components/j3diffview/)
 
@@ -16,12 +16,13 @@ const lines: J3DiffLine[] = [
   { kind: "context", line: 12, text: "--tab-height: 24px;" },
   { kind: "remove", line: 13, text: "--scrollbar-thumb: 6px;", mark: "6px" },
   { kind: "add", line: 13, text: "--scrollbar-thumb: 4px;", mark: "4px" },
-  { kind: "change", line: 14, text: "--scrollbar-zone: 16px;" },
+  { kind: "remove", line: 14, text: "--scrollbar-zone: 12px;", mark: "12px" },
+  { kind: "add", line: 14, text: "--scrollbar-zone: 16px;", mark: "16px" },
 ];
 </script>
 
 <template>
-  <J3DiffView label="Token diff" language="css" :lines="lines" split />
+  <J3DiffView language="css" :lines="lines" split />
 </template>
 ```
 
@@ -31,12 +32,18 @@ The left marker and line sign carry meaning alongside colour. Keep line numbers 
 
 ### Do and don't
 
-- Do: Use the stronger 5.0 diff tints (#0f2a17 / #3a1110 / #2a2210) with word highlights enabled.
-- Don't: Don’t collapse split panes into cramped < 200 px columns on mobile (switch to unified).
+- Do: Highlight changed words within each edited line.
+- Don't: Keep the signs that distinguish additions from removals.
 
 ### On phones
 
 The comparison stacks on narrow screens and preserves the line markers.
+
+### Anatomy
+
+1. **Line** numbers identify the source positions.
+2. **Signs distinguish** additions and deletions.
+3. **Tints** highlight the changed text.
 
 ## States
 
@@ -50,7 +57,7 @@ Scrolls inside J3ScrollArea: when lines overflow, the viewport is one tab stop a
 
 ## Accessibility
 
-Renders unified or side-by-side Before and After diffs on v5 canvas in a 1 px v5 track frame with tabular 12 / 20 px mono rows (D-061 rem products). Each row shows its gutter line number in 11 px v5 muted separated by a 1 px v5 line border, a bold sign (+ for added, − for removed, ~ for changed, space for context) so state never relies on colour alone, and the line text (highlighting line.mark inside a mark element on v5 diff-word-add or v5 diff-word-remove with v5 heading text). Added rows use v5 diff-add fill and v5 green text, removed rows use v5 diff-remove fill and v5 diff-remove-text, and changed rows use v5 diff-change fill and v5 bright text. Split mode lays out Before and After sections in two columns separated by 12 px and collapses to one column at 540 px or narrower. Syntax highlighting is loaded lazily through @j3w1/ui/code when language is set (never bundling Shiki into the main entry); server renders and environments without the optional highlighter render plain text immediately with word marks preserved. The scrolling region is named by label (default "Difference"). Selection follows the provider and defaults to on for content.
+Renders unified or side-by-side Before and After diffs on v5 canvas in a 1 px v5 track frame with tabular 12 / 20 px mono rows (rem sizes). Each row shows its gutter line number in 11 px v5 muted separated by a 1 px v5 line border, a bold sign (+ for added, − for removed, ~ for changed, space for context) so state never relies on colour alone, and the line text (highlighting line.mark inside a mark element on v5 diff-word-add or v5 diff-word-remove with v5 heading text). Added rows use v5 diff-add fill and v5 green text, removed rows use v5 diff-remove fill and v5 diff-remove-text, and changed rows use v5 diff-change fill and v5 bright text. Split mode lays out Before and After sections in two columns separated by 12 px and collapses to one column at 540 px or narrower. Syntax highlighting is loaded lazily through @j3w1/ui/code when language is set (never bundling Shiki into the main entry); server renders and environments without the optional highlighter render plain text immediately with word marks preserved. The scrolling region is named by label (default "Difference"). Selection follows the provider and defaults to on for content.
 
 ## Focus ring
 
@@ -60,17 +67,17 @@ Renders unified or side-by-side Before and After diffs on v5 canvas in a 1 px v5
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `lines` | `readonly J3DiffLine[]` | No | — |
-| `label` | `string` | No | `"Difference"` |
-| `language` | `string` | No | — |
-| `split` | `boolean` | No | `false` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `lines` | `readonly J3DiffLine[]` | No | — | Lines to display. |
+| `label` | `string` | No | `"Difference"` | Visible or accessible name of the control. |
+| `language` | `string` | No | — | Syntax grammar, loaded when needed. Omitted, the lines stay plain. A line can set its own. |
+| `split` | `boolean` | No | `false` | Show separate before and after columns with numbered rows. Narrow layouts stack the panes. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `line` | `scope: { line: J3DiffLine }` |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `line` | `scope: { line: J3DiffLine }` | Provide custom line content. |
 
 ## Tokens
 
@@ -83,14 +90,14 @@ Import from `@j3w1/ui`.
 - `--color-v5-diff-remove-text`
 - `--color-v5-diff-word-add`
 - `--color-v5-diff-word-remove`
+- `--color-v5-ember`
 - `--color-v5-gold`
 - `--color-v5-green`
 - `--color-v5-heading`
 - `--color-v5-line`
 - `--color-v5-muted`
 - `--color-v5-sky`
-- `--color-v5-syntax-bracket`
-- `--color-v5-syntax-comment`
+- `--color-v5-subtle`
 - `--color-v5-syntax-function`
 - `--color-v5-syntax-keyword`
 - `--color-v5-syntax-number`
@@ -117,3 +124,8 @@ Import from `@j3w1/ui`.
 - [J3Code](https://j3w1.github.io/theme/components/j3code/)
 - [J3CodeEditor](https://j3w1.github.io/theme/components/j3codeeditor/)
 - [J3EditorSearch](https://j3w1.github.io/theme/components/j3editorsearch/)
+- [J3Terminal](https://j3w1.github.io/theme/components/j3terminal/)
+- [J3LogViewer](https://j3w1.github.io/theme/components/j3logviewer/)
+- [J3JsonViewer](https://j3w1.github.io/theme/components/j3jsonviewer/)
+- [J3Diagnostics](https://j3w1.github.io/theme/components/j3diagnostics/)
+- [J3SettingsPanel](https://j3w1.github.io/theme/components/j3settingspanel/)

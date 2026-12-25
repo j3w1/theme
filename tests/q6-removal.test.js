@@ -4,6 +4,7 @@ import path from "node:path";
 import test from "node:test";
 import { readJson, repoRoot } from "../scripts/lib/fs.mjs";
 import { safeKitPath } from "../schemas/safe-path.mjs";
+import { digestLedger } from "../scripts/lib/digest-ledger.mjs";
 import { GENERATORS } from "../scripts/lib/generators.mjs";
 import { VALIDATORS } from "../scripts/lib/validators.mjs";
 
@@ -42,14 +43,8 @@ test("Q6 deletes all 4.x form-builder, form-pattern and task-kit files and expor
   assert.deepEqual(remaining, [], `Expected Q6 files to be removed: ${remaining.join(", ")}`);
 });
 
-test("Q6 unhooks form-builder and task-kit from inventory, coverage, digests, validators and generators", async () => {
-  const inventory = await readJson("spec/inventory.json");
-  assert.equal(inventory.components.some((entry) => entry.id === "form-builder"), false);
-
-  const coverage = await readJson("exports/coverage.json");
-  assert.equal(Object.hasOwn(coverage.components, "form-builder"), false);
-
-  const digests = await readJson("exports/digests.json");
+test("Q6 unhooks form-builder and task-kit from digests, validators and generators", async () => {
+  const digests = await digestLedger(await readJson("theme.json"), { release: true });
   const strayDigests = Object.keys(digests.files).filter((file) =>
     file.startsWith("exports/forms/")
     || file.startsWith("exports/patterns/")

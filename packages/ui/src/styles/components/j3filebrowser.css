@@ -102,6 +102,8 @@
 
   /* Explorer mode (ref-10): black chrome, red top-line active tab, quiet separators, D-079/D-080 selected row. */
   .j3-explorer {
+    /* Its own copy of the page's 18 px line height, so a Chinese page's 1.6 stays out (A228). */
+    line-height: calc(1.384615rem * 0.8125);
     container-type: inline-size;
     display: grid;
     grid-template-rows: auto auto auto minmax(0, 1fr) auto;
@@ -138,11 +140,13 @@
     overflow: hidden;
   }
 
+  .j3-ex-tablist { position: absolute; }
+
   .j3-ex-tab-item {
     display: flex;
     align-items: center;
     height: 30px;
-    padding-inline-end: var(--v5-size-space-4);
+    padding-inline-end: var(--v5-size-space-6);
     min-width: 0;
     border: var(--v5-size-hair) solid transparent;
     border-bottom: 0;
@@ -351,25 +355,31 @@
 
   .j3-ex-pane .j3-scroll-area-content {
     display: grid;
-    gap: var(--v5-size-space-2);
+    gap: var(--v5-size-space-4);
     padding: var(--v5-size-space-6) var(--v5-size-space-4);
   }
 
   .j3-ex-tree-level {
-    display: block;
-    padding: var(--v5-size-space-2) var(--v5-size-space-8);
-    font-size: var(--v5-type-font-caption);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--v5-size-space-8);
+    padding: var(--v5-size-space-4) var(--v5-size-space-8);
+    font-size: calc(0.923077rem * 0.8125);
     font-weight: var(--font-weight-bold);
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
   }
 
   .j3-ex-caption {
-    display: block;
-    padding: var(--v5-size-space-4) var(--v5-size-space-8) var(--v5-size-space-2);
-    font-size: var(--v5-type-font-caption);
-    color: var(--color-v5-muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: var(--v5-size-space-16) 0 var(--v5-size-space-4);
+    padding: 0 var(--v5-size-space-8);
+    font: 700 calc(0.769231rem * 0.8125) / calc(1.076923rem * 0.8125) var(--v5-type-mono);
+    color: var(--color-v5-subtle);
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.1em;
   }
 
   .j3-ex-place {
@@ -378,6 +388,7 @@
     gap: var(--v5-size-space-8);
     height: 26px;
     padding: 0 var(--v5-size-space-8);
+    padding-inline-start: var(--v5-size-space-16);
     border: 0;
     background: none;
     color: var(--color-v5-text);
@@ -401,8 +412,9 @@
   }
 
   .j3-ex-place[aria-current="page"] {
-    background-color: var(--color-v5-select);
+    background-color: var(--color-v5-hover);
     color: var(--color-v5-heading);
+    font-weight: var(--font-weight-bold);
   }
 
   .j3-ex-place:focus-visible {
@@ -456,7 +468,7 @@
     gap: var(--v5-size-space-4);
     min-width: 0;
     height: 100%;
-    padding: 0 var(--v5-size-space-6);
+    padding: 0 var(--v5-size-space-8);
     border: 0;
     background: none;
     color: var(--color-v5-muted);
@@ -466,6 +478,11 @@
     overflow: hidden;
     cursor: pointer;
     text-align: start;
+  }
+
+  /* The 24 px resize handle after it is room enough; 8 px more would cut "Date modified" in its 140 px column. */
+  .j3-ex-sort:not(.j3-ex-sort--num) {
+    padding-inline-end: 0;
   }
 
   .j3-ex-sort--num {
@@ -546,8 +563,9 @@
     padding: 0 var(--v5-size-space-4);
     border: 0;
     background: none;
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
     font: inherit;
+    font-weight: var(--font-weight-bold);
     cursor: pointer;
     text-align: start;
   }
@@ -565,20 +583,24 @@
 
   .j3-ex-triangle {
     display: inline-block;
-    width: 0;
-    height: 0;
-    border-left: 4px solid transparent;
-    border-right: 4px solid transparent;
-    border-top: 5px solid currentColor;
-    transition: transform var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
+    flex: none;
+    width: 8px;
+    height: 10px;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+    background-color: var(--color-v5-muted);
+    transition:
+      transform var(--v5-motion-motion-fast) var(--v5-motion-motion-ease),
+      background-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
   }
 
-  .j3-ex-group[aria-expanded="false"] > .j3-ex-triangle {
-    transform: rotate(-90deg);
+  .j3-ex-group[aria-expanded="true"] > .j3-ex-triangle {
+    transform: rotate(90deg);
+    background-color: var(--color-v5-active);
   }
 
   .j3-ex-row {
-    height: 26px;
+    min-height: 26px;
+    padding-block: var(--v5-size-space-4);
     border: var(--v5-size-hair) solid transparent;
     cursor: default;
     color: var(--color-v5-text);
@@ -588,8 +610,9 @@
     padding: 0 var(--v5-size-space-8);
     min-width: 0;
     overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    line-height: calc(1.230769rem * 0.8125);
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 
   .j3-ex-row > .j3-ex-cell-name {
@@ -602,11 +625,13 @@
   .j3-ex-row > .j3-ex-cell-name > span {
     min-width: 0;
     overflow: hidden;
-    text-overflow: ellipsis;
+    white-space: normal;
   }
 
   .j3-ex-row > .j3-ex-cell-num {
     text-align: end;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     font-variant-numeric: tabular-nums;
   }
 
@@ -683,7 +708,8 @@
 
     .j3-ex-head,
     .j3-ex-row {
-      grid-template-columns: minmax(96px, 1fr) minmax(0, min(92px, 32%)) minmax(0, min(64px, 24%));
+      /* v1.38's date and size widths; the name keeps 96 px when the text is scaled (A337). */
+      grid-template-columns: minmax(96px, 1fr) minmax(0, calc(114rem / 13 * 0.8125)) minmax(0, calc(72rem / 13 * 0.8125));
     }
 
     .j3-ex-resize {
@@ -697,9 +723,18 @@
     .j3-ex-head {
       padding-inline: var(--v5-size-space-4) var(--v5-size-space-8);
     }
+  }
 
+  /* Where the date and size columns have their full width (the three tracks and the head's 12 px), "Date modified" and
+     its arrow run 2 px into the free space before "Size", as in v1.38 (A507). With larger text the columns shrink and
+     the heading is cut instead, so two headings never meet. */
+  @container (min-width: calc(108px + 186rem / 13 * 0.8125)) and (max-width: 480px) {
     .j3-ex-sort {
-      padding-inline: var(--v5-size-space-4);
+      overflow: visible;
+    }
+
+    .j3-ex-sort > .j3-ex-ellipsis {
+      flex: none;
     }
   }
 
@@ -732,6 +767,15 @@
     .j3-ex-place[aria-current="page"]:focus-visible {
       outline-color: HighlightText;
       outline-offset: -2px;
+    }
+
+    .j3-ex-triangle {
+      forced-color-adjust: none;
+      background-color: CanvasText;
+    }
+
+    .j3-ex-group[aria-expanded="true"] > .j3-ex-triangle {
+      background-color: Highlight;
     }
 
     .j3-files-places > button:focus-visible,

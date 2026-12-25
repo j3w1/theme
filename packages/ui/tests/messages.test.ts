@@ -218,6 +218,8 @@ describe("J3Alert, J3Banner, J3Toast (C3-06)", () => {
       expect(err.find(".j3-toast-glyph svg path").attributes("d")?.startsWith("M5 5l14")).toBe(true);
       const retry = err.find("button.j3-toast-retry");
       expect(retry.classes()).toContain("j3-button--tertiary");
+      // The label shows spaces (white-space: pre), so the word stands alone (#862).
+      expect(err.get(".j3-toast-retry").element.textContent).toBe("Retry");
       // Retry on J3Toast is a direct sibling after .j3-toast-copy (v1.38 layout.js:75).
       expect(err.find(".j3-toast-copy .j3-toast-retry").exists()).toBe(false);
       await retry.trigger("click");

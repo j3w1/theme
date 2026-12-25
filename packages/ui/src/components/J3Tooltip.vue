@@ -1,17 +1,22 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, useId, watch } from "vue";
+import { inject, onBeforeUnmount, onMounted, ref, useId, watch } from "vue";
 import { useSelectable } from "../config";
 import J3Kbd from "./J3Kbd.vue";
-import { TOOLTIP_DELAY, tooltipDefaults, tooltipMaxWidth, tooltipPlace, type J3TooltipProps, type TooltipView } from "../metadata/tooltip";
+import { TOOLTIP_DELAY, TOOLTIP_TARGET, tooltipDefaults, tooltipMaxWidth, tooltipPlace, type J3TooltipProps, type TooltipView } from "../metadata/tooltip";
 
 export type { J3TooltipProps } from "../metadata/tooltip";
 
 const props = withDefaults(defineProps<J3TooltipProps>(), tooltipDefaults);
 defineSlots<{ default?(): unknown }>();
 const selectable = useSelectable("content", () => props.selectable);
-const id = useId();
 const root = ref<HTMLElement>();
 const tip = ref<HTMLElement>();
+// v-j3-tooltip names the element the hint is for; the component's own is what it wraps.
+const given = inject(TOOLTIP_TARGET, null);
+const target = given?.el;
+const id = given?.id ?? useId();
+const owner = () => target ?? root.value;
+const control = "button, a, input, [tabindex]";
 // The trigger the tooltip describes while shown; null while hidden.
 let anchor: HTMLElement | null = null;
 let observer: ResizeObserver | null = null;
@@ -42,7 +47,8 @@ function escape(event: KeyboardEvent) {
   hide();
 }
 function outside(event: PointerEvent) {
-  if (!props.open && root.value && !event.composedPath().includes(root.value)) hide();
+  const el = owner();
+  if (!props.open && el && !event.composedPath().includes(el)) hide();
 }
 
 function listen(add: boolean) {
@@ -105,9 +111,10 @@ function position() {
 function show() {
   clearTimeout(timer);
   waiting(false);
-  if (!tip.value || !props.text || !root.value?.isConnected) return;
+  const el = owner();
+  if (!tip.value || !props.text || !el?.isConnected) return;
   if (!anchor) {
-    anchor = root.value.querySelector<HTMLElement>("button, a, input, [tabindex]") ?? root.value;
+    anchor = target?.matches(control) ? target : el.querySelector<HTMLElement>(control) ?? el;
     const ids = (anchor.getAttribute("aria-describedby") ?? "").split(/\s+/).filter(Boolean);
     anchor.setAttribute("aria-describedby", [...new Set([...ids, id])].join(" "));
     tip.value.showPopover?.();
@@ -139,8 +146,15 @@ function tap() {
 // Text arriving while open holds the tip shows it; otherwise new text only moves a shown tip.
 watch(() => props.text, value => value ? (props.open ? show() : position()) : hide(), { flush: "post" });
 watch(() => props.open, value => value ? show() : hide(), { flush: "post" });
-onMounted(() => { if (props.open) show(); });
-onBeforeUnmount(hide);
+const listeners = { pointerenter: enter, pointerleave: soft, click: tap, focusin: show, focusout: soft };
+onMounted(() => {
+  for (const [type, listener] of Object.entries(listeners)) target?.addEventListener(type, listener as EventListener);
+  if (props.open) show();
+});
+onBeforeUnmount(() => {
+  for (const [type, listener] of Object.entries(listeners)) target?.removeEventListener(type, listener as EventListener);
+  hide();
+});
 </script>
 
 <template>

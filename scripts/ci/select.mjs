@@ -5,6 +5,7 @@
 //
 //   node scripts/ci/select.mjs --event pull_request --base <sha> --head <sha>
 //   node scripts/ci/select.mjs --event push --base <base sha> --head <sha> [--ref <ref>]
+//   (a pull request also reads its branch name from --head-ref or $GITHUB_HEAD_REF)
 //   node scripts/ci/select.mjs --event workflow_dispatch --head <sha> [--full]
 //
 // Writes the plan as JSON to stdout, and to $GITHUB_OUTPUT when set.
@@ -21,7 +22,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 const registryPath = path.join(root, "scripts/ci/proofs.json");
 const SHA = /^[0-9a-f]{40}$/;
 
-const CORE = ["select", "check", "pack", "clean-install-proof", "release-dry-run", "ui-browser"];
+const CORE = ["select", "check", "pack", "clean-install-proof", "release-dry-run", "ui-browser", "docs-browser"];
 const DOC_GENERATORS = new Set([
   "scripts/generate.mjs",
   "scripts/lib/exports.mjs",
@@ -51,13 +52,15 @@ export const CONTROLS = [
 ];
 
 // Active v5 browser specs: the @j3w1/ui Playwright suite plus the two
-// site-independent Windows port browser specs. Site-dependent tests/browser/
-// specs are deferred pending the portal replacement (docs/ci.md).
+// site-independent Windows port browser specs and the specs of the docs site.
 const ACTIVE_BROWSER_SPECS = [
   "packages/ui/tests/browser/ui.spec.mjs",
   "tests/browser/windows-markdown.spec.js",
   "tests/browser/windows-search.spec.js",
   "tests/browser/site-speed.spec.js",
+  "tests/browser/docs-shell.spec.js",
+  "tests/browser/site-links.spec.js",
+  "tests/browser/rc-site-quality.spec.js",
 ];
 
 // Which active v5 browser specs import each file, directly or transitively.
@@ -131,8 +134,8 @@ function conditionalJobsFor(registry, event, ref) {
   const jobs = [];
   for (const [name, meta] of entries) {
     if (!Array.isArray(meta.events) || !meta.events.includes(event)) continue;
+    if (ref && ["release", "deploy", "npm"].includes(name) && !ref.startsWith("refs/tags/v")) continue;
     if (event === "push" && ref) {
-      if (name === "release" && !ref.startsWith("refs/tags/v")) continue;
       if ((name === "telegram-gate" || name === "telegram") && ref !== "refs/heads/main") continue;
     }
     jobs.push(name);
@@ -140,24 +143,38 @@ function conditionalJobsFor(registry, event, ref) {
   return jobs.sort();
 }
 
+// The last check before a change is in v5 covers everything, whatever it touches:
+// a push to v5 and a pull request from a batch branch (theme5/batch-<number>).
+export const fullByRule = (event, ref, headRef) => {
+  if (event === "push" && ref === "refs/heads/v5") return "push to v5";
+  if (event === "pull_request" && /^theme5\/batch-\d+$/.test(headRef ?? "")) return "batch pull request";
+  return null;
+};
+
 // Only known non-port inputs can narrow a run. A new generator, schema,
 // tool, fixture or port with no rule gets full coverage by default.
 const corePaths = [
   /^(?:README|AGENTS|CLAUDE|CHANGELOG|LICENSE)\.md$/,
   /^(?:docs|agents|spec)\/.+\.(?:md|html|json)$/,
-  /^packages\/ui\/(?:src\/|tests\/|README\.md$|LICENSE\.md$)/,
+  /^packages\/ui\/(?:src\/|tests\/|examples\/|cli\/|README\.md$|LICENSE\.md$)/,
+  /^\.changeset\/[^/]+\.(?:md|json)$/,
   /^site\/(?:\.vitepress|lib|pages)\//,
-  /^site\/src\/(?:components|pages|layouts|styles\/components)\//,
   /^lighthouserc\.json$/,
   /^scripts\/site-(?:check|routes|speed|versions)\.mjs$/,
   /^exports\/(?:token-tables|ui|parity)\//,
-  /^exports\/(?:components\/|recipes\/|(?:theme\.(?:full|compact)\.md|llms\.txt|(?:digests|coverage|token-usage|contrast)\.json|contrast\.md)$)/,
-  /^schemas\/(?:component|doc|playground|recipe|release-comparison)\.mjs$/,
-  /^schemas\/json\/(?:component-frontmatter|doc-frontmatter|families|recipe-dependencies|release-(?:catalogue|comparison|migration))\.schema\.json$/,
+  /^exports\/(?:theme\.(?:full|compact)\.md|llms(?:-full)?\.txt|(?:digests|token-usage|contrast)\.json|contrast\.md)$/,
+  // Not scripts/lib/ui-rules.mjs: the Obsidian and port artifact tests import it through exports.mjs.
+  /^scripts\/lib\/ui-(?:cli-metadata|metadata|page-text|skill)\.mjs$/,
+  /^scripts\/lib\/retired-values\.json$/,
+  /^scripts\/verify-clean-install\.mjs$/,
+  /^schemas\/(?:doc|release-comparison|ui-contract)\.mjs$/,
+  /^schemas\/json\/(?:doc-frontmatter|ui-contract|release-(?:catalogue|comparison|migration))\.schema\.json$/,
   /^scripts\/tooling\/(?:cli|page-check|static-server)\.mjs$/,
   /^tests\/browser\/components\/[^/]+\.spec\.js$/,
-  /^tests\/browser\/site-(?:links|speed)\.spec\.js$/,
-  /^tests\/(?:chrome-controls|component-decisions|css-closure|css-prefix|density-default|encoding|evidence-scope|exports|fonts|foundation-selection|hex-literals|manifest|private-material|q6-removal|readable-heritage|recipes|references|release-comparison|site-agent-files|site-links|site-page-map|site-seo|site-source|site-versions|site-vitepress|spec-prose|specimen-markup)\.test\.js$/,
+  /^tests\/browser\/(?:docs-shell|site-(?:links|speed))\.spec\.js$/,
+  /^tests\/page-(?:allow|leak)\/[^/]+\.json$/,
+  /^tests\/(?:site|ui)-[^/]+\.test\.js$/,
+  /^tests\/(?:chrome-controls|css-prefix|density-default|encoding|evidence-scope|exports|fonts|foundation-selection|hex-literals|manifest|private-material|q6-removal|readable-heritage|references|release-comparison|spec-prose)\.test\.js$/,
 ];
 
 function portsFor(file, controls, reasons) {
@@ -192,11 +209,13 @@ export function jobsFor(ports, windows = ports.length > 0) {
   return [...CORE, ...linuxJobs(ports), ...(windows ? WINDOWS_JOBS : [])].sort();
 }
 
-export function plan({ registry, event, paths, full = false, ref = null, controls = CONTROLS }) {
+export function plan({ registry, event, paths, full = false, ref = null, headRef = null, controls = CONTROLS }) {
   const reasons = [];
   const tag = event === "push" && ref?.startsWith("refs/tags/");
   if (tag) reasons.push("tag push");
   if (full || event === "workflow_dispatch") reasons.push("full run requested");
+  const rule = fullByRule(event, ref, headRef);
+  if (rule) reasons.push(rule);
   if (!Array.isArray(paths)) reasons.push("missing or incomplete diff");
   const fullMatrix = reasons.length > 0;
   const selected = new Set(fullMatrix ? PORTS : []);
@@ -229,11 +248,11 @@ export function plan({ registry, event, paths, full = false, ref = null, control
 // Every gate dependency has a result, including jobs skipped by an if.
 // Reconstruct the job set from the port IDs and the native Windows flag
 // before trusting the skip list.
-export function verifyGate(needs, event, ref) {
+export function verifyGate(needs, event, ref, headRef) {
   if (needs.select?.result !== "success") throw new Error("Selection failed or missing");
   const { ports, proofs, windows } = needs.select.outputs;
   const ids = JSON.parse(ports);
-  const requireFull = event === "workflow_dispatch" || ref?.startsWith("refs/tags/");
+  const requireFull = event === "workflow_dispatch" || ref?.startsWith("refs/tags/") || fullByRule(event, ref, headRef) !== null;
   if (!Array.isArray(ids) || JSON.stringify(PORTS.filter(id => ids.includes(id))) !== ports ||
       (requireFull && ids.length !== PORTS.length)) {
     throw new Error("Invalid port selection");
@@ -251,6 +270,17 @@ export function verifyGate(needs, event, ref) {
   for (const name of all) {
     const expected = required.includes(name) ? "success" : "skipped";
     if (needs[name]?.result !== expected) throw new Error(name + " expected " + expected + ", got " + needs[name]?.result);
+  }
+}
+
+/** A173: a v* tag needs every site size budget to be a gate ("error"), not report-only ("warn"). */
+export function verifySizeBudgets(ref, lighthouse) {
+  if (!ref?.startsWith("refs/tags/v")) return;
+  const assertions = lighthouse?.ci?.assert?.assertions ?? {};
+  const open = ["document", "stylesheet", "script", "total"]
+    .filter((kind) => assertions[`resource-summary:${kind}:size`]?.[0] !== "error");
+  if (open.length) {
+    throw new Error(`Site size budgets are still report-only (${open.join(", ")}): set the release limits and make them "error" in lighthouserc.json (A173)`);
   }
 }
 
@@ -283,9 +313,31 @@ export function summary(p) {
   ].join("\n");
 }
 
+/**
+ * Why a run started by hand with npm=true can not publish, or null. Without this check the `npm` job would only be
+ * skipped, and the run would end green with nothing published.
+ */
+export function npmRefusal({ requested, ref, publish, dryRun }) {
+  if (!requested) return null;
+  if (!ref?.startsWith("refs/tags/v")) return `npm=true needs a release tag, not ${ref}: gh workflow run ci.yml --ref v<version> -f npm=true`;
+  if (dryRun) return "The repository variable NPM_PUBLISH_DRY_RUN is 'true', so nothing may be published.";
+  if (!publish) return "The repository variable NPM_PUBLISH is not 'enabled'. Set it once the npm environment is ready (docs/release.md).";
+  return null;
+}
+
 function main(argv) {
+  if (argv.includes("--npm-request")) {
+    const env = process.env;
+    const refusal = npmRefusal({
+      requested: env.NPM_REQUESTED === "true", ref: env.GITHUB_REF, publish: env.NPM_PUBLISH === "enabled", dryRun: env.NPM_PUBLISH_DRY_RUN?.toLowerCase() === "true", // GitHub compares without case.
+    });
+    if (refusal) throw new Error(refusal);
+    console.log(env.NPM_REQUESTED === "true" ? "npm requested for this tag." : "npm not requested by hand.");
+    return;
+  }
   if (argv.includes("--gate")) {
-    verifyGate(JSON.parse(process.env.NEEDS), process.env.GITHUB_EVENT_NAME, process.env.GITHUB_REF);
+    verifyGate(JSON.parse(process.env.NEEDS), process.env.GITHUB_EVENT_NAME, process.env.GITHUB_REF, process.env.GITHUB_HEAD_REF);
+    verifySizeBudgets(process.env.GITHUB_REF, JSON.parse(readFileSync(path.join(root, "lighthouserc.json"), "utf8")));
     console.log("All selected proofs passed.");
     return;
   }
@@ -295,11 +347,12 @@ function main(argv) {
   const head = resolve(arg("head") ?? "HEAD");
   const base = arg("base") ? resolve(arg("base")) : undefined;
   const ref = arg("ref") ?? process.env.GITHUB_REF ?? null;
+  const headRef = arg("head-ref") ?? process.env.GITHUB_HEAD_REF ?? null;
   const full = argv.includes("--full");
   const registry = JSON.parse(readFileSync(registryPath, "utf8"));
   const paths = changedPaths(base, head, event);
   const controls = [...new Set([...CONTROLS, ...baseControls(base)])].sort();
-  const result = { ...plan({ registry, event, paths, full, ref, controls }), base: base ?? null, head };
+  const result = { ...plan({ registry, event, paths, full, ref, headRef, controls }), base: base ?? null, head };
   process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
   if (process.env.GITHUB_OUTPUT) {
     const lines = {

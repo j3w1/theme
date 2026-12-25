@@ -53,12 +53,6 @@
     opacity: 1;
   }
 
-  @media (forced-colors: none) {
-    .j3-doc-gallery-scroll:has(> .j3-scroll-area-gutter:not(.j3-scroll-area-gutter--across)) > .j3-scroll-area-viewport > .j3-scroll-area-content {
-      padding-inline-end: var(--v5-size-gutter);
-    }
-  }
-
   .j3-doc-gallery-spacer {
     position: relative;
   }

@@ -483,7 +483,7 @@ it("reconciles highlight when options shrink while open and prevents Enter form 
   for (let i = 0; i < 51; i += 1) {
     await filter.trigger("keydown", { key: "ArrowDown" });
   }
-  // Shrink from step=7 (>200 options) to step=60 (24 options) while highlight was at index 50.
+  // Shrink from step=7 (>200 options) to step=60 (24 options) while the highlight was past the new end.
   step.value = 60;
   await nextTick();
   expect(wrapper.findAll('[role="option"]').length).toBe(24);
@@ -667,4 +667,12 @@ it("ignores IME composition keys in the filter and confirms the current value on
   expect(selected.value).toBe("14:15");
   expect(timeWrapper.find(".j3-time-pop").exists()).toBe(false);
   timeWrapper.unmount();
+});
+
+it("labels a phone keyboard's Enter key done in the filter, where Enter picks the time", async () => {
+  const wrapper = mount(J3TimePicker, { props: { label: "Start", modelValue: "09:00" }, attachTo: document.body });
+  await wrapper.get("button.j3-time-picker-trigger").trigger("click");
+  await nextTick();
+  expect(wrapper.get("input.j3-time-filter").attributes("enterkeyhint")).toBe("done");
+  wrapper.unmount();
 });

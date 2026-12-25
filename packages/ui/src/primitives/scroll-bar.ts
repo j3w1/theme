@@ -1,7 +1,10 @@
 import { computed, onBeforeUnmount, onMounted, reactive, ref, type Ref } from "vue";
 import { SCROLL, scrollTrack, type ScrollTrack } from "../metadata/scroll-area";
 
-/** Embedded controls with their own keyboard navigation supply the scroll area's Tab stop. */
+/**
+ * Embedded controls with their own keyboard navigation supply the scroll area's Tab stop (true). "resize" keeps the
+ * area's own Tab stop and only measures its content a frame later, for content whose height follows the bar's room.
+ */
 export const embeddedScroll = Symbol("j3-embedded-scroll");
 
 export interface ScrollBarOptions {
@@ -149,7 +152,8 @@ export function useScrollBar(options: ScrollBarOptions) {
 
   // Blink can latch a first wheel to a fractional end. When the area is at its
   // edge and neither it nor its ancestors moved after two paints, hand the delta
-  // to the nearest ancestor that can still scroll (R06: never trap the page).
+  // to the nearest ancestor that can still scroll (R06: never trap the page),
+  // or to the document when no ancestor scrolls or contains the overscroll.
   function edgeWheel(event: WheelEvent) {
     const v = view.value;
     if (!v || !active() || horizontal() || !event.deltaY || event.ctrlKey || event.shiftKey || event.defaultPrevented) return;
@@ -164,13 +168,21 @@ export function useScrollBar(options: ScrollBarOptions) {
     }
     const chain: [Element, number][] = [];
     let target: Element | undefined;
+    let contained = false;
+    const free = (el: Element) => (dy > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 1);
     for (let el = v.parentElement; el; el = el.parentElement) {
       const style = getComputedStyle(el);
       if (el.scrollHeight <= el.clientHeight + 1 || !/(auto|scroll)/.test(style.overflowY)) continue;
       chain.push([el, el.scrollTop]);
-      if (!target && (dy > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 1)) target = el;
-      if (style.overscrollBehaviorY !== "auto") break;
+      if (!target && free(el)) target = el;
+      if (style.overscrollBehaviorY !== "auto") {
+        contained = true;
+        break;
+      }
     }
+    const page = document.scrollingElement;
+    if (!target && !contained && page && free(page)
+      && ![document.documentElement, document.body].some((el) => /hidden|clip/.test(getComputedStyle(el).overflowY))) target = page;
     if (!target) return;
     const y = window.scrollY;
     requestAnimationFrame(() => requestAnimationFrame(() => {

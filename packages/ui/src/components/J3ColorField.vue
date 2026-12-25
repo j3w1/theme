@@ -62,7 +62,7 @@ defineSlots<Record<never, never>>();
 const instance = getCurrentInstance();
 const rawAttrs = useAttrs();
 const selectable = useSelectable("content", () => props.selectable);
-const field = useField();
+const field = useField({ share: true });
 const fieldsetDisabled = useFieldsetDisabled();
 const ownId = useId();
 
@@ -110,9 +110,9 @@ const isControlled = (): boolean => {
 };
 const boundModel = computed(() => (isControlled() ? props.modelValue : model.value));
 
-const isDisabled = computed(() => props.disabled || fieldsetDisabled.value || Boolean(field?.value.disabled));
+const isDisabled = computed(() => props.disabled || fieldsetDisabled.value || Boolean(field?.value?.disabled));
 const isLocked = computed(() => isDisabled.value || props.readonly);
-const isRequired = computed(() => props.required || Boolean(field?.value.required));
+const isRequired = computed(() => props.required || Boolean(field?.value?.required));
 
 const formName = computed(() => (typeof rawAttrs.name === "string" && rawAttrs.name ? rawAttrs.name : undefined));
 const formAttr = computed(() => (typeof rawAttrs.form === "string" ? rawAttrs.form : undefined));
@@ -138,12 +138,12 @@ const controlAttrs = computed(() => {
 });
 
 const swatchesId = computed(() => {
-  if (field?.value.id) return field.value.id;
+  if (field?.value?.id) return field.value.id;
   return typeof rawAttrs.id === "string" && rawAttrs.id ? rawAttrs.id : ownId;
 });
 const swatchesErrorId = computed(() => `${swatchesId.value}-error`);
 const swatchesDescribedBy = computed(() =>
-  [field?.value.describedBy, props.error ? swatchesErrorId.value : undefined, rawAttrs["aria-describedby"] as string | undefined]
+  [field?.value?.describedBy, props.error ? swatchesErrorId.value : undefined, rawAttrs["aria-describedby"] as string | undefined]
     .filter(Boolean)
     .join(" ") || undefined,
 );

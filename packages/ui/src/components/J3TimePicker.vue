@@ -18,6 +18,7 @@ import {
   inject,
   nextTick,
   onBeforeUnmount,
+  onMounted,
   provide,
   ref,
   useAttrs,
@@ -64,7 +65,7 @@ onBeforeUnmount(() => {
 });
 const isRangePrimary = computed(() => Boolean(inRange?.active.value && inRange.primaryToken.value === rangeSelf));
 
-const rawField = useField();
+const rawField = useField({ share: true });
 const field = computed(() => (isRangeChild.value ? null : rawField?.value ?? null));
 const fieldsetDisabled = useFieldsetDisabled();
 
@@ -261,7 +262,8 @@ const allOptions = computed<ResolvedOption[]>(() => {
 
 const query = ref("");
 const hi = ref(-1);
-const open = ref(false);
+// In the docs' specimen mode the list starts open; J3Popover draws it in place.
+const open = ref(inject<boolean>("j3-specimen", false));
 const popEl = ref<HTMLElement | null>(null);
 const filterPointerFocus = ref(false);
 
@@ -351,6 +353,10 @@ watch(
   { flush: "post" },
 );
 
+onMounted(() => {
+  if (open.value) scrollSelected();
+});
+
 watch(
   () => model.value,
   async () => {
@@ -390,7 +396,10 @@ function pick(value: string, close?: () => void): void {
 
 function onFilterInput(event: Event): void {
   query.value = (event.target as HTMLInputElement).value;
-  hi.value = filteredOpts.value.length ? 0 : -1;
+  const filtering = query.value.trim() !== "";
+  hi.value = filtering && filteredOpts.value.length ? 0 : -1;
+  // An erased filter brings the list back as it opened, at the selected time.
+  if (!filtering) void nextTick(scrollSelected);
 }
 
 function onFilterKeydown(event: KeyboardEvent, close: () => void): void {
@@ -406,13 +415,15 @@ function onFilterKeydown(event: KeyboardEvent, close: () => void): void {
     return;
   }
   if (!opts.length) return;
+  // Before the first arrow nothing is highlighted, so the arrows start from the selected time.
+  const from = hi.value >= 0 ? hi.value : opts.findIndex((opt) => opt.value === normalizedCurVal.value);
   if (event.key === "ArrowDown") {
     event.preventDefault();
-    hi.value = hi.value < 0 || hi.value >= opts.length - 1 ? 0 : hi.value + 1;
+    hi.value = from >= opts.length - 1 ? 0 : from + 1;
     void nextTick(scrollHighlighted);
   } else if (event.key === "ArrowUp") {
     event.preventDefault();
-    hi.value = hi.value <= 0 || hi.value >= opts.length ? opts.length - 1 : hi.value - 1;
+    hi.value = from <= 0 || from >= opts.length ? opts.length - 1 : from - 1;
     void nextTick(scrollHighlighted);
   }
 }
@@ -571,6 +582,7 @@ function updateEnd(value: string): void {
           <div class="j3-time-filter-wrap">
             <input
               type="text"
+              enterkeyhint="done"
               :class="['j3-time-filter', { 'j3-time-filter--pointer': filterPointerFocus }]"
               :value="query"
               :placeholder="mode === 'duration' ? 'Filter duration…' : 'Jump (22, 10p)…'"

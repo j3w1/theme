@@ -1,4 +1,4 @@
-import { createApp, h, reactive } from "vue";
+import { createApp, h, nextTick, reactive, ref } from "vue";
 import UI, { J3Field, J3Fieldset, J3Provider, J3Segmented, type J3SegmentedProps } from "../../src/index";
 
 // The J3Segmented states from the C1 inventory (row 17) with v1.38's specimen segments (View: All, New, Changed), each
@@ -38,3 +38,28 @@ createApp(() => h(J3Provider, null, () => [
     h("button", { id: "after", type: "button" }, "After"),
   ]),
 ])).use(UI).mount(target);
+
+// #277: a wrapper that turns the direction in the same patch that replaces the options, then alone.
+export function mountTurned() {
+  const host = document.body.appendChild(document.createElement("section"));
+  host.id = "turned";
+  const state = reactive({ dir: "ltr", items: ["One", "Two", "Three"] });
+  createApp(() => h("div", { dir: state.dir, style: "width: 450px" },
+    h(J3Segmented, { label: "Turned", items: state.items, modelValue: "Three", style: "width: 440px" }))).use(UI).mount(host);
+  return (next: Partial<typeof state>) => { Object.assign(state, next); };
+}
+
+// #277: a group whose options change while One has focus. after runs right after the patch, as a page's nextTick does.
+export function mountPatched() {
+  const host = document.body.appendChild(document.createElement("section"));
+  host.id = "patched";
+  const items = ref(["One", "Two", "Three", "Four"]);
+  createApp(() => h(J3Segmented, { label: "Patched", items: items.value, modelValue: "One" })).use(UI).mount(host);
+  return async (next: string[], after: () => void) => {
+    items.value = next;
+    await nextTick();
+    after();
+    // Past the group's own recovery.
+    await new Promise(resolve => setTimeout(resolve));
+  };
+}

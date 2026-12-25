@@ -115,6 +115,11 @@
     grid-template-rows: 18px 34px;
     align-items: center;
   }
+  /* In the docs' specimen mode the companion's open list is part of its row, so the row grows with it. */
+  .j3-date-picker > .j3-time-picker:has(.j3-popover--inline) {
+    grid-template-rows: 18px auto;
+    align-items: start;
+  }
   /* Calendar popover panel (v1.38 .j3-fly.j3-pop-body:has(.j3-calendar)), scoped strictly to the date
      field's own popover so any companion J3TimePicker keeps its standalone popup styling and touch
      [data-sheet] keeps J3Popover's safe-area padding. */
@@ -132,6 +137,18 @@
   }
   .j3-date-picker > .j3-text-field .j3-popover > .j3-popover-panel[data-side="above"]:not([data-sheet]) {
     border-bottom: 0;
+  }
+  /* The docs' specimen mode: the calendar is the second row of the field box. It covers the box's own border there, so
+     the field keeps its row and value, with the calendar directly under it. */
+  .j3-date-picker > .j3-text-field > .j3-text-field-box:has(.j3-popover--inline) { flex-wrap: wrap; }
+  .j3-date-picker > .j3-text-field > .j3-text-field-box > .j3-text-field-addon--suffix:has(> .j3-popover--inline),
+  .j3-date-picker > .j3-text-field .j3-popover.j3-popover--inline { display: contents; }
+  .j3-date-picker > .j3-text-field .j3-popover.j3-popover--inline > .j3-popover-panel {
+    flex: none;
+    width: calc(100% + 2 * var(--v5-size-hair));
+    min-width: 0;
+    max-width: none;
+    margin: 0 calc(-1 * var(--v5-size-hair)) calc(-1 * var(--v5-size-hair));
   }
   .j3-date-picker > .j3-text-field .j3-popover > .j3-popover-panel[data-sheet] :is(.j3-date-picker-cal, .j3-date-picker-footer) {
     width: 224px;

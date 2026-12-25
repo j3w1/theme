@@ -1,6 +1,7 @@
 import { createApp, h, ref } from "vue";
 import UI, {
   J3Button,
+  J3Card,
   J3MessageBubble,
   J3MessageList,
   J3Provider,
@@ -10,6 +11,12 @@ import UI, {
 
 const sampleImg =
   "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAABQCAAAAAC7NiHoAAAATklEQVR42u3OMQEAAAwCIPsnM5YlduyABKTPRVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUPDSAEmsEkp0Z+95AAAAAElFTkSuQmCC";
+
+// 320 x 240: wider than the time row of a message being sent at 200% text, so that row never sets the bubble's width.
+const widePicture = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAADwAQAAAABZVoDGAAAAIElEQVR42u3BgQAAAADDoPlTH+ECVQEAAAAAAAAAAMA3JnAAAWMcpeUAAAAASUVORK5CYII=";
+const smallPicture = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAeAQAAAAB2pmFwAAAADElEQVR42mNgGHoAAAC0AAGxr1xMAAAAAElFTkSuQmCC";
+// Picture-only bubbles by the width of their picture (#791).
+const pictures: Record<number, string> = { 40: smallPicture, 160: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAAB4AQAAAABd2cTCAAAAGUlEQVR42u3BAQ0AAADCoPdPbQ8HFAAADwYJ2AABe5SMGwAAAABJRU5ErkJggg==", 320: widePicture };
 
 const target = document.body.appendChild(document.createElement("section"));
 target.id = "messages-fixture";
@@ -85,6 +92,10 @@ createApp({
         h("div", { style: "max-width: 480px" }, [
           h(J3MessageBubble, { id: "mb-incoming", sender: "Ana", senderNote: "+51 999 000", text: "Please confirm.", time: "15:20" }),
           h(J3MessageBubble, { id: "mb-own-read", text: "Confirmed.", own: true, state: "read", time: "15:21" }),
+          h(J3MessageBubble, { id: "mb-sending", text: "Thank you.", own: true, state: "sending", time: "09:17" }),
+          h(J3MessageBubble, { id: "mb-media-sending", images: [widePicture], alt: "Label", own: true, state: "sending", time: "09:17" }),
+          h(J3MessageBubble, { id: "mb-media-sent", images: [widePicture], alt: "Label", own: true, state: "sent", time: "09:17" }),
+          h(J3MessageBubble, { id: "mb-sending-long", text: "Thank you. The cartons left the warehouse this morning and the labels are already on all of them.", own: true, state: "sending", time: "09:17" }),
           h(J3MessageBubble, {
             id: "mb-failed",
             text: "Uploading build",
@@ -126,6 +137,12 @@ createApp({
             time: "10:05",
           }),
           h(J3MessageBubble, {
+            id: "mb-link-short",
+            text: "Without a description",
+            link: { url: "https://example.com/catalogue", title: "Catalogue" },
+            time: "10:05",
+          }),
+          h(J3MessageBubble, {
             id: "mb-link-unsafe",
             text: "Blocked scheme",
             link: { url: "javascript:alert(1)", title: "Untrusted", description: "Must stay plain" },
@@ -149,6 +166,11 @@ createApp({
           }),
           h(J3MessageBubble, { id: "mb-deleted", text: "Removed", own: true, state: "deleted", time: "10:32" }),
           h(J3MessageBubble, { id: "mb-system", system: true, text: "Ana created this group" }),
+          h(J3MessageBubble, { id: "mb-text-link", sender: "Ana", time: "10:33" }, () => ["See ", h("a", { href: "#mb-text-link" }, "the list"), "."]),
+          h(J3MessageBubble, { id: "mb-card", sender: "Ana", time: "10:34" }, () => ["See the notes.", h(J3Card, { title: "Release" }, () => h("span", "New parts."))]),
+          // A chat inside a card, and a component built on J3Card, as the viewers are.
+          h(J3Card, null, () => h(J3MessageBubble, { id: "mb-card-inside", sender: "Ana", time: "10:35" }, () => [
+            h(J3Card, { class: "own" }, () => "Card"), h(J3Card, { class: "built-on", "data-j3-cmp": "J3TextViewer" }, () => "Viewer")])),
         ]),
         h("div", { style: "max-width: 480px; margin-top: 16px" }, [
           h(J3MessageList, {
@@ -203,7 +225,44 @@ createApp({
             typing: "Lin",
             height: 320,
           }),
+          h(J3MessageList, { id: "ml-empty", messages: [], height: 200 }),
+          h(J3MessageList, { id: "ml-empty-slot", messages: [], height: 200 }, {
+            empty: () => h("div", { id: "ml-own-empty", style: "height: 40px" }, "Start the thread below."),
+          }),
         ]),
+        h("div", { style: "max-width: 480px; margin-top: 16px" }, [
+          h(J3MessageList, {
+            id: "ml-reactions",
+            messages: [
+              { id: 1, sender: "Lin", text: "Ships today.", time: "09:11", reactions: ["✓ 3", "🔥 1"] },
+              { id: 2, sender: "Lin", text: "Label attached.", time: "09:12" },
+            ],
+            height: 200,
+          }),
+        ]),
+        // One long and one short day label: in a short list, a windowed one, and a windowed one whose first day outlasts its rows.
+        h("div", { style: "max-width: 480px; margin-top: 16px" }, [["ml-days", 30, 4], ["ml-days-windowed", 260, 4], ["ml-days-carried", 260, 60]].map(([id, count, first]) =>
+          h(J3MessageList, {
+            id: String(id),
+            messages: Array.from({ length: Number(count) }, (_, i) => ({
+              id: i + 1,
+              day: i < Number(first) ? "Wednesday, December 9" : "Today",
+              sender: i % 2 ? "Lin" : "Ana",
+              text: `Message ${i + 1}`,
+              time: "09:11",
+            })),
+            height: 200,
+          }))),
+        ...([["wide", "480px", "ltr", {}], ["narrow", "280px", "ltr", {}], ["rtl", "480px", "rtl", {}],
+          ["tight", "200px", "ltr", {}], ["tightrtl", "200px", "rtl", {}], ["group", "200px", "ltr", { group: "general" }], ["forward", "200px", "ltr", { forward: true }]] as const).map(([column, width, dir, extra]) =>
+          h("div", { style: `width: ${width}; max-width: 100%`, dir }, [40, 160, 320].flatMap((size) => ["sending", "sent"].map((state) =>
+            h(J3MessageBubble, { id: `mb-${column}-${size}-${state}`, images: [pictures[size]], alt: "Label", own: true, state: state as "sending" | "sent", time: "09:17", ...extra }))))),
+        h("div", { style: "width: 200px; max-width: 100%" }, [
+          h(J3MessageBubble, { id: "mb-tight-failed", images: [pictures[160]], alt: "Label", own: true, state: "failed", time: "09:17", error: "Offline" }),
+          h(J3MessageBubble, { id: "mb-tight-edited", images: [pictures[160]], alt: "Label", own: true, state: "edited", time: "09:17" }),
+        ]),
+        h("div", { style: "width: 480px; max-width: 100%" }, [true, false].map((own) =>
+          h(J3MessageBubble, { id: own ? "mb-forward-own" : "mb-forward-other", images: [smallPicture], alt: "Label", own, forward: true, state: "sent", time: "09:17" }))),
       ]);
   },
 })

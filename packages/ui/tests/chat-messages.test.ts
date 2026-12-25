@@ -227,7 +227,7 @@ describe("J3MessageBubble", () => {
     const cells = withListener.findAll("button.j3-message-bubble-media-cell");
     expect(cells).toHaveLength(4);
     expect(cells[3].get(".j3-message-bubble-media-more").text()).toBe("+2");
-    expect(cells[3].attributes("aria-label")).toBe("Open photo 4 of 6 (+2 more)");
+    expect(cells[3].attributes("aria-label")).toBe("Open photo 4 of 6, +2 more");
     await cells[0].trigger("click");
     expect(withListener.emitted("zoom")?.[0]).toEqual(["/a.png"]);
     expect(withListener.find(".j3-message-bubble-lightbox").exists()).toBe(false);
@@ -294,6 +294,13 @@ describe("J3MessageBubble", () => {
     expect(a.attributes("href")).toBe("https://j3w1.github.io/theme/");
     expect(a.attributes("target")).toBe("_blank");
     expect(a.attributes("rel")).toBe("noopener noreferrer");
+    // The link is named by its own text, so the spoken name holds what is on screen (A489).
+    expect(a.attributes("aria-label")).toBeUndefined();
+    expect(a.element.lastElementChild!.className).toBe("j3-message-bubble-sr");
+    expect(a.element.lastElementChild!.textContent).toBe(" (opens in a new tab)");
+    const internal = mount(J3MessageBubble, { props: { text: "Read this", link: { ...safeLink, url: "#guide" } } });
+    expect(internal.get("a.j3-message-bubble-link-card").attributes("aria-label")).toBeUndefined();
+    expect(internal.get("a.j3-message-bubble-link-card").text()).not.toContain("new tab");
 
     for (const url of ["javascript:alert(1)", "data:text/html,hi", "//evil.example/x", "https://example.com/a\nb"]) {
       const bad = mount(J3MessageBubble, {
@@ -303,6 +310,8 @@ describe("J3MessageBubble", () => {
       const plain = bad.get("div.j3-message-bubble-link-card--plain");
       expect(plain.attributes("role")).toBe("group");
       expect(plain.text()).toContain("Bad link");
+      expect(plain.attributes("aria-label")).toMatch(/^Bad link · Should not link/);
+      expect(plain.attributes("aria-label")).not.toContain("new tab");
     }
   });
 });
@@ -348,6 +357,9 @@ describe("J3MessageList", () => {
     const latestBtn = w.get("button.j3-message-list-latest");
     expect(latestBtn.attributes("aria-label")).toBe("Jump to latest · 2 unread messages");
     expect(w.get(".j3-message-list-latest-count").text()).toBe("2");
+    await w.setProps({ unreadCount: 1200 });
+    expect(w.get(".j3-message-list-latest-count").text()).toBe("1,200");
+    await w.setProps({ unreadCount: 2 });
     await latestBtn.trigger("click");
     expect(w.emitted("latest")?.length).toBeGreaterThanOrEqual(1);
 
@@ -358,10 +370,18 @@ describe("J3MessageList", () => {
   it("supports loading skeleton, empty state, selection mode and bubble event forwarding", async () => {
     const loading = mount(J3MessageList, { props: { messages: [], loading: true } });
     expect(loading.find("[data-j3-cmp='J3Skeleton']").exists()).toBe(true);
-    expect(loading.find(".j3-message-list-empty").exists()).toBe(false);
+    expect(loading.find("[data-j3-cmp='J3EmptyState']").exists()).toBe(false);
 
     const empty = mount(J3MessageList, { props: { messages: [] } });
-    expect(empty.get(".j3-message-list-empty").text()).toContain("No messages");
+    expect(empty.get("[data-j3-cmp='J3EmptyState'] .j3-empty-state-title").text()).toBe("No messages");
+
+    // The slot is drawn as it is, without a wrapper around it, and only while there is nothing to show.
+    const slots = { empty: '<p id="own-empty">Start the thread below.</p>' };
+    const own = mount(J3MessageList, { props: { messages: [] }, slots });
+    expect(own.get("#own-empty").element.parentElement).toBe(own.get(".j3-message-list-log").element);
+    expect(own.find("[data-j3-cmp='J3EmptyState']").exists()).toBe(false);
+    const busy = mount(J3MessageList, { props: { messages: [], loading: true }, slots });
+    expect(busy.find("#own-empty").exists()).toBe(false);
 
     const sel = mount(J3MessageList, {
       props: {
@@ -430,11 +450,12 @@ describe("J3MessageList", () => {
     expect(block).toContain("font-optical-sizing: none;");
     expect(block).toContain(".j3-message-bubble-meta--in-actions");
     expect(block).toContain("white-space: normal;");
-    // a4.9: sticky day pill header uses full-width opaque canvas backdrop so shorter newer pills never leave wider earlier pills peeking behind.
+    // A418: the day label has no band behind it; an earlier label under the one that shows is transparent, so a wider one never peeks out.
     const dayRule = block.match(/\.j3-message-list \.j3-message-list-day\s*\{[^}]*\}/);
     expect(dayRule).not.toBeNull();
     expect(dayRule![0]).toContain("width: 100%;");
-    expect(dayRule![0]).toContain("background-color: var(--color-v5-canvas);");
+    expect(dayRule![0]).not.toContain("background");
+    expect(block).toMatch(/\.j3-message-list-day--past\s*\{\s*opacity: 0;\s*\}/);
   });
 
   it("a2.1: J3MessageBubble updates square state, actions container, default slot, and meta placement reactively when slots are added/removed after mount", async () => {
@@ -3215,6 +3236,10 @@ describe("J3MessageList", () => {
   it("a12.2: J3MessageList invalidates pendingSavedAnchor when scrollKey is removed or changed to a key held by another mounted list", async () => {
     const ROW_H = 56;
     const VIEW_H = 240;
+    // Only list scroll anchors are under test and row heights are mocked, so skip about 800 full bubble trees (#531).
+    const global = {
+      stubs: { J3MessageBubble: defineComponent({ inheritAttrs: false, props: ["text"], setup: (p) => () => h("div", p.text as string) }) },
+    };
     const prevState = window.history.state;
     const protoScrollHeight = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "scrollHeight");
     const protoClientHeight = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "clientHeight");
@@ -3315,7 +3340,7 @@ describe("J3MessageList", () => {
           return () => h(J3MessageList, { messages: removeMsgs.value, height: VIEW_H, scrollKey: removeKey.value });
         },
       });
-      const wRemove = mount(RemoveHost);
+      const wRemove = mount(RemoveHost, { global });
       await nextTick();
       await nextTick();
 
@@ -3338,6 +3363,7 @@ describe("J3MessageList", () => {
 
       // Case 2: Start empty on scrollKey="chat-a-held", push 1 row, switch scrollKey to "chat-b-held" owned by another mounted list, push 100 rows.
       const holder = mount(J3MessageList, {
+        global,
         props: { messages: fullMsgs.slice(0, 5), height: VIEW_H, scrollKey: "chat-b-held" },
       });
       await nextTick();
@@ -3350,7 +3376,7 @@ describe("J3MessageList", () => {
           return () => h(J3MessageList, { messages: heldMsgs.value, height: VIEW_H, scrollKey: heldKey.value });
         },
       });
-      const wHeld = mount(HeldHost);
+      const wHeld = mount(HeldHost, { global });
       await nextTick();
       await nextTick();
 
@@ -3380,7 +3406,7 @@ describe("J3MessageList", () => {
             h(J3MessageList, { messages: sameRemoveMsgs.value, height: VIEW_H, scrollKey: sameRemoveKey.value });
         },
       });
-      const wSameRemove = mount(SameRemoveHost);
+      const wSameRemove = mount(SameRemoveHost, { global });
       await nextTick();
       await nextTick();
 
@@ -3416,7 +3442,7 @@ describe("J3MessageList", () => {
             h(J3MessageList, { messages: sameSwitchMsgs.value, height: VIEW_H, scrollKey: sameSwitchKey.value });
         },
       });
-      const wSameSwitch = mount(SameSwitchHost);
+      const wSameSwitch = mount(SameSwitchHost, { global });
       await nextTick();
       await nextTick();
 
@@ -3442,6 +3468,7 @@ describe("J3MessageList", () => {
       // a16.3: remount on "chat-b-saved" to verify effective persisted anchor readback through the public restore path
       // even if history.state write throttling delayed the direct history.state write.
       const wSameSwitchReadback = mount(J3MessageList, {
+        global,
         props: { messages: chatBMsgs, height: VIEW_H, scrollKey: "chat-b-saved" },
       });
       await nextTick();
@@ -3462,7 +3489,7 @@ describe("J3MessageList", () => {
             h(J3MessageList, { messages: settledMsgs.value, height: VIEW_H, scrollKey: settledKey.value });
         },
       });
-      const wSettledSwitch = mount(SettledSwitchHost);
+      const wSettledSwitch = mount(SettledSwitchHost, { global });
       await nextTick();
       await nextTick();
       await nextTick();
@@ -3482,6 +3509,7 @@ describe("J3MessageList", () => {
 
       // a16.3: remount on "chat-b-saved" to verify effective persisted anchor readback after settled-switch.
       const wSettledSwitchReadback = mount(J3MessageList, {
+        global,
         props: { messages: chatBMsgs, height: VIEW_H, scrollKey: "chat-b-saved" },
       });
       await nextTick();
@@ -3501,7 +3529,7 @@ describe("J3MessageList", () => {
             h(J3MessageList, { messages: sameHeldMsgs.value, height: VIEW_H, scrollKey: sameHeldKey.value });
         },
       });
-      const wSameHeld = mount(SameHeldHost);
+      const wSameHeld = mount(SameHeldHost, { global });
       await nextTick();
       await nextTick();
 
@@ -4686,4 +4714,9 @@ describe("J3MessageList", () => {
       else delete (HTMLElement.prototype as { clientHeight?: number }).clientHeight;
     }
   });
+});
+
+it("shows a single message bubble inside the list its role needs", () => {
+  const example = readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../examples/gallery/J3MessageBubble.vue"), "utf8");
+  expect(example).toMatch(/<div role="list" aria-label="[^"]+"[^>]*>\s*<J3MessageBubble\b/);
 });

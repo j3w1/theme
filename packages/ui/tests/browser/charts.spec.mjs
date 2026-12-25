@@ -192,6 +192,82 @@ test(
 );
 
 test(
+  "A gauge keeps a short reading inside its ring at the left, and wraps a long one below it",
+  verification({
+    component: "j3chart",
+    category: "rendering",
+    states: ["rest"],
+    variants: ["gauge", "short-reading", "full-reading", "chinese-reading", "long-reading"],
+    note: "Chromium geometry (A497): the ring starts at the chart's left padding, 20 characters or 10 Chinese ones stay within the 151 units inside the ring, and a longer detail wraps below, no wider than 240 px. Also the line height of an hbar row.",
+  }),
+  async ({ page }) => {
+    const root = await fixture(page);
+    const read = (id) =>
+      root.locator(id).evaluate((el) => {
+        const chart = el.matches(".j3-chart-gauge") ? el : el.querySelector(".j3-chart-gauge");
+        const svg = chart.querySelector("svg");
+        const text = svg.querySelectorAll("text")[1];
+        const caption = chart.querySelector("figcaption");
+        const style = getComputedStyle(chart);
+        const left = chart.getBoundingClientRect().left + parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft);
+        const box = caption?.getBoundingClientRect();
+        return {
+          ringOffset: Math.abs(svg.getBoundingClientRect().left - left),
+          inside: text ? text.getBBox().width : null,
+          caption: box && { top: box.top - svg.getBoundingClientRect().bottom, width: box.width, lines: box.height / parseFloat(getComputedStyle(caption).lineHeight), over: caption.scrollWidth - caption.clientWidth },
+        };
+      });
+    for (const id of ["#chart-gauge", "#chart-gauge-full", "#chart-gauge-zh"]) {
+      const gauge = await read(id);
+      expect(gauge.ringOffset, id).toBeLessThan(1);
+      expect(gauge.inside, id).toBeGreaterThan(20);
+      expect(gauge.inside, id).toBeLessThanOrEqual(151);
+      expect(gauge.caption, id).toBeUndefined();
+    }
+    const long = await read("#chart-gauge-long");
+    expect(long.ringOffset).toBeLessThan(1);
+    expect(long.inside).toBeNull();
+    expect(long.caption.top).toBeGreaterThanOrEqual(0);
+    expect(long.caption.width).toBeLessThanOrEqual(240);
+    expect(long.caption.lines).toBeGreaterThanOrEqual(2);
+    expect(long.caption.over).toBeLessThanOrEqual(0);
+
+    await expect(root.locator("#chart-hbar button.j3-hbar").first()).toHaveCSS("line-height", "18px");
+  },
+);
+
+test(
+  "A horizontal bar is rose until hovered, and keeps a colour of its own",
+  verification({
+    component: "j3chart",
+    category: "appearance",
+    states: ["rest", "hover"],
+    variants: ["hbar", "default-colour", "item-colour", "money-tone"],
+    note: "Chromium computed bar colours of a J3Chart hbar at rest and under the pointer (A406): bars without a colour take rose and turn to the heading colour, a gold bar and a money-out bar keep theirs.",
+  }),
+  async ({ page }) => {
+    const root = await fixture(page);
+    const rows = root.locator("#chart-hbar button.j3-hbar");
+    await expect(rows).toHaveCount(4);
+    const bar = (i) => rows.nth(i).locator(".j3-hbar-track > i");
+    for (const i of [0, 1]) await expect(bar(i)).toHaveCSS("background-color", V138.rose);
+    const own = [];
+    for (const i of [2, 3]) own.push((await styleOf(bar(i), ["background-color"]))["background-color"]);
+    expect(own[0]).toBe("rgb(242, 198, 114)");
+    expect(own[1]).toBe("rgb(229, 57, 53)");
+
+    for (const i of [0, 1]) {
+      await rows.nth(i).hover();
+      await expect(bar(i)).toHaveCSS("background-color", V138.heading);
+    }
+    for (const i of [2, 3]) {
+      await rows.nth(i).hover();
+      await expect(bar(i)).toHaveCSS("background-color", own[i - 2]);
+    }
+  },
+);
+
+test(
   "J3Chart passes axe-core with zero violations in both chart and table views",
   verification({
     component: "j3chart",
@@ -268,6 +344,108 @@ test(
       expect(metrics.donutKeyOverflowsFigure, `compact donut key overflow width=${width} scale=${scale}`).toBe(false);
       expect(metrics.overflowLabels, `SVG labels width=${width} scale=${scale}`).toEqual([]);
     }
+  },
+);
+
+test(
+  "J3Chart's donut stands beside its legend from 192 px inside and above it when narrower",
+  verification({
+    component: "j3chart",
+    category: "reflow",
+    states: ["rest", "scale-200", "disabled", "forced-colors"],
+    variants: ["donut"],
+    note: "Chromium layout at 260, 192, 191 and 150 px inside the chart, at 100 % and 200 % text: v1.38's columns (A450), the breakpoint in px, every legend value fully inside its button, and at 200 % text a click near an entry's lower edge reaches that entry (A471); a long name and a too wide value end in an ellipsis inside their entry, and a disabled value keeps its entry's forced colour. Not covered: compact, WebKit and Firefox.",
+  }),
+  async ({ page }) => {
+    await fixture(page);
+    for (const scale of [1, 2]) {
+      for (const inside of [260, 192, 191, 150]) {
+        const box = await page.evaluate(([size, width]) => {
+          document.documentElement.style.fontSize = `${16 * size}px`;
+          const chart = document.querySelector("#chart-donut .j3-chart--donut, #chart-donut.j3-chart--donut");
+          const css = getComputedStyle(chart);
+          const edges = ["paddingLeft", "paddingRight", "borderLeftWidth", "borderRightWidth"].reduce((sum, key) => sum + parseFloat(css[key]), 0);
+          chart.style.boxSizing = "border-box";
+          chart.style.width = `${width + edges}px`;
+          const ring = chart.querySelector("svg").getBoundingClientRect();
+          const legend = chart.querySelector(".j3-donut-key");
+          const { left, right, top, width: legendWidth } = legend.getBoundingClientRect();
+          return {
+            ring: { right: ring.right, bottom: ring.bottom },
+            legend: { left, right, top, width: legendWidth },
+            end: chart.getBoundingClientRect().right,
+            inside: chart.getBoundingClientRect().width - edges,
+            cut: [...legend.querySelectorAll("button")].filter((entry) => {
+              const value = entry.querySelector("strong").getBoundingClientRect();
+              return [entry, entry.querySelector(".j3-button-label")].some((outer) => {
+                const edge = outer.getBoundingClientRect();
+                return value.width === 0 || value.left < edge.left - 0.5 || value.right > edge.right + 0.5;
+              });
+            }).length,
+          };
+        }, [scale, inside]);
+        const at = `${inside} px inside, text ${scale}`;
+        expect(box.inside, at).toBeCloseTo(inside, 1);
+        expect(box.legend.right, at).toBeLessThanOrEqual(box.end + 0.5);
+        if (inside >= 192) {
+          expect(box.legend.left, at).toBeGreaterThanOrEqual(box.ring.right);
+          expect(box.legend.width, at).toBeCloseTo(Math.max(110, ((inside - 12) * 1.2) / 2.2), 0);
+        } else {
+          expect(box.legend.top, at).toBeGreaterThanOrEqual(box.ring.bottom);
+          expect(box.legend.width, at).toBeCloseTo(inside, 0);
+        }
+        expect(box.cut, `value cut at ${at}`).toBe(0);
+      }
+    }
+
+    // Text is still at 200 %, where an entry's line is taller than its button.
+    const entries = page.locator("#chart-donut .j3-donut-key > button");
+    expect(await entries.count()).toBeGreaterThan(1);
+    await entries.first().scrollIntoViewIfNeeded();
+    const first = await entries.first().boundingBox();
+    await page.evaluate(() => {
+      document.querySelector("#chart-donut .j3-donut-key").addEventListener("click", (event) => {
+        const entry = event.target.closest("button");
+        window.pickedDonutEntry = entry ? [...entry.parentElement.children].indexOf(entry) : -1;
+      });
+    });
+    await page.mouse.click(first.x + first.width / 2, first.y + first.height - 2);
+    expect(await page.evaluate(() => window.pickedDonutEntry)).toBe(0);
+
+    // A value that does not fit ends in "…" inside its entry, never without a mark; a long name is shortened first.
+    const long = await page.evaluate(() => {
+      document.documentElement.style.fontSize = "16px";
+      const chart = document.querySelector("#chart-donut-long .j3-chart--donut, #chart-donut-long.j3-chart--donut");
+      chart.style.boxSizing = "content-box";
+      chart.style.width = "192px";
+      return [...chart.querySelectorAll(".j3-donut-key > button")].map((entry) => {
+        const edge = entry.querySelector(".j3-button-label").getBoundingClientRect();
+        const read = (node) => ({
+          fits: node.scrollWidth <= node.clientWidth,
+          mark: getComputedStyle(node).textOverflow,
+          inside: node.getBoundingClientRect().left >= edge.left - 0.5 && node.getBoundingClientRect().right <= edge.right + 0.5,
+        });
+        return { value: read(entry.querySelector("strong")), name: getComputedStyle(entry.querySelector(".j3-donut-key-name")).textOverflow };
+      });
+    });
+    expect(long.map((entry) => entry.value.inside)).toEqual([true, true, true]);
+    expect(long.map((entry) => entry.value.mark)).toEqual(["ellipsis", "ellipsis", "ellipsis"]);
+    expect(long[0].name).toBe("ellipsis");
+    expect(long[1].value.fits, "the long value is really too wide here").toBe(false);
+
+    await page.emulateMedia({ forcedColors: "active" });
+    const disabled = page.locator("#chart-donut-long .j3-donut-key > button:disabled");
+    await expect(disabled).toHaveCount(1);
+    const grey = await page.evaluate(() => {
+      const probe = document.body.appendChild(document.createElement("span"));
+      probe.style.color = "GrayText";
+      const value = getComputedStyle(probe).color;
+      probe.remove();
+      return value;
+    });
+    // These retry: the button's colour changes over 100 ms.
+    await expect(disabled, "a disabled entry").toHaveCSS("color", grey);
+    await expect(disabled.locator("strong"), "a disabled entry's value").toHaveCSS("color", grey);
   },
 );
 
@@ -445,6 +623,63 @@ test(
     await page.locator("#ssr-chart-bar button.j3-plot-toggle").click();
     await expect(page.locator("#ssr-chart-bar table.j3-plot-table")).toBeVisible();
     expect(errors).toEqual([]);
+  },
+);
+
+test(
+  "J3Chart draws solid series with round legend dots and shows patterns in forced colours only (A309)",
+  verification({
+    component: "j3chart",
+    category: "appearance",
+    states: ["default", "forced-colors"],
+    variants: ["grouped", "stacked", "multi-line"],
+    note: "Chromium computed styles with and without forced colours emulation. The forced colours test above covers the patterns themselves.",
+  }),
+  async ({ page }) => {
+    const root = await fixture(page);
+    const shown = (selector) => root.locator(selector).evaluateAll((els) => els.filter((el) => getComputedStyle(el).display !== "none").length);
+    for (const id of ["#chart-grouped", "#chart-stacked", "#chart-multiline"]) {
+      expect(await shown(`${id} .j3-chart-pattern`), `${id} patterns`).toBe(0);
+      expect(await shown(`${id} .j3-plot-swatch`), `${id} pattern swatches`).toBe(0);
+      const dots = root.locator(`${id} .j3-plot-key-dot`);
+      expect(await dots.count()).toBeGreaterThan(1);
+      for (const dot of await dots.all()) {
+        await expect(dot).toHaveCSS("width", "8px");
+        await expect(dot).toHaveCSS("height", "8px");
+        await expect(dot).toHaveCSS("border-radius", "50%");
+      }
+    }
+    const lines = root.locator("#chart-multiline .j3-plot-svg .j3-plot-line");
+    expect(await lines.count()).toBe(3);
+    for (const line of await lines.all()) await expect(line).toHaveCSS("stroke-dasharray", "none");
+    expect(await shown('#chart-multiline .j3-plot-svg .j3-plot-mark:not([data-series="0"])')).toBe(0);
+    expect(await shown("#chart-multiline .j3-plot-svg .j3-plot-dot")).toBeGreaterThan(0);
+
+    await page.emulateMedia({ forcedColors: "active" });
+    expect(await shown("#chart-grouped .j3-plot-swatch")).toBe(2);
+    expect(await shown("#chart-grouped .j3-plot-key-dot")).toBe(0);
+    expect(await shown("#chart-grouped .j3-chart-pattern")).toBeGreaterThan(0);
+    expect(await shown("#chart-multiline .j3-plot-svg .j3-plot-dot")).toBe(0);
+    await expect(lines.nth(1)).not.toHaveCSS("stroke-dasharray", "none");
+  },
+);
+
+test(
+  "J3Chart draws a treemap without a frame, with 6 by 8 px tile padding (A309)",
+  verification({
+    component: "j3chart",
+    category: "appearance",
+    states: ["default"],
+    variants: ["treemap"],
+    note: "Chromium computed styles.",
+  }),
+  async ({ page }) => {
+    const root = await fixture(page);
+    const treemap = root.locator("#chart-treemap .j3-chart-treemap, #chart-treemap.j3-chart-treemap").first();
+    await expect(treemap).toHaveCSS("border-top-width", "0px");
+    await expect(treemap).toHaveCSS("padding", "0px");
+    await expect(treemap.locator(".j3-treemap")).toHaveCSS("row-gap", "4px");
+    await expect(treemap.locator(".j3-treemap button").first()).toHaveCSS("padding", "6px 8px");
   },
 );
 
@@ -884,6 +1119,42 @@ test(
 );
 
 test(
+  "J3Chart keeps emoji and supplementary kana category labels strictly inside a 170 px chart in Chromium (#478 a24.2)",
+  verification({
+    component: "j3chart",
+    category: "reflow",
+    states: ["populated"],
+    variants: ["histogram"],
+    note: "Chromium bounding-box verification of 31-character U+26BD, U+231A, U+1F680 and U+1B000 category labels in 170x44 compact histograms at 100% text: each label is truncated and its left and right edges lie strictly inside the SVG. Glyph widths are those of the fonts installed on the test host.",
+  }),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const root = await fixture(page);
+    for (const name of ["ball", "watch", "rocket", "kana"]) {
+      const chart = root.locator(`#chart-histogram-wide-${name}`);
+      await expect(chart.locator("svg.j3-plot-svg")).toBeVisible();
+      const report = await chart.evaluate((chartRoot) => {
+        const svg = chartRoot.querySelector("svg.j3-plot-svg").getBoundingClientRect();
+        return {
+          svg: { left: svg.left, right: svg.right, width: svg.width },
+          labels: [...chartRoot.querySelectorAll('text[data-axis="x"]')].map((el) => {
+            const r = el.getBoundingClientRect();
+            return { text: el.textContent, left: r.left, right: r.right, width: r.width };
+          }),
+        };
+      });
+      expect(report.svg.width).toBeLessThanOrEqual(170);
+      expect(report.labels).toHaveLength(1);
+      const [label] = report.labels;
+      expect(label.text).toMatch(/…$/);
+      expect(label.width).toBeGreaterThan(10);
+      expect(label.left, `${name} label '${label.text}' left inside SVG`).toBeGreaterThan(report.svg.left);
+      expect(label.right, `${name} label '${label.text}' right inside SVG`).toBeLessThan(report.svg.right);
+    }
+  },
+);
+
+test(
   "J3Chart keeps RTL SVG ticks left of bars, keeps RTL 10-series badges disjoint from axis ticks, and bounds wide CJK category labels in Chromium (a22.2, a22.3)",
   verification({
     component: "j3chart",
@@ -981,8 +1252,8 @@ test(
     for (const label of cjkCompactReport.xLabels) {
       expect(label.text).toMatch(/…$/);
       expect(label.width).toBeGreaterThan(10);
-      expect(label.left, `CJK label '${label.text}' left inside SVG`).toBeGreaterThanOrEqual(cjkCompactReport.svg.left - 0.5);
-      expect(label.right, `CJK label '${label.text}' right inside SVG`).toBeLessThanOrEqual(cjkCompactReport.svg.right + 0.5);
+      expect(label.left, `CJK label '${label.text}' left inside SVG`).toBeGreaterThan(cjkCompactReport.svg.left);
+      expect(label.right, `CJK label '${label.text}' right inside SVG`).toBeLessThan(cjkCompactReport.svg.right);
     }
     expect(cjkCompactReport.valueText).toContain(LONG_CJK);
 

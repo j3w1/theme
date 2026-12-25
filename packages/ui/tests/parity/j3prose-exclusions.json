@@ -1,25 +1,9 @@
 {
   "component": "j3prose",
-  "note": "Machine-readable real status for the non-matrix-comparable J3Prose parity captures: the 4 desktop 412 px scale-2 Markdown captures that scripts/tooling/parity.mjs reports as raw FAILs because the crop leaves the 412 x 900 viewport (parity.mjs:235-237), and the 60 wide-prose 1600 px captures omitted by scripts/ci/hosted-parity.mjs (DEFAULT_WIDTHS = 1440,1280,1024,412) and deferred to #451 under Analyst A99. None of these captures are counted as passing. The classified A99 companion for any hosted parity report is generated from this manifest by `node packages/ui/tests/parity/tools/classified-report.mjs --component j3prose --report <dir-or-zip> --exclusions packages/ui/tests/parity/j3prose-exclusions.json --markdown`; it lists these captures apart under their rulings, and the companion for each delivered head is published on its pull request.",
-  "totalNonMatrixComparable": 64,
+  "note": "Machine-readable real status for the non-matrix-comparable J3Prose parity captures: the 60 wide-prose 1600 px captures omitted by scripts/ci/hosted-parity.mjs (DEFAULT_WIDTHS = 1440,1280,1024,412) and deferred to #451 under Analyst A99. None of these captures are counted as passing. The classified A99 companion for any hosted parity report is generated from this manifest by `node packages/ui/tests/parity/tools/classified-report.mjs --component j3prose --report <dir-or-zip> --exclusions packages/ui/tests/parity/j3prose-exclusions.json --markdown`; it lists these captures apart under their rulings, and the companion for each delivered head is published on its pull request.",
+  "totalNonMatrixComparable": 60,
   "countedAsPassing": 0,
   "groups": [
-    {
-      "id": "a25-3b-markdown-w412-s2-not-comparable",
-      "status": "not comparable",
-      "ruling": "A25.3(b) / A32.4",
-      "countedAsPassing": false,
-      "count": 4,
-      "scope": {
-        "states": ["markdown"],
-        "widths": [412],
-        "dprs": [1, 1.25, 1.5, 2],
-        "scales": [2],
-        "touch": [false]
-      },
-      "toolLine": "scripts/tooling/parity.mjs:235-237 (cropBox sets outOfBounds=true without overflow=true when height 864.328125 <= 900 at y=38..40, throwing 'leaves the 412 x 900 viewport')",
-      "reason": "Desktop Markdown captures at 412 px and text scale 2 (w412-dpr1-s2, w412-dpr1.25-s2, w412-dpr1.5-s2, w412-dpr2-s2) have crop height 864.328125 px at y=38..40 (bottom 902.33..904.33 > 900 px viewport), so scripts/tooling/parity.mjs reports raw FAILs instead of notComparable. Listed apart as not comparable under A25.3(b) / A32.4 and never counted as passing."
-    },
     {
       "id": "a99-wide-1600-not-compared-yet",
       "status": "not compared yet",

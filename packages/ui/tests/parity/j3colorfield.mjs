@@ -34,7 +34,8 @@ export default {
     label: ":scope label",
     box: ":scope .input-box, :scope .j3-text-field-box",
     preview: ":scope .j3-color-preview, :scope .j3-color-field-preview",
-    control: ":scope input",
+    // The kit also holds an aria-hidden input with its form value.
+    control: ":scope input:not([aria-hidden])",
     trigger: ":scope button.j3-open-picker, :scope button.j3-color-field-open",
     swatches: ':scope [role="radiogroup"]',
     swatch1: ':scope [role="radiogroup"] > :nth-child(1) > button[role="radio"]',

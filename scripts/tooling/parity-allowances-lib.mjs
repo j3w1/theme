@@ -9,6 +9,7 @@ import {
   extractRulings,
   isNamedEntry,
   isNotComparableEntry,
+  isOrZeroPin,
   isPassAtZeroPin,
   isRunnerClassPin,
   parseProfileName,
@@ -21,8 +22,10 @@ import {
   validateComponent,
   WIDTHS,
 } from "./parity-lib.mjs";
+import { validateFrameList } from "../../site/lib/page-check.mjs";
 
 export const DEFAULT_PARITY_DIR = path.join(repoRoot, "packages/ui/tests/parity");
+export const DEFAULT_FRAME_FILE = path.join(repoRoot, "tests/page-allow/_frame.json");
 export const DEFAULT_OUT_PATH = path.join(repoRoot, "exports/parity/permanent-differences.md");
 export const DEFAULT_REPO = "j3w1/theme";
 
@@ -232,7 +235,7 @@ function deriveScope(spec, entry, kind) {
       touch: only ? touch.filter(t => t === (only === "touch")) : touch,
     };
   }).filter(scope => countScopeSlots(scope) > 0);
-  if (!states.some(state => spec.states[state]?.pointer) || !perState.length) return { component: spec.id, states, widths, dprs, scales, touch };
+  if (!states.some(state => spec.states[state]?.pointer)) return { component: spec.id, states, widths, dprs, scales, touch };
   return {
     component: spec.id,
     states: perState.flatMap(scope => scope.states),
@@ -307,6 +310,7 @@ export function normalizeEntry(spec, entry, fileRel) {
           kitSha256: pin.kitSha256,
           changed: pin.changed ?? null,
           maxChannelDelta: pin.maxChannelDelta ?? null,
+          ...(isOrZeroPin(pin) ? { orZero: true } : {}),
         };
       })
     : [];
@@ -348,10 +352,61 @@ export function normalizeEntry(spec, entry, fileRel) {
   };
 }
 
+const FRAME_ID = "docs-page-frame";
+
+/** The accepted differences of the docs pages' top bar (A396) and breadcrumb (A491), as entries of the same shape. */
+function frameEntries(file, root) {
+  const fileRel = inside(file, root) ? path.relative(root, file) : file;
+  let list;
+  try {
+    list = JSON.parse(readFileSync(file, "utf8"));
+  } catch (error) {
+    throw new Error(`Cannot read ${fileRel}: ${error.message}`);
+  }
+  return validateFrameList(list, { file: fileRel }).map((entry) => {
+    const pins = Object.keys(entry.profiles).sort().map((profile) => {
+      const { rect, changed, v138Sha256, kitSha256 } = entry.profiles[profile];
+      const size = `${rect[2]}x${rect[3]}`;
+      return { profile, v138Size: size, kitSize: size, v138Sha256, kitSha256, changed, maxChannelDelta: null };
+    });
+    const profiles = pins.map(({ profile }) => parseProfileName(profile));
+    const each = (key) => [...new Set(profiles.map((profile) => profile[key]))];
+    return {
+      id: `${FRAME_ID}/${entry.id}`,
+      entryId: entry.id,
+      file: fileRel.split(path.sep).join("/"),
+      component: FRAME_ID,
+      componentName: entry.kind === "box" ? "Docs page breadcrumb" : "Docs page top bar",
+      kind: "pixels",
+      ruling: entry.ruling,
+      rulings: [entry.ruling],
+      rulingText: entry.ruling,
+      cause: entry.cause.trim(),
+      removalTrigger: entry.removalTrigger,
+      scope: {
+        states: ["page"],
+        widths: each("width").sort(numAsc),
+        dprs: each("dpr").sort(numAsc),
+        scales: each("scale").sort(numAsc),
+        touch: each("touch").sort(),
+      },
+      count: pins.length,
+      pins,
+      missingV138Sha256Count: 0,
+      representative: pickRepresentativePin(pins, "page"),
+      detail: null,
+    };
+  });
+}
+
 let importNonce = 0;
 
-/** Loads, strictly validates, and normalizes every parity allow entry in `dir`. */
-export async function collectAllowances({ dir = DEFAULT_PARITY_DIR, root = repoRoot } = {}) {
+/** Loads, strictly validates, and normalizes every parity allow entry in `dir`, and those of the frame file. */
+export async function collectAllowances({
+  dir = DEFAULT_PARITY_DIR,
+  root = repoRoot,
+  frameFile = path.resolve(dir) === DEFAULT_PARITY_DIR ? DEFAULT_FRAME_FILE : null,
+} = {}) {
   const resolvedDir = path.resolve(dir);
   if (!existsSync(resolvedDir) || !statSync(resolvedDir).isDirectory()) {
     throw new Refusal(`Parity directory does not exist: ${resolvedDir}`);
@@ -388,6 +443,14 @@ export async function collectAllowances({ dir = DEFAULT_PARITY_DIR, root = repoR
     commentOnlyErrors.push(...commentHits);
     for (const entry of spec.allow) {
       entries.push(normalizeEntry(spec, entry, fileRel));
+    }
+  }
+
+  if (frameFile && existsSync(frameFile)) {
+    try {
+      entries.push(...frameEntries(frameFile, root));
+    } catch (error) {
+      schemaErrors.push(error.message);
     }
   }
 
@@ -680,12 +743,17 @@ export function resolvePairedImages({ permanentEntries, evidenceDir, imagesOutDi
       matchedV138 = match[1].v138Sha256;
       matchedKit = match[1].kitSha256;
     } else {
-      if (actualV138 !== rep.v138Sha256) {
-        evidenceErrors.push(`${entry.id}: v1.38 PNG SHA-256 mismatch at ${rep.state}/${rep.profile} (expected ${rep.v138Sha256}, got ${actualV138})`);
+      if (![rep.v138Sha256].flat().includes(actualV138)) {
+        evidenceErrors.push(`${entry.id}: v1.38 PNG SHA-256 mismatch at ${rep.state}/${rep.profile} (expected ${[rep.v138Sha256].flat().join(" or ")}, got ${actualV138})`);
         continue;
       }
-      if (actualKit !== rep.kitSha256) {
-        evidenceErrors.push(`${entry.id}: kit PNG SHA-256 mismatch at ${rep.state}/${rep.profile} (expected ${rep.kitSha256}, got ${actualKit})`);
+      matchedV138 = actualV138;
+      // A291: evidence of an orZero pin may show the form without changed pixels, where both crops are the same.
+      if (rep.orZero && actualKit === rep.v138Sha256) matchedKit = actualKit;
+      // A386: evidence may show either of two exact kit forms.
+      if (Array.isArray(rep.kitSha256) && rep.kitSha256.includes(actualKit)) matchedKit = actualKit;
+      if (actualKit !== matchedKit) {
+        evidenceErrors.push(`${entry.id}: kit PNG SHA-256 mismatch at ${rep.state}/${rep.profile} (expected ${[rep.kitSha256].flat().join(" or ")}, got ${actualKit})`);
         continue;
       }
     }
@@ -724,9 +792,10 @@ function formatScopeSummary(scope) {
 }
 
 function formatPairedColumn(entry, imagesByEntryId) {
+  const sometimes = entry.representative?.orZero ? ` · sometimes (${entry.representative.changed} px or 0 px)` : "";
   const img = imagesByEntryId?.get(entry.id);
   if (img) {
-    return `![v1.38 ${entry.component} ${img.state} ${img.profile}](${img.v138Rel}) ![kit ${entry.component} ${img.state} ${img.profile}](${img.kitRel}) (\`${img.profile}\`, v1.38 \`${img.v138Sha256}\`, kit \`${img.kitSha256}\`)`;
+    return `![v1.38 ${entry.component} ${img.state} ${img.profile}](${img.v138Rel}) ![kit ${entry.component} ${img.state} ${img.profile}](${img.kitRel}) (\`${img.profile}\`, v1.38 \`${img.v138Sha256}\`, kit \`${img.kitSha256}\`)${sometimes}`;
   }
   if (entry.representative) {
     const r = entry.representative;
@@ -737,7 +806,7 @@ function formatPairedColumn(entry, imagesByEntryId) {
       });
       return `\`${r.state}/${r.profile}\` · ${parts.join(" / ")}`;
     }
-    return `\`${r.state}/${r.profile}\` · v1.38 \`${r.v138Sha256}\` · kit \`${r.kitSha256}\``;
+    return `\`${r.state}/${r.profile}\` · v1.38 ${[r.v138Sha256].flat().map(form => `\`${form}\``).join(" or ")} · kit ${[r.kitSha256].flat().map(form => `\`${form}\``).join(" or ")}${sometimes}`;
   }
   if (entry.kind === "value" && entry.detail) {
     return `value pin (\`${entry.detail.part}.${entry.detail.property}\`: \`${entry.detail.v138}\` -> \`${entry.detail.kit}\`)`;
@@ -760,13 +829,13 @@ export function renderPermanentDifferencesMarkdown({ entries, version, imagesByE
   const permanent = entries
     .filter(e => e.removalTrigger === "permanent")
     .sort((a, b) => a.component.localeCompare(b.component) || a.entryId.localeCompare(b.entryId));
-  const components = new Set(permanent.map(e => e.component));
   const lines = [
     "# Permanent parity differences",
     "",
-    `Generated from \`packages/ui/tests/parity/*.mjs\` for \`@j3w1/ui\` \`${version}\` (A61.1).`,
+    `Generated from \`packages/ui/tests/parity/*.mjs\` and \`tests/page-allow/_frame.json\` for \`@j3w1/ui\` \`${version}\` (A61.1).`,
     "",
-    `Permanent entries: **${permanent.length}** across **${components.size}** component${components.size === 1 ? "" : "s"}. Temporary issue-triggered allowances are excluded and block release until their trigger issues close.`,
+    // No totals here: a count changes with every entry and conflicts on every merge (#607).
+    "Temporary issue-triggered allowances are excluded and block release until their trigger issues close.",
     "",
   ];
   if (!permanent.length) {
@@ -797,6 +866,7 @@ export async function runAllowances({
   checkIssueState = defaultCheckIssueState,
   version = readUiVersion(),
   root = repoRoot,
+  frameFile = undefined,
 } = {}) {
   if (imagesOut && !evidence) {
     throw new Refusal("--images-out requires --evidence <dir>");
@@ -808,7 +878,7 @@ export async function runAllowances({
       throw new Refusal(`--images-out ${resolvedImages} must be outside exports/ (no PNGs in exports/)`);
     }
   }
-  const collected = await collectAllowances({ dir, root });
+  const collected = await collectAllowances({ dir, root, frameFile });
   const { filesChecked, entries, schemaErrors, commentOnlyErrors } = collected;
   const permanentEntries = entries.filter(e => e.removalTrigger === "permanent");
   const temporaryEntries = entries.filter(e => typeof e.removalTrigger === "number");
@@ -857,7 +927,8 @@ export async function runAllowances({
   let evidenceErrors = [];
   if (evidence) {
     const resolved = resolvePairedImages({
-      permanentEntries,
+      // The frame file pins the pixels of a place on a page, not an image file.
+      permanentEntries: permanentEntries.filter(({ component }) => component !== FRAME_ID),
       evidenceDir: evidence,
       imagesOutDir: imagesOut,
       outPath: out,

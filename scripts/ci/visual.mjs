@@ -33,7 +33,7 @@ export async function captureVisual(page, { html, data, selectors }) {
       ${tokens}
       @font-face { font-family: VisualFixture; src: url("../../fonts/hack-nerd-font/woff2/HackNerdFont-Regular.woff2") }
       * { font-family: VisualFixture !important; animation: none !important; transition: none !important }
-      body { margin: 0; background: var(--color-surface-canvas); color: var(--color-text-default) }
+      body { margin: 0; background: var(--color-v5-canvas); color: var(--color-v5-text) }
     </style>
     <script>window.visualData = Object.freeze(${json})</script>
     <body>${html}</body>`;

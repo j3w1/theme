@@ -153,6 +153,15 @@
     font-weight: var(--font-weight-bold);
   }
 
+  /* A finished step with the current step after it: v1.38 sets the tick in its own line height and, outside the
+     stepper, draws no ring (A364). A finished step without a current one after it keeps the ring. */
+  .j3-timeline.j3-timeline--progress-nodes > .j3-timeline-item--done:has(~ .j3-timeline-item[aria-current="step"])::after {
+    line-height: calc(0.769231rem * 0.8125);
+  }
+  .j3-timeline.j3-timeline--progress-nodes:not(.j3-timeline--steps) > .j3-timeline-item--done:has(~ .j3-timeline-item[aria-current="step"])::after {
+    border: 0;
+  }
+
   .j3-timeline.j3-timeline--progress-nodes > .j3-timeline-item--current::after {
     border-color: var(--color-v5-accent);
     background-color: var(--color-v5-accent);
@@ -209,6 +218,7 @@
 
   .j3-timeline.j3-timeline--steps > .j3-timeline-item + .j3-timeline-item {
     margin-left: 40px;
+    padding-left: 16px;
   }
 
   .j3-timeline.j3-timeline--steps > .j3-timeline-item + .j3-timeline-item::before {

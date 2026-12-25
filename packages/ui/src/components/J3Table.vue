@@ -2,6 +2,7 @@
 import { computed, inject } from "vue";
 import { useSelectable } from "../config";
 import {
+  DATA_TABLE_WINDOW,
   isTableMoneyCell,
   resolveTableMoneyKind,
   SELECT_COLUMN_KEY,
@@ -9,6 +10,7 @@ import {
   tableColumnKey,
   tableColumnLabel,
   tableColumnObject,
+  tableColumnTracker,
   tableColumnWidth,
   tableDefaults,
   tableFillIndex,
@@ -46,6 +48,7 @@ export type {
 interface NormalizedColumn {
   raw: J3TableColumn;
   key: string;
+  renderKey: string;
   label: string;
   numeric: boolean;
   currency?: string;
@@ -60,22 +63,30 @@ const slots = defineSlots<J3TableSlots>();
 const resolvedSelectable = useSelectable("content", () => props.selectable);
 const dataTableBridge = inject(TABLE_DATATABLE_CONTEXT_KEY, undefined);
 
-const colEntries = computed<NormalizedColumn[]>(() =>
-  (props.columns ?? []).map((raw) => {
+const trackColumns = tableColumnTracker();
+const colEntries = computed<NormalizedColumn[]>(() => {
+  const renderKeys = trackColumns(props.columns ?? []);
+  return (props.columns ?? []).map((raw, i) => {
     const obj = tableColumnObject(raw);
     return {
       raw,
       key: tableColumnKey(raw),
+      renderKey: renderKeys[i]!,
       label: tableColumnLabel(raw),
       numeric: Boolean(obj?.numeric),
       currency: obj?.currency,
       widthStyle: tableColumnWidth(raw),
       ariaSort: obj?.ariaSort,
     };
-  }),
-);
+  });
+});
 
 const rowEntries = computed<readonly J3TableRow[]>(() => props.rows ?? []);
+// J3DataTable supplies a window for a long table; without one every row renders.
+const rowWindow = computed(() => (props.rows ? dataTableBridge?.value.windowFor(props.rows) : undefined));
+const bodyRows = computed(() =>
+  rowWindow.value?.rows ?? rowEntries.value.map((row, index) => ({ row, index, pinned: false })),
+);
 const columnSetEntries = computed<readonly J3TableRow[]>(() => props.columnSet ?? []);
 const selectedSet = computed<ReadonlySet<J3TableRowKey>>(() => new Set(props.selected ?? []));
 
@@ -123,6 +134,22 @@ function rowId(row: J3TableRow, index: number): J3TableRowKey {
   return tableRowId(row, props.rowKey, index);
 }
 
+function windowRowAttrs(index: number, pinned: boolean): Record<string, unknown> | undefined {
+  const view = rowWindow.value;
+  if (!view) return undefined;
+  const even = view.rowCount >= DATA_TABLE_WINDOW.zebraFrom && index % 2 === 1;
+  return {
+    class: ["j3-data-table-row", { "j3-data-table-row--even": even, "j3-data-table-row--pinned": pinned }],
+    "aria-rowindex": view.headerRows + index + 1,
+    "data-row-index": index,
+  };
+}
+
+function rowRenderKey(row: J3TableRow, index: number): PropertyKey {
+  const bridge = dataTableBridge?.value;
+  return (bridge && bridge.rows === props.rows ? bridge.renderKeys[index] : undefined) ?? rowId(row, index);
+}
+
 function isSelected(row: J3TableRow, index: number): boolean {
   if (!selectedSet.value.size) return false;
   return selectedSet.value.has(rowId(row, index));
@@ -164,22 +191,24 @@ function resolveCurrency(col: NormalizedColumn, row: J3TableRow): string {
   <J3ScrollArea
     v-else
     class="j3-table-wrap"
-    horizontal
+    :horizontal="!rowWindow"
+    :both="Boolean(rowWindow)"
     :label="label || 'Table'"
     :selectable="resolvedSelectable"
     data-j3-cmp="J3Table"
   >
     <table
       v-table-rules
-      :class="['j3-table', { 'j3-table--stack': stack }]"
+      :class="['j3-table', { 'j3-table--stack': stack, 'j3-data-table-windowed': rowWindow }]"
       v-bind="dataAttrs({ 'data-fill': dataFillAttr })"
       :aria-label="label || 'Data'"
+      :aria-rowcount="rowWindow && rowWindow.headerRows + rowWindow.rowCount"
       :data-j3-selectable="String(resolvedSelectable)"
     >
       <slot v-if="slots.default" />
       <template v-else>
         <thead>
-          <tr>
+          <tr :aria-rowindex="rowWindow && 1">
             <th
               v-if="showNumbers"
               scope="col"
@@ -188,7 +217,7 @@ function resolveCurrency(col: NormalizedColumn, row: J3TableRow): string {
             >#</th>
             <th
               v-for="(col, colIdx) in colEntries"
-              :key="`${col.key}-${colIdx}`"
+              :key="col.renderKey"
               scope="col"
               :style="col.widthStyle"
               :aria-sort="col.ariaSort"
@@ -202,9 +231,13 @@ function resolveCurrency(col: NormalizedColumn, row: J3TableRow): string {
         </thead>
         <tbody>
           <template v-if="rowEntries.length">
+            <tr v-if="rowWindow?.topSpacer" class="j3-data-table-spacer j3-data-table-spacer--top" aria-hidden="true">
+              <td :colspan="totalColumns" :style="{ height: `${rowWindow.topSpacer}px` }" />
+            </tr>
             <tr
-              v-for="(row, rowIdx) in rowEntries"
-              :key="rowId(row, rowIdx)"
+              v-for="{ row, index: rowIdx, pinned } in bodyRows"
+              :key="rowRenderKey(row, rowIdx)"
+              v-bind="windowRowAttrs(rowIdx, pinned)"
               :aria-selected="isSelected(row, rowIdx) ? 'true' : undefined"
               :aria-disabled="row.disabled ? 'true' : undefined"
             >
@@ -217,7 +250,7 @@ function resolveCurrency(col: NormalizedColumn, row: J3TableRow): string {
                 >{{ numberText(rowIdx + 1) }}</td>
                 <td
                   v-for="(col, colIdx) in colEntries"
-                  :key="`${col.key}-${colIdx}`"
+                  :key="col.renderKey"
                   :class="{ 'j3-table-numeric': col.numeric }"
                   v-bind="dataAttrs({
                     'data-column': col.key === SELECT_COLUMN_KEY ? 'Select' : col.label,
@@ -243,6 +276,9 @@ function resolveCurrency(col: NormalizedColumn, row: J3TableRow): string {
                   <template v-else>{{ formatTableCellText(row[col.key]) }}</template>
                 </td>
               </template>
+            </tr>
+            <tr v-if="rowWindow?.bottomSpacer" class="j3-data-table-spacer j3-data-table-spacer--bottom" aria-hidden="true">
+              <td :colspan="totalColumns" :style="{ height: `${rowWindow.bottomSpacer}px` }" />
             </tr>
           </template>
           <tr v-else class="j3-table-empty-row">

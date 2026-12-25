@@ -29,6 +29,7 @@ export interface J3LedgerItem {
   status?: J3LedgerStatus;
   statusLabel?: string;
   evidence?: string;
+  /** Address of the evidence. A plain click opens it unless the app listens to `evidence`; a refused address counts as none. */
   evidenceHref?: string;
   initials?: string;
   avatar?: boolean | string;
@@ -41,7 +42,7 @@ export interface J3LedgerProps {
   items?: readonly J3LedgerItem[];
   /** Fallback ISO 4217 currency code when a row omits currency. */
   currency?: string;
-  /** Group rows under sticky day headers with net day totals when rows carry a day. */
+  /** Group rows under sticky day headers with net day totals when rows carry a day. Rows without a day come first, with no header and no total. */
   grouped?: boolean;
   /** Accessible name for the movements list and optional scroll region. */
   label?: string;
@@ -107,11 +108,13 @@ export const LEDGER_STATUS_MAP: Readonly<Record<string, readonly [J3StatusState,
   failed: ["failed", "Failed"],
 };
 
-export function resolveLedgerStatus(status: string | undefined): readonly [J3StatusState, string] {
-  if (status && Object.hasOwn(LEDGER_STATUS_MAP, status)) {
+/** Undefined for a missing status: the row then shows none. */
+export function resolveLedgerStatus(status: string | undefined): readonly [J3StatusState, string] | undefined {
+  if (!status) return undefined;
+  if (Object.hasOwn(LEDGER_STATUS_MAP, status)) {
     return LEDGER_STATUS_MAP[status]!;
   }
-  return ["queued", status || "Recorded"];
+  return ["queued", status];
 }
 
 export function ledgerInitials(name: string | undefined): string {
@@ -155,6 +158,7 @@ export interface J3LedgerDayTotal {
 }
 
 export interface J3LedgerDayGroup {
+  /** Empty for the rows that name no day. */
   readonly day: string;
   readonly rows: J3LedgerItem[];
   readonly totals: J3LedgerDayTotal[];
@@ -162,6 +166,7 @@ export interface J3LedgerDayGroup {
   readonly cur: string;
 }
 
+/** Rows without a day come first, so they never read as part of the day above them. */
 export function groupLedgerItems(
   items: readonly J3LedgerItem[],
   fallbackCurrency = "USD",
@@ -169,14 +174,15 @@ export function groupLedgerItems(
   const groups: J3LedgerDayGroup[] = [];
   const byDay = new Map<string, { group: J3LedgerDayGroup; byCurrency: Map<string, J3LedgerDayTotal> }>();
   for (const row of items) {
-    const day = row.day || "Recent";
+    const day = row.day || "";
     const rowCurrency = normalizeCurrency(row.currency, fallbackCurrency);
     let entry = byDay.get(day);
     if (!entry) {
       const group: J3LedgerDayGroup = { day, rows: [], totals: [], net: 0, cur: rowCurrency };
       entry = { group, byCurrency: new Map() };
       byDay.set(day, entry);
-      groups.push(group);
+      if (day) groups.push(group);
+      else groups.unshift(group);
     }
     entry.group.rows.push(row);
     if (row.status !== "declined") {
@@ -225,7 +231,7 @@ export interface J3ReconcileProps {
   left?: J3ReconcileRecord | null;
   /** Counterpart receipt or right-hand record to compare. */
   right?: J3ReconcileRecord | null;
-  /** Match status driving the link line colour, glyph, default note, and actions. */
+  /** Match status driving the link line colour, glyph, default note, and actions. Without it the pair reads as Unmatched and has no default note, so a missing status never claims a match. */
   state?: J3ReconcileState;
   /** Optional reconciliation note; shown in the footer alongside state actions. */
   note?: string;
@@ -246,7 +252,7 @@ export interface J3ReconcileEvents {
 export const reconcileDefaults = {
   left: undefined,
   right: undefined,
-  state: "matched",
+  state: undefined,
   note: undefined,
   loading: false,
   error: undefined,
@@ -257,7 +263,7 @@ export const reconcileMetadata = {
   props: {
     left: { required: false, type: "J3ReconcileRecord | null" },
     right: { required: false, type: "J3ReconcileRecord | null" },
-    state: { required: false, type: '"matched" | "partial" | "awaiting" | "unmatched"', default: "matched" },
+    state: { required: false, type: '"matched" | "partial" | "awaiting" | "unmatched"' },
     note: { required: false, type: "string" },
     loading: { required: false, type: "boolean", default: false },
     error: { required: false, type: "string" },
@@ -287,11 +293,13 @@ export const RECONCILE_STATE_MAP: Readonly<Record<J3ReconcileState, J3ReconcileS
   unmatched: { st: "failed", glyph: "✕", label: "Unmatched", cls: "j3-reconcile--unmatched" },
 };
 
+/** The state the app gave, or undefined for a missing or unknown one: the pair then reads as Unmatched without a note. */
+export function knownReconcileState(state: string | undefined): J3ReconcileState | undefined {
+  return state && Object.hasOwn(RECONCILE_STATE_MAP, state) ? state as J3ReconcileState : undefined;
+}
+
 export function resolveReconcileState(state: string | undefined): J3ReconcileStateConfig {
-  if (state && Object.hasOwn(RECONCILE_STATE_MAP, state)) {
-    return RECONCILE_STATE_MAP[state as J3ReconcileState];
-  }
-  return RECONCILE_STATE_MAP.awaiting;
+  return RECONCILE_STATE_MAP[knownReconcileState(state) ?? "unmatched"];
 }
 
 export function reconcileDiff(

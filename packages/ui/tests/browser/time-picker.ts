@@ -1,5 +1,5 @@
 import { createApp, h, reactive } from "vue";
-import UI, { J3Field, J3Fieldset, J3Provider, J3TimePicker } from "../../src/index";
+import UI, { J3Field, J3Fieldset, J3Provider, J3TextField, J3TimePicker } from "../../src/index";
 
 const state = reactive({
   usage: "14:15",
@@ -128,3 +128,21 @@ createApp(() =>
 )
   .use(UI)
   .mount(target);
+
+// The error look in each mode beside a J3TextField's.
+const invalid = document.body.appendChild(document.createElement("section"));
+invalid.id = "time-invalid";
+const error = "Choose another time.";
+createApp(() =>
+  h(J3Provider, null, () =>
+    h("div", { style: "display: grid; justify-items: start; gap: 16px; padding: 16px" }, [
+      h(J3TextField, { id: "ti-text", label: "Name", modelValue: "Release", error }),
+      h(J3TimePicker, { id: "ti-time", label: "Time", modelValue: "09:00", error }),
+      h(J3TimePicker, { id: "ti-duration", mode: "duration", label: "Length", modelValue: "1 h", error }),
+      h(J3TimePicker, { id: "ti-range", mode: "range", label: "Hours", start: "22:00", end: "07:00", error }),
+      h(J3TimePicker, { id: "ti-disabled", label: "Locked", modelValue: "09:00", disabled: true, error }),
+    ]),
+  ),
+)
+  .use(UI)
+  .mount(invalid);

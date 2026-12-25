@@ -1,8 +1,10 @@
 import { createApp, h, ref } from "vue";
 import UI, { J3AppBar, J3Button, J3Provider, J3RouteProgress, J3Tabs, J3Text } from "../../src/index";
+import "./long-version.css";
 
 const host = window as unknown as {
   setNarrowWidth: (px: number) => void;
+  setNoStampWidth: (px: number) => void;
   setRouteProgress: (progress: number | undefined, state?: "idle" | "loading" | "finish" | "error") => void;
   setRootScale: (scale: number) => void;
 };
@@ -17,11 +19,15 @@ const routeTab = ref<string | number>("Logs");
 const routeProgress = ref<number | undefined>(58);
 const routeState = ref<"idle" | "loading" | "finish" | "error" | undefined>(undefined);
 const narrowWidth = ref(640);
+const noStampWidth = ref(640);
 const bottomTab = ref<string | number>("Queue");
 const bottomRouteTab = ref<string | number>("Queue");
 
 host.setNarrowWidth = (px: number) => {
   narrowWidth.value = px;
+};
+host.setNoStampWidth = (px: number) => {
+  noStampWidth.value = px;
 };
 host.setRouteProgress = (progress, state) => {
   routeProgress.value = progress;
@@ -71,7 +77,7 @@ createApp(() =>
         },
       ),
     ]),
-    h("div", { "data-id": "overflow", style: `width: ${narrowWidth.value}px; max-width: 100%` }, [
+    h("div", { class: "long-version", "data-id": "overflow", style: `width: ${narrowWidth.value}px; max-width: 100%` }, [
       h(
         J3AppBar,
         { brand: "Workspace", appVersion: "China v21.1" },
@@ -81,7 +87,7 @@ createApp(() =>
         },
       ),
     ]),
-    h("div", { "data-id": "overflow-long", style: "width: 240px; max-width: 100%" }, [
+    h("div", { class: "long-version", "data-id": "overflow-long", style: "width: 240px; max-width: 100%" }, [
       h(
         J3AppBar,
         { brand: "Workspace", appVersion: "China v21.1 Production workspace release 2026.12.20" },
@@ -91,7 +97,7 @@ createApp(() =>
         },
       ),
     ]),
-    h("div", { "data-id": "overflow-long-200", style: "width: 240px; max-width: 100%" }, [
+    h("div", { class: "long-version", "data-id": "overflow-long-200", style: "width: 240px; max-width: 100%" }, [
       h(J3AppBar, {
         brand: "Workspace",
         appVersion: "China v21.1 Production workspace release 2026.12.20",
@@ -174,5 +180,25 @@ createApp(() =>
         h("div", { "data-id": "bottom-tabs-route-body", style: "flex: 1 0 700px" }, "Main workspace content"),
       ],
     ),
+    h("div", { "data-id": "no-stamp", style: `width: ${noStampWidth.value}px; max-width: 100%` }, [
+      h(
+        J3AppBar,
+        { brand: "Workspace", appVersion: "China v21.1", stamp: false },
+        {
+          actions: () => h(J3Button, { variant: "danger" }, () => "Stop"),
+          agents: () => h(J3Button, { variant: "secondary" }, () => "Agents 3"),
+        },
+      ),
+    ]),
+    h("div", { "data-id": "narrow-stamp", style: "width: 240px; max-width: 100%" }, [
+      h(
+        J3AppBar,
+        { brand: "Workspace", appVersion: "China v21.1" },
+        {
+          actions: () => h(J3Button, { variant: "danger" }, () => "Stop"),
+          agents: () => h(J3Button, { variant: "secondary" }, () => "Agents 3"),
+        },
+      ),
+    ]),
   ]),
 ).use(UI).mount(target);

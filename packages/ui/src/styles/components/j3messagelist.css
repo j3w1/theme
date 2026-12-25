@@ -50,11 +50,6 @@
     max-width: 100%;
     padding: var(--v5-size-space-4) 5px var(--v5-size-space-8) var(--v5-size-space-6);
   }
-  @media (pointer: fine) and (forced-colors: none) {
-    .j3-message-list > .j3-message-list-thread:has(> .j3-scroll-area-gutter:not(.j3-scroll-area-gutter--across)) > .j3-scroll-area-viewport > .j3-scroll-area-content {
-      padding-inline-end: var(--v5-size-gutter);
-    }
-  }
   .j3-message-list .j3-message-list-items {
     display: flex;
     flex-direction: column;
@@ -74,9 +69,19 @@
     align-items: flex-end;
     gap: var(--v5-size-space-8);
   }
+  .j3-message-list .j3-message-list-slot--can-select > .j3-checkbox {
+    flex: 0 0 24px;
+  }
   .j3-message-list .j3-message-list-slot--can-select > .j3-message-bubble {
     flex: 1;
     min-width: 0;
+  }
+  /* With a mouse, an unchecked message's box shows while the pointer or the focus is in its row; a checked one stays.
+     Touch shows all. Opacity keeps its place, its Tab stop and its name for screen readers (A510). */
+  @media (hover: hover) {
+    .j3-message-list .j3-message-list-slot--can-select:not(:hover, :focus-within) > .j3-checkbox:not(:has([aria-checked="true"])) {
+      opacity: 0;
+    }
   }
   .j3-message-list .j3-message-bubble {
     display: grid;
@@ -107,8 +112,11 @@
     width: 100%;
     padding-block: var(--v5-size-space-4) 0;
     margin: var(--v5-size-space-4) 0 0;
-    background-color: var(--color-v5-canvas);
     pointer-events: none;
+  }
+  /* An earlier day's label under the one that shows; it keeps its size and its text for screen readers. */
+  .j3-message-list .j3-message-list-day--past {
+    opacity: 0;
   }
   .j3-message-list .j3-message-list-day--carried {
     margin-top: 0;
@@ -131,7 +139,6 @@
     gap: var(--v5-size-space-8);
     margin: var(--v5-size-space-12) 0 var(--v5-size-space-4);
     padding: 0 var(--v5-size-space-12);
-    background-color: transparent;
   }
   .j3-message-list .j3-message-list-day--unread::before,
   .j3-message-list .j3-message-list-day--unread::after {
@@ -144,12 +151,6 @@
     background-color: var(--color-v5-track);
     color: var(--color-v5-rose);
     border-color: var(--color-v5-line);
-  }
-  .j3-message-list .j3-message-list-empty {
-    padding: var(--v5-size-space-16) var(--v5-size-space-8);
-    color: var(--color-v5-muted);
-    font-size: var(--v5-type-font-ui);
-    text-align: center;
   }
   .j3-message-list .j3-message-list-typing {
     display: flex;

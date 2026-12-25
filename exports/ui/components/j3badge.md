@@ -1,6 +1,6 @@
-# @j3w1/ui 5.0.0-alpha.0 — J3Badge
+# @j3w1/ui 5.0.0 — J3Badge
 
-Theme 5.0.0-alpha.0 · Data display > Labels and status
+Theme 5.0.0 · Data display > Labels and status
 
 [Documentation](https://j3w1.github.io/theme/components/j3badge/)
 
@@ -19,8 +19,6 @@ import { J3Badge, J3Cluster } from "@j3w1/ui";
     <J3Badge label="warning" tone="warn" />
     <J3Badge label="error" tone="danger" />
     <J3Badge label="info" tone="info" />
-    <J3Badge :label="24" />
-    <J3Badge :label="3" tone="action" />
   </J3Cluster>
 </template>
 ```
@@ -29,9 +27,18 @@ import { J3Badge, J3Cluster } from "@j3w1/ui";
 
 Pair a count with a noun. Use J3Status for routine state in a row.
 
+### Do and don't
+
+- Do: Attach the count to the item it describes.
+- Don't: Do not let a status replace the name of the record.
+
 ### On phones
 
 Keep the count beside its label. The parent control owns the touch target.
+
+### Anatomy
+
+1. A hairline outline surrounds a compact count. Text and colour identify the kind of count.
 
 ## States
 
@@ -43,7 +50,7 @@ A static badge adds no tab stop. When pressed is boolean, the badge is one butto
 
 ## Accessibility
 
-Renders a compact square label or count at 16 px min-height with 0 4 px padding, a 1 px v5 line frame on v5 canvas, and 11 / 14 px mono text (v5.type.font-caption). Finite number labels format in the provider locale; the default slot replaces label. quiet draws in v5 muted, ok in v5 green, warn in v5 gold, danger in v5 danger, info in v5 sky, and action in v5 accent with a matching v5 accent border; J3Status states resolve to their tones. Placed as a direct child of J3Chip, it renders as a 16 px rounded count pill (999 px radius, 10 / 16 px bold v5 heading on v5 track, switching to v5 canvas on a pressed chip, while tone action keeps v5 accent ink). When removable on a non-toggle badge, it renders a 32 px square tertiary icon-only J3Button with an 18 px close icon, labelled Remove plus the badge text (extracted from the default slot or label, else Remove); when using custom non-text slot content, supply label so the remove button names its target. Selection follows the provider and defaults to off for chrome.
+Renders a compact square label or count at 16 px min-height with 0 4 px padding, a 1 px v5 line frame on v5 canvas, and 11 / 14 px mono text (v5.type.font-caption). Finite number labels are written as 1,200 in every locale; the default slot replaces label. quiet draws in v5 muted, ok in v5 green, warn in v5 gold, danger in v5 danger, info in v5 sky, and action in v5 accent with a matching v5 accent border; J3Status states resolve to their tones. Placed as a direct child of J3Chip, it renders as a 16 px rounded count pill (999 px radius, 10 / 16 px bold v5 heading on v5 track, switching to v5 canvas on a pressed chip, while tone action keeps v5 accent ink). When removable on a non-toggle badge, it renders a 32 px square tertiary icon-only J3Button with an 18 px close icon, labelled Remove plus the badge text (extracted from the default slot or label, else Remove); when using custom non-text slot content, supply label so the remove button names its target. Selection follows the provider and defaults to off for chrome.
 
 ## Focus ring
 
@@ -54,24 +61,24 @@ Renders a compact square label or count at 16 px min-height with 0 4 px padding,
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `label` | `string \| number` | No | — |
-| `tone` | `"quiet" \| "ok" \| "warn" \| "danger" \| "info" \| "action" \| "online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "fail" \| "down"` | No | `"quiet"` |
-| `variant` | `"default" \| "count"` | No | — |
-| `removable` | `boolean` | No | `false` |
-| `disabled` | `boolean` | No | `false` |
-| `pressed` | `boolean` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `label` | `string \| number` | No | — | Visible or accessible name of the control. |
+| `tone` | `"quiet" \| "ok" \| "warn" \| "danger" \| "info" \| "action" \| "online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "fail" \| "down"` | No | `"quiet"` | Semantic colour treatment. |
+| `variant` | `"default" \| "count"` | No | — | Choose a visual treatment. |
+| `removable` | `boolean` | No | `false` | Show a remove action. |
+| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `pressed` | `boolean` | No | — | Current toggle state. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `default` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `default` | — | Main content supplied by the caller. |
 
-| Event | Payload |
-| --- | --- |
-| `click` | `event: MouseEvent` |
-| `remove` | — |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `click` | `event: MouseEvent` | Fires when the user requests click. |
+| `remove` | — | Fires when the user requests remove. |
 
 ## Tokens
 
@@ -97,3 +104,8 @@ Import from `@j3w1/ui`.
 - [J3Chip](https://j3w1.github.io/theme/components/j3chip/)
 - [J3Status](https://j3w1.github.io/theme/components/j3status/)
 - [J3Avatar](https://j3w1.github.io/theme/components/j3avatar/)
+- [J3Stat](https://j3w1.github.io/theme/components/j3stat/)
+- [J3StatList](https://j3w1.github.io/theme/components/j3statlist/)
+- [J3List](https://j3w1.github.io/theme/components/j3list/)
+- [J3ListRow](https://j3w1.github.io/theme/components/j3listrow/)
+- [J3ActivityRow](https://j3w1.github.io/theme/components/j3activityrow/)

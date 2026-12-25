@@ -7,7 +7,7 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { readJson, repoRoot } from "../../scripts/lib/fs.mjs";
-import { send, serveTree } from "../../scripts/tooling/static-server.mjs";
+import { gzipTextFiles, send, serveTree } from "../../scripts/tooling/static-server.mjs";
 
 const manifest = await readJson("theme.json");
 const base = `${manifest.site.base}/`;
@@ -24,6 +24,6 @@ const notFound = async (res) => {
 
 // This test server is local to the browser runner. Do not open a LAN listener
 // or require a Windows firewall grant for a local appearance check.
-serveTree({ root: dist, base, notFound }).listen(port, "localhost", () => {
+serveTree({ root: dist, base, notFound, gzipped: await gzipTextFiles(dist) }).listen(port, "localhost", () => {
   console.log(`serving dist at http://localhost:${port}${base}`);
 });

@@ -1,20 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readJson } from "../scripts/lib/fs.mjs";
-import { loadProfile, resolveTokens } from "../scripts/lib/tokens.mjs";
+import { defaultTokens } from "./helpers/tokens.mjs";
 
-/* D-041 changes everyday surfaces and text; the explicit heritage surface
-   assignments remain historical evidence rather than modern defaults. */
-test("D-041 warm surfaces and rose prose preserve the explicitly historical surface assignments", async () => {
-  const manifest = await readJson("theme.json");
-  const profile = async id => resolveTokens(await loadProfile(manifest.profiles.find(p => p.id === id).tokens));
-  const current = await profile("default"), heritage = await profile("heritage-ansi");
-  const surfaces = { canvas: ["#000000", "#0c0909"], sunken: ["#000000", "#0a0707"], input: ["#000000", "#0c0909"], code: ["#000000", "#0c0909"], terminal: ["#000000", "#0c0909"], chrome: ["#000000", "#100909"], default: ["#0d0707", "#160b0b"] };
-  for (const [role, [selected, historical]] of Object.entries(surfaces)) {
-    assert.equal(current.get(`color.surface.${role}`).resolved.hex, selected, role);
-    assert.equal(heritage.get(`color.surface.${role}`).resolved.hex, historical, role);
-  }
-  for (const [role, expected] of Object.entries({ "text.default": "#e99499", "text.bright": "#ffa2a7", "text.prose": "#e99499", "interaction.selection.bg": "#531310", "interaction.focus.ring": "#e53935", "surface.raised": "#140b0b" })) {
-    assert.equal(current.get(`color.${role}`).resolved.hex, expected, role);
-  }
+/* The surfaces, text and interaction colours a 5.0 app is built on. */
+test("the 5.0 surfaces, rose text, selection and focus keep their exact values", async () => {
+  const tokens = await defaultTokens();
+  for (const [role, expected] of Object.entries({
+    canvas: "#000000", "code-surface": "#070303", raised: "#070303", hover: "#0d0707", selected: "#140808",
+    heading: "#f4eeee", text: "#e99499", bright: "#ffa2a7", select: "#420f0c", selection: "#5a1512", focus: "#e53935",
+  })) assert.equal(tokens[`color.v5.${role}`].value.hex, expected, role);
+  assert.equal(tokens["color.terminal.bg"].value.hex, "#000000");
 });

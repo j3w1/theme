@@ -19,7 +19,7 @@ test(
 
     const primary = page.getByRole("button", { name: /^Primary/ });
     await expect(primary).toBeVisible();
-    await expect(primary).toHaveAttribute("data-j3-selectable", "true");
+    await expect(primary).toHaveAttribute("data-j3-selectable", "false");
 
     const metrics = await primary.evaluate((el) => {
       const style = getComputedStyle(el);

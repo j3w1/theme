@@ -1,0 +1,22 @@
+/* J3ConfirmDialog (C2 row 22): J3Dialog with the safe action first. Only the destructive confirm has its own look: a
+   filled danger button in the D-083 roles, set through J3Button's tone hooks. The root carries both dialog classes, so
+   these values win over the ones J3Dialog sets on the same footer in any stylesheet order. */
+@layer j3.components {
+  .j3-dialog.j3-confirm-dialog .j3-dialog-footer {
+    --j3-button-danger-bg: var(--color-v5-danger-fill);
+    --j3-button-danger-border: var(--color-v5-danger-fill-border);
+    --j3-button-danger-color: var(--color-v5-heading);
+    --j3-button-danger-arc: var(--color-v5-heading);
+    --j3-button-danger-hover-bg: var(--color-v5-danger-fill-hover);
+    --j3-button-danger-hover-border: var(--color-v5-bright);
+    --j3-button-danger-hover-color: var(--color-v5-heading);
+  }
+
+  /* A running action does not answer the pointer. */
+  .j3-dialog.j3-confirm-dialog [aria-busy="true"] > .j3-dialog-footer { --j3-button-danger-hover-bg: var(--color-v5-danger-fill); }
+
+  /* The browser repaints the buttons, but an SVG keeps a colour set on it: draw the busy arc in the button's own ink. */
+  @media (forced-colors: active) {
+    .j3-confirm-dialog .j3-dialog-footer > .j3-button > .j3-button-arc { color: ButtonText; }
+  }
+}

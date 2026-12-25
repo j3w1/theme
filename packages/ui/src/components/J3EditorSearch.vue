@@ -99,9 +99,9 @@ function onReplaceKeydown(event: KeyboardEvent): void {
   }
 }
 
-// Forward native keydown listeners to J3TextField's <input> under vue-tsc strictTemplates.
-const findKeyAttrs: Record<string, unknown> = { onKeydown: onFindKeydown };
-const replaceKeyAttrs: Record<string, unknown> = { onKeydown: onReplaceKeydown };
+// Forward native keydown listeners and the Enter key's label to J3TextField's <input> under vue-tsc strictTemplates.
+const findKeyAttrs: Record<string, unknown> = { enterkeyhint: "search", onKeydown: onFindKeydown };
+const replaceKeyAttrs: Record<string, unknown> = { enterkeyhint: "done", onKeydown: onReplaceKeydown };
 
 defineExpose<J3EditorSearchMethods>({
   focus: () => findField.value?.focus(),

@@ -432,8 +432,8 @@ describe("J3SkipLink", () => {
       "stroke-linejoin": "round",
     });
     expect(arrow.get("path").attributes("d")).toBe("M1 11L11 1M2 1h9v9");
-    expect(anchor.get("span.j3-skip-link-sr-only").element.textContent).toBe(" (opens in new tab)");
-    expect(anchor.text()).toBe("Skip to docs (opens in new tab)");
+    expect(anchor.get("span.j3-skip-link-sr-only").element.textContent).toBe(" (opens in a new tab)");
+    expect(anchor.text()).toBe("Skip to docs (opens in a new tab)");
 
     vi.stubGlobal("window", undefined);
     vi.stubGlobal("document", undefined);
@@ -446,7 +446,7 @@ describe("J3SkipLink", () => {
     expect(html).toContain('target="_blank"');
     expect(html).toContain('rel="noopener noreferrer"');
     expect(html).toContain('class="j3-skip-link-out"');
-    expect(html).toContain('<span class="j3-skip-link-sr-only"> (opens in new tab)</span>');
+    expect(html).toContain('<span class="j3-skip-link-sr-only"> (opens in a new tab)</span>');
     expect(html.match(/<!--.*?-->/g)).toBeNull();
   });
 

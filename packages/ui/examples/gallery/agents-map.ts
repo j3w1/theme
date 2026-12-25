@@ -1,0 +1,62 @@
+import type { J3GraphGroup, J3GraphLink, J3GraphNode } from "@j3w1/ui";
+
+/** The agents map of v1.38's gallery-graph page, laid out at 1440 px. An app passes its own identity colours. */
+export const nodes: readonly J3GraphNode[] = [
+  { id: "director", label: "Director", role: "director", state: "working", time: "16:18", model: "opus-5-5 · med", x: 496, y: 19, width: 252, meta: "18 agents", color: "accent" },
+  { id: "concierge", label: "Concierge", role: "concierge", state: "idle", time: "09:00", model: "gpt-6-luna · low", x: 764, y: 20, width: 180 },
+  { id: "an-ren", label: "dev-renovation", role: "analyst", state: "working", time: "15:40", model: "opus-5-5 · high", x: 173, y: 58, width: 283, meta: "2 agents · 1 working · 1 finished", group: "analysts", color: "string" },
+  { id: "des-ren", label: "Design previews", role: "designer", state: "working", time: "16:02", model: "fable-5-2 · high", x: 189, y: 126, width: 267, group: "analysts", color: "string" },
+  { id: "sc-prov", label: "Provider colours", role: "scout", state: "success", time: "15:56", model: "gemini-4-neon · low", x: 189, y: 176, width: 267, group: "analysts", color: "string" },
+  { id: "an-ch", label: "Supplier sourcing", role: "analyst", state: "unknown", time: "14:20", model: "opus-5-5 · high", x: 173, y: 228, width: 283, group: "analysts", color: "string" },
+  { id: "ch-ord", label: "NP-1124 packing", role: "orders", state: "working", time: "16:05", model: "sonnet-5-5 · med", x: 518, y: 145, width: 220, group: "desk", color: "#ace077" },
+  { id: "ch-tb", label: "Taobao sign-in", role: "store", state: "waiting", time: "15:52", model: "gemini-4-neon · med", x: 518, y: 215, width: 220, group: "desk", color: "#ace077" },
+  { id: "sc-orca", label: "Orca 1.10 notes", role: "scout", state: "working", time: "16:10", model: "gemini-4-neon · low", x: 996, y: 58, width: 283, group: "scouts", color: "text" },
+  { id: "sc-edge", label: "Edge link probe", role: "scout", state: "success", time: "15:48", model: "gpt-6.2-sol · low", x: 996, y: 128, width: 283, group: "scouts", color: "text" },
+  { id: "ld-dev", label: "platform-core", role: "lead", state: "working", time: "15:00", model: "opus-5-5 · med", x: 119.8, y: 336, width: 625.6, meta: "5 agents · 3 working · 1 finished", group: "repo-ld-dev", color: "#07c1b0" },
+  { id: "co-750", label: "#750 One top-bar style", role: "coordinator", state: "working", time: "15:30", model: "gpt-6.2-sol · med", x: 131.8, y: 412, width: 294.8, meta: "2 agents · 1 working", group: "team-co-750", color: "#07c1b0" },
+  { id: "wk-750b", label: "Top bar CSS", role: "builder", state: "working", time: "15:36", model: "gemini-4-neon · high", x: 147.8, y: 486, width: 136.4, group: "team-co-750", color: "#07c1b0" },
+  { id: "wk-755r", label: "Diff markers", role: "reviewer", state: "queued", time: "16:12", model: "gpt-6.2-sol · high", x: 290.2, y: 486, width: 136.4, group: "team-co-750", color: "#07c1b0" },
+  { id: "co-745", label: "#745 Waiting flicker", role: "coordinator", state: "working", time: "15:45", model: "gpt-6.2-sol · med", x: 450.6, y: 412, width: 294.8, meta: "1 agent · 1 finished", group: "team-co-745", color: "#07c1b0" },
+  { id: "wk-745b", label: "Cap height", role: "builder", state: "success", time: "16:14", model: "gemini-4-neon · med", x: 466.6, y: 480, width: 278.8, group: "team-co-745", color: "#07c1b0" },
+  { id: "ld-pod", label: "pod", role: "lead", state: "idle", time: "13:40", model: "opus-5-5 · med", x: 779.4, y: 336, width: 306.8, meta: "2 agents · 1 working · 1 failed", group: "repo-ld-pod", color: "violet" },
+  { id: "co-669", label: "#669 Seat recovery", role: "coordinator", state: "working", time: "15:55", model: "gpt-6.2-sol · med", x: 791.4, y: 412, width: 294.8, meta: "1 agent · 1 failed", group: "team-co-669", color: "violet" },
+  { id: "wk-741", label: "Orphan parenting", role: "reviewer", state: "failed", time: "16:08", model: "gpt-6.2-sol · high", x: 807.4, y: 480, width: 278.8, group: "team-co-669", color: "violet" },
+  { id: "ld-shn", label: "web-portal", role: "lead", state: "idle", time: "11:42", model: "gemini-4-neon · med", x: 1124.2, y: 336, width: 206, group: "repo-ld-shn", color: "#ff5e98" },
+  { id: "ld-meta", label: "meta-ops", role: "lead", state: "idle", time: "12:10", model: "sonnet-5-5 · med", x: 1124.2, y: 392, width: 206, group: "repo-ld-meta" },
+];
+
+export const links: readonly J3GraphLink[] = [
+  { id: "event-concierge", from: "director", to: "concierge", color: "text" },
+  { id: "event-an-ren", from: "director", to: "an-ren", color: "text" },
+  { id: "event-des-ren", from: "an-ren", to: "des-ren" },
+  { id: "event-sc-prov", from: "an-ren", to: "sc-prov" },
+  { id: "event-an-ch", from: "director", to: "an-ch", color: "text" },
+  { id: "event-ch-ord", from: "director", to: "ch-ord", color: "text" },
+  { id: "event-ch-tb", from: "ch-tb", to: "director", color: "text" },
+  { id: "event-sc-orca", from: "director", to: "sc-orca", color: "text" },
+  { id: "event-sc-edge", from: "director", to: "sc-edge", color: "text" },
+  { id: "event-ld-dev", from: "director", to: "ld-dev", color: "text" },
+  { id: "event-co-750", from: "ld-dev", to: "co-750" },
+  { id: "event-wk-750b", from: "wk-750b", to: "co-750" },
+  { id: "event-wk-755r", from: "co-750", to: "wk-755r" },
+  { id: "event-co-745", from: "ld-dev", to: "co-745" },
+  { id: "event-wk-745b", from: "wk-745b", to: "co-745" },
+  { id: "event-ld-pod", from: "director", to: "ld-pod", color: "text" },
+  { id: "event-co-669", from: "ld-pod", to: "co-669" },
+  { id: "event-wk-741", from: "wk-741", to: "co-669", color: "danger", pulse: true, signalColor: "danger" },
+  { id: "event-ld-shn", from: "director", to: "ld-shn", color: "text" },
+  { id: "event-ld-meta", from: "director", to: "ld-meta", color: "text" },
+];
+
+export const groups: readonly J3GraphGroup[] = [
+  { id: "analysts", label: "Analysts · 4", x: 151, y: 12, width: 315, height: 288, color: "string" },
+  { id: "desk", label: "Trade desk · 2 · desk since 08:30", x: 496, y: 99, width: 252, height: 188, color: "#ace077" },
+  { id: "scouts", label: "Scouts · 2", x: 974, y: 12, width: 315, height: 188, color: "text" },
+  { id: "repo-ld-dev", label: "", x: 110, y: 326, width: 646, height: 214, color: "#07c1b0" },
+  { id: "team-co-750", label: "", x: 125, y: 392, width: 309, height: 145, parent: "repo-ld-dev", color: "#07c1b0" },
+  { id: "team-co-745", label: "", x: 444, y: 392, width: 308, height: 145, parent: "repo-ld-dev", color: "#07c1b0" },
+  { id: "repo-ld-pod", label: "", x: 769, y: 326, width: 327, height: 208, color: "violet" },
+  { id: "team-co-669", label: "", x: 785, y: 392, width: 307, height: 145, color: "violet" },
+  { id: "repo-ld-shn", label: "", x: 1115, y: 328, width: 224, height: 56, color: "#ff5e98" },
+  { id: "repo-ld-meta", label: "", x: 1115, y: 386, width: 224, height: 56 },
+];

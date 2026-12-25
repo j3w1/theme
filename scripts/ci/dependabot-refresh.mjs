@@ -15,7 +15,6 @@ const generatedFiles = new Set([
   "ports/README.md", "ports/chatgpt/README.md", "ports/claude-code/README.md",
   "ports/codex/README.md", "ports/orca/README.md", "ports/orca/install/specimen.json",
   "ports/telegram/README.md", "ports/telegram/IMPLEMENTATION.md",
-  "site/src/styles/tokens.generated.css",
 ]);
 
 export const isGenerated = (file) => generatedFiles.has(file) ||

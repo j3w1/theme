@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { parse } from "parse5";
 import { PNG } from "pngjs";
 import { attribute } from "../../scripts/lib/markup.mjs";
+import { drawMark, emitIcons, loadMark } from "./mark.mjs";
 import { buildRedirectContext } from "./redirects.mjs";
 import { buildRouteTable, SITE_BASE, SITE_URL } from "./routes.mjs";
 
@@ -27,6 +28,9 @@ export const SAMPLED_SPEED_ROUTES = Object.freeze([
 export const SPEED_BUDGETS = Object.freeze({
   schemaVersion: 1,
   calibrationBasis: "vitepress-first-pack",
+  // Sizes printed but not gated; lighthouserc.json marks the same kinds "warn". The release gate refuses a v* tag
+  // unless this is empty. The limits below are the 5.0.0 sizes plus 10% (A173, docs/release.md).
+  reportOnlySizes: Object.freeze([]),
   observedFirstPack: Object.freeze({
     maxFcpMs: 236,
     maxLcpMs: 236,
@@ -42,9 +46,9 @@ export const SPEED_BUDGETS = Object.freeze({
   }),
   gzipBytes: Object.freeze({
     html: 16384,
-    css: 32768,
-    js: 98304,
-    total: 131072,
+    css: 111616,
+    js: 488448,
+    total: 617472,
     socialImage: 65536,
   }),
   lighthouse: Object.freeze({
@@ -62,9 +66,9 @@ export const SPEED_BUDGETS = Object.freeze({
     cumulativeLayoutShift: 0.05,
     transferBytes: Object.freeze({
       document: 24576,
-      stylesheet: 98304,
-      script: 229376,
-      total: 393216,
+      stylesheet: 112640,
+      script: 848896,
+      total: 1501184,
     }),
   }),
   lab: Object.freeze({
@@ -73,12 +77,12 @@ export const SPEED_BUDGETS = Object.freeze({
 });
 
 const SOCIAL_TOKEN_ROLES = Object.freeze({
-  canvas: "color.surface.canvas",
-  chrome: "color.surface.chrome",
-  borderControl: "color.border.control",
-  textHeading: "color.text.heading",
-  textDefault: "color.text.default",
-  borderActive: "color.border.active",
+  canvas: "color.v5.canvas",
+  chrome: "color.v5.canvas",
+  borderControl: "color.v5.control",
+  textHeading: "color.v5.heading",
+  textDefault: "color.v5.text",
+  borderActive: "color.v5.active",
 });
 
 const KIND_ACCENT_INDEX = Object.freeze({
@@ -88,6 +92,7 @@ const KIND_ACCENT_INDEX = Object.freeze({
   component: 3,
   "app-themes-index": 4,
   "app-theme": 5,
+  gallery: 2,
 });
 
 // Compact 5x7 uppercase/ASCII bitmap glyphs for deterministic social card labels.
@@ -264,7 +269,7 @@ function drawBitmapText(png, text, startX, startY, scale, channels, maxWidth) {
   }
 }
 
-export function renderSocialCardPng(route, palette) {
+export function renderSocialCardPng(route, palette, mark) {
   const png = new PNG({ width: SOCIAL_IMAGE_WIDTH, height: SOCIAL_IMAGE_HEIGHT });
   const digest = crypto
     .createHash("sha256")
@@ -295,7 +300,8 @@ export function renderSocialCardPng(route, palette) {
   fillRect(png, cardX + 2, cardY + headerH + 2, 6, cardH - headerH - 4, palette.borderActive);
 
   // Brand and kind label in header
-  drawBitmapText(png, SITE_NAME, cardX + 28, cardY + 24, 4, palette.textHeading, 480);
+  drawMark(png, mark, cardX + 28, cardY + 16, 44);
+  drawBitmapText(png, SITE_NAME, cardX + 84, cardY + 24, 4, palette.textHeading, 480);
   const kindBadge = String(route.kind || "doc").replace(/-/g, " ");
   drawBitmapText(png, kindBadge, cardX + cardW - 340, cardY + 28, 3, palette.textDefault, 312);
 
@@ -354,7 +360,7 @@ function buildBreadcrumbs(route, byPath, siteUrl) {
     },
   ];
   if (route.kind !== "home") {
-    if (route.kind === "component") {
+    if (route.kind === "component" || route.kind === "gallery") {
       const compIndex = byPath.get("/components/");
       items.push({
         "@type": "ListItem",
@@ -768,22 +774,24 @@ export async function acquireVitePressBuildLock(options = {}) {
 }
 
 /**
- * VitePress `buildEnd` hook implementation: writes deterministic social PNGs,
+ * VitePress `buildEnd` hook implementation: writes the icon files, deterministic social PNGs,
  * `sitemap.xml`, and `robots.txt` into `outDir`.
  * @param {string} outDir
  */
 export async function emitSeoArtifacts(outDir) {
-  const [{ routeTable }, palette] = await Promise.all([
+  const [{ routeTable }, palette, mark] = await Promise.all([
     loadRouteContext(),
     loadSocialPalette(),
+    loadMark(),
   ]);
+  await emitIcons(outDir, mark, palette.canvas);
 
   const ogDir = path.join(outDir, "og");
   await fs.mkdir(ogDir, { recursive: true });
 
   for (const route of routeTable.routes) {
     const slug = socialImageSlug(route);
-    const pngBytes = renderSocialCardPng(route, palette);
+    const pngBytes = renderSocialCardPng(route, palette, mark);
     await fs.writeFile(path.join(ogDir, `${slug}.png`), pngBytes);
   }
 

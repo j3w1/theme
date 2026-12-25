@@ -52,7 +52,8 @@ test("decorative icons inherit their container colour, density, stroke and expli
   await expect(icons.nth(4)).toHaveClass(/j3-icon-brand/);
   await expect(icons.first()).toHaveCSS("width", "12px");
   await root.evaluate(el => el.dataset.density = "comfortable");
-  await expect(icons.first()).toHaveCSS("width", "16px");
+  // The mode is removed: the attribute changes nothing.
+  await expect(icons.first()).toHaveCSS("width", "12px");
   await expect(icons.nth(2)).toHaveCSS("width", "18px");
   const image = icons.last().locator("img");
   await image.evaluate(el => el.decode());
@@ -61,4 +62,19 @@ test("decorative icons inherit their container colour, density, stroke and expli
   for (const box of [await icons.last().boundingBox(), await image.boundingBox()]) {
     expect(box.width).toBeCloseTo(24 * 290 / 318, 1);
   }
+});
+
+test("a hidden icon is not displayed, alone or in a wrapper inside a grouped button", verification({
+  component: "j3icon", category: "appearance",
+  states: ["hidden"], variants: ["default", "explicit-size", "j3w1"],
+  note: "Chromium layout boxes with and without the hidden attribute. An icon without it keeps its box.",
+}), async ({ page }) => {
+  await fixture(page);
+  const icons = page.locator("#hidden-icons");
+  for (const id of ["alone", "sized", "mark", "grouped"]) {
+    await expect(icons.locator(`#hidden-${id}`), id).toHaveCSS("display", "none");
+    expect(await icons.locator(`#hidden-${id}`).boundingBox(), id).toBeNull();
+  }
+  await expect(icons.locator("#shown-icon")).toHaveCSS("display", "inline-flex");
+  expect((await icons.locator("#shown-icon").boundingBox())?.width).toBe(18);
 });

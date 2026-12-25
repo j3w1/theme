@@ -9,5 +9,5 @@ const items = [
 </script>
 
 <template>
-  <J3DocsOutline :items="items" active="usage" prefix="j3docsoutline-" />
+  <J3DocsOutline :items="items" active="usage" />
 </template>

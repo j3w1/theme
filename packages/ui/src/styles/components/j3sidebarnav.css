@@ -28,6 +28,8 @@
   .j3-sidebar-nav > .j3-sidebar-nav-item {
     display: flex;
     align-items: center;
+    /* A page may part the icon from the label, as v1.38's dispatch screen does. */
+    column-gap: var(--j3-sidebar-nav-icon-gap, 0px);
     box-sizing: border-box;
     width: 100%;
     height: var(--v5-size-control-height);
@@ -45,6 +47,22 @@
     text-align: left;
     text-decoration: none;
     cursor: pointer;
+  }
+  /* The count pill of a flat row (v1.38 html:1939, A308). */
+  .j3-sidebar-nav > .j3-sidebar-nav-item > .j3-sidebar-nav-count {
+    display: inline-grid;
+    place-items: center;
+    box-sizing: border-box;
+    flex: none;
+    min-width: 18px;
+    height: 18px;
+    margin-inline-start: auto;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: var(--color-v5-latest-count);
+    color: var(--color-v5-heading);
+    font-size: var(--v5-type-font-caption);
+    line-height: calc(1.230769rem * 0.8125);
   }
   .j3-sidebar-nav > .j3-sidebar-nav-item[aria-current="page"] {
     background: var(--color-v5-hover);
@@ -64,6 +82,34 @@
   .j3-sidebar-nav > .j3-sidebar-nav-item:focus-visible {
     outline: var(--v5-size-hair) solid var(--color-v5-focus);
     outline-offset: 2px;
+  }
+  /* An item that opens a new tab: v1.38's arrow right after the label. The nav holds its visually hidden text, so that
+     text scrolls with the rows; a positioned row would paint over the ring of the row beside it. */
+  .j3-sidebar-nav { position: relative; }
+  .j3-sidebar-nav .j3-sidebar-nav-out {
+    flex: none;
+    width: 1em;
+    height: 1em;
+    margin-inline-start: var(--v5-size-link-icon-gap);
+    pointer-events: none;
+  }
+  @media (forced-colors: none) {
+    .j3-sidebar-nav .j3-sidebar-nav-out {
+      stroke: none;
+      background: currentColor;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww%2Ew3%2Eorg%2F2000%2Fsvg' viewBox='0 0 12 12'%3E%3Cpath d='M1 11L11 1M2 1h9v9' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") left center / 70% 70% no-repeat;
+    }
+  }
+  .j3-sidebar-nav .j3-sidebar-nav-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   /* Phones (placement and spacing only): under a coarse pointer the flat list is a one-column grid with 4 px between rows,
      as v1.38 places it on a phone. */
@@ -187,6 +233,10 @@
   }
   .j3-sidebar-nav--groups .j3-sidebar-nav-group--nested .j3-sidebar-nav-caption { padding-inline-start: 40px; }
   .j3-sidebar-nav--groups .j3-sidebar-nav-rows > .j3-sidebar-nav-caption:first-child { margin-block: var(--v5-size-space-4); }
+  .j3-sidebar-nav--groups .j3-sidebar-nav-caption.j3-sidebar-nav-caption--divider {
+    padding-inline-start: var(--v5-size-space-8);
+    border-top: var(--v5-size-hair) solid var(--color-v5-track);
+  }
 
   @media (forced-colors: active) {
     .j3-sidebar-nav :is(.j3-sidebar-nav-title, .j3-sidebar-nav-item):focus-visible { outline-color: Highlight; }
@@ -197,6 +247,8 @@
       color: HighlightText;
     }
     .j3-sidebar-nav .j3-sidebar-nav-item[aria-current="page"] :is(.j3-sidebar-nav-count, [data-j3-cmp="J3Icon"]) { color: inherit; }
+    /* The row's forced-color-adjust reaches the pill, so its own red fill would stay under the HighlightText count. */
+    .j3-sidebar-nav > .j3-sidebar-nav-item[aria-current="page"] > .j3-sidebar-nav-count { background: transparent; }
     /* A grouped row's ring sits inside its Highlight fill, so it takes the ink to stay visible. */
     .j3-sidebar-nav--groups .j3-sidebar-nav-item[aria-current="page"]:focus-visible { outline-color: HighlightText; }
     .j3-sidebar-nav--groups .j3-sidebar-nav-group > .j3-sidebar-nav-title > .j3-sidebar-nav-arrow {

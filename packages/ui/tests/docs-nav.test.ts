@@ -77,8 +77,10 @@ describe("J3DocsSearch", () => {
     });
 
     const trigger = wrapper.get("button.j3-docs-search-trigger");
-    expect(trigger.attributes("aria-label")).toBe("Search a new workspace");
+    expect(trigger.attributes("aria-label")).toBe("Search Ctrl K");
     expect(trigger.get(".j3-docs-search-label").text()).toBe("Search");
+    // One line in the template keeps the space between the two words; without it the text is "SearchCtrl K".
+    expect(trigger.element.textContent?.trim()).toBe("Search Ctrl K");
     expect(trigger.get(".j3-docs-search-kbd").text()).toBe("Ctrl K");
     expect(wrapper.get("[data-j3-cmp='J3DocsSearch']").attributes("data-j3-selectable")).toBe("false");
 
@@ -116,16 +118,24 @@ describe("J3DocsSearch", () => {
   });
 
   it("falls back to Search docs for whitespace-only titles, restores focus on committed controlled close, and routes shortcuts to the active instance", async () => {
-    // Whitespace-only title falls back to "Search docs" on trigger, dialog heading, and combobox label.
+    // Whitespace-only title falls back to "Search docs" on the dialog heading and the combobox label. The trigger is named by what it shows.
     const blank = mount(J3DocsSearch, {
       attachTo: document.body,
       props: { title: "   \t  ", items: [], open: true },
       global: { plugins: [UI] },
     });
-    expect(blank.get("button.j3-docs-search-trigger").attributes("aria-label")).toBe("Search docs");
+    expect(blank.get("button.j3-docs-search-trigger").attributes("aria-label")).toBe("Search Ctrl K");
     expect(blank.get(".j3-command-palette-title").text()).toBe("Search docs");
     expect(blank.get("label.j3-command-palette-sr").text()).toBe("Search docs");
     blank.unmount();
+    const titled = mount(J3DocsSearch, {
+      attachTo: document.body,
+      props: { title: "Search a new workspace", items: [], open: true },
+      global: { plugins: [UI] },
+    });
+    expect(titled.get("button.j3-docs-search-trigger").attributes("aria-label")).toBe("Search Ctrl K");
+    expect(titled.get(".j3-command-palette-title").text()).toBe("Search a new workspace");
+    titled.unmount();
 
     // Delayed / declined controlled close restores focus to trigger only when open actually commits false.
     const controlled = mount(J3DocsSearch, {
@@ -294,7 +304,9 @@ describe("J3DocsSearch", () => {
     }).use(UI);
     const html = await renderToString(app);
     expect(html).toContain('data-j3-cmp="J3DocsSearch"');
-    expect(html).toContain("Search a new workspace");
+    expect(html).toContain('aria-label="Search Ctrl K"');
+    // The dialog, which carries the title, is not rendered while it is closed.
+    expect(html).not.toContain("Search a new workspace");
     expect(html).toContain("Ctrl K");
   });
 });
@@ -481,21 +493,23 @@ describe("J3PageActions", () => {
     expect(editLink.attributes("target")).toBe("_blank");
     expect(editLink.attributes("rel")).toBe("noopener noreferrer");
     expect(editLink.find(".j3-page-actions-link-out").exists()).toBe(true);
-    expect(editLink.get(".j3-page-actions-sr").text()).toContain("opens in new tab");
+    expect(editLink.get(".j3-page-actions-sr").text()).toContain("opens in a new tab");
 
     const playLink = safe.get("a.j3-page-actions-playground");
     expect(playLink.attributes("href")).toBe("https://j3w1.github.io/theme/playground/");
     expect(playLink.attributes("target")).toBe("_blank");
     expect(playLink.attributes("rel")).toBe("noopener noreferrer");
     expect(playLink.find(".j3-page-actions-link-out").exists()).toBe(true);
-    expect(playLink.get(".j3-page-actions-sr").text()).toContain("opens in new tab");
+    expect(playLink.get(".j3-page-actions-sr").text()).toContain("opens in a new tab");
 
     // Narrow menu items keep matching new-tab SR announcements.
     await safe.get("button.j3-page-actions-more-btn").trigger("click");
     const menuItems = safe.findAll('[role="menuitem"]');
     expect(menuItems).toHaveLength(2);
-    expect(menuItems[0].text()).toContain("(opens in new tab)");
-    expect(menuItems[1].text()).toContain("(opens in new tab)");
+    expect(menuItems[0].text()).toContain("(opens in a new tab)");
+    expect(menuItems[1].text()).toContain("(opens in a new tab)");
+    // J3Menu says it, so the wrapper must not say it a second time (#795).
+    expect(menuItems.map(item => item.text().split("(opens in a new tab)").length - 1)).toEqual([1, 1]);
     safe.unmount();
 
     const localPlay = mount(J3PageActions, {
@@ -606,4 +620,27 @@ describe("C6-03 @j3w1/ui/docs isolation and stylesheet contracts", () => {
       expect(css, file).not.toMatch(/\bfill\s*=\s*['"](?!none|currentColor)[^'"]+['"]/i);
     }
   });
+});
+
+it("reads the search trigger's height hook with the shipped 32 px as its fallback (#375)", () => {
+  const css = readFileSync(path.join(rootDir, "src/styles/components/j3docssearch.css"), "utf8");
+  expect(css).toContain("height: var(--j3-docs-search-height, 32px);");
+  expect(css).toContain("padding-inline: var(--j3-docs-search-key-padding-x, 5px);");
+});
+
+it("reads the page actions' text size hook with the shipped 11 px as its fallback, the arrow a control gap from its label (#375)", () => {
+  const css = readFileSync(path.join(rootDir, "src/styles/components/j3pageactions.css"), "utf8");
+  expect(css).toContain("font-size: var(--j3-page-actions-font-size, var(--v5-type-font-caption));");
+  expect(css.match(/\.j3-page-actions-external-label \{([^}]*)\}/)?.[1]).toContain("column-gap: var(--v5-size-control-icon-gap)");
+});
+
+it("reads the search trigger's side padding hook with the control padding as its fallback (#375)", () => {
+  const css = readFileSync(path.join(rootDir, "src/styles/components/j3docssearch.css"), "utf8");
+  expect(css).toContain("padding: 0 var(--j3-docs-search-padding-x, var(--v5-size-control-padding));");
+});
+
+it("draws the page actions' overflow icon as v1.38's three circles (#375)", () => {
+  const source = readFileSync(path.join(rootDir, "src/components/J3PageActions.vue"), "utf8");
+  expect([...source.matchAll(/<circle cx="([\d.]+)" cy="8" r="1\.1" \/>/g)].map((m) => m[1])).toEqual(["3.5", "8", "12.5"]);
+  expect(source).toContain('stroke-width="1.35"');
 });

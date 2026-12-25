@@ -8,6 +8,7 @@
     "clean-install-proof",
     "release-dry-run",
     "ui-browser",
+    "docs-browser",
     "linux-core",
     "linux-exports"
   ],
@@ -24,8 +25,9 @@
   ],
   "proofs": {
     "check": "pnpm run generate && changes=$(git status --porcelain --untracked-files=all) && printf '%s\\n' \"$changes\" && test -z \"$changes\" && pnpm run validate && pnpm run check && pnpm --filter @j3w1/ui typecheck && pnpm --filter @j3w1/ui test",
-    "clean-install-proof": "node scripts/verify-clean-install.mjs",
-    "linux-core": "node scripts/ci/shards.mjs \"$GITHUB_JOB\"",
+    "clean-install-proof": "node scripts/verify-clean-install.mjs && node scripts/verify-ssr-consumers.mjs",
+    "docs-browser": "cp scripts/ci/09-noto-cjk-by-name.conf /etc/fonts/conf.d/ && fetch_font() { timeout -k 10 180 bash -c 'apt-get update && apt-get install -y --no-install-recommends --download-only fonts-noto-cjk'; } && sha256sum -c --status <<< '7d64b985f6fe128c99eae5610d5c047338e572bdcfb2bb09736be01b824a7f6c  .cache/fonts-noto-cjk.deb' || { mkdir -p .cache; fetch_font || { echo \"::warning::The font download failed or took over 3 minutes; trying once more from archive.ubuntu.com.\"; { grep -rl 'azure\\.archive\\.ubuntu\\.com' /etc/apt || true; } | xargs -r sed -i 's/azure\\.archive\\.ubuntu\\.com/archive.ubuntu.com/g'; fetch_font; }; cp /var/cache/apt/archives/fonts-noto-cjk_*.deb .cache/fonts-noto-cjk.deb; } && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ./.cache/fonts-noto-cjk.deb && pnpm --filter @j3w1/ui build && pnpm run test:browser:ports",
+    "linux-core": "pnpm --filter @j3w1/ui build && node scripts/ci/shards.mjs \"$GITHUB_JOB\" ${{ matrix.shard }}/${{ strategy.job-total }}",
     "linux-exports": "node scripts/ci/shards.mjs \"$GITHUB_JOB\"",
     "linux-host": "node scripts/ci/shards.mjs \"$GITHUB_JOB\"",
     "linux-orca": "node scripts/ci/shards.mjs \"$GITHUB_JOB\"",
@@ -33,9 +35,9 @@
     "linux-windows": "node scripts/ci/shards.mjs \"$GITHUB_JOB\"",
     "linux-windows-port": "node scripts/ci/shards.mjs \"$GITHUB_JOB\"",
     "pack": "pnpm --filter @j3w1/ui build && REQUIRE_UI_DIST=1 node --test tests/density-default.test.js tests/css-prefix.test.js && pnpm run ui:pack",
-    "release-dry-run": "node scripts/ci/release-dry-run.mjs --dry-run",
-    "select": "node scripts/ci/select.mjs --event \"$GITHUB_EVENT_NAME\" --base \"$BASE\" --head \"$HEAD_SHA\" --ref \"$GITHUB_REF\"",
-    "ui-browser": "pnpm run test:browser:ui && pnpm run test:browser:ports",
+    "release-dry-run": "node scripts/ci/release-dry-run.mjs --dry-run && pnpm --filter @j3w1/ui build && pnpm run site:build && node scripts/site-check.mjs && node scripts/ci/site-release.mjs --pack && node scripts/ci/site-release.mjs --assemble",
+    "select": "node scripts/ci/select.mjs --npm-request && node scripts/ci/select.mjs --event \"$GITHUB_EVENT_NAME\" --base \"$BASE\" --head \"$HEAD_SHA\" --ref \"$GITHUB_REF\"",
+    "ui-browser": "cp scripts/ci/09-noto-cjk-by-name.conf /etc/fonts/conf.d/ && fetch_font() { timeout -k 10 180 bash -c 'apt-get update && apt-get install -y --no-install-recommends --download-only fonts-noto-cjk'; } && sha256sum -c --status <<< '7d64b985f6fe128c99eae5610d5c047338e572bdcfb2bb09736be01b824a7f6c  .cache/fonts-noto-cjk.deb' || { mkdir -p .cache; fetch_font || { echo \"::warning::The font download failed or took over 3 minutes; trying once more from archive.ubuntu.com.\"; { grep -rl 'azure\\.archive\\.ubuntu\\.com' /etc/apt || true; } | xargs -r sed -i 's/azure\\.archive\\.ubuntu\\.com/archive.ubuntu.com/g'; fetch_font; }; cp /var/cache/apt/archives/fonts-noto-cjk_*.deb .cache/fonts-noto-cjk.deb; } && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ./.cache/fonts-noto-cjk.deb && pnpm run test:browser:ui --shard=${{ matrix.shard }}/${{ strategy.job-total }}",
     "windows-install": "windows-latest: node --test --test-concurrency=1 tests/windows-install.test.js tests/windows-font.test.js tests/windows-compatibility.test.js tests/windows-setup.test.js",
     "windows-lockscreen": "windows-latest: node --test --test-concurrency=1 --test-name-pattern=lock-screen tests/windows-port.test.js",
     "windows-native": "windows-latest: ./scripts/ci/prepare-windows-compiler.ps1 -Root \"$env:RUNNER_TEMP/j3w1-native-toolchain\" && node --test tests/windows-native.test.js",
@@ -48,7 +50,24 @@
       ],
       "condition": "push to refs/tags/v* after pack, clean-install-proof, and release-gate succeed",
       "gatesRelease": false,
-      "command": "node scripts/ci/release-dry-run.mjs --tag <tag>, npm publish <tarball> --provenance --access public (idempotent), gh release create <tag> <tarball> .cache/packages/release.json --verify-tag --generate-notes"
+      "command": "node scripts/ci/release-dry-run.mjs --tag <tag>, node scripts/generate.mjs --check --release --only=digests, pnpm run ui:parity:allowances --no-write, gh release create <tag> <tarball> .cache/packages/release.json .cache/packages/site-*.tar.gz --verify-tag --notes-file .cache/release-notes.md --generate-notes"
+    },
+    "npm": {
+      "events": [
+        "push",
+        "workflow_dispatch"
+      ],
+      "condition": "refs/tags/v* after release-gate, when vars.NPM_PUBLISH == 'enabled' and vars.NPM_PUBLISH_DRY_RUN != 'true': a tag push after release succeeds, or a run started by hand with npm=true",
+      "gatesRelease": false,
+      "command": "gh release download <tag> --pattern '*.tgz' --pattern release.json, node scripts/ci/release-dry-run.mjs --tag <tag>, npm publish <tarball> --provenance --access public (idempotent)"
+    },
+    "deploy": {
+      "events": [
+        "push"
+      ],
+      "condition": "push to refs/tags/v* after release succeeds, unless vars.NPM_PUBLISH_DRY_RUN == 'true'",
+      "gatesRelease": false,
+      "command": "gh release download <every release with a site file>, node scripts/ci/site-release.mjs --assemble --sites .cache/sites, then actions/deploy-pages"
     },
     "telegram-gate": {
       "events": [

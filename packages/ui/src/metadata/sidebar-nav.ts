@@ -22,7 +22,7 @@ export interface J3SidebarNavLink {
   to?: J3RouteLocation;
   /** A J3Icon name drawn before the label. */
   icon?: string;
-  /** A count after the label, in a group only (a flat list's count waits for J3Badge). */
+  /** A count at the end of the row: a small pill in a flat list, quiet text in a group. */
   count?: number;
   /** The item cannot be chosen and draws at 38 %. */
   disabled?: boolean;
@@ -33,6 +33,8 @@ export type J3SidebarNavItem = string | J3SidebarNavLink;
 /** A caption row between the items of a group. */
 export interface J3SidebarNavCaption {
   caption: string;
+  /** Draws a line above the caption, for a new part of a long group. */
+  divider?: boolean;
 }
 
 /** A section with a disclosure title; groups nest. */

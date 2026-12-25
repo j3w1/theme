@@ -223,6 +223,54 @@ test(
 );
 
 test(
+  "a wide J3Gauge centres its bar on the label and grows only when the marker text needs it (A309, A323)",
+  verification({
+    component: "j3gauge",
+    category: "structure",
+    states: ["wide", "scale-200"],
+    variants: ["marker-label"],
+    note: "Chromium layout boxes on a 688 px wide row at 100% and 200% text. The wide-row state of the hosted v1.38 compare covers the pixels.",
+  }),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const root = await fixture(page);
+    const measure = (id) => root.locator(id).evaluate((el) => {
+      const box = (name) => el.querySelector(`.j3-gauge-${name}`).getBoundingClientRect();
+      const [row, info, track, cap, value] = ["row", "info", "track", "mark-cap", "val"].map(box);
+      const middle = (r) => r.top + r.height / 2;
+      return {
+        beside: track.left > info.right && track.right < value.left,
+        offCentre: Math.abs(middle(track) - middle(info)),
+        extra: row.height - info.height,
+        gap: cap.top - track.bottom,
+        cap: cap.height,
+        room: row.bottom - cap.bottom,
+      };
+    });
+    const check = async () => {
+      // A short marker text fits, so the row is the label plus v1.38's 20 px.
+      const short = await measure("#gauge-ahead");
+      expect(short.beside).toBe(true);
+      expect(short.offCentre).toBeLessThan(0.51);
+      expect(short.extra).toBeCloseTo(20, 1);
+      expect(short.gap).toBeCloseTo(6, 1);
+      expect(short.room).toBeGreaterThanOrEqual(0);
+
+      // A long one wraps to several lines. The row grows, the bar stays centred and the text stays inside.
+      const long = await measure("#gauge-center-cap");
+      expect(long.beside).toBe(true);
+      expect(long.cap).toBeGreaterThan(40);
+      expect(long.offCentre).toBeLessThan(0.51);
+      expect(long.extra).toBeGreaterThan(21);
+      expect(long.room).toBeGreaterThan(-0.51);
+    };
+    await check();
+    await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+    await check();
+  },
+);
+
+test(
   "Zero horizontal overflow at desktop (1440), narrow (412 & 320), and 200% text scaling, plus forced-colors and axe-core contrast",
   verification({
     component: "j3gauge",

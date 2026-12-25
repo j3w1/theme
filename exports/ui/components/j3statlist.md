@@ -1,6 +1,6 @@
-# @j3w1/ui 5.0.0-alpha.0 — J3StatList
+# @j3w1/ui 5.0.0 — J3StatList
 
-Theme 5.0.0-alpha.0 · Data display > Values
+Theme 5.0.0 · Data display > Values
 
 [Documentation](https://j3w1.github.io/theme/components/j3statlist/)
 
@@ -31,9 +31,18 @@ const items: readonly J3StatListItem[] = [
 
 Keep labels on the left and tabular values right-aligned. Set group names to place hairlines only between distinct sections.
 
+### Do and don't
+
+- Do: Keep labels on the left and tabular values right-aligned. Set group names to place hairlines only between distinct sections.
+- Don't: Keep the current state and keyboard focus visible.
+
 ### On phones
 
 Long labels wrap while the numeric column remains aligned.
+
+### Anatomy
+
+Labels and values share a baseline. A thin line separates groups.
 
 ## States
 
@@ -47,7 +56,7 @@ The stat list adds no tab stop.
 
 ## Accessibility
 
-Renders a framed section on v5 canvas with a 1 px v5 control border, container-type inline-size, an optional level-2 heading underlined by a one-device-pixel v5 title line (D-058), and a role list of role listitem key-value rows. Consecutive items whose group changes receive an inset 1 px top divider in v5 data-rule (D-073) rather than rules between every row. Rows with money true or a numeric amount render J3Money at size row; plain values format numbers with tabular figures and optional in, out or warn tone classes. Long labels and right-aligned values wrap cleanly at 412 px and 200 % text scale without horizontal overflow. loading sets aria-busy true and renders a three-line J3Skeleton inside the card; an empty items array renders the centred finance empty block with a 1 px v5 data-rule hairline, neutral 0 figure, title and caption. Selection follows the provider and defaults to on for content.
+Renders a framed section on v5 canvas with a 1 px v5 control border, container-type inline-size, an optional level-2 heading underlined by a one-device-pixel v5 title line, and a role list of role listitem key-value rows. Consecutive items whose group changes receive an inset 1 px top divider in v5 data-rule rather than rules between every row. Rows with money true or a numeric amount render J3Money at size row; plain values format numbers with tabular figures and optional in, out or warn tone classes. Long labels and right-aligned values wrap cleanly at 412 px and 200 % text scale without horizontal overflow. loading sets aria-busy true and renders a three-line J3Skeleton inside the card; an empty items array renders the centred finance empty block with a 1 px v5 data-rule hairline, neutral 0 figure, title and caption. Selection follows the provider and defaults to on for content.
 
 ## Focus ring
 
@@ -57,13 +66,13 @@ It adds no focusable element of its own, so it draws no focus ring.
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `items` | `readonly J3StatListItem[]` | No | — |
-| `title` | `string` | No | — |
-| `loading` | `boolean` | No | `false` |
-| `empty` | `string` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `items` | `readonly J3StatListItem[]` | No | — | Ordered entries to display. |
+| `title` | `string` | No | — | Heading for the content. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `empty` | `string` | No | — | Message shown when there are no records. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 ## Tokens
 
@@ -89,4 +98,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3Badge](https://j3w1.github.io/theme/components/j3badge/)
+- [J3Chip](https://j3w1.github.io/theme/components/j3chip/)
+- [J3Status](https://j3w1.github.io/theme/components/j3status/)
+- [J3Avatar](https://j3w1.github.io/theme/components/j3avatar/)
 - [J3Stat](https://j3w1.github.io/theme/components/j3stat/)
+- [J3List](https://j3w1.github.io/theme/components/j3list/)
+- [J3ListRow](https://j3w1.github.io/theme/components/j3listrow/)
+- [J3ActivityRow](https://j3w1.github.io/theme/components/j3activityrow/)

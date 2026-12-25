@@ -17,7 +17,7 @@ const normalizeCss = (css) =>
     errorRecovery: true,
   }).code.toString("utf8");
 
-const TOKEN_LAYER_ALLOWED = /^(?::root|\[[ \t\n\r\f]*data-(?:profile|density)[ \t\n\r\f]*=[ \t\n\r\f]*[^ \t\n\r\f\]][^\]]*\])$/;
+const TOKEN_LAYER_ALLOWED = /^(?::root|\[[ \t\n\r\f]*data-density[ \t\n\r\f]*=[ \t\n\r\f]*[^ \t\n\r\f\]][^\]]*\])$/;
 const EXPECTED_LAYERS = ["j3.tokens", "j3.base", "j3.components"];
 
 const isHex = (ch) => /^[0-9a-fA-F]$/.test(ch);
@@ -315,7 +315,7 @@ const checkRules = (root, violations) => {
 
 /* Validates a shipped @j3w1/ui stylesheet:
    - Every rule and @scope lives inside a j3.* cascade layer (no unlayered rules).
-   - Inside @layer j3.tokens, only :root and [data-profile]/[data-density] token
+   - Inside @layer j3.tokens, only :root and [data-density] token
      scopes appear (no class or element selectors).
    - Inside @layer j3.base and @layer j3.components (and any other non-token layer),
      every rule selector and @scope root/limit selector carries a .j3-* class token
@@ -394,12 +394,10 @@ test("the shared privacy guard is opt-in and keeps unhydrated markup in layout",
   assert.deepEqual(rules[0].nodes.map(({ prop, value }) => [prop, value]), [["visibility", "hidden"]]);
 });
 
-test("generated token stylesheets are fully layered inside @layer j3.tokens", async () => {
-  for (const rel of ["exports/tokens.css", "site/src/styles/tokens.generated.css"]) {
-    const css = await readText(rel);
-    assert.deepEqual(collectLayers(css), ["j3.tokens"], `${rel} layers`);
-    assert.deepEqual(findPrefixViolations(css), [], `${rel} violations`);
-  }
+test("the generated token stylesheet is fully layered inside @layer j3.tokens", async () => {
+  const css = await readText("exports/tokens.css");
+  assert.deepEqual(collectLayers(css), ["j3.tokens"], "exports/tokens.css layers");
+  assert.deepEqual(findPrefixViolations(css), [], "exports/tokens.css violations");
 });
 
 const distStylesPath = "packages/ui/dist/styles.css";
@@ -574,9 +572,13 @@ test("the .j3- prefix guard is selector-aware (escapes, non-ASCII identifiers, a
     "allows whitespace around = in [data-density] selector inside @layer j3.tokens",
   );
   assert.deepEqual(
-    findPrefixViolations('@layer j3.tokens { [ data-profile = "dark" ] { --x: 1; } }'),
+    findPrefixViolations('@layer j3.tokens { [ data-density = "compact" ] { --x: 1; } }'),
     [],
-    "allows whitespace inside brackets in [data-profile] selector inside @layer j3.tokens",
+    "allows whitespace inside brackets in [data-density] selector inside @layer j3.tokens",
+  );
+  assert.ok(
+    findPrefixViolations('@layer j3.tokens { [data-profile="dark"] { --x: 1; } }').length > 0,
+    "rejects [data-profile]: there is one profile (D-095)",
   );
   assert.ok(
     findPrefixViolations('@layer j3.tokens { [\u00A0data-density="compact"] { --x: 1; } }').length > 0,
@@ -585,10 +587,6 @@ test("the .j3- prefix guard is selector-aware (escapes, non-ASCII identifiers, a
   assert.ok(
     findPrefixViolations('@layer j3.tokens { [data-density\u00A0="compact"] { --x: 1; } }').length > 0,
     "rejects U+00A0 after data-density inside @layer j3.tokens",
-  );
-  assert.ok(
-    findPrefixViolations('@layer j3.tokens { [data-profile\u00A0="dark"] { --x: 1; } }').length > 0,
-    "rejects U+00A0 after data-profile inside @layer j3.tokens",
   );
   assert.ok(
     findPrefixViolations('@layer j3.tokens { [\uFEFFdata-density="compact"] { --x: 1; } }').length > 0,

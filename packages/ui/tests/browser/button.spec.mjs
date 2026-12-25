@@ -410,7 +410,7 @@ test("J3Button sharing a line with other controls takes v1.38's row look: rose l
 test("J3Button row detection: a row container even when it wraps, buttons side by side; not a button alone on its line or stacked; it follows peers leaving", verification({
   component: "j3button", category: "rendering",
   states: ["default"], variants: ["row", "standalone"],
-  note: "Chromium: every button in a J3Cluster is in a row, also when the cluster wraps onto three lines in a 70 px box, one button on each; a tertiary J3Button beside an inline link in a plain block is in a row; a button alone in its box and two buttons stacked in a grid are standalone; when the only peer in a cluster is removed, the remaining button turns standalone again (the row's MutationObserver). Not Firefox or WebKit.",
+  note: "Chromium: every button in a J3Cluster is in a row, also when the cluster wraps onto three lines in a 70 px box, one button on each; a tertiary J3Button beside an inline link in a plain block is in a row; a button alone in its box, two buttons stacked in a grid and a button whose only neighbour in a J3Cluster is a J3NumberField are standalone; when the only peer in a cluster is removed, the remaining button turns standalone again (the row's MutationObserver). Not Firefox or WebKit.",
 }), async ({ page }) => {
   const root = await rows(page);
   const tops = await root.locator("#row-wrap button").evaluateAll(buttons => buttons.map(button => button.getBoundingClientRect().top));
@@ -418,7 +418,7 @@ test("J3Button row detection: a row container even when it wraps, buttons side b
   for (const id of ["wrap-first", "wrap-second", "wrap-third", "inline-first", "shrinks-stays", "shrinks-goes"]) {
     await expect(root.locator(`#${id}`), `${id} is in a row`).toHaveAttribute("data-j3-in-row", "");
   }
-  for (const id of ["alone-button", "stacked-first", "stacked-second"]) {
+  for (const id of ["alone-button", "beside-field", "stacked-first", "stacked-second"]) {
     await expect(root.locator(`#${id}`), `${id} is standalone`).not.toHaveAttribute("data-j3-in-row");
   }
   await expect(root.locator("#stacked-first")).toHaveCSS("color", C.bright);
@@ -542,4 +542,93 @@ test("A busy J3Button keeps its accessible name, with a text label and with an e
   const label = root.locator("#name-span > span");
   await expect(label).toHaveCSS("opacity", "0");
   await expect(label).toHaveCSS("visibility", "visible");
+});
+
+test("An app's aria-disabled gives J3Button the disabled look and no activation, and keeps its tab stop with a full-strength ring", verification({
+  component: "j3button", category: "keyboard",
+  states: ["disabled", "hover", "focus-visible"], variants: ["primary", "secondary", "tertiary", "danger", "aria-disabled"],
+  note: "Chromium: with aria-disabled and no disabled prop, each level computes the same label colour, frame, fill, opacity and cursor as its disabled button, at rest and under the pointer; a real mouse press, Enter and Space emit nothing; Tab reaches it, and its ring is 1 px solid rgb(229, 57, 53) on a button at opacity 1 whose content is at 0.38; under forced colours its label and frame are GrayText, as on the disabled button. Not Firefox or WebKit; no screen reader claim.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  for (const level of LEVELS) {
+    const button = root.locator(`#${level}-aria`);
+    const look = { color: V138[level].disabled, bg: C.none, border: C.disabledBorder };
+    await expect(button).toHaveJSProperty("disabled", false);
+    await expectLook(button, look, `${level} aria-disabled`);
+    await expect(button).toHaveCSS("opacity", "0.38");
+    await expect(button).toHaveCSS("cursor", "not-allowed");
+    await expect(button.locator(".j3-icon")).toHaveCSS("color", V138[level].disabled);
+    await button.scrollIntoViewIfNeeded();
+    const box = await rect(button);
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await settled(button);
+    await expectLook(button, look, `${level} aria-disabled under the pointer`);
+    await page.mouse.down();
+    await page.mouse.up();
+    await page.mouse.move(0, 0);
+    await focusBefore(page, button);
+    await page.keyboard.press("Tab");
+    await expect(button).toBeFocused();
+    await expect(button).toHaveCSS("outline", "1px solid rgb(229, 57, 53)");
+    await expect(button).toHaveCSS("opacity", "1");
+    await expect(button.locator(".j3-button-label")).toHaveCSS("opacity", "0.38");
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Space");
+    expect(await clicks(page, `${level}-aria`)).toBe(0);
+  }
+  await page.evaluate(() => document.activeElement?.blur());
+  await page.emulateMedia({ forcedColors: "active" });
+  const grey = await page.evaluate(() => {
+    const probe = document.body.appendChild(document.createElement("i"));
+    probe.style.color = "GrayText";
+    const value = getComputedStyle(probe).color;
+    probe.remove();
+    return value;
+  });
+  for (const level of LEVELS) for (const kind of ["disabled", "aria"]) {
+    const button = root.locator(`#${level}-${kind}`);
+    await expect(button, `${level} ${kind} forced colours`).toHaveCSS("color", grey);
+    await expect(button, `${level} ${kind} forced colours`).toHaveCSS("border-top-color", grey);
+  }
+});
+
+test("J3Button draws a platform mark before its label and keeps the button's own look", verification({
+  component: "j3button", category: "rendering",
+  states: ["default"], variants: ["mark"],
+  note: "Chromium at rest: the mark, then the text, on one line inside the label; height, fill, frame and label colour equal the same button without a mark. Hover and press share that button's rules and are not repeated.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const [plain, marked] = [root.locator("#mark-none"), root.locator("#mark-text")];
+  const label = marked.locator(".j3-button-label");
+  const { mark, text } = await label.evaluate(el => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    range.setStartAfter(el.firstElementChild);
+    return { mark: el.firstElementChild.getBoundingClientRect().toJSON(), text: range.getBoundingClientRect().toJSON() };
+  });
+  expect(mark.width).toBeGreaterThan(0);
+  expect(mark.right).toBeLessThanOrEqual(text.left);
+  expect(Math.abs((mark.top + mark.bottom) / 2 - (text.top + text.bottom) / 2)).toBeLessThanOrEqual(1);
+  const look = el => { const { height, color, backgroundColor, borderTopColor, fontWeight } = getComputedStyle(el); return { height, color, backgroundColor, borderTopColor, fontWeight }; };
+  expect(await marked.evaluate(look)).toEqual(await plain.evaluate(look));
+  await expect(marked).toHaveAccessibleName(/Send to North$/);
+});
+
+test("A drag across a J3Button does not select its label unless selectable is set", verification({
+  component: "j3button", category: "rendering",
+  states: ["default"], variants: ["selectable"],
+  note: "Chromium with a real mouse drag from the text before two buttons to the text after them: the selected text holds both paragraphs and the label of the button with selectable, not the label of the one at its default. Not Firefox or WebKit; no touch selection claim.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  await root.locator("#drag").scrollIntoViewIfNeeded();
+  const [from, to] = [await rect(root.locator("#drag-from")), await rect(root.locator("#drag-to"))];
+  await page.mouse.move(from.x + 1, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(to.x + to.width - 1, to.y + to.height / 2, { steps: 8 });
+  await page.mouse.up();
+  const text = await page.evaluate(() => getSelection().toString());
+  expect(text).toContain("First words");
+  expect(text).toContain("Last word");
+  expect(text).toContain("Chosen label");
+  expect(text).not.toContain("Plain label");
 });

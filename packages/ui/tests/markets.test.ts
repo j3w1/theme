@@ -1,20 +1,30 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import ts from "typescript";
+import { compileTemplate, parse } from "vue/compiler-sfc";
 import { mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createSSRApp, h, nextTick, ref } from "vue";
+import { createSSRApp, h, nextTick, ref, type Component } from "vue";
 import { renderToString } from "vue/server-renderer";
 import {
   J3AssetRow,
   J3FxConverter,
   J3FxRate,
+  J3PriceChart,
   J3Provider,
   J3TimeRange,
+  J3Watchlist,
   usePrivacyMode,
 } from "../src/index";
+import { J3_PRIVACY_KEY } from "../src/primitives/money";
 
 const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+
+// The text a reader gets from the server (#903).
+async function serverText(component: Component, props?: Record<string, unknown>): Promise<string> {
+  return (await renderToString(createSSRApp(component, props))).replace(/<[^>]*>/g, " ");
+}
 
 afterEach(() => {
   vi.useRealTimers();
@@ -22,6 +32,51 @@ afterEach(() => {
 });
 
 describe("J3FxRate", () => {
+  it("states no rate, time or source that the app did not give (#903)", async () => {
+    const wrapper = mount(J3FxRate);
+    for (const text of [wrapper.text(), await serverText(J3FxRate)]) {
+      expect(text).toContain("No rate quoted");
+      expect(text).not.toMatch(/7\.2|As of|Interbank|undefined/);
+    }
+    wrapper.unmount();
+
+    const bare = mount(J3FxRate, { props: { rate: 3.7 } });
+    expect(bare.find(".j3-fx-fresh").exists()).toBe(false);
+    expect(bare.text()).not.toMatch(/As of|undefined/);
+    expect(bare.text()).not.toMatch(/Bid|Ask|Spread/);
+    await bare.setProps({ bid: 3.69 });
+    expect(bare.find(".j3-fx-spread").exists()).toBe(false);
+    await bare.setProps({ ask: 3.71 });
+    expect(bare.get(".j3-fx-spread").text()).toBe("Bid 3.6900·Ask 3.7100Spread 200.0 bp");
+    await bare.setProps({ source: "Reference feed" });
+    expect(bare.get(".j3-fx-fresh").text()).toBe("Reference feed");
+    await bare.setProps({ stale: true });
+    expect(bare.get(".j3-fx-fresh").text()).toBe("⚠ Stale · Reference feed");
+    await bare.setProps({ source: undefined });
+    expect(bare.get(".j3-fx-fresh").text()).toBe("⚠ Stale");
+    await bare.setProps({ stale: false, asOf: "09:15" });
+    expect(bare.get(".j3-fx-fresh").text()).toBe("As of 09:15");
+    bare.unmount();
+  });
+
+  it("names a pair only when base and quote are both given (A461)", async () => {
+    for (const props of [{}, { base: "USD" }, { quote: "CNY" }, { base: "USD", quote: " " }]) {
+      const wrapper = mount(J3FxRate, { props: { ...props, rate: 3.7 } });
+      expect(wrapper.attributes("data-pair")).toBeUndefined();
+      expect(wrapper.find(".j3-fx-head").exists()).toBe(false);
+      expect(wrapper.text()).toBe("3.7000");
+      expect(wrapper.get(".j3-fx-quote").attributes("aria-label")).toBe("Rate 3.7000");
+      expect(await serverText(J3FxRate, { ...props, rate: 3.7 })).not.toMatch(/USD|CNY|\//);
+      await wrapper.setProps({ rate: 3.8 });
+      await nextTick();
+      expect(wrapper.get(".j3-fx-sr").text()).toBe("Rate up to 3.8000");
+      await wrapper.setProps({ asOf: "14:02", source: "Desk quote" });
+      expect(wrapper.get(".j3-fx-head").text()).toBe("As of 14:02 · Desk quote");
+      expect(wrapper.find(".j3-fx-code").exists()).toBe(false);
+      wrapper.unmount();
+    }
+  });
+
   it("renders live currency pair, fixed-pixel coins, tabular rate, bid/ask spread, change pill, and sparkline", () => {
     const wrapper = mount(J3FxRate, {
       props: {
@@ -74,11 +129,11 @@ describe("J3FxRate", () => {
   });
 
   it("switches to stale warning when stale is true or ageMinutes > 15", () => {
-    const fresh = mount(J3FxRate, { props: { ageMinutes: 15 } });
+    const fresh = mount(J3FxRate, { props: { rate: 7.2485, ageMinutes: 15 } });
     expect(fresh.classes()).not.toContain("j3-fx-rate--stale");
     fresh.unmount();
 
-    const staleByAge = mount(J3FxRate, { props: { ageMinutes: 16, asOf: "13:20", source: "Reference feed" } });
+    const staleByAge = mount(J3FxRate, { props: { rate: 7.2485, ageMinutes: 16, asOf: "13:20", source: "Reference feed" } });
     expect(staleByAge.classes()).toContain("j3-fx-rate--stale");
     expect(staleByAge.find(".j3-fx-fresh").classes()).toContain("j3-fx-fresh--stale");
     expect(staleByAge.find(".j3-fx-fresh").text()).toContain("Stale · as of 13:20 · Reference feed");
@@ -87,7 +142,7 @@ describe("J3FxRate", () => {
 
   it("flashes for 600 ms and announces rate changes politely, suppressing flash under reduced motion", async () => {
     vi.useFakeTimers();
-    const wrapper = mount(J3FxRate, { props: { rate: 7.2485 } });
+    const wrapper = mount(J3FxRate, { props: { base: "USD", quote: "CNY", rate: 7.2485 } });
     await wrapper.setProps({ rate: 7.251 });
     await nextTick();
     expect(wrapper.classes()).toContain("j3-fx-rate--flash-up");
@@ -113,7 +168,7 @@ describe("J3FxRate", () => {
       {
         props: { rate: Number },
         setup(p: { rate: number }) {
-          return () => h(J3Provider, { motion: "reduce" }, () => h(J3FxRate, { rate: p.rate }));
+          return () => h(J3Provider, { motion: "reduce" }, () => h(J3FxRate, { base: "USD", quote: "CNY", rate: p.rate }));
         },
       },
       { props: { rate: 7.2485 } },
@@ -203,7 +258,7 @@ describe("J3FxRate", () => {
     }
 
     // Transitioning to or from <= 0 must never announce a bogus rate update, flash, or replay stale liveMsg (a4.1)
-    const zeroCheck = mount(J3FxRate, { props: { rate: 7 } });
+    const zeroCheck = mount(J3FxRate, { props: { base: "USD", quote: "CNY", rate: 7 } });
     await zeroCheck.setProps({ rate: 8 });
     await nextTick();
     expect(zeroCheck.find(".j3-fx-sr").text()).toBe("USD/CNY up to 8.0000");
@@ -334,9 +389,35 @@ describe("J3FxRate", () => {
 });
 
 describe("J3FxConverter", () => {
+  // Typing, paste and overflow need a quoted pair, or the result reads "Quote unavailable" whatever the amount is.
+  const rates = { "USD/CNY": 7.2485, "CNY/USD": 0.13796 };
+
+  it("states no amount, rate, fee, time or source that the app did not give (#903)", async () => {
+    const wrapper = mount(J3FxConverter);
+    for (const text of [wrapper.text(), await serverText(J3FxConverter)]) {
+      expect(text).toContain("1 USD = — CNY");
+      expect(text).toContain("Quote unavailable");
+      expect(text).not.toMatch(/7\.2|Desk|As of|undefined/);
+    }
+    expect((wrapper.get("input.j3-fxc-amt-input").element as HTMLInputElement).value).toBe("");
+    expect(wrapper.find(".j3-fxc-fresh").exists()).toBe(false);
+    expect(wrapper.find(".j3-fxc-fee").exists()).toBe(false);
+    expect(wrapper.get("button.j3-fxc-submit").attributes("disabled")).toBeDefined();
+
+    // Without a fee the whole amount is converted.
+    await wrapper.setProps({ amount: 100, rates });
+    expect(wrapper.find(".j3-fxc-fee").exists()).toBe(false);
+    await wrapper.get("button.j3-fxc-submit").trigger("click");
+    expect(wrapper.emitted("convert")?.[0]?.[0]).toMatchObject({ amount: 100, converted: 724.85, fee: 0 });
+
+    await wrapper.setProps({ stale: true, source: "Treasury desk" });
+    expect(wrapper.get(".j3-fxc-fresh").text()).toBe("⚠ Stale · Treasury desk");
+    wrapper.unmount();
+  });
+
   it("computes live fee and recipient amount, swaps currencies, and emits convert payload", async () => {
     const wrapper = mount(J3FxConverter, {
-      props: { amount: 10000, from: "USD", to: "CNY", feePct: 0.25, asOf: "14:02", source: "Desk quote" },
+      props: { amount: 10000, from: "USD", to: "CNY", rates, feePct: 0.25, asOf: "14:02", source: "Desk quote" },
     });
     expect(wrapper.attributes("data-j3-cmp")).toBe("J3FxConverter");
     expect((wrapper.find("input.j3-fxc-amt-input").element as HTMLInputElement).value).toBe("10,000.00");
@@ -416,7 +497,7 @@ describe("J3FxConverter", () => {
 
     // Number.MAX_VALUE and result overflow render unavailable-result state and disable convert
     const maxVal = mount(J3FxConverter, {
-      props: { amount: Number.MAX_VALUE, from: "USD", to: "CNY" },
+      props: { amount: Number.MAX_VALUE, from: "USD", to: "CNY", rates },
     });
     expect(maxVal.find(".j3-fxc-unavailable").text()).toBe("Amount out of range");
     expect(maxVal.find("button.j3-fxc-submit").attributes("disabled")).toBeDefined();
@@ -442,7 +523,7 @@ describe("J3FxConverter", () => {
     overflow.unmount();
 
     // Validate input BEFORE stripping sign/exponent/invalid characters, with consistent supported range
-    const inputWrap = mount(J3FxConverter, { props: { amount: 0 } });
+    const inputWrap = mount(J3FxConverter, { props: { amount: 0, rates } });
     const input = inputWrap.find("input.j3-fxc-amt-input");
     await input.trigger("focus");
 
@@ -460,9 +541,11 @@ describe("J3FxConverter", () => {
     expect(inputWrap.emitted("update:amount")?.at(-1)).toEqual([0]);
 
     const pasteEvent = { clipboardData: { getData: () => "1e+21" } };
+    // D-088: text refused as a number keeps the field's text and amount and emits nothing.
+    const emittedBefore = inputWrap.emitted("update:amount")!.length;
     await input.trigger("paste", pasteEvent);
-    expect(inputWrap.emitted("update:amount")?.at(-1)).toEqual([0]);
-    expect((input.element as HTMLInputElement).value).toBe("");
+    expect(inputWrap.emitted("update:amount")).toHaveLength(emittedBefore);
+    expect((input.element as HTMLInputElement).value).toBe("12345.67abc");
 
     const validPaste = { clipboardData: { getData: () => "1,234.56" } };
     await input.trigger("paste", validPaste);
@@ -470,10 +553,11 @@ describe("J3FxConverter", () => {
     expect((input.element as HTMLInputElement).value).toBe("1,234.56");
 
     // Validate comma grouping on paste: reject decimal-comma / malformed comma pastes without reinterpreting (a6.2)
+    const emittedValid = inputWrap.emitted("update:amount")!.length;
     for (const badCommaPaste of ["1,23", "1,2345", ",500", "1,,000", "1,234,"]) {
       await input.trigger("paste", { clipboardData: { getData: () => badCommaPaste } });
-      expect(inputWrap.emitted("update:amount")?.at(-1)).toEqual([0]);
-      expect((input.element as HTMLInputElement).value).toBe("");
+      expect(inputWrap.emitted("update:amount")).toHaveLength(emittedValid);
+      expect((input.element as HTMLInputElement).value).toBe("1,234.56");
       expect(inputWrap.find("button.j3-fxc-submit").attributes("disabled")).toBeDefined();
     }
     expect(inputWrap.emitted("update:amount")?.flat()).not.toContain(123);
@@ -505,7 +589,7 @@ describe("J3FxConverter", () => {
     inputWrap.unmount();
 
     // Over-limit initial prop is rejected consistently (not accepted on mount then reset on blur)
-    const overProp = mount(J3FxConverter, { props: { amount: 1e14 } });
+    const overProp = mount(J3FxConverter, { props: { amount: 1e14, rates } });
     expect((overProp.find("input.j3-fxc-amt-input").element as HTMLInputElement).value).toBe("");
     expect(overProp.find(".j3-fxc-unavailable").exists()).toBe(true);
     expect(overProp.find("button.j3-fxc-submit").attributes("disabled")).toBeDefined();
@@ -573,6 +657,7 @@ describe("J3FxConverter", () => {
         return () =>
           h(J3FxConverter, {
             amount: overflowInputAmount.value,
+            rates,
             "onUpdate:amount": (v: number) => {
               overflowInputAmount.value = v;
             },
@@ -601,6 +686,7 @@ describe("J3FxConverter", () => {
         return () =>
           h(J3FxConverter, {
             amount: overflowPasteAmount.value,
+            rates,
             "onUpdate:amount": (v: number) => {
               overflowPasteAmount.value = v;
             },
@@ -731,6 +817,21 @@ describe("J3FxConverter", () => {
 });
 
 describe("J3TimeRange", () => {
+  it("marks no range that the app did not give, alone and in J3PriceChart (#382)", async () => {
+    const roots: Element[] = [mount(J3TimeRange).element, mount(J3PriceChart, { props: { points: [1, 2, 3] } }).element];
+    for (const root of roots) {
+      const radios = [...root.querySelectorAll("button[role='radio']")];
+      expect(radios.length).toBeGreaterThan(0);
+      expect(radios.map((radio) => radio.getAttribute("aria-checked"))).toEqual(radios.map(() => "false"));
+      expect(radios.map((radio) => radio.getAttribute("tabindex"))).toEqual(radios.map((_, index) => (index ? "-1" : "0")));
+    }
+    const range = mount(J3TimeRange);
+    await range.get("button[role='radio']").trigger("keydown", { key: "ArrowRight" });
+    expect(range.emitted("update:modelValue")).toEqual([["7D"]]);
+    const chart = mount(J3PriceChart, { props: { points: [1, 2, 3], range: "3M" } });
+    expect(chart.get("button[aria-checked='true']").text()).toBe("3M");
+  });
+
   it("renders standard finance options, emits update:modelValue and custom, and supports keyboard navigation", async () => {
     const wrapper = mount(J3TimeRange, { props: { modelValue: "1M" } });
     expect(wrapper.attributes("data-j3-cmp")).toBe("J3TimeRange");
@@ -823,7 +924,73 @@ describe("J3TimeRange", () => {
   });
 });
 
+// The watchlist needs two per-update indexes. Reject allocations anywhere else,
+// including a second, module-level script in the same Vue file.
+function hasOnlyLocalWatchlistMaps(source: string): boolean {
+  const { descriptor, errors } = parse(source);
+  if (errors.length || !descriptor.scriptSetup || descriptor.script) return false;
+  const setup = descriptor.scriptSetup;
+  const outside = source.slice(0, setup.loc.start.offset) + source.slice(setup.loc.end.offset);
+  if (/new\s+(?:Map|Set|WeakMap|Intl\.)/.test(outside)) return false;
+  // Vue decodes entities and rewrites directives, bindings and slot expressions.
+  // Inspect the emitted render function so alternate syntax is checked too.
+  if (descriptor.template) {
+    const render = compileTemplate({ source: descriptor.template.content, filename: "J3Watchlist.vue", id: "watchlist" });
+    if (render.errors.length) return false;
+    const template = ts.createSourceFile("render.js", render.code, ts.ScriptTarget.ES2023, true);
+    function createsCollection(node: ts.Node): boolean {
+      if (ts.isNewExpression(node)) return true;
+      if (ts.isPropertyAccessExpression(node) && node.name.text === "groupBy") return true;
+      if (ts.isElementAccessExpression(node) && ts.isStringLiteral(node.argumentExpression) &&
+          node.argumentExpression.text === "groupBy") return true;
+      return ts.forEachChild(node, createsCollection) === true;
+    }
+    if (createsCollection(template)) return false;
+  }
+  const code = setup.content;
+  const file = ts.createSourceFile("watchlist.ts", code, ts.ScriptTarget.ES2023, true);
+  const indexes = file.statements.filter(ts.isFunctionDeclaration).filter((fn) => fn.name?.text === "indexRows");
+  const body = indexes[0]?.body;
+  if (indexes.length !== 1 || !body) return false;
+  const allocations: ts.NewExpression[] = [];
+  function visit(node: ts.Node): void {
+    if (ts.isNewExpression(node)) allocations.push(node);
+    ts.forEachChild(node, visit);
+  }
+  visit(file);
+  return allocations.length === 2 && allocations.every((node) =>
+    ts.isIdentifier(node.expression) && node.expression.text === "Map" &&
+    ts.isVariableDeclaration(node.parent) && ts.findAncestor(node, ts.isBlock) === body,
+  );
+}
+
 describe("C3-15 & C3-16 static source invariants", () => {
+  it("rejects an import-time Map even alongside the two local watchlist indexes", () => {
+    const local = "function indexRows() { const one = new Map(); const two = new Map(); }";
+    const fixture = (code: string) => `<script setup lang="ts">${code}</script>`;
+    expect(hasOnlyLocalWatchlistMaps(fixture(local))).toBe(true);
+    expect(hasOnlyLocalWatchlistMaps(fixture(local + " const leaked = new Map();"))).toBe(false);
+    expect(hasOnlyLocalWatchlistMaps(fixture("const leaked = new Map(); " + local))).toBe(false);
+  });
+
+  it("rejects allocations inside the watchlist template", () => {
+    const source = readFileSync(path.join(pkgRoot, "src/components/J3Watchlist.vue"), "utf8");
+    const changed = source.replace('v-if="summaryTiles.length"', 'v-if="new Set(summaryTiles).size"');
+    expect(changed).not.toBe(source);
+    expect(hasOnlyLocalWatchlistMaps(changed)).toBe(false);
+  });
+
+  it.each([
+    '<div v-if="new (Set)(items).size" />',
+    '<div v-for="item in new/**/Set(items)" :key="item.id" />',
+    '<div v-bind="{ rows: new&#32;Map() }" />',
+    '<Panel><template #default="{ items }">{{ new (Set)(items).size }}</template></Panel>',
+    '<div v-if="Map.groupBy(items, keyOf).size" />',
+  ])("rejects collection creation in compiled template %s", (template) => {
+    const local = "function indexRows() { const one = new Map(); const two = new Map(); }";
+    expect(hasOnlyLocalWatchlistMaps(`<script setup lang="ts">${local}</script><template>${template}</template>`)).toBe(false);
+  });
+
   it("contains zero module-scope side-effecting allocations and zero raw colour literals", () => {
     for (const rel of [
       "src/metadata/markets.ts",
@@ -831,9 +998,16 @@ describe("C3-15 & C3-16 static source invariants", () => {
       "src/components/J3FxConverter.vue",
       "src/components/J3TimeRange.vue",
       "src/components/J3AssetRow.vue",
+      "src/components/J3Watchlist.vue",
+      "src/components/J3PriceChart.vue",
     ]) {
       const src = readFileSync(path.join(pkgRoot, rel), "utf8");
-      expect(src).not.toMatch(/new\s+(?:Map|Set|WeakMap|Intl\.)/);
+      if (rel === "src/components/J3Watchlist.vue") {
+        expect(hasOnlyLocalWatchlistMaps(src)).toBe(true);
+        expect(src).not.toContain("Map.groupBy");
+      } else {
+        expect(src).not.toMatch(/new\s+(?:Map|Set|WeakMap|Intl\.)/);
+      }
       expect(src).not.toMatch(/default:\s*\w+Defaults\./);
       expect(src).not.toMatch(/Math\.(?:min|max)\(\s*\.\.\./);
     }
@@ -842,6 +1016,8 @@ describe("C3-15 & C3-16 static source invariants", () => {
       "src/styles/components/j3fxconverter.css",
       "src/styles/components/j3timerange.css",
       "src/styles/components/j3assetrow.css",
+      "src/styles/components/j3watchlist.css",
+      "src/styles/components/j3pricechart.css",
     ]) {
       const css = readFileSync(path.join(pkgRoot, rel), "utf8");
       expect(css).not.toMatch(/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i);
@@ -852,6 +1028,21 @@ describe("C3-15 & C3-16 static source invariants", () => {
 describe("J3AssetRow", () => {
   afterEach(() => {
     usePrivacyMode().set(false);
+  });
+
+  it("shows its code, once, when the app gives no name (#903)", async () => {
+    const wrapper = mount(J3AssetRow);
+    expect(wrapper.get(".j3-asset-name").text()).toBe("USD");
+    expect(wrapper.find(".j3-asset-code").exists()).toBe(false);
+    for (const text of [wrapper.text(), await serverText(J3AssetRow)]) {
+      expect(text).not.toMatch(/Reserve|As of|undefined/);
+    }
+    await wrapper.trigger("click");
+    expect(wrapper.emitted("select")).toEqual([[{ code: "USD", name: "USD", amount: 0 }]]);
+    await wrapper.setProps({ code: "PEN", subtitle: "Retail Treasury" });
+    expect(wrapper.get(".j3-asset-name").text()).toBe("PEN");
+    expect(wrapper.get(".j3-asset-code").text()).toBe("Retail Treasury");
+    wrapper.unmount();
   });
 
   it("gives the press fill precedence over hover for an unselected interactive row", () => {
@@ -947,19 +1138,969 @@ describe("J3AssetRow", () => {
     await nextTick();
     expect(wrapper.find(".j3-money-mask").text()).toBe("••••");
   });
+});
 
-  it("renders SSR cleanly for J3AssetRow and keeps the stylesheet free of blue tokens (star 314)", async () => {
+describe("J3Watchlist", () => {
+  it("states no time, source or name that the app did not give (#903)", async () => {
+    const wrapper = mount(J3Watchlist);
+    for (const text of [wrapper.text(), await serverText(J3Watchlist)]) {
+      expect(text).toContain("No watchlist items");
+      expect(text).not.toMatch(/As of|Delayed|Reserve|undefined/);
+    }
+    expect(wrapper.find(".j3-watchlist-fresh").exists()).toBe(false);
+
+    await wrapper.setProps({ items: [{ code: "PEN", amount: 40, currency: "PEN" }] });
+    expect(wrapper.get(".j3-asset-name").text()).toBe("PEN");
+    await wrapper.setProps({ stale: true });
+    expect(wrapper.get(".j3-watchlist-fresh").text()).toBe("⚠ Stale");
+    await wrapper.setProps({ source: "Market feed" });
+    expect(wrapper.get(".j3-watchlist-fresh").text()).toBe("⚠ Stale · Market feed");
+    await wrapper.setProps({ stale: false });
+    expect(wrapper.get(".j3-watchlist-fresh").text()).toBe("Market feed");
+    wrapper.unmount();
+  });
+
+  const sampleSummary = [
+    { label: "USD / CNY", value: "7.2485", changePct: 0.42 },
+    { label: "USD / PEN", value: "3.7420", changePct: -0.18 },
+    { label: "EUR / USD", value: "1.0842", changePct: 0.15 },
+    { label: "EXTRA", value: "9.9999", changePct: 1.0 },
+  ];
+  const sampleItems = [
+    { code: "USD", name: "US Dollar Reserve", amount: 84240.5, currency: "USD", changePct: 1.84, watched: true },
+    { code: "CNY", name: "Renminbi Settlement", amount: 305840, currency: "CNY", changePct: 0.62, watched: true },
+    { code: "PEN", name: "Sol Working Account", amount: 41280, currency: "PEN", changePct: -0.45, watched: true },
+    { code: "EUR", name: "Euro Escrows", amount: 14600, currency: "EUR", changePct: -0.92, watched: false },
+  ];
+
+  it.each([{ currency: "USD" }, { initials: "US" }, { subtitle: "USD" }])(
+    "retains an unchanged account when its display defaults or badge change: %o",
+    async (update) => {
+      const row = ref({ code: "USD", name: "US Dollar Reserve", amount: 8450 });
+      const wrapper = mount(J3Watchlist, { attachTo: document.body, props: { items: [row.value] } });
+      try {
+        const button = wrapper.get<HTMLButtonElement>(".j3-asset-row").element;
+        button.focus();
+        Object.assign(row.value, update);
+        await nextTick();
+        expect(document.activeElement === button).toBe(true);
+        button.click();
+        expect(wrapper.emitted("select")).toEqual([[{ code: "USD", name: row.value.name, amount: 8450 }]]);
+      } finally {
+        wrapper.unmount();
+      }
+    },
+  );
+
+  it("retains selection focus for a copied sparkline but not a changed quote", async () => {
+    const reserve = { ...sampleItems[0], sparkline: [1, 2, 3] };
+    const wrapper = mount(J3Watchlist, { attachTo: document.body, props: { items: [reserve] } });
+    try {
+      const button = wrapper.get<HTMLButtonElement>(".j3-asset-row").element;
+      button.focus();
+      await wrapper.setProps({ items: [{ ...reserve, selected: true, sparkline: [...reserve.sparkline] }] });
+      expect(button.getAttribute("aria-pressed")).toBe("true");
+      expect(document.activeElement === button).toBe(true);
+      await wrapper.setProps({ items: [{ ...reserve, selected: true, sparkline: [1, 2, 4] }] });
+      expect(button.isConnected).toBe(false);
+      expect(document.activeElement).toBe(document.body);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it.each([NaN, Infinity, -Infinity, undefined])("ignores skipped sparkline points on a selection clone (%s)", async (point) => {
+    const sparkline = [1, point ?? 0, 2, 3];
+    if (point === undefined) delete sparkline[1];
+    const row = { ...sampleItems[0], sparkline };
+    const wrapper = mount(J3Watchlist, { attachTo: document.body, props: { items: [row] } });
+    try {
+      const button = wrapper.get<HTMLButtonElement>(".j3-asset-row").element;
+      button.focus();
+      sparkline.splice(1, 1);
+      await wrapper.setProps({ items: [{ ...row, selected: true }] });
+      expect(document.activeElement === button).toBe(true);
+      expect(button.getAttribute("aria-pressed")).toBe("true");
+      await wrapper.setProps({ items: [{ ...row, sparkline: [1, 2] }] });
+      expect(button.isConnected).toBe(false);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("retains the focused account when another instrument is inserted before it", async () => {
+    const items = sampleItems.slice(1, 3).map((item) => ({ ...item, id: item.code }));
+    const wrapper = mount(J3Watchlist, { attachTo: document.body, props: { items } });
+    try {
+      const pen = wrapper.findAll<HTMLButtonElement>(".j3-asset-row")[1].element;
+      pen.focus();
+      expect(document.activeElement).toBe(pen);
+      await wrapper.setProps({ items: [{ ...sampleItems[0], id: "USD" }, ...items] });
+      expect(document.activeElement === pen).toBe(true);
+      expect(wrapper.findAll(".j3-asset-row")[2].element).toBe(pen);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it.each(["Gainers", "Losers"])("keeps focus through a %s feed reorder until the account leaves", async (tab) => {
+    const sign = tab === "Gainers" ? 1 : -1;
+    const eur = { ...sampleItems[3], id: "EUR", changePct: sign * 1.5 };
+    const pen = { ...sampleItems[2], id: "PEN", changePct: sign };
+    const wrapper = mount(J3Watchlist, { attachTo: document.body, props: { tab, items: [eur, pen] } });
+    try {
+      const button = wrapper.findAll<HTMLButtonElement>(".j3-asset-row")[1].element;
+      button.focus();
+      await wrapper.setProps({ items: [eur, { ...pen, changePct: sign * 2, amount: 42000 }] });
+      expect(wrapper.get(".j3-asset-row").element).toBe(button);
+      expect(document.activeElement === button).toBe(true);
+      button.click();
+      expect(wrapper.emitted("select")).toEqual([[{ code: "PEN", name: pen.name, amount: 42000 }]]);
+      await wrapper.setProps({ items: [eur, { ...pen, changePct: 0 }] });
+      expect(button.isConnected).toBe(false);
+      expect(document.activeElement).toBe(document.body);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("keeps the Operating account focused when a same-name Escrow account is prepended without IDs", async () => {
+    const operating = { ...sampleItems[0], subtitle: "Operating", amount: 8450 };
+    const escrow = { ...operating, subtitle: "Escrow", amount: 150 };
+    const wrapper = mount(J3Watchlist, { attachTo: document.body, props: { items: [operating] } });
+    try {
+      const button = wrapper.get<HTMLButtonElement>(".j3-asset-row").element;
+      button.focus();
+      await wrapper.setProps({ items: [escrow, { ...operating }] });
+      expect(button.textContent).toContain("Operating");
+      expect(document.activeElement === button).toBe(true);
+      button.click();
+      expect(wrapper.emitted("select")).toEqual([[{ code: "USD", name: operating.name, amount: 8450 }]]);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it.each([undefined, "duplicate"])("never reassigns focus by position for indistinguishable rows (id %s)", async (id) => {
+    const first = { ...sampleItems[0], id, amount: 8450 };
+    const second = { ...first, amount: 150 };
+    const wrapper = mount(J3Watchlist, { attachTo: document.body, props: { items: [first, second] } });
+    try {
+      const button = wrapper.get<HTMLButtonElement>(".j3-asset-row").element;
+      button.focus();
+      await wrapper.setProps({ items: [{ ...second }, { ...first }] });
+      expect(button.isConnected).toBe(false);
+      expect(document.activeElement).toBe(document.body);
+      expect(wrapper.findAll(".j3-asset-row")).toHaveLength(2);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("drops focus when a different ID-less reserve replaces the only account", async () => {
+    const reserve = { ...sampleItems[0], subtitle: "Reserve", amount: 8450 };
+    const wrapper = mount(J3Watchlist, { attachTo: document.body, props: { items: [reserve] } });
+    try {
+      const button = wrapper.get<HTMLButtonElement>(".j3-asset-row").element;
+      button.focus();
+      await wrapper.setProps({ items: [{ ...reserve, amount: 150 }] });
+      expect(button.isConnected).toBe(false);
+      expect(document.activeElement).toBe(document.body);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it.each([undefined, "duplicate"])("drops focus when a reactive object changes accounts without a unique ID (id %s)", async (id) => {
+    const reserve = ref({ ...sampleItems[0], id, amount: 8450 });
+    const items = [reserve.value, ...(id ? [{ ...sampleItems[1], id }] : [])];
+    const wrapper = mount(J3Watchlist, { attachTo: document.body, props: { items } });
+    try {
+      const button = wrapper.get<HTMLButtonElement>(".j3-asset-row").element;
+      button.focus();
+      expect(document.activeElement).toBe(button);
+      Object.assign(reserve.value, { code: "EUR", name: "Euro Reserve", currency: "EUR", amount: 150 });
+      await nextTick();
+      expect(wrapper.get(".j3-asset-name").text()).toBe("Euro Reserve");
+      expect(button.isConnected).toBe(false);
+      expect(document.activeElement).toBe(document.body);
+      expect(wrapper.emitted("select")).toBeUndefined();
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("keeps focus when the parent selects an otherwise unchanged ID-less clone", async () => {
+    const reserve = ref({ ...sampleItems[0], amount: 8450, selected: false });
+    const select = vi.fn(() => { reserve.value = { ...reserve.value, selected: true }; });
+    const wrapper = mount({
+      render: () => h(J3Watchlist, { items: [reserve.value], onSelect: select }),
+    }, { attachTo: document.body });
+    try {
+      const button = wrapper.get<HTMLButtonElement>(".j3-asset-row").element;
+      button.focus();
+      expect(button.getAttribute("aria-pressed")).toBe("false");
+      button.click();
+      await nextTick();
+      expect(select).toHaveBeenCalledWith({ code: "USD", name: reserve.value.name, amount: 8450 });
+      expect(wrapper.get(".j3-asset-row").attributes("aria-pressed")).toBe("true");
+      expect(button.isConnected).toBe(true);
+      expect(document.activeElement).toBe(button);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("keeps the same ID-less object through a quote update and emits its latest amount", async () => {
+    const reserve = ref({ ...sampleItems[0], amount: 8450 });
+    const wrapper = mount(J3Watchlist, { attachTo: document.body, props: { items: [reserve.value] } });
+    try {
+      const button = wrapper.get<HTMLButtonElement>(".j3-asset-row").element;
+      button.focus();
+      reserve.value.amount = 8460;
+      await nextTick();
+      expect(document.activeElement).toBe(button);
+      button.click();
+      expect(wrapper.emitted("select")).toEqual([[{ code: "USD", name: reserve.value.name, amount: 8460 }]]);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("does not choose a focused occurrence when one account reference is repeated", async () => {
+    const reserve = { ...sampleItems[0], amount: 8450 };
+    const wrapper = mount(J3Watchlist, { attachTo: document.body, props: { items: [reserve] } });
+    try {
+      const button = wrapper.get<HTMLButtonElement>(".j3-asset-row").element;
+      button.focus();
+      await wrapper.setProps({ items: [reserve, reserve] });
+      expect(wrapper.findAll(".j3-asset-row")).toHaveLength(2);
+      expect(button.isConnected).toBe(false);
+      expect(document.activeElement).toBe(document.body);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it.each([undefined, "duplicate"])("keeps a surviving reserve through unrelated quotes and collisions (id %s)", async (id) => {
+    const reserve = { ...sampleItems[0], id, subtitle: "Reserve", amount: 8450 };
+    const other = { ...reserve, amount: 150 };
+    const pen = { ...sampleItems[2], changePct: 1 };
+    const wrapper = mount(J3Watchlist, { attachTo: document.body, props: { tab: "Gainers", items: [reserve, other, pen] } });
+    try {
+      const button = wrapper.get<HTMLButtonElement>(".j3-asset-row").element;
+      button.focus();
+      await wrapper.setProps({ items: [reserve, other, { ...pen, amount: 42000 }] });
+      expect(document.activeElement === button).toBe(true);
+      await wrapper.setProps({ items: [pen, reserve] });
+      expect(document.activeElement === button).toBe(true);
+      await wrapper.setProps({ items: [other, reserve, pen] });
+      expect(document.activeElement === button).toBe(true);
+      button.click();
+      expect(wrapper.emitted("select")).toEqual([[{ code: "USD", name: reserve.name, amount: 8450 }]]);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it.each(["restore", "inside", "outside"])("handles shadow-root focus during a Gainers reorder (%s)", async (target) => {
+    const host = document.body.appendChild(document.createElement("div"));
+    const shadow = host.attachShadow({ mode: "open" });
+    const other = (target === "inside" ? shadow : document.body).appendChild(document.createElement("button"));
+    const eur = { ...sampleItems[3], id: "EUR", changePct: 1.5 };
+    const pen = { ...sampleItems[2], id: "PEN", changePct: 1 };
+    const wrapper = mount(J3Watchlist, {
+      attachTo: shadow.appendChild(document.createElement("div")),
+      props: { tab: "Gainers", items: [eur, pen] },
+    });
+    try {
+      const button = wrapper.findAll<HTMLButtonElement>(".j3-asset-row")[1].element;
+      button.focus();
+      expect(document.activeElement === host && shadow.activeElement === button).toBe(true);
+      const list = button.parentElement!;
+      const insert = list.insertBefore.bind(list);
+      vi.spyOn(list, "insertBefore").mockImplementation((child, before) => {
+        const result = insert(child, before);
+        if (target !== "restore") other.focus();
+        return result;
+      });
+      await wrapper.setProps({ items: [eur, { ...pen, changePct: 2, amount: 42000 }] });
+      expect(wrapper.get(".j3-asset-row").element).toBe(button);
+      const active = target === "outside" ? document.activeElement : shadow.activeElement;
+      expect(active === (target === "restore" ? button : other)).toBe(true);
+    } finally {
+      wrapper.unmount();
+      host.remove();
+      other.remove();
+    }
+  });
+
+  it("marks non-finite summary values unavailable and preserves string precision", () => {
+    const wrapper = mount(J3Watchlist, { props: { summary: [
+      { label: "Missing quote", value: Number.NaN },
+      { label: "Zero denominator", value: Infinity },
+      { label: "USD / PEN", value: "3.7420" },
+    ] } });
+    expect(wrapper.findAll(".j3-watchlist-tile-val").map((tile) => tile.text())).toEqual(["—", "—", "3.7420"]);
+    wrapper.unmount();
+  });
+
+  it("caps summary tiles at 3, filters and sorts tabs cleanly, and emits update:tab and select", async () => {
+    const wrapper = mount(J3Watchlist, {
+      props: {
+        summary: sampleSummary,
+        items: sampleItems,
+        asOf: "14:02",
+        source: "Delayed 10 min",
+      },
+    });
+    expect(wrapper.findAll(".j3-watchlist-tile")).toHaveLength(3);
+    expect(wrapper.findAll(".j3-asset-row")).toHaveLength(3);
+
+    const tabs = wrapper.findAll('button[role="tab"]');
+    await tabs.find((t) => t.text() === "Losers")!.trigger("click");
+    expect(wrapper.emitted("update:tab")).toEqual([["Losers"]]);
+    expect(wrapper.findAll(".j3-asset-name").map((n) => n.text())).toEqual(["Euro Escrows", "Sol Working Account"]);
+
+    await tabs.find((t) => t.text() === "Gainers")!.trigger("click");
+    expect(wrapper.findAll(".j3-asset-name").map((n) => n.text())).toEqual(["US Dollar Reserve", "Renminbi Settlement"]);
+
+    await tabs.find((t) => t.text() === "All")!.trigger("click");
+    expect(wrapper.findAll(".j3-asset-row")).toHaveLength(4);
+
+    await wrapper.find(".j3-asset-row").trigger("click");
+    expect(wrapper.emitted("select")).toEqual([[{ code: "USD", name: "US Dollar Reserve", amount: 84240.5 }]]);
+  });
+
+  it("renders stale gold indicator, loading skeleton, J3ErrorState with retry, empty state, and sparse/duplicate safety", async () => {
+    const sparseItems: typeof sampleItems = [];
+    sparseItems[0] = { code: "USD", name: "Dup", amount: 100, currency: "USD", changePct: Number.NaN, watched: true };
+    sparseItems[2] = { code: "USD", name: "Dup", amount: 200, currency: "USD", changePct: 0, watched: true };
+
+    const emptyGainers = mount(J3Watchlist, {
+      props: { items: sparseItems, tab: "Gainers", stale: true, asOf: "13:05" },
+    });
+    expect(emptyGainers.find(".j3-watchlist-fresh--stale").text()).toContain("Stale · as of 13:05");
+    expect(emptyGainers.find(".j3-fin-empty-title").text()).toBe("No gainers items");
+
+    const loading = mount(J3Watchlist, { props: { loading: true } });
+    expect(loading.attributes("aria-busy")).toBe("true");
+    expect(loading.find(".j3-skeleton").exists()).toBe(true);
+
+    const errored = mount(J3Watchlist, { props: { error: "Market quotes failed to load." } });
+    expect(errored.find('[data-j3-cmp="J3ErrorState"]').exists()).toBe(true);
+    await errored.find("button.j3-error-state-retry").trigger("click");
+    expect(errored.emitted("retry")).toEqual([[]]);
+  });
+
+  it("renders SSR cleanly for J3AssetRow and J3Watchlist and keeps stylesheets free of blue tokens (star 314)", async () => {
     const app = createSSRApp({
       render: () =>
         h(J3Provider, null, () => [
           h(J3AssetRow, { code: "USD", name: "US Dollar Reserve", amount: 84240.5, changePct: 1.84, sparkline: [1, 2, 3] }),
+          h(J3Watchlist, {
+            summary: [{ label: "USD / CNY", value: "7.2485", changePct: 0.42 }],
+            items: [{ code: "USD", name: "US Dollar Reserve", amount: 84240.5, changePct: 1.84, watched: true }],
+          }),
         ]),
     });
     const html = await renderToString(app);
     expect(html).toContain('data-j3-cmp="J3AssetRow"');
+    expect(html).toContain('data-j3-cmp="J3Watchlist"');
     expect(html).not.toMatch(/NaN|Infinity/);
 
-    const css = readFileSync(path.join(pkgRoot, "src/styles/components/j3assetrow.css"), "utf8");
+    for (const file of ["j3assetrow.css", "j3watchlist.css"]) {
+      const css = readFileSync(path.join(pkgRoot, "src/styles/components", file), "utf8");
+      expect(css).not.toMatch(/--color-v5-sky|--color-status-info/i);
+    }
+  });
+});
+
+describe("J3PriceChart", () => {
+  afterEach(() => {
+    usePrivacyMode().set(false);
+  });
+
+  it("states no title or time that the app did not give, and keeps a neutral name (#903)", async () => {
+    const wrapper = mount(J3PriceChart);
+    for (const text of [wrapper.text(), await serverText(J3PriceChart)]) {
+      expect(text).toContain("No price history");
+      expect(text).not.toMatch(/Portfolio|As of|undefined/);
+    }
+
+    for (const mode of ["area", "candlestick"] as const) {
+      await wrapper.setProps({ mode, points: [3, 4], stale: false, source: undefined });
+      expect(wrapper.find(".j3-price-chart-title").exists()).toBe(false);
+      expect(wrapper.find(".j3-price-chart-fresh").exists()).toBe(false);
+      expect(wrapper.get('[role="slider"]').attributes("aria-label")).toBe("Price chart");
+      await wrapper.get(".j3-price-chart-toggle").trigger("click");
+      expect(wrapper.get('[role="region"]').attributes("aria-label")).toBe("Price chart");
+      expect(wrapper.get("caption").text()).toBe("Price chart");
+      expect(wrapper.text()).not.toMatch(/Portfolio|As of|undefined/);
+      await wrapper.get(".j3-price-chart-toggle").trigger("click");
+      await wrapper.setProps({ stale: true, source: "Market feed" });
+      expect(wrapper.get(".j3-price-chart-fresh").text()).toBe("⚠ Stale · Market feed");
+    }
+    wrapper.unmount();
+  });
+
+  const samplePoints = [
+    { label: "Nov 15", value: 118200 },
+    { label: "Nov 19", value: 119450 },
+    { label: "Nov 23", value: 117100 },
+    { label: "Dec 14", value: 126480 },
+  ];
+
+  function pointer(slider: Element, type: string, x: number) {
+    slider.dispatchEvent(new PointerEvent(type, { pointerId: 1, button: 0, clientX: x }));
+  }
+
+  it("hits the drawn candle centres and commits the release position without a final move", async () => {
+    const points = [...samplePoints, ...samplePoints, ...samplePoints.slice(0, 2)];
+    const wrapper = mount(J3PriceChart, { props: { mode: "candlestick", points } });
+    const slider = wrapper.get('[role="slider"]').element;
+    vi.spyOn(slider, "getBoundingClientRect").mockReturnValue(new DOMRect(20, 0, 480, 180));
+    const centres = wrapper.findAll(".j3-price-chart-wick").map((wick) => 20 + Number(wick.attributes("x1")));
+    pointer(slider, "pointermove", centres[0]);
+    await nextTick();
+    expect.soft(slider.getAttribute("aria-valuenow")).toBe("1");
+    pointer(slider, "pointerdown", centres[0]);
+    pointer(slider, "pointerup", centres[0]);
+    pointer(slider, "pointerdown", centres[0]);
+    pointer(slider, "pointerup", centres[3]);
+    expect(wrapper.emitted("select")).toEqual([[points[0]], [points[3]]]);
+    wrapper.unmount();
+  });
+
+  it("keeps a tapped candle shown after the finger lifts, and clears a mouse reading on leave", async () => {
+    const points = [...samplePoints, ...samplePoints];
+    const wrapper = mount(J3PriceChart, { attachTo: document.body, props: { mode: "candlestick", points } });
+    try {
+      const slider = wrapper.get<HTMLElement>('[role="slider"]').element;
+      vi.spyOn(slider, "getBoundingClientRect").mockReturnValue(new DOMRect(20, 0, 480, 180));
+      const x = 20 + Number(wrapper.findAll(".j3-price-chart-wick")[4]!.attributes("x1"));
+      const fire = (type: string, pointerType: string) =>
+        slider.dispatchEvent(new PointerEvent(type, { pointerId: 1, button: 0, clientX: x, pointerType }));
+      fire("pointerdown", "touch");
+      fire("pointerup", "touch");
+      fire("pointerleave", "touch");
+      slider.focus();
+      await nextTick();
+      expect(slider.getAttribute("aria-valuenow")).toBe("5");
+      expect(wrapper.find(".j3-price-chart-tip").exists()).toBe(true);
+      slider.blur();
+      await nextTick();
+      expect(wrapper.find(".j3-price-chart-tip").exists()).toBe(false);
+      fire("pointermove", "mouse");
+      await nextTick();
+      expect(wrapper.find(".j3-price-chart-tip").exists()).toBe(true);
+      fire("pointerleave", "mouse");
+      await nextTick();
+      expect(wrapper.find(".j3-price-chart-tip").exists()).toBe(false);
+    } finally { wrapper.unmount(); }
+  });
+
+  it("allows pinch-zoom on both plots for touch", () => {
+    const css = readFileSync(path.join(pkgRoot, "src/styles/components/j3pricechart.css"), "utf8");
+    const coarse = css.slice(css.indexOf("@media (pointer: coarse)"));
+    expect(coarse).toMatch(/\.j3-price-chart-body,\s*\.j3-price-chart \.j3-price-chart-canvas \{\s*touch-action: pan-y pinch-zoom;/);
+  });
+
+  it.each(["area", "candlestick"] as const)("fits %s price ticks after the rendered font doubles", async (mode) => {
+    const advance = 13.245;
+    vi.stubGlobal("ResizeObserver", class {
+      constructor(private deliver: (entries: Partial<ResizeObserverEntry>[]) => void) {}
+      observe(target: Element) {
+        if (target.tagName.toLowerCase() === "text") {
+          this.deliver([{ target, contentRect: new DOMRect(0, 0, advance * target.textContent!.length, 26) }]);
+        }
+      }
+      disconnect() {}
+    });
+    try {
+      const wrapper = mount(J3PriceChart, { props: { mode, points: samplePoints, ranges: [] } });
+      await nextTick();
+      const viewBox = wrapper.get('[role="slider"] svg').attributes("viewBox");
+      if (!viewBox) throw new Error("Missing chart viewBox");
+      const width = Number(viewBox.split(" ")[2]);
+      const ticks = wrapper.findAll("svg g > text");
+      expect(ticks).toHaveLength(3);
+      for (const tick of ticks) {
+        const x = Number(tick.attributes("x"));
+        const available = mode === "area" ? width - x : x;
+        expect(available).toBeGreaterThanOrEqual(tick.text().length * advance);
+      }
+      wrapper.unmount();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("keeps area dates apart as the plot crosses the two-label threshold at double text size", async () => {
+    const advance = 13.245;
+    let resize!: (width: number) => void;
+    vi.stubGlobal("ResizeObserver", class {
+      constructor(private deliver: (entries: Partial<ResizeObserverEntry>[]) => void) {}
+      observe(target: Element) {
+        if (target.matches(".j3-price-chart-canvas")) {
+          resize = (width) => this.deliver([{ target, contentRect: new DOMRect(0, 0, width, 180) }]);
+        } else if (target.matches("text")) {
+          this.deliver([{ target, contentRect: new DOMRect(0, 0, advance * target.textContent!.length, 26) }]);
+        }
+      }
+      disconnect() {}
+    });
+    const wrapper = mount(J3PriceChart, { props: { points: [samplePoints[0], samplePoints[3]], ranges: [] } });
+    try {
+      await nextTick();
+      const dates = () => wrapper.findAll(".j3-price-chart-svg > text");
+      for (const width of [275, 313, 314, 520, 275]) {
+        resize(width);
+        await nextTick();
+        const labels = dates();
+        expect(labels.map((label) => label.text())).toEqual(width < 314 ? ["Dec 14"] : ["Nov 15", "Dec 14"]);
+        if (labels.length === 2) {
+          const [first, last] = labels;
+          const gap = Number(last.attributes("x")) - Number(first.attributes("x"));
+          expect(gap).toBeGreaterThanOrEqual((first.text().length + last.text().length) * advance + 4);
+        }
+      }
+      await wrapper.setProps({ points: [samplePoints[0], { label: "December 14", value: 126480 }] });
+      expect(dates().map((label) => label.text())).toEqual(["Nov 15"]);
+    } finally {
+      wrapper.unmount();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  function observePlot(width: number) {
+    vi.stubGlobal("ResizeObserver", class {
+      constructor(private deliver: (entries: Partial<ResizeObserverEntry>[]) => void) {}
+      observe(target: Element) {
+        if (target.matches(".j3-price-chart-slider")) {
+          this.deliver([{ target, contentRect: new DOMRect(0, 0, width, 180) }]);
+        } else if (target.matches("text")) {
+          this.deliver([{ target, contentRect: new DOMRect(0, 0, 13.245 * target.textContent!.length, 26) }]);
+        }
+      }
+      disconnect() {}
+    });
+  }
+
+  it("keeps large candle prices inside the 128px plot at double text size and preserves exact values", async () => {
+    observePlot(128);
+    const points = [samplePoints[0], samplePoints[3]];
+    const wrapper = mount(J3PriceChart, { props: { mode: "candlestick", points } });
+    try {
+      await nextTick();
+      const slider = wrapper.get('[role="slider"]');
+      const svg = slider.get("svg");
+      expect(svg.attributes("viewBox")).toBe("0 0 160 180");
+      const ticks = svg.findAll("g > text");
+      expect(new Set(ticks.map((tick) => tick.text())).size).toBe(3);
+      expect(ticks.map((tick) => tick.text())).toEqual(["118.2K", "122.3K", "126.5K"]);
+      for (const tick of ticks) {
+        expect.soft(Number(tick.attributes("x")) - tick.text().length * 13.245).toBeGreaterThanOrEqual(0);
+      }
+      const grid = svg.get(".j3-price-chart-candle-grid");
+      expect(Number(grid.attributes("x2")) - Number(grid.attributes("x1"))).toBeGreaterThanOrEqual(160 / 3);
+      vi.spyOn(slider.element, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 128, 144));
+      for (const wick of svg.findAll(".j3-price-chart-wick")) {
+        const x = Number(wick.attributes("x1")) * 128 / 160;
+        pointer(slider.element, "pointerdown", x);
+        pointer(slider.element, "pointerup", x);
+      }
+      expect(wrapper.emitted("select")).toEqual(points.map((point) => [point]));
+      await nextTick();
+      expect(slider.attributes("aria-valuetext")).toContain("126,480.0000");
+      await wrapper.get(".j3-price-chart-toggle").trigger("click");
+      expect(wrapper.get("table").text()).toContain("126,480.0000");
+    } finally {
+      wrapper.unmount();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("tries the next measured candle date when a long session label cannot fit at 340px", async () => {
+    observePlot(340);
+    const points = [
+      { label: "15 November 2026, New York trading session (USD / CNY)", value: 118200 },
+      samplePoints[3],
+    ];
+    vi.spyOn(SVGGraphicsElement.prototype, "getBBox").mockImplementation(function (this: SVGGraphicsElement) {
+      const text = this.textContent!;
+      return new DOMRect(0, Number(this.getAttribute("y")) - 20, text.length * (/月/.test(text) ? 22 : 13.245), 26);
+    });
+    const wrapper = mount(J3PriceChart, { props: { mode: "candlestick", points } });
+    try {
+      await nextTick();
+      const dates = () => wrapper.findAll("svg > text").map((tick) => tick.text());
+      expect(dates()).toEqual(["Dec 14"]);
+      await wrapper.setProps({ points: [
+        { label: "十一月十五日纽约外汇交易市场收盘价格", value: 118200 },
+        { label: "十二月十四日", value: 124250 },
+        points[0],
+      ] });
+      expect(dates()).toEqual(["十二月十四日"]);
+    } finally {
+      wrapper.unmount();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("uses SVG glyph advances for area dates and prices when text scales at a fixed 275px", async () => {
+    let scale = 1;
+    let resizeText!: () => void;
+    vi.stubGlobal("ResizeObserver", class {
+      constructor(private deliver: (entries: Partial<ResizeObserverEntry>[]) => void) {}
+      observe(target: Element) {
+        if (target.matches(".j3-price-chart-canvas")) {
+          this.deliver([{ target, contentRect: new DOMRect(0, 0, 275, 180) }]);
+        } else if (target.matches("text")) {
+          resizeText = () => this.deliver([{ target, contentRect: new DOMRect(0, 0, 55 * scale, 13 * scale) }]);
+          resizeText();
+        }
+      }
+      disconnect() {}
+    });
+    vi.spyOn(SVGTextElement.prototype, "getComputedTextLength").mockImplementation(function (this: SVGTextElement) {
+      return this.textContent!.length * 6.6225 * scale;
+    });
+    const wrapper = mount(J3PriceChart, { props: { points: samplePoints, ranges: [] } });
+    try {
+      await nextTick();
+      for (scale of [1, 2, 0.8]) {
+        resizeText();
+        await nextTick();
+        const dates = wrapper.findAll("svg > text").map((tick) => tick.text());
+        expect(dates).toEqual(scale === 2 ? ["Dec 14"] : ["Nov 15", "Dec 14"]);
+        for (const tick of wrapper.findAll("svg g > text")) {
+          expect(275 - Number(tick.attributes("x"))).toBeGreaterThanOrEqual((tick.element as SVGTextElement).getComputedTextLength());
+        }
+      }
+    } finally {
+      wrapper.unmount();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("reserves tabular digit cells when a fallback font has narrow decimal and grouping marks", async () => {
+    observePlot(275);
+    vi.spyOn(SVGGraphicsElement.prototype, "getBBox").mockImplementation(function (this: SVGGraphicsElement) {
+      const text = this.textContent!;
+      const width = /[a-z]/i.test(text) ? 66 : text.length * 12.25 - (text.match(/[.,]/g)?.length ?? 0) * 6;
+      return new DOMRect(0, Number(this.getAttribute("y")) - 20, width, 26);
+    });
+    const wrapper = mount(J3PriceChart, { props: { points: samplePoints, ranges: [] } });
+    try {
+      await nextTick();
+      expect(wrapper.findAll("svg > text").map((tick) => tick.text())).toEqual(["Dec 14"]);
+      expect(wrapper.get("svg g > text").text()).toBe("126,480.00");
+    } finally {
+      wrapper.unmount();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("separates the lowest candle price from a wide localized date on compact plots", async () => {
+    observePlot(128);
+    vi.spyOn(SVGGraphicsElement.prototype, "getBBox").mockImplementation(function (this: SVGGraphicsElement) {
+      const text = this.textContent!;
+      return new DOMRect(0, Number(this.getAttribute("y")) - 20, text.length * (/月/.test(text) ? 22 : 13.245), 26);
+    });
+    const wrapper = mount(J3PriceChart, { props: { mode: "candlestick", points: [
+      { label: "十一月十五日", value: 118200 },
+      { label: "十二月十四日", value: 126480 },
+    ] } });
+    try {
+      await nextTick();
+      const priceBottom = Number(wrapper.get("svg g > text").attributes("y")) + 6;
+      const dateTop = Number(wrapper.get("svg > text").attributes("y")) - 20;
+      expect(priceBottom).toBeLessThan(dateTop);
+    } finally {
+      wrapper.unmount();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it.each(["area", "candlestick"] as const)("remeasures %s dates when only the fallback font changes", async (mode) => {
+    observePlot(mode === "area" ? 340 : 400);
+    let advance = 13.245;
+    const points = [{ label: "十一月十五日", value: 118200 }, { label: "十二月十四日", value: 126480 }];
+    const fonts = new EventTarget();
+    const previousFonts = Object.getOwnPropertyDescriptor(document, "fonts");
+    Object.defineProperty(document, "fonts", { value: fonts, configurable: true });
+    vi.spyOn(SVGGraphicsElement.prototype, "getBBox").mockImplementation(function (this: SVGGraphicsElement) {
+      const text = this.textContent!;
+      return new DOMRect(0, Number(this.getAttribute("y")) - 20, text.length * (/月/.test(text) ? advance : 13.245), 26);
+    });
+    const wrapper = mount(J3PriceChart, { props: { mode, points, ranges: [] } });
+    try {
+      await nextTick();
+      const labels = () => wrapper.findAll('[role="slider"] svg > text').map((el) => el.text());
+      expect(labels()).toEqual(points.map((point) => point.label));
+      advance = 22;
+      fonts.dispatchEvent(new Event("loadingdone"));
+      await nextTick();
+      expect(labels()).toEqual([points[mode === "area" ? 1 : 0].label]);
+      await wrapper.setProps({ points: points.map((point) => ({ ...point, label: point.label.repeat(4) })) });
+      expect(labels()).toEqual([]);
+    } finally {
+      wrapper.unmount();
+      if (previousFonts) Object.defineProperty(document, "fonts", previousFonts);
+      else Reflect.deleteProperty(document, "fonts");
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it.each(["area", "candlestick"] as const)("keeps %s coordinates finite with SVGRect metrics lacking bottom", async (mode) => {
+    observePlot(520);
+    vi.spyOn(SVGGraphicsElement.prototype, "getBBox").mockImplementation(function (this: SVGGraphicsElement) {
+      return { x: 0, y: Number(this.getAttribute("y")) - 19, width: 80, height: 26 } as DOMRect;
+    });
+    const wrapper = mount(J3PriceChart, { props: { mode, points: samplePoints, ranges: [] } });
+    try {
+      await nextTick();
+      expect(wrapper.get('[role="slider"] svg').html()).not.toMatch(/NaN|Infinity/);
+      expect(Number(wrapper.get('[role="slider"] svg > text').attributes("y"))).toBe(173);
+    } finally {
+      wrapper.unmount();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("resets inspection when a new instrument title reuses the same feed buffer", async () => {
+    const points = ref([3.71, 3.72, 3.73]);
+    const wrapper = mount(J3PriceChart, { props: { mode: "candlestick", title: "USD / PEN", points: points.value } });
+    const slider = wrapper.get('[role="slider"]');
+    await slider.trigger("keydown", { key: "End" });
+    expect(slider.attributes("aria-valuenow")).toBe("3");
+    points.value.splice(0, 3, 7.21, 7.24, 7.27);
+    await wrapper.setProps({ title: "USD / CNY" });
+    expect(slider.attributes("aria-valuenow")).toBe("1");
+    expect(slider.attributes("aria-valuetext")).toContain("7.2100");
+    wrapper.unmount();
+  });
+
+  it.each(["area", "candlestick"] as const)("detaches the old %s drag when loading replaces the plot", async (mode) => {
+    const wrapper = mount(J3PriceChart, { props: { mode, points: samplePoints } });
+    try {
+      const old = wrapper.get('[role="slider"]').element;
+      vi.spyOn(old, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 480, 180));
+      pointer(old, "pointerdown", 0);
+      await wrapper.setProps({ loading: true });
+      await wrapper.setProps({ loading: false });
+      const slider = wrapper.get('[role="slider"]').element;
+      vi.spyOn(slider, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 480, 180));
+      pointer(slider, "pointermove", 475);
+      await nextTick();
+      expect.soft(slider.getAttribute("aria-valuenow")).toBe("4");
+      const escape = new KeyboardEvent("keydown", { key: "Escape", cancelable: true });
+      window.dispatchEvent(escape);
+      expect(escape.defaultPrevented).toBe(false);
+      pointer(slider, "pointerdown", 0);
+      pointer(slider, "pointerup", 0);
+      await nextTick();
+      expect(slider.getAttribute("aria-valuenow")).toBe("1");
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("paints a visible hollow interior on a one-pixel lower close in forced colours", () => {
+    const css = readFileSync(path.join(pkgRoot, "src/styles/components/j3pricechart.css"), "utf8");
+    const style = document.createElement("style");
+    // Happy DOM supports forced colours but does not apply cascade layers.
+    style.textContent = css.slice(css.indexOf("@media (forced-colors"), css.lastIndexOf("}"));
+    const device = (window as unknown as import("happy-dom").Window).happyDOM.settings.device;
+    const previous = device.forcedColors;
+    device.forcedColors = "active";
+    document.head.append(style);
+    const wrapper = mount(J3PriceChart, { attachTo: document.body, props: { mode: "candlestick", points: [
+      { open: 7.2412, close: 7.2411, low: 7.19, high: 7.25 },
+      { open: 7.2411, close: 7.2412, low: 7.20, high: 7.26 },
+    ] } });
+    try {
+      const down = wrapper.get(".j3-price-chart-candle--out").element;
+      const up = wrapper.get(".j3-price-chart-candle--in").element;
+      expect([down, up].map((rect) => rect.getAttribute("height"))).toEqual(["1", "1"]);
+      const lower = getComputedStyle(down);
+      expect(lower.getPropertyValue("fill")).not.toBe(getComputedStyle(up).getPropertyValue("fill"));
+      expect(lower.getPropertyValue("paint-order")).toMatch(/^stroke/);
+      expect(parseFloat(lower.getPropertyValue("stroke-width")) / 2).toBeGreaterThanOrEqual(1);
+      expect(lower.getPropertyValue("shape-rendering")).toBe("crispEdges");
+    } finally {
+      wrapper.unmount();
+      style.remove();
+      device.forcedColors = previous;
+    }
+  });
+
+  it("reserves a rendered pixel inside the lower close at a 128px plot width", async () => {
+    observePlot(128);
+    const wrapper = mount(J3PriceChart, { props: { mode: "candlestick", points: [
+      { open: 7.2412, close: 7.2411, low: 7.19, high: 7.25 },
+      { open: 7.2411, close: 7.2412, low: 7.20, high: 7.26 },
+    ] } });
+    try {
+      await nextTick();
+      const width = Number(wrapper.get(".j3-price-chart-candle-svg").attributes("viewBox")!.split(" ")[2]);
+      const height = Number(wrapper.get(".j3-price-chart-candle--out").attributes("height"));
+      expect(height * 128 / width).toBeGreaterThanOrEqual(1);
+    } finally {
+      wrapper.unmount();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("outlines lower closes in forced colours on the chart and the matching legend mark", () => {
+    const css = readFileSync(path.join(pkgRoot, "src/styles/components/j3pricechart.css"), "utf8");
+    const forced = css.split("@media (forced-colors: active)")[1];
+    expect(forced).toMatch(/\.j3-price-chart-candle--out\s*\{[^}]*fill: Canvas;[^}]*stroke: CanvasText;/);
+    expect(forced).toMatch(/\.j3-price-chart-key-dot--out\s*\{[^}]*border: [^;]*solid CanvasText;/);
+  });
+
+  it("renders area chart with baseline split, keyboard scrubbing, table toggle, range event, and privacy masking", async () => {
+    const wrapper = mount(J3PriceChart, {
+      props: {
+        title: "Treasury net value",
+        currency: "USD",
+        points: samplePoints,
+        baseline: 119000,
+        asOf: "14:02",
+        source: "Desk mark",
+      },
+    });
+    expect(wrapper.attributes("data-j3-cmp")).toBe("J3PriceChart");
+    expect(wrapper.find(".j3-price-chart-title").text()).toBe("Treasury net value");
+    expect(wrapper.find(".j3-price-chart-hover-time").text()).toBe("Dec 14");
+
+    const slider = wrapper.find('.j3-price-chart-canvas[role="slider"]');
+    await slider.trigger("keydown", { key: "Home" });
+    expect(wrapper.find(".j3-price-chart-hover-time").text()).toBe("Nov 15");
+    expect(wrapper.emitted("select")).toEqual([[{ label: "Nov 15", value: 118200 }]]);
+
+    await slider.trigger("keydown", { key: "ArrowRight" });
+    expect(wrapper.find(".j3-price-chart-hover-time").text()).toBe("Nov 19");
+
+    // Changing points resets transient hover state back to latest point
+    await wrapper.setProps({
+      points: [
+        { label: "Jan 01", value: 100 },
+        { label: "Jan 02", value: 120 },
+      ],
+    });
+    expect(wrapper.find(".j3-price-chart-hover-time").text()).toBe("Jan 02");
+
+    // Table toggle + privacy mode
+    await wrapper.find("button.j3-price-chart-toggle").trigger("click");
+    expect(wrapper.find("table.j3-price-chart-table").exists()).toBe(true);
+    usePrivacyMode().set(true);
+    await nextTick();
+    expect(wrapper.findAll("table.j3-price-chart-table tbody td.j3-price-chart-num").map((c) => c.text())).toEqual(["••••", "••••"]);
+    await wrapper.find("button.j3-price-chart-toggle").trigger("click");
+    expect(wrapper.find(".j3-price-chart-axis-txt").text()).toBe("••••");
+    expect(wrapper.find(".j3-change-pill").exists()).toBe(false);
+
+    // Range selection emits update:range
+    const rangeButtons = wrapper.findAll('.j3-time-range button[role="radio"]');
+    await rangeButtons.find((b) => b.text() === "1Y")!.trigger("click");
+    expect(wrapper.emitted("update:range")).toEqual([["1Y"]]);
+  });
+
+  it("masks every amount in a privacy scope, in the page and in the server HTML", async () => {
+    const privacy = ref(true);
+    const area = { title: "Treasury", currency: "USD", points: [{ label: "D1", value: 118200 }, { label: "D2", value: 119450 }] };
+    const candles = { title: "Rate", mode: "candlestick", points: [
+      { label: "D1", open: 7.21, high: 7.25, low: 7.19, close: 7.24 },
+      { label: "D2", open: 7.24, high: 7.26, low: 7.20, close: 7.21 },
+    ] } as const;
+    const global = { provide: { [J3_PRIVACY_KEY as symbol]: privacy } };
+    for (const [props, amount] of [[area, /118[,.]?\d|119[,.]?\d/], [candles, /7\.\d/]] as const) {
+      const app = createSSRApp({ render: () => h(J3PriceChart, props) });
+      app.provide(J3_PRIVACY_KEY, privacy);
+      const served = document.createElement("div");
+      served.innerHTML = await renderToString(app);
+      expect(served.textContent).toContain(props.title);
+      expect(served.textContent).not.toMatch(amount);
+      expect(served.querySelector('[role="slider"]')?.getAttribute("aria-valuetext")).not.toMatch(amount);
+
+      const wrapper = mount(J3PriceChart, { props, global });
+      expect(wrapper.find('[role="slider"]').attributes("aria-valuetext")).not.toMatch(amount);
+      expect(wrapper.find(".j3-change-pill").exists()).toBe(false);
+      for (const text of wrapper.findAll(".j3-price-chart-axis-txt")) expect(text.text()).not.toMatch(amount);
+      await wrapper.find("button.j3-price-chart-toggle").trigger("click");
+      for (const cell of wrapper.findAll("td.j3-price-chart-num")) expect(cell.text()).toBe("••••");
+      wrapper.unmount();
+    }
+  });
+
+  it("hides its amounts on a server-rendered page until it knows the session's privacy mode", async () => {
+    const props = { title: "Treasury", currency: "USD", points: [{ label: "D1", value: 118200 }, { label: "D2", value: 119450 }] };
+    const parts = [".j3-price-chart-live", ".j3-price-chart-slider"];
+    const served = document.createElement("div");
+    served.innerHTML = await renderToString(createSSRApp({ render: () => h(J3PriceChart, props) }));
+    const wrapper = mount(J3PriceChart, { props });
+    await nextTick();
+    for (const part of parts) {
+      expect(served.querySelector(`${part}.j3-private-until-hydrated`)?.hasAttribute("data-j3-hydrated")).toBe(false);
+      expect(wrapper.find(part).attributes("data-j3-hydrated")).toBe("1");
+    }
+    wrapper.unmount();
+  });
+
+  it("supports candlestick mode, loading, empty/single-point, error delegation, sparse/extreme arrays, and O(n) huge series", async () => {
+    const candles = mount(J3PriceChart, {
+      props: {
+        title: "USD / CNY",
+        mode: "candlestick",
+        currency: "CNY",
+        points: [
+          { label: "D1", open: 7.21, high: 7.25, low: 7.19, close: 7.24 },
+          { label: "D2", open: 7.24, high: 7.26, low: 7.20, close: 7.21 },
+        ],
+      },
+    });
+    expect(candles.findAll(".j3-price-chart-candle")).toHaveLength(2);
+    const cSlider = candles.find('.j3-price-chart-slider[role="slider"]');
+    await cSlider.trigger("focus");
+    await cSlider.trigger("keydown", { key: "Enter" });
+    expect(candles.emitted("select")).toHaveLength(1);
+
+    // Loading, empty (< 2 finite points), and error states
+    expect(mount(J3PriceChart, { props: { loading: true } }).attributes("aria-busy")).toBe("true");
+    expect(mount(J3PriceChart, { props: { points: [{ label: "Only", value: 10 }] } }).find(".j3-fin-empty-title").text()).toBe("No price history");
+    const errored = mount(J3PriceChart, { props: { error: "Series feed unavailable." } });
+    expect(errored.find('[data-j3-cmp="J3ErrorState"]').exists()).toBe(true);
+    await errored.find("button.j3-error-state-retry").trigger("click");
+    expect(errored.emitted("retry")).toEqual([[]]);
+
+    // Extreme values & sparse holes + O(n) 150k point series (never stack overflows Math.max(...arr))
+    const extreme = mount(J3PriceChart, {
+      props: { points: [-1e308, Number.NaN, 1e308] },
+    });
+    expect(extreme.html()).not.toMatch(/NaN|Infinity/);
+
+    const huge = new Array<number>(150_000);
+    for (let i = 0; i < huge.length; i++) huge[i] = 100 + (i % 50);
+    const hugeWrapper = mount(J3PriceChart, { props: { points: huge, ranges: [] } });
+    expect(hugeWrapper.find(".j3-price-chart-line").exists()).toBe(true);
+    expect(hugeWrapper.find(".j3-time-range").exists()).toBe(false);
+    hugeWrapper.unmount();
+  });
+
+  it("renders SSR cleanly for J3PriceChart and keeps the stylesheet free of blue tokens (star 314)", async () => {
+    const app = createSSRApp({
+      render: () =>
+        h(J3Provider, null, () => [
+          h(J3PriceChart, { title: "Portfolio", points: samplePoints, baseline: 119000 }),
+        ]),
+    });
+    const html = await renderToString(app);
+    expect(html).toContain('data-j3-cmp="J3PriceChart"');
+    expect(html).not.toMatch(/NaN|Infinity/);
+
+    const css = readFileSync(path.join(pkgRoot, "src/styles/components/j3pricechart.css"), "utf8");
     expect(css).not.toMatch(/--color-v5-sky|--color-status-info/i);
   });
 });

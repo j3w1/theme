@@ -115,6 +115,7 @@
   }
 
   .j3-asset-row > .j3-asset-val {
+    --j3-money-start-room: 1px;
     grid-column: -2;
     display: grid;
     justify-items: end;

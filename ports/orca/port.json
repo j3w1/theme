@@ -3,8 +3,8 @@
   "id": "orca",
   "displayName": "Orca (app, editor and terminal)",
   "status": "experimental",
-  "themeVersion": "4.0.0",
-  "tokenDigest": "sha256-2aMIt878cLA8XB9oTnFkzkkv2d/VNeFnSokXPofCXUM=",
+  "themeVersion": "5.0.0",
+  "tokenDigest": "sha256-EDtLaurEGQIG3RX6vSxDe82jnW8YYwzRQwZuLWGU7VA=",
   "profile": "default",
   "format": "orca-theme",
   "targetVersions": [

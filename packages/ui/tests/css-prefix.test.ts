@@ -34,5 +34,7 @@ describe("@j3w1/ui CSS layers and .j3- prefix contract", () => {
     expect(tokensAt).toBeGreaterThanOrEqual(0);
     expect(baseAt).toBeGreaterThan(tokensAt);
     expect(componentsAt).toBeGreaterThan(baseAt);
+    // Safari draws J3CodeEditor's wavy and dotted marks only with the prefix.
+    expect(css.match(/-webkit-text-decoration:\s*underline (?:wavy|dotted)/g) ?? []).toHaveLength(3);
   });
 });

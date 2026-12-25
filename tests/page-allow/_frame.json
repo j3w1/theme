@@ -1,0 +1,199 @@
+[
+  {
+    "id": "j3w1-mark",
+    "cause": "Every use of the j3w1 mark is drawn from the one traced SVG; v1.38 has a small PNG here. Position and size are equal. The browser draws ours in two forms, 2 edge pixels apart, red by at most 4 of 255 (A424, A430).",
+    "ruling": "A389",
+    "removalTrigger": "permanent",
+    "profiles": {
+      "w1440-dpr1-s1": {
+        "rect": [
+          12,
+          12,
+          16,
+          16
+        ],
+        "changed": 139,
+        "v138Sha256": "c104ce8c40bd236269ddda75b2be032c1f6cc9e5d804850cd8ad9c8ef792807f",
+        "kitSha256": [
+          "a78f847385cf8024cbc4f2e73b7324afabe8c8a77ef8e237b0fd013068f36117",
+          "ba403c51c7c2c9e83c32b2a6b89e4a43cad6c95a4e08f1efbbe0ca8b9a8fb7a7"
+        ]
+      },
+      "w1280-dpr1-s1": {
+        "rect": [
+          12,
+          12,
+          16,
+          16
+        ],
+        "changed": 139,
+        "v138Sha256": "c104ce8c40bd236269ddda75b2be032c1f6cc9e5d804850cd8ad9c8ef792807f",
+        "kitSha256": [
+          "a78f847385cf8024cbc4f2e73b7324afabe8c8a77ef8e237b0fd013068f36117",
+          "ba403c51c7c2c9e83c32b2a6b89e4a43cad6c95a4e08f1efbbe0ca8b9a8fb7a7"
+        ]
+      },
+      "w1024-dpr1-s1": {
+        "rect": [
+          12,
+          12,
+          16,
+          16
+        ],
+        "changed": 139,
+        "v138Sha256": "c104ce8c40bd236269ddda75b2be032c1f6cc9e5d804850cd8ad9c8ef792807f",
+        "kitSha256": [
+          "a78f847385cf8024cbc4f2e73b7324afabe8c8a77ef8e237b0fd013068f36117",
+          "ba403c51c7c2c9e83c32b2a6b89e4a43cad6c95a4e08f1efbbe0ca8b9a8fb7a7"
+        ]
+      },
+      "w412-dpr1-s1": {
+        "rect": [
+          48,
+          12,
+          16,
+          16
+        ],
+        "changed": 139,
+        "v138Sha256": "c104ce8c40bd236269ddda75b2be032c1f6cc9e5d804850cd8ad9c8ef792807f",
+        "kitSha256": "a78f847385cf8024cbc4f2e73b7324afabe8c8a77ef8e237b0fd013068f36117"
+      }
+    }
+  },
+  {
+    "id": "search-key-box",
+    "cause": "The two right corners of the Ctrl K box differ by one pixel each.",
+    "ruling": "A389",
+    "removalTrigger": "permanent",
+    "profiles": {
+      "w1440-dpr1-s1": {
+        "rect": [
+          333,
+          12,
+          1,
+          16
+        ],
+        "changed": 2,
+        "v138Sha256": "8a2b36e39204ee7c54e3e7ffdc062599695311d7696469f3a27998c269692a21",
+        "kitSha256": "cd06088952528c59e38a99ddd6e123599710e37889ce9c8e03ee0c24af30b5e3"
+      },
+      "w1280-dpr1-s1": {
+        "rect": [
+          333,
+          12,
+          1,
+          16
+        ],
+        "changed": 2,
+        "v138Sha256": "8a2b36e39204ee7c54e3e7ffdc062599695311d7696469f3a27998c269692a21",
+        "kitSha256": "cd06088952528c59e38a99ddd6e123599710e37889ce9c8e03ee0c24af30b5e3"
+      }
+    }
+  },
+  {
+    "id": "github-mark",
+    "cause": "v1.38 draws the mark from its 16-unit box at 14 px, J3PlatformMark from its trimmed 14-unit box at 12.25 px; same path, colour and size, 28 edge pixels.",
+    "ruling": "A393",
+    "removalTrigger": "permanent",
+    "profiles": {
+      "w1440-dpr1-s1": {
+        "rect": [
+          1378,
+          16,
+          12,
+          10
+        ],
+        "changed": 28,
+        "v138Sha256": "6a6e9401b96c45c110413a0c9eb592a2961d1beb383775eebe673fc9627d83fa",
+        "kitSha256": "965e91f6ea6b1048a86911e04edef81c9543937e48daa134975cc0cfe17ed726"
+      },
+      "w1280-dpr1-s1": {
+        "rect": [
+          1218,
+          16,
+          12,
+          10
+        ],
+        "changed": 28,
+        "v138Sha256": "6a6e9401b96c45c110413a0c9eb592a2961d1beb383775eebe673fc9627d83fa",
+        "kitSha256": "965e91f6ea6b1048a86911e04edef81c9543937e48daa134975cc0cfe17ed726"
+      },
+      "w1024-dpr1-s1": {
+        "rect": [
+          962,
+          16,
+          12,
+          10
+        ],
+        "changed": 28,
+        "v138Sha256": "6a6e9401b96c45c110413a0c9eb592a2961d1beb383775eebe673fc9627d83fa",
+        "kitSha256": "965e91f6ea6b1048a86911e04edef81c9543937e48daa134975cc0cfe17ed726"
+      },
+      "w412-dpr1-s1": {
+        "rect": [
+          342,
+          16,
+          12,
+          10
+        ],
+        "changed": 28,
+        "v138Sha256": "6a6e9401b96c45c110413a0c9eb592a2961d1beb383775eebe673fc9627d83fa",
+        "kitSha256": "965e91f6ea6b1048a86911e04edef81c9543937e48daa134975cc0cfe17ed726"
+      }
+    }
+  },
+  {
+    "id": "breadcrumb",
+    "kind": "box",
+    "page": "j3badge",
+    "cause": "A297: the docs use J3Breadcrumbs instead of v1.38's docs-only trail. Its whole box comes off every docs page when both sides measure the same box and level names; the pins are those of the J3Badge page.",
+    "ruling": "A491",
+    "removalTrigger": "permanent",
+    "profiles": {
+      "w1440-dpr1-s1": {
+        "rect": [
+          370,
+          60,
+          760,
+          18
+        ],
+        "changed": 1244,
+        "v138Sha256": "f4f4e97834f0387f68ae0402a985b18945562373036ebe4503fe3850990db9bb",
+        "kitSha256": "2bf90fd306da796b16444517a63b463b0e1dbdece2c8faa7ab72633f50683a43"
+      },
+      "w1280-dpr1-s1": {
+        "rect": [
+          290,
+          60,
+          760,
+          18
+        ],
+        "changed": 1244,
+        "v138Sha256": "f4f4e97834f0387f68ae0402a985b18945562373036ebe4503fe3850990db9bb",
+        "kitSha256": "f86970787b580781759fe5ebc2c7fa6318dd02cf9a8f22446177c6c6d05cf045"
+      },
+      "w1024-dpr1-s1": {
+        "rect": [
+          272,
+          60,
+          740,
+          18
+        ],
+        "changed": 1244,
+        "v138Sha256": "a27b0adfc2716e7ee2c2232733d6d333f2b7bc4379ad301985512d830ddd4f0c",
+        "kitSha256": "cb292232074055d83b1ca8fafe3f00207f0f357b1fc54c6217314b05c5221fd9"
+      },
+      "w412-dpr1-s1": {
+        "rect": [
+          16,
+          56,
+          384,
+          18
+        ],
+        "changed": 1244,
+        "v138Sha256": "a86575e8204bb6b564ec5e191f11f8b24c1dc6fe7df7184d35a5b1072c2633de",
+        "kitSha256": "515296f445dc6fb0661b2f4fc5a98b0632be363f95fbf345452deec1c48380bc"
+      }
+    }
+  }
+]

@@ -1,3 +1,4 @@
+import type { InjectionKey } from "vue";
 import type { J3Selectable } from "../config";
 import type { ComponentMetadata } from "./component";
 
@@ -30,6 +31,12 @@ export const tooltipMetadata = {
   events: {},
   methods: {},
 } satisfies ComponentMetadata<J3TooltipProps, J3TooltipSlots, Record<never, never>>;
+
+/**
+ * Internal: the element v-j3-tooltip is on, whose hint J3Tooltip then shows instead of wrapping a trigger. The id comes
+ * with it, because useId starts again in a tree drawn outside the app's own.
+ */
+export const TOOLTIP_TARGET: InjectionKey<{ el: HTMLElement; id: string }> = Symbol("j3-tooltip-target");
 
 /** Hover waits this long before showing; focus and tap show at once. */
 export const TOOLTIP_DELAY = 500;

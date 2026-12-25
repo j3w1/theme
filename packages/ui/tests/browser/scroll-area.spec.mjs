@@ -50,6 +50,24 @@ test("the rest indicator shows while the pointer is inside, then fades after idl
   expect(Date.now() - left).toBeGreaterThanOrEqual(900);
 });
 
+test("a vertical area that scrolls keeps the bar's column free of content", verification({
+  component: "j3scrollarea", category: "structure",
+  states: ["overflow", "fits", "forced-colors"], variants: ["default", "horizontal", "both"],
+  note: "Chromium layout with a mouse pointer: rows end where the gutter starts; areas that fit, scroll sideways or scroll both ways get no end padding, and forced colours drop it.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const { node, view, gutter } = area(root, "tall");
+  const room = id => root.locator(`#${id} > .j3-scroll-area-viewport > .j3-scroll-area-content`).evaluate(el => getComputedStyle(el).paddingInlineEnd);
+  await expect(gutter).toHaveCount(1);
+  const row = await view.getByText("Row 1", { exact: true }).boundingBox();
+  expect(row.x + row.width).toBeCloseTo((await gutter.boundingBox()).x, 1);
+  const outer = await node.boundingBox();
+  expect(outer.x + outer.width - row.x - row.width).toBeCloseTo(12, 1);
+  expect([await room("fits"), await room("wide"), await room("grid")]).toEqual(["0px", "0px", "0px"]);
+  await page.emulateMedia({ forcedColors: "active" });
+  expect(await room("tall")).toBe("0px");
+});
+
 test("using the gutter expands the bar with arrows, pages and steps", verification({
   component: "j3scrollarea", category: "appearance",
   states: ["gutter-hover", "arrows", "paging"], variants: ["default"],
@@ -123,6 +141,26 @@ test("areas under 160 px use the short inset and no arrows; horizontal areas use
   await expect(fits.view).not.toHaveAttribute("tabindex");
 });
 
+test("an area that stops overflowing keeps the focus until it moves on", verification({
+  component: "j3scrollarea", category: "keyboard",
+  states: ["focus", "overflow", "fits"], variants: ["default"],
+  note: "Chromium: the rows of the focused area are hidden, so nothing overflows any more. It keeps the focus and its tab stop, and gives the tab stop up once the focus leaves.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const { view, gutter } = area(root, "latched");
+  await expect(view).toHaveAttribute("tabindex", "0");
+  await view.focus();
+  // The area writes its own height again when it draws, so its content goes instead.
+  await view.locator("> .j3-scroll-area-content").evaluate(el => { el.style.display = "none"; });
+  await expect(gutter).toHaveCount(0);
+  // Two frames: the browser takes the focus from an element that lost its tab stop when it next renders.
+  await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+  await expect(view).toBeFocused();
+  await expect(view).toHaveAttribute("tabindex", "0");
+  await view.evaluate(el => el.blur());
+  await expect(view).not.toHaveAttribute("tabindex");
+});
+
 test("a scrolling viewport is one named tab stop, scrolls by keyboard and shows the indicator on focus", verification({
   component: "j3scrollarea", category: "keyboard",
   states: ["focus-visible", "keyboard-scroll"], variants: ["default"],
@@ -160,6 +198,57 @@ test("page areas never trap the wheel: an area that cannot scroll further hands 
   await tall.node.hover({ position: { x: 40, y: 40 } });
   await page.mouse.wheel(0, 300);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+});
+
+test("a wheel that sticks at an area's end moves a page that scrolls as a document, unless something contains it", verification({
+  component: "j3scrollarea", category: "reflow",
+  states: ["at-start", "at-end", "hand-on", "no-hand-on"], variants: ["default", "contain", "page-locked"],
+  note: "Untrusted WheelEvents reach the component and never scroll natively, which models the latched wheel (R06); a real latch is not reproducible headless.",
+}), async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const root = await fixture(page);
+  const { node, view } = area(root, "latched");
+  const wheel = async (deltaY) => {
+    const before = await page.evaluate(() => window.scrollY);
+    await view.evaluate(async (el, deltaY) => {
+      el.dispatchEvent(new WheelEvent("wheel", { deltaY, bubbles: true, cancelable: true }));
+      for (let i = 0; i < 4; i++) await new Promise(requestAnimationFrame);
+    }, deltaY);
+    return (await page.evaluate(() => window.scrollY)) - before;
+  };
+  await node.evaluate(el => el.scrollIntoView({ block: "center" }));
+  const middle = await page.evaluate(() => window.scrollY);
+  expect(middle).toBeGreaterThan(60);
+
+  await view.evaluate(el => (el.scrollTop = el.scrollHeight));
+  const end = await scrollTop(view);
+  expect(await wheel(50)).toBe(50);
+  expect(await scrollTop(view)).toBe(end);
+  // Not at that end: the wheel belongs to the area.
+  expect(await wheel(-50)).toBe(0);
+  await view.evaluate(el => (el.scrollTop = 0));
+  expect(await wheel(-50)).toBe(-50);
+
+  await view.evaluate(el => (el.style.overscrollBehaviorY = "contain"));
+  expect(await wheel(-50)).toBe(0);
+  await view.evaluate(el => (el.style.overscrollBehaviorY = ""));
+  // An ancestor that scrolls and contains keeps it as well, also at its own end.
+  await node.evaluate(el => {
+    const box = document.createElement("div");
+    box.id = "keeps";
+    box.style.cssText = "height: 120px; overflow-y: auto; overscroll-behavior-y: contain";
+    el.before(box);
+    box.append(el);
+  });
+  await page.evaluate(() => document.getElementById("keeps").scrollIntoView({ block: "center" }));
+  await view.evaluate(el => (el.scrollTop = 0));
+  expect(await wheel(-50)).toBe(0);
+  await page.evaluate(() => (document.getElementById("keeps").style.cssText = ""));
+  // A page locked behind an open dialog stays where it is.
+  await page.evaluate(() => (document.documentElement.style.overflowY = "hidden"));
+  expect(await wheel(-50)).toBe(0);
+  await page.evaluate(() => (document.documentElement.style.overflowY = ""));
+  expect(await wheel(-50)).toBe(-50);
 });
 
 test("a remembered position is restored on history traversal without flashing the indicator", verification({

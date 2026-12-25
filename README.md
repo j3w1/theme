@@ -15,25 +15,26 @@
   <a href="LICENSE.md"><img src="https://img.shields.io/badge/license-MIT%20%2F%20CC%20BY%204.0-c81a1a?style=flat-square&labelColor=000000" alt="License MIT and CC BY 4.0" /></a>
 </p>
 
-<!-- Showcase: placeholder screenshots captured from the local docs build; replaced with release-candidate captures after D2. -->
 <table>
   <tr>
     <td width="72%">
-      <img src="docs/assets/readme/showcase-desktop.png" alt="j3w1/ui desktop placeholder showcase showing J3Button variants (primary, secondary, tertiary, danger, disabled) and selection-rule text on the true-black canvas" />
+      <img src="docs/assets/readme/showcase-desktop.png" alt="The Dashboards page of the j3w1/theme docs: sidebar, order pipeline, receivables by age and two waterfall charts in rose, green and red on black" />
     </td>
     <td width="28%">
-      <img src="docs/assets/readme/showcase-mobile.png" alt="j3w1/ui mobile placeholder showcase at 390 px width showing wrapped J3Button variants and selection-rule text on the true-black canvas" />
+      <img src="docs/assets/readme/showcase-mobile.png" alt="The J3Button page of the j3w1/theme docs on a phone: page actions, a sample with buttons of each kind, and the import line" />
     </td>
   </tr>
 </table>
 
 ## Quick start
 
-Starting with `5.0.0`, `@j3w1/ui` is published to npm (see [`docs/release.md`](docs/release.md)).
+Starting with `5.0.0`, `@j3w1/ui` is published to npm (see [`docs/release.md`](docs/release.md)). While npm does not have a version yet, install the `.tgz` named in its [GitHub release](https://github.com/j3w1/theme/releases).
 
+<!-- install:start -->
 ```sh
-pnpm add @j3w1/ui
+pnpm add @j3w1/ui@5.0.0 --save-exact
 ```
+<!-- install:end -->
 
 ```ts
 import "@j3w1/ui/styles.css";
@@ -66,9 +67,9 @@ import { J3Button } from "@j3w1/ui";
 <!-- ports-list:end -->
 
 <!-- version:start -->
-Specification version **4.0.0** (release; default: approved, heritage-ansi: heritage, extended: proposed).
+Specification version **5.0.0** (release; default: approved).
 
-Use the pinned approved default profile. Pending roles in that profile use-and-report their decision IDs; this does not approve them. Proposed profiles are preview-only and blocked for delivery. Heritage profiles are historical-only. Deprecated or heritage roles are blocked for new approved-profile mappings. Consume roles within their documented scope, never primitives. Release numbering does not approve profiles or tokens.
+Use the pinned approved default profile. Pending roles in that profile use-and-report their decision IDs; this does not approve them. Proposed profiles are preview-only and blocked for delivery. Deprecated roles are blocked for new approved-profile mappings. Consume roles within their documented scope, never primitives. Release numbering does not approve profiles or tokens.
 <!-- version:end -->
 
 ## License

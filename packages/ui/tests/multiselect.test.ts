@@ -129,6 +129,11 @@ it("keeps v1.38's chip line box, capped at the 16 px content box, and grows it w
   expect(chip).toMatch(/min-height:\s*18px;/);
 });
 
+it("sets wrapped chip rows 8 px and neighbours 4 px apart, as v1.38 does", () => {
+  const list = readUiStyles().match(/\.j3-multiselect \.j3-multiselect-chips \{[^}]*\}/)?.[0] ?? "";
+  expect(list).toContain("gap: var(--v5-size-space-8) var(--v5-size-space-4);");
+});
+
 it("uses removable J3Chips, keeps filtered selections and clears all without select", async () => {
   const wrapper = mount(J3Multiselect, { props: { ...props, modelValue: ["Rose", "Red"], searchable: true, open: true } });
   expect(wrapper.findAllComponents(J3Chip).map(chip => chip.text())).toEqual(["Red", "Rose"]);
@@ -280,4 +285,16 @@ it("allows a px line height only as the chip's approved content-box cap (A81)", 
   bad(`.j3-multiselect { .j3-multiselect-option { line-height: 20PX; } }`);
   // The chip exception holds only on the chip rule at top level, not nested inside another rule.
   bad(`.j3-multiselect { ${chipRule} { line-height: ${chipLineHeight}; } }`);
+});
+
+it("marks the root while it draws its own label, and only then (#448, A179)", () => {
+  const base = { options: ["Lin", "Mei"], modelValue: ["Lin"] };
+  const marker = (own: Record<string, unknown>) =>
+    mount(J3Multiselect, { props: { ...base, ...own } }).get(".j3-multiselect").attributes("data-j3-labelled");
+  expect(marker({ label: "Suppliers" })).toBe("");
+  expect(marker({ "aria-label": "Suppliers" })).toBeUndefined();
+  const inField = mount(J3Field, {
+    props: { label: "Suppliers" }, slots: { default: () => h(J3Multiselect, { ...base, label: "Own" }) },
+  });
+  expect(inField.get(".j3-multiselect").attributes("data-j3-labelled")).toBeUndefined();
 });

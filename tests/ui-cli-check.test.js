@@ -99,8 +99,8 @@ test("j3w1-ui check passes with exit code 0 on a clean consumer app fixture", (t
       "/* #123456 inside a comment is ignored */",
       ".app-card {",
       '  content: "#123456";',
-      "  background: var(--color-surface-canvas);",
-      "  color: var(--color-text-default);",
+      "  background: var(--color-v5-canvas);",
+      "  color: var(--color-v5-text);",
       "  transition: opacity var(--motion-fast) var(--motion-ease);",
       "  clip-path: url(#card-clip);",
       "}",
@@ -110,7 +110,7 @@ test("j3w1-ui check passes with exit code 0 on a clean consumer app fixture", (t
       "</style>",
       "",
     ].join("\n"),
-    "src/theme.css": ".app-shell { border: 1px solid var(--color-border-default); transition: border-color var(--motion-regular); }\n",
+    "src/theme.css": ".app-shell { border: 1px solid var(--color-v5-line); transition: border-color var(--motion-regular); }\n",
     "index.html": '<!doctype html><html><body><script>const x = "<button>in script</button>";</script></body></html>\n',
     "src/helper.tsx": "export const x = () => <button>unsupported tsx not counted</button>;\n",
   });
@@ -216,7 +216,7 @@ test("j3w1-ui check handles Vue mustache strings, textarea </template>, escaped 
       "</template>",
       "<style scoped>",
       '.emoji { content: "😀"; /* comment */ }',
-      ".j3-button { color: var(--color-text-default); }",
+      ".j3-button { color: var(--color-v5-text); }",
       '@import"./no-space.css" layer(j3.components);',
       "@import url(a\\);b.css) layer(j3.components);",
       '@import "multi\\\nline.css" layer(j3.components);',
@@ -294,7 +294,7 @@ test("j3w1-ui check regression tests for D3-01 a1.3-a1.14 (nested template comme
       "",
     ].join("\n"),
     // a1.13: CR-delimited stylesheet
-    "src/cr.css": ".a { color: var(--color-text-default); }\r.b { color: #123456; }\r",
+    "src/cr.css": ".a { color: var(--color-v5-text); }\r.b { color: #123456; }\r",
   });
 
   // a1.12: symlink root `--dir linked-app` must traverse the target app

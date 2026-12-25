@@ -54,7 +54,11 @@ export default {
   },
   states: {
     static: { inventory: "Static (no hover)", drive: "rest", v138: `${example} > section.j3-card`, kit: "#parity-card" },
-    hover: { inventory: "Clickable hover (#0d0707 lift)", drive: "hover", v138: `${example} > a.card-link > .j3-card`, kit: "#parity-card-link" },
+    // Touch has no hover, so v1.38 has no such picture there (A25 F).
+    hover: {
+      inventory: "Clickable hover (#0d0707 lift)", drive: "hover", pointer: { only: "fine", ruling: "A25 F (A191)" },
+      v138: `${example} > a.card-link > .j3-card`, kit: "#parity-card-link",
+    },
     focus: { inventory: "Clickable focus", drive: "focus", v138: `${example} > a.card-link`, kit: "#parity-card-link" },
     loading: {
       inventory: "Loading skeleton", drive: "rest",

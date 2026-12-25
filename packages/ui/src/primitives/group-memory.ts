@@ -34,6 +34,8 @@ function parse(value: unknown): GroupSnapshot | undefined {
 }
 
 const kept = new Map<string, Record<string, GroupSnapshot>>();
+/** Written in the next task, to the entry that is current then: see writeGroupsNext. */
+const due = new Map<string, GroupSnapshot>();
 
 /** Mirrors what this document keeps for the current entry into the entry's state, beside the app's own fields. */
 function mirror() {
@@ -56,7 +58,10 @@ function mirror() {
 // history.replaceState drops the entry's state, whoever calls it.
 let listening: EventTarget | undefined;
 const replaced = (event: Event) => {
-  if ((event as Event & { navigationType?: string }).navigationType === "replace") mirror();
+  const { navigationType } = event as Event & { navigationType?: string };
+  if (navigationType === "replace") mirror();
+  // Back or Forward came first: a choice made on the page left is not for the one reached.
+  else if (navigationType === "traverse") due.clear();
 };
 
 export const canKeepGroups = () => navigationApi() !== null;
@@ -70,7 +75,7 @@ export function readGroups(key: string): GroupSnapshot | undefined {
     listening = api;
   }
   const { key: entry } = api.currentEntry;
-  const known = kept.get(entry)?.[key];
+  const known = due.get(key) ?? kept.get(entry)?.[key];
   if (known) return known;
   const state = api.currentEntry.getState();
   const stored = record(state) && record(state[GROUPS]) && Object.hasOwn(state[GROUPS], key) ? parse(state[GROUPS][key]) : undefined;
@@ -81,7 +86,26 @@ export function readGroups(key: string): GroupSnapshot | undefined {
 export function writeGroups(key: string, snapshot: GroupSnapshot) {
   const api = navigationApi();
   if (!api || !key) return;
+  if (due.has(key)) {
+    due.set(key, snapshot);
+    return;
+  }
   const { key: entry } = api.currentEntry;
   kept.set(entry, { ...kept.get(entry), [key]: snapshot });
   mirror();
+}
+
+/**
+ * For a nav that goes away right after a choice: its link navigates only after that, so by the next task the current
+ * entry is the one the choice belongs to. Until then a nav that takes its place reads and changes this record.
+ */
+export function writeGroupsNext(key: string, snapshot: GroupSnapshot) {
+  if (!due.size) {
+    setTimeout(() => {
+      const all = [...due];
+      due.clear();
+      for (const [name, value] of all) writeGroups(name, value);
+    });
+  }
+  due.set(key, snapshot);
 }

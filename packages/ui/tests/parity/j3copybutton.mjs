@@ -30,7 +30,7 @@ export default {
   kit: {
     fixture: "/tests/browser/parity.ts",
     component: "J3CopyButton",
-    props: { id: "parity-copy", text: "var(--color-action-bg)" },
+    props: { id: "parity-copy", text: "var(--color-v5-primary)" },
     copy: { label: { part: "root", attribute: "aria-label" } },
     // A15, A73.3: the kit fills the same States cell as v1.38.
     width: "container",

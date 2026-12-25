@@ -3,16 +3,19 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { mount, enableAutoUnmount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
-import { createSSRApp, h, nextTick, ref } from "vue";
+import { createSSRApp, defineComponent, h, nextTick, ref, Suspense } from "vue";
 import { afterEach, expect, it, vi } from "vitest";
 import { J3CopyButton, J3Provider } from "../src/index";
 import paths from "../src/icons/paths.json";
 import { readUiStyles } from "./helpers/styles";
 
+// Hooks run last to first: this one clears a status that outlives its test's last button (#403).
+afterEach(() => { document.querySelectorAll('[role="status"]').forEach(status => { status.remove(); }); });
 enableAutoUnmount(afterEach);
 afterEach(() => {
-  vi.useRealTimers();
+  // Stubs first: one made on fake timers would put the fake back.
   vi.unstubAllGlobals();
+  vi.useRealTimers();
   vi.restoreAllMocks();
 });
 
@@ -123,6 +126,79 @@ it("shares a status across buttons, ignores a stale completion and hands off own
   await nextTick();
   expect(live()?.textContent).toBe("Copied");
   wrapper.unmount();
+  // The message was filled 16 ms ago, so it stays until it has had its second (#403).
+  await vi.advanceTimersByTimeAsync(900);
+  expect(live()?.textContent).toBe("Copied");
+  await vi.advanceTimersByTimeAsync(100);
+  expect(live()).toBeNull();
+});
+
+it("keeps one region through a copy, the last button's leaving and a new button's arrival (#403)", async () => {
+  clipboard();
+  const shown = ref(true);
+  const wrapper = mount(() => shown.value ? h(J3CopyButton, { text: "once" }) : null, { attachTo: document.body });
+  const node = live();
+  await wrapper.get("button").trigger("click");
+  await vi.advanceTimersByTimeAsync(100);
+  shown.value = false;
+  await nextTick();
+  expect(live()).toBe(node);
+  expect(node?.textContent).toBe("Copied");
+  await vi.advanceTimersByTimeAsync(500);
+  shown.value = true;
+  await vi.advanceTimersByTimeAsync(2000);
+  expect(live()).toBe(node);
+  // Nothing is being read any more, so the region goes with its last button.
+  wrapper.unmount();
+  expect(live()).toBeNull();
+});
+
+it("keeps the region of a mounted button when a button that never mounted is left behind (#403)", async () => {
+  clipboard();
+  const pending = ref(true);
+  // A page that is left before its Suspense resolves: its button is set up and unmounted, never mounted.
+  const Never = defineComponent({ async setup() { await new Promise(() => undefined); return () => null; } });
+  const wrapper = mount(() => pending.value
+    ? h(Suspense, null, { default: () => h("div", [h(J3CopyButton, { text: "left" }), h(Never)]), fallback: () => "Loading" })
+    : h(J3CopyButton, { text: "here" }), { attachTo: document.body });
+  expect(wrapper.text()).toBe("Loading");
+  pending.value = false;
+  await nextTick();
+  for (let copy = 0; copy < 2; copy++) {
+    await wrapper.get("button").trigger("click");
+    await vi.advanceTimersByTimeAsync(1500);
+    expect(live()?.textContent).toBe("Copied");
+  }
+});
+
+it("starts the reading time with the text, not with the copy (#403)", async () => {
+  clipboard();
+  // A page in the background: the frame waits.
+  let frame: FrameRequestCallback | undefined;
+  vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => { frame = callback; return 1; });
+  const wrapper = mount(J3CopyButton, { attachTo: document.body, props: { text: "once" } });
+  await wrapper.get("button").trigger("click");
+  wrapper.unmount();
+  await vi.advanceTimersByTimeAsync(5000);
+  expect(live()?.textContent).toBe("");
+  frame!(0);
+  expect(live()?.textContent).toBe("Copied");
+  await vi.advanceTimersByTimeAsync(1000);
+  expect(live()).toBeNull();
+});
+
+it("announces a copy whose handler removes the app's last button, then clears up (#403)", async () => {
+  clipboard();
+  const shown = ref(true);
+  mount(() => shown.value ? h(J3CopyButton, { text: "once", onCopy: () => { shown.value = false; } }) : null, { attachTo: document.body });
+  document.querySelector("button")!.click();
+  await vi.advanceTimersByTimeAsync(0);
+  expect(document.querySelector("button")).toBeNull();
+  expect(live()?.textContent).toBe("");
+  await vi.advanceTimersByTimeAsync(16);
+  expect(live()?.textContent).toBe("Copied");
+  expect(document.querySelectorAll('[role="status"]')).toHaveLength(1);
+  await vi.advanceTimersByTimeAsync(1000);
   expect(live()).toBeNull();
 });
 

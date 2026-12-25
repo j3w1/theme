@@ -127,6 +127,29 @@ describe("A112 region-mask attribution tool", () => {
     expect(res.removalTrigger).toBe(451);
   });
 
+  it("gives J3ConfirmDialog's busy state, and no other of its states, the A32.5 arc region from the measured busyArc part (A263)", async () => {
+    const mod = await import(pathToFileURL(scriptPath).href);
+    const attribute = (state: string, point: [number, number], shift = 0) => {
+      const values = makeSubmittingValues(1, { component: "j3confirmdialog", state });
+      const arc = values.v138.rects.busyArc;
+      values.v138.rects.busyArc = { ...arc, x: arc.x + shift };
+      return mod.attributeCapture({ values, diffPng: makeDiffPng(462, 218, [point]) });
+    };
+    // The measured arc covers x 360..378 and y 171..189 in device pixels.
+    for (const inside of [[360, 171], [378, 189]] as Array<[number, number]>) {
+      expect(attribute("busy", inside), `${inside}`).toMatchObject({ ok: true, counts: { "a32-5-spinner-arc": 1 } });
+    }
+    for (const outside of [[359, 180], [379, 180], [370, 170], [370, 190]] as Array<[number, number]>) {
+      expect(attribute("busy", outside), `${outside}`).toMatchObject({ ok: false, unassignedCount: 1 });
+    }
+    // The region moves with the part: 4 CSS px to the right is 6 device px.
+    expect(attribute("busy", [360, 180], 4)).toMatchObject({ ok: false, unassignedCount: 1 });
+    expect(attribute("busy", [384, 180], 4)).toMatchObject({ ok: true });
+    for (const state of ["standard", "danger"]) {
+      expect(attribute(state, [370, 180]), state).toMatchObject({ ok: false, unassignedCount: 1 });
+    }
+  });
+
   it("fails with zero tolerance when even one changed pixel is unassigned (no other/residual bucket)", async () => {
     const mod = await import(pathToFileURL(scriptPath).href);
     const pts: Array<[number, number]> = [
@@ -229,7 +252,7 @@ describe("A112 region-mask attribution tool", () => {
       ...(j3dialog.allow as Array<Record<string, unknown>>).filter((e) => String(e.id).startsWith("a112-composite-")),
       ...(j3drawer.allow as Array<Record<string, unknown>>).filter((e) => String(e.id).startsWith("a112-composite-")),
     ];
-    expect(allComposites).toHaveLength(40);
+    expect(allComposites).toHaveLength(26);
 
     for (const entry of allComposites) {
       const pixels = entry.pixels as Record<string, Record<string, unknown>>;
@@ -313,6 +336,12 @@ it("attributes A168 sheet changes only to recorded text, icon and line edges", a
   expect(ok.counts).toEqual({ "a168-frame": 1, "a168-field": 1, "a168-icon": 1, "a168-text": 1, "a168-divider": 1 });
   // The sheet's open surface and the middle of the filter field belong to no element edge.
   expect(run(make(), [300, 150]).unassignedCount).toBe(1);
+  // A217: a selected row counts at its edge only, never across its fill.
+  const selected = [...layout, { kind: "row", x: 13, y: 80, width: 274, height: 28 }];
+  const listed = make();
+  Object.assign(listed.pixels, { sheetLayout: { v138: selected, kit: selected } });
+  expect(run(listed, [200, 120]).counts).toMatchObject({ "a168-row": 1 });
+  expect(run(listed, [200, 140]).unassignedCount).toBe(1);
   expect(run(make(), [200, 40]).unassignedCount).toBe(1);
   expect(run(make(layout.slice(1)), [200, 181]).ok).toBe(false);
   // At a fractional x the sheet paints one device pixel left of the crop's origin: the field's line is at 18-19, not 20.

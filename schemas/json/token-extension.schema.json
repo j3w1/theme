@@ -8,8 +8,7 @@
         "observed",
         "proposed",
         "approved",
-        "site-specific",
-        "heritage"
+        "site-specific"
       ]
     },
     "origin": {
@@ -84,9 +83,6 @@
       "items": {
         "type": "string"
       }
-    },
-    "overlay": {
-      "type": "string"
     }
   },
   "required": [

@@ -2,22 +2,16 @@
 import { ref } from "vue";
 import { J3Cluster, J3Switch } from "@j3w1/ui";
 
-// Settings that persist at once: the switch is busy until the save answers, and ignores presses meanwhile.
-const strict = ref(true);
-const verbose = ref(false);
-const saving = ref(false);
-async function save(value: boolean): Promise<void> {
-  saving.value = true;
-  await new Promise(done => setTimeout(done, 600));
-  verbose.value = value;
-  saving.value = false;
-}
+const wrap = ref(false);
+const autoSave = ref(true);
 </script>
 
 <template>
-  <J3Cluster>
-    <J3Switch v-model="strict" label="Strict dark-only check" />
-    <J3Switch :model-value="verbose" :loading="saving" label="Verbose token log" @update:model-value="save" />
+  <J3Cluster :gap="16">
+    <J3Switch v-model="wrap" label="Wrap long lines" />
+    <J3Switch v-model="autoSave" label="Auto-save" />
+    <!-- loading: a saved setting still on its way. The switch ignores presses until it is done. -->
+    <J3Switch :model-value="true" loading label="Syncing" />
     <J3Switch :model-value="true" disabled label="Locked" />
   </J3Cluster>
 </template>

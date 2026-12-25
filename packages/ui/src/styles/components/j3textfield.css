@@ -45,6 +45,7 @@
    trailing cell, 32 px square, with the hover fill and an inside ring. The error line sits under the box. */
 @layer j3.components {
   .j3-text-field {
+    position: relative;
     display: grid;
     align-content: start;
     gap: var(--v5-size-space-4);
@@ -53,6 +54,16 @@
     margin: 0;
     color: var(--color-v5-text);
     font: 400 var(--v5-type-font-ui) / calc(1.384615rem * 0.8125) var(--v5-type-mono);
+  }
+  /* The busy word, for the accessibility tree only: out of the grid, so it adds no row and no gap. */
+  .j3-text-field > .j3-text-field-status {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+    white-space: nowrap;
   }
   .j3-text-field > .j3-text-field-label { display: block; margin: 0; color: var(--color-v5-muted); }
   .j3-text-field > .j3-text-field-box {

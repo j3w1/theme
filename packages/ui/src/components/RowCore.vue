@@ -4,6 +4,7 @@ import {
   defineComponent,
   Fragment,
   h,
+  mergeProps,
   onBeforeUnmount,
   onMounted,
   onUpdated,
@@ -12,9 +13,10 @@ import {
   type PropType,
   type VNode,
 } from "vue";
-import { useJ3Config, useSelectable, type J3Selectable } from "../config";
+import { useSelectable, type J3Selectable } from "../config";
 import type { J3StatusState } from "../metadata/display";
 import { textOf } from "../metadata/text";
+import { EXTERNAL_LINK_SUFFIX } from "../primitives/external-link";
 import { useRowActions } from "../primitives/row";
 import { linkAttrs } from "../primitives/row-url";
 import J3Badge from "./J3Badge.vue";
@@ -36,6 +38,10 @@ function hasRenderableVNodes(vnodes: readonly VNode[] | undefined): boolean {
     return true;
   }
   return false;
+}
+
+function isShadowRootWithSheets(node: Node): node is ShadowRoot {
+  return "host" in node && "adoptedStyleSheets" in node;
 }
 
 const moreIcon = () =>
@@ -62,6 +68,7 @@ const moreIcon = () =>
 
 export default /* @__PURE__ */ defineComponent({
   name: "RowCore",
+  inheritAttrs: false,
   props: {
     kind: { type: String as PropType<"list" | "activity">, required: true },
     hasActivate: { type: Boolean, default: false },
@@ -84,7 +91,6 @@ export default /* @__PURE__ */ defineComponent({
     activate: (_event: MouseEvent) => true,
   },
   setup(props, { attrs, emit, slots }) {
-    const config = useJ3Config();
     const selectable = useSelectable("content", () => props.selectable);
     const rowActions = useRowActions();
     const rootRef = ref<HTMLElement | null>(null);
@@ -112,6 +118,7 @@ export default /* @__PURE__ */ defineComponent({
     let pendingTabEvent: KeyboardEvent | null = null;
     let tabDirectionTimer: ReturnType<typeof setTimeout> | null = null;
     const hiddenForTab = new Set<Element>();
+    const inertForTab = new Set<Element>();
     let restoreVisibilityTimer: ReturnType<typeof setTimeout> | null = null;
     let shadowTabHideRoot: ShadowRoot | null = null;
     let shadowTabHideSheet: CSSStyleSheet | null = null;
@@ -122,6 +129,8 @@ export default /* @__PURE__ */ defineComponent({
     const MAX_FOLLOWUP_STEPS = 6;
     const MAX_ELEMENT_RETRIES = 4;
     const MAX_INERT_ATTEMPTS = 2;
+    // Marks the inert RowCore owns during a Tab, so an inert written by the caller is never taken for it.
+    const TAB_INERT = "j3-tab";
 
     function restoreTabHiddenVisibility(): void {
       if (restoreVisibilityTimer !== null) {
@@ -136,6 +145,10 @@ export default /* @__PURE__ */ defineComponent({
         }
         hiddenForTab.clear();
       }
+      for (const el of inertForTab) {
+        if (el.getAttribute("inert") === TAB_INERT) el.removeAttribute("inert");
+      }
+      inertForTab.clear();
       if (shadowTabHideRoot && shadowTabHideSheet) {
         shadowTabHideRoot.adoptedStyleSheets = shadowTabHideRoot.adoptedStyleSheets.filter(
           (sheet) => sheet !== shadowTabHideSheet,
@@ -164,21 +177,30 @@ export default /* @__PURE__ */ defineComponent({
         el.setAttribute("data-j3-tab-hide", "1");
       }
       if (hiddenForTab.size > 0) {
-        if (
-          typeof ShadowRoot !== "undefined" &&
-          rootNode instanceof ShadowRoot &&
-          "adoptedStyleSheets" in rootNode &&
-          typeof CSSStyleSheet === "function"
-        ) {
+        // A control's own inline "visibility: visible !important" outranks the stylesheet hide, and no style on a
+        // control can undo an inert ancestor. Only RowCore's own elements are marked, never the caller's; the row
+        // root is spared when the caller made it focusable or focus is already inside it.
+        const rootStaysReachable = root.tabIndex >= 0 || root.contains(active);
+        for (const el of rootStaysReachable
+          ? root.querySelectorAll(":scope > .j3-row-content, :scope > .j3-end")
+          : [root]) {
+          if (el.hasAttribute("inert") || el.contains(active)) continue;
+          inertForTab.add(el);
+          el.setAttribute("inert", TAB_INERT);
+        }
+        // The row can live in another document (an iframe or popup): its shadow root is then no instance of this
+        // realm's ShadowRoot, and it only adopts sheets constructed by its own document's window.
+        const SheetCtor = root.ownerDocument.defaultView?.CSSStyleSheet;
+        if (isShadowRootWithSheets(rootNode) && typeof SheetCtor === "function") {
           if (shadowTabHideRoot && shadowTabHideRoot !== rootNode && shadowTabHideSheet) {
             shadowTabHideRoot.adoptedStyleSheets = shadowTabHideRoot.adoptedStyleSheets.filter(
               (sheet) => sheet !== shadowTabHideSheet,
             );
             shadowTabHideRoot = null;
           }
-          if (!shadowTabHideSheet) {
+          if (!(shadowTabHideSheet instanceof SheetCtor)) {
             try {
-              const sheet = new CSSStyleSheet();
+              const sheet = new SheetCtor();
               sheet.replaceSync('@layer j3.tab-hide { [data-j3-tab-hide="1"] { visibility: hidden !important; } }');
               shadowTabHideSheet = sheet;
             } catch {
@@ -423,6 +445,12 @@ export default /* @__PURE__ */ defineComponent({
     function isActionableMutation(rec: MutationRecord): boolean {
       if (rec.type === "attributes" && rec.target instanceof Element) {
         if (exhaustedElements.has(rec.target)) return false;
+        if (
+          rec.attributeName === "inert" &&
+          (rec.oldValue === TAB_INERT || rec.target.getAttribute("inert") === TAB_INERT)
+        ) {
+          return false;
+        }
         if (
           (rec.attributeName === "inert" || rec.attributeName === "tabindex") &&
           quarantinedInert.has(rec.target)
@@ -727,6 +755,7 @@ export default /* @__PURE__ */ defineComponent({
         subtree: true,
         attributes: true,
         attributeFilter: ["tabindex", "href", "contenteditable", "controls", "inert"],
+        attributeOldValue: true,
       });
     }
 
@@ -1203,13 +1232,19 @@ export default /* @__PURE__ */ defineComponent({
         props.value === undefined || props.value === ""
           ? undefined
           : typeof props.value === "number"
-            ? textOf(props.value, config.value.locale)
+            ? textOf(props.value)
             : props.value;
       const hasCount = props.count != null && Number.isFinite(props.count) && props.count !== 0;
 
       const forwardedAria: Record<string, unknown> = {};
       if (attrs["aria-expanded"] !== undefined) forwardedAria["aria-expanded"] = attrs["aria-expanded"];
       if (attrs["aria-controls"] !== undefined) forwardedAria["aria-controls"] = attrs["aria-controls"];
+      // The row itself is a plain box: these two belong to its button or link alone.
+      const rootAttrs: Record<string, unknown> = { ...attrs };
+      if (actionable) {
+        delete rootAttrs["aria-expanded"];
+        delete rootAttrs["aria-controls"];
+      }
       const actionCurrent = props.active ? (attrs["aria-current"] ?? "true") : attrs["aria-current"];
 
       const leading = slots.leading
@@ -1253,7 +1288,7 @@ export default /* @__PURE__ */ defineComponent({
               rel: props.disabled ? undefined : link.rel,
               role: props.disabled ? "link" : undefined,
               "aria-disabled": props.disabled ? "true" : undefined,
-              "aria-label": actionLabel,
+              "aria-label": !props.disabled && link.external ? actionLabel + EXTERNAL_LINK_SUFFIX : actionLabel,
               "aria-current": actionCurrent,
               ...forwardedAria,
               onClick: onActionClick,
@@ -1290,7 +1325,7 @@ export default /* @__PURE__ */ defineComponent({
 
       return h(
         "div",
-        {
+        mergeProps({
           ref: rootRef,
           class: [
             "j3-data-row",
@@ -1311,7 +1346,7 @@ export default /* @__PURE__ */ defineComponent({
           onFocusinCapture: props.disabled ? onDisabledFocusin : undefined,
           onClickCapture: props.disabled ? onDisabledBlock : undefined,
           onKeydownCapture: props.disabled ? onDisabledBlock : undefined,
-        },
+        }, rootAttrs),
         [leading, content, trailing, action, moreToggle, actionsEl],
       );
     };

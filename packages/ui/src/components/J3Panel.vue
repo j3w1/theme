@@ -19,7 +19,7 @@ const name = computed(() => props.label || props.title || undefined);
 
 // Only content with a fixed height scrolls, and only a scrollKey makes it remember its position (A8),
 // through the same keys and history memory as J3ScrollArea.
-const key = useAreaKey(() => (height.value ? props.scrollKey ?? "" : ""), () => memory.reread());
+const key = useAreaKey(() => (height.value ? props.scrollKey ?? "" : ""), () => memory.reread(), undefined, () => memory.close());
 const memory = useScrollMemory(key, body);
 </script>
 

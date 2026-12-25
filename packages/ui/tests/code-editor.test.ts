@@ -36,6 +36,12 @@ const flushAsync = async () => {
 };
 
 describe("J3EditorSearch", () => {
+  it("labels a phone keyboard's Enter key search in Find and done in Replace", async () => {
+    const wrapper = mount(J3EditorSearch, { props: { modelValue: "radius", count: 2, index: 0 } });
+    await wrapper.get("button.j3-editor-search-toggle").trigger("click");
+    expect(wrapper.findAll("input").map(input => input.attributes("enterkeyhint"))).toEqual(["search", "done"]);
+  });
+
   it("renders Matches found and Zero matches inventory states with live count, mode toggles and disabled controls", async () => {
     const found = mount(J3EditorSearch, {
       props: { modelValue: "radius", count: 12, index: 2, modes: ["Aa"] },
@@ -552,10 +558,14 @@ describe("J3CodeEditor", () => {
     const distWorker = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../dist/regex-worker.js");
     if (existsSync(distIndex)) {
       const bundle = readFileSync(distIndex, "utf8");
-      expect(bundle).not.toMatch(/shiki/i);
+      // The package ships one module per source file (#556), so the worker URL sits in the editor's own module.
+      const editorModule = readFileSync(path.join(path.dirname(distIndex), "metadata/code-editor.js"), "utf8");
       expect(existsSync(distWorker)).toBe(true);
-      expect(bundle).toContain('new Worker(new URL("./regex-worker.js", import.meta.url), { type: "module" })');
-      expect(bundle).not.toContain("data:video/mp2t");
+      expect(editorModule).toContain('new Worker(new URL("../regex-worker.js", import.meta.url), { type: "module" })');
+      for (const code of [bundle, editorModule]) {
+        expect(code).not.toMatch(/shiki/i);
+        expect(code).not.toContain("data:video/mp2t");
+      }
     }
   });
 
@@ -672,6 +682,7 @@ describe("J3CodeEditor", () => {
         this.url = url;
         this.opts = opts;
         spawned.push(this);
+        queueMicrotask(() => this.onmessage?.({ data: { started: true } } as MessageEvent));
       }
       postMessage(data: unknown) {
         this.posted.push(data);
@@ -939,5 +950,58 @@ describe("J3CodeEditor", () => {
     expect(document.activeElement).toBe(editor.find("textarea.j3-code-editor-input").element);
     editor.unmount();
     host.remove();
+  });
+
+  it("counts the regex deadline from the worker's start, so a slow start ends no search (#869)", () => {
+    class SlowWorker {
+      static last: SlowWorker;
+      onmessage: ((e: { data: unknown }) => void) | null = null;
+      onerror: ((e: Event) => void) | null = null;
+      terminated = false;
+      constructor() {
+        SlowWorker.last = this;
+      }
+      postMessage() {}
+      terminate() {
+        this.terminated = true;
+      }
+    }
+    vi.useFakeTimers();
+    vi.stubGlobal("Worker", SlowWorker);
+    try {
+      const search = (source = "a 日 b", query = "日+") => {
+        const onResult = vi.fn();
+        runEditorRegexAsync(source, query, [".*"], { onResult });
+        return { onResult, worker: SlowWorker.last };
+      };
+      const slow = search();
+      vi.advanceTimersByTime(500);
+      expect(slow.onResult).not.toHaveBeenCalled();
+      expect(slow.worker.terminated).toBe(false);
+      slow.worker.onmessage?.({ data: { started: true } });
+      vi.advanceTimersByTime(49);
+      slow.worker.onmessage?.({ data: { matches: [[2, 1]], incomplete: false } });
+      expect(slow.onResult.mock.calls).toEqual([[{ matches: [[2, 1]], incomplete: false }]]);
+      expect(slow.worker.terminated).toBe(true);
+
+      const hanging = search();
+      hanging.worker.onmessage?.({ data: { started: true } });
+      vi.advanceTimersByTime(49);
+      expect(hanging.onResult).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(1);
+      expect(hanging.onResult.mock.calls).toEqual([[{ matches: [], incomplete: true }]]);
+      expect(hanging.worker.terminated).toBe(true);
+
+      // A worker that never starts ends after 5 s with the same fallback as one that cannot start.
+      const never = search("apple pie", "app.e");
+      vi.advanceTimersByTime(4999);
+      expect(never.onResult).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(1);
+      expect(never.onResult.mock.calls).toEqual([[{ matches: [[0, 5]], incomplete: false }]]);
+      expect(never.worker.terminated).toBe(true);
+    } finally {
+      vi.unstubAllGlobals();
+      vi.useRealTimers();
+    }
   });
 });

@@ -204,3 +204,32 @@ test("The control inside J3Field takes its name from the label and its descripti
   await expect(page.getByRole("group", { name: "Release target" })).toHaveAttribute("id", "release");
   await expect(page.getByRole("group", { name: "Release target" }).getByRole("textbox", { name: "Tag" })).toHaveAccessibleDescription("Pushed with the release.");
 });
+
+test("One control owns a field through every swap: its name, its description and the label's click (#224)", verification({
+  component: "j3field", category: "structure",
+  states: ["with-help"], variants: ["swap", "keep-alive", "two-controls"],
+  note: "Chromium accessibility tree and real clicks on the field label: a text field and a textarea swap in both source orders and inside KeepAlive, and beside a second control that has its own label. No manual screen reader claim.",
+}), async ({ page }) => {
+  await fixture(page);
+  await page.evaluate(async () => { window.swap = (await import("/tests/browser/field.ts")).mountSwaps(); });
+  const swaps = page.locator("#swaps");
+  // The label's click, the name and the description all reach the owner.
+  const owns = async (id, control) => {
+    const field = swaps.locator(`#${id}`);
+    const owner = field.locator(control);
+    await expect(owner, id).toHaveAccessibleName(`Summary ${id}`);
+    await expect(owner, id).toHaveAccessibleDescription("One line.");
+    await field.locator(".j3-field-label").click();
+    await expect(owner, id).toBeFocused();
+  };
+  for (const [step, multi] of [false, true, false, true].entries()) {
+    await page.evaluate(next => window.swap(next), multi);
+    for (const id of ["new-first", "new-last", "kept"]) await owns(id, multi ? "textarea" : "input");
+    // The textarea never leaves, so it keeps the field it took over when the first control left.
+    await owns("pair", step === 0 ? "input" : "textarea");
+    if (multi) continue;
+    const beside = swaps.locator("#pair").locator(step === 0 ? "textarea" : "input");
+    await expect(beside).toHaveAccessibleName(step === 0 ? "Details" : "Line");
+    await expect(beside).toHaveAccessibleDescription("");
+  }
+});

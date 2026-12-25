@@ -5,11 +5,39 @@ import { fileURLToPath } from "node:url";
 import zlib from "node:zlib";
 import { parse } from "parse5";
 import { attribute, walkMarkup } from "./lib/markup.mjs";
-import { listen, send, serveTree } from "./tooling/static-server.mjs";
+import { gzipTextFiles, listen, send, serveTree } from "./tooling/static-server.mjs";
 import { buildRouteTable, SITE_BASE } from "../site/lib/routes.mjs";
 import { SAMPLED_SPEED_ROUTES, socialImageSlug, SPEED_BUDGETS } from "../site/lib/seo.mjs";
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const sizeRecordPath = path.join(rootDir, "site/speed-sizes.json");
+const isReportOnly = (kind) => SPEED_BUDGETS.reportOnlySizes.includes(kind);
+
+/** Largest value per reported size, with its change from the recorded run (A173). */
+export function reportSizes(rows, sizes, recorded = {}) {
+  return sizes.map(([metric, budget, read]) => {
+    const values = rows.map((row) => read(row)).filter((value) => typeof value === "number");
+    const bytes = values.length ? Math.max(...values) : null;
+    const previous = recorded[metric] ?? null;
+    return {
+      metric,
+      bytes,
+      budget,
+      overBudget: bytes !== null && budget !== null && bytes > budget,
+      previous,
+      change: bytes === null || previous === null ? null : bytes - previous,
+    };
+  });
+}
+
+async function readSizeRecord() {
+  try {
+    return JSON.parse(await fs.readFile(sizeRecordPath, "utf8"));
+  } catch (error) {
+    if (error.code === "ENOENT") return {};
+    throw error;
+  }
+}
 
 // Field INP must only be reported when measured from real users (CrUX / RUM).
 export const UNMEASURED_FIELD_INP = Object.freeze({
@@ -22,6 +50,7 @@ export function parseArgs(argv) {
   let asJson = false;
   let outPath = null;
   let distPath = null;
+  let record = false;
 
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
@@ -40,6 +69,11 @@ export function parseArgs(argv) {
         throw new Error("Duplicate --json option");
       }
       asJson = true;
+    } else if (arg === "--record") {
+      if (record) {
+        throw new Error("Duplicate --record option");
+      }
+      record = true;
     } else if (arg === "--out") {
       if (outPath !== null) {
         throw new Error("Duplicate --out option");
@@ -69,7 +103,7 @@ export function parseArgs(argv) {
     throw new Error("Missing required mode: pass --budgets or --measure");
   }
 
-  return { mode, asJson, outPath, distPath };
+  return { mode, asJson, outPath, distPath, ...(record ? { record } : {}) };
 }
 
 function gzipSize(buffer) {
@@ -170,17 +204,13 @@ export async function evaluateBudgets({ distDir = path.join(rootDir, "dist") } =
 
     const checks = [
       ["htmlGzipBytes", htmlGzipBytes, SPEED_BUDGETS.gzipBytes.html],
-      ["cssGzipBytes", cssGzipBytes, SPEED_BUDGETS.gzipBytes.css],
-      ["jsGzipBytes", jsGzipBytes, SPEED_BUDGETS.gzipBytes.js],
-      ["totalGzipBytes", totalGzipBytes, SPEED_BUDGETS.gzipBytes.total],
+      ["cssGzipBytes", cssGzipBytes, SPEED_BUDGETS.gzipBytes.css, "stylesheet"],
+      ["jsGzipBytes", jsGzipBytes, SPEED_BUDGETS.gzipBytes.js, "script"],
+      ["totalGzipBytes", totalGzipBytes, SPEED_BUDGETS.gzipBytes.total, "total"],
       ["socialImageBytes", socialImageBytes, SPEED_BUDGETS.gzipBytes.socialImage],
-      ["htmlRawBytes", htmlRawBytes, SPEED_BUDGETS.lighthouse.transferBytes.document],
-      ["cssRawBytes", cssRawBytes, SPEED_BUDGETS.lighthouse.transferBytes.stylesheet],
-      ["jsRawBytes", jsRawBytes, SPEED_BUDGETS.lighthouse.transferBytes.script],
-      ["totalRawBytes", totalRawBytes, SPEED_BUDGETS.lighthouse.transferBytes.total],
     ];
-    for (const [metric, actual, maxAllowed] of checks) {
-      if (actual > maxAllowed) {
+    for (const [metric, actual, maxAllowed, kind] of checks) {
+      if (actual > maxAllowed && !isReportOnly(kind)) {
         violations.push(`${fullPath}: ${metric} (${actual}) exceeds budget (${maxAllowed})`);
       }
     }
@@ -200,6 +230,18 @@ export async function evaluateBudgets({ distDir = path.join(rootDir, "dist") } =
     });
   }
 
+  // Raw sizes have no limit: the transfer limits apply to what a server sends, which is gzip (A176).
+  const { gzipBytes } = SPEED_BUDGETS;
+  const sizes = reportSizes(measuredRoutes, [
+    ["cssGzipBytes", gzipBytes.css, (r) => r.cssGzipBytes],
+    ["jsGzipBytes", gzipBytes.js, (r) => r.jsGzipBytes],
+    ["totalGzipBytes", gzipBytes.total, (r) => r.totalGzipBytes],
+    ["htmlRawBytes", null, (r) => r.htmlRawBytes],
+    ["cssRawBytes", null, (r) => r.cssRawBytes],
+    ["jsRawBytes", null, (r) => r.jsRawBytes],
+    ["totalRawBytes", null, (r) => r.totalRawBytes],
+  ], (await readSizeRecord()).budgets);
+
   return {
     schemaVersion: 1,
     mode: "budgets",
@@ -210,6 +252,7 @@ export async function evaluateBudgets({ distDir = path.join(rootDir, "dist") } =
     measured: {
       routes: measuredRoutes,
     },
+    sizes,
     violations,
   };
 }
@@ -261,7 +304,7 @@ export async function measureInteractionLatency({
       send(res, 404, null, "404");
     }
   };
-  const server = serveTree({ root: distDir, base: SITE_BASE, notFound });
+  const server = serveTree({ root: distDir, base: SITE_BASE, notFound, gzipped: await gzipTextFiles(distDir) });
   await listen(server, 0, "127.0.0.1", "site-speed");
   const address = server.address();
   const port = typeof address === "object" && address ? address.port : 0;
@@ -550,7 +593,7 @@ export async function measureInteractionLatency({
             ["script", transferBytes.script, lhBudgets.transferBytes.script],
             ["total", transferBytes.total, lhBudgets.transferBytes.total],
           ]) {
-            if (actual > maxAllowed) {
+            if (actual > maxAllowed && !isReportOnly(kind)) {
               violations.push(
                 `${fullPath}: transferBytes.${kind} (${actual}) exceeds budget (${maxAllowed})`,
               );
@@ -613,6 +656,12 @@ export async function measureInteractionLatency({
   if (browserCloseError) throw browserCloseError;
   if (serverCloseError) throw serverCloseError;
 
+  const sizes = reportSizes(results, SPEED_BUDGETS.reportOnlySizes.map((kind) => [
+    `transferBytes.${kind}`,
+    lhBudgets.transferBytes[kind],
+    (r) => r.transferBytes?.[kind],
+  ]), (await readSizeRecord()).measure);
+
   return {
     schemaVersion: 1,
     mode: "measure",
@@ -623,6 +672,7 @@ export async function measureInteractionLatency({
     measured: {
       routes: results,
     },
+    sizes,
     violations,
   };
 }
@@ -644,6 +694,11 @@ function formatTextReport(report) {
         `${r.route} | fcp=${r.fcpMs}ms lcp=${r.lcpMs}ms cls=${r.cls} tbt=${r.tbtMs}ms doc=${r.transferBytes?.document}B css=${r.transferBytes?.stylesheet}B js=${r.transferBytes?.script}B total=${r.transferBytes?.total}B click=${r.labInteractionLatencyMs}ms -> ${r.interactionTargetRoute}`,
       );
     }
+  }
+  lines.push("", "Reported sizes, not gated (largest sampled page; A173, A176):");
+  for (const s of report.sizes) {
+    const change = s.change === null ? "no recorded run" : `${s.change >= 0 ? "+" : ""}${s.change}B from the recorded run`;
+    lines.push(`- ${s.metric} ${s.bytes}B (${change}); ${s.budget === null ? "no limit" : `limit ${s.budget}B${s.overBudget ? ", over" : ""}`}`);
   }
   if (report.violations.length > 0) {
     lines.push("", "Violations:", ...report.violations.map((v) => `- ${v}`));
@@ -675,6 +730,12 @@ async function main(argv) {
     const resolved = path.resolve(process.cwd(), options.outPath);
     await fs.mkdir(path.dirname(resolved), { recursive: true });
     await fs.writeFile(resolved, jsonText, "utf8");
+  }
+
+  if (options.record) {
+    const recorded = await readSizeRecord();
+    recorded[report.mode] = Object.fromEntries(report.sizes.map((s) => [s.metric, s.bytes]));
+    await fs.writeFile(sizeRecordPath, `${JSON.stringify(recorded, null, 2)}\n`, "utf8");
   }
 
   if (options.asJson) {

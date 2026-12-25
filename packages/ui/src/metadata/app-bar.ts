@@ -69,6 +69,8 @@ export interface J3AppBarProps {
   version?: string;
   /** Explicit app version suffix appended after the kit's theme version; outer spaces are trimmed. */
   appVersion?: string;
+  /** Shows the version stamp and moves it into the More menu when the bar narrows; false renders none of it. */
+  stamp?: boolean;
   selectable?: J3Selectable;
 }
 
@@ -87,6 +89,7 @@ export const appBarDefaults = {
   bottomTabs: false,
   version: undefined,
   appVersion: undefined,
+  stamp: true,
   selectable: undefined,
 } as const satisfies Partial<J3AppBarProps>;
 
@@ -96,6 +99,7 @@ export const appBarMetadata = {
     bottomTabs: { required: false, type: "boolean", default: appBarDefaults.bottomTabs },
     version: { required: false, type: "string" },
     appVersion: { required: false, type: "string" },
+    stamp: { required: false, type: "boolean", default: appBarDefaults.stamp },
     selectable: { required: false, type: 'boolean | "all"' },
   },
   slots: {

@@ -439,7 +439,9 @@ it("J3Icon brand activation is app-scoped (A40): no SSR cross-app leak and clean
     global: { config: { warnHandler: (msg) => delimiterWarnings.push(msg) } },
   });
   expect(delimIcon.html()).toBe("<!--v-if-->");
-  expect(delimiterWarnings).toEqual([]);
+  expect(delimiterWarnings).toEqual([
+    'J3Icon: nothing to draw for "apple|apple-pay". The full icon set needs app.use(UI); your own icons go in its icons option.',
+  ]);
 });
 
 it("J3PlatformMark forwards passthrough attributes added dynamically after an initially attr-free mount", async () => {

@@ -3,13 +3,13 @@ import { computed, nextTick, ref, useAttrs, useId, watch, type VNode } from "vue
 import { useSelectable } from "../config";
 import {
   DEFAULT_FX_FROM_CURRENCIES,
-  DEFAULT_FX_RATES,
   DEFAULT_FX_TO_CURRENCIES,
   type J3FxConverterEvents,
   type J3FxConverterProps,
 } from "../metadata/markets";
 import { CURRENCY_COIN_META, DEFAULT_CURRENCY_COIN } from "../metadata/money";
-import { finIcon, groupDraft, numberText, rememberEdit } from "../primitives/money";
+import { currencyMarks, pasteFormat, pasteHint, readPastedAmount } from "../primitives/amount-paste";
+import { finIcon, freshnessLine, groupDraft, numberText, rememberEdit } from "../primitives/money";
 import J3Button from "./J3Button.vue";
 import J3CurrencyCoin from "./J3CurrencyCoin.vue";
 import J3ErrorState from "./J3ErrorState.vue";
@@ -58,19 +58,13 @@ function sanitizeAmountProp(value: unknown): ParsedAmount {
   return { kind: "valid", value: rounded };
 }
 
-function parseDraft(str: string, { strictCommas = false } = {}): ParsedAmount {
+function parseDraft(str: string): ParsedAmount {
   const trimmed = String(str ?? "").trim();
   if (!trimmed) return { kind: "empty" };
   // Validate BEFORE stripping any characters: reject negative signs (-, −), plus signs,
   // scientific notation (e, E), letters, multiple dots, or commas after the decimal point.
-  // On paste (strictCommas), also require either plain digits or valid 3-digit comma groups
-  // so decimal-comma or malformed strings like "1,23", "1,2345", ",500", "1,,000" are rejected.
-  if (strictCommas) {
-    if (!/^(?:\d+|\d{1,3}(?:,\d{3})*)(?:\.\d+)?$/.test(trimmed)) return { kind: "invalid" };
-  } else {
-    if (!/^[\d,]*(?:\.\d*)?$/.test(trimmed)) return { kind: "invalid" };
-    if (trimmed.includes(",") && !/\d/.test(trimmed)) return { kind: "invalid" };
-  }
+  if (!/^[\d,]*(?:\.\d*)?$/.test(trimmed)) return { kind: "invalid" };
+  if (trimmed.includes(",") && !/\d/.test(trimmed)) return { kind: "invalid" };
   const normalized = trimmed.replaceAll(",", "");
   if (!normalized || normalized === ".") return { kind: "empty" };
   const n = Number(normalized);
@@ -119,15 +113,16 @@ function isSafeRootAttr(key: string): boolean {
 }
 
 const props = withDefaults(defineProps<J3FxConverterProps>(), {
-  amount: 10000,
+  amount: 0,
   from: "USD",
   to: "CNY",
   rates: undefined,
-  feePct: 0.25,
-  asOf: "14:02",
-  source: "Desk quote",
-  ageMinutes: 3,
+  feePct: undefined,
+  asOf: undefined,
+  source: undefined,
+  ageMinutes: undefined,
   stale: false,
+  pasteLocale: undefined,
   loading: false,
   error: undefined,
   selectable: undefined,
@@ -138,6 +133,9 @@ const attrs = useAttrs();
 const selectable = useSelectable("content", () => props.selectable);
 
 const inputId = `j3-fxc-amt-${useId()}`;
+const pasteErrorId = `${inputId}-error`;
+const pasteInvalid = ref(false);
+const pasteSource = computed(() => pasteFormat(props.pasteLocale));
 const focused = ref(false);
 const initialAmount = sanitizeAmountProp(props.amount);
 const amt = ref<number>(initialAmount.kind === "valid" ? initialAmount.value : 0);
@@ -170,6 +168,7 @@ watch(
     const echo = pendingEcho;
     const isEcho = !isOverflow && echo !== undefined && Object.is(clean, echo.amount);
     pendingEcho = undefined;
+    pasteInvalid.value = false;
     amt.value = clean;
     amtOverflow.value = isOverflow || (isEcho && echo.overflow);
     if (!focused.value || !isEcho) {
@@ -196,7 +195,7 @@ watch(
 );
 
 const resolvedRates = computed<Readonly<Record<string, number>>>(() =>
-  props.rates && typeof props.rates === "object" ? props.rates : DEFAULT_FX_RATES,
+  props.rates && typeof props.rates === "object" ? props.rates : {},
 );
 
 const safeFeePct = computed(() => {
@@ -235,7 +234,7 @@ const converted = computed<number | null>(() => {
   return safeRound2(raw);
 });
 
-const hasValidResult = computed(() => pairRate.value !== null && converted.value !== null && !amtOverflow.value);
+const hasValidResult = computed(() => pairRate.value !== null && converted.value !== null && !amtOverflow.value && !pasteInvalid.value);
 const canConvert = computed(() => amt.value > 0 && hasValidResult.value);
 
 const isStale = computed(() =>
@@ -261,10 +260,11 @@ const rateLineText = computed(() =>
     ? `1 ${fromC.value} = — ${toC.value}`
     : `1 ${fromC.value} = ${numberText(pairRate.value, 4)} ${toC.value}`,
 );
-const unavailableText = computed(() => (pairRate.value === null ? "Quote unavailable" : "Amount out of range"));
-const freshnessText = computed(() =>
-  isStale.value ? `⚠ Stale · as of ${props.asOf}` : `As of ${props.asOf} · ${props.source}`,
-);
+const unavailableText = computed(() => {
+  if (pasteInvalid.value) return pasteHint(pasteSource.value);
+  return pairRate.value === null ? "Quote unavailable" : "Amount out of range";
+});
+const freshnessText = computed(() => freshnessLine(isStale.value, props.asOf, props.source));
 const swapLabel = computed(() => `Swap ${fromC.value} and ${toC.value}`);
 const exchangeIconNode = computed(() => finIcon("exchange", 24, "neutral"));
 
@@ -295,6 +295,7 @@ function onInput(e: Event): void {
   const target = e.target as HTMLInputElement | null;
   if (!target) return;
   dirtyDraft = true;
+  pasteInvalid.value = false;
   const parsed = parseDraft(target.value);
   if (parsed.kind === "invalid") {
     rawText.value = target.value;
@@ -322,18 +323,37 @@ function onPaste(e: ClipboardEvent): void {
   const clip = e.clipboardData?.getData("text");
   if (clip == null) return;
   e.preventDefault();
+  replaceAmount(clip);
+}
+
+const draggingOwnText = ref(false);
+
+function onDrop(e: DragEvent): void {
+  const text = e.dataTransfer?.getData("text");
+  if (!text) return;
+  e.preventDefault();
+  // Part of the amount dropped back into the field must not become the whole amount.
+  if (draggingOwnText.value) return;
+  (e.currentTarget as HTMLInputElement).focus();
+  replaceAmount(text);
+}
+
+// Pasted and dropped text replaces the whole amount or, when it is not an amount, changes nothing.
+function replaceAmount(clip: string): void {
+  const digits = readPastedAmount(clip, currencyMarks(fromC.value), pasteSource.value);
+  const parsed = parseDraft(digits ?? "");
+  pasteInvalid.value = parsed.kind === "empty" || parsed.kind === "invalid";
+  if (pasteInvalid.value) return;
   dirtyDraft = false;
-  const parsed = parseDraft(clip, { strictCommas: true });
   if (parsed.kind === "valid") {
     amtOverflow.value = false;
     rawText.value = parsed.value ? numberText(parsed.value, 2) : "";
     emitAmount(parsed.value, false);
     return;
   }
-  const pasteOverflow = parsed.kind === "overflow";
-  amtOverflow.value = pasteOverflow;
+  amtOverflow.value = true;
   rawText.value = "";
-  emitAmount(0, pasteOverflow);
+  emitAmount(0, true);
 }
 
 function onFocus(): void {
@@ -436,9 +456,14 @@ const RenderNode = (p: { node: VNode | null }) => p.node;
             size="1"
             :value="rawText"
             placeholder="0.00"
+            :aria-invalid="pasteInvalid ? 'true' : undefined"
+            :aria-describedby="pasteInvalid ? pasteErrorId : undefined"
             @beforeinput="onBeforeInput"
             @input="onInput"
             @paste="onPaste"
+            @dragstart="draggingOwnText = true"
+            @dragend="draggingOwnText = false"
+            @drop="onDrop"
             @focus="onFocus"
             @blur="onBlur"
           />
@@ -465,7 +490,7 @@ const RenderNode = (p: { node: VNode | null }) => p.node;
       </J3Button>
       <div class="j3-fxc-rate-line">
         <strong>{{ rateLineText }}</strong>
-        <span :class="['j3-fxc-fresh', { 'j3-fxc-fresh--stale': isStale }]">{{ freshnessText }}</span>
+        <span v-if="freshnessText" :class="['j3-fxc-fresh', { 'j3-fxc-fresh--stale': isStale }]">{{ freshnessText }}</span>
       </div>
     </div>
     <div class="j3-fxc-result">
@@ -491,11 +516,11 @@ const RenderNode = (p: { node: VNode | null }) => p.node;
           code
           :selectable="selectable"
         />
-        <span v-else class="j3-fxc-unavailable" role="status">{{ unavailableText }}</span>
+        <span v-else :id="pasteErrorId" class="j3-fxc-unavailable" role="status">{{ unavailableText }}</span>
       </div>
     </div>
     <div class="j3-fxc-foot">
-      <span class="j3-fxc-fee">
+      <span v-if="feePct != null" class="j3-fxc-fee">
         Desk fee ({{ safeFeePct }}%):
         <J3Money :amount="fee" :currency="fromC" size="row" kind="fee" :selectable="selectable" />
       </span>
@@ -505,9 +530,7 @@ const RenderNode = (p: { node: VNode | null }) => p.node;
         :disabled="!canConvert"
         :selectable="selectable"
         @click="onConvert"
-      >
-        {{ isStale ? "Refresh quote" : "Lock & convert" }}
-      </J3Button>
+      >{{ isStale ? "Refresh quote" : "Lock & convert" }}</J3Button>
     </div>
   </section>
 </template>

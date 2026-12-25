@@ -36,7 +36,7 @@ it("renders a horizontal scroll strip containing a named tablist with one tab pe
   expect(wrapper.find(".j3-tabs-ink").attributes("aria-hidden")).toBe("true");
 });
 
-it("supports string, number, and object items with icons, platform marks, and locale-formatted counts", () => {
+it("supports string, number, and object items with icons, platform marks, and counts written as 1,480 in every locale", () => {
   const wrapper = mount(() =>
     h(J3Provider, { locale: "de-DE" }, () =>
       h(J3Tabs, {
@@ -53,10 +53,10 @@ it("supports string, number, and object items with icons, platform marks, and lo
     { global: { plugins: [UI] } },
   );
   const tabs = wrapper.findAll('[role="tab"]');
-  expect(tabs.map(tab => tab.text())).toEqual(["General1.480", "WeChat12", "Keys0", "42"]);
+  expect(tabs.map(tab => tab.text())).toEqual(["General1,480", "WeChat12", "Keys0", "42"]);
   expect(tabs[0].find(".j3-icon").exists()).toBe(true);
   expect(tabs[1].find('[data-j3-cmp="J3PlatformMark"]').exists()).toBe(true);
-  expect(tabs[0].find("small.j3-tabs-count").text()).toBe("1.480");
+  expect(tabs[0].find("small.j3-tabs-count").text()).toBe("1,480");
   expect(selected(wrapper)).toEqual(["false", "true", "false", "false"]);
   expect(stops(wrapper)).toEqual(["-1", "0", "-1", "-1"]);
 });
@@ -384,4 +384,9 @@ it("uses approved v5 CSS tokens with zero literal colours in j3tabs.css", () => 
   expect(css).toContain(".j3-tabs");
   expect(css).toContain(".j3-tabs-ink");
   expect(css).not.toMatch(/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i);
+});
+
+it("reads the tab side padding hook with the shipped 8 px as its fallback (#448)", () => {
+  const tab = readUiStyles().match(/\n  \.j3-tabs \.j3-tabs-tab \{([^}]*)\}/)?.[1] ?? "";
+  expect(tab).toContain("padding: 0 var(--j3-tabs-tab-padding-x, var(--v5-size-space-8));");
 });

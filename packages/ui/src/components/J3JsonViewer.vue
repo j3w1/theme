@@ -10,6 +10,7 @@ import {
   type J3JsonViewerEvents,
   type J3JsonViewerProps,
 } from "../metadata/json-viewer";
+import { vJ3Scroll } from "../scroll";
 import J3CopyButton from "./J3CopyButton.vue";
 
 defineOptions({ name: "J3JsonViewer" });
@@ -235,6 +236,7 @@ function onRowKeydown(event: KeyboardEvent, row: J3JsonTreeRow): void {
 <template>
   <div
     ref="tree"
+    v-j3-scroll
     class="j3-json-viewer"
     role="tree"
     :aria-label="label || 'JSON'"

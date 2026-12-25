@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "../../../../tests/browser/evidence-fixture.mjs";
 import { verification } from "../../../../tests/browser/verification.mjs";
 
@@ -33,6 +34,23 @@ test("J3DocsSearch, J3VersionSwitch and J3PageActions match v5 styles, keyboard 
   await expect(searchTrigger).toHaveCSS("height", "32px");
   await expect(searchTrigger).toHaveCSS("width", "220px");
   await expect(searchTrigger.locator(".j3-docs-search-kbd")).toHaveText("Ctrl K");
+  // Without its variable the icon keeps J3Button's colours: v5 icon on its own, the label's colour in a row.
+  const searchIcon = searchTrigger.locator('[data-j3-cmp="J3Icon"]').first();
+  const inkOf = (locator) => locator.evaluate((el) => getComputedStyle(el).color);
+  const tokenIcon = await root.evaluate((el) => {
+    const probe = el.querySelector("#dn-search").appendChild(document.createElement("i"));
+    probe.style.color = "var(--color-v5-icon)";
+    const { color } = getComputedStyle(probe);
+    probe.remove();
+    return color;
+  });
+  await expect(searchIcon).toHaveCSS("color", tokenIcon);
+  await searchTrigger.evaluate((el) => el.setAttribute("data-j3-in-row", ""));
+  await expect.poll(async () => (await inkOf(searchIcon)) === (await inkOf(searchTrigger))).toBe(true);
+  expect(await inkOf(searchTrigger)).not.toBe(tokenIcon);
+  await searchTrigger.evaluate((el) => el.style.setProperty("--j3-docs-search-icon-color", "var(--color-v5-active)"));
+  await expect(searchIcon).toHaveCSS("color", V5.active);
+  await searchTrigger.evaluate((el) => { el.style.removeProperty("--j3-docs-search-icon-color"); el.removeAttribute("data-j3-in-row"); });
 
   await page.evaluate(() => {
     const anchor = document.body.insertBefore(document.createElement("span"), document.body.firstChild);
@@ -200,4 +218,37 @@ test("C6-03 docs-nav components have zero horizontal overflow at 1440 px and 412
   } finally {
     await ssrContext.close();
   }
+});
+
+test("J3DocsSearch: the button's name holds what it shows", verification({
+  component: "j3docssearch", category: "axe", states: ["rest"], variants: ["default"], note: "axe-core label-content-name-mismatch.",
+}), async ({ page }) => {
+  await fixture(page);
+  const scan = await new AxeBuilder({ page }).include("#dn-search").withRules(["label-content-name-mismatch"]).analyze();
+  expect(scan.violations.map((v) => v.id)).toEqual([]);
+  expect(scan.passes.map((v) => v.id)).toEqual(["label-content-name-mismatch"]);
+});
+
+test("reduced motion also reaches pseudo-elements", verification({
+  component: "j3provider", category: "motion", states: ["rest"], variants: ["reduced-motion"],
+  note: "Computed transition of ::before and ::after inside J3Provider, by the system setting and by the provider's own.",
+}), async ({ page }) => {
+  await fixture(page);
+  const longest = (own) => page.locator(".j3-provider").first().evaluate((el, own) => {
+    const before = el.getAttribute("data-j3-motion");
+    if (own) el.setAttribute("data-j3-motion", "reduce"); else el.removeAttribute("data-j3-motion");
+    const probe = el.appendChild(document.createElement("i"));
+    const css = document.head.appendChild(document.createElement("style"));
+    css.textContent = ".rm-probe::before, .rm-probe::after { content: ''; transition: opacity 200ms; }";
+    probe.className = "rm-probe";
+    const out = ["::before", "::after"].map((pseudo) => parseFloat(getComputedStyle(probe, pseudo).transitionDuration));
+    probe.remove(); css.remove();
+    if (before === null) el.removeAttribute("data-j3-motion"); else el.setAttribute("data-j3-motion", before);
+    return Math.max(...out);
+  }, own);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  expect(await longest(false)).toBe(0.2);
+  expect(await longest(true)).toBeLessThanOrEqual(0.0001);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  expect(await longest(false)).toBeLessThanOrEqual(0.0001);
 });

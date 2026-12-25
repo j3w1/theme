@@ -47,6 +47,14 @@ createApp(() => h(J3Provider, null, () => h("div", {
       { id: "dispatch", label: "Dispatch" },
     ],
   }),
+  // Three steps fit and the fourth does not (A377). In Hack they need 274 and 374 px. This page loads no Hack and draws
+  // narrower text, so the box is clearly narrower than the gallery's 358 px.
+  h("div", { style: "max-width: 310px" }, h(J3Timeline, {
+    id: "tl-wrap",
+    stepper: true,
+    current: "Review",
+    items: ["Plan", "Build", "Review", "Ship"].map((id) => ({ id, label: id })),
+  })),
   h(J3Timeline, {
     id: "tl-day",
     day: true,

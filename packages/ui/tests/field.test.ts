@@ -1,9 +1,9 @@
 import { readUiStyles } from "./helpers/styles";
 import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
-import { createSSRApp, defineComponent, h, nextTick, ref, type PropType } from "vue";
+import { createSSRApp, defineComponent, h, KeepAlive, nextTick, ref, type PropType, type VNodeChild } from "vue";
 import { afterEach, expect, it, vi } from "vitest";
-import UI, { J3Field, J3Fieldset, J3Provider, type J3FieldControl } from "../src/index";
+import UI, { J3Checkbox, J3ColorField, J3DatePicker, J3Field, J3Fieldset, J3InlineEdit, J3Provider, J3RadioGroup, J3Textarea, J3TextField, J3TimePicker, type J3FieldControl } from "../src/index";
 import { useField } from "../src/primitives/field";
 
 afterEach(() => {
@@ -124,7 +124,7 @@ it("renders the legend and the default slot, and hands a nested field component 
     props: { note: { type: String as PropType<string>, default: "" } },
     setup() {
       const field = useField();
-      return () => h("output", { id: field?.value.id, "aria-describedby": field?.value.describedBy, "data-invalid": String(field?.value.invalid), "data-labelled-by": field?.value.labelId });
+      return () => h("output", { id: field?.value?.id, "aria-describedby": field?.value?.describedBy, "data-invalid": String(field?.value?.invalid), "data-labelled-by": field?.value?.labelId });
     },
   });
   const wrapper = mount(() => h(J3Fieldset, { legend: "Release target" }, () => [
@@ -181,6 +181,176 @@ it("renders the same ids on the server and hydrates without mismatch warnings", 
   expect(inputs.map(input => input.id)).toEqual(ids);
   for (const input of inputs) expect(host.querySelector(`label[for="${input.id}"]`)).not.toBeNull();
   expect(inputs.map(input => input.disabled)).toEqual([false, false, true]);
+  app.unmount();
+  host.remove();
+});
+
+// #224: one control owns the field at every moment; the others stand alone.
+const owned = (children: () => VNodeChild) => {
+  const wrapper = mount(() => h(J3Field, { label: "Summary", error: "Summary required." }, () => children()), { attachTo: document.body });
+  /** The controls wired to the field, by name; exactly one id may match the label's for. */
+  const owner = () => {
+    const id = wrapper.get(".j3-field-head label").attributes("for")!;
+    const controls = wrapper.findAll("input, textarea, [role=checkbox]");
+    const named = controls.filter(control => control.attributes("id") === id);
+    const described = controls.filter(control => control.attributes("aria-describedby")?.includes(`${id}-message`));
+    const invalid = controls.filter(control => control.attributes("aria-invalid") === "true");
+    expect(described.map(control => control.element)).toEqual(named.map(control => control.element));
+    expect(invalid.map(control => control.element)).toEqual(named.map(control => control.element));
+    expect(new Set(controls.map(control => control.attributes("id"))).size).toBe(controls.length);
+    return named.map(control => control.attributes("name"));
+  };
+  return { wrapper, owner };
+};
+const line = (name: string, label?: string) => h(J3TextField, { key: name, name, label, modelValue: "" });
+const area = (name: string, label?: string) => h(J3Textarea, { key: name, name, label, modelValue: "" });
+
+it("gives a field with two controls to the first; the second keeps its own label until the first leaves (#224)", async () => {
+  const first = ref(true);
+  const { wrapper, owner } = owned(() => [first.value ? line("line", "Line") : null, area("area", "Details")]);
+  expect(owner()).toEqual(["line"]);
+  expect(wrapper.find(".j3-text-field-label").exists()).toBe(false);
+  expect(wrapper.get(".j3-textarea-label").text()).toBe("Details");
+  expect(wrapper.get(".j3-textarea-label").attributes("for")).toBe(wrapper.get("textarea").attributes("id"));
+  first.value = false;
+  await nextTick();
+  expect(owner()).toEqual(["area"]);
+  expect(wrapper.find(".j3-textarea-label").exists()).toBe(false);
+  // The control that comes back stands beside the owner.
+  first.value = true;
+  await nextTick();
+  expect(owner()).toEqual(["area"]);
+  expect(wrapper.get(".j3-text-field-label").text()).toBe("Line");
+  wrapper.unmount();
+});
+
+it("hands the field over in the same render, in either source order and on a new key, without a missing-name warning (#224)", async () => {
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  for (const areaFirst of [true, false]) {
+    const multi = ref(false);
+    const { wrapper, owner } = owned(() => {
+      const pair = [multi.value ? area("area") : null, multi.value ? null : line("line")];
+      return areaFirst ? pair : pair.reverse();
+    });
+    expect(owner()).toEqual(["line"]);
+    for (const next of [true, false, true]) {
+      multi.value = next;
+      await nextTick();
+      expect(owner(), `area first: ${areaFirst}`).toEqual([next ? "area" : "line"]);
+    }
+    wrapper.unmount();
+  }
+  const generation = ref(0);
+  const { wrapper, owner } = owned(() => line(`line-${generation.value}`));
+  for (generation.value = 1; generation.value < 3; generation.value++) {
+    await nextTick();
+    expect(owner()).toEqual([`line-${generation.value}`]);
+  }
+  wrapper.unmount();
+  expect(warn.mock.calls.map(args => String(args[0])).filter(text => text.includes("accessible name"))).toEqual([]);
+});
+
+it("passes the field on when KeepAlive puts its owner away, and back when it returns (#224)", async () => {
+  const multi = ref(false);
+  const { wrapper, owner } = owned(() => h(KeepAlive, null, { default: () => (multi.value ? area("area") : line("line")) }));
+  expect(owner()).toEqual(["line"]);
+  for (const next of [true, false, true, false]) {
+    multi.value = next;
+    await nextTick();
+    expect(owner()).toEqual([next ? "area" : "line"]);
+  }
+  wrapper.unmount();
+});
+
+it("keeps the same owner of two when KeepAlive puts the whole page away and back (#224)", async () => {
+  const away = ref(false);
+  const Page = defineComponent(() => () => h(J3Field, { label: "Summary", error: "Summary required." }, () => [line("line", "Line"), area("area", "Details")]));
+  const wrapper = mount(() => h(KeepAlive, null, { default: () => (away.value ? h("p", "Away") : h(Page)) }));
+  const owner = () => wrapper.get(`#${CSS.escape(wrapper.get(".j3-field-head label").attributes("for")!)}`).attributes("name");
+  expect(owner()).toBe("line");
+  for (away.value of [true, false, true, false]) await nextTick();
+  expect(owner()).toBe("line");
+  expect(wrapper.find(".j3-text-field-label").exists()).toBe(false);
+  expect(wrapper.get(".j3-textarea-label").text()).toBe("Details");
+});
+
+it("keeps a radio group's focused radio when the field passes to it, and sends the label's click to the owner (#224)", async () => {
+  const custom = ref(true);
+  const other = ref(false);
+  const group = (key: string, legend: string) => h(J3RadioGroup, { key, legend, items: [key, "Other"], modelValue: key });
+  const wrapper = mount(() => h(J3Field, { label: "Mode" }, () => [
+    other.value ? group("first", "First") : null, custom.value ? line("line", "Line") : null, group("mode", "Own title"),
+  ]), { attachTo: document.body });
+  const radio = wrapper.get<HTMLElement>("[role=radio]").element;
+  expect(wrapper.get(".j3-radio-group-legend").element.tagName).toBe("DIV");
+  expect(wrapper.get("[role=radiogroup]").attributes("aria-labelledby")).toBe(wrapper.get(".j3-radio-group-legend").attributes("id"));
+  radio.focus();
+  custom.value = false;
+  await nextTick();
+  expect(document.activeElement).toBe(radio);
+  expect(wrapper.find(".j3-radio-group-legend").exists()).toBe(false);
+  // A group that comes later stands before the owner in the page.
+  other.value = true;
+  await nextTick();
+  radio.blur();
+  await wrapper.get(".j3-field-head label").trigger("click");
+  expect(document.activeElement).toBe(radio);
+  wrapper.unmount();
+});
+
+it.each([["J3DatePicker", J3DatePicker], ["J3ColorField", J3ColorField], ["J3TimePicker", J3TimePicker]])("wires %s's own control to the field, or none while another control owns it (#224)", async (_, Composite) => {
+  const beside = ref(true);
+  const wrapper = mount(() => h(J3Field, { label: "Value", hint: "One value." }, () => [
+    beside.value ? line("line") : null, h("div", { class: "composite" }, h(Composite as typeof J3ColorField, { label: "Own" })),
+  ]));
+  const id = wrapper.get(".j3-field-head label").attributes("for")!;
+  const wired = () => wrapper.get(".composite").findAll("[id]").filter(el => el.attributes("id") === id);
+  expect(wired()).toHaveLength(0);
+  beside.value = false;
+  await nextTick();
+  expect(wired()).toHaveLength(1);
+  expect(wired()[0].attributes("aria-describedby")).toContain(`${id}-message`);
+});
+
+it("shares the field between a composite and the control it draws, and leaves none to a control beside it (#224)", async () => {
+  const { wrapper, owner } = owned(() => [
+    h(J3InlineEdit, { modelValue: "Draft", editing: true, name: "inline" }),
+    h(J3Checkbox, { label: "Pin", name: "pin" }),
+  ]);
+  await nextTick();
+  expect(wrapper.get("input").attributes("id")).toBe(wrapper.get(".j3-field-head label").attributes("for"));
+  expect(owner()).toHaveLength(1);
+  expect(wrapper.get("[role=checkbox]").attributes("aria-invalid")).toBeUndefined();
+  wrapper.unmount();
+});
+
+it("disables every control in a disabled field, also the one that does not own it (#224)", async () => {
+  const disabled = ref(true);
+  const wrapper = mount(() => h(J3Field, { label: "Summary", disabled: disabled.value }, () => [line("line"), area("area", "Details")]));
+  const states = () => wrapper.findAll<HTMLInputElement>("input, textarea").map(control => control.element.disabled);
+  expect(states()).toEqual([true, true]);
+  disabled.value = false;
+  await nextTick();
+  expect(states()).toEqual([false, false]);
+});
+
+it("renders and hydrates a field with two controls to the same owner (#224)", async () => {
+  const tree = () => h(J3Field, { label: "Summary", hint: "One line." }, () => [line("line", "Line"), area("area", "Details")]);
+  vi.stubGlobal("window", undefined);
+  const html = await renderToString(createSSRApp(tree).use(UI));
+  vi.unstubAllGlobals();
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  const host = document.body.appendChild(document.createElement("div"));
+  host.innerHTML = html;
+  const ids = () => [...host.querySelectorAll("input, textarea")].map(control => control.id);
+  const before = ids();
+  expect(before[0]).toBe(host.querySelector(".j3-field-head label")!.getAttribute("for"));
+  expect(before[1]).not.toBe(before[0]);
+  const app = createSSRApp(tree).use(UI);
+  app.mount(host);
+  await nextTick();
+  expect(ids()).toEqual(before);
+  expect(warn.mock.calls.map(args => String(args[0])).filter(text => /hydration|mismatch/i.test(text))).toEqual([]);
   app.unmount();
   host.remove();
 });

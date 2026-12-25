@@ -33,6 +33,151 @@ const fixture = async (page, { reduced = false } = {}) => {
   return root;
 };
 
+// In the page: the words of the time row whose letters lie inside the bubble, without the word beside a loading ring.
+// A text's box also holds empty space above and below its letters; the letters fill about 0.8em around its middle.
+const wordsInside = (card) => {
+  const box = card.getBoundingClientRect();
+  const walk = document.createTreeWalker(card.querySelector(".j3-message-bubble-meta"), NodeFilter.SHOW_TEXT);
+  const seen = [];
+  while (walk.nextNode()) {
+    const parent = walk.currentNode.parentElement;
+    const word = walk.currentNode.data.trim();
+    if (!word || parent.closest(".j3-loading-indicator")) continue;
+    const range = document.createRange();
+    range.selectNodeContents(walk.currentNode);
+    const { left, right, top, bottom, width } = range.getBoundingClientRect();
+    const middle = (top + bottom) / 2;
+    const half = 0.4 * parseFloat(getComputedStyle(parent).fontSize);
+    if (width > 0 && left >= box.left && right <= box.right && middle - half >= box.top && middle + half <= box.bottom) seen.push(word);
+  }
+  return seen;
+};
+// In the page: the ring turns, and a turned square's box is larger than the circle in it, so take its centre and own size.
+// It is 16 px, or a little less where the line has no room for 16.
+const ringInside = (card) => {
+  const box = card.getBoundingClientRect();
+  const ring = card.querySelector(".j3-loading-indicator-ring");
+  const turned = ring.getBoundingClientRect();
+  const [x, y, r] = [(turned.left + turned.right) / 2, (turned.top + turned.bottom) / 2, ring.offsetWidth / 2];
+  return r >= 7 && x - r >= box.left && x + r <= box.right && y - r >= box.top && y + r <= box.bottom;
+};
+
+// The size of a picture-only bubble depends on its row alone: not on the picture, the time or "Sending" (A374).
+async function expectSteadyPictures(page, root) {
+  await expect.poll(() => root.locator('[id^="mb-"][id$="-sent"] img').evaluateAll((all) => all.every((img) => img.complete && img.naturalWidth > 0))).toBe(true);
+  for (const scale of [80, 100, 115, 130, 200]) {
+    await page.evaluate((size) => { document.documentElement.style.fontSize = `${size}%`; }, scale);
+    const cards = await root.locator(".j3-message-bubble-card--media").evaluateAll((all) => Object.fromEntries(all.map((card) => {
+      const { width, height } = card.getBoundingClientRect();
+      const column = card.closest('[id^="mb-"]').parentElement.getBoundingClientRect().width;
+      return [card.closest('[id^="mb-"]').id, { width, height, row: Math.min(0.78 * column, 520) }];
+    })));
+    for (const column of ["wide", "narrow", "rtl", "tight", "tightrtl", "group", "forward"]) {
+      for (const picture of [40, 160, 320]) {
+        const sending = cards[`mb-${column}-${picture}-sending`];
+        const sent = cards[`mb-${column}-${picture}-sent`];
+        const name = `${column} column, ${picture} px picture, ${scale}% text`;
+        expect(Math.abs(sending.width - sent.width), `width: ${name}`).toBeLessThanOrEqual(0.1);
+        expect(Math.abs(sending.height - sent.height), `height: ${name}`).toBeLessThanOrEqual(0.1);
+        // Beside a forward button the bubble has less than its row.
+        if (column !== "forward") expect(Math.abs(sent.width - Math.min(288, sent.row)), `288 px or its row: ${name}`).toBeLessThanOrEqual(0.1);
+      }
+      const words = column === "group" ? ["general", "09:17"] : ["09:17"];
+      const card = (state) => root.locator(`#mb-${column}-160-${state} .j3-message-bubble-card`);
+      expect(await card("sending").evaluate(wordsInside), `words while sending: ${column} column, ${scale}% text`).toEqual(words);
+      expect(await card("sent").evaluate(wordsInside), `words once sent: ${column} column, ${scale}% text`).toEqual([...words, "✓"]);
+      expect(await card("sending").evaluate(ringInside), `ring: ${column} column, ${scale}% text`).toBe(true);
+    }
+  }
+  // "Sending" shows whole or not at all: at 200% text the tight column has no room for it, at 100% it has.
+  const sendingWord = () => root.locator("#mb-tight-160-sending .j3-loading-indicator").evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    const range = document.createRange();
+    range.selectNodeContents([...el.childNodes].find((node) => node.nodeType === Node.TEXT_NODE && node.data.trim()));
+    const word = range.getBoundingClientRect();
+    if (word.top >= box.bottom - 0.5) return "hidden";
+    return word.top >= box.top - 0.5 && word.bottom <= box.bottom + 0.5 && word.left >= box.left - 0.5 && word.right <= box.right + 0.5 ? "whole" : "cut";
+  });
+  expect(await sendingWord(), "tight column, 200% text").toBe("hidden");
+  await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+  expect(await sendingWord(), "tight column, 100% text").toBe("whole");
+  for (const id of ["mb-forward-own", "mb-forward-other"]) {
+    const gap = await root.locator(`#${id}`).evaluate((el) => {
+      const card = el.querySelector(".j3-message-bubble-card").getBoundingClientRect();
+      const button = el.querySelector(".j3-message-bubble-forward").getBoundingClientRect();
+      return Math.max(card.left - button.right, button.left - card.right);
+    });
+    expect(gap, `${id}: the forward button stands beside the bubble`).toBeCloseTo(8, 0);
+  }
+}
+
+// Only "Sending" may drop its word (A414): a failed or edited picture shows every word, and Retry, at every text size.
+async function expectWholeWords(root, page) {
+  for (const scale of [80, 100, 115, 130, 200]) {
+    await page.evaluate((size) => { document.documentElement.style.fontSize = `${size}%`; }, scale);
+    for (const [id, words] of [["mb-tight-failed", ["09:17", "Failed"]], ["mb-tight-edited", ["edited", "09:17"]]]) {
+      const shown = await root.locator(`#${id} .j3-message-bubble-card`).evaluate(wordsInside);
+      expect(shown, `${id}, ${scale}% text`).toEqual(words);
+    }
+    const retry = root.locator("#mb-tight-failed").getByRole("button", { name: "Retry", exact: true });
+    await expect(retry, `Retry, ${scale}% text`).toBeVisible();
+    const cut = await retry.evaluate((el) => {
+      const column = el.closest("#mb-tight-failed").parentElement.getBoundingClientRect();
+      const { left, right } = el.getBoundingClientRect();
+      return left < column.left - 0.5 || right > column.right + 0.5;
+    });
+    expect(cut, `Retry inside its column, ${scale}% text`).toBe(false);
+  }
+}
+
+test("J3MessageBubble with only a picture keeps its size while it is sent", verification({
+  component: "j3messagebubble",
+  category: "rendering",
+  states: ["sending", "sent", "failed", "edited"],
+  variants: ["own", "media-only", "picture-40", "picture-160", "picture-320", "narrow-column", "tight-column", "rtl", "group-label", "forward", "text-80", "text-100", "text-115", "text-130", "text-200"],
+  note: "Chromium layout check (A374): a bubble with one 40, 160 or 320 px picture has the same width and height while sending as once sent, at all five text sizes, also in a 280 px and a 200 px column and right to left; the forward button stands beside the bubble.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  await expectSteadyPictures(page, root);
+  await expectWholeWords(root, page);
+});
+
+test("J3MessageBubble keeps the time and loading mark of a message being sent clear of its text", verification({
+  component: "j3messagebubble",
+  category: "rendering",
+  states: ["sending"],
+  variants: ["own", "short", "wrapped", "media-only", "text-80", "text-100", "text-115", "text-130", "text-200"],
+  note: "Chromium layout check (A328): at all five text sizes the trailing time and 16 px loading mark touch no line of a short or wrapped text and fit the room kept for them, the time stays on the text line, a picture-only bubble has the height of a sent one, and at 100% a one-line bubble has too.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const heightOf = (id) => root.locator(`#${id} .j3-message-bubble-card`).evaluate((el) => el.getBoundingClientRect().height);
+  for (const id of ["mb-media-sending", "mb-media-sent"]) {
+    await expect.poll(() => root.locator(`#${id} img`).evaluate((img) => img.complete && img.naturalWidth)).toBe(320);
+  }
+  for (const scale of [80, 100, 115, 130, 200]) {
+    await page.evaluate((size) => { document.documentElement.style.fontSize = `${size}%`; }, scale);
+    expect(Math.abs(await heightOf("mb-media-sending") - await heightOf("mb-media-sent")), `picture-only height at ${scale}%`).toBeLessThanOrEqual(0.1);
+    for (const id of ["mb-sending", "mb-sending-long"]) {
+      const box = await root.locator(`#${id}`).evaluate((el) => {
+        const text = el.querySelector(".j3-message-bubble-text");
+        const range = document.createRange();
+        range.selectNodeContents([...text.childNodes].find((node) => node.nodeType === Node.TEXT_NODE && node.data.trim()));
+        const meta = el.querySelector(".j3-message-bubble-card > .j3-message-bubble-meta").getBoundingClientRect();
+        const covered = [...range.getClientRects()].filter((line) =>
+          Math.min(line.right, meta.right) - Math.max(line.left, meta.left) > 0.5 && Math.min(line.bottom, meta.bottom) - Math.max(line.top, meta.top) > 0.5);
+        return { lines: range.getClientRects().length, covered: covered.length, meta: meta.width, timeDrop: el.querySelector(".j3-message-bubble-card > .j3-message-bubble-meta time").getBoundingClientRect().top - text.querySelector("time").getBoundingClientRect().top, room: el.querySelector(".j3-message-bubble-meta-spacer").getBoundingClientRect().width };
+      });
+      expect(box.lines, `${id} has text at ${scale}%`).toBeGreaterThan(id === "mb-sending" ? 0 : 1);
+      expect(box.covered, `${id} lines under the time at ${scale}%`).toBe(0);
+      expect(Math.abs(box.timeDrop), `${id} time off the text line at ${scale}%`).toBeLessThanOrEqual(0.6);
+      expect(box.room, `${id} room at ${scale}%`).toBeGreaterThanOrEqual(box.meta - 0.5);
+    }
+  }
+  await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+  await expect(root.locator("#mb-sending .j3-loading-indicator-ring").last()).toHaveCSS("width", "16px");
+  expect(await heightOf("mb-sending")).toBeCloseTo(await heightOf("mb-own-read"), 1);
+});
+
 test("J3MessageBubble computes approved v5 fills, 2 px failed border, media scrim, safe links and built-in zoom", verification({
   component: "j3messagebubble",
   category: "appearance",
@@ -102,11 +247,51 @@ test("J3MessageBubble computes approved v5 fills, 2 px failed border, media scri
 
   // Safe link renders anchor; unsafe link renders plain group with zero anchors.
   await expect(root.locator("#mb-link-safe a.j3-message-bubble-link-card")).toHaveAttribute("href", "https://j3w1.github.io/theme/");
+  await expect(root.locator("#mb-link-safe").getByRole("link", { name: "Theme guide Tokens and components j3w1.github.io (opens in a new tab)", exact: true })).toBeVisible();
+  await expect(root.locator("#mb-link-short").getByRole("link", { name: "Catalogue example.com (opens in a new tab)", exact: true })).toBeVisible();
   await expect(root.locator("#mb-link-unsafe a")).toHaveCount(0);
   await expect(root.locator("#mb-link-unsafe .j3-message-bubble-link-card--plain")).toHaveAttribute("role", "group");
 
   // System pill uses track fill.
   await expect(root.locator("#mb-system > span")).toHaveCSS("background-color", V5.track);
+});
+
+test("Reactions stand 12 px below their bubble and 8 px apart, alone and in a list", verification({
+  component: "j3messagebubble", category: "rendering",
+  states: ["rest"], variants: ["reaction", "in-list"],
+  note: "Chromium layout check (A406): the reaction row starts 12 px below the bubble (its 8 px margin and the column's 4 px gap), in a single J3MessageBubble and in a J3MessageList row, and two reactions stand 8 px apart.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const box = (locator) => locator.evaluate((el) => {
+    const { top, bottom, left, right } = el.getBoundingClientRect();
+    return { top, bottom, left, right };
+  });
+  for (const scope of ["#mb-rich", "#ml-reactions"]) {
+    const message = root.locator(scope);
+    const row = await box(message.locator(".j3-message-bubble-row").first());
+    const first = await box(message.locator(".j3-message-bubble-reaction").first());
+    expect(first.top - row.bottom, scope).toBeCloseTo(12, 1);
+  }
+  const pills = root.locator("#ml-reactions .j3-message-bubble-reaction");
+  await expect(pills).toHaveCount(2);
+  expect((await box(pills.nth(1))).left - (await box(pills.nth(0))).right).toBeCloseTo(8, 1);
+});
+
+test("A file in a message keeps 8 px below its box", verification({
+  component: "j3messagebubble", category: "rendering",
+  states: ["rest"], variants: ["file"],
+  note: "Chromium layout check: the file box has 8 px below it, as in v1.38 (html:1505), and the bubble is 8 px taller for it.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const file = root.locator("#mb-rich .j3-message-bubble-file");
+  await expect(file).toHaveCSS("margin-bottom", "8px");
+  const added = await file.evaluate((el) => {
+    const height = () => el.parentElement.getBoundingClientRect().height;
+    const before = height();
+    el.style.marginBottom = "0";
+    return before - height();
+  });
+  expect(added).toBeCloseTo(8, 1);
 });
 
 test("J3MessageList renders day pill, typing pill (D-070), latest count (D-071), keyboard rings and reduced motion", verification({
@@ -147,6 +332,59 @@ test("J3MessageList renders day pill, typing pill (D-070), latest count (D-071),
   // Media prefers-reduced-motion also stops the typing dots.
   const reducedRoot = await fixture(page, { reduced: true });
   await expect(reducedRoot.locator("#ml-thread .j3-message-list-typing-dots > i").first()).toHaveCSS("animation-name", "none");
+});
+
+test("J3MessageList selection keeps a 24 px column and shows an unchecked box on hover, on focus and on touch (A510)", verification({
+  component: "j3messagelist",
+  category: "appearance",
+  states: ["selection-rest", "selection-hover", "selection-focus", "selection-checked", "selection-touch"],
+  variants: ["default", "coarse-pointer"],
+  note: "Chromium: the row's 24 px checkbox column and 8 px gap, and the opacity of an unchecked and a checked box at rest, under the pointer, with keyboard focus and on a touch screen.",
+}), async ({ page, browser }) => {
+  const root = await fixture(page);
+  const row = root.locator("#ml-thread .j3-message-list-slot--can-select").first();
+  const box = row.locator(":scope > .j3-checkbox");
+  const control = box.locator(".j3-checkbox-control");
+  await row.scrollIntoViewIfNeeded();
+  await page.mouse.move(0, 0);
+
+  const place = await row.evaluate((el) => {
+    const [check, message] = [...el.children].map((child) => child.getBoundingClientRect());
+    return { start: message.left - el.getBoundingClientRect().left, bottom: Math.abs(check.bottom - message.bottom) };
+  });
+  expect(place.start).toBeCloseTo(32, 1);
+  expect(place.bottom).toBeLessThan(0.5);
+
+  // Hidden at rest, but still there for the keyboard and for screen readers.
+  await expect(box).toHaveCSS("opacity", "0");
+  await expect(control).toHaveAttribute("aria-checked", "false");
+  await row.hover();
+  await expect(box).toHaveCSS("opacity", "1");
+  await page.mouse.move(0, 0);
+  await expect(box).toHaveCSS("opacity", "0");
+
+  await control.focus();
+  await page.keyboard.press("Shift+Tab");
+  await expect(control).not.toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(control).toBeFocused();
+  await expect(box).toHaveCSS("opacity", "1");
+
+  // A checked box stays without pointer or focus.
+  await page.keyboard.press("Space");
+  await expect(control).toHaveAttribute("aria-checked", "true");
+  await control.evaluate((el) => el.blur());
+  await expect(box).toHaveCSS("opacity", "1");
+
+  const context = await browser.newContext({ viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true });
+  try {
+    const touch = await fixture(await context.newPage());
+    const boxes = touch.locator("#ml-thread .j3-message-list-slot--can-select > .j3-checkbox");
+    expect(await boxes.count()).toBeGreaterThan(0);
+    expect(await boxes.evaluateAll((els) => els.map((el) => getComputedStyle(el).opacity).filter((opacity) => opacity !== "1"))).toEqual([]);
+  } finally {
+    await context.close();
+  }
 });
 
 test("J3MessageList jump-to-latest recovers focus on both disappearance paths without dropping to document.body (a2.6)", verification({
@@ -273,6 +511,160 @@ test("J3MessageList windows 1,000 mixed-height messages with bounded DOM, unread
   expect(after.setsize).toBe("1001");
 });
 
+test("J3MessageList shows one day label at the top, without a band behind it (A418)", verification({
+  component: "j3messagelist",
+  category: "rendering",
+  states: ["opened", "first-day", "before-touch", "half-over", "second-day", "back-to-first-day"],
+  variants: ["plain", "windowed"],
+  note: "Chromium geometry and computed styles at the default desktop size: of the day labels at the top of the list only the last has any opacity, from the moment its pill touches the earlier one, in a short and a windowed list, as opened and after scrolling back; the label row has no background and a message stands beside the label. Real scroll events only, no touch scrolling and no screen reader.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  for (const id of ["ml-days", "ml-days-windowed"]) {
+    const list = root.locator(`#${id}`);
+    const view = list.locator(".j3-scroll-area-viewport");
+    const scrollTo = (top) => view.evaluate((el, value) => { el.scrollTop = value; }, top);
+    // The labels that show within the first 30 px, whether a message shares that row, and the row's background.
+    const atTop = () => view.evaluate((el) => {
+      const top = el.getBoundingClientRect().top;
+      const near = (node) => { const box = node.getBoundingClientRect(); return box.top < top + 20 && box.bottom > top + 10; };
+      const labels = [...el.querySelectorAll(".j3-message-list-day")].filter(near);
+      return {
+        labels: labels.filter((label) => getComputedStyle(label).opacity !== "0").map((label) => label.textContent.trim()),
+        backgrounds: [...new Set(labels.map((label) => getComputedStyle(label).backgroundColor))],
+        message: [...el.querySelectorAll('[role="listitem"]')].some(near),
+      };
+    });
+    const NONE = ["rgba(0, 0, 0, 0)"];
+    // The days that show in the first 60 px, wherever their pills stand.
+    const shown = () => view.evaluate((el) => {
+      const top = el.getBoundingClientRect().top;
+      return [...el.querySelectorAll(".j3-message-list-day")]
+        .filter((label) => { const box = label.firstElementChild.getBoundingClientRect(); return box.top < top + 60 && box.bottom > top; })
+        .filter((label) => getComputedStyle(label).opacity !== "0")
+        .map((label) => label.textContent.trim());
+    });
+
+    // It opens at the newest message.
+    await expect.poll(atTop, id).toMatchObject({ labels: ["Today"], backgrounds: NONE });
+
+    await scrollTo(0);
+    await expect.poll(atTop, id).toMatchObject({ labels: ["Wednesday, December 9"], backgrounds: NONE });
+    const today = list.locator(".j3-message-list-day", { hasText: "Today" });
+    await expect(today).toHaveCount(1);
+    await expect(today).toHaveCSS("opacity", "1");
+    const boundary = await view.evaluate((el) => {
+      const label = [...el.querySelectorAll(".j3-message-list-day")].find((node) => node.textContent.trim() === "Today");
+      return label.getBoundingClientRect().top - el.getBoundingClientRect().top;
+    });
+    expect(boundary, id).toBeGreaterThan(40);
+
+    await scrollTo(boundary + 40);
+    await expect.poll(atTop, id).toEqual({ labels: ["Today"], backgrounds: NONE, message: true });
+    await scrollTo(boundary + 900);
+    await expect.poll(atTop, id).toEqual({ labels: ["Today"], backgrounds: NONE, message: true });
+
+    await scrollTo(30);
+    await expect.poll(atTop, id).toEqual({ labels: ["Wednesday, December 9"], backgrounds: NONE, message: true });
+
+    // A432: the long label hides when the next pill touches it, and returns at the same place.
+    const touch = await view.evaluate((el) => {
+      const pill = (day) => [...el.querySelectorAll(".j3-message-list-day")].find((label) => label.textContent.trim() === day).firstElementChild.getBoundingClientRect();
+      return el.scrollTop + pill("Today").top - pill("Wednesday, December 9").bottom;
+    });
+    const before = Math.floor(touch) - 1;
+    const halfOver = Math.ceil(touch) + 10;
+    for (const top of [before, halfOver, before]) {
+      await scrollTo(top);
+      await expect.poll(shown, `${id} at ${top}`).toEqual(top === before ? ["Wednesday, December 9", "Today"] : ["Today"]);
+    }
+  }
+});
+
+test("J3MessageList hides the label of a day whose first rows are gone when the next day touches it (A432)", verification({
+  component: "j3messagelist",
+  category: "rendering",
+  states: ["before-touch", "half-over", "back-to-first-day"],
+  variants: ["windowed"],
+  note: "Chromium geometry and computed styles at the default desktop size: the label a windowed list draws for a day whose first message it no longer renders follows the same rule as the others. Set scroll positions only, no touch scrolling and no screen reader.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const list = root.locator("#ml-days-carried");
+  const view = list.locator(".j3-scroll-area-viewport");
+  const carried = list.locator(".j3-message-list-day--carried");
+  const today = list.locator(".j3-message-list-day:not(.j3-message-list-day--carried)", { hasText: "Today" });
+  await view.evaluate((el) => { el.scrollTop = 0; });
+  await expect(carried).toHaveCount(0);
+  // Down in steps until the second day comes near and the list draws its label.
+  await expect.poll(async () => {
+    if (await today.count()) return true;
+    await view.evaluate((el) => { el.scrollTop += 100; });
+    return false;
+  }, { intervals: [50], timeout: 15000 }).toBe(true);
+  const gap = () => view.evaluate((el) => {
+    const [first, next] = [".j3-message-list-day--carried", ".j3-message-list-day:not(.j3-message-list-day--carried)"].map((name) => el.querySelector(name));
+    return next.firstElementChild.getBoundingClientRect().top - first.firstElementChild.getBoundingClientRect().bottom;
+  });
+  // Rows are measured as they appear, so step to the place instead of computing it once.
+  const place = async (distance) => {
+    await expect.poll(async () => {
+      const off = await gap() - distance;
+      if (Math.abs(off) >= 1) await view.evaluate((el, by) => { el.scrollTop += by; }, off);
+      return Math.abs(off) < 1;
+    }, { intervals: [50], timeout: 10000 }).toBe(true);
+  };
+  for (const [distance, opacity] of [[4, "1"], [-10, "0"], [4, "1"]]) {
+    await place(distance);
+    await expect(carried).toHaveText("Wednesday, December 9");
+    await expect(carried).toHaveCSS("opacity", opacity);
+    await expect(today).toHaveCSS("opacity", "1");
+  }
+});
+
+for (const hasTouch of [false, true]) {
+  test.describe(hasTouch ? "picture gap, touch" : "picture gap, mouse", () => {
+    test.use({ hasTouch });
+
+    test("Pictures in a message stand 4 px apart, 3 px on touch (A417)", verification({
+      component: "j3messagebubble",
+      category: "appearance",
+      states: ["default"],
+      variants: ["media", hasTouch ? "touch" : "mouse"],
+      note: "Chromium computed gap of the picture grid, with and without touch emulation. No device check.",
+    }), async ({ page }) => {
+      const root = await fixture(page);
+      expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(hasTouch);
+      const gap = hasTouch ? "3px" : "4px";
+      const grid = root.locator("#mb-media .j3-message-bubble-media-grid");
+      await expect(grid).toHaveCSS("row-gap", gap);
+      await expect(grid).toHaveCSS("column-gap", gap);
+    });
+  });
+}
+
+test("J3MessageList without messages shows J3EmptyState, or the empty slot with nothing around it", verification({
+  component: "j3messagelist",
+  category: "structure",
+  states: ["empty"],
+  variants: ["default", "empty-slot"],
+  note: "Chromium geometry at the default desktop size (Analyst A376): the slot's box starts at the log's top edge and reaches both sides, with no padding there; without the slot the list draws J3EmptyState titled 'No messages'. No screen reader claim.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+
+  const fallback = root.locator("#ml-empty .j3-message-list-log [data-j3-cmp='J3EmptyState']");
+  await expect(fallback).toBeVisible();
+  await expect(fallback.locator(".j3-empty-state-title")).toHaveText("No messages");
+
+  const own = root.locator("#ml-empty-slot");
+  await expect(own.locator("[data-j3-cmp='J3EmptyState']")).toHaveCount(0);
+  const edges = await own.locator("#ml-own-empty").evaluate((el) => {
+    const slot = el.getBoundingClientRect();
+    const log = el.closest(".j3-message-list-log").getBoundingClientRect();
+    return { top: slot.top - log.top, left: slot.left - log.left, right: log.right - slot.right, height: slot.height };
+  });
+  expect(edges.height).toBe(40);
+  for (const side of ["top", "left", "right"]) expect(Math.abs(edges[side]), side).toBeLessThan(0.02);
+});
+
 test("J3MessageBubble and J3MessageList hydrate from SSR with zero warnings and zero overflow at 1440 px and 412 px", verification({
   component: "j3messagelist",
   category: "rendering",
@@ -320,4 +712,108 @@ test("J3MessageBubble and J3MessageList hydrate from SSR with zero warnings and 
   expect(scaled.docOverflow, "200% text scale document overflow").toBeLessThanOrEqual(0);
   expect(scaled.cardOverflow, "200% text scale #mb-square card box overflow").toBeLessThanOrEqual(0);
   expect(scaled.actionsOverflow, "200% text scale #mb-square actions footer box overflow").toBeLessThanOrEqual(0);
+});
+
+/** A colour token as the browser computes it, optionally mixed with transparent. */
+const colour = (root, name, alpha = 100) => root.evaluate((el, [name, alpha]) => {
+  const probe = el.appendChild(document.createElement("i"));
+  probe.style.color = alpha === 100 ? `var(${name})` : `color-mix(in srgb, var(${name}) ${alpha}%, transparent)`;
+  const value = getComputedStyle(probe).color;
+  probe.remove();
+  return value;
+}, [name, alpha]);
+test("A card in a message keeps the mono font, 8 px of padding and 8 px above it (A531, A533)", verification({
+  component: "j3messagebubble", category: "appearance",
+  states: ["rest"], variants: ["card"],
+  note: "Chromium computed style: a J3Card's title and body in the message text are mono, the message's own words are not; the card has 8 px of padding and an 8 px margin above.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const bubble = root.locator("#mb-card");
+  const font = locator => locator.evaluate(el => getComputedStyle(el).fontFamily);
+  const mono = await font(bubble.locator(".j3-message-bubble-meta"));
+  expect(await font(bubble.getByText("Release", { exact: true }))).toBe(mono);
+  expect(await font(bubble.getByText("New parts.", { exact: true }))).toBe(mono);
+  expect(await font(bubble.locator(".j3-message-bubble-text"))).not.toBe(mono);
+  await expect(bubble.locator(".j3-card")).toHaveCSS("padding", "8px");
+  await expect(bubble.locator(".j3-card")).toHaveCSS("margin-top", "8px");
+  // The same in a chat that stands in a card; a component built on J3Card, such as a viewer, keeps its own margin.
+  const inside = root.locator("#mb-card-inside");
+  await expect(inside.locator(".own")).toHaveCSS("padding", "8px");
+  await expect(inside.locator(".own")).toHaveCSS("margin-top", "8px");
+  await expect(inside.locator(".built-on")).toHaveCSS("margin-top", "0px");
+});
+
+const strip = ink => `linear-gradient(${ink} 0px, ${ink} 1px, rgba(0, 0, 0, 0) 1px)`;
+
+test("A plain link in J3MessageBubble text draws the shared underline at rest, hovered and pressed", verification({
+  component: "j3messagebubble", category: "appearance",
+  states: ["rest", "hover", "pressed", "focus-visible", "forced-colors"], variants: ["text-link"],
+  note: "Chromium computed style (rule link.text, #723): no text decoration, a one-pixel painted line at 60 % at rest and full on hover and focus, 0.8 opacity while pressed, a 1 px focus ring; a LinkText underline in forced colours.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const link = root.locator("#mb-text-link .j3-message-bubble-text a");
+  const full = await colour(root, "--color-v5-link"), faint = await colour(root, "--color-v5-link", 60);
+  await expect(link).toHaveCSS("color", full);
+  await expect(link).toHaveCSS("text-decoration-line", "none");
+  await expect(link).toHaveCSS("background-image", strip(faint));
+  await link.hover();
+  await expect(link).toHaveCSS("background-image", strip(full));
+  await expect(link).toHaveCSS("opacity", "1");
+  await page.mouse.down();
+  await expect(link).toHaveCSS("opacity", "0.8");
+  await expect(link).toHaveCSS("text-decoration-line", "none");
+  await page.mouse.up();
+  await page.mouse.move(0, 0);
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  await expect(link).toBeFocused();
+  await expect(link).toHaveCSS("background-image", strip(full));
+  await expect(link).toHaveCSS("outline-style", "solid");
+  await expect(link).toHaveCSS("outline-width", "1px");
+  await expect(link).toHaveCSS("outline-color", V5.focus);
+  await page.emulateMedia({ forcedColors: "active" });
+  await expect(link).toHaveCSS("text-decoration-line", "underline");
+  await expect(link).toHaveCSS("background-image", "none");
+});
+
+test.describe("J3MessageBubble on a touch device", () => {
+  test.use({ viewport: { width: 412, height: 900 }, hasTouch: true, isMobile: true });
+
+  test("J3MessageBubble with only a picture keeps its size while it is sent", verification({
+    component: "j3messagebubble", category: "rendering",
+    states: ["sending", "sent", "failed", "edited"], variants: ["own", "media-only", "picture-40", "picture-160", "picture-320", "narrow-column", "tight-column", "rtl", "group-label", "forward", "coarse-pointer", "text-80", "text-100", "text-115", "text-130", "text-200"],
+    note: "Chromium mobile emulation (A374): at 412 px a bubble with one 40, 160 or 320 px picture has the same width and height while sending as once sent, at all five text sizes, also in a 280 px and a 200 px column and right to left; the forward button stands beside the bubble.",
+  }), async ({ page }) => {
+    const root = await fixture(page);
+    await expectSteadyPictures(page, root);
+    await expectWholeWords(root, page);
+  });
+
+  test("tapped J3MessageBubble controls keep no hover look", verification({
+    component: "j3messagebubble", category: "enhancements",
+    states: ["rest", "tapped"], variants: ["forward", "reaction", "lightbox-close", "text-link", "coarse-pointer"],
+    note: "Chromium mobile emulation (hasTouch, isMobile; hover: none): each control matches :hover after a tap or under the pointer and still computes its resting colours (rule mobile.layout, #717).",
+  }), async ({ page }) => {
+    const root = await fixture(page);
+    expect(await page.evaluate(() => matchMedia("(hover: hover)").matches)).toBe(false);
+    const looks = ["color", "background-color"];
+    for (const selector of ["#mb-rich .j3-message-bubble-forward", "#mb-rich .j3-message-bubble-reaction"]) {
+      const control = root.locator(selector).first();
+      const rest = await styleOf(control, looks);
+      await control.tap();
+      expect(await control.evaluate(el => el.matches(":hover")), selector).toBe(true);
+      expect(await styleOf(control, looks), selector).toEqual(rest);
+    }
+    const link = root.locator("#mb-text-link .j3-message-bubble-text a");
+    const faint = await colour(root, "--color-v5-link", 60);
+    await link.hover();
+    expect(await link.evaluate(el => el.matches(":hover"))).toBe(true);
+    await expect(link).toHaveCSS("background-image", strip(faint));
+    await root.locator("#mb-media button.j3-message-bubble-media-cell").first().tap();
+    const close = root.locator("#mb-media .j3-message-bubble-lightbox-close");
+    await expect(close).toBeVisible();
+    await close.hover();
+    expect(await close.evaluate(el => el.matches(":hover"))).toBe(true);
+    expect(await styleOf(close, looks)).toEqual({ color: V5.rose, "background-color": V5.canvas });
+  });
 });

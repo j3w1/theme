@@ -1,0 +1,28 @@
+/* J3ShortcutsDialog (C2 row 24): J3Dialog draws the frame, header and scrolling body; this adds v1.38's rows
+   (html:1777-1780 and 1754): 24 px at least, 2 px apart, 12 / 18 px, the label at the start and the keys at the end.
+   v1.38 never wraps the keys; here they wrap once they would take more than 60 % of the row, so a long chord cannot
+   push its label or itself out of a phone or 200 % text. Its two inventory states stay under that. */
+@layer j3.components {
+  .j3-shortcuts-dialog .j3-shortcuts-dialog-row {
+    display: flex;
+    align-items: center;
+    gap: var(--v5-size-space-8);
+    min-width: 0;
+    min-height: 24px;
+    font-size: calc(0.923077rem * 0.8125);
+    line-height: var(--v5-type-leading-ui);
+  }
+  .j3-shortcuts-dialog .j3-shortcuts-dialog-row + .j3-shortcuts-dialog-row { margin-top: var(--v5-size-space-2); }
+  .j3-shortcuts-dialog .j3-shortcuts-dialog-label { flex: 1 1 auto; min-width: 0; }
+  .j3-shortcuts-dialog .j3-shortcuts-dialog-keys {
+    display: inline-flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--v5-size-space-4);
+    max-width: 60%;
+    margin-inline-start: auto;
+    padding-inline-start: var(--v5-size-space-8);
+  }
+}

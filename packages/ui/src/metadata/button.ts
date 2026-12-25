@@ -1,5 +1,4 @@
 import type { J3Selectable } from "../config";
-import { DEFAULT_J3_CONFIG } from "./provider.ts";
 import type { ComponentMetadata } from "./component";
 
 // J3Button: the frozen v1.38 kit's button (ui.js J3Button), with the levels v1.38's API documents.
@@ -19,6 +18,8 @@ export interface J3ButtonProps {
 export interface J3ButtonSlots {
   default?(): unknown;
   icon?(): unknown;
+  /** A registered J3PlatformMark, drawn before the icon. */
+  mark?(): unknown;
 }
 
 export interface J3ButtonEvents {
@@ -45,9 +46,9 @@ export const buttonMetadata = {
     disabled: { required: false, type: "boolean", default: buttonDefaults.disabled },
     loading: { required: false, type: "boolean", default: buttonDefaults.loading },
     icon: { required: false, type: "string" },
-    selectable: { required: false, type: 'boolean | "all"', inherits: true, fallback: DEFAULT_J3_CONFIG.selectable },
+    selectable: { required: false, type: 'boolean | "all"' },
   },
-  slots: { default: { props: [] }, icon: { props: [] } },
+  slots: { default: { props: [] }, icon: { props: [] }, mark: { props: [] } },
   events: { click: { payload: ["event: MouseEvent"] } },
   methods: { focus: { parameters: [], returns: "void" } },
 } satisfies ComponentMetadata<J3ButtonProps, J3ButtonSlots, J3ButtonEvents, J3ButtonMethods>;

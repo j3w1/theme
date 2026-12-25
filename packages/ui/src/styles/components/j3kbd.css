@@ -1,9 +1,8 @@
 @layer j3.components {
   /* J3Kbd, the keycaps rule: one minimal black key; pressed lights the legend red with a faint glare. */
   .j3-kbd {
-    /* The two keycap colours (D-053). */
+    /* The pressed legend (D-053). */
     --_j3-key-pressed: var(--color-v5-key-legend-pressed);
-    --_j3-key-lit-edge: var(--color-v5-key-lit-edge);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -27,18 +26,23 @@
     text-shadow: 0 0 4px color-mix(in srgb, var(--color-v5-accent) 70.2%, transparent), 0 0 1px var(--color-v5-danger);
     box-shadow: 0 0 2px 1px color-mix(in srgb, var(--color-v5-active) 25.1%, transparent);
   }
-  /* The opt-in showcase key (v1.38 lit key, html:798: 0.923077rem * 0.8125 and 1.384615rem * 0.8125, D-061). */
+  /* The opt-in showcase key: v1.38's lit key whole (html:798, A308), with D-061's text sizes. The text glow and the
+     20 px minimum width are the general key's (html:358). */
   .j3-kbd--lit {
+    padding: 0 6px;
     border-color: color-mix(in srgb, var(--color-v5-accent) 60%, transparent);
-    border-bottom: 2px solid var(--_j3-key-lit-edge);
+    border-bottom: 2px solid var(--color-v5-canvas);
     background: var(--color-v5-cap);
     color: var(--color-v5-ember);
     font-size: 0.7500000625rem;
-    font-weight: inherit;
+    font-weight: 700;
     line-height: 1.1249996875rem;
     text-shadow: 0 0 5px color-mix(in srgb, var(--color-v5-accent) 40%, transparent);
-    box-shadow: inset 0 0 5px color-mix(in srgb, var(--color-v5-accent) 16.9%, transparent),
-      0 2px 4px color-mix(in srgb, var(--color-v5-accent) 26.7%, transparent);
+    box-shadow: inset 0 0 6px color-mix(in srgb, var(--color-v5-accent) 22%, transparent),
+      inset 0 1px 0 color-mix(in srgb, var(--color-v5-accent) 55%, transparent),
+      inset 0 -1px 0 var(--color-v5-active),
+      0 2px 7px -1px color-mix(in srgb, var(--color-v5-active) 48%, transparent),
+      0 1px 0 var(--color-v5-thumb-expanded);
   }
   .j3-kbd--lit:is(:active, .j3-kbd--pressed) {
     transform: translateY(1px);

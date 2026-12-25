@@ -285,8 +285,32 @@
     box-shadow: none;
   }
 
+  /* Selected code keeps its syntax colours on the wine fill. Comments and brackets would fall below 4.5:1 there,
+     so they turn the heading colour. A word's colour is its inline style. Each colour is named here because Chromium
+     can answer currentColor with the colour of another word. */
   .j3-code .j3-code-line span::selection {
-    color: currentColor;
+    color: var(--color-v5-terminal-text);
+  }
+
+  .j3-code .j3-code-line span[style*="--j3-code-foreground)"]::selection { color: var(--j3-code-foreground); }
+  .j3-code .j3-code-line span[style*="--j3-code-token-constant)"]::selection { color: var(--j3-code-token-constant); }
+  .j3-code .j3-code-line span[style*="--j3-code-token-string)"]::selection { color: var(--j3-code-token-string); }
+  .j3-code .j3-code-line span[style*="--j3-code-token-string-expression)"]::selection { color: var(--j3-code-token-string-expression); }
+  .j3-code .j3-code-line span[style*="--j3-code-token-keyword)"]::selection { color: var(--j3-code-token-keyword); }
+  .j3-code .j3-code-line span[style*="--j3-code-token-parameter)"]::selection { color: var(--j3-code-token-parameter); }
+  .j3-code .j3-code-line span[style*="--j3-code-token-property)"]::selection { color: var(--j3-code-token-property); }
+  .j3-code .j3-code-line span[style*="--j3-code-token-function)"]::selection { color: var(--j3-code-token-function); }
+  .j3-code .j3-code-line span[style*="--j3-code-token-type)"]::selection { color: var(--j3-code-token-type); }
+  .j3-code .j3-code-line span[style*="--j3-code-token-tag)"]::selection { color: var(--j3-code-token-tag); }
+  .j3-code .j3-code-line span[style*="--j3-code-token-operator)"]::selection { color: var(--j3-code-token-operator); }
+  .j3-code .j3-code-line span[style*="--j3-code-token-punctuation)"]::selection { color: var(--j3-code-token-punctuation); }
+  .j3-code .j3-code-line span[style*="--j3-code-token-link)"]::selection { color: var(--j3-code-token-link); }
+  .j3-code .j3-code-line span[style*="--j3-code-token-inserted)"]::selection { color: var(--j3-code-token-inserted); }
+  .j3-code .j3-code-line span[style*="--j3-code-token-deleted)"]::selection { color: var(--j3-code-token-deleted); }
+  .j3-code .j3-code-line span[style*="--j3-code-token-changed)"]::selection { color: var(--j3-code-token-changed); }
+
+  .j3-code .j3-code-line span:is([style*="--j3-code-token-comment"], [style*="--j3-code-token-bracket"])::selection {
+    color: var(--color-v5-heading);
   }
 
   /* Folding (> 20 lines folds to 16 lines = 328 px, fade over last line only when wrapped). */
@@ -525,18 +549,6 @@
 
   .j3-code--copy-result[data-reduced="true"] {
     animation-name: j3-code-copy-fade;
-  }
-
-  .j3-code-live {
-    position: fixed;
-    inset: 0 auto auto 0;
-    width: 1px;
-    height: 1px;
-    clip-path: inset(50%);
-    contain: strict;
-    overflow: hidden;
-    white-space: nowrap;
-    pointer-events: none;
   }
 
   @media (forced-colors: active) {

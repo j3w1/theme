@@ -20,13 +20,6 @@ export const PLOT_SERIES_PALETTE = [
   "var(--color-v5-heading)",
 ] as const;
 
-export const HBAR_SERIES_PALETTE = [
-  "var(--color-v5-accent)",
-  "var(--color-v5-bright)",
-  "var(--color-v5-muted)",
-  "var(--color-v5-green)",
-] as const;
-
 /** Approved v5 series colour roles (warm/neutral only; raw CSS colour literals are ignored). */
 export const CHART_COLOR_ROLES = {
   accent: "var(--color-v5-accent)",

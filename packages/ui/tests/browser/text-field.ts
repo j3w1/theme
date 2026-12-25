@@ -11,6 +11,8 @@ const area = (id: string, props: Record<string, unknown>) => cell(h(J3Textarea, 
 const typed = ref("");
 const notes = ref("");
 const submitted = ref<string[]>([]);
+// #236: two fields whose loading starts and ends together.
+const checking = ref(false);
 
 const drafts = ref([
   { id: "trim-lazy", lazy: true, accept: true },
@@ -60,6 +62,11 @@ createApp(() => h(J3Provider, null, () => [
   // A clearable control inside a J3Field, after the journey: its clear × is named by the field's label.
   h("div", { id: "in-field", style: "width: 260px; padding: 8px" }, [
     h(J3Field, { label: "Release name" }, () => h(J3TextField, { class: "f-clearable", modelValue: "Lyon", clearable: true })),
+  ]),
+  h("div", { id: "busy-live", style: "width: 260px; display: grid; gap: 12px; padding: 8px" }, [
+    h("button", { id: "busy-toggle", type: "button", onClick: () => { checking.value = !checking.value; } }, "Check"),
+    h(J3TextField, { class: "b-alone", label: "Handle", modelValue: "lyon", loading: checking.value }),
+    h(J3Field, { class: "b-field", label: "Project", hint: "Lowercase letters." }, () => h(J3TextField, { class: "b-inner", modelValue: "theme", loading: checking.value })),
   ]),
   ...drafts.value.map(draft => h("div", { id: draft.id, style: "width: 260px" }, [
     h(J3TextField, {

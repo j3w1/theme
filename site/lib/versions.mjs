@@ -258,17 +258,17 @@ export function renderMissingPageHtml(options) {
 <title>Page not in version ${ev} | j3w1/theme</title>
 <link rel="stylesheet" href="./${NOTICE_TOKENS_CSS_FILE}">
 <style>
-  html, body { margin: 0; padding: 0; background: var(--color-surface-canvas); color: var(--color-text-default); font-family: var(--font-family-mono); }
-  .j3-missing-skip { position: absolute; top: -9999px; left: 0; color: var(--color-text-heading); }
-  .j3-missing-skip:focus, .j3-missing-skip:focus-visible { position: static; display: inline-block; padding: var(--space-4) var(--space-8); outline: 1px solid var(--color-interaction-focus-ring); }
-  .j3-missing-main { max-width: 72ch; margin: 0 auto; padding: var(--space-16); }
-  .j3-missing-panel { background: var(--color-surface-default); border: 1px solid var(--color-border-default); padding: var(--space-16); }
-  .j3-missing-main h1, .j3-missing-main h2 { color: var(--color-text-heading); font-weight: var(--font-weight-bold); }
-  .j3-missing-meta { color: var(--color-text-muted); }
-  .j3-missing-main a { color: var(--color-text-link); }
-  .j3-missing-main a:hover { color: var(--color-text-link-hover); }
-  .j3-missing-main a:focus-visible { outline: 1px solid var(--color-interaction-focus-ring); outline-offset: var(--space-2); }
-  .j3-missing-actions { display: flex; flex-wrap: wrap; gap: var(--space-12); margin-top: var(--space-12); }
+  html, body { margin: 0; padding: 0; background: var(--color-v5-canvas); color: var(--color-v5-text); font-family: var(--v5-type-mono); }
+  .j3-missing-skip { position: absolute; top: -9999px; left: 0; color: var(--color-v5-heading); }
+  .j3-missing-skip:focus, .j3-missing-skip:focus-visible { position: static; display: inline-block; padding: var(--v5-size-space-4) var(--v5-size-space-8); outline: 1px solid var(--color-v5-focus); }
+  .j3-missing-main { max-width: 72ch; margin: 0 auto; padding: var(--v5-size-space-16); }
+  .j3-missing-panel { background: var(--color-v5-strip); border: 1px solid var(--color-v5-line); padding: var(--v5-size-space-16); }
+  .j3-missing-main h1, .j3-missing-main h2 { color: var(--color-v5-heading); font-weight: var(--font-weight-bold); }
+  .j3-missing-meta { color: var(--color-v5-muted); }
+  .j3-missing-main a { color: var(--color-v5-accent); }
+  .j3-missing-main a:hover { color: var(--color-v5-heading); }
+  .j3-missing-main a:focus-visible { outline: 1px solid var(--color-v5-focus); outline-offset: var(--v5-size-space-2); }
+  .j3-missing-actions { display: flex; flex-wrap: wrap; gap: var(--v5-size-space-12); margin-top: var(--v5-size-space-12); }
 </style>
 </head>
 <body>

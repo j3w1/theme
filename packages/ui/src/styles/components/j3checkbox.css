@@ -1,5 +1,5 @@
-/* J3Checkbox: one independent choice on a 24 px row (the field look and choices rules). A 16 px square box in a 1 px
-   control-red frame on the canvas, 8 px before the 12 px label; checked and mixed fill it primary with a 2 px bright
+/* J3Checkbox: one independent choice on a row of at least 24 px (the field look and choices rules). A 16 px square box
+   in a 1 px control-red frame on the canvas, 8 px before the 12 px label; checked and mixed fill it primary with a 2 px bright
    tick or bar that grows in; invalid turns the label danger and the box active-framed on the track fill with a 2 px
    soft active halo that pulses once to 4 px accent as it appears (the submit pulse; never under reduced motion); the
    × error line sits 4 px under the row. Disabled fades the row to 38 % with a disabled-border frame and no fill, and
@@ -21,7 +21,6 @@
     gap: var(--v5-size-space-8);
     box-sizing: border-box;
     min-width: 0;
-    height: var(--v5-size-control-height);
     min-height: var(--v5-size-control-height);
     margin: 0;
     padding: 0 var(--v5-size-space-4) 0 0;
@@ -40,6 +39,14 @@
   .j3-checkbox > .j3-checkbox-control:focus-visible {
     outline: var(--v5-size-hair) solid var(--color-v5-focus);
     outline-offset: 1px;
+  }
+  /* A247: a one-line row stays 24 px at every text scale; a wrapped label grows it to hold every line, so no text
+     touches the next row (WCAG 1.4.4), and a word too long for its line breaks instead of sticking out (A250). The
+     margin is the one J3Radio's label has (A69). */
+  .j3-checkbox .j3-checkbox-label {
+    min-width: 0;
+    margin-block: min(0px, round(down, (var(--v5-size-control-height) - 1lh) / 2, 0.125px));
+    overflow-wrap: anywhere;
   }
   .j3-checkbox .j3-checkbox-box {
     display: grid;

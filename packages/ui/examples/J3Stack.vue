@@ -1,11 +1,10 @@
 <script setup lang="ts">
-import { J3Button, J3Stack } from "@j3w1/ui";
+import { J3Stack, J3Text } from "@j3w1/ui";
 </script>
 
 <template>
-  <J3Stack>
-    <p>Shipment 4471 cleared customs.</p>
-    <p>Pickup is booked for Friday.</p>
-    <J3Button>Open shipment</J3Button>
+  <J3Stack :gap="8" align="start">
+    <J3Text kind="strong" text="Packing list" />
+    <J3Text text="2 cartons ready" />
   </J3Stack>
 </template>

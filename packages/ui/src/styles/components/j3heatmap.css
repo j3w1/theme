@@ -1,0 +1,154 @@
+/* J3Heatmap (C3 row 18): hour-by-weekday activity grid and weekday calendar on approved v5 roles (A15, D-061). */
+@layer j3.components {
+  .j3-heatmap .j3-heatmap-grid {
+    --_j3-heatmap-label-width: 28px;
+    --_j3-heatmap-cell-height: clamp(13px, 3cqi, 23px);
+    display: grid;
+    gap: var(--v5-size-space-4);
+    min-width: 0;
+  }
+
+  .j3-heatmap .j3-heatmap-axis {
+    display: flex;
+    justify-content: space-between;
+    margin-inline-start: calc(var(--_j3-heatmap-label-width) + var(--v5-size-space-8));
+    min-width: 0;
+  }
+
+  .j3-heatmap .j3-heatmap-row {
+    display: grid;
+    grid-template-columns: var(--_j3-heatmap-label-width) minmax(0, 1fr);
+    gap: var(--v5-size-space-8);
+    align-items: center;
+    min-width: 0;
+  }
+
+  .j3-heatmap .j3-heatmap-row-label {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .j3-heatmap .j3-heatmap-empty-days {
+    container-type: inline-size;
+    white-space: pre-line;
+    line-height: calc(max(1lh, var(--_j3-heatmap-cell-height)) + var(--v5-size-space-4));
+    margin-block: calc(var(--v5-size-space-4) / -2);
+  }
+
+  /* A wrapped weekday shares its row gap between two lines, even in a long blank run. */
+  @container (width < 3ch) {
+    .j3-heatmap .j3-heatmap-empty-days > span {
+      display: block;
+      line-height: calc(1lh - var(--v5-size-space-2));
+    }
+  }
+
+  .j3-heatmap .j3-heatmap-cells {
+    display: grid;
+    gap: var(--v5-size-space-2);
+    min-height: var(--_j3-heatmap-cell-height);
+    min-width: 0;
+  }
+
+  .j3-heatmap .j3-heatmap-cell {
+    height: var(--_j3-heatmap-cell-height);
+    border-radius: 2px;
+    min-width: 0;
+  }
+
+  .j3-heatmap .j3-heatmap-cell.j3-plot-hot {
+    outline: var(--v5-size-hair) solid var(--color-v5-heading);
+    outline-offset: 1px;
+  }
+
+  .j3-heatmap .j3-heatmap-scale {
+    flex: 1;
+    max-width: 120px;
+    height: 6px;
+    background: linear-gradient(to right, var(--color-v5-track), var(--color-v5-rose));
+  }
+
+  .j3-heatmap .j3-heatmap-grid small,
+  .j3-heatmap .j3-heatmap-ends small {
+    font-size: var(--v5-type-font-caption);
+    color: var(--color-v5-subtle);
+  }
+
+  .j3-heatmap .j3-heatmap-calendar {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-template-rows: auto;
+    grid-auto-rows: minmax(44px, auto);
+    gap: var(--v5-size-space-4);
+    text-align: center;
+    min-width: 0;
+  }
+
+  .j3-heatmap .j3-heatmap-calendar .j3-heatmap-cell {
+    height: auto;
+    min-height: 44px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    justify-items: center;
+    color: var(--color-v5-heading);
+    overflow-wrap: anywhere;
+  }
+
+  .j3-heatmap .j3-heatmap-calendar small {
+    font-size: var(--v5-type-font-caption);
+  }
+
+  .j3-heatmap .j3-heatmap-weekday {
+    color: var(--color-v5-subtle);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  @container (max-width: 350px) {
+    .j3-heatmap .j3-heatmap-calendar {
+      gap: var(--v5-size-space-2);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .j3-heatmap .j3-heatmap-cell {
+      forced-color-adjust: none;
+      border: 1px solid CanvasText;
+      background: Canvas !important;
+      color: CanvasText;
+    }
+
+    .j3-heatmap .j3-heatmap-cell[data-intensity="1"] {
+      background: repeating-linear-gradient(45deg, CanvasText 0 1px, Canvas 1px 5px) !important;
+    }
+
+    .j3-heatmap .j3-heatmap-cell[data-intensity="2"] {
+      background: repeating-linear-gradient(45deg, CanvasText 0 2px, Canvas 2px 5px) !important;
+    }
+
+    .j3-heatmap .j3-heatmap-cell[data-intensity="3"] {
+      background: repeating-linear-gradient(-45deg, CanvasText 0 2px, Canvas 2px 4px) !important;
+    }
+
+    .j3-heatmap .j3-heatmap-cell[data-intensity="4"] {
+      background: Highlight !important;
+      color: HighlightText;
+    }
+
+    .j3-heatmap .j3-heatmap-calendar .j3-heatmap-cell > * {
+      color: CanvasText !important;
+      background: Canvas;
+    }
+
+    .j3-heatmap .j3-heatmap-cell.j3-plot-hot {
+      outline-color: Highlight;
+    }
+
+    .j3-heatmap .j3-heatmap-scale {
+      forced-color-adjust: none;
+      border: 1px solid CanvasText;
+      background: linear-gradient(to right, Canvas, CanvasText);
+    }
+  }
+}

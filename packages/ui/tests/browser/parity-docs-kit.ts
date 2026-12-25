@@ -70,7 +70,10 @@ if (input) {
               ? h("div", { style: "max-width: 220px; height: 152px; display: grid; grid-template-rows: minmax(0, 1fr)" }, [
                   h(Component as never, checkedProps as never),
                 ])
-              : h(Component as never, checkedProps as never),
+              // v1.38's sample sits in an article, whose line height J3Pager inherits.
+              : name === "J3Pager"
+                ? h("div", { style: "display: contents; line-height: 1.6" }, [h(Component as never, checkedProps as never)])
+                : h(Component as never, checkedProps as never),
           ]),
         ]),
       ]),

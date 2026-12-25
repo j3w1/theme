@@ -1,0 +1,230 @@
+/* J3AllocationSplit (C3-18): framed card on canvas with control-red border, shared plot header with
+   View as table toggle, proportional bar on color-v5-track (A122(3)), 6-role allowlisted segments,
+   hover dimming, tabular row list with keyboard arrow navigation, D-061 rem text sizes, and
+   hairline empty state in color-v5-data-rule (D-073). */
+@layer j3.components {
+  .j3-allocation-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--v5-size-gap);
+    min-width: 0;
+    max-width: 100%;
+    padding: var(--v5-size-panel-padding);
+    background-color: var(--color-v5-canvas);
+    border: var(--v5-size-hair) solid var(--color-v5-control);
+    border-radius: 0;
+    box-shadow: none;
+    color: var(--color-v5-text);
+    font-family: var(--v5-type-mono);
+    font-size: var(--v5-type-font-panel);
+    font-weight: 400;
+    line-height: calc(1.384615rem * 0.8125);
+    letter-spacing: normal;
+    text-decoration-line: none;
+    overflow-wrap: anywhere;
+    container-type: inline-size;
+  }
+
+  .j3-allocation-split .j3-plot {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--v5-size-space-8);
+    min-width: 0;
+    width: 100%;
+    font: 400 var(--v5-type-font-ui) / calc(1.230769rem * 0.8125) var(--v5-type-mono);
+    color: var(--color-v5-rose);
+    font-variant-numeric: tabular-nums;
+    container-type: inline-size;
+  }
+
+  .j3-allocation-split .j3-plot-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--v5-size-space-4) var(--v5-size-space-8);
+    min-height: var(--v5-size-control-height);
+  }
+
+  .j3-allocation-split .j3-plot-title {
+    font: 700 var(--v5-type-font-panel) / calc(1.384615rem * 0.8125) var(--v5-type-mono);
+    color: var(--color-v5-heading);
+  }
+
+  .j3-allocation-split .j3-plot-toggle {
+    font-size: var(--v5-type-font-ui);
+    line-height: calc(1.384615rem * 0.8125);
+  }
+
+  .j3-allocation-split .j3-plot-body {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--v5-size-space-12);
+    min-width: 0;
+    touch-action: pan-y pinch-zoom;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .j3-allocation-split .j3-plot .j3-table-wrap,
+  .j3-allocation-split .j3-plot .j3-table-wrap > .j3-scroll-area-viewport {
+    max-height: 320px;
+  }
+
+  .j3-allocation-split .j3-allocation-split-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--v5-size-space-10);
+  }
+
+  .j3-allocation-split .j3-allocation-split-head > strong {
+    color: var(--color-v5-heading);
+    font-size: calc(0.961538rem * 0.8125);
+    font-weight: 700;
+  }
+
+  .j3-allocation-split .j3-allocation-split-zero {
+    color: var(--color-v5-money-label);
+    font-size: calc(0.961538rem * 0.8125);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .j3-allocation-split .j3-allocation-split-cap {
+    color: var(--color-v5-subtle);
+    font-size: var(--v5-type-font-caption);
+    line-height: calc(1.230769rem * 0.8125);
+  }
+
+  .j3-allocation-split .j3-empty-hairline {
+    width: 100%;
+    max-width: 260px;
+    height: var(--v5-size-hair);
+    background-color: var(--color-v5-data-rule);
+  }
+
+  .j3-allocation-split .j3-allocation-split-bar {
+    display: flex;
+    gap: var(--v5-size-space-2);
+    height: 8px;
+    width: 100%;
+    background-color: var(--color-v5-track);
+    overflow: hidden;
+    border-radius: 2px;
+  }
+
+  .j3-allocation-split .j3-allocation-split-seg {
+    height: 100%;
+    cursor: pointer;
+    transition: opacity var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
+  }
+
+  .j3-allocation-split .j3-allocation-split-seg--dim {
+    opacity: 0.35;
+  }
+
+  .j3-allocation-split .j3-allocation-split-list {
+    display: grid;
+    gap: var(--v5-size-space-2);
+  }
+
+  .j3-allocation-split .j3-allocation-split-item {
+    display: contents;
+  }
+
+  .j3-allocation-split .j3-allocation-split-row {
+    display: grid;
+    grid-template-columns: 10px minmax(0, 1fr) 48px auto;
+    align-items: center;
+    text-align: left;
+    gap: var(--v5-size-space-8);
+    padding: var(--v5-size-space-6) var(--v5-size-space-4);
+    width: 100%;
+    min-width: 0;
+    min-height: var(--v5-size-control-height);
+    height: auto;
+    margin: 0;
+    border: var(--v5-size-hair) solid transparent;
+    border-radius: 0;
+    background-color: transparent;
+    color: var(--color-v5-bright);
+    font-family: inherit;
+    font-size: var(--v5-type-font-ui);
+    font-weight: 400;
+    line-height: calc(1.384615rem * 0.8125);
+    white-space: normal;
+    cursor: pointer;
+    outline: 0;
+    transition:
+      background-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease),
+      color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
+  }
+
+  .j3-allocation-split .j3-allocation-split-row:active {
+    background-color: var(--color-v5-select);
+  }
+
+  @media (hover: hover) {
+    .j3-allocation-split .j3-allocation-split-row:hover,
+    .j3-allocation-split .j3-allocation-split-row--hot {
+      background-color: var(--color-v5-hover);
+    }
+  }
+
+  .j3-allocation-split .j3-allocation-split-row:focus:not(:focus-visible) {
+    outline: 0;
+  }
+
+  .j3-allocation-split .j3-allocation-split-row:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+
+  .j3-allocation-split .j3-allocation-split-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex: none;
+  }
+
+  .j3-allocation-split .j3-allocation-split-name {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  .j3-allocation-split .j3-allocation-split-pct {
+    text-align: right;
+    color: var(--color-v5-subtle);
+    font-size: var(--v5-type-font-caption);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .j3-allocation-split .j3-allocation-split-seg,
+    .j3-allocation-split .j3-allocation-split-row {
+      transition: none;
+    }
+  }
+
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-allocation-split :is(.j3-allocation-split-seg, .j3-allocation-split-row) {
+    transition: none;
+  }
+
+  @media (forced-colors: active) {
+    .j3-allocation-split .j3-allocation-split-row:focus-visible {
+      outline-color: Highlight;
+    }
+    .j3-allocation-split .j3-allocation-split-bar {
+      border: var(--v5-size-hair) solid CanvasText;
+    }
+    .j3-allocation-split .j3-allocation-split-seg,
+    .j3-allocation-split .j3-allocation-split-dot,
+    .j3-allocation-split .j3-empty-hairline {
+      background-color: CanvasText;
+      forced-color-adjust: none;
+    }
+  }
+}

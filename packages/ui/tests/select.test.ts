@@ -4,7 +4,7 @@ import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
 import { createSSRApp, h, nextTick, ref } from "vue";
 import { afterEach, beforeEach, expect, expectTypeOf, it, vi } from "vitest";
-import { components, J3Field, J3Fieldset, J3Select, type J3SelectProps } from "../src/index";
+import { components, J3Field, J3Fieldset, J3Popover, J3Select, type J3SelectProps } from "../src/index";
 import { readUiStyles } from "./helpers/styles";
 
 // Happy DOM has no layout. Give the real popover an anchor inside a non-empty viewport.
@@ -255,4 +255,50 @@ it("uses scalable text throughout the trigger, options and filter", () => {
   const text = blocks.flatMap(rule => rule.match(/\b(?:font(?:-size)?|line-height)\s*:[^;}]+/g) ?? []);
   expect(text.length).toBeGreaterThan(0);
   for (const declaration of text) expect(declaration).not.toMatch(/\dpx/);
+});
+
+it("reads each density hook with the shipped value as its fallback and keeps the label in the trigger's name (#448)", () => {
+  const css = readUiStyles();
+  const rule = (selector: string) =>
+    css.match(new RegExp(`\\n  ${selector.replace(/[.]/g, "\\.")} \\{([^}]*)\\}`))?.[1] ?? "";
+  const trigger = rule(".j3-select .j3-select-trigger");
+  expect(trigger).toContain("min-width: var(--j3-select-trigger-min-width, 112px);");
+  expect(trigger).toContain("max-width: var(--j3-select-trigger-max-width, 100%);");
+  expect(rule(".j3-select .j3-select-trigger--ghost")).toContain("min-width: var(--j3-select-trigger-min-width, 0);");
+  expect(rule(".j3-select .j3-select-content")).toContain("gap: var(--j3-select-content-gap, var(--v5-size-space-8));");
+  expect(rule(".j3-select .j3-select-value")).toContain("max-width: var(--j3-select-value-max-width, none);");
+  expect(rule(".j3-select > .j3-select-label").trim().split(/\s*;\s*/).filter(Boolean)).toEqual([
+    "position: var(--j3-select-label-position, static)",
+    "clip-path: var(--j3-select-label-clip-path, none)",
+    "width: var(--j3-select-label-width, auto)",
+    "height: var(--j3-select-label-height, auto)",
+    "overflow: var(--j3-select-label-overflow, visible)",
+  ]);
+  expect(mount(J3Select, { props: { ...props, modelValue: "Lin" } }).get("button").attributes("aria-label")).toBe("Supplier Lin");
+});
+
+it("marks the root while it draws its own label, and only then (#448, A179)", () => {
+  const marker = (own: Record<string, unknown>) =>
+    mount(J3Select, { props: { ...props, ...own } }).get(".j3-select").attributes("data-j3-labelled");
+  expect(marker({ label: "Supplier" })).toBe("");
+  expect(marker({ label: undefined, "aria-label": "Supplier" })).toBeUndefined();
+  const inField = mount(J3Field, {
+    props: { label: "Supplier" }, slots: { default: () => h(J3Select, { ...props, label: "Own" }) },
+  });
+  expect(inField.get(".j3-select").attributes("data-j3-labelled")).toBeUndefined();
+});
+
+it("scrolls its own rows, while a popover inside an option keeps its scroll area (#586)", async () => {
+  const wrapper = mount(J3Select, {
+    props: { label: "Supplier", options: ["Lin"] },
+    slots: { option: () => h(J3Popover, { open: true, label: "More" }, { default: () => "Details" }) },
+  });
+  await wrapper.get("button").trigger("click");
+  const nested = wrapper.get("[role=option] .j3-popover-panel").element;
+  expect([...nested.children].filter(el => el.matches(".j3-scroll-area"))).toHaveLength(1);
+  // The first match is the select's own panel; the test renderer puts a transition stub around it.
+  const list = wrapper.get(".j3-select-popup .j3-popover-panel").element;
+  expect([...list.children].filter(el => el.matches(".j3-scroll-area"))).toHaveLength(1);
+  expect(wrapper.get("[role=listbox]").element.closest(".j3-scroll-area")?.parentElement).toBe(list);
+  wrapper.unmount();
 });

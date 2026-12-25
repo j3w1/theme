@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed, onUnmounted, ref, useModel, useTemplateRef, watch } from "vue";
+import { computed, onUnmounted, ref, useModel, useTemplateRef, watch, watchPostEffect } from "vue";
 import { useSelectable } from "../config";
 import {
-  gridPoint, groupDraft, numberFieldDefaults, numberText,
+  gridPoint, groupDraft, numberFieldDefaults, numberText, ungroup,
   type J3NumberFieldEvents, type J3NumberFieldProps, type J3NumberFieldSlots,
 } from "../metadata/number-field";
 import { useControlAttrs, useFieldControl } from "../primitives/field-control";
@@ -20,6 +20,10 @@ const selectable = useSelectable("content", () => props.selectable);
 const attrs = useControlAttrs();
 const box = useTemplateRef<HTMLDivElement>("box");
 const input = useTemplateRef<HTMLInputElement>("input");
+const plainInput = useTemplateRef<HTMLInputElement>("plainInput");
+// A form gets the plain number from a hidden input under the app's name; the visible one shows 1,234 and −5.
+const formName = computed(() => attrs.control.value.name as string | undefined);
+const formId = computed(() => attrs.control.value.form as string | undefined);
 
 // v-model as defineModel does it: a bound value follows the parent, an unbound one keeps its own.
 const model = useModel(props, "modelValue");
@@ -31,11 +35,11 @@ const configurationError = computed(() => {
 });
 const point = (text: string, steps: number | "end" = 0) =>
   configurationError.value ? undefined : gridPoint(props.min, props.max, props.step, text, steps);
-const hi = computed(() => point(numberText(props.max), "end"));
 const draft = ref(numberText(value.value));
 const problem = ref(false);
 const read = computed(() => point(draft.value));
 const valid = computed(() => read.value !== undefined);
+const plain = computed(() => ungroup(read.value === undefined ? draft.value : numberText(read.value)));
 const decimal = computed(() => !Number.isInteger(props.min) || !Number.isInteger(props.step));
 const digits = computed(() => {
   const places = Math.max(...[props.min, props.step].map(n => numberText(n).split(".")[1]?.length ?? 0));
@@ -55,6 +59,7 @@ function syncNative(el: HTMLInputElement | null = input.value) {
   if (!el) return;
   if (el.value !== draft.value) el.value = draft.value;
   el.setCustomValidity(configurationError.value ?? (valid.value ? "" : rangeMessage.value));
+  if (plainInput.value) plainInput.value.value = plain.value;
 }
 watch(input, el => syncNative(el), { flush: "sync" });
 watch(box, (el, _, onCleanup) => {
@@ -75,6 +80,7 @@ watch(valid, (next, previous) => {
 
 let before: string | undefined;
 let eraseBack = false;
+let resetTask: ReturnType<typeof setTimeout> | undefined;
 function remember(event: InputEvent) {
   const target = event.target as HTMLInputElement;
   before = target.value;
@@ -84,6 +90,7 @@ function typed(event: Event) {
   if (event.target !== input.value) return;
   const target = event.target as HTMLInputElement;
   if (locked.value) { target.value = draft.value; return; }
+  clearTimeout(resetTask);
   draft.value = /^[−-]?[\d,]*(?:\.\d*)?$/.test(target.value) ? groupDraft(target, before, eraseBack) : target.value;
   syncNative(target);
   if (read.value !== undefined) { model.value = read.value; problem.value = false; }
@@ -98,6 +105,31 @@ function set(next: number | undefined) {
   problem.value = false;
   syncNative();
   model.value = next;
+}
+// A native reset only empties the visible text. The field writes its value back, which is also the app's own answer to
+// the reset, and never changes the model itself. Capture and the task let every listener act first;
+// text typed before the task runs is newer than the reset and stays.
+watchPostEffect(onCleanup => {
+  const root = input.value?.getRootNode();
+  if (!root) return;
+  function reset(event: Event) {
+    const form = input.value?.form;
+    // A scripted "reset" event resets nothing.
+    if (!form || event.target !== form || !event.isTrusted) return;
+    resetTask = setTimeout(() => {
+      if (event.defaultPrevented || !input.value) return;
+      draft.value = numberText(value.value);
+      problem.value = false;
+      syncNative();
+    });
+  }
+  root.addEventListener("reset", reset, true);
+  onCleanup(() => root.removeEventListener("reset", reset, true));
+});
+// A stepper is available exactly when one step in its direction changes the value that way.
+function canStep(direction: number) {
+  const next = point(numberText(value.value), direction);
+  return !locked.value && next !== undefined && direction * (next - value.value) > 0;
 }
 function adjust(direction: number, large = false) {
   set(point(numberText(value.value), direction * (large ? 10 : 1)));
@@ -114,7 +146,7 @@ function key(event: KeyboardEvent) {
   if (event.key === "Enter") { validate(); return; }
   const steps = STEPS[event.key];
   if (event.key === "Home") set(props.min);
-  else if (event.key === "End") set(hi.value);
+  else if (event.key === "End") set(point(numberText(props.max), "end"));
   else if (steps) adjust(steps, event.shiftKey && Math.abs(steps) === 1);
   else return;
   event.preventDefault();
@@ -139,7 +171,7 @@ function hold(event: PointerEvent, direction: number) {
   const tick = () => {
     repeated = true;
     adjust(direction, event.shiftKey);
-    if (!locked.value && (direction > 0 ? value.value < (hi.value ?? props.min) : value.value > props.min)) timer = setTimeout(tick, 80);
+    if (canStep(direction)) timer = setTimeout(tick, 80);
   };
   stop();
   timer = setTimeout(tick, 400);
@@ -151,8 +183,8 @@ function press(event: MouseEvent, direction: number) {
 onUnmounted(stop);
 
 const steppers = computed(() => [
-  { direction: -1, icon: "minus", verb: "Decrease", part: "decrease", off: locked.value || value.value <= props.min },
-  { direction: 1, icon: "plus", verb: "Increase", part: "increase", off: locked.value || value.value >= (hi.value ?? props.min) },
+  { direction: -1, icon: "minus", verb: "Decrease", part: "decrease", off: !canStep(-1) },
+  { direction: 1, icon: "plus", verb: "Increase", part: "increase", off: !canStep(1) },
 ]);
 
 defineExpose({ focus: () => input.value?.focus(), increment: () => adjust(1), decrement: () => adjust(-1) });
@@ -194,6 +226,7 @@ defineExpose({ focus: () => input.value?.focus(), increment: () => adjust(1), de
         class="j3-number-field-input"
         v-bind="attrs.control.value"
         :id="wiring.id"
+        :name="undefined"
         type="text"
         :inputmode="decimal ? 'decimal' : 'numeric'"
         enterkeyhint="done"
@@ -230,6 +263,7 @@ defineExpose({ focus: () => input.value?.focus(), increment: () => adjust(1), de
       </button>
       <span v-if="slots.suffix" class="j3-number-field-addon"><slot name="suffix" /></span>
     </div>
+    <input v-if="formName" ref="plainInput" type="hidden" :name="formName" :form="formId" :value="plain" :disabled="wiring.disabled" />
     <span v-if="message" :id="wiring.errorId" class="j3-number-field-error" role="alert"><span aria-hidden="true">× </span>{{ message }}</span>
   </div>
 </template>

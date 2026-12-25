@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from "vue";
-import { useJ3Config, useSelectable } from "../config";
+import { useSelectable } from "../config";
 import { barcodeDefaults, type J3BarcodeLabelEvents, type J3BarcodeLabelProps } from "../metadata/barcode";
 import { textOf } from "../metadata/text";
 import {
@@ -32,7 +32,6 @@ export type {
 const props = withDefaults(defineProps<J3BarcodeLabelProps>(), barcodeDefaults);
 const emit = defineEmits<J3BarcodeLabelEvents>();
 
-const config = useJ3Config();
 const selectable = useSelectable("content", () => props.selectable);
 
 const canvas = ref<HTMLCanvasElement | null>(null);
@@ -59,11 +58,10 @@ const ariaLabel = computed(() =>
 );
 const metaText = computed(() => {
   if (!size.value || renderedDpi.value == null) return "";
-  const locale = config.value.locale;
   const wMm = renderedWidthMm.value ?? effectiveWidthMm.value;
   const hMm = renderedHeightMm.value ?? effectiveHeightMm.value;
-  return `${wMm} × ${hMm} mm · ${textOf(renderedDpi.value, locale)} dpi · `
-    + `${textOf(size.value.width, locale)} × ${textOf(size.value.height, locale)} px`;
+  return `${wMm} × ${hMm} mm · ${textOf(renderedDpi.value)} dpi · `
+    + `${textOf(size.value.width)} × ${textOf(size.value.height)} px`;
 });
 const srcPrintAttrs: Record<string, string> = { "data-print-content": "barcode" };
 const figurePrintAttrs = computed<Record<string, string>>(() => ({ "data-print-content": props.kind }));

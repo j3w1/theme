@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -9,8 +9,12 @@ import { repoRoot } from "../scripts/lib/fs.mjs";
 test("UI API tables and catalogue regenerate together and report drift without writing", async (t) => {
   const root = await mkdtemp(join(tmpdir(), "theme-ui-"));
   t.after(() => rm(root, { recursive: true, force: true }));
-  for (const file of ["schemas/ui-contract.mjs", "scripts/lib/ui-rules.mjs", "scripts/lib/ui-page-text.mjs", "scripts/lib/fs.mjs", "scripts/lib/ui-metadata.mjs", "packages/ui/src/metadata", "packages/ui/src/styles", "packages/ui/examples"]) {
+  for (const file of ["schemas/ui-contract.mjs", "scripts/lib/ui-rules.mjs", "scripts/lib/ui-page-text.mjs", "scripts/lib/contrast.mjs", "scripts/lib/color.mjs", "exports/tokens.resolved.json", "scripts/lib/anchors.mjs", "scripts/lib/fs.mjs", "scripts/lib/ui-metadata.mjs", "packages/ui/src/metadata", "packages/ui/src/primitives/number.ts", "packages/ui/src/styles", "packages/ui/examples"]) {
     await cp(join(repoRoot, file), join(root, file), { recursive: true });
+  }
+  // The page text names the files each port ships.
+  for (const { name: port } of (await readdir(join(repoRoot, "ports"), { withFileTypes: true })).filter((entry) => entry.isDirectory())) {
+    await cp(join(repoRoot, "ports", port, "port.json"), join(root, "ports", port, "port.json"));
   }
   await symlink(join(repoRoot, "node_modules"), join(root, "node_modules"), "junction");
   const pkg = { name: "@j3w1/ui", version: "5.1.0-test.1" };
@@ -42,6 +46,7 @@ test("UI API tables and catalogue regenerate together and report drift without w
     "J3DatePicker",
     "J3ColorField",
     "J3SplitButton",
+    "J3IconButton", "J3Link",
     "J3VirtualList", "J3Status", "J3Thumbnail", "J3Tooltip", "J3Popover",
     // C2 components (C2 coordinator).
     "J3Text", "J3RelativeTime",
@@ -50,9 +55,10 @@ test("UI API tables and catalogue regenerate together and report drift without w
     "J3CommandPalette",
     "J3Tabs",
     "J3AppBar",
+    "J3WorkspaceSwitcher",
     "J3Disclosure", "J3Tree",
     "J3Menu",
-    "J3Dialog", "J3Drawer",
+    "J3Dialog", "J3Drawer", "J3ConfirmDialog",
     // C3 components (C3 coordinator).
     "J3Badge", "J3Chip", "J3Avatar",
     "J3Skeleton", "J3LoadingIndicator", "J3Progress", "J3RouteProgress",
@@ -65,20 +71,31 @@ test("UI API tables and catalogue regenerate together and report drift without w
     "J3List", "J3ListRow", "J3ActivityRow",
     "J3Sparkline",
     "J3StackBar", "J3Gauge", "J3Latency",
+    "J3Heatmap", "J3Funnel", "J3Gantt", "J3MilestoneTrack", "J3UptimeBar",
     "J3Table", "J3DataTable", "J3FilterBar",
     "J3Graph", "J3NodeChip",
-    "J3FxRate", "J3FxConverter", "J3AssetRow", "J3TimeRange",
+    "J3FxRate", "J3FxConverter", "J3AssetRow", "J3Watchlist", "J3TimeRange", "J3PriceChart",
     "J3Ledger", "J3Reconcile",
+    "J3BalanceHero", "J3AmountField", "J3QuickActions",
+    "J3AllocationSplit", "J3CashFlow", "J3Budget", "J3PnLCalendar",
     // C5 components (C5 coordinator).
     "J3PlatformMark",
     "J3BarcodeLabel",
     "J3DocumentGallery",
     "J3DocumentCard",
     "J3FileBrowser",
+    "J3DocumentViewer",
+    "J3ImageViewer",
+    "J3Lightbox",
+    "J3RemoteFrame",
+    "J3SheetViewer",
+    "J3TextViewer",
     // C6 components (C5/C6 coordinator).
     "J3Code", "J3DiffView", "J3Terminal",
     "J3CodeEditor", "J3EditorSearch",
-    "J3LogViewer", "J3JsonViewer", "J3Diagnostics", "J3ExampleFrame",
+    "J3LogViewer", "J3JsonViewer", "J3Diagnostics",
+    "J3SettingsPanel",
+    "J3ExampleFrame",
     "J3DocsSearch", "J3VersionSwitch", "J3PageActions",
     "J3DocsLayout", "J3DocsOutline", "J3Pager", "J3ApiTable", "J3DosAndDonts", "J3Callout",
     // C2 components (C2 coordinator), appended.
@@ -87,8 +104,11 @@ test("UI API tables and catalogue regenerate together and report drift without w
     "J3SidebarNav",
     "J3Prose",
     "J3Pagination", "J3Toolbar",
+    "J3HoverCard",
+    "J3ShortcutsDialog",
     // C4 components (C4 coordinator).
     "J3MessageList", "J3MessageBubble",
+    "J3ChatRow", "J3Composer",
   ];
   const twinPaths = names.map((name) => `exports/ui/components/${name.toLowerCase()}.md`);
   const briefPaths = names.map((name) => `exports/ui/briefs/${name.toLowerCase()}.md`);

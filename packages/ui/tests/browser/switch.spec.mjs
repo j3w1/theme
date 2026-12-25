@@ -75,7 +75,7 @@ test("J3Switch On and Off: the v1.38 row, pill and thumb, no On or Off word", ve
 }), async ({ page }) => {
   const root = await fixture(page);
   const off = await measure(at(root, "off"), PARTS);
-  expect(off.root).toMatchObject({ display: "flex", align: "center", justify: "start", gap: "8px", padding: "0px 2px", height: 24, minHeight: "24px", border: `0px none ${V138.text}`, background: V138.clear, color: V138.text, opacity: "1", fontSize: "11.5px", lineHeight: "18px", fontWeight: "400", whiteSpace: "nowrap", cursor: "pointer" });
+  expect(off.root).toMatchObject({ display: "flex", align: "center", justify: "start", gap: "8px", padding: "0px 2px", height: 24, minHeight: "24px", border: `0px none ${V138.text}`, background: V138.clear, color: V138.text, opacity: "1", fontSize: "11.5px", lineHeight: "18px", fontWeight: "400", whiteSpace: "normal", cursor: "pointer" });
   expect(off.track).toMatchObject({ x: 2, y: 4, width: 30, height: 16, display: "flex", align: "center", padding: "2px", border: `1px solid ${V138.control}`, radius: "999px", background: V138.canvas, transition: TRACK_MOTION, fontSize: "12px" });
   expect(off.track.borders).toEqual(Array(4).fill(V138.control));
   expect(off.thumb).toMatchObject({ x: 5, y: 7, width: 10, height: 10, radius: "50%", background: V138.text, translate: "none", transition: THUMB_MOTION, animation: "none" });
@@ -287,7 +287,7 @@ test("J3Switch under forced colours: on and off differ in the thumb's place and 
 test("J3Switch loading is aria-busy on the one switch button and keeps its name; it adds no element (#219 review a4 F1)", verification({
   component: "j3switch", category: "structure",
   states: ["busy", "on"], variants: ["default"],
-  note: "Chromium's own accessibility tree through CDP: a loading switch is a switch named by its label with busy true, and the button is the component's only element, so v-show and refs reach it. A spoken busy word is follow-up #236 (cut from #219). No manual screen reader claim.",
+  note: "Chromium's own accessibility tree through CDP: a loading switch is a switch named by its label with busy true, and the button is the component's only element, so v-show and refs reach it. The spoken busy word is in busy-switch.spec.mjs (#236). No manual screen reader claim.",
 }), async ({ page }) => {
   const root = await fixture(page);
   const busy = at(root, "busy");
@@ -297,4 +297,41 @@ test("J3Switch loading is aria-busy on the one switch button and keeps its name;
   await page.evaluate(() => window.setSwitchLoading("busy", false));
   await expect(busy).not.toHaveAttribute("aria-busy", /./);
   expect(await axNode(page, "[data-id='busy']")).toMatchObject({ role: "switch", name: "Syncing", busy: false });
+});
+
+test("J3Switch's label wraps where it does not fit and never touches the next row (A247, A250)", verification({
+  component: "j3switch", category: "reflow",
+  states: ["off"], variants: ["wrapped-label", "200% text"],
+  note: "Chromium layout of three rows directly under each other in a 180 px column, at 100% and 200% root text. A one-line row stays 24 px, a wrapped row holds every line, and nothing sticks out of the column, not even a word longer than its line at 200%.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  for (const scale of ["100%", "200%"]) {
+    await page.evaluate(size => { document.documentElement.style.fontSize = size; }, scale);
+    const rows = await root.locator("#rows > button").evaluateAll(controls => controls.map(control => {
+      const label = control.querySelector(".j3-switch-label");
+      const box = control.getBoundingClientRect();
+      const text = label.getBoundingClientRect();
+      const style = getComputedStyle(label);
+      const lineHeight = parseFloat(style.lineHeight);
+      const halfLeading = (lineHeight - parseFloat(style.fontSize)) / 2;
+      return {
+        height: box.height, lineHeight, lines: Math.round(text.height / lineHeight),
+        offCentre: Math.abs((text.top + text.bottom - box.top - box.bottom) / 2),
+        textTop: text.top + halfLeading, textBottom: text.bottom - halfLeading,
+        track: control.querySelector(".j3-switch-track").getBoundingClientRect().width,
+        fits: Math.max(box.right, text.right) <= control.parentElement.getBoundingClientRect().right + 0.5 && label.scrollWidth <= label.clientWidth + 1,
+      };
+    }));
+    expect(rows).toHaveLength(3);
+    expect(rows[0], scale).toMatchObject({ lines: 1, height: 24 });
+    expect(rows[2], scale).toMatchObject({ lines: 1, height: 24 });
+    expect(rows[1].lines, scale).toBeGreaterThan(1);
+    for (const row of rows) {
+      const expected = Math.max(24, row.lines * row.lineHeight - Math.max(0, row.lineHeight - 24));
+      expect(Math.abs(row.height - expected), scale).toBeLessThanOrEqual(0.5);
+      expect(row.offCentre, scale).toBeLessThanOrEqual(0.5);
+      expect(row, scale).toMatchObject({ track: 30, fits: true });
+    }
+    for (let i = 0; i < rows.length - 1; i++) expect(rows[i].textBottom, scale).toBeLessThanOrEqual(rows[i + 1].textTop + 0.5);
+  }
 });

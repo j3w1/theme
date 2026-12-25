@@ -37,7 +37,8 @@ function isRouter(value: unknown): value is RouterLike {
     && typeof (value as RouterLike).push === "function";
 }
 
-function isPlainClick(event: MouseEvent): boolean {
+/** A left click with no modifier key that nothing handled yet; any other click on a link stays the browser's. */
+export function isPlainClick(event: MouseEvent): boolean {
   return !(event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.button !== 0 || event.defaultPrevented);
 }
 

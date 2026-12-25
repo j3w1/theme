@@ -1785,6 +1785,67 @@ it("remembers an unbound nav's choice when the drawer closes in its select handl
   }
 });
 
+// Review a4 of #585. The page changes only after the nav is gone, as with a fragment link or an app's own pushState.
+it.each([["closes", false], ["is replaced by another layout", true]])("leaves the page's own item to Back when an unbound nav %s on select", async (_, swap) => {
+  const navHost = stubNavigation({ router: "a" });
+  try {
+    const layout = ref<number | null>(0);
+    let leaving = false;
+    const onSelect = () => {
+      if (!leaving) return;
+      layout.value = swap ? 1 : null;
+      void nextTick(() => navHost.push({ router: "b" }, "#releases"));
+    };
+    const nav = mount(() => (layout.value === null ? null : h(J3SidebarNav, { key: layout.value, groups, scrollKey: "select/back", onSelect })), { attachTo: document.body });
+    const click = async (name: string) => {
+      await nav.findAll(".j3-sidebar-nav-item").find((row) => row.get(".j3-sidebar-nav-label").text() === name)!.trigger("click");
+      await settled();
+    };
+    const current = () => nav.get('[aria-current="page"]').text();
+    await settled();
+    await click("Overview");
+    leaving = true;
+    await click("Releases");
+    expect(nav.find("nav").exists()).toBe(swap);
+    if (swap) expect(current()).toContain("Releases");
+    navHost.back();
+    layout.value = 1;
+    await settled();
+    expect(current()).toBe("Overview");
+    navHost.forward();
+    await settled();
+    expect(current()).toContain("Releases");
+    nav.unmount();
+  } finally {
+    navHost.cleanup();
+  }
+});
+
+it("drops a choice when Back comes before its page", async () => {
+  const navHost = stubNavigation({ router: "a" });
+  try {
+    const make = () => mount(J3SidebarNav, { props: { groups, scrollKey: "select/early" }, attachTo: document.body });
+    const choose = (nav: ReturnType<typeof make>, name: string) =>
+      nav.findAll(".j3-sidebar-nav-item").find((row) => row.get(".j3-sidebar-nav-label").text() === name)!.trigger("click");
+    const nav = make();
+    await settled();
+    await choose(nav, "Overview");
+    await settled();
+    navHost.push({ router: "b" });
+    await settled();
+    await choose(nav, "Releases");
+    nav.unmount();
+    navHost.back();
+    await settled();
+    const again = make();
+    await settled();
+    expect(again.get('[aria-current="page"]').text()).toBe("Overview");
+    again.unmount();
+  } finally {
+    navHost.cleanup();
+  }
+});
+
 it("applies no record on a popstate that stays on the same entry", async () => {
   const navHost = stubNavigation({ router: "same" }, "#profile");
   try {

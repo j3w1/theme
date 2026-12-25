@@ -1,6 +1,7 @@
 import { createApp, createSSRApp, defineComponent, h, withDirectives } from "vue";
 import { renderToString } from "@vue/server-renderer";
-import UI, { J3Button, J3Prose, J3Provider, J3Stack, vJ3Selectable } from "../../src/index";
+import UI, { J3Button, J3Code, J3Prose, J3Provider, J3Stack, vJ3Selectable } from "../../src/index";
+import { J3Callout } from "../../src/docs";
 import { HOSTILE, SAMPLE } from "../prose-samples";
 
 // One J3Prose per inventory state (C2 row 7: Standard (68 ch), Compact (cards)), the v1.38 Markdown sample, the parts
@@ -64,6 +65,19 @@ createApp(() => h(J3Provider, null, () => [
     h(J3Button, { id: "nested-button", variant: "primary" }, () => [h("strong", "Save"), " ", h("code", "pnpm")]),
     h("h2", "Prose title"),
   ])),
+  // A294: J3Code first, between paragraphs and last, and J3Callout after a paragraph and after J3Code.
+  box("gaps-box", h(J3Prose, { id: "gaps" }, () => [
+    h(J3Code, { text: "pnpm install", lang: "shell" }),
+    h("p", "After the first block."),
+    h(J3Code, { text: "pnpm build", lang: "shell" }),
+    h("p", "Before the callout."),
+    h(J3Callout, { kind: "note", text: "After a paragraph." }),
+    h(J3Code, { text: "pnpm check", lang: "shell" }),
+    h(J3Callout, { kind: "tip", text: "After a code block." }),
+    h(J3Code, { text: "pnpm pack", lang: "shell" }),
+  ])),
+  // A code block on its own inside a callout: the callout's own grid gap spaces it.
+  box("callout-code-box", h(J3Callout, { id: "callout-code", kind: "note" }, () => [h(J3Code, { text: "pnpm test", lang: "shell" })])),
   // The prose's own slotted HTML using the public v-j3-selectable directive (class j3-selectable, data-j3-selectable)
   // is still prose content, not a component root.
   box("directive-box", h(J3Prose, { id: "directive" }, () => {

@@ -11,7 +11,7 @@ const V138 = {
   line: "rgb(72, 43, 43)", // --color-v5-line
   edge: "rgb(152, 111, 114)", // --color-v5-edge
   active: "rgb(229, 57, 53)", // --color-v5-active / --color-v5-focus
-  primary: "rgb(125, 19, 16)", // --color-action-primary-bg
+  primary: "rgb(125, 19, 16)", // --color-v5-primary
   danger: "rgb(240, 113, 120)", // --color-v5-danger
   disabledBorder: "rgb(42, 26, 26)", // --color-v5-disabled-border
   hover: "rgb(13, 7, 7)", // --color-v5-hover

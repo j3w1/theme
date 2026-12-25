@@ -113,7 +113,7 @@ export const valueSchemaFor = (z, type) => {
 export const provenanceExtensionSchema = (z) =>
   z
     .object({
-      status: z.enum(["observed", "proposed", "approved", "site-specific", "heritage"]),
+      status: z.enum(["observed", "proposed", "approved", "site-specific"]),
       origin: z
         .object({
           kind: z.enum(["xresources", "i3", "i3status", "dunst", "dmenu", "site", "gedit", "intellij", "proposed", "derived"]),
@@ -127,7 +127,6 @@ export const provenanceExtensionSchema = (z) =>
       textSafe: z.enum(["canvas", "default", "raised", "none"]).optional(),
       contrast: z.record(z.string(), z.number()).optional(),
       forbiddenGroups: z.array(z.string()).optional(),
-      overlay: z.string().optional(),
     })
     .strict();
 

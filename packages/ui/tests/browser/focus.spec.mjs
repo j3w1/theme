@@ -4,6 +4,8 @@ import { focusRings } from "../../src/metadata/focus.ts";
 
 // spec focus.ring: one indicator, 1 px #e53935 (v1.38 --active), pinned here so a changed token fails.
 const FOCUS_RED = "rgb(229, 57, 53)";
+// A ring on a red fill is v5 heading (#766).
+const HEADING = "rgb(244, 238, 238)";
 // Where a ring named after another component is measured: that component's own focusable part.
 const REFERENCES = { J3Button: '[data-c0="J3Button"] button', J3ScrollArea: '[data-c0="J3ScrollArea"] .j3-scroll-area-viewport' };
 
@@ -132,7 +134,7 @@ const isFrame = ring => ring !== null && typeof ring === "object" && "frame" in 
 
 const expectedRing = (ring, references) => (
   typeof ring === "string" ? references[ring]
-    : { visible: true, style: "solid", width: "1px", color: FOCUS_RED, offset: `${ring.offset}px` }
+    : { visible: true, style: "solid", width: "1px", color: ring.ink === "heading" ? HEADING : FOCUS_RED, offset: `${ring.offset}px` }
 );
 
 const expectRing = async (part, ring, references, label) => {
@@ -191,7 +193,7 @@ const referenceRings = async (page, root, maxSteps) => {
 
 focusTest("Focus table: Tab reaches exactly the listed stops and draws each listed ring or frame", {
   states: ["focus-visible", "blur"], variants: ["default"],
-  note: "Tab reaches exactly the listed stops. Outline entries match the 1 px solid #e53935 ring at their listed offset or the named component's ring. Frame entries turn the frame solid red (#e53935, 1 px) on Tab and clear on blur, with no outline on the frame or the control.",
+  note: "Tab reaches exactly the listed stops. Outline entries match the 1 px solid #e53935 ring (#f4eeee where the table lists heading) at their listed offset or the named component's ring. Frame entries turn the frame solid red (#e53935, 1 px) on Tab and clear on blur, with no outline on the frame or the control.",
 }, async ({ page }) => {
   const root = await fixture(page);
   const names = await root.locator("[data-c0]").evaluateAll(boxes => boxes.map(box => box.dataset.c0));
@@ -239,6 +241,15 @@ focusTest("Focus table: Tab reaches exactly the listed stops and draws each list
     "J3Dialog .j3-dialog-body > .j3-scroll-area-viewport",
     "J3Drawer button.j3-dialog-close",
     "J3Drawer .j3-dialog-body > .j3-scroll-area-viewport",
+    "J3ConfirmDialog button.j3-dialog-close",
+    "J3ConfirmDialog .j3-dialog-body > .j3-scroll-area-viewport",
+    "J3ConfirmDialog .j3-dialog-footer > button.j3-button--secondary",
+    "J3ConfirmDialog .j3-dialog-footer > button.j3-button--danger",
+    // Opened and checked in hovercard.spec.mjs: Close is drawn only on the phone sheet.
+    "J3HoverCard button.j3-hovercard-close",
+    "J3HoverCard .j3-hovercard-scroll > .j3-scroll-area-viewport",
+    "J3ShortcutsDialog button.j3-dialog-close",
+    "J3ShortcutsDialog .j3-dialog-body > .j3-scroll-area-viewport",
   ]);
 });
 
@@ -430,7 +441,7 @@ focusTest("Focus table: J3Menu open parts", {
 });
 
 // Close (J3Button ring) and the scrolling body viewport (J3ScrollArea ring).
-for (const [cmpName, setter] of [["J3Dialog", "__setFocusDialogOpen"], ["J3Drawer", "__setFocusDrawerOpen"]]) {
+for (const [cmpName, setter] of [["J3Dialog", "__setFocusDialogOpen"], ["J3Drawer", "__setFocusDrawerOpen"], ["J3ShortcutsDialog", "__setFocusShortcutsOpen"]]) {
   focusTest(`Focus table: ${cmpName} open parts`, {
     states: ["focus-visible"], variants: ["open"],
     note: "Close takes initial focus; Tab cycles through the body viewport and Close with their listed rings.",
@@ -456,6 +467,25 @@ for (const [cmpName, setter] of [["J3Dialog", "__setFocusDialogOpen"], ["J3Drawe
     await expect(closeBtn).toBeHidden();
   });
 }
+
+focusTest("Focus table: J3ConfirmDialog open parts", {
+  states: ["focus-visible"], variants: ["open"],
+  note: "The safe action takes initial focus; Tab cycles through the danger confirm, Close, the body viewport and the safe action with their listed rings.",
+}, async ({ page }) => {
+  const { root, references, parts: openConfirmDialog } = await openParts(page, "J3ConfirmDialog");
+  await page.evaluate(() => window.__setFocusConfirmDialogOpen(true));
+  const safeAction = partOf(root, "J3ConfirmDialog", ".j3-dialog-footer > button.j3-button--secondary");
+  await expect(safeAction).toBeFocused();
+  const [confirmClose, confirmBody, confirmSafe, confirmDanger] = openConfirmDialog;
+  for (const entry of [confirmDanger, confirmClose, confirmBody, confirmSafe]) {
+    expect(entry, "every J3ConfirmDialog open part is listed in focusRings").toBeDefined();
+    await page.keyboard.press("Tab");
+    expect(await focusedName(page)).toBe(`J3ConfirmDialog ${entry.selector}`);
+    await expectRing(partOf(root, "J3ConfirmDialog", entry.selector), entry.ring, references, `J3ConfirmDialog: ${entry.selector}`);
+  }
+  await page.keyboard.press("Escape");
+  await expect(safeAction).toBeHidden();
+});
 
 test("Coarse-pointer focus table parts draw their listed ring on keyboard focus only", verification({
   component: "c0", category: "keyboard",

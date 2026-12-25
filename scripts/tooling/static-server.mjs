@@ -6,7 +6,11 @@
 import { promises as fs } from "node:fs";
 import { createServer } from "node:http";
 import path from "node:path";
+import { promisify } from "node:util";
+import { gzip as gzipCallback } from "node:zlib";
 import { resolveWithin } from "../lib/fs.mjs";
+
+const gzip = promisify(gzipCallback);
 
 export const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -54,11 +58,31 @@ export const listen = (server, port, host, label) => new Promise((resolve, rejec
   server.listen(port, host, () => resolve(server));
 });
 
+const isText = (type) => /^(?:text\/|application\/json|image\/svg\+xml)/.test(type);
+const acceptsGzip = (req) => /\bgzip\b(?!\s*;\s*q=0(?:\.0*)?\s*(?:,|$))/i.test(req.headers["accept-encoding"] ?? "");
+
+/* Every text file under root, gzipped once and held in memory, so nothing is
+   compressed while a page is being timed. A missing root has no files. */
+export const gzipTextFiles = async (root) => {
+  let entries;
+  try {
+    entries = await fs.readdir(root, { recursive: true, withFileTypes: true });
+  } catch (error) {
+    if (error.code === "ENOENT") return new Map();
+    throw error;
+  }
+  const files = entries.filter((entry) => entry.isFile() && isText(contentType(entry.name)))
+    .map((entry) => path.resolve(entry.parentPath, entry.name));
+  return new Map(await Promise.all(files.map(async (file) => [file, await gzip(await fs.readFile(file))])));
+};
+
 /* A built site served only under its base path, the way Pages serves it:
    the bare base redirects to base/, anything outside answers 404, a
    directory redirects to its trailing slash, and "" or a trailing slash
-   means index.html. `notFound(res, side)` answers what the tree lacks. */
-export const serveTree = ({ root, base, decorate, notFound = (res) => send(res, 404, "text/plain; charset=utf-8", "404") }) => createServer(async (req, res) => {
+   means index.html. `notFound(res, side)` answers what the tree lacks.
+   `gzipped` (from gzipTextFiles) sends those files compressed to a client
+   that accepts gzip, as Pages does; without it every body is plain. */
+export const serveTree = ({ root, base, decorate, gzipped, notFound = (res) => send(res, 404, "text/plain; charset=utf-8", "404") }) => createServer(async (req, res) => {
   const pathname = requestPath(req);
   if (pathname === null) return send(res, 400, "text/plain; charset=utf-8", "400 undecodable path");
   if (pathname === base.slice(0, -1)) return send(res, 301, null, "", { location: base });
@@ -69,7 +93,10 @@ export const serveTree = ({ root, base, decorate, notFound = (res) => send(res, 
   if (!file) return send(res, 403, null);
   try {
     if ((await fs.stat(file)).isDirectory()) return send(res, 301, null, "", { location: `${pathname}/` });
-    await sendFile(res, file, { decorate });
+    const packed = decorate ? undefined : gzipped?.get(file);
+    const headers = packed ? { vary: "Accept-Encoding" } : {};
+    if (packed && acceptsGzip(req)) return send(res, 200, contentType(file), packed, { ...headers, "content-encoding": "gzip" });
+    await sendFile(res, file, { headers, decorate });
   } catch {
     await notFound(res);
   }

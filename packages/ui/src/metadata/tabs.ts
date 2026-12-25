@@ -10,7 +10,7 @@ export interface J3TabsOption extends J3ChoiceOption {
   icon?: string;
   /** Optional platform mark key shown before the label when J3PlatformMark or brand artwork is registered. */
   platform?: string;
-  /** Optional live count shown after the label, formatted in the provider locale. */
+  /** Optional live count shown after the label, written as 1,200 in every locale. */
   count?: number;
 }
 

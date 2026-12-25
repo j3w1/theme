@@ -21,7 +21,11 @@ const webPresentation = new Map([
  ['box-shadow',new Set(['none'])],
  ['background-image',new Set(['none'])],
  ['background-color',new Set(['inherit'])],
- ['outline-style',new Set(['dashed','solid'])],
+ ['outline-style',new Set(['solid'])],
+ ['outline-offset',new Set(['2px','-2px'])],
+ ['border-inline-start-width',new Set(['2px'])],
+ ['border-bottom-width',new Set(['2px'])],
+ ['margin-inline-start',new Set(['0'])],
  ['border-bottom-style',new Set(['solid'])],
  ['content',new Set(['none'])],
 ]);
@@ -31,7 +35,7 @@ export function windowsWebContentStyles(items,val) {
   const styles=Object.entries(t.styles).map(([key,role])=>{
    if(!/^[a-z]+(?:-[a-z]+)*$/.test(key))throw Error('Invalid Search style property');
    const value=val(role);
-   return `${key}: ${key==='scrollbar-color'?`${value} ${val('color.surface.canvas')}`:value} !important`;
+   return `${key}: ${key==='scrollbar-color'?`${value} ${val('color.v5.canvas')}`:value} !important`;
   });
   for(const [key,value] of Object.entries(t.presentation??{})){
    if(!webPresentation.get(key)?.has(value))throw Error(`Unsupported Search presentation: ${key}`);
@@ -131,11 +135,17 @@ function cursorFile(name,foreground,outline){
  const sizes=[32,48,64,96],head=Buffer.alloc(6+16*sizes.length);head.writeUInt16LE(2,2);head.writeUInt16LE(sizes.length,4);let offset=head.length;const data=[];
  sizes.forEach((size,i)=>{const img=cursorImage(name,size,foreground,outline),n=6+16*i;head[n]=size;head[n+1]=size;head.writeUInt16LE(img.hot[0],n+4);head.writeUInt16LE(img.hot[1],n+6);head.writeUInt32LE(img.data.length,n+8);head.writeUInt32LE(offset,n+12);offset+=img.data.length;data.push(img.data);});return Buffer.concat([head,...data]);
 }
+// Two native keys paint a 5.0 role at an alpha that has no role of its own: the
+// Explorer marquee, and a WinUI brush whose name promises a transparent fill.
+const keyAlpha=new Map([['marquee',.12],['SubtleFillColorTransparentBrush',0]]);
+// Windows hosts take pixels, 5.0 type sizes are rem: whole pixels at a 16 px root.
+const pixelSizes=resolved=>new Map([...resolved].map(([role,token])=>[role,token.type==='dimension'&&token.resolved.unit==='rem'
+ ?{...token,resolved:{value:Math.round(token.resolved.value*16),unit:'px'}}:token]));
 // XAML uses unitless device-independent pixels and a native family name, not CSS.
 export function windowsStyleValue(property, token) {
  const key=property.split('@')[0];
  if(token.type==='color'){
-  const {colorSpace,hex,alpha=1}=token.resolved;
+  const {colorSpace,hex}=token.resolved,alpha=keyAlpha.get(key)??token.resolved.alpha??1;
   if(colorSpace!=='srgb'||!/^#[0-9a-f]{6}$/i.test(hex)||!Number.isFinite(alpha)||alpha<0||alpha>1)
    throw Error('Windows color requires a valid sRGB color and alpha');
   // Native XAML accepts ARGB hex, not CSS rgb(). Alpha is an 8-bit channel.
@@ -226,7 +236,7 @@ export function windowsArtifacts({manifest,host,resolved}){
   PROGRESS_TRACK:rgb(val(preview.loading.track)).join(','),PROGRESS_FILL:rgb(val(preview.loading.fill)).join(','),
   PROGRESS_BORDER:rgb(val(preview.loading.border)).join(','),
   RULES_JSON:JSON.stringify(Object.entries(preview.syntax).map(([token,role])=>({token,foreground:val(role).slice(1)}))),
-  MEDIA_CSS:`@media (forced-colors: none) { html, body, #container { background: ${val('color.surface.canvas')}; color: ${val('color.text.default')}; } }`};
+  MEDIA_CSS:`@media (forced-colors: none) { html, body, #container { background: ${val('color.v5.canvas')}; color: ${val('color.v5.text')}; } }`};
  const previewSource=renderWindowsTemplate(readFileSync(path.join(repoRoot,'ports/windows/src/j3w1-powertoys-preview.wh.cpp.in'),'utf8').replace('@PREVIEW_LOADING@',readFileSync(path.join(repoRoot,'ports/windows/src/preview-loading.cpp.in'),'utf8')),previewSubs,'preview source');
  artifacts.push({path:`dist/${previewId}.wh.cpp`,text:previewSource});
  // Windhawk stores checkbox settings as integer strings (1/0).
@@ -334,7 +344,7 @@ export function windowsArtifacts({manifest,host,resolved}){
   artifacts.push({path:'dist/'+chromeId+'.wh.cpp',text:chromeSource});json(chromeId+'.json',{enabled:1});
   bundledMods.push({id:chromeId,version:chrome.version,path:'dist/'+chromeId+'.wh.cpp',sha256:sha256Hex(chromeSource)});
  }
- const markdown=windowsMarkdownArtifacts(host,resolved);
+ const markdown=windowsMarkdownArtifacts(host,pixelSizes(resolved));
  artifacts.push({path:`dist/${markdown.id}.wh.cpp`,text:markdown.source},{path:'dist/markdown-theme.css',text:markdown.css});
  json(`${markdown.id}.json`,{enabled:1});
  bundledMods.push({id:markdown.id,version:markdown.version,path:`dist/${markdown.id}.wh.cpp`,sha256:sha256Hex(markdown.source)});
@@ -351,9 +361,9 @@ export function windowsArtifacts({manifest,host,resolved}){
   ||adapterExclusions.some(id=>!bundledMods.some(mod=>mod.id===id)))throw Error('Invalid source-owned Windows adapter exclusions');
  json('windows-settings.json',{schemaVersion:1,version:manifest.version,values:settings,stylerVariants,bundledMods,adapterExclusions,settingsStartup,compatibility:host.compatibility,limitations:host.limitations});
  const ansi=['black','red','green','yellow','blue','purple','cyan','white','brightBlack','brightRed','brightGreen','brightYellow','brightBlue','brightPurple','brightCyan','brightWhite'];
- const scheme={name:'j3w1',foreground:val('color.terminal.fg'),background:val('color.surface.canvas'),cursorColor:val('color.terminal.cursor'),selectionBackground:val('color.code.selection-bg')};ansi.forEach((k,i)=>scheme[k]=val(`color.terminal.ansi.${i}`));
+ const scheme={name:'j3w1',foreground:val('color.terminal.fg'),background:val('color.v5.canvas'),cursorColor:val('color.terminal.cursor'),selectionBackground:val('color.v5.select')};ansi.forEach((k,i)=>scheme[k]=val(`color.terminal.ansi.${i}`));
  json('terminal-fragment.json',{schemes:[scheme]});
- json('terminal-theme.json',{name:'j3w1',tab:{background:val('color.surface.chrome'),unfocusedBackground:val('color.surface.chrome'),showCloseButton:'always'},tabRow:{background:val('color.surface.chrome'),unfocusedBackground:val('color.surface.chrome')},window:{applicationTheme:'dark',useMica:false}});
+ json('terminal-theme.json',{name:'j3w1',tab:{background:val('color.v5.canvas'),unfocusedBackground:val('color.v5.canvas'),showCloseButton:'always'},tabRow:{background:val('color.v5.canvas'),unfocusedBackground:val('color.v5.canvas')},window:{applicationTheme:'dark',useMica:false}});
  json('fancyzones-layouts.json',{'custom-layouts':[
  {uuid:'{15E5C3A1-92E4-40FC-A9B0-B24F580CF501}',name:'j3w1 50-50',type:'grid',info:{rows:1,columns:2,'rows-percentage':[10000],'columns-percentage':[5000,5000],'cell-child-map':[[0,1]],'show-spacing':true,spacing:8,'sensitivity-radius':20}},
  {uuid:'{15E5C3A1-92E4-40FC-A9B0-B24F580CF502}',name:'j3w1 65-35',type:'grid',info:{rows:1,columns:2,'rows-percentage':[10000],'columns-percentage':[6500,3500],'cell-child-map':[[0,1]],'show-spacing':true,spacing:8,'sensitivity-radius':20}},
@@ -369,12 +379,12 @@ export function windowsArtifacts({manifest,host,resolved}){
   if(mod.webContentStyles)payload.webContentCustomJs='';
   json(`${mod.id}.json`,payload);
  }
- artifacts.push({path:'dist/j3w1-wallpaper.bmp',bytes:wallpaperBmp(val('color.surface.desktop'))});
+ artifacts.push({path:'dist/j3w1-wallpaper.bmp',bytes:wallpaperBmp(val('color.v5.canvas'))});
  for(const name of CURSOR_NAMES)artifacts.push({path:`dist/j3w1-${name.toLowerCase()}.cur`,bytes:cursorFile(name,val(host.roles['cursor.foreground']),val(host.roles['cursor.outline']))});
- for(const open of [false,true])artifacts.push({path:`dist/j3w1-folder${open?'-open':''}.ico`,bytes:folderIconFile(val('color.action.primary.bg'),val('color.border.active'),open)});
+ for(const open of [false,true])artifacts.push({path:`dist/j3w1-folder${open?'-open':''}.ico`,bytes:folderIconFile(val('color.v5.primary'),val('color.v5.active'),open)});
  const themeAssets='%LOCALAPPDATA%\\j3w1-theme\\windows\\assets';
  const themeCursors=CURSOR_NAMES.map(name=>`${name}=${themeAssets}\\j3w1-${name.toLowerCase()}.cur`).join('\n');
- artifacts.push({path:'dist/j3w1.theme',text:`; Generated j3w1 ${manifest.version}\n[Theme]\nDisplayName=j3w1\n[Control Panel\\Colors]\nBackground=${rgb(val('color.surface.desktop')).join(' ')}\n[Control Panel\\Desktop]\nWallpaper=${themeAssets}\\j3w1-wallpaper.bmp\nTileWallpaper=0\nWallpaperStyle=10\n[Control Panel\\Cursors]\n${themeCursors}\nDefaultValue=j3w1\n[VisualStyles]\nPath=%ResourceDir%\\Themes\\Aero\\Aero.msstyles\nColorStyle=NormalColor\nSize=NormalSize\nColorizationColor=0XFF${val('color.border.active').slice(1).toUpperCase()}\nAutoColorization=0\nSystemMode=Dark\nAppMode=Dark\n[MasterThemeSelector]\nMTSM=DABJDKT\n`});
+ artifacts.push({path:'dist/j3w1.theme',text:`; Generated j3w1 ${manifest.version}\n[Theme]\nDisplayName=j3w1\n[Control Panel\\Colors]\nBackground=${rgb(val('color.v5.canvas')).join(' ')}\n[Control Panel\\Desktop]\nWallpaper=${themeAssets}\\j3w1-wallpaper.bmp\nTileWallpaper=0\nWallpaperStyle=10\n[Control Panel\\Cursors]\n${themeCursors}\nDefaultValue=j3w1\n[VisualStyles]\nPath=%ResourceDir%\\Themes\\Aero\\Aero.msstyles\nColorStyle=NormalColor\nSize=NormalSize\nColorizationColor=0XFF${val('color.v5.active').slice(1).toUpperCase()}\nAutoColorization=0\nSystemMode=Dark\nAppMode=Dark\n[MasterThemeSelector]\nMTSM=DABJDKT\n`});
  const runtime=buildSync({entryPoints:[path.join(repoRoot,'ports/windows/src/runtime.mjs')],bundle:true,preserveSymlinks:true,mainFields:['module','main'],platform:'node',target:'node24',format:'cjs',write:false,legalComments:'eof'}).outputFiles[0].text;
  artifacts.push({path:'dist/runtime.cjs',text:runtime});
  const files=artifacts.map(a=>({path:a.path,sha256:sha256Hex(a.bytes??a.text)}));

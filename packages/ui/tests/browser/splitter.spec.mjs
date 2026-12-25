@@ -177,6 +177,45 @@ test("J3Splitter stacks on a phone-width screen only when asked, and never overf
   await expect(handleOf(root, "split-stack")).toBeVisible();
 });
 
+test("J3Splitter breaks a long name inside a narrow pane; tables and code keep their own wrapping (A294)", verification({
+  component: "j3splitter", category: "reflow",
+  states: ["rest"], variants: ["long-name", "nested-component"],
+  note: "Chromium layout, ruling A294: in a 374 px splitter at 38 % a 43-character file name wraps and every line of it ends inside the pane's padding, both as plain text and in a J3Stack, whose grid column must become narrower than the name. The short label of a J3DescriptionList with a long value stays on one line (A295). A J3Table cell keeps nowrap and a J3Code line its own white-space and overflow-wrap.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const split = root.locator("#split-names");
+  const names = await split.locator(".long-name").evaluateAll(els => els.map((el) => {
+    const inner = (box) => {
+      const s = getComputedStyle(box);
+      return box.getBoundingClientRect().right - parseFloat(s.paddingRight) - parseFloat(s.borderRightWidth);
+    };
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const lines = [...range.getClientRects()].filter(rect => rect.width > 0);
+    const limits = [inner(el.closest(".j3-splitter-pane"))];
+    if (el.closest(".j3-stack")) limits.push(inner(el.closest(".j3-stack")));
+    return { lines: new Set(lines.map(rect => Math.round(rect.top))).size, over: Math.max(...lines.map(rect => rect.right)) - Math.min(...limits) };
+  }));
+  expect(names).toHaveLength(2);
+  for (const name of names) {
+    expect(name.lines).toBeGreaterThan(1);
+    expect(name.over).toBeLessThanOrEqual(0.05);
+  }
+  // A295: only the long value breaks; the short label beside it stays on one line.
+  const label = await split.locator("dt").first().evaluate((el) => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    return { text: el.textContent.trim(), lines: new Set([...range.getClientRects()].filter(rect => rect.width > 0).map(rect => Math.round(rect.top))).size };
+  });
+  expect(label).toEqual({ text: "Owner", lines: 1 });
+  const cell = split.locator(".j3-table tbody td").first();
+  await expect(cell).toHaveCSS("white-space", "nowrap");
+  await expect(cell).toHaveCSS("overflow-wrap", "normal");
+  const code = split.locator(".j3-code pre > code").first();
+  await expect(code).toHaveCSS("white-space", "pre");
+  await expect(code).toHaveCSS("overflow-wrap", "normal");
+});
+
 test("J3Splitter on a touch screen takes every drag that starts on the divider", verification({
   component: "j3splitter", category: "reflow",
   states: ["rest"], variants: ["touch"],

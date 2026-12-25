@@ -1,15 +1,17 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { J3LogViewer, J3Segmented, type J3ChoiceValue, type J3LogViewerItem } from "@j3w1/ui";
+import { J3LogViewer, J3Segmented, J3Stack, type J3LogViewerItem, type J3ChoiceValue } from "@j3w1/ui";
+
+const levels = ["info", "ok", "warning", "error"] as const;
+const events = ["Read design tokens", "Finished rendering", "Source unavailable", "Missing metadata"];
+const logs: J3LogViewerItem[] = Array.from({ length: 40 }, (_, index) => ({
+  id: index + 1,
+  level: levels[index % 4],
+  text: `19:01:${12 + index}  ${events[index % 4]}`,
+}));
 
 const choice = ref<J3ChoiceValue>("All");
 const follow = ref(true);
-const logs: J3LogViewerItem[] = Array.from({ length: 18 }, (_, index) => ({
-  id: index + 1,
-  level: index % 5 === 0 ? "warning" : index % 7 === 0 ? "error" : "ok",
-  text: `19:01:${String(12 + index).padStart(2, "0")}  Batch ${index + 1}`,
-}));
-
 const visible = computed(() =>
   logs.filter(
     (entry) =>
@@ -22,6 +24,8 @@ const visible = computed(() =>
 </script>
 
 <template>
-  <J3Segmented v-model="choice" :items="['All', 'Warn+', 'Error']" label="Severity" />
-  <J3LogViewer v-model:follow="follow" :height="180" :items="visible" />
+  <J3Stack>
+    <J3Segmented v-model="choice" :items="['All', 'Warn+', 'Error']" label="Severity" />
+    <J3LogViewer v-model:follow="follow" :height="180" :items="visible" />
+  </J3Stack>
 </template>

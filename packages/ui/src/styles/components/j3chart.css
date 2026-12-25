@@ -16,12 +16,26 @@
   }
 
   .j3-plot-top,
-  .j3-plot-key {
+  .j3-plot-key,
+  .j3-plot-ends {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: var(--v5-size-space-4) var(--v5-size-space-8);
+  }
+
+  .j3-plot-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex: none;
+  }
+
+  .j3-plot .j3-table-wrap,
+  .j3-plot .j3-table-wrap > .j3-scroll-area-viewport {
+    max-height: 320px;
   }
 
   .j3-plot-top {
@@ -52,10 +66,33 @@
     gap: var(--v5-size-space-8);
   }
 
+  .j3-plot-key-dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    /* The dot is a background, which printing drops by default. */
+    print-color-adjust: exact;
+  }
+
   .j3-plot-swatch {
     display: inline-block;
     flex: none;
     overflow: visible;
+  }
+
+  /* A309: series are solid, as in v1.38, where a hatch or a dash means forecast. The patterns, dashes and marker shapes
+     tell series apart only in forced colours, where the series colours are gone. */
+  @media (forced-colors: none) {
+    .j3-chart-pattern,
+    .j3-plot-swatch,
+    .j3-plot-mark:not([data-series="0"]) {
+      display: none;
+    }
+
+    .j3-plot-line {
+      stroke-dasharray: none;
+    }
   }
 
   .j3-plot-series-index {
@@ -140,6 +177,14 @@
     pointer-events: none;
   }
 
+  /* Operations plots follow v1.38:4890. The coarse override at :5269
+     coincides with the shared plot default. */
+  @media not (pointer: coarse) {
+    .j3-plot-tip--operations {
+      bottom: calc(100% + var(--v5-size-space-4));
+    }
+  }
+
   .j3-chart {
     margin: 0;
     width: 100%;
@@ -161,6 +206,12 @@
     border: var(--v5-size-hair) solid var(--color-v5-data-rule);
     box-shadow: none;
     text-decoration-line: none;
+  }
+
+  /* v1.38 draws the storage tiles without a chart frame (A309). */
+  .j3-chart-treemap:not(.j3-chart--compact) {
+    padding: 0;
+    border: 0;
   }
 
   .j3-chart--compact {
@@ -274,9 +325,19 @@
 
   .j3-chart--donut {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(120px, 100%), 1fr));
+    container-type: inline-size;
+    contain-intrinsic-inline-size: 192px;
+    /* v1.38's columns (html:680, Analyst A450): 70 + 12 + 110 px need 192 px. Narrower, their minimums shrink in step. */
+    grid-template-columns: minmax(min(70px, (100% - 12px) * 7 / 18), 1fr) minmax(min(110px, (100% - 12px) * 11 / 18), 1.2fr);
     gap: var(--v5-size-space-8) var(--v5-size-space-12);
     align-items: center;
+  }
+
+  /* Too narrow for ring and legend side by side: the legend goes below the ring. */
+  @container (width < 192px) {
+    .j3-chart--donut > * {
+      grid-column: 1 / -1;
+    }
   }
 
   .j3-chart--compact.j3-chart--donut {
@@ -309,21 +370,41 @@
   .j3-donut-key .j3-button {
     width: 100%;
     min-width: 0;
-    height: auto;
-    min-height: var(--density-control-height, var(--v5-size-control-height));
-    flex-wrap: wrap;
     justify-content: start;
   }
 
+  /* The label fills its button, so the values line up at the right edge (html:684). At large text its line is taller
+     than the 24 px button and would take the clicks of the entries beside it (Analyst A471). */
+  .j3-donut-key .j3-button > .j3-button-label {
+    width: 100%;
+    justify-content: start;
+    pointer-events: none;
+  }
+
+  /* A long name ends in "…" before its value gives way. The extra pixel keeps the edge of a name's last letter. */
+  .j3-donut-key .j3-donut-key-name {
+    min-width: 0;
+    margin-inline-end: -1px;
+    padding-inline-end: 1px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* A value wider than its entry (less the 7 px dot and two gaps) ends in "…" too, so that no digit goes unmarked. */
   .j3-donut-key strong {
+    flex: none;
+    max-width: calc(100% - 7px - 2 * var(--v5-size-control-icon-gap));
+    overflow: hidden;
+    text-overflow: ellipsis;
     margin-left: auto;
+    color: var(--color-v5-heading);
     font-variant-numeric: tabular-nums;
   }
 
   .j3-chart-dot {
     display: inline-block;
-    width: 8px;
-    height: 8px;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
     flex: none;
   }
@@ -366,7 +447,7 @@
     flex-basis: 0;
     min-width: 0;
     min-height: 0;
-    padding: var(--v5-size-space-4) var(--v5-size-space-8);
+    padding: var(--v5-size-space-6) var(--v5-size-space-8);
     border: 0;
     border-radius: var(--radius-none);
     text-align: start;
@@ -427,6 +508,7 @@
     background-color: transparent;
     font-family: var(--v5-type-mono);
     font-size: var(--v5-type-font-ui);
+    line-height: calc(1.384615rem * 0.8125);
     text-align: start;
     color: var(--color-v5-text);
     cursor: pointer;
@@ -486,20 +568,15 @@
     text-align: end;
   }
 
-  .j3-chart-gauge {
-    justify-items: center;
-  }
-
   .j3-chart-gauge > svg {
     max-width: 240px;
   }
 
   .j3-chart.j3-chart-gauge > .j3-chart-gauge-meta {
-    display: grid;
-    justify-items: center;
-    gap: var(--v5-size-space-2);
+    display: block;
     width: 100%;
     min-width: 0;
+    max-width: 240px;
     min-height: 0;
     text-align: center;
     color: var(--color-v5-text);
@@ -509,29 +586,19 @@
     word-break: break-word;
   }
 
-  .j3-chart.j3-chart-gauge .j3-chart-gauge-reading,
-  .j3-chart.j3-chart-gauge .j3-chart-gauge-detail {
-    max-width: 100%;
-    min-width: 0;
-    overflow-wrap: anywhere;
-    word-break: break-word;
-  }
-
-  .j3-chart.j3-chart-gauge .j3-chart-gauge-reading {
-    color: var(--color-v5-heading);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .j3-chart.j3-chart-gauge .j3-chart-gauge-detail {
-    color: var(--color-v5-subtle);
-  }
-
   .j3-plot-table-wrap {
     max-height: 320px;
     overflow: auto;
     min-width: 0;
     max-width: 100%;
     outline: 0;
+  }
+
+  /* Room for the kit bars beside and below the numbers, only while each is drawn. A long table scrolls down; one with
+     many series also scrolls sideways. The bar beside them is on the right in both text directions. */
+  @media (forced-colors: none) {
+    .j3-plot-table-wrap:has(+ .j3-scroll-overlay > .j3-scroll-area-gutter:not(.j3-scroll-area-gutter--across)) { padding-right: var(--v5-size-gutter); }
+    .j3-plot-table-wrap:has(+ .j3-scroll-overlay > .j3-scroll-area-gutter--across) { padding-bottom: var(--v5-size-gutter); }
   }
 
   .j3-plot-table-wrap:focus-visible {
@@ -602,6 +669,9 @@
   }
 
   @media (forced-colors: active) {
+    /* A disabled entry stays GrayText as a whole. */
+    .j3-donut-key strong { color: inherit; }
+
     .j3-chart .j3-point:focus-visible,
     .j3-plot-body[role="slider"]:focus-visible,
     .j3-plot-table-wrap:focus-visible,
@@ -622,6 +692,11 @@
       fill: Canvas;
       stroke: CanvasText;
       stroke-width: 1px;
+    }
+
+    .j3-plot-key-dot,
+    .j3-plot-svg .j3-plot-dot {
+      display: none;
     }
 
     .j3-chart-pattern {

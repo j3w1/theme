@@ -1,5 +1,6 @@
 import { expect, test } from "../../../../tests/browser/evidence-fixture.mjs";
 import { verification } from "../../../../tests/browser/verification.mjs";
+import { expectBusyStatus } from "./busy-status.mjs";
 
 // v1.38's final computed values for J3TextField and J3Textarea, measured in Chromium (Playwright's bundled build) from
 // design/docs-site-v1.38.html at 1440 x 900, routes #j3textfield and #j3textarea: each state specimen of the States card
@@ -69,7 +70,7 @@ const measure = component => component.evaluate(root => {
     control: read(control),
     placeholder: control ? getComputedStyle(control, "::placeholder").color : null,
     error: read(root.querySelector(":scope > [role='alert']")),
-    busy: read(root.querySelector("[role='status']")),
+    busy: read(root.querySelector(".j3-text-field-busy")),
     clear: read(root.querySelector("button")),
     glyph: read(root.querySelector("button svg")),
   };
@@ -397,10 +398,27 @@ test("Inside J3Field the input and the textarea take the field's name and descri
   await expect(root.locator(".tf-readonly input")).toHaveAccessibleName("Repository");
   await expect(root.locator(".tf-readonly input")).toHaveAttribute("readonly", "");
   await expect(root.locator(".tf-busy > div")).toHaveAttribute("aria-busy", "true");
-  await expect(root.locator(".tf-busy").getByRole("status", { name: "Checking" })).toBeAttached();
+  await expect(root.locator(".tf-busy").getByRole("status")).toHaveText("Checking");
+  await expect(root.locator(".tf-rest").getByRole("status")).toHaveText("");
   await expect(root.locator(".tf-clearable").getByRole("button", { name: "Clear Repository" })).toBeVisible();
   const notes = root.locator(".ta-invalid textarea");
   await expect(notes).toHaveAccessibleName("Notes");
   await expect(notes).toHaveAccessibleDescription("Summary required.");
   await expect(root.locator(".ta-disabled textarea")).toBeDisabled();
+});
+
+test("J3TextField's busy word is one lasting polite status whose text changes, alone and in a J3Field (#236)", verification({
+  component: "j3textfield", category: "structure",
+  states: ["rest", "busy"], variants: ["alone", "in-field"],
+  note: "Chromium's own accessibility tree through CDP, before, during and after loading, twice: the same status element, polite and never ignored, holds nothing, then Checking, then nothing. The boxes keep their place and size, and the status adds no row under the box. No manual screen reader claim.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const toggle = () => root.locator("#busy-toggle").click();
+  for (const field of [".b-alone", ".b-inner"]) {
+    await expectBusyStatus(page, {
+      selector: `${field} > [role='status']`, word: "Checking", toggle, boxes: [field, `${field} > .j3-text-field-box`, ".b-field"],
+    });
+    const gap = await root.locator(field).evaluate(el => el.getBoundingClientRect().bottom - el.querySelector(".j3-text-field-box").getBoundingClientRect().bottom);
+    expect(gap, `${field}: nothing under the box`).toBe(0);
+  }
 });

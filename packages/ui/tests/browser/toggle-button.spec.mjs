@@ -17,9 +17,9 @@ async function face(button, bg, color, border, weight) {
   await expect(button).toHaveCSS("border", border);
   await expect(button).toHaveCSS("font-weight", weight);
 }
-async function ring(button, offset) {
+async function ring(button, offset, color = red) {
   await expect(button).toBeFocused();
-  await expect(button).toHaveCSS("outline", "1px solid rgb(229, 57, 53)");
+  await expect(button).toHaveCSS("outline", `1px solid ${color}`);
   await expect(button).toHaveCSS("outline-offset", offset);
 }
 
@@ -330,6 +330,22 @@ test("grouped icons stay centred beside their text with the icon gap (#430 revie
   }
 });
 
+test("a platform mark alone in a grouped toggle stands in the middle (A529)", verification({
+  component: "j3togglebutton", category: "appearance", variants: ["platform-mark", "grouped"], states: ["pressed"],
+  note: "Chromium at the configured desktop (1280 CSS px) and narrow (360 CSS px) viewports, default text size. Geometry only; no manual check.",
+}), async ({ page }) => {
+  const button = await fixture(page);
+  for (const name of ["1688", "wechat"]) {
+    const { offset, label } = await button(name).evaluate(el => {
+      const box = el.getBoundingClientRect();
+      const mark = el.querySelector(".j3-platform-mark").getBoundingClientRect();
+      return { offset: mark.top + mark.height / 2 - (box.top + box.height / 2), label: el.querySelector(".j3-button-label").getBoundingClientRect().height };
+    });
+    expect.soft(Math.abs(offset), name).toBeLessThanOrEqual(0.5);
+    expect.soft(label, name).toBe(16);
+  }
+});
+
 test("a grouped labelled button that fits keeps v1.38's 22 px box on keyboard focus at text scales 0.8, 1, 1.15 and 1.3 (#433 reviews a1, a2, a3; A109)", verification({
   component: "j3buttongroup", category: "keyboard", variants: ["toggle", "button", "icon", "mixed", "custom-icon", "text-scale-0.8", "text-scale-1", "text-scale-1.15", "text-scale-1.3"],
   states: ["default", "focus-visible"],
@@ -348,7 +364,8 @@ test("a grouped labelled button that fits keeps v1.38's 22 px box on keyboard fo
       expect.soft(rest, `${name} at ${scale}`).toEqual({ top: 1, height: 22 });
       await button(from).focus();
       await page.keyboard.press(key);
-      await ring(button(name), "-3px");
+      // Publish is a pressed primary toggle: its ring sits on the fill.
+      await ring(button(name), "-3px", name === "Publish" ? heading : red);
       expect.soft(await box(name), `${name} focused at ${scale}`).toEqual(rest);
     }
   }
@@ -395,6 +412,29 @@ test("grouped labels reserve bold width without repeating their accessible names
     await expect(button(name)).toHaveCSS("font-weight", "700");
   }
   expect(await boxes()).toEqual(before);
+});
+
+test("a slotted component that changes its own text keeps the toggle's width when pressed (#306)", verification({
+  component: "j3togglebutton", category: "rendering", variants: ["slot", "grouped"],
+  states: ["off", "on"],
+  note: "Chromium with a proportional fallback. The child updates twice without J3ToggleButton rendering; the boxes are compared before and after a press.",
+}), async ({ page }) => {
+  await fixture(page);
+  await page.evaluate(async () => { window.setLabel = (await import("/tests/browser/toggle-button.ts")).mountLiveLabel(); });
+  const group = page.getByRole("group", { name: "Live" });
+  const boxes = () => group.getByRole("button").evaluateAll(buttons => buttons.map(el => {
+    const { x, width } = el.getBoundingClientRect();
+    return { x, width };
+  }));
+  for (const text of ["Pin the pending message", "Pin more messages"]) {
+    await page.evaluate(text => window.setLabel(text), text);
+    const toggle = group.getByRole("button", { name: text, exact: true });
+    const pressed = await toggle.getAttribute("aria-pressed");
+    const before = await boxes();
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-pressed", String(pressed !== "true"));
+    expect(await boxes()).toEqual(before);
+  }
 });
 
 test("a pressed primary keeps its group fill at rest", verification({

@@ -31,11 +31,11 @@ it("renders a radiogroup named by its label, with one radio segment per item, on
   expect(wrapper.find(".j3-segmented-thumb").exists()).toBe(false);
 });
 
-it("shows a count after the text in the provider locale, and reads object items like v1.38", () => {
+it("shows a count after the text as 1,480 in every provider locale, and reads object items like v1.38", () => {
   const wrapper = mount(() => h(J3Provider, { locale: "de-DE" }, () => h(J3Segmented, {
     label: "Issues", items: [{ label: "Open", value: "open", count: 1480 }, { title: "Closed", id: 2 }, 3], modelValue: 2,
   })));
-  expect(wrapper.findAll("button").map(segment => segment.text())).toEqual(["Open 1.480", "Closed", "3"]);
+  expect(wrapper.findAll("button").map(segment => segment.text())).toEqual(["Open 1,480", "Closed", "3"]);
   expect(checked(wrapper)).toEqual(["false", "true", "false"]);
 });
 
@@ -172,15 +172,30 @@ it("writes every J3Segmented text size and line height in rem (D-056, D-061, A16
   expect(css.match(/\n  \.j3-segmented > \.j3-segmented-option \{[^}]*font-size: var\(--v5-type-font-ui\);[^}]*line-height: ([^;]+);/)?.[1]).toBe("calc(1.692308rem * 0.8125)");
 });
 
-it("reads the pointer mode once at mount without subscribing to changes", async () => {
-  const addEventListener = vi.fn();
-  const matchMedia = vi.fn(() => ({ matches: false, addEventListener }));
+it("follows the pointer mode while mounted, keeps the choice and focus, and stops at unmount (#277)", async () => {
+  const listeners = new Set<() => void>();
+  const query = {
+    matches: false,
+    addEventListener: (_type: string, listener: () => void) => { listeners.add(listener); },
+    removeEventListener: (_type: string, listener: () => void) => { listeners.delete(listener); },
+  };
+  const matchMedia = vi.fn(() => query);
   vi.stubGlobal("matchMedia", matchMedia);
-  const wrapper = mount(J3Segmented, { props: { label: "View", items: view } });
-  await wrapper.setProps({ modelValue: "All" });
+  const wrapper = mount(J3Segmented, { props: { label: "View", items: view, modelValue: "All" }, attachTo: document.body });
   expect(matchMedia.mock.calls).toEqual([["(pointer: coarse)"]]);
-  expect(addEventListener).not.toHaveBeenCalled();
+  const second = () => wrapper.findAll<HTMLElement>("[role=radio]")[1].element;
+  second().focus();
+  for (const matches of [true, false]) {
+    query.matches = matches;
+    for (const listener of listeners) listener();
+    await nextTick();
+    await nextTick();
+    expect(wrapper.find(".j3-segmented-rail").exists()).toBe(matches);
+    expect(document.activeElement).toBe(second());
+    expect(wrapper.get("[aria-checked=true]").text()).toBe("All");
+  }
   wrapper.unmount();
+  expect(listeners.size).toBe(0);
 });
 
 it("coalesces resize deliveries and cancels the pending frame on unmount", async () => {

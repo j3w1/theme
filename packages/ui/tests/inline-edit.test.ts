@@ -520,3 +520,12 @@ it("J3InlineEdit: preserves shadow-root focus transitions and yields to same-upd
   expect(document.activeElement).toBe(siblingWrapper.get("#continue-btn").element);
   siblingWrapper.unmount();
 });
+
+it("labels a phone keyboard's Enter key done, where Enter saves, unless the app names another", async () => {
+  for (const [attrs, expected] of [[{}, "done"], [{ enterkeyhint: "send" }, "send"]] as const) {
+    const wrapper = mount(J3InlineEdit, { props: { label: "Name", modelValue: "Release" }, attrs, attachTo: document.body });
+    await wrapper.get("button.j3-inline-edit-trigger").trigger("click");
+    expect(wrapper.get("input").attributes("enterkeyhint")).toBe(expected);
+    wrapper.unmount();
+  }
+});

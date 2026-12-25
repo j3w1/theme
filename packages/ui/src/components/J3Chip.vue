@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Comment, computed, useSlots } from "vue";
-import { useJ3Config, useSelectable } from "../config";
+import { useSelectable } from "../config";
 import {
   CHIP_REMOVE_PATH,
   chipDefaults,
@@ -19,13 +19,12 @@ const emit = defineEmits<J3ChipEvents>();
 defineSlots<J3ChipSlots>();
 const slots = useSlots();
 
-const config = useJ3Config();
 const selectable = useSelectable("chrome", () => props.selectable);
 const isUnit = computed(() => props.variant === "unit");
 const tone = computed(() => resolveChipTone(props.tone));
 const interactive = computed(() => !isUnit.value && props.pressed !== undefined);
 const showRemove = computed(() => !isUnit.value && props.removable && !interactive.value);
-const text = computed(() => (props.label === undefined ? "" : textOf(props.label, config.value.locale)));
+const text = computed(() => (props.label === undefined ? "" : textOf(props.label)));
 function removeLabel(): string {
   const targetName = slotText(slots.default?.(), Comment) || text.value.trim();
   return targetName ? `Remove ${targetName}` : "Remove";

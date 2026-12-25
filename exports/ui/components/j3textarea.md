@@ -1,6 +1,6 @@
-# @j3w1/ui 5.0.0-alpha.0 — J3Textarea
+# @j3w1/ui 5.0.0 — J3Textarea
 
-Theme 5.0.0-alpha.0 · Forms > Text entry
+Theme 5.0.0 · Forms > Text entry
 
 [Documentation](https://j3w1.github.io/theme/components/j3textarea/)
 
@@ -11,19 +11,17 @@ Collect a multi-line note with a bounded reading area.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Field, J3Textarea } from "@j3w1/ui";
+import { J3Stack, J3Text, J3Textarea } from "@j3w1/ui";
 
-const notes = ref("Plain notes.");
-const summary = ref("");
-const sent = ref("");
+const summary = ref("Compact Vue 3.5 components on a true black canvas.");
 </script>
 
 <template>
-  <!-- Three lines show; longer text scrolls inside. Control or Command plus Enter submits. -->
-  <J3Textarea v-model="notes" label="Notes" :rows="3" :max-length="500" @submit="sent = $event" />
-  <J3Field label="Release summary" :error="summary ? '' : 'Summary required.'">
-    <J3Textarea v-model="summary" placeholder="What changed and why" />
-  </J3Field>
+  <!-- Three lines show; longer text scrolls inside. -->
+  <J3Stack>
+    <J3Textarea v-model="summary" label="Release summary" :max-length="400" :rows="3" />
+    <J3Text kind="small" :text="`${summary.length} / 400`" />
+  </J3Stack>
 </template>
 ```
 
@@ -40,6 +38,11 @@ Enter inserts a line. Control or Command plus Enter emits submit. A read-only no
 
 Use the return key for line breaks and swipe inside longer drafts.
 
+### Anatomy
+
+1. **Rows** set the visible height.
+2. **Text** wraps inside the frame and scrolls when it needs more room.
+
 ## States
 
 - Default
@@ -54,7 +57,7 @@ Tab reaches the textarea unless it is disabled. A read-only textarea still takes
 
 ## Accessibility
 
-Inside a J3Field the field's label names the textarea, its help or error line describes it, and its invalid, required and disabled reach the textarea, which then draws no label of its own. Alone, label names it; without a label, an aria-label or aria-labelledby attribute, development builds warn. Its own error is shown under the box in v5 danger with the × hidden, announced (role alert), added to aria-describedby and sets aria-invalid. The autocomplete, name and inputmode props and other attributes go to the native textarea. The look is v1.38's final computed cascade measured in Chromium (field.look): a grid with 4 px between the label and the box, the label in v5 bright at 11.5 px (v5.type.font-ui) with v5.type.leading-ui; a 1 px v5 edge frame on the v5 canvas around exactly rows lines (rows × 18 px + 8 px, default 3, so 62 px) of 12 / 18 px text in v5 heading, 4 px above and below, 8 px before and 16 px after. Text wraps; longer text scrolls inside under the kit's own bar (v-j3-scroll), never a native bar or a resize grip, and the textarea stays the only tab stop. There is no hover change; any focus turns the frame v5 active red with no outline; invalid keeps it v5 active. Read-only shows the text in v5 muted on no fill. Disabled fades the box to v5.state.disabled-opacity, keeps its frame and shows the not-allowed cursor. The placeholder is v5 muted. maxLength limits the characters natively; lang sets the text's language. Not in v1.38 and not here: auto-grow. Selection follows the provider and defaults to on for content; the text stays selectable.
+Inside a J3Field the field's label names the textarea, its help or error line describes it, and its invalid, required and disabled reach the textarea, which then draws no label of its own. Alone, label names it; without a label, an aria-label or aria-labelledby attribute, development builds warn. Its own error is shown under the box in v5 danger with the × hidden, announced (role alert), added to aria-describedby and sets aria-invalid. The autocomplete, name and inputmode props and other attributes go to the native textarea. The look: a grid with 4 px between the label and the box, the label in v5 bright at 11.5 px (v5.type.font-ui) with v5.type.leading-ui; a 1 px v5 edge frame on the v5 canvas around exactly rows lines (rows × 18 px + 8 px, default 3, so 62 px) of 12 / 18 px text in v5 heading, 4 px above and below, 8 px before and 16 px after. Text wraps; longer text scrolls inside under the kit's own bar (v-j3-scroll), never a native bar or a resize grip, and the textarea stays the only tab stop. There is no hover change; any focus turns the frame v5 active red with no outline; invalid keeps it v5 active. Read-only shows the text in v5 muted on no fill. Disabled fades the box to v5.state.disabled-opacity, keeps its frame and shows the not-allowed cursor. The placeholder is v5 muted. maxLength limits the characters natively; lang sets the text's language. It does not grow with its text. Selection follows the provider and defaults to on for content; the text stays selectable.
 
 ## Focus ring
 
@@ -64,32 +67,32 @@ Inside a J3Field the field's label names the textarea, its help or error line de
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `modelValue` | `string` | No | — |
-| `label` | `string` | No | — |
-| `placeholder` | `string` | No | — |
-| `readonly` | `boolean` | No | `false` |
-| `disabled` | `boolean` | No | `false` |
-| `required` | `boolean` | No | `false` |
-| `error` | `string` | No | — |
-| `rows` | `number` | No | `3` |
-| `maxLength` | `number` | No | — |
-| `lang` | `string` | No | — |
-| `modelModifiers` | `{ trim?: boolean; lazy?: boolean }` | No | — |
-| `autocomplete` | `string` | No | — |
-| `name` | `string` | No | — |
-| `inputmode` | `"none" \| "text" \| "decimal" \| "numeric" \| "tel" \| "search" \| "email" \| "url"` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `modelValue` | `string` | No | — | Parent value for modelValue. |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `placeholder` | `string` | No | — | Hint shown while the input is empty. |
+| `readonly` | `boolean` | No | `false` | Allow reading and selection without edits. |
+| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `required` | `boolean` | No | `false` | Identify the field as required. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `rows` | `number` | No | `3` | Rows of content to show. |
+| `maxLength` | `number` | No | — | Maximum length of the entered text. |
+| `lang` | `string` | No | — | Language of the supplied content. |
+| `modelModifiers` | `{ trim?: boolean; lazy?: boolean }` | No | — | Use .trim to send the value without outer spaces, or .lazy to send it on change instead of on each edit. |
+| `autocomplete` | `string` | No | — | Autofill hint for the browser, such as username or off. |
+| `name` | `string` | No | — | Name the value submits under in a form. |
+| `inputmode` | `"none" \| "text" \| "decimal" \| "numeric" \| "tel" \| "search" \| "email" \| "url"` | No | — | Keyboard a phone shows when the default one does not fit. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Event | Payload |
-| --- | --- |
-| `update:modelValue` | `value: string` |
-| `submit` | `value: string` |
-
-| Method | Parameters | Returns |
+| Event | Payload | Description |
 | --- | --- | --- |
-| `focus` | — | `void` |
+| `update:modelValue` | `value: string` | Write the new value to modelValue. |
+| `submit` | `value: string` | Fires when the user requests submit. |
+
+| Method | Parameters | Returns | Description |
+| --- | --- | --- | --- |
+| `focus` | — | `void` | Focus the underlying control. |
 
 ## Tokens
 
@@ -117,3 +120,8 @@ Import from `@j3w1/ui`.
 - [J3TextField](https://j3w1.github.io/theme/components/j3textfield/)
 - [J3NumberField](https://j3w1.github.io/theme/components/j3numberfield/)
 - [J3SearchField](https://j3w1.github.io/theme/components/j3searchfield/)
+- [J3TagInput](https://j3w1.github.io/theme/components/j3taginput/)
+- [J3InlineEdit](https://j3w1.github.io/theme/components/j3inlineedit/)
+- [J3Checkbox](https://j3w1.github.io/theme/components/j3checkbox/)
+- [J3RadioGroup](https://j3w1.github.io/theme/components/j3radiogroup/)
+- [J3Switch](https://j3w1.github.io/theme/components/j3switch/)

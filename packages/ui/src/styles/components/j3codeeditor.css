@@ -251,17 +251,21 @@
   .j3-code-editor .j3-code-editor-line-num--warning .j3-code-editor-gutter-mark { color: var(--color-v5-gold); }
   .j3-code-editor .j3-code-editor-line-num--info .j3-code-editor-gutter-mark { color: var(--color-v5-sky); }
 
+  /* Safari reads a line style or colour in the shorthand only with its prefix, and the minifier does not add it. */
   .j3-code-editor .j3-code-editor-row--error .j3-code-editor-code-text {
+    -webkit-text-decoration: underline wavy var(--color-v5-money-out);
     text-decoration: underline wavy var(--color-v5-money-out);
     text-underline-offset: 3px;
   }
 
   .j3-code-editor .j3-code-editor-row--warning .j3-code-editor-code-text {
+    -webkit-text-decoration: underline wavy var(--color-v5-gold);
     text-decoration: underline wavy var(--color-v5-gold);
     text-underline-offset: 3px;
   }
 
   .j3-code-editor .j3-code-editor-row--info .j3-code-editor-code-text {
+    -webkit-text-decoration: underline dotted var(--color-v5-sky);
     text-decoration: underline dotted var(--color-v5-sky);
     text-underline-offset: 3px;
   }

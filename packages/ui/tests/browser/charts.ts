@@ -236,6 +236,25 @@ createApp(() =>
           },
         ],
       }),
+      ...(
+        [
+          ["ball", "\u26BD"],
+          ["watch", "\u231A"],
+          ["rocket", "\u{1F680}"],
+          ["kana", "\u{1B000}"],
+        ] as const
+      ).map(([name, symbol]) =>
+        h("div", { style: { width: "170px" } }, [
+          h(J3Chart, {
+            id: `chart-histogram-wide-${name}`,
+            label: `Compact wide ${name} category histogram`,
+            type: "histogram",
+            compact: true,
+            height: 44,
+            items: [{ label: symbol.repeat(31), value: 420 }],
+          }),
+        ]),
+      ),
       h(J3Chart, {
         id: "chart-histogram-cjk-full",
         label: "Full CJK long category histogram",
@@ -254,6 +273,8 @@ createApp(() =>
         items: [
           { label: "Current", value: 31480 },
           { label: "1-30 d", value: 15840 },
+          { label: "31-60 d", value: 6270, color: "gold" },
+          { label: "60+ d", value: 2410, money: "out" },
         ],
         onSelect: record("hbar"),
       }),
@@ -262,6 +283,27 @@ createApp(() =>
         label: "Quota",
         type: "gauge",
         items: [{ value: 72, detail: "72 / 100" }],
+        max: 100,
+      }),
+      h(J3Chart, {
+        id: "chart-gauge-full",
+        label: "Longest reading in the ring",
+        type: "gauge",
+        items: [{ value: 72, detail: "MMMMMMMMMMMMMMMMMMMM" }],
+        max: 100,
+      }),
+      h(J3Chart, {
+        id: "chart-gauge-zh",
+        label: "Chinese reading",
+        type: "gauge",
+        items: [{ value: 72, detail: "已用四成一共六十千字" }],
+        max: 100,
+      }),
+      h(J3Chart, {
+        id: "chart-gauge-long",
+        label: "Long reading",
+        type: "gauge",
+        items: [{ value: 72, detail: "Seventy-two of one hundred render minutes used this week" }],
         max: 100,
       }),
       h(J3Chart, {
@@ -303,6 +345,17 @@ createApp(() =>
         items: CAPACITY.slice(0, 2),
         unit: "%",
         onSelect: record("donut-compact"),
+      }),
+      h(J3Chart, {
+        id: "chart-donut-long",
+        label: "Long legend",
+        type: "donut",
+        items: [
+          { label: "Orders from returning customers in the northern region", value: 48 },
+          { label: "New", value: 1234567 },
+          { label: "None", value: 0 },
+        ],
+        unit: " orders",
       }),
       h(J3Provider, { motion: "reduce" }, () => [
         h(J3Chart, {

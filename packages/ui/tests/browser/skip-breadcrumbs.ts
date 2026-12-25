@@ -4,11 +4,17 @@ import UI, { J3Breadcrumbs, J3Provider, J3SkipLink, type J3BreadcrumbItem } from
 // The J3SkipLink and J3Breadcrumbs states from the C2 inventory (rows 12 and 14). The skip link is the page's first
 // Tab stop, in a relative shell like an app bar, before a header control and a target that is not focusable; the
 // breadcrumbs are v1.38's States trail (Home linked, Projects plain, Theme current) in its 359 px cell and a second
-// trail with a linked parent (Forms) to cover a custom landmark name and a linked coarse-pointer parent. The collapsed
-// state is held and arrives with J3Menu (C2-12).
+// trail with a linked parent (Forms) to cover a custom landmark name and a linked coarse-pointer parent. A trail
+// with collapsed levels (v1.38's Examples trail) and a long one that collapses none complete them.
 const trail: J3BreadcrumbItem[] = [{ label: "Home", href: "#home" }, { label: "Projects" }, { label: "Theme" }];
 const linked: J3BreadcrumbItem[] = [
   { label: "Theme", href: "#components" },
+  { label: "Forms", href: "#forms" },
+  { label: "J3TimePicker" },
+];
+const deep: J3BreadcrumbItem[] = [
+  { label: "Theme", href: "#components" },
+  { hidden: [{ label: "Components", href: "#components" }, { label: "Navigation", href: "#gallery-shell" }] },
   { label: "Forms", href: "#forms" },
   { label: "J3TimePicker" },
 ];
@@ -44,6 +50,12 @@ createApp(() => h(J3Provider, null, () => [
   ]),
   h("div", { style: "width: 734px; display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; padding: 8px" }, [
     h(J3Breadcrumbs, { id: "crumbs-external", items: externalTrail, "aria-label": "External breadcrumb" }),
+  ]),
+  h("div", { style: "width: 359px; padding: 8px" }, [
+    h(J3Breadcrumbs, { id: "crumbs-deep", items: deep, "aria-label": "Deep breadcrumb", onSelect: (item: J3BreadcrumbItem) => { picked.value = JSON.stringify(item); } }),
+  ]),
+  h("div", { style: "width: 200px; padding: 8px" }, [
+    h(J3Breadcrumbs, { id: "crumbs-long", items: ["Warehouse", "Shipments", "Outgoing", "Batch 14"], "aria-label": "Long breadcrumb" }),
   ]),
   h("div", {
     id: "cancelled-shell",

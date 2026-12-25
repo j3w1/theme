@@ -2,76 +2,57 @@
 
 ## [Unreleased]
 
-- **`focus.ring-contrast`** (D-040): the 1px dashed control ring in
-  `interaction.focus.ring-container`, for controls on a fill and invalid
-  fields beside the danger border. Twelve components use it instead of the
-  written-out ring; rendering is unchanged. Every port classifies it.
-- **Code and terminal backgrounds** (D-039). `surface.code` and
-  `surface.terminal` describe what a code block or terminal pane sits on;
-  `code.bg` and `terminal.bg` the inside of an editor and a terminal grid.
-  Values are unchanged.
-- **Hover helpers follow the pointer; long ones scroll and pin** (D-042).
-  Following the pointer is the standard for every hover helper: the tooltip,
-  the colour-circle preview and the token inspector sit 12px right of and
-  below the pointer, follow it, flip at the viewport edges inside an 8px
-  gutter, and anchor to the trigger for keyboard focus and touch. They close
-  as soon as the pointer leaves the trigger. Fixed: a helper long enough to
-  scroll could not be scrolled, and the colour preview cut its list off.
-  Helpers are capped at 40vh and scroll; the wheel over the trigger scrolls
-  an overflowing helper before the page. A click, tap or Enter pins a helper
-  that overflows or holds links as a popover with a close button; Escape
-  returns focus. The shared algorithm ships as
-  `@j3w1/ui/enhance/hover-helper`, and the tooltip gains a long-description
-  variant. This replaces the 300 ms close grace period added earlier in this
-  release.
-- **Specs.** A loading indicator's label is always visible. The progress spec
-  no longer suggests a track that fails 3:1. CI selection rules moved from
-  D-031 to `docs/ci.md`.
-- **Display and title type sizes** (D-037): `font.size.display` 32/40 and
-  `font.size.title` 24/32 with their line heights, for page heroes, metric
-  figures and page titles.
-- **Compact is the default density** (D-038). `:root` and bare recipe
-  wrappers carry the compact density values; `data-density="comfortable"`
-  opts in. A consumer that relied on the old comfortable default sets it.
-- **Components follow the spec.** Ordinary controls and rows draw their
-  focus ring at `focus.offset` (−2px), as foundations rule 2 says (D-006,
-  proposed); containers and invalid fields keep their own offsets. A
-  selected item takes the ordinary 1px dashed ring on the selection fill,
-  and links hover on `interaction.hover.bg` (D-027). Composite actions reuse
-  the button tone slots; field parts share one partial.
-- **Site.** One shell built from the documented components, one primary
-  action per view, and calls to action as standalone links. `/reference/`
-  is a static hub (about 0.5 MB, from 4.6 MB); state matrices, token tables
-  and computed contrast pairs live on `/components/<id>/`, and the contrast
-  report, decision log and fixtures on their own `/reference/` pages. Every
-  published anchor still resolves. The per-row copy buttons of the reference
-  token tables are gone: each token's page, `/tokens/<path>/`, copies its
-  path and CSS variable, and the surface and text grids still copy values.
-- **Documentation.** The decision log is grouped by topic. Entries keep the
-  choice, reason and status, and most rule detail moved to the spec section
-  it governs. README, guides and component specs drop most repeated text.
-- **Fixed.** The install guide pins the released package version. Control
-  enhancement no longer restyles component buttons. Contents search and the
-  family filter keep each other's results, and search retries a failed index
-  load. Copy labels cannot stick. The surface and text grids' hex values get
-  their swatches. The token inspector adds no tab stops and 404 ships no
-  inspector data. Generated form workflows have one primary action.
-  Foundation and component spec prose no longer states measured contrast
-  ratios; the computed report carries them, and the decision log keeps its
-  historical measurements.
-- **`color.surface.accent`** (D-035). A new surface for the user's own content,
-  such as outgoing chat messages, on the new primitive `color.primitive.red.40`
-  (`#3d0c0a`), chosen by the owner from a side-by-side comparison; links keep
-  4.55:1 on it, and secondary text on it uses `text.muted`. Every port classifies it. Telegram uses it for
-  outgoing bubbles, with bubble timestamps in `text.muted`.
-- **`color.interaction.text-selection.tint`** (D-036). Text selection on
-  hosts that keep the text colour inside a selection; it is translucent, so
-  it also suits hosts that paint the fill over their content. The
-  text-selection red `#911410` at 50%, the new primitive
-  `color.primitive.alpha.red-50`. Text drawn on it stays at 4.5:1 or above.
-  Text it is painted over (about 3:1), links and some code colours do not,
-  while selected. Every port classifies it. Telegram uses it for Android
-  text selection.
+## [5.0.0] - 2026-12-25
+
+5.0 is a new kit. `@j3w1/ui` is now a Vue 3.5 component library, the tokens have
+new names, and the docs site is rebuilt. The last tagged release is `v3.0.0`;
+4.0.0 was never tagged. The smaller changes between the 5.0 alpha and 5.0.0 are
+listed one by one in `packages/ui/CHANGELOG.md`.
+
+### Changed: you need to act
+
+- **Vue components instead of Custom Elements.** `@j3w1/ui` 4.x registered
+  `<j3w1-…>` elements. 5.0 exports 153 Vue components, such as `J3Button`, and
+  needs `vue` 3.5. Migration: import the component from `@j3w1/ui` (the ten for
+  docs pages from `@j3w1/ui/docs`) and `@j3w1/ui/styles.css` once. The entries `register`, `components/*`,
+  `styles/*`, `enhance/*`, `frameworks/*`, `examples/*` and `contracts/*` are
+  gone, and so is copying component source into an app.
+- **The 4.x tokens are gone** (D-095). Every 4.x role and primitive is removed,
+  with the profiles `heritage-ansi` and `extended` and every `[data-profile]`
+  block. Migration: use `--color-v5-*` for colours and `--v5-*` for sizes, type
+  and motion. `--color-terminal-*`, `--font-weight-*`, `--radius-none` and
+  `--density-compact-*` keep their names and values.
+- **Compact is the only density** (D-038, D-087). The larger mode and its
+  `--density-comfortable-*` tokens are removed. The `data-density` attribute can
+  be deleted.
+- **`J3MessageList`'s empty thread** (since the alpha). The `empty` slot is drawn
+  as it is; the list no longer puts padding, centring and a muted colour around
+  it. Migration: slot text is now start-aligned, in the normal text colour and at
+  the reading size; an app that wants the old look sets it on its own content.
+  Without the slot the list now shows a `J3EmptyState` titled "No messages"
+  instead of a plain line.
+- **Finance components no longer fill a missing prop with sample data** (since
+  the alpha). Rates, fees, limits, dates, sources and the "1M" range have no
+  default, and without a rate `J3FxConverter` keeps Convert off. Migration: pass
+  each value your app shows, for example `range="1M"` on `J3PriceChart`. The full
+  list per component is in `packages/ui/CHANGELOG.md`.
+
+### Added
+
+- **Components** for layout, forms, navigation, data, charts, finance, documents,
+  messaging, developer tools and docs pages. Each has a brief in
+  `exports/ui/briefs/` and a contract in `exports/ui/contracts/`.
+- **Optional entries.** `@j3w1/ui/code` (Shiki), `@j3w1/ui/documents` (PDF.js),
+  `@j3w1/ui/docs`, and `@j3w1/ui/docs/vitepress` with
+  `@j3w1/ui/docs/vitepress-config` for an app's own docs site.
+- **Command line.** `j3w1-ui init` wires an app, and `j3w1-ui check` finds native
+  controls, colours outside the palette and copied core styles.
+- **Docs site** with a page for every component, token group, pattern and app
+  theme. Old links are redirected.
+
+### App themes
+
+- All app themes use the 5.0 tokens and are generated again.
 - **Telegram port**, experimental after integration with D-033; the prior
   3.1.0 files were accepted on Telegram for Android 12.10.6 and Telegram Desktop
   7.2.9 on Windows (cloud route, 2026-10-06). Both regenerated files need new

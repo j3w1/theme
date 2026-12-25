@@ -1,0 +1,121 @@
+/* J3Lightbox (C5 row 7): the v1.38 lightbox (docs page lines 602, 826, 1766-1775, 2372) on J3Dialog. The
+   modal keeps 10 px between its frame and its content; the picture sits between two 24 px round step buttons and the
+   footer carries the caption and the pointer's own key hint. Text is v1.38 rem * 0.8125 (D-061); lengths stay px (A16). */
+@layer j3.components {
+  .j3-lightbox.j3-dialog:not(.j3-dialog--inline) { padding: var(--v5-size-space-10); }
+  .j3-lightbox.j3-dialog:not(.j3-dialog--inline) > .j3-dialog-content { max-height: calc(85dvh - 22px); }
+
+  .j3-lightbox .j3-lightbox-view {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--v5-size-space-8);
+    outline: 0;
+  }
+
+  .j3-lightbox .j3-lightbox-view:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: 2px;
+  }
+
+  .j3-lightbox .j3-lightbox-stage {
+    display: grid;
+    grid-column: 2;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    min-width: 0;
+    overflow: hidden;
+    touch-action: pan-y;
+    user-select: none;
+  }
+
+  .j3-lightbox .j3-lightbox-slot { grid-column: 2; min-width: 0; }
+
+  .j3-lightbox .j3-lightbox-stage--zoomed { cursor: grab; touch-action: none; }
+  .j3-lightbox .j3-lightbox-stage--zoomed:active { cursor: grabbing; }
+
+  .j3-lightbox .j3-lightbox-image {
+    display: block;
+    grid-area: 1 / 1;
+    max-width: 100%;
+    max-height: 65dvh;
+    margin: auto;
+    object-fit: contain;
+    transform-origin: center;
+  }
+
+  .j3-lightbox.j3-dialog--inline .j3-lightbox-image { width: 100%; height: auto; }
+
+  .j3-lightbox .j3-lightbox-missing { padding: var(--v5-size-space-24) 0; color: var(--color-v5-subtle); }
+
+  .j3-lightbox .j3-lightbox-stage > :is(.j3-lightbox-switch-enter-active, .j3-lightbox-switch-leave-active) {
+    transition: opacity var(--v5-motion-motion-regular) ease-out;
+  }
+
+  .j3-lightbox .j3-lightbox-stage > :is(.j3-lightbox-switch-enter-from, .j3-lightbox-switch-leave-to) {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .j3-lightbox .j3-lightbox-step.j3-button {
+    grid-row: 1;
+    width: 24px;
+    height: 24px;
+    border-color: var(--color-v5-line);
+    border-radius: 50%;
+    background-color: var(--color-v5-canvas);
+    color: var(--color-v5-rose);
+  }
+
+  /* v1.38 keeps the round fill under a touch or a held Space (html:1768); J3IconButton's press would clear it. */
+  .j3-lightbox .j3-lightbox-step.j3-button:active:not(:disabled) { background-color: var(--color-v5-canvas); }
+
+  .j3-lightbox .j3-lightbox-step--previous.j3-button { grid-column: 1; }
+  .j3-lightbox .j3-lightbox-step--next.j3-button { grid-column: 3; }
+
+  @media (hover: hover) {
+    .j3-lightbox .j3-lightbox-step.j3-button:hover:not(:disabled) {
+      background-color: var(--color-v5-hover);
+      color: var(--color-v5-heading);
+    }
+  }
+
+  .j3-lightbox .j3-lightbox-step.j3-button:focus-visible { color: var(--color-v5-heading); }
+
+  .j3-lightbox .j3-dialog-footer {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--v5-size-space-12);
+    /* Text, no stacked buttons: v1.38's footer without J3Dialog's space above and below (A277). */
+    padding-block: 0;
+  }
+
+  .j3-lightbox .j3-lightbox-caption { min-width: 0; overflow-wrap: anywhere; }
+  .j3-lightbox .j3-lightbox-name { color: var(--color-v5-heading); font-weight: var(--font-weight-bold); }
+
+  .j3-lightbox .j3-lightbox-hint {
+    color: var(--color-v5-muted);
+    font-size: var(--v5-type-font-caption);
+    line-height: calc(1.230769rem * 0.8125);
+  }
+
+  /* One hint shows: keys for a mouse, gestures for touch. */
+  .j3-lightbox .j3-lightbox-hint--touch { display: none; }
+
+  @media (pointer: coarse) {
+    .j3-lightbox.j3-dialog[open]:not(.j3-dialog--inline) > .j3-dialog-content { max-height: calc(var(--_j3-view-height, 85dvh) - 22px); }
+    .j3-lightbox .j3-lightbox-hint--keys { display: none; }
+    .j3-lightbox .j3-lightbox-hint--touch { display: inline; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .j3-lightbox .j3-lightbox-stage > * { transition: none !important; }
+  }
+
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-lightbox .j3-lightbox-stage > * { transition: none !important; }
+
+  @media (forced-colors: active) {
+    .j3-lightbox .j3-lightbox-view:focus-visible { outline-color: Highlight; }
+  }
+}

@@ -1,6 +1,6 @@
-# @j3w1/ui 5.0.0-alpha.0 — J3ListRow
+# @j3w1/ui 5.0.0 — J3ListRow
 
-Theme 5.0.0-alpha.0 · Data display > Lists
+Theme 5.0.0 · Data display > Lists
 
 [Documentation](https://j3w1.github.io/theme/components/j3listrow/)
 
@@ -32,9 +32,19 @@ const active = ref(false);
 
 Enable interactive only when selecting the row does something. Keep independent actions in the actions slot.
 
+### Do and don't
+
+- Do: Keep trailing actions separate from the row target.
+- Don't: Do not let a status replace the name of the record.
+
 ### On phones
 
 Swipe to reveal row actions or use the visible actions button.
+
+### Anatomy
+
+1. **Name** identifies the record.
+2. **Details and** actions stay alongside it when space permits.
 
 ## States
 
@@ -46,7 +56,7 @@ A static row adds no tab stop. When interactive, href (passing URL safety), or a
 
 ## Accessibility
 
-Aligns a record title, optional metadata and detail lines, optional leading slot or J3Status state, trailing value/time/J3Badge count column, and optional independent actions. Standalone rows use 5 / 10 px padding, 8 px gaps, a 1 px v5 line bottom border, and 11.5 px mono UI text (1.5 line height); titles use bold v5 heading ink when paired with metadata (resting in v5 text rose when title-only), metadata uses 11 / 16 px v5 muted ink (v5 text rose when active), active rows expose aria-current="true" (with Highlight/HighlightText under forced-colors on enabled rows), and unread rows draw bold v5 heading titles. Safe href values (http/https with host, mailto, anchors, queries, relative paths) render an anchor with external target and noopener noreferrer for absolute http(s); unsafe schemes (javascript:, data:, vbscript:, file:, ftp:, tel:, blob:, network-path //, control chars) are refused and fall back to a button when otherwise actionable or a plain row. Clickable rows lift to v5 hover under pointer; disabled rows fade to 38 % with a 1 px v5 disabled border, not-allowed cursor on the hit-testable root, blocked activation, and never lift on hover (A31). On coarse pointers with an actions slot, swipe left/right or use the visible actions toggle button to reveal actions. Selection follows the provider and defaults to on for content.
+Aligns a record title, optional metadata and detail lines, optional leading slot or J3Status state, trailing value/time/J3Badge count column, and optional independent actions. Standalone rows use 5 / 10 px padding, 8 px gaps, a 1 px v5 line bottom border, and 11.5 px mono UI text (1.5 line height); titles use bold v5 heading ink when paired with metadata (resting in v5 text rose when title-only), metadata uses 11 / 16 px v5 muted ink (v5 text rose when active), active rows expose aria-current="true" (with Highlight/HighlightText under forced-colors on enabled rows), and unread rows draw bold v5 heading titles. Safe href values (http/https with host, mailto, anchors, queries, relative paths) render an anchor with external target and noopener noreferrer for absolute http(s); unsafe schemes (javascript:, data:, vbscript:, file:, ftp:, tel:, blob:, network-path //, control chars) are refused and fall back to a button when otherwise actionable or a plain row. Clickable rows lift to v5 hover under pointer; disabled rows fade to 38 % with a 1 px v5 disabled border, not-allowed cursor on the hit-testable root, blocked activation, and never lift on hover. On coarse pointers with an actions slot, swipe left/right or use the visible actions toggle button to reveal actions. Selection follows the provider and defaults to on for content.
 
 ## Focus ring
 
@@ -57,34 +67,34 @@ Aligns a record title, optional metadata and detail lines, optional leading slot
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `title` | `string` | No | — |
-| `meta` | `string` | No | — |
-| `value` | `string \| number` | No | — |
-| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "warn" \| "fail" \| "down" \| "info"` | No | — |
-| `detail` | `string` | No | — |
-| `time` | `string` | No | — |
-| `count` | `number` | No | — |
-| `unread` | `boolean` | No | `false` |
-| `active` | `boolean` | No | `false` |
-| `disabled` | `boolean` | No | `false` |
-| `interactive` | `boolean` | No | `false` |
-| `href` | `string` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `title` | `string` | No | — | Heading for the content. |
+| `meta` | `string` | No | — | Supporting information for the entry. |
+| `value` | `string \| number` | No | — | Current value to display. |
+| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "warn" \| "fail" \| "down" \| "info"` | No | — | Current interaction or workflow state. |
+| `detail` | `string` | No | — | Secondary text for this record. |
+| `time` | `string` | No | — | Short time displayed with the entry. |
+| `count` | `number` | No | — | Number of associated items. |
+| `unread` | `boolean` | No | `false` | First unread entry or unread state. |
+| `active` | `boolean` | No | `false` | Current item or active state. |
+| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `interactive` | `boolean` | No | `false` | Enable selection and keyboard interaction. |
+| `href` | `string` | No | — | Make the row a link. Nested controls remain separate. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `leading` | — |
-| `default` | — |
-| `meta` | — |
-| `trailing` | — |
-| `actions` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `leading` | — | Provide custom leading content. |
+| `default` | — | Main content supplied by the caller. |
+| `meta` | — | Supporting information for the entry. |
+| `trailing` | — | Provide custom trailing content. |
+| `actions` | — | Provide custom actions content. |
 
-| Event | Payload |
-| --- | --- |
-| `select` | — |
-| `activate` | `event: MouseEvent` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `select` | — | Fires when an interactive, linked or @activate row is pressed. Listening to select alone does not make the row pressable. A disabled row does not fire. |
+| `activate` | `event: MouseEvent` | Fires with the click event when the row is pressed, just before select. |
 
 ## Tokens
 
@@ -97,12 +107,14 @@ Import from `@j3w1/ui`.
 - `--color-v5-line`
 - `--color-v5-muted`
 - `--color-v5-text`
+- `--color-v5-track`
 - `--v5-motion-motion-ease`
 - `--v5-motion-motion-fast`
 - `--v5-size-gap`
 - `--v5-size-hair`
 - `--v5-size-space-10`
 - `--v5-size-space-12`
+- `--v5-size-space-16`
 - `--v5-size-space-2`
 - `--v5-size-space-4`
 - `--v5-size-space-8`
@@ -114,6 +126,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3Badge](https://j3w1.github.io/theme/components/j3badge/)
+- [J3Chip](https://j3w1.github.io/theme/components/j3chip/)
+- [J3Status](https://j3w1.github.io/theme/components/j3status/)
+- [J3Avatar](https://j3w1.github.io/theme/components/j3avatar/)
+- [J3Stat](https://j3w1.github.io/theme/components/j3stat/)
+- [J3StatList](https://j3w1.github.io/theme/components/j3statlist/)
 - [J3List](https://j3w1.github.io/theme/components/j3list/)
 - [J3ActivityRow](https://j3w1.github.io/theme/components/j3activityrow/)
-- [J3VirtualList](https://j3w1.github.io/theme/components/j3virtuallist/)

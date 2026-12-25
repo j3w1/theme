@@ -1765,3 +1765,9 @@ it("handles detached form reset and consistent empty form='' forwarding (#479)",
     emptyFormWrap.unmount();
   }
 });
+
+it("labels a phone keyboard's Enter key done, where Enter commits the date, unless the app names another", () => {
+  const input = (attrs: Record<string, string> = {}) => mount(J3DatePicker, { props: { label: "Ship date" }, attrs }).get("input.j3-text-field-input");
+  expect(input().attributes("enterkeyhint")).toBe("done");
+  expect(input({ enterkeyhint: "next" }).attributes("enterkeyhint")).toBe("next");
+});

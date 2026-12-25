@@ -47,6 +47,18 @@ test("select field states and mouse focus", verification({
   await expect(trigger).toHaveCSS("outline-style", "none");
 });
 
+test("an option's count is 11 px on a 16 px line (A417)", verification({
+  component: "j3select", category: "appearance", states: ["open"], variants: ["count"],
+  note: "Chromium computed values of the count in an open list; J3Multiselect draws the same row and style. No manual checks.",
+}), async ({ page }) => {
+  await fixture(page);
+  await page.locator("#counted").click();
+  const count = page.getByRole("option").filter({ hasText: "Open" }).locator("small");
+  await expect(count).toHaveText("12");
+  await expect(count).toHaveCSS("font-size", "11px");
+  await expect(count).toHaveCSS("line-height", "16px");
+});
+
 test("arrows, Home, End and type-ahead rove independently of selection", verification({
   component: "j3select", category: "keyboard", states: ["closed", "open", "selected", "disabled", "focus-visible"], variants: ["secondary"],
   note: "Chromium keyboard and ARIA assertions on the listbox. No screen reader claim.",
@@ -180,5 +192,38 @@ test.describe("coarse pointer", () => {
     await expect(trigger).toHaveText("Branch 79");
     await expect(trigger).toBeFocused();
     await expect(sheet).toBeHidden();
+  });
+
+  test("Escape in the sheet's filter clears its text first, then closes", verification({
+    component: "j3select", category: "keyboard", states: ["open", "filtered"],
+    variants: ["sheet"], note: "Chromium touch emulation at 412 px with a hardware keyboard (#626). No device or soft keyboard claim.",
+  }), async ({ page }) => {
+    await fixture(page);
+    const trigger = page.locator("#long");
+    const sheet = page.locator(".j3-popover-panel[data-sheet]");
+    const filter = sheet.getByRole("textbox", { name: "Filter options" });
+    await trigger.tap();
+    await expect(sheet).toBeVisible();
+    // Only a focused option hands its keys to the filter.
+    await page.keyboard.press("7");
+    await expect(filter).toHaveValue("");
+    await filter.tap();
+    await page.keyboard.type("79");
+    await expect(sheet.getByRole("option")).toHaveCount(1);
+    await page.keyboard.press("Escape");
+    await expect(filter).toHaveValue("");
+    await expect(filter).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(sheet).toBeHidden();
+    await expect(trigger).toBeFocused();
+    // From an option it closes at once, with text in the filter.
+    await trigger.tap();
+    await filter.tap();
+    await page.keyboard.type("79");
+    await page.keyboard.press("ArrowDown");
+    await expect(sheet.getByRole("option")).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(sheet).toBeHidden();
+    await expect(trigger).toBeFocused();
   });
 });

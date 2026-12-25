@@ -28,14 +28,25 @@ export interface OverlayLayerHandle {
   remove(): void;
 }
 
+/** The host of the shadow tree a node is in. Only fragments count: an image named "host" makes document.host that image. */
+export function shadowHost(node: Element): Element | null {
+  const root = node.getRootNode();
+  return root.nodeType === 11 ? (root as ShadowRoot).host ?? null : null;
+}
+
+/** The parent as rendered: a slotted element sits in its slot, the top of a shadow root in its host. */
+export function composedParent(node: Element): Element | null {
+  return node.assignedSlot ?? node.parentElement ?? shadowHost(node);
+}
+
 // Walk outward from a registered panel or trigger. Its own ref gives us
 // the host even for a closed root. We cannot discover unregistered layers
 // or hidden slot assignments from outside a closed shadow tree.
-function containsLayerNode(panel: HTMLElement, node: Target["value"]) {
+export function containsLayerNode(panel: HTMLElement, node: Target["value"]) {
   let current: Element | null | undefined = node;
   while (current) {
     if (current === panel) return true;
-    current = current.assignedSlot ?? current.parentElement ?? (current.getRootNode() as ShadowRoot).host;
+    current = composedParent(current);
   }
   return false;
 }
@@ -63,6 +74,21 @@ export function pushOverlayLayer(panel: Target, trigger: Target = emptyTarget, t
       if (index >= 0) stack.splice(index, 1);
     },
   };
+}
+
+/**
+ * The modal dialog that blocks the rest of the document, or null. Focus cannot sit outside it, so focus names it best;
+ * then the kit's own stack; then the last open one in the page.
+ */
+export function topModal(doc: Document): Element | null {
+  const modal = ":is(dialog:modal)";
+  const focused = doc.activeElement?.closest(modal);
+  if (focused) return focused;
+  for (const layer of [...layers.get(doc) ?? []].reverse()) {
+    const found = layer.panel.value?.isConnected && layer.panel.value.closest(modal);
+    if (found) return found;
+  }
+  return [...doc.querySelectorAll(modal)].at(-1) ?? null;
 }
 
 function pressInside(path: EventTarget[], node: HTMLElement) {

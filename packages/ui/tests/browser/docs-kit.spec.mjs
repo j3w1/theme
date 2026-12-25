@@ -6,7 +6,7 @@ const V5 = {
   green: "rgb(130, 217, 160)",
   danger: "rgb(240, 113, 120)",
   heading: "rgb(244, 238, 238)",
-  link: "rgb(247, 63, 53)",
+  rose: "rgb(233, 148, 153)",
 };
 
 const fixture = async (page) => {
@@ -17,12 +17,31 @@ const fixture = async (page) => {
   return root;
 };
 
+test("J3Callout keeps the reading width of J3Prose and fills a narrower place", verification({
+  component: "j3callout",
+  category: "appearance",
+  states: ["tip"],
+  variants: ["container-1000", "container-300"],
+  note: "Chromium layout widths against a J3Prose with the same text size in the same container (A499).",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const place = root.locator("#dk-callouts");
+  const widthOf = (id) => root.locator(id).evaluate((el) => el.getBoundingClientRect().width);
+  for (const width of [1000, 300]) {
+    await place.evaluate((el, value) => { el.style.width = `${value}px`; }, width);
+    const callout = await widthOf("#dk-callout-tip");
+    expect(callout).toBeCloseTo(await widthOf("#dk-callout-prose"), 1);
+    if (width === 300) expect(callout).toBe(300);
+    else expect(callout).toBeLessThan(700);
+  }
+});
+
 test("C6-02 docs-kit base components render v5 styles, keyboard focus rings, and zero horizontal overflow", verification({
   component: "j3docslayout,j3docsoutline,j3pager,j3apitable,j3dosanddonts,j3callout",
   category: "keyboard",
   states: ["default", "active-section", "tip", "error", "focus-visible", "hover"],
   variants: ["desktop-1440", "narrow-412"],
-  note: "Chromium computed colours, J3DocsOutline keyboard Tab/Enter/click navigation, focus ring and hover underline, J3Pager link focus ring, J3ApiTable desktop 3-col grid vs 412 phone card stacking, J3DosAndDonts tone colours, J3Callout tip/error tones, and zero horizontal overflow at both 1440 and 412.",
+  note: "Chromium computed colours, J3DocsOutline keyboard Tab/Enter/click navigation, focus ring, plain links with heading-white active and hover text, J3Pager link focus ring, J3ApiTable desktop 3-col grid vs 412 phone card stacking, J3DosAndDonts tone colours, J3Callout tip/error tones, and zero horizontal overflow at both 1440 and 412.",
 }), async ({ page }) => {
   const viewport = page.viewportSize();
   await page.setViewportSize({ width: viewport.width <= 600 ? 412 : 1440, height: viewport.height });
@@ -47,17 +66,20 @@ test("C6-02 docs-kit base components render v5 styles, keyboard focus rings, and
   await expect(firstOutlineLink).toHaveCSS("outline-color", V5.focus);
   await expect(firstOutlineLink).toHaveCSS("outline-offset", "2px");
 
-  // Approved text-link rule: hover and focus turn only the underline full red; the ink stays link red.
-  const underline = (link) => link.evaluate((el) => getComputedStyle(el).backgroundImage);
+  // Plain rail links (A240): rose at rest, heading white when active or hovered, never underlined, filling the row.
   const secondOutlineLink = root.locator("#dk-outline a.j3-docs-outline-link").nth(1);
-  const restUnderline = await underline(secondOutlineLink);
-  const fullUnderline = await underline(firstOutlineLink);
-  expect(fullUnderline).not.toBe(restUnderline);
-  await expect(firstOutlineLink).toHaveCSS("color", V5.link);
+  await expect(firstOutlineLink).toHaveAttribute("aria-current", "location");
+  await expect(firstOutlineLink).toHaveCSS("color", V5.heading);
+  await expect(secondOutlineLink).toHaveCSS("color", V5.rose);
+  for (const link of [firstOutlineLink, secondOutlineLink]) {
+    await expect(link).toHaveCSS("background-image", "none");
+    await expect(link).toHaveCSS("text-decoration-line", "none");
+    expect(await link.evaluate((el) => el.parentElement.getBoundingClientRect().right - el.getBoundingClientRect().right)).toBe(0);
+  }
   if (await page.evaluate(() => matchMedia("(hover: hover)").matches)) {
     await secondOutlineLink.hover();
-    expect(await underline(secondOutlineLink)).toBe(fullUnderline);
-    await expect(secondOutlineLink).toHaveCSS("color", V5.link);
+    await expect(secondOutlineLink).toHaveCSS("color", V5.heading);
+    await expect(secondOutlineLink).toHaveCSS("background-image", "none");
   }
 
   // Enter follows the focused section link.
@@ -106,6 +128,19 @@ test("C6-02 docs-kit base components render v5 styles, keyboard focus rings, and
   await expect(root.locator(".j3-pager-link").first()).toHaveCSS("background-color", transparent);
   await expect(root.locator(".j3-dos-and-donts-do")).toHaveCSS("background-color", transparent);
   await expect(root.locator(".j3-dos-and-donts-dont")).toHaveCSS("background-color", transparent);
+
+  // J3Pager sets no line height of its own: the page around it decides, as in v1.38 (A285).
+  const pagerLeading = await root.locator("#dk-pager").evaluate((pager) => {
+    const link = pager.querySelector("a.j3-pager-link");
+    const read = () => getComputedStyle(link).lineHeight;
+    pager.parentElement.style.lineHeight = "18px";
+    const footer = read();
+    pager.parentElement.style.lineHeight = "1.6";
+    const article = read();
+    pager.parentElement.style.lineHeight = "";
+    return { footer, article };
+  });
+  expect(pagerLeading).toEqual({ footer: "18px", article: "20.8px" });
 
   // J3Pager focus ring on keyboard Tab.
   const prevLink = root.locator("#dk-pager a.j3-pager-prev");

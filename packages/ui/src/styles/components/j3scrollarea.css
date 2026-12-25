@@ -15,7 +15,8 @@
     .j3-scroll { scrollbar-width: none; }
     .j3-scroll::-webkit-scrollbar { display: none; }
   }
-  .j3-scroll-overlay { position: absolute; top: 0; left: 0; pointer-events: none; }
+  /* No transition: reduced motion gives every element a 0.01 ms one, and a placement read before it ends would add up. */
+  .j3-scroll-overlay { position: absolute; top: 0; left: 0; pointer-events: none; transition-property: none; }
   /* A viewport that scrolls takes keyboard focus; its ring sits 3 px inside, as in v1.38, so the viewport's own
      clipping never cuts it off. */
   .j3-scroll-area > .j3-scroll-area-viewport:focus:not(:focus-visible) { outline: 0; }
@@ -30,6 +31,11 @@
     .j3-scroll-area--both:has(> .j3-scroll-area-gutter:not(.j3-scroll-area-gutter--across)) > .j3-scroll-area-viewport { width: calc(100% - var(--v5-size-gutter)); }
     :is(.j3-scroll-area--both, .j3-scroll-overlay):has(> .j3-scroll-area-gutter:not(.j3-scroll-area-gutter--across)) > .j3-scroll-area-gutter--across { right: var(--v5-size-gutter); }
     :is(.j3-scroll-area--both, .j3-scroll-overlay):has(> .j3-scroll-area-gutter--across) > .j3-scroll-area-gutter:not(.j3-scroll-area-gutter--across) { bottom: var(--v5-size-gutter); }
+  }
+  /* A vertical area that scrolls keeps the bar's column free, so no control sits under the thumb (v1.38 html:3048, A336).
+     As in v1.38 it wins over a component's own end padding. On touch the component keeps the same room itself. */
+  @media (pointer: fine) and (forced-colors: none) {
+    .j3-scroll-area:not(.j3-scroll-area--horizontal, .j3-scroll-area--both):has(> .j3-scroll-area-gutter:not(.j3-scroll-area-gutter--across)) > .j3-scroll-area-viewport > .j3-scroll-area-content { padding-inline-end: var(--v5-size-gutter); }
   }
   :is(.j3-scroll-area, .j3-scroll-overlay) > .j3-scroll-area-gutter {
     position: absolute;
@@ -46,7 +52,8 @@
   /* A hidden overlay gutter is inert, so one left behind by a layout shift never takes a press. */
   .j3-scroll-overlay > .j3-scroll-area-gutter--shown { pointer-events: auto; }
   :is(.j3-scroll-area, .j3-scroll-overlay) > .j3-scroll-area-gutter--shown { opacity: 1; transition-duration: var(--v5-motion-expand-time); }
-  :is(.j3-scroll-area, .j3-scroll-overlay) > .j3-scroll-area-gutter--across { top: auto; left: 0; width: auto; height: var(--v5-size-gutter); }
+  /* The thumb's length is set by script after a resize. Clipped, an old length never widens the page before that. */
+  :is(.j3-scroll-area, .j3-scroll-overlay) > .j3-scroll-area-gutter--across { top: auto; left: 0; width: auto; height: var(--v5-size-gutter); overflow-x: clip; }
   :is(.j3-scroll-area, .j3-scroll-overlay) .j3-scroll-area-thumb,
   :is(.j3-scroll-area, .j3-scroll-overlay) .j3-scroll-area-arrow {
     position: absolute;
