@@ -38,7 +38,7 @@ jobs:
       fail-fast: false
       matrix:
         shard: [1, 2, 3, 4, 5, 6]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     container:
       image: &visual-image mcr.microsoft.com/playwright:v1.66.0-noble@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe
     env:
@@ -165,3 +165,19 @@ jobs:
           path: ${{ runner.temp }}/j3w1-rc-quality-upload
           if-no-files-found: error
           retention-days: 14
+  # Each job above knows only its own pages; the limit on repeated views (A537) counts the whole run.
+  repeated-views:
+    needs: rc-site-quality
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: rc-site-quality-report-${{ github.run_id }}-${{ github.run_attempt }}-*
+          path: reports
+      - run: node scripts/ci/rc-site-quality-repeats.mjs reports

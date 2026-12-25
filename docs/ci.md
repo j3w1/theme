@@ -191,6 +191,11 @@ for its donut ring (A478); the ring's soft edge still differs in three pictures,
 `environment.browserArgs`. The page compare and the site quality run use both switches for every page, on both sides: without
 them icons and round edges changed between runs. SVG edges can still vary within a single browser process.
 
+The site quality run repeats a view that misses only its pinned picture, in a fresh browser and at most three times in all
+(A537). The pin stays one exact picture per side, and both must come out in the same attempt. Another size, box or value,
+a view without a pin and a capture error fail at once. `repeatedViews` in the summary names each repeated view with the
+count and the strongest channel of every attempt; more than 10 in the whole run fail it.
+
 D-082 applies only to entries in `packages/ui/tests/parity/d082/captures.json`, keyed by component,
 state and profile. The fixture stem joins those three names with underscores. Each `.rgba.gz` contains
 the kit reference in row-major RGBA order. Each corresponding v1.38 PNG is a named reference crop

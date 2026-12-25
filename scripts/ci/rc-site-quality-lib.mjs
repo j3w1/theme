@@ -15,16 +15,20 @@ import {
   writeFileSync,
 } from "node:fs";
 import path from "node:path";
+import { isDeepStrictEqual } from "node:util";
 import { fileURLToPath } from "node:url";
 import { PNG } from "pngjs";
 import {
   captureFacts,
   compareValues,
   DEFAULT_WIDTHS as P5_DEFAULT_WIDTHS,
+  profileName,
   rectDeltas,
   REFERENCE_SHA256,
   WIDTHS as P5_WIDTHS,
 } from "../tooling/parity-lib.mjs";
+import { judgePageCaptures } from "../../site/lib/page-check.mjs";
+import { MAX_REPEATED_VIEWS } from "./rc-site-quality-repeats.mjs";
 
 export const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 export const DEFAULT_MAX_MINUTES = 30;
@@ -172,6 +176,45 @@ export function buildMappedPageCapture({
       truncated: Boolean(v138Coverage.truncated || siteCoverage.truncated),
     },
   };
+}
+
+/** A view is taken at most this often, each time in a fresh browser (A537). */
+export const MAX_ATTEMPTS = 3;
+
+/**
+ * A537: the browser now and then draws a soft edge a few pixels differently. A view that misses only its pinned picture
+ * is taken again, and passes only when one attempt gives both pinned pictures. The pin stays one exact picture per side.
+ * No repeat without a pin, for another size, box, value or frame place, or after a capture error: that fails at once.
+ */
+export async function repeatPicture({ route, first, allow, again, repeatedBefore = 0 }) {
+  const pin = allow.map((entry) => entry.pixels?.[profileName(first.capture.profile)]).find(Boolean);
+  const attemptOf = ({ pixels }) => ({
+    changed: pixels.changed,
+    maxChannelDelta: pixels.maxChannelDelta,
+    v138Exact: pixels.v138Sha256 === pin.v138Sha256,
+    siteExact: pixels.kitSha256 === pin.kitSha256,
+  });
+  const exact = ({ pixels }) => ["v138Size", "kitSize", "v138Sha256", "kitSha256", "changed"].every((key) => isDeepStrictEqual(pixels[key], pin[key]));
+  const restFits = (capture) => {
+    if (capture.error || capture.notComparable) return false;
+    if (!["v138Size", "kitSize"].every((key) => isDeepStrictEqual(capture.pixels[key], pin[key]))) return false;
+    if ((capture.frame ?? []).some(({ removed }) => !removed)) return false;
+    const [judged] = judgePageCaptures({ routeEntry: route, captures: [structuredClone(capture)], allow }).captures;
+    return !judged.error && judged.unexpected.every(({ part, property }) => part === "crop" && property === "pixels");
+  };
+  // Past the limit the run fails anyway, so a change that touches every page does not also triple its time.
+  if (!pin || !restFits(first.capture) || exact(first.capture) || repeatedBefore > MAX_REPEATED_VIEWS) return first;
+
+  const attempts = [attemptOf(first.capture)];
+  while (attempts.length < MAX_ATTEMPTS) {
+    const next = await again();
+    if (next.capture.error) return { ...next, capture: { ...next.capture, attempts } };
+    attempts.push(attemptOf(next.capture));
+    const sameValues = ["differences", "rectDeltas"].every((key) => isDeepStrictEqual(next.capture[key], first.capture[key]));
+    if (!sameValues || !restFits(next.capture)) return { ...next, capture: { ...next.capture, attempts, error: "A repeat gave another size, box or value than the first attempt" } };
+    if (exact(next.capture)) return { ...next, capture: { ...next.capture, attempts } };
+  }
+  return { ...first, capture: { ...first.capture, attempts } };
 }
 
 function assertNoSymlinkAncestors(target, label) {
@@ -678,6 +721,11 @@ export function summarizeRcQuality({
     for (const check of new Set((r.notExercised ?? []).map((item) => item.check))) notExercised[check] = (notExercised[check] ?? 0) + 1;
   }
 
+  // Views that needed more than one attempt (A537). A view that flickers more often than before shows here.
+  const repeatedViews = routeResults.flatMap(({ id, pageCompare }) => (pageCompare?.captures ?? [])
+    .filter(({ attempts }) => attempts)
+    .map(({ profile, attempts }) => ({ page: id, view: viewNameOf(profile), attempts })));
+
   const missingRoutes = expectedIds.filter((id) => !seenIds.has(id));
   const plannedCount = expectedIds.length;
   const pass =
@@ -688,6 +736,7 @@ export function summarizeRcQuality({
     coreFaults === 0 &&
     pageCompareFailures === 0 &&
     staleAllowances === 0 &&
+    repeatedViews.length <= MAX_REPEATED_VIEWS &&
     pagesPassed === plannedCount;
 
   return {
@@ -710,6 +759,7 @@ export function summarizeRcQuality({
     pageCompareFailures,
     allowedDifferences,
     staleAllowances,
+    repeatedViews,
     droppedMockupOnlyCount: droppedChecks.length,
   };
 }
