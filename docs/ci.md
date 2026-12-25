@@ -237,6 +237,8 @@ taken after that, so a change to one of these places touches one file. The repor
 of an entry that did not match. The release gate reads this file too.
 One entry there has the kind `box` (A491): the breadcrumb. What is inside its box comes off every page when the box has
 the same place and size on both sides and, at 1440, the same level names; `/components/j3badge/` also keeps its pins.
+Chat and Forms have names of their own (A382): the entry's `names` holds the full trail of both sides for these two
+pages, and there the box comes off only when each side shows exactly its trail (A532).
 The version and date need no entry: before v1.38's page is measured, the tool writes our page's texts into its version
 switch, sidebar foot and footer and removes its own stamp from the top bar. The report lists them. The artifact has the same name and holds `parity-report.json`, each page's
 `summary.json` and `summary.md`, and the `values.json` and `diff.png` of each capture.

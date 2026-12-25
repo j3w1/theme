@@ -160,6 +160,32 @@
     "cause": "A297: the docs use J3Breadcrumbs instead of v1.38's docs-only trail. Its whole box comes off every docs page when both sides measure the same box and level names; the pins are those of the J3Badge page.",
     "ruling": "A491",
     "removalTrigger": "permanent",
+    "names": {
+      "chat": {
+        "cause": "A382 (✔237, docs.pages): the approved plan names these pages Forms and Chat; v1.38 has two older names",
+        "ruling": "A382, A532",
+        "v138": [
+          "Patterns",
+          "Bilingual chat"
+        ],
+        "kit": [
+          "Patterns",
+          "Chat"
+        ]
+      },
+      "forms": {
+        "cause": "A382 (✔237, docs.pages): the approved plan names these pages Forms and Chat; v1.38 has two older names",
+        "ruling": "A382, A532",
+        "v138": [
+          "Patterns",
+          "Save a release draft"
+        ],
+        "kit": [
+          "Patterns",
+          "Forms"
+        ]
+      }
+    },
     "profiles": {
       "w1440-dpr1-s1": {
         "rect": [

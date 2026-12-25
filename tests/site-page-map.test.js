@@ -1962,6 +1962,56 @@ test("the box kind is for the breadcrumb alone, below the top bar, with a pin at
   ]) assert.throws(() => validateFrameList([entry], { file: "f.json" }), message);
 });
 
+const trailNames = (change = {}) => ({
+  cause: "A382: two pages have names of their own.", ruling: "A382, A532",
+  v138: ["Docs", "Patterns", "Old name"], kit: ["Docs", "Patterns", "New name"], ...change,
+});
+const namedBox = (forms = {}, chat = {}) => boxEntry({}, { names: { chat: trailNames(chat), forms: trailNames(forms) } });
+
+test("the breadcrumb's own names are for Chat and Forms alone, each with both trails (A532)", async () => {
+  assert.equal(validateFrameList([namedBox()]).length, 1);
+  const { names } = namedBox();
+  const { cause, ...noCause } = trailNames();
+  assert.ok(cause);
+  for (const [entry, message] of [
+    [boxEntry({}, { names: { ...names, dashboards: trailNames() } }), /exactly chat, forms/], [boxEntry({}, { names: { chat: trailNames() } }), /exactly chat, forms/],
+    [boxEntry({}, { names: {} }), /exactly chat, forms/], [boxEntry({}, { names: null }), /exactly chat, forms/],
+    [boxEntry({}, { names: { ...names, forms: noCause } }), /must hold exactly cause/], [namedBox({ note: "x" }), /must hold exactly cause/],
+    [namedBox({ cause: " " }), /requires a cause/], [namedBox({ ruling: "yes" }), /A-numbers/],
+    [namedBox({ kit: [] }), /kit must list/], [namedBox({ v138: [] }), /v138 must list/], [namedBox({ v138: ["Docs", " "] }), /v138 must list/],
+    [namedBox({ kit: trailNames().v138 }), /equal on both sides/], [{ ...frameEntry(), names }, /exactly id, cause/],
+  ]) assert.throws(() => validateFrameList([entry], { file: "f.json" }), message);
+
+  const committed = (await readJson("tests/page-allow/_frame.json")).find(({ id }) => id === "breadcrumb");
+  const { byId } = await buildPageMap();
+  for (const id of ["chat", "forms"]) {
+    assert.ok(byId[id], id);
+    assert.equal(committed.names[id].ruling, "A382, A532");
+  }
+});
+
+test("a page with listed names loses its breadcrumb only when both sides show exactly those (A532)", async () => {
+  const { PNG } = await import("pngjs");
+  const plain = PNG.sync.write(new PNG({ width: 8, height: 48 }));
+  const profile = { width: 1440, touch: false, dpr: 1, scale: 1 };
+  const box = [2, 42, 3, 2];
+  const { v138: old, kit } = trailNames();
+  const check = ({ page = "forms", at = profile, v138 = old, ours = kit, ourBox = box } = {}) =>
+    takeOffFrame(plain, plain, [namedBox()], at, { page, boxes: { v138: { box, levels: v138 }, site: { box: ourBox, levels: ours } } }).checks[0];
+  for (const page of ["forms", "chat"]) assert.equal(check({ page }).removed, true, page);
+  assert.equal(check({ page: "introduction", ours: old }).removed, true, "another page still needs equal names");
+  for (const [change, why] of [
+    [{ ours: ["Docs", "Patterns", "Newer name"] }, /trails listed/], [{ v138: ["Docs", "Patterns", "Older name"] }, /trails listed/],
+    [{ ours: ["Patterns", "Docs", "New name"] }, /trails listed/], [{ ours: [...kit, "Extra"] }, /trails listed/],
+    [{ ours: old }, /trails listed/], [{ v138: kit }, /trails listed/], [{ v138: kit, ours: old }, /trails listed/],
+    [{ page: "introduction" }, /level names differ/], [{ ourBox: [2, 42, 3, 4] }, /its box is/], [{ ourBox: [2, 42.5, 3, 2] }, /its box is/],
+  ]) {
+    const kept = check(change);
+    assert.equal(kept.removed, false, JSON.stringify(change));
+    assert.match(kept.why, why);
+  }
+});
+
 test("the breadcrumb comes off when its boxes and level names agree, and one page keeps its pins (A491)", async () => {
   const { PNG } = await import("pngjs");
   const picture = (points) => {
