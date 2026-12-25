@@ -19,6 +19,7 @@ export default defineConfig({
   projects: [
     { name: "desktop", testMatch: ["windows-markdown.spec.js", "windows-search.spec.js", "site-speed.spec.js", "rc-site-quality.spec.js"] },
     { name: "docs-shell", testMatch: ["docs-shell.spec.js"], dependencies: ["desktop"] },
+    { name: "site-css-leak", testMatch: ["site-css-leak.spec.js"], dependencies: ["desktop"] },
     { name: "site-links", testMatch: ["site-links.spec.js"], dependencies: ["desktop"] },
     { name: "nojs", testMatch: ["site-links.spec.js"], dependencies: ["desktop"], javaScript: false },
   ].map(({ javaScript = true, ...project }) => ({
