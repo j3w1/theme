@@ -917,6 +917,14 @@ export function checkOpenAllowances(allowEntries, openIssues = null) {
   });
 }
 
+/** How an entry names a heading that only v1.38 has: its words are private, so the public list holds a hash of the part. */
+export const v138OnlyPart = (part) => `v138-only:${createHash("sha256").update(part).digest("hex").slice(0, 16)}`;
+function nameV138OnlyParts(allow, captures) {
+  const absent = captures.flatMap(({ differences = [] }) => differences.filter(({ property, v138, kit }) => property === "present" && v138 === "yes" && kit === "no"));
+  const names = new Map(absent.map(({ part }) => [v138OnlyPart(part), part]));
+  return allow.map((entry) => (names.has(entry.part) ? { ...entry, part: names.get(entry.part) } : entry));
+}
+
 /**
  * Evaluate page-compare captures through P5's exact judge() and summarizeRasterOnly()
  * rules (A48, A55.1, A59a, A61.1), handling A47.2 "no-v138-reference" routes cleanly.
@@ -952,7 +960,7 @@ export function judgePageCaptures({
   }
 
   const { entries: allowEntries, p5Allow } = validatePageAllowList(allow, { states: statesRun });
-  const verdict = judge(captures, p5Allow, statesRun);
+  const verdict = judge(captures, nameV138OnlyParts(p5Allow, captures), statesRun);
   // Symmetric A48.4 coverage: exclude explicit error / notComparable rows from current
   // comparison coverage just as loadPreviousPageSummary excludes them from previous, while
   // keeping every row in captures, verdict, and diagnostics (a7.1).

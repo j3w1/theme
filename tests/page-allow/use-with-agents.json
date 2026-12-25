@@ -88,8 +88,8 @@
   },
   {
     "id": "w412-touch-dpr1-s1-height",
-    "scope": "A455: entry points, real contract and files A494: our table of entry points, v1.38 stacks each row on touch",
-    "ruling": "A455, A494",
+    "scope": "A455: entry points, real contract and files A455: our table of entry points, v1.38 stacks each row on touch",
+    "ruling": "A455",
     "removalTrigger": "permanent",
     "width": 412,
     "touch": true,
@@ -102,8 +102,8 @@
   },
   {
     "id": "w412-touch-dpr1-s1-pixels",
-    "scope": "A455: entry points, real contract and files A494: our table of entry points, v1.38 stacks each row on touch",
-    "ruling": "A455, A494",
+    "scope": "A455: entry points, real contract and files A455: our table of entry points, v1.38 stacks each row on touch",
+    "ruling": "A455",
     "removalTrigger": "permanent",
     "pixels": {
       "w412-touch-dpr1-s1": {

@@ -8,7 +8,7 @@ import test from "node:test";
 import { PNG } from "pngjs";
 import { parse as parseYaml } from "yaml";
 import { buildPageMap } from "../site/lib/page-map.mjs";
-import { judgePageCaptures } from "../site/lib/page-check.mjs";
+import { judgePageCaptures, v138OnlyPart } from "../site/lib/page-check.mjs";
 import { diffImages } from "../scripts/tooling/page-check.mjs";
 import { profileName } from "../scripts/tooling/parity-lib.mjs";
 import { MOTION_POPUPS, MOTION_ROOTS, reportJson, runRcSiteQuality } from "../scripts/ci/rc-site-quality.mjs";
@@ -39,7 +39,7 @@ import {
   summarizeRcQuality,
   viewNameOf,
 } from "../scripts/ci/rc-site-quality-lib.mjs";
-import { describeRepeats, MAX_REPEATED_VIEWS } from "../scripts/ci/rc-site-quality-repeats.mjs";
+import { closeRun, describeRepeats, MAX_REPEATED_VIEWS } from "../scripts/ci/rc-site-quality-repeats.mjs";
 
 function makeSolidPng(r, g, b, { width = 20, height = 20, singlePixelDelta = 0 } = {}) {
   const png = new PNG({ width, height });
@@ -613,6 +613,14 @@ test("only a missed picture is repeated: no other size, box, value, frame place,
     const { taken, pass } = await repeatWith([first, right], allow);
     assert.deepEqual([taken, pass], [1, false], name);
   }
+  const listed = { scope: "Test", ruling: "A494", removalTrigger: "permanent", id: "gone", width: 1440, touch: false, dpr: 1, scale: 1, part: "root", property: "color", v138: "rgb(1, 1, 1)", kit: "rgb(2, 2, 2)" };
+  assert.equal((await repeatWith([attempt(PNG_BLACK, PNG_RED_EDGE), right], [...pin, listed])).taken, 1, "a listed difference that is gone");
+  const broken = await repeatPicture({ route: repeatRoute, first: attempt(PNG_BLACK, PNG_RED_EDGE), allow: pin, again: async () => { throw new Error("The browser did not start"); } });
+  assert.match(broken.capture.error, /did not start/);
+  assert.equal(broken.capture.attempts.length, 1, "the view stays in the report");
+  assert.equal(broken.pictures["site.png"], PNG_RED_EDGE);
+  await assert.rejects(repeatPicture({ route: repeatRoute, first: attempt(PNG_BLACK, PNG_RED_EDGE), allow: pin, again: async () => { throw new Error("goto timed out"); } }), /timed out/);
+
   for (const [name, second] of [["value", attempt(PNG_BLACK, PNG_RED, { color: "rgb(2, 2, 2)" })], ["box", attempt(PNG_BLACK, PNG_RED, { height: 901 })], ["error", error]]) {
     const { taken, pass } = await repeatWith([attempt(PNG_BLACK, PNG_RED_EDGE), second, right]);
     assert.deepEqual([taken, pass], [2, false], `${name} in the repeat`);
@@ -643,5 +651,49 @@ test("more than 10 repeated views fail the run, counted over all its jobs (A537)
   const closing = workflow["repeated-views"];
   assert.equal(closing.needs, "rc-site-quality");
   assert.equal(closing.if, "${{ !cancelled() }}", "also after a failed job");
-  assert.match(closing.steps.at(-1).run, /rc-site-quality-repeats\.mjs reports$/);
+  assert.match(closing.steps.at(-1).run, /rc-site-quality-repeats\.mjs reports "\$NEEDED_REPORTS"$/);
+  assert.equal(closing.steps.at(-1).env.NEEDED_REPORTS, "${{ inputs.groups == '' && 6 || 1 }}");
+  assert.equal(workflow["rc-site-quality"].strategy.matrix.shard.length, 6, "the number of reports the closing job needs");
+  const { with: download } = closing.steps.find(({ uses }) => uses?.startsWith("actions/download-artifact@"));
+  assert.equal(download.pattern, "rc-site-quality-report-${{ github.run_id }}-*", "of every attempt");
+});
+
+test("the closing job reads the newest report of every job and fails on a missing one (A537)", () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), "j3w1-rcq-repeats-"));
+  const view = { page: "home", view: "w1440", attempts: [{ changed: 1, maxChannelDelta: 1, v138Exact: true, siteExact: false }] };
+  const report = (name, n) => {
+    mkdirSync(path.join(dir, name), { recursive: true });
+    writeFileSync(path.join(dir, name, "rc-site-quality-summary.json"), JSON.stringify({ repeatedViews: Array(n).fill(view) }));
+  };
+  try {
+    assert.equal(closeRun(path.join(dir, "none"), 1).pass, false, "no report at all");
+    for (const shard of [1, 2, 3, 4, 5]) report(`rc-site-quality-report-77-1-${shard}`, 2);
+    const missing = closeRun(dir, 6);
+    assert.equal(missing.pass, false);
+    assert.match(missing.text, /10 \(at most 10\), from 5 reports, but 6 are needed/);
+    report("rc-site-quality-report-77-1-6", 5);
+    assert.equal(closeRun(dir, 6).pass, false, "15 views");
+    report("rc-site-quality-report-77-2-6", 0);
+    assert.equal(closeRun(dir, 6).pass, true, "the re-run of one job replaces its first report only");
+    report("rc-site-quality-report-77-10-6", 1);
+    assert.equal(closeRun(dir, 6).pass, false, "attempt 10 is newer than attempt 2");
+    report(".", 3);
+    assert.deepEqual([closeRun(dir, 1).pass, closeRun(dir, 6).pass], [true, false], "a single report lies straight in the folder");
+    assert.throws(() => closeRun(dir, Number.NaN), /how many reports/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("an entry matches a heading that only v1.38 has by its hash, and no other heading", () => {
+  const absent = (part) => ({ part, property: "present", v138: "yes", kit: "no" });
+  const judged = (part, entry) => {
+    const { capture } = attempt(PNG_BLACK, PNG_BLACK);
+    capture.differences = [absent(part)];
+    return judgePageCaptures({ routeEntry: repeatRoute, captures: [capture], allow: [{ ...absent(entry), id: "heading", scope: "Test", ruling: "A454", removalTrigger: "permanent" }] }).pass;
+  };
+  assert.equal(judged("section:private", v138OnlyPart("section:private")), true);
+  assert.equal(judged("section:other", v138OnlyPart("section:private")), false);
+  assert.equal(judged("section:private", "v138-only:1"), false, "a report's placeholder is no entry");
+  assert.doesNotMatch(v138OnlyPart("section:private"), /private/);
 });

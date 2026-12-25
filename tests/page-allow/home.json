@@ -1,8 +1,8 @@
 [
   {
     "id": "w1440-dpr1-s1-pixels",
-    "scope": "A462: npm install command, no changed labels, link underlines A466: npm install command, no changed labels, link underlines",
-    "ruling": "A462, A466",
+    "scope": "A462: npm install command, no changed labels, link underlines A466: npm install command, no changed labels, link underlines A389: (A466) a few edge pixels of the large j3w1 mark, drawn from the one traced SVG",
+    "ruling": "A462, A466, A389",
     "removalTrigger": "permanent",
     "pixels": {
       "w1440-dpr1-s1": {
@@ -16,8 +16,8 @@
   },
   {
     "id": "w1024-dpr1-s1-pixels",
-    "scope": "A462: npm install command, no changed labels, link underlines A466: npm install command, no changed labels, link underlines",
-    "ruling": "A462, A466",
+    "scope": "A462: npm install command, no changed labels, link underlines A466: npm install command, no changed labels, link underlines A389: (A466) a few edge pixels of the large j3w1 mark, drawn from the one traced SVG",
+    "ruling": "A462, A466, A389",
     "removalTrigger": "permanent",
     "pixels": {
       "w1024-dpr1-s1": {
@@ -31,8 +31,8 @@
   },
   {
     "id": "w412-dpr1-s1-height",
-    "scope": "A462: npm install command, no changed labels, link underlines A466: npm install command, no changed labels, link underlines",
-    "ruling": "A462, A466",
+    "scope": "A462: npm install command, no changed labels, link underlines A466: npm install command, no changed labels, link underlines A389: (A466) a few edge pixels of the large j3w1 mark, drawn from the one traced SVG",
+    "ruling": "A462, A466, A389",
     "removalTrigger": "permanent",
     "width": 412,
     "touch": false,
@@ -45,8 +45,8 @@
   },
   {
     "id": "w412-dpr1-s1-pixels",
-    "scope": "A462: npm install command, no changed labels, link underlines A466: npm install command, no changed labels, link underlines",
-    "ruling": "A462, A466",
+    "scope": "A462: npm install command, no changed labels, link underlines A466: npm install command, no changed labels, link underlines A389: (A466) a few edge pixels of the large j3w1 mark, drawn from the one traced SVG",
+    "ruling": "A462, A466, A389",
     "removalTrigger": "permanent",
     "pixels": {
       "w412-dpr1-s1": {
@@ -60,8 +60,8 @@
   },
   {
     "id": "w412-touch-dpr1-s1-height",
-    "scope": "A462: npm install command, no changed labels, link underlines A466: npm install command, no changed labels, link underlines",
-    "ruling": "A462, A466",
+    "scope": "A462: npm install command, no changed labels, link underlines A466: npm install command, no changed labels, link underlines A389: (A466) a few edge pixels of the large j3w1 mark, drawn from the one traced SVG",
+    "ruling": "A462, A466, A389",
     "removalTrigger": "permanent",
     "width": 412,
     "touch": true,
@@ -74,8 +74,8 @@
   },
   {
     "id": "w412-touch-dpr1-s1-pixels",
-    "scope": "A462: npm install command, no changed labels, link underlines A466: npm install command, no changed labels, link underlines",
-    "ruling": "A462, A466",
+    "scope": "A462: npm install command, no changed labels, link underlines A466: npm install command, no changed labels, link underlines A389: (A466) a few edge pixels of the large j3w1 mark, drawn from the one traced SVG",
+    "ruling": "A462, A466, A389",
     "removalTrigger": "permanent",
     "pixels": {
       "w412-touch-dpr1-s1": {

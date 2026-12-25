@@ -194,7 +194,11 @@ them icons and round edges changed between runs. SVG edges can still vary within
 The site quality run repeats a view that misses only its pinned picture, in a fresh browser and at most three times in all
 (A537). The pin stays one exact picture per side, and both must come out in the same attempt. Another size, box or value,
 a view without a pin and a capture error fail at once. `repeatedViews` in the summary names each repeated view with the
-count and the strongest channel of every attempt; more than 10 in the whole run fail it.
+count and the strongest channel of every attempt. A closing job adds up the six jobs: more than 10 repeated views in the
+whole run fail it, and so does a missing report.
+
+An entry in `tests/page-allow/` names a heading that only v1.38 has as `v138-only:` with a hash of its part, because
+v1.38's words are private. It matches that one heading only.
 
 D-082 applies only to entries in `packages/ui/tests/parity/d082/captures.json`, keyed by component,
 state and profile. The fixture stem joins those three names with underscores. Each `.rgba.gz` contains

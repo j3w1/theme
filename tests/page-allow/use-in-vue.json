@@ -14,7 +14,7 @@
     "kit": 5922.03125
   },
   {
-    "id": "w1440-dpr1-s1-v138-only-1-present",
+    "id": "w1440-dpr1-s1-v138-only-7223912e668e1230-present",
     "scope": "A454: typed choices, slots, helpers, directives, refs; Node.js link A473: typed choices, slots, helpers, directives, refs; Node.js link A529: stands on another part of a pixel because of ruled heights above it",
     "ruling": "A454, A473, A529",
     "removalTrigger": "permanent",
@@ -22,7 +22,7 @@
     "touch": false,
     "dpr": 1,
     "scale": 1,
-    "part": "v138-only:1",
+    "part": "v138-only:7223912e668e1230",
     "property": "present",
     "v138": "yes",
     "kit": "no"
@@ -71,7 +71,7 @@
     "kit": 5960.03125
   },
   {
-    "id": "w1024-dpr1-s1-v138-only-1-present",
+    "id": "w1024-dpr1-s1-v138-only-7223912e668e1230-present",
     "scope": "A454: typed choices, slots, helpers, directives, refs; Node.js link A473: typed choices, slots, helpers, directives, refs; Node.js link A529: stands on another part of a pixel because of ruled heights above it",
     "ruling": "A454, A473, A529",
     "removalTrigger": "permanent",
@@ -79,7 +79,7 @@
     "touch": false,
     "dpr": 1,
     "scale": 1,
-    "part": "v138-only:1",
+    "part": "v138-only:7223912e668e1230",
     "property": "present",
     "v138": "yes",
     "kit": "no"
@@ -128,7 +128,7 @@
     "kit": 6447.96875
   },
   {
-    "id": "w412-dpr1-s1-v138-only-1-present",
+    "id": "w412-dpr1-s1-v138-only-7223912e668e1230-present",
     "scope": "A454: typed choices, slots, helpers, directives, refs; Node.js link A473: typed choices, slots, helpers, directives, refs; Node.js link A529: stands on another part of a pixel because of ruled heights above it",
     "ruling": "A454, A473, A529",
     "removalTrigger": "permanent",
@@ -136,7 +136,7 @@
     "touch": false,
     "dpr": 1,
     "scale": 1,
-    "part": "v138-only:1",
+    "part": "v138-only:7223912e668e1230",
     "property": "present",
     "v138": "yes",
     "kit": "no"
@@ -185,7 +185,7 @@
     "kit": 6415.171875
   },
   {
-    "id": "w412-touch-dpr1-s1-v138-only-1-present",
+    "id": "w412-touch-dpr1-s1-v138-only-7223912e668e1230-present",
     "scope": "A454: typed choices, slots, helpers, directives, refs; Node.js link A473: typed choices, slots, helpers, directives, refs; Node.js link A529: stands on another part of a pixel because of ruled heights above it",
     "ruling": "A454, A473, A529",
     "removalTrigger": "permanent",
@@ -193,7 +193,7 @@
     "touch": true,
     "dpr": 1,
     "scale": 1,
-    "part": "v138-only:1",
+    "part": "v138-only:7223912e668e1230",
     "property": "present",
     "v138": "yes",
     "kit": "no"

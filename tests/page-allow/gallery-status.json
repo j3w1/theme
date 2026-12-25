@@ -1,8 +1,8 @@
 [
   {
     "id": "w1440-dpr1-s1-height",
-    "scope": "A35: error and wait state centred; toast title A108: error and wait state centred; toast title",
-    "ruling": "A35, A108",
+    "scope": "A35: error and wait state centred; toast title A108: error and wait state centred; toast title A458: (A440) 2 px of the height are the label box of the Retry button",
+    "ruling": "A35, A108, A458",
     "removalTrigger": "permanent",
     "width": 1440,
     "touch": false,
@@ -15,8 +15,8 @@
   },
   {
     "id": "w1440-dpr1-s1-pixels",
-    "scope": "A35: error and wait state centred; toast title A108: error and wait state centred; toast title",
-    "ruling": "A35, A108",
+    "scope": "A35: error and wait state centred; toast title A108: error and wait state centred; toast title A458: (A440) 2 px of the height are the label box of the Retry button",
+    "ruling": "A35, A108, A458",
     "removalTrigger": "permanent",
     "pixels": {
       "w1440-dpr1-s1": {
@@ -30,8 +30,8 @@
   },
   {
     "id": "w1024-dpr1-s1-height",
-    "scope": "A35: error and wait state centred; toast title A108: error and wait state centred; toast title",
-    "ruling": "A35, A108",
+    "scope": "A35: error and wait state centred; toast title A108: error and wait state centred; toast title A458: (A440) 2 px of the height are the label box of the Retry button",
+    "ruling": "A35, A108, A458",
     "removalTrigger": "permanent",
     "width": 1024,
     "touch": false,
@@ -44,8 +44,8 @@
   },
   {
     "id": "w1024-dpr1-s1-pixels",
-    "scope": "A35: error and wait state centred; toast title A108: error and wait state centred; toast title",
-    "ruling": "A35, A108",
+    "scope": "A35: error and wait state centred; toast title A108: error and wait state centred; toast title A458: (A440) 2 px of the height are the label box of the Retry button",
+    "ruling": "A35, A108, A458",
     "removalTrigger": "permanent",
     "pixels": {
       "w1024-dpr1-s1": {
@@ -59,8 +59,8 @@
   },
   {
     "id": "w412-dpr1-s1-height",
-    "scope": "A35: error and wait state centred; toast title A108: error and wait state centred; toast title",
-    "ruling": "A35, A108",
+    "scope": "A35: error and wait state centred; toast title A108: error and wait state centred; toast title A458: (A440) 2 px of the height are the label box of the Retry button",
+    "ruling": "A35, A108, A458",
     "removalTrigger": "permanent",
     "width": 412,
     "touch": false,
@@ -73,8 +73,8 @@
   },
   {
     "id": "w412-dpr1-s1-pixels",
-    "scope": "A35: error and wait state centred; toast title A108: error and wait state centred; toast title",
-    "ruling": "A35, A108",
+    "scope": "A35: error and wait state centred; toast title A108: error and wait state centred; toast title A458: (A440) 2 px of the height are the label box of the Retry button",
+    "ruling": "A35, A108, A458",
     "removalTrigger": "permanent",
     "pixels": {
       "w412-dpr1-s1": {
@@ -88,8 +88,8 @@
   },
   {
     "id": "w412-touch-dpr1-s1-height",
-    "scope": "A35: error and wait state centred; toast title A108: error and wait state centred; toast title A527: (A23.1) docs rule html:7054 stretches the sample's stack on touch; the component is 330 px (html:2152) A511: chips wrap instead of a swipe row A511: no swipe rail on touch, so no room for its bar",
-    "ruling": "A35, A108, A527, A511",
+    "scope": "A35: error and wait state centred; toast title A108: error and wait state centred; toast title A458: (A440) 2 px of the height are the label box of the Retry button A527: (A23.1) docs rule html:7054 stretches the sample's stack on touch; the component is 330 px (html:2152) A511: chips wrap instead of a swipe row A511: no swipe rail on touch, so no room for its bar",
+    "ruling": "A35, A108, A458, A527, A511",
     "removalTrigger": "permanent",
     "width": 412,
     "touch": true,
@@ -102,8 +102,8 @@
   },
   {
     "id": "w412-touch-dpr1-s1-pixels",
-    "scope": "A35: error and wait state centred; toast title A108: error and wait state centred; toast title A527: (A23.1) docs rule html:7054 stretches the sample's stack on touch; the component is 330 px (html:2152) A511: chips wrap instead of a swipe row A511: no swipe rail on touch, so no room for its bar",
-    "ruling": "A35, A108, A527, A511",
+    "scope": "A35: error and wait state centred; toast title A108: error and wait state centred; toast title A458: (A440) 2 px of the height are the label box of the Retry button A527: (A23.1) docs rule html:7054 stretches the sample's stack on touch; the component is 330 px (html:2152) A511: chips wrap instead of a swipe row A511: no swipe rail on touch, so no room for its bar",
+    "ruling": "A35, A108, A458, A527, A511",
     "removalTrigger": "permanent",
     "pixels": {
       "w412-touch-dpr1-s1": {

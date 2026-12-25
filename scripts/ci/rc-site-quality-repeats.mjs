@@ -18,11 +18,36 @@ export function describeRepeats(summaries) {
   return { count: views.length, pass: views.length <= MAX_REPEATED_VIEWS, lines };
 }
 
+const SUMMARY = "rc-site-quality-summary.json";
+/**
+ * The summary of every job, of its newest attempt: after "re-run failed jobs" the jobs that passed keep their report of the
+ * attempt before. The download puts a single report straight into the folder, several each into a folder of their own.
+ */
+export function readSummaries(dir) {
+  const read = (file) => JSON.parse(readFileSync(file, "utf8"));
+  if (!existsSync(dir)) return [];
+  if (existsSync(path.join(dir, SUMMARY))) return [read(path.join(dir, SUMMARY))];
+  const newest = new Map();
+  for (const name of readdirSync(dir)) {
+    const [, attempt, shard] = /-(\d+)-(\d+)$/.exec(name)?.map(Number) ?? [];
+    if (!shard) throw new Error(`Not a site quality report: ${name}`);
+    if (attempt > (newest.get(shard)?.attempt ?? 0)) newest.set(shard, { attempt, file: path.join(dir, name, SUMMARY) });
+  }
+  return [...newest.values()].map(({ file }) => read(file));
+}
+
+/** The verdict over the whole run. Fewer reports than needed fail it: an unread report is not a passed one. */
+export function closeRun(dir, needed) {
+  if (!Number.isInteger(needed) || needed < 1) throw new Error("Say how many reports the run must have.");
+  const summaries = readSummaries(dir);
+  const { count, pass, lines } = describeRepeats(summaries);
+  const enough = summaries.length >= needed;
+  const head = `Repeated views: ${count} (at most ${MAX_REPEATED_VIEWS}), from ${summaries.length} reports${enough ? "" : `, but ${needed} are needed`}.`;
+  return { pass: pass && enough, text: [head, ...lines.map((line) => `- ${line}`)].join("\n") };
+}
+
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
-  const dir = process.argv[2];
-  const files = dir && existsSync(dir) ? readdirSync(dir).map((name) => path.join(dir, name, "rc-site-quality-summary.json")).filter((file) => existsSync(file)) : [];
-  const { count, pass, lines } = describeRepeats(files.map((file) => JSON.parse(readFileSync(file, "utf8"))));
-  const text = [`Repeated views: ${count} (at most ${MAX_REPEATED_VIEWS}), from ${files.length} reports.`, ...lines.map((line) => `- ${line}`)].join("\n");
+  const { pass, text } = closeRun(process.argv[2] ?? "", Number(process.argv[3]));
   process.stdout.write(`${text}\n`);
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${text}\n`);
   process.exitCode = pass ? 0 : 1;

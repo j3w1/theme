@@ -200,6 +200,10 @@ export async function repeatPicture({ route, first, allow, again, repeatedBefore
     if (!["v138Size", "kitSize"].every((key) => isDeepStrictEqual(capture.pixels[key], pin[key]))) return false;
     if ((capture.frame ?? []).some(({ removed }) => !removed)) return false;
     const [judged] = judgePageCaptures({ routeEntry: route, captures: [structuredClone(capture)], allow }).captures;
+    // A listed difference that is gone counts as another value: its entries name one view each.
+    const { width, touch } = capture.profile;
+    const listed = allow.filter((entry) => entry.property && entry.width === width && Boolean(entry.touch) === Boolean(touch));
+    if (judged.allowed.filter(({ property }) => property !== "pixels").length < listed.length) return false;
     return !judged.error && judged.unexpected.every(({ part, property }) => part === "crop" && property === "pixels");
   };
   // Past the limit the run fails anyway, so a change that touches every page does not also triple its time.
@@ -207,8 +211,15 @@ export async function repeatPicture({ route, first, allow, again, repeatedBefore
 
   const attempts = [attemptOf(first.capture)];
   while (attempts.length < MAX_ATTEMPTS) {
-    const next = await again();
-    if (next.capture.error) return { ...next, capture: { ...next.capture, attempts } };
+    let next;
+    try {
+      next = await again();
+    } catch (err) {
+      if (/timed out|deadline/i.test(String(err?.message ?? err))) throw err;
+      next = { capture: { error: String(err?.message ?? err) } };
+    }
+    // The first attempt's picture and count stay in the report.
+    if (next.capture.error) return { ...first, capture: { ...first.capture, attempts, error: `A repeat failed: ${next.capture.error}` } };
     attempts.push(attemptOf(next.capture));
     const sameValues = ["differences", "rectDeltas"].every((key) => isDeepStrictEqual(next.capture[key], first.capture[key]));
     if (!sameValues || !restFits(next.capture)) return { ...next, capture: { ...next.capture, attempts, error: "A repeat gave another size, box or value than the first attempt" } };
