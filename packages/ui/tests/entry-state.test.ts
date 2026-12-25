@@ -84,6 +84,15 @@ it("leaves what was written during the replace when either value takes no fields
   wrapper.unmount();
 });
 
+it("puts back an app value that takes no fields over the open groups alone", async () => {
+  const { wrapper, scroll } = await pane();
+  own = "n";
+  onReplace = () => { own = { "j3:groups": { nav: {} } }; };
+  scroll(10);
+  expect(own).toBe("n");
+  wrapper.unmount();
+});
+
 it("leaves the app's own replaceState alone", async () => {
   const { wrapper } = await pane();
   own = { app: "n" };

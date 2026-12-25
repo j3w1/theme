@@ -8,6 +8,8 @@ interface Sidebar {
 interface Position { top: number; left: number }
 
 const changed = "j3:entry-change";
+/** The field for J3SidebarNav's open groups in an entry's Navigation API state. */
+export const GROUPS = "j3:groups";
 const record = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === "object" && Object.getPrototypeOf(value) === Object.prototype;
 const finite = (n: unknown): n is number => typeof n === "number" && Number.isFinite(n);
@@ -93,8 +95,13 @@ function keepEntryState(before: unknown, entry: unknown) {
     const now = entryState();
     let state = before;
     if (now != null) {
-      if (!record(now) || !record(before) || Object.keys(before).every((key) => Object.hasOwn(now, key))) return;
-      state = { ...before, ...now };
+      if (!record(now)) return;
+      // The open groups put themselves back during the replace, with a call of their own.
+      if (Object.hasOwn(now, GROUPS)) tokens -= 1;
+      if (record(before)) {
+        if (Object.keys(before).every((key) => Object.hasOwn(now, key))) return;
+        state = { ...before, ...now };
+      } else if (Object.keys(now).some((key) => key !== GROUPS)) return;
     }
     tokens -= 1;
     navigationApi()?.updateCurrentEntry?.({ state });
@@ -208,6 +215,8 @@ function useEntry<T>(name: string | (() => string), parse: (value: unknown) => T
   const here = () => !!on && on === navKey();
   // The document kept a place for this entry that its own record does not have.
   let late = false;
+  // How the document reached the entry it is on, where the browser tells (the Navigation API).
+  let arrival: string | undefined;
   function read() {
     const key = keyOf();
     if (!mounted || !key) {
@@ -259,6 +268,7 @@ function useEntry<T>(name: string | (() => string), parse: (value: unknown) => T
     const now = navKey();
     // An app that pushes from its own listener makes these events arrive inner first: go by the entry shown, not by from.
     if (!from || from.key === now || on === now) return;
+    arrival = navigationType;
     // A write that still waits for the page left is older than what the caller shows now.
     if (pending.size && entryId() !== pendingEntry) flush();
     if (key && on) keep(window, fieldOf(key, on), seen?.entry === on);
@@ -273,7 +283,9 @@ function useEntry<T>(name: string | (() => string), parse: (value: unknown) => T
   // Without the Navigation API only an entry this caller last read or wrote is known.
   const traverse = () => {
     if (!navigationApi() && seen && seen.entry !== entryId()) keep(seen.owner, seen.field, true);
-    resume();
+    // A fragment link also fires popstate, on a new entry: what is shown stays, as after pushState.
+    if (arrival === "push") hasStored.value = false;
+    else resume();
   };
   const sync = (event: Event) => {
     if ((event as CustomEvent).detail === keyOf()) read();
@@ -295,7 +307,7 @@ function useEntry<T>(name: string | (() => string), parse: (value: unknown) => T
   });
   // Only call restore after pushState. Unlike traversal it starts fresh,
   // even if a router spread the previous entry into the new one.
-  return { state: value, hasStored, save, read, resume, own, here, restore: () => save(parse(null)) };
+  return { state: value, hasStored, save, read, resume, own, here, pushed: () => arrival === "push", restore: () => save(parse(null)) };
 }
 
 export function useSidebarMemory(id: string, routerKey?: () => string) {
@@ -433,7 +445,7 @@ export function useScrollMemory(
       for (const type of inputs) el.removeEventListener(type, input);
     });
   }, { immediate: true }));
-  return Object.assign(entry.restore, { reread: entry.resume, restored: entry.hasStored, close });
+  return Object.assign(entry.restore, { reread: entry.resume, restored: entry.hasStored, pushed: entry.pushed, close });
 }
 
 export interface MessageScrollAnchor {
