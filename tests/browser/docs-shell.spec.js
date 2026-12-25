@@ -618,7 +618,7 @@ test(
 
 test(
   "a touch screen has v1.38's spaces between links, playground controls and chat filters, and above the crown link",
-  scope(["default"], "Type, Motion, Finance patterns, Gallery Graph, Playground (J3Badge), J3ChatRow and J3Drawer at 412 px, as a touch phone and with a mouse."),
+  scope(["default"], "Type, Motion, Finance patterns, Components, Gallery Graph, Playground (J3Badge), J3ChatRow and J3Drawer at 412 px, as a touch phone and with a mouse."),
   async ({ browser }) => {
     const measured = [];
     for (const touch of [false, true]) {
@@ -645,13 +645,18 @@ test(
           const [first, second] = [...row.children].map((button) => button.getBoundingClientRect());
           return Math.round(second.left - first.right);
         });
+        await open("components/");
+        const specimens = await page.locator(".docs-specimens").evaluate((list) => {
+          const [first, second] = [...list.children].map((row) => row.getBoundingClientRect());
+          return Math.round(second.top - first.bottom);
+        });
         await open("playground/?c=j3badge");
         await expect(page.locator(".docs-play-controls > *").nth(1)).toBeVisible();
         const controls = await page.locator(".docs-play-controls").evaluate((box) => {
           const all = [...box.children].map((control) => control.getBoundingClientRect());
           return { lefts: new Set(all.map(({ left }) => Math.round(left))).size, gaps: [...new Set(all.slice(1).map(({ top }, i) => Math.round(top - all[i].bottom)))] };
         });
-        measured.push({ links, related, finance, drawers, link, sample, filters, controls });
+        measured.push({ links, related, finance, drawers, link, sample, filters, specimens, controls });
       } finally {
         await context.close();
       }
@@ -660,6 +665,7 @@ test(
     expect([mouse.links, mouse.related, mouse.filters]).toEqual(["16px", "16px", 4]);
     expect([touch.links, touch.related, touch.filters]).toEqual(["8px", "8px", 8]);
     expect([mouse.finance, touch.finance]).toEqual(["12px", "8px"]);
+    expect([mouse.specimens, touch.specimens]).toEqual([0, 8]);
     expect(mouse.drawers.map(([width]) => width)).toEqual([200, 200]);
     expect(touch.drawers).toHaveLength(2);
     for (const [width, room] of touch.drawers) {
