@@ -32,9 +32,13 @@ in; scrolling down moves the page while it isn't zoomed), a wide table or board 
 its position on Back, Forward and reload. J3ScrollArea, J3Panel, J3SidebarNav and J3MessageList do the same
 when the app gives them a `scrollKey`: the place is stored per history entry, never in web storage, and the
 app's own navigation state is never overwritten. Two areas with the same key: only the first remembers while
-it is mounted, and development builds warn. Content that arrives more than 1.5 seconds after opening does not
-move the area; only J3MessageList keeps looking for its saved message until the reader scrolls, and follows
-new messages at the end. The saved place is kept for the next visit, unless the reader scrolls; then the new
+it is mounted, and development builds warn. An area opened before its content has arrived goes to the saved place as
+soon as there is room for it, however late, unless the reader scrolls or a new page opens first. Browsers without
+the Navigation API can't tell a new page at the same address. When content shrinks in an open area, the area goes
+back to its place if the content returns within 1.5 seconds and before the reader's next press, key or wheel turn
+there; after that, the place it shows is the saved one. A script that moves a J3ScrollArea to the top and replaces
+its content uses `toTop()`. J3MessageList looks for its saved message until the reader scrolls, and follows new
+messages at the end. The saved place is kept for the next visit, unless the reader scrolls; then the new
 place is saved. A pane that is too short to reach the saved place never overwrites it. On the docs site, Back
 to top goes to the top and moves focus to the page title, and every page ends at its footer.
 
