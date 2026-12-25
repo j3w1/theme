@@ -1,4 +1,0 @@
-{
-  "state": "north",
-  "selector": "#states [data-j3-cmp=\"J3Cluster\"] > :first-child [data-j3-cmp=\"J3PlatformMark\"]"
-}

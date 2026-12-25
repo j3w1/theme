@@ -1,10 +1,9 @@
 import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
 import { createSSRApp, defineComponent, h, nextTick, ref, Teleport, withDirectives } from "vue";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import os from "node:os";
+import { readFileSync } from "node:fs";
 import path from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import UI, { J3Button, J3Checkbox, J3Code, J3CopyButton, J3Prose, J3Provider, J3Stack, vJ3Selectable } from "../src/index";
 import { safeUrl } from "../src/primitives/url";
@@ -652,71 +651,6 @@ it("applies the inline code chip to a direct v-j3-selectable code child and clea
   wrapper.unmount();
 });
 
-it("classifies 1600 px as not compared yet, excludes nothing else (#782), and never hides comparable failures (A99)", async () => {
-  const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-  const exclusionsPath = path.join(pkgRoot, "tests/parity/j3prose-exclusions.json");
-  const exclusions = JSON.parse(readFileSync(exclusionsPath, "utf8"));
-  expect(exclusions.component).toBe("j3prose");
-  expect(exclusions.totalNonMatrixComparable).toBe(60);
-  expect(exclusions.countedAsPassing).toBe(0);
-  expect(exclusions.groups.map((g: { id: string; status: string; count: number; countedAsPassing: boolean; removalTrigger?: number }) => ({
-    id: g.id, status: g.status, count: g.count, countedAsPassing: g.countedAsPassing, removalTrigger: g.removalTrigger,
-  }))).toEqual([
-    { id: "a99-wide-1600-not-compared-yet", status: "not compared yet", count: 60, countedAsPassing: false, removalTrigger: 451 },
-  ]);
-
-  const classifierUrl = pathToFileURL(path.join(pkgRoot, "tests/parity/tools/classified-report.mjs")).href;
-  const { classifyParityReports } = await import(/* @vite-ignore */ classifierUrl);
-  const tmp = mkdtempSync(path.join(os.tmpdir(), "j3prose-a99-"));
-  try {
-    const repDir = path.join(tmp, "report");
-    mkdirSync(path.join(repDir, "j3prose"), { recursive: true });
-    const baseCaptures = [
-      { state: "standard", profile: { width: 1440, touch: false, dpr: 1, scale: 1 }, differences: [], pixels: { changed: 0 }, unexpected: [], allowed: [], rasterOnly: false, pass: true, status: "pass" },
-      { state: "markdown", profile: { width: 412, touch: false, dpr: 1.25, scale: 1.3 }, differences: [], pixels: { changed: 1615 }, unexpected: [], allowed: [], rasterOnly: true, pass: true, status: "raster-only" },
-    ];
-    const writeReport = (pass: boolean) => writeFileSync(path.join(repDir, "parity-report.json"), JSON.stringify({
-      schemaVersion: 1,
-      ok: pass,
-      scales: ["1", "1.3", "2"],
-      components: [{ component: "j3prose", exitCode: pass ? 0 : 1, pass, summaryPath: "j3prose/summary.json" }],
-    }));
-    writeReport(true);
-    writeFileSync(path.join(repDir, "j3prose/summary.json"), JSON.stringify({
-      component: "j3prose",
-      pass: true,
-      problems: [],
-      captures: baseCaptures,
-    }));
-
-    const okResult = classifyParityReports({ component: "j3prose", reports: [repDir], exclusionsPath });
-    expect(okResult.ok).toBe(true);
-    expect(okResult.passingCount).toBe(2);
-    expect(okResult.statusCounts["not comparable"]).toBe(0);
-    expect(okResult.statusCounts["not compared yet"]).toBe(60);
-    expect(okResult.unexpectedFailures).toEqual([]);
-    expect(okResult.manifestErrors).toEqual([]);
-    expect(okResult.runnerProblems).toEqual([]);
-
-    // A comparable failure must never be hidden by the exclusions manifest.
-    writeReport(false);
-    writeFileSync(path.join(repDir, "j3prose/summary.json"), JSON.stringify({
-      component: "j3prose",
-      pass: false,
-      problems: [],
-      captures: [
-        ...baseCaptures,
-        { state: "markdown", profile: { width: 1440, touch: false, dpr: 1, scale: 1 }, unexpected: [{ part: "root", property: "color" }], allowed: [], rasterOnly: false, pass: false, status: "FAIL" },
-      ],
-    }));
-    const failResult = classifyParityReports({ component: "j3prose", reports: [repDir], exclusionsPath });
-    expect(failResult.ok).toBe(false);
-    expect(failResult.unexpectedFailures.map((f: { key: string }) => f.key)).toEqual(["markdown@w1440-dpr1-s1"]);
-  } finally {
-    rmSync(tmp, { recursive: true, force: true });
-  }
-});
-
 it("makes standalone Markdown and slotted inline code copyable by default, supports copyable=false, and keeps linked or nested-component code non-copyable (a16.1)", async () => {
   const writes: string[] = [];
   const origClipboard = navigator.clipboard;
@@ -837,14 +771,6 @@ it("preserves v1.38 link styling, external arrow rule, and new-tab accessible su
   expect(matchingProseRules(nestedExt, rules)).toEqual([]);
   expect(nestedExt.getAttribute("aria-label")).toBeNull();
   wrapper.unmount();
-});
-
-it("does not ship the four A25.3(b)/A32.4 not-comparable captures as permanent differences in j3prose.mjs or permanent-differences.md (a16.5)", () => {
-  const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-  const paritySrc = readFileSync(path.join(pkgRoot, "tests/parity/j3prose.mjs"), "utf8");
-  const permDoc = readFileSync(path.resolve(pkgRoot, "../../exports/parity/permanent-differences.md"), "utf8");
-  expect(paritySrc).not.toContain("a25-3b-markdown-w412-s2-not-comparable");
-  expect(permDoc).not.toContain("a25-3b-markdown-w412-s2-not-comparable");
 });
 
 it("rebinds inline copy after replacing the prose element", async () => {

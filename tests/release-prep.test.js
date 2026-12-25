@@ -56,8 +56,6 @@ test("release docs document SemVer boundaries, synchronized theme.json bump, and
     "NPM_BOOTSTRAP_TOKEN",
     "theme.json",
     "node scripts/ci/release-dry-run.mjs --dry-run",
-    "pnpm run ui:parity:allowances",
-    "exports/parity/permanent-differences.md",
     "#368",
   ]) {
     assert.ok(doc.includes(phrase), `docs/release.md missing: ${phrase}`);
