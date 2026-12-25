@@ -25,6 +25,7 @@ const bar = useScrollBar({
   reduce: () => config.value.motion === "reduce",
   observe: () => [content.value],
   deferResize: Boolean(embedded),
+  keepHidden: true,
   measured: () => reserve(),
 });
 const { tracks, small, inside } = bar;

@@ -488,3 +488,31 @@ it("a swipe whose node is replaced mid-gesture never carries into the next touch
   pad.remove();
   f.done();
 });
+
+it("keeps mounted gutters while the viewport itself is hidden (checkVisibility() === false) and unmounts them when visible content stops overflowing (#1048)", async () => {
+  const wrapper = mount(J3ScrollArea, { props: { label: "Tab pane" }, attachTo: document.body });
+  const view = wrapper.get(".j3-scroll-area-viewport").element as HTMLElement & { checkVisibility?: () => boolean };
+  const setSize = (clientHeight: number, scrollHeight: number, clientWidth: number, scrollWidth: number) => {
+    for (const [name, value] of [["clientHeight", clientHeight], ["scrollHeight", scrollHeight], ["clientWidth", clientWidth], ["scrollWidth", scrollWidth]] as const) {
+      Object.defineProperty(view, name, { value, configurable: true });
+    }
+  };
+  const measure = async () => {
+    (wrapper.vm as unknown as { measure(): void }).measure();
+    await nextTick();
+  };
+  setSize(200, 800, 240, 240);
+  await measure();
+  expect(wrapper.findAll(".j3-scroll-area-gutter")).toHaveLength(1);
+  // Hidden via display: none: ResizeObserver / measure() reads 0x0, checkVisibility() returns false.
+  view.checkVisibility = () => false;
+  setSize(0, 0, 0, 0);
+  await measure();
+  expect(wrapper.findAll(".j3-scroll-area-gutter")).toHaveLength(1);
+  // Visible again, inner content hidden (no overflow): checkVisibility() returns true, gutters unmount.
+  view.checkVisibility = () => true;
+  setSize(200, 200, 240, 240);
+  await measure();
+  expect(wrapper.findAll(".j3-scroll-area-gutter")).toHaveLength(0);
+  wrapper.unmount();
+});
