@@ -223,6 +223,30 @@ for (const [component, selector] of Object.entries(PANES)) {
     await it.shows(300, "b");
   });
 
+  test(`${component}: content that changes while a waiting pane is hidden keeps its place`, about(["restore", "late", "hidden", "refresh"], "review a3 finding 1: hidden during and after the retries, ten rows taken away and put back, shown, closed while short, then all rows"), async ({ page }) => {
+    for (const wait of [100, RETRIED]) {
+      const it = await open(page);
+      await it.scroll(500);
+      await it.set({ mounted: false, rows: 10 });
+      await it.set({ mounted: true });
+      await page.waitForTimeout(wait);
+      await it.set({ shown: false });
+      await page.waitForTimeout(100);
+      await it.set({ rows: 0 });
+      await page.waitForTimeout(100);
+      await it.set({ rows: 10 });
+      await page.waitForTimeout(RETRIED);
+      await it.set({ shown: true });
+      await page.waitForTimeout(200);
+      expect(await it.saved()).toBe(500);
+      await it.set({ mounted: false });
+      await expect(it.pane()).toHaveCount(0);
+      expect(await it.saved()).toBe(500);
+      await it.set({ mounted: true, rows: 60 });
+      await it.shows(500);
+    }
+  });
+
   test(`${component}: a pane that is on a new page when its content arrives stays`, about(["restore", "late", "push"], "a push while the pane waits, then all rows, then Back"), async ({ page }) => {
     const it = await open(page);
     await it.scroll(500);

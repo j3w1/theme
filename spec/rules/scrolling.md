@@ -34,8 +34,8 @@ when the app gives them a `scrollKey`: the place is stored per history entry, ne
 app's own navigation state is never overwritten. Two areas with the same key: only the first remembers while
 it is mounted, and development builds warn. An area opened before its content has arrived goes to the saved place as
 soon as there is room for it, however late. The wait ends when the reader scrolls, or opens or closes something in
-the area with a press; and, once 1.5 seconds have passed, when a new page opens or the address changes. A script
-that wants a J3ScrollArea at the top ends the wait with `toTop()`. An area that already shows its place doesn't
+the area with a press; and, once 1.5 seconds have passed, when a new page opens or the address changes
+(at once in browsers without the Navigation API). A script that wants a J3ScrollArea at the top ends the wait with `toTop()`. An area that already shows its place doesn't
 wait again: when its content goes and comes back, the place it then shows is the saved one. J3MessageList looks for its saved message until the reader scrolls, and follows new
 messages at the end. The saved place is kept for the next visit, unless the reader scrolls; then the new
 place is saved. A pane that opens too short to reach the saved place doesn't overwrite it. On the docs site, Back

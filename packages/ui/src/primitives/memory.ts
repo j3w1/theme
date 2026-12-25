@@ -482,9 +482,10 @@ export function useScrollMemory(
     };
     jumped = () => {
       if (!entry.keyed()) return;
+      const { left } = place(el);
       applied = at(el);
       from = applied.top;
-      keep({ top: 0, left: applied.left });
+      keep({ top: 0, left });
     };
     // A frame later, a scroll made together with the growth has told of itself.
     const sizes = window.ResizeObserver && new ResizeObserver(() => {
@@ -496,13 +497,14 @@ export function useScrollMemory(
       if (!retry) again();
     });
     const observe = () => {
-      stale = less = false;
+      stale = false;
       sizes?.disconnect();
       for (const box of [el, ...el.children]) sizes?.observe(box);
     };
     const wait = (on: boolean) => {
       if (on === !!release) return;
       if (on) {
+        less = false;
         release = holdAnchor(el, () => onApply?.());
         observe();
         changes?.observe(el, { childList: true, subtree: true, characterData: true });
@@ -533,12 +535,17 @@ export function useScrollMemory(
         wait(false);
         return close();
       }
-      const shrunk = less;
       if (stale) observe();
+      // A hidden pane reads 0, and is back where it was when it shows again.
+      const read = () => {
+        if (hidden(el)) return;
+        applied = at(el);
+        less = false;
+      };
       // After the first tries the pane moves once, when there is room for its place.
       if (late && (el.scrollHeight - el.clientHeight < Math.abs(top) - 1 || el.scrollWidth - el.clientWidth < Math.abs(left) - 1)) {
         // The browser's own move after content went. Its scroll event can come when the content is back.
-        if (shrunk) applied = at(el);
+        if (less) read();
         return;
       }
       const before = at(el);
@@ -546,8 +553,8 @@ export function useScrollMemory(
       el.scrollLeft = left;
       // A smaller pane can clamp either axis. Remember what the browser
       // applied so its queued scroll event cannot overwrite the shared value.
-      applied = at(el);
-      if (applied.top !== before.top || applied.left !== before.left) onApply?.();
+      read();
+      if (el.scrollTop !== before.top || el.scrollLeft !== before.left) onApply?.();
       // A hidden pane reads 0, also when that is the place: the browser brings back another one as it shows.
       const reached = !entry.keyed() || (!hidden(el) && Math.abs(applied.top - top) < 2 && Math.abs(applied.left - left) < 2);
       wait(!reached && el.isConnected);
