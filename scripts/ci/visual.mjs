@@ -77,8 +77,6 @@ export function assertVisual(expected, actual) {
   assert.equal(changed.length, 0, `Visual pixel mismatch (${changed.length} changed)`);
 }
 
-export const decodePng = bytes => PNG.sync.read(bytes);
-
 /** The bundled Playwright 1.66.0 Chromium, never a channel build. */
 export function assertVisualBrowser(browser) {
   assert.equal(browser.browserType().name(), "chromium");
