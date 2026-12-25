@@ -1,5 +1,5 @@
 import { createApp, defineComponent, h, ref } from "vue";
-import UI, { J3Button, J3ButtonGroup, J3Provider, J3ToggleButton } from "../../src/index";
+import UI, { J3Button, J3ButtonGroup, J3PlatformMark, J3Provider, J3ToggleButton } from "../../src/index";
 
 document.getElementById("app")!.hidden = true;
 const target = document.body.appendChild(document.createElement("main"));
@@ -92,4 +92,6 @@ createApp(() => [
       default: () => "Custom",
     }),
   ]),
+  h(J3ButtonGroup, { label: "Sources" }, () => ["1688", "wechat"].map(platform =>
+    h(J3ToggleButton, { "aria-label": platform, modelValue: true }, () => h(J3PlatformMark, { platform })))),
 ]).use(UI).mount(bare);

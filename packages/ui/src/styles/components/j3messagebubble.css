@@ -416,6 +416,8 @@
   .j3-message-bubble .j3-message-bubble-text :is(code, pre, kbd) {
     font-family: var(--v5-type-mono);
   }
+  /* A card or panel in a message keeps the kit's own font (v1.38 html:3800). */
+  .j3-message-bubble .j3-message-bubble-text :is(.j3-card, .j3-panel) { font-family: var(--v5-type-mono); }
   .j3-message-bubble .j3-message-bubble-text a {
     color: var(--color-v5-link);
     font-family: var(--v5-type-mono);

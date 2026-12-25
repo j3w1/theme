@@ -96,6 +96,7 @@ Import from `@j3w1/ui`.
 - `--v5-size-panel-padding`
 - `--v5-size-space-8`
 - `--v5-type-font-panel`
+- `--v5-type-mono`
 
 ## Related
 

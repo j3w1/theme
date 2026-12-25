@@ -722,6 +722,20 @@ const colour = (root, name, alpha = 100) => root.evaluate((el, [name, alpha]) =>
   probe.remove();
   return value;
 }, [name, alpha]);
+test("A card in a message keeps the mono font, the words around it do not (A531)", verification({
+  component: "j3messagebubble", category: "appearance",
+  states: ["rest"], variants: ["card"],
+  note: "Chromium computed style: a J3Card's title and body in the message text are mono, the message's own words are not.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const bubble = root.locator("#mb-card");
+  const font = locator => locator.evaluate(el => getComputedStyle(el).fontFamily);
+  const mono = await font(bubble.locator(".j3-message-bubble-meta"));
+  expect(await font(bubble.getByText("Release", { exact: true }))).toBe(mono);
+  expect(await font(bubble.getByText("New parts.", { exact: true }))).toBe(mono);
+  expect(await font(bubble.locator(".j3-message-bubble-text"))).not.toBe(mono);
+});
+
 const strip = ink => `linear-gradient(${ink} 0px, ${ink} 1px, rgba(0, 0, 0, 0) 1px)`;
 
 test("A plain link in J3MessageBubble text draws the shared underline at rest, hovered and pressed", verification({

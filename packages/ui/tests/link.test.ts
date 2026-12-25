@@ -172,7 +172,7 @@ describe("J3Link", () => {
     expect(text.length).toBeGreaterThan(0);
     for (const declaration of text) expect(declaration, declaration).not.toMatch(/\d(?:\.\d+)?px/);
     // v1.38's 12 px text on an 18 px line (0.923077rem / 1.384615rem at its 13 px root).
-    expect(css.match(/\n  \.j3-link \{[^}]*font-size: ([\d.]+)rem/)?.[1]).toBe("0.75");
+    expect(css.match(/\n  \.j3-link \{[^}]*font-size: ([^;]+);/)?.[1]).toBe("calc(0.923077rem * 0.8125)");
     expect(css.match(/\n  \.j3-link \{[^}]*line-height: ([\d.]+)rem/)?.[1]).toBe("1.125");
     for (const body of rules) for (const value of body.match(/(?:^|\s)(?:color|background-color|outline):[^;]+;/g) ?? []) {
       expect(value).toMatch(/var\(--color-v5-|inherit|transparent|currentColor/);
