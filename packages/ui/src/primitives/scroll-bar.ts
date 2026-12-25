@@ -57,7 +57,7 @@ export function useScrollBar(options: ScrollBarOptions) {
 
   function measure() {
     const v = view.value;
-    if (!v || (options.keepHidden && v.checkVisibility?.() === false)) return;
+    if (!v || (options.keepHidden && v.isConnected && v.checkVisibility?.() === false)) return;
     main.size = horizontal() ? v.clientWidth : v.clientHeight;
     main.total = horizontal() ? v.scrollWidth : v.scrollHeight;
     main.offset = horizontal() ? v.scrollLeft : v.scrollTop;
