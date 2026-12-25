@@ -664,14 +664,13 @@ export function useScrollMemory(
       }
       apply();
     }, { immediate: !stays || entry.hasStored.value, flush: "post" });
-    const stopRefresh = refreshing && watch(() => !!refreshing(), (on) => {
+    const stopRefresh = refreshing && watch(refreshing, (on) => {
       if (on) {
         if (!same()) return;
-        const next = !inactive && !release && (el.scrollTop !== applied.top || el.scrollLeft !== applied.left) ? shown(true) : undefined;
+        const next = !inactive && !release && (el.scrollTop !== applied.top || el.scrollLeft !== applied.left) && shown(true);
         if (next) {
-          applied = at(el);
-          entry.save(next);
-          savingHold = entry.state.value;
+          stopGlide();
+          keep(next);
         }
         const { top, left } = entry.state.value;
         if (!opening && !top && !left) return;
@@ -679,7 +678,7 @@ export function useScrollMemory(
           canceled = null;
           if (!inactive && !gone(el)) applied = at(el);
           savingHold = entry.state.value;
-          if (from && !hidden(el)) watchGlide();
+          if (from) watchGlide();
         }
         hold = 1;
         wait(true);

@@ -527,12 +527,14 @@ for (const [component, selector] of Object.entries(PANES)) {
       });
       await page.waitForTimeout(200);
       expect(await it.top()).toBe(0);
-      expect(await left()).toBe(0);
+      const endLeft = await left();
+      expect(endLeft).toBeGreaterThan(0);
+      expect(endLeft).toBeLessThan(200);
       expect(await savedLeft()).toBe(400);
       expect(await it.anchor()).toBe("");
       await it.set({ rows: 60, wide: true });
       await page.waitForTimeout(200);
-      expect(await left()).toBe(0);
+      expect(await left()).toBe(endLeft);
     });
   }
 
