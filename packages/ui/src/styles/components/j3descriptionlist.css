@@ -1,0 +1,49 @@
+/* J3DescriptionList (C3 row 9): semantic two-column key-value grid on canvas with line border, baseline alignment,
+   muted terms, text-rose wrapping values, D-061 exact rem * 0.8125 text sizes, and skeleton loading state. */
+@layer j3.components {
+  .j3-description-list.j3-facts {
+    margin: 0;
+    display: grid;
+    grid-template-columns: minmax(80px, 32%) minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--v5-size-space-8) var(--v5-size-space-16);
+    padding: var(--v5-size-space-10) var(--v5-size-space-12);
+    min-width: 0;
+    max-width: 100%;
+    background-color: var(--color-v5-canvas);
+    border: var(--v5-size-hair) solid var(--color-v5-line);
+    border-radius: 0;
+    box-shadow: none;
+    color: var(--color-v5-text);
+    font-size: calc(0.923077rem * 0.8125);
+    font-weight: 400;
+    line-height: calc(1.384615rem * 0.8125);
+    letter-spacing: normal;
+    text-decoration-line: none;
+  }
+  .j3-description-list.j3-facts > dt {
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+    border: 0;
+    background-color: transparent;
+    color: var(--color-v5-muted);
+    font-size: calc(0.923077rem * 0.8125);
+    font-weight: 400;
+    line-height: calc(1.384615rem * 0.8125);
+    overflow-wrap: anywhere;
+  }
+  .j3-description-list.j3-facts > dd {
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+    color: var(--color-v5-text);
+    overflow-wrap: anywhere;
+  }
+  .j3-description-list--loading {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+}

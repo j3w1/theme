@@ -25,58 +25,58 @@
           {
             "text": " ~/dev/theme ",
             "fgToken": "color.terminal.prompt-text",
-            "bgToken": "color.interaction.text-selection.bg"
+            "bgToken": "color.v5.select"
           },
           {
             "text": "",
-            "fgToken": "color.interaction.text-selection.bg",
-            "bgToken": "color.surface.raised"
+            "fgToken": "color.v5.select",
+            "bgToken": "color.v5.raised"
           },
           {
             "text": "  main ",
-            "bgToken": "color.surface.raised",
+            "bgToken": "color.v5.raised",
             "fgToken": "color.terminal.prompt-text"
           },
           {
             "text": "",
-            "fgToken": "color.surface.raised"
+            "fgToken": "color.v5.raised"
           }
         ],
         [
           {
             "text": " ~/dev/theme ",
             "fgToken": "color.terminal.prompt-text",
-            "bgToken": "color.interaction.text-selection.bg"
+            "bgToken": "color.v5.select"
           },
           {
             "text": "",
-            "fgToken": "color.interaction.text-selection.bg",
-            "bgToken": "color.surface.raised"
+            "fgToken": "color.v5.select",
+            "bgToken": "color.v5.raised"
           },
           {
             "text": "  main ± ",
-            "bgToken": "color.surface.raised",
+            "bgToken": "color.v5.raised",
             "fgToken": "color.terminal.prompt-text"
           },
           {
             "text": "",
-            "fgToken": "color.surface.raised"
+            "fgToken": "color.v5.raised"
           }
         ],
         [
           {
             "text": " ✘ ",
             "bgToken": "color.terminal.prompt-bg",
-            "fgToken": "color.status.danger.text"
+            "fgToken": "color.v5.danger"
           },
           {
             "text": " ~/dev/theme ",
             "fgToken": "color.terminal.prompt-text",
-            "bgToken": "color.interaction.text-selection.bg"
+            "bgToken": "color.v5.select"
           },
           {
             "text": "",
-            "fgToken": "color.interaction.text-selection.bg"
+            "fgToken": "color.v5.select"
           }
         ]
       ]
@@ -321,108 +321,108 @@
         [
           {
             "text": "import",
-            "fgToken": "color.code.syntax.keyword"
+            "fgToken": "color.v5.syntax-keyword"
           },
           {
             "text": " { resolve } ",
-            "fgToken": "color.code.syntax.variable"
+            "fgToken": "color.v5.syntax-plain"
           },
           {
             "text": "from",
-            "fgToken": "color.code.syntax.keyword"
+            "fgToken": "color.v5.syntax-keyword"
           },
           {
             "text": " "
           },
           {
             "text": "\"./tokens.mjs\"",
-            "fgToken": "color.code.hued.string"
+            "fgToken": "color.v5.syntax-string"
           },
           {
             "text": ";",
-            "fgToken": "color.code.syntax.punctuation"
+            "fgToken": "color.v5.syntax-punctuation"
           }
         ],
         [
           {
             "text": "const",
-            "fgToken": "color.code.syntax.keyword"
+            "fgToken": "color.v5.syntax-keyword"
           },
           {
             "text": " limit ",
-            "fgToken": "color.code.syntax.variable"
+            "fgToken": "color.v5.syntax-plain"
           },
           {
             "text": "=",
-            "fgToken": "color.code.hued.operator"
+            "fgToken": "color.v5.syntax-operator"
           },
           {
             "text": " "
           },
           {
             "text": "42",
-            "fgToken": "color.code.hued.number"
+            "fgToken": "color.v5.syntax-number"
           },
           {
             "text": ";  ",
-            "fgToken": "color.code.syntax.punctuation"
+            "fgToken": "color.v5.syntax-punctuation"
           },
           {
             "text": "// comment",
-            "fgToken": "color.code.syntax.comment"
+            "fgToken": "color.v5.subtle"
           }
         ],
         [
           {
             "text": "function",
-            "fgToken": "color.code.syntax.keyword"
+            "fgToken": "color.v5.syntax-keyword"
           },
           {
             "text": " "
           },
           {
             "text": "apply",
-            "fgToken": "color.code.hued.function"
+            "fgToken": "color.v5.syntax-function"
           },
           {
             "text": "(path: ",
-            "fgToken": "color.code.syntax.punctuation"
+            "fgToken": "color.v5.syntax-punctuation"
           },
           {
             "text": "Path",
-            "fgToken": "color.code.hued.type"
+            "fgToken": "color.v5.syntax-type"
           },
           {
             "text": ") { ",
-            "fgToken": "color.code.syntax.punctuation"
+            "fgToken": "color.v5.syntax-punctuation"
           },
           {
             "text": "this",
-            "fgToken": "color.code.hued.constant"
+            "fgToken": "color.v5.syntax-number"
           },
           {
             "text": ".",
-            "fgToken": "color.code.syntax.punctuation"
+            "fgToken": "color.v5.syntax-punctuation"
           },
           {
             "text": "size",
-            "fgToken": "color.code.hued.property"
+            "fgToken": "color.v5.syntax-property"
           },
           {
             "text": " }",
-            "fgToken": "color.code.syntax.punctuation"
+            "fgToken": "color.v5.syntax-punctuation"
           }
         ],
         [
           {
             "text": "+ added line  ",
-            "fgToken": "color.code.syntax.variable",
-            "bgToken": "color.diff.added.bg"
+            "fgToken": "color.v5.syntax-plain",
+            "bgToken": "color.v5.diff-add"
           },
           {
             "text": "- removed line ",
-            "fgToken": "color.code.syntax.variable",
-            "bgToken": "color.diff.removed.bg"
+            "fgToken": "color.v5.syntax-plain",
+            "bgToken": "color.v5.diff-remove"
           }
         ]
       ]
@@ -435,13 +435,13 @@
           {
             "text": " > a message you sent, on userMessageBackground ",
             "fgToken": "color.terminal.fg",
-            "bgToken": "color.interaction.selection.bg"
+            "bgToken": "color.v5.message-own-app"
           }
         ],
         [
           {
             "text": "✻ ",
-            "fgToken": "color.text.accent"
+            "fgToken": "color.v5.active"
           },
           {
             "text": "Thinking… ",
@@ -452,19 +452,19 @@
           },
           {
             "text": "(esc to interrupt)",
-            "fgToken": "color.text.muted"
+            "fgToken": "color.v5.muted"
           }
         ],
         [
           {
             "text": "╭─ permission ────────╮",
-            "fgToken": "color.text.accent-strong"
+            "fgToken": "color.v5.accent"
           }
         ],
         [
           {
             "text": "❯ 1. Yes",
-            "fgToken": "color.interaction.selection.text"
+            "fgToken": "color.v5.accent"
           },
           {
             "text": "    2. No",
@@ -474,48 +474,48 @@
         [
           {
             "text": "✔ tests passed",
-            "fgToken": "color.status.success.text"
+            "fgToken": "color.v5.status-ok"
           },
           {
             "text": "  "
           },
           {
             "text": "⚠ deprecated flag",
-            "fgToken": "color.status.warning.text"
+            "fgToken": "color.v5.status-warn"
           },
           {
             "text": "  "
           },
           {
             "text": "✘ build failed",
-            "fgToken": "color.status.danger.text"
+            "fgToken": "color.v5.danger"
           }
         ],
         [
           {
             "text": "⏸ plan mode on",
-            "fgToken": "color.status.info.text"
+            "fgToken": "color.v5.status-info"
           },
           {
             "text": "  "
           },
           {
             "text": "⏵⏵ accept edits on",
-            "fgToken": "color.status.warning.text"
+            "fgToken": "color.v5.status-warn"
           }
         ],
         [
           {
             "text": "  12 ",
-            "fgToken": "color.text.subtle"
+            "fgToken": "color.v5.subtle"
           },
           {
             "text": "+ const added = true; ",
-            "bgToken": "color.diff.added.bg"
+            "bgToken": "color.v5.diff-add"
           },
           {
             "text": " - const removed = 1; ",
-            "bgToken": "color.diff.removed.bg"
+            "bgToken": "color.v5.diff-remove"
           }
         ],
         [
@@ -525,21 +525,21 @@
           },
           {
             "text": "████████",
-            "fgToken": "color.chart.series-2"
+            "fgToken": "color.v5.accent"
           },
           {
             "text": "████████████",
-            "fgToken": "color.chart.grid"
+            "fgToken": "color.v5.track"
           },
           {
             "text": " 40% used",
-            "fgToken": "color.text.muted"
+            "fgToken": "color.v5.muted"
           }
         ],
         [
           {
             "text": "────────────────────────────────────────",
-            "fgToken": "color.border.active"
+            "fgToken": "color.v5.active"
           }
         ],
         [
@@ -549,13 +549,13 @@
           },
           {
             "text": "type here",
-            "fgToken": "color.text.subtle"
+            "fgToken": "color.v5.subtle"
           }
         ],
         [
           {
             "text": "────────────────────────────────────────",
-            "fgToken": "color.border.active"
+            "fgToken": "color.v5.active"
           }
         ]
       ]
@@ -579,7 +579,7 @@
           },
           {
             "text": "npm test",
-            "fgToken": "color.text.accent-strong"
+            "fgToken": "color.v5.ember"
           }
         ],
         [

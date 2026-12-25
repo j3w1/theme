@@ -1,0 +1,118 @@
+[
+  {
+    "id": "w1440-dpr1-s1-height",
+    "scope": "A341: API table and everything below it A35: centred error, wait or empty state A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A341, A35, A59, A26.2, A71, A344, A529",
+    "removalTrigger": "permanent",
+    "width": 1440,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 2736.921875,
+    "kit": 2779.3125
+  },
+  {
+    "id": "w1440-dpr1-s1-pixels",
+    "scope": "A341: API table and everything below it A35: centred error, wait or empty state A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A341, A35, A59, A26.2, A71, A344, A529",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w1440-dpr1-s1": {
+        "v138Size": "1440x2845",
+        "kitSize": "1440x2887",
+        "v138Sha256": "db2c289346b591f8bb00e6d104e453dadb9424661dff8d2d1bb298f87a80606d",
+        "kitSha256": "97c9c451e8c0165eb3bb711abfe5ca5d0e2214d5e5b6c38e8130ee6aa4b0f4ab",
+        "changed": 382109
+      }
+    }
+  },
+  {
+    "id": "w1024-dpr1-s1-height",
+    "scope": "A341: API table and everything below it A35: centred error, wait or empty state A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A341, A35, A59, A26.2, A71, A344, A529",
+    "removalTrigger": "permanent",
+    "width": 1024,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 2765.4375,
+    "kit": 2807.828125
+  },
+  {
+    "id": "w1024-dpr1-s1-pixels",
+    "scope": "A341: API table and everything below it A35: centred error, wait or empty state A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A341, A35, A59, A26.2, A71, A344, A529",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w1024-dpr1-s1": {
+        "v138Size": "1024x2873",
+        "kitSize": "1024x2916",
+        "v138Sha256": "fcc5560d022a1bc3e2ef423ad8b182fd14ab27fd11fce70e8ade62cd8007744f",
+        "kitSha256": "1844b51ce3171cad923176d45bb615436482bc7564a116f2fc974af92a06cc1c",
+        "changed": 358956
+      }
+    }
+  },
+  {
+    "id": "w412-dpr1-s1-height",
+    "scope": "A341: API table and everything below it A35: centred error, wait or empty state A71: import line and code word colours A344: extra sentences A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A341, A35, A71, A344, A529",
+    "removalTrigger": "permanent",
+    "width": 412,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 3163.625,
+    "kit": 3210.015625
+  },
+  {
+    "id": "w412-dpr1-s1-pixels",
+    "scope": "A341: API table and everything below it A35: centred error, wait or empty state A71: import line and code word colours A344: extra sentences A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A341, A35, A71, A344, A529",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w412-dpr1-s1": {
+        "v138Size": "412x3236",
+        "kitSize": "412x3282",
+        "v138Sha256": "1c25757dc97efe28499d8c3210791b08c08df577c31a3b3672ca74083bea5240",
+        "kitSha256": "3fcde7d57735e10b5487693480a688a62f5094d25206d5b23dd4f81e760a9da1",
+        "changed": 211377
+      }
+    }
+  },
+  {
+    "id": "w412-touch-dpr1-s1-height",
+    "scope": "A341: API table and everything below it A35: centred error, wait or empty state A71: import line and code word colours A344: extra sentences A341: on touch the API table is 4 px wider or narrower, so one or two texts wrap differently",
+    "ruling": "A341, A35, A71, A344",
+    "removalTrigger": "permanent",
+    "width": 412,
+    "touch": true,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 3147.625,
+    "kit": 3171.625
+  },
+  {
+    "id": "w412-touch-dpr1-s1-pixels",
+    "scope": "A341: API table and everything below it A35: centred error, wait or empty state A71: import line and code word colours A344: extra sentences A341: on touch the API table is 4 px wider or narrower, so one or two texts wrap differently",
+    "ruling": "A341, A35, A71, A344",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w412-touch-dpr1-s1": {
+        "v138Size": "412x3228",
+        "kitSize": "412x3252",
+        "v138Sha256": "65b90ff6d38fbcf56b1b2ffa20c0f8afa875aa9d492a28a70ab0d9f30fdc7748",
+        "kitSha256": "e2313551e60e0bd600e1f0b764661d46ee3c24123812bc237f7c08751268f2d8",
+        "changed": 178836
+      }
+    }
+  }
+]

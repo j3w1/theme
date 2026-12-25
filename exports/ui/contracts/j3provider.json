@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "package": {
+    "name": "@j3w1/ui",
+    "version": "5.0.0"
+  },
+  "version": "5.0.0",
+  "component": {
+    "id": "j3provider",
+    "name": "J3Provider",
+    "import": "@j3w1/ui",
+    "group": "Layout > Page",
+    "props": {
+      "selectable": {
+        "type": "boolean | \"all\"",
+        "required": false,
+        "description": "Inherit selection or choose true, false or all.",
+        "inherits": true,
+        "fallback": true
+      },
+      "motion": {
+        "type": "\"auto\" | \"reduce\"",
+        "required": false,
+        "description": "Animation preference for this scope.",
+        "inherits": true,
+        "fallback": "auto"
+      },
+      "locale": {
+        "type": "string",
+        "required": false,
+        "description": "Language of dates, times and sorting. Numbers read 1,234,567.89 in every locale.",
+        "inherits": true,
+        "fallback": "en"
+      },
+      "timeZone": {
+        "type": "string",
+        "required": false,
+        "description": "Time zone for the times in this scope, such as Asia/Shanghai. Left unset, the reader's own zone is used."
+      },
+      "icons": {
+        "type": "Readonly<Record<string, Component>>",
+        "required": false,
+        "description": "Icons available in this scope."
+      },
+      "dev": {
+        "type": "boolean",
+        "required": false,
+        "description": "Development messages in the console, off by default: J3Graph logs each region colour it lightens (once per colour per mount). See Getting started › Installation › Configuration.",
+        "inherits": true,
+        "fallback": false
+      }
+    },
+    "slots": {
+      "default": {
+        "props": [],
+        "description": "Main content supplied by the caller."
+      }
+    },
+    "events": {},
+    "methods": {},
+    "tokens": [
+      "--color-v5-canvas",
+      "--color-v5-text",
+      "--heading",
+      "--mono",
+      "--selection",
+      "--selection-inactive",
+      "--v5-type-font-panel"
+    ],
+    "purpose": "Set shared defaults for a subtree without changing every child.",
+    "usage": "Explicit child settings take precedence. Editable values stay selectable. Reduced motion can be forced locally.",
+    "onPhones": "Keep motion and selection preferences on the outer provider so nested panels share them.",
+    "doAndDont": {
+      "do": [
+        "Set shared defaults at the application root."
+      ],
+      "dont": [
+        "Avoid repeating the same settings on every child."
+      ]
+    },
+    "anatomy": {
+      "parts": [
+        "**Defaults** flow to descendant controls.",
+        "**Local** settings override the inherited value for one component."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Nested override for an inspector pane",
+    "states": [
+      "Chrome scope (false)",
+      "Content scope (true)",
+      "Reduced motion forced"
+    ],
+    "related": [
+      "j3page",
+      "j3pageheader",
+      "j3panel",
+      "j3splitter",
+      "j3scrollarea",
+      "j3stack",
+      "j3cluster",
+      "j3grid"
+    ],
+    "change": null,
+    "a11y": {
+      "keys": [],
+      "notes": []
+    },
+    "keyboard": "The wrapper adds no tab stop. Its children keep their own keyboard behavior.",
+    "accessibility": "Set locale to the language of the content. Use reduced motion when needed. Omitted timeZone and icons inherit from the enclosing provider or app. Set the app selection default with `app.use(J3w1UI, { selectable: true })`. Use the provider for a subtree, v-j3-selectable for one element and useSelectable() for custom content. The plugin also registers v-j3-scroll, the J3ScrollArea bar on an element that scrolls itself, and v-j3-tooltip, the J3Tooltip hint on an element without a wrapper. Editable fields remain selectable. In development, Vue skips its hydration attribute check on an element that uses v-j3-selectable, so check that element's server and client attributes yourself.",
+    "docsUrl": "https://j3w1.github.io/theme/components/j3provider/",
+    "markdownUrl": "https://j3w1.github.io/theme/components/j3provider.md"
+  }
+}

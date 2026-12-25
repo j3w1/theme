@@ -6,7 +6,7 @@ summary: What the j3w1 theme is, where it came from, and the five rules that kee
 ---
 
 <!-- @compact:start -->
-True-black canvas, editor and terminal interiors (`#000000`), neutral near-black panels and raised layers, rose interface text and terminal/agent prose, and distinct syntax and status hues (D-041). Red marks identity, focus, selection and danger; ordinary application content and terminal prose use rose; white is reserved for document headings, exceptional highlights and contrast-critical roles. Keep 1px square borders, zero radii and one monospace family for chrome, reading and code. Darkness is the canvas; readable content is the priority.
+True-black canvas, editor and terminal interiors (`#000000`), near-black wine steps for raised, hovered and selected layers, rose text, and distinct syntax and status hues. Red marks identity, focus, selection and danger; body text is rose; light text marks headings, emphasis and selected or current items. Keep 1px square borders, zero radii and one monospace family for chrome, reading and code. Darkness is the canvas; readable content is the priority.
 
 Five rules keep an implementation recognisable:
 
@@ -48,8 +48,7 @@ copying, keyboard order and no-JS access stay intact.
   never the `hover` or `any-hover` media features, which can report no hover
   despite a mouse.
 - The popup follows the pointer inside the circle 12px right of and below
-  it, flips when needed and keeps an 8px viewport gutter (the hover helper
-  rule in `spec/foundations.md`, D-042). Tracking has no animation.
+  it, flips when needed and keeps an 8px viewport gutter (D-042). Tracking has no animation.
 - It closes when the pointer leaves the circle, on an outside press, Escape,
   loss of window focus, and on page or nested scrolling unless the circle is
   still under the last pointer position.
@@ -59,25 +58,17 @@ copying, keyboard order and no-JS access stay intact.
   outside press. It never adds a keyboard stop; token tables and the token
   inspector keep the persistent information.
 
-## Profiles
+## Profile
 
-- `default` — the approved everyday composition: true-black interiors, neutral
-  application layers, rose application text and terminal/agent prose, red interaction accents, and semantic green,
-  amber, blue, violet and cyan for coding and terminal content (D-041).
-  `code.syntax.*` is coloured by default; `code.hued.*` remains the compatible
-  semantic alias family for ports that already consume it.
-- `heritage-ansi` — the sixteen Xresources slots and their historical
-  assignments, exact, including those that fail the contrast floor. For
-  archives and fidelity, never new interface text.
-- `extended` — the earlier proposed, unapproved overlay for syntax, terminal
-  and chart colours. D-041 updates the default directly; it does not promote
-  this profile.
+There is one profile, `default`: the approved everyday composition. The
+`heritage-ansi` and `extended` profiles went with the 4.x tokens (D-095).
 
 ## Naming
 
-Roles are `color.<group>.<role>`, from a closed group list: `surface`, `text`,
-`border`, `interaction`, `action`, `status`, `code`, `diagnostic`, `diff`,
-`terminal`, `chart`, `icon`. Primitives are `color.primitive.<family>.<step>`,
-the step rising with luminance; roles alias primitives, and primitives carry
-provenance. A CSS custom property is the path with dashes for dots:
-`color.interaction.focus.ring` → `--color-interaction-focus-ring`.
+Roles are `color.v5.<role>`; the terminal slots are `color.terminal.*`. Sizes,
+type, motion and state are `v5.size.*`, `v5.type.*`, `v5.motion.*` and
+`v5.state.*`, beside `font.weight.*`, `radius.none` and `density.compact.*`.
+Primitives are `color.primitive.ramp.<hue>-<step>` and
+`color.primitive.brand.<mark>`; most roles alias a ramp step, and primitives
+carry provenance. Use roles, never primitives. A CSS custom property is the path
+with dashes for dots: `color.v5.focus` → `--color-v5-focus`.

@@ -4,15 +4,18 @@
    are committed (D-012) so agents can read exports at a tag without building;
    CI runs --check so they cannot drift.
 
-   Order matters: tokens feed contrast and components, components feed docs
-   and coverage, everything feeds digests, and README blocks come last. The
-   generators share one context: what an earlier generator computed (source
-   digest, coverage, contrast pairs, ports) is read by the later ones.
+   Order matters: tokens feed contrast, ports and docs, and everything feeds
+   digests, which come last. The generators share one context: what an earlier
+   generator computed (token digest, port descriptions, ports) is read by the
+   later ones.
 
    --only=<name> runs a single generator for a quick local look. Its output
-   is not a complete regeneration: the digests are stale until a full run. */
+   is not a complete regeneration: the digests are stale until a full run.
+   --release writes the full digest ledger a release tag must carry; with
+   --check it requires it (docs/release.md). */
 
 import { validateAll } from "./lib/validators.mjs";
+import { preflightTokenTables } from "./lib/exports.mjs";
 import { GENERATORS } from "./lib/generators.mjs";
 import { PORT_EMITTERS } from "./lib/port-artifacts.mjs";
 
@@ -24,11 +27,13 @@ try {
   // Generation can rebuild absent artifacts; validation and --check still
   // require them. All source manifests, paths and mappings are validated.
   context = await validateAll({ requirePortArtifacts: check, generatedPortFormats: Object.keys(PORT_EMITTERS) });
+  preflightTokenTables(context);
 } catch (error) {
   console.error(error.message);
   process.exit(1);
 }
 context.check = check;
+context.release = process.argv.includes("--release");
 
 let failures = 0;
 for (const generator of GENERATORS) {
@@ -49,6 +54,7 @@ for (const generator of GENERATORS) {
     console.error(`${generator.name}: ${error.message}`);
   }
 }
-if (only && !check) console.error(`only ${only} ran; run npm run generate to bring the digests back in line`);
-if (check && failures) console.error("generated files are out of date — run npm run generate");
+const command = context.release ? "node scripts/generate.mjs --release" : "npm run generate";
+if (only && !check) console.error(`only ${only} ran; run ${command} to bring the digests back in line`);
+if (check && failures) console.error(`generated files are out of date — run ${command}`);
 process.exit(failures ? 1 : 0);

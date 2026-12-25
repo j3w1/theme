@@ -1,0 +1,36 @@
+/* J3CurrencyCoin: circular 1:1 currency mark with 1 px hairline ring and 10 % tint on canvas; FX pairs overlap by
+   -4 px with a 2 px canvas cut ring on the front coin. Fixed-pixel sprite under text scaling per C3-04 slice ruling
+   and A16. Every ring and foreground derives from approved v5 colour roles with zero literal colours. */
+@layer j3.components {
+  .j3-currency-coin {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+  }
+  .j3-currency-coin > .j3-currency-coin-mark {
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 auto;
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    box-sizing: border-box;
+    border: var(--v5-size-hair) solid color-mix(in srgb, var(--_j3-coin-ring, var(--color-v5-line)) var(--_j3-coin-ring-alpha, 100%), transparent);
+    background-color: color-mix(in srgb, var(--_j3-coin-fg, var(--color-v5-rose)) 10%, var(--color-v5-canvas));
+    color: var(--_j3-coin-fg, var(--color-v5-rose));
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .j3-currency-coin > .j3-currency-coin-mark--usd { --_j3-coin-ring: var(--color-v5-money-in); --_j3-coin-ring-alpha: 60%; --_j3-coin-fg: var(--color-v5-money-in); }
+  .j3-currency-coin > .j3-currency-coin-mark--cny { --_j3-coin-ring: var(--color-v5-accent); --_j3-coin-ring-alpha: 60%; --_j3-coin-fg: var(--color-v5-money-out); }
+  .j3-currency-coin > .j3-currency-coin-mark--pen { --_j3-coin-ring: var(--color-v5-rose); --_j3-coin-ring-alpha: 60%; --_j3-coin-fg: var(--color-v5-rose); }
+  .j3-currency-coin > .j3-currency-coin-mark--eur { --_j3-coin-ring: var(--color-v5-violet); --_j3-coin-ring-alpha: 60%; --_j3-coin-fg: var(--color-v5-violet); }
+  .j3-currency-coin > .j3-currency-coin-mark--gbp { --_j3-coin-ring: var(--color-v5-bright); --_j3-coin-ring-alpha: 60%; --_j3-coin-fg: var(--color-v5-rose); }
+  .j3-currency-coin > .j3-currency-coin-mark--jpy { --_j3-coin-ring: var(--color-v5-money-out); --_j3-coin-ring-alpha: 60%; --_j3-coin-fg: var(--color-v5-money-out); }
+  .j3-currency-coin > .j3-currency-coin-mark--hkd { --_j3-coin-ring: var(--color-v5-heading); --_j3-coin-ring-alpha: 55%; --_j3-coin-fg: var(--color-v5-heading); }
+  .j3-currency-coin > .j3-currency-coin-mark--sgd { --_j3-coin-ring: var(--color-v5-money-in); --_j3-coin-ring-alpha: 55%; --_j3-coin-fg: var(--color-v5-money-in); }
+  .j3-currency-coin > .j3-currency-coin-mark--chf { --_j3-coin-ring: var(--color-v5-money-out); --_j3-coin-ring-alpha: 60%; --_j3-coin-fg: var(--color-v5-money-out); }
+  .j3-currency-coin > .j3-currency-coin-mark--default { --_j3-coin-ring: var(--color-v5-bright); --_j3-coin-ring-alpha: 55%; --_j3-coin-fg: var(--color-v5-rose); }
+  .j3-currency-coin > .j3-currency-coin-mark--quote { margin-inline-start: -4px; }
+  .j3-currency-coin--pair > .j3-currency-coin-mark:first-child { z-index: 1; box-shadow: 0 0 0 2px var(--color-v5-canvas); }
+}

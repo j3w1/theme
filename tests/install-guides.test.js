@@ -58,7 +58,7 @@ test("without a release every block is one line; with one every command names it
   // the installed release would change nothing (review r3).
   assert.match(orca.update, /Install command names the newest release/);
   assert.doesNotMatch(orca.update, /-Version/);
-  assert.deepEqual(devboxLines("codex", commit), ["git pull --ff-only --tags && npm ci", `node ports/codex/install.mjs apply --revision ${commit}`]);
+  assert.deepEqual(devboxLines("codex", commit), ["git pull --ff-only --tags && pnpm install --frozen-lockfile", `node ports/codex/install.mjs apply --revision ${commit}`]);
   const index = guideBlocks(released, "ports/README.md").install;
   for (const line of [orcaOneLiner(commit), ...devboxLines("claude-code", commit), ...devboxLines("codex", commit)]) assert.ok(index.includes(line), line);
 });
@@ -101,7 +101,7 @@ test("Windows guides do not name an older release that did not contain the port"
   for(const tag of ["v2.0.0","v3.0.0"]){
     const blocks=guideBlocks({...manifest,release:{tag,commit}},"ports/windows/README.md");
     for(const body of Object.values(blocks)){
-      assert.equal(body,"Install commands appear here once v4.0.0 is released.");
+      assert.equal(body,"Install commands appear here once v5.0.0 is released.");
       assert.ok(!body.includes(commit));
     }
   }

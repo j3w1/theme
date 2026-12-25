@@ -122,7 +122,7 @@ Release v3.0.0 (commit `f0e9e25a00357c0b47ae3d1392b87e5bc0aa91e6`):
 - **Codex**, in your clone of this repository:
 
   ```sh
-  git pull --ff-only --tags && npm ci
+  git pull --ff-only --tags && pnpm install --frozen-lockfile
   node ports/codex/install.mjs apply --revision f0e9e25a00357c0b47ae3d1392b87e5bc0aa91e6
   ```
 <!-- install:end -->

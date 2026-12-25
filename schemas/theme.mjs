@@ -67,9 +67,8 @@ export const themeSchema = (z) =>
             .object({
               id: z.string().regex(PROFILE_ID),
               displayName: z.string().min(1),
-              status: z.enum(["approved", "proposed", "heritage"]),
+              status: z.enum(["approved", "proposed"]),
               default: z.boolean(),
-              overlay: z.string().regex(PROFILE_ID).optional(),
               tokens: z.array(z.string().regex(/^tokens\/.+\.tokens\.json$/)).min(1),
             })
             .strict(),
@@ -84,9 +83,6 @@ export const themeSchema = (z) =>
             if (ids.has(p.id)) ctx.addIssue({ code: "custom", message: `duplicate profile id ${p.id}` });
             ids.add(p.id);
           }
-          for (const p of profiles) {
-            if (p.overlay && !ids.has(p.overlay)) ctx.addIssue({ code: "custom", message: `${p.id} overlays unknown profile ${p.overlay}` });
-          }
         }),
       spec: z
         .object({
@@ -95,8 +91,7 @@ export const themeSchema = (z) =>
           accessibility: z.string(),
           portability: z.string(),
           decisions: z.string(),
-          families: z.string(),
-          componentsDir: z.string().regex(/\/$/),
+          rules: z.string(),
         })
         .strict(),
       agents: z.object({ consume: z.string(), contributors: z.string() }).strict(),

@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "j3w1-theme",
   "name": "j3w1",
-  "version": "4.0.0",
+  "version": "5.0.0",
   "description": "True-black developer theme for Orca's app, code editor and terminal.",
   "repository": "https://github.com/j3w1/theme",
   "license": "MIT",

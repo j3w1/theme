@@ -1,11 +1,30 @@
-import { defineConfig } from "@playwright/test";
+// Site-independent browser tests retained on v5 (Windows port CSS/styler
+// specimens rendered via page.setContent; no 4.0 Astro dist/ server needed).
+// The @j3w1/ui Vue Playwright suite runs via packages/ui/playwright.config.mjs.
+
+import { defineConfig, devices } from "@playwright/test";
+
 export default defineConfig({
-  forbidOnly: !!process.env.CI,
-  testDir: "./tests/ui", workers: 1, retries: 0, timeout: 30000,
-  globalSetup: "./tests/ui/global-setup.mjs",
-  outputDir: ".cache/ui-evidence/traces",
-  reporter: [["list"], ["json", { outputFile: ".cache/ui-evidence/results.json" }]],
-  use: { baseURL: "http://127.0.0.1:4187", viewport: { width: 1280, height: 900 }, trace: "retain-on-failure" },
-  projects: ["chromium", "firefox", "webkit"].map(browserName => ({ name: browserName, use: { browserName } })),
-  webServer: { command: "node tests/ui/serve.mjs", url: "http://127.0.0.1:4187/html/", reuseExistingServer: false },
+  testDir: "./tests/browser",
+  fullyParallel: true,
+  forbidOnly: Boolean(process.env.CI),
+  retries: 0,
+  timeout: 30_000,
+  reporter: [["list"]],
+  use: {
+    headless: true,
+    browserName: "chromium",
+    channel: process.env.PW_CHANNEL || undefined,
+  },
+  // These build the site for themselves, so they wait until site-speed has finished taking its timings.
+  projects: [
+    { name: "desktop", testMatch: ["windows-markdown.spec.js", "windows-search.spec.js", "site-speed.spec.js", "rc-site-quality.spec.js"] },
+    { name: "docs-shell", testMatch: ["docs-shell.spec.js"], dependencies: ["desktop"] },
+    { name: "site-links", testMatch: ["site-links.spec.js"], dependencies: ["desktop"] },
+    { name: "nojs", testMatch: ["site-links.spec.js"], dependencies: ["desktop"], javaScript: false },
+  ].map(({ javaScript = true, ...project }) => ({
+    ...project,
+    use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 }, javaScriptEnabled: javaScript },
+    metadata: { viewport: { width: 1280, height: 800 }, javaScript },
+  })),
 });

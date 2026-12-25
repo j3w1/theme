@@ -1,0 +1,118 @@
+/* J3NumberField: one 24 px row [ − ][ value ][ + ] (spec field-number rule). v1.38's stepper cascade, measured in Chromium:
+   a 1 px v5 edge frame on the v5 canvas as wide as its parts, the label in v5 muted at 12 px over it with 4 px
+   between, the value centred in v5 heading at 11.5 px in tabular figures, as wide as the longest allowed value plus
+   8 px either side. The steppers are 24 x 22 px cells sharing the frame, with no divider, a v5 text glyph of 18 px,
+   the v5 hover fill under the pointer and the v5 select fill while pressed (the glyph stays v5 text); at a limit the
+   stepper fades to 38 % with its glyph at 80 %. The frame turns v5 active on hover and on any focus inside it,
+   keyboard or pointer, with no outline, and stays v5 active while invalid. Disabled draws the v5 disabled-border frame
+   on no fill at 38 %, the steppers unfaded inside it, and hover changes nothing (A18 B2). Joined to the field look
+   by its own rules here rather than by editing the shared selector lists above, which other C1 fields append to. */
+@layer j3.components {
+  .j3-number-field {
+    display: grid;
+    align-content: start;
+    gap: var(--v5-size-space-4);
+    box-sizing: border-box;
+    width: fit-content;
+    min-width: 0;
+    margin: 0;
+    color: var(--color-v5-text);
+    font: 400 var(--v5-type-font-ui) / calc(1.384615rem * 0.8125) var(--v5-type-mono);
+  }
+  .j3-number-field > .j3-number-field-label { display: block; margin: 0; color: var(--color-v5-muted); font-size: calc(0.923077rem * 0.8125); }
+  .j3-number-field > .j3-number-field-box {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    width: fit-content;
+    min-width: 0;
+    max-width: 100%;
+    height: var(--v5-size-control-height);
+    margin: 0;
+    padding: 0;
+    border: var(--v5-size-hair) solid var(--color-v5-edge);
+    border-radius: 0;
+    background: var(--color-v5-canvas);
+    box-shadow: none;
+    color: var(--color-v5-text);
+    font-size: var(--v5-type-font-panel);
+    line-height: calc(1.384615rem * 0.8125);
+    transition: background-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease), border-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease), color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
+  }
+  @media (hover: hover) {
+    .j3-number-field > .j3-number-field-box:hover:not(.j3-number-field-box--disabled) { border-color: var(--color-v5-active); }
+  }
+  .j3-number-field > .j3-number-field-box:focus-within,
+  .j3-number-field > .j3-number-field-box--invalid { border-color: var(--color-v5-active); }
+  .j3-number-field > .j3-number-field-box.j3-number-field-box--disabled {
+    border-color: var(--color-v5-disabled-border);
+    background: none;
+    opacity: var(--v5-state-disabled-opacity);
+    cursor: not-allowed;
+  }
+  .j3-number-field .j3-number-field-input {
+    flex: none;
+    box-sizing: border-box;
+    min-width: 0;
+    height: 22px;
+    margin: 0;
+    padding: 0 var(--v5-size-space-8);
+    border: 0;
+    border-radius: 0;
+    appearance: none;
+    background: none;
+    color: var(--color-v5-heading);
+    font: inherit;
+    font-size: var(--v5-type-font-ui);
+    line-height: normal;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    outline: none;
+  }
+  .j3-number-field .j3-number-field-input:disabled { cursor: not-allowed; }
+  .j3-number-field .j3-number-field-step {
+    position: relative;
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: var(--v5-size-control-height);
+    height: 22px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    appearance: none;
+    background: none;
+    color: var(--color-v5-text);
+    font: inherit;
+    line-height: calc(1.692308rem * 0.8125);
+    cursor: pointer;
+    user-select: none;
+    transition: background-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease), color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
+  }
+  .j3-number-field .j3-number-field-step > .j3-number-field-glyph { color: var(--color-v5-text); }
+  @media (hover: hover) {
+    .j3-number-field .j3-number-field-step:hover:not(:disabled) { background: var(--color-v5-hover); }
+  }
+  .j3-number-field .j3-number-field-step:active:not(:disabled) { background: var(--color-v5-select); color: var(--color-v5-heading); }
+  .j3-number-field .j3-number-field-step:focus { outline: none; }
+  /* The steppers sit outside the tab order (spec component-a11y rule); a press focuses one without a ring, as in v1.38. */
+  .j3-number-field .j3-number-field-step:focus-visible { outline: var(--v5-size-hair) solid var(--color-v5-focus); outline-offset: 2px; color: var(--color-v5-bright); }
+  .j3-number-field .j3-number-field-step:focus-visible > .j3-number-field-glyph { color: var(--color-v5-heading); }
+  .j3-number-field .j3-number-field-step:disabled { opacity: var(--v5-state-disabled-opacity); cursor: not-allowed; }
+  /* v1.38 fades a disabled stepper's glyph cell to 80 % as well (the label cell of its disabled step button). */
+  .j3-number-field .j3-number-field-step:disabled > .j3-number-field-glyph { opacity: 0.8; }
+  .j3-number-field > .j3-number-field-box--disabled > .j3-number-field-step:disabled { opacity: 1; }
+  .j3-number-field .j3-number-field-addon { display: inline-flex; flex: none; align-items: center; padding-inline: var(--v5-size-space-8); }
+  .j3-number-field > .j3-number-field-error { display: block; margin: 0; color: var(--color-v5-danger); }
+  @media (prefers-reduced-motion: reduce) {
+    .j3-number-field > .j3-number-field-box,
+    .j3-number-field .j3-number-field-step { transition: none; }
+  }
+  :where(.j3-provider[data-j3-motion="reduce"]) :is(.j3-number-field > .j3-number-field-box, .j3-number-field .j3-number-field-step) { transition: none; }
+  @media (forced-colors: active) {
+    .j3-number-field > .j3-number-field-box:has(> .j3-number-field-input:focus) { border-color: Highlight; }
+  }
+}

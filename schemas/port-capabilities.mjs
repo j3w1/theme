@@ -1,5 +1,5 @@
 import { INTEGRATION_KINDS } from "./lock.mjs";
-import { safeKitPath } from "./task-kit.mjs";
+import { safeKitPath } from "./safe-path.mjs";
 import { eligibilitySchema } from "./eligibility.mjs";
 import { PORT_PLATFORMS } from "./port.mjs";
 export const MAPPING_STATES = ["mapped", "inherited", "unsupported", "out-of-scope", "not-implemented"];

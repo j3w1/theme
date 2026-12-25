@@ -1,0 +1,167 @@
+/* J3ErrorState: Block error card (v1.38 html:815-816, 1148-1152, 1227, 2411-2412: v5 canvas fill, 1 px v5 line border,
+   12 / 14 px padding, 12 px gap, 16 px danger warning icon with v5 accent 26.67% drop-shadow, 13 / 20 px bold heading
+   title, 13 / 18 px rose message, primary Retry, tertiary Show/Hide details toggle with rotating triangle, black pre
+   details block with 1 px v5 track border at 12 / 18 px), centred both ways with 32 ch measure per Analyst A35 /
+   decision 287 (v1.38 html:4491 targeted the wrong selector and missed the block error notice). Inline one-line quiet
+   alert (v1.38 html:2051-2054, 2073-2074, 5395: frameless flex row, 14 px danger warning icon, danger title, muted
+   middot separator, heading tertiary Retry) stays start-aligned. */
+@layer j3.components {
+  .j3-error-state {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--v5-size-space-12);
+    min-width: 0;
+    padding: var(--v5-size-space-12) 14px;
+    border: var(--v5-size-hair) solid var(--color-v5-line);
+    border-radius: var(--radius-none);
+    background-color: var(--color-v5-canvas);
+    box-shadow: none;
+    color: var(--color-v5-text);
+    font-size: var(--v5-type-font-panel);
+    font-weight: var(--font-weight-regular);
+    line-height: calc(1.384615rem * 0.8125);
+    text-align: center;
+  }
+
+  .j3-error-state .j3-error-state-top {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--v5-size-space-8);
+    min-width: 0;
+    max-width: min(32ch, 100%);
+    text-align: center;
+  }
+
+  .j3-error-state .j3-error-state-top > .j3-error-state-icon {
+    margin-top: 0;
+    color: var(--color-v5-danger);
+    filter: drop-shadow(0 0 3px color-mix(in srgb, var(--color-v5-accent) 26.67%, transparent));
+  }
+
+  .j3-error-state .j3-error-state-copy {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+    max-width: min(32ch, 100%);
+    gap: var(--v5-size-space-4);
+    align-content: start;
+    justify-items: center;
+    color: var(--color-v5-text);
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  .j3-error-state .j3-error-state-copy > .j3-error-state-title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    max-width: min(32ch, 100%);
+    color: var(--color-v5-heading);
+    font-size: var(--v5-type-font-panel);
+    font-weight: var(--font-weight-bold);
+    line-height: calc(1.538462rem * 0.8125);
+  }
+
+  .j3-error-state .j3-error-state-copy > .j3-error-state-message {
+    color: var(--color-v5-rose);
+  }
+
+  .j3-error-state .j3-error-state-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: var(--v5-size-space-8);
+    margin-top: var(--v5-size-space-2);
+  }
+
+  .j3-error-state .j3-error-state-actions > .j3-button { flex: none; }
+
+  .j3-error-state .j3-error-state-triangle {
+    display: inline-block;
+    flex: none;
+    width: 8px;
+    height: 10px;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+    background-color: var(--color-v5-muted);
+    transition:
+      transform var(--v5-motion-motion-fast) var(--v5-motion-motion-ease),
+      background-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
+  }
+
+  .j3-error-state [aria-expanded="true"] .j3-error-state-triangle {
+    transform: rotate(90deg);
+    background-color: var(--color-v5-active);
+  }
+
+  .j3-error-state .j3-error-state-details {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    padding: var(--v5-size-space-8) var(--v5-size-space-10);
+    border: var(--v5-size-hair) solid var(--color-v5-track);
+    border-radius: var(--radius-none);
+    background-color: var(--color-v5-canvas);
+    color: var(--color-v5-text);
+    font-family: var(--v5-type-mono);
+    font-size: calc(0.923077rem * 0.8125);
+    line-height: calc(1.384615rem * 0.8125);
+    text-align: start;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .j3-error-state .j3-error-state-details[hidden] { display: none; }
+
+  .j3-error-state--inline {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: var(--v5-size-space-8);
+    min-height: var(--v5-size-control-height);
+    padding: 0;
+    border: 0;
+    background-color: transparent;
+    color: var(--color-v5-danger);
+    text-align: start;
+  }
+
+  .j3-error-state--inline > * {
+    flex: 0 0 auto;
+    margin: 0;
+  }
+
+  .j3-error-state--inline > .j3-error-state-icon {
+    color: var(--color-v5-danger);
+  }
+
+  .j3-error-state--inline > .j3-error-state-title {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .j3-error-state--inline > .j3-error-state-sep {
+    color: var(--color-v5-muted);
+  }
+
+  .j3-error-state--inline .j3-error-state-quiet-retry {
+    min-height: var(--v5-size-control-height);
+    padding: 0 var(--v5-size-space-4);
+    border: 0;
+    background-color: transparent;
+    color: var(--color-v5-heading);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .j3-error-state .j3-error-state-triangle { transition: none; }
+  }
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-error-state .j3-error-state-triangle { transition: none; }
+}

@@ -45,7 +45,7 @@ An unpublished candidate remains a candidate until a release is published.
    compatibility, applies the theme and runs Test. Reopen affected apps afterward.
 
 <!-- install:start -->
-Install commands appear here once v4.0.0 is released.
+Install commands appear here once v5.0.0 is released.
 <!-- install:end -->
 
 No Git, administrator shell, execution-policy change or manual runtime
@@ -76,7 +76,7 @@ After Windows Update, use the [Windows update procedure](UPDATE.md). It covers
 build admission, the existing installer, live application checks and retention.
 
 <!-- update:start -->
-Install commands appear here once v4.0.0 is released.
+Install commands appear here once v5.0.0 is released.
 <!-- update:end -->
 
 Updates are explicit: run the Install command for the desired release, after
@@ -106,7 +106,7 @@ script, revision selection or runtime path is needed.
 | `Uninstall` | Restore the original appearance and remove owned theme integration |
 
 <!-- restore:start -->
-Install commands appear here once v4.0.0 is released.
+Install commands appear here once v5.0.0 is released.
 <!-- restore:end -->
 
 Recovery works offline from the saved release and runtime, so keep the state

@@ -1,10 +1,15 @@
 {
-  "extends": "astro/tsconfigs/base",
   "compilerOptions": {
+    "target": "ES2024",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
     "allowJs": true,
     "resolveJsonModule": true,
-    "strict": true
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true
   },
-  "include": ["site/src/**/*", ".astro/types.d.ts"],
-  "exclude": ["dist", "node_modules"]
+  "include": ["site/.vitepress/**/*", "site/lib/**/*", "site/pages/**/*"],
+  "exclude": ["dist", "node_modules", ".cache"]
 }

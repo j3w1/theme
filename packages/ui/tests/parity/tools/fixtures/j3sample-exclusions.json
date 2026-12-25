@@ -1,0 +1,64 @@
+{
+  "component": "j3sample",
+  "note": "Committed fixture manifest covering all A99 non-passing exclusion categories.",
+  "totalNonMatrixComparable": 5,
+  "countedAsPassing": 0,
+  "groups": [
+    {
+      "id": "sample-example-w412-no-ref",
+      "status": "no v1.38 reference",
+      "ruling": "A55.3 / A47.2",
+      "countedAsPassing": false,
+      "count": 1,
+      "scope": {
+        "states": ["example"],
+        "widths": [412],
+        "dprs": [1],
+        "scales": [1],
+        "touch": [false]
+      },
+      "reason": "v1.38 hides the sample at 412 px."
+    },
+    {
+      "id": "sample-hover-touch-unreachable",
+      "status": "not reachable",
+      "ruling": "A55.4 / A25 F",
+      "countedAsPassing": false,
+      "count": 1,
+      "scope": {
+        "states": ["hover"],
+        "widths": [412],
+        "dprs": [1],
+        "scales": [1],
+        "touch": [true]
+      },
+      "reason": "Pointer hover is unreachable on coarse-pointer touch."
+    },
+    {
+      "id": "sample-disabled-touch-offline",
+      "status": "offline proof",
+      "proofMode": "offline, tool limit",
+      "ruling": "A55.4 / A90 / A91",
+      "removalTrigger": 451,
+      "countedAsPassing": false,
+      "count": 1,
+      "scope": {
+        "states": ["disabled"],
+        "widths": [412],
+        "dprs": [1],
+        "scales": [1],
+        "touch": [true]
+      },
+      "reason": "Touch bottom sheet proved offline until #451 lands."
+    },
+    {
+      "id": "sample-wide-1600-not-compared",
+      "status": "not compared yet",
+      "ruling": "A99 / #451",
+      "removalTrigger": 451,
+      "countedAsPassing": false,
+      "count": 2,
+      "reason": "1600 px width deferred to #451."
+    }
+  ]
+}

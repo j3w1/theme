@@ -1,0 +1,29 @@
+{
+  "source": "docs site 5.0.0",
+  "captures": [
+    {
+      "id": "showcase-desktop",
+      "file": "showcase-desktop.png",
+      "route": "/dashboards/",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "alt": "The Dashboards page of the j3w1/theme docs: sidebar, order pipeline, receivables by age and two waterfall charts in rose, green and red on black",
+      "bytes": 111258,
+      "sha256": "sha256-mhfODJUAYVpTzBGIApuqaCNl5rKVh26wnBogy47Mb1A="
+    },
+    {
+      "id": "showcase-mobile",
+      "file": "showcase-mobile.png",
+      "route": "/components/j3button/",
+      "viewport": {
+        "width": 412,
+        "height": 844
+      },
+      "alt": "The J3Button page of the j3w1/theme docs on a phone: page actions, a sample with buttons of each kind, and the import line",
+      "bytes": 42757,
+      "sha256": "sha256-5294EZ65I+zokq0glXm0MiJiYQsUk5HBH0/pZdKaG40="
+    }
+  ]
+}

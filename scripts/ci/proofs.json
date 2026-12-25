@@ -1,189 +1,97 @@
 {
-  "schemaVersion": 1,
-  "about": "Which checks a changed path needs (D-031). A path gets cheaper only when a rule below claims it. Any path no rule claims runs every check: a broad rule is a floor, never a verdict. Control files, which always run everything, are listed in select.mjs; a file that browser specs import runs those specs whatever rule claims it.",
+  "schemaVersion": 4,
+  "about": "release-gate always verifies selection, mandatory jobs and each routed result. Commands follow frozen install except select, which uses Node alone. Linux jobs run whole files for the selected ports. Native Windows jobs run as a group according to the selector. Publication and Dependabot conditions are independent.",
+  "mandatory": [
+    "select",
+    "check",
+    "pack",
+    "clean-install-proof",
+    "release-dry-run",
+    "ui-browser",
+    "docs-browser",
+    "linux-core",
+    "linux-exports"
+  ],
+  "routed": [
+    "linux-host",
+    "linux-orca",
+    "linux-ports",
+    "linux-windows",
+    "linux-windows-port",
+    "windows-install",
+    "windows-lockscreen",
+    "windows-native",
+    "windows-port"
+  ],
   "proofs": {
-    "sources": "npm run validate && npm run check",
-    "unit": "node --test on tests/*.test.js, without the two installer suites",
-    "unit-install": "node --test tests/host-install.test.js (Claude Code and Codex installers)",
-    "unit-install-windows": "node --test tests/orca-install.test.js (the Orca Windows installer, PowerShell 7)",
-    "build": "npm run build && npm run test:dist",
-    "smoke": "npm run test:smoke",
-    "browser": "the named Playwright specs in tests/browser, all four projects, plain list reporter",
-    "consumers": "npm run ui:consumers && npm run test:ui && npm run ui:report"
+    "check": "pnpm run generate && changes=$(git status --porcelain --untracked-files=all) && printf '%s\\n' \"$changes\" && test -z \"$changes\" && pnpm run validate && pnpm run check && pnpm --filter @j3w1/ui typecheck && pnpm --filter @j3w1/ui test",
+    "clean-install-proof": "node scripts/verify-clean-install.mjs && node scripts/verify-ssr-consumers.mjs",
+    "docs-browser": "cp scripts/ci/09-noto-cjk-by-name.conf /etc/fonts/conf.d/ && fetch_font() { timeout -k 10 180 bash -c 'apt-get update && apt-get install -y --no-install-recommends --download-only fonts-noto-cjk'; } && sha256sum -c --status <<< '7d64b985f6fe128c99eae5610d5c047338e572bdcfb2bb09736be01b824a7f6c  .cache/fonts-noto-cjk.deb' || { mkdir -p .cache; fetch_font || { echo \"::warning::The font download failed or took over 3 minutes; trying once more from archive.ubuntu.com.\"; { grep -rl 'azure\\.archive\\.ubuntu\\.com' /etc/apt || true; } | xargs -r sed -i 's/azure\\.archive\\.ubuntu\\.com/archive.ubuntu.com/g'; fetch_font; }; cp /var/cache/apt/archives/fonts-noto-cjk_*.deb .cache/fonts-noto-cjk.deb; } && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ./.cache/fonts-noto-cjk.deb && pnpm --filter @j3w1/ui build && pnpm run test:browser:ports",
+    "linux-core": "pnpm --filter @j3w1/ui build && node scripts/ci/shards.mjs \"$GITHUB_JOB\" ${{ matrix.shard }}/${{ strategy.job-total }}",
+    "linux-exports": "node scripts/ci/shards.mjs \"$GITHUB_JOB\"",
+    "linux-host": "node scripts/ci/shards.mjs \"$GITHUB_JOB\"",
+    "linux-orca": "node scripts/ci/shards.mjs \"$GITHUB_JOB\"",
+    "linux-ports": "node scripts/ci/shards.mjs \"$GITHUB_JOB\"",
+    "linux-windows": "node scripts/ci/shards.mjs \"$GITHUB_JOB\"",
+    "linux-windows-port": "node scripts/ci/shards.mjs \"$GITHUB_JOB\"",
+    "pack": "pnpm --filter @j3w1/ui build && REQUIRE_UI_DIST=1 node --test tests/density-default.test.js tests/css-prefix.test.js && pnpm run ui:pack",
+    "release-dry-run": "node scripts/ci/release-dry-run.mjs --dry-run && pnpm --filter @j3w1/ui build && pnpm run site:build && node scripts/site-check.mjs && node scripts/ci/site-release.mjs --pack && node scripts/ci/site-release.mjs --assemble",
+    "select": "node scripts/ci/select.mjs --npm-request && node scripts/ci/select.mjs --event \"$GITHUB_EVENT_NAME\" --base \"$BASE\" --head \"$HEAD_SHA\" --ref \"$GITHUB_REF\"",
+    "ui-browser": "cp scripts/ci/09-noto-cjk-by-name.conf /etc/fonts/conf.d/ && fetch_font() { timeout -k 10 180 bash -c 'apt-get update && apt-get install -y --no-install-recommends --download-only fonts-noto-cjk'; } && sha256sum -c --status <<< '7d64b985f6fe128c99eae5610d5c047338e572bdcfb2bb09736be01b824a7f6c  .cache/fonts-noto-cjk.deb' || { mkdir -p .cache; fetch_font || { echo \"::warning::The font download failed or took over 3 minutes; trying once more from archive.ubuntu.com.\"; { grep -rl 'azure\\.archive\\.ubuntu\\.com' /etc/apt || true; } | xargs -r sed -i 's/azure\\.archive\\.ubuntu\\.com/archive.ubuntu.com/g'; fetch_font; }; cp /var/cache/apt/archives/fonts-noto-cjk_*.deb .cache/fonts-noto-cjk.deb; } && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ./.cache/fonts-noto-cjk.deb && pnpm run test:browser:ui --shard=${{ matrix.shard }}/${{ strategy.job-total }}",
+    "windows-install": "windows-latest: node --test --test-concurrency=1 tests/windows-install.test.js tests/windows-font.test.js tests/windows-compatibility.test.js tests/windows-setup.test.js",
+    "windows-lockscreen": "windows-latest: node --test --test-concurrency=1 --test-name-pattern=lock-screen tests/windows-port.test.js",
+    "windows-native": "windows-latest: ./scripts/ci/prepare-windows-compiler.ps1 -Root \"$env:RUNNER_TEMP/j3w1-native-toolchain\" && node --test tests/windows-native.test.js",
+    "windows-port": "windows-latest: node --test --test-concurrency=1 --test-skip-pattern=lock-screen tests/windows-port.test.js"
   },
-  "rules": [
-    {
-      "why": "The Claude Code and Codex installers are not part of the site; their own suite proves them.",
-      "paths": [
-        "ports/claude-code/install.mjs",
-        "ports/codex/install.mjs",
-        "tests/host-install.test.js"
+  "conditional": {
+    "release": {
+      "events": [
+        "push"
       ],
-      "proofs": [
-        "sources",
-        "unit",
-        "unit-install"
-      ],
-      "site": false
+      "condition": "push to refs/tags/v* after pack, clean-install-proof, and release-gate succeed",
+      "gatesRelease": false,
+      "command": "node scripts/ci/release-dry-run.mjs --tag <tag>, node scripts/generate.mjs --check --release --only=digests, pnpm run ui:parity:allowances --no-write, gh release create <tag> <tarball> .cache/packages/release.json .cache/packages/site-*.tar.gz --verify-tag --notes-file .cache/release-notes.md --generate-notes"
     },
-    {
-      "why": "The Orca Windows installer is not part of the site. Its PowerShell suite proves it; the devbox suite reads its host map and specimen, and the guide test checks the paths the guides print.",
-      "paths": [
-        "ports/orca/install/**",
-        "ports/orca/host.json",
-        "ports/orca/src/**",
-        "tests/orca-install.test.js"
+    "npm": {
+      "events": [
+        "push",
+        "workflow_dispatch"
       ],
-      "proofs": [
-        "sources",
-        "unit",
-        "unit-install",
-        "unit-install-windows"
-      ],
-      "site": false
+      "condition": "refs/tags/v* after release-gate, when vars.NPM_PUBLISH == 'enabled' and vars.NPM_PUBLISH_DRY_RUN != 'true': a tag push after release succeeds, or a run started by hand with npm=true",
+      "gatesRelease": false,
+      "command": "gh release download <tag> --pattern '*.tgz' --pattern release.json, node scripts/ci/release-dry-run.mjs --tag <tag>, npm publish <tarball> --provenance --access public (idempotent)"
     },
-    {
-      "why": "Telegram publishing and its contract are not rendered; source and mock-transport tests prove them.",
-      "paths": [
-        "ports/telegram/publish.mjs",
-        "ports/telegram/src/**",
-        "ports/telegram/PUBLISHING.md",
-        "ports/telegram/IMPLEMENTATION.md",
-        "ports/telegram/cloud.json",
-        "tests/telegram-publish.test.js",
-        "tests/telegram-port.test.js"
+    "deploy": {
+      "events": [
+        "push"
       ],
-      "proofs": [
-        "sources",
-        "unit"
-      ],
-      "site": false
+      "condition": "push to refs/tags/v* after release succeeds, unless vars.NPM_PUBLISH_DRY_RUN == 'true'",
+      "gatesRelease": false,
+      "command": "gh release download <every release with a site file>, node scripts/ci/site-release.mjs --assemble --sites .cache/sites, then actions/deploy-pages"
     },
-    {
-      "why": "Agent and repository notes are not rendered.",
-      "paths": [
-        "AGENTS.md",
-        "CLAUDE.md",
-        ".github/dependabot.yml",
-        ".gitignore",
-        ".gitattributes"
+    "telegram-gate": {
+      "events": [
+        "push"
       ],
-      "proofs": [
-        "sources",
-        "unit"
-      ],
-      "site": false
+      "condition": "push to refs/heads/main when vars.TELEGRAM_PUBLISH == 'enabled' after release-gate succeeds",
+      "gatesRelease": false,
+      "command": "Check the current main tip, then node scripts/ci/deployed.mjs <repo> telegram. Publish on first deployment or changed ports/telegram/dist bytes since an ancestor deployment."
     },
-    {
-      "why": "A unit test proves itself; unit tests do not feed the site.",
-      "paths": [
-        "tests/*.test.js"
+    "telegram": {
+      "events": [
+        "push"
       ],
-      "proofs": [
-        "sources",
-        "unit"
-      ],
-      "site": false
+      "condition": "after telegram-gate outputs publish=true",
+      "gatesRelease": false,
+      "command": "node ports/telegram/publish.mjs --ci --ref <sha>"
     },
-    {
-      "why": "Prose renders on the site: rebuild it and check that it still loads.",
-      "paths": [
-        "README.md",
-        "CHANGELOG.md",
-        "LICENSE.md",
-        "docs/**",
-        "agents/**",
-        "spec/*.md",
-        "templates/**",
-        "references/**"
+    "dependabot-refresh": {
+      "events": [
+        "pull_request"
       ],
-      "proofs": [
-        "sources",
-        "unit",
-        "build",
-        "smoke",
-        "browser:page",
-        "browser:spec-tables"
-      ],
-      "site": true
-    },
-    {
-      "why": "One component: its own browser spec, plus the page-wide checks that cover every component.",
-      "paths": [
-        "spec/components/{id}.md",
-        "spec/components/{id}.demo.html",
-        "site/src/styles/components/{id}.css",
-        "exports/components/{id}.json",
-        "exports/components/{id}.brief.txt",
-        "tests/browser/components/{id}.spec.js"
-      ],
-      "proofs": [
-        "sources",
-        "unit",
-        "build",
-        "smoke",
-        "browser:components/{id}",
-        "browser:page",
-        "browser:hex-swatches",
-        "browser:spec-tables"
-      ],
-      "site": true
-    },
-    {
-      "why": "Ports render on the Ports page and in the downloads: their descriptions, mappings, guides and dist files.",
-      "paths": [
-        "ports/README.md",
-        "ports/*/README.md",
-        "ports/*/port.json",
-        "ports/*/mapping.json",
-        "ports/*/capabilities.json",
-        "ports/*/dist/**",
-        "ports/*/evidence/**"
-      ],
-      "proofs": [
-        "sources",
-        "unit",
-        "build",
-        "smoke",
-        "browser:ports",
-        "browser:page"
-      ],
-      "site": true
-    },
-    {
-      "why": "One browser spec proves itself.",
-      "paths": [
-        "tests/browser/{name}.spec.js"
-      ],
-      "proofs": [
-        "sources",
-        "build",
-        "browser:{name}"
-      ],
-      "site": true
-    },
-    {
-      "why": "The package is proven by the packed consumers on three engines.",
-      "paths": [
-        "packages/ui/**",
-        "apps/demo/**",
-        "tests/ui/**",
-        "scripts/build-ui.mjs",
-        "scripts/pack-ui.mjs",
-        "scripts/verify-ui-consumers.mjs",
-        "scripts/ui-verification-report.mjs",
-        "scripts/lib/ui-consumer-examples.mjs",
-        "scripts/lib/ui-evidence.mjs"
-      ],
-      "proofs": [
-        "sources",
-        "unit",
-        "build",
-        "smoke",
-        "consumers",
-        "browser:page"
-      ],
-      "site": true
+      "condition": "pull_request opened by dependabot[bot] (informational patch proposal only; never gates release-gate)",
+      "gatesRelease": false,
+      "command": "node scripts/ci/dependabot-refresh.mjs --classify --base <base> --head <head>, then only if eligible: pnpm install --frozen-lockfile && node scripts/ci/dependabot-refresh.mjs --base <base> --head <head>"
     }
-  ]
+  }
 }

@@ -1,15 +1,16 @@
 # j3w1 theme for Codex
 
 A syntax theme for the Codex CLI, `j3w1`, built only from approved roles. It
-uses the shared semantic code roles (D-041): distinct syntax hues with rose
-variables/operators and terminal reading text, plus muted punctuation on a true-black terminal base. The
-Codex accent uses the strong accent role so it remains suitable for diff tints. Status: experimental (no recorded import evidence).
+uses the 5.0 code colour roles (`color.v5.syntax-*`): red keywords and brackets,
+rose keys and operators, mint strings, blue functions, violet types and plain
+variables on a true-black base. The
+Codex accent uses `color.v5.ember`, which stays readable on both diff tints. Status: experimental (no recorded import evidence).
 
 Ordinary agent text follows the shared rose UI/terminal palette; white is
 reserved for document headings, exceptional highlights and contrast-critical
 roles. Semantic code, status and diff colours remain distinct.
 
-Needs Node 24, Git, a clone of this repository (with `npm ci` done) and Codex
+Needs Node 24, Git, a clone of this repository (with `pnpm install --frozen-lockfile` done) and Codex
 CLI 0.156.1 or later. Codex also uses the terminal's colours (see Limits), so
 install a terminal theme too, for example [`../orca/`](../orca/README.md).
 
@@ -45,11 +46,11 @@ Release v3.0.0 (commit `f0e9e25a00357c0b47ae3d1392b87e5bc0aa91e6`).
 1. In your clone of this repository (`~/dev/theme` on the CE devbox; if you have none, run `git clone https://github.com/j3w1/theme.git ~/dev/theme` and `cd` into it), paste:
 
    ```sh
-   git pull --ff-only --tags && npm ci
+   git pull --ff-only --tags && pnpm install --frozen-lockfile
    node ports/codex/install.mjs apply --revision f0e9e25a00357c0b47ae3d1392b87e5bc0aa91e6
    ```
 
-   `npm ci` installs the TOML parser the installer uses to check `config.toml` before it writes anything.
+   `pnpm install --frozen-lockfile` installs the TOML parser the installer uses to check `config.toml` before it writes anything.
 2. Start a new Codex session. A running session keeps the theme it started with.
 3. Check it:
 
@@ -111,7 +112,7 @@ Codex's own; `test` prints them.
 - Codex paints no code background, current line, selection, gutter or find
   highlight, and no tint for modified lines. The file still carries them.
 - Inside diff lines Codex keeps the code colours on the line tint. The shared
-  palette and strong accent must be checked against those actual tints; a
+  palette and the ember accent must be checked against those actual tints; a
   valid tmTheme file alone does not verify the running renderer.
 
 ## Files

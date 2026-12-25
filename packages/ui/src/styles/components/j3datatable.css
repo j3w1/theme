@@ -1,0 +1,241 @@
+/* J3DataTable (C3 row 13): interactive sortable, filterable, selectable and paginated table matching v1.38 final
+   cascade. Interactive non-disabled rows lift to v5 hover under hover pointers (A31: disabled rows keep their rest
+   look under pointer). Sort header buttons add zero horizontal inset. The pager is
+   J3Pagination. */
+@layer j3.components {
+  .j3-data-table {
+    display: grid;
+    align-content: start;
+    align-items: start;
+    gap: var(--v5-size-gap);
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .j3-data-table > .j3-table-wrap,
+  .j3-data-table > .j3-data-table-toolbar,
+  .j3-data-table > .j3-data-table-bulk {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  /* Component-scoped 12 / 18 px table typography matching v1.38 html:794 and html:3340 (Analyst A113).
+     Scoped to J3DataTable's own direct table so static J3Tables nested in slots keep standalone styling. */
+  .j3-data-table > .j3-data-table-table > .j3-scroll-area-viewport > .j3-scroll-area-content > .j3-table {
+    font-size: calc(0.923077rem * 0.8125);
+    line-height: calc(1.384615rem * 0.8125);
+  }
+
+  .j3-data-table > .j3-data-table-table > .j3-scroll-area-viewport > .j3-scroll-area-content > .j3-table > thead > tr > th {
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  .j3-data-table > .j3-data-table-toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--v5-size-gap);
+  }
+
+  .j3-data-table > .j3-data-table-bulk {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--v5-size-gap);
+    width: 100%;
+    container-type: inline-size;
+    font-size: var(--v5-type-font-ui);
+    line-height: var(--v5-type-leading-ui);
+    color: var(--color-v5-text);
+  }
+
+  /* Touch only, as in v1.38 (html:5355-5356): with a mouse the count shares the line with the first button. */
+  @media (pointer: coarse) {
+    @container (max-width: 390px) {
+      .j3-data-table .j3-data-table-bulk-count {
+        flex: 1 0 100%;
+      }
+    }
+  }
+
+  /* Interactive row hover gated to selectable or clickable rows of J3DataTable's own tbody (v5 hover fill + heading
+     text on cells matching v1.38 html:1257 and html:6167, Analyst A114; disabled rows never lift per A31; never
+     leaks into static J3Tables rendered inside slots). */
+  @media (hover: hover) {
+    .j3-data-table.j3-data-table--interactive > .j3-data-table-table > .j3-scroll-area-viewport > .j3-scroll-area-content > .j3-table > tbody:not(.j3-table-column-set) > tr:not([aria-disabled="true"]):not([aria-selected="true"]):not(.j3-table-empty-row):hover > td,
+    .j3-data-table > .j3-data-table-table > .j3-scroll-area-viewport > .j3-scroll-area-content > .j3-table > tbody:not(.j3-table-column-set) > tr:not([aria-disabled="true"]):not([aria-selected="true"]):not(.j3-table-empty-row):has(a, button:not(:disabled)):hover > td {
+      background-color: var(--color-v5-hover);
+      color: var(--color-v5-heading);
+    }
+  }
+
+  /* Windowed rows (A57): a bounded scroll region, a sticky header, spacers for the rows outside the window, and
+     stripes that follow each row's logical index. Rows stay on one line so they keep one height. */
+  .j3-data-table > .j3-data-table-window > .j3-scroll-area-viewport {
+    max-height: var(--_j3-table-height);
+    scroll-padding-block-start: var(--_j3-table-header);
+    overflow-anchor: none;
+  }
+
+  .j3-data-table > .j3-data-table-window > .j3-scroll-area-viewport > .j3-scroll-area-content {
+    width: max-content;
+    min-width: 100%;
+  }
+
+  @media (forced-colors: none) {
+    .j3-data-table > .j3-data-table-window:has(> .j3-scroll-area-gutter--across) > .j3-scroll-area-viewport {
+      height: auto;
+      margin-bottom: var(--v5-size-gutter);
+      max-height: calc(var(--_j3-table-height) - var(--v5-size-gutter));
+    }
+  }
+
+  .j3-data-table-window .j3-data-table-windowed {
+    position: relative;
+  }
+
+  .j3-data-table-window .j3-data-table-windowed > thead {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    background-color: var(--color-v5-canvas);
+  }
+
+  .j3-data-table-window .j3-data-table-windowed > thead > tr > th {
+    background-color: var(--color-v5-canvas);
+  }
+
+  .j3-data-table-window .j3-data-table-windowed > thead > tr > th:first-child {
+    z-index: 2;
+  }
+
+  .j3-data-table-window .j3-table.j3-data-table-windowed > tbody > tr > td:first-child {
+    max-width: none;
+    white-space: nowrap;
+  }
+
+  .j3-data-table > .j3-data-table-window .j3-table.j3-data-table-windowed > tbody:not(.j3-table-column-set) > tr:not([aria-selected="true"]) {
+    background-color: transparent;
+  }
+
+  .j3-data-table > .j3-data-table-window .j3-table.j3-data-table-windowed > tbody:not(.j3-table-column-set) > tr:not([aria-selected="true"]) > td:first-child {
+    background-color: var(--color-v5-canvas);
+  }
+
+  .j3-data-table > .j3-data-table-window .j3-table.j3-data-table-windowed > tbody:not(.j3-table-column-set) > tr.j3-data-table-row--even:not([aria-selected="true"]),
+  .j3-data-table > .j3-data-table-window .j3-table.j3-data-table-windowed > tbody:not(.j3-table-column-set) > tr.j3-data-table-row--even:not([aria-selected="true"]) > td:first-child {
+    background-color: var(--color-v5-zebra);
+  }
+
+  .j3-data-table-window .j3-data-table-windowed .j3-data-table-spacer {
+    pointer-events: none;
+  }
+
+  .j3-data-table > .j3-data-table-window .j3-table.j3-data-table-windowed > tbody:not(.j3-table-column-set) > tr.j3-data-table-spacer > td {
+    position: static;
+    padding: 0;
+    background-color: transparent;
+  }
+
+  .j3-data-table-window .j3-data-table-windowed .j3-data-table-row--pinned {
+    position: absolute;
+    top: 0;
+    inset-inline-start: 0;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    pointer-events: none;
+  }
+
+  /* Sort header controls add zero horizontal inset (Rulebook section 5 and star 291). */
+  .j3-data-table .j3-table thead th > .j3-table-sort-btn {
+    padding: 0;
+    border: 0;
+    margin: 0;
+    min-width: 0;
+    height: auto;
+    min-height: 18px;
+    line-height: var(--v5-type-leading-ui);
+    font: inherit;
+    background: transparent;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--v5-size-space-4);
+  }
+
+  .j3-data-table .j3-table thead th > .j3-table-sort-btn > .j3-button-label {
+    padding: 0;
+    line-height: var(--v5-type-leading-ui);
+  }
+
+  .j3-data-table .j3-table thead th.j3-table-numeric > .j3-table-sort-btn,
+  .j3-data-table .j3-table thead th > .j3-table-sort-btn.j3-table-sort-btn--numeric {
+    justify-content: flex-end;
+    margin-inline-start: auto;
+  }
+
+  @media (hover: hover) {
+    .j3-data-table .j3-table thead th > .j3-table-sort-btn:hover:not(:disabled) {
+      background: transparent;
+      color: var(--color-v5-heading);
+    }
+  }
+
+  .j3-data-table .j3-table thead th > .j3-table-sort-btn:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: -3px;
+  }
+
+  /* Inline per-column filter row. The cells keep J3Table's 6 px, the text field its own 34 px box and 32 px clear
+     button, and a select is as wide as its content (A434). */
+  .j3-data-table .j3-table:has(.j3-data-table-filters) :is(td, th) {
+    padding-inline: var(--v5-size-space-6);
+  }
+
+  .j3-data-table .j3-data-table-filters :is(.j3-text-field-label, .j3-select-label) {
+    position: absolute;
+    clip-path: inset(50%);
+    height: 1px;
+    width: 0;
+    overflow: hidden;
+  }
+
+  .j3-data-table .j3-data-table-filters :is(.j3-text-field, .j3-select) {
+    min-width: 92px;
+  }
+
+  .j3-data-table .j3-data-table-filters .j3-text-field {
+    width: 100%;
+  }
+
+  .j3-data-table .j3-data-table-filters .j3-text-field-input {
+    width: 0;
+    min-width: 0;
+  }
+
+  .j3-data-table .j3-data-table-filters .j3-select-trigger {
+    height: var(--v5-size-control-height);
+    min-width: 92px;
+    width: 100%;
+    padding: 0 var(--v5-size-space-8);
+    font-weight: 400;
+  }
+
+  @media (pointer: coarse) {
+    .j3-data-table .j3-table :is(th, td):has(> .j3-checkbox) {
+      min-width: 46px;
+    }
+
+    .j3-data-table .j3-data-table-filters {
+      white-space: nowrap;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .j3-data-table .j3-table thead th > .j3-table-sort-btn:focus-visible {
+      outline-color: Highlight;
+    }
+  }
+}

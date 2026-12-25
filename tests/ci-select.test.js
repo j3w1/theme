@@ -1,292 +1,472 @@
-import { fileURLToPath } from "node:url";
-import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, writeFileSync, mkdtempSync, existsSync } from "node:fs";
-import os from "node:os";
+import { execFileSync, spawnSync } from "node:child_process";
 import path from "node:path";
-import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
+import test from "node:test";
 import { parse as parseYaml } from "yaml";
-import { plan, globToRegExp, FULL_SHARDS, projectNames, browserImporters } from "../scripts/ci/select.mjs";
+import { scratchDirSync } from "./helpers/scratch.mjs";
+import { CORE_FIRST_SHARD, PORTS, linuxJobs, shardFiles } from "../scripts/ci/shards.mjs";
+import { browserImporters, changedPaths, verifyGate, CONTROLS, globToRegExp, MANDATORY_JOBS, plan, summary, verifySizeBudgets } from "../scripts/ci/select.mjs";
 
-const registry = JSON.parse(readFileSync("scripts/ci/proofs.json", "utf8"));
-const specs = new Set(["components/button", "page", "hex-swatches", "spec-tables", "ports", "usage"]);
-const importers = browserImporters();
-const run = (event, paths, extra = {}) => plan({ registry, event, paths, specExists: (s) => specs.has(s), importers, ...extra });
+const rawRegistry = readFileSync("scripts/ci/proofs.json", "utf8");
+const registry = JSON.parse(rawRegistry);
+const workflow = parseYaml(readFileSync(".github/workflows/ci.yml", "utf8"));
+const ciDoc = readFileSync("docs/ci.md", "utf8");
+const run = (event, paths, extra = {}) => plan({ registry, event, paths, ...extra });
+
+const EXPECTED_MANDATORY = [
+  "check",
+  "clean-install-proof",
+  "docs-browser",
+  "linux-core",
+  "linux-exports",
+  "pack",
+  "release-dry-run",
+  "select",
+  "ui-browser",
+];
+const WINDOWS = [
+  "windows-install",
+  "windows-lockscreen",
+  "windows-native",
+  "windows-port",
+];
+
+const ROUTED = ["linux-host", "linux-orca", "linux-ports", "linux-windows", "linux-windows-port", ...WINDOWS];
+const ALL = [...EXPECTED_MANDATORY, ...ROUTED].sort();
+const ALL_PORTS = ["chatgpt", "claude-code", "codex", "ghostty", "obsidian", "orca", "telegram", "warp", "windows"];
+
+const EXPECTED_CONDITIONAL = [
+  "dependabot-refresh",
+  "deploy",
+  "npm",
+  "release",
+  "telegram",
+  "telegram-gate",
+];
+
+test("proofs.json matches every mandatory and conditional job in ci.yml with no retired v4 proofs", () => {
+  assert.equal(registry.proofs.smoke, undefined, "deleted smoke proof must not be listed");
+  assert.equal(registry.proofs.build, undefined, "old 4.0 Astro build/test:dist proof must not be listed");
+  assert.doesNotMatch(rawRegistry, /test:smoke|test:dist|build-ui\.mjs|ui-consumer-examples\.mjs|\bnpm run\b/);
+
+  const gateNeeds = [...workflow.jobs["release-gate"].needs].sort();
+  assert.deepEqual(gateNeeds, ALL);
+  assert.deepEqual([...registry.mandatory].sort(), EXPECTED_MANDATORY);
+  assert.deepEqual([...registry.routed].sort(), ROUTED);
+  assert.deepEqual([...MANDATORY_JOBS].sort(), EXPECTED_MANDATORY);
+  assert.deepEqual(Object.keys(registry.proofs).sort(), gateNeeds);
+  assert.deepEqual(PORTS, ALL_PORTS);
+  assert.deepEqual(readdirSync("ports", { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name).sort(), ALL_PORTS);
+
+  const workflowNonGateNonMandatory = Object.keys(workflow.jobs)
+    .filter((name) => name !== "release-gate" && !gateNeeds.includes(name))
+    .sort();
+  assert.deepEqual(workflowNonGateNonMandatory, EXPECTED_CONDITIONAL);
+  assert.deepEqual(
+    Object.keys(registry.conditional).sort(),
+    workflowNonGateNonMandatory,
+    "registry.conditional must match all non-mandatory ci.yml jobs",
+  );
+
+  for (const job of [...ALL, ...EXPECTED_CONDITIONAL, "release-gate"]) {
+    assert.ok(ciDoc.includes(`\`${job}\``), `docs/ci.md must document job ${job}`);
+  }
+});
+
+test("all proof descriptions follow the workflow commands after install", () => {
+  for (const name of ALL) {
+    const job = workflow.jobs[name];
+    const commands = job.steps.filter(step => step.id !== "store").flatMap((step) => step.run?.trim().split("\n") ?? []);
+    if (name !== "select") assert.equal(commands.shift(), "pnpm install --frozen-lockfile", name);
+    const prefix = job["runs-on"] === "windows-latest" ? "windows-latest: " : "";
+    assert.equal(registry.proofs[name], prefix + commands.join(" && "), name);
+  }
+});
 
 test("globs: ** crosses folders, * does not, {name} captures one segment", () => {
-  assert.ok(globToRegExp("tools/**").re.test("tools/terminal-kit/windows/a.ps1"));
+  assert.ok(globToRegExp("packages/ui/**").re.test("packages/ui/src/components/J3Button.vue"));
   assert.ok(!globToRegExp("tests/*.test.js").re.test("tests/dist/a.test.js"));
   assert.ok(globToRegExp("a/**/b").re.test("a/b") && globToRegExp("a/**/b").re.test("a/x/y/b"));
   assert.ok(!globToRegExp("a/**/b").re.test("a/xb"));
-  const { re, names } = globToRegExp("spec/components/{id}.md");
-  assert.deepEqual(names, ["id"]);
-  assert.equal("spec/components/button.md".match(re)[1], "button");
 });
 
-test("an installer-only change runs its own suites, builds nothing and deploys nothing", () => {
-  const p = run("push", ["ports/orca/install/J3w1Orca.psm1", "tests/orca-install.test.js"]);
-  assert.deepEqual(p.proofs, ["sources", "unit", "unit-install", "unit-install-windows"]);
-  assert.equal(p.site, false);
-  assert.equal(p.matrix, false);
-  assert.equal(p.deploy, false);
-  assert.deepEqual(p.shards, []);
-  const devbox = run("push", ["ports/claude-code/install.mjs"]);
-  assert.deepEqual(devbox.proofs, ["sources", "unit", "unit-install"]);
-  assert.equal(devbox.site, false);
-  assert.equal(devbox.matrix, false);
-  assert.equal(devbox.deploy, false);
-  assert.deepEqual(devbox.shards, []);
-});
-
-test("the Orca host map and specimen also run the devbox suite, which reads them", () => {
-  for (const file of ["ports/orca/host.json", "ports/orca/src/specimen.json", "ports/orca/install/specimen.json"]) {
-    assert.ok(run("pull_request", [file]).proofs.includes("unit-install"), file);
-  }
-});
-
-test("a port's published files still count as a site change", () => {
-  for (const file of ["ports/orca/dist/config.ghostty", "ports/codex/mapping.json", "ports/README.md"]) {
-    const p = run("push", [file]);
-    assert.equal(p.site, true, file);
-    assert.equal(p.deploy, true, file);
-  }
-});
-
-test("a component change on a pull request runs its spec and the page-wide checks, not the whole matrix", () => {
-  const p = run("pull_request", ["spec/components/button.md", "site/src/styles/components/button.css"]);
-  assert.deepEqual(p.browser, ["components/button", "hex-swatches", "page", "spec-tables"]);
-  assert.ok(p.proofs.includes("build") && p.proofs.includes("smoke"));
-  assert.ok(!p.proofs.includes("consumers"));
-  assert.deepEqual(p.shards, ["all:1/1"]);
-  assert.equal(p.matrix, false);
-});
-
-test("a component without a browser spec drops only its own spec", () => {
-  const p = run("pull_request", ["spec/components/avatar.md"]);
-  assert.deepEqual(p.browser, ["hex-swatches", "page", "spec-tables"]);
-});
-
-test("the same component change on main runs the whole matrix and deploys", () => {
-  const p = run("push", ["spec/components/button.md"]);
-  assert.equal(p.matrix, true);
-  assert.equal(p.deploy, true);
-  assert.equal(p.browser, "all");
-  assert.deepEqual(p.shards, FULL_SHARDS);
-  assert.ok(p.proofs.includes("consumers"));
-});
-
-test("a broad rule is a floor: an unclaimed path or a control file runs everything", () => {
-  for (const file of ["tokens/semantic.tokens.json", "scripts/lib/exports.mjs", "package-lock.json", "apps/demo/package.json", "packages/ui/package.json", ".github/workflows/ci.yml", "scripts/ci/proofs.json"]) {
-    const p = run("pull_request", [file]);
-    assert.equal(p.floor, true, file);
-    assert.equal(p.browser, "all", file);
-    for (const proof of ["sources", "unit", "unit-install", "unit-install-windows", "build", "smoke", "consumers"]) assert.ok(p.proofs.includes(proof), `${file}: ${proof}`);
-  }
-});
-
-test("unknown changed paths or a full dispatch run everything", () => {
-  assert.equal(run("push", null).floor, true);
-  const d = run("workflow_dispatch", [], { full: true });
-  assert.equal(d.floor, true);
-  assert.equal(d.matrix, true);
-  assert.equal(d.deploy, false);
-});
-
-test("an agent note changes nothing on the site", () => {
-  const p = run("push", ["AGENTS.md"]);
-  assert.deepEqual(p.proofs, ["sources", "unit"]);
-  assert.equal(p.deploy, false);
-});
-
-test("Telegram publisher sources require source and unit proofs; published artifacts still require the site", () => {
-  for (const file of ["ports/telegram/publish.mjs", "ports/telegram/src/contract.mjs", "ports/telegram/PUBLISHING.md", "ports/telegram/IMPLEMENTATION.md", "ports/telegram/cloud.json", "tests/telegram-publish.test.js", "tests/telegram-port.test.js"]) {
-    const p = run("push", [file]);
-    assert.deepEqual(p.proofs, ["sources", "unit"], file);
-    assert.equal(p.site, false, file);
-    assert.equal(p.deploy, false, file);
-  }
-  for (const file of ["ports/telegram/README.md", "ports/telegram/dist/j3w1.attheme", "ports/telegram/dist/j3w1.tdesktop-theme"]) {
-    assert.equal(run("push", [file]).site, true, file);
-  }
-});
-
-test("the plan hash is stable and covers the decision", () => {
-  const a = run("pull_request", ["docs/design-mode.md"]);
-  const b = run("pull_request", ["docs/design-mode.md"]);
-  const c = run("push", ["docs/design-mode.md"]);
-  assert.equal(a.planHash, b.planHash);
-  assert.notEqual(a.planHash, c.planHash);
-});
-
-test("release-gate refuses a skipped selected job and a plan that does not recompute", () => {
-  const head = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
-  const planJson = execFileSync("node", ["scripts/ci/select.mjs", "--event", "workflow_dispatch", "--head", head], { encoding: "utf8", env: { ...process.env, GITHUB_OUTPUT: "", GITHUB_STEP_SUMMARY: "" } });
-  const good = { select: { result: "success" }, checks: { result: "success" }, "windows-port": { result: "success" }, "windows-lockscreen": { result: "success" }, "windows-install": { result: "success" }, "windows-native": { result: "success" }, build: { result: "success" }, browser: { result: "success" }, consumers: { result: "success" }, evidence: { result: "success" } };
-  const gate = (needs, planText = planJson) => {
-    try {
-      execFileSync("node", ["scripts/ci/gate.mjs"], { encoding: "utf8", stdio: "pipe", env: { ...process.env, NEEDS: JSON.stringify(needs), PLAN: planText } });
-      return true;
-    } catch { return false; }
+function results(p) {
+  const needs = Object.fromEntries(ALL.map(job => [job, { result: p.proofs.includes(job) ? "success" : "skipped" }]));
+  needs.select.outputs = {
+    ports: JSON.stringify(p.ports),
+    proofs: JSON.stringify(p.proofs),
+    windows: JSON.stringify(p.windows),
   };
-  assert.equal(gate(good), true);
-  assert.equal(gate({ ...good, browser: { result: "skipped" } }), false);
-  assert.equal(gate({ ...good, "windows-install": { result: "failure" } }), false);
-  for (const job of ["windows-port", "windows-lockscreen", "windows-install", "windows-native"]) {
-    const { [job]: _, ...absent } = good;
-    assert.equal(gate(absent), false, `${job} missing`);
-    for (const result of ["skipped", "failure", "cancelled"]) assert.equal(gate({ ...good, [job]: { result } }), false, `${job} ${result}`);
+  return needs;
+}
+
+for (const [label, paths, ports, extra = {}, event = "pull_request"] of [
+  ["docs", ["AGENTS.md", "docs/ci.md"], []],
+  ["component and regenerated metadata", ["packages/ui/src/index.ts", "spec/rules/actions.md", "exports/ui/contracts/j3button.json", "exports/digests.json", "exports/theme.full.md"], []],
+  ["one port", ["ports/warp/dist/j3w1.yaml"], ["warp"]],
+  ["regenerated contrast report", ["spec/contrast.json", "exports/contrast.json", "exports/contrast.md", "exports/digests.json"], ["telegram"]],
+  ["agent host map", ["ports/codex/host.json"], ["codex", "orca"]],
+  ["mixed ports", ["ports/telegram/publish.mjs", "ports/orca/install/J3w1Orca.psm1"], ["orca", "telegram"]],
+  ["token source", ["tokens/semantic.tokens.json"], ALL_PORTS],
+  ["resolved tokens", ["exports/tokens.resolved.json"], ALL_PORTS],
+  ["shared generator", ["scripts/lib/port-artifacts.mjs"], ALL_PORTS],
+  ["shared schema", ["schemas/json/port-mapping.schema.json"], ALL_PORTS],
+  ["setup", ["setup.mjs"], ALL_PORTS],
+  ["shared host installer", ["scripts/lib/host-install/files.mjs"], ALL_PORTS],
+  ["test helpers", ["tests/helpers/powershell.mjs"], ALL_PORTS],
+  ["dedicated generator", ["scripts/lib/obsidian-port.mjs"], ["obsidian"]],
+  ["dedicated schema", ["schemas/chatgpt.mjs"], ["chatgpt"]],
+  ["host schema", ["schemas/lock.mjs"], ["claude-code", "codex", "orca"]],
+  ["tool", ["scripts/tooling/npm.mjs"], ["telegram"]],
+  ["compiler", ["scripts/ci/prepare-windows-compiler.ps1"], ["windows"]],
+  ["unknown mixed input", ["docs/ci.md", "ports/warp/port.json", "scripts/lib/new-input.mjs"], ALL_PORTS],
+  ["unknown port", ["ports/new/host.json"], ALL_PORTS],
+  ["missing history", null, ALL_PORTS],
+  ["tag", [], ALL_PORTS, { ref: "refs/tags/nightly" }, "push"],
+  ["manual", ["docs/ci.md"], ALL_PORTS, {}, "workflow_dispatch"],
+  ["explicit full", [], ALL_PORTS, { full: true }],
+]) {
+  test(label + " selects the exact jobs and rejects failed or skipped proofs", () => {
+    const p = run(event, paths, extra);
+    assert.deepEqual(p.ports, ports);
+    const expected = [...EXPECTED_MANDATORY];
+    if (ports.length) expected.push("linux-ports", ...WINDOWS);
+    if (ports.some(id => ["claude-code", "codex", "orca"].includes(id))) expected.push("linux-host");
+    if (ports.includes("orca")) expected.push("linux-orca");
+    if (ports.includes("windows")) expected.push("linux-windows", "linux-windows-port");
+    assert.equal(p.floor, true);
+    assert.deepEqual(p.proofs, expected.sort());
+    if (event === "pull_request") assert.deepEqual(p.conditional, ["dependabot-refresh"]);
+    const needs = results(p);
+    verifyGate(needs, event, extra.ref);
+    for (const name of ALL) {
+      for (const result of ["failure", "cancelled", expected.includes(name) ? "skipped" : "success"]) {
+        assert.throws(() => verifyGate({ ...needs, [name]: { ...needs[name], result } }, event, extra.ref), name);
+      }
+    }
+  });
+}
+
+test("missing results, invalid selection and a narrow tag cannot pass", () => {
+  const needs = results(run("pull_request", ["docs/ci.md"]));
+  assert.throws(() => verifyGate(needs, "push", "refs/tags/v5"));
+  for (const outputs of [{}, { ports: "[]", proofs: "[]" }, { ...needs.select.outputs, ports: '["unknown"]' }]) {
+    assert.throws(() => verifyGate({ ...needs, select: { result: "success", outputs } }));
   }
-  const tampered = JSON.stringify({ ...JSON.parse(planJson), proofs: ["sources"] });
-  assert.equal(gate(good, tampered), false);
+  delete needs["windows-native"];
+  assert.throws(() => verifyGate(needs));
 });
 
-test("the four Windows jobs partition port tests and each keeps its limit, with all four required", () => {
-  const { jobs } = parseYaml(readFileSync(".github/workflows/ci.yml", "utf8"));
-  const port = jobs["windows-port"], lockscreen = jobs["windows-lockscreen"], install = jobs["windows-install"], native = jobs["windows-native"];
-  for (const job of [port, lockscreen, install, native]) {
-    assert.equal(job.needs, "select");
-    assert.equal(job.if, "needs.select.outputs.checks == 'true'");
-    assert.equal(job["runs-on"], "windows-latest");
-    assert.equal(job["timeout-minutes"], 15);
-    assert.ok(job.steps.every((step) => step["continue-on-error"] === undefined));
+test("a release tag cannot pass while site size budgets are report-only (A173)", () => {
+  const kinds = ["document", "stylesheet", "script", "total"];
+  const config = (level) => ({ ci: { assert: { assertions: Object.fromEntries(
+    kinds.map((kind) => [`resource-summary:${kind}:size`, [level(kind), { maxNumericValue: 1 }]]),
+  ) } } });
+  verifySizeBudgets("refs/tags/v5.0.0", config(() => "error"));
+  for (const kind of kinds) {
+    const open = config((name) => (name === kind ? "warn" : "error"));
+    for (const tag of ["refs/tags/v5.0.0", "refs/tags/v5.0.0-rc.1"]) {
+      assert.throws(() => verifySizeBudgets(tag, open), new RegExp(`report-only \\(${kind}\\)`));
+    }
+    for (const ref of ["refs/heads/v5", "refs/pull/1/merge", undefined]) verifySizeBudgets(ref, open);
   }
-  const runs = (job) => job.steps.map((step) => step.run).filter(Boolean);
-  assert.ok(runs(port).includes("node --test --test-concurrency=1 --test-skip-pattern=lock-screen tests/windows-port.test.js"));
-  assert.ok(runs(lockscreen).includes("node --test --test-concurrency=1 --test-name-pattern=lock-screen tests/windows-port.test.js"));
-  // The two port jobs run the same file with the same options and complementary
-  // filters on one pattern, so every top-level test runs in exactly one of them.
-  const portRun = runs(port).find((r) => r.includes("windows-port.test.js")), lockRun = runs(lockscreen).find((r) => r.includes("windows-port.test.js"));
-  const skip = portRun.match(/--test-skip-pattern=(\S+)/)?.[1], name = lockRun.match(/--test-name-pattern=(\S+)/)?.[1];
-  assert.ok(skip && skip === name, "the skip and name patterns are the same");
-  assert.equal(portRun.replace(`--test-skip-pattern=${skip}`, "--FILTER"), lockRun.replace(`--test-name-pattern=${name}`, "--FILTER"));
-  assert.ok(!/--test-(name|skip)-pattern/.test(portRun.replace(`--test-skip-pattern=${skip}`, "")) && !/--test-(name|skip)-pattern/.test(lockRun.replace(`--test-name-pattern=${name}`, "")), "one filter each");
-  // Name filters reach subtests, so a matching subtest under a non-matching
-  // parent would run in neither job. The partitioned file has none.
-  const portSource = readFileSync("tests/windows-port.test.js", "utf8");
-  assert.doesNotMatch(portSource, /\b[a-z]\.test\(\s*['"`]|\b(describe|suite|it)\(\s*['"`]/);
-  assert.ok(runs(install).includes("node --test --test-concurrency=1 tests/windows-install.test.js tests/windows-font.test.js tests/windows-compatibility.test.js tests/windows-setup.test.js"));
-  for (const job of [port, lockscreen, install]) assert.ok(!runs(job).some((r) => r.includes("prepare-windows-compiler") || r.includes("windows-native.test.js")));
-  assert.ok(!runs(install).some((r) => r.includes("windows-port.test.js")) && !runs(native).some((r) => r.includes("windows-port.test.js")));
-  assert.ok(runs(native).some((r) => r.includes("prepare-windows-compiler.ps1")));
-  const test = native.steps.find((step) => step.run === "node --test tests/windows-native.test.js");
-  assert.equal(test.env.J3W1_WINDHAWK_ROOT, "${{ runner.temp }}/j3w1-native-toolchain");
-  for (const job of ["windows-port", "windows-lockscreen", "windows-install", "windows-native"]) assert.ok(jobs["release-gate"].needs.includes(job), job);
+  assert.throws(() => verifySizeBudgets("refs/tags/v5.0.0", {}), /report-only/, "a missing assertion fails closed");
 });
 
-test("runner temp placement is confined to the two Windows contract test steps", () => {
-  const workflow = parseYaml(readFileSync(".github/workflows/ci.yml", "utf8"));
-  const temp = { TEMP: "${{ runner.temp }}", TMP: "${{ runner.temp }}" };
-  const scoped = [];
-  for (const key of ["TEMP", "TMP"]) assert.equal(workflow.env?.[key], undefined);
-  for (const [id, job] of Object.entries(workflow.jobs)) {
-    for (const key of ["TEMP", "TMP"]) assert.equal(job.env?.[key], undefined, id);
-    for (const step of job.steps ?? []) {
-      if (step.env?.TEMP === undefined && step.env?.TMP === undefined) continue;
-      assert.deepEqual(step.env, temp, id);
-      scoped.push([id, step.run]);
+test("the release-gate command reads the real lighthouserc.json on a tag (A173)", () => {
+  const needs = results(run("push", [], { ref: "refs/tags/v5.0.0" }));
+  const gate = (ref) => spawnSync(process.execPath, ["scripts/ci/select.mjs", "--gate"], {
+    cwd: path.resolve(import.meta.dirname, ".."),
+    encoding: "utf8",
+    env: { ...process.env, NEEDS: JSON.stringify(needs), GITHUB_EVENT_NAME: "push", GITHUB_REF: ref },
+  });
+  const { assertions } = JSON.parse(readFileSync(new URL("../lighthouserc.json", import.meta.url), "utf8")).ci.assert;
+  const reportOnly = Object.keys(assertions).some((key) => key.startsWith("resource-summary:") && assertions[key][0] !== "error");
+  const tagged = gate("refs/tags/v5.0.0");
+  assert.equal(tagged.status === 0, !reportOnly, tagged.stderr);
+  if (reportOnly) assert.match(tagged.stderr, /size budgets are still report-only/);
+  assert.equal(gate("refs/heads/v5").status, 0);
+});
+
+test("generated doc tables and UI references stay on core", () => {
+  const p = run("pull_request", ["exports/token-tables/semantic.md", "exports/ui/api/button.mdx"]);
+  assert.deepEqual(p.ports, []);
+  assert.deepEqual(p.proofs, EXPECTED_MANDATORY);
+  verifyGate(results(p), "pull_request");
+});
+
+// Kit-only and docs-site-only inputs, each with a neighbour that no rule names.
+const KIT_ONLY = [
+  ["exports/llms-full.txt", "exports/llms-other.txt"],
+  [".changeset/button-mark-slot.md", ".changeset/hooks/run.mjs"],
+  [".changeset/config.json", ".changeset/config.mjs"],
+  ["packages/ui/examples/J3Ledger.vue", "packages/ui/vite.config.ts"],
+  ["packages/ui/cli/metadata.generated.json", "packages/ui/vitest.config.ts"],
+  ["scripts/lib/ui-metadata.mjs", "scripts/lib/ui-rules.mjs"],
+  ["scripts/lib/ui-cli-metadata.mjs", "scripts/lib/ui-cli-metadata.json"],
+  ["scripts/lib/ui-page-text.mjs", "scripts/lib/ui-new.mjs"],
+  ["scripts/lib/ui-skill.mjs", "scripts/lib/skill.mjs"],
+  ["scripts/lib/retired-values.json", "scripts/lib/release-scan.mjs"],
+  ["scripts/verify-clean-install.mjs", "scripts/verify-other.mjs"],
+  ["schemas/ui-contract.mjs", "schemas/ui-other.mjs"],
+  ["schemas/json/ui-contract.schema.json", "schemas/json/ui-other.schema.json"],
+  ["tests/site-docs-layout.test.js", "tests/site-docs-layout.mjs"],
+  ["tests/ui-docs.test.js", "tests/helpers/ui-docs.mjs"],
+  ["tests/browser/docs-shell.spec.js", "tests/browser/docs-other.spec.js"],
+  ["tests/page-allow/_frame.json", "tests/page-allow/_frame.mjs"],
+  ["tests/page-leak/j3button.json", "tests/page-other/j3button.json"],
+];
+
+for (const [file, neighbour] of KIT_ONLY) {
+  test(`${file} stays on core, and everything runs with ${neighbour}, in a batch, on v5 and on a tag`, () => {
+    const p = run("pull_request", [file], { headRef: "theme5/703-docs-pages" });
+    assert.deepEqual(p.ports, []);
+    assert.deepEqual(p.proofs, EXPECTED_MANDATORY);
+    verifyGate(results(p), "pull_request", "refs/pull/1/merge", "theme5/703-docs-pages");
+    for (const [event, paths, extra] of [
+      ["pull_request", [file, neighbour], {}],
+      ["pull_request", [file], { headRef: "theme5/batch-34" }],
+      ["push", [file], { ref: "refs/heads/v5" }],
+      ["push", [file], { ref: "refs/tags/v5.0.0" }],
+      ["workflow_dispatch", [file], {}],
+    ]) assert.deepEqual(run(event, paths, extra).proofs, ALL, `${event} ${JSON.stringify(extra)}`);
+  });
+}
+
+test("no port, host, Orca, Telegram or Windows suite imports or names a kit-only input", () => {
+  // Every module those suites and the installers they start can load. The generator and validate.mjs are not among
+  // them: only the Telegram publisher starts those, and its tests replace that command.
+  const portJobs = linuxJobs(PORTS).filter(job => !EXPECTED_MANDATORY.includes(job));
+  const todo = [
+    ...portJobs.flatMap(job => shardFiles(job, PORTS)),
+    ...readdirSync("ports", { recursive: true }).map(f => path.posix.join("ports", f.replaceAll("\\", "/"))).filter(f => /\.[cm]?js$/.test(f)),
+    "setup.mjs",
+  ];
+  const seen = new Set();
+  while (todo.length) {
+    const file = todo.pop();
+    if (seen.has(file)) continue;
+    seen.add(file);
+    if (!/\.[cm]?js$/.test(file)) continue;
+    for (const m of readFileSync(file, "utf8").matchAll(/(?:from\s*|import\s*\(\s*|import\s+|new URL\(\s*)["'`](\.{1,2}\/[^"'`]+)["'`]/g)) {
+      const target = path.posix.join(path.posix.dirname(file), m[1]);
+      if (existsSync(target) && statSync(target).isFile()) todo.push(target);
     }
   }
-  assert.deepEqual(scoped, [
-    ["windows-port", "node --test --test-concurrency=1 --test-skip-pattern=lock-screen tests/windows-port.test.js"],
-    ["windows-lockscreen", "node --test --test-concurrency=1 --test-name-pattern=lock-screen tests/windows-port.test.js"],
-  ]);
+  assert.ok(seen.has("scripts/lib/validators.mjs") && seen.has("scripts/lib/host-install/cli.mjs"), "the walk follows imports");
+  assert.ok(seen.has("scripts/lib/ui-rules.mjs"), "ui-rules.mjs is a port input and must not be listed as kit-only");
+  assert.deepEqual(KIT_ONLY.map(([file]) => file).filter(file => seen.has(file)), []);
+
+  const names = /llms-full|\.changeset|packages\/ui\/(?:examples|cli)|ui-(?:cli-metadata|metadata|page-text|skill|contract)|retired-values|verify-clean-install|docs-shell|page-(?:allow|leak)|tests\/(?:site|ui)-/;
+  const naming = [...seen].filter(file => names.test(readFileSync(file, "utf8")));
+  // The compact export's text links to exports/llms-full.txt; no port suite builds that export.
+  assert.deepEqual(naming, ["scripts/lib/exports.mjs"]);
 });
 
-test("the windows-port and windows-lockscreen filters split a real Node run into two disjoint halves that cover every test", () => {
-  const { jobs } = parseYaml(readFileSync(".github/workflows/ci.yml", "utf8"));
-  const filter = (job) => jobs[job].steps.map((step) => step.run).find((r) => r?.includes("windows-port.test.js")).match(/--test-(?:skip|name)-pattern=\S+/)[0];
-  const dir = mkdtempSync(path.join(os.tmpdir(), "j3w1-partition-"));
-  const file = path.join(dir, "partition.test.mjs");
-  writeFileSync(file, [
-    'import { test } from "node:test";',
-    'test("plain contract", () => {});',
-    'test("lock-screen acceptance", () => {});',
-    'test("Full lock-screen recovery", () => {});',
-    'for (const x of ["a", "b"]) test(`lock-screen loop ${x}`, () => {});',
-    'test("lockscreen without a hyphen", () => {});',
-    'test("skipped on this host", { skip: "ci only" }, () => {});',
-  ].join("\n"));
-  // A child of a test file inherits NODE_TEST_CONTEXT and would refuse to run its own tests.
-  const { NODE_TEST_CONTEXT: _, ...env } = process.env;
-  const names = (args) => execFileSync(process.execPath, ["--test", "--test-concurrency=1", "--test-reporter=tap", ...args, file], { encoding: "utf8", env })
-    .split("\n").filter((line) => /^ok \d+ - /.test(line)).map((line) => line.replace(/^ok \d+ - /, "").replace(/ # SKIP.*$/, ""));
-  const all = names([]), port = names([filter("windows-port")]), lockscreen = names([filter("windows-lockscreen")]);
-  assert.equal(all.length, 7);
-  assert.deepEqual([...port, ...lockscreen].sort(), [...all].sort());
-  assert.ok(port.every((n) => !lockscreen.includes(n)));
-  assert.deepEqual(lockscreen, ["lock-screen acceptance", "Full lock-screen recovery", "lock-screen loop a", "lock-screen loop b"]);
+test("v5 pushes and batch pull requests run everything, and the gate refuses a narrow one", () => {
+  const narrow = results(run("pull_request", ["docs/ci.md"]));
+  const batch = run("pull_request", ["docs/ci.md"], { headRef: "theme5/batch-34" });
+  assert.deepEqual(batch.proofs, ALL);
+  assert.ok(batch.reasons.includes("batch pull request"));
+  verifyGate(results(batch), "pull_request", "refs/pull/1/merge", "theme5/batch-34");
+  assert.throws(() => verifyGate(narrow, "pull_request", "refs/pull/1/merge", "theme5/batch-34"), /Invalid port selection/);
+  const push = run("push", ["docs/ci.md"], { ref: "refs/heads/v5" });
+  assert.ok(push.reasons.includes("push to v5"));
+  verifyGate(results(push), "push", "refs/heads/v5");
+  assert.throws(() => verifyGate(narrow, "push", "refs/heads/v5"), /Invalid port selection/);
+  // A documentation generator alone skips the native Windows jobs; a batch may not.
+  const generators = results(run("pull_request", ["scripts/lib/generators.mjs"]));
+  assert.throws(() => verifyGate(generators, "pull_request", undefined, "theme5/batch-34"), /Invalid native Windows/);
+  assert.deepEqual(run("pull_request", ["scripts/lib/generators.mjs"], { headRef: "theme5/batch-34" }).proofs, ALL);
+  for (const headRef of ["theme5/batch", "theme5/batch-34-fix", "x/theme5/batch-34", "", undefined]) {
+    assert.deepEqual(run("pull_request", ["docs/ci.md"], { headRef }).proofs, EXPECTED_MANDATORY, String(headRef));
+    verifyGate(narrow, "pull_request", "refs/pull/1/merge", headRef);
+  }
+
+  // The commands read the branch name that GitHub sets for a pull request.
+  const env = { ...process.env, GITHUB_EVENT_NAME: "pull_request", GITHUB_REF: "refs/pull/1/merge", GITHUB_HEAD_REF: "theme5/batch-34" };
+  for (const name of ["GITHUB_OUTPUT", "GITHUB_STEP_SUMMARY"]) delete env[name];
+  const cli = (args, extra) => spawnSync(process.execPath, ["scripts/ci/select.mjs", ...args], { encoding: "utf8", env: { ...env, ...extra } });
+  const selected = JSON.parse(cli(["--event", "pull_request", "--base", "HEAD", "--head", "HEAD"], {}).stdout);
+  assert.deepEqual(selected.proofs, ALL);
+  assert.equal(cli(["--gate"], { NEEDS: JSON.stringify(narrow) }).status, 1);
+  assert.equal(cli(["--gate"], { NEEDS: JSON.stringify(results(batch)) }).status, 0);
 });
 
-test("the whole matrix covers every configured Playwright project", async () => {
-  const configured = projectNames(readFileSync("playwright.config.mjs", "utf8"));
-  const real = (await import("../playwright.config.mjs")).default.projects.map((p) => p.name);
-  assert.deepEqual(configured, real, "the selector reads the same projects Playwright runs");
-  assert.ok(configured.length >= 4);
-  assert.deepEqual([...new Set(FULL_SHARDS.map((s) => s.split(":")[0]))].sort(), [...configured].sort());
+test("documentation generators run every Linux shard and widen to Windows for qualifying changes", () => {
+  const generators = ["scripts/generate.mjs", "scripts/lib/exports.mjs", "scripts/lib/generators.mjs"];
+  for (const file of generators) {
+    const p = run("pull_request", [file, "exports/ui/api/button.mdx"]);
+    assert.deepEqual(p.ports, ALL_PORTS, file);
+    assert.equal(p.windows, false, file);
+    assert.deepEqual(p.proofs, ALL.filter(job => !WINDOWS.includes(job)), file);
+    verifyGate(results(p), "pull_request");
+    assert.throws(() => verifyGate(results(p), "push", "refs/tags/v5.0.0"));
+    assert.throws(() => verifyGate(results(p), "workflow_dispatch"));
+    const incomplete = results(p);
+    incomplete.select.outputs.proofs = JSON.stringify([...p.proofs, WINDOWS[0]].sort());
+    assert.throws(() => verifyGate(incomplete, "pull_request"));
+    incomplete.select.outputs.proofs = JSON.stringify(p.proofs.filter(job => job !== "linux-windows-port"));
+    assert.throws(() => verifyGate(incomplete, "pull_request"));
+  }
+
+  for (const file of ["ports/warp/dist/j3w1.yaml", "scripts/windows/compiler.ps1",
+    "scripts/ci/prepare-windows-compiler.ps1", "scripts/lib/new-input.mjs"]) {
+    const p = run("pull_request", [generators[0], file]);
+    assert.equal(p.windows, true, file);
+    assert.deepEqual(p.proofs, ALL, file);
+    verifyGate(results(p), "pull_request");
+  }
+  assert.deepEqual(run("push", generators, { ref: "refs/tags/v5.0.0" }).proofs, ALL);
 });
 
-test("a file that browser specs import runs those specs and counts as a site change", () => {
-  const p = run("pull_request", ["tests/fixtures/port-capabilities.mjs"]);
-  assert.ok(p.browser === "all" || p.browser.includes("ports"));
-  const push = run("push", ["tests/helpers/scratch.mjs"]);
-  assert.equal(push.site, true);
-  assert.equal(push.deploy, true);
-  const helper = run("pull_request", ["tests/ui/choice-helper.mjs"]);
-  for (const spec of ["portal", "usage", "workbench"]) assert.ok(helper.browser.includes(spec), spec);
+test("the gate requires a strict Windows flag and checks it against the selected proofs", () => {
+  const needs = results(run("pull_request", ["scripts/lib/generators.mjs"]));
+  for (const windows of [undefined, false, "False", "null", "", "true"]) {
+    needs.select.outputs.windows = windows;
+    assert.throws(() => verifyGate(needs, "pull_request"));
+  }
+  const full = results(run("pull_request", ["scripts/lib/new-input.mjs"]));
+  full.select.outputs.windows = "false";
+  assert.throws(() => verifyGate(full, "pull_request"));
 });
 
-test("the import graph only adds: an unclaimed imported file still runs everything", () => {
-  assert.ok(importers["scripts/lib/port-presentation.mjs"]);
-  assert.equal(run("pull_request", ["scripts/lib/port-presentation.mjs"]).floor, true);
+test("all root files have one full-run owner and dedicated suites follow the selected ports", () => {
+  const all = linuxJobs(PORTS).flatMap(job => shardFiles(job, PORTS));
+  assert.deepEqual(all.sort(), readdirSync("tests").filter(f => f.endsWith(".test.js")).map(f => "tests/" + f).sort());
+  const warp = linuxJobs(["warp"]).flatMap(job => shardFiles(job, ["warp"]));
+  assert.ok(warp.includes("tests/port-setup.test.js"));
+  assert.ok(warp.includes("tests/port-artifacts.test.js"));
+  assert.ok(!warp.some(f => /\/(?:windows|orca|obsidian|telegram|host|chatgpt)-/.test(f)));
+  for (const id of ["chatgpt", "obsidian", "telegram"]) {
+    const selected = shardFiles("linux-ports", [id]);
+    assert.ok(selected.includes("tests/" + id + "-port.test.js"));
+    assert.ok(selected.every(f => warp.includes(f) || f.startsWith("tests/" + id + "-")));
+  }
+  assert.throws(() => shardFiles("linux-core", [], []), /Empty shard/);
+  assert.throws(() => shardFiles("linux-windows", ["warp"]), /unselected/);
+  assert.deepEqual(shardFiles("linux-core", [], ["new.test.js"]), ["tests/new.test.js"]);
 });
 
-test("no file a browser spec imports sits under a site: false rule without the graph catching it", () => {
-  for (const file of Object.keys(importers)) {
-    const p = run("push", [file]);
-    assert.equal(p.site, true, `${file} is imported by ${importers[file].join(", ")} but plans as no site change`);
+test("the two linux-core halves hold every file of the job once, and new files land in the second", () => {
+  const first = shardFiles("linux-core", PORTS, undefined, "1/2");
+  const second = shardFiles("linux-core", PORTS, undefined, "2/2");
+  assert.deepEqual([...first, ...second].sort(), shardFiles("linux-core", PORTS));
+  // A renamed or deleted file would silently move the time back into one half.
+  assert.deepEqual(first, CORE_FIRST_SHARD.map(file => `tests/${file}`).sort());
+  assert.deepEqual(shardFiles("linux-core", [], ["new.test.js"], "2/2"), ["tests/new.test.js"]);
+  assert.throws(() => shardFiles("linux-core", [], ["new.test.js"], "1/2"), /Empty shard/);
+  for (const part of ["", "/", "0/2", "3/2", "1/3", "1"]) {
+    assert.throws(() => shardFiles("linux-core", PORTS, undefined, part), /Unknown shard part/, part);
+  }
+  assert.throws(() => shardFiles("linux-exports", PORTS, undefined, "1/2"), /Unknown shard part/);
+});
+
+test("the shard command fails on empty files, skipped-only suites and failed assertions", t => {
+  const cwd = scratchDirSync(t, "ci-shard-");
+  mkdirSync(path.join(cwd, "tests"));
+  const env = { ...process.env, PORTS: "[]" };
+  delete env.NODE_TEST_CONTEXT;
+  for (const [code, expected] of [
+    ["", 1],
+    ['test.skip("skipped", () => {})', 1],
+    ['test("broken", () => { throw Error("fixture") })', 1],
+    ['test("passing", () => {})', 0],
+  ]) {
+    writeFileSync(path.join(cwd, "tests/fixture.test.js"), 'const test = require("node:test");' + code);
+    const child = spawnSync(process.execPath, [path.resolve("scripts/ci/shards.mjs"), "linux-core"], { cwd, env, encoding: "utf8" });
+    assert.equal(child.status, expected, child.stdout + child.stderr);
   }
 });
 
-test("control files are fixed in the selector, not read from the registry a change could edit", () => {
-  assert.equal(registry.controls, undefined);
-  assert.equal(run("pull_request", ["scripts/ci/proofs.json"]).floor, true);
-});
+test("PR merge base and push endpoints retain deletions, both rename sides and unusual names", t => {
+  const cwd = scratchDirSync(t, "ci-diff-");
+  const git = (...args) => execFileSync("git", ["-c", "user.email=ci@example.org", "-c", "user.name=CI", ...args], { cwd, encoding: "utf8" }).trim();
+  function commit() {
+    git("add", ".");
+    git("commit", "-qm", "fixture");
+    return git("rev-parse", "HEAD");
+  }
+  git("init", "-q");
+  mkdirSync(path.join(cwd, "ports/warp"), { recursive: true });
+  writeFileSync(path.join(cwd, "ports/warp/source"), "original");
+  const fork = commit();
+  writeFileSync(path.join(cwd, "base-only"), "removed by push");
+  const base = commit();
+  git("checkout", "-q", "--detach", fork);
+  const target = process.platform === "win32" ? "new name" : "new\nname ";
+  renameSync(path.join(cwd, "ports/warp/source"), path.join(cwd, target));
+  const head = commit();
+  assert.deepEqual(changedPaths(base, head, "pull_request", cwd), [target, "ports/warp/source"]);
+  assert.deepEqual(changedPaths(base, head, "push", cwd), ["base-only", target, "ports/warp/source"]);
+  assert.equal(changedPaths("0".repeat(40), head, "push", cwd), null);
 
-test("each project's metadata matches the environment it runs in", async () => {
-  for (const p of (await import("../playwright.config.mjs")).default.projects) {
-    assert.deepEqual(p.metadata.viewport, p.use.viewport, p.name);
-    assert.equal(p.metadata.javaScript, p.use.javaScriptEnabled !== false, p.name);
+  const unknownPaths = ["\uFEFFexports/ui/api.md", "\uFEFFscripts/generate.mjs"];
+  for (const file of unknownPaths) {
+    const previous = git("rev-parse", "HEAD");
+    mkdirSync(path.dirname(path.join(cwd, file)), { recursive: true });
+    writeFileSync(path.join(cwd, file), "unknown input");
+    const paths = changedPaths(previous, commit(), "pull_request", cwd);
+    assert.deepEqual(paths, [file]);
+    assert.deepEqual(run("pull_request", paths).proofs, ALL);
   }
 });
 
-test("the base commit's control list still applies to a pull request", async () => {
-  const { baseControls } = await import("../scripts/ci/select.mjs");
-  const head = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
-  assert.ok(baseControls(head).includes("scripts/ci/**"));
-  assert.deepEqual(baseControls("not-a-sha"), []);
+test("push and workflow_dispatch events report matching mandatory and conditional jobs", () => {
+  const pushGeneric = run("push", ["docs/ci.md"]);
+  assert.deepEqual(pushGeneric.proofs, EXPECTED_MANDATORY);
+  assert.deepEqual(pushGeneric.conditional, ["deploy", "npm", "release", "telegram", "telegram-gate"]);
+
+  const pushTag = run("push", ["package.json"], { ref: "refs/tags/v5.0.0" });
+  assert.deepEqual(pushTag.proofs, ALL);
+  assert.deepEqual(pushTag.conditional, ["deploy", "npm", "release"]);
+
+  const pushMain = run("push", ["ports/telegram/dist/j3w1.tdesktop-theme"], { ref: "refs/heads/main" });
+  assert.deepEqual(pushMain.proofs, [...EXPECTED_MANDATORY, "linux-ports", ...WINDOWS].sort());
+  assert.deepEqual(pushMain.conditional, ["telegram", "telegram-gate"]);
+
+  const pushBranch = run("push", ["docs/ci.md"], { ref: "refs/heads/v5" });
+  assert.deepEqual(pushBranch.proofs, ALL);
+  assert.deepEqual(pushBranch.conditional, []);
+
+  const manual = run("workflow_dispatch", null, { full: true });
+  assert.equal(manual.floor, true);
+  assert.deepEqual(manual.proofs, ALL);
+  assert.deepEqual(manual.conditional, ["npm"]);
+  assert.deepEqual(run("workflow_dispatch", null, { ref: "refs/heads/v5" }).conditional, []);
 });
 
-test("the completeness check leaves the evidence untouched and refuses a short one", () => {
-  const listed = JSON.parse(execFileSync(process.execPath, [fileURLToPath(import.meta.resolve("@playwright/test/cli")), "test", "--list", "--reporter=json"], { encoding: "utf8", env: { ...process.env, CI: "1" }, maxBuffer: 64 * 1024 * 1024 }));
-  const records = [];
-  const walk = (suite) => { for (const spec of suite.specs ?? []) for (const t of spec.tests ?? []) records.push({ result: "passed", environment: { project: t.projectName } }); for (const s of suite.suites ?? []) walk(s); };
-  listed.suites.forEach(walk);
-  const dir = mkdtempSync(path.join(os.tmpdir(), "evidence-"));
-  const file = path.join(dir, "evidence.json");
-  const check = () => { try { execFileSync("node", ["scripts/ci/evidence-complete.mjs"], { stdio: "pipe", env: { ...process.env, EVIDENCE_FILE: file } }); return true; } catch { return false; } };
-  writeFileSync(file, JSON.stringify({ records }));
-  const before = readFileSync(file, "utf8");
-  assert.equal(check(), true);
-  assert.equal(readFileSync(file, "utf8"), before, "the file is byte for byte unchanged");
-  writeFileSync(file, JSON.stringify({ records: records.slice(1) }));
-  assert.equal(check(), false, "one record short is refused");
-  assert.ok(existsSync(path.join(dir, "evidence-error.json")));
-});
-
-test("a push that changes the site always runs the checks job the evidence job needs", () => {
-  for (const rule of registry.rules.filter((r) => r.site)) {
-    const file = rule.paths[0].replace("{id}", "button").replace("{name}", "page").replace("**", "x").replace("*", "x");
-    const p = run("push", [file]);
-    if (p.matrix) assert.ok(["sources", "unit", "unit-install", "unit-install-windows"].some((x) => p.proofs.includes(x)), file);
+test("control files are recorded in reasons and browserImporters discovers active v5 browser fixtures", () => {
+  for (const file of [
+    "package.json",
+    "pnpm-lock.yaml",
+    "packages/ui/package.json",
+    ".github/workflows/ci.yml",
+    "scripts/ci/proofs.json",
+    "playwright.ui.config.mjs",
+  ]) {
+    const p = run("pull_request", [file]);
+    assert.equal(p.floor, true, file);
+    assert.deepEqual(p.proofs, ALL);
+    assert.ok(p.reasons.includes(`${file}: control file`), `${file} should be noted as a control file`);
   }
+  assert.ok(CONTROLS.includes("pnpm-lock.yaml"));
+  assert.ok(CONTROLS.includes("packages/*/playwright.config.mjs"));
+
+  const importers = browserImporters();
+  assert.ok(Object.hasOwn(importers, "tests/browser/evidence-fixture.mjs"));
+});
+
+test("planHash is stable and summary formats mandatory and conditional jobs cleanly", () => {
+  const a = run("pull_request", ["docs/ci.md"]);
+  const b = run("pull_request", ["docs/ci.md"]);
+  const c = run("push", ["docs/ci.md"]);
+  assert.equal(a.planHash, b.planHash);
+  assert.notEqual(a.planHash, c.planHash);
+  const text = summary(a);
+  assert.match(text, /Plan `[0-9a-f]{12}`/);
+  assert.match(text, /linux-core/);
+  assert.match(summary(run("push", null)), /windows-port/);
+  assert.match(text, /dependabot-refresh/);
 });

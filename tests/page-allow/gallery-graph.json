@@ -1,0 +1,62 @@
+[
+  {
+    "id": "w1440-dpr1-s1-pixels",
+    "scope": "A344: line routes of the maps A392: line routes of the maps",
+    "ruling": "A344, A392",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w1440-dpr1-s1": {
+        "v138Size": "1440x2647",
+        "kitSize": "1440x2647",
+        "v138Sha256": "8650ffdbe343f43b21b6f3366fc6bb9b193f70479891e2a4254f7eaef1218b0b",
+        "kitSha256": "15220e9707da2b7cbd03c9c88dbedc190dc457443462c684f2dd9cfe201c720e",
+        "changed": 67803
+      }
+    }
+  },
+  {
+    "id": "w1024-dpr1-s1-pixels",
+    "scope": "A344: line routes of the maps A392: line routes of the maps",
+    "ruling": "A344, A392",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w1024-dpr1-s1": {
+        "v138Size": "1024x2681",
+        "kitSize": "1024x2681",
+        "v138Sha256": "6c11c580b36fdefba618964a197dc3e2be25c34e0f7dcc01c089864d4215e652",
+        "kitSha256": "8580c2ab9014f9942a279ca7066da96bdfb11d7a550f358af949fcb4e6b7e48c",
+        "changed": 55512
+      }
+    }
+  },
+  {
+    "id": "w412-dpr1-s1-pixels",
+    "scope": "A344: line routes of the maps A392: line routes of the maps",
+    "ruling": "A344, A392",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w412-dpr1-s1": {
+        "v138Size": "412x2879",
+        "kitSize": "412x2879",
+        "v138Sha256": "e284291dcc7273fa924b537d0672339a7fae81591b9c9b11c8d5b58baefee676",
+        "kitSha256": "220ded2638afbb8b3869222837d8a17c66d1ef5fbd478811bc77ebf433f7ef62",
+        "changed": 61605
+      }
+    }
+  },
+  {
+    "id": "w412-touch-dpr1-s1-pixels",
+    "scope": "A344: line routes of the maps A392: line routes of the maps",
+    "ruling": "A344, A392",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w412-touch-dpr1-s1": {
+        "v138Size": "412x3053",
+        "kitSize": "412x3053",
+        "v138Sha256": "f3641e2c7e62291218c64dc7b7962e18cc68099f3c1c067afd924c6f2e000df0",
+        "kitSha256": "73a08ff822fd97325f462dc00454f48276457428382f294271ec3cfdf874c4f5",
+        "changed": 77055
+      }
+    }
+  }
+]

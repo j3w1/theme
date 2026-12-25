@@ -1,0 +1,62 @@
+[
+  {
+    "id": "w1440-dpr1-s1-pixels",
+    "scope": "A5: copy icons light; sheet columns; number cells A202: copy icons light; sheet columns; number cells A216: copy icons light; sheet columns; number cells A226: copy icons light; sheet columns; number cells A474: copy icons light; sheet columns; number cells",
+    "ruling": "A5, A202, A216, A226, A474",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w1440-dpr1-s1": {
+        "v138Size": "1440x3458",
+        "kitSize": "1440x3458",
+        "v138Sha256": "fdd87998a7545c890581047b262b88faeed3493b0ed680e98f3488112235ec58",
+        "kitSha256": "9d887c24775852479b6466dd505bccf6e0c1f89e9271576fbbb76663b28060eb",
+        "changed": 87060
+      }
+    }
+  },
+  {
+    "id": "w1024-dpr1-s1-pixels",
+    "scope": "A5: copy icons light; sheet columns; number cells A202: copy icons light; sheet columns; number cells A216: copy icons light; sheet columns; number cells A226: copy icons light; sheet columns; number cells A474: copy icons light; sheet columns; number cells",
+    "ruling": "A5, A202, A216, A226, A474",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w1024-dpr1-s1": {
+        "v138Size": "1024x3584",
+        "kitSize": "1024x3584",
+        "v138Sha256": "cc11f45a84d21ca7f612887c5b7f858ccb6a77c13f0331c50218d04a5c3eb779",
+        "kitSha256": "c1278e6e9e2b79282b9a01c594d1bbe45b272dceb4c9f67c0ec45222fae6b011",
+        "changed": 70318
+      }
+    }
+  },
+  {
+    "id": "w412-dpr1-s1-pixels",
+    "scope": "A5: copy icons light; sheet columns; number cells A202: copy icons light; sheet columns; number cells A216: copy icons light; sheet columns; number cells A226: copy icons light; sheet columns; number cells A474: copy icons light; sheet columns; number cells",
+    "ruling": "A5, A202, A216, A226, A474",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w412-dpr1-s1": {
+        "v138Size": "412x4012",
+        "kitSize": "412x4012",
+        "v138Sha256": "f9a530face931282d9331f3cf36170ada713d6778ecfdd123cfa043ef0d54133",
+        "kitSha256": "a07c399f388332cab6d9e3730e9bb6e8cec3fb2fe3d7daf519451bf1b2c6acc3",
+        "changed": 31524
+      }
+    }
+  },
+  {
+    "id": "w412-touch-dpr1-s1-pixels",
+    "scope": "A5: copy icons light; sheet columns; number cells A202: copy icons light; sheet columns; number cells A216: copy icons light; sheet columns; number cells A226: copy icons light; sheet columns; number cells A474: copy icons light; sheet columns; number cells",
+    "ruling": "A5, A202, A216, A226, A474",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w412-touch-dpr1-s1": {
+        "v138Size": "412x4008",
+        "kitSize": "412x4008",
+        "v138Sha256": "870651f73d4014bcfbf473b7b5505c6fd379caafc34fd7beba26e311865a23be",
+        "kitSha256": "82f1c5f488679e05c5626d0deaff55f37202c11e21e748d598a519371941780b",
+        "changed": 32146
+      }
+    }
+  }
+]

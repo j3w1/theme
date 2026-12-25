@@ -1,0 +1,20 @@
+/* J3RelativeTime: an elapsed time in a <time> element, in a J3Tooltip that shows its short local time. v1.38's final
+   cascade (A15), measured in Chromium at 1440 px including the late pin block (line 800 of the pinned v1.38 docs page): the time is
+   v5 text rose at 12 / 18 px, weight 400, tabular figures, with a 1 px v5 time-rule line under it (D-059) (19 px tall
+   with the rule) and no padding; keyboard focus draws the 1 px solid v5 focus ring 2 px outside its edge, never after
+   a mouse press. The text browser spec pins the measured values. Its text size and line height are rem (0.923077rem * 0.8125
+   and 1.384615rem * 0.8125, D-061), written as J3Tooltip's 12 px is, since 12 px has no v5 type role. */
+@layer j3.components {
+  .j3-relative-time > .j3-relative-time-label {
+    padding: 0;
+    border-bottom: var(--v5-size-hair) solid var(--color-v5-time-rule);
+    color: var(--color-v5-text);
+    font-size: 0.7500000625rem;
+    font-weight: 400;
+    line-height: 1.1249996875rem;
+    font-variant-numeric: tabular-nums;
+    outline: 0;
+  }
+  .j3-relative-time > .j3-relative-time-label:focus:not(:focus-visible) { outline: 0; }
+  .j3-relative-time > .j3-relative-time-label:focus-visible { outline: var(--v5-size-hair) solid var(--color-v5-focus); outline-offset: 2px; }
+}

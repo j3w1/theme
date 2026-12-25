@@ -3,8 +3,8 @@
   "id": "chatgpt",
   "displayName": "ChatGPT desktop app (Appearance)",
   "status": "experimental",
-  "themeVersion": "4.0.0",
-  "tokenDigest": "sha256-DZe+ptpPPt3G/d5IOToMY8rCORyXX3s3IcpI4lTxArU=",
+  "themeVersion": "5.0.0",
+  "tokenDigest": "sha256-EDtLaurEGQIG3RX6vSxDe82jnW8YYwzRQwZuLWGU7VA=",
   "profile": "default",
   "format": "chatgpt-appearance",
   "targetVersions": [

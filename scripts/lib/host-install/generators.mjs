@@ -90,7 +90,8 @@ export const ghosttyConfig = (ctx, fontSize) => {
     let value;
     if (t.type === "color") value = ctx.resolver.color(line.token);
     else if (t.type === "fontFamily") value = line.pick === "first" ? t.value[0] : t.value.join(", ");
-    else if (t.type === "dimension") value = String(t.value.value);
+    // 5.0 type sizes are rem at a 16 px root; Ghostty takes whole px.
+    else if (t.type === "dimension") value = String(t.value.unit === "rem" ? Math.round(t.value.value * 16) : t.value.value);
     else value = String(t.css);
     if (line.key === "font-size" && fontSize !== undefined) value = String(fontSize);
     lines.push(line.key === "palette" ? `palette = ${line.index}=${value}` : `${line.key} = ${value}`);

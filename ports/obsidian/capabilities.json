@@ -37,1240 +37,415 @@
     }
   },
   "roles": {
-    "color.primitive.ink.0": {
+    "color.primitive.brand.1688-brand": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.ink.14": {
+    "color.primitive.brand.alipay": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.ink.15": {
+    "color.primitive.brand.facebook": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.ink.20": {
+    "color.primitive.brand.instagram": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.ink.25": {
+    "color.primitive.brand.jd": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.ink.28": {
+    "color.primitive.brand.pinduoduo": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.ink.30": {
+    "color.primitive.brand.taobao": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.ink.40": {
+    "color.primitive.brand.telegram": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.ink.52": {
+    "color.primitive.brand.tiktok": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.ink.60": {
+    "color.primitive.brand.tmall": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.red.50": {
+    "color.primitive.brand.wechat": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.red.100": {
+    "color.primitive.brand.whatsapp": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.red.150": {
+    "color.primitive.brand.xiaohongshu": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.red.200": {
+    "color.primitive.brand.yape": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.red.250": {
+    "color.primitive.ramp.gold-0": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.red.300": {
+    "color.primitive.ramp.gold-100": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.red.350": {
+    "color.primitive.ramp.gold-150": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.red.400": {
+    "color.primitive.ramp.gold-175": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.red.450": {
+    "color.primitive.ramp.gold-200": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.red.500": {
+    "color.primitive.ramp.gold-25": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.red.550": {
+    "color.primitive.ramp.gold-50": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.red.650": {
+    "color.primitive.ramp.green-0": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.red.750": {
+    "color.primitive.ramp.green-100": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.red.760": {
+    "color.primitive.ramp.green-150": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.red.770": {
+    "color.primitive.ramp.green-200": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.red.800": {
+    "color.primitive.ramp.green-25": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.red.810": {
+    "color.primitive.ramp.green-250": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.red.850": {
+    "color.primitive.ramp.green-50": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.red.860": {
+    "color.primitive.ramp.red-0": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.rose.300": {
+    "color.primitive.ramp.red-100": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.rose.320": {
+    "color.primitive.ramp.red-150": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.rose.350": {
+    "color.primitive.ramp.red-200": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.rose.450": {
+    "color.primitive.ramp.red-250": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.rose.550": {
+    "color.primitive.ramp.red-300": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.rose.600": {
+    "color.primitive.ramp.red-350": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.rose.650": {
+    "color.primitive.ramp.red-400": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.rose.700": {
+    "color.primitive.ramp.red-50": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.rose.800": {
+    "color.primitive.ramp.red-600": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.coral.700": {
+    "color.primitive.ramp.red-75": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.paper.90": {
+    "color.primitive.ramp.rose-0": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.paper.100": {
+    "color.primitive.ramp.rose-100": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.amber.500": {
+    "color.primitive.ramp.rose-150": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.amber.600": {
+    "color.primitive.ramp.rose-200": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.amber.tint": {
+    "color.primitive.ramp.rose-250": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.green.500": {
+    "color.primitive.ramp.rose-300": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.green.600": {
+    "color.primitive.ramp.rose-350": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.green.tint": {
+    "color.primitive.ramp.rose-400": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.blue.500": {
+    "color.primitive.ramp.rose-450": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.blue.600": {
+    "color.primitive.ramp.rose-50": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.blue.tint": {
+    "color.primitive.ramp.rose-500": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.alpha.transparent": {
+    "color.primitive.ramp.rose-550": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.alpha.black-55": {
+    "color.primitive.ramp.rose-600": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.alpha.black-65": {
+    "color.primitive.ramp.sky-0": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.alpha.red-6": {
+    "color.primitive.ramp.sky-100": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.alpha.red-12": {
+    "color.primitive.ramp.sky-150": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.ansi.0": {
+    "color.primitive.ramp.sky-200": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.ansi.1": {
+    "color.primitive.ramp.sky-225": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.ansi.2": {
+    "color.primitive.ramp.sky-50": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.ansi.3": {
+    "color.primitive.ramp.violet-0": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.ansi.4": {
+    "color.primitive.ramp.violet-100": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.ansi.5": {
+    "color.primitive.ramp.violet-150": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.ansi.6": {
+    "color.primitive.ramp.violet-200": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.ansi.7": {
+    "color.primitive.ramp.violet-50": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.ansi.8": {
+    "color.primitive.ramp.wine-0": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.ansi.9": {
+    "color.primitive.ramp.wine-100": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.ansi.10": {
+    "color.primitive.ramp.wine-150": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.ansi.11": {
+    "color.primitive.ramp.wine-200": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.ansi.12": {
+    "color.primitive.ramp.wine-250": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.ansi.13": {
+    "color.primitive.ramp.wine-300": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.ansi.14": {
+    "color.primitive.ramp.wine-350": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.ansi.15": {
+    "color.primitive.ramp.wine-375": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.ansi-readable.1": {
+    "color.primitive.ramp.wine-400": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.ansi-readable.4": {
+    "color.primitive.ramp.wine-425": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.ansi-readable.8": {
+    "color.primitive.ramp.wine-450": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.ansi-readable.9": {
+    "color.primitive.ramp.wine-50": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.ansi-readable.10": {
+    "color.primitive.ramp.wine-500": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.ansi-readable.12": {
+    "color.primitive.ramp.wine-550": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.ansi-readable.13": {
+    "color.primitive.ramp.wine-600": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.ansi-readable.14": {
+    "color.primitive.ramp.wine-625": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.primitive.ansi-readable.15": {
+    "color.primitive.ramp.wine-650": {
       "state": "out-of-scope",
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.surface.desktop": {
+    "color.primitive.ramp.wine-700": {
       "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.surface.desktop: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
-    },
-    "color.surface.canvas": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.surface.chrome": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.surface.chrome-alt": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.surface.sunken": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "Reading/detail panes share --background-primary with the canvas; the canvas role is mapped, with no independent sunken surface assignment."
-    },
-    "color.surface.default": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.surface.raised": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.surface.overlay": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.surface.input": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.surface.backdrop": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.surface.code": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "The Markdown editor canvas shares --background-primary with Reading View; fenced/inline code uses color.code.bg. No independent surface.code assignment is claimed."
-    },
-    "color.surface.terminal": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.surface.terminal: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
-    },
-    "color.text.default": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Rose for interface text and scoped Reading View/CM6 note bodies; source-audited in Obsidian 1.13.4 and 1.13.7, not verified by a recorded import."
-    },
-    "color.text.bright": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Bright rose remains on italic note emphasis and interface setting-group headings; source-audited in Obsidian 1.13.4 and 1.13.7."
-    },
-    "color.text.prose": {
-      "state": "mapped",
-      "surface": "markdown",
-      "reason": "Canonical rose prose in Reading View and CM6 (D-033)."
-    },
-    "color.text.muted": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.text.subtle": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.text.disabled": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.text.placeholder": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.text.accent": {
-      "state": "unsupported",
-      "surface": "unsupported-hooks",
-      "reason": "Native text-accent is also used on raised layers, where this role misses the text floor; the safe text.accent-strong role owns that key instead."
-    },
-    "color.text.accent-strong": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.text.link": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.text.link-underline": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "Native link underlines use currentColor and remain present; their independent canonical underline color is not imposed."
-    },
-    "color.text.link-hover": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.text.on-selection": {
-      "state": "unsupported",
-      "surface": "unsupported-hooks",
-      "reason": "Native selected-row text keys are owned by interaction.selection.text; there is no second independent generic on-selection assignment."
-    },
-    "color.text.on-action": {
-      "state": "unsupported",
-      "surface": "unsupported-hooks",
-      "reason": "Native text-on-accent is owned by action.primary.text; there is no second independent generic on-action assignment."
-    },
-    "color.text.on-danger": {
-      "state": "unsupported",
-      "surface": "unsupported-hooks",
-      "reason": "Error tooltips and destructive fills use their status.danger.on-fill/action.destructive.filled-text roles; no separate generic on-danger key."
-    },
-    "color.text.on-light": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "This dark-only map creates no generic light text surfaces or hued filled status badges; data colors remain user-owned."
-    },
-    "color.text.inverse": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "No inverse-surface widget is installed in this dark-only port."
-    },
-    "color.border.divider": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.border.default": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.border.strong": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "Native sticky-header separators retain their divider/border variables; no independent emphasized sticky-header rule is installed."
-    },
-    "color.border.control": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.border.active": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.border.overlay": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.border.disabled": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.border.selected-indicator": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.border.selected-indicator-inactive": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.interaction.focus.ring": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.interaction.focus.ring-container": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.interaction.selection.bg": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.interaction.selection.text": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.interaction.selection.inactive-bg": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.interaction.selection.inactive-text": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.interaction.text-selection.bg": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.interaction.text-selection.text": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "Obsidian native text-selection changes its fill and preserves content/syntax foregrounds; no global ::selection foreground override is installed."
-    },
-    "color.interaction.hover.bg": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.interaction.hover.bg-strong": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.interaction.pressed.bg": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.interaction.disabled.bg": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.interaction.marquee": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "Canvas/Graph marquee and user data selection are outside this Markdown/chrome port."
-    },
-    "color.interaction.drop-target": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "Host drag/drop affordances and native data colors remain; no dashed drop-target replacement is installed."
-    },
-    "color.interaction.scrollbar.track": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.interaction.scrollbar.thumb": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.interaction.scrollbar.thumb-hover": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.action.primary.bg": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.action.primary.text": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.action.primary.hover-bg": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.action.primary.pressed-bg": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "Native primary buttons conflate pressed/mobile-tap with interactive-accent-hover; preserve that model without claiming a distinct pressed fill."
-    },
-    "color.action.primary.border": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.action.secondary.bg": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.action.secondary.text": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.action.secondary.border": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.action.secondary.hover-bg": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.action.secondary.pressed-bg": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "Native secondary buttons conflate pressed/mobile-tap with interactive-hover; preserve that model without claiming a distinct pressed fill."
-    },
-    "color.action.tertiary.text": {
-      "state": "unsupported",
-      "surface": "unsupported-hooks",
-      "reason": "Native clickable icons use --icon-color, owned by icon.default; no second independent tertiary-text assignment is claimed."
-    },
-    "color.action.tertiary.hover-bg": {
-      "state": "unsupported",
-      "surface": "unsupported-hooks",
-      "reason": "Native clickable icons share background-modifier-hover with generic hover; interaction.hover.bg owns that key, without separate tertiary-hover coverage."
-    },
-    "color.action.destructive.text": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.action.destructive.border": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.action.destructive.hover-bg": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.action.destructive.hover-text": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.action.destructive.pressed-bg": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "Native pressed destructive behavior is retained; no independent native pressed variable is exposed."
-    },
-    "color.action.destructive.filled-bg": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "Native desktop warning/confirmation fills and their hover/mobile-tap variants consume background-modifier-error/error-hover, owned by status.danger.fill; mobile warning uses interactive-normal. No independent filled-bg assignment is claimed."
-    },
-    "color.action.destructive.filled-text": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.status.danger.text": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.status.danger.fill": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.status.danger.on-fill": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.status.danger.tint": {
-      "state": "unsupported",
-      "surface": "unsupported-hooks",
-      "reason": "Native danger callout background/border is computed with color-mix from its text color and host opacity, not an independent exact tint role; no second assignment is claimed."
-    },
-    "color.status.danger.border": {
-      "state": "unsupported",
-      "surface": "unsupported-hooks",
-      "reason": "Native danger callout background/border is computed with color-mix from its text color and host opacity, not an independent exact border role; no second assignment is claimed."
-    },
-    "color.status.warning.text": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.status.warning.fill": {
-      "state": "unsupported",
-      "surface": "unsupported-hooks",
-      "reason": "No separate filled warning status badge is styled in v1; do not reuse generic interactive/on-accent keys as warning fill coverage."
-    },
-    "color.status.warning.on-fill": {
-      "state": "unsupported",
-      "surface": "unsupported-hooks",
-      "reason": "No separate filled warning status badge is styled in v1; do not reuse generic interactive/on-accent keys as warning on-fill coverage."
-    },
-    "color.status.warning.tint": {
-      "state": "unsupported",
-      "surface": "unsupported-hooks",
-      "reason": "No consumer for background-modifier-warning/warning-hover in audited Obsidian 1.13.4/1.13.7; warning callouts compute their tint from callout-warning, not this exact tint role."
-    },
-    "color.status.warning.border": {
-      "state": "unsupported",
-      "surface": "unsupported-hooks",
-      "reason": "Native warning callout background/border is computed with color-mix from its text color and host opacity, not an independent exact border role; no second assignment is claimed."
-    },
-    "color.status.success.text": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.status.success.fill": {
-      "state": "unsupported",
-      "surface": "unsupported-hooks",
-      "reason": "No separate filled success status badge is styled in v1; do not reuse generic interactive/on-accent keys as success fill coverage."
-    },
-    "color.status.success.on-fill": {
-      "state": "unsupported",
-      "surface": "unsupported-hooks",
-      "reason": "No separate filled success status badge is styled in v1; do not reuse generic interactive/on-accent keys as success on-fill coverage."
-    },
-    "color.status.success.tint": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.status.success.border": {
-      "state": "unsupported",
-      "surface": "unsupported-hooks",
-      "reason": "Native success callout background/border is computed with color-mix from its text color and host opacity, not an independent exact border role; no second assignment is claimed."
-    },
-    "color.status.info.text": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.status.info.fill": {
-      "state": "unsupported",
-      "surface": "unsupported-hooks",
-      "reason": "No separate filled info status badge is styled in v1; do not reuse generic interactive/on-accent keys as info fill coverage."
-    },
-    "color.status.info.on-fill": {
-      "state": "unsupported",
-      "surface": "unsupported-hooks",
-      "reason": "No separate filled info status badge is styled in v1; do not reuse generic interactive/on-accent keys as info on-fill coverage."
-    },
-    "color.status.info.tint": {
-      "state": "unsupported",
-      "surface": "unsupported-hooks",
-      "reason": "Native info callout background/border is computed with color-mix from its text color and host opacity, not an independent exact tint role; no second assignment is claimed."
-    },
-    "color.status.info.border": {
-      "state": "unsupported",
-      "surface": "unsupported-hooks",
-      "reason": "Native info callout background/border is computed with color-mix from its text color and host opacity, not an independent exact border role; no second assignment is claimed."
-    },
-    "color.status.neutral.text": {
-      "state": "unsupported",
-      "surface": "unsupported-hooks",
-      "reason": "Obsidian has no independent --text-neutral variable in the audited sources; generic notice text stays interface text, without a neutral status claim."
-    },
-    "color.status.neutral.fill": {
-      "state": "unsupported",
-      "surface": "unsupported-hooks",
-      "reason": "No separate filled neutral status badge is styled in v1; do not reuse generic interactive/on-accent keys as neutral fill coverage."
-    },
-    "color.status.neutral.on-fill": {
-      "state": "unsupported",
-      "surface": "unsupported-hooks",
-      "reason": "No separate filled neutral status badge is styled in v1; do not reuse generic interactive/on-accent keys as neutral on-fill coverage."
-    },
-    "color.status.neutral.tint": {
-      "state": "unsupported",
-      "surface": "unsupported-hooks",
-      "reason": "Native neutral callout background/border is computed with color-mix from its text color and host opacity, not an independent exact tint role; no second assignment is claimed."
-    },
-    "color.status.neutral.border": {
-      "state": "unsupported",
-      "surface": "unsupported-hooks",
-      "reason": "Native neutral callout background/border is computed with color-mix from its text color and host opacity, not an independent exact border role; no second assignment is claimed."
-    },
-    "color.code.bg": {
-      "state": "mapped",
-      "surface": "markdown",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.code.current-line": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "CM6 active-line styling remains native; no distinct current-line variable is assigned."
-    },
-    "color.code.gutter-bg": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "CM6 gutter inherits the native editor canvas; no independent code gutter background is assigned."
-    },
-    "color.code.line-number": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "Native CM6 line numbers inherit text variables; their source selector is not replaced with an independent line-number role."
-    },
-    "color.code.line-number-active": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "Native CM6 active line-number styling remains; no separate active line-number variable is assigned."
-    },
-    "color.code.gutter-rule": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "Native CM6 gutter separation is retained; no independent gutter rule is installed."
-    },
-    "color.code.caret": {
-      "state": "mapped",
-      "surface": "markdown",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.code.selection-bg": {
-      "state": "mapped",
-      "surface": "markdown",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.code.search-match-bg": {
-      "state": "mapped",
-      "surface": "markdown",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.code.search-current-bg": {
-      "state": "unsupported",
-      "surface": "unsupported-hooks",
-      "reason": "Native search matches share text-highlight/selection and blend-mode logic; no independent current-match inversion hook is exposed by the mapped variables."
-    },
-    "color.code.search-current-text": {
-      "state": "unsupported",
-      "surface": "unsupported-hooks",
-      "reason": "Native search matches preserve syntax text; no independent current-match text inversion is installed."
-    },
-    "color.code.bracket-match": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "Native bracket matching uses its background model; no canonical one-pixel bracket border replacement is installed."
-    },
-    "color.code.indent-guide": {
-      "state": "mapped",
-      "surface": "markdown",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.code.whitespace": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "Native whitespace rendering is retained; no whitespace-marker selector override is installed."
-    },
-    "color.code.syntax.keyword": {
-      "state": "mapped",
-      "surface": "markdown",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.code.syntax.string": {
-      "state": "mapped",
-      "surface": "markdown",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.code.syntax.comment": {
-      "state": "mapped",
-      "surface": "markdown",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.code.syntax.number": {
-      "state": "mapped",
-      "surface": "markdown",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.code.syntax.constant": {
-      "state": "unsupported",
-      "surface": "unsupported-hooks",
-      "reason": "Native --code-tag/--code-value conflate constants with tags/values; tag and number own those keys."
-    },
-    "color.code.syntax.function": {
-      "state": "mapped",
-      "surface": "markdown",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.code.syntax.variable": {
-      "state": "mapped",
-      "surface": "markdown",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.code.syntax.type": {
-      "state": "unsupported",
-      "surface": "unsupported-hooks",
-      "reason": "Native --code-function conflates types/classes with functions; function owns that key."
-    },
-    "color.code.syntax.operator": {
-      "state": "mapped",
-      "surface": "markdown",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.code.syntax.punctuation": {
-      "state": "mapped",
-      "surface": "markdown",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.code.syntax.property": {
-      "state": "mapped",
-      "surface": "markdown",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.code.syntax.heading": {
-      "state": "unsupported",
-      "surface": "unsupported-hooks",
-      "reason": "Native Markdown headings use h1–h6 color variables, owned by text.heading; no separate code syntax heading channel."
-    },
-    "color.code.syntax.tag": {
-      "state": "mapped",
-      "surface": "markdown",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.code.syntax.attribute": {
-      "state": "unsupported",
-      "surface": "unsupported-hooks",
-      "reason": "Native --code-property also styles attributes; property owns that key without claiming distinct attribute coverage."
-    },
-    "color.code.syntax.escape": {
-      "state": "mapped",
-      "surface": "markdown",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.code.syntax.invalid": {
-      "state": "unsupported",
-      "surface": "unsupported-hooks",
-      "reason": "Native invalid code uses --text-error; no separate syntax-invalid color plus wavy-underline contract is installed."
-    },
-    "color.code.syntax.deprecated": {
-      "state": "unsupported",
-      "surface": "unsupported-hooks",
-      "reason": "No independent deprecated-code token/strike-through contract is exposed by the mapped native syntax variables."
-    },
-    "color.code.hued.string": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.code.hued.string: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
-    },
-    "color.code.hued.number": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.code.hued.number: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
-    },
-    "color.code.hued.constant": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.code.hued.constant: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
-    },
-    "color.code.hued.function": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.code.hued.function: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
-    },
-    "color.code.hued.attribute": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.code.hued.attribute: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
-    },
-    "color.code.hued.escape": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.code.hued.escape: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
-    },
-    "color.code.hued.type": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.code.hued.type: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
-    },
-    "color.code.hued.property": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.code.hued.property: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
-    },
-    "color.code.hued.operator": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.code.hued.operator: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
-    },
-    "color.diagnostic.error.underline": {
-      "state": "unsupported",
-      "surface": "unsupported-hooks",
-      "reason": "color.diagnostic.error.underline: no diagnostic message/underline/stripe contract is installed in this CSS-only port; native status hooks are classified separately."
-    },
-    "color.diagnostic.error.text": {
-      "state": "unsupported",
-      "surface": "unsupported-hooks",
-      "reason": "color.diagnostic.error.text: no diagnostic message/underline/stripe contract is installed in this CSS-only port; native status hooks are classified separately."
-    },
-    "color.diagnostic.error.stripe": {
-      "state": "unsupported",
-      "surface": "unsupported-hooks",
-      "reason": "color.diagnostic.error.stripe: no diagnostic message/underline/stripe contract is installed in this CSS-only port; native status hooks are classified separately."
-    },
-    "color.diagnostic.error.bg": {
-      "state": "unsupported",
-      "surface": "unsupported-hooks",
-      "reason": "color.diagnostic.error.bg: no diagnostic message/underline/stripe contract is installed in this CSS-only port; native status hooks are classified separately."
-    },
-    "color.diagnostic.warning.underline": {
-      "state": "unsupported",
-      "surface": "unsupported-hooks",
-      "reason": "color.diagnostic.warning.underline: no diagnostic message/underline/stripe contract is installed in this CSS-only port; native status hooks are classified separately."
-    },
-    "color.diagnostic.warning.text": {
-      "state": "unsupported",
-      "surface": "unsupported-hooks",
-      "reason": "color.diagnostic.warning.text: no diagnostic message/underline/stripe contract is installed in this CSS-only port; native status hooks are classified separately."
-    },
-    "color.diagnostic.warning.stripe": {
-      "state": "unsupported",
-      "surface": "unsupported-hooks",
-      "reason": "color.diagnostic.warning.stripe: no diagnostic message/underline/stripe contract is installed in this CSS-only port; native status hooks are classified separately."
-    },
-    "color.diagnostic.info.underline": {
-      "state": "unsupported",
-      "surface": "unsupported-hooks",
-      "reason": "color.diagnostic.info.underline: no diagnostic message/underline/stripe contract is installed in this CSS-only port; native status hooks are classified separately."
-    },
-    "color.diagnostic.info.text": {
-      "state": "unsupported",
-      "surface": "unsupported-hooks",
-      "reason": "color.diagnostic.info.text: no diagnostic message/underline/stripe contract is installed in this CSS-only port; native status hooks are classified separately."
-    },
-    "color.diagnostic.hint.underline": {
-      "state": "unsupported",
-      "surface": "unsupported-hooks",
-      "reason": "color.diagnostic.hint.underline: no diagnostic message/underline/stripe contract is installed in this CSS-only port; native status hooks are classified separately."
-    },
-    "color.diagnostic.unused.text": {
-      "state": "unsupported",
-      "surface": "unsupported-hooks",
-      "reason": "color.diagnostic.unused.text: no diagnostic message/underline/stripe contract is installed in this CSS-only port; native status hooks are classified separately."
-    },
-    "color.diff.added.bg": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.diff.added.bg: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
-    },
-    "color.diff.added.gutter": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.diff.added.gutter: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
-    },
-    "color.diff.added.emphasis": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.diff.added.emphasis: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
-    },
-    "color.diff.removed.bg": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.diff.removed.bg: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
-    },
-    "color.diff.removed.gutter": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.diff.removed.gutter: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
-    },
-    "color.diff.removed.emphasis": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.diff.removed.emphasis: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
-    },
-    "color.diff.modified.bg": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.diff.modified.bg: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
-    },
-    "color.diff.modified.gutter": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.diff.modified.gutter: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
-    },
-    "color.diff.conflict-border": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.diff.conflict-border: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
-    },
-    "color.diff.header-bg": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.diff.header-bg: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
-    },
-    "color.terminal.bg": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.terminal.bg: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
-    },
-    "color.terminal.fg": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.terminal.fg: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
-    },
-    "color.terminal.cursor": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.terminal.cursor: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
-    },
-    "color.terminal.selection-bg": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.terminal.selection-bg: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
-    },
-    "color.terminal.selection-text": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.terminal.selection-text: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
-    },
-    "color.terminal.prompt-bg": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.terminal.prompt-bg: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
+      "surface": "primitives",
+      "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
-    "color.terminal.prompt-text": {
+    "color.primitive.ramp.wine-750": {
       "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.terminal.prompt-text: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
+      "surface": "primitives",
+      "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
     "color.terminal.ansi.0": {
       "state": "out-of-scope",
@@ -1281,6 +456,36 @@
       "state": "out-of-scope",
       "surface": "extended-content",
       "reason": "color.terminal.ansi.1: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
+    },
+    "color.terminal.ansi.10": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.terminal.ansi.10: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
+    },
+    "color.terminal.ansi.11": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.terminal.ansi.11: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
+    },
+    "color.terminal.ansi.12": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.terminal.ansi.12: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
+    },
+    "color.terminal.ansi.13": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.terminal.ansi.13: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
+    },
+    "color.terminal.ansi.14": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.terminal.ansi.14: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
+    },
+    "color.terminal.ansi.15": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.terminal.ansi.15: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
     },
     "color.terminal.ansi.2": {
       "state": "out-of-scope",
@@ -1322,147 +527,802 @@
       "surface": "extended-content",
       "reason": "color.terminal.ansi.9: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
     },
-    "color.terminal.ansi.10": {
+    "color.terminal.bg": {
       "state": "out-of-scope",
       "surface": "extended-content",
-      "reason": "color.terminal.ansi.10: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
+      "reason": "color.terminal.bg: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
     },
-    "color.terminal.ansi.11": {
+    "color.terminal.cursor": {
       "state": "out-of-scope",
       "surface": "extended-content",
-      "reason": "color.terminal.ansi.11: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
+      "reason": "color.terminal.cursor: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
     },
-    "color.terminal.ansi.12": {
+    "color.terminal.fg": {
       "state": "out-of-scope",
       "surface": "extended-content",
-      "reason": "color.terminal.ansi.12: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
+      "reason": "color.terminal.fg: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
     },
-    "color.terminal.ansi.13": {
+    "color.terminal.prompt-bg": {
       "state": "out-of-scope",
       "surface": "extended-content",
-      "reason": "color.terminal.ansi.13: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
+      "reason": "color.terminal.prompt-bg: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
     },
-    "color.terminal.ansi.14": {
+    "color.terminal.prompt-text": {
       "state": "out-of-scope",
       "surface": "extended-content",
-      "reason": "color.terminal.ansi.14: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
+      "reason": "color.terminal.prompt-text: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
     },
-    "color.terminal.ansi.15": {
+    "color.terminal.selection-bg": {
       "state": "out-of-scope",
       "surface": "extended-content",
-      "reason": "color.terminal.ansi.15: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
+      "reason": "color.terminal.selection-bg: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
     },
-    "color.chart.series-1": {
+    "color.terminal.selection-text": {
       "state": "out-of-scope",
       "surface": "extended-content",
-      "reason": "color.chart.series-1: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
+      "reason": "color.terminal.selection-text: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
     },
-    "color.chart.series-2": {
+    "color.v5.1688-brand": {
       "state": "out-of-scope",
       "surface": "extended-content",
-      "reason": "color.chart.series-2: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
+      "reason": "color.v5.1688-brand: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
     },
-    "color.chart.series-3": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.chart.series-3: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
-    },
-    "color.chart.series-4": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.chart.series-4: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
-    },
-    "color.chart.axis": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.chart.axis: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
-    },
-    "color.chart.grid": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.chart.grid: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
-    },
-    "color.chart.label": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.chart.label: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
-    },
-    "color.icon.default": {
+    "color.v5.accent": {
       "state": "mapped",
       "surface": "interface",
       "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
     },
-    "color.icon.decorative": {
-      "state": "unsupported",
-      "surface": "unsupported-hooks",
-      "reason": "Native icon-color is used by meaningful controls; it takes icon.default rather than the decorative-only role."
+    "color.v5.active": {
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
     },
-    "space.0": {
+    "color.v5.alipay": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.alipay: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.backdrop": {
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+    },
+    "color.v5.bright": {
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Bright rose remains on italic note emphasis and interface setting-group headings; source-audited in Obsidian 1.13.4 and 1.13.7."
+    },
+    "color.v5.callout-warning": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.callout-warning: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.canvas": {
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+    },
+    "color.v5.cap": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.cap: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.chip-remove": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.chip-remove: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.code-line": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.code-line: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.code-surface": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.code-surface: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.control": {
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+    },
+    "color.v5.danger": {
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+    },
+    "color.v5.diff-add": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.diff-add: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.diff-change": {
+      "state": "mapped",
+      "surface": "markdown",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+    },
+    "color.v5.diff-remove": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.diff-remove: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.disabled-border": {
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+    },
+    "color.v5.divider": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.divider: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.divider-accent": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.divider-accent: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.divider-start": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.divider-start: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.edge": {
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+    },
+    "color.v5.ember": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.ember: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.facebook": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.facebook: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.focus": {
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+    },
+    "color.v5.frame-hover": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.frame-hover: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.ghost-hover": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.ghost-hover: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.gold": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.gold: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.gold-line": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.gold-line: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.gold-solid": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.gold-solid: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.gold-tint": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.gold-tint: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.green": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.green: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.green-line": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.green-line: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.green-solid": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.green-solid: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.green-tint": {
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+    },
+    "color.v5.hairline": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.hairline: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.header-separator": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.header-separator: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.heading": {
+      "state": "mapped",
+      "surface": "markdown",
+      "reason": "Content title and H1\u2013H6 use the canonical heading role (D-033)."
+    },
+    "color.v5.icon": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.icon: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.hint": {
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+    },
+    "color.v5.hover": {
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+    },
+    "color.v5.inline-frame": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.inline-frame: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.inline-tint": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.inline-tint: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.instagram": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.instagram: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.jd": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.jd: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.key-legend-pressed": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.key-legend-pressed: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.keyword": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.keyword: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.line": {
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+    },
+    "color.v5.link": {
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+    },
+    "color.v5.message-own": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.message-own: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.money-in": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.money-in: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.money-label": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.money-label: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.money-neutral": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.money-neutral: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.money-note": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.money-note: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.money-out": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.money-out: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.money-out-fill": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.money-out-fill: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.muted": {
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+    },
+    "color.v5.panel": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.panel: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.pinduoduo": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.pinduoduo: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.primary": {
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+    },
+    "color.v5.primary-hover": {
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+    },
+    "color.v5.raised": {
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+    },
+    "color.v5.red-line": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.red-line: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.red-solid": {
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+    },
+    "color.v5.red-tint": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.red-tint: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.rose": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.rose: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.search-hit": {
+      "state": "out-of-scope",
+      "surface": "markdown",
+      "reason": "Obsidian keeps each text colour on a match, and this fill is made for its own gold text; the port uses color.v5.diff-change there."
+    },
+    "color.v5.select": {
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+    },
+    "color.v5.selected": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.selected: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.selection": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.selection: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.selection-inactive": {
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+    },
+    "color.v5.skeleton": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.skeleton: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.title-line": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.title-line: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.time-rule": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.time-rule: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.strip": {
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+    },
+    "color.v5.on-hover": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.on-hover: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.on-press": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.on-press: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.print-surface": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.print-surface: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.aliwangwang": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.aliwangwang: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.diff-remove-text": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.diff-remove-text: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.diff-word-add": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.diff-word-add: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.diff-word-remove": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.diff-word-remove: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.terminal-text": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.terminal-text: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.typing-pill": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.typing-pill: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.latest-count": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.latest-count: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.media-scrim": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.media-scrim: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.data-rule": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.data-rule: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.toggle-rest": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.toggle-rest: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.tool-frame": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.tool-frame: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.device-bezel": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.device-bezel: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.remote-scrim": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.remote-scrim: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.explorer-selected": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.explorer-selected: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.explorer-selected-border": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.explorer-selected-border: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.optical-white": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.optical-white: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.danger-fill": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.danger-fill: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.danger-fill-border": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.danger-fill-border: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.danger-fill-hover": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.danger-fill-hover: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.diff-word-add-shared": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.diff-word-add-shared: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.diff-word-remove-shared": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.diff-word-remove-shared: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.message-own-app": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.message-own-app: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.quote-bar-app": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "Telegram-only decorative quote-bar role (D-094); Obsidian blockquotes keep their existing border role."
+    },
+    "color.v5.peer-name-app": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "Telegram-only Desktop sender-name role (D-094); Obsidian has no peer-name colour role."
+    },
+    "color.v5.document-page": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.document-page: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.busy-ring": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.busy-ring: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.sky": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.sky: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.sky-line": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.sky-line: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.sky-solid": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.sky-solid: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.sky-tint": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.sky-tint: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.status-danger": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.status-danger: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.status-info": {
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+    },
+    "color.v5.status-ok": {
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+    },
+    "color.v5.status-quiet": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.status-quiet: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.status-violet": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.status-violet: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.status-warn": {
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+    },
+    "color.v5.string": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.string: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.structure": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "Obsidian has no key for this 5.0 rule colour; the inactive tab indicator takes color.v5.muted, which is visible on its fill."
+    },
+    "color.v5.subtle": {
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+    },
+    "color.v5.surface": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.surface: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.syntax-bracket": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "Obsidian has one --code-punctuation key for all punctuation; color.v5.syntax-punctuation owns it."
+    },
+    "color.v5.syntax-comment": {
+      "state": "mapped",
+      "surface": "markdown",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+    },
+    "color.v5.syntax-function": {
+      "state": "mapped",
+      "surface": "markdown",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+    },
+    "color.v5.syntax-keyword": {
+      "state": "mapped",
+      "surface": "markdown",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+    },
+    "color.v5.syntax-number": {
+      "state": "mapped",
+      "surface": "markdown",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+    },
+    "color.v5.syntax-operator": {
+      "state": "mapped",
+      "surface": "markdown",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+    },
+    "color.v5.syntax-plain": {
+      "state": "mapped",
+      "surface": "markdown",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+    },
+    "color.v5.syntax-property": {
+      "state": "mapped",
+      "surface": "markdown",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+    },
+    "color.v5.syntax-punctuation": {
+      "state": "mapped",
+      "surface": "markdown",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+    },
+    "color.v5.syntax-string": {
+      "state": "mapped",
+      "surface": "markdown",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+    },
+    "color.v5.syntax-tag": {
+      "state": "mapped",
+      "surface": "markdown",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+    },
+    "color.v5.syntax-type": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "Obsidian has no separate code variable for types."
+    },
+    "color.v5.taobao": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.taobao: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.telegram": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.telegram: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.text": {
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Rose for interface text and scoped Reading View/CM6 note bodies; source-audited in Obsidian 1.13.4 and 1.13.7, not verified by a recorded import."
+    },
+    "color.v5.thumb-expanded": {
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+    },
+    "color.v5.thumb-indicator": {
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+    },
+    "color.v5.tiktok": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.tiktok: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.tmall": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.tmall: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.track": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.track: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.violet": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.violet: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.violet-line": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.violet-line: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.violet-solid": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.violet-solid: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.violet-tint": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.violet-tint: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.wechat": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.wechat: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.whatsapp": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.whatsapp: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.xiaohongshu": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.xiaohongshu: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.yape": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.yape: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.zebra": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.zebra: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "density.compact.control-height": {
       "state": "inherited",
       "surface": "host-behavior",
-      "reason": "space.0: native spacing retained except the explicitly mapped compact prompt padding."
+      "reason": "density.compact.control-height: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
     },
-    "space.1": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "space.1: native spacing retained except the explicitly mapped compact prompt padding."
-    },
-    "space.2": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "space.2: native spacing retained except the explicitly mapped compact prompt padding."
-    },
-    "space.4": {
+    "density.compact.control-padding-x": {
       "state": "mapped",
       "surface": "commands",
       "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
     },
-    "space.8": {
+    "density.compact.gap": {
       "state": "inherited",
       "surface": "host-behavior",
-      "reason": "space.8: native spacing retained except the explicitly mapped compact prompt padding."
+      "reason": "density.compact.gap: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
     },
-    "space.12": {
+    "density.compact.icon": {
       "state": "inherited",
       "surface": "host-behavior",
-      "reason": "space.12: native spacing retained except the explicitly mapped compact prompt padding."
+      "reason": "density.compact.icon: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
     },
-    "space.16": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "space.16: native spacing retained except the explicitly mapped compact prompt padding."
-    },
-    "space.24": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "space.24: native spacing retained except the explicitly mapped compact prompt padding."
-    },
-    "space.32": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "space.32: native spacing retained except the explicitly mapped compact prompt padding."
-    },
-    "space.48": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "space.48: native spacing retained except the explicitly mapped compact prompt padding."
-    },
-    "border.width.default": {
+    "density.compact.row-height": {
       "state": "mapped",
-      "surface": "interface",
+      "surface": "commands",
       "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
     },
-    "border.width.emphasis": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "radius.none": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "font.family.mono": {
+    "font.weight.bold": {
       "state": "mapped",
       "surface": "interface",
       "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
@@ -1472,506 +1332,356 @@
       "surface": "interface",
       "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
     },
-    "font.weight.bold": {
+    "radius.none": {
       "state": "mapped",
       "surface": "interface",
       "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
     },
-    "font.size.ui-sm": {
+    "v5.motion.busy-turn": {
       "state": "inherited",
       "surface": "host-behavior",
-      "reason": "font.size.ui-sm: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
+      "reason": "v5.motion.busy-turn: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
     },
-    "font.size.ui-md": {
+    "v5.motion.collapse-time": {
       "state": "inherited",
       "surface": "host-behavior",
-      "reason": "font.size.ui-md: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
+      "reason": "v5.motion.collapse-time: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
     },
-    "font.size.ui-lg": {
+    "v5.motion.copy-hold": {
       "state": "inherited",
       "surface": "host-behavior",
-      "reason": "font.size.ui-lg: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
+      "reason": "v5.motion.copy-hold: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
     },
-    "font.size.reading": {
+    "v5.motion.expand-time": {
       "state": "inherited",
       "surface": "host-behavior",
-      "reason": "font.size.reading: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
+      "reason": "v5.motion.expand-time: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
     },
-    "font.size.code": {
+    "v5.motion.motion": {
       "state": "inherited",
       "surface": "host-behavior",
-      "reason": "font.size.code: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
+      "reason": "v5.motion.motion: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
     },
-    "font.size.terminal": {
+    "v5.motion.motion-ease": {
       "state": "inherited",
       "surface": "host-behavior",
-      "reason": "font.size.terminal: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
+      "reason": "v5.motion.motion-ease: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
     },
-    "font.size.display": {
+    "v5.motion.motion-fast": {
       "state": "inherited",
       "surface": "host-behavior",
-      "reason": "font.size.display: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
+      "reason": "v5.motion.motion-fast: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
     },
-    "font.size.title": {
+    "v5.motion.motion-regular": {
       "state": "inherited",
       "surface": "host-behavior",
-      "reason": "font.size.title: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
+      "reason": "v5.motion.motion-regular: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
     },
-    "font.size.h1": {
+    "v5.motion.motion-slow": {
       "state": "inherited",
       "surface": "host-behavior",
-      "reason": "font.size.h1: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
+      "reason": "v5.motion.motion-slow: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
     },
-    "font.size.h2": {
+    "v5.motion.progress-slide": {
       "state": "inherited",
       "surface": "host-behavior",
-      "reason": "font.size.h2: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
+      "reason": "v5.motion.progress-slide: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
     },
-    "font.size.h3": {
+    "v5.motion.quick": {
       "state": "inherited",
       "surface": "host-behavior",
-      "reason": "font.size.h3: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
+      "reason": "v5.motion.quick: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
     },
-    "font.size.caption": {
+    "v5.motion.regular": {
       "state": "inherited",
       "surface": "host-behavior",
-      "reason": "font.size.caption: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
+      "reason": "v5.motion.regular: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
     },
-    "font.line-height.ui-sm": {
+    "v5.motion.rest-delay": {
       "state": "inherited",
       "surface": "host-behavior",
-      "reason": "font.line-height.ui-sm: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
+      "reason": "v5.motion.rest-delay: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
     },
-    "font.line-height.ui-md": {
+    "v5.motion.slow": {
       "state": "inherited",
       "surface": "host-behavior",
-      "reason": "font.line-height.ui-md: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
+      "reason": "v5.motion.slow: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
     },
-    "font.line-height.ui-lg": {
+    "v5.size.arc-size": {
       "state": "inherited",
       "surface": "host-behavior",
-      "reason": "font.line-height.ui-lg: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
+      "reason": "v5.size.arc-size: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
     },
-    "font.line-height.reading": {
+    "v5.size.bubble": {
       "state": "inherited",
       "surface": "host-behavior",
-      "reason": "font.line-height.reading: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
+      "reason": "v5.size.bubble: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
     },
-    "font.line-height.code": {
+    "v5.size.check-slot": {
       "state": "inherited",
       "surface": "host-behavior",
-      "reason": "font.line-height.code: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
+      "reason": "v5.size.check-slot: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
     },
-    "font.line-height.terminal": {
+    "v5.size.chip-height": {
       "state": "inherited",
       "surface": "host-behavior",
-      "reason": "font.line-height.terminal: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
+      "reason": "v5.size.chip-height: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
     },
-    "font.line-height.display": {
+    "v5.size.composer-radius": {
       "state": "inherited",
       "surface": "host-behavior",
-      "reason": "font.line-height.display: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
+      "reason": "v5.size.composer-radius: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
     },
-    "font.line-height.title": {
+    "v5.size.control-height": {
       "state": "inherited",
       "surface": "host-behavior",
-      "reason": "font.line-height.title: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
+      "reason": "v5.size.control-height: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
     },
-    "font.line-height.h1": {
+    "v5.size.control-icon-gap": {
       "state": "inherited",
       "surface": "host-behavior",
-      "reason": "font.line-height.h1: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
+      "reason": "v5.size.control-icon-gap: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
     },
-    "font.line-height.h2": {
+    "v5.size.control-padding": {
       "state": "inherited",
       "surface": "host-behavior",
-      "reason": "font.line-height.h2: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
+      "reason": "v5.size.control-padding: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
     },
-    "font.line-height.h3": {
+    "v5.size.expanded": {
       "state": "inherited",
       "surface": "host-behavior",
-      "reason": "font.line-height.h3: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
+      "reason": "v5.size.expanded: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
     },
-    "font.line-height.caption": {
+    "v5.size.gap": {
       "state": "inherited",
       "surface": "host-behavior",
-      "reason": "font.line-height.caption: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
+      "reason": "v5.size.gap: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
     },
-    "font.letter-spacing.terminal": {
+    "v5.size.gutter": {
       "state": "inherited",
       "surface": "host-behavior",
-      "reason": "font.letter-spacing.terminal: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
+      "reason": "v5.size.gutter: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
     },
-    "density.compact.control-height": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "density.compact.control-height: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
-    },
-    "density.compact.row-height": {
+    "v5.size.hair": {
       "state": "mapped",
-      "surface": "commands",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "density.compact.control-padding-x": {
-      "state": "mapped",
-      "surface": "commands",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "density.compact.icon": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "density.compact.icon: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
-    },
-    "density.compact.gap": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "density.compact.gap: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
-    },
-    "density.comfortable.control-height": {
-      "state": "mapped",
-      "surface": "commands",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "density.comfortable.row-height": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "density.comfortable.row-height: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
-    },
-    "density.comfortable.control-padding-x": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "density.comfortable.control-padding-x: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
-    },
-    "density.comfortable.icon": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "density.comfortable.icon: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
-    },
-    "density.comfortable.gap": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "density.comfortable.gap: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
-    },
-    "focus.ring": {
-      "state": "mapped",
-      "surface": "commands",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "focus.ring-container": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "focus.ring-container: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
-    },
-    "focus.ring-contrast": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "focus.ring-contrast: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
-    },
-    "focus.offset": {
-      "state": "mapped",
-      "surface": "commands",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "focus.offset-container": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "focus.offset-container: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
-    },
-    "focus.offset-invalid": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "focus.offset-invalid: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
-    },
-    "motion.duration.fast": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "motion.duration.fast: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
-    },
-    "motion.duration.base": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "motion.duration.base: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
-    },
-    "motion.duration.slow": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "motion.duration.slow: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
-    },
-    "shadow.floating": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "shadow.floating: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
-    },
-    "layout.measure": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "layout.measure: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
-    },
-    "layout.content-max": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "layout.content-max: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
-    },
-    "layout.app-max": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "layout.app-max: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
-    },
-    "breakpoint.xs": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "breakpoint.xs: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
-    },
-    "breakpoint.sm": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "breakpoint.sm: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
-    },
-    "breakpoint.md": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "breakpoint.md: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
-    },
-    "breakpoint.lg": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "breakpoint.lg: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
-    },
-    "icon.size.sm": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "icon.size.sm: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
-    },
-    "icon.size.md": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "icon.size.md: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
-    },
-    "icon.size.lg": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "icon.size.lg: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
-    },
-    "icon.stroke": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "icon.stroke: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
-    },
-    "z.canvas": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "z.canvas: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
-    },
-    "z.raised": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "z.raised: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
-    },
-    "z.popover": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "z.popover: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
-    },
-    "z.drawer": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "z.drawer: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
-    },
-    "z.dialog": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "z.dialog: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
-    },
-    "z.toast": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "z.toast: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
-    },
-    "z.skip-link": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "z.skip-link: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
-    },
-    "color.text.heading": {
-      "state": "mapped",
-      "surface": "markdown",
-      "reason": "Content title and H1–H6 use the canonical heading role (D-033)."
-    },
-    "color.text.highlight": {
-      "state": "unsupported",
-      "surface": "light-mode",
-      "reason": "Host exposes no separately mapped content heading/highlight foreground in this port."
-    },
-    "color.primitive.red.40": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
-    },
-    "color.primitive.alpha.red-50": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
-    },
-    "color.interaction.text-selection.tint": {
-      "state": "unsupported",
       "surface": "interface",
-      "reason": "Obsidian preserves text colour inside a selection. D-041 darkens the opaque text-selection.bg so ordinary, muted and faint rose text pass 4.5:1 without a translucent alternative; --text-selection keeps that canonical opaque role."
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
     },
-    "color.surface.accent": {
-      "state": "unsupported",
+    "v5.size.icon-size": {
+      "state": "inherited",
+      "surface": "host-behavior",
+      "reason": "v5.size.icon-size: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
+    },
+    "v5.size.indicator": {
+      "state": "inherited",
+      "surface": "host-behavior",
+      "reason": "v5.size.indicator: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
+    },
+    "v5.size.joined": {
+      "state": "inherited",
+      "surface": "host-behavior",
+      "reason": "v5.size.joined: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
+    },
+    "v5.size.key-radius": {
+      "state": "inherited",
+      "surface": "host-behavior",
+      "reason": "v5.size.key-radius: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
+    },
+    "v5.size.link-icon-gap": {
+      "state": "inherited",
+      "surface": "host-behavior",
+      "reason": "v5.size.link-icon-gap: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
+    },
+    "v5.size.link-underline-width": {
+      "state": "inherited",
+      "surface": "host-behavior",
+      "reason": "v5.size.link-underline-width: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
+    },
+    "v5.size.option-height": {
+      "state": "inherited",
+      "surface": "host-behavior",
+      "reason": "v5.size.option-height: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
+    },
+    "v5.size.option-inset": {
+      "state": "inherited",
+      "surface": "host-behavior",
+      "reason": "v5.size.option-inset: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
+    },
+    "v5.size.option-touch-height": {
+      "state": "inherited",
+      "surface": "host-behavior",
+      "reason": "v5.size.option-touch-height: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
+    },
+    "v5.size.panel-padding": {
+      "state": "inherited",
+      "surface": "host-behavior",
+      "reason": "v5.size.panel-padding: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
+    },
+    "v5.size.progress-height": {
+      "state": "inherited",
+      "surface": "host-behavior",
+      "reason": "v5.size.progress-height: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
+    },
+    "v5.size.space-10": {
+      "state": "inherited",
+      "surface": "host-behavior",
+      "reason": "v5.size.space-10: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
+    },
+    "v5.size.space-12": {
+      "state": "inherited",
+      "surface": "host-behavior",
+      "reason": "v5.size.space-12: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
+    },
+    "v5.size.space-16": {
+      "state": "inherited",
+      "surface": "host-behavior",
+      "reason": "v5.size.space-16: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
+    },
+    "v5.size.space-2": {
+      "state": "inherited",
+      "surface": "host-behavior",
+      "reason": "v5.size.space-2: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
+    },
+    "v5.size.space-20": {
+      "state": "inherited",
+      "surface": "host-behavior",
+      "reason": "v5.size.space-20: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
+    },
+    "v5.size.space-24": {
+      "state": "inherited",
+      "surface": "host-behavior",
+      "reason": "v5.size.space-24: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
+    },
+    "v5.size.space-4": {
+      "state": "mapped",
+      "surface": "commands",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+    },
+    "v5.size.space-6": {
+      "state": "inherited",
+      "surface": "host-behavior",
+      "reason": "v5.size.space-6: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
+    },
+    "v5.size.space-8": {
+      "state": "inherited",
+      "surface": "host-behavior",
+      "reason": "v5.size.space-8: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
+    },
+    "v5.size.space-lg": {
+      "state": "inherited",
+      "surface": "host-behavior",
+      "reason": "v5.size.space-lg: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
+    },
+    "v5.size.space-xl": {
+      "state": "inherited",
+      "surface": "host-behavior",
+      "reason": "v5.size.space-xl: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
+    },
+    "v5.size.space-xs": {
+      "state": "inherited",
+      "surface": "host-behavior",
+      "reason": "v5.size.space-xs: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
+    },
+    "v5.size.touch-size": {
+      "state": "inherited",
+      "surface": "host-behavior",
+      "reason": "v5.size.touch-size: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
+    },
+    "v5.state.disabled-opacity": {
+      "state": "inherited",
+      "surface": "host-behavior",
+      "reason": "v5.state.disabled-opacity: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
+    },
+    "v5.type.font-caption": {
+      "state": "inherited",
+      "surface": "host-behavior",
+      "reason": "v5.type.font-caption: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
+    },
+    "v5.type.font-cjk": {
+      "state": "inherited",
+      "surface": "host-behavior",
+      "reason": "v5.type.font-cjk: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
+    },
+    "v5.type.font-h1": {
+      "state": "inherited",
+      "surface": "host-behavior",
+      "reason": "v5.type.font-h1: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
+    },
+    "v5.type.font-h2": {
+      "state": "inherited",
+      "surface": "host-behavior",
+      "reason": "v5.type.font-h2: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
+    },
+    "v5.type.font-h3": {
+      "state": "inherited",
+      "surface": "host-behavior",
+      "reason": "v5.type.font-h3: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
+    },
+    "v5.type.font-h4": {
+      "state": "inherited",
+      "surface": "host-behavior",
+      "reason": "v5.type.font-h4: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
+    },
+    "v5.type.font-inline": {
+      "state": "inherited",
+      "surface": "host-behavior",
+      "reason": "v5.type.font-inline: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
+    },
+    "v5.type.font-lead": {
+      "state": "inherited",
+      "surface": "host-behavior",
+      "reason": "v5.type.font-lead: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
+    },
+    "v5.type.font-mono": {
+      "state": "inherited",
+      "surface": "host-behavior",
+      "reason": "v5.type.font-mono: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
+    },
+    "v5.type.font-panel": {
+      "state": "inherited",
+      "surface": "host-behavior",
+      "reason": "v5.type.font-panel: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
+    },
+    "v5.type.font-reading": {
+      "state": "inherited",
+      "surface": "host-behavior",
+      "reason": "v5.type.font-reading: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
+    },
+    "v5.type.font-sans": {
+      "state": "inherited",
+      "surface": "host-behavior",
+      "reason": "v5.type.font-sans: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
+    },
+    "v5.type.font-ui": {
+      "state": "inherited",
+      "surface": "host-behavior",
+      "reason": "v5.type.font-ui: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
+    },
+    "v5.type.leading-heading": {
+      "state": "inherited",
+      "surface": "host-behavior",
+      "reason": "v5.type.leading-heading: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
+    },
+    "v5.type.leading-reading": {
+      "state": "inherited",
+      "surface": "host-behavior",
+      "reason": "v5.type.leading-reading: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
+    },
+    "v5.type.leading-ui": {
+      "state": "inherited",
+      "surface": "host-behavior",
+      "reason": "v5.type.leading-ui: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
+    },
+    "v5.type.measure": {
+      "state": "inherited",
+      "surface": "host-behavior",
+      "reason": "v5.type.measure: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
+    },
+    "v5.type.mono": {
+      "state": "mapped",
       "surface": "interface",
-      "reason": "Obsidian has no surface for the user's own messages."
-    },
-    "color.primitive.modern.panel": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
-    },
-    "color.primitive.modern.raised": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
-    },
-    "color.primitive.modern.overlay": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
-    },
-    "color.primitive.modern.hover": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
-    },
-    "color.primitive.modern.divider": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
-    },
-    "color.primitive.modern.control": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
-    },
-    "color.primitive.modern.disabled": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
-    },
-    "color.primitive.modern.subtle": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
-    },
-    "color.primitive.modern.muted": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
-    },
-    "color.primitive.modern.text": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
-    },
-    "color.primitive.modern.bright": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
-    },
-    "color.primitive.modern.red": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
-    },
-    "color.primitive.modern.green": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
-    },
-    "color.primitive.modern.amber": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
-    },
-    "color.primitive.modern.blue": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
-    },
-    "color.primitive.modern.violet": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
-    },
-    "color.primitive.modern.cyan": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
-    },
-    "color.primitive.modern.bright-red": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
-    },
-    "color.primitive.modern.bright-green": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
-    },
-    "color.primitive.modern.bright-amber": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
-    },
-    "color.primitive.modern.bright-blue": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
-    },
-    "color.primitive.modern.bright-violet": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
-    },
-    "color.primitive.modern.bright-cyan": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
-    },
-    "color.primitive.modern.diff-shared-green": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
-    },
-    "color.primitive.modern.diff-shared-red": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
-    },
-    "color.diff.added.shared-word": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Only for a host sharing diff-summary foreground and word-highlight background; this port uses independent semantic roles."
-    },
-    "color.diff.removed.shared-word": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Only for a host sharing diff-summary foreground and word-highlight background; this port uses independent semantic roles."
-    },
-    "color.border.quote-bar": {
-      "state": "out-of-scope",
-      "surface": "interface",
-      "reason": "Telegram-only decorative quote-bar role (D-043); Obsidian blockquotes keep their existing border role."
-    },
-    "color.primitive.rose.200": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
-    },
-    "color.text.peer-name": {
-      "state": "out-of-scope",
-      "surface": "interface",
-      "reason": "Telegram-only Desktop sender-name role (D-044); Obsidian has no peer-name colour role."
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
     }
   },
-  "rollback": "Select the previous theme or Default in Settings → Appearance → Themes; restore both previous files together to roll back a j3w1 update."
+  "rollback": "Select the previous theme or Default in Settings \u2192 Appearance \u2192 Themes; restore both previous files together to roll back a j3w1 update."
 }

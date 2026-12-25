@@ -1,0 +1,12 @@
+@layer j3.components {
+  /* J3Match: matched characters in the heading colour and bold, with no fill. */
+  .j3-match-text mark.j3-match {
+    margin: 0;
+    padding: 0;
+    background: none;
+    color: var(--color-v5-heading);
+    font-size: inherit;
+    font-weight: 700;
+    line-height: inherit;
+  }
+}

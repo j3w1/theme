@@ -1,0 +1,118 @@
+[
+  {
+    "id": "w1440-dpr1-s1-height",
+    "scope": "A341: API table and everything below it A514: inherited: see permanent-differences.md A516: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A341, A514, A516, A71, A344, A529",
+    "removalTrigger": "permanent",
+    "width": 1440,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 2344.453125,
+    "kit": 2514.796875
+  },
+  {
+    "id": "w1440-dpr1-s1-pixels",
+    "scope": "A341: API table and everything below it A514: inherited: see permanent-differences.md A516: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A341, A514, A516, A71, A344, A529",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w1440-dpr1-s1": {
+        "v138Size": "1440x2452",
+        "kitSize": "1440x2623",
+        "v138Sha256": "58f11eb91f56eef64cf4c411942fb04c882bf52bc3d7f5cd177a9c686fc82b7f",
+        "kitSha256": "74b01061c7096f99f37882a506aa6abc8172d8671ec633333915177eec17a8cf",
+        "changed": 593466
+      }
+    }
+  },
+  {
+    "id": "w1024-dpr1-s1-height",
+    "scope": "A341: API table and everything below it A514: inherited: see permanent-differences.md A516: inherited: see permanent-differences.md A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A341, A514, A516, A59, A26.2, A71, A344, A529",
+    "removalTrigger": "permanent",
+    "width": 1024,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 2378.453125,
+    "kit": 2548.796875
+  },
+  {
+    "id": "w1024-dpr1-s1-pixels",
+    "scope": "A341: API table and everything below it A514: inherited: see permanent-differences.md A516: inherited: see permanent-differences.md A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A341, A514, A516, A59, A26.2, A71, A344, A529",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w1024-dpr1-s1": {
+        "v138Size": "1024x2486",
+        "kitSize": "1024x2657",
+        "v138Sha256": "8883ebcd51c80ad371a30538ef493ac6ffbdf27502f1a78220092aa77ecfd6ac",
+        "kitSha256": "5b0bd097f1c1a6774e445131f75e9b1c3973fd175a99956fab5dd6b0b39a2b54",
+        "changed": 514328
+      }
+    }
+  },
+  {
+    "id": "w412-dpr1-s1-height",
+    "scope": "A341: API table and everything below it A514: inherited: see permanent-differences.md A516: inherited: see permanent-differences.md A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A341, A514, A516, A59, A26.2, A71, A344, A529",
+    "removalTrigger": "permanent",
+    "width": 412,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 2891.359375,
+    "kit": 3127.765625
+  },
+  {
+    "id": "w412-dpr1-s1-pixels",
+    "scope": "A341: API table and everything below it A514: inherited: see permanent-differences.md A516: inherited: see permanent-differences.md A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A341, A514, A516, A59, A26.2, A71, A344, A529",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w412-dpr1-s1": {
+        "v138Size": "412x2963",
+        "kitSize": "412x3200",
+        "v138Sha256": "143e57b91e42cdd48639b26db422a799e1edd6c390d49821fdea998c9fb19ae8",
+        "kitSha256": "5628032a1ada0b77c49c0c9c01bd5267a3957d72d692bf93a6b4c444cea98685",
+        "changed": 399643
+      }
+    }
+  },
+  {
+    "id": "w412-touch-dpr1-s1-height",
+    "scope": "A341: API table and everything below it A514: inherited: see permanent-differences.md A516: inherited: see permanent-differences.md A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences A529: v1.38 sets the header to display: contents for bottom tabs (html:5173), so the bar loses its frame there; the kit keeps the frame and puts the tabs at the end A527: (A428, A23.1) docs-only rule html:5975-5976 puts this sample's tabs on their own row; on touch the component's bar wraps (html:5258), as ours does A529: v1.38 sets the header to display: contents on touch, so the bar loses its frame A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A341, A514, A516, A59, A26.2, A71, A344, A529, A527",
+    "removalTrigger": "permanent",
+    "width": 412,
+    "touch": true,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 2893.359375,
+    "kit": 3131.765625
+  },
+  {
+    "id": "w412-touch-dpr1-s1-pixels",
+    "scope": "A341: API table and everything below it A514: inherited: see permanent-differences.md A516: inherited: see permanent-differences.md A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences A529: v1.38 sets the header to display: contents for bottom tabs (html:5173), so the bar loses its frame there; the kit keeps the frame and puts the tabs at the end A527: (A428, A23.1) docs-only rule html:5975-5976 puts this sample's tabs on their own row; on touch the component's bar wraps (html:5258), as ours does A529: v1.38 sets the header to display: contents on touch, so the bar loses its frame A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A341, A514, A516, A59, A26.2, A71, A344, A529, A527",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w412-touch-dpr1-s1": {
+        "v138Size": "412x2973",
+        "kitSize": "412x3212",
+        "v138Sha256": "75bb5144e9ab675d2578b6694f5719b8b2895a5b819631141d80b9c81152a7c5",
+        "kitSha256": "c54fbfbf5f808cc3883e8f0fdea826fe92ad469aa004a72edf4040339b1f6926",
+        "changed": 401105
+      }
+    }
+  }
+]

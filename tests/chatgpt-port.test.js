@@ -16,17 +16,17 @@ const byId = Object.fromEntries(built.presets.map((p) => [p.id, p]));
 const setting = (id, name) => byId[id].settings.find((r) => r.setting === name);
 
 test("Signature: rose text.bright on true black, accent focus ring, contrast 46", (t) => {
-  assert.equal(setting("signature", "Foreground").source, "color.text.bright");
-  assert.equal(setting("signature", "Foreground").value, tokens["color.text.bright"].value.hex);
-  assert.equal(setting("signature", "Background").value, tokens["color.surface.canvas"].value.hex);
-  assert.equal(setting("signature", "Accent").value, tokens["color.interaction.focus.ring"].value.hex);
+  assert.equal(setting("signature", "Foreground").source, "color.v5.bright");
+  assert.equal(setting("signature", "Foreground").value, tokens["color.v5.bright"].value.hex);
+  assert.equal(setting("signature", "Background").value, tokens["color.v5.canvas"].value.hex);
+  assert.equal(setting("signature", "Accent").value, tokens["color.v5.focus"].value.hex);
   assert.equal(setting("signature", "Contrast").value, "46");
   assert.equal(byId.signature.recommended, true);
 });
 
 test("Reading: the same with text.default and contrast 52", (t) => {
-  assert.equal(setting("reading", "Foreground").source, "color.text.default");
-  assert.equal(setting("reading", "Foreground").value, tokens["color.text.default"].value.hex);
+  assert.equal(setting("reading", "Foreground").source, "color.v5.text");
+  assert.equal(setting("reading", "Foreground").value, tokens["color.v5.text"].value.hex);
   assert.equal(setting("reading", "Contrast").value, "52");
   for (const name of ["Mode", "Theme", "Accent", "Background", "UI font size", "Code font size", "Reduce motion", "Separate light and dark", "Diff markers"]) {
     assert.deepEqual(setting("reading", name), setting("signature", name), name);
@@ -38,7 +38,7 @@ test("host calibration is exact and marked as calibration, not a theme role", (t
     for (const [name, value] of [["Mode", "Dark"], ["Theme", "ChatGPT"], ["Reduce motion", "System"], ["Separate light and dark", "Off"], ["Diff markers", "+/-"]]) {
       assert.deepEqual(setting(id, name), { setting: name, value, source: "calibration" });
     }
-    assert.equal(setting(id, "UI font size").value, "15 px");
+    assert.equal(setting(id, "UI font size").value, "13 px");
     assert.equal(setting(id, "Code font size").value, "13 px");
   }
 });
@@ -100,8 +100,8 @@ test("a recorded ChatGPT export with a different format stops generation; the sa
 
 test("a role of the wrong kind is refused, not emitted as nonsense", (t) => {
   const exported = Object.fromEntries(Object.entries(tokens));
-  assert.throws(() => buildChatgptPresets({ ...source, shared: { ...source.shared, uiFontSize: "color.text.bright" } }, exported, manifest));
-  assert.throws(() => buildChatgptPresets({ ...source, shared: { ...source.shared, accent: "font.size.reading" } }, exported, manifest));
+  assert.throws(() => buildChatgptPresets({ ...source, shared: { ...source.shared, uiFontSize: "color.v5.bright" } }, exported, manifest));
+  assert.throws(() => buildChatgptPresets({ ...source, shared: { ...source.shared, accent: "v5.type.font-reading" } }, exported, manifest));
 });
 
 test("two settings that share a role both stay mapped", (t) => {

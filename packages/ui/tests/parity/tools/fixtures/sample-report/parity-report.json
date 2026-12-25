@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "scales": ["1", "2"],
+  "components": [
+    {
+      "component": "j3sample",
+      "exitCode": 1,
+      "pass": false,
+      "counts": {
+        "total": 8,
+        "passed": 3,
+        "rasterOnly": 1,
+        "failed": 3,
+        "notComparable": 1,
+        "other": 0
+      },
+      "summaryPath": "j3sample/summary.json"
+    }
+  ]
+}

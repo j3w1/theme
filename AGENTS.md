@@ -7,6 +7,14 @@ detail on `/components/<id>/`, and `/reference/contrast/` and
 `/reference/decisions/`. If you are applying the theme somewhere else, read
 `agents/consume.md` instead of this file.
 
+<!-- ui-rules:start -->
+## @j3w1/ui 5.0.0 reuse rules
+
+Reuse shipped components, layouts, sidebars and tokens as they are. Extend only through props, slots, tokens and scoped styles. Do not restyle a core component. Fonts live in `fonts/`. Run `j3w1-ui check` before finishing consumer work.
+
+Read the shipped component briefs in `exports/ui/briefs/` and their matching JSON contracts in `exports/ui/contracts/`.
+<!-- ui-rules:end -->
+
 ## Required reading, in order
 
 For a workstation request such as “Windows updated, apply the theme”, start
@@ -14,13 +22,16 @@ with [the Windows update procedure](ports/windows/UPDATE.md).
 
 1. `README.md`, then `theme.json` (versions, profiles, entry points).
 2. `spec/identity.md`, `spec/foundations.md`, `spec/accessibility.md`,
-   `spec/portability.md`, and `spec/decisions.md` (what is approved and what
-   is only proposed).
+   `spec/portability.md`, `spec/rules/README.md` (the rules by id: what must
+   be true, why, and the test that covers it), and `spec/decisions.md` (what is
+   approved and what is only proposed).
 3. The token files the profile lists, and `schemas/roles.mjs` for the required
    role set.
-4. The component you are touching: `spec/components/<id>.md`, its
-   `<id>.demo.html`, `site/src/styles/components/<id>.css`, and its browser
-   spec if one exists.
+4. The component you are touching: `packages/ui/src/components/<Name>.vue`, its
+   styles in `packages/ui/src/styles/components/`, its brief
+   `exports/ui/briefs/<id>.md` and contract `exports/ui/contracts/<id>.json`,
+   the rules in `spec/rules/` that name it, and its browser spec in
+   `packages/ui/tests/browser/`.
 
 Historical material under `references/` is evidence of origin, not authority.
 Images never override tokens.
@@ -32,41 +43,47 @@ keys in port mappings, test facts in evidence records (D-000). A contradiction
 between spec and tokens is a defect to resolve, not a choice to make.
 
 Generated, never edited by hand: `exports/`, `schemas/json/`,
-`site/src/styles/tokens.generated.css`, `packages/ui/dist/`,
-`packages/ui/README.md` (a copy of `docs/ui-consumption.md`), the port files
-under `ports/*/dist/`, `ports/orca/install/specimen.json`, and the marker
-blocks in `README.md`, `agents/consume.md` and the port guides. Edit their
-sources and run `npm run generate`.
+the port files under `ports/*/dist/`,
+`ports/orca/install/specimen.json`, and the marker blocks in `README.md`,
+`agents/consume.md` and the port guides. Edit their sources and run
+`nice -n 15 node scripts/generate.mjs`. Built (gitignored, never committed): `packages/ui/dist/`
+is built from `packages/ui/src/` by `pnpm --filter @j3w1/ui build`.
 
 ## The check loop
 
-CI picks the checks a change needs (D-031, `docs/ci.md`); `release-gate` is the only required
-check and passes when every selected check passed. See the plan before you
-push:
+CI rules and the v5 check pipeline live in `docs/ci.md` (`scripts/ci/proofs.json`
+and `scripts/ci/select.mjs`). Every push, pull request and `workflow_dispatch`
+runs the core checks and selects applicable port jobs. Tags run all nine
+ports. `release-gate` is the required check.
 
-```
-node scripts/ci/select.mjs --event pull_request --base origin/main --head HEAD
-```
+Checks run only on GitHub's hosted CI, never on the shared development host
+(decision by j3w1, 2026-12-24):
 
-Run what it selects, usually `npm run generate` (after any source change; `npm
-run check` only reports drift), `npm run validate`, `npm run check`, `npm
-test`, `npm run build && npm run test:dist`, and `npm run test:smoke`. Build
-like CI with `GITHUB_SHA` set to the full commit; a pinned build refuses
-uncommitted generated files, so commit first. Browser runs use port 4173; set
-`PW_PORT` to a free port when another checkout is testing.
+1. **On the host:** run only the generator, once per change that needs it, and
+   commit what it writes: `nice -n 15 node scripts/generate.mjs`. Run no test,
+   typecheck, build, lint, `validate` or `check` there, not even for one file.
+2. **On GitHub:** push, and CI selects and runs the checks. Put several small
+   fixes in one push. Use `workflow_dispatch` on the branch when the change
+   needs the whole matrix. Read the result before you ask for a merge: a job is
+   done only when the hosted gate (`release-gate` on pull requests,
+   `release-gate (non-PR)` on `workflow_dispatch` / push runs) is green on the
+   exact head.
+3. **Parity:** run the P5 v1.38 matrix with `.github/workflows/parity.yml`
+   (`workflow_dispatch`, inputs `components`, `ref`, `scales`; never a required
+   gate). Download its artifacts (`parity-report.json`, `summary.json`,
+   per-capture `diff.png`, `allowances.json`) with `gh run download`.
+4. **Unrelated hosted failures:** on a hosted failure in code the change does
+   not touch, re-run the failed jobs once; a second failure means diagnose. No
+   gate, tolerance or test is weakened, and the evidence rules in "Execution
+   evidence" are unchanged.
 
-`npm run test:all` is the whole suite, with the browser part in parallel. Run
-it when you changed rendering, tokens, components or the package, and say so
-in the pull request. On `main`, CI runs the whole matrix for every site change
-before it deploys; the workflow dispatch runs it on any branch.
+`docs/ci.md` lists what each job runs. The old 4.0 Astro site and its tests are
+gone (#726).
 
-Only the whole suite writes execution evidence. A subset (`test:smoke`, the
-specs a pull request selects, one spec, shard or project) writes none and
-never claims coverage. Report checks that were not run separately from checks
-that passed.
-
-Design mode (`npm run design`, `docs/design-mode.md`) is a working tool, not a
-gate: nothing it shows is evidence, and it approves nothing.
+On v5, the active Playwright suites (`test:browser:ui` and `test:browser:ports`)
+use the `list` reporter and do not write `test-results/evidence.json`. Still keep explicit `verification`
+annotations and the shared evidence fixture on every browser test, and report
+checks that were not run separately from checks that passed.
 
 ## What you may do without a decision
 
@@ -86,10 +103,13 @@ only the owner changes a status.
 ## Never
 
 - Weaken a test, add a tolerance, or remove a state to obtain a green result.
-- Add a literal colour to a stylesheet or demo; only token variables.
-- Commit font binaries, vendor template material, credentials or private
-  project data. `scripts/lib/private-material.mjs` holds the scan; the words
-  it forbids are not repeated anywhere else.
+- Add a literal colour to a stylesheet or demo; only token variables. Sample
+  data that stands for an app's own colour (a graph identity, a brand mark, a
+  picked colour, a picture file) is content, not styling.
+- Commit vendor template material, credentials or private project data.
+  `scripts/lib/private-material.mjs` holds the scan; the words it forbids are
+  not repeated anywhere else.
+- Font files only in fonts/, only when listed with a checksum.
 - Link to or import from the user site outside `/theme/`; there is no live
   import from `j3w1.github.io` and no bidirectional synchronisation.
 - Mark a port `verified` without a real import and matching evidence.
@@ -99,7 +119,7 @@ only the owner changes a status.
 
 ## Conventions
 
-npm with `npm ci`, Node 24, ES modules, no linter (the contract tests are the
+pnpm workspace with `pnpm install --frozen-lockfile`, Node 24, ES modules, no linter (the contract tests are the
 style guide), generated files committed and drift-checked, LF line endings,
 kebab-case ids, closed lists in `schemas/`. Anchors come only from
 `scripts/lib/anchors.mjs`. Outputs contain no timestamps and no commit hashes,
@@ -114,21 +134,18 @@ Every visible CSS hex literal on the site gets its generated inline swatch from
 the whole-page build transform; never add or maintain one by hand. Runtime
 renderers, such as the token inspector, use the same literal parser and
 presentation helpers and never scan the DOM for colours. Source text, copied
-text and machine exports stay unchanged. The three gates are
-`tests/hex-literals.test.js`, `tests/dist/hex-swatches.test.js` and
-`tests/browser/hex-swatches.spec.js`.
+text and machine exports stay unchanged. The VitePress site has no such
+transform, and D-014 is still proposed. `tests/hex-literals.test.js` checks the
+parser and the helpers.
 
 ## Execution evidence
 
-- `tested` stays the compatibility alias for `testImplemented`; it is never a
-  pass. A test in the matrix proves rendering coverage only.
+- A test file that exists, or a state listed in a contract, is never a pass.
 - Every browser test needs an explicit `verification` annotation naming its
   component, category, states, variants and limits, and uses the shared
   evidence fixture for the real environment metadata.
-- After the browser suite, run `npm run verification:report`, then
-  `npm run verification:check`, then `npm run test:verification`.
-- Keep the exact specimen bytes. Run records go in the ignored `test-results/`
-  and the published `dist/verification/`, never in the committed exports.
+- Keep the exact specimen bytes. Run records go in the ignored `test-results/`,
+  never in the committed exports.
 - Do not claim a manual keyboard or screen-reader pass without a recorded
   protocol and environment.
 
@@ -136,17 +153,25 @@ text and machine exports stay unchanged. The three gates are
 
 This summarises the rules above and in `README.md`; it adds none.
 
-- Work happens on a task branch and reaches `main` through one pull request,
-  delivered as a Pod objective with `pod deliver`.
-- The checks are the ones the selector picks (D-031, `docs/ci.md`). Run them
-  before you push, and the whole suite when the check loop above asks for it.
-  `release-gate` on the exact head is the only required check. Only the whole
-  suite writes execution evidence.
+- Work happens on a task branch and reaches its target through one pull
+  request, delivered as a Pod objective with `pod deliver`. Theme 5.0 work
+  targets `v5`.
+- The CI pipeline is documented in `docs/ci.md`
+  (`scripts/ci/select.mjs`, `scripts/ci/proofs.json`). All checks run as hosted
+  CI jobs on GitHub (PR selection or `workflow_dispatch`), none on the
+  development host. `release-gate` on the exact PR head (or
+  `release-gate (non-PR)` on `workflow_dispatch` / push) is the required gate.
+  Active v5 Playwright runs do not write `test-results/evidence.json`.
 - A merge takes the exact reviewed candidate, a green `release-gate` on that
   head, and any live acceptance the objective's criteria name.
 - Releases are tags. `theme.json` records the release and its commit, and
-  consumers and exports pin the tag, never `main`. A push to `main` that
-  changes the site runs the whole matrix and deploys the Pages portal.
+  consumers and exports pin the tag, never `main`. On `v5`, the tag-only
+  `release` job runs after `pack`, `clean-install-proof`, and `release-gate`
+  pass to attach the verified `.tgz`, `release.json` and the packed docs site to
+  the GitHub release (`docs/release.md`). The tag-only `deploy` job then puts the
+  packed sites of all releases on GitHub Pages, and the `npm` job publishes the same
+  `.tgz` to npm via trusted publishing (`npm` environment, `id-token: write`,
+  provenance) once `NPM_PUBLISH` is `enabled` (opt-in Telegram publication runs on `main` pushes after `release-gate`).
 
 ## CE Meta integration
 

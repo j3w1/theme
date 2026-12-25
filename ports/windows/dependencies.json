@@ -44,15 +44,15 @@
     }
   ],
   "font": {
-    "family": "SauceCodePro NFM",
+    "family": "Hack Nerd Font",
     "version": "3.5.1",
-    "url": "https://github.com/ryanoasis/nerd-fonts/releases/download/v3.5.1/SourceCodePro.zip",
-    "sha256": "e0000bc77cd77279840d8613e98727548f81f291a571be0be8699c8e3be36fd3",
+    "url": "https://github.com/ryanoasis/nerd-fonts/releases/download/v3.5.1/Hack.zip",
+    "sha256": "fa24da7de7cefe7766614d27762570b20453c852fc1d5b657111666df9a5e449",
     "files": {
-      "SauceCodeProNerdFontMono-Regular.ttf": "SauceCodePro NFM (TrueType)",
-      "SauceCodeProNerdFontMono-Bold.ttf": "SauceCodePro NFM Bold (TrueType)",
-      "SauceCodeProNerdFontMono-Italic.ttf": "SauceCodePro NFM Italic (TrueType)",
-      "SauceCodeProNerdFontMono-BoldItalic.ttf": "SauceCodePro NFM Bold Italic (TrueType)"
+      "HackNerdFont-Regular.ttf": "Hack Nerd Font (TrueType)",
+      "HackNerdFont-Bold.ttf": "Hack Nerd Font Bold (TrueType)",
+      "HackNerdFont-Italic.ttf": "Hack Nerd Font Italic (TrueType)",
+      "HackNerdFont-BoldItalic.ttf": "Hack Nerd Font Bold Italic (TrueType)"
     }
   },
   "node": {

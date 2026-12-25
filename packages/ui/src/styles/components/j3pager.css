@@ -1,0 +1,79 @@
+/* J3Pager: previous/next reading-order navigation links (v1.38 docs-kit). The label takes the line height of the text
+   around it, as in v1.38: 1.6 in an article, 18 px in a page footer. */
+@layer j3.components {
+  .j3-pager {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--v5-size-space-12);
+    min-width: 0;
+    max-width: 100%;
+    font-family: var(--v5-type-mono);
+  }
+
+  .j3-pager .j3-pager-link {
+    display: grid;
+    gap: var(--v5-size-space-4);
+    padding: var(--v5-size-space-8) var(--v5-size-space-12);
+    border: var(--v5-size-hair) solid var(--color-v5-line);
+    border-radius: 0;
+    color: var(--color-v5-text);
+    font-size: var(--v5-type-font-panel);
+    text-decoration: none;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    outline: 0;
+    transition:
+      border-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease),
+      color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
+  }
+
+  .j3-pager .j3-pager-next {
+    text-align: end;
+  }
+
+  .j3-pager .j3-pager-dir {
+    font-size: var(--v5-type-font-caption);
+    line-height: calc(1.230769rem * 0.8125);
+    color: var(--color-v5-subtle);
+  }
+
+  .j3-pager .j3-pager-label {
+    color: inherit;
+    overflow-wrap: anywhere;
+  }
+
+  @media (hover: hover) {
+    .j3-pager a.j3-pager-link:hover {
+      border-color: var(--color-v5-active);
+      color: var(--color-v5-heading);
+    }
+  }
+
+  .j3-pager a.j3-pager-link:active {
+    border-color: var(--color-v5-active);
+    color: var(--color-v5-heading);
+  }
+
+  .j3-pager a.j3-pager-link:focus-visible {
+    color: var(--color-v5-heading);
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: 2px;
+  }
+
+  .j3-pager .j3-pager-spacer {
+    display: block;
+    min-width: 0;
+  }
+
+  @media (max-width: 600px) {
+    .j3-pager {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .j3-pager .j3-pager-link {
+      transition: none;
+    }
+  }
+}

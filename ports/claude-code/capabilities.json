@@ -25,1195 +25,415 @@
     }
   },
   "roles": {
-    "border.width.default": {
+    "color.primitive.brand.1688-brand": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Not a colour; a Claude Code theme carries colours only."
-    },
-    "border.width.emphasis": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Not a colour; a Claude Code theme carries colours only."
-    },
-    "breakpoint.lg": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Not a colour; a Claude Code theme carries colours only."
-    },
-    "breakpoint.md": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Not a colour; a Claude Code theme carries colours only."
-    },
-    "breakpoint.sm": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Not a colour; a Claude Code theme carries colours only."
-    },
-    "breakpoint.xs": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Not a colour; a Claude Code theme carries colours only."
-    },
-    "color.action.destructive.border": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.action.destructive.filled-bg": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.action.destructive.filled-text": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.action.destructive.hover-bg": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.action.destructive.hover-text": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.action.destructive.pressed-bg": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.action.destructive.text": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.action.primary.bg": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.action.primary.border": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.action.primary.hover-bg": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.action.primary.pressed-bg": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.action.primary.text": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.action.secondary.bg": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.action.secondary.border": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.action.secondary.hover-bg": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.action.secondary.pressed-bg": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.action.secondary.text": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.action.tertiary.hover-bg": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.action.tertiary.text": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.border.active": {
-      "state": "mapped",
-      "surface": "theme-roles",
-      "reason": "Written to the theme's bashBorder and promptBorder keys."
-    },
-    "color.border.control": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.border.default": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.border.disabled": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.border.divider": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.border.overlay": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "The permission key also paints inline-code text; strong red text replaces the decorative overlay role."
-    },
-    "color.border.selected-indicator": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.border.selected-indicator-inactive": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.border.strong": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.chart.axis": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.chart.grid": {
-      "state": "mapped",
-      "surface": "theme-roles",
-      "reason": "Written to the theme's rate_limit_empty key."
-    },
-    "color.chart.label": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.chart.series-1": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.chart.series-2": {
-      "state": "mapped",
-      "surface": "theme-roles",
-      "reason": "Written to the theme's rate_limit_fill key."
-    },
-    "color.chart.series-3": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.chart.series-4": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.code.bg": {
-      "state": "unsupported",
-      "surface": "fixed-ansi",
-      "reason": "Claude Code draws code in fixed ANSI slots on the terminal background; its theme has no key for this role."
-    },
-    "color.code.bracket-match": {
-      "state": "unsupported",
-      "surface": "fixed-ansi",
-      "reason": "Claude Code draws code in fixed ANSI slots on the terminal background; its theme has no key for this role."
-    },
-    "color.code.caret": {
-      "state": "unsupported",
-      "surface": "fixed-ansi",
-      "reason": "Claude Code draws code in fixed ANSI slots on the terminal background; its theme has no key for this role."
-    },
-    "color.code.current-line": {
-      "state": "unsupported",
-      "surface": "fixed-ansi",
-      "reason": "Claude Code draws code in fixed ANSI slots on the terminal background; its theme has no key for this role."
-    },
-    "color.code.gutter-bg": {
-      "state": "unsupported",
-      "surface": "fixed-ansi",
-      "reason": "Claude Code draws code in fixed ANSI slots on the terminal background; its theme has no key for this role."
-    },
-    "color.code.gutter-rule": {
-      "state": "unsupported",
-      "surface": "fixed-ansi",
-      "reason": "Claude Code draws code in fixed ANSI slots on the terminal background; its theme has no key for this role."
-    },
-    "color.code.hued.attribute": {
-      "state": "unsupported",
-      "surface": "fixed-ansi",
-      "reason": "Claude Code draws code in fixed ANSI slots on the terminal background; its theme has no key for this role."
-    },
-    "color.code.hued.constant": {
-      "state": "unsupported",
-      "surface": "fixed-ansi",
-      "reason": "Claude Code draws code in fixed ANSI slots on the terminal background; its theme has no key for this role."
-    },
-    "color.code.hued.escape": {
-      "state": "unsupported",
-      "surface": "fixed-ansi",
-      "reason": "Claude Code draws code in fixed ANSI slots on the terminal background; its theme has no key for this role."
-    },
-    "color.code.hued.function": {
-      "state": "unsupported",
-      "surface": "fixed-ansi",
-      "reason": "Claude Code draws code in fixed ANSI slots on the terminal background; its theme has no key for this role."
-    },
-    "color.code.hued.number": {
-      "state": "unsupported",
-      "surface": "fixed-ansi",
-      "reason": "Claude Code draws code in fixed ANSI slots on the terminal background; its theme has no key for this role."
-    },
-    "color.code.hued.operator": {
-      "state": "unsupported",
-      "surface": "fixed-ansi",
-      "reason": "Claude Code draws code in fixed ANSI slots on the terminal background; its theme has no key for this role."
-    },
-    "color.code.hued.property": {
-      "state": "unsupported",
-      "surface": "fixed-ansi",
-      "reason": "Claude Code draws code in fixed ANSI slots on the terminal background; its theme has no key for this role."
-    },
-    "color.code.hued.string": {
-      "state": "unsupported",
-      "surface": "fixed-ansi",
-      "reason": "Claude Code draws code in fixed ANSI slots on the terminal background; its theme has no key for this role."
-    },
-    "color.code.hued.type": {
-      "state": "unsupported",
-      "surface": "fixed-ansi",
-      "reason": "Claude Code draws code in fixed ANSI slots on the terminal background; its theme has no key for this role."
-    },
-    "color.code.indent-guide": {
-      "state": "unsupported",
-      "surface": "fixed-ansi",
-      "reason": "Claude Code draws code in fixed ANSI slots on the terminal background; its theme has no key for this role."
-    },
-    "color.code.line-number": {
-      "state": "unsupported",
-      "surface": "fixed-ansi",
-      "reason": "Claude Code draws code in fixed ANSI slots on the terminal background; its theme has no key for this role."
-    },
-    "color.code.line-number-active": {
-      "state": "unsupported",
-      "surface": "fixed-ansi",
-      "reason": "Claude Code draws code in fixed ANSI slots on the terminal background; its theme has no key for this role."
-    },
-    "color.code.search-current-bg": {
-      "state": "unsupported",
-      "surface": "fixed-ansi",
-      "reason": "Claude Code draws code in fixed ANSI slots on the terminal background; its theme has no key for this role."
-    },
-    "color.code.search-current-text": {
-      "state": "unsupported",
-      "surface": "fixed-ansi",
-      "reason": "Claude Code draws code in fixed ANSI slots on the terminal background; its theme has no key for this role."
-    },
-    "color.code.search-match-bg": {
-      "state": "unsupported",
-      "surface": "fixed-ansi",
-      "reason": "Claude Code draws code in fixed ANSI slots on the terminal background; its theme has no key for this role."
-    },
-    "color.code.selection-bg": {
-      "state": "mapped",
-      "surface": "theme-roles",
-      "reason": "Written to the theme's selectionBg key."
-    },
-    "color.code.syntax.attribute": {
-      "state": "unsupported",
-      "surface": "fixed-ansi",
-      "reason": "Claude Code draws code in fixed ANSI slots on the terminal background; its theme has no key for this role."
-    },
-    "color.code.syntax.comment": {
-      "state": "unsupported",
-      "surface": "fixed-ansi",
-      "reason": "Claude Code draws code in fixed ANSI slots on the terminal background; its theme has no key for this role."
-    },
-    "color.code.syntax.constant": {
-      "state": "unsupported",
-      "surface": "fixed-ansi",
-      "reason": "Claude Code draws code in fixed ANSI slots on the terminal background; its theme has no key for this role."
-    },
-    "color.code.syntax.deprecated": {
-      "state": "unsupported",
-      "surface": "fixed-ansi",
-      "reason": "Claude Code draws code in fixed ANSI slots on the terminal background; its theme has no key for this role."
-    },
-    "color.code.syntax.escape": {
-      "state": "unsupported",
-      "surface": "fixed-ansi",
-      "reason": "Claude Code draws code in fixed ANSI slots on the terminal background; its theme has no key for this role."
-    },
-    "color.code.syntax.function": {
-      "state": "unsupported",
-      "surface": "fixed-ansi",
-      "reason": "Claude Code draws code in fixed ANSI slots on the terminal background; its theme has no key for this role."
-    },
-    "color.code.syntax.heading": {
-      "state": "unsupported",
-      "surface": "fixed-ansi",
-      "reason": "Claude Code draws code in fixed ANSI slots on the terminal background; its theme has no key for this role."
-    },
-    "color.code.syntax.invalid": {
-      "state": "unsupported",
-      "surface": "fixed-ansi",
-      "reason": "Claude Code draws code in fixed ANSI slots on the terminal background; its theme has no key for this role."
-    },
-    "color.code.syntax.keyword": {
-      "state": "unsupported",
-      "surface": "fixed-ansi",
-      "reason": "Claude Code draws code in fixed ANSI slots on the terminal background; its theme has no key for this role."
-    },
-    "color.code.syntax.number": {
-      "state": "unsupported",
-      "surface": "fixed-ansi",
-      "reason": "Claude Code draws code in fixed ANSI slots on the terminal background; its theme has no key for this role."
-    },
-    "color.code.syntax.operator": {
-      "state": "unsupported",
-      "surface": "fixed-ansi",
-      "reason": "Claude Code draws code in fixed ANSI slots on the terminal background; its theme has no key for this role."
-    },
-    "color.code.syntax.property": {
-      "state": "unsupported",
-      "surface": "fixed-ansi",
-      "reason": "Claude Code draws code in fixed ANSI slots on the terminal background; its theme has no key for this role."
-    },
-    "color.code.syntax.punctuation": {
-      "state": "unsupported",
-      "surface": "fixed-ansi",
-      "reason": "Claude Code draws code in fixed ANSI slots on the terminal background; its theme has no key for this role."
-    },
-    "color.code.syntax.string": {
-      "state": "unsupported",
-      "surface": "fixed-ansi",
-      "reason": "Claude Code draws code in fixed ANSI slots on the terminal background; its theme has no key for this role."
-    },
-    "color.code.syntax.tag": {
-      "state": "unsupported",
-      "surface": "fixed-ansi",
-      "reason": "Claude Code draws code in fixed ANSI slots on the terminal background; its theme has no key for this role."
-    },
-    "color.code.syntax.type": {
-      "state": "unsupported",
-      "surface": "fixed-ansi",
-      "reason": "Claude Code draws code in fixed ANSI slots on the terminal background; its theme has no key for this role."
-    },
-    "color.code.syntax.variable": {
-      "state": "unsupported",
-      "surface": "fixed-ansi",
-      "reason": "Claude Code draws code in fixed ANSI slots on the terminal background; its theme has no key for this role."
-    },
-    "color.code.whitespace": {
-      "state": "unsupported",
-      "surface": "fixed-ansi",
-      "reason": "Claude Code draws code in fixed ANSI slots on the terminal background; its theme has no key for this role."
-    },
-    "color.diagnostic.error.bg": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.diagnostic.error.stripe": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.diagnostic.error.text": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.diagnostic.error.underline": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.diagnostic.hint.underline": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.diagnostic.info.text": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.diagnostic.info.underline": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.diagnostic.unused.text": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.diagnostic.warning.stripe": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.diagnostic.warning.text": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.diagnostic.warning.underline": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.diff.added.bg": {
-      "state": "mapped",
-      "surface": "theme-roles",
-      "reason": "Written to the theme's diffAdded and diffAddedWord keys."
-    },
-    "color.diff.added.emphasis": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "No independently mapped Claude key; shared word keys use dedicated compromise roles, dimmed lines use semantic line tints."
-    },
-    "color.diff.added.gutter": {
-      "state": "unsupported",
-      "surface": "fixed-ansi",
-      "reason": "No independent Claude Code key for this role; line signs inherit host ANSI or row text, while summary counts share word-emphasis colors."
-    },
-    "color.diff.conflict-border": {
-      "state": "unsupported",
-      "surface": "fixed-ansi",
-      "reason": "No independent Claude Code key for this role; line signs inherit host ANSI or row text, while summary counts share word-emphasis colors."
-    },
-    "color.diff.header-bg": {
-      "state": "unsupported",
-      "surface": "fixed-ansi",
-      "reason": "No independent Claude Code key for this role; line signs inherit host ANSI or row text, while summary counts share word-emphasis colors."
-    },
-    "color.diff.modified.bg": {
-      "state": "unsupported",
-      "surface": "fixed-ansi",
-      "reason": "No independent Claude Code key for this role; line signs inherit host ANSI or row text, while summary counts share word-emphasis colors."
-    },
-    "color.diff.modified.gutter": {
-      "state": "unsupported",
-      "surface": "fixed-ansi",
-      "reason": "No independent Claude Code key for this role; line signs inherit host ANSI or row text, while summary counts share word-emphasis colors."
-    },
-    "color.diff.removed.bg": {
-      "state": "mapped",
-      "surface": "theme-roles",
-      "reason": "Written to the theme's diffRemoved and diffRemovedWord keys."
-    },
-    "color.diff.removed.emphasis": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "No independently mapped Claude key; shared word keys use dedicated compromise roles, dimmed lines use semantic line tints."
-    },
-    "color.diff.removed.gutter": {
-      "state": "unsupported",
-      "surface": "fixed-ansi",
-      "reason": "No independent Claude Code key for this role; line signs inherit host ANSI or row text, while summary counts share word-emphasis colors."
-    },
-    "color.icon.decorative": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.icon.default": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.interaction.disabled.bg": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "No independently mapped Claude key; shared word keys use dedicated compromise roles, dimmed lines use semantic line tints."
-    },
-    "color.interaction.drop-target": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.interaction.focus.ring": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.interaction.focus.ring-container": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.interaction.hover.bg": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.interaction.hover.bg-strong": {
-      "state": "mapped",
-      "surface": "theme-roles",
-      "reason": "Written to the theme's userMessageBackgroundHover key."
-    },
-    "color.interaction.marquee": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.interaction.pressed.bg": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.interaction.scrollbar.thumb": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.interaction.scrollbar.thumb-hover": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.interaction.scrollbar.track": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.interaction.selection.bg": {
-      "state": "mapped",
-      "surface": "theme-roles",
-      "reason": "Written to the theme's userMessageBackground key."
-    },
-    "color.interaction.selection.inactive-bg": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.interaction.selection.inactive-text": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.interaction.selection.text": {
-      "state": "mapped",
-      "surface": "theme-roles",
-      "reason": "Written to the theme's suggestion key."
-    },
-    "color.interaction.text-selection.bg": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.interaction.text-selection.text": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.primitive.alpha.black-55": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.alpha.black-65": {
+    "color.primitive.brand.alipay": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.alpha.red-12": {
+    "color.primitive.brand.facebook": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.alpha.red-6": {
+    "color.primitive.brand.instagram": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.alpha.transparent": {
+    "color.primitive.brand.jd": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.amber.500": {
+    "color.primitive.brand.pinduoduo": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.amber.600": {
+    "color.primitive.brand.taobao": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.amber.tint": {
+    "color.primitive.brand.telegram": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.ansi-readable.1": {
+    "color.primitive.brand.tiktok": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.ansi-readable.10": {
+    "color.primitive.brand.tmall": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.ansi-readable.12": {
+    "color.primitive.brand.wechat": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.ansi-readable.13": {
+    "color.primitive.brand.whatsapp": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.ansi-readable.14": {
+    "color.primitive.brand.xiaohongshu": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.ansi-readable.15": {
+    "color.primitive.brand.yape": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.ansi-readable.4": {
+    "color.primitive.ramp.gold-0": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.ansi-readable.8": {
+    "color.primitive.ramp.gold-100": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.ansi-readable.9": {
+    "color.primitive.ramp.gold-150": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.ansi.0": {
+    "color.primitive.ramp.gold-175": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.ansi.1": {
+    "color.primitive.ramp.gold-200": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.ansi.10": {
+    "color.primitive.ramp.gold-25": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.ansi.11": {
+    "color.primitive.ramp.gold-50": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.ansi.12": {
+    "color.primitive.ramp.green-0": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.ansi.13": {
+    "color.primitive.ramp.green-100": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.ansi.14": {
+    "color.primitive.ramp.green-150": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.ansi.15": {
+    "color.primitive.ramp.green-200": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.ansi.2": {
+    "color.primitive.ramp.green-25": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.ansi.3": {
+    "color.primitive.ramp.green-250": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.ansi.4": {
+    "color.primitive.ramp.green-50": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.ansi.5": {
+    "color.primitive.ramp.red-0": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.ansi.6": {
+    "color.primitive.ramp.red-100": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.ansi.7": {
+    "color.primitive.ramp.red-150": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.ansi.8": {
+    "color.primitive.ramp.red-200": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.ansi.9": {
+    "color.primitive.ramp.red-250": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.blue.500": {
+    "color.primitive.ramp.red-300": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.blue.600": {
+    "color.primitive.ramp.red-350": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.blue.tint": {
+    "color.primitive.ramp.red-400": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.coral.700": {
+    "color.primitive.ramp.red-50": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.green.500": {
+    "color.primitive.ramp.red-600": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.green.600": {
+    "color.primitive.ramp.red-75": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.green.tint": {
+    "color.primitive.ramp.rose-0": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.ink.0": {
+    "color.primitive.ramp.rose-100": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.ink.14": {
+    "color.primitive.ramp.rose-150": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.ink.15": {
+    "color.primitive.ramp.rose-200": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.ink.20": {
+    "color.primitive.ramp.rose-250": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.ink.25": {
+    "color.primitive.ramp.rose-300": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.ink.28": {
+    "color.primitive.ramp.rose-350": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.ink.30": {
+    "color.primitive.ramp.rose-400": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.ink.40": {
+    "color.primitive.ramp.rose-450": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.ink.52": {
+    "color.primitive.ramp.rose-50": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.ink.60": {
+    "color.primitive.ramp.rose-500": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.paper.100": {
+    "color.primitive.ramp.rose-550": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.paper.90": {
+    "color.primitive.ramp.rose-600": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.red.100": {
+    "color.primitive.ramp.sky-0": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.red.150": {
+    "color.primitive.ramp.sky-100": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.red.200": {
+    "color.primitive.ramp.sky-150": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.red.250": {
+    "color.primitive.ramp.sky-200": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.red.300": {
+    "color.primitive.ramp.sky-225": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.red.350": {
+    "color.primitive.ramp.sky-50": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.red.400": {
+    "color.primitive.ramp.violet-0": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.red.450": {
+    "color.primitive.ramp.violet-100": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.red.50": {
+    "color.primitive.ramp.violet-150": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.red.500": {
+    "color.primitive.ramp.violet-200": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.red.550": {
+    "color.primitive.ramp.violet-50": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.red.650": {
+    "color.primitive.ramp.wine-0": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.red.750": {
+    "color.primitive.ramp.wine-100": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.red.760": {
+    "color.primitive.ramp.wine-150": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.red.770": {
+    "color.primitive.ramp.wine-200": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.red.800": {
+    "color.primitive.ramp.wine-250": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.red.810": {
+    "color.primitive.ramp.wine-300": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.red.850": {
+    "color.primitive.ramp.wine-350": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.red.860": {
+    "color.primitive.ramp.wine-375": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.rose.300": {
+    "color.primitive.ramp.wine-400": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.rose.320": {
+    "color.primitive.ramp.wine-425": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.rose.350": {
+    "color.primitive.ramp.wine-450": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.rose.450": {
+    "color.primitive.ramp.wine-50": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.rose.550": {
+    "color.primitive.ramp.wine-500": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.rose.600": {
+    "color.primitive.ramp.wine-550": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.rose.650": {
+    "color.primitive.ramp.wine-600": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.rose.700": {
+    "color.primitive.ramp.wine-625": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.rose.800": {
+    "color.primitive.ramp.wine-650": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.status.danger.border": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.status.danger.fill": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
     },
-    "color.status.danger.on-fill": {
+    "color.primitive.ramp.wine-700": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.status.danger.text": {
-      "state": "mapped",
-      "surface": "theme-roles",
-      "reason": "Written to the theme's error key."
-    },
-    "color.status.danger.tint": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.status.info.border": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.status.info.fill": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.status.info.on-fill": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.status.info.text": {
-      "state": "mapped",
-      "surface": "theme-roles",
-      "reason": "Written to the theme's merged and planMode keys."
-    },
-    "color.status.info.tint": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.status.neutral.border": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.status.neutral.fill": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.status.neutral.on-fill": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.status.neutral.text": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.status.neutral.tint": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.status.success.border": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.status.success.fill": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.status.success.on-fill": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.status.success.text": {
-      "state": "mapped",
-      "surface": "theme-roles",
-      "reason": "Written to the theme's success key."
-    },
-    "color.status.success.tint": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.status.warning.border": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.status.warning.fill": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.status.warning.on-fill": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.status.warning.text": {
-      "state": "mapped",
-      "surface": "theme-roles",
-      "reason": "Written to the theme's autoAccept, autoAcceptShimmer, warning and warningShimmer keys."
-    },
-    "color.status.warning.tint": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.surface.backdrop": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.surface.canvas": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.surface.chrome": {
-      "state": "mapped",
-      "surface": "theme-roles",
-      "reason": "Written to the theme's composerSidebarBackground key."
-    },
-    "color.surface.chrome-alt": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.surface.code": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.surface.default": {
-      "state": "mapped",
-      "surface": "theme-roles",
-      "reason": "Written to the theme's bashMessageBackgroundColor key."
-    },
-    "color.surface.desktop": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.surface.input": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.surface.overlay": {
-      "state": "mapped",
-      "surface": "theme-roles",
-      "reason": "Written to the theme's memoryBackgroundColor key."
-    },
-    "color.surface.raised": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
-    },
-    "color.surface.sunken": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
+      "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.surface.terminal": {
+    "color.primitive.ramp.wine-750": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
+      "reason": "Primitive; ports consume roles, never primitives."
     },
     "color.terminal.ansi.0": {
       "state": "inherited",
@@ -1330,115 +550,740 @@
       "surface": "terminal-palette",
       "reason": "The terminal draws this; Claude Code's theme has no key for it, so it comes from the terminal's own palette (the Orca port sets it)."
     },
-    "color.text.accent": {
+    "color.v5.1688-brand": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.accent": {
       "state": "mapped",
       "surface": "theme-roles",
-      "reason": "Written to the theme's briefLabelClaude, claude, clawd_body, orange_FOR_SUBAGENTS_ONLY, rainbow_blue, rainbow_green, rainbow_indigo, rainbow_orange, rainbow_red, rainbow_violet and rainbow_yellow keys."
+      "reason": "Written to the theme's rate_limit_fill, claudeShimmer, effortUltra, fastMode, permission, permissionShimmer, promptBorderShimmer, rainbow_blue_shimmer, rainbow_green_shimmer, rainbow_indigo_shimmer, rainbow_orange_shimmer, rainbow_red_shimmer, rainbow_violet_shimmer, rainbow_yellow_shimmer and suggestion keys."
     },
-    "color.text.accent-strong": {
+    "color.v5.active": {
       "state": "mapped",
       "surface": "theme-roles",
-      "reason": "Written to the theme's claudeShimmer, effortUltra, fastMode, permission, permissionShimmer, promptBorderShimmer, rainbow_blue_shimmer, rainbow_green_shimmer, rainbow_indigo_shimmer, rainbow_orange_shimmer, rainbow_red_shimmer, rainbow_violet_shimmer, rainbow_yellow_shimmer and red_FOR_SUBAGENTS_ONLY keys."
+      "reason": "Written to the theme's bashBorder, promptBorder, briefLabelClaude, claude, clawd_body, rainbow_blue, rainbow_green, rainbow_indigo, rainbow_orange, rainbow_red, rainbow_violet and rainbow_yellow keys."
     },
-    "color.text.bright": {
+    "color.v5.alipay": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.backdrop": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.bright": {
       "state": "mapped",
       "surface": "theme-roles",
-      "reason": "Written to the theme's background, briefLabelYou, chromeYellow, cyan_FOR_SUBAGENTS_ONLY, fastModeShimmer, pink_FOR_SUBAGENTS_ONLY, remember and skill keys."
+      "reason": "Written to the theme's background, briefLabelYou, chromeYellow, fastModeShimmer, remember and skill keys."
     },
-    "color.text.default": {
+    "color.v5.callout-warning": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.canvas": {
+      "state": "mapped",
+      "surface": "theme-roles",
+      "reason": "Written to the theme's composerSidebarBackground and inverseText keys."
+    },
+    "color.v5.cap": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.chip-remove": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.code-line": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.code-surface": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.control": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.danger": {
+      "state": "mapped",
+      "surface": "theme-roles",
+      "reason": "Written to the theme's error key."
+    },
+    "color.v5.diff-add": {
+      "state": "mapped",
+      "surface": "theme-roles",
+      "reason": "Written to the theme's diffAdded and diffAddedDimmed keys."
+    },
+    "color.v5.diff-change": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.diff-remove": {
+      "state": "mapped",
+      "surface": "theme-roles",
+      "reason": "Written to the theme's diffRemoved and diffRemovedDimmed keys."
+    },
+    "color.v5.disabled-border": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.divider": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.divider-accent": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.divider-start": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.edge": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.ember": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.facebook": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.focus": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.frame-hover": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.ghost-hover": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.gold": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.gold-line": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.gold-solid": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.gold-tint": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.green": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.green-line": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.green-solid": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.green-tint": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.hairline": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.header-separator": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.heading": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.icon": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.hint": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.hover": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.inline-frame": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.inline-tint": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.instagram": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.jd": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.key-legend-pressed": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.keyword": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.line": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.link": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.message-own": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.money-in": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.money-label": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.money-neutral": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.money-note": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.money-out": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.money-out-fill": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.muted": {
+      "state": "mapped",
+      "surface": "theme-roles",
+      "reason": "Written to the theme's claudeBlue_FOR_SYSTEM_SPINNER, ide and inactive keys."
+    },
+    "color.v5.panel": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.pinduoduo": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.primary": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.primary-hover": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.raised": {
+      "state": "mapped",
+      "surface": "theme-roles",
+      "reason": "Written to the theme's memoryBackgroundColor key."
+    },
+    "color.v5.red-line": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.red-solid": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.red-tint": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.rose": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.search-hit": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.select": {
+      "state": "mapped",
+      "surface": "theme-roles",
+      "reason": "Written to the theme's selectionBg key."
+    },
+    "color.v5.selected": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.selection": {
+      "state": "mapped",
+      "surface": "theme-roles",
+      "reason": "Written to the theme's userMessageBackgroundHover key."
+    },
+    "color.v5.selection-inactive": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.skeleton": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.title-line": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.time-rule": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.strip": {
+      "state": "mapped",
+      "surface": "theme-roles",
+      "reason": "Written to the theme's bashMessageBackgroundColor key."
+    },
+    "color.v5.on-hover": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "color.v5.on-hover: accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.on-press": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "color.v5.on-press: accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.print-surface": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "color.v5.print-surface: accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.aliwangwang": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "color.v5.aliwangwang: accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.diff-remove-text": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "color.v5.diff-remove-text: accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.diff-word-add": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "color.v5.diff-word-add: accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.diff-word-remove": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "color.v5.diff-word-remove: accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.terminal-text": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "color.v5.terminal-text: accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.typing-pill": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "color.v5.typing-pill: accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.latest-count": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "color.v5.latest-count: accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.media-scrim": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "color.v5.media-scrim: accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.data-rule": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "color.v5.data-rule: accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.toggle-rest": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "color.v5.toggle-rest: accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.tool-frame": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "color.v5.tool-frame: accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.device-bezel": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "color.v5.device-bezel: accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.remote-scrim": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "color.v5.remote-scrim: accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.explorer-selected": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "color.v5.explorer-selected: accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.explorer-selected-border": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "color.v5.explorer-selected-border: accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.optical-white": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "color.v5.optical-white: accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.danger-fill": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "color.v5.danger-fill: accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.danger-fill-border": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "color.v5.danger-fill-border: accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.danger-fill-hover": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "color.v5.danger-fill-hover: accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.diff-word-add-shared": {
+      "state": "mapped",
+      "surface": "theme-roles",
+      "reason": "Shared summary foreground and word background, balanced ~3:1 on black and rose; host-specific compromise, not generic text acceptance."
+    },
+    "color.v5.diff-word-remove-shared": {
+      "state": "mapped",
+      "surface": "theme-roles",
+      "reason": "Shared summary foreground and word background, balanced ~3:1 on black and rose; host-specific compromise, not generic text acceptance."
+    },
+    "color.v5.message-own-app": {
+      "state": "mapped",
+      "surface": "theme-roles",
+      "reason": "Written to the theme's userMessageBackground key."
+    },
+    "color.v5.document-page": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "color.v5.document-page: accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.busy-ring": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "color.v5.busy-ring: accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.quote-bar-app": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Telegram-only decorative quote-bar role (D-094); no Claude Code theme key takes it."
+    },
+    "color.v5.peer-name-app": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Telegram-only Desktop sender-name role (D-094); no Claude Code theme key takes it."
+    },
+    "color.v5.sky": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.sky-line": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.sky-solid": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.sky-tint": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.status-danger": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.status-info": {
+      "state": "mapped",
+      "surface": "theme-roles",
+      "reason": "Written to the theme's merged, planMode and professionalBlue keys."
+    },
+    "color.v5.status-ok": {
+      "state": "mapped",
+      "surface": "theme-roles",
+      "reason": "Written to the theme's success key."
+    },
+    "color.v5.status-quiet": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.status-violet": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.status-warn": {
+      "state": "mapped",
+      "surface": "theme-roles",
+      "reason": "Written to the theme's autoAccept, autoAcceptShimmer, warning and warningShimmer keys."
+    },
+    "color.v5.string": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.structure": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.subtle": {
+      "state": "mapped",
+      "surface": "theme-roles",
+      "reason": "Written to the theme's subtle key."
+    },
+    "color.v5.surface": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.syntax-bracket": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.syntax-comment": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.syntax-function": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.syntax-keyword": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.syntax-number": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.syntax-operator": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.syntax-plain": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.syntax-property": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.syntax-punctuation": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.syntax-string": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.syntax-tag": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.syntax-type": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.taobao": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.telegram": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.text": {
       "state": "mapped",
       "surface": "theme-roles",
       "reason": "Written to the theme's claudeBlueShimmer_FOR_SYSTEM_SPINNER and inactiveShimmer keys."
     },
-    "color.text.disabled": {
+    "color.v5.thumb-expanded": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
     },
-    "color.text.inverse": {
+    "color.v5.thumb-indicator": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.tiktok": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.tmall": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.track": {
       "state": "mapped",
       "surface": "theme-roles",
-      "reason": "Written to the theme's inverseText key."
+      "reason": "Written to the theme's rate_limit_empty key."
     },
-    "color.text.link": {
-      "state": "unsupported",
-      "surface": "fixed-ansi",
-      "reason": "Claude Code draws links in ANSI slot 12 whatever the theme says."
-    },
-    "color.text.link-hover": {
+    "color.v5.violet": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
     },
-    "color.text.link-underline": {
+    "color.v5.violet-line": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
     },
-    "color.text.muted": {
-      "state": "mapped",
-      "surface": "theme-roles",
-      "reason": "Written to the theme's claudeBlue_FOR_SYSTEM_SPINNER, ide, inactive, professionalBlue and purple_FOR_SUBAGENTS_ONLY keys."
-    },
-    "color.text.on-action": {
+    "color.v5.violet-solid": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
     },
-    "color.text.on-danger": {
+    "color.v5.violet-tint": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
     },
-    "color.text.on-light": {
+    "color.v5.wechat": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
     },
-    "color.text.on-selection": {
+    "color.v5.whatsapp": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
     },
-    "color.text.placeholder": {
+    "color.v5.xiaohongshu": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
     },
-    "color.text.prose": {
+    "color.v5.yape": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "No longer consumed by a Claude Code theme key; the host retains its other uses."
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
     },
-    "color.text.subtle": {
-      "state": "mapped",
-      "surface": "theme-roles",
-      "reason": "Written to the theme's blue_FOR_SUBAGENTS_ONLY and subtle keys."
-    },
-    "density.comfortable.control-height": {
+    "color.v5.zebra": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Not a colour; a Claude Code theme carries colours only."
-    },
-    "density.comfortable.control-padding-x": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Not a colour; a Claude Code theme carries colours only."
-    },
-    "density.comfortable.gap": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Not a colour; a Claude Code theme carries colours only."
-    },
-    "density.comfortable.icon": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Not a colour; a Claude Code theme carries colours only."
-    },
-    "density.comfortable.row-height": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Not a colour; a Claude Code theme carries colours only."
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
     },
     "density.compact.control-height": {
       "state": "out-of-scope",
@@ -1465,166 +1310,6 @@
       "surface": "outside-claude",
       "reason": "Not a colour; a Claude Code theme carries colours only."
     },
-    "focus.offset": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Not a colour; a Claude Code theme carries colours only."
-    },
-    "focus.offset-container": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Not a colour; a Claude Code theme carries colours only."
-    },
-    "focus.offset-invalid": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Not a colour; a Claude Code theme carries colours only."
-    },
-    "focus.ring": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Not a colour; a Claude Code theme carries colours only."
-    },
-    "focus.ring-container": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Not a colour; a Claude Code theme carries colours only."
-    },
-    "focus.ring-contrast": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Not a colour; a Claude Code theme carries colours only."
-    },
-    "font.family.mono": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Not a colour; a Claude Code theme carries colours only."
-    },
-    "font.letter-spacing.terminal": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Not a colour; a Claude Code theme carries colours only."
-    },
-    "font.line-height.caption": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Not a colour; a Claude Code theme carries colours only."
-    },
-    "font.line-height.code": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Not a colour; a Claude Code theme carries colours only."
-    },
-    "font.line-height.display": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Not a colour; a Claude Code theme carries colours only."
-    },
-    "font.line-height.title": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Not a colour; a Claude Code theme carries colours only."
-    },
-    "font.line-height.h1": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Not a colour; a Claude Code theme carries colours only."
-    },
-    "font.line-height.h2": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Not a colour; a Claude Code theme carries colours only."
-    },
-    "font.line-height.h3": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Not a colour; a Claude Code theme carries colours only."
-    },
-    "font.line-height.reading": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Not a colour; a Claude Code theme carries colours only."
-    },
-    "font.line-height.terminal": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Not a colour; a Claude Code theme carries colours only."
-    },
-    "font.line-height.ui-lg": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Not a colour; a Claude Code theme carries colours only."
-    },
-    "font.line-height.ui-md": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Not a colour; a Claude Code theme carries colours only."
-    },
-    "font.line-height.ui-sm": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Not a colour; a Claude Code theme carries colours only."
-    },
-    "font.size.caption": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Not a colour; a Claude Code theme carries colours only."
-    },
-    "font.size.code": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Not a colour; a Claude Code theme carries colours only."
-    },
-    "font.size.display": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Not a colour; a Claude Code theme carries colours only."
-    },
-    "font.size.title": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Not a colour; a Claude Code theme carries colours only."
-    },
-    "font.size.h1": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Not a colour; a Claude Code theme carries colours only."
-    },
-    "font.size.h2": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Not a colour; a Claude Code theme carries colours only."
-    },
-    "font.size.h3": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Not a colour; a Claude Code theme carries colours only."
-    },
-    "font.size.reading": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Not a colour; a Claude Code theme carries colours only."
-    },
-    "font.size.terminal": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Not a colour; a Claude Code theme carries colours only."
-    },
-    "font.size.ui-lg": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Not a colour; a Claude Code theme carries colours only."
-    },
-    "font.size.ui-md": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Not a colour; a Claude Code theme carries colours only."
-    },
-    "font.size.ui-sm": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Not a colour; a Claude Code theme carries colours only."
-    },
     "font.weight.bold": {
       "state": "out-of-scope",
       "surface": "outside-claude",
@@ -1635,330 +1320,355 @@
       "surface": "outside-claude",
       "reason": "Not a colour; a Claude Code theme carries colours only."
     },
-    "icon.size.lg": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Not a colour; a Claude Code theme carries colours only."
-    },
-    "icon.size.md": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Not a colour; a Claude Code theme carries colours only."
-    },
-    "icon.size.sm": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Not a colour; a Claude Code theme carries colours only."
-    },
-    "icon.stroke": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Not a colour; a Claude Code theme carries colours only."
-    },
-    "layout.app-max": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Not a colour; a Claude Code theme carries colours only."
-    },
-    "layout.content-max": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Not a colour; a Claude Code theme carries colours only."
-    },
-    "layout.measure": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Not a colour; a Claude Code theme carries colours only."
-    },
-    "motion.duration.base": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Not a colour; a Claude Code theme carries colours only."
-    },
-    "motion.duration.fast": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Not a colour; a Claude Code theme carries colours only."
-    },
-    "motion.duration.slow": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Not a colour; a Claude Code theme carries colours only."
-    },
     "radius.none": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Not a colour; a Claude Code theme carries colours only."
     },
-    "shadow.floating": {
+    "v5.motion.busy-turn": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Not a colour; a Claude Code theme carries colours only."
     },
-    "space.0": {
+    "v5.motion.collapse-time": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Not a colour; a Claude Code theme carries colours only."
     },
-    "space.1": {
+    "v5.motion.copy-hold": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Not a colour; a Claude Code theme carries colours only."
     },
-    "space.12": {
+    "v5.motion.expand-time": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Not a colour; a Claude Code theme carries colours only."
     },
-    "space.16": {
+    "v5.motion.motion": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Not a colour; a Claude Code theme carries colours only."
     },
-    "space.2": {
+    "v5.motion.motion-ease": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Not a colour; a Claude Code theme carries colours only."
     },
-    "space.24": {
+    "v5.motion.motion-fast": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Not a colour; a Claude Code theme carries colours only."
     },
-    "space.32": {
+    "v5.motion.motion-regular": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Not a colour; a Claude Code theme carries colours only."
     },
-    "space.4": {
+    "v5.motion.motion-slow": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Not a colour; a Claude Code theme carries colours only."
     },
-    "space.48": {
+    "v5.motion.progress-slide": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Not a colour; a Claude Code theme carries colours only."
     },
-    "space.8": {
+    "v5.motion.quick": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Not a colour; a Claude Code theme carries colours only."
     },
-    "z.canvas": {
+    "v5.motion.regular": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Not a colour; a Claude Code theme carries colours only."
     },
-    "z.dialog": {
+    "v5.motion.rest-delay": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Not a colour; a Claude Code theme carries colours only."
     },
-    "z.drawer": {
+    "v5.motion.slow": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Not a colour; a Claude Code theme carries colours only."
     },
-    "z.popover": {
+    "v5.size.arc-size": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Not a colour; a Claude Code theme carries colours only."
     },
-    "z.raised": {
+    "v5.size.bubble": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Not a colour; a Claude Code theme carries colours only."
     },
-    "z.skip-link": {
+    "v5.size.check-slot": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Not a colour; a Claude Code theme carries colours only."
     },
-    "z.toast": {
+    "v5.size.chip-height": {
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Not a colour; a Claude Code theme carries colours only."
     },
-    "color.text.heading": {
-      "state": "unsupported",
-      "surface": "terminal-palette",
-      "reason": "Host exposes no separately mapped content heading/highlight foreground in this port."
-    },
-    "color.text.highlight": {
-      "state": "unsupported",
-      "surface": "terminal-palette",
-      "reason": "Host exposes no separately mapped content heading/highlight foreground in this port."
-    },
-    "color.interaction.text-selection.tint": {
+    "v5.size.composer-radius": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Interface colour role that no Claude Code theme key takes."
+      "reason": "Not a colour; a Claude Code theme carries colours only."
     },
-    "color.primitive.alpha.red-50": {
+    "v5.size.control-height": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Primitive; ports consume roles, never primitives."
+      "reason": "Not a colour; a Claude Code theme carries colours only."
     },
-    "color.primitive.red.40": {
+    "v5.size.control-icon-gap": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Primitive; ports consume roles, never primitives."
+      "reason": "Not a colour; a Claude Code theme carries colours only."
     },
-    "color.surface.accent": {
-      "state": "not-implemented",
-      "surface": "theme-roles",
-      "reason": "Claude Code's userMessageBackground keeps color.interaction.selection.bg; adopting color.surface.accent there is a separate change for this port."
-    },
-    "color.primitive.modern.panel": {
+    "v5.size.control-padding": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Primitive; ports consume roles, never primitives."
+      "reason": "Not a colour; a Claude Code theme carries colours only."
     },
-    "color.primitive.modern.raised": {
+    "v5.size.expanded": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Primitive; ports consume roles, never primitives."
+      "reason": "Not a colour; a Claude Code theme carries colours only."
     },
-    "color.primitive.modern.overlay": {
+    "v5.size.gap": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Primitive; ports consume roles, never primitives."
+      "reason": "Not a colour; a Claude Code theme carries colours only."
     },
-    "color.primitive.modern.hover": {
+    "v5.size.gutter": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Primitive; ports consume roles, never primitives."
+      "reason": "Not a colour; a Claude Code theme carries colours only."
     },
-    "color.primitive.modern.divider": {
+    "v5.size.hair": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Primitive; ports consume roles, never primitives."
+      "reason": "Not a colour; a Claude Code theme carries colours only."
     },
-    "color.primitive.modern.control": {
+    "v5.size.icon-size": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Primitive; ports consume roles, never primitives."
+      "reason": "Not a colour; a Claude Code theme carries colours only."
     },
-    "color.primitive.modern.disabled": {
+    "v5.size.indicator": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Primitive; ports consume roles, never primitives."
+      "reason": "Not a colour; a Claude Code theme carries colours only."
     },
-    "color.primitive.modern.subtle": {
+    "v5.size.joined": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Primitive; ports consume roles, never primitives."
+      "reason": "Not a colour; a Claude Code theme carries colours only."
     },
-    "color.primitive.modern.muted": {
+    "v5.size.key-radius": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Primitive; ports consume roles, never primitives."
+      "reason": "Not a colour; a Claude Code theme carries colours only."
     },
-    "color.primitive.modern.text": {
+    "v5.size.link-icon-gap": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Primitive; ports consume roles, never primitives."
+      "reason": "Not a colour; a Claude Code theme carries colours only."
     },
-    "color.primitive.modern.bright": {
+    "v5.size.link-underline-width": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Primitive; ports consume roles, never primitives."
+      "reason": "Not a colour; a Claude Code theme carries colours only."
     },
-    "color.primitive.modern.red": {
+    "v5.size.option-height": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Primitive; ports consume roles, never primitives."
+      "reason": "Not a colour; a Claude Code theme carries colours only."
     },
-    "color.primitive.modern.green": {
+    "v5.size.option-inset": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Primitive; ports consume roles, never primitives."
+      "reason": "Not a colour; a Claude Code theme carries colours only."
     },
-    "color.primitive.modern.amber": {
+    "v5.size.option-touch-height": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Primitive; ports consume roles, never primitives."
+      "reason": "Not a colour; a Claude Code theme carries colours only."
     },
-    "color.primitive.modern.blue": {
+    "v5.size.panel-padding": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Primitive; ports consume roles, never primitives."
+      "reason": "Not a colour; a Claude Code theme carries colours only."
     },
-    "color.primitive.modern.violet": {
+    "v5.size.progress-height": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Primitive; ports consume roles, never primitives."
+      "reason": "Not a colour; a Claude Code theme carries colours only."
     },
-    "color.primitive.modern.cyan": {
+    "v5.size.space-10": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Primitive; ports consume roles, never primitives."
+      "reason": "Not a colour; a Claude Code theme carries colours only."
     },
-    "color.primitive.modern.bright-red": {
+    "v5.size.space-12": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Primitive; ports consume roles, never primitives."
+      "reason": "Not a colour; a Claude Code theme carries colours only."
     },
-    "color.primitive.modern.bright-green": {
+    "v5.size.space-16": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Primitive; ports consume roles, never primitives."
+      "reason": "Not a colour; a Claude Code theme carries colours only."
     },
-    "color.primitive.modern.bright-amber": {
+    "v5.size.space-2": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Primitive; ports consume roles, never primitives."
+      "reason": "Not a colour; a Claude Code theme carries colours only."
     },
-    "color.primitive.modern.bright-blue": {
+    "v5.size.space-20": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Primitive; ports consume roles, never primitives."
+      "reason": "Not a colour; a Claude Code theme carries colours only."
     },
-    "color.primitive.modern.bright-violet": {
+    "v5.size.space-24": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Primitive; ports consume roles, never primitives."
+      "reason": "Not a colour; a Claude Code theme carries colours only."
     },
-    "color.primitive.modern.bright-cyan": {
+    "v5.size.space-4": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Primitive; ports consume roles, never primitives."
+      "reason": "Not a colour; a Claude Code theme carries colours only."
     },
-    "color.primitive.modern.diff-shared-green": {
+    "v5.size.space-6": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Primitive; ports consume roles, never primitives."
+      "reason": "Not a colour; a Claude Code theme carries colours only."
     },
-    "color.primitive.modern.diff-shared-red": {
+    "v5.size.space-8": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Primitive; ports consume roles, never primitives."
+      "reason": "Not a colour; a Claude Code theme carries colours only."
     },
-    "color.diff.added.shared-word": {
-      "state": "mapped",
-      "surface": "theme-roles",
-      "reason": "Shared summary foreground and word background, balanced ~3:1 on black and rose; host-specific compromise, not generic text acceptance."
-    },
-    "color.diff.removed.shared-word": {
-      "state": "mapped",
-      "surface": "theme-roles",
-      "reason": "Shared summary foreground and word background, balanced ~3:1 on black and rose; host-specific compromise, not generic text acceptance."
-    },
-    "color.border.quote-bar": {
+    "v5.size.space-lg": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Telegram-only decorative quote-bar role (D-043); no Claude Code theme key takes it."
+      "reason": "Not a colour; a Claude Code theme carries colours only."
     },
-    "color.primitive.rose.200": {
+    "v5.size.space-xl": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Primitive; ports consume roles, never primitives."
+      "reason": "Not a colour; a Claude Code theme carries colours only."
     },
-    "color.text.peer-name": {
+    "v5.size.space-xs": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Telegram-only Desktop sender-name role (D-044); no Claude Code theme key takes it."
+      "reason": "Not a colour; a Claude Code theme carries colours only."
+    },
+    "v5.size.touch-size": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Not a colour; a Claude Code theme carries colours only."
+    },
+    "v5.state.disabled-opacity": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Not a colour; a Claude Code theme carries colours only."
+    },
+    "v5.type.font-caption": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Not a colour; a Claude Code theme carries colours only."
+    },
+    "v5.type.font-cjk": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Not a colour; a Claude Code theme carries colours only."
+    },
+    "v5.type.font-h1": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Not a colour; a Claude Code theme carries colours only."
+    },
+    "v5.type.font-h2": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Not a colour; a Claude Code theme carries colours only."
+    },
+    "v5.type.font-h3": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Not a colour; a Claude Code theme carries colours only."
+    },
+    "v5.type.font-h4": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Not a colour; a Claude Code theme carries colours only."
+    },
+    "v5.type.font-inline": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Not a colour; a Claude Code theme carries colours only."
+    },
+    "v5.type.font-lead": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Not a colour; a Claude Code theme carries colours only."
+    },
+    "v5.type.font-mono": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Not a colour; a Claude Code theme carries colours only."
+    },
+    "v5.type.font-panel": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Not a colour; a Claude Code theme carries colours only."
+    },
+    "v5.type.font-reading": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Not a colour; a Claude Code theme carries colours only."
+    },
+    "v5.type.font-sans": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Not a colour; a Claude Code theme carries colours only."
+    },
+    "v5.type.font-ui": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Not a colour; a Claude Code theme carries colours only."
+    },
+    "v5.type.leading-heading": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Not a colour; a Claude Code theme carries colours only."
+    },
+    "v5.type.leading-reading": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Not a colour; a Claude Code theme carries colours only."
+    },
+    "v5.type.leading-ui": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Not a colour; a Claude Code theme carries colours only."
+    },
+    "v5.type.measure": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Not a colour; a Claude Code theme carries colours only."
+    },
+    "v5.type.mono": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Not a colour; a Claude Code theme carries colours only."
     }
   },
   "rollback": "Run node ports/claude-code/install.mjs restore in the same clone. By hand: set \"theme\" in ~/.claude/settings.json back to your previous theme (or remove the key) and delete ~/.claude/themes/j3w1.json."

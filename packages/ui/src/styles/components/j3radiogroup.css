@@ -1,0 +1,130 @@
+/* J3RadioGroup: one choice from a short list (the field look and choices rules). A fieldset in v5 text at 13 / 18 px whose
+   legend, v5 muted at 12 / 18 px, sits 4 px above a column of 24 px rows (horizontal: one wrapping row, 16 px apart).
+   Each row is a button with 4 px right padding: a 16 px round mark in a 1 px v5 control frame on the v5 canvas, 8 px
+   before the 12 / 18 px label; the chosen mark's frame is 2 px with an 8 px v5 control dot that grows in. The help sits
+   4 px under the rows in v5 subtle at 11 / 16 px. Invalid turns the legend and the line v5 danger and every mark's
+   frame v5 active. Disabled fades a row to 38 % with a v5 disabled-border frame and no fill, and keeps that look under
+   the pointer (A18 B2). Keyboard focus draws the 1 px focus ring 1 px around the whole row, never after a mouse press.
+   No hover change, as v1.38 draws it. Values are v1.38's final computed cascade (the v1.38 navigation source,
+   J3RadioGroup), measured in Chromium with real input (A15). */
+@layer j3.components {
+  .j3-radio-group {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    box-sizing: border-box;
+    width: fit-content;
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-v5-text);
+    font: 400 var(--v5-type-font-panel) / calc(1.384615rem * 0.8125) var(--v5-type-mono);
+  }
+  .j3-radio-group > .j3-radio-group-legend {
+    margin: 0 0 var(--v5-size-space-4);
+    padding: 0;
+    color: var(--color-v5-muted);
+    font-size: calc(0.923077rem * 0.8125);
+    line-height: calc(1.384615rem * 0.8125);
+  }
+  .j3-radio-group > .j3-radio-group-list {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    max-width: 100%;
+  }
+  .j3-radio-group--row > .j3-radio-group-list {
+    flex-direction: row;
+    flex-wrap: wrap;
+    column-gap: var(--v5-size-space-16);
+  }
+  .j3-radio-group .j3-radio {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--v5-size-space-8);
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    min-height: var(--v5-size-control-height);
+    margin: 0;
+    padding: 0 var(--v5-size-space-4) 0 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: calc(0.923077rem * 0.8125);
+    line-height: calc(1.384615rem * 0.8125);
+    text-align: left;
+    cursor: pointer;
+    outline: 0;
+    transition: background-color var(--v5-motion-quick), border-color var(--v5-motion-quick), color var(--v5-motion-quick);
+  }
+  /* A68/A69: single-line rows stay 24 px at every text scale (matching v1.38 html:716, :720, :1463) while wrapped
+     multi-line labels grow by each extra line so lines never overlap adjacent rows (WCAG 1.4.4). */
+  .j3-radio-group .j3-radio-label {
+    min-width: 0;
+    margin-block: min(0px, round(down, (var(--v5-size-control-height) - 1lh) / 2, 0.125px));
+  }
+  .j3-radio-group .j3-radio:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: 1px;
+  }
+  .j3-radio-group .j3-radio-mark {
+    display: grid;
+    place-items: center;
+    flex: 0 0 16px;
+    box-sizing: border-box;
+    width: 16px;
+    height: 16px;
+    border: var(--v5-size-hair) solid var(--color-v5-control);
+    border-radius: 50%;
+    background: var(--color-v5-canvas);
+    /* v1.38's mark is an i (italic) in bright (html:1465-1467); it draws no text, so the computed values match it. */
+    color: var(--color-v5-bright);
+    font-style: italic;
+  }
+  .j3-radio-group .j3-radio[aria-checked="true"] > .j3-radio-mark { border-width: 2px; }
+  .j3-radio-group .j3-radio[aria-checked="true"] > .j3-radio-mark::after {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color-v5-control);
+    animation: j3-radio-dot var(--v5-motion-quick) var(--v5-motion-motion-ease);
+  }
+  .j3-radio-group .j3-radio:disabled {
+    opacity: var(--v5-state-disabled-opacity);
+    cursor: not-allowed;
+  }
+  .j3-radio-group .j3-radio:disabled > .j3-radio-mark {
+    border: var(--v5-size-hair) solid var(--color-v5-disabled-border);
+    background: transparent;
+  }
+  .j3-radio-group > .j3-radio-group-help {
+    display: block;
+    margin: var(--v5-size-space-4) 0 0;
+    color: var(--color-v5-subtle);
+    font-size: var(--v5-type-font-caption);
+    line-height: calc(1.230769rem * 0.8125);
+  }
+  .j3-radio-group--invalid > .j3-radio-group-legend,
+  .j3-radio-group--invalid > .j3-radio-group-help { color: var(--color-v5-danger); }
+  .j3-radio-group--invalid .j3-radio-mark { border-color: var(--color-v5-active); }
+  @media (forced-colors: active) {
+    .j3-radio-group .j3-radio:focus-visible { outline-color: Highlight; }
+    .j3-radio-group .j3-radio[aria-checked="true"] > .j3-radio-mark::after {
+      forced-color-adjust: none;
+      background: Highlight;
+    }
+  }
+  @keyframes j3-radio-dot { from { opacity: 0; transform: scale(0.5); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .j3-radio-group .j3-radio[aria-checked="true"] > .j3-radio-mark::after { animation: none; }
+  }
+  [data-j3-motion="reduce"] .j3-radio-group .j3-radio[aria-checked="true"] > .j3-radio-mark::after { animation: none; }
+}

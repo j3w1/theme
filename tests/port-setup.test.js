@@ -91,8 +91,27 @@ test("a failed host stops subsequent ports and reports failure instead of a comp
 test("missing dependencies can be refused before any theme file is staged", t => {
   const f = fixture(t), plan = f.plan(["--ports", "codex,warp", "--skip-dependencies"]);
   fs.rmSync(path.join(f.root, "node_modules"), { recursive: true });
-  assert.throws(() => executePlan(plan, { run() { assert.fail("dependency refusal ran a host"); }, log() {} }), /npm ci/);
+  assert.throws(() => executePlan(plan, { run() { assert.fail("dependency refusal ran a host"); }, log() {} }), /pnpm install --frozen-lockfile/);
   assert.equal(fs.existsSync(plan.state), false);
+});
+
+test("setup.mjs --ports codex resolves smol-toml under pnpm without reinstalling", async () => {
+  const smolPath = path.join(repoRoot, "node_modules", "smol-toml");
+  assert.equal(fs.existsSync(smolPath), true, "pnpm install must link node_modules/smol-toml");
+  assert.equal(fs.existsSync(path.join(repoRoot, "pnpm-lock.yaml")), true, "pnpm-lock.yaml must exist");
+  const plan = buildPlan(parseOptions(["--ports", "codex", "--skip-dependencies"]), {
+    root: repoRoot,
+    platform: process.platform,
+    home: os.homedir(),
+    env: process.env,
+  });
+  const calls = [];
+  executePlan(plan, { run: (command, args) => calls.push({ command, args }), log() {} });
+  assert.equal(calls.some(c => c.command === "pnpm" || c.command === "npm"), false, "smol-toml resolved from pnpm node_modules without invoking package manager");
+  assert.equal(calls.filter(c => c.args[0]?.endsWith(`codex${path.sep}install.mjs`)).length, 2);
+  const { tomlParser } = await import("../scripts/lib/host-install/edit.mjs");
+  const parse = await tomlParser();
+  assert.equal(parse('[tui]\ntheme = "j3w1"\n').tui.theme, "j3w1");
 });
 
 test("staging is resumable, immutable and does not overwrite a different file", t => {

@@ -1,0 +1,118 @@
+[
+  {
+    "id": "w1440-dpr1-s1-height",
+    "scope": "A313: sending row, count colour, failed border A146: sending row, count colour, failed border A43: sending row, count colour, failed border A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A313, A146, A43, A529",
+    "removalTrigger": "permanent",
+    "width": 1440,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 2155.890625,
+    "kit": 2153.265625
+  },
+  {
+    "id": "w1440-dpr1-s1-pixels",
+    "scope": "A313: sending row, count colour, failed border A146: sending row, count colour, failed border A43: sending row, count colour, failed border A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A313, A146, A43, A529",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w1440-dpr1-s1": {
+        "v138Size": "1440x2264",
+        "kitSize": "1440x2261",
+        "v138Sha256": "16fc8fc49bb805686b716581827e2da9a1d74d9ff38f631c47c3da4bdfae858c",
+        "kitSha256": "dfd9a6a9bf21f130e1fa64acb26c4f2ec2b481fb8513563e12db01ae6eee87a0",
+        "changed": 93359
+      }
+    }
+  },
+  {
+    "id": "w1024-dpr1-s1-height",
+    "scope": "A313: sending row, count colour, failed border A146: sending row, count colour, failed border A43: sending row, count colour, failed border A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A313, A146, A43, A529",
+    "removalTrigger": "permanent",
+    "width": 1024,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 2189.890625,
+    "kit": 2187.265625
+  },
+  {
+    "id": "w1024-dpr1-s1-pixels",
+    "scope": "A313: sending row, count colour, failed border A146: sending row, count colour, failed border A43: sending row, count colour, failed border A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A313, A146, A43, A529",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w1024-dpr1-s1": {
+        "v138Size": "1024x2298",
+        "kitSize": "1024x2295",
+        "v138Sha256": "ee635b2c116b14bd996def640a0b4c47053f3d216f806807860bea1b8f5dc3a5",
+        "kitSha256": "cf557818b3d42461cf782fb47745d8e8065dabc24f50d5626e5ae35813f5ff2d",
+        "changed": 86485
+      }
+    }
+  },
+  {
+    "id": "w412-dpr1-s1-height",
+    "scope": "A313: sending row, count colour, failed border A146: sending row, count colour, failed border A43: sending row, count colour, failed border A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A313, A146, A43, A529",
+    "removalTrigger": "permanent",
+    "width": 412,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 2308.53125,
+    "kit": 2305.90625
+  },
+  {
+    "id": "w412-dpr1-s1-pixels",
+    "scope": "A313: sending row, count colour, failed border A146: sending row, count colour, failed border A43: sending row, count colour, failed border A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A313, A146, A43, A529",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w412-dpr1-s1": {
+        "v138Size": "412x2381",
+        "kitSize": "412x2378",
+        "v138Sha256": "8ef8a7632b8df32abb37a055bc804921f8be717e46b90ee01e66e9b4d32f45a4",
+        "kitSha256": "15c039acc3643accab9427685fbbc5974a637776f484bf75ebb94526b197cd4a",
+        "changed": 66311
+      }
+    }
+  },
+  {
+    "id": "w412-touch-dpr1-s1-height",
+    "scope": "A313: sending row, count colour, failed border A146: sending row, count colour, failed border A43: sending row, count colour, failed border A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A313, A146, A43, A529",
+    "removalTrigger": "permanent",
+    "width": 412,
+    "touch": true,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 2278.53125,
+    "kit": 2275.90625
+  },
+  {
+    "id": "w412-touch-dpr1-s1-pixels",
+    "scope": "A313: sending row, count colour, failed border A146: sending row, count colour, failed border A43: sending row, count colour, failed border A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A313, A146, A43, A529",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w412-touch-dpr1-s1": {
+        "v138Size": "412x2359",
+        "kitSize": "412x2356",
+        "v138Sha256": "dde9bb164f7bb641e29b22d1827641ebd7868e06a5727dba5d93fd3e438399b2",
+        "kitSha256": "58bd3704e7a65463a1b8e88b75bb56f993f6c6b24e6ad3e728d30cef68f4c11e",
+        "changed": 66668
+      }
+    }
+  }
+]

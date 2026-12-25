@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { sha256, stableJson } from "../scripts/lib/fs.mjs";
 import { pinnedKitSource } from "../scripts/lib/task-kit-source.mjs";
 import { readRelease, compareReleases, comparisonMarkdown } from "../scripts/lib/release-comparison.mjs";
-import { assertHistoricalMarkup, assertHistoricalCss, historicalStyleClosure, renderReleaseSpecimens } from "../scripts/lib/release-rendering.mjs";
 
 const A = "a".repeat(40), B = "b".repeat(40);
 const token = (css, aliasOf = null) => ({ type: "color", value: css, css, aliasOf, description: "Controlled test role", status: "proposed", deprecated: false });
@@ -30,26 +29,11 @@ const fixture = (revision = A, edit = () => {}) => {
 };
 const read = (input, profile = "default") => readRelease(input.source.revision, profile, { source: input.source });
 
-test('pinned historical styles resolve shared imports while rejecting escapes, resources and cycles', async()=>{
-  const files={'site/src/styles/components/select.css':'@import "../shared.css"; .select { color:var(--color-text-default) }','site/src/styles/shared.css':'.choice { background:var(--color-surface-input) }'};
-  const requested=[],read=async name=>{requested.push(name);return files[name]??null;};
-  const result=await historicalStyleClosure(read,['site/src/styles/components/select.css']);
-  assert.match(result,/\.choice/);assert.match(result,/\.select/);assert.doesNotMatch(result,/@import/);
-  assert.deepEqual(requested,['site/src/styles/components/select.css','site/src/styles/shared.css']);
-  for(const invalid of ['@import "../../../../outside.css";','@import "https://example.invalid/theme.css";','@import "../missing.css";']){
-    files['site/src/styles/components/select.css']=invalid;await assert.rejects(historicalStyleClosure(read,['site/src/styles/components/select.css']),/Unsafe|Unsupported|Missing/);
-  }
-  files['site/src/styles/components/select.css']='@import "../shared.css";';files['site/src/styles/shared.css']='@import "components/select.css";';
-  await assert.rejects(historicalStyleClosure(read,['site/src/styles/components/select.css']),/Circular/);
-  files['site/src/styles/shared.css']='.choice { background:url(external.png) }';await assert.rejects(historicalStyleClosure(read,['site/src/styles/components/select.css']),/cannot fetch/);
-});
-
-test("identical pinned revisions have an empty semantic diff and byte-identical reconstructed specimens", async () => {
+test("identical pinned revisions have an empty semantic diff", async () => {
   const a = await read(fixture()), b = await read(fixture());
   const report = compareReleases(a, b);
   assert.equal(report.semanticStatus, "compared"); assert.deepEqual(report.changes, []);
   assert.deepEqual(report.impact.components, []); assert.equal(report.impact.catalogue, "no registered ports");
-  assert.deepEqual(await renderReleaseSpecimens(a), await renderReleaseSpecimens(b));
   assert.equal(stableJson(report), stableJson(compareReleases(a, b)));
   assert.match(comparisonMarkdown(report), /No semantic changes/);
   assert.equal(report.visual.status, "not run");
@@ -98,6 +82,10 @@ test("missing historical exports/profile stay unsupported and altered exported b
   assert.equal((await read(missingComponent)).supported, false);
   const corrupt = fixture(); corrupt.files["exports/tokens.resolved.json"] += " ";
   await assert.rejects(read(corrupt), /digest mismatch/);
+  const short = fixture(), ledger = JSON.parse(short.files["exports/digests.json"]);
+  ledger.files = { "exports/tokens.resolved.json": ledger.files["exports/tokens.resolved.json"] };
+  short.files["exports/digests.json"] = stableJson(ledger);
+  await assert.rejects(read(short), /No full digest ledger at .* is not listed; compare release tags/);
   await assert.rejects(readRelease(A, "default", { source: fixture().source, expectedRevision: B }), /pin moved/);
 });
 
@@ -106,16 +94,6 @@ test("pinned source resolves an annotated release tag and refuses moving branch 
   const source = await pinnedKitSource("v0.1.0");
   assert.equal(source.revision, "328076217d2728ee7dc2aea01c2f71452dbfc9c5");
   assert.ok((await source.list()).includes("exports/tokens.resolved.json"));
-});
-
-test("historical rendering rejects active content and network dependencies while retaining maintained states", async () => {
-  for (const markup of ['<script>void 0</script>', '<button onclick="void 0">X</button>', '<img src="https://example.invalid/image.png">', '<form action="https://example.invalid/">X</form>']) assert.throws(() => assertHistoricalMarkup(markup), /Unsupported/);
-  for (const css of ['@import "external.css";', 'div { background: url(image.png) }']) assert.throws(() => assertHistoricalCss(css), /historical|Historical/);
-  const rendered = await renderReleaseSpecimens(await read(fixture()));
-  assert.equal(rendered.cases.length, 2);
-  assert.match(rendered.files["button/default/hover.html"], /data-state-hover/);
-  assert.match(rendered.files["button/default/hover.html"], /Content-Security-Policy/);
-  assert.doesNotMatch(rendered.files["button/default/hover.html"], /<script/);
 });
 
 test("registered port impact cites actual mapping edges and never implies verification", async () => {

@@ -1,1674 +1,11 @@
 {
   "color": {
     "$type": "color",
-    "$description": "Semantic roles of the default profile. Roles alias primitives only; meaning and permitted uses are in spec/foundations.md.",
-    "surface": {
-      "desktop": {
-        "$value": "{color.primitive.ink.0}",
-        "$description": "Behind every window."
-      },
-      "canvas": {
-        "$value": "{color.primitive.ink.0}",
-        "$description": "Page and terminal background.",
-        "$extensions": {
-          "io.github.j3w1.theme": {
-            "status": "approved",
-            "approval": {
-              "decision": "D-023"
-            }
-          }
-        }
-      },
-      "chrome": {
-        "$value": "{color.primitive.ink.0}",
-        "$description": "D-041 surface.chrome: color.primitive.ink.0.",
-        "$extensions": {
-          "io.github.j3w1.theme": {
-            "status": "approved",
-            "approval": {
-              "decision": "D-041"
-            }
-          }
-        }
-      },
-      "chrome-alt": {
-        "$value": "{color.primitive.modern.raised}",
-        "$description": "D-041 surface.chrome-alt: color.primitive.modern.raised.",
-        "$extensions": {
-          "io.github.j3w1.theme": {
-            "status": "approved",
-            "approval": {
-              "decision": "D-041"
-            }
-          }
-        }
-      },
-      "sunken": {
-        "$value": "{color.primitive.ink.0}",
-        "$description": "Reading and detail panes set below the canvas.",
-        "$extensions": {
-          "io.github.j3w1.theme": {
-            "status": "approved",
-            "approval": {
-              "decision": "D-023"
-            }
-          }
-        }
-      },
-      "default": {
-        "$value": "{color.primitive.modern.panel}",
-        "$description": "D-041 surface.default: color.primitive.modern.panel.",
-        "$extensions": {
-          "io.github.j3w1.theme": {
-            "status": "approved",
-            "approval": {
-              "decision": "D-041"
-            }
-          }
-        }
-      },
-      "raised": {
-        "$value": "{color.primitive.modern.raised}",
-        "$description": "D-041 surface.raised: color.primitive.modern.raised.",
-        "$extensions": {
-          "io.github.j3w1.theme": {
-            "status": "approved",
-            "approval": {
-              "decision": "D-041"
-            }
-          }
-        }
-      },
-      "overlay": {
-        "$value": "{color.primitive.modern.overlay}",
-        "$description": "D-041 surface.overlay: color.primitive.modern.overlay.",
-        "$extensions": {
-          "io.github.j3w1.theme": {
-            "status": "approved",
-            "approval": {
-              "decision": "D-041"
-            }
-          }
-        }
-      },
-      "accent": {
-        "$value": "{color.primitive.red.40}",
-        "$description": "The user's own content set apart from neighbouring surfaces, such as outgoing chat messages. text.default, text.bright, text.muted and text.link keep 4.5:1 on it; text.subtle does not (4.30), so secondary text on it uses text.muted (D-035).",
-        "$extensions": {
-          "io.github.j3w1.theme": {
-            "status": "approved",
-            "approval": {
-              "decision": "D-035"
-            }
-          }
-        }
-      },
-      "input": {
-        "$value": "{color.primitive.ink.0}",
-        "$description": "Form-control fill.",
-        "$extensions": {
-          "io.github.j3w1.theme": {
-            "status": "approved",
-            "approval": {
-              "decision": "D-023"
-            }
-          }
-        }
-      },
-      "backdrop": {
-        "$value": "{color.primitive.alpha.black-65}",
-        "$description": "Behind modal dialogs.",
-        "$extensions": {
-          "io.github.j3w1.theme": {
-            "status": "proposed",
-            "approval": {
-              "decision": "D-008"
-            }
-          }
-        }
-      },
-      "code": {
-        "$value": "{color.primitive.ink.0}",
-        "$description": "Surface a static code block sits on, such as a document's pre: pure black like the canvas (D-023, D-039).",
-        "$extensions": {
-          "io.github.j3w1.theme": {
-            "status": "approved",
-            "approval": {
-              "decision": "D-023"
-            }
-          }
-        }
-      },
-      "terminal": {
-        "$value": "{color.primitive.ink.0}",
-        "$description": "Surface of a pane that hosts a terminal, around its cell grid (D-023, D-039).",
-        "$extensions": {
-          "io.github.j3w1.theme": {
-            "status": "approved",
-            "approval": {
-              "decision": "D-023"
-            }
-          }
-        }
-      }
-    },
-    "text": {
-      "default": {
-        "$value": "{color.primitive.rose.700}",
-        "$description": "D-041 owner correction: rose is the default UI and reading foreground; near-white is reserved for document headings, highlights and contrast-critical fills.",
-        "$extensions": {
-          "io.github.j3w1.theme": {
-            "status": "approved",
-            "approval": {
-              "decision": "D-041"
-            }
-          }
-        }
-      },
-      "bright": {
-        "$value": "{color.primitive.rose.800}",
-        "$description": "D-041 owner correction: rose is the default UI and reading foreground; near-white is reserved for document headings, highlights and contrast-critical fills.",
-        "$extensions": {
-          "io.github.j3w1.theme": {
-            "status": "approved",
-            "approval": {
-              "decision": "D-041"
-            }
-          }
-        }
-      },
-      "prose": {
-        "$value": "{color.text.default}",
-        "$description": "Neutral long-form reading text; aliases text.default (D-041).",
-        "$extensions": {
-          "io.github.j3w1.theme": {
-            "status": "approved",
-            "approval": {
-              "decision": "D-033"
-            }
-          }
-        }
-      },
-      "muted": {
-        "$value": "{color.primitive.rose.650}",
-        "$description": "D-041 owner correction: rose is the default UI and reading foreground; near-white is reserved for document headings, highlights and contrast-critical fills.",
-        "$extensions": {
-          "io.github.j3w1.theme": {
-            "status": "approved",
-            "approval": {
-              "decision": "D-041"
-            }
-          }
-        }
-      },
-      "subtle": {
-        "$value": "{color.primitive.rose.600}",
-        "$description": "D-041 owner correction: rose is the default UI and reading foreground; near-white is reserved for document headings, highlights and contrast-critical fills.",
-        "$extensions": {
-          "io.github.j3w1.theme": {
-            "status": "approved",
-            "approval": {
-              "decision": "D-041"
-            }
-          }
-        }
-      },
-      "disabled": {
-        "$value": "{color.primitive.rose.350}",
-        "$description": "D-041 owner correction: rose is the default UI and reading foreground; near-white is reserved for document headings, highlights and contrast-critical fills.",
-        "$extensions": {
-          "io.github.j3w1.theme": {
-            "status": "approved",
-            "approval": {
-              "decision": "D-041"
-            }
-          }
-        }
-      },
-      "placeholder": {
-        "$value": "{color.primitive.rose.600}",
-        "$description": "D-041 owner correction: rose is the default UI and reading foreground; near-white is reserved for document headings, highlights and contrast-critical fills.",
-        "$extensions": {
-          "io.github.j3w1.theme": {
-            "status": "approved",
-            "approval": {
-              "decision": "D-041"
-            }
-          }
-        }
-      },
-      "accent": {
-        "$value": "{color.primitive.red.800}",
-        "$description": "Accent text on canvas and default surfaces only."
-      },
-      "accent-strong": {
-        "$value": "{color.primitive.red.850}",
-        "$description": "Accent text safe on every surface."
-      },
-      "link": {
-        "$value": "{color.primitive.red.850}",
-        "$description": "Strong red link text, distinct from rose body text and headings; retain the underline.",
-        "$extensions": {
-          "io.github.j3w1.theme": {
-            "status": "approved",
-            "approval": {
-              "decision": "D-024"
-            }
-          }
-        }
-      },
-      "link-underline": {
-        "$value": "{color.primitive.red.750}",
-        "$description": "Link underline."
-      },
-      "link-hover": {
-        "$value": "{color.primitive.paper.90}",
-        "$description": "Link text on hover, over interaction.hover.bg-strong."
-      },
-      "on-selection": {
-        "$value": "{color.primitive.paper.90}",
-        "$description": "Text on the selection fill."
-      },
-      "on-action": {
-        "$value": "{color.text.bright}",
-        "$description": "Bright rose text on primary-action fills in every state (D-033).",
-        "$extensions": {
-          "io.github.j3w1.theme": {
-            "status": "approved",
-            "approval": {
-              "decision": "D-033"
-            }
-          }
-        }
-      },
-      "on-danger": {
-        "$value": "{color.primitive.paper.100}",
-        "$description": "Text on the danger fill."
-      },
-      "on-light": {
-        "$value": "{color.primitive.ink.0}",
-        "$description": "D-041 text.on-light: color.primitive.ink.0.",
-        "$extensions": {
-          "io.github.j3w1.theme": {
-            "status": "approved",
-            "approval": {
-              "decision": "D-041"
-            }
-          }
-        }
-      },
-      "inverse": {
-        "$value": "{color.primitive.ink.0}",
-        "$description": "D-041 text.inverse: color.primitive.ink.0.",
-        "$extensions": {
-          "io.github.j3w1.theme": {
-            "status": "approved",
-            "approval": {
-              "decision": "D-041"
-            }
-          }
-        }
-      },
-      "heading": {
-        "$value": "{color.primitive.modern.bright}",
-        "$description": "D-041 text.heading: color.primitive.modern.bright.",
-        "$extensions": {
-          "io.github.j3w1.theme": {
-            "status": "approved",
-            "approval": {
-              "decision": "D-041"
-            }
-          }
-        }
-      },
-      "highlight": {
-        "$value": "{color.primitive.modern.bright}",
-        "$description": "D-041 text.highlight: color.primitive.modern.bright.",
-        "$extensions": {
-          "io.github.j3w1.theme": {
-            "status": "approved",
-            "approval": {
-              "decision": "D-041"
-            }
-          }
-        }
-      },
-      "peer-name": {
-        "$value": "{color.primitive.rose.350}",
-        "$description": "Telegram Desktop sender names and the received-message quote bar and 12% derived quote fill they drive (historyPeer1NameFg..historyPeer8NameFg), nothing else. Below the 4.5:1 ordinary-text floor on message bubbles (4.35:1 on surface.raised #140b0b, 4.33:1 on ink.30 #160b0b, 3.75:1 on surface.accent #3d0c0a); recorded as an owner-accepted decision limit so received quote fills stay dark (D-044).",
-        "$extensions": {
-          "io.github.j3w1.theme": {
-            "status": "approved",
-            "approval": {
-              "decision": "D-044"
-            }
-          }
-        }
-      }
-    },
-    "border": {
-      "divider": {
-        "$value": "{color.primitive.modern.divider}",
-        "$description": "D-041 border.divider: color.primitive.modern.divider.",
-        "$extensions": {
-          "io.github.j3w1.theme": {
-            "status": "approved",
-            "approval": {
-              "decision": "D-041"
-            }
-          }
-        }
-      },
-      "default": {
-        "$value": "{color.primitive.modern.divider}",
-        "$description": "D-041 border.default: color.primitive.modern.divider.",
-        "$extensions": {
-          "io.github.j3w1.theme": {
-            "status": "approved",
-            "approval": {
-              "decision": "D-041"
-            }
-          }
-        }
-      },
-      "strong": {
-        "$value": "{color.primitive.red.400}",
-        "$description": "Emphasised 2px rule: sticky headers, section ends."
-      },
-      "control": {
-        "$value": "{color.primitive.red.650}",
-        "$description": "D-041 owner correction: red control and floating-frame borders, distinct from rose text.",
-        "$extensions": {
-          "io.github.j3w1.theme": {
-            "status": "approved",
-            "approval": {
-              "decision": "D-041"
-            }
-          }
-        }
-      },
-      "active": {
-        "$value": "{color.primitive.red.800}",
-        "$description": "Active or focused control border."
-      },
-      "overlay": {
-        "$value": "{color.primitive.red.650}",
-        "$description": "D-041 owner correction: red control and floating-frame borders, distinct from rose text.",
-        "$extensions": {
-          "io.github.j3w1.theme": {
-            "status": "approved",
-            "approval": {
-              "decision": "D-041"
-            }
-          }
-        }
-      },
-      "disabled": {
-        "$value": "{color.primitive.modern.divider}",
-        "$description": "D-041 border.disabled: color.primitive.modern.divider.",
-        "$extensions": {
-          "io.github.j3w1.theme": {
-            "status": "approved",
-            "approval": {
-              "decision": "D-041"
-            }
-          }
-        }
-      },
-      "selected-indicator": {
-        "$value": "{color.primitive.red.800}",
-        "$description": "2px indicator bar on the selected tab or nav item."
-      },
-      "selected-indicator-inactive": {
-        "$value": "{color.primitive.red.400}",
-        "$description": "Indicator bar when the container is not focused."
-      },
-      "quote-bar": {
-        "$value": "{color.primitive.rose.200}",
-        "$description": "Decorative quote and reply bar on Telegram only; not a control boundary or state indicator. Below the 3:1 non-text guideline (2.39:1 on surface.raised #140b0b, 2.38:1 on ink.30 #160b0b, 2.06:1 on surface.accent #3d0c0a) so Telegram's 12% derived quote fill stays dark; the quote text carries the meaning (D-043).",
-        "$extensions": {
-          "io.github.j3w1.theme": {
-            "status": "approved",
-            "approval": {
-              "decision": "D-043"
-            }
-          }
-        }
-      }
-    },
-    "interaction": {
-      "focus": {
-        "ring": {
-          "$value": "{color.primitive.red.800}",
-          "$description": "1px dashed focus ring on controls and rows."
-        },
-        "ring-container": {
-          "$value": "{color.primitive.rose.800}",
-          "$description": "Focus colour for containers and explicitly mapped filled controls (D-015); component rules determine ring geometry."
-        }
-      },
-      "selection": {
-        "bg": {
-          "$value": "{color.primitive.red.100}",
-          "$description": "Selected row, tab, workspace; D-027 recessed the fill, leaving the 2px indicator and the check to carry selection.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-027"
-              }
-            }
-          }
-        },
-        "text": {
-          "$value": "{color.primitive.paper.90}",
-          "$description": "Text on the selection."
-        },
-        "inactive-bg": {
-          "$value": "{color.primitive.red.50}",
-          "$description": "Selection while the container is not focused."
-        },
-        "inactive-text": {
-          "$value": "{color.text.default}",
-          "$description": "D-041 owner correction: rose is the default UI and reading foreground; near-white is reserved for document headings, highlights and contrast-critical fills.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-041"
-              }
-            }
-          }
-        }
-      },
-      "text-selection": {
-        "bg": {
-          "$value": "{color.primitive.red.50}",
-          "$description": "D-041 subdued burgundy selection keeps rose text readable in hosts retaining its foreground."
-        },
-        "text": {
-          "$value": "{color.primitive.paper.90}",
-          "$description": "::selection text."
-        },
-        "tint": {
-          "$value": "{color.primitive.alpha.red-50}",
-          "$description": "Text selection on hosts that keep the text colour inside a selection. It is translucent, so it also suits hosts that paint the fill over their content. Text drawn on it keeps 4.5:1 over the canvas, raised and accent surfaces; text it is painted over, and links, do not (D-036).",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-036"
-              }
-            }
-          }
-        }
-      },
-      "hover": {
-        "bg": {
-          "$value": "{color.primitive.modern.hover}",
-          "$description": "D-041 interaction.hover.bg: color.primitive.modern.hover.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-041"
-              }
-            }
-          }
-        },
-        "bg-strong": {
-          "$value": "{color.primitive.modern.hover}",
-          "$description": "D-041 interaction.hover.bg-strong: color.primitive.modern.hover.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-041"
-              }
-            }
-          }
-        }
-      },
-      "pressed": {
-        "bg": {
-          "$value": "{color.primitive.red.50}",
-          "$description": "Pressed fill."
-        }
-      },
-      "disabled": {
-        "bg": {
-          "$value": "{color.primitive.modern.panel}",
-          "$description": "D-041 interaction.disabled.bg: color.primitive.modern.panel.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-041"
-              }
-            }
-          }
-        }
-      },
-      "marquee": {
-        "$value": "{color.primitive.alpha.red-12}",
-        "$description": "Drag marquee and ghost."
-      },
-      "drop-target": {
-        "$value": "{color.primitive.red.800}",
-        "$description": "Dashed drop-target border."
-      },
-      "scrollbar": {
-        "track": {
-          "$value": "{color.primitive.ink.0}",
-          "$description": "True-black scrollbar track (D-046).",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-046"
-              }
-            }
-          }
-        },
-        "thumb": {
-          "$value": "{color.primitive.red.650}",
-          "$description": "Red scrollbar thumb at rest (3.62:1 on the true-black track; passes 3:1 non-text floor; D-046).",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-046"
-              }
-            }
-          }
-        },
-        "thumb-hover": {
-          "$value": "{color.primitive.red.400}",
-          "$description": "Darker red scrollbar thumb on hover and active drag (2.71:1 on the true-black track, below the 3:1 non-text floor; the rest thumb carries the 3:1; D-047).",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-047"
-              }
-            }
-          }
-        }
-      }
-    },
-    "action": {
-      "primary": {
-        "bg": {
-          "$value": "{color.primitive.red.200}",
-          "$description": "Primary button fill; D-026 darkened it off color12, which stays fixed as heritage ANSI 12.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-026"
-              }
-            }
-          }
-        },
-        "text": {
-          "$value": "{color.text.on-action}",
-          "$description": "Primary action labels: bright rose across rest, hover and pressed states (D-033).",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-033"
-              }
-            }
-          }
-        },
-        "hover-bg": {
-          "$value": "{color.primitive.red.350}",
-          "$description": "Primary button hover; pair with action.primary.text (D-033)."
-        },
-        "pressed-bg": {
-          "$value": "{color.primitive.red.150}",
-          "$description": "Primary button pressed."
-        },
-        "border": {
-          "$value": "{color.primitive.red.400}",
-          "$description": "Primary button border."
-        }
-      },
-      "secondary": {
-        "bg": {
-          "$value": "{color.primitive.alpha.transparent}",
-          "$description": "Secondary button has no fill."
-        },
-        "text": {
-          "$value": "{color.text.bright}",
-          "$description": "D-041 owner correction: rose is the default UI and reading foreground; near-white is reserved for document headings, highlights and contrast-critical fills.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-041"
-              }
-            }
-          }
-        },
-        "border": {
-          "$value": "{color.primitive.modern.control}",
-          "$description": "D-041 action.secondary.border: color.primitive.modern.control.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-041"
-              }
-            }
-          }
-        },
-        "hover-bg": {
-          "$value": "{color.primitive.red.150}",
-          "$description": "Secondary button hover."
-        },
-        "pressed-bg": {
-          "$value": "{color.primitive.red.50}",
-          "$description": "Secondary button pressed."
-        }
-      },
-      "tertiary": {
-        "text": {
-          "$value": "{color.text.default}",
-          "$description": "D-041 owner correction: rose is the default UI and reading foreground; near-white is reserved for document headings, highlights and contrast-critical fills.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-041"
-              }
-            }
-          }
-        },
-        "hover-bg": {
-          "$value": "{color.primitive.ink.40}",
-          "$description": "Ghost and icon button hover."
-        }
-      },
-      "destructive": {
-        "text": {
-          "$value": "{color.status.danger.text}",
-          "$description": "D-041 destructive foreground remains readable on native warning tints."
-        },
-        "border": {
-          "$value": "{color.primitive.red.800}",
-          "$description": "Destructive button border."
-        },
-        "hover-bg": {
-          "$value": "{color.primitive.red.750}",
-          "$description": "Destructive button hover fill."
-        },
-        "hover-text": {
-          "$value": "{color.primitive.paper.100}",
-          "$description": "Destructive button text on hover (4.58:1)."
-        },
-        "pressed-bg": {
-          "$value": "{color.primitive.red.550}",
-          "$description": "Destructive button pressed fill."
-        },
-        "filled-bg": {
-          "$value": "{color.primitive.red.750}",
-          "$description": "Confirm-dialog destructive fill."
-        },
-        "filled-text": {
-          "$value": "{color.primitive.paper.100}",
-          "$description": "Text on the destructive fill."
-        }
-      }
-    },
-    "status": {
-      "danger": {
-        "text": {
-          "$value": "{color.primitive.modern.red}",
-          "$description": "D-041 readable error text on neutral surfaces and native warning tints."
-        },
-        "fill": {
-          "$value": "{color.primitive.red.750}",
-          "$description": "Danger fill."
-        },
-        "on-fill": {
-          "$value": "{color.primitive.paper.100}",
-          "$description": "Text on the danger fill (4.58:1)."
-        },
-        "tint": {
-          "$value": "{color.primitive.ink.60}",
-          "$description": "Danger background tint."
-        },
-        "border": {
-          "$value": "{color.primitive.red.800}",
-          "$description": "Danger border, 2px on invalid inputs."
-        }
-      },
-      "warning": {
-        "text": {
-          "$value": "{color.primitive.modern.amber}",
-          "$description": "D-041 status.warning.text: color.primitive.modern.amber.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-041"
-              }
-            }
-          }
-        },
-        "fill": {
-          "$value": "{color.primitive.modern.amber}",
-          "$description": "D-041 status.warning.fill: color.primitive.modern.amber.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-041"
-              }
-            }
-          }
-        },
-        "on-fill": {
-          "$value": "{color.primitive.ink.0}",
-          "$description": "Text on the warning fill (7.54:1).",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-001"
-              }
-            }
-          }
-        },
-        "tint": {
-          "$value": "{color.primitive.amber.tint}",
-          "$description": "Warning background tint.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-001"
-              }
-            }
-          }
-        },
-        "border": {
-          "$value": "{color.primitive.modern.amber}",
-          "$description": "D-041 status.warning.border: color.primitive.modern.amber.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-041"
-              }
-            }
-          }
-        }
-      },
-      "success": {
-        "text": {
-          "$value": "{color.primitive.modern.green}",
-          "$description": "D-041 status.success.text: color.primitive.modern.green.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-041"
-              }
-            }
-          }
-        },
-        "fill": {
-          "$value": "{color.primitive.modern.green}",
-          "$description": "D-041 status.success.fill: color.primitive.modern.green.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-041"
-              }
-            }
-          }
-        },
-        "on-fill": {
-          "$value": "{color.primitive.ink.0}",
-          "$description": "Text on the success fill (7.13:1).",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-001"
-              }
-            }
-          }
-        },
-        "tint": {
-          "$value": "{color.primitive.green.tint}",
-          "$description": "Success background tint.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-001"
-              }
-            }
-          }
-        },
-        "border": {
-          "$value": "{color.primitive.modern.green}",
-          "$description": "D-041 status.success.border: color.primitive.modern.green.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-041"
-              }
-            }
-          }
-        }
-      },
-      "info": {
-        "text": {
-          "$value": "{color.primitive.modern.blue}",
-          "$description": "D-041 status.info.text: color.primitive.modern.blue.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-041"
-              }
-            }
-          }
-        },
-        "fill": {
-          "$value": "{color.primitive.modern.blue}",
-          "$description": "D-041 status.info.fill: color.primitive.modern.blue.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-041"
-              }
-            }
-          }
-        },
-        "on-fill": {
-          "$value": "{color.primitive.ink.0}",
-          "$description": "Text on the info fill (7.08:1).",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-001"
-              }
-            }
-          }
-        },
-        "tint": {
-          "$value": "{color.primitive.blue.tint}",
-          "$description": "Info background tint.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-001"
-              }
-            }
-          }
-        },
-        "border": {
-          "$value": "{color.primitive.modern.blue}",
-          "$description": "D-041 status.info.border: color.primitive.modern.blue.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-041"
-              }
-            }
-          }
-        }
-      },
-      "neutral": {
-        "text": {
-          "$value": "{color.text.muted}",
-          "$description": "D-041 owner correction: rose is the default UI and reading foreground; near-white is reserved for document headings, highlights and contrast-critical fills.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-041"
-              }
-            }
-          }
-        },
-        "fill": {
-          "$value": "{color.primitive.modern.control}",
-          "$description": "D-041 status.neutral.fill: color.primitive.modern.control.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-041"
-              }
-            }
-          }
-        },
-        "on-fill": {
-          "$value": "{color.primitive.ink.0}",
-          "$description": "Text on the neutral fill (4.71:1)."
-        },
-        "tint": {
-          "$value": "{color.primitive.modern.raised}",
-          "$description": "D-041 status.neutral.tint: color.primitive.modern.raised.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-041"
-              }
-            }
-          }
-        },
-        "border": {
-          "$value": "{color.primitive.modern.control}",
-          "$description": "D-041 status.neutral.border: color.primitive.modern.control.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-041"
-              }
-            }
-          }
-        }
-      }
-    },
-    "code": {
-      "bg": {
-        "$value": "{color.primitive.ink.0}",
-        "$description": "D-041 code.bg: color.primitive.ink.0.",
-        "$extensions": {
-          "io.github.j3w1.theme": {
-            "status": "approved",
-            "approval": {
-              "decision": "D-041"
-            }
-          }
-        }
-      },
-      "current-line": {
-        "$value": "{color.primitive.modern.panel}",
-        "$description": "D-041 code.current-line: color.primitive.modern.panel.",
-        "$extensions": {
-          "io.github.j3w1.theme": {
-            "status": "approved",
-            "approval": {
-              "decision": "D-041"
-            }
-          }
-        }
-      },
-      "gutter-bg": {
-        "$value": "{color.primitive.ink.0}",
-        "$description": "D-041 code.gutter-bg: color.primitive.ink.0.",
-        "$extensions": {
-          "io.github.j3w1.theme": {
-            "status": "approved",
-            "approval": {
-              "decision": "D-041"
-            }
-          }
-        }
-      },
-      "line-number": {
-        "$value": "{color.text.subtle}",
-        "$description": "D-041 owner correction: rose is the default UI and reading foreground; near-white is reserved for document headings, highlights and contrast-critical fills.",
-        "$extensions": {
-          "io.github.j3w1.theme": {
-            "status": "approved",
-            "approval": {
-              "decision": "D-041"
-            }
-          }
-        }
-      },
-      "line-number-active": {
-        "$value": "{color.text.default}",
-        "$description": "D-041 owner correction: rose is the default UI and reading foreground; near-white is reserved for document headings, highlights and contrast-critical fills.",
-        "$extensions": {
-          "io.github.j3w1.theme": {
-            "status": "approved",
-            "approval": {
-              "decision": "D-041"
-            }
-          }
-        }
-      },
-      "gutter-rule": {
-        "$value": "{color.primitive.modern.divider}",
-        "$description": "D-041 code.gutter-rule: color.primitive.modern.divider.",
-        "$extensions": {
-          "io.github.j3w1.theme": {
-            "status": "approved",
-            "approval": {
-              "decision": "D-041"
-            }
-          }
-        }
-      },
-      "caret": {
-        "$value": "{color.text.bright}",
-        "$description": "D-041 owner correction: rose is the default UI and reading foreground; near-white is reserved for document headings, highlights and contrast-critical fills.",
-        "$extensions": {
-          "io.github.j3w1.theme": {
-            "status": "approved",
-            "approval": {
-              "decision": "D-041"
-            }
-          }
-        }
-      },
-      "selection-bg": {
-        "$value": "{color.primitive.red.50}",
-        "$description": "Editor selection background (muted text stays 4.71:1)."
-      },
-      "search-match-bg": {
-        "$value": "{color.primitive.red.150}",
-        "$description": "Other search matches."
-      },
-      "search-current-bg": {
-        "$value": "{color.primitive.rose.800}",
-        "$description": "Current search match background."
-      },
-      "search-current-text": {
-        "$value": "{color.primitive.ink.0}",
-        "$description": "D-041 code.search-current-text: color.primitive.ink.0.",
-        "$extensions": {
-          "io.github.j3w1.theme": {
-            "status": "approved",
-            "approval": {
-              "decision": "D-041"
-            }
-          }
-        }
-      },
-      "bracket-match": {
-        "$value": "{color.primitive.red.800}",
-        "$description": "Matching bracket 1px border."
-      },
-      "indent-guide": {
-        "$value": "{color.primitive.modern.divider}",
-        "$description": "D-041 code.indent-guide: color.primitive.modern.divider.",
-        "$extensions": {
-          "io.github.j3w1.theme": {
-            "status": "approved",
-            "approval": {
-              "decision": "D-041"
-            }
-          }
-        }
-      },
-      "whitespace": {
-        "$value": "{color.primitive.modern.control}",
-        "$description": "D-041 code.whitespace: color.primitive.modern.control.",
-        "$extensions": {
-          "io.github.j3w1.theme": {
-            "status": "approved",
-            "approval": {
-              "decision": "D-041"
-            }
-          }
-        }
-      },
-      "syntax": {
-        "keyword": {
-          "$value": "{color.primitive.modern.violet}",
-          "$description": "D-041 code.syntax.keyword: color.primitive.modern.violet.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-041"
-              }
-            }
-          }
-        },
-        "string": {
-          "$value": "{color.primitive.modern.green}",
-          "$description": "D-041 code.syntax.string: color.primitive.modern.green.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-041"
-              }
-            }
-          }
-        },
-        "comment": {
-          "$value": "{color.text.subtle}",
-          "$description": "D-041 owner correction: rose is the default UI and reading foreground; near-white is reserved for document headings, highlights and contrast-critical fills.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-041"
-              }
-            }
-          }
-        },
-        "number": {
-          "$value": "{color.primitive.modern.amber}",
-          "$description": "D-041 code.syntax.number: color.primitive.modern.amber.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-041"
-              }
-            }
-          }
-        },
-        "constant": {
-          "$value": "{color.primitive.modern.amber}",
-          "$description": "D-041 code.syntax.constant: color.primitive.modern.amber.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-041"
-              }
-            }
-          }
-        },
-        "function": {
-          "$value": "{color.primitive.modern.blue}",
-          "$description": "D-041 code.syntax.function: color.primitive.modern.blue.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-041"
-              }
-            }
-          }
-        },
-        "variable": {
-          "$value": "{color.primitive.rose.700}",
-          "$description": "D-041 rose coding text reduces glare while syntax hues distinguish meaning.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-041"
-              }
-            }
-          }
-        },
-        "type": {
-          "$value": "{color.primitive.modern.cyan}",
-          "$description": "D-041 code.syntax.type: color.primitive.modern.cyan.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-041"
-              }
-            }
-          }
-        },
-        "operator": {
-          "$value": "{color.primitive.rose.700}",
-          "$description": "D-041 rose coding text reduces glare while syntax hues distinguish meaning.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-041"
-              }
-            }
-          }
-        },
-        "punctuation": {
-          "$value": "{color.text.muted}",
-          "$description": "D-041 owner correction: rose is the default UI and reading foreground; near-white is reserved for document headings, highlights and contrast-critical fills.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-041"
-              }
-            }
-          }
-        },
-        "property": {
-          "$value": "{color.primitive.modern.cyan}",
-          "$description": "D-041 code.syntax.property: color.primitive.modern.cyan.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-041"
-              }
-            }
-          }
-        },
-        "heading": {
-          "$value": "{color.primitive.modern.bright}",
-          "$description": "D-041 code.syntax.heading: color.primitive.modern.bright.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-041"
-              }
-            }
-          }
-        },
-        "tag": {
-          "$value": "{color.primitive.modern.red}",
-          "$description": "D-041 code.syntax.tag: color.primitive.modern.red.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-041"
-              }
-            }
-          }
-        },
-        "attribute": {
-          "$value": "{color.primitive.modern.amber}",
-          "$description": "D-041 code.syntax.attribute: color.primitive.modern.amber.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-041"
-              }
-            }
-          }
-        },
-        "escape": {
-          "$value": "{color.primitive.modern.amber}",
-          "$description": "D-041 code.syntax.escape: color.primitive.modern.amber.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-041"
-              }
-            }
-          }
-        },
-        "invalid": {
-          "$value": "{color.primitive.modern.red}",
-          "$description": "D-041 code.syntax.invalid: color.primitive.modern.red.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-041"
-              }
-            }
-          }
-        },
-        "deprecated": {
-          "$value": "{color.text.subtle}",
-          "$description": "D-041 owner correction: rose is the default UI and reading foreground; near-white is reserved for document headings, highlights and contrast-critical fills.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-041"
-              }
-            }
-          }
-        }
-      },
-      "hued": {
-        "$description": "D-041 aliases for consumers of the earlier opt-in syntax roles; semantic hues are now the default.",
-        "string": {
-          "$value": "{color.code.syntax.string}",
-          "$description": "D-041 code.hued.string: color.code.syntax.string.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-041"
-              }
-            }
-          }
-        },
-        "number": {
-          "$value": "{color.code.syntax.number}",
-          "$description": "D-041 code.hued.number: color.code.syntax.number.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-041"
-              }
-            }
-          }
-        },
-        "constant": {
-          "$value": "{color.code.syntax.constant}",
-          "$description": "D-041 code.hued.constant: color.code.syntax.constant.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-041"
-              }
-            }
-          }
-        },
-        "function": {
-          "$value": "{color.code.syntax.function}",
-          "$description": "D-041 code.hued.function: color.code.syntax.function.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-041"
-              }
-            }
-          }
-        },
-        "attribute": {
-          "$value": "{color.code.syntax.attribute}",
-          "$description": "D-041 code.hued.attribute: color.code.syntax.attribute.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-041"
-              }
-            }
-          }
-        },
-        "escape": {
-          "$value": "{color.code.syntax.escape}",
-          "$description": "D-041 code.hued.escape: color.code.syntax.escape.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-041"
-              }
-            }
-          }
-        },
-        "type": {
-          "$value": "{color.code.syntax.type}",
-          "$description": "D-041 code.hued.type: color.code.syntax.type.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-041"
-              }
-            }
-          }
-        },
-        "property": {
-          "$value": "{color.code.syntax.property}",
-          "$description": "D-041 code.hued.property: color.code.syntax.property.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-041"
-              }
-            }
-          }
-        },
-        "operator": {
-          "$value": "{color.code.syntax.operator}",
-          "$description": "D-041 code.hued.operator: color.code.syntax.operator.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-041"
-              }
-            }
-          }
-        }
-      }
-    },
-    "diagnostic": {
-      "error": {
-        "underline": {
-          "$value": "{color.primitive.red.800}",
-          "$description": "Error wavy underline."
-        },
-        "text": {
-          "$value": "{color.primitive.red.850}",
-          "$description": "Error message text."
-        },
-        "stripe": {
-          "$value": "{color.primitive.red.800}",
-          "$description": "Error stripe mark."
-        },
-        "bg": {
-          "$value": "{color.primitive.ink.60}",
-          "$description": "Error line background."
-        }
-      },
-      "warning": {
-        "underline": {
-          "$value": "{color.primitive.modern.amber}",
-          "$description": "D-041 diagnostic.warning.underline: color.primitive.modern.amber.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-041"
-              }
-            }
-          }
-        },
-        "text": {
-          "$value": "{color.primitive.modern.amber}",
-          "$description": "D-041 diagnostic.warning.text: color.primitive.modern.amber.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-041"
-              }
-            }
-          }
-        },
-        "stripe": {
-          "$value": "{color.primitive.modern.amber}",
-          "$description": "D-041 diagnostic.warning.stripe: color.primitive.modern.amber.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-041"
-              }
-            }
-          }
-        }
-      },
-      "info": {
-        "underline": {
-          "$value": "{color.primitive.modern.blue}",
-          "$description": "D-041 diagnostic.info.underline: color.primitive.modern.blue.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-041"
-              }
-            }
-          }
-        },
-        "text": {
-          "$value": "{color.primitive.modern.blue}",
-          "$description": "D-041 diagnostic.info.text: color.primitive.modern.blue.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-041"
-              }
-            }
-          }
-        }
-      },
-      "hint": {
-        "underline": {
-          "$value": "{color.text.subtle}",
-          "$description": "D-041 owner correction: rose is the default UI and reading foreground; near-white is reserved for document headings, highlights and contrast-critical fills.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-041"
-              }
-            }
-          }
-        }
-      },
-      "unused": {
-        "text": {
-          "$value": "{color.text.muted}",
-          "$description": "D-041 owner correction: rose is the default UI and reading foreground; near-white is reserved for document headings, highlights and contrast-critical fills.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-041"
-              }
-            }
-          }
-        }
-      }
-    },
-    "diff": {
-      "added": {
-        "bg": {
-          "$value": "{color.primitive.green.tint}",
-          "$description": "Added line background.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-001"
-              }
-            }
-          }
-        },
-        "gutter": {
-          "$value": "{color.primitive.modern.green}",
-          "$description": "D-041 diff.added.gutter: color.primitive.modern.green.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-041"
-              }
-            }
-          }
-        },
-        "emphasis": {
-          "$value": "{color.primitive.modern.green}",
-          "$description": "D-041 diff.added.emphasis: color.primitive.modern.green.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-041"
-              }
-            }
-          }
-        },
-        "shared-word": {
-          "$value": "{color.primitive.modern.diff-shared-green}",
-          "$description": "D-041 host-specific shared summary foreground and word background: about 3:1 against black and rose prose; never a generic ordinary-text role.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-041"
-              }
-            }
-          }
-        }
-      },
-      "removed": {
-        "bg": {
-          "$value": "{color.primitive.ink.60}",
-          "$description": "Removed line background."
-        },
-        "gutter": {
-          "$value": "{color.primitive.red.800}",
-          "$description": "Removed gutter mark and −."
-        },
-        "emphasis": {
-          "$value": "{color.primitive.red.800}",
-          "$description": "Word-level removal: underline and line-through."
-        },
-        "shared-word": {
-          "$value": "{color.primitive.modern.diff-shared-red}",
-          "$description": "D-041 host-specific shared summary foreground and word background: about 3:1 against black and rose prose; never a generic ordinary-text role.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-041"
-              }
-            }
-          }
-        }
-      },
-      "modified": {
-        "bg": {
-          "$value": "{color.primitive.amber.tint}",
-          "$description": "Modified line background.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-001"
-              }
-            }
-          }
-        },
-        "gutter": {
-          "$value": "{color.primitive.modern.amber}",
-          "$description": "D-041 diff.modified.gutter: color.primitive.modern.amber.",
-          "$extensions": {
-            "io.github.j3w1.theme": {
-              "status": "approved",
-              "approval": {
-                "decision": "D-041"
-              }
-            }
-          }
-        }
-      },
-      "conflict-border": {
-        "$value": "{color.primitive.red.850}",
-        "$description": "Conflict block: double 1px border."
-      },
-      "header-bg": {
-        "$value": "{color.primitive.ink.52}",
-        "$description": "Hunk header background."
-      }
-    },
+    "$description": "Semantic roles. color.v5.* roles alias the ramp and brand primitives or hold an approved value; color.terminal.* holds the terminal slots the ports read. Meaning and permitted uses are in spec/foundations.md.",
     "terminal": {
       "bg": {
-        "$value": "{color.primitive.ink.0}",
-        "$description": "D-041 terminal.bg: color.primitive.ink.0.",
+        "$value": "{color.v5.canvas}",
+        "$description": "D-041 terminal background: true black.",
         "$extensions": {
           "io.github.j3w1.theme": {
             "status": "approved",
@@ -1679,40 +16,49 @@
         }
       },
       "fg": {
-        "$value": "{color.text.bright}",
-        "$description": "D-041: bright rose terminal text for readable black-background shells.",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.949,
+            0.8392,
+            0.8471
+          ],
+          "alpha": 1,
+          "hex": "#f2d6d8"
+        },
+        "$description": "D-089 terminal text: warm rose (#f2d6d8), the same as ANSI 7 in the default profile.",
         "$extensions": {
           "io.github.j3w1.theme": {
             "status": "approved",
             "approval": {
-              "decision": "D-041"
+              "decision": "D-089"
             }
           }
         }
       },
       "cursor": {
-        "$value": "{color.text.bright}",
-        "$description": "D-041 owner correction: rose is the default UI and reading foreground; near-white is reserved for document headings, highlights and contrast-critical fills.",
+        "$value": "{color.v5.active}",
+        "$description": "D-089 terminal cursor: brand red.",
         "$extensions": {
           "io.github.j3w1.theme": {
             "status": "approved",
             "approval": {
-              "decision": "D-041"
+              "decision": "D-089"
             }
           }
         }
       },
       "selection-bg": {
-        "$value": "{color.interaction.text-selection.bg}",
+        "$value": "{color.v5.select}",
         "$description": "Terminal selection."
       },
       "selection-text": {
-        "$value": "{color.primitive.paper.90}",
+        "$value": "{color.v5.heading}",
         "$description": "Terminal selection text."
       },
       "prompt-bg": {
-        "$value": "{color.primitive.ink.0}",
-        "$description": "D-041 terminal.prompt-bg: color.primitive.ink.0.",
+        "$value": "{color.v5.canvas}",
+        "$description": "D-041 prompt background: true black.",
         "$extensions": {
           "io.github.j3w1.theme": {
             "status": "approved",
@@ -1723,7 +69,7 @@
         }
       },
       "prompt-text": {
-        "$value": "{color.text.bright}",
+        "$value": "{color.v5.bright}",
         "$description": "D-041: bright rose terminal text for readable black-background shells.",
         "$extensions": {
           "io.github.j3w1.theme": {
@@ -1736,8 +82,8 @@
       },
       "ansi": {
         "0": {
-          "$value": "{color.primitive.ink.0}",
-          "$description": "D-041 terminal.ansi.0: color.primitive.ink.0.",
+          "$value": "{color.v5.canvas}",
+          "$description": "D-041 ANSI 0: true black.",
           "$extensions": {
             "io.github.j3w1.theme": {
               "status": "approved",
@@ -1748,247 +94,2319 @@
           }
         },
         "1": {
-          "$value": "{color.primitive.modern.red}",
-          "$description": "D-041 terminal.ansi.1: color.primitive.modern.red.",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              1.0,
+              0.4314,
+              0.4588
+            ],
+            "alpha": 1,
+            "hex": "#ff6e75"
+          },
+          "$description": "D-089 ANSI 1: red (#ff6e75).",
           "$extensions": {
             "io.github.j3w1.theme": {
               "status": "approved",
               "approval": {
-                "decision": "D-041"
+                "decision": "D-089"
               }
             }
           }
         },
         "2": {
-          "$value": "{color.primitive.modern.green}",
-          "$description": "D-041 terminal.ansi.2: color.primitive.modern.green.",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.4941,
+              0.8902,
+              0.6588
+            ],
+            "alpha": 1,
+            "hex": "#7ee3a8"
+          },
+          "$description": "D-089 ANSI 2: mint (#7ee3a8).",
           "$extensions": {
             "io.github.j3w1.theme": {
               "status": "approved",
               "approval": {
-                "decision": "D-041"
+                "decision": "D-089"
               }
             }
           }
         },
         "3": {
-          "$value": "{color.primitive.modern.amber}",
-          "$description": "D-041 terminal.ansi.3: color.primitive.modern.amber.",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.949,
+              0.7765,
+              0.4471
+            ],
+            "alpha": 1,
+            "hex": "#f2c672"
+          },
+          "$description": "D-089 ANSI 3: amber (#f2c672).",
           "$extensions": {
             "io.github.j3w1.theme": {
               "status": "approved",
               "approval": {
-                "decision": "D-041"
+                "decision": "D-089"
               }
             }
           }
         },
         "4": {
-          "$value": "{color.primitive.modern.blue}",
-          "$description": "D-041 terminal.ansi.4: color.primitive.modern.blue.",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.5412,
+              0.7686,
+              1.0
+            ],
+            "alpha": 1,
+            "hex": "#8ac4ff"
+          },
+          "$description": "D-089 ANSI 4: sky blue (#8ac4ff).",
           "$extensions": {
             "io.github.j3w1.theme": {
               "status": "approved",
               "approval": {
-                "decision": "D-041"
+                "decision": "D-089"
               }
             }
           }
         },
         "5": {
-          "$value": "{color.primitive.modern.violet}",
-          "$description": "D-041 terminal.ansi.5: color.primitive.modern.violet.",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.851,
+              0.651,
+              1.0
+            ],
+            "alpha": 1,
+            "hex": "#d9a6ff"
+          },
+          "$description": "D-089 ANSI 5: lavender (#d9a6ff).",
           "$extensions": {
             "io.github.j3w1.theme": {
               "status": "approved",
               "approval": {
-                "decision": "D-041"
+                "decision": "D-089"
               }
             }
           }
         },
         "6": {
-          "$value": "{color.primitive.modern.cyan}",
-          "$description": "D-041 terminal.ansi.6: color.primitive.modern.cyan.",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.4902,
+              0.8784,
+              0.8392
+            ],
+            "alpha": 1,
+            "hex": "#7de0d6"
+          },
+          "$description": "D-089 ANSI 6: aqua (#7de0d6).",
           "$extensions": {
             "io.github.j3w1.theme": {
               "status": "approved",
               "approval": {
-                "decision": "D-041"
+                "decision": "D-089"
               }
             }
           }
         },
         "7": {
-          "$value": "{color.text.bright}",
-          "$description": "D-041 ordinary ANSI foreground: rose.",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.949,
+              0.8392,
+              0.8471
+            ],
+            "alpha": 1,
+            "hex": "#f2d6d8"
+          },
+          "$description": "D-089 ANSI 7: warm rose, the normal text (#f2d6d8).",
           "$extensions": {
             "io.github.j3w1.theme": {
               "status": "approved",
               "approval": {
-                "decision": "D-041"
+                "decision": "D-089"
               }
             }
           }
         },
         "8": {
-          "$value": "{color.text.subtle}",
-          "$description": "D-041 owner correction: rose is the default UI and reading foreground; near-white is reserved for document headings, highlights and contrast-critical fills.",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.7412,
+              0.4431,
+              0.4706
+            ],
+            "alpha": 1,
+            "hex": "#bd7178"
+          },
+          "$description": "D-089 ANSI 8: bright black, a dim rose (#bd7178).",
           "$extensions": {
             "io.github.j3w1.theme": {
               "status": "approved",
               "approval": {
-                "decision": "D-041"
+                "decision": "D-089"
               }
             }
           }
         },
         "9": {
-          "$value": "{color.primitive.modern.bright-red}",
-          "$description": "D-041 terminal.ansi.9: color.primitive.modern.bright-red.",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              1.0,
+              0.6,
+              0.6196
+            ],
+            "alpha": 1,
+            "hex": "#ff999e"
+          },
+          "$description": "D-089 ANSI 9: bright red (#ff999e).",
           "$extensions": {
             "io.github.j3w1.theme": {
               "status": "approved",
               "approval": {
-                "decision": "D-041"
+                "decision": "D-089"
               }
             }
           }
         },
         "10": {
-          "$value": "{color.primitive.modern.bright-green}",
-          "$description": "D-041 terminal.ansi.10: color.primitive.modern.bright-green.",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6431,
+              0.9412,
+              0.7686
+            ],
+            "alpha": 1,
+            "hex": "#a4f0c4"
+          },
+          "$description": "D-089 ANSI 10: bright mint (#a4f0c4).",
           "$extensions": {
             "io.github.j3w1.theme": {
               "status": "approved",
               "approval": {
-                "decision": "D-041"
+                "decision": "D-089"
               }
             }
           }
         },
         "11": {
-          "$value": "{color.primitive.modern.bright-amber}",
-          "$description": "D-041 terminal.ansi.11: color.primitive.modern.bright-amber.",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9804,
+              0.8784,
+              0.6353
+            ],
+            "alpha": 1,
+            "hex": "#fae0a2"
+          },
+          "$description": "D-089 ANSI 11: bright amber (#fae0a2).",
           "$extensions": {
             "io.github.j3w1.theme": {
               "status": "approved",
               "approval": {
-                "decision": "D-041"
+                "decision": "D-089"
               }
             }
           }
         },
         "12": {
-          "$value": "{color.primitive.modern.bright-blue}",
-          "$description": "D-041 terminal.ansi.12: color.primitive.modern.bright-blue.",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.702,
+              0.851,
+              1.0
+            ],
+            "alpha": 1,
+            "hex": "#b3d9ff"
+          },
+          "$description": "D-089 ANSI 12: bright sky (#b3d9ff).",
           "$extensions": {
             "io.github.j3w1.theme": {
               "status": "approved",
               "approval": {
-                "decision": "D-041"
+                "decision": "D-089"
               }
             }
           }
         },
         "13": {
-          "$value": "{color.primitive.modern.bright-violet}",
-          "$description": "D-041 terminal.ansi.13: color.primitive.modern.bright-violet.",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9098,
+              0.7804,
+              1.0
+            ],
+            "alpha": 1,
+            "hex": "#e8c7ff"
+          },
+          "$description": "D-089 ANSI 13: bright lavender (#e8c7ff).",
           "$extensions": {
             "io.github.j3w1.theme": {
               "status": "approved",
               "approval": {
-                "decision": "D-041"
+                "decision": "D-089"
               }
             }
           }
         },
         "14": {
-          "$value": "{color.primitive.modern.bright-cyan}",
-          "$description": "D-041 terminal.ansi.14: color.primitive.modern.bright-cyan.",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6588,
+              0.9373,
+              0.9098
+            ],
+            "alpha": 1,
+            "hex": "#a8efe8"
+          },
+          "$description": "D-089 ANSI 14: bright aqua (#a8efe8).",
           "$extensions": {
             "io.github.j3w1.theme": {
               "status": "approved",
               "approval": {
-                "decision": "D-041"
+                "decision": "D-089"
               }
             }
           }
         },
         "15": {
-          "$value": "{color.primitive.rose.800}",
-          "$description": "D-041 bright ANSI foreground: brighter rose; near-white reserved for exceptional highlights.",
+          "$value": "{color.v5.heading}",
+          "$description": "D-089 ANSI 15: bright white (#f4eeee).",
           "$extensions": {
             "io.github.j3w1.theme": {
               "status": "approved",
               "approval": {
-                "decision": "D-041"
+                "decision": "D-089"
               }
             }
           }
         },
-        "$description": "D-041 semantic ANSI slots: black, red, green, amber, blue, violet, cyan, neutral white, and readable bright counterparts."
+        "$description": "D-089 ANSI slots: true black, then the 5.0 code hues, warm rose text and readable bright counterparts."
       }
     },
-    "chart": {
-      "series-1": {
-        "$value": "{color.primitive.rose.800}",
-        "$description": "First series."
-      },
-      "series-2": {
-        "$value": "{color.primitive.red.850}",
-        "$description": "Second series."
-      },
-      "series-3": {
-        "$value": "{color.primitive.rose.600}",
-        "$description": "Third series."
-      },
-      "series-4": {
-        "$value": "{color.primitive.rose.350}",
-        "$description": "Fourth series (non-text, 4.45:1)."
-      },
-      "axis": {
-        "$value": "{color.primitive.red.400}",
-        "$description": "Axis lines."
-      },
-      "grid": {
-        "$value": "{color.primitive.ink.60}",
-        "$description": "Grid lines."
-      },
-      "label": {
-        "$value": "{color.text.muted}",
-        "$description": "D-041 owner correction: rose is the default UI and reading foreground; near-white is reserved for document headings, highlights and contrast-critical fills.",
+    "v5": {
+      "$description": "Theme 5.0 v1.28 semantic colour roles (D-048).",
+      "canvas": {
+        "$value": "{color.primitive.ramp.wine-0}",
+        "$description": "Theme 5.0 colour role canvas aliasing ramp step wine-0 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
             "status": "approved",
             "approval": {
-              "decision": "D-041"
-            }
-          }
-        }
-      }
-    },
-    "icon": {
-      "default": {
-        "$value": "{color.text.default}",
-        "$description": "D-041 owner correction: rose is the default UI and reading foreground; near-white is reserved for document headings, highlights and contrast-critical fills.",
-        "$extensions": {
-          "io.github.j3w1.theme": {
-            "status": "approved",
-            "approval": {
-              "decision": "D-041"
+              "decision": "D-048"
             }
           }
         }
       },
-      "decorative": {
-        "$value": "{color.primitive.modern.control}",
-        "$description": "D-041 icon.decorative: color.primitive.modern.control.",
+      "surface": {
+        "$value": "{color.primitive.ramp.wine-0}",
+        "$description": "Theme 5.0 colour role surface aliasing ramp step wine-0 (D-048).",
         "$extensions": {
           "io.github.j3w1.theme": {
             "status": "approved",
             "approval": {
-              "decision": "D-041"
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "raised": {
+        "$value": "{color.primitive.ramp.wine-50}",
+        "$description": "Theme 5.0 colour role raised aliasing ramp step wine-50 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "line": {
+        "$value": "{color.primitive.ramp.wine-500}",
+        "$description": "Theme 5.0 colour role line aliasing ramp step wine-500 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "muted": {
+        "$value": "{color.primitive.ramp.rose-300}",
+        "$description": "Theme 5.0 colour role muted aliasing ramp step rose-300 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "subtle": {
+        "$value": "{color.primitive.ramp.rose-200}",
+        "$description": "Theme 5.0 colour role subtle aliasing ramp step rose-200 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "text": {
+        "$value": "{color.primitive.ramp.rose-350}",
+        "$description": "Theme 5.0 colour role text aliasing ramp step rose-350 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "rose": {
+        "$value": "{color.primitive.ramp.rose-350}",
+        "$description": "Theme 5.0 colour role rose aliasing ramp step rose-350 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "bright": {
+        "$value": "{color.primitive.ramp.rose-500}",
+        "$description": "Theme 5.0 colour role bright aliasing ramp step rose-500 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "heading": {
+        "$value": "{color.primitive.ramp.rose-600}",
+        "$description": "Theme 5.0 colour role heading aliasing ramp step rose-600 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "icon": {
+        "$value": "{color.primitive.ramp.rose-600}",
+        "$description": "D-051: Theme 5.0 UI kit icon colour, the light heading role (ramp step rose-600, as color.v5.heading). Holders set it on J3Icon (stroke=currentColor) in rows, buttons and menus; active icons take the red role and secondary icons the rose role.",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-051"
+            }
+          }
+        }
+      },
+      "active": {
+        "$value": "{color.primitive.ramp.red-200}",
+        "$description": "Theme 5.0 colour role active aliasing ramp step red-200 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "control": {
+        "$value": "{color.primitive.ramp.red-150}",
+        "$description": "Theme 5.0 colour role control aliasing ramp step red-150 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "accent": {
+        "$value": "{color.primitive.ramp.red-250}",
+        "$description": "Theme 5.0 colour role accent aliasing ramp step red-250 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "select": {
+        "$value": "{color.primitive.ramp.wine-400}",
+        "$description": "Theme 5.0 colour role select aliasing ramp step wine-400 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "money-in": {
+        "$value": "{color.primitive.ramp.green-200}",
+        "$description": "Theme 5.0 colour role money-in aliasing ramp step green-200 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "money-out": {
+        "$value": "{color.primitive.ramp.red-300}",
+        "$description": "Theme 5.0 colour role money-out aliasing ramp step red-300 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "money-out-fill": {
+        "$value": "{color.primitive.ramp.red-200}",
+        "$description": "Theme 5.0 colour role money-out-fill aliasing ramp step red-200 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "money-neutral": {
+        "$value": "{color.primitive.ramp.rose-600}",
+        "$description": "Theme 5.0 colour role money-neutral aliasing ramp step rose-600 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "money-note": {
+        "$value": "{color.primitive.ramp.rose-150}",
+        "$description": "Theme 5.0 colour role money-note aliasing ramp step rose-150 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "money-label": {
+        "$value": "{color.primitive.ramp.rose-300}",
+        "$description": "Theme 5.0 colour role money-label aliasing ramp step rose-300 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "green": {
+        "$value": "{color.primitive.ramp.green-200}",
+        "$description": "Theme 5.0 colour role green aliasing ramp step green-200 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "danger": {
+        "$value": "{color.primitive.ramp.red-300}",
+        "$description": "Theme 5.0 colour role danger aliasing ramp step red-300 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "edge": {
+        "$value": "{color.primitive.ramp.rose-100}",
+        "$description": "Theme 5.0 colour role edge aliasing ramp step rose-100 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "hover": {
+        "$value": "{color.primitive.ramp.wine-100}",
+        "$description": "Theme 5.0 colour role hover aliasing ramp step wine-100 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "primary": {
+        "$value": "{color.primitive.ramp.wine-600}",
+        "$description": "Theme 5.0 colour role primary aliasing ramp step wine-600 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "primary-hover": {
+        "$value": "{color.primitive.ramp.wine-700}",
+        "$description": "Theme 5.0 colour role primary-hover aliasing ramp step wine-700 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "ghost-hover": {
+        "$value": "{color.primitive.ramp.wine-100}",
+        "$description": "Theme 5.0 colour role ghost-hover aliasing ramp step wine-100 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "disabled-border": {
+        "$value": "{color.primitive.ramp.wine-350}",
+        "$description": "Theme 5.0 colour role disabled-border aliasing ramp step wine-350 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "thumb-expanded": {
+        "$value": "{color.primitive.ramp.wine-750}",
+        "$description": "Theme 5.0 colour role thumb-expanded aliasing ramp step wine-750 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "thumb-indicator": {
+        "$value": "{color.primitive.ramp.red-150}",
+        "$description": "Theme 5.0 colour role thumb-indicator aliasing ramp step red-150 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "key-legend-pressed": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1,
+            0.2902,
+            0.2392
+          ],
+          "alpha": 1,
+          "hex": "#ff4a3d"
+        },
+        "$description": "Theme 5.0 colour role key-legend-pressed: the pressed keycap legend, 6.30:1 on the #000000 pressed key face (D-053).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-053"
+            }
+          }
+        }
+      },
+      "backdrop": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.65,
+          "hex": "#000000"
+        },
+        "$description": "Theme 5.0 colour role backdrop: the scrim behind modal dialogs, drawers and phone bottom sheets; a scrim, not text or a boundary, so no contrast pair applies (D-055).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-055"
+            }
+          }
+        }
+      },
+      "skeleton": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0863,
+            0.0431,
+            0.0431
+          ],
+          "alpha": 1,
+          "hex": "#160b0b"
+        },
+        "$description": "Theme 5.0 colour role skeleton: the base of every skeleton line and shape (J3Skeleton, the J3Card loading state, table skeleton rows), a decorative loading placeholder exempt from the 3:1 non-text floor because aria-busy and the accessible name carry the state (1.09:1 on #000000; D-057).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-057"
+            }
+          }
+        }
+      },
+      "title-line": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.4902,
+            0.0745,
+            0.0627
+          ],
+          "alpha": 1,
+          "hex": "#7d1310"
+        },
+        "$description": "Theme 5.0 colour role title-line: every title line (spec rule line.title), meaning sections, dialog and drawer titles, card and panel headers and the level-2 J3PageHeader, one device pixel across the full content width; a decorative structural line exempt from the 3:1 non-text floor because text and heading level carry the title (1.97:1 on #000000; D-058).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-058"
+            }
+          }
+        }
+      },
+      "time-rule": {
+        "$value": "{color.primitive.ramp.wine-750}",
+        "$description": "Theme 5.0 colour role time-rule aliasing ramp step wine-750: the 1 px solid bottom border under every J3RelativeTime, at rest and in every state; a decorative cue that the time has a tooltip, exempt from the 3:1 non-text floor because the text, the tooltip and the datetime attribute carry the time (2.71:1 on #000000; D-059).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-059"
+            }
+          }
+        }
+      },
+      "strip": {
+        "$value": "{color.primitive.ramp.wine-100}",
+        "$description": "Theme 5.0 colour role strip aliasing ramp step wine-100: the fill of a header strip on a block, first the J3Prose fenced-code title bar; its own role, separate from color.v5.hover (the pointer lift) at the same hex, so the two can change separately; label text color.v5.subtle on it is 5.85:1 and passes (D-060).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-060"
+            }
+          }
+        }
+      },
+      "on-hover": {
+        "$value": "{color.primitive.ramp.wine-425}",
+        "$description": "Theme 5.0 colour role on-hover aliasing ramp step wine-425: the fill of a chosen, pressed or current item under the pointer (the J3Segmented thumb, J3ToggleButton when pressed, J3ButtonGroup, current pagination, chips, toolbar toggles); its own role, separate from color.v5.divider-start at the same hex; labels color.v5.heading 12.93:1, color.v5.bright 7.75:1 and color.v5.text 6.47:1 on it pass (D-062).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-062"
+            }
+          }
+        }
+      },
+      "on-press": {
+        "$value": "{color.primitive.ramp.wine-375}",
+        "$description": "Theme 5.0 colour role on-press aliasing ramp step wine-375: the fill of a chosen, pressed or current item while pressed; its own role, separate from color.v5.diff-remove at the same hex; labels color.v5.heading 14.44:1, color.v5.bright 8.66:1 and color.v5.text 7.23:1 on it pass (D-062).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-062"
+            }
+          }
+        }
+      },
+      "print-surface": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1,
+            1,
+            1
+          ],
+          "alpha": 1,
+          "hex": "#ffffff"
+        },
+        "$description": "Theme 5.0 colour role print-surface: approved white surface of printed artefacts only (J3BarcodeLabel canvas and print label); never an interface surface (D-064).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-064"
+            }
+          }
+        }
+      },
+      "aliwangwang": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0863,
+            0.4588,
+            0.7961
+          ],
+          "alpha": 1,
+          "hex": "#1675cb"
+        },
+        "$description": "Theme 5.0 brand identity colour role aliwangwang (#1675cb): brand mark only, never text (D-065).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-065"
+            }
+          }
+        }
+      },
+      "diff-remove-text": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1,
+            0.6157,
+            0.6
+          ],
+          "alpha": 1,
+          "hex": "#ff9d99"
+        },
+        "$description": "Theme 5.0 colour role diff-remove-text (#ff9d99): foreground text of a removed diff line in J3DiffView on color.v5.diff-remove (D-066).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-066"
+            }
+          }
+        }
+      },
+      "diff-word-add": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1216,
+            0.3529,
+            0.1961
+          ],
+          "alpha": 1,
+          "hex": "#1f5a32"
+        },
+        "$description": "Theme 5.0 colour role diff-word-add (#1f5a32): changed-word highlight fill inside an added diff line in J3DiffView behind color.v5.heading (D-067).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-067"
+            }
+          }
+        }
+      },
+      "diff-word-remove": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.4784,
+            0.1216,
+            0.1098
+          ],
+          "alpha": 1,
+          "hex": "#7a1f1c"
+        },
+        "$description": "Theme 5.0 colour role diff-word-remove (#7a1f1c): changed-word highlight fill inside a removed diff line in J3DiffView behind color.v5.heading (D-068).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-068"
+            }
+          }
+        }
+      },
+      "terminal-text": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9647,
+            0.7569,
+            0.7647
+          ],
+          "alpha": 1,
+          "hex": "#f6c1c3"
+        },
+        "$description": "Theme 5.0 colour role terminal-text (#f6c1c3): plain terminal output line text and root foreground in J3Terminal on color.v5.canvas (D-069).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-069"
+            }
+          }
+        }
+      },
+      "typing-pill": {
+        "$value": "{color.primitive.ramp.wine-100}",
+        "$description": "Theme 5.0 colour role typing-pill aliasing ramp step wine-100: the fill of the three-dot typing indicator pill in J3MessageList; its own role, separate from color.v5.hover, color.v5.strip and color.v5.zebra at the same hex; bright dots color.v5.bright on it pass at 10.45:1 (D-070).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-070"
+            }
+          }
+        }
+      },
+      "latest-count": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.6196,
+            0.1137,
+            0.102
+          ],
+          "alpha": 1,
+          "hex": "#9e1d1a"
+        },
+        "$description": "Theme 5.0 colour role latest-count: the fill of a count pill: jump-to-latest in J3MessageList and flat sidebar rows in J3SidebarNav; exact v1.38 value #9e1d1a with color.v5.heading text passing at 6.92:1 (D-071).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-071"
+            }
+          }
+        }
+      },
+      "media-scrim": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.55,
+          "hex": "#000000"
+        },
+        "$description": "Theme 5.0 colour role media-scrim: the 55 % black scrim behind the +N count on a J3MessageBubble 2 x 2 media grid; separate from color.v5.backdrop (D-055), and a scrim over imagery so no contrast pair applies (D-072).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-072"
+            }
+          }
+        }
+      },
+      "data-rule": {
+        "$value": "{color.primitive.ramp.wine-300}",
+        "$description": "Theme 5.0 colour role data-rule aliasing ramp step wine-300 (#241414): quiet 1 px separator inside components (data displays, finance, viewers and picker popups such as .j3-time-filter-wrap); its own role, separate from color.v5.track at the same hex (D-073).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-073"
+            }
+          }
+        }
+      },
+      "toggle-rest": {
+        "$value": "{color.primitive.ramp.wine-100}",
+        "$description": "Theme 5.0 colour role toggle-rest aliasing ramp step wine-100 (#0d0707): resting fill of an unchosen toggle chip (J3TimePicker circular day chips first); its own role, separate from color.v5.hover and color.v5.strip at the same hex; label color.v5.text 8.72:1 on it passes (D-074).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-074"
+            }
+          }
+        }
+      },
+      "tool-frame": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1216,
+            0.0706,
+            0.0706
+          ],
+          "alpha": 1,
+          "hex": "#1f1212"
+        },
+        "$description": "Theme 5.0 colour role tool-frame (#1f1212): decorative 1 px outer frame border on compact tool bars such as J3EditorSearch and J3Toolbar on color.v5.canvas (D-075).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-075"
+            }
+          }
+        }
+      },
+      "device-bezel": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.3529,
+            0.0902,
+            0.0784
+          ],
+          "alpha": 1,
+          "hex": "#5a1714"
+        },
+        "$description": "Theme 5.0 colour role device-bezel (#5a1714): resting 1 px border of the phone bezel in J3RemoteFrame (connecting, lost, paused); decorative device frame (1.57:1 on black), separate from color.v5.selection, color.v5.structure and color.v5.frame-hover (D-077).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-077"
+            }
+          }
+        }
+      },
+      "remote-scrim": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.78,
+          "hex": "#000000"
+        },
+        "$description": "Theme 5.0 colour role remote-scrim (rgb(0 0 0 / 78%)): scrim over the J3RemoteFrame screen in overlay states (connecting, lost, paused, disconnected) so status text stays readable over a live screen image; distinct from color.v5.backdrop (65%, D-055) and color.v5.media-scrim (55%, D-072) (D-078).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-078"
+            }
+          }
+        }
+      },
+      "explorer-selected": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.2902,
+            0.0627,
+            0.0627
+          ],
+          "alpha": 1,
+          "hex": "#4a1010"
+        },
+        "$description": "Theme 5.0 colour role explorer-selected (#4a1010): fill of the selected J3FileBrowser row (aria-selected=true) with heading text (#f4eeee, 13.34:1); explicit explorer reference (ref-10), explorer row only (D-079).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-079"
+            }
+          }
+        }
+      },
+      "explorer-selected-border": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.698,
+            0.2275,
+            0.1961
+          ],
+          "alpha": 1,
+          "hex": "#b23a32"
+        },
+        "$description": "Theme 5.0 colour role explorer-selected-border (#b23a32): 1 px frame of the selected J3FileBrowser row, paired with color.v5.explorer-selected (ref-10), explorer row only (D-080).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-080"
+            }
+          }
+        }
+      },
+      "optical-white": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1,
+            1,
+            1
+          ],
+          "alpha": 1,
+          "hex": "#ffffff"
+        },
+        "$description": "J3ColorField colour-model optics only; never a surface, text, border or icon colour.",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-081"
+            }
+          }
+        }
+      },
+      "danger-fill": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.6196,
+            0.1137,
+            0.102
+          ],
+          "alpha": 1,
+          "hex": "#9e1d1a"
+        },
+        "$description": "Theme 5.0 colour role danger-fill (#9e1d1a): the fill of a filled danger button in J3ConfirmDialog at rest, while busy and while pressed with no pointer over it; exact v1.38 value with color.v5.heading text passing at 6.92:1 (D-083).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-083"
+            }
+          }
+        }
+      },
+      "danger-fill-border": {
+        "$value": "{color.primitive.ramp.red-350}",
+        "$description": "Theme 5.0 colour role danger-fill-border aliasing ramp step red-350 (#ff6f61): the 1 px border of a filled danger button at rest and while busy. Border only, never for text, links, labels or glyphs (D-083).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-083"
+            }
+          }
+        }
+      },
+      "danger-fill-hover": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.7176,
+            0.1412,
+            0.1255
+          ],
+          "alpha": 1,
+          "hex": "#b72420"
+        },
+        "$description": "Theme 5.0 colour role danger-fill-hover (#b72420): the fill of a filled danger button under the pointer, not while busy; exact v1.38 value with color.v5.heading text passing at 5.57:1 (D-083).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-083"
+            }
+          }
+        }
+      },
+      "diff-word-add-shared": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1725,
+            0.3961,
+            0.251
+          ],
+          "alpha": 1,
+          "hex": "#2c6540"
+        },
+        "$description": "Theme 5.0 colour role diff-word-add-shared (#2c6540): changed words in an added diff line where a host uses one key as text on black and as the fill behind text, as Claude Code does. Everything else uses color.v5.diff-word-add (D-091).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-091"
+            }
+          }
+        }
+      },
+      "diff-word-remove-shared": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.5843,
+            0.2392,
+            0.2745
+          ],
+          "alpha": 1,
+          "hex": "#953d46"
+        },
+        "$description": "Theme 5.0 colour role diff-word-remove-shared (#953d46): changed words in a removed diff line where a host uses one key as text on black and as the fill behind text, as Claude Code does. Everything else uses color.v5.diff-word-remove (D-091).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-091"
+            }
+          }
+        }
+      },
+      "message-own-app": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.2392,
+            0.0471,
+            0.0392
+          ],
+          "alpha": 1,
+          "hex": "#3d0c0a"
+        },
+        "$description": "Theme 5.0 colour role message-own-app (#3d0c0a): the fill of your own message in the Telegram and Claude Code ports, where nothing but the fill sets it apart. J3MessageBubble keeps color.v5.message-own. Secondary text on it is color.v5.muted, never color.v5.subtle (D-093).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-093"
+            }
+          }
+        }
+      },
+      "quote-bar-app": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.4314,
+            0.2667,
+            0.2824
+          ],
+          "alpha": 1,
+          "hex": "#6e4448"
+        },
+        "$description": "Theme 5.0 colour role quote-bar-app (#6e4448): the decorative quote and reply bar of the Telegram port, nothing else. Below 3:1 on both message bubbles (2.52:1 on color.v5.raised, 2.06:1 on color.v5.message-own-app) so Telegram's 12% derived quote fill stays dark; the quote text carries the meaning (D-094, value of D-043).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-094"
+            }
+          }
+        }
+      },
+      "peer-name-app": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.6392,
+            0.4039,
+            0.4196
+          ],
+          "alpha": 1,
+          "hex": "#a3676b"
+        },
+        "$description": "Theme 5.0 colour role peer-name-app (#a3676b): Telegram Desktop sender names (historyPeer1NameFg..historyPeer8NameFg) and the received-message quote bar and 12% derived quote fill they drive, nothing else. 4.60:1 on color.v5.raised; 3.75:1 on color.v5.message-own-app is the accepted limit of D-044 (D-094).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-094"
+            }
+          }
+        }
+      },
+      "document-page": {
+        "$value": "{color.primitive.ramp.wine-100}",
+        "$description": "Theme 5.0 colour role document-page aliasing ramp step wine-100: the page sheet in J3DocumentViewer and nothing else, inside a color.v5.line frame; its own role, separate from color.v5.strip (header strips) and color.v5.hover at the same hex, so each can change separately (D-084).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-084"
+            }
+          }
+        }
+      },
+      "busy-ring": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1647,
+            0.0784,
+            0.0784
+          ],
+          "alpha": 1,
+          "hex": "#2a1414"
+        },
+        "$description": "Theme 5.0 colour role busy-ring (#2a1414): the three quiet sides of J3Switch's spinning busy ring only; the turning top stays heading (D-085).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-085"
+            }
+          }
+        }
+      },
+      "sky": {
+        "$value": "{color.primitive.ramp.sky-200}",
+        "$description": "Theme 5.0 colour role sky aliasing ramp step sky-200 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "gold": {
+        "$value": "{color.primitive.ramp.gold-200}",
+        "$description": "Theme 5.0 colour role gold aliasing ramp step gold-200 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "violet": {
+        "$value": "{color.primitive.ramp.violet-200}",
+        "$description": "Theme 5.0 colour role violet aliasing ramp step violet-200 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "ember": {
+        "$value": "{color.primitive.ramp.rose-250}",
+        "$description": "Theme 5.0 colour role ember aliasing ramp step rose-250 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "keyword": {
+        "$value": "{color.primitive.ramp.rose-400}",
+        "$description": "Theme 5.0 colour role keyword aliasing ramp step rose-400 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "string": {
+        "$value": "{color.primitive.ramp.green-250}",
+        "$description": "Theme 5.0 colour role string aliasing ramp step green-250 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "cap": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0196,
+            0.0118,
+            0.0118
+          ],
+          "alpha": 1,
+          "hex": "#050303"
+        },
+        "$description": "Theme 5.0 colour role cap: the face of the opt-in lit keycap in J3Kbd, exact v1.38 value #050303 (D-090).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-090"
+            }
+          }
+        }
+      },
+      "track": {
+        "$value": "{color.primitive.ramp.wine-300}",
+        "$description": "Theme 5.0 colour role track aliasing ramp step wine-300 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "message-own": {
+        "$value": "{color.primitive.ramp.wine-200}",
+        "$description": "Theme 5.0 colour role message-own aliasing ramp step wine-200 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "wechat": {
+        "$value": "{color.primitive.brand.wechat}",
+        "$description": "Theme 5.0 brand identity colour role wechat (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "taobao": {
+        "$value": "{color.primitive.brand.taobao}",
+        "$description": "Theme 5.0 brand identity colour role taobao (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "1688-brand": {
+        "$value": "{color.primitive.brand.1688-brand}",
+        "$description": "Theme 5.0 brand identity colour role 1688-brand (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "whatsapp": {
+        "$value": "{color.primitive.brand.whatsapp}",
+        "$description": "Theme 5.0 brand identity colour role whatsapp (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "tmall": {
+        "$value": "{color.primitive.brand.tmall}",
+        "$description": "Theme 5.0 brand identity colour role tmall (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "alipay": {
+        "$value": "{color.primitive.brand.alipay}",
+        "$description": "Theme 5.0 brand identity colour role alipay (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "facebook": {
+        "$value": "{color.primitive.brand.facebook}",
+        "$description": "Theme 5.0 brand identity colour role facebook (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "instagram": {
+        "$value": "{color.primitive.brand.instagram}",
+        "$description": "Theme 5.0 brand identity colour role instagram (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "tiktok": {
+        "$value": "{color.primitive.brand.tiktok}",
+        "$description": "Theme 5.0 brand identity colour role tiktok (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "xiaohongshu": {
+        "$value": "{color.primitive.brand.xiaohongshu}",
+        "$description": "Theme 5.0 brand identity colour role xiaohongshu (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "pinduoduo": {
+        "$value": "{color.primitive.brand.pinduoduo}",
+        "$description": "Theme 5.0 brand identity colour role pinduoduo (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "jd": {
+        "$value": "{color.primitive.brand.jd}",
+        "$description": "Theme 5.0 brand identity colour role jd (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "telegram": {
+        "$value": "{color.primitive.brand.telegram}",
+        "$description": "Theme 5.0 brand identity colour role telegram (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "yape": {
+        "$value": "{color.primitive.brand.yape}",
+        "$description": "Theme 5.0 brand identity colour role yape (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "code-surface": {
+        "$value": "{color.primitive.ramp.wine-50}",
+        "$description": "Theme 5.0 colour role code-surface aliasing ramp step wine-50 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "code-line": {
+        "$value": "{color.primitive.ramp.wine-500}",
+        "$description": "Theme 5.0 colour role code-line aliasing ramp step wine-500 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "callout-warning": {
+        "$value": "{color.primitive.ramp.gold-200}",
+        "$description": "Theme 5.0 colour role callout-warning aliasing ramp step gold-200 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "hint": {
+        "$value": "{color.primitive.ramp.rose-150}",
+        "$description": "Theme 5.0 colour role hint aliasing ramp step rose-150 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "link": {
+        "$value": "{color.primitive.ramp.red-250}",
+        "$description": "Theme 5.0 colour role link aliasing ramp step red-250 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "selected": {
+        "$value": "{color.primitive.ramp.wine-150}",
+        "$description": "Theme 5.0 colour role selected aliasing ramp step wine-150 (D-048); also the J3Graph endpoint highlight when an adjacent edge is hovered or focused (v1.38 literal #140a0a, A120).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "panel": {
+        "$value": "{color.primitive.ramp.wine-200}",
+        "$description": "Theme 5.0 colour role panel aliasing ramp step wine-200 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "divider": {
+        "$value": "{color.primitive.ramp.wine-350}",
+        "$description": "Theme 5.0 colour role divider aliasing ramp step wine-350 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "hairline": {
+        "$value": "{color.primitive.ramp.wine-250}",
+        "$description": "Theme 5.0 colour role hairline aliasing ramp step wine-250 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "structure": {
+        "$value": "{color.primitive.ramp.wine-550}",
+        "$description": "Theme 5.0 colour role structure aliasing ramp step wine-550 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "focus": {
+        "$value": "{color.primitive.ramp.red-200}",
+        "$description": "Theme 5.0 colour role focus aliasing ramp step red-200 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "selection": {
+        "$value": "{color.primitive.ramp.wine-450}",
+        "$description": "Theme 5.0 colour role selection aliasing ramp step wine-450 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "zebra": {
+        "$value": "{color.primitive.ramp.wine-100}",
+        "$description": "Theme 5.0 colour role zebra aliasing ramp step wine-100 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "frame-hover": {
+        "$value": "{color.primitive.ramp.wine-650}",
+        "$description": "Theme 5.0 colour role frame-hover aliasing ramp step wine-650 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "selection-inactive": {
+        "$value": "{color.primitive.ramp.wine-400}",
+        "$description": "Theme 5.0 colour role selection-inactive aliasing ramp step wine-400 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "inline-tint": {
+        "$value": "{color.primitive.ramp.wine-50}",
+        "$description": "Theme 5.0 colour role inline-tint aliasing ramp step wine-50 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "status-info": {
+        "$value": "{color.primitive.ramp.sky-225}",
+        "$description": "Theme 5.0 colour role status-info aliasing ramp step sky-225 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "status-warn": {
+        "$value": "{color.primitive.ramp.gold-175}",
+        "$description": "Theme 5.0 colour role status-warn aliasing ramp step gold-175 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "status-ok": {
+        "$value": "{color.primitive.ramp.green-150}",
+        "$description": "Theme 5.0 colour role status-ok aliasing ramp step green-150 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "status-danger": {
+        "$value": "{color.primitive.ramp.red-400}",
+        "$description": "Theme 5.0 colour role status-danger aliasing ramp step red-400 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "status-quiet": {
+        "$value": "{color.primitive.ramp.rose-450}",
+        "$description": "Theme 5.0 colour role status-quiet aliasing ramp step rose-450 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "status-violet": {
+        "$value": "{color.primitive.ramp.violet-150}",
+        "$description": "Theme 5.0 colour role status-violet aliasing ramp step violet-150 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "diff-add": {
+        "$value": "{color.primitive.ramp.green-25}",
+        "$description": "Theme 5.0 colour role diff-add aliasing ramp step green-25 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "diff-remove": {
+        "$value": "{color.primitive.ramp.wine-375}",
+        "$description": "Theme 5.0 colour role diff-remove aliasing ramp step wine-375 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "search-hit": {
+        "$value": "{color.primitive.ramp.gold-50}",
+        "$description": "Theme 5.0 colour role search-hit aliasing ramp step gold-50 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "syntax-plain": {
+        "$value": "{color.primitive.ramp.rose-450}",
+        "$description": "Theme 5.0 colour role syntax-plain aliasing ramp step rose-450 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "syntax-keyword": {
+        "$value": "{color.primitive.ramp.rose-250}",
+        "$description": "Theme 5.0 colour role syntax-keyword aliasing ramp step rose-250 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "syntax-property": {
+        "$value": "{color.primitive.ramp.rose-500}",
+        "$description": "Theme 5.0 colour role syntax-property aliasing ramp step rose-500 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "syntax-string": {
+        "$value": "{color.primitive.ramp.green-250}",
+        "$description": "Theme 5.0 colour role syntax-string aliasing ramp step green-250 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "syntax-function": {
+        "$value": "{color.primitive.ramp.sky-200}",
+        "$description": "Theme 5.0 colour role syntax-function aliasing ramp step sky-200 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "syntax-number": {
+        "$value": "{color.primitive.ramp.gold-200}",
+        "$description": "Theme 5.0 colour role syntax-number aliasing ramp step gold-200 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "syntax-type": {
+        "$value": "{color.primitive.ramp.violet-200}",
+        "$description": "Theme 5.0 colour role syntax-type aliasing ramp step violet-200 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "syntax-comment": {
+        "$value": "{color.primitive.ramp.rose-150}",
+        "$description": "Theme 5.0 colour role syntax-comment aliasing ramp step rose-150 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "syntax-punctuation": {
+        "$value": "{color.primitive.ramp.rose-300}",
+        "$description": "Theme 5.0 colour role syntax-punctuation aliasing ramp step rose-300 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "green-tint": {
+        "$value": "{color.primitive.ramp.green-0}",
+        "$description": "Theme 5.0 colour role green-tint aliasing ramp step green-0 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "green-line": {
+        "$value": "{color.primitive.ramp.green-50}",
+        "$description": "Theme 5.0 colour role green-line aliasing ramp step green-50 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "green-solid": {
+        "$value": "{color.primitive.ramp.green-100}",
+        "$description": "Theme 5.0 colour role green-solid aliasing ramp step green-100 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "sky-tint": {
+        "$value": "{color.primitive.ramp.sky-0}",
+        "$description": "Theme 5.0 colour role sky-tint aliasing ramp step sky-0 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "sky-line": {
+        "$value": "{color.primitive.ramp.sky-50}",
+        "$description": "Theme 5.0 colour role sky-line aliasing ramp step sky-50 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "sky-solid": {
+        "$value": "{color.primitive.ramp.sky-100}",
+        "$description": "Theme 5.0 colour role sky-solid aliasing ramp step sky-100 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "gold-tint": {
+        "$value": "{color.primitive.ramp.gold-0}",
+        "$description": "Theme 5.0 colour role gold-tint aliasing ramp step gold-0 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "gold-line": {
+        "$value": "{color.primitive.ramp.gold-50}",
+        "$description": "Theme 5.0 colour role gold-line aliasing ramp step gold-50 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "gold-solid": {
+        "$value": "{color.primitive.ramp.gold-100}",
+        "$description": "Theme 5.0 colour role gold-solid aliasing ramp step gold-100 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "violet-tint": {
+        "$value": "{color.primitive.ramp.violet-0}",
+        "$description": "Theme 5.0 colour role violet-tint aliasing ramp step violet-0 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "violet-line": {
+        "$value": "{color.primitive.ramp.violet-50}",
+        "$description": "Theme 5.0 colour role violet-line aliasing ramp step violet-50 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "violet-solid": {
+        "$value": "{color.primitive.ramp.violet-100}",
+        "$description": "Theme 5.0 colour role violet-solid aliasing ramp step violet-100 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "red-tint": {
+        "$value": "{color.primitive.ramp.red-0}",
+        "$description": "Theme 5.0 colour role red-tint aliasing ramp step red-0 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "red-line": {
+        "$value": "{color.primitive.ramp.red-50}",
+        "$description": "Theme 5.0 colour role red-line aliasing ramp step red-50 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "red-solid": {
+        "$value": "{color.primitive.ramp.red-100}",
+        "$description": "Theme 5.0 colour role red-solid aliasing ramp step red-100 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "inline-frame": {
+        "$value": "{color.primitive.ramp.red-75}",
+        "$description": "Theme 5.0 colour role inline-frame aliasing ramp step red-75 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "divider-start": {
+        "$value": "{color.primitive.ramp.wine-425}",
+        "$description": "Theme 5.0 colour role divider-start aliasing ramp step wine-425 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "divider-accent": {
+        "$value": "{color.primitive.ramp.wine-625}",
+        "$description": "Theme 5.0 colour role divider-accent aliasing ramp step wine-625 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "chip-remove": {
+        "$value": "{color.primitive.ramp.red-600}",
+        "$description": "Theme 5.0 colour role chip-remove aliasing ramp step red-600 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "syntax-bracket": {
+        "$value": "{color.primitive.ramp.red-250}",
+        "$description": "Theme 5.0 colour role syntax-bracket aliasing ramp step red-250 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "syntax-operator": {
+        "$value": "{color.primitive.ramp.rose-300}",
+        "$description": "Theme 5.0 colour role syntax-operator aliasing ramp step rose-300 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "syntax-tag": {
+        "$value": "{color.primitive.ramp.red-300}",
+        "$description": "Theme 5.0 colour role syntax-tag aliasing ramp step red-300 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "diff-change": {
+        "$value": "{color.primitive.ramp.gold-25}",
+        "$description": "Theme 5.0 colour role diff-change aliasing ramp step gold-25 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
+            }
+          }
+        }
+      },
+      "header-separator": {
+        "$value": "{color.primitive.ramp.wine-375}",
+        "$description": "Theme 5.0 colour role header-separator aliasing ramp step wine-375 (D-048).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-048"
             }
           }
         }

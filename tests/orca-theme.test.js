@@ -32,7 +32,7 @@ test("Orca app, syntax, terminal and legacy palette carry every mapped role exac
   for (const [role, keys] of Object.entries(mapping.mappings)) for (const key of keys) {
     assert.ok(!expected.has(key), `${key} is mapped once`);
     const css = tokens[role].css;
-    expected.set(key, key === "font-family" ? css.split(",")[0].trim().replace(/^"|"$/g, "") : key === "font-size" ? css.replace(/px$/, "") : css);
+    expected.set(key, key === "font-family" ? css.split(",")[0].trim().replace(/^"|"$/g, "") : key === "font-size" ? String(/rem$/.test(css) ? Number.parseFloat(css) * 16 : Number.parseFloat(css)) : css);
   }
   assert.deepEqual([...actual].sort(), [...expected].sort());
 });
@@ -40,19 +40,19 @@ test("Orca app, syntax, terminal and legacy palette carry every mapped role exac
 test("Agnoster branch branding uses prompt roles without replacing semantic ANSI green", async () => {
   const prompt = await readText("ports/orca/dist/agnoster.zsh");
   for (const state of ["CLEAN", "DIRTY"]) {
-    assert.ok(prompt.includes(`AGNOSTER_GIT_${state}_BG='${tokens["color.surface.raised"].css}'`));
+    assert.ok(prompt.includes(`AGNOSTER_GIT_${state}_BG='${tokens["color.v5.raised"].css}'`));
     assert.ok(prompt.includes(`AGNOSTER_GIT_${state}_FG='${tokens["color.terminal.prompt-text"].css}'`));
   }
-  assert.ok(prompt.includes(`AGNOSTER_DIR_BG='${tokens["color.interaction.text-selection.bg"].css}'`));
-  assert.notEqual(tokens["color.interaction.text-selection.bg"].css, tokens["color.surface.raised"].css, "path and branch remain visually distinct");
+  assert.ok(prompt.includes(`AGNOSTER_DIR_BG='${tokens["color.v5.select"].css}'`));
+  assert.notEqual(tokens["color.v5.select"].css, tokens["color.v5.raised"].css, "path and branch remain visually distinct");
   assert.notEqual(tokens["color.terminal.ansi.2"].css, tokens["color.terminal.prompt-text"].css);
   assert.doesNotMatch(prompt, /\\033|\\x1b|\\e\]|\u001b/, "prompt assignments emit no terminal palette changes");
 });
 
 test("GNU ls directory branding uses rose independently of semantic ANSI blue", async () => {
   assert.deepEqual(source.lsColorTypes, ["no", "fi", "di", "ln", "or", "mi"]);
-  assert.ok(mapping.mappings["color.text.bright"].includes("shell.LS_COLORS.di"));
-  assert.notEqual(tokens["color.text.bright"].css, tokens["color.terminal.ansi.4"].css);
+  assert.ok(mapping.mappings["color.v5.bright"].includes("shell.LS_COLORS.di"));
+  assert.notEqual(tokens["color.v5.bright"].css, tokens["color.terminal.ansi.4"].css);
   const shell = await readText("ports/orca/dist/agnoster.zsh");
   assert.ok(shell.includes('retained+=("$entry")'), "unowned executable and extension rules are preserved");
   assert.ok(shell.includes('no=*|fi=*|di=*|ln=*|or=*|mi=*'), "only declared type keys are replaced on repeated source");
@@ -83,11 +83,11 @@ test("Orca maps the complete installed public app token contract without fallbac
   assert.deepEqual(source.appTokens, contract.tokens);
   assert.deepEqual(Object.keys(app.tokens), contract.tokens);
   for (const key of ["--sidebar-primary-foreground", "--sidebar-accent-foreground", "--worktree-sidebar-accent-foreground", "--host-badge-foreground", "--tab-active-foreground", "--tab-inactive-foreground"]) {
-    assert.ok([tokens["color.text.default"].css, tokens["color.text.bright"].css].includes(app.tokens[key]), key + " uses ordinary rose text");
+    assert.ok([tokens["color.v5.text"].css, tokens["color.v5.bright"].css].includes(app.tokens[key]), key + " uses ordinary rose text");
   }
   for (const key of ["--background","--editor-surface","--card","--popover","--secondary","--muted","--sidebar","--sidebar-primary","--sidebar-accent","--worktree-sidebar","--worktree-sidebar-accent","--worktree-sidebar-active","--host-badge","--tab-bar","--tab-active","--tab-inactive","--chat-user-message","--input"]) assert.equal(app.tokens[key], "#000000", key + " preserves the requested solid-black application surface");
-  assert.equal(app.tokens["--primary"], tokens["color.text.accent-strong"].css);
-  assert.equal(app.tokens["--primary-foreground"], tokens["color.text.inverse"].css);
+  assert.equal(app.tokens["--primary"], tokens["color.v5.accent"].css);
+  assert.equal(app.tokens["--primary-foreground"], tokens["color.v5.canvas"].css);
   const channels = hex => hex.slice(1).match(/../g).map(c => { const v = parseInt(c, 16) / 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; });
   const luminance = hex => channels(hex).reduce((n, v, i) => n + v * [.2126, .7152, .0722][i], 0);
   const ratio = (a, b) => (Math.max(luminance(a), luminance(b)) + .05) / (Math.min(luminance(a), luminance(b)) + .05);
@@ -96,17 +96,17 @@ test("Orca maps the complete installed public app token contract without fallbac
   // Orca SettingsFormControls uses accent for the checked segment and background for the unchecked one.
   assert.notEqual(app.tokens["--accent"], app.tokens["--background"], "selected segments retain a distinct fill");
   assert.ok(ratio(app.tokens["--accent-foreground"], app.tokens["--accent"]) >= 4.5, "selected segment labels remain readable");
-  assert.equal(app.tokens["--accent"], tokens["color.action.primary.bg"].css);
-  assert.equal(app.tokens["--accent-foreground"], tokens["color.text.bright"].css);
+  assert.equal(app.tokens["--accent"], tokens["color.v5.primary"].css);
+  assert.equal(app.tokens["--accent-foreground"], tokens["color.v5.bright"].css);
   // Installed dark focused agent rows force 70% accent and retain ordinary foreground.
   const mix = (fg, bg, alpha) => "#" + fg.slice(1).match(/../g).map((part, i) => Math.round(parseInt(part, 16) * alpha + parseInt(bg.slice(1 + i * 2, 3 + i * 2), 16) * (1 - alpha)).toString(16).padStart(2, "0")).join("");
   const focusedRow = mix(app.tokens["--accent"], app.tokens["--background"], .7);
   assert.ok(ratio(app.tokens["--foreground"], focusedRow) >= 4.5, "focused agent full-opacity labels remain readable");
   // Host metadata uses foreground/70: retain the documented limitation, not a false accessibility pass.
   assert.ok(ratio(mix(app.tokens["--foreground"], focusedRow, .7), focusedRow) < 4.5, "host-dimmed metadata remains below normal text contrast");
-  assert.equal(app.tokens["--card"], tokens["color.surface.canvas"].css);
-  assert.equal(app.tokens["--border"], tokens["color.border.strong"].css);
-  assert.equal(app.tokens["--diff-added"], tokens["color.diff.added.gutter"].css);
-  assert.equal(app.tokens["--git-decoration-added"], tokens["color.diff.added.gutter"].css);
-  assert.equal(app.tokens["--split-divider"], tokens["color.border.control"].css);
+  assert.equal(app.tokens["--card"], tokens["color.v5.canvas"].css);
+  assert.equal(app.tokens["--border"], tokens["color.v5.line"].css);
+  assert.equal(app.tokens["--diff-added"], tokens["color.v5.green"].css);
+  assert.equal(app.tokens["--git-decoration-added"], tokens["color.v5.green"].css);
+  assert.equal(app.tokens["--split-divider"], tokens["color.v5.control"].css);
 });

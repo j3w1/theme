@@ -1,265 +1,213 @@
-<!-- Generated from docs/ui-consumption.md by npm run generate; edit that file. -->
+# `@j3w1/ui`
 
-# Consuming j3w1 components
+Vue 3.5 + TypeScript component library for the j3w1 theme.
 
-`@j3w1/ui` serves web applications that support Custom Elements. Native
-children stay real HTML, so labels, form ownership, validation, fieldsets and
-reset keep browser semantics. The design contract stays in `tokens/` and
-`spec/`. An empty `<j3w1-text-field>` invents no label or input: start from
-the maintained markup on the component's page.
+## Entry points
 
-## Install and pin
+- `@j3w1/ui` — Peer dependency — `vue` (required).
+- `@j3w1/ui/code` — Peer dependency — `shiki` (optional).
+- `@j3w1/ui/documents` — Peer dependency — `pdfjs-dist` (optional).
+- `@j3w1/ui/docs`
+- `@j3w1/ui/docs/vitepress` — Peer dependency — `vitepress` (optional).
+- `@j3w1/ui/docs/vitepress-config` — Peer dependency — `vitepress` (optional).
+- `@j3w1/ui/docs/vitepress.css`
+- `@j3w1/ui/styles.css`
+- `@j3w1/ui/tokens.css`
 
-Keep the exact package version and your lockfile in source control.
+## Import descriptions
 
-<!-- ui-install:start -->
-```sh
-npm install --save-exact @j3w1/ui@4.0.0
-```
-<!-- ui-install:end -->
+- `@j3w1/ui` — core Vue 3.5 components, `J3Provider`, `useJ3Config` and the `J3w1UI` plugin (zero runtime dependencies, 60 KB gzip JS budget).
+- `@j3w1/ui/styles.css` — layered token, base, and component styles.
+- `@j3w1/ui/tokens.css` — design token custom properties only.
+- `@j3w1/ui/code` — syntax highlighting with a plain-text fallback for `text`, unknown languages or installs without Shiki.
+- `@j3w1/ui/documents` — `readPdfPages(source, { workerSrc })` reads a PDF's text with PDF.js into the pages `J3DocumentViewer` draws. The viewer itself is in `@j3w1/ui` and needs no PDF.js.
+- `@j3w1/ui/docs` — the parts of a docs page, such as the example frame, API table, outline and search. It needs no VitePress.
+- `@j3w1/ui/docs/vitepress` — the page frame of the theme's own docs site as a VitePress theme. It draws an app's Markdown pages from `themeConfig`: name, tabs, sidebar, search items, versions, edit link and repository. For pages of its own an app extends it, wraps its exported `Layout` and sets the `page` prop. Route hooks of the app belong in `enhanceApp`.
+- `@j3w1/ui/docs/vitepress-config` — `defineDocsConfig(config)` for `.vitepress/config.mts`. Code blocks and notes become kit components, and the build writes each page's Markdown beside it and an `llms.txt`. Code is coloured only when the theme file also imports `@j3w1/ui/code`, which needs `shiki`.
+- `@j3w1/ui/docs/vitepress.css` — the frame's styles. The theme imports them itself.
 
-That needs npm publication, an owner release action; do not assume it
-happened. Until then, download the release tarball, check it against its
-published digest and install the file:
+## Usage
 
-<!-- ui-tarball:start -->
-```sh
-npm install --save-exact ./j3w1-ui-4.0.0.tgz
-```
-<!-- ui-tarball:end -->
+```ts
+import { createApp } from "vue";
+import J3w1UI from "@j3w1/ui";
+import "@j3w1/ui/styles.css";
+import App from "./App.vue";
 
-`npm run ui:build` and `npm run ui:pack` build the same artifact here. Never
-pin a branch URL.
-
-## Load one component
-
-```js
-import '@j3w1/ui/tokens.css';
-import '@j3w1/ui/styles/text-field.css';
-import '@j3w1/ui/register/text-field';
+createApp(App).use(J3w1UI).mount("#app");
 ```
 
-Load the token CSS once, then copy the component's maintained markup. A
-registration entry loads the nested registrations it needs, and a stylesheet
-carries its full style closure. `@j3w1/ui/register` and `@j3w1/ui/styles.css`
-load the whole catalogue, for a gallery; ordinary apps import per component.
+The plugin accepts a second argument for app-wide settings. A nested
+`J3Provider` inherits settings it does not override. Icon names map to Vue
+components. Pass an explicit time zone when server and client hosts differ.
 
-- Class imports such as `@j3w1/ui/components/text-field` have no registration
-  side effects and are safe during SSR; register in the browser.
-- Registering the same module twice is safe; a foreign class already
-  registered under the same name is rejected. Use one package version per
-  document.
-- Compact is the default density (D-038); set `data-density="comfortable"` on
-  the document or a containing element to opt in to the larger mode.
-- No font binaries are bundled; the stack falls back to locally installed
-  monospace fonts.
-- Component CSS is scoped to its tag: load it after broad resets and avoid
-  later selectors that restyle every button or input. Customise only through
-  the semantic token variables, layout and documented classes. Scope any
-  deliberate host override and record it in your integration; a new literal
-  colour is a deviation, not a theme variant. Keep focus,
-  selection, contrast and forced-colours behaviour.
-
-### Themed choices, dates and native controls
-
-`j3w1-select` renders its open list in theme colours (D-025) as a select-only
-combobox or a multiselectable listbox; its native select stays the source of
-FormData, validation, defaults, disabled fieldsets and reset, and the
-no-JavaScript fallback. Use `j3w1-combobox` when users type to filter. To
-enhance existing application markup without moving native controls or
-changing their names:
-
-```js
-import '@j3w1/ui/tokens.css';
-import '@j3w1/ui/styles/controls.css';
-import { enhanceControls } from '@j3w1/ui/enhance/choice';
-
-const controls = enhanceControls(document.querySelector('#application'));
-// On application unmount:
-controls.destroy();
-```
-
-- It watches controls inserted into or removed from that root only.
-  Frameworks keep owning their native selects,
-  value bindings and change handlers; in Vue, call it after mount and destroy
-  it in `onBeforeUnmount`. Complete `select` copy bundles include the same
-  renderer; do not hand-roll another dropdown.
-- Date and time inputs get a themed editor (ISO entry, a calendar, step
-  buttons) bound to the native constraints, defaults and reset; the original
-  inputs stay the no-JavaScript fallback. Where an engine exposes them as
-  text, the enhancement validates ISO values, range and step itself. Keys are
-  on each component page.
-- Checkbox, radio, range and file-button chrome is themed; number spinners are
-  removed in favour of the Number field's step controls. Browser-owned file
-  and system dialogs stay host UI.
-- Test the visible combobox or listbox: Playwright `selectOption` on the
-  hidden native select does not exercise the rendered menu.
-
-### Hover helpers
-
-Every hover helper follows one algorithm (D-042, `spec/foundations.md`,
-Elevation and layering): `j3w1-tooltip` runs it, and so can your own
-previews and inspectors. One controller drives one helper element for any
-number of triggers:
-
-```js
-import '@j3w1/ui/styles/tooltip.css';
-import { hoverHelper } from '@j3w1/ui/enhance/hover-helper';
-
-const helper = document.querySelector('#cell-help'); // e.g. class="tooltip-popup"
-const controller = hoverHelper(helper, {
-  trigger: node => node.closest('[data-help]'),   // the trigger a target belongs to
-  render: (trigger, box) => { box.textContent = trigger.dataset.help; },
-  openDelay: 300,                                  // 0 opens at once
-  label: trigger => `Help: ${trigger.textContent.trim()}`,
-});
-// On unmount:
-controller.destroy();
-```
-
-- It follows the pointer 12px right of and below it, flips inside an 8px
-  viewport gutter, anchors to the trigger for keyboard focus and touch, and
-  closes as soon as the pointer leaves the trigger.
-- It caps the helper at 40vh by 24rem, measured from the same viewport as
-  its placement. With the pointer on the trigger, the wheel (never
-  Ctrl+wheel) scrolls an overflowing helper, and the page only once the helper
-  cannot scroll further that way.
-- A click, tap or Enter on a trigger whose helper overflows or holds a link
-  or control pins it as a non-modal popover with a `.tooltip-close` button;
-  Escape and the button return focus to the trigger, or, for a trigger with
-  no tab stop, to where focus was before the press. The pinning activation
-  is consumed in the capture phase, before the trigger's own click handlers;
-  the next activation reaches them. Escape goes first to the pinned helper
-  that holds focus, across every copy of the module on the page.
-  `pin: true` pins on every activation (content known to hold links),
-  `pin: false` never.
-- With an asynchronous `render`, the activation waits for the content, then
-  pins, or replays a copy of the event to its original target (the same
-  point, button and keys), so a descendant's own handler and a link's
-  navigation still run. Enter on a trigger that is not a link or button is
-  held the same way. Focus is compared once, when the content arrives: if it
-  is then anywhere other than where it was at the activation, even on the
-  page, the activation is abandoned. Focus that leaves and returns before
-  then may preserve it; closing the helper, or opening it for another
-  trigger, cancels a pending activation. A replay is untrusted (`isTrusted` is
-  false): a trigger whose action checks that, or needs user activation after
-  the browser's short window for it, should render synchronously or use
-  `pin: false`. An activation inside a text field, a select or an editable
-  region, including a trigger placed inside an editor, is never held. One
-  render runs at a time per helper: a trigger already rendering reuses that
-  render, another trigger's waits for it, and a request superseded while it
-  waits never calls `render`. A render that never settles holds the ones
-  after it.
-- `followPoint`, `anchorPoint`, `helperLimits` and `canScroll` are exported
-  for hosts that position their own layer.
-
-## Vue 3 JavaScript SFCs
-
-Declare `j3w1-*` tags as Custom Elements in the Vite config, import
-registration in the browser entry or the SFC, and put the maintained native
-markup in the template:
-
-```js
-import { defineConfig } from 'vite';
-import vue from '@vitejs/plugin-vue';
-export default defineConfig({
-  plugins: [vue({ template: { compilerOptions: {
-    isCustomElement: tag => tag.startsWith('j3w1-'),
-  } } })],
+```ts
+app.use(J3w1UI, {
+  locale: "es-PE",
+  timeZone: "America/Lima",
+  motion: "reduce",
+  icons: { save: SaveIcon },
 });
 ```
 
-Submit with `@submit.prevent` and `new FormData(event.target)`; listen with
-`@j3w1-change="onChange"` and read `event.detail`; pass objects and arrays as
-properties (`:data.prop="series"`); bind values with the native input's
-`v-model`, not a component `modelValue`. A ref exposes the element's methods
-after mount. `apps/demo` is an independent package consumer.
+## Vue helpers
 
-## React, Astro and plain HTML
+Call these in `setup`. Each one uses the behaviour the components already have.
 
-**React 19.** Use native JSX children and `defaultValue` for an uncontrolled
-input, a ref for complex properties and methods, and
-`addEventListener('j3w1-change', handler)` removed in the effect cleanup. A
-native form's `onSubmit` receives the real form.
+| Helper | What it gives |
+| --- | --- |
+| `useToast()` | `ok`, `busy` and `error` add to `items`, which the app draws with `J3Toast`; each call returns its close function |
+| `useConfirm()` | `await confirm({ title, danger })` resolves true or false through the one `J3ConfirmDialog` bound to `dialog` |
+| `useClipboard({ fallback })` | `copy(text)` resolves whether it worked, announces the result and holds it in `state`; a failure selects the `fallback` text |
+| `useHotkeys(list)` | registers `{ keys, label, run }` while mounted; `items` and `open` feed `J3ShortcutsDialog`, which "?" opens |
+| `useScrollArea(target, { horizontal })` | `offset`, `size`, `total`, `atStart`, `atEnd`, `toTop` and `measure` for an element |
+| `useBreakpoint(query)` | a ref that follows a media query |
+| `useTokens()` | `token("color.v5.active")` reads the value from the loaded stylesheet; after mount in a server-rendered page |
 
-**Astro.** Import CSS in frontmatter and registration in a browser `<script>`,
-never in server frontmatter.
+`v-j3-tooltip="'Save'"` shows a `J3Tooltip` hint on an element without a wrapper. It also takes `{ text, shortcut, open }`.
 
-**Plain HTML.** Use the copy bundle's `index.html`, or serve the package's
-`dist` directory over HTTP and load its relative ESM registration module with
-`<script type="module">`; `file:` URLs are not supported. A complete copy
-bundle has no bare runtime imports and does not depend on this website.
+```vue
+<script setup lang="ts">
+import { J3Button, J3ConfirmDialog, J3ShortcutsDialog, J3Toast, useConfirm, useHotkeys, useToast, vJ3Tooltip } from "@j3w1/ui";
 
-## Attributes, properties and events
+const { items: toasts, ok } = useToast();
+const { confirm, dialog } = useConfirm();
+const { items: shortcuts, open } = useHotkeys([{ keys: "Ctrl+S", label: "Save", run: () => ok("Saved.") }]);
 
-- Boolean attributes work by presence: `disabled="false"` still disables.
-  Remove the attribute or set `.disabled = false`.
-- Arrays, objects and `File` instances go in properties; the generated API
-  table lists them.
-- Setting `.value` or `.checked` changes state without faking a user event;
-  native `form.reset()` restores the defaults.
-- Native input and change events behave as usual. Documented `j3w1-*` events
-  are bubbling, composed, cancelable `CustomEvent`s with a structured
-  `detail`; cancelling one stops a default action only where its API says so,
-  and never undoes a value change it reports.
+async function remove() {
+  if (await confirm({ title: "Delete the draft?", confirm: "Delete draft", danger: true })) ok("Draft deleted.");
+}
+</script>
 
-## Forms and validation
-
-- Keep each native control's `name`, label and form relationships. `FormData`
-  holds successful native controls only. Validation rules, uploads,
-  persistence and authorisation are your app's; use `checkValidity()` or
-  `reportValidity()`.
-
-## Composition, lifecycle and styling
-
-- Light DOM: native children are the composition surface. Give every instance
-  unique IDs and update each `for`, `aria-*` and fragment reference with
-  them. Call `refresh()` after your framework replaces the children of a
-  connected instance, and never let a framework and a widget both own the
-  same children. Disconnecting removes listeners, timers and open overlays;
-  reconnecting reattaches them.
-
-## Copy a complete bundle
-
-<!-- ui-copy:start -->
-```sh
-npx --package=@j3w1/ui@4.0.0 j3w1-ui copy dialog --out ./vendor/j3w1/dialog
-npx --package=@j3w1/ui@4.0.0 j3w1-ui kit --components text-field,button,dialog --out ./vendor/j3w1/task
+<template>
+  <J3Button v-j3-tooltip="'Cannot be undone'" @click="remove">Delete</J3Button>
+  <J3Toast v-for="toast in toasts" :key="toast.id" v-bind="toast.props" />
+  <J3ConfirmDialog v-bind="dialog" />
+  <J3ShortcutsDialog v-model:open="open" :items="shortcuts" />
+</template>
 ```
-<!-- ui-copy:end -->
 
-From a tarball install, run the installed `j3w1-ui` binary instead of npx.
-The CLI checks every source byte before writing and refuses unknown
-components, symlinks and existing destinations. Keep `element.html`,
-`component.css`, `tokens.css`, the whole `runtime/` closure, the manifest and
-the licence notices together; a kit gives each bundle its own directory.
-`index.json` is the discovery index, and `contracts/<id>.json` and
-`examples/<id>.json` keep small tasks bounded.
+## A docs site
 
-## Troubleshooting and upgrades
+Install VitePress 2 beside the kit, and Shiki for coloured code: `pnpm add -D vitepress@^2.0.0-alpha.21 shiki`. Two files give an app's Markdown pages the look of the theme's own docs:
 
-1. Install into a clean fixture; read the notes below, the changelog and the
-   changed component contracts (`contracts/<id>.json`, the component pages).
-2. Exercise your real form and keyboard flows.
-3. Update the lockfile and your integration record together.
+```ts
+// docs/.vitepress/config.mts
+import { defineDocsConfig } from "@j3w1/ui/docs/vitepress-config";
 
-- **4.0.0** (D-033): prose and interface text are rose; content headings use
-  `color.text.heading`; bold inherits its colour. Replace heading uses of
-  `text.prose` with `text.heading` and drop colour rules attached only to
-  bold (`docs/rose-typography-migration.md`).
-- **3.0.0** (D-032): terminal slot 6 is coral `#ff7a66`, the prompt gets its
-  own background role and bright rose `#ffa2a7` text, and
-  `color.primitive.ansi-readable.6` is removed.
-- **2.0.0** (D-029, D-030): the dim terminal slots and two code syntax reds are
-  lifted; opt-in `code.hued.*` syntax roles are added.
-- **1.0.0** (D-023): True Black / Rose becomes the default; read
-  `docs/true-black-rose-migration.md` before replacing 0.1.0 tokens.
+export default defineDocsConfig({
+  title: "Acme",
+  lastUpdated: true,
+  themeConfig: {
+    brand: { name: "Acme / docs" },
+    tabs: [{ id: "docs", label: "Docs", path: "/" }],
+    sidebarGroups: [{ id: "guide", label: "Guide", items: [{ id: "start", label: "Start", href: "/guide/start.html" }] }],
+    editLink: { pattern: "https://github.com/acme/ui/edit/main/docs/:path" },
+  },
+});
+```
 
-Component behaviour did not change in 2.0.0 or 3.0.0. If something breaks:
-an unknown tag needs browser registration (and the Vue compiler setting); an
-unstyled control needs tokens and its stylesheet; a missing form value means
-checking the native control's name, state and owning form, never adding a
-hidden duplicate; a registration conflict means removing the second version;
-a copy integrity failure means fetching the pinned artifact again, never
-bypassing the check. Browser results cover only the tested artifact and
-environment; manual screen-reader and device testing are separate evidence.
+```ts
+// docs/.vitepress/theme/index.ts
+import "@j3w1/ui/code"; // Colours the code; needs shiki.
+export { default } from "@j3w1/ui/docs/vitepress";
+```
+
+Previous and Next, the breadcrumbs and `llms.txt` follow the sidebar. Its links include the site's `base`. The outline
+lists the page's `##` headings, and the sentence under the title is the page's `description`. The files of a code group
+are drawn below each other, and `[!code ++]` marks in a code block are shown as written.
+
+## Session privacy before hydration
+
+When browser session privacy is active, set `data-j3-privacy="1"` on the
+document element before first paint. Mark sensitive text and the elements that
+own sensitive ARIA labels with `j3-private-until-hydrated`. The shared
+stylesheet hides marked elements from display and the accessibility tree while
+reserving their space. Set `data-j3-hydrated="1"` on each marked element when
+the owning component has applied its resolved privacy state.
+
+The CSS guard only affects display and accessibility. To mask `J3Money`
+amounts in server-rendered markup, provide `J3_PRIVACY_KEY` with a
+request-scoped `ref(true)` and use the same value for client hydration.
+Sensitive fields outside `J3Money` amounts need their own masking, including
+record details such as titles and references in `J3Reconcile`.
+For generic fields, omit or replace sensitive text and ARIA labels during
+server rendering and the initial client render using the same privacy state.
+
+## Public API metadata
+
+Add a typed record in `src/metadata/` when adding a public component. Share
+its declared Vue API types and use the same defaults in the runtime and
+the record. Register the record in
+`scripts/lib/ui-metadata.mjs` from the repository root.
+
+Run `pnpm run generate` to refresh the Markdown API tables in
+`exports/ui/api.md` and the catalogue in `exports/ui/components.json`. The catalogue gives
+documentation generators the component name, package import, props, slots,
+events, and exposed methods. Prop defaults are literal values when provided.
+An inherited prop carries a fallback for use when there is no enclosing
+provider. Payload and method parameter lists follow declaration order.
+
+Both outputs identify the UI package and its version from `packages/ui/package.json`.
+In the catalogue, `package.version` identifies the UI release and the top-level
+`version` identifies the theme specification.
+
+## Component documentation
+
+`src/metadata/navigation.json` lists shipped components in sidebar order, the
+most used first in each subgroup, with at most eight in a subgroup. The sidebar,
+Previous and Next, search, `llms.txt` and the Markdown twins all follow it. Each
+entry has a lowercase component ID including `j3`, a group and a route under
+the site base. Register the typed API and keyboard and accessibility notes in
+`scripts/lib/ui-metadata.mjs`. Add a complete Vue example in
+`packages/ui/examples/<Name>.vue`. Generation rejects missing, duplicate or
+unregistered navigation entries.
+
+Shared lists have one block per batch so batches built in parallel never edit
+the same lines. In `src/index.ts`, `src/styles/index.css`,
+`src/metadata/focus.ts`, `scripts/lib/ui-metadata.mjs`,
+`scripts/verify-clean-install.mjs`, the focus fixture and the component lists in
+`tests/ui-docs.test.js` and `tests/ui-api.test.js`, C1 components go after the
+`C1 components` comment and C2 components after the `C2 components` comment
+(`C1 selectable roots` and `C2 selectable roots` for the selectable rules in
+`index.css`). The focus fixture (`tests/browser/focus.ts`) has a block for its
+imports and one for its boxes; the clean-install consumer in
+`scripts/verify-clean-install.mjs` has a block in the global usage template,
+one for its `import type` statements and one for its props checks.
+`src/metadata/navigation.json` holds no comments and no blocks: put a new entry
+at its place in its subgroup.
+
+The catalogue lists public CSS variables referenced by the component's rules
+in `src/styles/index.css`, including fallbacks. It gives the documentation URL
+and the same route with its trailing slash replaced by `.md`. The corresponding
+Markdown file lives in `exports/ui/components/<id>.md`. The portal serves these
+routes when the component pages are built.
+
+`exports/llms.txt` links to the Markdown files at the pinned theme tag.
+`exports/llms-full.txt` joins them in navigation order. Run `pnpm run generate`
+and `pnpm run check` from the repository root. The root test suite runs
+`vue-tsc` on the published Vue examples against the package source.
+
+For a shorter handoff, use `exports/ui/briefs/<id>.md`. Its matching
+`exports/ui/contracts/<id>.json` contains one catalogue record and the package
+and theme versions. Generation validates each record against
+`schemas/ui-contract.mjs` and publishes `schemas/json/ui-contract.schema.json`.
+Edit the shared reuse rules in `scripts/lib/ui-rules.mjs` and regenerate to
+update both agent guides, the compact reference and the llms index.
+Avoid editing `AGENTS.md` or `agents/consume.md` during generation because an edit between the final hash check and rename can be overwritten.
+On platforms without `O_NOFOLLOW`, the generator checks the path with `lstat` before and after reading through a regular-file handle.
+
+## Agent skill
+
+The package includes `skills/j3w1-ui/SKILL.md`. Its copy matches the file at
+the same path in the repository root. Run `pnpm run generate` to update both
+copies from the shared UI rules and navigation. The pack and clean-install
+checks verify the packaged skill against the repository copy.
+
+## Third-party artwork attribution
+
+The Android robot mark shipped in `J3PlatformMark` is adapted from work created
+and shared by Google and used according to terms described in the
+[Creative Commons Attribution 3.0 licence](https://creativecommons.org/licenses/by/3.0/)
+(Google, CC BY 3.0, adapted). Preserve this credit when redistributing the
+artwork.

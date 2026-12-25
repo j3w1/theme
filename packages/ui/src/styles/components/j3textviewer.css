@@ -1,0 +1,124 @@
+/* J3TextViewer (C5 row 9): v1.38's final cascade for its text viewer (the foundations stylesheet, lines 1161-1174,
+   1281-1288, 1580, 1621-1623 and 1654), rebuilt from tokens on J3Card's frame with no padding or gap. The bar and the
+   text sit on v5 raised, split by the 1 px v5 data-rule (D-073); a matching line has a 10 % v5 gold tint (A93). Text
+   sizes are v1.38's at the default root and follow the reader's text size (D-056, D-061); the text's own size, 12 px
+   at first, is set inline in rem. */
+@layer j3.components {
+  .j3-card.j3-text-viewer {
+    position: relative;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding: 0;
+  }
+  /* A35: the loading, error and empty groups sit in the middle of a taller frame. */
+  .j3-card.j3-text-viewer:is(.j3-text-viewer--loading, .j3-text-viewer--error, .j3-text-viewer--empty) { align-content: center; }
+
+  .j3-text-viewer[tabindex]:focus:not(:focus-visible) { outline: 0; }
+  .j3-text-viewer[tabindex]:focus-visible { outline: var(--v5-size-hair) solid var(--color-v5-focus); outline-offset: 2px; }
+
+  .j3-text-viewer.j3-text-viewer--fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    display: flex;
+    flex-direction: column;
+    border: 0;
+    background: var(--color-v5-canvas);
+  }
+  /* The frame is the screen's edge here, so the ring moves inside it. */
+  .j3-text-viewer--fullscreen[tabindex]:focus-visible { outline-offset: -1px; }
+
+  .j3-text-viewer-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--v5-size-gap);
+    min-width: 0;
+    padding: var(--v5-size-space-6) var(--v5-size-space-10);
+    border-bottom: var(--v5-size-hair) solid var(--color-v5-data-rule);
+    background-color: var(--color-v5-raised);
+  }
+  .j3-text-viewer-file {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--v5-size-gap);
+    min-width: 0;
+  }
+  .j3-text-viewer-file > [data-j3-cmp="J3Icon"] { color: var(--color-v5-text); }
+  .j3-text-viewer-title {
+    min-width: 0;
+    color: var(--color-v5-heading);
+    font-size: calc(0.923077rem * 0.8125);
+    font-weight: var(--font-weight-bold);
+    overflow-wrap: anywhere;
+  }
+  .j3-text-viewer-count {
+    padding: 0 var(--v5-size-space-4);
+    color: var(--color-v5-subtle);
+    font-size: var(--v5-type-font-caption);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .j3-text-viewer-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--v5-size-space-4);
+    min-width: 0;
+  }
+  /* A switched-on button. J3Button's own hover rule is stronger, so the pointer still shows the v5 hover fill. */
+  .j3-text-viewer-actions > .j3-button[aria-pressed="true"] {
+    background-color: var(--color-v5-select);
+    color: var(--color-v5-heading);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .j3-text-viewer-scroll { height: 240px; background-color: var(--color-v5-raised); }
+  .j3-text-viewer--fullscreen > .j3-text-viewer-scroll { flex: 1 1 auto; height: auto; }
+
+  .j3-text-viewer-body {
+    width: max-content;
+    min-width: 100%;
+    padding: 10px 12px;
+    color: var(--color-v5-text);
+    font-family: var(--v5-type-mono);
+    line-height: 1.6;
+    white-space: pre;
+  }
+  .j3-text-viewer-body--wrap { width: auto; white-space: pre-wrap; }
+  /* The viewer keeps the reader's line in place itself while heights are measured. An unwrapped text keeps the width
+     of its longest line, so the horizontal bar does not change while other lines are drawn. */
+  .j3-text-viewer-body--windowed { overflow-anchor: none; }
+  .j3-text-viewer-body--windowed:not(.j3-text-viewer-body--wrap) {
+    min-width: max(100%, calc((var(--_j3-longest, 0) + var(--_j3-digits)) * 1ch + 44px));
+  }
+  .j3-text-viewer-line {
+    box-sizing: border-box;
+    display: flex;
+    gap: var(--v5-size-space-12);
+    min-height: calc(1.6em + 2px);
+    padding: 1px 4px;
+  }
+  .j3-text-viewer-line--hit { background-color: color-mix(in srgb, var(--color-v5-gold) 10%, transparent); }
+  .j3-text-viewer-number {
+    flex: none;
+    min-width: calc(var(--_j3-digits) * 1ch);
+    color: var(--color-v5-subtle);
+    text-align: end;
+    user-select: none;
+  }
+  .j3-text-viewer-text { min-width: 0; overflow-wrap: anywhere; }
+
+  @media (max-width: 480px) {
+    .j3-text-viewer-file { width: 100%; }
+  }
+
+  /* Forced colours drop the fills that mark a switched-on button and a matching line. */
+  @media (forced-colors: active) {
+    .j3-text-viewer-actions > .j3-button[aria-pressed="true"] { border-color: Highlight; }
+    .j3-text-viewer-line--hit { outline: 1px solid Highlight; outline-offset: -1px; }
+    .j3-text-viewer[tabindex]:focus-visible { outline-color: Highlight; }
+  }
+}

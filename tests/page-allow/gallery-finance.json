@@ -1,0 +1,62 @@
+[
+  {
+    "id": "w1440-dpr1-s1-pixels",
+    "scope": "A16: second coin, decimals, bar trough A127: second coin, decimals, bar trough A42: second coin, decimals, bar trough A122: second coin, decimals, bar trough",
+    "ruling": "A16, A127, A42, A122",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w1440-dpr1-s1": {
+        "v138Size": "1440x5683",
+        "kitSize": "1440x5683",
+        "v138Sha256": "b987b60a7eeca7961e3df95368ed847b1fe656022d7e62354c82ec3ffa205d16",
+        "kitSha256": "490355a48b54ace03c8f51f07bb2730046274bd972f28c42184bbba70ed4d51a",
+        "changed": 588
+      }
+    }
+  },
+  {
+    "id": "w1024-dpr1-s1-pixels",
+    "scope": "A16: second coin, decimals, bar trough A127: second coin, decimals, bar trough A42: second coin, decimals, bar trough A122: second coin, decimals, bar trough",
+    "ruling": "A16, A127, A42, A122",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w1024-dpr1-s1": {
+        "v138Size": "1024x5733",
+        "kitSize": "1024x5733",
+        "v138Sha256": "157083401fdb46714437b8ad8d95712d7334184f644a019c1854b8c2979e1605",
+        "kitSha256": "dde8e60ce619fefd3d12776b1ba1b85230df469cb0bdc4a9b3627ff60a640357",
+        "changed": 588
+      }
+    }
+  },
+  {
+    "id": "w412-dpr1-s1-pixels",
+    "scope": "A16: second coin, decimals, bar trough A127: second coin, decimals, bar trough A42: second coin, decimals, bar trough A122: second coin, decimals, bar trough",
+    "ruling": "A16, A127, A42, A122",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w412-dpr1-s1": {
+        "v138Size": "412x5981",
+        "kitSize": "412x5981",
+        "v138Sha256": "1b777f3ebfe77dcb03b1cb85c30d7679517d54c827c322d0bcfd7a3a747e938e",
+        "kitSha256": "7af5cfd562d9bcf8bfbe27ceddda5bcf26ecdbf0d9153c202573c692e982a640",
+        "changed": 504
+      }
+    }
+  },
+  {
+    "id": "w412-touch-dpr1-s1-pixels",
+    "scope": "A16: second coin, decimals, bar trough A127: second coin, decimals, bar trough A42: second coin, decimals, bar trough A122: second coin, decimals, bar trough",
+    "ruling": "A16, A127, A42, A122",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w412-touch-dpr1-s1": {
+        "v138Size": "412x5969",
+        "kitSize": "412x5969",
+        "v138Sha256": "ae59bd85e335523f4be92bc58995767cc9601ab797d3d553e452a584f7f9897c",
+        "kitSha256": "90cdb3c0157fc521f655aeb6a8fbc2927a83d6b7b4a766b11cb194e6b1c0b65a",
+        "changed": 504
+      }
+    }
+  }
+]

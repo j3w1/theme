@@ -1,0 +1,47 @@
+/* J3LoadingIndicator (C3 row 32): compact status indicator with a spinning arc (12 px sm, 16 px default md, 24 px lg)
+   in v5 accent on v5 track, turning every v5 busy-turn (650 ms); stops under reduced motion. */
+@layer j3.components {
+  @keyframes j3-loading-indicator-turn {
+    to { transform: rotate(1turn); }
+  }
+  .j3-loading-indicator {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--v5-size-gap);
+    min-width: 0;
+    max-width: 100%;
+    color: var(--color-v5-text);
+    font-size: var(--v5-type-font-ui);
+    font-weight: 400;
+    line-height: var(--v5-type-leading-ui);
+  }
+  .j3-loading-indicator--sm {
+    display: inline-flex;
+  }
+  .j3-loading-indicator > .j3-loading-indicator-ring {
+    display: block;
+    flex: none;
+    box-sizing: border-box;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    border: 2px solid var(--color-v5-track);
+    border-top-color: var(--color-v5-accent);
+    border-radius: 50%;
+    animation: j3-loading-indicator-turn var(--v5-motion-busy-turn) linear infinite;
+  }
+  .j3-loading-indicator--sm > .j3-loading-indicator-ring {
+    width: 12px;
+    height: 12px;
+    border-width: 1.5px;
+  }
+  .j3-loading-indicator--lg > .j3-loading-indicator-ring {
+    width: 24px;
+    height: 24px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .j3-loading-indicator > .j3-loading-indicator-ring { animation: none !important; }
+  }
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-loading-indicator > .j3-loading-indicator-ring { animation: none !important; }
+}

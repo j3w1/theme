@@ -1,28 +1,26 @@
-/* Rules on the site source that do not need a build: storage namespace,
-   no service worker, anchors come from one module, no root-absolute links
-   in templates, base joined only through withBase. */
+/* Rules on the site source that do not need a build: no storage access of its
+   own, no service worker, no inline handlers or external scripts, anchors
+   come from one module, no root-absolute links or base path in templates. */
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { listFiles, readText } from "../scripts/lib/fs.mjs";
+import { exists, listFiles, readText } from "../scripts/lib/fs.mjs";
 
-const sources = await listFiles("site/src", { filter: (f) => /\.(ts|astro|css|mjs)$/.test(f) });
+const BINARY_ASSET_RE = /\.(?:png|jpe?g|webp|gif|ico|woff2?|ttf|otf|eot|pdf|tgz)$/i;
+const isVitePressTextSource = (file) =>
+  !file.includes("/cache/") && !file.includes("/dist/") && !BINARY_ASSET_RE.test(file);
 
-test("localStorage is touched only by storage.ts and every key carries the j3w1-theme: prefix", async () => {
-  for (const file of sources) {
-    const text = await readText(file);
-    if (file.endsWith("scripts/storage.ts")) {
-      assert.match(text, /PREFIX = "j3w1-theme:"/);
-      continue;
-    }
-    if (file.endsWith("layouts/SpecLayout.astro")) {
-      /* the inline restore script may read, never write, and only prefixed keys */
-      assert.doesNotMatch(text, /localStorage\.setItem/);
-      for (const m of text.matchAll(/localStorage\.getItem\("([^"]+)"\)/g)) assert.ok(m[1].startsWith("j3w1-theme:"), m[1]);
-      continue;
-    }
-    assert.doesNotMatch(text, /localStorage|sessionStorage|indexedDB/, `${file} touches storage directly`);
-  }
+const sources = (await Promise.all(["site/.vitepress", "site/lib", "site/pages", "packages/ui/src/docs"].map((dir) => listFiles(dir, { filter: isVitePressTextSource })))).flat();
+/* The files that hold page markup, the page frame in the package included; site/lib builds data, routes and URLs. */
+const templates = sources.filter((f) => !f.startsWith("site/lib/"));
+
+test("the site source is not empty and has both templates and libraries", () => {
+  for (const file of ["site/.vitepress/theme/Layout.vue", "packages/ui/src/docs/VitePressLayout.vue"]) assert.ok(templates.includes(file), file);
+  assert.ok(sources.includes("site/lib/routes.mjs"));
+});
+
+test("the site never touches browser storage itself", async () => {
+  for (const file of sources) assert.doesNotMatch(await readText(file), /localStorage|sessionStorage|indexedDB/, `${file} touches storage directly`);
 });
 
 test("no service worker, no inline event handlers, no external scripts or stylesheets", async () => {
@@ -36,39 +34,55 @@ test("no service worker, no inline event handlers, no external scripts or styles
 });
 
 test("templates never hard-code the base path or root-absolute links", async () => {
-  for (const file of sources.filter((f) => /\.(astro|ts)$/.test(f))) {
+  for (const file of templates) {
     const text = await readText(file);
-    if (file.endsWith("lib/base.ts")) continue;
     assert.doesNotMatch(text, /href="\/(?!\/)|src="\/(?!\/)/, `${file} root-absolute attribute`);
-    assert.doesNotMatch(text, /["'`]\/theme\//, `${file} hard-codes /theme/ (use withBase)`);
+    assert.doesNotMatch(text, /["'`]\/theme\//, `${file} hard-codes /theme/ (use the site base)`);
   }
 });
 
 test("anchors are only produced by scripts/lib/anchors.mjs", async () => {
-  for (const file of sources.filter((f) => f.endsWith(".astro"))) {
+  for (const file of templates) {
     const text = await readText(file);
-    for (const m of text.matchAll(/id=\{?["'`](c|f|d|t|s)-\$\{/g)) assert.fail(`${file}: hand-built anchor ${m[0]}`);
+    for (const m of text.matchAll(/\bid=\{?["'`]+(c|f|d|t|s)-\$\{/g)) assert.fail(`${file}: hand-built anchor ${m[0]}`);
   }
 });
 
-test("demonstration fragments resolve locally while historical records and strict IDREFs stay exact (R-j)", async () => {
-  const { renderSpecimenMarkup } = await import("../scripts/lib/specimen-markup.mjs");
-  const { namespaceMarkup } = await import("../scripts/lib/markup.mjs");
-  const { parseFragment } = await import("parse5");
-  const source = '<a href="#demo">Demo</a><a id="own" href="#application">Own</a><a href="#panel">Panel</a><div id="panel"></div>';
-  const live = renderSpecimenMarkup(source, "live");
-  assert.match(live, /href="#demo-live" id="demo-live"/);
-  assert.match(live, /id="own-live" href="#own-live"/);
-  assert.match(live, /href="#panel-live"/);
-  const historical = renderSpecimenMarkup(source, "record", { inert: true, resolveLinks: false });
-  assert.match(historical, /href="#demo-record" tabindex="-1"/);
-  assert.doesNotMatch(historical, /id="demo-record"/);
-  assert.throws(() => namespaceMarkup(parseFragment('<label for="missing">Label</label>'), (id) => id), /Unresolved markup ID reference/);
-});
+const LEGACY_STYLE_REF_RE = /src[\\/]styles[\\/]/i;
 
-test("code-editor whitespace remains decorative while historical bytes stay exact", async () => {
-  const { renderSpecimenMarkup } = await import("../scripts/lib/specimen-markup.mjs");
-  const source = '<span class="code-editor-ws" aria-hidden="true">··</span>';
-  assert.equal(renderSpecimenMarkup(source, "graphic"), '<span class="code-editor-ws" aria-hidden="true" data-whitespace="··"></span>');
-  assert.equal(renderSpecimenMarkup(source, "record", { decorations: false }), source);
+test("the 4.0 site source is gone and VitePress never imports from it (D2-08)", async () => {
+  assert.equal(await exists("site/src"), false, "site/src must be deleted");
+  for (const file of sources) {
+    assert.doesNotMatch(await readText(file), LEGACY_STYLE_REF_RE, `${file} must not reference legacy site/src/styles/`);
+  }
+
+  // Self-check that the guard catches every CSS/Sass/Stylus/Vue/HTML/JS/TS import or path form
+  // (with or without whitespace, case-insensitive, quoted or unquoted) and every Vite-supported
+  // text source extension (.css, .sass, .styl, .vue, .cts).
+  for (const sample of [
+    '@import "../src/styles/themed-controls.css";',
+    '@import"../src/styles/themed-controls.css";',
+    '@import url("../src/styles/tokens.generated.css");',
+    "@import url(../src/styles/themed-controls.css);",
+    "@IMPORT url(../src/styles/themed-controls.css);",
+    '@use "../src/styles/themed-controls.css";',
+    '<style src="../../src/styles/themed-controls.css"></style>',
+    'import "../src/styles/base.css";',
+    'import"../src/styles/themed-controls.css";',
+    'import { x } from "../../src/styles/site.css";',
+    'const s = await import(`../src/styles/base.css`);',
+    'require("../src/styles/site.css");',
+    '<link rel="stylesheet" href="../src/styles/chrome.css">',
+  ]) {
+    assert.match(sample, LEGACY_STYLE_REF_RE, `Guard must match ${sample}`);
+  }
+  for (const samplePath of [
+    "site/pages/local.css",
+    "site/pages/local.sass",
+    "site/pages/local.styl",
+    "site/lib/Widget.vue",
+    "site/lib/helper.cts",
+  ]) {
+    assert.ok(isVitePressTextSource(samplePath), `Filter must include ${samplePath}`);
+  }
 });

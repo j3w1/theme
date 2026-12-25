@@ -56,22 +56,13 @@ const loadTokenFile = async (relative) => {
   return flattenTree(raw, relative);
 };
 
-/* Loads the files of a profile in order. Files under tokens/profiles/ may
-   only override paths that the base files already define. */
+/* Loads the files of a profile in order; a path may be defined once. */
 export const loadProfile = async (files) => {
   const merged = new Map();
-  const basePaths = new Set();
   for (const file of files) {
-    const flat = await loadTokenFile(file);
-    const isProfile = file.startsWith("tokens/profiles/");
-    for (const [path, decl] of flat) {
-      if (isProfile) {
-        if (!basePaths.has(path)) throw new TokenError(`${file}: ${path} is not defined by the base token files; profiles may only override existing roles`);
-      } else if (merged.has(path)) {
-        throw new TokenError(`${file}: ${path} already defined in ${merged.get(path).file}`);
-      }
-      merged.set(path, { ...decl, overrides: isProfile ? merged.get(path) : null });
-      if (!isProfile) basePaths.add(path);
+    for (const [path, decl] of await loadTokenFile(file)) {
+      if (merged.has(path)) throw new TokenError(`${file}: ${path} already defined in ${merged.get(path).file}`);
+      merged.set(path, decl);
     }
   }
   return merged;
@@ -146,6 +137,7 @@ export const toCss = (type, value) => {
     case "color": return value.alpha !== undefined && value.alpha < 1 ? rgbaCss(value) : value.hex;
     case "dimension": return `${trimNumber(value.value)}${value.unit}`;
     case "duration": return `${trimNumber(value.value)}${value.unit}`;
+    case "cubicBezier": return `cubic-bezier(${value.map(trimNumber).join(", ")})`;
     case "fontFamily": return (Array.isArray(value) ? value : [value]).map(quoteFamily).join(", ");
     case "fontWeight": return String(value);
     case "number": return trimNumber(value);
@@ -156,7 +148,7 @@ export const toCss = (type, value) => {
   }
 };
 
-const trimNumber = (n) => String(Number(n.toFixed(4)));
+const trimNumber = (n) => String(Number(n.toFixed(10)));
 
 const quoteFamily = (family) => (/^[a-z-]+$/i.test(family) && ["monospace", "serif", "sans-serif", "system-ui", "ui-monospace"].includes(family) ? family : `"${family}"`);
 

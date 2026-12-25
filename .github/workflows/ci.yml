@@ -1,137 +1,349 @@
 name: ci
 
-# select → checks → release-gate (D-031, amending D-028).
-#
-# select reads the changed paths and scripts/ci/proofs.json and decides which
-# checks this change needs. A path gets cheaper only when a rule claims it;
-# anything unclaimed, and every control file, runs everything.
-#
-# Pull requests run only the selected checks. A browser subset uses the plain
-# list reporter, so it can never publish a partial evidence matrix.
-#
-# A push to main that changes the site runs the whole matrix with evidence:
-# the browser suite in parallel shards merged into one evidence report, the
-# packed consumers on three engines, then deploy. A push that does not change
-# the site deploys nothing and takes about a minute.
-#
-# release-gate is the only required check. It recomputes the plan and checks
-# that every job ran exactly when the plan said it should, and passed.
+# One release-gate covers core checks, selected Linux shards and Windows jobs.
+# Release creation and upload run only on v* tag pushes after proof and gate pass.
 
 on:
   push:
-    branches: [main]
+    branches: [main, v5]
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
     inputs:
-      base:
-        description: Optional base commit; with it, only the checks those changes need run. Without it, everything runs.
-        type: string
-        default: ""
+      npm:
+        description: Publish the release of this tag to npm (run it on the tag)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event_name == 'pull_request' && github.ref || format('{0}-{1}', github.run_id, github.run_attempt) }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-
-env:
-  ASTRO_TELEMETRY_DISABLED: "1"
 
 jobs:
   select:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
-    permissions:
-      contents: read
-      deployments: read
+    timeout-minutes: 5
     outputs:
-      plan: ${{ steps.plan.outputs.plan }}
-      plan_hash: ${{ steps.plan.outputs.plan_hash }}
-      checks: ${{ steps.plan.outputs.checks }}
-      build: ${{ steps.plan.outputs.build }}
-      smoke: ${{ steps.plan.outputs.smoke }}
-      consumers: ${{ steps.plan.outputs.consumers }}
-      browser: ${{ steps.plan.outputs.browser }}
-      shards: ${{ steps.plan.outputs.shards }}
-      matrix: ${{ steps.plan.outputs.matrix }}
-      deploy: ${{ steps.plan.outputs.deploy }}
-      base: ${{ steps.base.outputs.base }}
+      ports: ${{ steps.plan.outputs.ports }}
+      proofs: ${{ steps.plan.outputs.proofs }}
+      windows: ${{ steps.plan.outputs.windows }}
     steps:
-      - uses: actions/checkout@v7
+      - &checkout
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v7
+      - &node-only
+        uses: actions/setup-node@v7
         with:
           node-version: "24.22.3"
-      # On main the base is the last commit that reached Pages, so a change
-      # that failed to deploy is still counted by the next push.
-      - id: base
+          package-manager-cache: false
+      - name: Refuse a request for npm that could only be skipped
+        run: node scripts/ci/select.mjs --npm-request
         env:
-          GH_TOKEN: ${{ github.token }}
-          EVENT: ${{ github.event_name }}
-          PR_BASE: ${{ github.event.pull_request.base.sha }}
-          DISPATCH_BASE: ${{ inputs.base }}
-        run: |
-          if [ "$EVENT" = pull_request ]; then base="$PR_BASE"
-          elif [ "$EVENT" = push ]; then
-            base=$(node scripts/ci/deployed.mjs "$GITHUB_REPOSITORY" || true)
-          else base="$DISPATCH_BASE"; fi
-          echo "base=$base" >> "$GITHUB_OUTPUT"
+          NPM_REQUESTED: ${{ inputs.npm }}
+          NPM_PUBLISH: ${{ vars.NPM_PUBLISH }}
+          NPM_PUBLISH_DRY_RUN: ${{ vars.NPM_PUBLISH_DRY_RUN }}
       - id: plan
         env:
-          EVENT: ${{ github.event_name }}
-          BASE: ${{ steps.base.outputs.base }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: |
-          args=(--event "$EVENT" --head "$HEAD_SHA")
-          [ -n "$BASE" ] && args+=(--base "$BASE")
-          node scripts/ci/select.mjs "${args[@]}"
+        run: node scripts/ci/select.mjs --event "$GITHUB_EVENT_NAME" --base "$BASE" --head "$HEAD_SHA" --ref "$GITHUB_REF"
 
-  # Source/unit and installer phases have independent 15-minute budgets.
-  # The aggregate checks result requires both; neither cancels the other.
-  checks:
-    needs: select
-    if: needs.select.outputs.checks == 'true'
+  check:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    steps:
+      - *checkout
+      - &pnpm
+        uses: pnpm/action-setup@v4
+      - &node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24.22.3"
+          package-manager-cache: false
+      - &store
+        id: store
+        shell: bash
+        run: |
+          echo "path=$(pnpm store path)" >> "$GITHUB_OUTPUT"
+          echo "runtime=${VISUAL_RUNNER_IMAGE:-$ImageOS}-$(node -v)-$(pnpm -v)" >> "$GITHUB_OUTPUT"
+      - &cache
+        uses: actions/cache@v5
+        with:
+          path: ${{ steps.store.outputs.path }}
+          key: pnpm-${{ runner.os }}-${{ runner.arch }}-${{ steps.store.outputs.runtime }}-${{ github.event_name }}-${{ github.ref_type }}-${{ github.job }}-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml', 'package.json') }}
+      - run: pnpm install --frozen-lockfile
+      - name: Regenerate ports and reject tracked or new output drift
+        run: |
+          pnpm run generate
+          changes=$(git status --porcelain --untracked-files=all)
+          printf '%s\n' "$changes"
+          test -z "$changes"
+      - name: Validate sources and private-material rules
+        run: pnpm run validate
+      - name: Check committed generated outputs
+        run: pnpm run check
+      - name: Typecheck and test @j3w1/ui
+        run: |
+          pnpm --filter @j3w1/ui typecheck
+          pnpm --filter @j3w1/ui test
+
+  # Two jobs, each with its own 15-minute limit (#804); release-gate needs both.
+  linux-core:
+    needs: [select, check]
     strategy:
       fail-fast: false
       matrix:
-        stage: [cheap, install]
+        shard: [1, 2]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - *checkout
+      - *pnpm
+      - *node
+      - *store
+      - *cache
+      - run: pnpm install --frozen-lockfile
+      - name: Build @j3w1/ui, which the site build imports
+        run: pnpm --filter @j3w1/ui build
+      - name: Run the files of this half
+        env:
+          PORTS: ${{ needs.select.outputs.ports }}
+        run: node scripts/ci/shards.mjs "$GITHUB_JOB" ${{ matrix.shard }}/${{ strategy.job-total }}
+
+  linux-exports:
+    needs: [select, check]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps: &shard
+      - *checkout
+      - *pnpm
+      - *node
+      - *store
+      - *cache
+      - run: pnpm install --frozen-lockfile
+      - &run-shard
+        name: Run all files assigned to this shard
+        env:
+          PORTS: ${{ needs.select.outputs.ports }}
+        run: node scripts/ci/shards.mjs "$GITHUB_JOB"
+
+  linux-ports:
+    needs: [select, check]
+    if: contains(fromJSON(needs.select.outputs.proofs), 'linux-ports')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps: *shard
+
+  linux-host:
+    needs: [select, check]
+    if: contains(fromJSON(needs.select.outputs.proofs), 'linux-host')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps: *shard
+
+  linux-orca:
+    needs: [select, check]
+    if: contains(fromJSON(needs.select.outputs.proofs), 'linux-orca')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps: *shard
+
+  linux-windows:
+    needs: [select, check]
+    if: contains(fromJSON(needs.select.outputs.proofs), 'linux-windows')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps: *shard
+
+  linux-windows-port:
+    needs: [select, check]
+    if: contains(fromJSON(needs.select.outputs.proofs), 'linux-windows-port')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Many small synced writes can outlast the 30-second child limit on a slow hosted disk (#546).
+    env: { TMPDIR: /dev/shm }
+    steps: *shard
+
+  pack:
+    needs: [check]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - *checkout
+      - *pnpm
+      - *node
+      - *store
+      - *cache
+      - run: pnpm install --frozen-lockfile
+      - name: Build, verify density and CSS prefix contracts, and pack @j3w1/ui
+        run: |
+          pnpm --filter @j3w1/ui build
+          REQUIRE_UI_DIST=1 node --test tests/density-default.test.js tests/css-prefix.test.js
+          pnpm run ui:pack
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ui-package-tarball
+          path: .cache/packages/
+          retention-days: 7
+          if-no-files-found: error
+
+  clean-install-proof:
+    needs: [pack]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - *checkout
+      - *pnpm
+      - *node
+      - *store
+      - *cache
+      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/playwright
+        with:
+          browsers: chromium
+      - uses: actions/download-artifact@v8
+        with:
+          name: ui-package-tarball
+          path: .cache/packages
+      - name: Verify clean install outside the workspace
+        run: node scripts/verify-clean-install.mjs
+      - name: Verify server rendering in a Nuxt app and a VitePress site
+        run: node scripts/verify-ssr-consumers.mjs
+
+  # Also builds, checks and packs the site once; a release publishes exactly that file (#731).
+  release-dry-run:
+    needs: [pack]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v7
+          persist-credentials: false
+      - *pnpm
+      - *node
+      - *store
+      - *cache
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v8
         with:
-          node-version: "24.22.3"
-          cache: npm
-      - run: npm ci --prefer-offline --no-audit --no-fund
-      - name: Selected checks, ${{ matrix.stage }}
-        run: node scripts/ci/run.mjs ${{ matrix.stage }}
-        env:
-          PLAN: ${{ needs.select.outputs.plan }}
+          name: ui-package-tarball
+          path: .cache/packages
+      - name: Dry-run release pack, digest, and notices verification
+        run: node scripts/ci/release-dry-run.mjs --dry-run
+      - name: Build the site, check it, pack it and assemble it as the deploy job does
+        run: |
+          pnpm --filter @j3w1/ui build
+          pnpm run site:build
+          node scripts/site-check.mjs
+          node scripts/ci/site-release.mjs --pack
+          node scripts/ci/site-release.mjs --assemble
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site-package
+          path: .cache/packages/site-*.tar.gz
+          retention-days: 7
+          if-no-files-found: error
 
-  # The Windows workloads run as four jobs so each keeps its own 15-minute
-  # limit: generated port contracts, split by the complementary lock-screen
-  # name filters into windows-port and windows-lockscreen (every test in the
-  # file runs in exactly one of them), the installer lifecycle, and the native
-  # compiler with offscreen regressions. release-gate requires all four.
+  # Playwright shards in parallel, each with its own 15-minute limit (#624).
+  # release-gate sees one ui-browser result: success only when every shard passes.
+  ui-browser:
+    needs: [check]
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    runs-on: ubuntu-24.04
+    container:
+      image: &visual-image mcr.microsoft.com/playwright:v1.66.0-noble@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe
+    env:
+      VISUAL_RUNNER_IMAGE: *visual-image
+    timeout-minutes: 15
+    steps:
+      - *checkout
+      - *pnpm
+      - *node
+      - *store
+      - *cache
+      - run: pnpm install --frozen-lockfile
+      - &visual-browser
+        uses: ./.github/actions/playwright
+        with:
+          browsers: chromium
+          system-deps: "false"
+      # The cached package saves the download, which a slow mirror stretched to over 3 minutes. The install step takes it only with
+      # Ubuntu's checksum for noble; a missing, broken or altered copy is downloaded again. For a new version, change key and checksum.
+      - &noto-cache
+        name: Restore the Noto Sans CJK package
+        uses: actions/cache@v5
+        with:
+          path: .cache/fonts-noto-cjk.deb
+          key: fonts-noto-cjk-20230817-repack1-3
+      # The J3 CJK face (#595) draws an installed Chinese font; the image has none of the ones it names.
+      # The .conf keeps it out of the Latin text of specs that do not load Hack.
+      # #843: a slow mirror once took 41 minutes. Only the download is limited, so an install is never cut off halfway.
+      - &noto-install
+        name: Install Noto Sans CJK SC
+        shell: bash
+        run: |
+          cp scripts/ci/09-noto-cjk-by-name.conf /etc/fonts/conf.d/
+          fetch_font() { timeout -k 10 180 bash -c 'apt-get update && apt-get install -y --no-install-recommends --download-only fonts-noto-cjk'; }
+          sha256sum -c --status <<< '7d64b985f6fe128c99eae5610d5c047338e572bdcfb2bb09736be01b824a7f6c  .cache/fonts-noto-cjk.deb' || { mkdir -p .cache; fetch_font || { echo "::warning::The font download failed or took over 3 minutes; trying once more from archive.ubuntu.com."; { grep -rl 'azure\.archive\.ubuntu\.com' /etc/apt || true; } | xargs -r sed -i 's/azure\.archive\.ubuntu\.com/archive.ubuntu.com/g'; fetch_font; }; cp /var/cache/apt/archives/fonts-noto-cjk_*.deb .cache/fonts-noto-cjk.deb; }
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ./.cache/fonts-noto-cjk.deb
+      - name: Run @j3w1/ui Vue axe and Playwright browser checks
+        run: pnpm run test:browser:ui --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+      # #475: keep the failure traces, screenshots and attachments of the @j3w1/ui browser checks.
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: ui-browser-failures-${{ matrix.shard }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: test-results/ui/
+          retention-days: 14
+          if-no-files-found: ignore
+
+  # The browser checks of the docs site and of the Windows port's CSS, with their own 15-minute limit: beside a third of
+  # the @j3w1/ui suite they once ran out of time on a slow machine.
+  docs-browser:
+    needs: [check]
+    runs-on: ubuntu-24.04
+    container:
+      image: *visual-image
+    env:
+      VISUAL_RUNNER_IMAGE: *visual-image
+    timeout-minutes: 15
+    steps:
+      - *checkout
+      - *pnpm
+      - *node
+      - *store
+      - *cache
+      - run: pnpm install --frozen-lockfile
+      - *visual-browser
+      - *noto-cache
+      - *noto-install
+      - name: Build @j3w1/ui, which the site build imports
+        run: pnpm --filter @j3w1/ui build
+      - name: Run the Windows port, site speed and docs shell browser checks
+        run: pnpm run test:browser:ports
+
+  # Four Windows port jobs so each keeps its own 15-minute limit.
   windows-port:
-    needs: select
-    if: needs.select.outputs.checks == 'true'
+    needs: [select, check]
+    if: contains(fromJSON(needs.select.outputs.proofs), 'windows-port')
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v7
-        with:
-          node-version: "24.22.3"
-          cache: npm
-      - run: npm ci --prefer-offline --no-audit --no-fund
+      - *checkout
+      - *pnpm
+      - *node
+      - *store
+      - *cache
+      - run: pnpm install --frozen-lockfile
       - name: Generated Windows port contracts
         shell: pwsh
         env:
@@ -149,19 +361,17 @@ jobs:
           if-no-files-found: ignore
 
   windows-lockscreen:
-    needs: select
-    if: needs.select.outputs.checks == 'true'
+    needs: [select, check]
+    if: contains(fromJSON(needs.select.outputs.proofs), 'windows-lockscreen')
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v7
-        with:
-          node-version: "24.22.3"
-          cache: npm
-      - run: npm ci --prefer-offline --no-audit --no-fund
+      - *checkout
+      - *pnpm
+      - *node
+      - *store
+      - *cache
+      - run: pnpm install --frozen-lockfile
       - name: Generated Windows lock-screen contracts
         shell: pwsh
         env:
@@ -179,37 +389,33 @@ jobs:
           if-no-files-found: ignore
 
   windows-install:
-    needs: select
-    if: needs.select.outputs.checks == 'true'
+    needs: [select, check]
+    if: contains(fromJSON(needs.select.outputs.proofs), 'windows-install')
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v7
-        with:
-          node-version: "24.22.3"
-          cache: npm
-      - run: npm ci --prefer-offline --no-audit --no-fund
+      - *checkout
+      - *pnpm
+      - *node
+      - *store
+      - *cache
+      - run: pnpm install --frozen-lockfile
       - name: Native Windows lifecycle
         shell: pwsh
         run: node --test --test-concurrency=1 tests/windows-install.test.js tests/windows-font.test.js tests/windows-compatibility.test.js tests/windows-setup.test.js
 
   windows-native:
-    needs: select
-    if: needs.select.outputs.checks == 'true'
+    needs: [select, check]
+    if: contains(fromJSON(needs.select.outputs.proofs), 'windows-native')
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v7
-        with:
-          node-version: "24.22.3"
-          cache: npm
-      - run: npm ci --prefer-offline --no-audit --no-fund
+      - *checkout
+      - *pnpm
+      - *node
+      - *store
+      - *cache
+      - run: pnpm install --frozen-lockfile
       - name: Prepare the pinned native compiler without applying a theme
         shell: pwsh
         run: ./scripts/ci/prepare-windows-compiler.ps1 -Root "$env:RUNNER_TEMP/j3w1-native-toolchain"
@@ -233,18 +439,18 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@v7
-        with:
-          node-version: "24.22.3"
-          cache: npm
+      - *pnpm
+      - *node
+      - *store
+      - *cache
       - id: classify
-        name: Detect npm manifest and lockfile changes
+        name: Detect pnpm manifest and lockfile changes
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: node scripts/ci/dependabot-refresh.mjs --classify --base "$BASE" --head "$HEAD_SHA"
       - if: steps.classify.outputs.eligible == 'true'
-        run: npm ci --prefer-offline --no-audit --no-fund
+        run: pnpm install --frozen-lockfile
       - id: refresh
         if: steps.classify.outputs.eligible == 'true'
         name: Generate, check and prepare a patch
@@ -262,300 +468,194 @@ jobs:
       - if: failure() && steps.refresh.outcome == 'skipped'
         env:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: printf '### Dependabot npm refresh failed\n\nDependency installation or classification failed at PR head `%s`; no patch was published. Selected checks remain independent.\n' "$HEAD_SHA" >> "$GITHUB_STEP_SUMMARY"
-
-  # The site, its dist gates and the smoke check, in parallel with the unit
-  # tests. The browser shards start when this job, smoke included, passes.
-  build:
-    needs: select
-    if: needs.select.outputs.build == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v7
-        with:
-          node-version: "24.22.3"
-          cache: npm
-      - name: Collect best-effort npm installation facts
-        continue-on-error: true
-        timeout-minutes: 1
-        run: |
-          diagnostics="$RUNNER_TEMP/theme-build-npm-diagnostics"
-          mkdir -p "$diagnostics"
-          record() {
-            label=$1
-            shift
-            value=$("$@" 2>/dev/null) || value=unknown
-            printf '%s: %s\n' "$label" "$value"
-          }
-          {
-            record 'node --version' node --version
-            record 'npm --version' npm --version
-            for key in omit include os cpu libc; do
-              record "npm config get $key" npm config get "$key"
-            done
-            record runtime node -e 'console.log(JSON.stringify({version: process.version, platform: process.platform, arch: process.arch, glibcVersionRuntime: process.report.getReport().header.glibcVersionRuntime ?? null}))'
-          } > "$diagnostics/facts.txt"
-      - run: npm ci --prefer-offline --no-audit --no-fund
-        env:
-          npm_config_logs_dir: ${{ runner.temp }}/theme-build-npm-diagnostics/install
-      - name: Build the site under /theme/
-        run: npm run build
-        env:
-          GITHUB_SHA: ${{ github.sha }}
-      - name: Base paths, consistency and private-material gates on dist/
-        run: npm run test:dist
-      - uses: actions/upload-artifact@v7
-        with:
-          name: site-dist
-          path: dist
-          retention-days: 7
-          include-hidden-files: true
-      - uses: ./.github/actions/playwright
-        if: needs.select.outputs.smoke == 'true'
-        with:
-          browsers: chromium
-      - name: The built site loads, renders from the tokens and takes a keyboard
-        if: needs.select.outputs.smoke == 'true'
-        run: npm run test:smoke
-        env:
-          CI: "1"
-      - uses: actions/upload-artifact@v7
-        if: failure()
-        with:
-          name: build-results
-          path: |
-            test-results/
-            playwright-report/
-            ${{ runner.temp }}/theme-build-npm-diagnostics
-          if-no-files-found: ignore
-
-  # Selected specs on a pull request (plain reporter); the whole suite in
-  # shards with blob reports on the deployment path.
-  browser:
-    needs: [select, build]
-    if: needs.select.outputs.browser == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: ${{ fromJSON(needs.select.outputs.shards) }}
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: "24.22.3"
-          cache: npm
-      - id: npm-install
-        run: npm ci --prefer-offline --no-audit --no-fund
-        env:
-          npm_config_logs_dir: ${{ runner.temp }}/theme-browser-npm-diagnostics/install
-      - name: Stage failed browser npm ci logs
-        if: failure() && steps.npm-install.outcome == 'failure'
-        continue-on-error: true
-        run: |
-          diagnostics="$RUNNER_TEMP/theme-browser-npm-diagnostics"
-          shopt -s nullglob
-          for first in "$diagnostics"/install/*-debug-0.log; do
-            # Lifecycle scripts can inherit the log directory. Match the
-            # top-level argv and retain rotated parts of that same npm log.
-            [[ -f "$first" && ! -L "$first" ]] || continue
-            grep -qE '^[0-9]+ verbose argv "ci" "--prefer-offline" "--no-audit" "--no-fund"$' "$first" || continue
-            mkdir -p "$diagnostics/upload"
-            for part in "${first%-debug-0.log}"-debug-[0-9]*.log; do
-              [[ -f "$part" && ! -L "$part" ]] || continue
-              cp -- "$part" "$diagnostics/upload/"
-            done
-          done
-      - name: Upload failed browser npm install logs
-        if: failure() && steps.npm-install.outcome == 'failure'
-        uses: actions/upload-artifact@v7
-        with:
-          name: browser-npm-install-${{ strategy.job-index }}-attempt-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/theme-browser-npm-diagnostics/upload
-          if-no-files-found: ignore
-      - uses: actions/download-artifact@v8
-        with:
-          name: site-dist
-          path: dist
-      - uses: ./.github/actions/playwright
-        with:
-          browsers: chromium
-      - name: Browser suite, ${{ matrix.shard }}
-        run: node scripts/ci/run.mjs browser ${{ matrix.shard }}
-        env:
-          CI: "1"
-          PLAN: ${{ needs.select.outputs.plan }}
-          PLAYWRIGHT_BLOB_OUTPUT_NAME: report-${{ strategy.job-index }}.zip
-      - uses: actions/upload-artifact@v7
-        if: always() && needs.select.outputs.matrix == 'true'
-        with:
-          name: blob-report-${{ strategy.job-index }}
-          path: blob-report
-          retention-days: 7
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v7
-        if: failure()
-        with:
-          name: browser-results-${{ strategy.job-index }}
-          path: |
-            test-results/
-            playwright-report/
-          if-no-files-found: ignore
-
-  consumers:
-    needs: select
-    if: needs.select.outputs.consumers == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: "24.22.3"
-          cache: npm
-      - run: npm ci --prefer-offline --no-audit --no-fund
-      - uses: ./.github/actions/playwright
-        with:
-          browsers: chromium firefox webkit
-      - name: Install packed HTML, Vue, React, Astro and copy consumers
-        run: npm run ui:consumers
-      - name: Cross-browser native forms, lifecycle, keyboard and complete copy flows
-        run: npm run test:ui
-      - name: Record package, fixture and protocol identities
-        run: npm run ui:report
-      - uses: actions/upload-artifact@v7
-        with:
-          name: ui-consumer-evidence
-          path: .cache/ui-evidence/report.json
-      - uses: actions/upload-artifact@v7
-        if: failure()
-        with:
-          name: ui-consumer-failures
-          path: .cache/ui-evidence/
-          include-hidden-files: true
-
-  # The deployment path only: one evidence report from every shard, checked
-  # against the unchanged specimens, then the Pages artifact.
-  evidence:
-    needs: [select, checks, build, browser, consumers]
-    if: needs.select.outputs.matrix == 'true' && !cancelled() && needs.checks.result == 'success' && needs.build.result == 'success' && needs.browser.result == 'success' && needs.consumers.result == 'success'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v7
-        with:
-          node-version: "24.22.3"
-          cache: npm
-      - run: npm ci --prefer-offline --no-audit --no-fund
-      - uses: actions/download-artifact@v8
-        with:
-          name: site-dist
-          path: dist
-      - uses: actions/download-artifact@v8
-        with:
-          name: ui-consumer-evidence
-          path: .cache/ui-evidence
-      - uses: actions/download-artifact@v8
-        with:
-          pattern: blob-report-*
-          path: all-blob-reports
-          merge-multiple: true
-      - name: Every shard sent its report
-        env:
-          SHARDS: ${{ needs.select.outputs.shards }}
-        run: |
-          want=$(node -p "JSON.parse(process.env.SHARDS).length")
-          got=$(ls all-blob-reports/*.zip | wc -l)
-          echo "blob reports: $got of $want"
-          [ "$got" = "$want" ]
-      - name: One evidence report from every shard
-        run: npx playwright merge-reports --config playwright.merge.config.mjs ./all-blob-reports
-        env:
-          CI: "1"
-      - name: The evidence records every configured test in every project
-        run: node scripts/ci/evidence-complete.mjs
-      - name: Publish execution report alongside unchanged specimens
-        run: npm run verification:report
-      - name: Validate report, evidence and immutable specimen digest
-        run: npm run verification:check
-      - name: Publish matching packed-consumer evidence
-        run: npm run ui:publish-evidence
-      - uses: ./.github/actions/playwright
-        with:
-          browsers: chromium
-      - name: Report keyboard, filtering and no-JS checks
-        run: npm run test:verification
-        env:
-          CI: "1"
-      - uses: actions/upload-artifact@v7
-        if: success()
-        with:
-          name: verification-evidence
-          path: |
-            test-results/evidence*.json
-            dist/verification/
-          if-no-files-found: error
-      - uses: actions/upload-pages-artifact@v5
-        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
-        with:
-          path: dist
-      - uses: actions/upload-artifact@v7
-        if: failure()
-        with:
-          name: verification-evidence-refused
-          path: |
-            test-results/evidence*.json
-            playwright-report/
-          if-no-files-found: ignore
+        run: printf '### Dependabot pnpm refresh failed\n\nDependency installation or classification failed at PR head `%s`; no patch was published. Required checks remain independent.\n' "$HEAD_SHA" >> "$GITHUB_STEP_SUMMARY"
 
   release-gate:
-    needs: [select, checks, windows-port, windows-lockscreen, windows-install, windows-native, build, browser, consumers, evidence]
+    name: ${{ github.event_name == 'pull_request' && 'release-gate' || 'release-gate (non-PR)' }}
+    needs: [select, check, pack, clean-install-proof, release-dry-run, ui-browser, docs-browser, linux-core, linux-exports, linux-ports, linux-host, linux-orca, linux-windows, linux-windows-port, windows-port, windows-lockscreen, windows-install, windows-native]
     if: always()
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - *node-only
+      - name: Verify every required result and every skip
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: node scripts/ci/select.mjs --gate
+
+  # The GitHub release runs ONLY on v* tag pushes after proof passes. The site (deploy) and npm (npm) both take
+  # their files from it, so neither waits for the other (docs/release.md).
+  release:
+    needs: [pack, clean-install-proof, release-gate]
+    if: ${{ !cancelled() && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && needs.clean-install-proof.result == 'success' && needs.release-gate.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      issues: read
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          persist-credentials: false
+      - *pnpm
+      - *node
+      - *store
+      - *cache
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - uses: actions/download-artifact@v8
+        with:
+          name: ui-package-tarball
+          path: .cache/packages
+      - uses: actions/download-artifact@v8
+        with:
+          name: site-package
+          path: .cache/packages
+      - name: Verify single pack, digest, notices, version alignment, and main reachability
+        run: node scripts/ci/release-dry-run.mjs --tag "${GITHUB_REF_NAME}" ${{ vars.NPM_PUBLISH_DRY_RUN == 'true' && '--dry-run' || '' }}
+      - name: Verify the tagged commit carries the full digest ledger
+        run: node scripts/generate.mjs --check --release --only=digests
+      - name: Verify parity allowances gate (A61.1)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: pnpm run ui:parity:allowances --no-write
+      - name: Create GitHub release and upload the exact same tarball and site (idempotent on retry)
+        if: ${{ vars.NPM_PUBLISH_DRY_RUN != 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tarball=$(node -e 'const r = JSON.parse(require("node:fs").readFileSync(".cache/packages/release.json", "utf8")); console.log(".cache/packages/" + r.file);')
+          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            node scripts/ci/release-dry-run.mjs --sync-github-release --tag "${GITHUB_REF_NAME}"
+          else
+            url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/${tarball##*/}"
+            printf 'Install with `pnpm add --save-exact @j3w1/ui@%s`. Until npm has this version, install the same file from here:\n\n```\npnpm add %s\n```\n' "${GITHUB_REF_NAME#v}" "$url" > .cache/release-notes.md
+            own="docs/release-notes/${GITHUB_REF_NAME}.md"
+            if [ -f "$own" ]; then cat "$own" >> .cache/release-notes.md; fi
+            gh release create "${GITHUB_REF_NAME}" \
+              "$tarball" \
+              .cache/packages/release.json \
+              .cache/packages/site-*.tar.gz \
+              --verify-tag \
+              --notes-file .cache/release-notes.md \
+              --generate-notes
+          fi
+      - name: Say that npm is still open
+        if: ${{ vars.NPM_PUBLISH_DRY_RUN != 'true' && vars.NPM_PUBLISH != 'enabled' }}
+        run: |
+          next="gh workflow run ci.yml --ref ${GITHUB_REF_NAME} -f npm=true"
+          echo "::warning title=Not on npm::${GITHUB_REF_NAME} is not published to npm: the repository variable NPM_PUBLISH is not 'enabled'. When npm is ready, set it and run: $next"
+          printf '### %s is not on npm yet\n\nThe GitHub release and the site do not wait for it. When npm is ready (docs/release.md), set the repository variable `NPM_PUBLISH` to `enabled` and run:\n\n```\n%s\n```\n' "$GITHUB_REF_NAME" "$next" >> "$GITHUB_STEP_SUMMARY"
+
+  # Publishes the exact .tgz of the GitHub release, right after it or later: a run started by hand on the tag with
+  # npm=true. Until the npm environment is ready, NPM_PUBLISH stays unset and `release` says so.
+  npm:
+    needs: [release, release-gate]
+    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/v') && vars.NPM_PUBLISH == 'enabled' && vars.NPM_PUBLISH_DRY_RUN != 'true' && needs.release-gate.result == 'success' && ((github.event_name == 'push' && needs.release.result == 'success') || (github.event_name == 'workflow_dispatch' && inputs.npm)) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: npm
+    concurrency:
+      group: npm-${{ github.ref_name }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - *pnpm
       - uses: actions/setup-node@v7
         with:
           node-version: "24.22.3"
-      - name: Every selected check ran and passed; the plan recomputes
+          package-manager-cache: false
+          registry-url: "https://registry.npmjs.org"
+      - *store
+      - *cache
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Take the package from the GitHub release of this tag
         env:
-          NEEDS: ${{ toJSON(needs) }}
-          PLAN: ${{ needs.select.outputs.plan }}
-        run: node scripts/ci/gate.mjs
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download "${GITHUB_REF_NAME}" --pattern '*.tgz' --pattern release.json --dir .cache/packages
+      - name: Verify its digest, notices, version and main reachability again
+        run: node scripts/ci/release-dry-run.mjs --tag "${GITHUB_REF_NAME}"
+      - name: Publish verified tarball to npm (trusted publishing / provenance, idempotent on retry)
+        env:
+          # Empty for OIDC trusted publishing; temporarily set in the npm environment only for the initial 5.0.0 bootstrap publish.
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_BOOTSTRAP_TOKEN }}
+        run: |
+          state=$(node scripts/ci/release-dry-run.mjs --check-npm-state)
+          if [ "$state" = "matched" ]; then
+            echo "Package version already published on npm with matching integrity; skipping npm publish."
+            exit 0
+          fi
+          tarball=$(node -e 'const r = JSON.parse(require("node:fs").readFileSync(".cache/packages/release.json", "utf8")); console.log(".cache/packages/" + r.file);')
+          dist_tag=$(node -e 'const r = JSON.parse(require("node:fs").readFileSync(".cache/packages/release.json", "utf8")); console.log(r.version.includes("-") ? "next" : "");')
+          if [ -n "$dist_tag" ]; then
+            npm publish "$tarball" --provenance --access public --tag "$dist_tag"
+          else
+            npm publish "$tarball" --provenance --access public
+          fi
 
+  # The site goes live after its GitHub release, without waiting for npm. Every release keeps its built site as a
+  # release file, so the deployment holds all of them: the newest at /theme/, each one at /theme/v/<version>/ (docs.sync).
   deploy:
-    needs: [select, release-gate]
-    if: ${{ !cancelled() && needs.select.outputs.deploy == 'true' && needs.release-gate.result == 'success' }}
+    needs: [release]
+    if: ${{ !cancelled() && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && needs.release.result == 'success' && vars.NPM_PUBLISH_DRY_RUN != 'true' }}
     runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
+    timeout-minutes: 15
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     concurrency:
       group: pages
       cancel-in-progress: false
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - *pnpm
+      - *node
+      - *store
+      - *cache
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Collect the packed site of every published release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p .cache/sites
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[] | select(.draft | not) | select(any(.assets[]; .name | startswith("site-"))) | .tag_name' > .cache/site-tags.txt
+          while read -r tag; do
+            gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern "site-${tag#v}.tar.gz" --dir .cache/sites
+          done < .cache/site-tags.txt
+          test -f ".cache/sites/site-${GITHUB_REF_NAME#v}.tar.gz"
+      - name: Put all releases together
+        run: node scripts/ci/site-release.mjs --assemble --sites .cache/sites
+      # A rerun adds a second artifact to the same run, so each attempt has its own name.
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          name: github-pages-${{ github.run_attempt }}
+          path: .cache/site
+          include-hidden-files: true
       - id: deployment
         uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
 
   # Owner opt-in only. Telegram artifacts can change without a Pages deployment.
   # The decision runs in a job without an environment, so a refusal or a no-op
   # never records a deployment; only an actual publication does.
   telegram-gate:
-    needs: [select, release-gate, deploy]
+    needs: [release-gate]
     if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.TELEGRAM_PUBLISH == 'enabled' && needs.release-gate.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -619,11 +719,11 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@v7
-        with:
-          node-version: "24.22.3"
-          cache: npm
-      - run: npm ci --ignore-scripts
+      - *pnpm
+      - *node
+      - *store
+      - *cache
+      - run: pnpm install --frozen-lockfile --ignore-scripts
       - id: publish
         name: Publish and verify Telegram Cloud Theme
         run: node ports/telegram/publish.mjs --ci --ref "$GITHUB_SHA"

@@ -2,26 +2,26 @@
   "schemes": [
     {
       "name": "j3w1",
-      "foreground": "#ffa2a7",
+      "foreground": "#f2d6d8",
       "background": "#000000",
-      "cursorColor": "#ffa2a7",
+      "cursorColor": "#e53935",
       "selectionBackground": "#420f0c",
       "black": "#000000",
-      "red": "#f07178",
-      "green": "#82d9a0",
-      "yellow": "#e5c07b",
-      "blue": "#82b4ff",
-      "purple": "#c7a0e8",
-      "cyan": "#78d4d4",
-      "white": "#ffa2a7",
-      "brightBlack": "#bd787d",
-      "brightRed": "#ff9095",
-      "brightGreen": "#a2edb8",
-      "brightYellow": "#f2d49b",
-      "brightBlue": "#a4caff",
-      "brightPurple": "#dec0f4",
-      "brightCyan": "#a0e7e7",
-      "brightWhite": "#ffa2a7"
+      "red": "#ff6e75",
+      "green": "#7ee3a8",
+      "yellow": "#f2c672",
+      "blue": "#8ac4ff",
+      "purple": "#d9a6ff",
+      "cyan": "#7de0d6",
+      "white": "#f2d6d8",
+      "brightBlack": "#bd7178",
+      "brightRed": "#ff999e",
+      "brightGreen": "#a4f0c4",
+      "brightYellow": "#fae0a2",
+      "brightBlue": "#b3d9ff",
+      "brightPurple": "#e8c7ff",
+      "brightCyan": "#a8efe8",
+      "brightWhite": "#f4eeee"
     }
   ]
 }

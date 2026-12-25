@@ -1,0 +1,41 @@
+/* J3Tooltip: the hint for a control (the overlay look rule). A black surface in a 1 px control-red frame, heading
+   text at 12 / 16 px with 4 / 8 px padding, no arrow, no shadow, at most 320 px wide; it never takes the pointer, so
+   it never holds buttons or links. These follow the last v1.38 rules for an open tip, which override its first one. */
+@layer j3.components {
+  .j3-tooltip { display: inline-flex; align-items: center; vertical-align: middle; }
+  .j3-tooltip > .j3-tooltip-tip {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    box-sizing: border-box;
+    width: max-content;
+    max-width: min(320px, calc(100vw - 16px));
+    padding: 4px 8px;
+    overflow: visible;
+    border: var(--v5-size-hair) solid var(--color-v5-control);
+    border-radius: 0;
+    background: var(--color-v5-canvas);
+    color: var(--color-v5-heading);
+    box-shadow: none;
+    font: inherit;
+    font-size: 0.7500000625rem;
+    font-weight: 400;
+    font-style: normal;
+    line-height: 0.9999998125rem;
+    letter-spacing: normal;
+    text-transform: none;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: start;
+    pointer-events: none;
+  }
+  .j3-tooltip > .j3-tooltip-tip:not(:popover-open) { display: none; }
+  .j3-tooltip > .j3-tooltip-tip .j3-kbd { margin-inline-start: 2px; vertical-align: middle; }
+  /* It rises 4 px into place as it fades in, as v1.38 does; under reduced motion it just appears. */
+  .j3-tooltip > .j3-tooltip-tip:popover-open { animation: j3-tooltip-in var(--v5-motion-motion-fast) var(--v5-motion-motion-ease); }
+  @keyframes j3-tooltip-in { from { opacity: 0; translate: 0 4px; } to { opacity: 1; translate: 0 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .j3-tooltip > .j3-tooltip-tip:popover-open { animation: none; }
+  }
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-tooltip > .j3-tooltip-tip:popover-open { animation: none; }
+}
