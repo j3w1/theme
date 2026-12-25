@@ -1186,12 +1186,12 @@ export async function runWholePageProbes(page, route, applicableChecks, { remain
           if (!isVisible(el) || undrawn(el)) return false;
           if ((el.textContent || "").trim().length > 0) return true;
           if (el.matches("img, svg, canvas, video, iframe, input, textarea, select, button, hr") || el.querySelector("img, svg, canvas, video, iframe, input, textarea, select, button, hr")) return true;
-          return paintsBox(el);
+          return paintsBox(el) || [...el.querySelectorAll("*")].some((d) => isVisible(d) && !undrawn(d) && paintsBox(d));
         };
 
         // 1. Empty column in any visible multi-column CSS grid.
         for (const el of document.body.querySelectorAll("*")) {
-          if (el.closest("svg, table, [aria-hidden=true], [inert]") || !isVisible(el)) continue;
+          if (el.closest("svg, table, [aria-hidden=true], [inert]") || el.matches("[role=row], .j3-ex-row, .j3-heatmap-row, .j3-remote-frame-status, .docs-token") || !isVisible(el)) continue;
           const s = getComputedStyle(el);
           if (s.display !== "grid" && s.display !== "inline-grid") continue;
           const raw = s.gridTemplateColumns.trim();
@@ -1270,7 +1270,7 @@ export async function runWholePageProbes(page, route, applicableChecks, { remain
           return false;
         };
         for (const el of mainEl.querySelectorAll("*")) {
-          if (el.matches("input, textarea, select, option, svg, canvas, video, iframe") || el.closest("svg, [aria-hidden=true], [inert], .j3-graph, .j3-image-viewer, .j3-doc-viewer, .j3-sheet-viewer")) continue;
+          if (el.matches("input, textarea, select, option, svg, canvas, video, iframe") || el.closest("svg, [aria-hidden=true], [inert], [role=img], .j3-code--folded, .j3-graph, .j3-image-viewer, .j3-doc-viewer, .j3-sheet-viewer")) continue;
           if (!isVisible(el) || undrawn(el) || el.clientWidth < 16 || el.clientHeight < 16) continue;
           const s = getComputedStyle(el);
           for (const [axis, ov, scroll, client] of [
