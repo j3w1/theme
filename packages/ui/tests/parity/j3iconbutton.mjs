@@ -38,10 +38,6 @@ for (const drive of ["rest", "hover"]) {
 const wide = [1024, 1280, 1440];
 const shifted = [
   ...["toggle-rest", "toggle-hover", "toggle-focus", "toggle-pressed"].flatMap(state => wide.map(width => [state, width, 1.5, 2, false])),
-  ...[0.8, 1].flatMap(scale => wide.map(width => ["toggle-focus", width, 1.5, scale, false])),
-  ["toggle-focus", 412, 1.5, 1, false],
-  ["toggle-focus", 412, 1.5, 2, false],
-  ["toggle-focus", 412, 1.25, 2, true],
 ];
 
 export default {
