@@ -850,7 +850,9 @@ it("preserves scroll offset and disclosures across an app-owned replaceState on 
 
     // Also test closing and reopening the drawer directly after an app-owned replaceState without pushing B.
     history.replaceState({ page: "A", tracking: "again" }, "");
+    const shown = navEl.scrollTop;
     wrapper.unmount();
+    const kept = JSON.stringify([shown, history.state]);
 
     const reopened = mount(J3SidebarNav, {
       props: { groups, modelValue: "overview", scrollKey: "a21/f5" },
@@ -860,7 +862,7 @@ it("preserves scroll offset and disclosures across an app-owned replaceState on 
     mockOverflowingNav(reopenedEl, { clientHeight: 100, scrollHeight: 400 });
     await nextTick();
     await nextTick();
-    expect(reopenedEl.scrollTop).toBe(150);
+    expect(reopenedEl.scrollTop, `kept at closing: ${kept}`).toBe(150);
     expect(titleOf(reopened, "Settings").attributes("aria-expanded")).toBe("false");
     reopened.unmount();
   } finally {

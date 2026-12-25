@@ -364,11 +364,11 @@ export function useScrollMemory(
     left: el.scrollLeft === applied.left ? entry.state.value.left : el.scrollLeft,
   });
   const keyed = () => !!(typeof id === "string" ? id : id());
-  const hidden = (el: HTMLElement) => el.checkVisibility?.() === false;
+  const hidden = (el: HTMLElement) => el.isConnected && el.checkVisibility?.() === false;
   // The content shrank below what the pane showed, so the browser put the pane at its new end.
-  const past = (was: number, now: number, end: number) => Math.abs(was) > end + 1 && Math.abs(now) >= end - 1;
-  const cut = (el: HTMLElement) => past(applied.top, el.scrollTop, el.scrollHeight - el.clientHeight)
-    || past(applied.left, el.scrollLeft, el.scrollWidth - el.clientWidth);
+  const past = (was: number, now: number, end: number) => Math.abs(was) > end + 1 && Math.abs(Math.abs(now) - end) <= 1;
+  const cut = (el: HTMLElement) => el.scrollHeight > 0 && (past(applied.top, el.scrollTop, el.scrollHeight - el.clientHeight)
+    || past(applied.left, el.scrollLeft, el.scrollWidth - el.clientWidth));
   // After a push the stored place is still the entry's before it: there only what the pane shows counts.
   // A pane that is not displayed reads 0 and shows nothing. The browser moves a pane by itself too: to its start when its
   // element moves in the document, and to its new end when its content shrinks. No scroll event tells yet, so there a
@@ -437,7 +437,7 @@ export function useScrollMemory(
     };
     // A frame later, a scroll made together with the growth has told of itself.
     const sizes = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => {
-      if (release && !retry) retry = requestAnimationFrame(apply);
+      if (release && !retry) again();
     });
     const observe = () => {
       sizes?.disconnect();
@@ -456,9 +456,13 @@ export function useScrollMemory(
       }
     };
     rest = () => wait(false);
+    const again = () => {
+      retry = requestAnimationFrame(() => {
+        retry = 0;
+        if (el.isConnected) apply();
+      });
+    };
     const apply = () => {
-      retry = 0;
-      if (!el.isConnected) return;
       const { top, left } = entry.state.value;
       const late = performance.now() - started >= RETRY;
       if (late && (!keyed() || !entry.own())) {
@@ -474,8 +478,8 @@ export function useScrollMemory(
       if (applied.top !== before.top || applied.left !== before.left) onApply?.();
       // A hidden pane reads 0, also when that is the place: the browser brings back another one as it shows.
       const reached = !keyed() || (!hidden(el) && Math.abs(applied.top - top) < 2 && Math.abs(applied.left - left) < 2);
-      wait(!reached);
-      if (release && !late) retry = requestAnimationFrame(apply);
+      wait(!reached && el.isConnected);
+      if (release && !late) again();
       else if (!entry.own()) close();
     };
     const start = () => {
