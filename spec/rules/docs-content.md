@@ -88,7 +88,7 @@ sign-in pages get a home in this tree before any route is added.
 
 **Do / Don't:** Do keep the fixed component page order. Don't add a page outside the tree.
 
-**Check:** `tests/site-page-map.test.js` (every route has an approved page); anchor-check and docs-lint in
+**Check:** `tests/site-docs-data.test.js` (every route is generated from the canonical list); anchor-check and docs-lint in
 `scripts/site-check.mjs`; review.
 
 ## docs.urls
@@ -104,7 +104,7 @@ keep the query and a known section, and unknown paths reach the styled 404.
 
 **Do / Don't:** Do generate the route table. Don't hand-write redirects.
 
-**Check:** `tests/site-page-map.test.js`, `tests/site-links.test.js`.
+**Check:** `tests/site-docs-data.test.js`, `tests/site-links.test.js`.
 
 ## docs.foundation-pages
 

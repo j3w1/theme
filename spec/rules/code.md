@@ -101,4 +101,4 @@ terminal, exports. The components stay under Developer tools.
 
 **Do / Don't:** Do keep the order in the sidebar. Don't split the scheme across pages.
 
-**Check:** `tests/site-page-map.test.js`, review.
+**Check:** `tests/site-docs-data.test.js`, review.

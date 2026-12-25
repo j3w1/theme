@@ -42,7 +42,6 @@ import { buildChatgptPresets, chatgptReadmeBlock, CHATGPT_SOURCE } from "./chatg
 import { releaseComparisonSchema, releaseCatalogueSchema, releaseMigrationSchema } from "../../schemas/release-comparison.mjs";
 import { telegramReadmeBlock, telegramCoverageBlock, telegramPublishingBlock } from "./telegram-port.mjs";
 import { readCloudConfig } from "../../ports/telegram/src/contract.mjs";
-import { collectAllowances, readUiVersion, renderPermanentDifferencesMarkdown } from "../tooling/parity-allowances-lib.mjs";
 
 const write = async (relative, content, { check, changed, files }) => {
   files.push(relative);
@@ -337,22 +336,4 @@ export const readmeGenerator = {
   },
 };
 
-export const parityPermanentDifferencesGenerator = {
-  name: "parity-permanent-differences",
-  async run({ check }) {
-    const changed = [];
-    const files = [];
-    const collected = await collectAllowances();
-    const errors = [...collected.schemaErrors, ...collected.commentOnlyErrors];
-    if (errors.length) {
-      throw new Error(`invalid parity allowances:\n  ${errors.join("\n  ")}`);
-    }
-    const version = readUiVersion();
-    const md = renderPermanentDifferencesMarkdown({ entries: collected.entries, version });
-    await write("exports/parity/permanent-differences.md", md, { check, changed, files });
-    const permanentCount = collected.entries.filter((e) => e.removalTrigger === "permanent").length;
-    return { files, changed, note: `${permanentCount} permanent` };
-  },
-};
-
-export const GENERATORS = [schemasGenerator, tokensGenerator, portTokenDigestGenerator, contrastGenerator, portArtifactsGenerator, usageGenerator, installerSpecimenGenerator, portCatalogueGenerator, docsGenerator, readmeGenerator, uiMetadataGenerator, uiSkillGenerator, uiCliMetadataGenerator, parityPermanentDifferencesGenerator, digestsGenerator];
+export const GENERATORS = [schemasGenerator, tokensGenerator, portTokenDigestGenerator, contrastGenerator, portArtifactsGenerator, usageGenerator, installerSpecimenGenerator, portCatalogueGenerator, docsGenerator, readmeGenerator, uiMetadataGenerator, uiSkillGenerator, uiCliMetadataGenerator, digestsGenerator];

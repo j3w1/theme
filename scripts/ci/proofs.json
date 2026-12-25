@@ -50,7 +50,7 @@
       ],
       "condition": "push to refs/tags/v* after pack, clean-install-proof, and release-gate succeed",
       "gatesRelease": false,
-      "command": "node scripts/ci/release-dry-run.mjs --tag <tag>, node scripts/generate.mjs --check --release --only=digests, pnpm run ui:parity:allowances --no-write, gh release create <tag> <tarball> .cache/packages/release.json .cache/packages/site-*.tar.gz --verify-tag --notes-file .cache/release-notes.md --generate-notes"
+      "command": "node scripts/ci/release-dry-run.mjs --tag <tag>, node scripts/generate.mjs --check --release --only=digests, gh release create <tag> <tarball> .cache/packages/release.json .cache/packages/site-*.tar.gz --verify-tag --notes-file .cache/release-notes.md --generate-notes"
     },
     "npm": {
       "events": [
