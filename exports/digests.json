@@ -6,7 +6,7 @@
   "files": {
     "exports/contrast.json": "sha256-cmHVQAM0AjAh+spa3dT1jb3AH0AS1v/4IsJnl6pQ1aw=",
     "exports/contrast.md": "sha256-85RZu2RdMinADKfBQbrJxYvVJ/rVuLmpGaK3wcOXqHQ=",
-    "exports/llms-full.txt": "sha256-CQK/GNV6i4TwK5bzNkFVzxDxzWRnc1zYMjxvTKbwM5A=",
+    "exports/llms-full.txt": "sha256-UQ3GeS3/BAxIECNHzxK6DsyVCxfka+z4D4Z4XAOGu5Y=",
     "exports/llms.txt": "sha256-pl2lGweGxP+4wTWZg23RgAn4ksZg7+KogwDFL4r4uQM=",
     "exports/parity/permanent-differences.md": "sha256-MLAI1SK4ahbUNH4GU2ZAjJzoizE1YKoKXQSvE5vNGNg=",
     "exports/port-capabilities.json": "sha256-HM+ZgaLDYeXQyE3e5892xhUcl5CgH8cRiyfB0kXwj10=",
@@ -202,7 +202,7 @@
     "exports/ui/components/j3commandpalette.md": "sha256-nDqUexjKq/WDOYbdZFkSWdMmqNSxLEpYozpsca/X9c8=",
     "exports/ui/components/j3composer.md": "sha256-sZPYfuLxAz5jIIDRcdo56kWoojI3d+JBe5hu8a/Fjj8=",
     "exports/ui/components/j3confirmdialog.md": "sha256-mMaoGgJe+i2Y3E4sGGVzQ3RVRKg0iivxBdQ5u9rxMLg=",
-    "exports/ui/components/j3copybutton.md": "sha256-CRMhivOuJGI5upAJMxF1+SbFhk7IACFlYxsuub4VWCQ=",
+    "exports/ui/components/j3copybutton.md": "sha256-NGaPb72AiXzWGZdux8vFd+MkRCD2Eqk+oDQRNVa+3f8=",
     "exports/ui/components/j3currencycoin.md": "sha256-3cWpYXZnUh4GYqHZ7c59MeBxQ7NY8LS9aMzFKcrV034=",
     "exports/ui/components/j3datatable.md": "sha256-RqtpOOvQ8eJYdwFQiUVQvZ0CeOtGXq54kqAYpqeBFUw=",
     "exports/ui/components/j3datepicker.md": "sha256-JpTT6B1gA7GMHR6EmoeNSKupgENcjtY5A7QH4nPAl+8=",

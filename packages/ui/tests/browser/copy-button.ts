@@ -55,6 +55,7 @@ if (scenario === "reduce") {
       copy("row-label", { showLabel: true }), copy("row-label-copied", { showLabel: true, state: "copied" }),
       copy("row-label-error", { showLabel: true, state: "error" })]),
     h("div", null, [copy("alone")]),
+    h("div", { style: "display:flex;gap:8px" }, [copy("field-beside", { text: undefined, value: "pnpm test" }), h(J3Button, { id: "field-peer" }, () => "Reset")]),
   ])).mount(target);
 } else {
   createApp(standalone).mount(target);

@@ -2410,7 +2410,7 @@ Copy a value with one action.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Button, J3Cluster, J3CopyButton, J3Stack } from "@j3w1/ui";
+import { J3Button, J3CopyButton, J3Stack } from "@j3w1/ui";
 
 defineProps<{ markdown: string }>();
 
@@ -2425,13 +2425,22 @@ function fail() {
 <template>
   <J3Stack :gap="8">
     <!-- value shows the text in a rail beside the button. -->
-    <J3Cluster :gap="8">
+    <div class="line">
       <J3CopyButton value="pnpm add @j3w1/ui" label="Copy install command" :state="state" />
       <J3Button variant="tertiary" @click="fail">Simulate failure</J3Button>
-    </J3Cluster>
+    </div>
     <J3CopyButton :text="markdown" label="Copy page as Markdown" show-label />
   </J3Stack>
 </template>
+
+<style scoped>
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--v5-size-space-8);
+}
+</style>
 ```
 
 ## Usage
