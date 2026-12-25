@@ -195,7 +195,7 @@ The site quality run repeats a view that misses only its pinned picture, in a fr
 (A537). The pin stays one exact picture per side, and both must come out in the same attempt. Another size, box or value,
 a view without a pin and a capture error fail at once. `repeatedViews` in the summary names each repeated view with the
 count and the strongest channel of every attempt. A closing job adds up the six jobs: more than 10 repeated views in the
-whole run fail it, and so does a missing report.
+whole run fail it, and so does a missing report (a run limited to some groups needs only one).
 
 An entry in `tests/page-allow/` names a heading that only v1.38 has as `v138-only:` with a hash of its part, because
 v1.38's words are private. It matches that one heading only.
