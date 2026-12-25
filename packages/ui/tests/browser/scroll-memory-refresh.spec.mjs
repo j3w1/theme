@@ -630,6 +630,51 @@ for (const [component, selector] of Object.entries(PANES)) {
         await page.waitForTimeout(200);
         expect(await hLeft()).toBe(afterShow.left);
       }
+      // Review a7.1: starting refreshing while a both-axis J3ScrollArea is already hidden (gutters unmounted) keeps the saved place when reshown short/narrow during hold=1 or hold=2.
+      for (const finishWhileHidden of [false, true]) {
+        const hid = await open(page, "&both");
+        const hLeft = () => hid.pane().evaluate(el => Math.round(el.scrollLeft));
+        const hSavedLeft = () => page.evaluate(() => history.state?.["j3:scroll:a"]?.left);
+        await hid.set({ rows: 120, wide: true, shown: true });
+        await hid.scroll(500);
+        await hid.pane().evaluate(el => { el.scrollLeft = 400; });
+        await expect.poll(hLeft).toBe(400);
+        await expect.poll(hSavedLeft).toBe(400);
+        await hid.set({ shown: false });
+        await page.waitForTimeout(60);
+        await hid.set({ refreshing: true, rows: 10, wide: false });
+        await page.waitForTimeout(60);
+        if (finishWhileHidden) {
+          await hid.set({ refreshing: false });
+          await page.waitForTimeout(60);
+        }
+        expect(await hid.anchor()).toBe("none");
+        await hid.set({ shown: true });
+        if (finishWhileHidden) {
+          await expect.poll(() => hid.anchor()).toBe("");
+          const clampedTop = await hid.top();
+          const clampedLeft = await hLeft();
+          expect(await hid.saved()).toBe(500);
+          expect(await hSavedLeft()).toBe(400);
+          expect(clampedTop).toBeGreaterThan(0);
+          expect(clampedTop).toBeLessThan(200);
+          expect(clampedLeft).toBeGreaterThan(0);
+          expect(clampedLeft).toBeLessThan(200);
+          await hid.set({ rows: 120, wide: true });
+          await page.waitForTimeout(200);
+          expect(await hid.top()).toBe(clampedTop);
+          expect(await hLeft()).toBe(clampedLeft);
+        } else {
+          await page.waitForTimeout(100);
+          expect(await hid.saved()).toBe(500);
+          expect(await hSavedLeft()).toBe(400);
+          expect(await hid.anchor()).toBe("none");
+          await hid.set({ rows: 120, wide: true, refreshing: false });
+          await hid.shows(500);
+          await expect.poll(hLeft).toBe(400);
+          expect(await hSavedLeft()).toBe(400);
+        }
+      }
     });
   }
 

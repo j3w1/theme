@@ -548,13 +548,13 @@ export function useScrollMemory(
     let roomW = 0;
     let roomH = 0;
     // A frame later, a scroll made together with the growth has told of itself.
-    // A growing viewport reduces the scroll range just like shrinking content, so a browser clamp counts too.
+    // A viewport box change (such as gutters unmounting while hidden and remounting on show) can clamp scroll before save() runs.
     const sizes = window.ResizeObserver && new ResizeObserver((entries) => {
       if (!release) return;
       for (const e of entries) {
         const { width: w, height: h } = e.contentRect;
         if (e.target === el && (w || h)) {
-          if ((roomW && w > roomW) || (roomH && h > roomH)) less = 2;
+          if ((roomW && w !== roomW) || (roomH && h !== roomH)) less = 2;
           roomW = w;
           roomH = h;
         }
@@ -575,10 +575,9 @@ export function useScrollMemory(
       if (on === !!release) return;
       added.clear();
       less = 0;
+      roomW = roomH = 0;
       if (on) {
         release = holdAnchor(el, tell);
-        roomW = el.clientWidth;
-        roomH = el.clientHeight;
         for (const box of [el, ...el.children]) sizes?.observe(box);
         changes?.observe(el, { childList: true, subtree: true, characterData: true });
       } else {
