@@ -75,6 +75,10 @@ const drawLateBlocks = (page, remaining) =>
   );
 
 function listenLoopback(server, remaining) {
+  const ms = remaining();
+  if (!Number.isFinite(ms) || ms <= 0) {
+    return Promise.reject(new Error("Deadline exceeded before http.listen"));
+  }
   return withDeadline(
     new Promise((resolve, reject) => {
       server.once("error", reject);
@@ -84,7 +88,7 @@ function listenLoopback(server, remaining) {
         resolve(`http://127.0.0.1:${port}`);
       });
     }),
-    remaining(),
+    ms,
     "http.listen",
   );
 }
@@ -118,7 +122,13 @@ async function startCandidateServer(distDir, remaining) {
       res.end("Bad request");
     }
   });
-  const baseUrl = await listenLoopback(server, remaining);
+  let baseUrl;
+  try {
+    baseUrl = await listenLoopback(server, remaining);
+  } catch (err) {
+    server.close();
+    throw err;
+  }
   return { server, baseUrl };
 }
 

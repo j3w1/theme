@@ -305,6 +305,7 @@ test("a run that cannot start, or runs out of time, still writes a failing repor
 
     const late = await runRcSiteQuality({ ...options("late"), distDir: root, maxMinutes: -1 });
     assert.equal(late.payload.summary.timedOut, true);
+    assert.match(late.payload.summary.startupError, /Deadline exceeded before http\.listen/);
     assert.equal(late.exitCode, 1);
   } finally {
     rmSync(root, { recursive: true, force: true });
