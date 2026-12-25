@@ -545,9 +545,21 @@ export function useScrollMemory(
       keep({ top: 0, left });
     };
     const added = new Set<Element>();
+    let roomW = 0;
+    let roomH = 0;
     // A frame later, a scroll made together with the growth has told of itself.
-    const sizes = window.ResizeObserver && new ResizeObserver(() => {
-      if (release) again();
+    // A growing viewport reduces the scroll range just like shrinking content, so a browser clamp counts too.
+    const sizes = window.ResizeObserver && new ResizeObserver((entries) => {
+      if (!release) return;
+      for (const e of entries) {
+        const { width: w, height: h } = e.contentRect;
+        if (e.target === el && (w || h)) {
+          if ((roomW && w > roomW) || (roomH && h > roomH)) less = 2;
+          roomW = w;
+          roomH = h;
+        }
+      }
+      again();
     });
     const changes = window.MutationObserver && new MutationObserver((records) => {
       for (const rec of records) {
@@ -565,6 +577,8 @@ export function useScrollMemory(
       less = 0;
       if (on) {
         release = holdAnchor(el, tell);
+        roomW = el.clientWidth;
+        roomH = el.clientHeight;
         for (const box of [el, ...el.children]) sizes?.observe(box);
         changes?.observe(el, { childList: true, subtree: true, characterData: true });
       } else {
@@ -676,12 +690,12 @@ export function useScrollMemory(
           stopGlide();
           keep(next);
         }
-        const { top, left } = entry.state.value;
-        if (!opening && !top && !left) return;
-        if (canceled === entry.state.value) {
+        const cur = entry.state.value;
+        if (!opening && !cur.top && !cur.left) return;
+        if (canceled === cur) {
           canceled = null;
           if (!inactive && !gone(el)) applied = at(el);
-          savingHold = entry.state.value;
+          savingHold = cur;
           if (from) watchGlide();
         }
         hold = 1;
