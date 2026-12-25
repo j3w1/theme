@@ -90,7 +90,9 @@ async function lockToOrigin(context, allowedOrigin) {
 async function measureComponentInPage(page, { id, name, scopeSelector, searchDocument = false, properties }) {
   await page.evaluate(async () => {
     await document.fonts.ready;
-    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    for (let i = 0; i < 4; i += 1) {
+      await new Promise((resolve) => requestAnimationFrame(() => resolve()));
+    }
   });
 
   // Wait for graph fit if this example renders J3Graph.
@@ -107,17 +109,23 @@ async function measureComponentInPage(page, { id, name, scopeSelector, searchDoc
     )
     .catch(() => {});
 
-  // Wait briefly for Shiki syntax highlighting if a non-plain code block (J3Code or J3Prose fence) is present.
+  // Wait briefly for Shiki syntax highlighting if a non-plain code surface (J3Code, J3Prose fence, J3CodeEditor, J3DiffView) is present.
   await page
     .waitForFunction(
       (sel) => {
         const root = document.querySelector(sel);
         if (!root) return true;
-        const blocks = [...root.querySelectorAll('[data-j3-cmp="J3Code"]:not(.j3-code--inline), .j3-prose-code')];
+        const blocks = [
+          ...root.querySelectorAll(
+            '[data-j3-cmp="J3Code"]:not(.j3-code--inline), .j3-prose-code, [data-j3-cmp="J3CodeEditor"], [data-j3-cmp="J3DiffView"]',
+          ),
+        ];
         if (!blocks.length) return true;
         return blocks.every((b) => {
-          const lang = (b.querySelector("pre[data-lang]")?.getAttribute("data-lang") || "").toLowerCase();
-          if (!lang || lang === "text" || lang === "plain" || lang === "plaintext") return true;
+          if (!b.matches('[data-j3-cmp="J3CodeEditor"], [data-j3-cmp="J3DiffView"]')) {
+            const lang = (b.getAttribute("data-lang") || b.querySelector("[data-lang]")?.getAttribute("data-lang") || "").toLowerCase();
+            if (!lang || lang === "text" || lang === "plain" || lang === "plaintext") return true;
+          }
           return b.querySelectorAll('span[style*="--j3-code-token-"]').length > 0;
         });
       },

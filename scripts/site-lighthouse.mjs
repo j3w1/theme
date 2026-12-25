@@ -222,6 +222,7 @@ async function main() {
       "autorun",
       `--collect.chromePath=${chromePath}`,
       "--collect.settings.chromeFlags=--no-sandbox --disable-dev-shm-usage",
+      "--assert.includePassedAssertions",
       ...(preset ? [`--collect.settings.preset=${preset}`] : []),
     ];
     const res = spawnSync("pnpm", lhciArgs, {
