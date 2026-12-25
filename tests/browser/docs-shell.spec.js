@@ -364,6 +364,22 @@ const scrollTo = async (page, top) => {
   await page.waitForTimeout(100);
 };
 
+// A late load jumps to the old section for one frame, then the reader's place is back. A fixed wait can end in that
+// frame on a slow machine, so the place is read three frames after the jump.
+const watchJump = (page, from) =>
+  article(page).evaluate((view, top) => {
+    window.placeAfterJump = new Promise((done) => {
+      let frames = 0;
+      const look = () => {
+        if (frames || Math.round(view.scrollTop) !== top) frames += 1;
+        if (frames > 3) done(Math.round(view.scrollTop));
+        else requestAnimationFrame(look);
+      };
+      requestAnimationFrame(look);
+    });
+  }, from);
+const placeAfterJump = (page) => page.evaluate(() => window.placeAfterJump);
+
 test(
   "a #section typed on an index.html address keeps the place before it",
   scope(["default"], "location.hash stands in for typing, on a landing address ending in index.html."),
@@ -399,9 +415,39 @@ test(
     await script.waiting();
     await section("Example");
     await expect.poll(() => articleTop(page)).toBe(example);
+    await watchJump(page, example);
     await script.release();
+    expect(await placeAfterJump(page)).toBe(example);
     await expect(page).toHaveURL(/#example$/);
     expect(await articleTop(page)).toBe(example);
+  },
+);
+
+test(
+  "a Back that loads before the newer link's first scroll event does not move the reader",
+  scope(["default"], "As the test above, with every scroll event held back: the newer link's place is not known yet. At 1440 px."),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const script = await holdScript(page, "j3button");
+    await page.goto(`${origin}components/j3button/`, { waitUntil: "networkidle" });
+    const section = (name) => page.locator(".docs-outline").getByRole("link", { name, exact: true }).click();
+    await section("Example");
+    await page.waitForTimeout(100);
+    const example = await articleTop(page);
+    await section("API");
+    await expect.poll(() => articleTop(page)).toBeGreaterThan(example);
+    await section("States");
+    script.close();
+    await page.goBack();
+    await expect(page).toHaveURL(/#api$/);
+    await script.waiting();
+    await page.evaluate(() => window.addEventListener("scroll", (event) => event.stopImmediatePropagation(), true));
+    await section("Example");
+    await expect.poll(() => articleTop(page)).toBe(example);
+    await watchJump(page, example);
+    await script.release();
+    expect(await placeAfterJump(page)).toBe(example);
+    await expect(page).toHaveURL(/#example$/);
   },
 );
 
@@ -478,7 +524,7 @@ test(
         const across = async (selector) => [(await box(selector))[0], (await box(selector))[2]];
         expect(await across(".docs-nav-toggle"), at).toEqual([14, 32]);
         expect((await across(".docs-brand"))[0], at).toBe(56);
-        expect(await across(".docs-search button"), at).toEqual([width - 94, 32]);
+        expect(await across(".docs-search button"), at).toEqual([width - 93, 30]);
         expect(await across(".docs-settings-toggle"), at).toEqual([width - 42, 24]);
         for (const gone of [".docs-side", ".docs-outline", ".docs-tabs", ".docs-github-link"]) {
           await expect(page.locator(gone).filter({ visible: true }), `${at} ${gone}`).toHaveCount(0);
@@ -546,6 +592,26 @@ test(
       await expect(touch.locator(".docs-version")).toBeHidden();
     } finally {
       await phone.close();
+    }
+  },
+);
+
+test(
+  "J3PageActions' own samples fold the extra page actions in a narrow box",
+  scope(["default"], "The main example on J3PageActions' page and its sample in the documentation gallery, at 1440 and 412 px with a mouse."),
+  async ({ page }) => {
+    for (const [path, box] of [["components/j3pageactions/", "#example .docs-actions-box"], ["gallery-docs/", ".docs-gallery-live"]]) {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto(`${origin}${path}`, { waitUntil: "networkidle" });
+      const sample = page.locator(`${box} > .j3-page-actions`);
+      const edit = sample.getByRole("link", { name: /Edit on GitHub/ });
+      const more = sample.getByRole("button", { name: "More page actions" });
+      await expect(edit, path).toBeVisible();
+      await expect(more, path).toBeHidden();
+      await page.setViewportSize({ width: 412, height: 915 });
+      await expect(edit, path).toBeHidden();
+      await more.click();
+      await expect(page.getByRole("menuitem", { name: /Edit on GitHub/ }), path).toBeVisible();
     }
   },
 );

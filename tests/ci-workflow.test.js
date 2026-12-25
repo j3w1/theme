@@ -47,12 +47,13 @@ test("ci.yml runs check -> pack -> clean-install-proof plus ui-browser on eligib
     workflow.jobs["ui-browser"].steps.some((s) => s.run?.includes("test:browser:ui")),
     "ui-browser runs the @j3w1/ui Vue axe/Playwright suite",
   );
+  assert.deepEqual(workflow.jobs["docs-browser"].needs, ["check"]);
   assert.ok(
-    workflow.jobs["ui-browser"].steps.some((s) => s.run?.includes("test:browser:ports")),
-    "ui-browser runs the site-independent Windows port browser specs",
+    workflow.jobs["docs-browser"].steps.some((s) => s.run?.includes("test:browser:ports")),
+    "docs-browser runs the docs site's and the Windows port's browser specs",
   );
   // The site imports @j3w1/ui, so a job that builds the site needs the package built first.
-  for (const [job, command] of [["linux-core", "scripts/ci/shards.mjs"], ["ui-browser", "test:browser:ports"]]) {
+  for (const [job, command] of [["linux-core", "scripts/ci/shards.mjs"], ["docs-browser", "test:browser:ports"]]) {
     const { steps } = workflow.jobs[job];
     const built = steps.findIndex((s) => s.run === "pnpm --filter @j3w1/ui build");
     assert.ok(built >= 0 && built < steps.findIndex((s) => s.run?.includes(command)), `${job} builds @j3w1/ui first`);
@@ -209,7 +210,7 @@ test("ci.yml uses pnpm throughout and has no remaining npm ci or deleted site/sm
   assert.doesNotMatch(source, /\bnpm ci\b/);
   assert.doesNotMatch(source, /\btest:smoke\b/);
   assert.doesNotMatch(source, /\btest:dist\b/);
-  for (const name of ["check", "pack", "clean-install-proof", "ui-browser", "windows-port", "windows-lockscreen", "windows-install", "windows-native", "dependabot-refresh", "release", "npm", "telegram"]) {
+  for (const name of ["check", "pack", "clean-install-proof", "ui-browser", "docs-browser", "windows-port", "windows-lockscreen", "windows-install", "windows-native", "dependabot-refresh", "release", "npm", "telegram"]) {
     const job = workflow.jobs[name];
     assert.ok(job.steps.some((s) => s.uses?.startsWith("pnpm/action-setup@")), `${name} sets up pnpm`);
     assert.ok(job.steps.some((s) => s.run?.startsWith("pnpm install --frozen-lockfile")), `${name} installs with frozen pnpm lockfile`);
@@ -292,14 +293,29 @@ test("ui-browser runs every Playwright shard as its own job and the gate needs t
   assert.equal(job["timeout-minutes"], 15);
   const ui = job.steps.filter((s) => s.run?.includes("test:browser:ui"));
   assert.deepEqual(ui.map((s) => [s.run, s.if]), [["pnpm run test:browser:ui --shard=${{ matrix.shard }}/${{ strategy.job-total }}", undefined]]);
-  const ports = job.steps.filter((s) => s.run?.includes("test:browser:ports"));
-  assert.deepEqual(ports.map((s) => [s.run, s.if]), [["pnpm run test:browser:ports", "matrix.shard == 1"]]);
   // A matrix job reports success to the gate only when every shard succeeds, unless a failure is tolerated.
   assert.equal(job["continue-on-error"], undefined);
   assert.ok(job.steps.every((s) => s["continue-on-error"] === undefined));
   assert.ok(workflow.jobs["release-gate"].needs.includes("ui-browser"));
   const upload = job.steps.find((s) => s.uses?.startsWith("actions/upload-artifact@"));
   assert.ok(upload.with.name.includes("${{ matrix.shard }}"), "each shard uploads its own failure artifact");
+});
+
+test("docs-browser runs its checks whole, in ui-browser's environment, and the gate needs it", () => {
+  const [job, ui] = [workflow.jobs["docs-browser"], workflow.jobs["ui-browser"]];
+  assert.equal(job["timeout-minutes"], 15);
+  assert.equal(job.if, undefined);
+  assert.equal(job.strategy, undefined);
+  assert.deepEqual([job["runs-on"], job.container, job.env], [ui["runs-on"], ui.container, ui.env]);
+  const runs = Object.entries(workflow.jobs).flatMap(([name, { steps }]) =>
+    steps.filter((s) => s.run?.includes("test:browser:ports")).map((s) => [name, s.run, s.if]));
+  assert.deepEqual(runs, [["docs-browser", "pnpm run test:browser:ports", undefined]]);
+  // The same steps before the checks: checkout, tools, browser and fonts.
+  const setup = ({ steps }, command) => steps.slice(0, steps.findIndex((s) => s.run?.includes(command)));
+  assert.deepEqual(setup(job, "@j3w1/ui build"), setup(ui, "test:browser:ui"));
+  assert.equal(job["continue-on-error"], undefined);
+  assert.ok(job.steps.every((s) => s["continue-on-error"] === undefined));
+  assert.ok(workflow.jobs["release-gate"].needs.includes("docs-browser"));
 });
 
 test("linux-core runs both halves as their own jobs and the gate needs them", () => {
@@ -313,15 +329,15 @@ test("linux-core runs both halves as their own jobs and the gate needs them", ()
   assert.ok(workflow.jobs["release-gate"].needs.includes("linux-core"));
 });
 
-for (const result of ["failure", "cancelled", "skipped", undefined]) {
-  test(`release-gate refuses ui-browser when its shards report ${result ?? "no result"}`, () => {
+for (const job of ["ui-browser", "docs-browser"]) for (const result of ["failure", "cancelled", "skipped", undefined]) {
+  test(`release-gate refuses ${job} when it reports ${result ?? "no result"}`, () => {
     const p = plan({ registry: JSON.parse(readFileSync("scripts/ci/proofs.json", "utf8")), event: "pull_request", paths: ["docs/ci.md"] });
     const needs = Object.fromEntries(workflow.jobs["release-gate"].needs.map((name) => [name, { result: p.proofs.includes(name) ? "success" : "skipped" }]));
     needs.select.outputs = { ports: JSON.stringify(p.ports), proofs: JSON.stringify(p.proofs), windows: JSON.stringify(p.windows) };
     verifyGate(needs, "pull_request");
-    if (result) needs["ui-browser"].result = result;
-    else delete needs["ui-browser"];
-    assert.throws(() => verifyGate(needs, "pull_request"), /ui-browser expected success|missing job results/);
+    if (result) needs[job].result = result;
+    else delete needs[job];
+    assert.throws(() => verifyGate(needs, "pull_request"), new RegExp(`${job} expected success|missing job results`));
   });
 }
 
@@ -358,7 +374,7 @@ test("both font installs limit the download to 3 minutes and try exactly once mo
 test("ui-browser copies the Noto font rule under a name fontconfig loads, before it installs the font", () => {
   const { proofs } = JSON.parse(readFileSync("scripts/ci/proofs.json", "utf8"));
   const step = workflow.jobs["ui-browser"].steps.find((s) => s.run?.includes("fonts-noto-cjk")).run;
-  for (const command of [step, proofs["ui-browser"]]) {
+  for (const command of [step, proofs["ui-browser"], proofs["docs-browser"]]) {
     const copy = command.match(/cp (scripts\/ci\/(\S+)) \/etc\/fonts\/conf\.d\//);
     assert.ok(copy, "the rule is copied into conf.d");
     assert.match(copy[2], /^\d.*\.conf$/, "fontconfig skips conf.d names that do not start with a digit");

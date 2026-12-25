@@ -522,14 +522,15 @@ body {
 
   /* It takes the free room, so its button and the settings stay at the end of the bar. */
   .docs-search {
+    --j3-docs-search-padding-x: var(--v5-size-space-6);
     display: grid;
     flex: 1 0 auto;
-    grid-template-columns: 32px;
+    grid-template-columns: 30px;
     justify-content: end;
     order: 0;
     width: auto;
     max-width: none;
-    margin-inline: 0 var(--v5-size-space-6);
+    margin-inline: 0 7px;
   }
 
   .docs-settings-toggle {

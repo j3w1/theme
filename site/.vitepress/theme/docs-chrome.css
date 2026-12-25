@@ -339,6 +339,12 @@
   line-height: 18px;
 }
 
+/* As in the page head, J3PageActions folds its extra actions into a menu when its sample box is narrow. */
+.docs-actions-box,
+.docs-gallery-live:has(> [data-j3-cmp="J3PageActions"]) {
+  container: page-actions / inline-size;
+}
+
 /* Room above the J3Tooltip sample, so that its tooltip does not cover the heading. */
 .docs-gallery-live.docs-tip-room:not(.docs-gallery-live--scene),
 .docs-example-live.docs-tip-room {
