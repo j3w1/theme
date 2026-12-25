@@ -260,6 +260,21 @@ function saveSoon() {
   saveTimer ??= setTimeout(() => saveGroups());
 }
 
+/**
+ * The list's kept place belongs to these groups. While they are drawn, the browser may not move it for a group that opens
+ * or closes above. Two frames: the first one draws them.
+ */
+let held = 0;
+function holdPlace() {
+  const view = root.value;
+  if (!view) return;
+  view.style.setProperty("overflow-anchor", "none");
+  cancelAnimationFrame(held);
+  held = requestAnimationFrame(() => {
+    held = requestAnimationFrame(() => view.style.removeProperty("overflow-anchor"));
+  });
+}
+
 /** On a mount or a new key (both fresh), Back or Forward: the groups this entry had. */
 function restoreGroups(fresh = false) {
   // The item an unbound nav has just been given still belongs to the key it leaves.
@@ -274,6 +289,7 @@ function restoreGroups(fresh = false) {
   const stored = readGroups(groupsKey);
   const focused = root.value?.contains(document.activeElement) ? document.activeElement as HTMLElement : null;
   if (stored || fresh) {
+    holdPlace();
     for (const path of Object.keys(open)) delete open[path];
     Object.assign(open, stored?.open);
     if (!isBound()) own.value = stored?.current;

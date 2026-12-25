@@ -602,19 +602,21 @@ test("J3SidebarNav memory: a scroll write keeps the app's Navigation API state a
   const root = await fixture(page, "?key=app/state");
   const nav = root.locator("#scroll nav");
   const group2 = root.locator("#scroll .j3-sidebar-nav-title").nth(1);
-  const app = () => page.evaluate(() => navigation.currentEntry.getState().app);
+  const app = () => page.evaluate(() => navigation.currentEntry.getState());
+  // The whole state: the app's field and the open groups, nothing else.
+  const whole = { app: "n", "j3:groups": { "app/state": { open: { "/g0": true, "/g1": false, "/g2": true, "/g3": true }, current: "p3-6", at: "/g3" } } };
   await page.evaluate(() => navigation.updateCurrentEntry({ state: { ...navigation.currentEntry.getState(), app: "n" } }));
   await group2.click();
   const top = () => nav.evaluate(el => el.scrollTop);
   const kept = () => page.evaluate(() => history.state?.["j3:scroll:app/state"]?.top);
   await nav.evaluate(el => { el.scrollTop = 200; });
   await expect.poll(kept).toBe(200);
-  expect(await app()).toBe("n");
+  expect(await app()).toEqual(whole);
   await page.reload();
   await open();
   await expect(group2).toHaveAttribute("aria-expanded", "false");
   await expect.poll(top).toBe(200);
-  expect(await app()).toBe("n");
+  expect(await app()).toEqual(whole);
   await Promise.all([page.waitForEvent("load"), nav.evaluate(el => {
     for (let to = 201; to <= 300; to++) { el.scrollTop = to; el.dispatchEvent(new Event("scroll")); }
     location.reload();
@@ -622,7 +624,7 @@ test("J3SidebarNav memory: a scroll write keeps the app's Navigation API state a
   await open();
   await expect(group2).toHaveAttribute("aria-expanded", "false");
   await expect.poll(top).toBe(300);
-  expect(await app()).toBe("n");
+  expect(await app()).toEqual(whole);
 });
 
 // Which groups show when the reader comes back (#452, Analyst A217 and A219; reviews a1 and a2 of #585).
@@ -810,6 +812,32 @@ test("J3SidebarNav memory: a drawer that closes on select leaves the page's own 
   await expect(current).toHaveText("Page 1.2");
   await page.goForward();
   await expect(current).toHaveText("Page 2.1");
+});
+
+test("J3SidebarNav memory: the list keeps its place when a group above it comes back closed or open", memory("review a5, finding 1: the browser's scroll anchoring must not move the kept place"), async ({ page }) => {
+  const it = await journey(page, "", "p3-6");
+  const kept = () => page.evaluate(() => history.state?.["j3:scroll:app/journey"]?.top);
+  const stays = async step => {
+    await page.waitForTimeout(200);
+    expect([await it.nav.evaluate(el => el.scrollTop), await kept(), await it.open()], step).toEqual([500, 500, "0111"]);
+  };
+  await it.title(1).click();
+  await it.nav.evaluate(el => { el.scrollTop = 500; });
+  await expect.poll(kept).toBe(500);
+  await it.reopen();
+  await stays("the drawer opens again");
+  await it.reload();
+  await stays("reload");
+  await it.push("p3-7");
+  await page.waitForTimeout(50);
+  await it.title(1).click();
+  expect(await it.open()).toBe("1111");
+  await page.waitForTimeout(50);
+  await page.goBack();
+  await it.set("page", "p3-6");
+  await stays("Back");
+  // Afterwards the browser may anchor the list again.
+  await expect(it.nav).toHaveCSS("overflow-anchor", "auto");
 });
 
 test("J3SidebarNav memory: a link to a place on the same page is not taken for Back", memory("review a3, finding 2; A234"), async ({ page }) => {
