@@ -21,6 +21,7 @@ import {
   captureFullScrollablePng, diffImages, drawLateBlocks, KIT_MOTION_CSS_INLINE, measurePageLandmarks, prepare, readBreadcrumb, readReleaseTexts,
   requireSteady, SITE_BREADCRUMB, steadyPage, V138_BREADCRUMB, watchRequests, writeReleaseTexts,
 } from "../tooling/page-check.mjs";
+import { PAGE_BROWSER_ARGS } from "../tooling/parity-lib.mjs";
 import { assertVisualBrowser, assertVisualEnvironment, visualClock, visualOptions } from "./visual.mjs";
 import {
   assertNoSymlinks,
@@ -38,6 +39,7 @@ import {
   partitionRouteGroups,
   readRegularNoFollow,
   REFERENCE_SHA256,
+  repeatPicture,
   REPO_ROOT,
   publicPageCompare,
   publicProbe,
@@ -1222,6 +1224,7 @@ export async function runRcSiteQuality(options) {
   const deadline = startedAt + options.maxMinutes * 60_000;
   const remaining = () => Math.max(0, deadline - Date.now());
   let timedOut = false;
+  let repeatedViews = 0;
   const routeResults = [];
 
   let siteSrv = null;
@@ -1243,9 +1246,155 @@ export async function runRcSiteQuality(options) {
     const { chromium } = await import("@playwright/test");
     siteSrv = await startCandidateServer(options.distDir, remaining);
     refSrv = await startReferenceServer(v138Bytes, remaining);
-    browser = await withDeadline(chromium.launch(), remaining(), "chromium.launch");
+    const launch = () => chromium.launch({ args: PAGE_BROWSER_ARGS });
+    browser = await withDeadline(launch(), remaining(), "chromium.launch");
     assertVisualBrowser(browser);
     const { browserName: _browserName, headless: _headless, ...contextOptions } = visualOptions;
+
+    const openSitePage = async (siteCtx, route, width, faults) => {
+      const sitePage = await withDeadline(siteCtx.newPage(), remaining(), `sitePage(${route.id},w${width})`);
+      await withDeadline(sitePage.clock.setFixedTime(visualClock), remaining(), "site-clock");
+      sitePage.on("pageerror", (err) => {
+        faults.push({ check: "regression-list", route: route.id, width, detail: `pageerror: ${err.message}` });
+      });
+      sitePage.on("console", (msg) => {
+        if (msg.type() === "error") {
+          faults.push({ check: "regression-list", route: route.id, width, detail: `console.error: ${msg.text()}` });
+        }
+      });
+      return sitePage;
+    };
+    /** Opens the route and, if it answered, waits until the page is drawn in full. */
+    const gotoSitePage = async (sitePage, route, width) => {
+      const response = await withDeadline(
+        sitePage.goto(`${siteSrv.baseUrl}${route.fullPath}`, { waitUntil: "networkidle" }),
+        remaining(),
+        `goto(${route.fullPath},w${width})`,
+      );
+      if (response?.ok()) {
+        await withDeadline(sitePage.evaluate(() => document.fonts?.ready), remaining(), `fonts(${route.id},w${width})`);
+        await drawLateBlocks(sitePage, remaining, withDeadline);
+      }
+      return response;
+    };
+
+    /**
+     * One attempt of a view: the loaded site page against v1.38 in a context of its own. The first attempt and every repeat
+     * (A537) take their pictures here, so they cannot differ in how.
+     */
+    const compareView = async ({ from, sitePage, siteRequestsClean, route, width, profile, ctxOpts, afterSite = async () => {}, afterReference = async () => {} }) => {
+      const siteRoot = "main, #main";
+      // P5's preparation: reduced motion, fixed environment and settled animations. The site loads the kit fonts itself.
+      const motionTag = await withDeadline(sitePage.addStyleTag({ content: KIT_MOTION_CSS_INLINE }), remaining(), "site-motion-css");
+      await withDeadline(assertVisualEnvironment(sitePage, visualOptions), remaining(), "site-env");
+      await prepare(sitePage, 1, remaining, withDeadline);
+      const siteSteady = await steadyPage(sitePage, siteRoot, remaining, withDeadline);
+      const siteLandmarks = await measurePageLandmarks(sitePage, siteRoot, fontFamilies, remaining, withDeadline);
+      const siteTrail = await withDeadline(sitePage.evaluate(readBreadcrumb, SITE_BREADCRUMB), remaining(), "site-breadcrumb");
+      const releaseTexts = await withDeadline(sitePage.evaluate(readReleaseTexts), remaining(), "site-release-texts");
+      if (!siteLandmarks.found) throw new Error(`Missing site content landmark for ${route.fullPath}`);
+      const siteShot = await captureFullScrollablePng(sitePage, {
+        rootSelector: siteRoot,
+        dpr: 1,
+        remaining,
+        withDeadline,
+        stitchVerticalPngs,
+        PNG,
+      });
+      requireSteady(siteShot, siteSteady);
+      siteRequestsClean("site");
+      // P5's override would hide a long transition from the motion check.
+      await withDeadline(motionTag.evaluate((el) => el.remove()), remaining(), "site-motion-css-off");
+      await afterSite();
+      if (!siteShot.belowFoldCovered || siteShot.coverageError) {
+        return { capture: { state: "page", profile, error: siteShot.coverageError || "Site capture truncated below fold" } };
+      }
+      const refCtx = await withDeadline(from.newContext(ctxOpts), remaining(), `refCtx(${route.id},w${width})`);
+      try {
+        const refRoot = `main[data-page="${route.v138Hash}"]`;
+        await restrictContextOrigin(refCtx, refSrv.baseUrl, remaining);
+        const refRequestsClean = watchRequests(refCtx, []);
+        const refPage = await withDeadline(refCtx.newPage(), remaining(), `refPage(${route.id},w${width})`);
+        await withDeadline(refPage.clock.setFixedTime(visualClock), remaining(), "ref-clock");
+        await withDeadline(
+          refPage.goto(`${refSrv.baseUrl}${V138_ROUTE_PATH}#${route.v138Hash}`, { waitUntil: "networkidle" }),
+          remaining(),
+          `refGoto(${route.v138Hash},w${width})`,
+        );
+        await withDeadline(
+          refPage.locator(refRoot).waitFor({ state: "visible" }),
+          remaining(),
+          `refVisible(${route.v138Hash},w${width})`,
+        );
+        await withDeadline(assertVisualEnvironment(refPage, visualOptions), remaining(), "ref-env");
+        const written = await withDeadline(refPage.evaluate(writeReleaseTexts, releaseTexts), remaining(), "ref-release-texts");
+        await prepare(refPage, 1, remaining, withDeadline);
+        const refSteady = await steadyPage(refPage, refRoot, remaining, withDeadline);
+        const refLandmarks = await measurePageLandmarks(refPage, refRoot, fontFamilies, remaining, withDeadline);
+        const refTrail = await withDeadline(refPage.evaluate(readBreadcrumb, V138_BREADCRUMB), remaining(), "ref-breadcrumb");
+        if (!refLandmarks.found) throw new Error(`Missing v1.38 content landmark for ${route.v138Hash}`);
+        const refShot = await captureFullScrollablePng(refPage, {
+          rootSelector: refRoot,
+          dpr: 1,
+          remaining,
+          withDeadline,
+          stitchVerticalPngs,
+          PNG,
+          drawAnew: true,
+        });
+        requireSteady(refShot, refSteady);
+        refRequestsClean("v1.38");
+        await afterReference(refPage);
+        if (!refShot.belowFoldCovered || refShot.coverageError) {
+          return { capture: { state: "page", profile, error: refShot.coverageError || "v1.38 capture truncated below fold" } };
+        }
+        const rest = takeOffFrame(refShot.png, siteShot.png, frameEntries, profile, {
+          page: route.id,
+          boxes: { v138: refTrail, site: siteTrail },
+        });
+        const diff = diffImages(rest.v138, rest.site, { PNG });
+        const cap = buildMappedPageCapture({
+          profile,
+          v138Values: refLandmarks.values,
+          siteValues: siteLandmarks.values,
+          v138Rects: refLandmarks.rects,
+          siteRects: siteLandmarks.rects,
+          diff,
+          v138Sha256: rest.v138Sha256,
+          kitSha256: rest.kitSha256,
+          v138Coverage: refShot,
+          siteCoverage: siteShot,
+        });
+        if (rest.checks.length) cap.frame = rest.checks;
+        cap.releaseTexts = written;
+        // The exact diff shows v1.38's letters, so it stays in a private run.
+        const pictures = diff.changed === 0 ? {} : {
+          ...(options.privateImages ? { "v138.png": refShot.png } : {}),
+          "site.png": siteShot.png,
+          "diff.png": options.privateImages ? diff.png : coarseDiff(diff.png, { PNG }),
+        };
+        return { capture: cap, pictures };
+      } finally {
+        await withDeadline(refCtx.close(), CLEANUP_TIMEOUT_MS, "close(refCtx)").catch(() => {});
+      }
+    };
+
+    /** The same view again in a fresh browser: only the two pictures, none of the other checks. */
+    const repeatView = async ({ route, width, profile, ctxOpts, faults }) => {
+      const from = await withDeadline(launch(), remaining(), "chromium.launch(repeat)");
+      try {
+        assertVisualBrowser(from);
+        const siteCtx = await withDeadline(from.newContext(ctxOpts), remaining(), `repeatCtx(${route.id},w${width})`);
+        await restrictContextOrigin(siteCtx, siteSrv.baseUrl, remaining);
+        const siteRequestsClean = watchRequests(siteCtx, []);
+        const sitePage = await openSitePage(siteCtx, route, width, faults);
+        const response = await gotoSitePage(sitePage, route, width);
+        if (!response?.ok()) return { capture: { state: "page", profile, error: `HTTP ${response?.status() ?? "no-response"} for ${route.fullPath}` } };
+        return await compareView({ from, sitePage, siteRequestsClean, route, width, profile, ctxOpts });
+      } finally {
+        await withDeadline(from.close(), CLEANUP_TIMEOUT_MS, "close(repeat)").catch(() => {});
+      }
+    };
 
     for (const group of selectedGroups) {
       if (remaining() <= 0) { timedOut = true; break; }
@@ -1282,30 +1431,13 @@ export async function runRcSiteQuality(options) {
             try {
               await restrictContextOrigin(siteCtx, siteSrv.baseUrl, remaining);
               const siteRequestsClean = watchRequests(siteCtx, []);
-              const sitePage = await withDeadline(siteCtx.newPage(), remaining(), `sitePage(${route.id},w${width})`);
-              await withDeadline(sitePage.clock.setFixedTime(visualClock), remaining(), "site-clock");
-              sitePage.on("pageerror", (err) => {
-                routeCoreFaults.push({ check: "regression-list", route: route.id, width, detail: `pageerror: ${err.message}` });
-              });
-              sitePage.on("console", (msg) => {
-                if (msg.type() === "error") {
-                  routeCoreFaults.push({ check: "regression-list", route: route.id, width, detail: `console.error: ${msg.text()}` });
-                }
-              });
-
-              const response = await withDeadline(
-                sitePage.goto(`${siteSrv.baseUrl}${route.fullPath}`, { waitUntil: "networkidle" }),
-                remaining(),
-                `goto(${route.fullPath},w${width})`,
-              );
+              const sitePage = await openSitePage(siteCtx, route, width, routeCoreFaults);
+              const response = await gotoSitePage(sitePage, route, width);
               if (!response || !response.ok()) {
                 const status = response?.status() ?? "no-response";
                 routeCoreFaults.push({ check: "regression-list", route: route.id, width, detail: `HTTP ${status} for ${route.fullPath}` });
                 pageCaptures.push({ state: "page", profile, error: `HTTP ${status} for ${route.fullPath}` });
               } else {
-                await withDeadline(sitePage.evaluate(() => document.fonts?.ready), remaining(), `fonts(${route.id},w${width})`);
-                await drawLateBlocks(sitePage, remaining, withDeadline);
-
                 // 1. Core mockup suite probes on the ALREADY-LOADED site page.
                 const probe = await runCoreSuiteProbes(sitePage, route, applicable, { themeVersion, paletteHexes, remaining });
                 for (const f of probe.faults) routeCoreFaults.push({ ...f, width });
@@ -1338,112 +1470,31 @@ export async function runRcSiteQuality(options) {
 
                 // 2. P5 page compare capture on the EXACT SAME loaded site page vs isolated v1.38 reference server.
                 if (route.status === "mapped" && route.v138Hash) {
-                  const siteRoot = "main, #main";
-                  // P5's preparation: reduced motion, fixed environment and settled animations. The site loads the kit fonts itself.
-                  const motionTag = await withDeadline(sitePage.addStyleTag({ content: KIT_MOTION_CSS_INLINE }), remaining(), "site-motion-css");
-                  await withDeadline(assertVisualEnvironment(sitePage, visualOptions), remaining(), "site-env");
-                  await prepare(sitePage, 1, remaining, withDeadline);
-                  const siteSteady = await steadyPage(sitePage, siteRoot, remaining, withDeadline);
-                  const siteLandmarks = await measurePageLandmarks(sitePage, siteRoot, fontFamilies, remaining, withDeadline);
-                  const siteTrail = await withDeadline(sitePage.evaluate(readBreadcrumb, SITE_BREADCRUMB), remaining(), "site-breadcrumb");
-                  const releaseTexts = await withDeadline(sitePage.evaluate(readReleaseTexts), remaining(), "site-release-texts");
-                  if (!siteLandmarks.found) throw new Error(`Missing site content landmark for ${route.fullPath}`);
-                  const siteShot = await captureFullScrollablePng(sitePage, {
-                    rootSelector: siteRoot,
-                    dpr: 1,
-                    remaining,
-                    withDeadline,
-                    stitchVerticalPngs,
-                    PNG,
-                  });
-                  requireSteady(siteShot, siteSteady);
-                  siteRequestsClean("site");
-                  // P5's override would hide a long transition from the motion check.
-                  await withDeadline(motionTag.evaluate((el) => el.remove()), remaining(), "site-motion-css-off");
-                  await interact();
-                  if (!siteShot.belowFoldCovered || siteShot.coverageError) {
-                    pageCaptures.push({ state: "page", profile, error: siteShot.coverageError || "Site capture truncated below fold" });
-                    continue;
-                  }
-                  const refCtx = await withDeadline(browser.newContext(ctxOpts), remaining(), `refCtx(${route.id},w${width})`);
-                  try {
-                    const refRoot = `main[data-page="${route.v138Hash}"]`;
-                    await restrictContextOrigin(refCtx, refSrv.baseUrl, remaining);
-                    const refRequestsClean = watchRequests(refCtx, []);
-                    const refPage = await withDeadline(refCtx.newPage(), remaining(), `refPage(${route.id},w${width})`);
-                    await withDeadline(refPage.clock.setFixedTime(visualClock), remaining(), "ref-clock");
-                    await withDeadline(
-                      refPage.goto(`${refSrv.baseUrl}${V138_ROUTE_PATH}#${route.v138Hash}`, { waitUntil: "networkidle" }),
-                      remaining(),
-                      `refGoto(${route.v138Hash},w${width})`,
-                    );
-                    await withDeadline(
-                      refPage.locator(refRoot).waitFor({ state: "visible" }),
-                      remaining(),
-                      `refVisible(${route.v138Hash},w${width})`,
-                    );
-                    await withDeadline(assertVisualEnvironment(refPage, visualOptions), remaining(), "ref-env");
-                    const written = await withDeadline(refPage.evaluate(writeReleaseTexts, releaseTexts), remaining(), "ref-release-texts");
-                    await prepare(refPage, 1, remaining, withDeadline);
-                    const refSteady = await steadyPage(refPage, refRoot, remaining, withDeadline);
-                    const refLandmarks = await measurePageLandmarks(refPage, refRoot, fontFamilies, remaining, withDeadline);
-                    const refTrail = await withDeadline(refPage.evaluate(readBreadcrumb, V138_BREADCRUMB), remaining(), "ref-breadcrumb");
-                    if (!refLandmarks.found) throw new Error(`Missing v1.38 content landmark for ${route.v138Hash}`);
-                    // v1.38 hides its sidebar's scroll thumb 1 s after the page opened; ours is hidden by now.
-                    await withDeadline(refPage.waitForTimeout(1300), remaining(), "ref-sidebar-thumb");
-                    const refShot = await captureFullScrollablePng(refPage, {
-                      rootSelector: refRoot,
-                      dpr: 1,
-                      remaining,
-                      withDeadline,
-                      stitchVerticalPngs,
-                      PNG,
-                    });
-                    requireSteady(refShot, refSteady);
-                    refRequestsClean("v1.38");
+                  const first = await compareView({
+                    from: browser, sitePage, siteRequestsClean, route, width, profile, ctxOpts,
+                    afterSite: interact,
                     // What v1.38 itself gives for a finding that may come from its design, so that a person can rule on it.
-                    const asked = COMPARED_FAULTS.filter((id) => routeCoreFaults.some((f) => f.check === id && f.width === width));
-                    if (asked.length) {
+                    afterReference: async (refPage) => {
+                      const asked = COMPARED_FAULTS.filter((id) => routeCoreFaults.some((f) => f.check === id && f.width === width));
+                      if (!asked.length) return;
                       const own = await runCoreSuiteProbes(refPage, route, asked.map((id) => ({ id })), { themeVersion, paletteHexes, remaining });
                       routeMetrics[viewName].v138 = { asked, ...publicProbe(own) };
-                    }
-                    if (!refShot.belowFoldCovered || refShot.coverageError) {
-                      pageCaptures.push({ state: "page", profile, error: refShot.coverageError || "v1.38 capture truncated below fold" });
-                      continue;
-                    }
-                    const rest = takeOffFrame(refShot.png, siteShot.png, frameEntries, profile, {
-                      page: route.id,
-                      boxes: { v138: refTrail, site: siteTrail },
-                    });
-                    const diff = diffImages(rest.v138, rest.site, { PNG });
-                    const cap = buildMappedPageCapture({
-                      profile,
-                      v138Values: refLandmarks.values,
-                      siteValues: siteLandmarks.values,
-                      v138Rects: refLandmarks.rects,
-                      siteRects: siteLandmarks.rects,
-                      diff,
-                      v138Sha256: rest.v138Sha256,
-                      kitSha256: rest.kitSha256,
-                      v138Coverage: refShot,
-                      siteCoverage: siteShot,
-                    });
-                    if (rest.checks.length) cap.frame = rest.checks;
-                    cap.releaseTexts = written;
-                    if (diff.changed > 0) {
-                      const pairDir = path.join(safe.out, "page-compare", `${route.id}-${viewName}`);
-                      mkdirSync(pairDir, { recursive: true, mode: 0o700 });
-                      if (options.privateImages) {
-                        writeExclusiveNoFollow(path.join(pairDir, "v138.png"), refShot.png, 0o600);
-                      }
-                      writeExclusiveNoFollow(path.join(pairDir, "site.png"), siteShot.png, 0o600);
-                      // The exact diff shows v1.38's letters, so it stays in a private run.
-                      writeExclusiveNoFollow(path.join(pairDir, "diff.png"), options.privateImages ? diff.png : coarseDiff(diff.png, { PNG }), 0o600);
-                    }
-                    pageCaptures.push(cap);
-                  } finally {
-                    await withDeadline(refCtx.close(), CLEANUP_TIMEOUT_MS, "close(refCtx)").catch(() => {});
+                    },
+                  });
+                  const { capture, pictures = {} } = await repeatPicture({
+                    route,
+                    first,
+                    allow: allowanceIndex.get(route.id) ?? [],
+                    repeatedBefore: repeatedViews,
+                    again: () => repeatView({ route, width, profile, ctxOpts, faults: routeCoreFaults }),
+                  });
+                  if (capture.attempts) repeatedViews += 1;
+                  if (Object.keys(pictures).length) {
+                    const pairDir = path.join(safe.out, "page-compare", `${route.id}-${viewName}`);
+                    mkdirSync(pairDir, { recursive: true, mode: 0o700 });
+                    for (const [name, bytes] of Object.entries(pictures)) writeExclusiveNoFollow(path.join(pairDir, name), bytes, 0o600);
                   }
+                  pageCaptures.push(capture);
                 }
               }
             } finally {
@@ -1543,7 +1594,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
       process.stdout.write(JSON.stringify(payload, null, 2) + "\n");
     } else if (payload.summary) {
       const s = payload.summary;
-      process.stdout.write(`RC site quality (${s.pass ? "PASS" : "FAIL"}): ${s.pagesPassed}/${s.plannedPageCount} pages across ${s.groupCount} groups in ${s.elapsedSeconds}s (cap ${s.maxMinutes}m, timedOut=${s.timedOut}); coreFaults=${s.coreFaults}, pageCompareFailures=${s.pageCompareFailures}, allowed=${s.allowedDifferences}, stale=${s.staleAllowances}, droppedMockupOnly=${s.droppedMockupOnlyCount}.\n`);
+      process.stdout.write(`RC site quality (${s.pass ? "PASS" : "FAIL"}): ${s.pagesPassed}/${s.plannedPageCount} pages across ${s.groupCount} groups in ${s.elapsedSeconds}s (cap ${s.maxMinutes}m, timedOut=${s.timedOut}); coreFaults=${s.coreFaults}, pageCompareFailures=${s.pageCompareFailures}, allowed=${s.allowedDifferences}, stale=${s.staleAllowances}, repeatedViews=${s.repeatedViews.length}, droppedMockupOnly=${s.droppedMockupOnlyCount}.\n`);
     } else {
       process.stdout.write(`RC site quality (${payload.mode}): ${payload.pageCount} pages in ${payload.groups.length} groups, ${payload.coreChecks.length} core checks, ${payload.droppedMockupOnly.length} dropped mockup-only items.\n`);
     }

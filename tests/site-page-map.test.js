@@ -1430,6 +1430,32 @@ test("A61.3 behavioral replay covers both 42px and 43px DPR 1.25 inner-scroller 
   assert.equal(tallDocument.belowFoldCovered, false);
   assert.match(tallDocument.coverageError, /Document scrollHeight 16001px exceeds capture limit 16000px/);
 
+  // v1.38's page is drawn anew once, before its first scroll and picture (A538): soft edges kept from loading vary. Ours is not.
+  for (const options of [{ scrollHeight: 2_500 }, { scrollHeight: 860 }, { isDocument: true, clipY: 0, clipHeight: 900, scrollHeight: 2_000 }]) {
+    const steps = [];
+    const drawn = makeMockScrollPage({ viewportWidth: 40, clipX: 0, clipY: 40, clipWidth: 40, clipHeight: 860, dpr: 1, ...options });
+    const { evaluate, screenshot } = drawn;
+    Object.assign(drawn, {
+      evaluate: (fn, arg) => {
+        if (arg && typeof arg === "object" && "y" in arg) steps.push("scroll");
+        if (/setProperty\("visibility", "hidden"/.test(String(fn)) && /removeProperty\("visibility"\)/.test(String(fn))) steps.push("redraw");
+        return evaluate.call(drawn, fn, arg);
+      },
+      screenshot: (opts) => {
+        steps.push("picture");
+        return screenshot.call(drawn, opts);
+      },
+    });
+    const shot = await captureFullScrollablePng(drawn, { rootSelector: "main", dpr: 1, remaining: () => 10_000, withDeadline, stitchVerticalPngs, PNG, drawAnew: true });
+    assert.equal(shot.coverageError, null);
+    assert.equal(steps[0], "redraw", steps.join(" "));
+    assert.equal(steps.lastIndexOf("redraw"), 0, steps.join(" "));
+    assert.ok(steps.includes("picture"));
+    steps.length = 0;
+    await captureFullScrollablePng(drawn, { rootSelector: "main", dpr: 1, remaining: () => 10_000, withDeadline, stitchVerticalPngs, PNG });
+    assert.ok(!steps.includes("redraw"), "only where it is asked for");
+  }
+
   // a5.2: bare { state: "page" } without profile, facts, or pixel comparison MUST be refused.
   const bareStubPath = path.join(dir, "bare-stub.json");
   await fs.writeFile(
@@ -1919,7 +1945,7 @@ test("the frame file refuses an entry without its facts, outside the top bar, or
     [[frameEntry({ cause: " " })], /requires a cause/], [[frameEntry({ ruling: "yes" })], /A-number/],
     [[frameEntry({ removalTrigger: "5.0.0 is dated" })], /removalTrigger/], [[frameEntry({ profiles: {} })], /name its profiles/],
     [[frameEntry(profiles({}, "w413-dpr1-s1"))], /not one the page compare takes/],
-    ...["w1600-dpr1-s1", "w412-touch-dpr1-s1", "w1440-dpr2-s1", "w1440-dpr1-s2"].map((name) => [[frameEntry(profiles({}, name))], /not one the page compare takes/]), [[frameEntry(profiles({ note: "x" }))], /exactly rect/],
+    ...["w1600-dpr1-s1", "w1440-touch-dpr1-s1", "w1440-dpr2-s1", "w1440-dpr1-s2"].map((name) => [[frameEntry(profiles({}, name))], /not one the page compare takes/]), [[frameEntry(profiles({ note: "x" }))], /exactly rect/],
     [[frameEntry(profiles({ rect: [2, 1, 0, 2] }))], /whole px/], [[frameEntry(profiles({ rect: [2, 1.5, 2, 2] }))], /whole px/],
     [[frameEntry(profiles({ rect: [2, 39, 2, 2] }))], /inside the top bar/], [[frameEntry(profiles({ rect: [411, 1, 2, 2] }))], /inside the top bar/],
     [[frameEntry(profiles({ changed: 5 }))], /does not fit/], [[frameEntry(profiles({ changed: 0 }))], /does not fit/],
@@ -1928,6 +1954,9 @@ test("the frame file refuses an entry without its facts, outside the top bar, or
   ]) assert.throws(() => validateFrameList(list, { file: "f.json" }), message);
   // Side by side is no overlap.
   assert.equal(validateFrameList([frameEntry(), frameEntry({ id: "key", ...profiles({ rect: [4, 1, 2, 2] }) })]).length, 2);
+
+  // The one touch picture of the site quality run (A494).
+  assert.equal(validateFrameList([frameEntry(profiles({}, "w412-touch-dpr1-s1"))]).length, 1);
 
   const committed = await readJson("tests/page-allow/_frame.json");
   validateFrameList(committed);
@@ -1938,10 +1967,10 @@ test("the frame file refuses an entry without its facts, outside the top bar, or
   assert.doesNotMatch(JSON.stringify(committed), /"0{64}"/, "every checksum is measured");
 });
 
-const BOX_WIDTHS = [1440, 1280, 1024, 412];
+const BOX_PROFILES = ["w1440-dpr1-s1", "w1280-dpr1-s1", "w1024-dpr1-s1", "w412-dpr1-s1", "w412-touch-dpr1-s1"];
 const boxEntry = (pin = {}, overrides = {}) => ({
   ...frameEntry({ id: "breadcrumb", cause: "The docs use J3Breadcrumbs.", ruling: "A491" }), kind: "box", page: "j3badge",
-  profiles: Object.fromEntries(BOX_WIDTHS.map((width) => [`w${width}-dpr1-s1`, framePin({ rect: [2, 42, 3, 2], ...pin })])), ...overrides,
+  profiles: Object.fromEntries(BOX_PROFILES.map((name) => [name, framePin({ rect: [2, 42, 3, 2], ...pin })])), ...overrides,
 });
 
 test("the box kind is for the breadcrumb alone, below the top bar, with a pin at every width (A491)", () => {
@@ -1949,13 +1978,64 @@ test("the box kind is for the breadcrumb alone, below the top bar, with a pin at
   const { page, ...noPage } = boxEntry();
   assert.ok(page);
   const { "w1024-dpr1-s1": gone, ...three } = boxEntry().profiles;
-  assert.ok(gone);
+  const { "w412-touch-dpr1-s1": touch, ...mouse } = boxEntry().profiles;
+  assert.ok(gone && touch);
   for (const [entry, message] of [
     [boxEntry({}, { id: "footer" }), /only \(A491\)/], [boxEntry({}, { page: "introduction" }), /only \(A491\)/], [noPage, /exactly id, cause.*page/],
     [boxEntry({}, { kind: "area" }), /exactly id, cause/], [{ ...frameEntry(), page: "j3badge" }, /exactly id, cause/],
-    [boxEntry({}, { profiles: three }), /a pin at every width/], [boxEntry({ rect: [2, 39, 3, 2] }), /below the top bar/],
+    [boxEntry({}, { profiles: three }), /a pin at every width/], [boxEntry({}, { profiles: mouse }), /and on touch/], [boxEntry({ rect: [2, 39, 3, 2] }), /below the top bar/],
     [boxEntry({ kitSha256: ["a".repeat(64), "b".repeat(64)] }, { removalTrigger: "permanent" }), /must be one checksum/],
   ]) assert.throws(() => validateFrameList([entry], { file: "f.json" }), message);
+});
+
+const trailNames = (change = {}) => ({
+  cause: "A382: two pages have names of their own.", ruling: "A382, A532",
+  v138: ["Docs", "Patterns", "Old name"], kit: ["Docs", "Patterns", "New name"], ...change,
+});
+const namedBox = (forms = {}, chat = {}) => boxEntry({}, { names: { chat: trailNames(chat), forms: trailNames(forms) } });
+
+test("the breadcrumb's own names are for Chat and Forms alone, each with both trails (A532)", async () => {
+  assert.equal(validateFrameList([namedBox()]).length, 1);
+  const { names } = namedBox();
+  const { cause, ...noCause } = trailNames();
+  assert.ok(cause);
+  for (const [entry, message] of [
+    [boxEntry({}, { names: { ...names, dashboards: trailNames() } }), /exactly chat, forms/], [boxEntry({}, { names: { chat: trailNames() } }), /exactly chat, forms/],
+    [boxEntry({}, { names: {} }), /exactly chat, forms/], [boxEntry({}, { names: null }), /exactly chat, forms/],
+    [boxEntry({}, { names: { ...names, forms: noCause } }), /must hold exactly cause/], [namedBox({ note: "x" }), /must hold exactly cause/],
+    [namedBox({ cause: " " }), /requires a cause/], [namedBox({ ruling: "yes" }), /A-numbers/],
+    [namedBox({ kit: [] }), /kit must list/], [namedBox({ v138: [] }), /v138 must list/], [namedBox({ v138: ["Docs", " "] }), /v138 must list/],
+    [namedBox({ kit: trailNames().v138 }), /equal on both sides/], [{ ...frameEntry(), names }, /exactly id, cause/],
+  ]) assert.throws(() => validateFrameList([entry], { file: "f.json" }), message);
+
+  const committed = (await readJson("tests/page-allow/_frame.json")).find(({ id }) => id === "breadcrumb");
+  const { byId } = await buildPageMap();
+  for (const id of ["chat", "forms"]) {
+    assert.ok(byId[id], id);
+    assert.equal(committed.names[id].ruling, "A382, A532");
+  }
+});
+
+test("a page with listed names loses its breadcrumb only when both sides show exactly those (A532)", async () => {
+  const { PNG } = await import("pngjs");
+  const plain = PNG.sync.write(new PNG({ width: 8, height: 48 }));
+  const profile = { width: 1440, touch: false, dpr: 1, scale: 1 };
+  const box = [2, 42, 3, 2];
+  const { v138: old, kit } = trailNames();
+  const check = ({ page = "forms", at = profile, v138 = old, ours = kit, ourBox = box } = {}) =>
+    takeOffFrame(plain, plain, [namedBox()], at, { page, boxes: { v138: { box, levels: v138 }, site: { box: ourBox, levels: ours } } }).checks[0];
+  for (const page of ["forms", "chat"]) assert.equal(check({ page }).removed, true, page);
+  assert.equal(check({ page: "introduction", ours: old }).removed, true, "another page still needs equal names");
+  for (const [change, why] of [
+    [{ ours: ["Docs", "Patterns", "Newer name"] }, /trails listed/], [{ v138: ["Docs", "Patterns", "Older name"] }, /trails listed/],
+    [{ ours: ["Patterns", "Docs", "New name"] }, /trails listed/], [{ ours: [...kit, "Extra"] }, /trails listed/],
+    [{ ours: old }, /trails listed/], [{ v138: kit }, /trails listed/], [{ v138: kit, ours: old }, /trails listed/],
+    [{ page: "introduction" }, /level names differ/], [{ ourBox: [2, 42, 3, 4] }, /its box is/], [{ ourBox: [2, 42.5, 3, 2] }, /its box is/],
+  ]) {
+    const kept = check(change);
+    assert.equal(kept.removed, false, JSON.stringify(change));
+    assert.match(kept.why, why);
+  }
 });
 
 test("the breadcrumb comes off when its boxes and level names agree, and one page keeps its pins (A491)", async () => {

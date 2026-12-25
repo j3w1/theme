@@ -1,0 +1,118 @@
+[
+  {
+    "id": "w1440-dpr1-s1-height",
+    "scope": "A341: API table and everything below it A502.1: inherited: see permanent-differences.md A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences",
+    "ruling": "A341, A502.1, A59, A26.2, A71, A344",
+    "removalTrigger": "permanent",
+    "width": 1440,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 2155.765625,
+    "kit": 2302.890625
+  },
+  {
+    "id": "w1440-dpr1-s1-pixels",
+    "scope": "A341: API table and everything below it A502.1: inherited: see permanent-differences.md A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences",
+    "ruling": "A341, A502.1, A59, A26.2, A71, A344",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w1440-dpr1-s1": {
+        "v138Size": "1440x2264",
+        "kitSize": "1440x2411",
+        "v138Sha256": "755ed581763a36940a6db9e2e634d3bb0eb9560e10de16383f5d1419f639a5ec",
+        "kitSha256": "1248d2b4b901caf91a56863b212da0fe2b78a14ff2400908c82521ccf147f3b0",
+        "changed": 576294
+      }
+    }
+  },
+  {
+    "id": "w1024-dpr1-s1-height",
+    "scope": "A341: API table and everything below it A502.1: inherited: see permanent-differences.md A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences",
+    "ruling": "A341, A502.1, A59, A26.2, A71, A344",
+    "removalTrigger": "permanent",
+    "width": 1024,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 2189.765625,
+    "kit": 2336.890625
+  },
+  {
+    "id": "w1024-dpr1-s1-pixels",
+    "scope": "A341: API table and everything below it A502.1: inherited: see permanent-differences.md A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences",
+    "ruling": "A341, A502.1, A59, A26.2, A71, A344",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w1024-dpr1-s1": {
+        "v138Size": "1024x2298",
+        "kitSize": "1024x2445",
+        "v138Sha256": "ff802ddb4ab44eab8790fc6f99a0b6051e9c5a872ed686cc3e4192863e3ce8fc",
+        "kitSha256": "b50443ad7dce1cef9dfd7389fdb9af527709c1e5b17991882dc601b9c829fc8f",
+        "changed": 506142
+      }
+    }
+  },
+  {
+    "id": "w412-dpr1-s1-height",
+    "scope": "A341: API table and everything below it A502.1: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences",
+    "ruling": "A341, A502.1, A71, A344",
+    "removalTrigger": "permanent",
+    "width": 412,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 2657.75,
+    "kit": 2772.09375
+  },
+  {
+    "id": "w412-dpr1-s1-pixels",
+    "scope": "A341: API table and everything below it A502.1: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences",
+    "ruling": "A341, A502.1, A71, A344",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w412-dpr1-s1": {
+        "v138Size": "412x2730",
+        "kitSize": "412x2844",
+        "v138Sha256": "aa1e267056c3bb6919834ce91501840c3a5eb33aaafae44b58e35b1d1116007f",
+        "kitSha256": "8780f0eb56746149caf11153dfe0411f7a5a92c5ba8fb3848ae57866ce77c6d5",
+        "changed": 167947
+      }
+    }
+  },
+  {
+    "id": "w412-touch-dpr1-s1-height",
+    "scope": "A341: API table and everything below it A502.1: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences A511: chips wrap instead of a swipe row A511: no swipe rail on touch, so no room for its bar",
+    "ruling": "A341, A502.1, A71, A344, A511",
+    "removalTrigger": "permanent",
+    "width": 412,
+    "touch": true,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 2653.75,
+    "kit": 2756.09375
+  },
+  {
+    "id": "w412-touch-dpr1-s1-pixels",
+    "scope": "A341: API table and everything below it A502.1: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences A511: chips wrap instead of a swipe row A511: no swipe rail on touch, so no room for its bar",
+    "ruling": "A341, A502.1, A71, A344, A511",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w412-touch-dpr1-s1": {
+        "v138Size": "412x2734",
+        "kitSize": "412x2836",
+        "v138Sha256": "957f82cc1d93d217e78c709edd53a6fb8df80e5045b56e0423039045131f5f10",
+        "kitSha256": "b2e368d44867bc51643bb6ba8bfe34ba88af8f23d7c4c8e6bfde073eb2528dae",
+        "changed": 266177
+      }
+    }
+  }
+]

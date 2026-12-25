@@ -8,7 +8,7 @@ import test from "node:test";
 import { PNG } from "pngjs";
 import { parse as parseYaml } from "yaml";
 import { buildPageMap } from "../site/lib/page-map.mjs";
-import { judgePageCaptures } from "../site/lib/page-check.mjs";
+import { judgePageCaptures, v138OnlyPart } from "../site/lib/page-check.mjs";
 import { diffImages } from "../scripts/tooling/page-check.mjs";
 import { profileName } from "../scripts/tooling/parity-lib.mjs";
 import { MOTION_POPUPS, MOTION_ROOTS, reportJson, runRcSiteQuality } from "../scripts/ci/rc-site-quality.mjs";
@@ -30,6 +30,7 @@ import {
   publicProbe,
   partitionRouteGroups,
   REFERENCE_FILENAME,
+  repeatPicture,
   REPO_ROOT,
   ROLE_INKS,
   selectPlannedGroups,
@@ -38,6 +39,7 @@ import {
   summarizeRcQuality,
   viewNameOf,
 } from "../scripts/ci/rc-site-quality-lib.mjs";
+import { closeRun, describeRepeats, MAX_REPEATED_VIEWS } from "../scripts/ci/rc-site-quality-repeats.mjs";
 
 function makeSolidPng(r, g, b, { width = 20, height = 20, singlePixelDelta = 0 } = {}) {
   const png = new PNG({ width, height });
@@ -525,4 +527,173 @@ test("a run that cannot start, or runs out of time, still writes a failing repor
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+});
+
+const repeatRoute = (await buildPageMap()).routes.find((r) => r.id === "home");
+const repeatProfile = { width: 1440, dpr: 1, scale: 1, touch: false };
+const sha = (png) => createHash("sha256").update(png).digest("hex");
+const PNG_RED_EDGE = makeSolidPng(200, 26, 26, { singlePixelDelta: 7 });
+const PNG_BLACK_EDGE = makeSolidPng(0, 0, 0, { singlePixelDelta: 7 });
+/** One attempt: v1.38's picture, ours, and what else was measured. */
+const attempt = (v138, site, { color = "rgb(1, 1, 1)", height = 900 } = {}) => {
+  const rects = (h) => ({ root: { x: 0, y: 0, width: 1440, height: h } });
+  return {
+    pictures: { "site.png": site },
+    capture: buildMappedPageCapture({
+      profile: repeatProfile,
+      v138Values: { root: { color: "rgb(1, 1, 1)" } },
+      siteValues: { root: { color } },
+      v138Rects: rects(900),
+      siteRects: rects(height),
+      diff: diffImages(v138, site, { PNG }),
+      v138Sha256: sha(v138),
+      kitSha256: sha(site),
+    }),
+  };
+};
+const pinOf = ({ capture: { pixels } }) => [{
+  state: "page",
+  id: "home-pixels",
+  scope: "Test",
+  ruling: "A494",
+  removalTrigger: "permanent",
+  pixels: { [profileName(repeatProfile)]: Object.fromEntries(["v138Size", "kitSize", "v138Sha256", "kitSha256", "changed"].map((key) => [key, pixels[key]])) },
+}];
+const repeatWith = async (attempts, allow = pinOf(attempt(PNG_BLACK, PNG_RED)), options = {}) => {
+  let taken = 1;
+  const { capture, pictures } = await repeatPicture({ route: repeatRoute, first: attempts[0], allow, again: async () => attempts[taken++], ...options });
+  const verdict = judgePageCaptures({ routeEntry: repeatRoute, captures: [capture], allow });
+  return { taken, capture, pictures, pass: verdict.pass, verdict };
+};
+
+test("a view that misses only its pinned picture passes on an exact repeat and is reported (A537)", async () => {
+  const right = attempt(PNG_BLACK, PNG_RED);
+  const once = await repeatWith([right]);
+  assert.deepEqual([once.taken, once.pass, once.capture.attempts], [1, true, undefined], "an exact view is taken once");
+
+  const healed = await repeatWith([attempt(PNG_BLACK, PNG_RED_EDGE), right]);
+  assert.deepEqual([healed.taken, healed.pass], [2, true]);
+  assert.equal(healed.pictures["site.png"], PNG_RED, "the pictures of the attempt that counts");
+  assert.deepEqual(healed.capture.attempts.map(({ v138Exact, siteExact }) => [v138Exact, siteExact]), [[true, false], [true, true]]);
+  const { repeatedViews, pass } = summarizeRcQuality({
+    groups: [{ id: "docs", routes: [repeatRoute] }],
+    plannedRoutes: [repeatRoute],
+    routeResults: [{ id: "home", coreFaults: [], pageCompare: healed.verdict }],
+    elapsedMs: 1000,
+    maxMinutes: 30,
+  });
+  assert.equal(pass, true);
+  assert.deepEqual(repeatedViews, [{ page: "home", view: "w1440", attempts: healed.capture.attempts }]);
+});
+
+test("a repeat never accepts another picture, nor the two right ones from different attempts (A537)", async () => {
+  const wrong = attempt(PNG_BLACK, PNG_RED_EDGE);
+  const three = await repeatWith([wrong, wrong, wrong, attempt(PNG_BLACK, PNG_RED)]);
+  assert.deepEqual([three.taken, three.pass, three.capture.attempts.length], [3, false, 3], "a wrong picture three times");
+
+  const split = await repeatWith([attempt(PNG_BLACK, PNG_RED_EDGE), attempt(PNG_BLACK_EDGE, PNG_RED), attempt(PNG_BLACK, PNG_RED_EDGE)]);
+  assert.equal(split.pass, false, "v1.38's right picture and ours in two attempts");
+  assert.deepEqual(split.capture.attempts.map(({ v138Exact, siteExact }) => [v138Exact, siteExact]), [[true, false], [false, true], [true, false]]);
+});
+
+test("only a missed picture is repeated: no other size, box, value, frame place, missing pin or capture error (A537)", async () => {
+  const right = attempt(PNG_BLACK, PNG_RED);
+  const pin = pinOf(right);
+  const big = makeSolidPng(200, 26, 26, { height: 21 });
+  const frame = attempt(PNG_BLACK, PNG_RED_EDGE);
+  frame.capture.frame = [{ id: "breadcrumb", removed: false, why: "moved" }];
+  const error = { capture: { state: "page", profile: repeatProfile, error: "Site capture truncated below fold" } };
+  for (const [name, first, allow] of [
+    ["value", attempt(PNG_BLACK, PNG_RED_EDGE, { color: "rgb(2, 2, 2)" }), pin],
+    ["picture size", attempt(PNG_BLACK, big), pin],
+    ["frame place", frame, pin],
+    ["capture error", error, pin],
+    ["no pin", attempt(PNG_BLACK, PNG_RED_EDGE), []],
+  ]) {
+    const { taken, pass } = await repeatWith([first, right], allow);
+    assert.deepEqual([taken, pass], [1, false], name);
+  }
+  const listed = { scope: "Test", ruling: "A494", removalTrigger: "permanent", id: "gone", width: 1440, touch: false, dpr: 1, scale: 1, part: "root", property: "color", v138: "rgb(1, 1, 1)", kit: "rgb(2, 2, 2)" };
+  assert.equal((await repeatWith([attempt(PNG_BLACK, PNG_RED_EDGE), right], [...pin, listed])).taken, 1, "a listed difference that is gone");
+  const broken = await repeatPicture({ route: repeatRoute, first: attempt(PNG_BLACK, PNG_RED_EDGE), allow: pin, again: async () => { throw new Error("The browser did not start"); } });
+  assert.match(broken.capture.error, /did not start/);
+  assert.equal(broken.capture.attempts.length, 1, "the view stays in the report");
+  assert.equal(broken.pictures["site.png"], PNG_RED_EDGE);
+  await assert.rejects(repeatPicture({ route: repeatRoute, first: attempt(PNG_BLACK, PNG_RED_EDGE), allow: pin, again: async () => { throw new Error("goto timed out"); } }), /timed out/);
+
+  for (const [name, second] of [["value", attempt(PNG_BLACK, PNG_RED, { color: "rgb(2, 2, 2)" })], ["box", attempt(PNG_BLACK, PNG_RED, { height: 901 })], ["error", error]]) {
+    const { taken, pass } = await repeatWith([attempt(PNG_BLACK, PNG_RED_EDGE), second, right]);
+    assert.deepEqual([taken, pass], [2, false], `${name} in the repeat`);
+  }
+});
+
+test("more than 10 repeated views fail the run, counted over all its jobs (A537)", async () => {
+  assert.equal(MAX_REPEATED_VIEWS, 10);
+  const wrong = attempt(PNG_BLACK, PNG_RED_EDGE);
+  assert.equal((await repeatWith([wrong, attempt(PNG_BLACK, PNG_RED)], undefined, { repeatedBefore: 11 })).taken, 1, "past the limit nothing is repeated");
+  const view = { page: "home", view: "w412-touch", attempts: [{ changed: 401, maxChannelDelta: 255, v138Exact: true, siteExact: false }, { changed: 400, maxChannelDelta: 255, v138Exact: true, siteExact: true }] };
+  const jobs = (...counts) => counts.map((n) => ({ repeatedViews: Array(n).fill(view) }));
+  assert.equal(describeRepeats(jobs(4, 0, 6)).pass, true);
+  assert.equal(describeRepeats(jobs(4, 1, 6)).pass, false);
+  assert.deepEqual(describeRepeats(jobs(1)).lines, ["home w412-touch: attempt 1 401 px, delta 255, v1.38 exact, site differs; attempt 2 400 px, delta 255, v1.38 exact, site exact"]);
+  assert.throws(() => describeRepeats([{}]), /does not say/);
+
+  const summary = (n) => summarizeRcQuality({
+    groups: [{ id: "docs", routes: [repeatRoute] }],
+    plannedRoutes: [repeatRoute],
+    routeResults: [{ id: "home", coreFaults: [], pageCompare: { pass: true, status: "pass", problems: [], stale: [], captures: Array.from({ length: n }, () => ({ profile: repeatProfile, attempts: view.attempts })) } }],
+    elapsedMs: 1000,
+    maxMinutes: 30,
+  }).pass;
+  assert.deepEqual([summary(10), summary(11)], [true, false]);
+
+  const { jobs: workflow } = parseYaml(readFileSync(".github/workflows/rc-site-quality.yml", "utf8"));
+  const closing = workflow["repeated-views"];
+  assert.equal(closing.needs, "rc-site-quality");
+  assert.equal(closing.if, "${{ !cancelled() }}", "also after a failed job");
+  assert.match(closing.steps.at(-1).run, /rc-site-quality-repeats\.mjs reports "\$NEEDED_REPORTS"$/);
+  assert.equal(closing.steps.at(-1).env.NEEDED_REPORTS, "${{ inputs.groups == '' && 6 || 1 }}");
+  assert.equal(workflow["rc-site-quality"].strategy.matrix.shard.length, 6, "the number of reports the closing job needs");
+  const { with: download } = closing.steps.find(({ uses }) => uses?.startsWith("actions/download-artifact@"));
+  assert.equal(download.pattern, "rc-site-quality-report-${{ github.run_id }}-*", "of every attempt");
+});
+
+test("the closing job reads the newest report of every job and fails on a missing one (A537)", () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), "j3w1-rcq-repeats-"));
+  const view = { page: "home", view: "w1440", attempts: [{ changed: 1, maxChannelDelta: 1, v138Exact: true, siteExact: false }] };
+  const report = (name, n) => {
+    mkdirSync(path.join(dir, name), { recursive: true });
+    writeFileSync(path.join(dir, name, "rc-site-quality-summary.json"), JSON.stringify({ repeatedViews: Array(n).fill(view) }));
+  };
+  try {
+    assert.equal(closeRun(path.join(dir, "none"), 1).pass, false, "no report at all");
+    for (const shard of [1, 2, 3, 4, 5]) report(`rc-site-quality-report-77-1-${shard}`, 2);
+    const missing = closeRun(dir, 6);
+    assert.equal(missing.pass, false);
+    assert.match(missing.text, /10 \(at most 10\), from 5 reports, but 6 are needed/);
+    report("rc-site-quality-report-77-1-6", 5);
+    assert.equal(closeRun(dir, 6).pass, false, "15 views");
+    report("rc-site-quality-report-77-2-6", 0);
+    assert.equal(closeRun(dir, 6).pass, true, "the re-run of one job replaces its first report only");
+    report("rc-site-quality-report-77-10-6", 1);
+    assert.equal(closeRun(dir, 6).pass, false, "attempt 10 is newer than attempt 2");
+    report(".", 3);
+    assert.deepEqual([closeRun(dir, 1).pass, closeRun(dir, 6).pass], [true, false], "a single report lies straight in the folder");
+    assert.throws(() => closeRun(dir, Number.NaN), /how many reports/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("an entry matches a heading that only v1.38 has by its hash, and no other heading", () => {
+  const absent = (part) => ({ part, property: "present", v138: "yes", kit: "no" });
+  const judged = (part, entry) => {
+    const { capture } = attempt(PNG_BLACK, PNG_BLACK);
+    capture.differences = [absent(part)];
+    return judgePageCaptures({ routeEntry: repeatRoute, captures: [capture], allow: [{ ...absent(entry), id: "heading", scope: "Test", ruling: "A454", removalTrigger: "permanent" }] }).pass;
+  };
+  assert.equal(judged("section:private", v138OnlyPart("section:private")), true);
+  assert.equal(judged("section:other", v138OnlyPart("section:private")), false);
+  assert.equal(judged("section:private", "v138-only:1"), false, "a report's placeholder is no entry");
+  assert.doesNotMatch(v138OnlyPart("section:private"), /private/);
 });

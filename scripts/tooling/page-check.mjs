@@ -741,6 +741,8 @@ export async function measurePageLandmarks(page, rootSelector, families, remaini
       ({ rootSelector: sel, headingSelector, properties, families: fontFamilies }) => {
         const root = document.querySelector(sel);
         if (!root) return { found: false, values: {}, rects: {}, sectionCount: 0, sectionKeys: [] };
+        // The pictures start at the top of the page, so the places are read there too: v1.38 opens its Playground scrolled down.
+        for (let node = root; node; node = node.parentElement) node.scrollTop = 0;
 
         const recordNode = (name, node, values, rects) => {
           const style = getComputedStyle(node);
@@ -841,6 +843,52 @@ export async function measurePageLandmarks(page, rootSelector, families, remaini
 }
 
 /**
+ * Let the browser draw v1.38's whole page again, once before a view's picture. It keeps what it drew while the page still
+ * loaded, and soft edges then come out in one of two forms by chance. Hidden for a moment and shown again, it draws all of
+ * it anew. `visibility` keeps every box, unlike `display`. A page that comes back with another scroll place, focus or box is
+ * refused (A538). The wait lets a scrollbar's thumb hide again: that takes 1 s, also after the page has opened.
+ * Our page is not redrawn: its picture does not depend on it, and Chromium drops the row colours of our tables.
+ */
+async function redraw(page, rootSelector, remaining, withDeadline) {
+  await withDeadline(
+    page.evaluate(async (selector) => {
+      const root = document.documentElement;
+      const drawn = async () => {
+        // v1.38's scrollbars have a transition on visibility.
+        for (const animation of document.getAnimations()) {
+          if (Number.isFinite(animation.effect?.getComputedTiming().endTime ?? Infinity)) animation.finish();
+        }
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      };
+      const focused = document.activeElement;
+      const all = [...document.querySelectorAll("*")];
+      const content = [...document.querySelectorAll(`${selector}, :is(${selector}) *`)].filter((el) => el instanceof HTMLElement);
+      const read = () => ({
+        scroll: all.map((el) => `${el.scrollLeft} ${el.scrollTop}`),
+        box: content.map((el) => `${el.offsetLeft} ${el.offsetTop} ${el.offsetWidth} ${el.offsetHeight}`),
+      });
+      const before = read();
+      root.style.setProperty("visibility", "hidden", "important");
+      await drawn();
+      root.style.removeProperty("visibility");
+      await drawn();
+      // A hidden element cannot keep the focus.
+      if (document.activeElement !== focused) {
+        focused?.focus({ preventScroll: true });
+        await drawn();
+      }
+      const after = read();
+      const changed = Object.keys(before).filter((key) => before[key].some((value, n) => value !== after[key][n]));
+      if (document.activeElement !== focused) changed.push("focus");
+      if (changed.length) throw new Error(`The page changed while it was drawn anew: ${changed.join(", ")}`);
+      await new Promise((resolve) => setTimeout(resolve, 1300));
+    }, rootSelector),
+    remaining(),
+    "redraw",
+  );
+}
+
+/**
  * Capture full scrollable page content (above + below fold) cleanly:
  * - Document scroller: fullPage screenshot when untruncated; fails coverage if truncated.
  * - Inner scroll container (e.g. v1.38 J3ScrollArea .main or final J3DocsLayout):
@@ -851,7 +899,7 @@ export async function measurePageLandmarks(page, rootSelector, families, remaini
  *   pixels for localized A55.1 checking (a2.2) and fails belowFoldCovered on any truncation
  *   or scroll gap.
  */
-export async function captureFullScrollablePng(page, { rootSelector, dpr, remaining, withDeadline, stitchVerticalPngs, PNG }) {
+export async function captureFullScrollablePng(page, { rootSelector, dpr, remaining, withDeadline, stitchVerticalPngs, PNG, drawAnew = false }) {
   const scrollInfo = await withDeadline(
     page.evaluate(({ rootSelector: sel, maxCssHeight }) => {
       const root = document.querySelector(sel);
@@ -914,6 +962,8 @@ export async function captureFullScrollablePng(page, { rootSelector, dpr, remain
     remaining(),
     "measure-scroll-height",
   );
+
+  if (drawAnew) await redraw(page, rootSelector, remaining, withDeadline);
 
   // If everything strictly fits in one viewport and is not truncated, take one clean screenshot (a4.1).
   if (scrollInfo.clampedHeight <= scrollInfo.clientHeight && !scrollInfo.truncated) {
@@ -1697,8 +1747,6 @@ async function captureV138Page(
     const steadiness = await steadyPage(page, `main[data-page="${v138Hash}"]`, remaining, withDeadline);
     const measured = await measurePageLandmarks(page, `main[data-page="${v138Hash}"]`, fonts.families, remaining, withDeadline);
     const breadcrumb = await withDeadline(page.evaluate(readBreadcrumb, V138_BREADCRUMB), remaining(), "v138-breadcrumb");
-    // Opening a page scrolls v1.38's sidebar to that page's row, and it hides the scroll thumb 1 s later. Ours is hidden by now.
-    await withDeadline(page.waitForTimeout(1300), remaining(), "v138-sidebar-thumb");
     const full = await captureFullScrollablePng(page, {
       rootSelector: `main[data-page="${v138Hash}"]`,
       dpr: profile.dpr,
@@ -1706,6 +1754,7 @@ async function captureV138Page(
       withDeadline,
       stitchVerticalPngs,
       PNG,
+      drawAnew: true,
     });
     requireSteady(full, steadiness);
     requestsClean("v1.38");
@@ -2118,6 +2167,7 @@ export async function run(argv) {
     captureFacts,
     checkOutput,
     compareValues,
+    PAGE_BROWSER_ARGS,
     declaredProps,
     driveOf,
     loadComponent,
@@ -2394,7 +2444,7 @@ export async function run(argv) {
     }
 
     let browserExpired = false;
-    const browserPromise = chromium.launch({ headless: true });
+    const browserPromise = chromium.launch({ headless: true, args: PAGE_BROWSER_ARGS });
     browserPromise.then(
       (lateBrowser) => {
         if (browserExpired || aborted) lateBrowser.close().catch(() => {});

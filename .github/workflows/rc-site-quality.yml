@@ -165,3 +165,22 @@ jobs:
           path: ${{ runner.temp }}/j3w1-rc-quality-upload
           if-no-files-found: error
           retention-days: 14
+  # Each job above knows only its own pages; the limit on repeated views (A537) counts the whole run.
+  repeated-views:
+    needs: rc-site-quality
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: rc-site-quality-report-${{ github.run_id }}-*
+          path: reports
+      # A run of a few groups can leave some of the six jobs without pages, and so without a report.
+      - run: node scripts/ci/rc-site-quality-repeats.mjs reports "$NEEDED_REPORTS"
+        env:
+          NEEDED_REPORTS: ${{ inputs.groups == '' && 6 || 1 }}

@@ -1,0 +1,118 @@
+[
+  {
+    "id": "w1440-dpr1-s1-height",
+    "scope": "A455: entry points, real contract and files",
+    "ruling": "A455",
+    "removalTrigger": "permanent",
+    "width": 1440,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 2302.53125,
+    "kit": 2336.53125
+  },
+  {
+    "id": "w1440-dpr1-s1-pixels",
+    "scope": "A455: entry points, real contract and files",
+    "ruling": "A455",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w1440-dpr1-s1": {
+        "v138Size": "1440x2411",
+        "kitSize": "1440x2445",
+        "v138Sha256": "ccfd8315359e1d477468adc22c21bb93c945a37bca3ddd394e97b7d5a367d438",
+        "kitSha256": "7686320c062902bf520a73536d6d32ecbff4aa6e072294bab24d4f494299f0b3",
+        "changed": 556594
+      }
+    }
+  },
+  {
+    "id": "w1024-dpr1-s1-height",
+    "scope": "A455: entry points, real contract and files",
+    "ruling": "A455",
+    "removalTrigger": "permanent",
+    "width": 1024,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 2336.53125,
+    "kit": 2406.53125
+  },
+  {
+    "id": "w1024-dpr1-s1-pixels",
+    "scope": "A455: entry points, real contract and files",
+    "ruling": "A455",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w1024-dpr1-s1": {
+        "v138Size": "1024x2445",
+        "kitSize": "1024x2515",
+        "v138Sha256": "82d521b761784a45444505bbdc9f0faf16188ee1335a02f4eabdde71c9ab9343",
+        "kitSha256": "6942edb58a6e43944c42afbd86b355e1babd63eb8194a0f77d152bdaf62b61bf",
+        "changed": 735785
+      }
+    }
+  },
+  {
+    "id": "w412-dpr1-s1-height",
+    "scope": "A455: entry points, real contract and files",
+    "ruling": "A455",
+    "removalTrigger": "permanent",
+    "width": 412,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 2730.09375,
+    "kit": 2906.09375
+  },
+  {
+    "id": "w412-dpr1-s1-pixels",
+    "scope": "A455: entry points, real contract and files",
+    "ruling": "A455",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w412-dpr1-s1": {
+        "v138Size": "412x2802",
+        "kitSize": "412x2978",
+        "v138Sha256": "321f3de2e8bbc8105c22c9b8f8789377ab98c2481b46b87c96baa62b2a885946",
+        "kitSha256": "eaf98013cd69b053e05ed52d6965ba55ccd640d6b3943312f440a5e33afc5605",
+        "changed": 662805
+      }
+    }
+  },
+  {
+    "id": "w412-touch-dpr1-s1-height",
+    "scope": "A455: entry points, real contract and files A455: our table of entry points, v1.38 stacks each row on touch",
+    "ruling": "A455",
+    "removalTrigger": "permanent",
+    "width": 412,
+    "touch": true,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 2702.09375,
+    "kit": 2842.09375
+  },
+  {
+    "id": "w412-touch-dpr1-s1-pixels",
+    "scope": "A455: entry points, real contract and files A455: our table of entry points, v1.38 stacks each row on touch",
+    "ruling": "A455",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w412-touch-dpr1-s1": {
+        "v138Size": "412x2782",
+        "kitSize": "412x2922",
+        "v138Sha256": "6b91cffa04aa720394095b36b647713745ee1a3f5fcc51f9a8974766f9a12067",
+        "kitSha256": "48a7685480f0dc78c6eaeed8609c109be2a9f37b5e23ed52b483c7e14a51f457",
+        "changed": 600031
+      }
+    }
+  }
+]

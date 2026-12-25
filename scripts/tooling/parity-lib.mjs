@@ -71,6 +71,9 @@ export const parityBrowserArgs = id => [
   ...(FULL_RASTER_COMPONENTS.has(id) ? ["--disable-partial-raster"] : []),
 ];
 
+/** The page compare draws whole pages, on both sides with both switches: without them icons and round edges changed between runs. */
+export const PAGE_BROWSER_ARGS = ["--disable-skia-runtime-opts", "--disable-partial-raster"];
+
 /** A refusal: the tool exits 2 and writes nothing. */
 export class Refusal extends Error {}
 

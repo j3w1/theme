@@ -1,0 +1,118 @@
+[
+  {
+    "id": "w1440-dpr1-s1-height",
+    "scope": "A406: small labels keep the kit's size; one track width A402: small labels keep the kit's size; one track width A398: code label without Proposed; word colours in code A71: code label without Proposed; word colours in code A388: code label without Proposed; word colours in code A382: menu and Previous/Next: docs.pages: the approved plan names these pages Forms and Chat; v1.38 has two older names A480: the milestone dates are rose, not light A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A406, A402, A398, A71, A388, A382, A480, A529",
+    "removalTrigger": "permanent",
+    "width": 1440,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 3170.125,
+    "kit": 3168.125
+  },
+  {
+    "id": "w1440-dpr1-s1-pixels",
+    "scope": "A406: small labels keep the kit's size; one track width A402: small labels keep the kit's size; one track width A398: code label without Proposed; word colours in code A71: code label without Proposed; word colours in code A388: code label without Proposed; word colours in code A382: menu and Previous/Next: docs.pages: the approved plan names these pages Forms and Chat; v1.38 has two older names A480: the milestone dates are rose, not light A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A406, A402, A398, A71, A388, A382, A480, A529",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w1440-dpr1-s1": {
+        "v138Size": "1440x3278",
+        "kitSize": "1440x3276",
+        "v138Sha256": "4c56d8da483fa072a063e2d3c464b4d40f98eec070c70ba2416f7262807918e8",
+        "kitSha256": "3a8cdd569546fa21641e464c8572b84b5e5a6e113a8328a8536a24f4a20f578b",
+        "changed": 98184
+      }
+    }
+  },
+  {
+    "id": "w1024-dpr1-s1-height",
+    "scope": "A406: small labels keep the kit's size; one track width A402: small labels keep the kit's size; one track width A398: code label without Proposed; word colours in code A71: code label without Proposed; word colours in code A388: code label without Proposed; word colours in code A382: menu and Previous/Next: docs.pages: the approved plan names these pages Forms and Chat; v1.38 has two older names A480: the milestone dates are rose, not light A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A406, A402, A398, A71, A388, A382, A480, A529",
+    "removalTrigger": "permanent",
+    "width": 1024,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 3204.125,
+    "kit": 3202.125
+  },
+  {
+    "id": "w1024-dpr1-s1-pixels",
+    "scope": "A406: small labels keep the kit's size; one track width A402: small labels keep the kit's size; one track width A398: code label without Proposed; word colours in code A71: code label without Proposed; word colours in code A388: code label without Proposed; word colours in code A382: menu and Previous/Next: docs.pages: the approved plan names these pages Forms and Chat; v1.38 has two older names A480: the milestone dates are rose, not light A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A406, A402, A398, A71, A388, A382, A480, A529",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w1024-dpr1-s1": {
+        "v138Size": "1024x3312",
+        "kitSize": "1024x3310",
+        "v138Sha256": "942675dcc844eadafb8013c754757b0f28813265ae4f8c3ecc0d3de2dd994db6",
+        "kitSha256": "f40cec9dbb0487526d12f1a669faafa45226ed28acd7150e83c5b6ab6ee51c82",
+        "changed": 95157
+      }
+    }
+  },
+  {
+    "id": "w412-dpr1-s1-height",
+    "scope": "A406: small labels keep the kit's size; one track width A402: small labels keep the kit's size; one track width A398: code label without Proposed; word colours in code A71: code label without Proposed; word colours in code A388: code label without Proposed; word colours in code A382: menu and Previous/Next: docs.pages: the approved plan names these pages Forms and Chat; v1.38 has two older names A480: the milestone dates are rose, not light A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A406, A402, A398, A71, A388, A382, A480, A529",
+    "removalTrigger": "permanent",
+    "width": 412,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 4488.109375,
+    "kit": 4483.109375
+  },
+  {
+    "id": "w412-dpr1-s1-pixels",
+    "scope": "A406: small labels keep the kit's size; one track width A402: small labels keep the kit's size; one track width A398: code label without Proposed; word colours in code A71: code label without Proposed; word colours in code A388: code label without Proposed; word colours in code A382: menu and Previous/Next: docs.pages: the approved plan names these pages Forms and Chat; v1.38 has two older names A480: the milestone dates are rose, not light A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A406, A402, A398, A71, A388, A382, A480, A529",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w412-dpr1-s1": {
+        "v138Size": "412x4560",
+        "kitSize": "412x4555",
+        "v138Sha256": "64745f19179549c53339dd8f9397558ecd67df710eb2874af99c88d0839bb134",
+        "kitSha256": "e5b561f8a754d740c213d563ffb4de0979493e94ef6b02be565fa32839c46b3d",
+        "changed": 147133
+      }
+    }
+  },
+  {
+    "id": "w412-touch-dpr1-s1-height",
+    "scope": "A406: small labels keep the kit's size; one track width A402: small labels keep the kit's size; one track width A398: code label without Proposed; word colours in code A71: code label without Proposed; word colours in code A388: code label without Proposed; word colours in code A382: menu and Previous/Next: docs.pages: the approved plan names these pages Forms and Chat; v1.38 has two older names A480: the milestone dates are rose, not light A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A406, A402, A398, A71, A388, A382, A480, A529",
+    "removalTrigger": "permanent",
+    "width": 412,
+    "touch": true,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 4368.109375,
+    "kit": 4363.109375
+  },
+  {
+    "id": "w412-touch-dpr1-s1-pixels",
+    "scope": "A406: small labels keep the kit's size; one track width A402: small labels keep the kit's size; one track width A398: code label without Proposed; word colours in code A71: code label without Proposed; word colours in code A388: code label without Proposed; word colours in code A382: menu and Previous/Next: docs.pages: the approved plan names these pages Forms and Chat; v1.38 has two older names A480: the milestone dates are rose, not light A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A406, A402, A398, A71, A388, A382, A480, A529",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w412-touch-dpr1-s1": {
+        "v138Size": "412x4448",
+        "kitSize": "412x4443",
+        "v138Sha256": "3ef2e30a86325bd45e51dd9aa6b0f7e2f72a95e03f5228214b384c73e4a2c28f",
+        "kitSha256": "e9250667ce9bd22d0a751b89a47f1ee7d6ca2f17e7cf885be6c59544c570e204",
+        "changed": 145570
+      }
+    }
+  }
+]
