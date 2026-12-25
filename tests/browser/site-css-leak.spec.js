@@ -146,6 +146,9 @@ async function measureComponentInPage(page, { id, name, scopeSelector, searchDoc
       const isVisibleBox = (el) => {
         const s = getComputedStyle(el);
         if (s.display === "none" || s.visibility === "hidden" || Number(s.opacity) === 0) return false;
+        if (s.display === "contents") {
+          return [...el.children].some((child) => child instanceof HTMLElement && isVisibleBox(child));
+        }
         const r = el.getBoundingClientRect();
         return r.width > 0 && r.height > 0;
       };
