@@ -119,9 +119,11 @@ for (const [component, selector] of Object.entries(PANES)) {
     await it.scroll(500);
     const end = await it.reopenShort();
     await page.waitForTimeout(200);
-    await it.scroll(end - 1);
+    // The kit settles a pane that rests this close to its end at the end itself. That is the reader's place, not 500.
+    await it.pane().evaluate((el, to) => { el.scrollTop = to; }, end - 1);
+    await expect.poll(it.saved).toBe(end);
     await it.set({ rows: 60 });
-    await it.shows(end - 1);
+    await it.shows(end);
   });
 
   test(`${component}: hiding and reordering don't end the wait`, about(["restore", "late", "hidden", "reorder"], "#584 a3 findings 1 and 2: both after the retries, then all rows"), async ({ page }) => {
