@@ -189,7 +189,10 @@ edges of the chat pair (A251, A253) and short lines at the sheet's frozen cells 
 viewer's search icon in two forms (A256); the chart is drawn in full
 for its donut ring (A478); the ring's soft edge still differs in three pictures, which are recorded. The arguments are recorded in
 `environment.browserArgs`. The page compare and the site quality run use both switches for every page, on both sides: without
-them icons and round edges changed between runs. SVG edges can still vary within a single browser process.
+them icons and round edges changed between runs. Both also hide v1.38's page for a moment
+and draw it anew once before the picture of each view, because the corners of a label in Chat came out in two forms; a page
+whose scroll places, focus or boxes differ afterwards fails (A538). Our page is not drawn anew: its picture was the same
+without, and Chromium then leaves out the row colours of our tables. SVG edges can still vary within a single browser process.
 
 The site quality run repeats a view that misses only its pinned picture, in a fresh browser and at most three times in all
 (A537). The pin stays one exact picture per side, and both must come out in the same attempt. Another size, box or value,

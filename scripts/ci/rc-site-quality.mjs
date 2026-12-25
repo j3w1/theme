@@ -1333,8 +1333,6 @@ export async function runRcSiteQuality(options) {
         const refLandmarks = await measurePageLandmarks(refPage, refRoot, fontFamilies, remaining, withDeadline);
         const refTrail = await withDeadline(refPage.evaluate(readBreadcrumb, V138_BREADCRUMB), remaining(), "ref-breadcrumb");
         if (!refLandmarks.found) throw new Error(`Missing v1.38 content landmark for ${route.v138Hash}`);
-        // v1.38 hides its sidebar's scroll thumb 1 s after the page opened; ours is hidden by now.
-        await withDeadline(refPage.waitForTimeout(1300), remaining(), "ref-sidebar-thumb");
         const refShot = await captureFullScrollablePng(refPage, {
           rootSelector: refRoot,
           dpr: 1,
@@ -1342,6 +1340,7 @@ export async function runRcSiteQuality(options) {
           withDeadline,
           stitchVerticalPngs,
           PNG,
+          drawAnew: true,
         });
         requireSteady(refShot, refSteady);
         refRequestsClean("v1.38");

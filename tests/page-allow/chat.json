@@ -8,9 +8,9 @@
       "w1440-dpr1-s1": {
         "v138Size": "1440x2410",
         "kitSize": "1440x2410",
-        "v138Sha256": "ce3eaa42fa0dea888aa307561e34309c280cc0d86b42b7ec222d2916a93cc29c",
+        "v138Sha256": "cdb2c5ac722880b5bcc60804f721ae3d806170ed52415678edf5fc9b7eee5971",
         "kitSha256": "21cf070392f749bc6611c613930d314b83ec3f3636193df40bf13064907ab6fc",
-        "changed": 12087
+        "changed": 12083
       }
     }
   },

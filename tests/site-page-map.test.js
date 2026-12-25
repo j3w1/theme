@@ -1430,6 +1430,32 @@ test("A61.3 behavioral replay covers both 42px and 43px DPR 1.25 inner-scroller 
   assert.equal(tallDocument.belowFoldCovered, false);
   assert.match(tallDocument.coverageError, /Document scrollHeight 16001px exceeds capture limit 16000px/);
 
+  // v1.38's page is drawn anew once, before its first scroll and picture (A538): soft edges kept from loading vary. Ours is not.
+  for (const options of [{ scrollHeight: 2_500 }, { scrollHeight: 860 }, { isDocument: true, clipY: 0, clipHeight: 900, scrollHeight: 2_000 }]) {
+    const steps = [];
+    const drawn = makeMockScrollPage({ viewportWidth: 40, clipX: 0, clipY: 40, clipWidth: 40, clipHeight: 860, dpr: 1, ...options });
+    const { evaluate, screenshot } = drawn;
+    Object.assign(drawn, {
+      evaluate: (fn, arg) => {
+        if (arg && typeof arg === "object" && "y" in arg) steps.push("scroll");
+        if (/setProperty\("visibility", "hidden"/.test(String(fn)) && /removeProperty\("visibility"\)/.test(String(fn))) steps.push("redraw");
+        return evaluate.call(drawn, fn, arg);
+      },
+      screenshot: (opts) => {
+        steps.push("picture");
+        return screenshot.call(drawn, opts);
+      },
+    });
+    const shot = await captureFullScrollablePng(drawn, { rootSelector: "main", dpr: 1, remaining: () => 10_000, withDeadline, stitchVerticalPngs, PNG, drawAnew: true });
+    assert.equal(shot.coverageError, null);
+    assert.equal(steps[0], "redraw", steps.join(" "));
+    assert.equal(steps.lastIndexOf("redraw"), 0, steps.join(" "));
+    assert.ok(steps.includes("picture"));
+    steps.length = 0;
+    await captureFullScrollablePng(drawn, { rootSelector: "main", dpr: 1, remaining: () => 10_000, withDeadline, stitchVerticalPngs, PNG });
+    assert.ok(!steps.includes("redraw"), "only where it is asked for");
+  }
+
   // a5.2: bare { state: "page" } without profile, facts, or pixel comparison MUST be refused.
   const bareStubPath = path.join(dir, "bare-stub.json");
   await fs.writeFile(
