@@ -26,5 +26,6 @@ function show(): void {
 <style scoped>
 small {
   line-height: calc(1.230769rem * 0.8125);
+  color: var(--color-v5-text);
 }
 </style>

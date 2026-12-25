@@ -673,6 +673,39 @@ test(
 );
 
 test(
+  "the samples and Use in Vue keep v1.38's colours, spaces and widths",
+  scope(["default"], "Computed styles and widths of ten samples and the draft field at 1440 px with a mouse (A529). Not the parts' own look."),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const open = (path) => page.goto(origin + path, { waitUntil: "networkidle" });
+    const style = (selector, ...names) => page.locator(selector).first().evaluate((el, list) => list.map((name) => getComputedStyle(el)[name]), names);
+    const text = "rgb(233, 148, 153)";
+    await open("components/j3datepicker/");
+    expect(await style(".docs-date-work", "backgroundColor")).toEqual(["rgb(0, 0, 0)"]);
+    for (const [path, small] of [["j3shortcutsdialog", "#examples .j3-code ~ small"], ["j3textarea", ".docs-textarea-grow > small"], ["j3skiplink", ".skip-landmarks > small"]]) {
+      await open(`components/${path}/`);
+      expect(await style(small, "color"), path).toEqual([text]);
+    }
+    await open("components/j3money/");
+    expect(await style(".movements .j3-row-content > small", "color")).toEqual(["rgb(212, 134, 139)"]);
+    expect(await style(".sizes > .size", "borderBottomColor")).toEqual(["rgb(26, 16, 16)"]);
+    await open("components/j3chip/");
+    expect(await style("#states .j3-chip:disabled", "borderTopColor")).toEqual(["rgb(152, 111, 114)"]);
+    await open("components/j3panel/");
+    for (const section of ["examples", "states"]) await expect(page.locator(`#${section} .j3-panel--compact`), section).not.toHaveCount(0);
+    await open("components/j3textfield/");
+    expect(await style("#examples .j3-text-field-addon--prefix .j3-icon", "width")).toEqual(["14px"]);
+    await open("components/j3filebrowser/");
+    expect(await style('.tile[aria-pressed="true"] strong', "color")).toEqual(["rgb(244, 238, 238)"]);
+    await open("components/j3messagelist/");
+    expect(await style(".thread > .composer", "paddingLeft", "paddingRight")).toEqual(["8px", "8px"]);
+    expect(await style(".empty .day", "marginTop", "marginBottom", "color")).toEqual(["8px", "0px", text]);
+    await open("use-in-vue/");
+    expect(await style(".docs-draft", "width")).toEqual(["300px"]);
+  },
+);
+
+test(
   "on touch the text starts 20 px under the page head, and a page with a closer start keeps its 16 px",
   scope(["default"], "Distances in the page head at 412 px, with a mouse and as a touch phone. Not the look of the parts."),
   async ({ browser }) => {

@@ -25,6 +25,7 @@ import { J3SkipLink } from "@j3w1/ui";
 <style scoped>
 small {
   line-height: calc(1.230769rem * 0.8125);
+  color: var(--color-v5-text);
 }
 
 .skip-landmarks {

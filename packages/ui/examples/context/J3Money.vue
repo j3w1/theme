@@ -156,7 +156,7 @@ const source = movements
   align-items: baseline;
   justify-content: space-between;
   padding: var(--v5-size-space-6) 0;
-  border-bottom: 1px solid var(--color-v5-line);
+  border-bottom: 1px solid var(--color-v5-hairline);
 }
 
 .size:last-child {
@@ -203,7 +203,7 @@ const source = movements
 .movements :deep(.j3-row-content > small) {
   font-size: 0.75rem;
   line-height: 1.125rem;
-  color: var(--color-v5-subtle);
+  color: var(--color-v5-muted);
 }
 
 .total {

@@ -26,7 +26,7 @@ import StateGrid from "../parts/StateGrid.vue";
     <div class="docs-state-unit">
       <small>Disabled (38%)</small>
       <div class="docs-state-render docs-state-render--hug">
-        <J3Chip label="Archived" disabled />
+        <J3Chip label="Archived" :pressed="false" disabled />
       </div>
     </div>
   </StateGrid>
