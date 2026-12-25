@@ -115,7 +115,9 @@ const node = ref<string | number>("");
     <J3Gauge label="Used" :value="64" :forecast="78" />
   </J3Grid>
   <h3>Node diagram</h3>
-  <J3Graph v-model="node" label="Review flow" :nodes="nodes" :links="links" :height="286" />
+  <div class="diagram">
+    <J3Graph v-model="node" label="Review flow" :nodes="nodes" :links="links" :height="284" />
+  </div>
 </template>
 
 <style scoped>
@@ -178,6 +180,12 @@ const node = ref<string | number>("");
   right: var(--v5-size-space-12);
   width: 120px;
   transform: translateY(-50%);
+}
+
+/* v1.38 draws a frame around this graph (built html:631; A534). */
+.diagram {
+  min-width: 0;
+  border: 1px solid var(--color-v5-line);
 }
 
 h3 {

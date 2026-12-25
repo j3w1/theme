@@ -217,8 +217,9 @@ const section = (id: string) => model.sections.find((entry) => entry.id === id);
   margin-top: -6px;
 }
 
-/* Taller lines than in the sections above. */
+/* Smaller text on taller lines than in the sections above. */
 #all-apis > p {
+  font-size: 0.75rem;
   line-height: 1.375rem;
 }
 
@@ -303,7 +304,7 @@ const section = (id: string) => model.sections.find((entry) => entry.id === id);
 
 .docs-overview-rules {
   margin: 0;
-  font-size: var(--v5-type-font-ui);
+  font-size: 0.75rem;
   line-height: 1.125rem;
 }
 

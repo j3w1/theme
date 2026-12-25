@@ -245,7 +245,7 @@
 .docs-related-guides {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--v5-size-space-12);
+  gap: var(--v5-size-space-12) var(--v5-size-space-16);
 }
 
 /* Lists of links with icons, such as the gallery pages on the components index. */
