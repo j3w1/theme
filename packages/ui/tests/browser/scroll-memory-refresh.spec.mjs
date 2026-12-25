@@ -133,6 +133,63 @@ for (const [component, selector] of Object.entries(PANES)) {
     await it.shows(400);
   });
 
+  test(`${component}: mounting with refreshing=true while empty or hidden restores when content arrives or shows`, about(["restore", "refresh", "mount"], "#1034 review a1.1: mounted (or panel body replaced) with refreshing=true while rows=0 or shown=false activates wait(true) immediately and restores when rows arrive or pane shows while refreshing stays true"), async ({ page }) => {
+    const it = await open(page);
+    await it.scroll(500);
+    // Mounted empty with refreshing=true: rows arrive while refreshing stays true.
+    await it.set({ mounted: false, rows: 0, refreshing: true });
+    await expect(it.pane()).toHaveCount(0);
+    await it.set({ mounted: true });
+    await page.waitForTimeout(100);
+    await it.set({ rows: 60 });
+    await expect.poll(it.top).toBe(500);
+    expect(await it.saved()).toBe(500);
+    await it.set({ refreshing: false });
+    await it.shows(500);
+    // Mounted hidden with refreshing=true: shown while refreshing stays true.
+    await it.set({ mounted: false, shown: false, refreshing: true, rows: 60 });
+    await expect(it.pane()).toHaveCount(0);
+    await it.set({ mounted: true });
+    await page.waitForTimeout(100);
+    await it.set({ shown: true });
+    await expect.poll(it.top).toBe(500);
+    expect(await it.saved()).toBe(500);
+    await it.set({ refreshing: false });
+    await it.shows(500);
+    if (component === "j3panel") {
+      // Replacing the scrolling element (height toggled off and back on) with refreshing=true and rows=0.
+      await it.set({ pane: false, rows: 0, refreshing: true });
+      await expect(it.pane()).toHaveCount(0);
+      await it.set({ pane: true });
+      await page.waitForTimeout(100);
+      await it.set({ rows: 60 });
+      await expect.poll(it.top).toBe(500);
+      expect(await it.saved()).toBe(500);
+      await it.set({ refreshing: false });
+      await it.shows(500);
+    }
+  });
+
+  test(`${component}: reader wheel up right after a mutation during refreshing cancels the wait and keeps the new place`, about(["restore", "refresh", "wheel"], "#1034 review a1.2: a removedNodes mutation sets less=2 and schedules retry, then wheel cancels retry before rAF; upward wheel scrolls must not be swallowed or snapped back when refreshing ends"), async ({ page }) => {
+    const it = await open(page);
+    await it.scroll(500);
+    await it.set({ refreshing: true });
+    // Mutate (removedNodes -> less = 2 + again()), flush Vue + MutationObserver microtasks, then dispatch wheel before rAF so input() calls cancel().
+    await it.pane().evaluate(async (el) => {
+      window.shortPane.rows = 59;
+      await Promise.resolve();
+      await Promise.resolve();
+      await Promise.resolve();
+      el.dispatchEvent(new WheelEvent("wheel", { deltaY: -100, bubbles: true }));
+    });
+    await it.pane().hover();
+    await page.mouse.wheel(0, -100);
+    await expect.poll(it.top).toBe(400);
+    await expect.poll(it.saved).toBe(400);
+    await it.set({ refreshing: false });
+    await it.shows(400);
+  });
+
   test(`${component}: a script jump to the top together with emptied rows stays at the top`, about(["restore", "script-scroll"], "#1034 review 1 finding 1: el.scrollTop = 0 and rows = [] in one task, then rows refilled after 0, 8, 24 and 60 ms"), async ({ page }) => {
     for (const delay of [0, 8, 24, 60]) {
       const it = await open(page);
