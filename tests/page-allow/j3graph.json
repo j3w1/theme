@@ -1,0 +1,118 @@
+[
+  {
+    "id": "w1440-dpr1-s1-height",
+    "scope": "A341: API table and everything below it A479: inherited: see permanent-differences.md A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences A344: single links run differently, so the fitted drawing moves A392: single links run differently, so the fitted drawing moves",
+    "ruling": "A341, A479, A59, A26.2, A71, A344, A392",
+    "removalTrigger": "permanent",
+    "width": 1440,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 6824.734375,
+    "kit": 6935.078125
+  },
+  {
+    "id": "w1440-dpr1-s1-pixels",
+    "scope": "A341: API table and everything below it A479: inherited: see permanent-differences.md A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences A344: single links run differently, so the fitted drawing moves A392: single links run differently, so the fitted drawing moves",
+    "ruling": "A341, A479, A59, A26.2, A71, A344, A392",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w1440-dpr1-s1": {
+        "v138Size": "1440x6933",
+        "kitSize": "1440x7043",
+        "v138Sha256": "36c069c2afa09b6e15c318f5189eadb8380fb65e6bbc242b8132a89140c5aef5",
+        "kitSha256": "3d86c5aee6cfc48aced0f1bc5e5685090ad5d798523b6709c101a63a800d55bd",
+        "changed": 995761
+      }
+    }
+  },
+  {
+    "id": "w1024-dpr1-s1-height",
+    "scope": "A341: API table and everything below it A479: inherited: see permanent-differences.md A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences A344: single links run differently, so the fitted drawing moves A392: single links run differently, so the fitted drawing moves A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A341, A479, A59, A26.2, A71, A344, A392, A529",
+    "removalTrigger": "permanent",
+    "width": 1024,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 6895.515625,
+    "kit": 7024.25
+  },
+  {
+    "id": "w1024-dpr1-s1-pixels",
+    "scope": "A341: API table and everything below it A479: inherited: see permanent-differences.md A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences A344: single links run differently, so the fitted drawing moves A392: single links run differently, so the fitted drawing moves A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A341, A479, A59, A26.2, A71, A344, A392, A529",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w1024-dpr1-s1": {
+        "v138Size": "1024x7004",
+        "kitSize": "1024x7132",
+        "v138Sha256": "46202f4a24808d419b80d80afa44da9447703f9f5d430a9344e88b8b3752643b",
+        "kitSha256": "9495b61b0a09ce59483da2e75bf4841c338997b378ed7dcdee48b4125554d421",
+        "changed": 913356
+      }
+    }
+  },
+  {
+    "id": "w412-dpr1-s1-height",
+    "scope": "A341: API table and everything below it A479: inherited: see permanent-differences.md A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences A344: single links run differently, so the fitted drawing moves A392: single links run differently, so the fitted drawing moves A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A341, A479, A59, A26.2, A71, A344, A392, A529",
+    "removalTrigger": "permanent",
+    "width": 412,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 8071.328125,
+    "kit": 8156.890625
+  },
+  {
+    "id": "w412-dpr1-s1-pixels",
+    "scope": "A341: API table and everything below it A479: inherited: see permanent-differences.md A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences A344: single links run differently, so the fitted drawing moves A392: single links run differently, so the fitted drawing moves A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A341, A479, A59, A26.2, A71, A344, A392, A529",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w412-dpr1-s1": {
+        "v138Size": "412x8143",
+        "kitSize": "412x8229",
+        "v138Sha256": "c975ed7783dc385b09b38d86dda17c7c52740c7bd901072fdafd43897d069015",
+        "kitSha256": "3318bb5d6fda9ffe52b4b5ee87ccec257686445e027219a505e34f571c9fbfed",
+        "changed": 558820
+      }
+    }
+  },
+  {
+    "id": "w412-touch-dpr1-s1-height",
+    "scope": "A341: API table and everything below it A479: inherited: see permanent-differences.md A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences A344: single links run differently, so the fitted drawing moves A392: single links run differently, so the fitted drawing moves A341: on touch the API table is 4 px wider or narrower, so one or two texts wrap differently A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A341, A479, A59, A26.2, A71, A344, A392, A529",
+    "removalTrigger": "permanent",
+    "width": 412,
+    "touch": true,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 8225.328125,
+    "kit": 8288.5
+  },
+  {
+    "id": "w412-touch-dpr1-s1-pixels",
+    "scope": "A341: API table and everything below it A479: inherited: see permanent-differences.md A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences A344: single links run differently, so the fitted drawing moves A392: single links run differently, so the fitted drawing moves A341: on touch the API table is 4 px wider or narrower, so one or two texts wrap differently A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A341, A479, A59, A26.2, A71, A344, A392, A529",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w412-touch-dpr1-s1": {
+        "v138Size": "412x8305",
+        "kitSize": "412x8369",
+        "v138Sha256": "771b830f1cda3daf33c8ebb407d1c9e2c9792b13826e43d0992d026ac4af090a",
+        "kitSha256": "a3a03e9d22656eb2039f7d2633c9c5ba9d2a224b85b50a46f0c46a2ce55dd136",
+        "changed": 394041
+      }
+    }
+  }
+]

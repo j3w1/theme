@@ -736,6 +736,11 @@ const FRAME_PIN_KEYS = ["rect", "changed", "v138Sha256", "kitSha256"];
 // A491: the one entry that takes a whole box off every page, and the one page that keeps its pins. A second needs a ruling.
 const BOX_ID = "breadcrumb";
 const BOX_PAGE = "j3badge";
+// A532: the only pages whose breadcrumb names may differ from v1.38's, each with the full trail of both sides.
+const BOX_NAME_PAGES = ["chat", "forms"];
+const BOX_NAME_KEYS = ["cause", "ruling", "v138", "kit"];
+// The pictures the site quality run takes of every page: only they can show that an entry went stale. One is on touch (A494).
+const FRAME_PROFILES = [...DEFAULT_WIDTHS.map((width) => `w${width}-dpr1-s1`), "w412-touch-dpr1-s1"];
 const sameKeys = (value, keys) => isPlainObject(value) && isDeepStrictEqual(Object.keys(value).sort(), [...keys].sort());
 
 /**
@@ -743,7 +748,8 @@ const sameKeys = (value, keys) => isPlainObject(value) && isDeepStrictEqual(Obje
  * cause, a ruling, a removalTrigger ("permanent" or an issue number) and, per profile, a rectangle [x, y, width, height]
  * in device px with its changed count and the checksums of its pixels on both sides. Rectangles never overlap.
  * One entry may have the kind "box" (A491): the breadcrumb, below the bar. Its pins hold for the page it names, at every
- * width; on the other pages the measured boxes decide (see takeOffFrame).
+ * width and on touch; on the other pages the measured boxes decide (see takeOffFrame). Its `names` hold, for exactly two
+ * pages, the level names each side shows at 1440 (A532).
  */
 export function validateFrameList(frame, { file = "<frame>" } = {}) {
   const fail = (message) => {
@@ -754,10 +760,25 @@ export function validateFrameList(frame, { file = "<frame>" } = {}) {
   const taken = new Map();
   for (const [index, entry] of frame.entries()) {
     const box = entry?.kind === "box";
-    const keys = box ? [...FRAME_KEYS, "kind", "page"] : FRAME_KEYS;
+    const keys = box ? [...FRAME_KEYS, "kind", "page", ...(Object.hasOwn(entry, "names") ? ["names"] : [])] : FRAME_KEYS;
     if (!sameKeys(entry, keys)) fail(`entry[${index}] must hold exactly ${keys.join(", ")}`);
     if (box && (entry.id !== BOX_ID || entry.page !== BOX_PAGE)) {
       fail(`entry[${index}] kind "box" is for "${BOX_ID}" with the pins of "${BOX_PAGE}" only (A491)`);
+    }
+    if (box && Object.hasOwn(entry, "names")) {
+      if (!sameKeys(entry.names, BOX_NAME_PAGES)) fail(`"${BOX_ID}" names must hold exactly ${BOX_NAME_PAGES.join(", ")} (A532)`);
+      for (const [page, names] of Object.entries(entry.names)) {
+        if (!sameKeys(names, BOX_NAME_KEYS)) fail(`"${BOX_ID}" names "${page}" must hold exactly ${BOX_NAME_KEYS.join(", ")}`);
+        if (typeof names.cause !== "string" || !names.cause.trim()) fail(`"${BOX_ID}" names "${page}" requires a cause`);
+        if (typeof names.ruling !== "string" || !/^A[1-9]\d*(?:, A[1-9]\d*)*$/.test(names.ruling)) fail(`"${BOX_ID}" names "${page}" ruling must be A-numbers`);
+        for (const side of ["v138", "kit"]) {
+          const trail = names[side];
+          if (!Array.isArray(trail) || !trail.length || !trail.every((level) => typeof level === "string" && level.trim())) {
+            fail(`"${BOX_ID}" names "${page}" ${side} must list the level names`);
+          }
+        }
+        if (isDeepStrictEqual(names.v138, names.kit)) fail(`"${BOX_ID}" names "${page}" are equal on both sides, so it needs no names`);
+      }
     }
     const { id, cause, ruling, removalTrigger, profiles } = entry;
     if (typeof id !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) fail(`entry[${index}] id must be kebab-case`);
@@ -769,11 +790,10 @@ export function validateFrameList(frame, { file = "<frame>" } = {}) {
       fail(`"${id}" removalTrigger must be "permanent" or an issue number`);
     }
     if (!isPlainObject(profiles) || !Object.keys(profiles).length) fail(`"${id}" must name its profiles`);
-    if (box && !DEFAULT_WIDTHS.every((width) => profiles[`w${width}-dpr1-s1`])) fail(`"${id}" must have a pin at every width`);
+    if (box && !FRAME_PROFILES.every((name) => profiles[name])) fail(`"${id}" must have a pin at every width and on touch`);
     for (const [name, pin] of Object.entries(profiles)) {
       const profile = parseProfileKey(name);
-      // Only these pictures are taken for every page, so only they can show that an entry went stale.
-      if (!profile || !DEFAULT_WIDTHS.includes(profile.width) || profile.touch || profile.dpr !== 1 || profile.scale !== 1) {
+      if (!profile || !FRAME_PROFILES.includes(name)) {
         fail(`"${id}" profile "${name}" is not one the page compare takes`);
       }
       if (!sameKeys(pin, FRAME_PIN_KEYS)) fail(`"${id}" ${name} must hold exactly ${FRAME_PIN_KEYS.join(", ")}`);
@@ -824,14 +844,19 @@ function comparePlace(v138, site, rect) {
 
 /**
  * The box rule (A491): the breadcrumb may look different inside its box when the box has the same place and size on both
- * sides and, at 1440, the same level names in the same order. The page the entry names also keeps its pins.
+ * sides and, at 1440, the same level names in the same order. A page listed in the entry's `names` must show exactly the
+ * two trails listed there instead (A532). The page the entry names also keeps its pins.
  */
 function checkBox(v138, site, entry, profile, { page, boxes }) {
   const [a, b] = [boxes?.v138, boxes?.site];
   const no = (why, rect = null, found = null) => ({ id: entry.id, kind: "box", rect, removed: false, found, why });
   if (!a || !b) return no(`not found exactly once ${a ? "on our page" : b ? "in v1.38" : "on either side"}`);
   if (!isDeepStrictEqual(a.box, b.box)) return no(`its box is [${a.box.join(", ")}] in v1.38 and [${b.box.join(", ")}] on the page`);
-  if (profile.width === 1440 && !isDeepStrictEqual(a.levels, b.levels)) return no("its level names differ");
+  if (profile.width === 1440) {
+    const names = entry.names && Object.hasOwn(entry.names, page) ? entry.names[page] : null;
+    if (names && !isDeepStrictEqual([a.levels, b.levels], [names.v138, names.kit])) return no("its level names are not the two trails listed for this page");
+    if (!names && !isDeepStrictEqual(a.levels, b.levels)) return no("its level names differ");
+  }
   const [x, y, width, height] = a.box;
   const [left, top] = [Math.floor(x), Math.floor(y)];
   const rect = [left, top, Math.ceil(x + width) - left, Math.ceil(y + height) - top];
@@ -892,6 +917,14 @@ export function checkOpenAllowances(allowEntries, openIssues = null) {
   });
 }
 
+/** How an entry names a heading that only v1.38 has: its words are private, so the public list holds a hash of the part. */
+export const v138OnlyPart = (part) => `v138-only:${createHash("sha256").update(part).digest("hex").slice(0, 16)}`;
+function nameV138OnlyParts(allow, captures) {
+  const absent = captures.flatMap(({ differences = [] }) => differences.filter(({ property, v138, kit }) => property === "present" && v138 === "yes" && kit === "no"));
+  const names = new Map(absent.map(({ part }) => [v138OnlyPart(part), part]));
+  return allow.map((entry) => (names.has(entry.part) ? { ...entry, part: names.get(entry.part) } : entry));
+}
+
 /**
  * Evaluate page-compare captures through P5's exact judge() and summarizeRasterOnly()
  * rules (A48, A55.1, A59a, A61.1), handling A47.2 "no-v138-reference" routes cleanly.
@@ -927,7 +960,7 @@ export function judgePageCaptures({
   }
 
   const { entries: allowEntries, p5Allow } = validatePageAllowList(allow, { states: statesRun });
-  const verdict = judge(captures, p5Allow, statesRun);
+  const verdict = judge(captures, nameV138OnlyParts(p5Allow, captures), statesRun);
   // Symmetric A48.4 coverage: exclude explicit error / notComparable rows from current
   // comparison coverage just as loadPreviousPageSummary excludes them from previous, while
   // keeping every row in captures, verdict, and diagnostics (a7.1).

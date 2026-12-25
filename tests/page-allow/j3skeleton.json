@@ -1,0 +1,230 @@
+[
+  {
+    "id": "w1440-dpr1-s1-height",
+    "scope": "A341: API table and everything below it A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences",
+    "ruling": "A341, A59, A26.2, A71, A344",
+    "removalTrigger": "permanent",
+    "width": 1440,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 2150.53125,
+    "kit": 2142.53125
+  },
+  {
+    "id": "w1440-dpr1-s1-section-loading-contact-height",
+    "scope": "A341: API table and everything below it A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences",
+    "ruling": "A341, A59, A26.2, A71, A344",
+    "removalTrigger": "permanent",
+    "width": 1440,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "section:loading-contact",
+    "property": "height",
+    "v138": 31.390625,
+    "kit": 23.390625
+  },
+  {
+    "id": "w1440-dpr1-s1-section-loading-contact-padding-bottom",
+    "scope": "A341: API table and everything below it A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences",
+    "ruling": "A341, A59, A26.2, A71, A344",
+    "removalTrigger": "permanent",
+    "width": 1440,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "section:loading-contact",
+    "property": "padding-bottom",
+    "v138": "8px",
+    "kit": "0px"
+  },
+  {
+    "id": "w1440-dpr1-s1-pixels",
+    "scope": "A341: API table and everything below it A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences",
+    "ruling": "A341, A59, A26.2, A71, A344",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w1440-dpr1-s1": {
+        "v138Size": "1440x2259",
+        "kitSize": "1440x2251",
+        "v138Sha256": "3a520cbd53226a2e1bc7f7769e1c33f1fc822a675fa99a4fd51dc4a5502f31cb",
+        "kitSha256": "dc97816d001779a6ceb73a8766a593ef42871867e16d4ae255ad38dde0bb8543",
+        "changed": 147866
+      }
+    }
+  },
+  {
+    "id": "w1024-dpr1-s1-height",
+    "scope": "A341: API table and everything below it A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences",
+    "ruling": "A341, A59, A26.2, A71, A344",
+    "removalTrigger": "permanent",
+    "width": 1024,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 2184.53125,
+    "kit": 2176.53125
+  },
+  {
+    "id": "w1024-dpr1-s1-section-loading-contact-height",
+    "scope": "A341: API table and everything below it A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences",
+    "ruling": "A341, A59, A26.2, A71, A344",
+    "removalTrigger": "permanent",
+    "width": 1024,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "section:loading-contact",
+    "property": "height",
+    "v138": 31.390625,
+    "kit": 23.390625
+  },
+  {
+    "id": "w1024-dpr1-s1-section-loading-contact-padding-bottom",
+    "scope": "A341: API table and everything below it A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences",
+    "ruling": "A341, A59, A26.2, A71, A344",
+    "removalTrigger": "permanent",
+    "width": 1024,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "section:loading-contact",
+    "property": "padding-bottom",
+    "v138": "8px",
+    "kit": "0px"
+  },
+  {
+    "id": "w1024-dpr1-s1-pixels",
+    "scope": "A341: API table and everything below it A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences",
+    "ruling": "A341, A59, A26.2, A71, A344",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w1024-dpr1-s1": {
+        "v138Size": "1024x2293",
+        "kitSize": "1024x2285",
+        "v138Sha256": "cf59655573ec9d10db182ae0016cea203dfa99306f34682e9b75e30db07419ef",
+        "kitSha256": "670649292c6f3fde25ad6f2da428a2b3798e98b96b0486a6f64ad4090f45478b",
+        "changed": 141888
+      }
+    }
+  },
+  {
+    "id": "w412-dpr1-s1-height",
+    "scope": "A341: API table and everything below it A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences",
+    "ruling": "A341, A59, A26.2, A71, A344",
+    "removalTrigger": "permanent",
+    "width": 412,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 2592.265625,
+    "kit": 2584.265625
+  },
+  {
+    "id": "w412-dpr1-s1-section-loading-contact-height",
+    "scope": "A341: API table and everything below it A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences",
+    "ruling": "A341, A59, A26.2, A71, A344",
+    "removalTrigger": "permanent",
+    "width": 412,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "section:loading-contact",
+    "property": "height",
+    "v138": 31.390625,
+    "kit": 23.390625
+  },
+  {
+    "id": "w412-dpr1-s1-section-loading-contact-padding-bottom",
+    "scope": "A341: API table and everything below it A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences",
+    "ruling": "A341, A59, A26.2, A71, A344",
+    "removalTrigger": "permanent",
+    "width": 412,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "section:loading-contact",
+    "property": "padding-bottom",
+    "v138": "8px",
+    "kit": "0px"
+  },
+  {
+    "id": "w412-dpr1-s1-pixels",
+    "scope": "A341: API table and everything below it A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences",
+    "ruling": "A341, A59, A26.2, A71, A344",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w412-dpr1-s1": {
+        "v138Size": "412x2664",
+        "kitSize": "412x2656",
+        "v138Sha256": "d3f38ecaae1fd9015a10bebf8785ef2b6c4bcf3a3a33b8528f7ad3be99c8591a",
+        "kitSha256": "220963ec46401ff8ade3bddbe3353b15fe46bcacd9457dd420ad7999d122c044",
+        "changed": 102976
+      }
+    }
+  },
+  {
+    "id": "w412-touch-dpr1-s1-height",
+    "scope": "A341: API table and everything below it A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences",
+    "ruling": "A341, A59, A26.2, A71, A344",
+    "removalTrigger": "permanent",
+    "width": 412,
+    "touch": true,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 2576.265625,
+    "kit": 2568.265625
+  },
+  {
+    "id": "w412-touch-dpr1-s1-section-loading-contact-height",
+    "scope": "A341: API table and everything below it A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences",
+    "ruling": "A341, A59, A26.2, A71, A344",
+    "removalTrigger": "permanent",
+    "width": 412,
+    "touch": true,
+    "dpr": 1,
+    "scale": 1,
+    "part": "section:loading-contact",
+    "property": "height",
+    "v138": 31.390625,
+    "kit": 23.390625
+  },
+  {
+    "id": "w412-touch-dpr1-s1-section-loading-contact-padding-bottom",
+    "scope": "A341: API table and everything below it A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences",
+    "ruling": "A341, A59, A26.2, A71, A344",
+    "removalTrigger": "permanent",
+    "width": 412,
+    "touch": true,
+    "dpr": 1,
+    "scale": 1,
+    "part": "section:loading-contact",
+    "property": "padding-bottom",
+    "v138": "8px",
+    "kit": "0px"
+  },
+  {
+    "id": "w412-touch-dpr1-s1-pixels",
+    "scope": "A341: API table and everything below it A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences",
+    "ruling": "A341, A59, A26.2, A71, A344",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w412-touch-dpr1-s1": {
+        "v138Size": "412x2656",
+        "kitSize": "412x2648",
+        "v138Sha256": "0dcdb1b415be7c4d2f7350110fe522de96b5eafdef3dee80394eafc3e5ed4049",
+        "kitSha256": "14f91cf6153e0da988d8552312b9505ef5919202fd5face84f491636dba78421",
+        "changed": 102371
+      }
+    }
+  }
+]

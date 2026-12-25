@@ -216,6 +216,9 @@
       transition-duration: 0.01ms !important;
       animation-duration: 0.01ms !important;
     }
+
+    /* A cell's `visibility` changes at once: with a transition on it, a row hidden and shown gets its colour back in the first cell only (Chromium). */
+    :where(.j3-provider) :is(td, th) { transition-property: all, visibility !important; transition-duration: 0.01ms, 0s !important; }
   }
 
   :where(.j3-provider[data-j3-motion="reduce"]),
@@ -226,4 +229,6 @@
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
+
+  :where(.j3-provider[data-j3-motion="reduce"]) :is(td, th) { transition-property: all, visibility !important; transition-duration: 0.01ms, 0s !important; }
 }

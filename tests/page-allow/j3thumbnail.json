@@ -1,0 +1,76 @@
+[
+  {
+    "id": "w1440-dpr1-s1-pixels",
+    "scope": "A341: API table and everything below it A369: inherited: see permanent-differences.md A6: inherited: see permanent-differences.md A15: inherited: see permanent-differences.md A20: inherited: see permanent-differences.md A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences",
+    "ruling": "A341, A369, A6, A15, A20, A59, A26.2, A71, A344",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w1440-dpr1-s1": {
+        "v138Size": "1440x2382",
+        "kitSize": "1440x2382",
+        "v138Sha256": "6f1dfc7af2d5b0e32a409830a1b7800734a9fa083fcf9bdb7a43ac4721af03f7",
+        "kitSha256": "bd633bbf56859d44096067d1c1215b86ccd281acde03f804c25aaf78236d0f18",
+        "changed": 65730
+      }
+    }
+  },
+  {
+    "id": "w1024-dpr1-s1-pixels",
+    "scope": "A341: API table and everything below it A369: inherited: see permanent-differences.md A6: inherited: see permanent-differences.md A15: inherited: see permanent-differences.md A20: inherited: see permanent-differences.md A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences",
+    "ruling": "A341, A369, A6, A15, A20, A59, A26.2, A71, A344",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w1024-dpr1-s1": {
+        "v138Size": "1024x2416",
+        "kitSize": "1024x2416",
+        "v138Sha256": "7870cb041e0529f73e321a145b6b02399f0992c27e2d40565f6d43bab31e9b11",
+        "kitSha256": "bf97fd992e1338d30da18c53acd7cab57c5d59b1d9a4244284e98f0aaa181f3b",
+        "changed": 64990
+      }
+    }
+  },
+  {
+    "id": "w412-dpr1-s1-pixels",
+    "scope": "A341: API table and everything below it A369: inherited: see permanent-differences.md A6: inherited: see permanent-differences.md A15: inherited: see permanent-differences.md A20: inherited: see permanent-differences.md A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences",
+    "ruling": "A341, A369, A6, A15, A20, A59, A26.2, A71, A344",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w412-dpr1-s1": {
+        "v138Size": "412x3209",
+        "kitSize": "412x3209",
+        "v138Sha256": "ec5e506b74275cd3823bdbd6eade49e3dd2ea14eb477854c657d33b17516fc0f",
+        "kitSha256": "4d40adff28b75870e64bc6eb3289d7807d2c10b6e54734f2f0172bf0bcd4118a",
+        "changed": 44593
+      }
+    }
+  },
+  {
+    "id": "w412-touch-dpr1-s1-height",
+    "scope": "A341: API table and everything below it A369: inherited: see permanent-differences.md A6: inherited: see permanent-differences.md A15: inherited: see permanent-differences.md A20: inherited: see permanent-differences.md A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences A20: the sample is 1.5 px lower on touch A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A341, A369, A6, A15, A20, A59, A26.2, A71, A344, A529",
+    "removalTrigger": "permanent",
+    "width": 412,
+    "touch": true,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 3006.625,
+    "kit": 3005.125
+  },
+  {
+    "id": "w412-touch-dpr1-s1-pixels",
+    "scope": "A341: API table and everything below it A369: inherited: see permanent-differences.md A6: inherited: see permanent-differences.md A15: inherited: see permanent-differences.md A20: inherited: see permanent-differences.md A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences A20: the sample is 1.5 px lower on touch A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A341, A369, A6, A15, A20, A59, A26.2, A71, A344, A529",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w412-touch-dpr1-s1": {
+        "v138Size": "412x3087",
+        "kitSize": "412x3085",
+        "v138Sha256": "4007f19bed3925deee2c0aee859211f2ee53567581d20bfe4c7d0945b7a5204d",
+        "kitSha256": "0c3a5d15a57bc52f85f1c1981b65d9521d5437bd11113c8ee2c621869618d255",
+        "changed": 81460
+      }
+    }
+  }
+]

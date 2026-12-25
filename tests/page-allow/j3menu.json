@@ -1,0 +1,118 @@
+[
+  {
+    "id": "w1440-dpr1-s1-height",
+    "scope": "A341: API table and everything below it A71: import line and code word colours A344: extra sentences",
+    "ruling": "A341, A71, A344",
+    "removalTrigger": "permanent",
+    "width": 1440,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 2658.71875,
+    "kit": 2557.109375
+  },
+  {
+    "id": "w1440-dpr1-s1-pixels",
+    "scope": "A341: API table and everything below it A71: import line and code word colours A344: extra sentences",
+    "ruling": "A341, A71, A344",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w1440-dpr1-s1": {
+        "v138Size": "1440x2767",
+        "kitSize": "1440x2665",
+        "v138Sha256": "cc3cf400e8e7cb471d60fa3fe5205fb8251899e7b034242a4ab55711c1e02087",
+        "kitSha256": "862d95c7f5e4a1a45338b3baddcdf42279334db165333da6ae785fe6257a9375",
+        "changed": 513891
+      }
+    }
+  },
+  {
+    "id": "w1024-dpr1-s1-height",
+    "scope": "A341: API table and everything below it A71: import line and code word colours A344: extra sentences",
+    "ruling": "A341, A71, A344",
+    "removalTrigger": "permanent",
+    "width": 1024,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 2711.109375,
+    "kit": 2591.109375
+  },
+  {
+    "id": "w1024-dpr1-s1-pixels",
+    "scope": "A341: API table and everything below it A71: import line and code word colours A344: extra sentences",
+    "ruling": "A341, A71, A344",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w1024-dpr1-s1": {
+        "v138Size": "1024x2819",
+        "kitSize": "1024x2699",
+        "v138Sha256": "95e47095dbaa666f96c0c2811a8b945044ec23ef95ca03f3e41db13b08768c84",
+        "kitSha256": "c3d7b5857dc5becd32e9178f09375eb3f0b3ff5ad77ac6493f76abc98241a5e7",
+        "changed": 402753
+      }
+    }
+  },
+  {
+    "id": "w412-dpr1-s1-height",
+    "scope": "A341: API table and everything below it A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A341, A59, A26.2, A71, A344, A529",
+    "removalTrigger": "permanent",
+    "width": 412,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 3154.328125,
+    "kit": 3091.71875
+  },
+  {
+    "id": "w412-dpr1-s1-pixels",
+    "scope": "A341: API table and everything below it A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A341, A59, A26.2, A71, A344, A529",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w412-dpr1-s1": {
+        "v138Size": "412x3226",
+        "kitSize": "412x3164",
+        "v138Sha256": "4d7980424767861beb52936dabeffb7de5bf4e4f4f8c4692796fa5c6804de4e4",
+        "kitSha256": "063ad570258de1024cd14b88c3d22ed338c8eb369942caa02a8ac2cbc77c2dc3",
+        "changed": 306762
+      }
+    }
+  },
+  {
+    "id": "w412-touch-dpr1-s1-height",
+    "scope": "A341: API table and everything below it A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences A341: on touch the API table is 4 px wider or narrower, so one or two texts wrap differently",
+    "ruling": "A341, A59, A26.2, A71, A344",
+    "removalTrigger": "permanent",
+    "width": 412,
+    "touch": true,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 3138.328125,
+    "kit": 3057.328125
+  },
+  {
+    "id": "w412-touch-dpr1-s1-pixels",
+    "scope": "A341: API table and everything below it A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences A341: on touch the API table is 4 px wider or narrower, so one or two texts wrap differently",
+    "ruling": "A341, A59, A26.2, A71, A344",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w412-touch-dpr1-s1": {
+        "v138Size": "412x3218",
+        "kitSize": "412x3137",
+        "v138Sha256": "e6d6b2eed8fd7d37c8fc086042b6a6db753ffa91eebe6331c9d30741bd43428d",
+        "kitSha256": "deec507239f432e2b2439f33e05563b7a4f5e974da55ad8a54cc4b40a2bfa3a1",
+        "changed": 298268
+      }
+    }
+  }
+]

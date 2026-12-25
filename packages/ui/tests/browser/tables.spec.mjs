@@ -1,5 +1,6 @@
 import { expect, test } from "../../../../tests/browser/evidence-fixture.mjs";
 import { verification } from "../../../../tests/browser/verification.mjs";
+import { PNG } from "pngjs";
 
 const fixture = async (page) => {
   await page.goto("/tests/browser/harness.html");
@@ -928,3 +929,40 @@ test("J3DataTable renders every row of a table with editable cells across the wi
   await expect(host.locator("tbody tr")).toHaveCount(99);
   await expect(check).toBeFocused();
 });
+
+for (const setting of ["system", "provider"]) {
+  test(`a striped table keeps its row colour after visibility hides and shows it with reduced motion (${setting})`, verification({
+    component: "j3table",
+    category: "appearance",
+    states: ["zebra", "reduced-motion"],
+    variants: ["table"],
+    note: "Chromium painted pixels: with reduced motion from the system setting or from data-j3-motion, the even rows of J3Table show the zebra colour past the first cell before and after visibility hides and shows the table. Computed styles do not show the fault.",
+  }), async ({ page }) => {
+    if (setting === "system") await page.emulateMedia({ reducedMotion: "reduce" });
+    const root = await fixture(page);
+    if (setting === "provider") {
+      await page.evaluate(() => { for (const el of document.querySelectorAll(".j3-provider")) el.dataset.j3Motion = "reduce"; });
+    }
+    const host = root.locator("#table-zebra-host");
+    const row = host.locator("tbody:not(.j3-table-column-set) > tr").nth(1);
+    await row.scrollIntoViewIfNeeded();
+    const zebra = (await resolvedColor(page, "var(--color-v5-zebra)")).match(/\d+/g).slice(0, 3).map(Number);
+    // The colour 4 px inside the second cell, where no text stands.
+    const painted = async () => {
+      const box = await row.locator("td").nth(1).boundingBox();
+      const png = PNG.sync.read(await page.screenshot({ clip: { x: Math.round(box.x + 4), y: Math.round(box.y + 4), width: 1, height: 1 } }));
+      return [...png.data.subarray(0, 3)];
+    };
+    expect(await painted()).toEqual(zebra);
+
+    await host.evaluate((el) => { el.style.visibility = "hidden"; });
+    await expect(row).toHaveCSS("visibility", "hidden");
+    await expect.poll(painted).not.toEqual(zebra);
+    await host.evaluate((el) => { el.style.visibility = ""; });
+    await expect(row).toHaveCSS("visibility", "visible");
+    // Every nested transition has ended, so the last picture is the lasting one.
+    await expect.poll(() => host.evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0);
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    expect(await painted()).toEqual(zebra);
+  });
+}

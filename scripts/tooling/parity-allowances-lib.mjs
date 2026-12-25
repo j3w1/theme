@@ -381,7 +381,8 @@ function frameEntries(file, root) {
       ruling: entry.ruling,
       rulings: [entry.ruling],
       rulingText: entry.ruling,
-      cause: entry.cause.trim(),
+      // A532: the two pages whose breadcrumb names differ are part of this one entry.
+      cause: [entry.cause.trim(), ...Object.entries(entry.names ?? {}).map(([page, { cause, ruling }]) => `On ${page} (${ruling}): ${cause.trim()}.`)].join(" "),
       removalTrigger: entry.removalTrigger,
       scope: {
         states: ["page"],

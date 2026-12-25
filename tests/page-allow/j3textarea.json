@@ -1,0 +1,118 @@
+[
+  {
+    "id": "w1440-dpr1-s1-height",
+    "scope": "A341: API table and everything below it A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences A529: v1.38 reserves the scrollbar's room twice; its own rule html:1363 meant none beside the field A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A341, A59, A26.2, A71, A344, A529",
+    "removalTrigger": "permanent",
+    "width": 1440,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 2504.3125,
+    "kit": 2875
+  },
+  {
+    "id": "w1440-dpr1-s1-pixels",
+    "scope": "A341: API table and everything below it A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences A529: v1.38 reserves the scrollbar's room twice; its own rule html:1363 meant none beside the field A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A341, A59, A26.2, A71, A344, A529",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w1440-dpr1-s1": {
+        "v138Size": "1440x2612",
+        "kitSize": "1440x2983",
+        "v138Sha256": "245a55e91c7bdba32dd702258d786db8d182f97740a7d2b7d519bb9517a71452",
+        "kitSha256": "c8e6e40e651935b4ce7bcef0491f9d6f09c67a6ba193c29fed5e5890fd381372",
+        "changed": 883379
+      }
+    }
+  },
+  {
+    "id": "w1024-dpr1-s1-height",
+    "scope": "A341: API table and everything below it A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences A529: v1.38 reserves the scrollbar's room twice; its own rule html:1363 meant none beside the field A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A341, A59, A26.2, A71, A344, A529",
+    "removalTrigger": "permanent",
+    "width": 1024,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 2538.3125,
+    "kit": 2909
+  },
+  {
+    "id": "w1024-dpr1-s1-pixels",
+    "scope": "A341: API table and everything below it A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences A529: v1.38 reserves the scrollbar's room twice; its own rule html:1363 meant none beside the field A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A341, A59, A26.2, A71, A344, A529",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w1024-dpr1-s1": {
+        "v138Size": "1024x2646",
+        "kitSize": "1024x3017",
+        "v138Sha256": "0da5a2f6e1ac72211e6d3d2c699bb67dd8a3ba1ae5bf426b170b0fcddaa1b4fc",
+        "kitSha256": "47e8782162a7923eed0a3ea61fef17c2cfb26e39a037880c19f636842462ea13",
+        "changed": 721353
+      }
+    }
+  },
+  {
+    "id": "w412-dpr1-s1-height",
+    "scope": "A341: API table and everything below it A71: import line and code word colours A344: extra sentences A529: v1.38 reserves the scrollbar's room twice; its own rule html:1363 meant none beside the field A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A341, A71, A344, A529",
+    "removalTrigger": "permanent",
+    "width": 412,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 3308.109375,
+    "kit": 3731.609375
+  },
+  {
+    "id": "w412-dpr1-s1-pixels",
+    "scope": "A341: API table and everything below it A71: import line and code word colours A344: extra sentences A529: v1.38 reserves the scrollbar's room twice; its own rule html:1363 meant none beside the field A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A341, A71, A344, A529",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w412-dpr1-s1": {
+        "v138Size": "412x3380",
+        "kitSize": "412x3804",
+        "v138Sha256": "5f6983538be2b7defbf68902923b5108a21e0d2c9ac503bef36f2425510c8019",
+        "kitSha256": "442113523a3bc155623a6dd45bd251e82accf76439fb267a722f49bec4e5efa3",
+        "changed": 353048
+      }
+    }
+  },
+  {
+    "id": "w412-touch-dpr1-s1-height",
+    "scope": "A341: API table and everything below it A71: import line and code word colours A344: extra sentences A529: v1.38 reserves the scrollbar's room twice; its own rule html:1363 meant none beside the field A341: on touch the API table is 4 px wider or narrower, so one or two texts wrap differently",
+    "ruling": "A341, A71, A344, A529",
+    "removalTrigger": "permanent",
+    "width": 412,
+    "touch": true,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 3292.109375,
+    "kit": 3693.21875
+  },
+  {
+    "id": "w412-touch-dpr1-s1-pixels",
+    "scope": "A341: API table and everything below it A71: import line and code word colours A344: extra sentences A529: v1.38 reserves the scrollbar's room twice; its own rule html:1363 meant none beside the field A341: on touch the API table is 4 px wider or narrower, so one or two texts wrap differently",
+    "ruling": "A341, A71, A344, A529",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w412-touch-dpr1-s1": {
+        "v138Size": "412x3372",
+        "kitSize": "412x3773",
+        "v138Sha256": "a747b6a4d4e5c67a117b2bff6be40ee37c9af3763ef517f9494ce056235552c5",
+        "kitSha256": "d64354c34bec606a51596b4577adae2fcb1acd90b9a9ea364e644dcc9b75c7ba",
+        "changed": 325618
+      }
+    }
+  }
+]

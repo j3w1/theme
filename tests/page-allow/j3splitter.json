@@ -1,0 +1,62 @@
+[
+  {
+    "id": "w1440-dpr1-s1-pixels",
+    "scope": "A341: API table and everything below it A502.1: inherited: see permanent-differences.md A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences",
+    "ruling": "A341, A502.1, A59, A26.2, A71, A344",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w1440-dpr1-s1": {
+        "v138Size": "1440x2324",
+        "kitSize": "1440x2324",
+        "v138Sha256": "1a75dd143d6e74ea50f6788ed2e58c95f155b1d8dd1e09e676d93ed7e17fad89",
+        "kitSha256": "e475bce7ddda54ce96d97df55057152669e5bcbe3bd3710ced753a424138a4f3",
+        "changed": 20367
+      }
+    }
+  },
+  {
+    "id": "w1024-dpr1-s1-pixels",
+    "scope": "A341: API table and everything below it A502.1: inherited: see permanent-differences.md A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences",
+    "ruling": "A341, A502.1, A59, A26.2, A71, A344",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w1024-dpr1-s1": {
+        "v138Size": "1024x2358",
+        "kitSize": "1024x2358",
+        "v138Sha256": "ea096baee82aff010bb2604811e22d2d412e58eed859ef8dbada3afab3ad3c61",
+        "kitSha256": "4c1fcbfa23bba500c17e8f9bd7a36c76a8cd5fd1a79f3f6532140c3dd3d7060c",
+        "changed": 20367
+      }
+    }
+  },
+  {
+    "id": "w412-dpr1-s1-pixels",
+    "scope": "A341: API table and everything below it A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences",
+    "ruling": "A341, A59, A26.2, A71, A344",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w412-dpr1-s1": {
+        "v138Size": "412x2845",
+        "kitSize": "412x2845",
+        "v138Sha256": "b59af54b75deff827239996d3f912a66e20f1e91ce722fa1a5a22f982d128966",
+        "kitSha256": "0c96117e802e971e97cebca5ddecc42148bf4b87f7e9ff7226d5d103d1f89271",
+        "changed": 9166
+      }
+    }
+  },
+  {
+    "id": "w412-touch-dpr1-s1-pixels",
+    "scope": "A341: API table and everything below it A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences",
+    "ruling": "A341, A59, A26.2, A71, A344",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w412-touch-dpr1-s1": {
+        "v138Size": "412x2837",
+        "kitSize": "412x2837",
+        "v138Sha256": "e04f8b791f602cec7e50ff86d4c166fde27af55b4369c5eba88534d34b90d236",
+        "kitSha256": "bb225bb234ea0e6102553c195408e83838a776da11b6cf38ee341d8b52f0f4d4",
+        "changed": 9166
+      }
+    }
+  }
+]

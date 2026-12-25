@@ -1,0 +1,62 @@
+[
+  {
+    "id": "w1440-dpr1-s1-pixels",
+    "scope": "A412: brackets on changed lines A382: menu rows: docs.pages: the approved plan names these pages Forms and Chat; v1.38 has two older names",
+    "ruling": "A412, A382",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w1440-dpr1-s1": {
+        "v138Size": "1440x900",
+        "kitSize": "1440x900",
+        "v138Sha256": "0d43788491b24d8a97b3c33881c76a5e1800edeb75503b18be46bdf96fd16cdb",
+        "kitSha256": "737c3ccfcb153d230ba77a794878d4e21302714a0136e72a1adcef743dae4fa2",
+        "changed": 1895
+      }
+    }
+  },
+  {
+    "id": "w1024-dpr1-s1-pixels",
+    "scope": "A412: brackets on changed lines A382: menu rows: docs.pages: the approved plan names these pages Forms and Chat; v1.38 has two older names",
+    "ruling": "A412, A382",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w1024-dpr1-s1": {
+        "v138Size": "1024x900",
+        "kitSize": "1024x900",
+        "v138Sha256": "e91d7501735c36c13e79cfd61637a15a63d388e9774c3fa38ee69efb06999d4f",
+        "kitSha256": "be8bc3f30c4a7da3006c2c39ab66519347e3e23a0985be3e1bc64af435434b63",
+        "changed": 1295
+      }
+    }
+  },
+  {
+    "id": "w412-dpr1-s1-pixels",
+    "scope": "A412: brackets on changed lines",
+    "ruling": "A412",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w412-dpr1-s1": {
+        "v138Size": "412x1043",
+        "kitSize": "412x1043",
+        "v138Sha256": "93b56be85c973e0af5126233c30bec0c396f480c90074cfe85e47f4f2c33d2b8",
+        "kitSha256": "1a19b244b132dd7e5d36a5d7d89438b060f6fed3b553621c4192bdf34b1c9aee",
+        "changed": 230
+      }
+    }
+  },
+  {
+    "id": "w412-touch-dpr1-s1-pixels",
+    "scope": "A412: brackets on changed lines",
+    "ruling": "A412",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w412-touch-dpr1-s1": {
+        "v138Size": "412x1027",
+        "kitSize": "412x1027",
+        "v138Sha256": "ace3aedb4f038f2a0285a7d80f1ec54bfff4b52ba69e390b3754e86e7d07d38c",
+        "kitSha256": "cd3977029cf97fc38e59f772c2fbc3b1fdf8687f4fe0634e7364de8f7cfd73cf",
+        "changed": 230
+      }
+    }
+  }
+]

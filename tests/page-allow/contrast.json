@@ -1,0 +1,62 @@
+[
+  {
+    "id": "w1440-dpr1-s1-pixels",
+    "scope": "A405: Scrollbars as the page's name",
+    "ruling": "A405",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w1440-dpr1-s1": {
+        "v138Size": "1440x1753",
+        "kitSize": "1440x1753",
+        "v138Sha256": "2a2a51293ee9db56db8071613560cb8b744be9bfc2e14d0567fcd321d70db55b",
+        "kitSha256": "9268a7bff5a0c65208252f4fe12c395f20dd83c56fe726a7e3a7b77c398c0bbc",
+        "changed": 22154
+      }
+    }
+  },
+  {
+    "id": "w1024-dpr1-s1-pixels",
+    "scope": "A405: Scrollbars as the page's name",
+    "ruling": "A405",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w1024-dpr1-s1": {
+        "v138Size": "1024x1787",
+        "kitSize": "1024x1787",
+        "v138Sha256": "9e40bbc61366b02f39bf702a9d9934c0f59b735fab9f2cb9d7827808df35f8ac",
+        "kitSha256": "38e35140f0fd7f672e4982b2cdf1302dd7cd57b31672f6cfe5630b18cd411bf1",
+        "changed": 21534
+      }
+    }
+  },
+  {
+    "id": "w412-dpr1-s1-pixels",
+    "scope": "A405: Scrollbars as the page's name",
+    "ruling": "A405",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w412-dpr1-s1": {
+        "v138Size": "412x2381",
+        "kitSize": "412x2381",
+        "v138Sha256": "d5c985a22b6e0615063d8ec8b2aaf294a790ef266714cb4c2f7df97452a7d05c",
+        "kitSha256": "c0a92d308e0772996d75038bb415c30a6ac691fec5a1f7ee49b641269e8f02f8",
+        "changed": 16721
+      }
+    }
+  },
+  {
+    "id": "w412-touch-dpr1-s1-pixels",
+    "scope": "A405: Scrollbars as the page's name",
+    "ruling": "A405",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w412-touch-dpr1-s1": {
+        "v138Size": "412x2365",
+        "kitSize": "412x2365",
+        "v138Sha256": "adbc30781139ecaa6d7d3725dac291829240d1a328b560951ed5b3d8f268f660",
+        "kitSha256": "962c6638a3e635631f59bb48518bcaa569bbfad509603c81183834c8671c52b4",
+        "changed": 17909
+      }
+    }
+  }
+]

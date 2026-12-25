@@ -188,7 +188,20 @@ switch also changes text pixels at DPR 1.25 and 1.5, which would break their pin
 edges of the chat pair (A251, A253) and short lines at the sheet's frozen cells (A264) between runs, and drew the text
 viewer's search icon in two forms (A256); the chart is drawn in full
 for its donut ring (A478); the ring's soft edge still differs in three pictures, which are recorded. The arguments are recorded in
-`environment.browserArgs`. SVG edges can still vary within a single browser process.
+`environment.browserArgs`. The page compare and the site quality run use both switches for every page, on both sides: without
+them icons and round edges changed between runs. Both also hide v1.38's page for a moment
+and draw it anew once before the picture of each view, because the corners of a label in Chat came out in two forms; a page
+whose scroll places, focus or boxes differ afterwards fails (A538). Our page is not drawn anew: its picture was the same
+without, and Chromium then leaves out the row colours of our tables. SVG edges can still vary within a single browser process.
+
+The site quality run repeats a view that misses only its pinned picture, in a fresh browser and at most three times in all
+(A537). The pin stays one exact picture per side, and both must come out in the same attempt. Another size, box or value,
+a view without a pin and a capture error fail at once. `repeatedViews` in the summary names each repeated view with the
+count and the strongest channel of every attempt. A closing job adds up the six jobs: more than 10 repeated views in the
+whole run fail it, and so does a missing report (a run limited to some groups needs only one).
+
+An entry in `tests/page-allow/` names a heading that only v1.38 has as `v138-only:` with a hash of its part, because
+v1.38's words are private. It matches that one heading only.
 
 D-082 applies only to entries in `packages/ui/tests/parity/d082/captures.json`, keyed by component,
 state and profile. The fixture stem joins those three names with underscores. Each `.rgba.gz` contains
@@ -230,12 +243,15 @@ States block does not mark the component for it, `tests/page-leak/<id>.json` nam
 that finds the one live component in that state. A page's declared differences live in `tests/page-allow/<id>.json`, in
 the allow format of `page-check.mjs`.
 Accepted differences that look the same in every page's top bar live once in `tests/page-allow/_frame.json` (A396): each has a cause, a
-ruling, a trigger and, per profile, a tight rectangle with its changed count and the checksums of its pixels. A
+ruling, a trigger and, per profile, a tight rectangle with its changed count and the checksums of its pixels. The
+profiles are the pictures the site quality run takes of every page: the four widths with a mouse, and 412 px on touch (A494). A
 rectangle comes off a page only when all three match, and an entry that does not match fails the page. A page's own pin is
 taken after that, so a change to one of these places touches one file. The report names what came off and prints the found values
 of an entry that did not match. The release gate reads this file too.
 One entry there has the kind `box` (A491): the breadcrumb. What is inside its box comes off every page when the box has
 the same place and size on both sides and, at 1440, the same level names; `/components/j3badge/` also keeps its pins.
+Chat and Forms have names of their own (A382): the entry's `names` holds the full trail of both sides for these two
+pages, and there the box comes off only when each side shows exactly its trail (A532).
 The version and date need no entry: before v1.38's page is measured, the tool writes our page's texts into its version
 switch, sidebar foot and footer and removes its own stamp from the top bar. The report lists them. The artifact has the same name and holds `parity-report.json`, each page's
 `summary.json` and `summary.md`, and the `values.json` and `diff.png` of each capture.

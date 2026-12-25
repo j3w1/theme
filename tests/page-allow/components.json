@@ -1,0 +1,118 @@
+[
+  {
+    "id": "w1440-dpr1-s1-height",
+    "scope": "A341: API table, 36 more colours, sentences, image icon A399: API table, 36 more colours, sentences, image icon A438: API table, 36 more colours, sentences, image icon A373: API table, 36 more colours, sentences, image icon A429: API table, 36 more colours, sentences, image icon A408: the paragraph's width stays 72ch A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A341, A399, A438, A373, A429, A408, A529",
+    "removalTrigger": "permanent",
+    "width": 1440,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 14862.3125,
+    "kit": 16437.015625
+  },
+  {
+    "id": "w1440-dpr1-s1-pixels",
+    "scope": "A341: API table, 36 more colours, sentences, image icon A399: API table, 36 more colours, sentences, image icon A438: API table, 36 more colours, sentences, image icon A373: API table, 36 more colours, sentences, image icon A429: API table, 36 more colours, sentences, image icon A408: the paragraph's width stays 72ch A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A341, A399, A438, A373, A429, A408, A529",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w1440-dpr1-s1": {
+        "v138Size": "1440x14970",
+        "kitSize": "1440x16545",
+        "v138Sha256": "c59b540b2337cf2bda0a812e7602ce84b60ee12ada81f72517eddcd9adafac49",
+        "kitSha256": "637508782d36e760e50d5d7b0165f26687686740f98b10104e784d694139f4d3",
+        "changed": 4347783
+      }
+    }
+  },
+  {
+    "id": "w1024-dpr1-s1-height",
+    "scope": "A341: API table, 36 more colours, sentences, image icon A399: API table, 36 more colours, sentences, image icon A438: API table, 36 more colours, sentences, image icon A373: API table, 36 more colours, sentences, image icon A429: API table, 36 more colours, sentences, image icon A408: the paragraph's width stays 72ch",
+    "ruling": "A341, A399, A438, A373, A429, A408",
+    "removalTrigger": "permanent",
+    "width": 1024,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 16093.0625,
+    "kit": 17640.140625
+  },
+  {
+    "id": "w1024-dpr1-s1-pixels",
+    "scope": "A341: API table, 36 more colours, sentences, image icon A399: API table, 36 more colours, sentences, image icon A438: API table, 36 more colours, sentences, image icon A373: API table, 36 more colours, sentences, image icon A429: API table, 36 more colours, sentences, image icon A408: the paragraph's width stays 72ch",
+    "ruling": "A341, A399, A438, A373, A429, A408",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w1024-dpr1-s1": {
+        "v138Size": "1024x16201",
+        "kitSize": "1024x17748",
+        "v138Sha256": "524da7c667aad3a0629184b4d992da92f2c37212ecc017366a2f8cc0ac67a9c9",
+        "kitSha256": "6234c4af4af70567d40ffa8d852d91bbef1c5c03fc52ae3c01e4b2358bb6ebd2",
+        "changed": 4090606
+      }
+    }
+  },
+  {
+    "id": "w412-dpr1-s1-height",
+    "scope": "A341: API table, 36 more colours, sentences, image icon A399: API table, 36 more colours, sentences, image icon A438: API table, 36 more colours, sentences, image icon A373: API table, 36 more colours, sentences, image icon A429: API table, 36 more colours, sentences, image icon A408: the paragraph's width stays 72ch A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A341, A399, A438, A373, A429, A408, A529",
+    "removalTrigger": "permanent",
+    "width": 412,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 23204.9375,
+    "kit": 24793
+  },
+  {
+    "id": "w412-dpr1-s1-pixels",
+    "scope": "A341: API table, 36 more colours, sentences, image icon A399: API table, 36 more colours, sentences, image icon A438: API table, 36 more colours, sentences, image icon A373: API table, 36 more colours, sentences, image icon A429: API table, 36 more colours, sentences, image icon A408: the paragraph's width stays 72ch A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A341, A399, A438, A373, A429, A408, A529",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w412-dpr1-s1": {
+        "v138Size": "412x23277",
+        "kitSize": "412x24865",
+        "v138Sha256": "2c072192df55abb6d5392f3bb0e35e8f406e73cdc40b318c20ca414f6137616a",
+        "kitSha256": "24293fb778ba2bf2b6e6b77bad38bc16f9416761fd79ef06d9cdd33e3c6e2320",
+        "changed": 1984208
+      }
+    }
+  },
+  {
+    "id": "w412-touch-dpr1-s1-height",
+    "scope": "A341: API table, 36 more colours, sentences, image icon A399: API table, 36 more colours, sentences, image icon A438: API table, 36 more colours, sentences, image icon A373: API table, 36 more colours, sentences, image icon A429: API table, 36 more colours, sentences, image icon A408: the paragraph's width stays 72ch A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A341, A399, A438, A373, A429, A408, A529",
+    "removalTrigger": "permanent",
+    "width": 412,
+    "touch": true,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 23316.9375,
+    "kit": 24905
+  },
+  {
+    "id": "w412-touch-dpr1-s1-pixels",
+    "scope": "A341: API table, 36 more colours, sentences, image icon A399: API table, 36 more colours, sentences, image icon A438: API table, 36 more colours, sentences, image icon A373: API table, 36 more colours, sentences, image icon A429: API table, 36 more colours, sentences, image icon A408: the paragraph's width stays 72ch A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A341, A399, A438, A373, A429, A408, A529",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w412-touch-dpr1-s1": {
+        "v138Size": "412x23397",
+        "kitSize": "412x24985",
+        "v138Sha256": "f7d11b609a7e097c41d383dad6015bffd56c59cbbf9a7327515ec24d57ce9a60",
+        "kitSha256": "a5e7f5b4153d915779c63402b550f974fbe6e186c2aac9f593a70b74400bc187",
+        "changed": 1984145
+      }
+    }
+  }
+]
