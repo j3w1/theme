@@ -108,6 +108,7 @@ ordered by topic.
 | D-049 | Theme 5.0 typography, Hack Nerd Font, Inter, sizing, and motion tokens | accepted | 2026-12-17 | owner (j3w1, 5.0 production plan decisions 236 and 237) |
 | D-056 | Theme 5.0 text sizes in rem | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
 | D-061 | v5 text sizes keep v1.38's computed rem | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
+| D-096 | Keep larger phone text and bold page-head trail on the 5.0 site | accepted | 2026-12-25 | owner (j3w1, Dec 25: "keep the larger text"; "keep the small line above the tilte as bold") |
 
 ### Interaction and components
 
@@ -1815,3 +1816,11 @@ The label and the busy arc use `color.v5.heading` (`#f4eeee`: 6.92:1 on the fill
 **Why.** j3w1 asked on Dec 18: "make sure the whole implementation focuses on a total renovation and not stay shy to delete or refactor or edit parts of the whole codebase . what matters is that the whole new codebase focuses solely on 5..0 and removes anything that will not be related to the new vue 5.0.0 version". The kit, the site and all nine app themes already read only 5.0 roles (#746), so the old names were a second palette that nothing used and that the release scan refuses. Asked about the two profiles, j3w1 answered "Delete both". Rejected: keeping `heritage-ansi` as an archive, because the v3.0.0 tag still holds its exact values.
 
 **Status.** accepted · 2026-12-24 · owner (j3w1, instruction of Dec 18 and card oq-72546c8cae6d576d86dae89a, "Delete both", Telegram update 250261753). Supersedes the sentence in D-041 that preserves the historical ANSI primitives and the historical profile.
+
+## D-096 Keep larger phone text and bold page-head trail on the 5.0 site
+
+**Decision.** On the 5.0 site, keep both the larger live text on phones and the bold `j3w1/theme` line above the page title as currently rendered. Do not add `-webkit-text-size-adjust` or `text-size-adjust` to `:root` in `base.css`, and do not add a regular-weight override for `.docs-page-head nav [aria-current="page"]` in `packages/ui/src/docs/vitepress.css`. This overrides decision 327 and Analyst ruling A541 (both points) for the 5.0 site. Rule: `spec/rules/motion-mobile.md`, `mobile.text-scaling`.
+
+**Why.** On a Fold (Edge), the live 5.0 site text renders about 25 % larger than in the v1.38 mockup, and the `j3w1/theme` line above the title is bold where the mockup's is regular. Analyst ruling A541 proposed setting `text-size-adjust: 100%` on `:root` and returning the page-head trail to regular weight. Reviewing the live page on 2026-12-25, j3w1 chose to keep both as rendered — verbatim: `"keep the larger text"`, then `"keep the small line above the tilte as bold"` (#1032). (The absent `"new"`/`"changed"` labels are also intended under A462; j3w1: `"i dont want any label back, theme 5.0.0 is all new, so makes no sense to have labels back"`.) Rejected: ruling A541's `text-size-adjust: 100%` rule and regular-weight override on the page-head trail.
+
+**Status.** accepted · 2026-12-25 · owner (j3w1, Dec 25: `"keep the larger text"`, then `"keep the small line above the tilte as bold"`, #1032). Overrides decision 327 and ruling A541 (both points) for the 5.0 site.

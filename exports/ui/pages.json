@@ -11278,7 +11278,8 @@
           "id": "install-the-package",
           "title": "1. Install the package",
           "paragraphs": [
-            "The commands save the exact version. Commit the lockfile. Find the package for your version on GitHub releases."
+            "The commands save the exact version. Commit the lockfile. Find the package for your version on GitHub releases.",
+            "pnpm 12 prints `Packages awaiting approval: @j3w1/ui skills` after install because the package ships an agent skill (`skills/j3w1-ui/SKILL.md`); the components work without approving it."
           ],
           "bullets": [],
           "tables": [
