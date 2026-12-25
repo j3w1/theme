@@ -54,7 +54,7 @@ p {
 
 .remembered-timeline {
   width: 260px;
-  height: 48px;
+  height: 60px;
 }
 
 .forgotten {

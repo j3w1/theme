@@ -3,7 +3,7 @@ import { ref } from "vue";
 import { J3Chip, J3Cluster, J3Multiselect } from "@j3w1/ui";
 
 const options = ["Actions", "Forms", "Layout", "Feedback", "Data", "Media"];
-const topics = ref([...options]);
+const topics = ref(options.slice(0, 3));
 
 function remove(topic: string): void {
   topics.value = topics.value.filter((item) => item !== topic);

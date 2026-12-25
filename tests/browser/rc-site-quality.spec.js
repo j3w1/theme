@@ -2,7 +2,7 @@
 // Fixtures use the class names packages/ui renders; tests/rc-site-quality.test.js proves those names exist.
 import { test, expect } from "./evidence-fixture.mjs";
 import { verification } from "./verification.mjs";
-import { runCoreSuiteProbes, runInteractionProbes, runWholePageProbes } from "../../scripts/ci/rc-site-quality.mjs";
+import { runCoreSuiteProbes, runInteractionProbes, runTouchProbes, runWholePageProbes } from "../../scripts/ci/rc-site-quality.mjs";
 import { CORE_SUITE_CHECKS, loadApprovedTokenHexes, WHOLE_PAGE_CHECKS } from "../../scripts/ci/rc-site-quality-lib.mjs";
 
 const TEXT = "#e99499";
@@ -244,4 +244,126 @@ test("reflow: each width and text size is measured, in the window and in the pag
   expect(wide).toHaveLength(3);
   expect(wide.join()).toMatch(/"box":"column"/);
   expect(wide.join()).toMatch(/reaching out: \["div\. to 500"/);
+});
+
+const mobileDoc = (main, css = "") =>
+  doc(main, css).replace("<title>", '<meta name="viewport" content="width=device-width,initial-scale=1"><title>');
+
+async function touch(page, html, check, id = "home") {
+  await page.setContent(html);
+  const allChecks = [...CORE_SUITE_CHECKS, ...WHOLE_PAGE_CHECKS].filter((c) => c.id === check);
+  const out = await runTouchProbes(page, { id }, allChecks, { themeVersion: "5.0.0", paletteHexes, remaining });
+  return { faults: out.faults.map((f) => f.detail), ran: out.exercised.includes(check), metrics: out.metrics };
+}
+
+test("white-mass (touch): measures 360 px with touch, the opened phone drawer, and opened list-like pop-ups", verification({
+  component: "rc-site-quality", category: "structure", states: ["pass", "fail"], variants: ["white-mass-360-touch", "white-mass-drawer", "white-mass-popup"], note: "360 px touch layout plus phone nav drawer and list-like pop-up opened once.",
+}), async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 800 }, hasTouch: true, isMobile: true, reducedMotion: "reduce" });
+  const page = await ctx.newPage();
+  try {
+    // 1. 360 px with touch: good rose copy passes; >3 light rows fail with the 360 px (touch) label.
+    expect(await touch(page, mobileDoc(`<p>${LONG}</p>`), "white-mass")).toMatchObject({ faults: [], ran: true });
+    expect((await touch(page, mobileDoc(light(`${LONG} ${LONG} ${LONG}`)), "white-mass")).faults.join("\n")).toMatch(/at 360 px \(touch\):.*consecutive light/);
+
+    // 2. Phone nav drawer opened once: rose nav links pass; 4+ light nav rows fail.
+    const drawerPage = (items) => mobileDoc(`
+      <button class="docs-nav-toggle" aria-label="Open navigation" onclick="document.getElementById('nav').showModal()">Menu</button>
+      <dialog id="nav" class="j3-drawer" style="background:#000;color:${TEXT};width:260px;padding:12px">
+        <ul>${items}</ul>
+      </dialog>
+      <p>${LONG}</p>
+    `);
+    const goodNav = ['<li><a href="#a" style="color:#f4eeee">Current</a></li>', ...["One", "Two", "Three", "Four"].map((t) => `<li><a href="#${t}" style="color:${TEXT}">${t}</a></li>`)].join("");
+    const badNav = ["One", "Two", "Three", "Four", "Five"].map((t) => `<li><a href="#${t}" style="color:#f4eeee">Section ${t}</a></li>`).join("");
+    expect(await touch(page, drawerPage(goodNav), "white-mass")).toMatchObject({ faults: [], ran: true, metrics: { phoneDrawerMeasured: true } });
+    expect((await touch(page, drawerPage(badNav), "white-mass")).faults.join("\n")).toMatch(/in phone drawer:.*consecutive light/);
+
+    // 3. List-like pop-up opened once inside a clipped ancestor: top-layer :popover-open bottom sheet must still be measured.
+    const popupPage = (items) => mobileDoc(`
+      <div style="overflow:hidden;height:40px;width:200px">
+        <button aria-haspopup="menu" onclick="document.getElementById('pop').showPopover()">Options</button>
+        <div id="pop" class="j3-popover-panel" role="menu" popover="auto" style="position:fixed;inset:auto 0 0 0;margin:0;background:#000;color:${TEXT};width:100%;padding:8px">${items}</div>
+      </div>
+      <p>${LONG}</p>
+    `);
+    const goodMenu = ['<div role="menuitem" style="color:#f4eeee">Selected</div>', ...["Edit", "Copy", "Move", "Delete"].map((t) => `<div role="menuitem" style="color:${TEXT}">${t}</div>`)].join("");
+    const badMenu = ["Alpha", "Beta", "Gamma", "Delta", "Epsilon"].map((t) => `<div role="menuitem" style="color:#f4eeee">Action ${t}</div>`).join("");
+    expect(await touch(page, popupPage(goodMenu), "white-mass")).toMatchObject({ faults: [], ran: true, metrics: { listPopupsMeasured: 1 } });
+    expect((await touch(page, popupPage(badMenu), "white-mass")).faults.join("\n")).toMatch(/in popup \(Options\):.*consecutive light/);
+  } finally {
+    await ctx.close();
+  }
+});
+
+test("mobile-layout: measures 390 px, 768 px, and 844 x 390 landscape with touch", verification({
+  component: "rc-site-quality", category: "reflow", states: ["pass", "fail"], variants: ["mobile-layout"], note: "390x844, 768x1024, and 844x390 with touch emulation.",
+}), async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 800 }, hasTouch: true, isMobile: true, reducedMotion: "reduce" });
+  const page = await ctx.newPage();
+  try {
+    expect(await touch(page, mobileDoc(`<div style="width:300px">ok</div>`), "mobile-layout")).toMatchObject({ faults: [], ran: true });
+    // 450 px overflows 390 px only; 800 px overflows 390 and 768 px; 900 px overflows all three including 844 x 390.
+    expect((await touch(page, mobileDoc(`<div style="width:450px">wide</div>`), "mobile-layout")).faults).toEqual([
+      expect.stringMatching(/at 390 px \(touch\)/),
+    ]);
+    expect((await touch(page, mobileDoc(`<div style="width:800px">wide</div>`), "mobile-layout")).faults).toEqual([
+      expect.stringMatching(/at 390 px \(touch\)/),
+      expect.stringMatching(/at 768 px \(touch\)/),
+    ]);
+    expect((await touch(page, mobileDoc(`<div style="width:900px">wide</div>`), "mobile-layout")).faults).toEqual([
+      expect.stringMatching(/at 390 px \(touch\)/),
+      expect.stringMatching(/at 768 px \(touch\)/),
+      expect.stringMatching(/at 844 × 390 \(touch\)/),
+    ]);
+  } finally {
+    await ctx.close();
+  }
+});
+
+test("page-integrity: catches an empty grid column and clipped content without a scroll cue", verification({
+  component: "rc-site-quality", category: "structure", states: ["pass", "fail"], variants: ["empty-column", "clipped-no-cue"], note: "pattern.page-integrity in whole-page probes.",
+}), async ({ page }) => {
+  // 1. Empty grid column: filled 2-col grid, J3Pager spacer, and trailing unfilled auto-fill tracks pass;
+  //    empty placeholder column and leading empty column fail.
+  const goodGrid = doc('<div class="two-col" style="display:grid;grid-template-columns:200px 200px;gap:12px"><div>Left</div><div>Right</div></div>');
+  const pagerGrid = doc('<nav class="j3-pager" style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><span class="j3-pager-spacer" aria-hidden="true"></span><a href="#next">Next</a></nav>');
+  const autoFillGrid = doc('<div style="display:grid;width:960px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px"><div>Card 1</div><div>Card 2</div></div>');
+  const badGrid = doc('<div class="two-col" style="display:grid;grid-template-columns:200px 200px;gap:12px"><div>Left</div><div></div></div>');
+  const leadingGapGrid = doc('<div class="gap-col" style="display:grid;grid-template-columns:200px 200px;gap:12px"><div style="grid-column:2">Right</div></div>');
+  for (const ok of [goodGrid, pagerGrid, autoFillGrid]) {
+    expect(await whole(page, ok, "page-integrity")).toEqual({ faults: [], ran: true });
+  }
+  expect((await whole(page, badGrid, "page-integrity")).faults.join("\n")).toMatch(/Empty grid column.*two-col/);
+  expect((await whole(page, leadingGapGrid, "page-integrity")).faults.join("\n")).toMatch(/Empty grid column.*gap-col/);
+
+  // 2. Clipped content without a scroll cue: native scrollbar, J3ScrollArea gutter, ellipsis, and mask fade pass;
+  //    overflow:hidden clipping real content and scrollbar-width:none without a gutter/fade both fail.
+  const nativeScroll = doc('<div style="width:120px;overflow-x:auto"><div style="width:300px">Scrollable</div></div>');
+  const gutterScroll = doc('<div class="j3-scroll-area" style="position:relative;width:120px;height:60px"><div class="j3-scroll-area-viewport" style="height:100%;overflow-y:auto;scrollbar-width:none"><div style="height:240px">Long</div></div><div class="j3-scroll-area-gutter"></div></div>');
+  const ellipsisBox = doc('<div style="width:80px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">Long truncated label text</div>');
+  const fadedBox = doc('<div style="width:120px;overflow-x:auto;scrollbar-width:none;mask-image:linear-gradient(to right,#000 80%,transparent)"><div style="width:300px">Faded strip</div></div>');
+  for (const ok of [nativeScroll, gutterScroll, ellipsisBox, fadedBox]) {
+    expect(await whole(page, ok, "page-integrity")).toEqual({ faults: [], ran: true });
+  }
+  const hiddenClip = doc('<div class="cut-box" style="width:120px;overflow:hidden"><div style="width:300px">Cut off text</div></div>');
+  expect((await whole(page, hiddenClip, "page-integrity")).faults.join("\n")).toMatch(/Clipped content without a scroll cue.*cut-box/);
+  const noScrollbarCue = doc('<div class="bare-scroll" style="width:120px;overflow-x:auto;scrollbar-width:none"><div style="width:300px">No cue</div></div>');
+  expect((await whole(page, noScrollbarCue, "page-integrity")).faults.join("\n")).toMatch(/Clipped content without a scroll cue.*bare-scroll/);
+});
+
+test("phone-note: every component page carries a visible, non-empty On phones note in Usage", verification({
+  component: "rc-site-quality", category: "structure", states: ["pass", "fail"], variants: ["phone-note"], note: "pattern.phone on component routes.",
+}), async ({ page }) => {
+  const checkNote = async (html) => {
+    await page.setContent(html);
+    const out = await runWholePageProbes(page, { id: "j3button", kind: "component" }, WHOLE_PAGE_CHECKS.filter((c) => c.id === "phone-note"), { remaining });
+    return { faults: out.faults.map((f) => f.detail), ran: out.exercised.includes("phone-note") };
+  };
+  const good = doc('<section id="usage"><h2>Usage</h2><div class="docs-phone-note"><strong>On phones</strong><p>Buttons keep their desktop height and wrap into rows.</p></div></section>');
+  const missing = doc('<section id="usage"><h2>Usage</h2><p>Just desktop usage.</p></section>');
+  const empty = doc('<section id="usage"><h2>Usage</h2><div class="docs-phone-note"><strong>On phones</strong><p></p></div></section>');
+  expect(await checkNote(good)).toEqual({ faults: [], ran: true });
+  expect((await checkNote(missing)).faults.join("\n")).toMatch(/Missing visible "On phones" note/);
+  expect((await checkNote(empty)).faults.join("\n")).toMatch(/Empty "On phones" note/);
 });

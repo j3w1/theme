@@ -154,7 +154,7 @@ async function restrictContextOrigin(ctx, allowedOrigin, remaining) {
 // These components show themselves only after a press, so the states check presses the page's example buttons for them.
 export const OPENS_ON_PRESS = Object.freeze(["j3commandpalette", "j3routeprogress", "j3dialog", "j3confirmdialog", "j3drawer", "j3shortcutsdialog", "j3lightbox"]);
 
-export async function runCoreSuiteProbes(page, route, applicableChecks, { themeVersion, paletteHexes, remaining }) {
+export async function runCoreSuiteProbes(page, route, applicableChecks, { themeVersion, paletteHexes, remaining, whiteMassRoot = null, whiteMassLabel = null }) {
   // A graph draws its cards at their given places first and fits the map a step later. One that needs no fit keeps this
   // first transform, so the wait has a limit.
   await withDeadline(
@@ -164,7 +164,7 @@ export async function runCoreSuiteProbes(page, route, applicableChecks, { themeV
   );
   const checkList = applicableChecks.map((c) => c.id);
   return withDeadline(
-    page.evaluate(({ routeId, checks, expectedVersion, approvedHexes, bodyInks, headingInk, linkInk, opensOnPress }) => {
+    page.evaluate(({ routeId, checks, expectedVersion, approvedHexes, bodyInks, headingInk, linkInk, opensOnPress, wmRootSelector, wmLabel }) => {
       const faults = [];
       const metrics = {};
       // A check counts as run only once it has found something to check on this page.
@@ -302,19 +302,26 @@ export async function runCoreSuiteProbes(page, route, applicableChecks, { themeV
         };
         const frags = [];
         const scrolls = (el, s) => (/auto|scroll/.test(s.overflowY) && el.scrollHeight > el.clientHeight + 1) || (/auto|scroll/.test(s.overflowX) && el.scrollWidth > el.clientWidth + 1);
+        const wmRoot = wmRootSelector ? document.querySelector(wmRootSelector) : document.body;
+        const wmPrefix = wmLabel ? `${wmLabel}: ` : "";
         // Where an element's text lies in the page, and which boxes cut it off. A pane as tall as the page is no such box.
+        // Top-layer and fixed elements (open dialogs, popovers) are not clipped by DOM ancestors outside them.
         const placed = (el) => {
           const at = { dx: window.scrollX, dy: window.scrollY, clips: [] };
           for (let box = el; box && box !== document.documentElement; box = box.parentElement) {
             const s = getComputedStyle(box);
-            if (box === el || (s.overflowX === "visible" && s.overflowY === "visible")) continue;
-            if (scrolls(box, s) && box.clientHeight >= window.innerHeight * 0.6) { at.dx += box.scrollLeft; at.dy += box.scrollTop; }
-            else at.clips.push(box.getBoundingClientRect());
+            const topLayer = (wmRootSelector && box === wmRoot) || s.position === "fixed" || box.matches(":popover-open, dialog[open]");
+            if (box !== el && !(s.overflowX === "visible" && s.overflowY === "visible")) {
+              if (scrolls(box, s) && box.clientHeight >= window.innerHeight * 0.6) { at.dx += box.scrollLeft; at.dy += box.scrollTop; }
+              else at.clips.push(box.getBoundingClientRect());
+            }
+            if (topLayer) break;
           }
           return at;
         };
         const inside = (q, clips) => clips.every((c) => q.right > c.left + 1 && q.left < c.right - 1 && q.bottom > c.top + 1 && q.top < c.bottom - 1);
-        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        if (wmRoot) {
+        const walker = document.createTreeWalker(wmRoot, NodeFilter.SHOW_TEXT);
         while (walker.nextNode()) {
           const node = walker.currentNode;
           const el = node.parentElement;
@@ -334,7 +341,7 @@ export async function runCoreSuiteProbes(page, route, applicableChecks, { themeV
           }
         }
         // A field's value is no text node. It is primary data, so it counts like named emphasis.
-        for (const field of document.querySelectorAll("input:not([type=hidden]), textarea")) {
+        for (const field of wmRoot.querySelectorAll("input:not([type=hidden]), textarea")) {
           const text = field.value.replace(/\s+/g, "");
           if (!text || !field.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || undrawn(field)) continue;
           const q = field.getBoundingClientRect();
@@ -353,6 +360,7 @@ export async function runCoreSuiteProbes(page, route, applicableChecks, { themeV
           const inset = s.textAlign === "center" ? (room - w) / 2 : s.textAlign === "right" ? room - w : 0;
           const top = field.localName === "textarea" ? px(s.paddingTop) + field.clientTop : Math.max(0, (q.height - line) / 2);
           frags.push({ x: q.left + dx + px(s.paddingLeft) + field.clientLeft + inset, y: q.top + dy + top, w, h: Math.min(line, q.height), c, light: lightInk(field, opacityOf(field)), named: true, row: field, text: "field value" });
+        }
         }
         if (frags.length) exercised.add("white-mass");
 
@@ -388,7 +396,7 @@ export async function runCoreSuiteProbes(page, route, applicableChecks, { themeV
         }
         metrics.maxConsecutiveLightRows = longest.length;
         if (longest.length > 3) {
-          faults.push({ check: "white-mass", route: routeId, detail: `${longest.length} consecutive light visual rows (> 3): ${JSON.stringify(longest.slice(0, 5).map((l) => l.text))}` });
+          faults.push({ check: "white-mass", route: routeId, detail: `${wmPrefix}${longest.length} consecutive light visual rows (> 3): ${JSON.stringify(longest.slice(0, 5).map((l) => l.text))}` });
         }
 
         let worst = { share: 0, x: 0, y: 0 };
@@ -418,7 +426,7 @@ export async function runCoreSuiteProbes(page, route, applicableChecks, { themeV
         metrics.maxLightWindowShare = Number(worst.share.toFixed(3));
         if (worst.share > 0.35) {
           const texts = frags.filter((f) => f.light && !f.named && f.x < worst.x + 240 && f.x + f.w > worst.x && f.y < worst.y + 240 && f.y + f.h > worst.y).map((f) => f.text);
-          faults.push({ check: "white-mass", route: routeId, detail: `240x240 window light share ${(worst.share * 100).toFixed(1)}% (> 35%) at ${worst.x},${worst.y}: ${JSON.stringify([...new Set(texts)].slice(0, 6))}` });
+          faults.push({ check: "white-mass", route: routeId, detail: `${wmPrefix}240x240 window light share ${(worst.share * 100).toFixed(1)}% (> 35%) at ${worst.x},${worst.y}: ${JSON.stringify([...new Set(texts)].slice(0, 6))}` });
         }
       }
 
@@ -754,7 +762,7 @@ export async function runCoreSuiteProbes(page, route, applicableChecks, { themeV
       }
 
       return { faults, metrics, exercised: [...exercised] };
-    }, { routeId: route.id, checks: checkList, expectedVersion: themeVersion, approvedHexes: paletteHexes, opensOnPress: OPENS_ON_PRESS.includes(route.id), ...ROLE_INKS }),
+    }, { routeId: route.id, checks: checkList, expectedVersion: themeVersion, approvedHexes: paletteHexes, opensOnPress: OPENS_ON_PRESS.includes(route.id), wmRootSelector: whiteMassRoot, wmLabel: whiteMassLabel, ...ROLE_INKS }),
     remaining(),
     `core-suite(${route.id})`,
   );
@@ -1058,6 +1066,51 @@ const REFLOW_STEPS = Object.freeze([
   { name: "320 px", width: 320, textScale: 1 },
   { name: "360 px with 200% text", width: 360, textScale: 2 },
 ]);
+const MOBILE_LAYOUT_STEPS = Object.freeze([
+  { name: "390 px (touch)", width: 390, height: 844 },
+  { name: "768 px (touch)", width: 768, height: 1024 },
+  { name: "844 × 390 (touch)", width: 844, height: 390 },
+]);
+const MAX_POPUPS = 12;
+
+function measureSidewaysScroll(page, textScale, remaining, label, targetWidth = null) {
+  return withDeadline(
+    page.evaluate(async ({ scale, expectedWidth }) => {
+      const root = document.documentElement;
+      root.style.fontSize = "";
+      if (scale !== 1) root.style.fontSize = `${parseFloat(getComputedStyle(root).fontSize) * scale}px`;
+      // Two frames for resize observers, then what they changed.
+      for (let i = 0; i < 4; i++) await new Promise((done) => requestAnimationFrame(done));
+      const out = [];
+      const boxes = [];
+      // Under isMobile emulation Chromium may shrink-to-fit the layout viewport to a wide child, hiding scrollWidth - innerWidth.
+      const viewportWidth = expectedWidth ? Math.min(window.innerWidth, expectedWidth) : window.innerWidth;
+      const past = root.scrollWidth - viewportWidth;
+      if (past > 1) out.push({ box: "window", px: past });
+      // The article scrolls in its own column, which hides its width from the window.
+      const start = document.querySelector("main h1") ?? document.querySelector("main");
+      for (let box = start?.parentElement; box && box !== root; box = box.parentElement) {
+        const px = box.scrollWidth - box.clientWidth;
+        // overflow: clip cannot scroll. What it cuts off here lies outside the article's own column.
+        if (px > 1 && !/visible|clip/.test(getComputedStyle(box).overflowX)) boxes.push(box), out.push({ box: String(box.getAttribute("class") || box.tagName.toLowerCase()).slice(0, 60), px });
+      }
+      // The innermost elements that reach furthest, so that a report names the cause.
+      // Anything a smaller box cuts off or scrolls by itself widens nothing.
+      const cutOff = (el) => {
+        for (let box = el.parentElement; box && box !== root && !boxes.includes(box); box = box.parentElement) {
+          if (getComputedStyle(box).overflowX !== "visible" && box.getBoundingClientRect().right <= viewportWidth + 1) return true;
+        }
+        return false;
+      };
+      const reach = out.length ? [...document.body.querySelectorAll("*")].filter((el) => !cutOff(el)).map((el) => ({ el, right: el.getBoundingClientRect().right })).filter((x) => x.right > viewportWidth + 1) : [];
+      const by = reach.filter((x) => !reach.some((y) => y !== x && x.el.contains(y.el) && y.right >= x.right - 1)).sort((a, b) => b.right - a.right).slice(0, 2)
+        .map(({ el, right }) => `${el.tagName.toLowerCase()}.${String(el.getAttribute("class") ?? "").slice(0, 60)} to ${Math.round(right)}`);
+      return { found: Boolean(start), out, by };
+    }, { scale: textScale, expectedWidth: targetWidth }),
+    remaining(),
+    label,
+  );
+}
 
 // The whole-page checks. They resize the page and its text, so they get a page that nothing else uses.
 export async function runWholePageProbes(page, route, applicableChecks, { remaining }) {
@@ -1092,49 +1145,321 @@ export async function runWholePageProbes(page, route, applicableChecks, { remain
     if (long.length) fault("page-motion", `${long.length} transitions or animations > ${PAGE_MOTION_MS} ms under reduced motion: ${JSON.stringify(long.slice(0, 3))}`);
   }
 
+  // pattern.page-integrity: no multi-column grid leaves a whole column empty, and no clipped content lacks a scroll cue.
+  if (has("page-integrity")) {
+    const integrity = await withDeadline(
+      page.evaluate(() => {
+        const emptyColumns = [];
+        const clippedNoCue = [];
+        const isVisible = (el) => {
+          if (!el || typeof el.getBoundingClientRect !== "function") return false;
+          if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return false;
+          const r = el.getBoundingClientRect();
+          return r.width > 0 && r.height > 0;
+        };
+        const undrawn = (el) => {
+          if (!el.checkVisibility()) return true;
+          for (let box = el; box && box !== document.body; box = box.parentElement) {
+            const s = getComputedStyle(box);
+            if (!/absolute|fixed/.test(s.position)) continue;
+            if (s.clipPath === "inset(50%)" || (s.overflowX !== "visible" && box.offsetWidth <= 1 && box.offsetHeight <= 1)) return true;
+          }
+          return false;
+        };
+        const labelOf = (el) => `${el.tagName.toLowerCase()}.${String(el.getAttribute("class") ?? "").trim().replace(/\s+/g, ".").slice(0, 60)}`;
+        const paintsBox = (el) => {
+          const s = getComputedStyle(el);
+          const bg = s.backgroundColor;
+          const hasBg = Boolean(bg && bg !== "transparent" && bg !== "rgba(0, 0, 0, 0)");
+          const hasBorder = ["Top", "Right", "Bottom", "Left"].some((side) => parseFloat(s[`border${side}Width`]) > 0 && s[`border${side}Style`] !== "none");
+          return hasBg || s.backgroundImage !== "none" || hasBorder;
+        };
+        const flatChildren = (parent) => {
+          const out = [];
+          for (const child of parent.children) {
+            if (getComputedStyle(child).display === "contents") out.push(...flatChildren(child));
+            else out.push(child);
+          }
+          return out;
+        };
+        const hasContent = (el) => {
+          if (!isVisible(el) || undrawn(el)) return false;
+          if ((el.textContent || "").trim().length > 0) return true;
+          if (el.matches("img, svg, canvas, video, iframe, input, textarea, select, button, hr") || el.querySelector("img, svg, canvas, video, iframe, input, textarea, select, button, hr")) return true;
+          return paintsBox(el) || [...el.querySelectorAll("*")].some((d) => isVisible(d) && !undrawn(d) && paintsBox(d));
+        };
+
+        // 1. Empty column in any visible multi-column CSS grid.
+        for (const el of document.body.querySelectorAll("*")) {
+          if (el.closest("svg, table, [aria-hidden=true], [inert]") || el.matches("[role=row], .j3-ex-row, .j3-heatmap-row, .j3-remote-frame-status, .docs-token") || !isVisible(el)) continue;
+          const s = getComputedStyle(el);
+          if (s.display !== "grid" && s.display !== "inline-grid") continue;
+          const raw = s.gridTemplateColumns.trim();
+          if (!raw || raw === "none") continue;
+          const widths = raw.split(/\s+/).map(parseFloat);
+          if (widths.length < 2 || widths.some((w) => Number.isNaN(w))) continue;
+          const br = el.getBoundingClientRect();
+          const gap = parseFloat(s.columnGap) || 0;
+          let x = br.left + (parseFloat(s.borderLeftWidth) || 0) + (parseFloat(s.paddingLeft) || 0);
+          const tracks = widths.map((w, i) => {
+            const track = { index: i + 1, x0: x, x1: x + w, width: w };
+            x += w + gap;
+            return track;
+          }).filter((t) => t.width >= 24);
+          if (tracks.length < 2) continue;
+          const children = flatChildren(el);
+          const rects = children
+            .filter((c) => hasContent(c) || c.classList.contains("j3-pager-spacer"))
+            .map((c) => c.getBoundingClientRect());
+          if (!rects.length) continue;
+          const occupied = tracks.map((t) => rects.some((r) => r.right > t.x0 + 1 && r.left < t.x1 - 1));
+          const lastOccupied = occupied.lastIndexOf(true);
+          if (lastOccupied < 0) continue;
+          // Fewer direct children than tracks in an auto-fill grid legitimately leave trailing tracks unfilled,
+          // provided every child has content (no empty placeholder) and there is no leading/interior gap.
+          const allowTrailing = children.length < tracks.length && rects.length === children.length;
+          const empty = tracks.filter((_, idx) => !occupied[idx] && (!allowTrailing || idx < lastOccupied));
+          if (empty.length > 0) {
+            emptyColumns.push({ grid: labelOf(el), emptyTrack: empty[0].index, tracks: tracks.length });
+          }
+        }
+
+        // 2. Clipped content without a visible scroll cue.
+        const mainEl = document.querySelector("main") ?? document.body;
+        const hasEdgeCue = (el) => {
+          for (const target of [el, el.parentElement]) {
+            if (!target || target === document.body) continue;
+            const st = getComputedStyle(target);
+            if ((st.maskImage && st.maskImage !== "none") || (st.webkitMaskImage && st.webkitMaskImage !== "none")) return true;
+            for (const pseudo of ["::before", "::after"]) {
+              const ps = getComputedStyle(target, pseudo);
+              if (ps.content && ps.content !== "none" && /gradient\(/.test(ps.backgroundImage || "")) return true;
+            }
+          }
+          return false;
+        };
+        const hasGutter = (el, axis) => {
+          const sel = axis === "x" ? ".j3-scroll-area-gutter--across" : ".j3-scroll-area-gutter:not(.j3-scroll-area-gutter--across)";
+          const parent = el.parentElement;
+          if (parent?.querySelector(`:scope > ${sel}`)) return true;
+          const next = el.nextElementSibling;
+          if (next?.classList.contains("j3-scroll-overlay") && next.querySelector(sel)) return true;
+          return false;
+        };
+        const hasVisibleOverflowChild = (el, axis) => {
+          const br = el.getBoundingClientRect();
+          const s = getComputedStyle(el);
+          const maxX = br.right - (parseFloat(s.borderRightWidth) || 0) + 2;
+          const maxY = br.bottom - (parseFloat(s.borderBottomWidth) || 0) + 2;
+          for (const child of el.querySelectorAll("*")) {
+            if (!isVisible(child) || undrawn(child) || child.closest("[aria-hidden=true], [inert]")) continue;
+            const r = child.getBoundingClientRect();
+            if (axis === "x" ? r.right > maxX : r.bottom > maxY) return true;
+          }
+          const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+          while (walker.nextNode()) {
+            const node = walker.currentNode;
+            if (!node.textContent.trim() || !node.parentElement || !isVisible(node.parentElement) || undrawn(node.parentElement)) continue;
+            const range = document.createRange();
+            range.selectNodeContents(node);
+            for (const r of range.getClientRects()) {
+              if (r.width <= 0.5 || r.height <= 0.5) continue;
+              if (axis === "x" ? r.right > maxX : r.bottom > maxY) return true;
+            }
+          }
+          return false;
+        };
+        for (const el of mainEl.querySelectorAll("*")) {
+          if (el.matches("input, textarea, select, option, svg, canvas, video, iframe") || el.closest("svg, [aria-hidden=true], [inert], [role=img], .j3-code--folded, .j3-graph, .j3-image-viewer, .j3-doc-viewer, .j3-sheet-viewer")) continue;
+          if (!isVisible(el) || undrawn(el) || el.clientWidth < 16 || el.clientHeight < 16) continue;
+          const s = getComputedStyle(el);
+          for (const [axis, ov, scroll, client] of [
+            ["x", s.overflowX, el.scrollWidth, el.clientWidth],
+            ["y", s.overflowY, el.scrollHeight, el.clientHeight],
+          ]) {
+            if (ov === "visible" || scroll <= client + 2) continue;
+            if (ov === "hidden" || ov === "clip") {
+              if (axis === "x" && s.textOverflow === "ellipsis") continue;
+              if (axis === "y" && s.webkitLineClamp && s.webkitLineClamp !== "none") continue;
+              if (hasEdgeCue(el) || !hasVisibleOverflowChild(el, axis)) continue;
+              clippedNoCue.push({ el: labelOf(el), axis, overflow: ov, clippedPx: Math.round(scroll - client) });
+            } else if (/auto|scroll/.test(ov) && s.scrollbarWidth === "none") {
+              if (hasGutter(el, axis) || hasEdgeCue(el)) continue;
+              clippedNoCue.push({ el: labelOf(el), axis, overflow: `${ov} (scrollbar-width: none)`, clippedPx: Math.round(scroll - client) });
+            }
+          }
+        }
+        return { emptyColumns, clippedNoCue };
+      }),
+      remaining(),
+      `page-integrity(${route.id})`,
+    );
+    exercised.add("page-integrity");
+    metrics.emptyColumns = integrity.emptyColumns.length;
+    metrics.clippedNoCue = integrity.clippedNoCue.length;
+    if (integrity.emptyColumns.length) {
+      fault("page-integrity", `Empty grid column: ${JSON.stringify(integrity.emptyColumns.slice(0, 3))}`);
+    }
+    if (integrity.clippedNoCue.length) {
+      fault("page-integrity", `Clipped content without a scroll cue: ${JSON.stringify(integrity.clippedNoCue.slice(0, 3))}`);
+    }
+  }
+
+  // pattern.phone: every component page carries a visible, non-empty "On phones" note in its Usage section.
+  if (has("phone-note")) {
+    exercised.add("phone-note");
+    const note = await withDeadline(
+      page.evaluate(() => {
+        const main = document.querySelector("main") ?? document.body;
+        const usage = main.querySelector("section#usage") ??
+          [...main.querySelectorAll("section")].find((sec) => /^usage$/i.test(sec.querySelector("h2")?.textContent?.trim() ?? ""));
+        if (!usage) return { ok: false, reason: 'Missing Usage section for "On phones" note' };
+        const isVisible = (el) => Boolean(el && el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && el.getBoundingClientRect().height > 0);
+        const heading = [...usage.querySelectorAll("strong, h3, h4")].find((el) => isVisible(el) && /^on phones$/i.test(el.textContent?.trim() ?? ""));
+        const block = usage.querySelector(".docs-phone-note") ?? heading?.parentElement ?? null;
+        if (!block || !isVisible(block) || !heading || !block.contains(heading)) {
+          return { ok: false, reason: 'Missing visible "On phones" note in Usage section' };
+        }
+        const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+        let body = "";
+        while (walker.nextNode()) {
+          if (heading.contains(walker.currentNode) || !isVisible(walker.currentNode.parentElement)) continue;
+          body += ` ${walker.currentNode.textContent}`;
+        }
+        const trimmed = body.trim();
+        if (trimmed.length < 10) return { ok: false, reason: 'Empty "On phones" note in Usage section' };
+        return { ok: true, length: trimmed.length };
+      }),
+      remaining(),
+      `phone-note(${route.id})`,
+    );
+    if (!note.ok) fault("phone-note", note.reason);
+  }
+
   if (has("reflow")) {
     const height = page.viewportSize()?.height ?? 900;
     for (const { name, width, textScale } of REFLOW_STEPS) {
       await withDeadline(page.setViewportSize({ width, height }), remaining(), "reflow-size");
-      const wide = await withDeadline(
-        page.evaluate(async (scale) => {
-          const root = document.documentElement;
-          root.style.fontSize = "";
-          if (scale !== 1) root.style.fontSize = `${parseFloat(getComputedStyle(root).fontSize) * scale}px`;
-          // Two frames for resize observers, then what they changed.
-          for (let i = 0; i < 4; i++) await new Promise((done) => requestAnimationFrame(done));
-          const out = [];
-          const boxes = [];
-          const past = root.scrollWidth - window.innerWidth;
-          if (past > 1) out.push({ box: "window", px: past });
-          // The article scrolls in its own column, which hides its width from the window.
-          const start = document.querySelector("main h1") ?? document.querySelector("main");
-          for (let box = start?.parentElement; box && box !== root; box = box.parentElement) {
-            const px = box.scrollWidth - box.clientWidth;
-            // overflow: clip cannot scroll. What it cuts off here lies outside the article's own column.
-            if (px > 1 && !/visible|clip/.test(getComputedStyle(box).overflowX)) boxes.push(box), out.push({ box: String(box.getAttribute("class") || box.tagName.toLowerCase()).slice(0, 60), px });
-          }
-          // The innermost elements that reach furthest, so that a report names the cause.
-          // Anything a smaller box cuts off or scrolls by itself widens nothing.
-          const cutOff = (el) => {
-            for (let box = el.parentElement; box && box !== root && !boxes.includes(box); box = box.parentElement) {
-              if (getComputedStyle(box).overflowX !== "visible" && box.getBoundingClientRect().right <= window.innerWidth + 1) return true;
-            }
-            return false;
-          };
-          const reach = out.length ? [...document.body.querySelectorAll("*")].filter((el) => !cutOff(el)).map((el) => ({ el, right: el.getBoundingClientRect().right })).filter((x) => x.right > window.innerWidth + 1) : [];
-          const by = reach.filter((x) => !reach.some((y) => y !== x && x.el.contains(y.el) && y.right >= x.right - 1)).sort((a, b) => b.right - a.right).slice(0, 2)
-            .map(({ el, right }) => `${el.tagName.toLowerCase()}.${String(el.getAttribute("class") ?? "").slice(0, 60)} to ${Math.round(right)}`);
-          return { found: Boolean(start), out, by };
-        }, textScale),
-        remaining(),
-        `reflow(${route.id},${name})`,
-      );
+      const wide = await measureSidewaysScroll(page, textScale, remaining, `reflow(${route.id},${name})`, width);
       if (wide.found) exercised.add("reflow");
       if (wide.out.length) fault("reflow", `Scrolls sideways at ${name}: ${JSON.stringify(wide.out.slice(0, 3))}; reaching out: ${JSON.stringify(wide.by)}`);
     }
   }
   return { faults, metrics, exercised: [...exercised] };
+}
+
+// Touch-emulated phone & tablet checks (#990): white-mass at 360 px touch, phone nav drawer and list-like pop-ups opened once,
+// and mobile-layout sideways scroll at 390 px, 768 px and 844 x 390 landscape with touch.
+export async function runTouchProbes(page, route, applicableChecks, { themeVersion, paletteHexes, remaining }) {
+  const has = (id) => applicableChecks.some((c) => c.id === id);
+  const faults = [];
+  const metrics = {};
+  const exercised = new Set();
+  const notExercised = [];
+  const fault = (check, detail) => faults.push({ check, route: route.id, detail });
+  const until = (fn, arg, timeout = 800) =>
+    withDeadline(page.waitForFunction(fn, arg, { timeout, polling: 50 }).then(() => true, () => false), remaining(), `touch-wait(${route.id})`);
+
+  if (has("white-mass")) {
+    await withDeadline(page.setViewportSize({ width: 360, height: 800 }), remaining(), "touch-360-size");
+    await withDeadline(page.evaluate(async () => {
+      for (let i = 0; i < 2; i++) await new Promise((done) => requestAnimationFrame(done));
+    }), remaining(), "touch-360-settle");
+    const base = await runCoreSuiteProbes(page, route, [{ id: "white-mass" }], {
+      themeVersion, paletteHexes, remaining, whiteMassLabel: "at 360 px (touch)",
+    });
+    for (const f of base.faults) faults.push(f);
+    for (const id of base.exercised) exercised.add(id);
+    Object.assign(metrics, base.metrics);
+
+    // Phone nav drawer opened once.
+    const navToggle = page.locator(".docs-nav-toggle:enabled").filter({ visible: true }).first();
+    if ((await withDeadline(navToggle.count(), remaining(), "nav-toggle-count")) > 0) {
+      await withDeadline(navToggle.click({ timeout: 1500 }).catch(() => {}), remaining(), "nav-toggle-click");
+      const opened = await until(() => {
+        const d = document.querySelector(".j3-drawer[open], dialog.j3-drawer[open]");
+        return Boolean(d && d.checkVisibility({ visibilityProperty: true, opacityProperty: true }));
+      }, null, 1000);
+      if (opened) {
+        const drawerProbe = await runCoreSuiteProbes(page, route, [{ id: "white-mass" }], {
+          themeVersion, paletteHexes, remaining, whiteMassRoot: ".j3-drawer[open]", whiteMassLabel: "in phone drawer",
+        });
+        for (const f of drawerProbe.faults) faults.push(f);
+        metrics.phoneDrawerMeasured = true;
+      } else {
+        notExercised.push({ check: "white-mass", detail: "Phone nav drawer did not open" });
+      }
+      await withDeadline(page.keyboard.press("Escape"), remaining(), "nav-drawer-close");
+      await until(() => !document.querySelector(".j3-drawer[open]"), null, 500);
+    }
+
+    // List-like pop-ups opened once (menu and listbox triggers).
+    const popupCount = await withDeadline(page.evaluate(() => {
+      let n = 0;
+      const sel = 'button[aria-haspopup="menu"]:enabled, button[aria-haspopup="listbox"]:enabled, [role="combobox"][aria-haspopup="listbox"]:not([disabled])';
+      for (const el of document.querySelectorAll(sel)) {
+        if (el.closest(".j3-example-frame-code, [inert], [aria-hidden=true], .j3-popover-panel, dialog")) continue;
+        if (!el.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
+        const r = el.getBoundingClientRect();
+        if (r.width <= 0 || r.height <= 0) continue;
+        el.dataset.rcPopupTrigger = String(n++);
+      }
+      return n;
+    }), remaining(), "popup-trigger-scan");
+    metrics.listPopupsFound = popupCount;
+    if (popupCount > MAX_POPUPS) {
+      notExercised.push({ check: "white-mass", detail: `${popupCount - MAX_POPUPS} of ${popupCount} list-like popups over the per-page cap` });
+    }
+    let popupsMeasured = 0;
+    for (let i = 0; i < Math.min(popupCount, MAX_POPUPS); i += 1) {
+      const trigger = page.locator(`[data-rc-popup-trigger="${i}"]`);
+      if ((await withDeadline(trigger.count(), remaining(), "popup-trigger-exists")) === 0) continue;
+      const label = await withDeadline(trigger.evaluate((el) => (el.getAttribute("aria-label") || el.textContent || "popup").trim().slice(0, 32)), remaining(), "popup-label");
+      await withDeadline(page.evaluate(() => {
+        for (const el of document.querySelectorAll("[data-rc-popup-open]")) delete el.dataset.rcPopupOpen;
+        for (const el of document.querySelectorAll(".j3-popover-panel, [role=listbox], [role=menu]")) {
+          if (el.checkVisibility({ visibilityProperty: true, opacityProperty: true })) el.dataset.rcPopupWasOpen = "1";
+          else delete el.dataset.rcPopupWasOpen;
+        }
+      }), remaining(), "popup-before");
+      await withDeadline(trigger.scrollIntoViewIfNeeded({ timeout: 1000 }).catch(() => {}), remaining(), "popup-scroll");
+      await withDeadline(trigger.click({ timeout: 1500 }).catch(() => {}), remaining(), "popup-click");
+      const opened = await until(() => {
+        const panel = [...document.querySelectorAll(".j3-popover-panel:popover-open, .j3-popover-panel:not([hidden]), [role=listbox], [role=menu]")]
+          .find((el) => !el.dataset.rcPopupWasOpen && el.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && el.getBoundingClientRect().height > 0);
+        if (!panel) return false;
+        panel.dataset.rcPopupOpen = "1";
+        return true;
+      }, null, 800);
+      if (opened) {
+        popupsMeasured += 1;
+        const popProbe = await runCoreSuiteProbes(page, route, [{ id: "white-mass" }], {
+          themeVersion, paletteHexes, remaining, whiteMassRoot: "[data-rc-popup-open='1']", whiteMassLabel: `in popup (${label})`,
+        });
+        for (const f of popProbe.faults) faults.push(f);
+      }
+      await withDeadline(page.keyboard.press("Escape"), remaining(), "popup-escape");
+      await until(() => !document.querySelector(".j3-popover-panel:popover-open"), null, 400);
+      await withDeadline(page.evaluate(() => {
+        for (const el of document.querySelectorAll("[data-rc-popup-open], [data-rc-popup-was-open]")) {
+          delete el.dataset.rcPopupOpen;
+          delete el.dataset.rcPopupWasOpen;
+        }
+      }), remaining(), "popup-cleanup");
+    }
+    metrics.listPopupsMeasured = popupsMeasured;
+  }
+
+  if (has("mobile-layout")) {
+    for (const { name, width, height } of MOBILE_LAYOUT_STEPS) {
+      await withDeadline(page.setViewportSize({ width, height }), remaining(), "mobile-layout-size");
+      const wide = await measureSidewaysScroll(page, 1, remaining, `mobile-layout(${route.id},${name})`, width);
+      if (wide.found) exercised.add("mobile-layout");
+      if (wide.out.length) fault("mobile-layout", `Scrolls sideways at ${name}: ${JSON.stringify(wide.out.slice(0, 3))}; reaching out: ${JSON.stringify(wide.by)}`);
+    }
+  }
+
+  return { faults, metrics, exercised: [...exercised], notExercised };
 }
 
 export async function runRcSiteQuality(options) {
@@ -1276,6 +1601,32 @@ export async function runRcSiteQuality(options) {
                   for (const id of whole.exercised) exercised.add(id);
                   Object.assign(routeMetrics[viewName], whole.metrics);
                   await withDeadline(fresh.close(), remaining(), `fresh-close(${route.id})`);
+
+                  const touchCtx = await withDeadline(browser.newContext({
+                    ...contextOptions,
+                    viewport: { width: 360, height: 800 },
+                    hasTouch: true,
+                    isMobile: true,
+                    serviceWorkers: "block",
+                  }), remaining(), `touchCtx(${route.id})`);
+                  try {
+                    await restrictContextOrigin(touchCtx, siteSrv.baseUrl, remaining);
+                    const touchPage = await withDeadline(touchCtx.newPage(), remaining(), `touchPage(${route.id})`);
+                    await withDeadline(touchPage.clock.setSystemTime(visualClock), remaining(), "touch-clock");
+                    touchPage.on("pageerror", (err) => {
+                      routeCoreFaults.push({ check: "regression-list", route: route.id, width: 360, detail: `pageerror (touch): ${err.message}` });
+                    });
+                    await withDeadline(touchPage.goto(`${siteSrv.baseUrl}${route.fullPath}`, { waitUntil: "networkidle" }), remaining(), `touch-goto(${route.fullPath})`);
+                    await withDeadline(touchPage.evaluate(() => document.fonts.ready.then(() => true)), remaining(), `touch-fonts(${route.id})`);
+                    await drawLateBlocks(touchPage, remaining);
+                    const touched = await runTouchProbes(touchPage, route, applicable, { themeVersion, paletteHexes, remaining });
+                    for (const f of touched.faults) routeCoreFaults.push({ ...f, width: 360 });
+                    for (const id of touched.exercised) exercised.add(id);
+                    for (const item of touched.notExercised) notExercised.push({ ...item, width: 360 });
+                    routeMetrics["w360-touch"] = touched.metrics;
+                  } finally {
+                    await withDeadline(touchCtx.close(), CLEANUP_TIMEOUT_MS, "close(touchCtx)").catch(() => {});
+                  }
                 }
               }
             } finally {
