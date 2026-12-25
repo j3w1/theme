@@ -104,26 +104,26 @@ the site's Ports page, pinned to a release.
 ## Published release commands
 
 <!-- install:start -->
-Release v3.0.0 (commit `f0e9e25a00357c0b47ae3d1392b87e5bc0aa91e6`):
+Release v5.0.0 (commit `5b5c91cc4a06406829b42690b8e9cb3ff86d3b97`):
 
 - **Orca** on Windows. Quit Orca first (tray icon too), then paste into PowerShell 7:
 
   ```powershell
-  & ([scriptblock]::Create((Invoke-RestMethod https://raw.githubusercontent.com/j3w1/theme/f0e9e25a00357c0b47ae3d1392b87e5bc0aa91e6/ports/orca/install/Get-J3w1Orca.ps1))) -Revision f0e9e25a00357c0b47ae3d1392b87e5bc0aa91e6 -Apply
+  & ([scriptblock]::Create((Invoke-RestMethod https://raw.githubusercontent.com/j3w1/theme/5b5c91cc4a06406829b42690b8e9cb3ff86d3b97/ports/orca/install/Get-J3w1Orca.ps1))) -Revision 5b5c91cc4a06406829b42690b8e9cb3ff86d3b97 -Apply
   ```
 
 - **Claude Code**, in your clone of this repository:
 
   ```sh
   git pull --ff-only --tags
-  node ports/claude-code/install.mjs apply --revision f0e9e25a00357c0b47ae3d1392b87e5bc0aa91e6
+  node ports/claude-code/install.mjs apply --revision 5b5c91cc4a06406829b42690b8e9cb3ff86d3b97
   ```
 
 - **Codex**, in your clone of this repository:
 
   ```sh
   git pull --ff-only --tags && pnpm install --frozen-lockfile
-  node ports/codex/install.mjs apply --revision f0e9e25a00357c0b47ae3d1392b87e5bc0aa91e6
+  node ports/codex/install.mjs apply --revision 5b5c91cc4a06406829b42690b8e9cb3ff86d3b97
   ```
 <!-- install:end -->
 

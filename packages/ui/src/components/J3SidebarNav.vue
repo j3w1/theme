@@ -7,6 +7,7 @@ import {
   type J3SidebarNavItem, type J3SidebarNavProps, type J3SidebarNavSlots, type J3SidebarNavValue,
 } from "../metadata/sidebar-nav";
 import { externalLinkChildren } from "../primitives/external-link";
+import { canKeepGroups, readGroups, writeGroups, writeGroupsNext } from "../primitives/group-memory";
 import { useScrollMemory } from "../primitives/memory";
 import { plainNumber } from "../primitives/number";
 import { routeLink } from "../primitives/route-link";
@@ -87,7 +88,7 @@ const flatCurrent = computed(() => {
 });
 
 // Open groups: what the reader opened and closed, over the defaults. The current item's branch opens, also on the
-// server, so the first render and hydration agree. They last while the nav is mounted (#452 keeps them per history entry).
+// server, so the first render and hydration agree. With a scrollKey each history entry keeps its own.
 const open = reactive<Record<string, boolean>>({});
 const isOpen = (path: string) => open[path] ?? tree.value.defaults[path] ?? false;
 // A closed group has no rows until it is first opened, so long menus stay out of the page. After that it keeps them.
@@ -123,6 +124,7 @@ const routerCurrentRoute = (): {
 // J3ScrollArea and J3Panel.
 const key = useAreaKey(() => props.scrollKey ?? "", () => {
   memory.reread();
+  restoreGroups(true);
   arrive();
 }, undefined, () => memory.close());
 const memory = useScrollMemory(key, root);
@@ -131,7 +133,9 @@ let navToken = 0;
 
 // The current item still has to be shown: its row may only arrive with later groups.
 let unseen = false;
-// The page whose position was restored on arrival, until the current item follows it.
+/** This visit: the history entry's own key, or its URL in a browser without the Navigation API. */
+const visit = () => (window as Window & { navigation?: { currentEntry?: { key: string } } }).navigation?.currentEntry?.key ?? window.location.href;
+// The visit whose position was restored on arrival, until the current item follows it.
 let landed: string | null = null;
 // Where a mount, Back or Forward arrived, until the current item follows it, and whether the scroll area around the nav
 // had a place to put back there.
@@ -157,7 +161,7 @@ function note(arrival: Arrival) {
  * router may set the current item only afterwards.
  */
 function arrive(arrival = reached) {
-  landed = key() && memory.restored.value ? window.location.href : null;
+  landed = key() && memory.restored.value ? visit() : null;
   if (landed === null) show(arrival);
   else unseen = false;
 }
@@ -206,22 +210,174 @@ function areaOf(nav: HTMLElement): Area | null {
   return null;
 }
 
+// Each history entry keeps the groups it shows and the item that was current. Arriving with that item shows them exactly
+// as they were left; any other item opens its own branch (Analyst A217, A219).
+let groupsKey = "";
+/** The item the entry was left with and its group, until another item or the same one in another group is current. */
+let named: string | number | undefined;
+let namedAt: string | undefined;
+/** The entry whose groups are shown. */
+let shownAt = "";
+/** After Back or Forward the item is still the other page's, until the router changes it or half a second passes. */
+let waiting: ReturnType<typeof setTimeout> | undefined;
+let saveTimer: ReturnType<typeof setTimeout> | undefined;
+
+/** The current item's group, known once its row is there. */
+const at = () => (active.value ? active.value.parents.at(-1) ?? "" : undefined);
+/** What the reader left counts only for the item they left, in the group it was in. */
+function followItem() {
+  if (named !== undefined && named === current.value && (!active.value || at() === namedAt)) return;
+  named = undefined;
+  openBranch();
+}
+
+function stopWaiting() {
+  clearTimeout(waiting);
+  waiting = undefined;
+}
+
+function saveGroups(from?: "reader" | "leaving") {
+  clearTimeout(saveTimer);
+  saveTimer = undefined;
+  // While the key changes, what is shown still belongs to the old one.
+  if (!mounted || !groupsKey || !canKeepGroups() || (from !== "leaving" && (key() !== groupsKey || props.scrollKey !== groupsKey))) return;
+  // While waiting only the reader changes the entry, and its item stays the one it was left with.
+  if (waiting && (from !== "reader" || named === undefined)) return;
+  const paths = Object.keys(tree.value.defaults);
+  // Without groups there is nothing to keep, and what is kept stays.
+  if (!paths.length) return;
+  const shown = { ...open };
+  for (const path of paths) shown[path] = isOpen(path);
+  const stored = readGroups(groupsKey);
+  const item = waiting ? named : current.value ?? stored?.current;
+  const group = (waiting ? undefined : at()) ?? (item === stored?.current ? stored?.at : undefined);
+  // A nav without modelValue shows this item again, so it may only reach the entry its link leads to.
+  const write = from === "leaving" && !isBound() ? writeGroupsNext : writeGroups;
+  write(groupsKey, { open: shown, ...(item !== undefined && { current: item }), ...(group !== undefined && { at: group }) });
+}
+/** A click changes the item just before its link navigates. By the next task such a change belongs to the new entry. */
+function saveSoon() {
+  saveTimer ??= setTimeout(() => saveGroups());
+}
+
+/**
+ * The list's kept place belongs to these groups. While they are drawn, the browser may not move it for a group that opens
+ * or closes above. Two frames: the first one draws them.
+ */
+let held = 0;
+function holdPlace() {
+  const view = root.value;
+  if (!view) return;
+  view.style.setProperty("overflow-anchor", "none");
+  cancelAnimationFrame(held);
+  held = requestAnimationFrame(() => {
+    held = requestAnimationFrame(() => view.style.removeProperty("overflow-anchor"));
+  });
+}
+
+/** On a mount or a new key (both fresh), Back or Forward: the groups this entry had. */
+function restoreGroups(fresh = false) {
+  // The item an unbound nav has just been given still belongs to the key it leaves.
+  if (fresh && saveTimer && !isBound()) saveGroups("leaving");
+  groupsKey = key();
+  shownAt = visit();
+  stopWaiting();
+  named = undefined;
+  clearTimeout(saveTimer);
+  saveTimer = undefined;
+  if (!groupsKey || !canKeepGroups()) return;
+  const stored = readGroups(groupsKey);
+  const focused = root.value?.contains(document.activeElement) ? document.activeElement as HTMLElement : null;
+  if (stored || fresh) {
+    holdPlace();
+    for (const path of Object.keys(open)) delete open[path];
+    Object.assign(open, stored?.open);
+    if (!isBound()) own.value = stored?.current;
+  }
+  named = stored?.current;
+  namedAt = stored?.at;
+  if (!fresh && (named === undefined || named !== current.value)) {
+    waiting = setTimeout(() => {
+      stopWaiting();
+      named = undefined;
+      openBranch();
+      saveGroups();
+    }, 500);
+  } else if (current.value !== undefined) followItem();
+  saveGroups();
+  if (focused) void nextTick(() => rescueFocus(focused));
+}
+
+/** Focus never stays on a row that a restored group hides: it goes to that group's title, or to the nav. */
+function rescueFocus(focused: HTMLElement) {
+  const view = root.value;
+  const active = document.activeElement;
+  if (!view || (active !== focused && active !== document.body)) return;
+  let hidden: Element | null = null;
+  for (let el: Element | null = focused; el && el !== view; el = el.parentElement) if (el.hasAttribute("hidden")) hidden = el;
+  if (!hidden) return;
+  const title = hidden.previousElementSibling as HTMLButtonElement | null;
+  if (title && !title.disabled) {
+    title.focus({ preventScroll: true });
+    return;
+  }
+  if (!view.hasAttribute("tabindex")) {
+    view.tabIndex = -1;
+    view.addEventListener("blur", () => view.removeAttribute("tabindex"), { once: true });
+  }
+  view.focus({ preventScroll: true });
+}
+
+const navigationEvents = () => (window as Window & { navigation?: EventTarget }).navigation;
+let pushTimer: ReturnType<typeof setTimeout> | undefined;
+/** A push starts with the groups that are shown. A new page then opens and shows the current item's branch. */
+const onEntryChange = (event: Event) => {
+  if ((event as Event & { navigationType?: string }).navigationType !== "push" || !key() || !canKeepGroups()) return;
+  stopWaiting();
+  named = undefined;
+  shownAt = visit();
+  saveGroups();
+  clearTimeout(pushTimer);
+  // Not in a microtask: a fragment link fires popstate right after this event, and changes nothing here.
+  pushTimer = setTimeout(() => {
+    openBranch();
+    saveGroups();
+    landed = reached = null;
+    show(null);
+  });
+};
 const onPopstate = (event: Event) => {
+  clearTimeout(pushTimer);
+  // A fragment link is a new visit to the same page: the list stays where it is.
+  if (key() && memory.pushed()) return;
   reach(event);
-  if (key()) arrive(shownFor);
+  if (!key()) return;
+  // A link to the fragment already shown fires popstate too, on the same entry.
+  if (visit() !== shownAt) restoreGroups();
+  arrive(shownFor);
 };
 onMounted(() => {
   mounted = true;
   window.addEventListener("popstate", onPopstate);
+  navigationEvents()?.addEventListener("currententrychange", onEntryChange);
+  restoreGroups(true);
   reach();
   arrive();
 });
 onBeforeUnmount(() => {
+  if (saveTimer) saveGroups("leaving");
+  stopWaiting();
   mounted = false;
+  clearTimeout(pushTimer);
   window.removeEventListener("popstate", onPopstate);
+  navigationEvents()?.removeEventListener("currententrychange", onEntryChange);
 });
+watch(tree, saveSoon);
 watch([current, branchKey], ([nextCurrent, nextBranch], [previous]) => {
-  openBranch();
+  if (nextCurrent !== undefined && nextCurrent !== previous) stopWaiting();
+  // Also when the item or its groups arrive late.
+  if (!waiting && nextCurrent !== undefined) followItem();
+  saveSoon();
   if (nextCurrent === previous) {
     // The branch alone changed, as when groups arrive late.
     if (nextBranch !== null && (unseen || !memory.restored.value)) show(shownFor);
@@ -231,7 +387,7 @@ watch([current, branchKey], ([nextCurrent, nextBranch], [previous]) => {
   // A model cleared while the next page loads has nothing to show yet.
   if (nextCurrent === undefined) return;
   changedAt = performance.now();
-  const returned = landed === window.location.href;
+  const returned = landed === visit();
   const arrival = reached?.href === window.location.href ? reached : null;
   landed = reached = null;
   if (!returned) show(arrival);
@@ -242,12 +398,18 @@ function toggle(path: string, button: HTMLElement) {
   // Collapsing keeps focus on the title, so it never stays on a row that is now hidden.
   if (!next) button.focus({ preventScroll: true });
   open[path] = next;
+  saveGroups("reader");
 }
 
 function choose(item: J3SidebarNavItem) {
   const value = itemValue(item);
   landed = reached = null;
-  if (!isBound()) own.value = value;
+  if (!isBound()) {
+    own.value = value;
+    // At once: a drawer can close before the watcher runs.
+    stopWaiting();
+    saveSoon();
+  }
   emit("update:modelValue", value);
   emit("select", item);
 }

@@ -45,7 +45,13 @@ An unpublished candidate remains a candidate until a release is published.
    compatibility, applies the theme and runs Test. Reopen affected apps afterward.
 
 <!-- install:start -->
-Install commands appear here once v5.0.0 is released.
+Release v5.0.0 (commit `5b5c91cc4a06406829b42690b8e9cb3ff86d3b97`).
+
+```powershell
+$setup = Join-Path $env:TEMP ('j3w1-install-' + [guid]::NewGuid().ToString('N') + '.ps1')
+Invoke-WebRequest -UseBasicParsing 'https://raw.githubusercontent.com/j3w1/theme/5b5c91cc4a06406829b42690b8e9cb3ff86d3b97/ports/windows/install.ps1' -OutFile $setup -ErrorAction Stop
+& $setup -Revision 5b5c91cc4a06406829b42690b8e9cb3ff86d3b97
+```
 <!-- install:end -->
 
 No Git, administrator shell, execution-policy change or manual runtime
@@ -76,7 +82,7 @@ After Windows Update, use the [Windows update procedure](UPDATE.md). It covers
 build admission, the existing installer, live application checks and retention.
 
 <!-- update:start -->
-Install commands appear here once v5.0.0 is released.
+Run the Install command from the newer release. It prepares that exact revision, applies the changes and runs Test. Repeating the same revision is safe. Updates are never automatic.
 <!-- update:end -->
 
 Updates are explicit: run the Install command for the desired release, after
@@ -106,7 +112,23 @@ script, revision selection or runtime path is needed.
 | `Uninstall` | Restore the original appearance and remove owned theme integration |
 
 <!-- restore:start -->
-Install commands appear here once v5.0.0 is released.
+Choose one recovery action. To undo the last transaction:
+
+```powershell
+& "$env:LOCALAPPDATA\j3w1-theme\windows\releases\5b5c91cc4a06406829b42690b8e9cb3ff86d3b97\install.ps1" -Action Restore -Latest
+```
+
+To restore the original baseline across all theme transactions:
+
+```powershell
+& "$env:LOCALAPPDATA\j3w1-theme\windows\releases\5b5c91cc4a06406829b42690b8e9cb3ff86d3b97\install.ps1" -Action Restore
+```
+
+To restore the baseline and remove owned theme integration:
+
+```powershell
+& "$env:LOCALAPPDATA\j3w1-theme\windows\releases\5b5c91cc4a06406829b42690b8e9cb3ff86d3b97\install.ps1" -Action Uninstall
+```
 <!-- restore:end -->
 
 Recovery works offline from the saved release and runtime, so keep the state

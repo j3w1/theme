@@ -393,10 +393,10 @@ test("J3SidebarNav in a J3ScrollArea of its own: the area scrolls to the current
   expect(await top()).toBe(0);
 });
 
-test("J3SidebarNav memory: with a scrollKey the scroll position survives a reload; without one nothing is kept", verification({
+test("J3SidebarNav memory: with a scrollKey the scroll position and open groups survive a reload; without one nothing is kept", verification({
   component: "j3sidebarnav", category: "structure",
   states: ["restore"], variants: ["groups", "scroll-key"],
-  note: "Chromium, real component and reload (A8: memory by scrollKey only, history entry state, the same keys and memory as J3ScrollArea): with scrollKey app/sidebar the nav is scrolled to 120 and Group 2 is closed, then the page reloads at 120 with Group 2 open again, as open groups are not stored (#452); without a scrollKey the same steps leave history.state without a record and the reload shows the defaults. No manual screen reader claim.",
+  note: "Chromium, real component and reload (A8: memory by scrollKey only, history entry state, the same keys and memory as J3ScrollArea): with scrollKey app/sidebar the nav is scrolled to 120 and Group 2 is closed, then the page reloads at 120 with Group 2 still closed (#452, A177, A196), while history.state holds only the scroll place and its entry mark; without a scrollKey the same steps leave history.state without a record and the reload shows the defaults. No manual screen reader claim.",
 }), async ({ page }) => {
   let root = await fixture(page, "?key=app/sidebar");
   let nav = root.locator("#scroll nav");
@@ -409,7 +409,7 @@ test("J3SidebarNav memory: with a scrollKey the scroll position survives a reloa
   await page.reload();
   root = await page.evaluate(() => import("/tests/browser/sidebar-nav.ts").then(() => undefined)).then(() => page.locator("#sidebar"));
   nav = root.locator("#scroll nav");
-  await expect(group2()).toHaveAttribute("aria-expanded", "true");
+  await expect(group2()).toHaveAttribute("aria-expanded", "false");
   await expect.poll(() => nav.evaluate(el => el.scrollTop)).toBe(120);
   // Without a key: the reload shows the defaults and the revealed current item again.
   root = await fixture(page);
@@ -483,7 +483,117 @@ test("J3SidebarNav marks the current row, arrows and focus with system colours w
   }
 });
 
-test("J3SidebarNav memory: a scroll write keeps the app's Navigation API state, also through a reload", verification({
+for (const api of [true, false]) {
+  test(`J3SidebarNav memory: Back and Forward keep each page's position when the router resolves at once, Navigation API=${api}`, verification({
+    component: "j3sidebarnav", category: "structure", states: ["restore"], variants: ["groups", "scroll-key"],
+    note: "Chromium, real history entries (#452, review a27 of #491), with and without window.navigation. No screen reader claim.",
+  }), async ({ page }) => {
+    if (!api) await page.addInitScript(() => Object.defineProperty(window, "navigation", { configurable: true, value: undefined }));
+    const root = await fixture(page, "?key=app/sidebar&router&current=p0-0");
+    const nav = root.locator("#scroll nav");
+    const top = () => nav.evaluate(el => el.scrollTop);
+    const scroll = value => nav.evaluate((el, to) => new Promise(done => {
+      el.addEventListener("scroll", () => requestAnimationFrame(done), { once: true });
+      el.scrollTop = to;
+    }), value);
+    const current = value => expect(nav.locator('[aria-current="page"]')).toHaveText(value);
+    await scroll(25);
+    await page.evaluate(() => {
+      history.pushState({}, "", "?key=app/sidebar&router&current=p3-6");
+      window.sidebarCases.page.value = "p3-6";
+    });
+    await current("Page 4.7");
+    await expect.poll(top).toBeGreaterThan(100);
+    await scroll(40);
+    for (const [step, name, at] of [["back", "Page 1.1", 25], ["forward", "Page 4.7", 40], ["back", "Page 1.1", 25], ["forward", "Page 4.7", 40]]) {
+      await page.evaluate(to => history[to](), step);
+      await current(name);
+      await page.waitForTimeout(100);
+      expect(await top(), step).toBe(at);
+    }
+  });
+}
+
+test("J3SidebarNav memory: a fragment link leaves the list where it is, and Back returns to each position", verification({
+  component: "j3sidebarnav", category: "structure", states: ["restore"], variants: ["groups", "scroll-key"],
+  note: "Chromium, a real same-document fragment link outside the nav (#452, review a25 of #491). Hosts with the Navigation API.",
+}), async ({ page }) => {
+  const root = await fixture(page, "?key=app/sidebar&current=p3-6");
+  const nav = root.locator("#scroll nav");
+  const top = () => nav.evaluate(el => el.scrollTop);
+  await expect.poll(top).toBeGreaterThan(100);
+  await nav.evaluate(el => { el.scrollTop = 40; });
+  await page.waitForTimeout(100);
+  await page.evaluate(() => {
+    window.tops = [];
+    const link = document.body.appendChild(document.createElement("a"));
+    link.href = "#journey";
+    const nav = document.querySelector("#scroll nav");
+    nav.addEventListener("scroll", () => window.tops.push(nav.scrollTop));
+    link.click();
+  });
+  await page.waitForTimeout(200);
+  expect(await page.evaluate(() => [location.hash, window.tops])).toEqual(["#journey", []]);
+  await nav.evaluate(el => { el.scrollTop = 90; });
+  await page.waitForTimeout(100);
+  await page.evaluate(() => history.back());
+  await expect.poll(top).toBe(40);
+  await page.evaluate(() => history.forward());
+  await expect.poll(top).toBe(90);
+});
+
+// The five cases ruled for open groups (A177), against real history entries and reloads.
+for (const late of ["", "beforeunload", "pagehide"]) {
+  test(`J3SidebarNav memory: open groups survive a reload beside the app's state${late ? `, also when the app replaces it in ${late}` : ""}`, verification({
+    component: "j3sidebarnav", category: "structure",
+    states: ["restore"], variants: ["groups", "scroll-key", ...(late ? [late] : [])],
+    note: "Chromium, real component, entries and reloads (#452, A177). No manual screen reader claim.",
+  }), async ({ page }) => {
+    const open = () => page.evaluate(() => import("/tests/browser/sidebar-nav.ts").then(() => undefined));
+    const root = await fixture(page, "?key=app/groups");
+    const group2 = root.locator("#scroll .j3-sidebar-nav-title").nth(1);
+    await page.evaluate(() => {
+      history.replaceState({ ...history.state, app: "h" }, "");
+      navigation.updateCurrentEntry({ state: { ...navigation.currentEntry.getState(), app: "n" } });
+    });
+    await group2.click();
+    await expect(group2).toHaveAttribute("aria-expanded", "false");
+    expect(await page.evaluate(() => navigation.currentEntry.getState().app)).toBe("n");
+    // The app writes its own state over the entry's: the groups stay.
+    await page.evaluate(type => {
+      const write = () => history.replaceState({ app: "h2" }, "");
+      if (type) window.addEventListener(type, write);
+      else write();
+    }, late);
+    await page.reload();
+    await open();
+    await expect(group2).toHaveAttribute("aria-expanded", "false");
+    // Chromium keeps no write made in pagehide across a reload, the app's included.
+    expect(await page.evaluate(() => history.state.app)).toBe(late === "pagehide" ? "h" : "h2");
+  });
+}
+
+test("J3SidebarNav memory: a push copies no groups into its entry, and Back returns to each page's own", verification({
+  component: "j3sidebarnav", category: "structure",
+  states: ["restore"], variants: ["groups", "scroll-key"],
+  note: "Chromium, real history entries (#452, A177). No manual screen reader claim.",
+}), async ({ page }) => {
+  const root = await fixture(page, "?key=app/push");
+  const group2 = root.locator("#scroll .j3-sidebar-nav-title").nth(1);
+  await group2.click();
+  // Even with the app copying its whole history state.
+  await page.evaluate(() => { history.pushState({ ...history.state }, "", "#next"); });
+  await expect(group2).toHaveAttribute("aria-expanded", "false");
+  await group2.click();
+  await expect(group2).toHaveAttribute("aria-expanded", "true");
+  await page.goBack();
+  await expect(group2).toHaveAttribute("aria-expanded", "false");
+  await page.goForward();
+  await expect(group2).toHaveAttribute("aria-expanded", "true");
+  expect(await page.evaluate(() => Object.keys(history.state ?? {}).filter(key => key.includes("group") || key.includes("sidebar")))).toEqual([]);
+});
+
+test("J3SidebarNav memory: a scroll write keeps the app's Navigation API state and the open groups, also through a reload", verification({
   component: "j3sidebarnav", category: "structure",
   states: ["restore"], variants: ["groups", "scroll-key", "app-state"],
   note: "Chromium, real history and reloads (#452, A199), also with the scroll and the reload in one task. Firefox and WebKit not run.",
@@ -491,24 +601,317 @@ test("J3SidebarNav memory: a scroll write keeps the app's Navigation API state, 
   const open = () => page.evaluate(() => import("/tests/browser/sidebar-nav.ts").then(() => undefined));
   const root = await fixture(page, "?key=app/state");
   const nav = root.locator("#scroll nav");
+  const group2 = root.locator("#scroll .j3-sidebar-nav-title").nth(1);
   const app = () => page.evaluate(() => navigation.currentEntry.getState());
+  // The whole state: the app's field and the open groups, nothing else.
+  const whole = { app: "n", "j3:groups": { "app/state": { open: { "/g0": true, "/g1": false, "/g2": true, "/g3": true }, current: "p3-6", at: "/g3" } } };
+  await page.evaluate(() => navigation.updateCurrentEntry({ state: { ...navigation.currentEntry.getState(), app: "n" } }));
+  await group2.click();
   const top = () => nav.evaluate(el => el.scrollTop);
   const kept = () => page.evaluate(() => history.state?.["j3:scroll:app/state"]?.top);
-  await page.evaluate(() => navigation.updateCurrentEntry({ state: { app: "n" } }));
   await nav.evaluate(el => { el.scrollTop = 200; });
   await expect.poll(kept).toBe(200);
-  expect(await app()).toEqual({ app: "n" });
+  expect(await app()).toEqual(whole);
   await page.reload();
   await open();
+  await expect(group2).toHaveAttribute("aria-expanded", "false");
   await expect.poll(top).toBe(200);
-  expect(await app()).toEqual({ app: "n" });
+  expect(await app()).toEqual(whole);
   await Promise.all([page.waitForEvent("load"), nav.evaluate(el => {
     for (let to = 201; to <= 300; to++) { el.scrollTop = to; el.dispatchEvent(new Event("scroll")); }
     location.reload();
   })]);
   await open();
+  await expect(group2).toHaveAttribute("aria-expanded", "false");
   await expect.poll(top).toBe(300);
-  expect(await app()).toEqual({ app: "n" });
+  expect(await app()).toEqual(whole);
+});
+
+// Which groups show when the reader comes back (#452, Analyst A217 and A219; reviews a1 and a2 of #585).
+const memory = note => verification({
+  component: "j3sidebarnav", category: "structure", states: ["restore"], variants: ["groups", "scroll-key"],
+  note: `Chromium, real component, history entries and reloads (#452, A217, A219): ${note}. Firefox and WebKit not run. No screen reader claim.`,
+});
+const journey = async (page, query, current = "p0-0") => {
+  await fixture(page, `?key=app/journey&current=${current}${query}`);
+  const nav = page.locator("#sidebar #scroll nav");
+  const titles = nav.locator(".j3-sidebar-nav-title");
+  return {
+    nav,
+    title: n => titles.nth(n - 1),
+    row: name => nav.locator(".j3-sidebar-nav-item", { hasText: new RegExp(`${name.replace(".", "\\.")}$`) }),
+    open: () => titles.evaluateAll(all => all.map(el => el.getAttribute("aria-expanded") === "true" ? 1 : 0).join("")),
+    set: (name, value) => page.evaluate(([name, value]) => { window.sidebarCases[name].value = value; }, [name, value]),
+    push: current => page.evaluate(([query, current]) => {
+      history.pushState({}, "", `?key=app/journey&current=${current}${query}`);
+      window.sidebarCases.page.value = current;
+    }, [query, current]),
+    reopen: async () => {
+      await page.waitForTimeout(50);
+      await page.evaluate(() => { window.sidebarCases.shown.value = false; });
+      await expect(nav).toHaveCount(0);
+      await page.evaluate(() => { window.sidebarCases.shown.value = true; });
+      await expect(nav).toBeVisible();
+    },
+    reload: async () => {
+      await page.waitForTimeout(50);
+      await page.reload();
+      await page.evaluate(() => import("/tests/browser/sidebar-nav.ts").then(() => undefined));
+      await expect(nav).toBeVisible();
+    },
+  };
+};
+const record = page => page.evaluate(() => JSON.stringify(navigation.currentEntry.getState()));
+
+test("J3SidebarNav memory: a closed current group stays closed after reopening the drawer, a reload and Back", memory("the record names the current item, also when a router sets it 60 ms late"), async ({ page }) => {
+  for (const query of ["", "&late=60"]) {
+    const it = await journey(page, query);
+    await expect(it.row("Page 1.1")).toHaveAttribute("aria-current", "page");
+    await it.title(1).click();
+    await it.title(2).click();
+    expect(await it.open()).toBe("0011");
+    await it.reopen();
+    expect(await it.open()).toBe("0011");
+    await it.reload();
+    await page.waitForTimeout(150);
+    expect(await it.open()).toBe("0011");
+    await it.push("p1-0");
+    await expect.poll(it.open).toBe("0111");
+    await page.waitForTimeout(50);
+    // Without the late router of the fixture the item follows by hand, as from an app's own listener.
+    await page.evaluate(() => new Promise(done => { addEventListener("popstate", () => setTimeout(done), { once: true }); history.back(); }));
+    // The other page's group does not open meanwhile.
+    expect(await it.open()).toBe("0011");
+    if (!query) await it.set("page", "p0-0");
+    await expect(it.nav.locator('[aria-current="page"]')).toHaveText("Page 1.1");
+    await page.waitForTimeout(700);
+    expect(await it.open()).toBe("0011");
+  }
+});
+
+test("J3SidebarNav memory: the current item is visible after Back when it is not the one the page was left with", memory("another item in the record, an item after 700 ms, and one that never changes"), async ({ page }) => {
+  // The app names the next item before it navigates, so the entry keeps that one.
+  let it = await journey(page, "&late=60");
+  await it.title(1).click();
+  await it.set("page", "p1-0");
+  await page.waitForTimeout(50);
+  await it.push("p1-0");
+  await page.waitForTimeout(50);
+  await page.goBack();
+  await expect(it.row("Page 1.1")).toBeVisible();
+  await expect(it.nav.locator('[aria-current="page"]')).toHaveText("Page 1.1");
+  // A router slower than half a second: first the item still shown, then the late one.
+  it = await journey(page, "&late=700");
+  await expect(it.row("Page 1.1")).toHaveAttribute("aria-current", "page");
+  await it.title(1).click();
+  await it.title(2).click();
+  await it.push("p1-0");
+  await page.waitForTimeout(50);
+  await page.goBack();
+  expect((await it.open())[1]).toBe("0");
+  await expect(it.row("Page 2.1")).toBeVisible();
+  await expect(it.row("Page 1.1")).toBeVisible();
+  // No router at all: the shown item is not in the record.
+  it = await journey(page, "");
+  await it.title(2).click();
+  await it.push("p1-0");
+  await page.waitForTimeout(50);
+  await page.goBack();
+  expect((await it.open())[1]).toBe("0");
+  await expect(it.row("Page 2.1")).toBeVisible();
+});
+
+test("J3SidebarNav memory: while Back waits for the router only the reader changes the entry", memory("a toggle during the wait survives a reload; leaving during the wait writes nothing"), async ({ page }) => {
+  const errors = [];
+  page.on("pageerror", error => errors.push(String(error)));
+  const it = await journey(page, "&late=300");
+  await expect(it.row("Page 1.1")).toHaveAttribute("aria-current", "page");
+  await it.title(1).click();
+  await page.waitForTimeout(50);
+  const before = await record(page);
+  await it.push("p1-0");
+  await page.waitForTimeout(50);
+  await page.evaluate(() => new Promise(done => { addEventListener("popstate", () => setTimeout(done), { once: true }); history.back(); }));
+  await page.evaluate(() => { window.sidebarCases.shown.value = false; });
+  await page.waitForTimeout(700);
+  expect(await record(page)).toBe(before);
+  await it.set("shown", true);
+  await it.push("p1-0");
+  await page.waitForTimeout(50);
+  await page.evaluate(() => new Promise(done => {
+    addEventListener("popstate", () => setTimeout(() => {
+      document.querySelectorAll("#scroll .j3-sidebar-nav-title")[2].click();
+      done();
+    }), { once: true });
+    history.back();
+  }));
+  await it.reload();
+  await page.waitForTimeout(400);
+  expect(await it.open()).toBe("0101");
+  expect(errors).toEqual([]);
+});
+
+test("J3SidebarNav memory: a fragment link's new entry keeps its own groups, though Chromium copies the old state into it", memory("review a2, finding 1"), async ({ page }) => {
+  const it = await journey(page, "&links");
+  await it.title(4).click();
+  await it.row("Page 2.1").click();
+  await expect(it.row("Page 2.1")).toHaveAttribute("aria-current", "page");
+  expect(new URL(page.url()).hash).toBe("#p1-0");
+  await it.reopen();
+  expect(await it.open()).toBe("1110");
+  await it.title(3).click();
+  await it.reopen();
+  expect(await it.open()).toBe("1100");
+  await page.goBack();
+  await it.set("page", "p0-0");
+  await page.waitForTimeout(100);
+  expect(await it.open()).toBe("1110");
+});
+
+test("J3SidebarNav memory: an unbound nav comes back with the item chosen last", memory("review a2, finding 2"), async ({ page }) => {
+  let it = await journey(page, "&own");
+  await it.row("Page 1.2").click();
+  await it.row("Page 2.1").click();
+  await it.reopen();
+  await expect(it.nav.locator('[aria-current="page"]')).toHaveText("Page 2.1");
+  await it.reload();
+  await expect(it.nav.locator('[aria-current="page"]')).toHaveText("Page 2.1");
+});
+
+test("J3SidebarNav memory: an unbound nav keeps the last choice when its drawer closes on select", memory("review a3, finding 1"), async ({ page }) => {
+  for (const query of ["&own", "&own&links"]) {
+    const it = await journey(page, query);
+    await it.title(4).click();
+    await it.row("Page 1.2").click();
+    await page.waitForTimeout(50);
+    await it.set("close", true);
+    await it.row("Page 2.1").click();
+    await expect(it.nav).toHaveCount(0);
+    await it.set("shown", true);
+    await expect(it.nav.locator('[aria-current="page"]')).toHaveText("Page 2.1");
+    expect(await it.open()).toBe("1110");
+    await it.reload();
+    await expect(it.nav.locator('[aria-current="page"]')).toHaveText("Page 2.1");
+    expect(await it.open()).toBe("1110");
+  }
+});
+
+test("J3SidebarNav memory: a drawer that closes on select leaves the page's own item to Back", memory("review a4, finding 1: an unbound nav with native fragment links"), async ({ page }) => {
+  const it = await journey(page, "&own&links");
+  const current = it.nav.locator('[aria-current="page"]');
+  await it.row("Page 1.2").click();
+  await page.waitForTimeout(50);
+  await it.set("close", true);
+  await it.row("Page 2.1").click();
+  await expect(it.nav).toHaveCount(0);
+  await page.waitForTimeout(50);
+  await page.goBack();
+  await it.set("shown", true);
+  await expect(current).toHaveText("Page 1.2");
+  await it.reload();
+  await expect(current).toHaveText("Page 1.2");
+  await page.goForward();
+  await expect(current).toHaveText("Page 2.1");
+});
+
+test("J3SidebarNav memory: the list keeps its place when a group above it comes back closed or open", memory("review a5, finding 1: the browser's scroll anchoring must not move the kept place"), async ({ page }) => {
+  const it = await journey(page, "", "p3-6");
+  const kept = () => page.evaluate(() => history.state?.["j3:scroll:app/journey"]?.top);
+  const stays = async step => {
+    await page.waitForTimeout(200);
+    expect([await it.nav.evaluate(el => el.scrollTop), await kept(), await it.open()], step).toEqual([500, 500, "0111"]);
+  };
+  await it.title(1).click();
+  await it.nav.evaluate(el => { el.scrollTop = 500; });
+  await expect.poll(kept).toBe(500);
+  await it.reopen();
+  await stays("the drawer opens again");
+  await it.reload();
+  await stays("reload");
+  await it.push("p3-7");
+  await page.waitForTimeout(50);
+  await it.title(1).click();
+  expect(await it.open()).toBe("1111");
+  await page.waitForTimeout(50);
+  await page.goBack();
+  await it.set("page", "p3-6");
+  await stays("Back");
+  // Afterwards the browser may anchor the list again.
+  await expect(it.nav).toHaveCSS("overflow-anchor", "auto");
+});
+
+test("J3SidebarNav memory: a link to a place on the same page is not taken for Back", memory("review a3, finding 2; A234"), async ({ page }) => {
+  // The fragment already in the URL: Chromium replaces the entry and still fires popstate.
+  let it = await journey(page, "&own&links#p1-0");
+  await it.row("Page 2.1").click();
+  await expect(it.nav.locator('[aria-current="page"]')).toHaveText("Page 2.1");
+  await page.waitForTimeout(700);
+  await expect(it.nav.locator('[aria-current="page"]')).toHaveText("Page 2.1");
+  // A closed group, the current one included, stays closed through an outline link, also when clicked twice.
+  it = await journey(page, "");
+  await it.title(1).click();
+  await it.title(3).click();
+  await page.evaluate(() => {
+    const link = document.body.appendChild(document.createElement("a"));
+    link.href = "#journey";
+    link.id = "outline";
+    link.textContent = "Outline";
+  });
+  for (let n = 0; n < 2; n++) {
+    await page.evaluate(() => document.getElementById("outline").click());
+    await page.waitForTimeout(700);
+    expect(new URL(page.url()).hash).toBe("#journey");
+    expect(await it.open()).toBe("0101");
+  }
+});
+
+test("J3SidebarNav memory: the current item is never hidden in a group that came late or that it moved to", memory("review a3, finding 3; A234"), async ({ page }) => {
+  const query = "&shut&few";
+  // The last group is closed by default and arrives after the reload; the record has never seen it.
+  let it = await journey(page, query, "p3-0");
+  await it.reload();
+  await page.waitForTimeout(700);
+  await page.evaluate(() => window.sidebarCases.all());
+  await expect(it.row("Page 4.1")).toBeVisible();
+  // Closed by the reader and known: as left, also when it arrives late.
+  await it.title(4).click();
+  await it.reload();
+  await page.evaluate(() => window.sidebarCases.all());
+  await page.waitForTimeout(700);
+  expect(await it.open()).toBe("1110");
+  // After a reload the item sits in another group, which the record knows as closed.
+  it = await journey(page, "&shut");
+  await it.title(2).click();
+  expect(await it.open()).toBe("1010");
+  await page.evaluate(() => history.replaceState(history.state, "", `${location.href}&moved`));
+  await it.reload();
+  await expect(it.row("Page 1.1")).toBeVisible();
+  expect(await it.open()).toBe("1011");
+});
+
+test("J3SidebarNav memory: an item that changes without a new entry keeps the reader's groups and opens its own", memory("review a2, findings 3, 4 and 5"), async ({ page }) => {
+  let it = await journey(page, "&shut");
+  await it.title(3).click();
+  await it.row("Page 2.1").click();
+  await it.reopen();
+  expect(await it.open()).toBe("1100");
+  // The item moves into a group that starts closed; the next page has the same item.
+  await it.set("page", "p3-0");
+  await expect(it.row("Page 4.1")).toBeVisible();
+  await page.waitForTimeout(50);
+  await it.push("p3-0");
+  await page.waitForTimeout(50);
+  await page.goBack();
+  await page.waitForTimeout(700);
+  await expect(it.row("Page 4.1")).toBeVisible();
+  // A group never closes over the row just used.
+  it = await journey(page, "");
+  await it.title(1).click();
+  await it.set("page", "p0-1");
+  await it.row("Page 1.1").click();
+  await page.waitForTimeout(100);
+  await expect(it.row("Page 1.1")).toBeFocused();
+  expect(await it.open()).toBe("1111");
 });
 
 test("a flat row ends in v1.38's count pill (A308)", verification({

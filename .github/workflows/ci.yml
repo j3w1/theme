@@ -71,7 +71,7 @@ jobs:
           echo "path=$(pnpm store path)" >> "$GITHUB_OUTPUT"
           echo "runtime=${VISUAL_RUNNER_IMAGE:-$ImageOS}-$(node -v)-$(pnpm -v)" >> "$GITHUB_OUTPUT"
       - &cache
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: ${{ steps.store.outputs.path }}
           key: pnpm-${{ runner.os }}-${{ runner.arch }}-${{ steps.store.outputs.runtime }}-${{ github.event_name }}-${{ github.ref_type }}-${{ github.job }}-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml', 'package.json') }}
@@ -260,7 +260,7 @@ jobs:
         shard: [1, 2, 3]
     runs-on: ubuntu-24.04
     container:
-      image: &visual-image mcr.microsoft.com/playwright:v1.66.0-noble@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe
+      image: &visual-image mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
     env:
       VISUAL_RUNNER_IMAGE: *visual-image
     timeout-minutes: 15
@@ -280,7 +280,7 @@ jobs:
       # Ubuntu's checksum for noble; a missing, broken or altered copy is downloaded again. For a new version, change key and checksum.
       - &noto-cache
         name: Restore the Noto Sans CJK package
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: .cache/fonts-noto-cjk.deb
           key: fonts-noto-cjk-20230817-repack1-3

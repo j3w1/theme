@@ -36,17 +36,35 @@ const newTabGroups: J3SidebarNavGroup[] = [{ id: "guides", label: "Guides", item
 const slot = { item: ({ item }: { item: unknown }) => h("em", (item as { label: string }).label) };
 
 const query = new URLSearchParams(location.search);
+// The memory cases (#452): links has native fragment links, shut starts the last group closed.
+if (query.has("links")) for (const group of many) for (const item of group.items as unknown as { href?: string; value: string }[]) item.href = `#${item.value}`;
+if (query.has("shut")) many[3].open = false;
+// moved puts the first item into the last group, few starts without the other groups.
+if (query.has("moved")) (many[3].items as unknown[]).push((many[0].items as unknown[]).shift());
+const groups = ref(query.has("few") ? many.slice(0, 1) : many);
+const shown = ref(true);
+const close = ref(false);
 const scrollKey = query.get("key") || undefined;
 // ?area: the nav inside a scroll area, alone or below other content. The area takes the scrollKey then.
 const area = query.get("area");
-const page = ref(query.get("current") || "p3-6");
+const page = ref<string | undefined>(query.has("late") ? undefined : query.get("current") || "p3-6");
+// The app's router names the item some time after a reload or popstate.
+const late = Number(query.get("late"));
+const route = () => { page.value = new URLSearchParams(location.search).get("current") ?? "p3-6"; };
+if (query.has("late")) {
+  setTimeout(route, late);
+  window.addEventListener("popstate", () => setTimeout(route, late));
+}
 const pick = ref<string | number>("Labels");
-(window as unknown as { sidebarCases: unknown }).sidebarCases = { page, pick };
+(window as unknown as { sidebarCases: unknown }).sidebarCases = { page, pick, shown, all: () => { groups.value = many; }, close };
+
+// A router that resolves at once: it listened for popstate before the nav mounted.
+if (query.has("router")) window.addEventListener("popstate", () => { page.value = new URLSearchParams(location.search).get("current") ?? "p3-6"; });
 
 const target = document.body.appendChild(document.createElement("section"));
 target.id = "sidebar";
 document.getElementById("app")?.setAttribute("hidden", "");
-const cell = (id: string, child: unknown, style = "") => h("div", { id, style: `padding: 8px; ${style}` }, child == null ? [] : [child as never]);
+const cell = (id: string, child: unknown, style = "") => h("div", { id, style: `padding: 8px; ${style}` }, child == null || child === false ? [] : [child as never]);
 createApp(() => h(J3Provider, null, () => [
   h("div", { id: "states", style: "display: flex; gap: 24px; align-items: start" }, [
     cell("state-active", h(J3SidebarNav, { label: "Views", items: [{ label: "Overview" }, "Tasks"], modelValue: "Overview" })),
@@ -57,9 +75,11 @@ createApp(() => h(J3Provider, null, () => [
   cell("counts", h(J3SidebarNav, { label: "Counts", items: ["Overview", { label: "Releases", count: 3 }, { label: "Archive", count: 1234 }], modelValue: "Archive" })),
   cell("usage", h(J3SidebarNav, { label: "Workspace", groups: usage, modelValue: "Overview" }), "width: 143px"),
   cell("docs", h(J3SidebarNav, { label: "Pages", groups: docs, modelValue: "J3Page" }), "width: 243px"),
-  cell("scroll", h(J3SidebarNav, {
-    label: "Long", groups: many, modelValue: page.value, scrollKey: area ? undefined : scrollKey, style: "height: 200px",
+  cell("scroll", shown.value && h(J3SidebarNav, {
+    label: "Long", groups: groups.value, ...(query.has("own") ? {} : { modelValue: page.value }), scrollKey: area ? undefined : scrollKey, style: "height: 200px",
     "onUpdate:modelValue": (v: string | number) => (page.value = String(v)),
+    // A phone drawer closes as soon as the reader chooses.
+    onSelect: () => { if (close.value) shown.value = false; },
   }), "width: 240px"),
   cell("new-tab-flat", h(J3SidebarNav, { label: "New tab flat", items: newTab })),
   cell("new-tab-ring", h(J3SidebarNav, { label: "New tab ring", items: newTab, modelValue: "Guide" })),

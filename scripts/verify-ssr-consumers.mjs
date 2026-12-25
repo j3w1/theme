@@ -30,7 +30,7 @@ import { pnpmLaunch } from "./tooling/npm.mjs";
 import { resolveTarball, startDistServer, startLocalRegistry, verifyTarballContract } from "./verify-clean-install.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const VUE = "3.5.47";
+const VUE = "3.5.48";
 const NUXT = "3.21.11";
 const VITEPRESS = "2.0.0-alpha.21";
 // A reader far from the server's zone (UTC on the runner), so a component that renders local time on the server shows it.
