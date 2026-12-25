@@ -1,4 +1,4 @@
-import { onActivated, onMounted, onBeforeUnmount, shallowRef, watch, type Ref } from "vue";
+import { onActivated, onMounted, onUpdated, onBeforeUnmount, shallowRef, watch, type Ref } from "vue";
 
 interface Sidebar {
   groups: readonly string[];
@@ -323,13 +323,15 @@ export function useSidebarMemory(id: string, routerKey?: () => string) {
   }, routerKey, { urgent: true });
 }
 
-const anchors = new WeakMap<HTMLElement, { holds: number; value: string }>();
+const anchors = new WeakMap<HTMLElement, { holds: number; value: string; top: number; tell?: () => void }>();
 /** Keeps the browser from moving a pane for content that changes above what it shows, until the returned function runs.
- *  onSettle is told of the one scroll event that follows, which the reader did not cause. */
-export function holdAnchor(el: HTMLElement, onSettle?: () => void) {
+ *  With tell, content can move the pane meanwhile; tell runs before the one scroll event that follows, which the reader
+ *  did not cause. */
+export function holdAnchor(el: HTMLElement, tell?: () => void) {
   const { style } = el;
-  const held = anchors.get(el) ?? { holds: 0, value: style.getPropertyValue("overflow-anchor") };
+  const held = anchors.get(el) ?? { holds: 0, value: style.getPropertyValue("overflow-anchor"), top: el.scrollTop };
   held.holds += 1;
+  held.tell ??= tell;
   anchors.set(el, held);
   style.setProperty("overflow-anchor", "none");
   // Chromium keeps the row it last anchored to meanwhile, and would jump back to it at the next change. Only a scroll
@@ -349,8 +351,9 @@ export function holdAnchor(el: HTMLElement, onSettle?: () => void) {
     anchors.delete(el);
     // An empty value removes the property.
     style.setProperty("overflow-anchor", held.value);
-    if (!top) return;
-    onSettle?.();
+    // Without tell, a pane that is somewhere else was scrolled.
+    if (!top || (!held.tell && top !== held.top)) return;
+    held.tell?.();
     el.scrollTop = top - 1;
     el.scrollTop = top;
   };
@@ -490,7 +493,7 @@ export function useScrollMemory(
     const wait = (on: boolean) => {
       if (on === !!release) return;
       if (on) {
-        release = holdAnchor(el, onApply);
+        release = holdAnchor(el, () => onApply?.());
         observe();
       } else {
         release?.();
@@ -599,11 +602,9 @@ export function useScrollMemory(
       el.removeEventListener("click", click, true);
     });
   }, { immediate: true }));
-  const reread = () => {
-    if (!entry.keyed()) rest();
-    entry.resume();
-  };
-  return Object.assign(entry.restore, { reread, jumped: () => jumped(), restored: entry.hasStored, pushed: entry.pushed, close });
+  // Without its key the pane has nothing to wait for.
+  onUpdated(() => entry.keyed() || rest());
+  return Object.assign(entry.restore, { reread: entry.resume, jumped: () => jumped(), restored: entry.hasStored, pushed: entry.pushed, close });
 }
 
 export interface MessageScrollAnchor {
