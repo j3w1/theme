@@ -3,7 +3,8 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
 import { readJson, readText, repoRoot } from "../scripts/lib/fs.mjs";
-import { SITE_COMPONENT_SECTIONS } from "../scripts/lib/anchors.mjs";
+import { anchorFor, SITE_COMPONENT_SECTIONS } from "../scripts/lib/anchors.mjs";
+import { loadPageText } from "../scripts/lib/ui-page-text.mjs";
 import {
   DOCS_SOURCE_BRANCH,
   buildApiTableRows,
@@ -235,10 +236,30 @@ test("the 18 gallery pages show every component once, outside the sidebar, and l
 
 test("a documentation page's headings are the ones in the page text", async () => {
   const data = await loadDocsData();
-  const { pages } = await readJson("packages/ui/src/metadata/page-text.json");
+  const raw = await readJson("packages/ui/src/metadata/page-text.json");
+  const { pages } = await loadPageText();
+  const changelog = await readText("CHANGELOG.md");
+  const { version } = await readJson("packages/ui/package.json");
+  const changelogReleases = [...changelog.matchAll(/^## \[((\d+)\.(\d+)\.(\d+)(?:-[0-9A-Za-z.-]+)?)\]/gm)]
+    .filter(([, , major, minor, patch]) => Number(major) > 5 || (Number(major) === 5 && (Number(minor) > 0 || Number(patch) > 0)))
+    .map(([, ver]) => ver);
   for (const [id, page] of Object.entries(pages)) {
     const shown = data.pages[id].sections.map((section) => [section.id, section.title]);
     assert.deepEqual(shown, page.sections.map((section) => [section.id, section.title]), id);
+    const rawSections = raw.pages[id].sections.map((section) => [section.id, section.title]);
+    if (id === "changelog") {
+      const extra = shown.slice(0, shown.length - rawSections.length);
+      assert.deepEqual(shown.slice(extra.length), rawSections, `${id} raw sections`);
+      assert.deepEqual(
+        extra.map(([sectionId]) => sectionId),
+        changelogReleases.map((ver) => anchorFor.siteSection(`v${ver}`)),
+        `${id} CHANGELOG.md releases`,
+      );
+      assert.equal(changelogReleases[0], version, `${id} first CHANGELOG.md release matches ${version}`);
+      assert.ok(extra[0][1].startsWith(version), `${id} first heading names ${version}`);
+    } else {
+      assert.deepEqual(shown, rawSections, id);
+    }
   }
 });
 

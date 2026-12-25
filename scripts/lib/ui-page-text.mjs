@@ -8,7 +8,7 @@
 import { z } from "zod";
 import { anchorFor } from "./anchors.mjs";
 import { contrastHex } from "./contrast.mjs";
-import { readJson } from "./fs.mjs";
+import { readJson, readText } from "./fs.mjs";
 import navigation from "../../packages/ui/src/metadata/navigation.json" with { type: "json" };
 
 /** The first page of each part of the site, on the home page. Its text there is one bullet each, in this order. */
@@ -22,6 +22,11 @@ export const HOME_STARTS = Object.freeze([
 ]);
 
 export const PAGE_TEXT_PATH = "packages/ui/src/metadata/page-text.json";
+const CHANGELOG_PATH = "CHANGELOG.md";
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const SEMVER_RE = /^(\d+)\.(\d+)\.(\d+)(?:-[0-9A-Za-z.-]+)?$/;
+const RELEASE_HEADING_RE = /^## \[([^\]]+)\](?:\s+-\s+(\d{4})-(\d{2})-(\d{2}))?\s*$/;
+const REF_LINK_RE = /^\[[^\]]+\]:\s+\S+/;
 
 const FORBIDDEN_PATTERNS = [
   { label: "4.0.0 version", re: /\bv?4\.0\.0\b/i },
@@ -223,18 +228,178 @@ async function fillValueCells(pageText) {
   return pageText;
 }
 
+function isAfterFiveZero(version) {
+  const match = SEMVER_RE.exec(version);
+  if (!match) return false;
+  const [, major, minor, patch] = match.map(Number);
+  return major > 5 || (major === 5 && (minor > 0 || patch > 0));
+}
+
+function formatReleaseDate(year, month, day) {
+  const monthName = MONTHS[Number(month) - 1];
+  if (!monthName) return null;
+  return `${monthName} ${Number(day)}, ${year}`;
+}
+
+function sanitizeChangelogProse(text) {
+  const withoutLinks = text.replace(/(`[^`]*`)|\[(`[^`]+`|[^\]]+)\]\([^)]+\)/g, (_, code, label) =>
+    code ?? label,
+  );
+  return withoutLinks
+    .split(/(`[^`]*`)/g)
+    .map((part, idx) =>
+      idx % 2 === 1
+        ? part
+        : part
+            .replace(/\s*\((?:D-\d{3}(?:\s*,\s*D-\d{3})*)\)/g, "")
+            .replace(/(?<=\([^)]*),\s*D-\d{3}\b/g, "")
+            .replace(/(?<=\()D-\d{3},\s*/g, ""),
+    )
+    .join("")
+    .replace(/\*\*([^*]+)\*\*/g, (_, inner) => `**${inner.replaceAll("`", "")}**`)
+    .replace(/\s+([,.;:!?])/g, "$1")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
+/**
+ * Parse every release strictly after 5.0.0 from CHANGELOG.md into doc-page sections
+ * (newest first) for `/changelog/` and `exports/ui/pages.json`.
+ */
+export function parseChangelogReleases(markdown) {
+  const lines = String(markdown ?? "").replaceAll("\r\n", "\n").split("\n");
+  const releases = [];
+  let current = null;
+
+  for (const line of lines) {
+    const heading = RELEASE_HEADING_RE.exec(line);
+    if (heading) {
+      if (current) releases.push(current);
+      const [, version, year, month, day] = heading;
+      current = {
+        version,
+        date: year ? formatReleaseDate(year, month, day) : null,
+        lines: [],
+      };
+      continue;
+    }
+    if (current) current.lines.push(line);
+  }
+  if (current) releases.push(current);
+
+  const sections = [];
+  const seenIds = new Set();
+  for (const release of releases) {
+    if (!isAfterFiveZero(release.version)) continue;
+
+    const paragraphs = [];
+    const bullets = [];
+    const rows = [];
+    let kind = null;
+    let openBlock = null;
+
+    const flush = () => {
+      if (!openBlock) return;
+      const cleaned = sanitizeChangelogProse(openBlock.text);
+      if (cleaned) {
+        if (openBlock.type === "paragraph") {
+          paragraphs.push(cleaned);
+        } else if (openBlock.kind) {
+          rows.push([openBlock.kind, cleaned]);
+        } else {
+          bullets.push(cleaned);
+        }
+      }
+      openBlock = null;
+    };
+
+    for (const rawLine of release.lines) {
+      const trimmed = rawLine.trim();
+      if (!trimmed || REF_LINK_RE.test(trimmed)) {
+        flush();
+        continue;
+      }
+      const subheading = /^###\s+(.+?)\s*$/.exec(trimmed);
+      if (subheading) {
+        flush();
+        kind = sanitizeChangelogProse(subheading[1]);
+        continue;
+      }
+      const topBullet = /^[-*]\s+(.+)$/.exec(rawLine);
+      if (topBullet) {
+        flush();
+        openBlock = { type: "bullet", kind, text: topBullet[1].trim() };
+        continue;
+      }
+      const nestedBullet = /^\s+[-*]\s+(.+)$/.exec(rawLine);
+      if (nestedBullet && openBlock?.type === "bullet") {
+        const sep = /[:.!?]$/.test(openBlock.text) ? " " : "; ";
+        openBlock.text += `${sep}${nestedBullet[1].trim()}`;
+        continue;
+      }
+      if (openBlock) {
+        openBlock.text += ` ${trimmed}`;
+      } else {
+        openBlock = { type: "paragraph", kind: null, text: trimmed };
+      }
+    }
+    flush();
+
+    if (!paragraphs.length && !bullets.length && !rows.length) continue;
+
+    const id = anchorFor.siteSection(`v${release.version}`);
+    if (seenIds.has(id)) {
+      throw new Error(`CHANGELOG.md repeats release section ${id}`);
+    }
+    seenIds.add(id);
+
+    sections.push({
+      id,
+      title: release.date ? `${release.version} · ${release.date}` : release.version,
+      paragraphs,
+      bullets,
+      ...(rows.length
+        ? {
+            tables: [
+              {
+                label: `Version ${release.version}`,
+                columns: ["Type", `Version ${release.version}`],
+                rows,
+              },
+            ],
+          }
+        : {}),
+    });
+  }
+
+  return sections;
+}
+
 export async function loadPageText(file = PAGE_TEXT_PATH) {
   // {n} stands for the number of components that ship, {n-2} for the rest of them after two that a sentence names,
-  // and {pages} for every page of the site.
-  const source = await readJson(file);
+  // {pages} for every page of the site, and {version} for the package version.
+  const [source, uiPkg, changelog] = await Promise.all([
+    readJson(file),
+    readJson("packages/ui/package.json"),
+    readText(CHANGELOG_PATH),
+  ]);
   const counts = {
     "{n}": navigation.length,
     "{n-2}": navigation.length - 2,
     "{pages}": Object.keys(source.components).length + Object.keys(source.pages).length,
+    "{version}": uiPkg.version,
   };
   let text = JSON.stringify(source);
   for (const [mark, count] of Object.entries(counts)) text = text.replaceAll(mark, String(count));
-  return validatePageText(await fillValueCells(JSON.parse(text)));
+  const loaded = await fillValueCells(JSON.parse(text));
+  if (loaded.pages?.changelog) {
+    const existingIds = new Set(loaded.pages.changelog.sections.map(({ id }) => id));
+    const releases = parseChangelogReleases(changelog).filter(({ id }) => !existingIds.has(id));
+    if (releases.length) {
+      loaded.pages.changelog.sections = [...releases, ...loaded.pages.changelog.sections];
+    }
+  }
+  return validatePageText(loaded);
 }
 
 export function getComponentPageText(pageText, id) {

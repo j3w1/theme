@@ -138,7 +138,9 @@ before sign-off.
 Written for 5.0.0; later releases change the number. Every step needs the one before it.
 
 1. **Merge the release PR** into `main` after its review and a green `release-gate`, and wait for the green CI of
-   that merge commit on `main`. The date in `CHANGELOG.md` is the day of the tag. #368 has passed, the README pictures
+   that merge commit on `main`. The date in `CHANGELOG.md` is the day of the tag. The docs site `/changelog/` page and
+   `exports/ui/pages.json` read every release after `5.0.0` from `CHANGELOG.md` automatically, so run
+   `node scripts/generate.mjs --release` after updating `CHANGELOG.md`. #368 has passed, the README pictures
    (#566) are in, and no exception waits for an open issue.
 2. **Check the ledger, then tag that commit.** The `release` job refuses a short `exports/digests.json`, and by then the
    tag cannot move. If anything that changes an export was merged after the release PR, first merge one more pull request
