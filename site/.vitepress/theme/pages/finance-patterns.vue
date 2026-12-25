@@ -183,6 +183,13 @@ const days = [
   }
 }
 
+/* v1.38 moves the links of a row closer on every touch screen. */
+@media (pointer: coarse) {
+  .docs-finance > :deep(.docs-next-links) {
+    row-gap: var(--v5-size-space-8);
+  }
+}
+
 .docs-panels,
 .docs-pair {
   display: grid;

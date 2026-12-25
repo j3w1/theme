@@ -679,6 +679,8 @@ for (const hasTouch of [false, true]) {
       const row = await compact();
       // The field is a grid, so its inline-flex row computes to flex.
       expect(row[0]).toBe("flex");
+      // v1.38 gives a finger 12 px between the parts, a mouse 8.
+      await expect(area("compact").locator(".j3-file-input-drop")).toHaveCSS("gap", hasTouch ? "12px" : "8px");
       await resize("compact", 520);
       await expect(area("compact").locator(".j3-file-input--wide")).toHaveCount(1);
       expect(await compact()).toEqual(row);

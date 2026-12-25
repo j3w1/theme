@@ -54,4 +54,11 @@ import StateGrid from "../parts/StateGrid.vue";
   display: grid;
   width: 120px;
 }
+
+/* As on v1.38's page: on touch the frame is as wide as its sample. */
+@media (pointer: coarse) {
+  .side {
+    width: 100%;
+  }
+}
 </style>
