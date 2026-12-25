@@ -335,6 +335,13 @@ const section = (id: string) => model.sections.find((entry) => entry.id === id);
   gap: 0 var(--v5-size-space-24);
 }
 
+/* A finger gets room between the rows (built html:6948). */
+@media (pointer: coarse) {
+  .docs-specimens {
+    gap: var(--v5-size-space-8);
+  }
+}
+
 .docs-specimen {
   display: flex;
   align-items: center;
