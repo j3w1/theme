@@ -330,6 +330,68 @@ test("A61.1 structured allow validation enforces id, scope, ruling, removalTrigg
   );
 });
 
+test("a page entry may name exactly two pictures that take turns, each with its own count (A494, A54.2)", async () => {
+  const [a, b, c, d] = ["a", "b", "c", "d"].map((digit) => digit.repeat(64));
+  const size = { v138Size: "412x900", kitSize: "412x900" };
+  const entry = (pin, removalTrigger = "permanent") => ({
+    id: "picture",
+    scope: "introduction",
+    ruling: "A494, A54.2",
+    removalTrigger,
+    pixels: { "w412-touch-dpr1-s1": { ...size, v138Sha256: a, kitSha256: b, changed: 20, ...pin } },
+  });
+  const routeEntry = (await buildPageMap()).byId.introduction;
+  const passes = (pin, seen) =>
+    judgePageCaptures({
+      routeEntry,
+      allow: [entry(pin)],
+      captures: [
+        {
+          state: "page",
+          profile: { width: 412, touch: true, dpr: 1, scale: 1 },
+          differences: [],
+          rectDeltas: [],
+          facts: { valuesEqual: true, rectsEqual: true },
+          pixels: { ...size, v138Sha256: a, kitSha256: b, changed: 20, maxChannelDelta: 9, ...seen },
+        },
+      ],
+    }).pass;
+
+  const v138Forms = { v138Sha256: [a, c], changed: [20, 25] };
+  assert.equal(passes(v138Forms, {}), true, "the first picture");
+  assert.equal(passes(v138Forms, { v138Sha256: c, changed: 25 }), true, "the second picture");
+  assert.equal(passes(v138Forms, { v138Sha256: c }), false, "a picture with the other one's count");
+  assert.equal(passes(v138Forms, { v138Sha256: d, changed: 25 }), false, "a third picture");
+  assert.equal(passes(v138Forms, { v138Sha256: c, changed: 25, kitSha256: d }), false, "another picture of ours");
+  assert.equal(passes({ v138Sha256: [a, c] }, { v138Sha256: c }), true, "one count for both");
+
+  const kitForms = { kitSha256: [b, c], changed: [20, 25] };
+  assert.equal(passes(kitForms, { kitSha256: c, changed: 25 }), true, "our second picture");
+  assert.equal(passes(kitForms, { kitSha256: d, changed: 25 }), false, "our third picture");
+
+  const orZero = { orZero: true, maxChannelDelta: 9 };
+  assert.equal(passes(orZero, {}), true, "the picture with a difference");
+  assert.equal(passes(orZero, { kitSha256: a, changed: 0, maxChannelDelta: 0 }), true, "the picture without one");
+  assert.equal(passes(orZero, { changed: 21 }), false, "neither of them");
+
+  for (const [pin, message, trigger] of [
+    [{ v138Sha256: [a, c, d] }, /exactly two different values/],
+    [{ v138Sha256: [a, a] }, /exactly two different values/],
+    [{ v138Sha256: [a, "c"] }, /64-hex/],
+    [{ v138Sha256: [a, c], changed: [20, 20] }, /exactly two different values/],
+    [{ v138Sha256: [a, c], changed: [20, 0] }, /positive integer/],
+    [{ v138Sha256: [a, c], kitSha256: [b, d], changed: [20, 25] }, /more than two pictures/],
+    [{ kitSha256: [b, c] }, /needs a changed list/],
+    [{ changed: [20, 25] }, /needs a list of two checksums/],
+    [{ ...orZero, v138Sha256: [a, c] }, /more than two pictures/],
+    [{ orZero: true }, /needs maxChannelDelta/],
+    [{ ...orZero, orZero: false }, /orZero must be true/],
+    [v138Forms, /removalTrigger "permanent"/, "#1"],
+  ]) {
+    assert.throws(() => validatePageAllowList([entry(pin, trigger)]), message);
+  }
+});
+
 test("judgePageCaptures enforces P5 rules (exact match, A48 raster-only, A55.1 scrollLayer, A59a rectDelta, stale allow)", async () => {
   const pageMap = await buildPageMap();
   const routeEntry = pageMap.byId.introduction;
