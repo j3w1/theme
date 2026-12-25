@@ -618,7 +618,7 @@ test(
 
 test(
   "a touch screen has v1.38's spaces between links, playground controls and chat filters, and above the crown link",
-  scope(["default"], "Type, Motion, Finance patterns, Gallery Graph, Playground (J3Badge), J3ChatRow and J3Drawer at 412 px, as a touch phone and with a mouse."),
+  scope(["default"], "Type, Motion, Finance patterns, Components, Scrollbar, Gallery Graph, Playground (J3Badge), J3ChatRow and J3Drawer at 412 px, as a touch phone and with a mouse."),
   async ({ browser }) => {
     const measured = [];
     for (const touch of [false, true]) {
@@ -645,13 +645,23 @@ test(
           const [first, second] = [...row.children].map((button) => button.getBoundingClientRect());
           return Math.round(second.left - first.right);
         });
+        await open("components/");
+        const specimens = await page.locator(".docs-specimens").evaluate((list) => {
+          const [first, second] = [...list.children].map((row) => row.getBoundingClientRect());
+          return Math.round(second.top - first.bottom);
+        });
+        await open("scrollbar/");
+        const beside = await page.locator("#live-areas").evaluate((area) => {
+          const [heading, control] = ["h2", ".docs-direction"].map((part) => area.querySelector(part).getBoundingClientRect());
+          return control.left >= heading.right && control.top < heading.bottom;
+        });
         await open("playground/?c=j3badge");
         await expect(page.locator(".docs-play-controls > *").nth(1)).toBeVisible();
         const controls = await page.locator(".docs-play-controls").evaluate((box) => {
           const all = [...box.children].map((control) => control.getBoundingClientRect());
           return { lefts: new Set(all.map(({ left }) => Math.round(left))).size, gaps: [...new Set(all.slice(1).map(({ top }, i) => Math.round(top - all[i].bottom)))] };
         });
-        measured.push({ links, related, finance, drawers, link, sample, filters, controls });
+        measured.push({ links, related, finance, drawers, link, sample, filters, specimens, beside, controls });
       } finally {
         await context.close();
       }
@@ -660,6 +670,8 @@ test(
     expect([mouse.links, mouse.related, mouse.filters]).toEqual(["16px", "16px", 4]);
     expect([touch.links, touch.related, touch.filters]).toEqual(["8px", "8px", 8]);
     expect([mouse.finance, touch.finance]).toEqual(["12px", "8px"]);
+    expect([mouse.specimens, touch.specimens]).toEqual([0, 8]);
+    expect([mouse.beside, touch.beside], "the direction control stands beside its heading").toEqual([true, true]);
     expect(mouse.drawers.map(([width]) => width)).toEqual([200, 200]);
     expect(touch.drawers).toHaveLength(2);
     for (const [width, room] of touch.drawers) {
@@ -674,7 +686,7 @@ test(
 
 test(
   "the samples, Components and Use in Vue keep v1.38's colours, spaces and sizes",
-  scope(["default"], "Computed styles and sizes of eleven samples, the Components page, the Guides links and the draft field at 1440 px with a mouse (A529, A534). Not the parts' own look."),
+  scope(["default"], "Computed styles and sizes of eleven samples, the Components page, the Guides links and the draft field at 1440 px with a mouse (A529, A534, A536). Not the parts' own look."),
   async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     const open = (path) => page.goto(origin + path, { waitUntil: "networkidle" });
@@ -689,6 +701,7 @@ test(
     await open("components/j3money/");
     expect(await style(".movements .j3-row-content > small", "color")).toEqual(["rgb(212, 134, 139)"]);
     expect(await style(".sizes > .size", "borderBottomColor")).toEqual(["rgb(26, 16, 16)"]);
+    expect(await style(".movements .total .j3-status", "height")).toEqual(["14px"]);
     await open("components/j3chip/");
     expect(await style("#states .j3-chip:disabled", "borderTopColor")).toEqual(["rgb(152, 111, 114)"]);
     await open("components/j3panel/");

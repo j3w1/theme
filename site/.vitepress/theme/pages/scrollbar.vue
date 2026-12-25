@@ -59,7 +59,10 @@ const css = (rows: readonly (readonly string[])[]) =>
     </template>
 
     <template #body-live-areas="{ section }">
-      <J3Segmented v-model="direction" class="docs-direction" label="Direction" :items="['Vertical', 'Horizontal']" @update:model-value="position = 0" />
+      <!-- On touch J3Segmented adds a scroll rail around itself, so a box of the page's own takes the place. -->
+      <div class="docs-direction">
+        <J3Segmented v-model="direction" label="Direction" :items="['Vertical', 'Horizontal']" @update:model-value="position = 0" />
+      </div>
       <h3>
         {{ direction === "Vertical" ? "1. Vertical pane" : "2. Horizontal strip" }}
         <small>({{ section.tables[0].rows[direction === "Vertical" ? 0 : 1][1] }})</small>
@@ -169,14 +172,6 @@ h3 > small {
   grid-area: 1 / 2;
   align-self: center;
   margin-top: calc(-1 * var(--v5-size-space-12));
-}
-
-@media (pointer: coarse) {
-  .docs-scrollbar :deep(#live-areas > .docs-direction) {
-    grid-area: 2 / 1;
-    justify-self: start;
-    margin-top: 0;
-  }
 }
 
 .docs-state-table.docs-table-fit :deep(td) {

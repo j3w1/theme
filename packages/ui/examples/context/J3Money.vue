@@ -214,7 +214,7 @@ const source = movements
 }
 
 .total :deep(.j3-status) {
-  height: 1.125rem;
+  align-self: start;
 }
 
 .allocation {
