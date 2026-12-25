@@ -860,7 +860,7 @@ it("preserves scroll offset and disclosures across an app-owned replaceState on 
     mockOverflowingNav(reopenedEl, { clientHeight: 100, scrollHeight: 400 });
     await nextTick();
     await nextTick();
-    // The scroll place is lost here, as in 5.0.0: #1028.
+    expect(reopenedEl.scrollTop).toBe(150);
     expect(titleOf(reopened, "Settings").attributes("aria-expanded")).toBe("false");
     reopened.unmount();
   } finally {
