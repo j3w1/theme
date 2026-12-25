@@ -577,11 +577,14 @@ for (const [component, selector] of Object.entries(PANES)) {
       expect(await left()).toBeLessThan(200);
       // Review a6.1: hiding a pane mid-glide during hold=1 or hold=2 does not leak opening=true / wait(true) after a narrow refresh finishes.
       for (const hideWhileRefreshing of [false, true]) {
-        await it.set({ rows: 120, wide: true, shown: true });
-        await it.scroll(1200);
-        await it.pane().evaluate(el => { el.scrollLeft = 400; });
-        await expect.poll(left).toBe(400);
-        await expect.poll(savedLeft).toBe(400);
+        const hid = await open(page, "&both");
+        const hLeft = () => hid.pane().evaluate(el => Math.round(el.scrollLeft));
+        const hSavedLeft = () => page.evaluate(() => history.state?.["j3:scroll:a"]?.left);
+        await hid.set({ rows: 120, wide: true, shown: true });
+        await hid.scroll(1200);
+        await hid.pane().evaluate(el => { el.scrollLeft = 400; });
+        await expect.poll(hLeft).toBe(400);
+        await expect.poll(hSavedLeft).toBe(400);
         const beforeHide = await page.evaluate(async (hideWhileRefreshing) => {
           window.shortAreas.a.toTop("smooth");
           window.shortPane.refreshing = true;
@@ -603,23 +606,29 @@ for (const [component, selector] of Object.entries(PANES)) {
           return s;
         }, hideWhileRefreshing);
         await page.waitForTimeout(60);
-        const whileHiddenAnchor = await it.anchor();
-        await it.set({ shown: true });
-        await expect.poll(() => it.anchor()).toBe("");
-        expect({
+        const whileHiddenAnchor = await hid.anchor();
+        await hid.set({ shown: true });
+        await expect.poll(() => hid.anchor()).toBe("");
+        const afterShow = {
           hideWhileRefreshing,
           beforeHide,
           whileHiddenAnchor,
-          top: await it.top(),
-          saved: await it.saved(),
-          savedLeft: await savedLeft(),
-        }).toMatchObject({ whileHiddenAnchor: "none", top: 0, saved: 0, savedLeft: 400 });
-        const clampedLeft = await left();
-        expect(clampedLeft).toBeGreaterThan(0);
-        expect(clampedLeft).toBeLessThan(200);
-        await it.set({ wide: true });
+          top: await hid.top(),
+          left: await hLeft(),
+          saved: await hid.saved(),
+          savedLeft: await hSavedLeft(),
+        };
+        expect(beforeHide.top, JSON.stringify(afterShow)).toBeGreaterThan(0);
+        expect(beforeHide.anchor, JSON.stringify(afterShow)).toBe("none");
+        expect(afterShow.whileHiddenAnchor, JSON.stringify(afterShow)).toBe("none");
+        expect(afterShow.top, JSON.stringify(afterShow)).toBe(0);
+        expect(afterShow.saved, JSON.stringify(afterShow)).toBe(0);
+        expect(afterShow.savedLeft, JSON.stringify(afterShow)).toBe(400);
+        expect(afterShow.left, JSON.stringify(afterShow)).toBeGreaterThan(0);
+        expect(afterShow.left, JSON.stringify(afterShow)).toBeLessThan(200);
+        await hid.set({ wide: true });
         await page.waitForTimeout(200);
-        expect(await left()).toBe(clampedLeft);
+        expect(await hLeft()).toBe(afterShow.left);
       }
     });
   }
