@@ -964,20 +964,6 @@ test(
 );
 
 test(
-  "an in-site link with an old section name opens the section that replaced it",
-  scope(["default"], "The pager link of J3Button, pointed at the old #public-api name of the next page."),
-  async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto(`${origin}components/j3button/`, { waitUntil: "networkidle" });
-    await page.locator(".docs-footer a").last().evaluate((el) => { el.setAttribute("href", `${el.getAttribute("href")}#public-api`); el.click(); });
-    await arrived(page, /j3iconbutton\/#api$/, "J3IconButton");
-    await page.waitForTimeout(300);
-    expect(await articleTop(page)).toBeGreaterThan(200);
-    await expect(page.locator("#api")).toBeInViewport();
-  },
-);
-
-test(
   "the outline still follows the article after a 404 page, and ignores an outline inside an example",
   scope(["default"], "In-site link from the 404 page, then the J3DocsOutline page's own live example."),
   async ({ page }) => {
@@ -1256,11 +1242,10 @@ test(
 
 test(
   "the Introduction shows its principles beside a working dispatch screen",
-  scope(["default"], "Pointing at a principle, sending an order, switching the view, the two old section names, and the links' columns on a touch phone."),
+  scope(["default"], "Pointing at a principle, sending an order, switching the view, and the links' columns on a touch phone."),
   async ({ page, browser }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto(`${origin}introduction/#principles-at-a-glance`, { waitUntil: "networkidle" });
-    await expect(page).toHaveURL(/introduction\/#principles$/);
+    await page.goto(`${origin}introduction/#principles`, { waitUntil: "networkidle" });
     await expect(page.locator("#principles h2")).toBeInViewport();
     const links = page.locator(".docs-principles a");
     await expect(links).toHaveCount(8);
@@ -1285,8 +1270,6 @@ test(
     await links.last().click();
     await arrived(page, /principles\/#people-and-agents$/, "Principles");
     await expect(page.locator("#people-and-agents h2")).toBeInViewport();
-    await page.goto(`${origin}principles/#design-principles`, { waitUntil: "networkidle" });
-    await expect(page).toHaveURL(/principles\/#black-first$/);
 
     const phone = await browser.newContext({ viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true });
     try {
@@ -1425,14 +1408,6 @@ test(
     await expect(back).toHaveCount(0);
     await expect(title).toBeFocused();
     await page.setViewportSize({ width: 1440, height: 900 });
-
-    // The old address typed on the page itself.
-    await page.evaluate(() => { window.location.hash = "#gallery-graph-crown"; });
-    await expect(page).toHaveURL(/gallery-graph\/#crown$/);
-    await expect(back).toBeVisible();
-
-    await page.goto(`${origin}#gallery-graph-crown`);
-    await expect(page.getByRole("heading", { name: "Fixed layout · compact nodes" })).toBeVisible();
 
     await page.goto(`${origin}gallery-shell/`);
     await page.locator(".docs-gallery-nav").getByRole("button", { name: /Overview group/ }).click();

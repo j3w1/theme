@@ -95,16 +95,15 @@ sign-in pages get a home in this tree before any route is added.
 
 **Rule:** Every page has one canonical route under the site base; component pages live at `/components/<id>/`
 with the id in lower case including the `j3` prefix, and every page has its Markdown twin at the same path +
-`.md` (the home page's is `index.md`). Old addresses keep working: `/reference/`, `/reference/contrast/`,
-`/reference/decisions/` and older component paths redirect through generated redirect pages to their current
-destinations, and old in-page anchors are translated in the browser without a new history entry. Redirects
-keep the query and a known section, and unknown paths reach the styled 404.
+`.md` (the home page's is `index.md`). Unknown paths reach the styled 404 page with recovery links under the
+site base.
 
-**Why:** links in issues, chats and agent files must keep working.
+**Why:** predictable, generated routes keep links in docs and agent files reliable.
 
-**Do / Don't:** Do generate the route table. Don't hand-write redirects.
+**Do / Don't:** Do generate the route table from the canonical list. Don't hand-write page paths or break the
+404 recovery links.
 
-**Check:** `tests/site-docs-data.test.js`, `tests/site-links.test.js`.
+**Check:** `tests/site-docs-data.test.js`, `tests/site-links.test.js`, `tests/browser/site-links.spec.js`.
 
 ## docs.foundation-pages
 

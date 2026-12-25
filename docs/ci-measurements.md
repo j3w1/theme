@@ -170,10 +170,10 @@ files and five Vitest files are listed.
 
 ### Browser and platform gaps
 
-No local browser or Windows runner was in scope. The eight deferred dist
-files and 27 deferred portal specs in the [inventory](ci-4x-inventory.md)
-have no built v5 portal to exercise. They have no v5 timing. Native C++
-fixtures, PowerShell scripts and headers run under their parent Node files.
+No local browser or Windows runner was in scope during this historical baseline.
+The deferred dist files and portal specs from that migration had no built site
+to exercise and no timing in this sample. Native C++ fixtures, PowerShell
+scripts and headers run under their parent Node files.
 
 For the three active browser files, I summed the list reporter's case
 durations by file in each v5 `ui-browser` log. All three runs were warm.
@@ -293,7 +293,7 @@ BusyBox. A hosted end-to-end median cannot be derived from this run.
 
 The selector computes the union over changed paths including both sides of renames and
 deletions. It uses the PR merge base or the push before/after pair. A tag push
-of **any** name, a push to `v5`, a batch pull request (`theme5/batch-<number>`), a manual dispatch, missing history, an incomplete diff or
+of **any** name, a manual dispatch, missing history, an incomplete diff or
 unclassified routing inputs select **all nine ports and all four Windows
 jobs**. Ordinary docs and UI-only changes stay on core. Treat generated
 source drift as a failure even when no port test lane is selected.
@@ -336,7 +336,7 @@ Exclude skipped jobs when finding the first start. Report the event, run link
 and gate result with those intervals. A PR changing CI controls selects the
 full matrix. Use a docs-only PR to sample the docs and component lane.
 
-### CI tuning rollout
+### CI tuning rollout (historical measurement)
 
 GitHub Actions recorded these timings on attempt one, in seconds. The
 [pull request](https://github.com/j3w1/theme/pull/147) changed CI controls

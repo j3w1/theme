@@ -12,7 +12,7 @@ run `node scripts/generate.mjs --release`.
 
 - Record a public change: `pnpm exec changeset add`
 - Record a release-prep or non-releasing change: `pnpm exec changeset add --empty`
-- Check status against `main`: `pnpm exec changeset status` (or `--since=origin/v5` on `v5` branches)
+- Check status against `main`: `pnpm exec changeset status`
 - Apply pending changesets: `pnpm exec changeset version`
 
 See [docs/release.md](../docs/release.md) for SemVer boundaries and the

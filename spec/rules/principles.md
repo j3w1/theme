@@ -22,18 +22,17 @@ people and agents (a Markdown twin per page; fonts, tokens and rules ship in the
 **Rule:** The reference screen is J3Multiselect open with its filter. It is the benchmark for every component
 and app: black canvas; thin red frames only where they bound something; compact chips with one ✕; one quiet
 text action; selection marked by filled checkbox + light bold label + faint wine band and nothing else; equal
-row heights; even insets; no redundant text. The pinned reference image ships in the repo with the docs,
-identified by its hash. It is captured at 1440 × 1000 CSS px, device pixel ratio 1.5, reduced motion, fonts
-loaded, with the first two rows selected and the filter empty; the trigger is 211 px wide, the list 260 px
-wide, every row 24 px. The check compares pixels and geometry: everything except text and icons must be
-identical, text and icons may differ only within a small tolerance, widths by at most 1 px, and row heights
-not at all. Any change the owner did not ask for fails. Only the owner adds or replaces reference screens.
+row heights; even insets; no redundant text. The check exercises geometry and selection at 1440 × 1000 CSS px,
+device pixel ratio 1.5, reduced motion, fonts loaded, with the first two rows selected and the filter empty:
+the trigger is 211 px wide (± 1 px), the popup list 260 px wide (± 1 px), every row 24 px, with the first two
+rows selected and the next two unselected. Any change the owner did not ask for fails. Only the owner adds or
+replaces reference screens.
 
-**Why:** a fixed picture stops slow drift that no single rule catches.
+**Why:** fixed geometry and selection benchmarks stop slow drift that no single rule catches.
 
 **Do / Don't:** Do review new screens side by side with it. Don't "improve" it in passing.
 
-**Check:** `browser/multiselect-golden.spec.mjs` (pixels and geometry).
+**Check:** `browser/multiselect-golden.spec.mjs` (geometry and selection).
 
 ## intro.extend-dont-modify
 

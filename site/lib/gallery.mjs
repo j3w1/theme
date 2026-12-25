@@ -1,6 +1,6 @@
 /* The 18 example gallery pages (#682), in v1.38's order, each with its icon in the "Live specimens" list.
    Titles, leads and the components on each page come from packages/ui/src/metadata/page-text.json.
-   No Node built-ins: the browser reads this through legacy-hash.mjs. */
+   No Node built-ins. */
 
 export const GALLERY_FAMILIES = Object.freeze([
   ["shell", "grid"],

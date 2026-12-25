@@ -1,4 +1,4 @@
-/* Finds retired 4.x colours, names and files in what a release publishes: the
+/* Finds retired colours, names and files in what a release publishes: the
    built package, the built site, exports/ and the port files. The list is
    retired-values.json; nothing else decides what is retired. */
 
@@ -8,7 +8,7 @@ import { repoRoot } from "./fs.mjs";
 import { builtFontFiles, IMAGE_EXTENSIONS, scanFiles } from "./private-material.mjs";
 
 export const AREAS = Object.freeze(["package", "site", "exports", "ports"]);
-/* The 2 MiB limit the 4.0 site's payload test held for the whole package. */
+/* The 2 MiB size limit for the whole package. */
 export const MAX_PACKAGE_BYTES = 2 * 1024 * 1024;
 
 const PIXEL_FILES = new Set([".bmp", ".cur", ".ico"]);

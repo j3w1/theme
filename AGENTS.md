@@ -2,10 +2,10 @@
 
 This repository **defines** the j3w1 theme: one versioned specification with
 exact tokens, component rules, machine exports for agents, and a portal at
-`https://j3w1.github.io/theme/` with a compact `/reference/` hub, component
-detail on `/components/<id>/`, and `/reference/contrast/` and
-`/reference/decisions/`. If you are applying the theme somewhere else, read
-`agents/consume.md` instead of this file.
+`https://j3w1.github.io/theme/` with `/introduction/`, component detail on
+`/components/<id>/`, `/tokens/`, `/contrast/`, and `/changelog/`. If you are
+applying the theme somewhere else, read `agents/consume.md` instead of this
+file.
 
 <!-- ui-rules:start -->
 ## @j3w1/ui 5.0.0 reuse rules
@@ -51,7 +51,7 @@ is built from `packages/ui/src/` by `pnpm --filter @j3w1/ui build`.
 
 ## The check loop
 
-CI rules and the v5 check pipeline live in `docs/ci.md` (`scripts/ci/proofs.json`
+CI rules and the check pipeline live in `docs/ci.md` (`scripts/ci/proofs.json`
 and `scripts/ci/select.mjs`). Every push, pull request and `workflow_dispatch`
 runs the core checks and selects applicable port jobs. Tags run all nine
 ports. `release-gate` is the required check.
@@ -73,10 +73,9 @@ Checks run only on GitHub's hosted CI, never on the shared development host
    gate, tolerance or test is weakened, and the evidence rules in "Execution
    evidence" are unchanged.
 
-`docs/ci.md` lists what each job runs. The old 4.0 Astro site and its tests are
-gone (#726).
+`docs/ci.md` lists what each job runs.
 
-On v5, the active Playwright suites (`test:browser:ui` and `test:browser:ports`)
+The active Playwright suites (`test:browser:ui` and `test:browser:ports`)
 use the `list` reporter and do not write `test-results/evidence.json`. Still keep explicit `verification`
 annotations and the shared evidence fixture on every browser test, and report
 checks that were not run separately from checks that passed.
@@ -149,19 +148,18 @@ parser and the helpers.
 
 This summarises the rules above and in `README.md`; it adds none.
 
-- Work happens on a task branch and reaches its target through one pull
-  request, delivered as a Pod objective with `pod deliver`. Theme 5.0 work
-  targets `v5`.
+- Work happens on a task branch targeting `main` and reaches it through one pull
+  request, delivered as a Pod objective with `pod deliver`.
 - The CI pipeline is documented in `docs/ci.md`
   (`scripts/ci/select.mjs`, `scripts/ci/proofs.json`). All checks run as hosted
   CI jobs on GitHub (PR selection or `workflow_dispatch`), none on the
   development host. `release-gate` on the exact PR head (or
   `release-gate (non-PR)` on `workflow_dispatch` / push) is the required gate.
-  Active v5 Playwright runs do not write `test-results/evidence.json`.
+  Active Playwright runs do not write `test-results/evidence.json`.
 - A merge takes the exact reviewed candidate, a green `release-gate` on that
   head, and any live acceptance the objective's criteria name.
 - Releases are tags. `theme.json` records the release and its commit, and
-  consumers and exports pin the tag, never `main`. On `v5`, the tag-only
+  consumers and exports pin the tag, never `main`. The tag-only
   `release` job runs after `pack`, `clean-install-proof`, and `release-gate`
   pass to attach the verified `.tgz`, `release.json` and the packed docs site to
   the GitHub release (`docs/release.md`). The tag-only `deploy` job then puts the

@@ -1,5 +1,4 @@
-// Site-independent browser tests retained on v5 (Windows port CSS/styler
-// specimens rendered via page.setContent; no 4.0 Astro dist/ server needed).
+// Site-independent and docs browser tests.
 // The @j3w1/ui Vue Playwright suite runs via packages/ui/playwright.config.mjs.
 
 import { defineConfig, devices } from "@playwright/test";

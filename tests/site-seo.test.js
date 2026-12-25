@@ -13,6 +13,7 @@ import { PNG } from "pngjs";
 import { readJson, readText, repoRoot } from "../scripts/lib/fs.mjs";
 import { attribute, walkMarkup } from "../scripts/lib/markup.mjs";
 import { buildRouteTable } from "../site/lib/routes.mjs";
+import { cleanupSharedSiteDist, getSharedSiteDist } from "./helpers/site-dist.mjs";
 
 const EXPECTED_SAMPLED_ROUTES = [
   "/theme/",
@@ -69,10 +70,10 @@ function extractHeadMeta(html) {
   return { title, canonical, metaByName, metaByProperty, jsonLdBlocks };
 }
 
-async function runSiteBuild(outDir) {
+async function runSiteBuild(outDir, cacheDir) {
   const { withVitePressBuildLock } = await import("../site/lib/build-lock.mjs");
   const args = outDir
-    ? ["exec", "vitepress", "build", "site", "--outDir", outDir]
+    ? ["exec", "vitepress", "build", "site", "--outDir", outDir, ...(cacheDir ? ["--cacheDir", cacheDir] : [])]
     : ["run", "site:build"];
   const res = await withVitePressBuildLock(() =>
     spawnSync("pnpm", args, {
@@ -83,20 +84,12 @@ async function runSiteBuild(outDir) {
   assert.equal(res.status, 0, `pnpm ${args.join(" ")} failed:\n${res.stdout}\n${res.stderr}`);
 }
 
-let sharedOutDir = null;
 async function ensureBuiltSite() {
-  if (!sharedOutDir) {
-    sharedOutDir = await fs.mkdtemp(path.join(tmpdir(), "site-seo-dist-"));
-    await runSiteBuild(sharedOutDir);
-  }
-  return sharedOutDir;
+  return getSharedSiteDist();
 }
 
 test.after(async () => {
-  if (sharedOutDir) {
-    await fs.rm(sharedOutDir, { recursive: true, force: true });
-    sharedOutDir = null;
-  }
+  await cleanupSharedSiteDist();
 });
 
 test("site/lib/seo.mjs has zero literal colour strings and resolves colours from exports/tokens.resolved.json", async () => {
@@ -249,14 +242,21 @@ test("site:build emits complete SEO metadata, deterministic 1200x630 social PNGs
   assert.match(robotsTxt, /^Allow:\s*\/theme\/$/m);
   assert.match(robotsTxt, /^Sitemap:\s*https:\/\/j3w1\.github\.io\/theme\/sitemap\.xml$/m);
 
-  // Determinism across builds
-  await runSiteBuild(distDir);
-  for (const [slug, expectedHash] of ogHashesFirst.entries()) {
-    const secondBytes = await fs.readFile(path.join(distDir, "og", `${slug}.png`));
-    assert.equal(sha256(secondBytes), expectedHash, `social PNG ${slug}.png must be deterministic across builds`);
+  // Determinism across builds (build into an isolated temp dir; never overwrite distDir)
+  const secondRoot = await fs.mkdtemp(path.join(tmpdir(), "site-seo-determinism-"));
+  const secondDir = path.join(secondRoot, "dist");
+  const secondCache = path.join(secondRoot, "cache");
+  try {
+    await runSiteBuild(secondDir, secondCache);
+    for (const [slug, expectedHash] of ogHashesFirst.entries()) {
+      const secondBytes = await fs.readFile(path.join(secondDir, "og", `${slug}.png`));
+      assert.equal(sha256(secondBytes), expectedHash, `social PNG ${slug}.png must be deterministic across builds`);
+    }
+    const secondSitemap = await fs.readFile(path.join(secondDir, "sitemap.xml"), "utf8");
+    assert.equal(secondSitemap, sitemapXml, "sitemap.xml must be deterministic across builds");
+  } finally {
+    await fs.rm(secondRoot, { recursive: true, force: true });
   }
-  const secondSitemap = await fs.readFile(path.join(distDir, "sitemap.xml"), "utf8");
-  assert.equal(secondSitemap, sitemapXml, "sitemap.xml must be deterministic across builds");
 
   // buildSeoReport clean pass
   const report = await buildSeoReport(distDir);
@@ -909,7 +909,7 @@ async function allocateFreePort() {
 }
 
 test("tests/browser/serve-dist.mjs serves all 6 lighthouserc.json /theme/ URLs and their CSS/JS/OG assets with HTTP 200 (a2.1)", async (t) => {
-  await runSiteBuild();
+  const distDir = await ensureBuiltSite();
   const lh = await readJson("lighthouserc.json");
   const port = await allocateFreePort();
   const readyPattern = new RegExp(
@@ -918,6 +918,7 @@ test("tests/browser/serve-dist.mjs serves all 6 lighthouserc.json /theme/ URLs a
 
   const serverProc = spawn(process.execPath, ["tests/browser/serve-dist.mjs", String(port)], {
     cwd: repoRoot,
+    env: { ...process.env, J3W1_SITE_DIST: distDir },
     stdio: ["ignore", "pipe", "pipe"],
   });
   t.after(() => {

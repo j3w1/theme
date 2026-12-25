@@ -9,6 +9,11 @@ import { exists, listFiles, readJson, readText, repoRoot } from "../scripts/lib/
 import { PORTS } from "../scripts/ci/shards.mjs";
 import { anchorFor, SITE_COMPONENT_SECTIONS } from "../scripts/lib/anchors.mjs";
 import { attribute, walkMarkup } from "../scripts/lib/markup.mjs";
+import { cleanupSharedSiteDist, getSharedSiteDist } from "./helpers/site-dist.mjs";
+
+test.after(async () => {
+  await cleanupSharedSiteDist();
+});
 
 const REQUIRED_DOC_IDS = [
   "home",
@@ -294,77 +299,69 @@ test("route report CLI is deterministic, free of timestamps or commit hashes, an
 
 test("VitePress builds and prerenders static HTML for every canonical route under /theme/", async () => {
   const { buildRouteTable } = await import("../site/lib/routes.mjs");
-  const { withVitePressBuildLock } = await import("../site/lib/build-lock.mjs");
   const report = await buildRouteTable();
+  const distDir = await getSharedSiteDist();
 
-  await withVitePressBuildLock(async () => {
-    const build = spawnSync("pnpm", ["run", "site:build"], {
-      cwd: repoRoot,
-      encoding: "utf8",
-    });
-    assert.equal(build.status, 0, `pnpm run site:build failed:\n${build.stdout}\n${build.stderr}`);
+  // Pages that another page links to, outside the sidebar: it draws a closed group's links only when it opens (A404).
+  const linked = new Set();
+  for (const route of report.routes) {
+    const htmlPath = path.join(distDir, route.outputHtml);
+    const html = await fs.readFile(htmlPath, "utf8");
+    assert.match(html, /^<!doctype html>/i, `${route.outputHtml}: missing doctype`);
+    assert.doesNotMatch(html, /\/_astro\//, `${route.outputHtml}: leftover _astro asset reference`);
 
-    // Pages that another page links to, outside the sidebar: it draws a closed group's links only when it opens (A404).
-    const linked = new Set();
-    for (const route of report.routes) {
-      const htmlPath = path.join(repoRoot, "dist", route.outputHtml);
-      const html = await fs.readFile(htmlPath, "utf8");
-      assert.match(html, /^<!doctype html>/i, `${route.outputHtml}: missing doctype`);
-      assert.doesNotMatch(html, /\/_astro\//, `${route.outputHtml}: leftover _astro asset reference`);
+    const doc = parse(html);
+    let mainFound = false;
+    let h1Text = "";
+    const foundIds = new Set();
+    const badAssetPaths = [];
 
-      const doc = parse(html);
-      let mainFound = false;
-      let h1Text = "";
-      const foundIds = new Set();
-      const badAssetPaths = [];
-
-      const collectLinks = (node) => {
-        if ((attribute(node, "class") ?? "").split(/\s+/).includes("docs-side-nav")) return;
-        const href = node.tagName === "a" ? attribute(node, "href")?.split(/[?#]/)[0] : undefined;
-        if (href && href !== route.fullPath) linked.add(href);
-        for (const child of node.childNodes ?? []) collectLinks(child);
-      };
-      collectLinks(doc);
-      walkMarkup(doc, (node) => {
-        if (node.tagName === "main" && attribute(node, "id") === "main") mainFound = true;
-        if (node.tagName === "h1" && !h1Text) h1Text = textOf(node).trim();
-        const id = attribute(node, "id");
-        if (id) foundIds.add(id);
-        for (const attrName of ["href", "src"]) {
-          const val = attribute(node, attrName);
-          if (val && val.startsWith("/") && !val.startsWith("//") && !val.startsWith("/theme/")) {
-            badAssetPaths.push(`${attrName}=${val}`);
-          }
+    const collectLinks = (node) => {
+      if ((attribute(node, "class") ?? "").split(/\s+/).includes("docs-side-nav")) return;
+      const href = node.tagName === "a" ? attribute(node, "href")?.split(/[?#]/)[0] : undefined;
+      if (href && href !== route.fullPath) linked.add(href);
+      for (const child of node.childNodes ?? []) collectLinks(child);
+    };
+    collectLinks(doc);
+    walkMarkup(doc, (node) => {
+      if (node.tagName === "main" && attribute(node, "id") === "main") mainFound = true;
+      if (node.tagName === "h1" && !h1Text) h1Text = textOf(node).trim();
+      const id = attribute(node, "id");
+      if (id) foundIds.add(id);
+      for (const attrName of ["href", "src"]) {
+        const val = attribute(node, attrName);
+        if (val && val.startsWith("/") && !val.startsWith("//") && !val.startsWith("/theme/")) {
+          badAssetPaths.push(`${attrName}=${val}`);
         }
-      });
-
-      assert.ok(mainFound, `${route.outputHtml}: missing <main id="main">`);
-      // A399: the two overviews show "Overview"; their browser tab keeps the longer title.
-      const heading = ["components", "app-themes"].includes(route.id) ? "Overview" : route.title;
-      assert.equal(h1Text, heading, `${route.outputHtml}: <h1> mismatch`);
-      for (const anchor of route.anchors) {
-        assert.ok(foundIds.has(anchor), `${route.outputHtml}: missing canonical anchor #${anchor}`);
       }
-      assert.deepEqual(badAssetPaths, [], `${route.outputHtml}: root-absolute links outside /theme/`);
-    }
-    assert.deepEqual(report.routes.map(({ fullPath }) => fullPath).filter((fullPath) => !linked.has(fullPath)), [],
-      "pages that no other page links to");
+    });
 
-    const chatgptHtml = await fs.readFile(path.join(repoRoot, "dist/app-themes/chatgpt/index.html"), "utf8");
-    assert.match(chatgptHtml, /Appearance/i);
-    assert.doesNotMatch(chatgptHtml, /user stylesheet/i);
-
-    const assetsDir = path.join(repoRoot, "dist", "assets");
-    const assetEntries = await fs.readdir(assetsDir);
-    const cssFiles = assetEntries.filter((f) => f.endsWith(".css"));
-    assert.ok(cssFiles.length > 0, "built site must emit at least one CSS asset");
-    for (const cssFile of cssFiles) {
-      const cssText = await fs.readFile(path.join(assetsDir, cssFile), "utf8");
-      assert.doesNotMatch(cssText, /81\.25%/, `built CSS ${cssFile} must not set 81.25% root font-size (A16)`);
+    assert.ok(mainFound, `${route.outputHtml}: missing <main id="main">`);
+    // A399: the two overviews show "Overview"; their browser tab keeps the longer title.
+    const heading = ["components", "app-themes"].includes(route.id) ? "Overview" : route.title;
+    assert.equal(h1Text, heading, `${route.outputHtml}: <h1> mismatch`);
+    for (const anchor of route.anchors) {
+      assert.ok(foundIds.has(anchor), `${route.outputHtml}: missing canonical anchor #${anchor}`);
     }
+    assert.deepEqual(badAssetPaths, [], `${route.outputHtml}: root-absolute links outside /theme/`);
+  }
+  assert.deepEqual(report.routes.map(({ fullPath }) => fullPath).filter((fullPath) => !linked.has(fullPath)), [],
+    "pages that no other page links to");
 
-    for (const staticAsset of ["favicon.svg", "robots.txt"]) {
-      await fs.access(path.join(repoRoot, "dist", staticAsset));
-    }
-  });
+  const chatgptHtml = await fs.readFile(path.join(distDir, "app-themes/chatgpt/index.html"), "utf8");
+  assert.match(chatgptHtml, /Appearance/i);
+  assert.doesNotMatch(chatgptHtml, /user stylesheet/i);
+
+  const assetsDir = path.join(distDir, "assets");
+  const assetEntries = await fs.readdir(assetsDir);
+  const cssFiles = assetEntries.filter((f) => f.endsWith(".css"));
+  assert.ok(cssFiles.length > 0, "built site must emit at least one CSS asset");
+  for (const cssFile of cssFiles) {
+    const cssText = await fs.readFile(path.join(assetsDir, cssFile), "utf8");
+    assert.doesNotMatch(cssText, /81\.25%/, `built CSS ${cssFile} must not set 81.25% root font-size (A16)`);
+  }
+
+  for (const staticAsset of ["favicon.svg", "robots.txt"]) {
+    await fs.access(path.join(distDir, staticAsset));
+  }
 });
