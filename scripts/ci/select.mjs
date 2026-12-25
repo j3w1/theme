@@ -167,7 +167,7 @@ const corePaths = [
   /^tests\/browser\/standalone-leak-harness\.(?:html|ts)$/,
   /^tests\/helpers\/site-dist\.mjs$/,
   /^tests\/(?:site|ui)-[^/]+\.test\.js$/,
-  /^tests\/(?:chrome-controls|css-prefix|density-default|encoding|evidence-scope|exports|fonts|foundation-selection|hex-literals|manifest|private-material|q6-removal|readable-heritage|references|release-comparison|spec-prose)\.test\.js$/,
+  /^tests\/(?:chrome-controls|css-prefix|density-default|encoding|evidence-scope|exports|fonts|foundation-selection|manifest|private-material|q6-removal|readable-heritage|references|release-comparison|spec-prose)\.test\.js$/,
 ];
 
 function portsFor(file, controls, reasons) {

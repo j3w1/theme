@@ -1,7 +1,7 @@
 import manifest from "../../theme.json" with { type: "json" };
 const siteBase = manifest.site.base.replace(/\/?$/, "/");
 import { anchorFor } from "./anchors.mjs";
-import { escapeHtml as esc } from "./hex-literals.mjs";
+import { escapeHtml as esc } from "./markup.mjs";
 // Where the site serves a port's importable file, relative to the site base:
 // ports/<id>/<file name>. The README table and the Ports page share it.
 export const portDownloadPath = (id, file) => `ports/${id}/${file.split("/").at(-1)}`;

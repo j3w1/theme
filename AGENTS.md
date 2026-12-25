@@ -123,16 +123,6 @@ exists) and the install commands generated from it into the port guides.
 Commits are conventional (`feat:`, `fix:`, `docs:`, `spec:`, `tokens:`,
 `site:`, `chore:`) and explain why.
 
-## Hex swatches (D-014)
-
-Every visible CSS hex literal on the site gets its generated inline swatch from
-the whole-page build transform; never add or maintain one by hand. Runtime
-renderers, such as the token inspector, use the same literal parser and
-presentation helpers and never scan the DOM for colours. Source text, copied
-text and machine exports stay unchanged. The VitePress site has no such
-transform, and D-014 is still proposed. `tests/hex-literals.test.js` checks the
-parser and the helpers.
-
 ## Execution evidence
 
 - A test file that exists, or a state listed in a contract, is never a pass.
