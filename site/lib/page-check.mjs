@@ -59,7 +59,7 @@ const P5_ALLOW_KEYS = [
   "pixels",
   "rectDelta",
 ];
-const PIN_KEYS = new Set(["v138Size", "kitSize", "v138Sha256", "kitSha256", "changed", "maxChannelDelta", "orZero"]);
+const PIN_KEYS = new Set(["v138Size", "kitSize", "v138Sha256", "kitSha256", "changed", "maxChannelDelta"]);
 const REMOVAL_TRIGGER_RE = /^(?:permanent|#([1-9]\d*))$/;
 const SHA256_RE = /^[0-9a-f]{64}$/;
 const CROP_SIZE_RE = /^([1-9]\d*)x([1-9]\d*)$/;
@@ -597,26 +597,6 @@ function completedPageCaptureProblem(item) {
 }
 
 /**
- * A494 (e), A54.2: a page may be drawn in two pictures that take turns. Why a pin does not name exactly those two, or null.
- * One side holds a list of two checksums, with one count for both or a list of two counts in the same order. `orZero`
- * says that the other picture shows no difference at all.
- */
-function twoFormsProblem(pin, removalTrigger) {
-  const lists = ["v138Sha256", "kitSha256"].filter((key) => Array.isArray(pin[key]));
-  const orZero = "orZero" in pin;
-  if (!lists.length && !orZero) return Array.isArray(pin.changed) ? "a changed list needs a list of two checksums" : null;
-  if (removalTrigger !== "permanent") return "names two pictures, which needs removalTrigger \"permanent\"";
-  if (orZero && pin.orZero !== true) return "orZero must be true";
-  if (lists.length + Number(orZero) !== 1) return "names more than two pictures";
-  if (orZero) return pin.maxChannelDelta === undefined ? "orZero needs maxChannelDelta" : Array.isArray(pin.changed) ? "orZero takes one count" : null;
-  for (const key of [lists[0], ...(Array.isArray(pin.changed) ? ["changed"] : [])]) {
-    if (pin[key].length !== 2 || pin[key][0] === pin[key][1]) return `${key} list must hold exactly two different values`;
-  }
-  // The shared judge takes a list of our pictures only with a count for each.
-  return lists[0] === "kitSha256" && !Array.isArray(pin.changed) ? "a kitSha256 list needs a changed list" : null;
-}
-
-/**
  * Validate A61.1 structured page allow entries and project them to P5's allow format.
  * Every entry requires: id (unique), scope, ruling, removalTrigger ("permanent" or "#<issue>").
  * Pixel pins enforce A61.1 count + both SHA-256 digests (v138Sha256 and kitSha256).
@@ -693,12 +673,10 @@ export function validatePageAllowList(allow, { states = ["page"], file = "<allow
         if (!CROP_SIZE_RE.test(String(pin.v138Size ?? "")) || !CROP_SIZE_RE.test(String(pin.kitSize ?? ""))) {
           fail(`allow "${raw.id}" pixels.${pKey} requires v138Size and kitSize (WxH)`);
         }
-        const twoForms = twoFormsProblem(pin, removalTrigger);
-        if (twoForms) fail(`allow "${raw.id}" pixels.${pKey} ${twoForms}`);
-        if (![pin.v138Sha256, pin.kitSha256].flat().every((sha) => SHA256_RE.test(String(sha ?? "")))) {
+        if (!SHA256_RE.test(String(pin.v138Sha256 ?? "")) || !SHA256_RE.test(String(pin.kitSha256 ?? ""))) {
           fail(`allow "${raw.id}" pixels.${pKey} requires 64-hex v138Sha256 and kitSha256 (A61.1)`);
         }
-        if (![pin.changed].flat().every((count) => Number.isInteger(count) && count > 0)) {
+        if (!Number.isInteger(pin.changed) || pin.changed <= 0) {
           fail(`allow "${raw.id}" pixels.${pKey} requires positive integer changed count (A61.1)`);
         }
         if (

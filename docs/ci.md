@@ -229,8 +229,7 @@ checks of the component pages, by the source test that page styles change no kit
 the page comparison itself, where live components must equal v1.38 except for differences with an entry. If a page's
 States block does not mark the component for it, `tests/page-leak/<id>.json` names the parity `state` and a `selector`
 that finds the one live component in that state. A page's declared differences live in `tests/page-allow/<id>.json`, in
-the allow format of `page-check.mjs`. Where a page is drawn in two pictures that take turns, a
-permanent pixel entry may name exactly those two, each with its own count, under the same limits as a component's pin (A494, A54.2).
+the allow format of `page-check.mjs`.
 Accepted differences that look the same in every page's top bar live once in `tests/page-allow/_frame.json` (A396): each has a cause, a
 ruling, a trigger and, per profile, a tight rectangle with its changed count and the checksums of its pixels. The
 profiles are the pictures the site quality run takes of every page: the four widths with a mouse, and 412 px on touch (A494). A
