@@ -11,7 +11,9 @@ import { gzipTextFiles, send, serveTree } from "../../scripts/tooling/static-ser
 
 const manifest = await readJson("theme.json");
 const base = `${manifest.site.base}/`;
-const dist = path.join(repoRoot, "dist");
+const dist = process.env.J3W1_SITE_DIST?.trim()
+  ? path.resolve(process.env.J3W1_SITE_DIST.trim())
+  : path.join(repoRoot, "dist");
 const port = Number(process.argv[2] ?? process.env.PORT ?? 4173);
 
 const notFound = async (res) => {

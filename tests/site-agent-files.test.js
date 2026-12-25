@@ -5,37 +5,22 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import test, { after, before } from "node:test";
 import { parse } from "parse5";
-import { build as buildVitePress } from "vitepress";
 import { readJson, repoRoot } from "../scripts/lib/fs.mjs";
 import { attribute, walkMarkup } from "../scripts/lib/markup.mjs";
 import { checkBuilt, loadRetired } from "../scripts/lib/release-scan.mjs";
 import { UI_RULES } from "../scripts/lib/ui-rules.mjs";
 import { buildRouteTable } from "../site/lib/routes.mjs";
+import { cleanupSharedSiteDist, getSharedSiteDist } from "./helpers/site-dist.mjs";
 
 const siteCheckScript = path.join(repoRoot, "scripts/site-check.mjs");
-let buildScratchDir = "";
 let distDir = "";
 
 before(async () => {
-  const cacheRoot = path.join(repoRoot, ".cache");
-  await fs.mkdir(cacheRoot, { recursive: true });
-  buildScratchDir = await fs.mkdtemp(path.join(cacheRoot, "site-agent-build-"));
-  distDir = path.join(buildScratchDir, "dist");
-  const tempDir = path.join(buildScratchDir, ".temp");
-  const cacheDir = path.join(buildScratchDir, "vite-cache");
-  await buildVitePress(path.join(repoRoot, "site"), {
-    outDir: distDir,
-    onAfterConfigResolve(siteConfig) {
-      siteConfig.tempDir = tempDir;
-      siteConfig.cacheDir = cacheDir;
-    },
-  });
+  distDir = await getSharedSiteDist();
 });
 
 after(async () => {
-  if (buildScratchDir) {
-    await fs.rm(buildScratchDir, { recursive: true, force: true });
-  }
+  await cleanupSharedSiteDist();
 });
 
 async function copyDist(t) {
@@ -392,6 +377,86 @@ test("checkAgentDrift detects modified twin, missing twin, orphan .md, modified 
 test("checkDocsLint rejects stale/internal labels, split inline HTML, reader attributes, semantic New badges, PostCSS colour literals, symlinks, empty dist, and absent themeDir", async (t) => {
   const { checkDocsLint } = await import("../site/lib/agent-files.mjs");
 
+  const uiPkg = await readJson("packages/ui/package.json");
+  const rawJ3Button = await fs.readFile(path.join(repoRoot, "exports/ui/components/j3button.md"), "utf8");
+  const normalizedJ3Button = rawJ3Button
+    .replaceAll("\r\n", "\n")
+    .replace(/^Theme \d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)? · /m, `Theme ${uiPkg.version} · `)
+    .trimEnd();
+  const j3ButtonLineCounts = new Map();
+  for (const line of normalizedJ3Button.split("\n")) {
+    j3ButtonLineCounts.set(line, (j3ButtonLineCounts.get(line) ?? 0) + 1);
+  }
+  const inheritedByComponent = new Map([["j3button", j3ButtonLineCounts]]);
+
+  const tinyThemeRoot = await fs.mkdtemp(path.join(tmpdir(), "site-lint-theme-"));
+  t.after(() => fs.rm(tinyThemeRoot, { recursive: true, force: true }));
+  const tinyThemeDir = path.join(tinyThemeRoot, "theme");
+  await fs.mkdir(tinyThemeDir, { recursive: true });
+  await fs.writeFile(path.join(tinyThemeDir, "clean.css"), ".ok { color: var(--color-v5-text); }\n", "utf8");
+
+  const sectionRule = "=".repeat(80);
+  const cleanLlmsFull = [
+    `# ${uiPkg.name} ${uiPkg.version} — Complete Site Documentation`,
+    "",
+    "> Every canonical documentation page concatenated in canonical sidebar reading order.",
+    "",
+    sectionRule,
+    "PAGE: /introduction/",
+    "URL: https://j3w1.github.io/theme/introduction/",
+    "MARKDOWN: https://j3w1.github.io/theme/introduction.md",
+    sectionRule,
+    "",
+    "---",
+    'title: "Introduction"',
+    "---",
+    "",
+    "# Introduction",
+    "",
+    "Clean page.",
+    "",
+    sectionRule,
+    "PAGE: /components/j3button/",
+    "URL: https://j3w1.github.io/theme/components/j3button/",
+    "MARKDOWN: https://j3w1.github.io/theme/components/j3button.md",
+    sectionRule,
+    "",
+    "---",
+    'title: "J3Button"',
+    "---",
+    "",
+    "# J3Button",
+    "",
+    "Clean component.",
+    "",
+  ].join("\n");
+
+  const makeTinyLintFixture = async (tCtx) => {
+    const scratch = await fs.mkdtemp(path.join(tmpdir(), "site-docs-lint-"));
+    tCtx.after(() => fs.rm(scratch, { recursive: true, force: true }));
+    const fixtureDist = path.join(scratch, "dist");
+    await fs.mkdir(path.join(fixtureDist, "components"), { recursive: true });
+    await fs.mkdir(path.join(fixtureDist, "introduction"), { recursive: true });
+    await Promise.all([
+      fs.writeFile(path.join(fixtureDist, "introduction.md"), "# Introduction\n\nClean page.\n", "utf8"),
+      fs.writeFile(path.join(fixtureDist, "install.md"), "# Install\n\nClean page.\n", "utf8"),
+      fs.writeFile(path.join(fixtureDist, "colour.md"), "# Colour\n\nClean page.\n", "utf8"),
+      fs.writeFile(path.join(fixtureDist, "principles.md"), "# Principles\n\nClean page.\n", "utf8"),
+      fs.writeFile(
+        path.join(fixtureDist, "components/j3button.md"),
+        '---\ntitle: "J3Button"\n---\n\n# J3Button\n\nClean component.\n',
+        "utf8",
+      ),
+      fs.writeFile(path.join(fixtureDist, "llms-full.txt"), cleanLlmsFull, "utf8"),
+      fs.writeFile(
+        path.join(fixtureDist, "introduction/index.html"),
+        '<!doctype html><html><head><title>Introduction</title></head><body><main id="main"><p>Clean page</p></main></body></html>\n',
+        "utf8",
+      ),
+    ]);
+    return { scratch, fixtureDist };
+  };
+
   const markdownCases = [
     ["4.0.0 version mention", "introduction.md", "\nSee version 4.0.0.\n"],
     ["prefixed v4.0.0 version mention", "introduction.md", "\nSee v4.0.0.\n"],
@@ -413,9 +478,9 @@ test("checkDocsLint rejects stale/internal labels, split inline HTML, reader att
   ];
 
   for (const [label, relFile, injection] of markdownCases) {
-    const { copyDir } = await copyDist(t);
-    await fs.appendFile(path.join(copyDir, relFile), injection, "utf8");
-    const res = await checkDocsLint(copyDir);
+    const { fixtureDist } = await makeTinyLintFixture(t);
+    await fs.appendFile(path.join(fixtureDist, relFile), injection, "utf8");
+    const res = await checkDocsLint(fixtureDist, { themeDir: tinyThemeDir, inheritedByComponent });
     assert.equal(res.ok, false, `checkDocsLint must fail on ${label}`);
     assert.ok(res.errors.some((e) => e.file === relFile), `must report ${relFile} for ${label}`);
   }
@@ -445,11 +510,11 @@ test("checkDocsLint rejects stale/internal labels, split inline HTML, reader att
   ];
 
   for (const [label, relFile, snippet] of htmlCases) {
-    const { copyDir } = await copyDist(t);
-    const full = path.join(copyDir, relFile);
+    const { fixtureDist } = await makeTinyLintFixture(t);
+    const full = path.join(fixtureDist, relFile);
     const html = await fs.readFile(full, "utf8");
     await fs.writeFile(full, html.replace("</main>", `${snippet}</main>`), "utf8");
-    const res = await checkDocsLint(copyDir);
+    const res = await checkDocsLint(fixtureDist, { themeDir: tinyThemeDir, inheritedByComponent });
     assert.equal(res.ok, false, `checkDocsLint must fail on ${label}`);
     assert.ok(res.errors.some((e) => e.file === relFile), `must report ${relFile} for ${label}`);
   }
@@ -461,20 +526,20 @@ test("checkDocsLint rejects stale/internal labels, split inline HTML, reader att
     ["a heading in a nested box's summary", "introduction/index.html", "<details><summary>A</summary><details><summary><h3>Rule</h3></summary></details></details>"],
     ["a Markdown heading between blank lines", "introduction.md", `\n${hidden}\n`],
   ]) {
-    const { copyDir } = await copyDist(t);
-    const full = path.join(copyDir, relFile);
+    const { fixtureDist } = await makeTinyLintFixture(t);
+    const full = path.join(fixtureDist, relFile);
     const text = await fs.readFile(full, "utf8");
     await fs.writeFile(full, relFile.endsWith(".html") ? text.replace("</main>", `${add}</main>`) : text + add, "utf8");
-    const res = await checkDocsLint(copyDir);
+    const res = await checkDocsLint(fixtureDist, { themeDir: tinyThemeDir, inheritedByComponent });
     assert.ok(res.errors.some((e) => e.file === relFile && e.rule === "normative-in-details"), `${label} inside <details> must fail`);
   }
 
   {
-    const { copyDir } = await copyDist(t);
-    const full = path.join(copyDir, "introduction/index.html");
+    const { fixtureDist } = await makeTinyLintFixture(t);
+    const full = path.join(fixtureDist, "introduction/index.html");
     const html = await fs.readFile(full, "utf8");
     await fs.writeFile(full, html.replace("</main>", "<details><summary><h3>More</h3></summary><p>Extra note.</p></details></main>"), "utf8");
-    const res = await checkDocsLint(copyDir);
+    const res = await checkDocsLint(fixtureDist, { themeDir: tinyThemeDir, inheritedByComponent });
     assert.deepEqual(res.errors.filter((e) => e.rule === "normative-in-details"), [], "a heading in the visible <summary> is allowed");
   }
 
@@ -486,11 +551,11 @@ test("checkDocsLint rejects stale/internal labels, split inline HTML, reader att
     ["color-mix() literal in CSS", "bad-mix.css", ".x { background: color-mix(in oklch, var(--color-v5-canvas) 80%, white); }\n"],
     ["named colour inside Vue <style>", "Bad.vue", "<template><div /></template>\n<style>.x { color: rebeccapurple; }</style>\n"],
   ]) {
-    const { scratch, copyDir } = await copyDist(t);
+    const { scratch, fixtureDist } = await makeTinyLintFixture(t);
     const fakeThemeDir = path.join(scratch, "theme");
     await fs.mkdir(fakeThemeDir, { recursive: true });
     await fs.writeFile(path.join(fakeThemeDir, fileName), content, "utf8");
-    const res = await checkDocsLint(copyDir, { themeDir: fakeThemeDir });
+    const res = await checkDocsLint(fixtureDist, { themeDir: fakeThemeDir, inheritedByComponent });
     assert.equal(res.ok, false, `checkDocsLint must reject ${label}`);
     assert.ok(res.errors.some((e) => e.file.endsWith(fileName) && e.rule === "raw-colour-literal"), `must report ${fileName} for ${label}`);
   }
@@ -522,7 +587,7 @@ test("checkDocsLint rejects stale/internal labels, split inline HTML, reader att
         ]),
       ],
     ]);
-    const res = await checkDocsLint(fixtureDist, { inheritedByComponent: fixtureInherited });
+    const res = await checkDocsLint(fixtureDist, { themeDir: tinyThemeDir, inheritedByComponent: fixtureInherited });
     assert.equal(res.ok, true, `verbatim fixture D1 lines must warn rather than error, got:\n${JSON.stringify(res.errors, null, 2)}`);
     assert.equal(res.inheritedD1WarningsCount, 2);
     assert.ok(
@@ -535,7 +600,6 @@ test("checkDocsLint rejects stale/internal labels, split inline HTML, reader att
     );
 
     // A fenced code example in llms-full.txt containing a literal `PAGE: /example/` line must NOT split the fence (a5.2).
-    const sectionRule = "=".repeat(80);
     await fs.writeFile(
       path.join(fixtureDist, "llms-full.txt"),
       [
@@ -553,7 +617,7 @@ test("checkDocsLint rejects stale/internal labels, split inline HTML, reader att
       ].join("\n"),
       "utf8",
     );
-    const fencedRes = await checkDocsLint(fixtureDist, { inheritedByComponent: fixtureInherited });
+    const fencedRes = await checkDocsLint(fixtureDist, { themeDir: tinyThemeDir, inheritedByComponent: fixtureInherited });
     assert.equal(
       fencedRes.ok,
       true,
@@ -566,7 +630,7 @@ test("checkDocsLint rejects stale/internal labels, split inline HTML, reader att
       '<!doctype html><html><head><title>Fixture</title></head><body><main id="main"><label><input type="radio" name="src" value="figma">External design file</label><label><input type="checkbox" value="Without Vue">Standalone</label></main></body></html>',
       "utf8",
     );
-    const radioRes = await checkDocsLint(fixtureDist, { inheritedByComponent: fixtureInherited });
+    const radioRes = await checkDocsLint(fixtureDist, { themeDir: tinyThemeDir, inheritedByComponent: fixtureInherited });
     assert.equal(
       radioRes.ok,
       true,
@@ -576,7 +640,7 @@ test("checkDocsLint rejects stale/internal labels, split inline HTML, reader att
     // Text taken over from a component source may not hide a heading or table either.
     await fs.writeFile(path.join(fixtureDist, "components/j3button.md"), `---\ntitle: J3Button\n---\n\n${hidden}\n`, "utf8");
     const hiddenLines = new Map(hidden.split("\n").filter(Boolean).map((line) => [line, 1]));
-    const hiddenRes = await checkDocsLint(fixtureDist, { inheritedByComponent: new Map([["j3button", hiddenLines]]) });
+    const hiddenRes = await checkDocsLint(fixtureDist, { themeDir: tinyThemeDir, inheritedByComponent: new Map([["j3button", hiddenLines]]) });
     assert.ok(hiddenRes.errors.some((e) => e.file === "components/j3button.md" && e.rule === "normative-in-details"), "an inherited hidden heading is an error, not a warning");
 
     // A clean component twin with no inherited stale lines reports zero warnings and passes.
@@ -586,14 +650,14 @@ test("checkDocsLint rejects stale/internal labels, split inline HTML, reader att
       "---\ntitle: J3Button\n---\n\n# J3Button\n\nClean current description.\n",
       "utf8",
     );
-    const cleanRes = await checkDocsLint(fixtureDist, { inheritedByComponent: new Map() });
+    const cleanRes = await checkDocsLint(fixtureDist, { themeDir: tinyThemeDir, inheritedByComponent: new Map() });
     assert.equal(cleanRes.ok, true, `clean fixture must pass, got:\n${JSON.stringify(cleanRes.errors, null, 2)}`);
     assert.equal(cleanRes.inheritedD1WarningsCount, 0);
   }
 
   // Colour-bearing image function inside non-colour property (`content: linear-gradient(red, white)`) MUST be rejected (a5.4)
   {
-    const { scratch, copyDir } = await copyDist(t);
+    const { scratch, fixtureDist } = await makeTinyLintFixture(t);
     const fakeThemeDir = path.join(scratch, "theme-gradient");
     await fs.mkdir(fakeThemeDir, { recursive: true });
     await fs.writeFile(
@@ -601,7 +665,7 @@ test("checkDocsLint rejects stale/internal labels, split inline HTML, reader att
       ".x::before { content: linear-gradient(red, white); }\n",
       "utf8",
     );
-    const res = await checkDocsLint(copyDir, { themeDir: fakeThemeDir });
+    const res = await checkDocsLint(fixtureDist, { themeDir: fakeThemeDir, inheritedByComponent });
     assert.equal(res.ok, false, "content: linear-gradient(red, white) must be rejected");
     assert.ok(
       res.errors.some((e) => e.file.endsWith("bad-gradient.css") && e.rule === "raw-colour-literal"),
@@ -611,7 +675,7 @@ test("checkDocsLint rejects stale/internal labels, split inline HTML, reader att
 
   // Selector matching hex-like ID (#face), non-colour identifiers (animation-name: white, container-name: white), token values and allowed CSS keywords MUST be accepted (a2.4, a4.8, a5.4)
   {
-    const { scratch, copyDir } = await copyDist(t);
+    const { scratch, fixtureDist } = await makeTinyLintFixture(t);
     const fakeThemeDir = path.join(scratch, "theme-good");
     await fs.mkdir(fakeThemeDir, { recursive: true });
     await fs.writeFile(
@@ -619,15 +683,15 @@ test("checkDocsLint rejects stale/internal labels, split inline HTML, reader att
       "@keyframes white { from { opacity: 0; } to { opacity: 1; } }\n#face { container-name: white; animation-name: white; color: var(--color-v5-text); background: transparent; border-color: currentColor; outline: none; }\n",
       "utf8",
     );
-    const res = await checkDocsLint(copyDir, { themeDir: fakeThemeDir });
+    const res = await checkDocsLint(fixtureDist, { themeDir: fakeThemeDir, inheritedByComponent });
     assert.equal(res.ok, true, `selector #face, container-name: white and animation-name: white must be accepted, got:\n${JSON.stringify(res.errors, null, 2)}`);
   }
 
   // Absent themeDir must fail closed (a2.5)
   {
-    const { scratch, copyDir } = await copyDist(t);
+    const { scratch, fixtureDist } = await makeTinyLintFixture(t);
     const missingThemeDir = path.join(scratch, "does-not-exist");
-    const res = await checkDocsLint(copyDir, { themeDir: missingThemeDir });
+    const res = await checkDocsLint(fixtureDist, { themeDir: missingThemeDir, inheritedByComponent });
     assert.equal(res.ok, false, "absent themeDir must fail checkDocsLint");
   }
 
@@ -635,15 +699,15 @@ test("checkDocsLint rejects stale/internal labels, split inline HTML, reader att
   {
     const scratch = await fs.mkdtemp(path.join(tmpdir(), "site-empty-dist-"));
     t.after(() => fs.rm(scratch, { recursive: true, force: true }));
-    const res = await checkDocsLint(scratch);
+    const res = await checkDocsLint(scratch, { themeDir: tinyThemeDir, inheritedByComponent });
     assert.equal(res.ok, false, "empty dist/ must fail checkDocsLint");
   }
 
   // Symlink inside dist/ must fail closed (a2.5)
   {
-    const { copyDir } = await copyDist(t);
-    await fs.symlink(path.join(copyDir, "introduction.md"), path.join(copyDir, "orphan.md"));
-    const res = await checkDocsLint(copyDir);
+    const { fixtureDist } = await makeTinyLintFixture(t);
+    await fs.symlink(path.join(fixtureDist, "introduction.md"), path.join(fixtureDist, "orphan.md"));
+    const res = await checkDocsLint(fixtureDist, { themeDir: tinyThemeDir, inheritedByComponent });
     assert.equal(res.ok, false, "symlink inside dist/ must fail checkDocsLint");
     assert.ok(res.errors.some((e) => e.file === "orphan.md"), "must report symlink orphan.md");
   }
