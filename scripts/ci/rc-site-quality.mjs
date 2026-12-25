@@ -21,6 +21,7 @@ import {
   captureFullScrollablePng, diffImages, drawLateBlocks, KIT_MOTION_CSS_INLINE, measurePageLandmarks, prepare, readBreadcrumb, readReleaseTexts,
   requireSteady, SITE_BREADCRUMB, steadyPage, V138_BREADCRUMB, watchRequests, writeReleaseTexts,
 } from "../tooling/page-check.mjs";
+import { PAGE_BROWSER_ARGS } from "../tooling/parity-lib.mjs";
 import { assertVisualBrowser, assertVisualEnvironment, visualClock, visualOptions } from "./visual.mjs";
 import {
   assertNoSymlinks,
@@ -1243,7 +1244,7 @@ export async function runRcSiteQuality(options) {
     const { chromium } = await import("@playwright/test");
     siteSrv = await startCandidateServer(options.distDir, remaining);
     refSrv = await startReferenceServer(v138Bytes, remaining);
-    browser = await withDeadline(chromium.launch(), remaining(), "chromium.launch");
+    browser = await withDeadline(chromium.launch({ args: PAGE_BROWSER_ARGS }), remaining(), "chromium.launch");
     assertVisualBrowser(browser);
     const { browserName: _browserName, headless: _headless, ...contextOptions } = visualOptions;
 

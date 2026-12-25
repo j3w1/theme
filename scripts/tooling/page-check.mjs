@@ -2120,6 +2120,7 @@ export async function run(argv) {
     captureFacts,
     checkOutput,
     compareValues,
+    PAGE_BROWSER_ARGS,
     declaredProps,
     driveOf,
     loadComponent,
@@ -2396,7 +2397,7 @@ export async function run(argv) {
     }
 
     let browserExpired = false;
-    const browserPromise = chromium.launch({ headless: true });
+    const browserPromise = chromium.launch({ headless: true, args: PAGE_BROWSER_ARGS });
     browserPromise.then(
       (lateBrowser) => {
         if (browserExpired || aborted) lateBrowser.close().catch(() => {});
