@@ -52,7 +52,7 @@ function send(text: string): void {
 }
 
 .composer {
-  padding: var(--v5-size-space-8) var(--v5-size-space-12);
+  padding: var(--v5-size-space-8);
   border-top: 1px solid var(--color-v5-line);
 }
 
@@ -61,11 +61,11 @@ function send(text: string): void {
   border: 1px solid var(--color-v5-line);
 }
 
-/* v1.38's page sets this day line as small centred text (built html:624, 2774; A376). */
+/* v1.38's page sets this day line as small centred text (built html:2774, 4974; A529). */
 .day {
-  margin: 0 0 var(--v5-size-space-8);
+  margin: var(--v5-size-space-8) 0 0;
   font-size: var(--v5-type-font-caption);
-  color: var(--color-v5-muted);
+  color: var(--color-v5-text);
   text-align: center;
 }
 

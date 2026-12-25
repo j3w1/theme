@@ -30,7 +30,7 @@ onUnmounted(() => clearTimeout(timer));
     </template>
   </J3TextField>
   <J3TextField v-model="weight" label="Parcel weight" placeholder="750" :loading="busy">
-    <template #prefix><J3Icon name="box" /></template>
+    <template #prefix><J3Icon name="box" :size="14" /></template>
     <template #suffix>g</template>
   </J3TextField>
   <J3Button @click="check">Check weight</J3Button>
