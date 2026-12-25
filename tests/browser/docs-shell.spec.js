@@ -524,7 +524,7 @@ test(
         const across = async (selector) => [(await box(selector))[0], (await box(selector))[2]];
         expect(await across(".docs-nav-toggle"), at).toEqual([14, 32]);
         expect((await across(".docs-brand"))[0], at).toBe(56);
-        expect(await across(".docs-search button"), at).toEqual([width - 94, 32]);
+        expect(await across(".docs-search button"), at).toEqual([width - 93, 30]);
         expect(await across(".docs-settings-toggle"), at).toEqual([width - 42, 24]);
         for (const gone of [".docs-side", ".docs-outline", ".docs-tabs", ".docs-github-link"]) {
           await expect(page.locator(gone).filter({ visible: true }), `${at} ${gone}`).toHaveCount(0);
@@ -592,6 +592,26 @@ test(
       await expect(touch.locator(".docs-version")).toBeHidden();
     } finally {
       await phone.close();
+    }
+  },
+);
+
+test(
+  "J3PageActions' own samples fold the extra page actions in a narrow box",
+  scope(["default"], "The main example on J3PageActions' page and its sample in the documentation gallery, at 1440 and 412 px with a mouse."),
+  async ({ page }) => {
+    for (const [path, box] of [["components/j3pageactions/", "#example .docs-actions-box"], ["gallery-docs/", ".docs-gallery-live"]]) {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto(`${origin}${path}`, { waitUntil: "networkidle" });
+      const sample = page.locator(`${box} > .j3-page-actions`);
+      const edit = sample.getByRole("link", { name: /Edit on GitHub/ });
+      const more = sample.getByRole("button", { name: "More page actions" });
+      await expect(edit, path).toBeVisible();
+      await expect(more, path).toBeHidden();
+      await page.setViewportSize({ width: 412, height: 915 });
+      await expect(edit, path).toBeHidden();
+      await more.click();
+      await expect(page.getByRole("menuitem", { name: /Edit on GitHub/ }), path).toBeVisible();
     }
   },
 );

@@ -54,6 +54,8 @@ const liveProps = computed(() =>
         >
           <!-- v1.38 frames the side navigation on its own page only (A415). -->
           <div v-if="model.name === 'J3SidebarNav'" class="docs-nav-box"><component :is="liveExample" v-bind="liveProps" /></div>
+          <!-- Names the width that J3PageActions folds its extra actions by, as the page head does. -->
+          <div v-else-if="model.name === 'J3PageActions'" class="docs-actions-box"><component :is="liveExample" v-bind="liveProps" /></div>
           <component :is="liveExample" v-else v-bind="liveProps" />
         </div>
         <p v-else>Import {{ model.name }} from {{ model.importPath }}.</p>
