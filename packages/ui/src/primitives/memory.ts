@@ -554,7 +554,8 @@ export function useScrollMemory(
       for (const e of entries) {
         const { width: w, height: h } = e.contentRect;
         if (e.target === el && (w || h)) {
-          if ((roomW && w !== roomW) || (roomH && h !== roomH)) less = 2;
+          if ((roomW && w !== roomW) || (roomH && h !== roomH)
+            || (!gone(el) && (w > el.clientWidth + 1 || h > el.clientHeight + 1))) less = 2;
           roomW = w;
           roomH = h;
         }
