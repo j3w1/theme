@@ -171,14 +171,6 @@ h3 > small {
   margin-top: calc(-1 * var(--v5-size-space-12));
 }
 
-@media (pointer: coarse) {
-  .docs-scrollbar :deep(#live-areas > .docs-direction) {
-    grid-area: 2 / 1;
-    justify-self: start;
-    margin-top: 0;
-  }
-}
-
 .docs-state-table.docs-table-fit :deep(td) {
   font-size: var(--v5-type-font-ui);
 }
