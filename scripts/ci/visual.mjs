@@ -77,10 +77,10 @@ export function assertVisual(expected, actual) {
   assert.equal(changed.length, 0, `Visual pixel mismatch (${changed.length} changed)`);
 }
 
-/** The bundled Playwright 1.66.0 Chromium, never a channel build. */
+/** The bundled Playwright 1.66.1 Chromium, never a channel build. */
 export function assertVisualBrowser(browser) {
   assert.equal(browser.browserType().name(), "chromium");
-  assert.equal(browser.version(), "160.0.8195.19", "Expected Playwright 1.66.0 Chromium");
+  assert.equal(browser.version(), "161.0.8219.4", "Expected Playwright 1.66.1 Chromium");
   assert.ok(!process.env.PW_CHANNEL, "Use the bundled Chromium for visual checks");
 }
 

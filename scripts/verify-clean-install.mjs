@@ -511,13 +511,13 @@ function writeApp(dir, { version, registryUrl }) {
         },
         dependencies: {
           "@j3w1/ui": version,
-          vue: "3.5.47",
+          vue: "3.5.48",
         },
         devDependencies: {
-          "@vitejs/plugin-vue": "6.1.1",
+          "@vitejs/plugin-vue": "6.1.2",
           typescript: "5.9.3",
-          vite: "8.4.4",
-          "vue-tsc": "3.4.1",
+          vite: "8.4.5",
+          "vue-tsc": "3.4.4",
         },
       },
       null,
