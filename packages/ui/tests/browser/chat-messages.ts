@@ -1,6 +1,7 @@
 import { createApp, h, ref } from "vue";
 import UI, {
   J3Button,
+  J3Card,
   J3MessageBubble,
   J3MessageList,
   J3Provider,
@@ -166,6 +167,10 @@ createApp({
           h(J3MessageBubble, { id: "mb-deleted", text: "Removed", own: true, state: "deleted", time: "10:32" }),
           h(J3MessageBubble, { id: "mb-system", system: true, text: "Ana created this group" }),
           h(J3MessageBubble, { id: "mb-text-link", sender: "Ana", time: "10:33" }, () => ["See ", h("a", { href: "#mb-text-link" }, "the list"), "."]),
+          h(J3MessageBubble, { id: "mb-card", sender: "Ana", time: "10:34" }, () => ["See the notes.", h(J3Card, { title: "Release" }, () => h("span", "New parts."))]),
+          // A chat inside a card, and a component built on J3Card, as the viewers are.
+          h(J3Card, null, () => h(J3MessageBubble, { id: "mb-card-inside", sender: "Ana", time: "10:35" }, () => [
+            h(J3Card, { class: "own" }, () => "Card"), h(J3Card, { class: "built-on", "data-j3-cmp": "J3TextViewer" }, () => "Viewer")])),
         ]),
         h("div", { style: "max-width: 480px; margin-top: 16px" }, [
           h(J3MessageList, {

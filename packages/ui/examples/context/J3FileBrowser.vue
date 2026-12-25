@@ -92,6 +92,10 @@ function toggle(name: string): void {
   line-height: 1.2rem;
 }
 
+.tile[aria-pressed="true"] strong {
+  color: var(--color-v5-heading);
+}
+
 .tile small {
   line-height: 1rem;
 }

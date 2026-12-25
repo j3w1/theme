@@ -256,4 +256,8 @@ test("beside other controls the copy button takes the row's colours and keeps th
   await expect(button("row-label-error").locator("svg")).toHaveCSS("color", danger);
   await expect(button("alone")).not.toHaveAttribute("data-j3-in-row");
   await expect(button("alone").locator("svg")).toHaveCSS("color", heading);
+  // A529: a value field is a control of its own, so its icon does not go quiet beside a button; the button does.
+  await expect(page.locator("#field-peer")).toHaveAttribute("data-j3-in-row", "");
+  await expect(button("field-beside")).not.toHaveAttribute("data-j3-in-row");
+  await expect(button("field-beside").locator("svg")).toHaveCSS("color", heading);
 });

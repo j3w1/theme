@@ -64,7 +64,7 @@ watch(state, (name) => {
   min-width: 0;
   padding: var(--v5-size-space-10);
   border: 1px solid var(--color-v5-line);
-  background: var(--color-v5-hover);
+  background: var(--color-v5-canvas);
 }
 
 .docs-date-render {

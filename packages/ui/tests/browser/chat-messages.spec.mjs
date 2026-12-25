@@ -722,6 +722,27 @@ const colour = (root, name, alpha = 100) => root.evaluate((el, [name, alpha]) =>
   probe.remove();
   return value;
 }, [name, alpha]);
+test("A card in a message keeps the mono font, 8 px of padding and 8 px above it (A531, A533)", verification({
+  component: "j3messagebubble", category: "appearance",
+  states: ["rest"], variants: ["card"],
+  note: "Chromium computed style: a J3Card's title and body in the message text are mono, the message's own words are not; the card has 8 px of padding and an 8 px margin above.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const bubble = root.locator("#mb-card");
+  const font = locator => locator.evaluate(el => getComputedStyle(el).fontFamily);
+  const mono = await font(bubble.locator(".j3-message-bubble-meta"));
+  expect(await font(bubble.getByText("Release", { exact: true }))).toBe(mono);
+  expect(await font(bubble.getByText("New parts.", { exact: true }))).toBe(mono);
+  expect(await font(bubble.locator(".j3-message-bubble-text"))).not.toBe(mono);
+  await expect(bubble.locator(".j3-card")).toHaveCSS("padding", "8px");
+  await expect(bubble.locator(".j3-card")).toHaveCSS("margin-top", "8px");
+  // The same in a chat that stands in a card; a component built on J3Card, such as a viewer, keeps its own margin.
+  const inside = root.locator("#mb-card-inside");
+  await expect(inside.locator(".own")).toHaveCSS("padding", "8px");
+  await expect(inside.locator(".own")).toHaveCSS("margin-top", "8px");
+  await expect(inside.locator(".built-on")).toHaveCSS("margin-top", "0px");
+});
+
 const strip = ink => `linear-gradient(${ink} 0px, ${ink} 1px, rgba(0, 0, 0, 0) 1px)`;
 
 test("A plain link in J3MessageBubble text draws the shared underline at rest, hovered and pressed", verification({

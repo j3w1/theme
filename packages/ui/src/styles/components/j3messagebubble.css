@@ -416,6 +416,14 @@
   .j3-message-bubble .j3-message-bubble-text :is(code, pre, kbd) {
     font-family: var(--v5-type-mono);
   }
+  /* A card or panel in a message keeps the kit's own font (v1.38 html:3800). */
+  .j3-message-bubble .j3-message-bubble-text :is(.j3-card, .j3-panel) { font-family: var(--v5-type-mono); }
+  /* A J3Card there is tighter and stands clear of the words above it. A card inside that card keeps no padding, and the
+     viewers built on J3Card, which name themselves in data-j3-cmp, keep their own. */
+  .j3-message-bubble .j3-message-bubble-text .j3-card[data-j3-cmp="J3Card"]:not(.j3-message-bubble-text .j3-card *) {
+    margin-top: var(--v5-size-space-8);
+    padding: var(--v5-size-space-8);
+  }
   .j3-message-bubble .j3-message-bubble-text a {
     color: var(--color-v5-link);
     font-family: var(--v5-type-mono);

@@ -6,7 +6,7 @@ const releases = [
   { id: "current", label: "2.3 · current" },
   { id: "previous", label: "2.2 · archive" },
 ];
-const current = ref("2.3 · current");
+const current = ref("2.3");
 </script>
 
 <template>

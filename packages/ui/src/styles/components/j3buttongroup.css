@@ -67,6 +67,13 @@
   }
   /* v1.38's bold-width reserve. Only the visible label contributes height or an accessible name. */
   .j3-button-group .j3-toggle-label { display: block; text-align: center; }
+  /* A platform mark without text stands centred, not on a text line that adds height below it. The text beside a mark
+     keeps the block, whose hidden line reserves the bold width. */
+  .j3-button-group .j3-toggle-label:has(> .j3-platform-mark):is([data-text=""], :not([data-text])) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
   .j3-button-group .j3-toggle-label::after {
     content: attr(data-text);
     display: block;

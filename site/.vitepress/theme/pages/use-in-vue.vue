@@ -70,6 +70,7 @@ const notes = (name: string) => defineComponent({
   setup() {
     const note = ref("");
     return () => h(J3TextField, {
+      class: "docs-draft",
       modelValue: note.value,
       label: `${name} note`,
       placeholder: "Type a note and switch tabs",
@@ -387,6 +388,11 @@ defineExpose({ focus: () => input.value?.focus() })`,
 /* v1.38's own value: a hair under 16 px. The page template sets small text too, so this has to be more specific. */
 .docs-vue small.docs-hint {
   line-height: calc(1.230769rem * 0.8125);
+}
+
+/* As wide as a field in v1.38's guide (built html:5701; A529). */
+.docs-vue :deep(.docs-draft) {
+  width: min(300px, 100%);
 }
 
 .docs-feed {

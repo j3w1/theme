@@ -330,6 +330,22 @@ test("grouped icons stay centred beside their text with the icon gap (#430 revie
   }
 });
 
+test("a platform mark alone in a grouped toggle stands in the middle (A529)", verification({
+  component: "j3togglebutton", category: "appearance", variants: ["platform-mark", "grouped"], states: ["pressed"],
+  note: "Chromium at the configured desktop (1280 CSS px) and narrow (360 CSS px) viewports, default text size. Geometry only; no manual check.",
+}), async ({ page }) => {
+  const button = await fixture(page);
+  for (const name of ["1688", "wechat"]) {
+    const { offset, label } = await button(name).evaluate(el => {
+      const box = el.getBoundingClientRect();
+      const mark = el.querySelector(".j3-platform-mark").getBoundingClientRect();
+      return { offset: mark.top + mark.height / 2 - (box.top + box.height / 2), label: el.querySelector(".j3-button-label").getBoundingClientRect().height };
+    });
+    expect.soft(Math.abs(offset), name).toBeLessThanOrEqual(0.5);
+    expect.soft(label, name).toBe(16);
+  }
+});
+
 test("a grouped labelled button that fits keeps v1.38's 22 px box on keyboard focus at text scales 0.8, 1, 1.15 and 1.3 (#433 reviews a1, a2, a3; A109)", verification({
   component: "j3buttongroup", category: "keyboard", variants: ["toggle", "button", "icon", "mixed", "custom-icon", "text-scale-0.8", "text-scale-1", "text-scale-1.15", "text-scale-1.3"],
   states: ["default", "focus-visible"],
