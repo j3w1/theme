@@ -306,10 +306,10 @@ function useEntry<T>(name: string | (() => string), parse: (value: unknown) => T
     navigationApi()?.removeEventListener("currententrychange", left);
   });
   /** Whether the page's own state still has this field; an app can replace that state without copying it. */
-  const kept = () => record(window.history.state) && Object.hasOwn(window.history.state, keyOf());
+  const kept = () => window.history.state?.[keyOf()] !== undefined;
   // Only call restore after pushState. Unlike traversal it starts fresh,
   // even if a router spread the previous entry into the new one.
-  return { state: value, hasStored, save, read, resume, own, here, kept, pushed: () => arrival === "push", restore: () => save(parse(null)) };
+  return { state: value, hasStored, save, read, resume, own, here, kept, keyed: keyOf, pushed: () => arrival === "push", restore: () => save(parse(null)) };
 }
 
 export function useSidebarMemory(id: string, routerKey?: () => string) {
@@ -327,13 +327,14 @@ const anchors = new WeakMap<HTMLElement, { holds: number; value: string }>();
 /** Keeps the browser from moving a pane for content that changes above what it shows, until the returned function runs.
  *  onSettle is told of the one scroll event that follows, which the reader did not cause. */
 export function holdAnchor(el: HTMLElement, onSettle?: () => void) {
-  const held = anchors.get(el) ?? { holds: 0, value: el.style.getPropertyValue("overflow-anchor") };
+  const { style } = el;
+  const held = anchors.get(el) ?? { holds: 0, value: style.getPropertyValue("overflow-anchor") };
   held.holds += 1;
   anchors.set(el, held);
-  el.style.setProperty("overflow-anchor", "none");
+  style.setProperty("overflow-anchor", "none");
   // Chromium keeps the row it last anchored to meanwhile, and would jump back to it at the next change. Only a scroll
   // makes it forget; that would stop a scroll of the reader, so it waits until the pane rests.
-  let last = Number.NaN;
+  let last: number | undefined;
   const settle = () => {
     if (held.holds || anchors.get(el) !== held) return;
     const top = el.scrollTop;
@@ -343,9 +344,9 @@ export function holdAnchor(el: HTMLElement, onSettle?: () => void) {
       return;
     }
     anchors.delete(el);
-    if (held.value) el.style.setProperty("overflow-anchor", held.value);
-    else el.style.removeProperty("overflow-anchor");
-    if (!top || !el.isConnected) return;
+    // An empty value removes the property.
+    style.setProperty("overflow-anchor", held.value);
+    if (!top) return;
     onSettle?.();
     el.scrollTop = top - 1;
     el.scrollTop = top;
@@ -376,11 +377,11 @@ export function useScrollMemory(
   let applied: Position = { top: 0, left: 0 };
   // The stored value the pane shows. A newer one that is not applied yet can belong to another page.
   let showing: Position | undefined;
+  const at = (el: HTMLElement): Position => ({ top: el.scrollTop, left: el.scrollLeft });
   const place = (el: HTMLElement): Position => ({
     top: el.scrollTop === applied.top ? entry.state.value.top : el.scrollTop,
     left: el.scrollLeft === applied.left ? entry.state.value.left : el.scrollLeft,
   });
-  const keyed = () => !!(typeof id === "string" ? id : id());
   const hidden = (el: HTMLElement) => el.isConnected && el.checkVisibility?.() === false;
   // The content shrank below what the pane showed, so the browser put the pane at its new end.
   const past = (was: number, now: number, end: number) => Math.abs(was) > end + 1 && Math.abs(Math.abs(now) - end) <= 1;
@@ -410,18 +411,17 @@ export function useScrollMemory(
   // page's state, and the place a pane shows on a page the app pushed under it.
   const close = () => {
     // Only on the page the pane shows; without the Navigation API nothing tells.
-    if (!entry.here() || !keyed()) return;
+    if (!entry.here() || !entry.keyed()) return;
     const own = entry.own();
     const now = shown(own);
     if (own && !entry.kept()) {
       // Also from a pane that is hidden or already taken out: its place is known.
-      const place = now ?? entry.state.value;
-      if (place.top || place.left) entry.save(place);
-      return;
+      const known = now ?? entry.state.value;
+      if (known.top || known.left) entry.save(known);
+    } else if (element && now) {
+      const { scrollTop: top, scrollLeft: left } = element;
+      if (own ? top !== applied.top || left !== applied.left : stayed && (top || left)) entry.save(now);
     }
-    if (!element || !now) return;
-    const { scrollTop: top, scrollLeft: left } = element;
-    if (own ? top !== applied.top || left !== applied.left : stayed && (top || left)) entry.save(now);
   };
   const moved = (push: boolean) => {
     stayed = false;
@@ -459,7 +459,7 @@ export function useScrollMemory(
       if (shrunk) wait(false);
     };
     // A frame later, a scroll made together with the growth has told of itself.
-    const sizes = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => {
+    const sizes = window.ResizeObserver && new ResizeObserver(() => {
       if (release && !retry) again();
     });
     const observe = () => {
@@ -488,19 +488,19 @@ export function useScrollMemory(
     const apply = () => {
       const { top, left } = entry.state.value;
       const late = performance.now() - started >= RETRY;
-      if (late && (!keyed() || !entry.own())) {
+      if (late && (!entry.keyed() || !entry.own())) {
         wait(false);
         return close();
       }
-      const before = { top: el.scrollTop, left: el.scrollLeft };
+      const before = at(el);
       el.scrollTop = top;
       el.scrollLeft = left;
       // A smaller pane can clamp either axis. Remember what the browser
       // applied so its queued scroll event cannot overwrite the shared value.
-      applied = { top: el.scrollTop, left: el.scrollLeft };
+      applied = at(el);
       if (applied.top !== before.top || applied.left !== before.left) onApply?.();
       // A hidden pane reads 0, also when that is the place: the browser brings back another one as it shows.
-      const reached = !keyed() || (!hidden(el) && Math.abs(applied.top - top) < 2 && Math.abs(applied.left - left) < 2);
+      const reached = !entry.keyed() || (!hidden(el) && Math.abs(applied.top - top) < 2 && Math.abs(applied.left - left) < 2);
       wait(!reached && el.isConnected);
       if (release && !late) again();
       else if (!entry.own()) close();
@@ -512,14 +512,14 @@ export function useScrollMemory(
     };
     // True when the browser moved the pane because its content shrank: the place stays, and the pane goes back to it.
     const clamped = () => {
-      if (!keyed() || !entry.own() || performance.now() - acted < 100 || !cut(el)) return false;
+      if (!entry.keyed() || !entry.own() || performance.now() - acted < 100 || !cut(el)) return false;
       const opening = release && !shrunk;
       start();
       shrunk = !opening && !!release;
       return true;
     };
     // The content can be back before the scroll event tells of the shrink, so look at every change.
-    const changes = typeof MutationObserver === "undefined" ? null : new MutationObserver(() => {
+    const changes = window.MutationObserver && new MutationObserver(() => {
       if ((applied.top || applied.left) && clamped()) return;
       if (release) observe();
     });
@@ -527,7 +527,7 @@ export function useScrollMemory(
     // The reader can scroll a page from the server before it hydrates. Without a stored place, that one stays. Only the
     // run at mount has no previous target (null when there was none): a target that arrives later is not the server's.
     const stays = previous === undefined && !entry.hasStored.value && (el.scrollTop || el.scrollLeft);
-    if (stays) entry.save({ top: el.scrollTop, left: el.scrollLeft });
+    if (stays) entry.save(at(el));
     // An area without a key stores nothing, so it has no place to apply here.
     const stop = watch(entry.state, (stored) => {
       showing = stored;
