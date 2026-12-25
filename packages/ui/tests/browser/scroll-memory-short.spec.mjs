@@ -69,8 +69,8 @@ for (const [component, selector] of Object.entries(PANES)) {
     const it = await open(page);
     await it.scroll(500);
     const end = await it.reopenShort();
-    await it.set({ rows: 60 });
     await it.push();
+    await it.set({ rows: 60 });
     await it.push("#third");
     await it.back("#next");
     await page.waitForTimeout(300);

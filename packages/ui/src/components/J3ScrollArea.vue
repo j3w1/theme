@@ -60,7 +60,12 @@ onMounted(() => {
   reserve();
 });
 
-defineExpose({ view, measure: bar.measure, toTop: bar.toTop, restored: memory.restored, hush: bar.hush });
+function toTop(behavior?: "instant" | "smooth") {
+  bar.toTop(behavior);
+  memory.jumped();
+}
+
+defineExpose({ view, measure: bar.measure, toTop, restored: memory.restored, hush: bar.hush });
 </script>
 
 <template>

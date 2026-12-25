@@ -32,14 +32,17 @@ in; scrolling down moves the page while it isn't zoomed), a wide table or board 
 its position on Back, Forward and reload. J3ScrollArea, J3Panel, J3SidebarNav and J3MessageList do the same
 when the app gives them a `scrollKey`: the place is stored per history entry, never in web storage, and the
 app's own navigation state is never overwritten. Two areas with the same key: only the first remembers while
-it is mounted, and development builds warn. Content that arrives more than 1.5 seconds after opening does not
-move the area; only J3MessageList keeps looking for its saved message until the reader scrolls, and follows
-new messages at the end. The saved place is kept for the next visit, unless the reader scrolls; then the new
-place is saved. A pane that is too short to reach the saved place never overwrites it. On the docs site, Back
+it is mounted, and development builds warn. An area opened before its content has arrived goes to the saved place as
+soon as there is room for it, however late. The wait ends when the reader scrolls, or opens or closes something in
+the area with a press; and, once 1.5 seconds have passed, when a new page opens or the address changes
+(at once in browsers without the Navigation API). A script that wants a J3ScrollArea at the top ends the wait with `toTop()`. An area that already shows its place doesn't
+wait again: when its content goes and comes back, the place it then shows is the saved one. J3MessageList looks for its saved message until the reader scrolls, and follows new
+messages at the end. The saved place is kept for the next visit, unless the reader scrolls; then the new
+place is saved. A pane that opens too short to reach the saved place doesn't overwrite it. On the docs site, Back
 to top goes to the top and moves focus to the page title, and every page ends at its footer.
 
 **Why:** people expect the browser's own scroll behaviour, kept.
 
 **Do / Don't:** Do give each area its own `scrollKey`. Don't use localStorage for positions.
 
-**Check:** `browser/scroll-memory.spec.mjs`, `browser/scroll-memory-limit.spec.mjs`.
+**Check:** `browser/scroll-memory.spec.mjs`, `browser/scroll-memory-limit.spec.mjs`, `browser/scroll-memory-late.spec.mjs`.

@@ -8,7 +8,7 @@ import {
 } from "../metadata/sidebar-nav";
 import { externalLinkChildren } from "../primitives/external-link";
 import { canKeepGroups, readGroups, writeGroups, writeGroupsNext } from "../primitives/group-memory";
-import { useScrollMemory } from "../primitives/memory";
+import { holdAnchor, useScrollMemory } from "../primitives/memory";
 import { plainNumber } from "../primitives/number";
 import { routeLink } from "../primitives/route-link";
 import { useAreaKey } from "../primitives/scroll-keys";
@@ -264,15 +264,9 @@ function saveSoon() {
  * The list's kept place belongs to these groups. While they are drawn, the browser may not move it for a group that opens
  * or closes above. Two frames: the first one draws them.
  */
-let held = 0;
 function holdPlace() {
-  const view = root.value;
-  if (!view) return;
-  view.style.setProperty("overflow-anchor", "none");
-  cancelAnimationFrame(held);
-  held = requestAnimationFrame(() => {
-    held = requestAnimationFrame(() => view.style.removeProperty("overflow-anchor"));
-  });
+  const release = root.value && holdAnchor(root.value);
+  if (release) requestAnimationFrame(() => requestAnimationFrame(release));
 }
 
 /** On a mount or a new key (both fresh), Back or Forward: the groups this entry had. */
