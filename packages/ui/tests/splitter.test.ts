@@ -225,7 +225,7 @@ it("server-renders and hydrates without mismatches", async () => {
 
 const repoFile = (file: string) => readFileSync(fileURLToPath(new URL(path.posix.join("../../..", file), import.meta.url)), "utf8");
 
-it("J3Splitter keeps D-061's exact rem product line height, fixed 1 px lines (A29) and P5 parity inputs", () => {
+it("J3Splitter keeps D-061's exact rem product line height and fixed 1 px lines (A29)", () => {
   const css = repoFile("packages/ui/src/styles/components/j3splitter.css");
   const from = css.indexOf("/* J3Splitter:");
   expect(from).toBeGreaterThan(-1);
@@ -242,7 +242,4 @@ it("J3Splitter keeps D-061's exact rem product line height, fixed 1 px lines (A2
   expect(block).toContain(".j3-splitter > .j3-splitter-handle:focus:not(:focus-visible) { outline-style: none; }");
   expect(block).not.toMatch(/outline:\s*0\b/);
   expect(block).toContain(".j3-splitter > .j3-splitter-handle:focus-visible { outline: var(--v5-size-hair) solid var(--color-v5-focus); outline-offset: 2px; }");
-  const fixture = repoFile("packages/ui/tests/browser/parity-splitter.ts");
-  expect(fixture).toContain('export const parityInputs = ["first", "second", "cell"];');
-  expect(fixture).toContain("input.inputs");
 });

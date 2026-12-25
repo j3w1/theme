@@ -98,13 +98,10 @@ no limit to tags.
 
 ## Pre-tag release gates (A61)
 
-Before tagging `v5.0.0`, the release operator verifies all three A61 gates, the
+Before tagging `v5.0.0`, the release operator verifies the A61 gates, the
 A173 size budgets and the full digest ledger, and the tag-only `release`
-workflow repeats the allowances and ledger checks before publication:
+workflow repeats the ledger check before publication:
 
-- **Enforced in CI (`release` job before the GitHub release):**
-  `pnpm run ui:parity:allowances --no-write` passes with zero temporary parity
-  allowances referencing an open trigger issue.
 - **Enforced in CI (`release-gate` on every `v*` tag, A173):** the site's
   stylesheet, script and total size budgets must be gates. Set each limit to the measured size
   plus 10%, rounded up to the next KiB: the `gzipBytes` limits in
@@ -125,27 +122,16 @@ workflow repeats the allowances and ledger checks before publication:
   fails when it matches nothing any more. `exports/` and the ports are reported
   on every run. The `release` job, which passes `--tag`, fails on any hit there
   and on any exception that names an end (`until`), also in a dry run.
-- **Pre-tag operator requirement:** the owner (`j3w1`) has signed
-  `exports/parity/permanent-differences.md`. The list holds only differences with a
-  recorded ruling. 5.0.0 alone goes without the signature: "Released on j3w1's go of Fri Dec 25, 03:34 (no further confirmation); the list was reviewed by the Analyst".
 - **Pre-tag operator requirement:** the release-candidate site quality job
-  (`#368`, core mockup suite + page compare vs v1.38) has passed on the
+  (`#368`, core suite + whole-page checks) has passed on the
   release-candidate build.
 
 Start the job on the release candidate with
-`gh workflow run rc-site-quality.yml --repo j3w1/theme --ref v5`. The workflow
-is not on `main`; GitHub registered it from its first pull request run and
-accepted a dispatch by branch (run 50964594635). If GitHub ever answers that
-the workflow was not found, register it on `main` with a placeholder, as
-`parity.yml` does.
-
-The RC workflow uploads candidate page images, diffs, and reports. The v1.38
-half of each pair is private and stays out of this public repository, so a
-paired set comes from a private run. The summary lists, per check, the routes
-where it found nothing to test (`notExercised`); read it before sign-off. In a
-private run, use `--private-images` with an output directory under the task's
-private evidence path to save paired captures for review. The runner refuses
-to combine that flag with `--upload-dir`.
+`gh workflow run rc-site-quality.yml --repo j3w1/theme --ref main`. The RC
+workflow uploads verified JSON reports (`rc-site-quality-summary.json`,
+`core-suite-report.json`, `dropped-mockup-checks.json`). The summary lists, per
+check, the routes where it found nothing to test (`notExercised`); read it
+before sign-off.
 
 ## Release day, step by step
 

@@ -77,8 +77,6 @@ export function assertVisual(expected, actual) {
   assert.equal(changed.length, 0, `Visual pixel mismatch (${changed.length} changed)`);
 }
 
-// Shared with the v1.38 parity tool (scripts/tooling/parity.mjs), which renders with the real fonts instead.
-
 /** The bundled Playwright 1.66.0 Chromium, never a channel build. */
 export function assertVisualBrowser(browser) {
   assert.equal(browser.browserType().name(), "chromium");

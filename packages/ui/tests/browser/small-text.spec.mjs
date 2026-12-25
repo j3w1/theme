@@ -2,9 +2,9 @@ import { readdirSync } from "node:fs";
 import { expect, test } from "../../../../tests/browser/evidence-fixture.mjs";
 import { verification } from "../../../../tests/browser/verification.mjs";
 
-// Every fixture that draws the kit by itself: not the comparison and server-rendering ones, nor the empty harness.
+// Every fixture that draws the kit by itself: not the server-rendering ones, nor the empty harness.
 const fixtures = readdirSync(new URL(".", import.meta.url))
-  .filter((name) => name.endsWith(".ts") && !/^(?:parity|harness)|-ssr\.ts$/.test(name))
+  .filter((name) => name.endsWith(".ts") && !/^harness|-ssr\.ts$/.test(name))
   .sort();
 const GROUPS = 8;
 

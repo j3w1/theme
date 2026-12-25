@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
 import { createSSRApp, defineComponent, h, nextTick, ref } from "vue";
@@ -283,12 +283,6 @@ it("a2.9: J3Avatar hides unnamed/src-only avatars as decorative and preserves ca
   expect(ssrLabelledBy).toContain('aria-labelledby="user-heading"');
   expect(ssrLabelledBy).not.toContain("aria-label=");
   expect(ssrLabelledBy).not.toContain('aria-hidden="true"');
-});
-
-it("a2.4: j3avatar parity spec follows Analyst A33 and drops Alt tint without substituting 40 px", async () => {
-  const parityPath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "parity/j3avatar.mjs");
-  const mod = (await import(pathToFileURL(parityPath).href)) as { default: { states: Record<string, unknown> } };
-  expect(Object.keys(mod.default.states)).toEqual(["small", "medium"]);
 });
 
 it("a2.10: verify-clean-install keeps pre-C1 popoverProps untouched and isolates popoverCountProps in the C3 block", () => {

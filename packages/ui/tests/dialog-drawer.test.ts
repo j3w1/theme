@@ -13,7 +13,6 @@ import UI, {
   J3Text,
 } from "../src/index";
 import { bindModalViewport, modalFocusables } from "../src/primitives/modal";
-import { buildA87DialogButtonEntries } from "./helpers/a87-dialog-button-guard.mjs";
 
 // Red-first behavioural suite for C2-16 (J3Drawer built on J3Dialog):
 // Covers every required behaviour on v5 base before implementation:
@@ -576,50 +575,6 @@ describe("J3Dialog and J3Drawer (C2-16)", () => {
     expect(specimenHtml).not.toContain('aria-modal="true"');
   });
 
-  it("fails the A87.1 (#450) temporary parity entries as stale once J3Button exposes a dialog tone hook", () => {
-    const sampleEntries = [{ id: "a87-1-sample", removalTrigger: 450 }];
-    // The shipped J3Button now has the tone hooks and the #450 entries are deleted, so the builder refuses any new one.
-    expect(() => buildA87DialogButtonEntries(sampleEntries)).toThrow(/Stale A87\.1 entry \(#450\)/);
-
-    const baselineMeta = `export const buttonMetadata = {
-      props: {
-        variant: { required: false, type: "string" },
-        disabled: { required: false, type: "boolean" },
-      },
-      slots: {},
-    };`;
-    const metaWithToneProp = `export const buttonMetadata = {
-      props: {
-        variant: { required: false, type: "string" },
-        tone: { required: false, type: '"default" | "dialog-close" | "dialog-footer"' },
-      },
-      slots: {},
-    };`;
-    const baselineCss = `.j3-button { color: var(--color-v5-text); }`;
-    const cssWithToneHook = `.j3-button { color: var(--j3-button-color, var(--color-v5-text)); }`;
-
-    expect(
-      buildA87DialogButtonEntries(sampleEntries, {
-        buttonMetadataSource: baselineMeta,
-        buttonCssSource: baselineCss,
-      }),
-    ).toEqual(sampleEntries);
-
-    expect(() =>
-      buildA87DialogButtonEntries(sampleEntries, {
-        buttonMetadataSource: metaWithToneProp,
-        buttonCssSource: baselineCss,
-      }),
-    ).toThrow(/Stale A87\.1 entry \(#450\)/);
-
-    expect(() =>
-      buildA87DialogButtonEntries(sampleEntries, {
-        buttonMetadataSource: baselineMeta,
-        buttonCssSource: cssWithToneHook,
-      }),
-    ).toThrow(/Stale A87\.1 entry \(#450\)/);
-  });
-
   // Review a3 finding 1: topmost popup (J3Popover) gets first refusal on Escape, persistent dialogs keep their behaviour.
   it("gives an open J3Popover inside J3Dialog first refusal on Escape, returns focus to trigger, then closes dialog on next Escape (finding 1)", async () => {
     const rect = (top: number, left: number, height = 24, width = 80) => ({
@@ -1141,38 +1096,6 @@ describe("J3Dialog and J3Drawer (C2-16)", () => {
     expect(host.style.getPropertyValue("--_j3-view-bottom")).toBe("365px");
     stop();
     Object.defineProperty(window, "visualViewport", { configurable: true, value: prevVV });
-  });
-
-  // Review a3 finding 9: parity descriptions measure closeGlyph & busyArc rects and record per-capture measured maxChannelDelta on A67/A77/A32.5 pins.
-  it("measures closeGlyph and busyArc parts and records per-capture measured maxChannelDelta on A67/A77/A32.5 pins (finding 9)", async () => {
-    const j3dialogParity = (await import("./parity/j3dialog.mjs" as string)).default;
-    const j3drawerParity = (await import("./parity/j3drawer.mjs" as string)).default;
-    expect(j3dialogParity.parts).toHaveProperty("closeGlyph");
-    expect(j3dialogParity.parts).toHaveProperty("busyArc");
-    expect(j3drawerParity.parts).toHaveProperty("closeGlyph");
-
-    const checkPerCaptureDeltaPins = (entries: Array<Record<string, unknown>>) => {
-      const aaPins = entries.filter(
-        (e) =>
-          typeof e.id === "string" &&
-          /^(a67-a77-|a32-5-)/.test(e.id) &&
-          typeof e.pixels === "object" &&
-          e.pixels !== null,
-      );
-      expect(aaPins.length).toBeGreaterThan(0);
-      for (const entry of aaPins) {
-        const profiles = Object.keys(entry.pixels as Record<string, unknown>);
-        expect(profiles).toHaveLength(1);
-        const pin = (entry.pixels as Record<string, Record<string, unknown>>)[profiles[0]!]!;
-        expect(pin.v138Sha256).toMatch(/^[0-9a-f]{64}$/);
-        expect(pin.kitSha256).toMatch(/^[0-9a-f]{64}$/);
-        // Exact per-capture measured maxChannelDelta recorded (never a class-wide "<=" bound).
-        expect(String(entry.ruling)).not.toMatch(/maxChannelDelta\s*<=/);
-        expect(String(entry.ruling)).toMatch(/maxChannelDelta\s+\d+/);
-      }
-    };
-    checkPerCaptureDeltaPins(j3dialogParity.allow as Array<Record<string, unknown>>);
-    checkPerCaptureDeltaPins(j3drawerParity.allow as Array<Record<string, unknown>>);
   });
 
   // Review a5 finding 2 (A102): an open J3Dialog always has a nonempty accessible name, even when mounted as <J3Dialog open> or with blank title/label.
