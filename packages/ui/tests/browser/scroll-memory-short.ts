@@ -15,14 +15,17 @@ const query = new URLSearchParams(location.search);
 const kind = query.get("pane");
 // both: the area also scrolls sideways, and its rows are wide or narrow.
 const both = query.has("both");
+const horizontal = query.has("horizontal");
+const wrap = query.has("wrap");
 const details = query.has("details");
 const flex = query.has("flex");
 const groups = query.has("groups");
 const toggle = query.has("toggle");
 const keepAlive = query.has("keepalive");
-const row = () => "height: 24px" + (both ? `; width: ${state.wide ? 900 : 300}px` : "");
+const row = () => "height: 24px" + (both || horizontal ? `; width: ${state.wide ? 900 : 300}px` : "");
 const size = flex ? "flex: 1; min-height: 0; width: 240px" : "height: 200px; width: 240px";
 const rows = () => {
+  if (wrap) return Array.from({ length: state.rows }, (_, i) => h("div", { key: i, style: "display: flex; flex-wrap: wrap" }, Array.from({ length: 3 }, (_, j) => h("span", { key: j, style: "flex: 0 0 78px; height: 24px" }, `${i + 1}.${j + 1}`))));
   if (!toggle) return Array.from({ length: state.rows }, (_, i) => h("div", { key: i, style: row() }, "Row " + (i + 1)));
   // Leading rows put the toggle button inside the viewport when scrolled to 500; collapsing drops the end below 500.
   const head = Array.from({ length: 22 }, (_, i) => h("div", { key: "h" + i, style: row() }, "Head " + (i + 1)));
@@ -37,7 +40,7 @@ const pane = (id: string) => {
   const scrollKey = state.keyed ? (id === "a" ? state.keyA : id) : undefined;
   const props = { key: id, id, scrollKey, refreshing: state.refreshing };
   if (kind === "j3panel") return h(J3Panel, { ...props, title: id, height: state.pane ? "200px" : undefined, style: state.text ? "white-space: pre" : undefined }, state.text ? () => Array.from({ length: state.rows }, (_, i) => "Line " + (i + 1)).join("\n") : rows);
-  if (kind === "j3scrollarea") return h(J3ScrollArea, { ...props, ref: (area: unknown) => { areas[id] = area; }, both, restore: state.pane, label: id, style: size }, rows);
+  if (kind === "j3scrollarea") return h(J3ScrollArea, { ...props, ref: (area: unknown) => { areas[id] = area; }, both, horizontal, restore: state.pane, label: id, style: size }, rows);
   const navGroups = groups
     ? [
         { id: "pages", label: "Pages", items: Array.from({ length: 18 }, (_, i) => "Page " + (i + 1)) },

@@ -541,6 +541,73 @@ for (const [component, selector] of Object.entries(PANES)) {
       await it.set({ wide: true });
       await it.shows(500);
     });
+
+    test("j3scrollarea: hiding via v-show keeps gutters mounted and preserves scroll position across both, horizontal and wrapping vertical areas (#1048)", about(["restore", "hidden", "both", "horizontal", "wrap"], "#1048: both-axes scrolled to end (52, 72), horizontal scrolled to end (60), and wrapping vertical scrolled to end (280) and during late-content wait (saved 500) all keep gutters mounted while v-show is false and preserve exact scroll and history state on reshow"), async ({ page }) => {
+      const frames = () => page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+      const gutters = () => page.locator("#a > .j3-scroll-area-gutter");
+      const savedPos = () => page.evaluate(() => history.state?.["j3:scroll:a"]);
+
+      // 1. Two-axis (both) 240x200 with 300x240 content: maxTop = 52, maxLeft = 72 with both 12 px gutters mounted.
+      const bothArea = await open(page, "&both");
+      await bothArea.set({ rows: 10, wide: false });
+      await expect(gutters()).toHaveCount(2);
+      await bothArea.pane().evaluate(el => { el.scrollTop = 52; el.scrollLeft = 72; });
+      await expect.poll(savedPos).toEqual({ top: 52, left: 72 });
+      await bothArea.set({ shown: false });
+      await frames();
+      await expect(gutters()).toHaveCount(2);
+      await bothArea.set({ shown: true });
+      await frames();
+      await page.waitForTimeout(200);
+      expect(await bothArea.pane().evaluate(el => ({ top: Math.round(el.scrollTop), left: Math.round(el.scrollLeft) }))).toEqual({ top: 52, left: 72 });
+      expect(await savedPos()).toEqual({ top: 52, left: 72 });
+
+      // 2. Horizontal 240x200 with 300 px wide content: maxLeft = 60, gutter stays mounted while hidden.
+      const horizArea = await open(page, "&horizontal");
+      await horizArea.set({ rows: 1, wide: false });
+      await expect(gutters()).toHaveCount(1);
+      await horizArea.pane().evaluate(el => { el.scrollLeft = 60; });
+      await expect.poll(savedPos).toEqual({ top: 0, left: 60 });
+      await horizArea.set({ shown: false });
+      await frames();
+      await expect(gutters()).toHaveCount(1);
+      await horizArea.set({ shown: true });
+      await frames();
+      await page.waitForTimeout(200);
+      expect(await horizArea.pane().evaluate(el => Math.round(el.scrollLeft))).toBe(60);
+      expect(await savedPos()).toEqual({ top: 0, left: 60 });
+
+      // 3. Vertical wrapping rows: 240 px gutterless wraps to 1 line (maxTop = 40); 228 px with 12 px gutter wraps to 2 lines (maxTop = 280).
+      const wrapArea = await open(page, "&wrap");
+      await wrapArea.set({ rows: 10 });
+      await expect(gutters()).toHaveCount(1);
+      await wrapArea.scroll(280);
+      await wrapArea.set({ shown: false });
+      await frames();
+      await expect(gutters()).toHaveCount(1);
+      await wrapArea.set({ shown: true });
+      await frames();
+      await page.waitForTimeout(200);
+      expect([await wrapArea.top(), await wrapArea.saved()]).toEqual([280, 280]);
+
+      // 4. Vertical wrapping rows during #1028 late-content wait: saved 500, reopened short (10 rows, end 280), hide/show via v-show must not clamp to 40 or cancel the wait.
+      await wrapArea.set({ rows: 60 });
+      await wrapArea.scroll(500);
+      await wrapArea.set({ mounted: false, rows: 10 });
+      await expect(wrapArea.pane()).toHaveCount(0);
+      await wrapArea.set({ mounted: true });
+      await page.waitForTimeout(RETRIED);
+      expect([await wrapArea.top(), await wrapArea.saved()]).toEqual([280, 500]);
+      await wrapArea.set({ shown: false });
+      await frames();
+      await expect(gutters()).toHaveCount(1);
+      await wrapArea.set({ shown: true });
+      await frames();
+      await page.waitForTimeout(200);
+      expect([await wrapArea.top(), await wrapArea.saved()]).toEqual([280, 500]);
+      await wrapArea.set({ rows: 60 });
+      await wrapArea.shows(500);
+    });
   }
 
   if (component !== "j3panel") continue;
