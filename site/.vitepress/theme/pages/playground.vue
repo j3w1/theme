@@ -249,6 +249,17 @@ onBeforeUnmount(clear);
   background: var(--color-v5-surface);
 }
 
+/* One control in each row on touch, as in v1.38. */
+@media (pointer: coarse) {
+  .docs-play-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    justify-items: start;
+    gap: var(--v5-size-space-8);
+  }
+}
+
 .docs-play-field {
   width: min(100%, 244px);
 }

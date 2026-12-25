@@ -617,6 +617,50 @@ test(
 );
 
 test(
+  "a touch screen has v1.38's spaces between links, playground controls and chat filters, and above the crown link",
+  scope(["default"], "Type, Motion, Gallery Graph, Playground (J3Badge) and J3ChatRow at 412 px, as a touch phone and with a mouse."),
+  async ({ browser }) => {
+    const measured = [];
+    for (const touch of [false, true]) {
+      const context = await browser.newContext({ viewport: { width: 412, height: 915 }, hasTouch: touch, isMobile: touch });
+      try {
+        const page = await context.newPage();
+        const open = (path) => page.goto(origin + path, { waitUntil: "networkidle" });
+        await open("type/");
+        const links = await page.locator(".docs-link-row").evaluate((row) => getComputedStyle(row).columnGap);
+        await open("motion/");
+        const related = await page.locator(".docs-next-links").evaluate((row) => getComputedStyle(row).columnGap);
+        await open("gallery-graph/");
+        const [link, sample] = await page.evaluate(() => {
+          const top = (selector) => document.querySelector(selector).getBoundingClientRect().top;
+          return ["#crown a", ".docs-gallery-second-view + .docs-section"].map((selector) => top(selector) - top(".docs-gallery-nav"));
+        });
+        await open("components/j3chatrow/");
+        const filters = await page.getByRole("group", { name: "Filter chats" }).evaluate((row) => {
+          const [first, second] = [...row.children].map((button) => button.getBoundingClientRect());
+          return Math.round(second.left - first.right);
+        });
+        await open("playground/?c=j3badge");
+        await expect(page.locator(".docs-play-controls > *").nth(1)).toBeVisible();
+        const controls = await page.locator(".docs-play-controls").evaluate((box) => {
+          const all = [...box.children].map((control) => control.getBoundingClientRect());
+          return { lefts: new Set(all.map(({ left }) => Math.round(left))).size, gaps: [...new Set(all.slice(1).map(({ top }, i) => Math.round(top - all[i].bottom)))] };
+        });
+        measured.push({ links, related, link, sample, filters, controls });
+      } finally {
+        await context.close();
+      }
+    }
+    const [mouse, touch] = measured;
+    expect([mouse.links, mouse.related, mouse.filters]).toEqual(["16px", "16px", 4]);
+    expect([touch.links, touch.related, touch.filters]).toEqual(["8px", "8px", 8]);
+    expect(touch.link - mouse.link).toBeCloseTo(8, 1);
+    expect(touch.sample - mouse.sample).toBeCloseTo(8, 1);
+    expect(touch.controls).toEqual({ lefts: 1, gaps: [8] });
+  },
+);
+
+test(
   "on touch the text starts 20 px under the page head, and a page with a closer start keeps its 16 px",
   scope(["default"], "Distances in the page head at 412 px, with a mouse and as a touch phone. Not the look of the parts."),
   async ({ browser }) => {
