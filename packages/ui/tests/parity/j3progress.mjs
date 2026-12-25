@@ -1564,13 +1564,6 @@ export default {
           "kitSha256": "edf81063e2129828a0e63aaa271af73f15e7255eac52fe58a889b7f5173ac4de",
           "changed": 3255
         },
-        "w412-touch-dpr1-s0.8": {
-          "v138Size": "370x47",
-          "kitSize": "370x47",
-          "v138Sha256": "4e8fdec03a108805375acd51e45240d26648fd027faf005ca68715e2f4799287",
-          "kitSha256": "242465849222068e9bd1010fe96d52e92e6129d4b2386838534a488cf264a2e5",
-          "changed": 224
-        },
         "w412-touch-dpr1-s1.15": {
           "v138Size": "370x60",
           "kitSize": "370x60",
@@ -1696,6 +1689,76 @@ export default {
           "v138Sha256": "288e8235c4af54520ef2a9dcf81bcbb4635bd0538e14d57e788414cabe864084",
           "kitSha256": "d68de85108202c7cfb7c337a7e6102c9d664951abb96492a4423beb89fb85deb",
           "changed": 76272
+        }
+      }
+    },
+    {
+      "id": "a528-caption-determinate-pixels-two-forms",
+      "ruling": "Analyst A528, A523 (permanent)",
+      "cause": "A523 + A255: v1.38's own picture has two forms at this place; the kit's is always the same. Seen in hosted runs 51684280253, 51688779531 and 51690427105.",
+      "removalTrigger": "permanent",
+      "state": "caption-determinate",
+      "pixels": {
+        "w412-touch-dpr1-s0.8": {
+          "v138Size": "370x33",
+          "kitSize": "370x33",
+          "v138Sha256": [
+            "7bacc000b2959e4d9773d9ff89b24900c71705deaa0e838d3d59711b26f92f31",
+            "3a2557ae9bd2695cf08383e01fdb5f6a78f6be31ee34542e3cb75a7615acdea3"
+          ],
+          "kitSha256": "7c4515b55da67034204283d7ed19e8ae61f8cf95cb04150d126e31eb5068d3a4",
+          "changed": [
+            131,
+            133
+          ]
+        },
+        "w412-touch-dpr1-s1": {
+          "v138Size": "370x55",
+          "kitSize": "370x55",
+          "v138Sha256": [
+            "b154810359c74bbfe5b7e8a1248d3619dfc6c928d44d0766774e4a98104f4a0f",
+            "6c6c5831023a829dbc9c0c9849f600ad22d5a65079398e2b56361b6794a29df2"
+          ],
+          "kitSha256": "ff1ecbc32a982a193621a6907201f9eca8738a1114df5789e0cad04a748fbf6b",
+          "changed": [
+            149,
+            150
+          ]
+        }
+      }
+    },
+    {
+      "id": "a528-caption-indeterminate-pixels-two-forms",
+      "ruling": "Analyst A528, A523 (permanent)",
+      "cause": "A523 + A255: v1.38's own picture has two forms at this place; the kit's is always the same. Seen in hosted runs 51684280253, 51688779531 and 51690427105.",
+      "removalTrigger": "permanent",
+      "state": "caption-indeterminate",
+      "pixels": {
+        "w412-touch-dpr1-s0.8": {
+          "v138Size": "370x47",
+          "kitSize": "370x47",
+          "v138Sha256": [
+            "4e8fdec03a108805375acd51e45240d26648fd027faf005ca68715e2f4799287",
+            "c759eba8a07de9d89bbafe8dda2c98780bf0f33bc1a5d35330a41bf371588a52"
+          ],
+          "kitSha256": "242465849222068e9bd1010fe96d52e92e6129d4b2386838534a488cf264a2e5",
+          "changed": [
+            224,
+            223
+          ]
+        },
+        "w412-touch-dpr1-s1": {
+          "v138Size": "370x55",
+          "kitSize": "370x55",
+          "v138Sha256": [
+            "3e410cc666cb191e223493b1d5fce16da427ffaefb19ca37a61d4e55b0ce64fe",
+            "beb8249b9cce8100d12239273d2badb5205bcf5468402890dbbb0b9fe7149ee3"
+          ],
+          "kitSha256": "7ff717b48981721988e911b3f4d8fc7567b110c1d007ba4af39f6132616df2e7",
+          "changed": [
+            273,
+            274
+          ]
         }
       }
     }
