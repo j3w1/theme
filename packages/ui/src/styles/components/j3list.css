@@ -66,7 +66,7 @@
     font-size: calc(0.923077rem * 0.8125);
     line-height: calc(1.384615rem * 0.8125);
   }
-  [data-j3-cmp="J3ScrollArea"]:has(> .j3-scroll-area-gutter) .j3-list .j3-list-row {
+  [data-j3-cmp="J3ScrollArea"]:has(> .j3-scroll-area-gutter) > .j3-scroll-area-viewport > .j3-scroll-area-content > .j3-list .j3-list-row {
     padding-inline-end: var(--v5-size-space-12);
   }
   .j3-list .j3-list-row > .j3-row-content {

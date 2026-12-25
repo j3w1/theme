@@ -334,7 +334,20 @@ jobs:
       - *noto-install
       - name: Build @j3w1/ui, which the site build imports
         run: pnpm --filter @j3w1/ui build
-      - name: Run the Windows port, site speed and docs shell browser checks
+      - name: Build the docs site once for Lighthouse and CSS-leak proofs
+        run: pnpm run site:build
+      - name: Verify Lighthouse budgets on the six sampled routes
+        run: node scripts/site-lighthouse.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: docs-lighthouse-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .cache/lhci/
+          retention-days: 14
+          if-no-files-found: ignore
+      - name: Run the Windows port, site speed, CSS leak and docs shell browser checks
+        env:
+          J3W1_SITE_DIST: dist
         run: pnpm run test:browser:ports
 
   # Four Windows port jobs so each keeps its own 15-minute limit.

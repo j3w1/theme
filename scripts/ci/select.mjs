@@ -58,6 +58,7 @@ const ACTIVE_BROWSER_SPECS = [
   "tests/browser/windows-search.spec.js",
   "tests/browser/site-speed.spec.js",
   "tests/browser/docs-shell.spec.js",
+  "tests/browser/site-css-leak.spec.js",
   "tests/browser/site-links.spec.js",
   "tests/browser/rc-site-quality.spec.js",
 ];
@@ -151,7 +152,7 @@ const corePaths = [
   /^\.changeset\/[^/]+\.(?:md|json)$/,
   /^site\/(?:\.vitepress|lib|pages)\//,
   /^lighthouserc\.json$/,
-  /^scripts\/site-(?:check|routes|speed|versions)\.mjs$/,
+  /^scripts\/site-(?:check|lighthouse|routes|speed|versions)\.mjs$/,
   /^exports\/(?:token-tables|ui)\//,
   /^exports\/(?:theme\.(?:full|compact)\.md|llms(?:-full)?\.txt|(?:digests|token-usage|contrast)\.json|contrast\.md)$/,
   // Not scripts/lib/ui-rules.mjs: the Obsidian and port artifact tests import it through exports.mjs.
@@ -162,7 +163,8 @@ const corePaths = [
   /^schemas\/json\/(?:doc-frontmatter|ui-contract|release-(?:catalogue|comparison|migration))\.schema\.json$/,
   /^scripts\/tooling\/(?:cli|static-server)\.mjs$/,
   /^tests\/browser\/components\/[^/]+\.spec\.js$/,
-  /^tests\/browser\/(?:docs-shell|site-(?:links|speed))\.spec\.js$/,
+  /^tests\/browser\/(?:docs-shell|site-(?:css-leak|links|speed))\.spec\.js$/,
+  /^tests\/browser\/standalone-leak-harness\.(?:html|ts)$/,
   /^tests\/helpers\/site-dist\.mjs$/,
   /^tests\/(?:site|ui)-[^/]+\.test\.js$/,
   /^tests\/(?:chrome-controls|css-prefix|density-default|encoding|evidence-scope|exports|fonts|foundation-selection|hex-literals|manifest|private-material|q6-removal|readable-heritage|references|release-comparison|spec-prose)\.test\.js$/,
