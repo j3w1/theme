@@ -8471,8 +8471,41 @@
     {
       "id": "changelog",
       "title": "Changelog",
-      "description": "Version 5.0.0 includes 153 Vue components and nine app themes.",
+      "description": "Version 5.1.0 includes 153 Vue components and nine app themes.",
       "sections": [
+        {
+          "id": "v5-1-0",
+          "title": "5.1.0 · Dec 25, 2026",
+          "paragraphs": [],
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Version 5.1.0",
+              "columns": [
+                "Type",
+                "Version 5.1.0"
+              ],
+              "rows": [
+                [
+                  "Added",
+                  "**Remembered sidebar groups:** `J3SidebarNav` with a `scrollKey` now remembers which groups are open per browser history entry and across reloads (via the Navigation API when available), while preserving the app's own Navigation API entry state across scroll saves (#585)."
+                ],
+                [
+                  "Fixed",
+                  "**Late-loading scroll restoration:** `J3ScrollArea`, `J3Panel`, and `J3SidebarNav` with a `scrollKey` restore the saved scroll place as soon as content has room for it, even when content arrives more than 1.5 seconds after opening, and keep the place when an app replaces `history.state` (#1028)."
+                ],
+                [
+                  "Fixed",
+                  "**Reduced motion in J3TimeRange:** disabled the selection highlight transition under `prefers-reduced-motion: reduce` and `[data-j3-motion=\"reduce\"]`, matching `J3Segmented` (#1024)."
+                ],
+                [
+                  "Fixed",
+                  "**Docs site and documentation:** fixed two docs site layout issues caught by expanded page and phone checks (#990), recorded phone choices, and documented the `pnpm` skills notice (#1032)."
+                ]
+              ]
+            }
+          ]
+        },
         {
           "id": "v5-0-0",
           "title": "5.0.0 · Vue components",

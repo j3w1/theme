@@ -356,6 +356,12 @@ test("VitePress builds and prerenders static HTML for every canonical route unde
   assert.match(installHtml, /Packages awaiting approval: @j3w1\/ui skills/);
   assert.match(installHtml, /work without approving it/);
 
+  const changelogHtml = await fs.readFile(path.join(distDir, "changelog/index.html"), "utf8");
+  assert.match(changelogHtml, /id="v5-1-0"/);
+  assert.match(changelogHtml, /id="v5-0-0"/);
+  assert.match(changelogHtml, /5\.1\.0 · Dec 25, 2026/);
+  assert.match(changelogHtml, /Remembered sidebar groups/);
+
   const assetsDir = path.join(distDir, "assets");
   const assetEntries = await fs.readdir(assetsDir);
   const cssFiles = assetEntries.filter((f) => f.endsWith(".css"));
