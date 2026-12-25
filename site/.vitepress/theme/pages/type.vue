@@ -195,6 +195,13 @@ function reset() {
   gap: var(--v5-size-space-12) var(--v5-size-space-16);
 }
 
+/* As ArrowLinks does on a touch screen. */
+@media (pointer: coarse) {
+  .docs-link-row {
+    gap: var(--v5-size-space-8);
+  }
+}
+
 /* The same text as the arrow link beside it. */
 .docs-row-link {
   font: 400 var(--v5-type-font-ui) / 1.5 var(--v5-type-mono);

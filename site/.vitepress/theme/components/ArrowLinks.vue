@@ -61,6 +61,13 @@ a:hover > .docs-arrow {
   }
 }
 
+/* v1.38 moves the links of a row closer on every touch screen. */
+@media (pointer: coarse) {
+  .docs-arrow-links {
+    gap: var(--v5-size-space-8);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .docs-arrow {
     transition: none;

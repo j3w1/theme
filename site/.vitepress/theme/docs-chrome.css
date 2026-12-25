@@ -327,6 +327,18 @@
   margin-top: calc(-1 * var(--v5-size-space-8));
 }
 
+/* v1.38 puts the link, and with it all below, 8 px lower on touch. The link's row is still 0 px high. */
+@media (pointer: coarse) {
+  .docs-gallery-second-view {
+    margin-top: -18px;
+    scroll-margin-top: calc(var(--v5-size-space-12) - 18px);
+  }
+
+  .docs-gallery-second-view + .docs-section {
+    margin-top: 0;
+  }
+}
+
 .docs-gallery-live {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

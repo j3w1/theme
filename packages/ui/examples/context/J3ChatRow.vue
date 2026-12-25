@@ -66,6 +66,12 @@ const shown = computed(() => chats.filter(filters.find((item) => item.label === 
   padding: var(--v5-size-space-4) var(--v5-size-space-8);
 }
 
+@media (pointer: coarse) {
+  .filters {
+    gap: var(--v5-size-space-8);
+  }
+}
+
 .filters > button {
   flex: none;
   height: 24px;
