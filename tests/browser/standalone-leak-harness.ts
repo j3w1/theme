@@ -72,5 +72,9 @@ window.__mountStandaloneExample = async (name, props = {}, widthPx = null) => {
   activeApp.mount("#app");
   await nextTick();
   await document.fonts.ready;
-  await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+  // Let ResizeObserver and useButtonRow's rAF measurement settle before reading computed styles.
+  for (let i = 0; i < 4; i += 1) {
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    await nextTick();
+  }
 };

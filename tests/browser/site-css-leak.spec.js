@@ -107,13 +107,13 @@ async function measureComponentInPage(page, { id, name, scopeSelector, searchDoc
     )
     .catch(() => {});
 
-  // Wait briefly for Shiki syntax highlighting if a non-plain J3Code block is present.
+  // Wait briefly for Shiki syntax highlighting if a non-plain code block (J3Code or J3Prose fence) is present.
   await page
     .waitForFunction(
       (sel) => {
         const root = document.querySelector(sel);
         if (!root) return true;
-        const blocks = [...root.querySelectorAll('[data-j3-cmp="J3Code"]:not(.j3-code--inline)')];
+        const blocks = [...root.querySelectorAll('[data-j3-cmp="J3Code"]:not(.j3-code--inline), .j3-prose-code')];
         if (!blocks.length) return true;
         return blocks.every((b) => {
           const lang = (b.querySelector("pre[data-lang]")?.getAttribute("data-lang") || "").toLowerCase();
@@ -122,7 +122,7 @@ async function measureComponentInPage(page, { id, name, scopeSelector, searchDoc
         });
       },
       scopeSelector,
-      { timeout: 2000, polling: 50 },
+      { timeout: 3000, polling: 50 },
     )
     .catch(() => {});
 
@@ -301,6 +301,10 @@ async function checkSingleComponent({ sitePage, standalonePage, component }) {
     }
   }
 
+  // Park the mouse at (0, 0) (outside both the docs article and standalone's 32 px margin) so neither side hovers.
+  await sitePage.mouse.move(0, 0);
+  await standalonePage.mouse.move(0, 0);
+
   const [inPageMeasured, standaloneMeasured] = await Promise.all([
     measureComponentInPage(sitePage, {
       id,
@@ -377,7 +381,7 @@ test(
         `A61 docs-CSS leak check: ${summary.passedCount}/${summary.expectedCount} components matched standalone (${summary.failedComponents.length} failed)`,
       );
       if (!summary.ok) {
-        console.error(JSON.stringify(summary.failedComponents.slice(0, 15), null, 2));
+        console.error(JSON.stringify(summary.failedComponents, null, 2));
       }
       expect(summary.ok, `A61 docs-CSS leaks detected: ${JSON.stringify(summary.failedComponents.slice(0, 5))}`).toBe(true);
       expect(summary.passedCount).toBe(components.length);
