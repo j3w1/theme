@@ -1,0 +1,230 @@
+[
+  {
+    "id": "w1440-dpr1-s1-height",
+    "scope": "A483: real setup steps, what is and isn't themed, how to update A400: real setup steps, what is and isn't themed, how to update A382: menu rows: docs.pages: the approved plan names these pages Forms and Chat; v1.38 has two older names A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A483, A400, A382, A529",
+    "removalTrigger": "permanent",
+    "width": 1440,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 1126.890625,
+    "kit": 1194.140625
+  },
+  {
+    "id": "w1440-dpr1-s1-section-build-height",
+    "scope": "A483: real setup steps, what is and isn't themed, how to update A400: real setup steps, what is and isn't themed, how to update A382: menu rows: docs.pages: the approved plan names these pages Forms and Chat; v1.38 has two older names A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A483, A400, A382, A529",
+    "removalTrigger": "permanent",
+    "width": 1440,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "section:build",
+    "property": "height",
+    "v138": 31.390625,
+    "kit": 23.390625
+  },
+  {
+    "id": "w1440-dpr1-s1-section-build-padding-bottom",
+    "scope": "A483: real setup steps, what is and isn't themed, how to update A400: real setup steps, what is and isn't themed, how to update A382: menu rows: docs.pages: the approved plan names these pages Forms and Chat; v1.38 has two older names A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A483, A400, A382, A529",
+    "removalTrigger": "permanent",
+    "width": 1440,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "section:build",
+    "property": "padding-bottom",
+    "v138": "8px",
+    "kit": "0px"
+  },
+  {
+    "id": "w1440-dpr1-s1-pixels",
+    "scope": "A483: real setup steps, what is and isn't themed, how to update A400: real setup steps, what is and isn't themed, how to update A382: menu rows: docs.pages: the approved plan names these pages Forms and Chat; v1.38 has two older names A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A483, A400, A382, A529",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w1440-dpr1-s1": {
+        "v138Size": "1440x1235",
+        "kitSize": "1440x1302",
+        "v138Sha256": "4c03de8b2fdc327cd06e862dd3839c6f082730e68583a10aff77a6061d47dd20",
+        "kitSha256": "50f863466124944a843541a8400349c112b54459598d8c82a0e1fd0206c0654c",
+        "changed": 230975
+      }
+    }
+  },
+  {
+    "id": "w1024-dpr1-s1-height",
+    "scope": "A483: real setup steps, what is and isn't themed, how to update A400: real setup steps, what is and isn't themed, how to update A382: menu rows: docs.pages: the approved plan names these pages Forms and Chat; v1.38 has two older names A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A483, A400, A382, A529",
+    "removalTrigger": "permanent",
+    "width": 1024,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 1160.890625,
+    "kit": 1228.140625
+  },
+  {
+    "id": "w1024-dpr1-s1-section-build-height",
+    "scope": "A483: real setup steps, what is and isn't themed, how to update A400: real setup steps, what is and isn't themed, how to update A382: menu rows: docs.pages: the approved plan names these pages Forms and Chat; v1.38 has two older names A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A483, A400, A382, A529",
+    "removalTrigger": "permanent",
+    "width": 1024,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "section:build",
+    "property": "height",
+    "v138": 31.390625,
+    "kit": 23.390625
+  },
+  {
+    "id": "w1024-dpr1-s1-section-build-padding-bottom",
+    "scope": "A483: real setup steps, what is and isn't themed, how to update A400: real setup steps, what is and isn't themed, how to update A382: menu rows: docs.pages: the approved plan names these pages Forms and Chat; v1.38 has two older names A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A483, A400, A382, A529",
+    "removalTrigger": "permanent",
+    "width": 1024,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "section:build",
+    "property": "padding-bottom",
+    "v138": "8px",
+    "kit": "0px"
+  },
+  {
+    "id": "w1024-dpr1-s1-pixels",
+    "scope": "A483: real setup steps, what is and isn't themed, how to update A400: real setup steps, what is and isn't themed, how to update A382: menu rows: docs.pages: the approved plan names these pages Forms and Chat; v1.38 has two older names A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A483, A400, A382, A529",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w1024-dpr1-s1": {
+        "v138Size": "1024x1269",
+        "kitSize": "1024x1336",
+        "v138Sha256": "c95cef0b3330fd8260cbbea059332162b300f8f7d04891761ea3f78f9db45eef",
+        "kitSha256": "40dc664cabd939462e883b548526fb051bcabd6e2b3e25a27dc0b075fd944f21",
+        "changed": 200547
+      }
+    }
+  },
+  {
+    "id": "w412-dpr1-s1-height",
+    "scope": "A483: real setup steps, what is and isn't themed, how to update A400: real setup steps, what is and isn't themed, how to update A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A483, A400, A529",
+    "removalTrigger": "permanent",
+    "width": 412,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 1325.671875,
+    "kit": 1413.71875
+  },
+  {
+    "id": "w412-dpr1-s1-section-build-height",
+    "scope": "A483: real setup steps, what is and isn't themed, how to update A400: real setup steps, what is and isn't themed, how to update A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A483, A400, A529",
+    "removalTrigger": "permanent",
+    "width": 412,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "section:build",
+    "property": "height",
+    "v138": 31.390625,
+    "kit": 23.390625
+  },
+  {
+    "id": "w412-dpr1-s1-section-build-padding-bottom",
+    "scope": "A483: real setup steps, what is and isn't themed, how to update A400: real setup steps, what is and isn't themed, how to update A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A483, A400, A529",
+    "removalTrigger": "permanent",
+    "width": 412,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "section:build",
+    "property": "padding-bottom",
+    "v138": "8px",
+    "kit": "0px"
+  },
+  {
+    "id": "w412-dpr1-s1-pixels",
+    "scope": "A483: real setup steps, what is and isn't themed, how to update A400: real setup steps, what is and isn't themed, how to update A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A483, A400, A529",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w412-dpr1-s1": {
+        "v138Size": "412x1398",
+        "kitSize": "412x1486",
+        "v138Sha256": "a19573cc598625ad8d870de856c48d447fedb5cd839b7439db677f49df2306dc",
+        "kitSha256": "4db41f927cd7f6f10f297d4fee9506b69532509a3b65cc4f5e1553faa7669e6d",
+        "changed": 127137
+      }
+    }
+  },
+  {
+    "id": "w412-touch-dpr1-s1-height",
+    "scope": "A483: real setup steps, what is and isn't themed, how to update A400: real setup steps, what is and isn't themed, how to update A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A483, A400, A529",
+    "removalTrigger": "permanent",
+    "width": 412,
+    "touch": true,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 1301.671875,
+    "kit": 1389.71875
+  },
+  {
+    "id": "w412-touch-dpr1-s1-section-build-height",
+    "scope": "A483: real setup steps, what is and isn't themed, how to update A400: real setup steps, what is and isn't themed, how to update A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A483, A400, A529",
+    "removalTrigger": "permanent",
+    "width": 412,
+    "touch": true,
+    "dpr": 1,
+    "scale": 1,
+    "part": "section:build",
+    "property": "height",
+    "v138": 31.390625,
+    "kit": 23.390625
+  },
+  {
+    "id": "w412-touch-dpr1-s1-section-build-padding-bottom",
+    "scope": "A483: real setup steps, what is and isn't themed, how to update A400: real setup steps, what is and isn't themed, how to update A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A483, A400, A529",
+    "removalTrigger": "permanent",
+    "width": 412,
+    "touch": true,
+    "dpr": 1,
+    "scale": 1,
+    "part": "section:build",
+    "property": "padding-bottom",
+    "v138": "8px",
+    "kit": "0px"
+  },
+  {
+    "id": "w412-touch-dpr1-s1-pixels",
+    "scope": "A483: real setup steps, what is and isn't themed, how to update A400: real setup steps, what is and isn't themed, how to update A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A483, A400, A529",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w412-touch-dpr1-s1": {
+        "v138Size": "412x1382",
+        "kitSize": "412x1470",
+        "v138Sha256": "579354ffce50fe1164f08f701fe5447133368a422b7d1946881abf3b58ec9747",
+        "kitSha256": "6fad0359aac0d6671b1990de02528e7f45fd29e654853ed996d1784276a7f1a8",
+        "changed": 127453
+      }
+    }
+  }
+]

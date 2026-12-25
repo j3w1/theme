@@ -162,7 +162,7 @@
     "removalTrigger": "permanent",
     "names": {
       "chat": {
-        "cause": "A382 (✔237, docs.pages): the approved plan names these pages Forms and Chat; v1.38 has two older names",
+        "cause": "A382 (docs.pages): the approved plan names these pages Forms and Chat; v1.38 has two older names",
         "ruling": "A382, A532",
         "v138": [
           "Patterns",
@@ -174,7 +174,7 @@
         ]
       },
       "forms": {
-        "cause": "A382 (✔237, docs.pages): the approved plan names these pages Forms and Chat; v1.38 has two older names",
+        "cause": "A382 (docs.pages): the approved plan names these pages Forms and Chat; v1.38 has two older names",
         "ruling": "A382, A532",
         "v138": [
           "Patterns",

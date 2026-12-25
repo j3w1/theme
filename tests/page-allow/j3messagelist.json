@@ -1,0 +1,118 @@
+[
+  {
+    "id": "w1440-dpr1-s1-height",
+    "scope": "A341: API table and everything below it A502.5: docs class .arc-sm, 2 px ring A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences A432: v1.38 draws two day labels over each other",
+    "ruling": "A341, A502.5, A59, A26.2, A71, A344, A432",
+    "removalTrigger": "permanent",
+    "width": 1440,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 3759.734375,
+    "kit": 3906.859375
+  },
+  {
+    "id": "w1440-dpr1-s1-pixels",
+    "scope": "A341: API table and everything below it A502.5: docs class .arc-sm, 2 px ring A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences A432: v1.38 draws two day labels over each other",
+    "ruling": "A341, A502.5, A59, A26.2, A71, A344, A432",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w1440-dpr1-s1": {
+        "v138Size": "1440x3868",
+        "kitSize": "1440x4015",
+        "v138Sha256": "db38c61c39e7710028201cc6e263e40c9bbd47a16c5ace279d517a428ed64bf6",
+        "kitSha256": "096cfad4f5e714f7f135a6457fce21bbec2f1d8c7c32f5b3c4116e6d0f32a339",
+        "changed": 583307
+      }
+    }
+  },
+  {
+    "id": "w1024-dpr1-s1-height",
+    "scope": "A341: API table and everything below it A502.5: docs class .arc-sm, 2 px ring A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences A432: v1.38 draws two day labels over each other",
+    "ruling": "A341, A502.5, A59, A26.2, A71, A344, A432",
+    "removalTrigger": "permanent",
+    "width": 1024,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 3793.734375,
+    "kit": 3996.03125
+  },
+  {
+    "id": "w1024-dpr1-s1-pixels",
+    "scope": "A341: API table and everything below it A502.5: docs class .arc-sm, 2 px ring A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences A432: v1.38 draws two day labels over each other",
+    "ruling": "A341, A502.5, A59, A26.2, A71, A344, A432",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w1024-dpr1-s1": {
+        "v138Size": "1024x3902",
+        "kitSize": "1024x4104",
+        "v138Sha256": "02ebbcdb3f3e1936d8a333b15f7e2e562af54331d8868e208d1e6b06000cd486",
+        "kitSha256": "b0c4624711f47992a79e4c89d24dcdccf10173a49e2fd3331d904eec3a8caa96",
+        "changed": 698194
+      }
+    }
+  },
+  {
+    "id": "w412-dpr1-s1-height",
+    "scope": "A341: API table and everything below it A502.5: docs class .arc-sm, 2 px ring A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences A432: v1.38 draws two day labels over each other",
+    "ruling": "A341, A502.5, A59, A26.2, A71, A344, A432",
+    "removalTrigger": "permanent",
+    "width": 412,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 4488.484375,
+    "kit": 4688.390625
+  },
+  {
+    "id": "w412-dpr1-s1-pixels",
+    "scope": "A341: API table and everything below it A502.5: docs class .arc-sm, 2 px ring A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences A432: v1.38 draws two day labels over each other",
+    "ruling": "A341, A502.5, A59, A26.2, A71, A344, A432",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w412-dpr1-s1": {
+        "v138Size": "412x4560",
+        "kitSize": "412x4760",
+        "v138Sha256": "05a2a318c9742f87eaab561662b8a78141c2bebe120d36ccdf56a5a59bba6b95",
+        "kitSha256": "2df202dec284780fb8ef21c3e05163a21cf553aed9536fc3a6a9ebfb32656b85",
+        "changed": 335254
+      }
+    }
+  },
+  {
+    "id": "w412-touch-dpr1-s1-height",
+    "scope": "A341: API table and everything below it A502.5: docs class .arc-sm, 2 px ring A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences A432: v1.38 draws two day labels over each other A527: (A374) on touch v1.38 moves the forward button under the photos, ours keeps it beside them, 36 px A341: on touch the API table is 4 px wider or narrower, so one or two texts wrap differently A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A341, A502.5, A59, A26.2, A71, A344, A432, A527, A529",
+    "removalTrigger": "permanent",
+    "width": 412,
+    "touch": true,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 4472.484375,
+    "kit": 4654
+  },
+  {
+    "id": "w412-touch-dpr1-s1-pixels",
+    "scope": "A341: API table and everything below it A502.5: docs class .arc-sm, 2 px ring A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences A432: v1.38 draws two day labels over each other A527: (A374) on touch v1.38 moves the forward button under the photos, ours keeps it beside them, 36 px A341: on touch the API table is 4 px wider or narrower, so one or two texts wrap differently A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A341, A502.5, A59, A26.2, A71, A344, A432, A527, A529",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w412-touch-dpr1-s1": {
+        "v138Size": "412x4552",
+        "kitSize": "412x4734",
+        "v138Sha256": "f6f9f94065032498e6ad3f5fab26c7073d1ba95085d943f80ee884c7ee885481",
+        "kitSha256": "39b688bf3642b1cbf2c27ed4da61107f392bf0d73fa50a157d5fccba1239cacd",
+        "changed": 383250
+      }
+    }
+  }
+]

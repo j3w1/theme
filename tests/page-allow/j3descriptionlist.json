@@ -1,0 +1,118 @@
+[
+  {
+    "id": "w1440-dpr1-s1-height",
+    "scope": "A341: API table and everything below it A53: small text in J3Stat A71: import line and code word colours A344: extra sentences A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A341, A53, A71, A344, A529",
+    "removalTrigger": "permanent",
+    "width": 1440,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 1834.65625,
+    "kit": 1975
+  },
+  {
+    "id": "w1440-dpr1-s1-pixels",
+    "scope": "A341: API table and everything below it A53: small text in J3Stat A71: import line and code word colours A344: extra sentences A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A341, A53, A71, A344, A529",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w1440-dpr1-s1": {
+        "v138Size": "1440x1943",
+        "kitSize": "1440x2083",
+        "v138Sha256": "67776f451f1139f80275340f11eceafa9835c1044ee819d93afda8623ff82876",
+        "kitSha256": "9e8f66cbcbc669091cb86178044e053aa76aab53798f517d7fe633b352ea8359",
+        "changed": 358796
+      }
+    }
+  },
+  {
+    "id": "w1024-dpr1-s1-height",
+    "scope": "A341: API table and everything below it A53: small text in J3Stat A71: import line and code word colours A344: extra sentences A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A341, A53, A71, A344, A529",
+    "removalTrigger": "permanent",
+    "width": 1024,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 1868.65625,
+    "kit": 2009
+  },
+  {
+    "id": "w1024-dpr1-s1-pixels",
+    "scope": "A341: API table and everything below it A53: small text in J3Stat A71: import line and code word colours A344: extra sentences A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A341, A53, A71, A344, A529",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w1024-dpr1-s1": {
+        "v138Size": "1024x1977",
+        "kitSize": "1024x2117",
+        "v138Sha256": "07df532b6f72905256cc4c3d6b6e5bdb3b6bec600ad0ba6ab19ef3792d1cb7a7",
+        "kitSha256": "f24e39c9cd99727673ad3b21e1f964aa6015fd4f3b9ddc81534531f25352eadc",
+        "changed": 296844
+      }
+    }
+  },
+  {
+    "id": "w412-dpr1-s1-height",
+    "scope": "A341: API table and everything below it A53: small text in J3Stat A71: import line and code word colours A344: extra sentences A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A341, A53, A71, A344, A529",
+    "removalTrigger": "permanent",
+    "width": 412,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 2246.15625,
+    "kit": 2370.359375
+  },
+  {
+    "id": "w412-dpr1-s1-pixels",
+    "scope": "A341: API table and everything below it A53: small text in J3Stat A71: import line and code word colours A344: extra sentences A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A341, A53, A71, A344, A529",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w412-dpr1-s1": {
+        "v138Size": "412x2318",
+        "kitSize": "412x2442",
+        "v138Sha256": "76e7371821c7fcda64608a4d52306d56b720dce18e233b2770e416248862cfed",
+        "kitSha256": "f9d804d6a548efa5287cb23a0753f7df87fa4039a2beab95aa536f2ad9e76ea3",
+        "changed": 136645
+      }
+    }
+  },
+  {
+    "id": "w412-touch-dpr1-s1-height",
+    "scope": "A341: API table and everything below it A53: small text in J3Stat A71: import line and code word colours A344: extra sentences A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A341, A53, A71, A344, A529",
+    "removalTrigger": "permanent",
+    "width": 412,
+    "touch": true,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 2230.15625,
+    "kit": 2354.359375
+  },
+  {
+    "id": "w412-touch-dpr1-s1-pixels",
+    "scope": "A341: API table and everything below it A53: small text in J3Stat A71: import line and code word colours A344: extra sentences A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A341, A53, A71, A344, A529",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w412-touch-dpr1-s1": {
+        "v138Size": "412x2310",
+        "kitSize": "412x2434",
+        "v138Sha256": "a1fc846708e7ce2e02154e7643aa4790760f09bc688fa22d4a8c4ff2a77659ed",
+        "kitSha256": "d55cdbc1ed74e28278f631f6b6053827a7396eec8cc2596fb24e3a128a71f4d5",
+        "changed": 134408
+      }
+    }
+  }
+]

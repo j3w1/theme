@@ -1,0 +1,62 @@
+[
+  {
+    "id": "w1440-dpr1-s1-pixels",
+    "scope": "A71: Math and console plain; the grammar decides A388: Math and console plain; the grammar decides A382: menu rows: docs.pages: the approved plan names these pages Forms and Chat; v1.38 has two older names",
+    "ruling": "A71, A388, A382",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w1440-dpr1-s1": {
+        "v138Size": "1440x2884",
+        "kitSize": "1440x2884",
+        "v138Sha256": "f2c0ae03bf7d694420e889fae0f9ab7aecf2c85a9262d902457f6e4ba6310753",
+        "kitSha256": "a800e16c151efd3703af7c21a144481da71a0cbb7597fd92a13525e7ac6d7b9b",
+        "changed": 4202
+      }
+    }
+  },
+  {
+    "id": "w1024-dpr1-s1-pixels",
+    "scope": "A71: Math and console plain; the grammar decides A388: Math and console plain; the grammar decides A382: menu rows: docs.pages: the approved plan names these pages Forms and Chat; v1.38 has two older names",
+    "ruling": "A71, A388, A382",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w1024-dpr1-s1": {
+        "v138Size": "1024x2918",
+        "kitSize": "1024x2918",
+        "v138Sha256": "167deaa541cfbb69f5d2ddc29576ef68f7335ffb68fb0e9de2bcb182086cad29",
+        "kitSha256": "7a29c2713047d6a8c23d999bbf1b9567ccc2872774067544544b0f8fd5ca6cf7",
+        "changed": 4202
+      }
+    }
+  },
+  {
+    "id": "w412-dpr1-s1-pixels",
+    "scope": "A71: Math and console plain; the grammar decides A388: Math and console plain; the grammar decides",
+    "ruling": "A71, A388",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w412-dpr1-s1": {
+        "v138Size": "412x2974",
+        "kitSize": "412x2974",
+        "v138Sha256": "537088aab7d8a9f1f373c1a04feaed84c5ade46dc045375aa9b471fb24deef6e",
+        "kitSha256": "dce087f18a8288d846ac16fb0ca3c885ce03ff0d61f91c406737b57a63fb6fd7",
+        "changed": 3137
+      }
+    }
+  },
+  {
+    "id": "w412-touch-dpr1-s1-pixels",
+    "scope": "A71: Math and console plain; the grammar decides A388: Math and console plain; the grammar decides",
+    "ruling": "A71, A388",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w412-touch-dpr1-s1": {
+        "v138Size": "412x2958",
+        "kitSize": "412x2958",
+        "v138Sha256": "d1bc9e5629ab7b3e7a0715de643271a2361befc9e16d9c88bea97010c4d2f6db",
+        "kitSha256": "fbf12e840bfdac50f40199f26e34797149cbe5056f2c59984664874f15137fa6",
+        "changed": 7225
+      }
+    }
+  }
+]

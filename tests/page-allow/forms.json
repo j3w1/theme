@@ -1,0 +1,174 @@
+[
+  {
+    "id": "w1440-dpr1-s1-height",
+    "scope": "A382: page name; Appearance heading; no stray space above the settings title A398: page name; Appearance heading; no stray space above the settings title A400: page name; Appearance heading; no stray space above the settings title A398: code label without Proposed; word colours in code A71: code label without Proposed; word colours in code A388: code label without Proposed; word colours in code",
+    "ruling": "A382, A398, A400, A71, A388",
+    "removalTrigger": "permanent",
+    "width": 1440,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 1922.203125,
+    "kit": 1902.203125
+  },
+  {
+    "id": "w1440-dpr1-s1-section-appearance-present",
+    "scope": "A382: page name; Appearance heading; no stray space above the settings title A398: page name; Appearance heading; no stray space above the settings title A400: page name; Appearance heading; no stray space above the settings title A398: code label without Proposed; word colours in code A71: code label without Proposed; word colours in code A388: code label without Proposed; word colours in code",
+    "ruling": "A382, A398, A400, A71, A388",
+    "removalTrigger": "permanent",
+    "width": 1440,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "section:appearance",
+    "property": "present",
+    "v138": "no",
+    "kit": "yes"
+  },
+  {
+    "id": "w1440-dpr1-s1-pixels",
+    "scope": "A382: page name; Appearance heading; no stray space above the settings title A398: page name; Appearance heading; no stray space above the settings title A400: page name; Appearance heading; no stray space above the settings title A398: code label without Proposed; word colours in code A71: code label without Proposed; word colours in code A388: code label without Proposed; word colours in code",
+    "ruling": "A382, A398, A400, A71, A388",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w1440-dpr1-s1": {
+        "v138Size": "1440x2030",
+        "kitSize": "1440x2010",
+        "v138Sha256": "7108e8e4b7e3c51a87cc7efedb433efac5d6c383c28629d23b3c4b7e72491991",
+        "kitSha256": "96395a2b084a318446096d592059241c711262e123883e04d850834a5515d8de",
+        "changed": 82917
+      }
+    }
+  },
+  {
+    "id": "w1024-dpr1-s1-height",
+    "scope": "A382: page name; Appearance heading; no stray space above the settings title A398: page name; Appearance heading; no stray space above the settings title A400: page name; Appearance heading; no stray space above the settings title A398: code label without Proposed; word colours in code A71: code label without Proposed; word colours in code A388: code label without Proposed; word colours in code",
+    "ruling": "A382, A398, A400, A71, A388",
+    "removalTrigger": "permanent",
+    "width": 1024,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 1956.203125,
+    "kit": 1936.203125
+  },
+  {
+    "id": "w1024-dpr1-s1-section-appearance-present",
+    "scope": "A382: page name; Appearance heading; no stray space above the settings title A398: page name; Appearance heading; no stray space above the settings title A400: page name; Appearance heading; no stray space above the settings title A398: code label without Proposed; word colours in code A71: code label without Proposed; word colours in code A388: code label without Proposed; word colours in code",
+    "ruling": "A382, A398, A400, A71, A388",
+    "removalTrigger": "permanent",
+    "width": 1024,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "section:appearance",
+    "property": "present",
+    "v138": "no",
+    "kit": "yes"
+  },
+  {
+    "id": "w1024-dpr1-s1-pixels",
+    "scope": "A382: page name; Appearance heading; no stray space above the settings title A398: page name; Appearance heading; no stray space above the settings title A400: page name; Appearance heading; no stray space above the settings title A398: code label without Proposed; word colours in code A71: code label without Proposed; word colours in code A388: code label without Proposed; word colours in code",
+    "ruling": "A382, A398, A400, A71, A388",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w1024-dpr1-s1": {
+        "v138Size": "1024x2064",
+        "kitSize": "1024x2044",
+        "v138Sha256": "0a1f8f5d6308ec46bbe41c62bf4628aef830ac25a6be411b04f254e8f372f802",
+        "kitSha256": "4663066cef9a77367bbb5b065b6663ad3d6f9bf9f354f66d039500cf860452a1",
+        "changed": 74097
+      }
+    }
+  },
+  {
+    "id": "w412-dpr1-s1-height",
+    "scope": "A382: page name; Appearance heading; no stray space above the settings title A398: page name; Appearance heading; no stray space above the settings title A400: page name; Appearance heading; no stray space above the settings title A398: code label without Proposed; word colours in code A71: code label without Proposed; word colours in code A388: code label without Proposed; word colours in code",
+    "ruling": "A382, A398, A400, A71, A388",
+    "removalTrigger": "permanent",
+    "width": 412,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 2359.78125,
+    "kit": 2339.78125
+  },
+  {
+    "id": "w412-dpr1-s1-section-appearance-present",
+    "scope": "A382: page name; Appearance heading; no stray space above the settings title A398: page name; Appearance heading; no stray space above the settings title A400: page name; Appearance heading; no stray space above the settings title A398: code label without Proposed; word colours in code A71: code label without Proposed; word colours in code A388: code label without Proposed; word colours in code",
+    "ruling": "A382, A398, A400, A71, A388",
+    "removalTrigger": "permanent",
+    "width": 412,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "section:appearance",
+    "property": "present",
+    "v138": "no",
+    "kit": "yes"
+  },
+  {
+    "id": "w412-dpr1-s1-pixels",
+    "scope": "A382: page name; Appearance heading; no stray space above the settings title A398: page name; Appearance heading; no stray space above the settings title A400: page name; Appearance heading; no stray space above the settings title A398: code label without Proposed; word colours in code A71: code label without Proposed; word colours in code A388: code label without Proposed; word colours in code",
+    "ruling": "A382, A398, A400, A71, A388",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w412-dpr1-s1": {
+        "v138Size": "412x2432",
+        "kitSize": "412x2412",
+        "v138Sha256": "446565a01404886bc3a74d0753308d052eadea89fd581924988a9495181c9621",
+        "kitSha256": "e961c089f6ad3fb65f221ba646a0a1a1e2022d4143a881fd44d3624a199c9426",
+        "changed": 53912
+      }
+    }
+  },
+  {
+    "id": "w412-touch-dpr1-s1-height",
+    "scope": "A382: page name; Appearance heading; no stray space above the settings title A398: page name; Appearance heading; no stray space above the settings title A400: page name; Appearance heading; no stray space above the settings title A398: code label without Proposed; word colours in code A71: code label without Proposed; word colours in code A388: code label without Proposed; word colours in code",
+    "ruling": "A382, A398, A400, A71, A388",
+    "removalTrigger": "permanent",
+    "width": 412,
+    "touch": true,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 2347.78125,
+    "kit": 2327.78125
+  },
+  {
+    "id": "w412-touch-dpr1-s1-section-appearance-present",
+    "scope": "A382: page name; Appearance heading; no stray space above the settings title A398: page name; Appearance heading; no stray space above the settings title A400: page name; Appearance heading; no stray space above the settings title A398: code label without Proposed; word colours in code A71: code label without Proposed; word colours in code A388: code label without Proposed; word colours in code",
+    "ruling": "A382, A398, A400, A71, A388",
+    "removalTrigger": "permanent",
+    "width": 412,
+    "touch": true,
+    "dpr": 1,
+    "scale": 1,
+    "part": "section:appearance",
+    "property": "present",
+    "v138": "no",
+    "kit": "yes"
+  },
+  {
+    "id": "w412-touch-dpr1-s1-pixels",
+    "scope": "A382: page name; Appearance heading; no stray space above the settings title A398: page name; Appearance heading; no stray space above the settings title A400: page name; Appearance heading; no stray space above the settings title A398: code label without Proposed; word colours in code A71: code label without Proposed; word colours in code A388: code label without Proposed; word colours in code",
+    "ruling": "A382, A398, A400, A71, A388",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w412-touch-dpr1-s1": {
+        "v138Size": "412x2428",
+        "kitSize": "412x2408",
+        "v138Sha256": "32fd10ddfc757cd38dda61b97c81565270e485b00fb39146d7494ff0ae36cdbf",
+        "kitSha256": "f7ea6b928ebf88ed642f0ad38b0b498c714b97def4a30d3f5f8a045e622d6bd3",
+        "changed": 55275
+      }
+    }
+  }
+]

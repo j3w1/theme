@@ -1,0 +1,118 @@
+[
+  {
+    "id": "w1440-dpr1-s1-height",
+    "scope": "A220: inherited: see permanent-differences.md A341: API table and everything below it A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A220, A341, A59, A26.2, A71, A344, A529",
+    "removalTrigger": "permanent",
+    "width": 1440,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 3336.375,
+    "kit": 3561.890625
+  },
+  {
+    "id": "w1440-dpr1-s1-pixels",
+    "scope": "A220: inherited: see permanent-differences.md A341: API table and everything below it A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A220, A341, A59, A26.2, A71, A344, A529",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w1440-dpr1-s1": {
+        "v138Size": "1440x3444",
+        "kitSize": "1440x3670",
+        "v138Sha256": "70a503db0c12a9d2153c919e20e689ffa05447f8e32c1864f2d0dd2306d7c085",
+        "kitSha256": "623bb341c4694e468ae2b29ab57b7d0b6547aaba3baeb9525572f78e1c21207c",
+        "changed": 729942
+      }
+    }
+  },
+  {
+    "id": "w1024-dpr1-s1-height",
+    "scope": "A220: inherited: see permanent-differences.md A341: API table and everything below it A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences",
+    "ruling": "A220, A341, A59, A26.2, A71, A344",
+    "removalTrigger": "permanent",
+    "width": 1024,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 3407.15625,
+    "kit": 3595.890625
+  },
+  {
+    "id": "w1024-dpr1-s1-pixels",
+    "scope": "A220: inherited: see permanent-differences.md A341: API table and everything below it A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences",
+    "ruling": "A220, A341, A59, A26.2, A71, A344",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w1024-dpr1-s1": {
+        "v138Size": "1024x3515",
+        "kitSize": "1024x3704",
+        "v138Sha256": "c6b649961ce605998a797ea45dba42b829f5b97dbc15e0d04a4e9f00be82e00d",
+        "kitSha256": "3219f256518952afc5cbe473427cd959c29682a6ce1b2d6f58627b93fe58e97e",
+        "changed": 727770
+      }
+    }
+  },
+  {
+    "id": "w412-dpr1-s1-height",
+    "scope": "A220: inherited: see permanent-differences.md A341: API table and everything below it A71: import line and code word colours A344: extra sentences A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A220, A341, A71, A344, A529",
+    "removalTrigger": "permanent",
+    "width": 412,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 4038.34375,
+    "kit": 4219.578125
+  },
+  {
+    "id": "w412-dpr1-s1-pixels",
+    "scope": "A220: inherited: see permanent-differences.md A341: API table and everything below it A71: import line and code word colours A344: extra sentences A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A220, A341, A71, A344, A529",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w412-dpr1-s1": {
+        "v138Size": "412x4110",
+        "kitSize": "412x4292",
+        "v138Sha256": "6a9bec520b45e34c5e3a761f9007598de7bdfbadab0583450e72425a5452fed8",
+        "kitSha256": "9fa473bfe096f077c82e918895e90c0d713bd914ab78c710a4ff155b23f8845a",
+        "changed": 513868
+      }
+    }
+  },
+  {
+    "id": "w412-touch-dpr1-s1-height",
+    "scope": "A220: inherited: see permanent-differences.md A341: API table and everything below it A71: import line and code word colours A344: extra sentences A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A220, A341, A71, A344, A529",
+    "removalTrigger": "permanent",
+    "width": 412,
+    "touch": true,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 4001.546875,
+    "kit": 4182.78125
+  },
+  {
+    "id": "w412-touch-dpr1-s1-pixels",
+    "scope": "A220: inherited: see permanent-differences.md A341: API table and everything below it A71: import line and code word colours A344: extra sentences A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A220, A341, A71, A344, A529",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w412-touch-dpr1-s1": {
+        "v138Size": "412x4082",
+        "kitSize": "412x4263",
+        "v138Sha256": "e5b00f9ac9dd91c9a61237d6e9911df7710c3e0aa490234f6cab7c407af498ae",
+        "kitSha256": "bed9c00489abecfdcb9e01a93f8bbe6e2dea58700c644893b758ea33ab0e4a2e",
+        "changed": 510874
+      }
+    }
+  }
+]

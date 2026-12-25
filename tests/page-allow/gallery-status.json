@@ -1,0 +1,118 @@
+[
+  {
+    "id": "w1440-dpr1-s1-height",
+    "scope": "A35: error and wait state centred; toast title A108: error and wait state centred; toast title",
+    "ruling": "A35, A108",
+    "removalTrigger": "permanent",
+    "width": 1440,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 3376.703125,
+    "kit": 3460.703125
+  },
+  {
+    "id": "w1440-dpr1-s1-pixels",
+    "scope": "A35: error and wait state centred; toast title A108: error and wait state centred; toast title",
+    "ruling": "A35, A108",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w1440-dpr1-s1": {
+        "v138Size": "1440x3485",
+        "kitSize": "1440x3569",
+        "v138Sha256": "2c0b6769c2be9d9467f2e445c1595b8c814eb482381a5be16ec1c144704e1e42",
+        "kitSha256": "88281cc130932410c0e0a9f538394233460f08fd804fc60ada51631f7a783d24",
+        "changed": 413503
+      }
+    }
+  },
+  {
+    "id": "w1024-dpr1-s1-height",
+    "scope": "A35: error and wait state centred; toast title A108: error and wait state centred; toast title",
+    "ruling": "A35, A108",
+    "removalTrigger": "permanent",
+    "width": 1024,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 3434.703125,
+    "kit": 3518.703125
+  },
+  {
+    "id": "w1024-dpr1-s1-pixels",
+    "scope": "A35: error and wait state centred; toast title A108: error and wait state centred; toast title",
+    "ruling": "A35, A108",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w1024-dpr1-s1": {
+        "v138Size": "1024x3543",
+        "kitSize": "1024x3627",
+        "v138Sha256": "1a3c1c45fffd89e445ee21ebd27ef1086a2b18827f6300f2898600e456f273d6",
+        "kitSha256": "a0cccbaa615f410ef1e1e51de263475fc2db856a98a7e5ac2a56fd4389d23cf7",
+        "changed": 332026
+      }
+    }
+  },
+  {
+    "id": "w412-dpr1-s1-height",
+    "scope": "A35: error and wait state centred; toast title A108: error and wait state centred; toast title",
+    "ruling": "A35, A108",
+    "removalTrigger": "permanent",
+    "width": 412,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 3683.953125,
+    "kit": 3731.953125
+  },
+  {
+    "id": "w412-dpr1-s1-pixels",
+    "scope": "A35: error and wait state centred; toast title A108: error and wait state centred; toast title",
+    "ruling": "A35, A108",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w412-dpr1-s1": {
+        "v138Size": "412x3756",
+        "kitSize": "412x3804",
+        "v138Sha256": "eac68f16441dd314f1fb3f7de978c2837286553e892c3efd559b12f47e5f98a2",
+        "kitSha256": "3f047cabeaf6fbe13b9517a199ed77caa9f6c657ff21bfefbb8e1855c87e9318",
+        "changed": 179793
+      }
+    }
+  },
+  {
+    "id": "w412-touch-dpr1-s1-height",
+    "scope": "A35: error and wait state centred; toast title A108: error and wait state centred; toast title A527: (A23.1) docs rule html:7054 stretches the sample's stack on touch; the component is 330 px (html:2152) A511: chips wrap instead of a swipe row A511: no swipe rail on touch, so no room for its bar",
+    "ruling": "A35, A108, A527, A511",
+    "removalTrigger": "permanent",
+    "width": 412,
+    "touch": true,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 3683.953125,
+    "kit": 3719.953125
+  },
+  {
+    "id": "w412-touch-dpr1-s1-pixels",
+    "scope": "A35: error and wait state centred; toast title A108: error and wait state centred; toast title A527: (A23.1) docs rule html:7054 stretches the sample's stack on touch; the component is 330 px (html:2152) A511: chips wrap instead of a swipe row A511: no swipe rail on touch, so no room for its bar",
+    "ruling": "A35, A108, A527, A511",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w412-touch-dpr1-s1": {
+        "v138Size": "412x3764",
+        "kitSize": "412x3800",
+        "v138Sha256": "b4b139a4b4b9cae774ed9e5d7da1e9638796fc57a18549235fd558bbd5e13b64",
+        "kitSha256": "298b297cbd866bd0e25eed0cc2987270ee043b31597821022a97d3f5032416a2",
+        "changed": 314671
+      }
+    }
+  }
+]

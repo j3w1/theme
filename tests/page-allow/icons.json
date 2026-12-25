@@ -1,0 +1,62 @@
+[
+  {
+    "id": "w1440-dpr1-s1-pixels",
+    "scope": "A429: image icon, j3w1 mark, american-express row A443: image icon, j3w1 mark, american-express row A472: image icon, j3w1 mark, american-express row",
+    "ruling": "A429, A443, A472",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w1440-dpr1-s1": {
+        "v138Size": "1440x3830",
+        "kitSize": "1440x3830",
+        "v138Sha256": "1067f5d18505e5dcf01050bb988873fe8f2bb81806a3cc1590fd4e107d7f8316",
+        "kitSha256": "f7aff70fdb8715d7b32d3cf0e76d41c39122dafb366580707476d399a83ecdfc",
+        "changed": 226
+      }
+    }
+  },
+  {
+    "id": "w1024-dpr1-s1-pixels",
+    "scope": "A429: image icon, j3w1 mark, american-express row A443: image icon, j3w1 mark, american-express row A472: image icon, j3w1 mark, american-express row",
+    "ruling": "A429, A443, A472",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w1024-dpr1-s1": {
+        "v138Size": "1024x3867",
+        "kitSize": "1024x3867",
+        "v138Sha256": "d7de4bb1714027e4fe9205e3207d0254bd16e085ada871d953cdebf33697d99c",
+        "kitSha256": "fbb0bda985f49e6c5363df06f17b676f870482818ebbb6ee1c2afe730ab56eb5",
+        "changed": 692
+      }
+    }
+  },
+  {
+    "id": "w412-dpr1-s1-pixels",
+    "scope": "A429: image icon, j3w1 mark, american-express row A443: image icon, j3w1 mark, american-express row A472: image icon, j3w1 mark, american-express row",
+    "ruling": "A429, A443, A472",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w412-dpr1-s1": {
+        "v138Size": "412x9434",
+        "kitSize": "412x9434",
+        "v138Sha256": "d386091c5f8c0c99c782b8d8fa1d769fe8b399bed839426055b2e7e526624ceb",
+        "kitSha256": "03d0c6890a652d832d5bf20527f1e98469eec474660338c4d6b00cb2d6b5b8ea",
+        "changed": 226
+      }
+    }
+  },
+  {
+    "id": "w412-touch-dpr1-s1-pixels",
+    "scope": "A429: image icon, j3w1 mark, american-express row A443: image icon, j3w1 mark, american-express row A472: image icon, j3w1 mark, american-express row",
+    "ruling": "A429, A443, A472",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w412-touch-dpr1-s1": {
+        "v138Size": "412x9418",
+        "kitSize": "412x9418",
+        "v138Sha256": "6d5f120b21ee93189b0d8564bbdcd0d20026b256bf58021aad321e901fee9645",
+        "kitSha256": "5ae707c97d7a41aca8c273bbddfae5c297e6ead40df077c5bbe824abde10e1b5",
+        "changed": 226
+      }
+    }
+  }
+]

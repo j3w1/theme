@@ -1,0 +1,118 @@
+[
+  {
+    "id": "w1440-dpr1-s1-height",
+    "scope": "A483: real setup steps, what is and isn't themed, how to update A382: menu rows: docs.pages: the approved plan names these pages Forms and Chat; v1.38 has two older names A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A483, A382, A529",
+    "removalTrigger": "permanent",
+    "width": 1440,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 1173.5,
+    "kit": 1296.34375
+  },
+  {
+    "id": "w1440-dpr1-s1-pixels",
+    "scope": "A483: real setup steps, what is and isn't themed, how to update A382: menu rows: docs.pages: the approved plan names these pages Forms and Chat; v1.38 has two older names A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A483, A382, A529",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w1440-dpr1-s1": {
+        "v138Size": "1440x1282",
+        "kitSize": "1440x1404",
+        "v138Sha256": "5f57754b1e9b48b01d60591200edd2f57a96d218ff1b25b72826ae95e2b8a4bc",
+        "kitSha256": "1f6f3f08f2510afb4fa4e766b8261140d20d5b1093ae54585c1f178af46ef27f",
+        "changed": 475675
+      }
+    }
+  },
+  {
+    "id": "w1024-dpr1-s1-height",
+    "scope": "A483: real setup steps, what is and isn't themed, how to update A382: menu rows: docs.pages: the approved plan names these pages Forms and Chat; v1.38 has two older names A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A483, A382, A529",
+    "removalTrigger": "permanent",
+    "width": 1024,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 1207.5,
+    "kit": 1330.34375
+  },
+  {
+    "id": "w1024-dpr1-s1-pixels",
+    "scope": "A483: real setup steps, what is and isn't themed, how to update A382: menu rows: docs.pages: the approved plan names these pages Forms and Chat; v1.38 has two older names A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A483, A382, A529",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w1024-dpr1-s1": {
+        "v138Size": "1024x1316",
+        "kitSize": "1024x1438",
+        "v138Sha256": "0e8b3ddbf9dc45a967415d4a85e73d667af63ca6d8623e6a871e1edb0c650c7e",
+        "kitSha256": "bb0734f222ac54250c6f16687d0924cd8a877dffc73b6bef7d6145951ebe648b",
+        "changed": 418400
+      }
+    }
+  },
+  {
+    "id": "w412-dpr1-s1-height",
+    "scope": "A483: real setup steps, what is and isn't themed, how to update A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A483, A529",
+    "removalTrigger": "permanent",
+    "width": 412,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 1372.28125,
+    "kit": 1515.921875
+  },
+  {
+    "id": "w412-dpr1-s1-pixels",
+    "scope": "A483: real setup steps, what is and isn't themed, how to update A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A483, A529",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w412-dpr1-s1": {
+        "v138Size": "412x1444",
+        "kitSize": "412x1588",
+        "v138Sha256": "c06d83092cb50442c3f4e149b6a0ff8b02de422d0090d6d865e135a5aab12093",
+        "kitSha256": "1eff062520dd698383a4944d7bb85c758af9e824ba04e554bc75898de3a81150",
+        "changed": 248697
+      }
+    }
+  },
+  {
+    "id": "w412-touch-dpr1-s1-height",
+    "scope": "A483: real setup steps, what is and isn't themed, how to update A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A483, A529",
+    "removalTrigger": "permanent",
+    "width": 412,
+    "touch": true,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 1348.28125,
+    "kit": 1491.921875
+  },
+  {
+    "id": "w412-touch-dpr1-s1-pixels",
+    "scope": "A483: real setup steps, what is and isn't themed, how to update A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A483, A529",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w412-touch-dpr1-s1": {
+        "v138Size": "412x1428",
+        "kitSize": "412x1572",
+        "v138Sha256": "0a3d361c654bf93e642ae772ebfffeee32e3535f8f4dc9d9356506fa9d7d2fef",
+        "kitSha256": "b1435d08b788272d4879b9db14e0b871aaf63b92e25a0ba89be32c1b26e9b330",
+        "changed": 249695
+      }
+    }
+  }
+]

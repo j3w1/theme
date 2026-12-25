@@ -1,0 +1,118 @@
+[
+  {
+    "id": "w1440-dpr1-s1-height",
+    "scope": "A341: API table and everything below it A71: import line and code word colours A344: extra sentences A23.1: the docs page lets the wizard grow; the component's limit is 520 (html:1898) A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A341, A71, A344, A23.1, A529",
+    "removalTrigger": "permanent",
+    "width": 1440,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 2530.59375,
+    "kit": 2783.71875
+  },
+  {
+    "id": "w1440-dpr1-s1-pixels",
+    "scope": "A341: API table and everything below it A71: import line and code word colours A344: extra sentences A23.1: the docs page lets the wizard grow; the component's limit is 520 (html:1898) A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A341, A71, A344, A23.1, A529",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w1440-dpr1-s1": {
+        "v138Size": "1440x2639",
+        "kitSize": "1440x2892",
+        "v138Sha256": "73c68e599f3d8f5f5702e58e8e60396540b9793f31ab48d56277e754f415bdec",
+        "kitSha256": "7e074652913a0f477d262bcb0d468f28579a0ccd6b430ecba038388e73a2b462",
+        "changed": 766379
+      }
+    }
+  },
+  {
+    "id": "w1024-dpr1-s1-height",
+    "scope": "A341: API table and everything below it A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences A23.1: the docs page lets the wizard grow; the component's limit is 520 (html:1898) A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A341, A59, A26.2, A71, A344, A23.1, A529",
+    "removalTrigger": "permanent",
+    "width": 1024,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 2564.59375,
+    "kit": 2836.109375
+  },
+  {
+    "id": "w1024-dpr1-s1-pixels",
+    "scope": "A341: API table and everything below it A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences A23.1: the docs page lets the wizard grow; the component's limit is 520 (html:1898) A529: stands on another part of a pixel because of ruled heights above it",
+    "ruling": "A341, A59, A26.2, A71, A344, A23.1, A529",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w1024-dpr1-s1": {
+        "v138Size": "1024x2673",
+        "kitSize": "1024x2944",
+        "v138Sha256": "cd62e29b5413ff25ad214fed2887daae606093166daf7f6bb58f421870b0de5d",
+        "kitSha256": "3343630725971b032d0716b88ae675ad0a7e7b271489fb2d6c22990b704067a2",
+        "changed": 669264
+      }
+    }
+  },
+  {
+    "id": "w412-dpr1-s1-height",
+    "scope": "A341: API table and everything below it A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences A23.1: the docs page lets the wizard grow; the component's limit is 520 (html:1898)",
+    "ruling": "A341, A59, A26.2, A71, A344, A23.1",
+    "removalTrigger": "permanent",
+    "width": 412,
+    "touch": false,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 3113.4375,
+    "kit": 3377.3125
+  },
+  {
+    "id": "w412-dpr1-s1-pixels",
+    "scope": "A341: API table and everything below it A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences A23.1: the docs page lets the wizard grow; the component's limit is 520 (html:1898)",
+    "ruling": "A341, A59, A26.2, A71, A344, A23.1",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w412-dpr1-s1": {
+        "v138Size": "412x3185",
+        "kitSize": "412x3449",
+        "v138Sha256": "1a1f109c452a52de5b1088cde8b881f364c34191d524fbd60355a30408c5fc0d",
+        "kitSha256": "a81aeb0994ef915eebc43e088a0bdad1863a10c849b16e97c4d75554c87f79c3",
+        "changed": 427342
+      }
+    }
+  },
+  {
+    "id": "w412-touch-dpr1-s1-height",
+    "scope": "A341: API table and everything below it A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences A23.1: the docs page lets the wizard grow; the component's limit is 520 (html:1898)",
+    "ruling": "A341, A59, A26.2, A71, A344, A23.1",
+    "removalTrigger": "permanent",
+    "width": 412,
+    "touch": true,
+    "dpr": 1,
+    "scale": 1,
+    "part": "main",
+    "property": "height",
+    "v138": 3097.4375,
+    "kit": 3361.3125
+  },
+  {
+    "id": "w412-touch-dpr1-s1-pixels",
+    "scope": "A341: API table and everything below it A59: inherited: see permanent-differences.md A26.2: inherited: see permanent-differences.md A71: import line and code word colours A344: extra sentences A23.1: the docs page lets the wizard grow; the component's limit is 520 (html:1898)",
+    "ruling": "A341, A59, A26.2, A71, A344, A23.1",
+    "removalTrigger": "permanent",
+    "pixels": {
+      "w412-touch-dpr1-s1": {
+        "v138Size": "412x3177",
+        "kitSize": "412x3441",
+        "v138Sha256": "54417495eb319c2c79cf88c42d8fa4d7e01aca76bafbdc1ece226fe288b8e40a",
+        "kitSha256": "b06c29edf40c6ef2db7b7bb3bef8b967859d20fb550795a139def158f990d0e2",
+        "changed": 417929
+      }
+    }
+  }
+]
