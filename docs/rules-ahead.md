@@ -13,4 +13,3 @@ None is open.
 | Rule | What the code lacks today | Issue and place |
 | --- | --- | --- |
 | docs.sync, pkg.distribution | the site deploy and the npm publish exist but have not run for a release | closes on the 5.0.0 release run; npm later (#731) |
-| pattern.page-integrity, colour.white-mass, mobile.layout, pattern.phone | the site quality run measures white rows and windows at 1440, 1024 and 412 px and reflow at 360 and 320 px; still by review only: 360 px with touch, the phone drawer and pop-ups opened, 390 and 768 px and 844 × 390, an empty column, a missing scroll cue, and the "On phones" note. Dropped from 5.0.0 by j3w1's card of Dec 25, automated after the release | #990 |
