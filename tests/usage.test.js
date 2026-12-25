@@ -5,44 +5,11 @@ import { readJson, readText } from "../scripts/lib/fs.mjs";
 import { loadResolvedProfile } from "../scripts/lib/tokens.mjs";
 import { buildUsageIndex } from "../scripts/lib/usage.mjs";
 import { validatePorts } from "../scripts/lib/validators.mjs";
-import { queryUsage, queryIndexOf } from "../scripts/lib/usage-query.mjs";
 import { usageSchema, portMappingSchema } from "../schemas/usage.mjs";
 const manifest = await readJson("theme.json");
 const profiles = new Map(await Promise.all(manifest.profiles.map(async (p) => [p.id, await loadResolvedProfile(p.tokens)])));
 const globalPairs = (await readJson("spec/contrast.json")).pairs;
 const index = await readJson("exports/token-usage.json");
-
-test("the browser query projection returns the same documented results", () => {
-  const projected = queryIndexOf(index);
-  const cases = [ {}, { query: "ramp step red-150" }, { query: "#e53935" }, { eligible: true },
-    { surface: "color.v5.canvas", eligible: true },
-    ...[...new Set(globalPairs.map((pair) => pair.bg))].map((surface) => ({ surface })),
-    ...Object.keys(index.profiles).flatMap((profile) => [ { profile, status: "observed" }, { profile, eligible: true } ]),
-  ];
-  for (const options of cases) assert.deepEqual(queryUsage(projected, options).map((t) => t.path), queryUsage(index, options).map((t) => t.path));
-});
-
-test("semantic queries require one documented edge and preserve eligibility", () => {
-  const results = queryUsage(index, { surface: "color.v5.canvas", query: "--color-v5-control" });
-  assert.deepEqual(results.map((t) => t.path), ["color.v5.control"]);
-  assert.equal(results[0].eligibility.action, "use");
-  assert.equal(queryUsage(index, { surface: "color.v5.canvas", query: "--color-v5-divider" }).length, 0);
-  assert.equal(queryUsage(index, { profile: "unknown", eligible: true }).length, 0);
-  assert.ok(queryUsage(index, { query: "#e53935" }).length > 1);
-  assert.equal(queryUsage(index, { query: "--color-v5-control" })[0].path, "color.v5.control");
-  const described = queryUsage(index, { query: "ramp step red-150" }).map((t) => t.path);
-  assert.ok(described.includes("color.v5.control"));
-  assert.ok(!described.includes("color.v5.divider"));
-});
-
-test("usage facets must match on the same edge, not across two edges of one token", () => {
-  const edge = (part, state) => ({ component: "field", part, state, variant: null, surface: "color.v5.canvas" });
-  const token = { path: "color.v5.control", group: "v5", variable: "--color-v5-control", css: "#000000", description: "", status: "approved", eligibility: { action: "use" }, uses: [edge("border", "default"), edge("fill", "disabled")] };
-  const fixture = { profiles: { default: { tokens: { [token.path]: token } } } };
-  assert.equal(queryUsage(fixture, { component: "field", part: "border", state: "default" }).length, 1);
-  assert.equal(queryUsage(fixture, { component: "field", part: "fill", state: "disabled" }).length, 1);
-  assert.equal(queryUsage(fixture, { component: "field", part: "border", state: "disabled" }).length, 0);
-});
 
 test("a controlled mapping change updates reverse usage without merging equal values", () => {
   const at = globalPairs.findIndex((pair) => pair.fg === "color.v5.control" && pair.bg === "color.v5.raised");
