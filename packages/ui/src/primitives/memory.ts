@@ -517,7 +517,8 @@ export function useScrollMemory(
     const apply = () => {
       const { top, left } = entry.state.value;
       const late = performance.now() - started >= RETRY;
-      if ((late || !navKey()) && !(entry.keyed() && entry.own() && window.location.href === page)) {
+      const elsewhere = window.location.href !== page;
+      if (late ? elsewhere || !entry.keyed() || !entry.own() : elsewhere && !navKey()) {
         wait(false);
         return close();
       }
