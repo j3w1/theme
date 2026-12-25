@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue";
-import { useData, useRoute, useRouter, withBase } from "vitepress";
+import { computed, ref } from "vue";
+import { useData, useRouter, withBase } from "vitepress";
 import { J3Icon } from "@j3w1/ui";
 import { Layout as DocsLayout, type J3DocsPage, type J3DocsThemeConfig } from "@j3w1/ui/docs/vitepress";
 import ComponentPageTemplate from "./components/ComponentPageTemplate.vue";
@@ -9,7 +9,6 @@ import GalleryPage from "./components/GalleryPage.vue";
 import IntroductionPage from "./components/IntroductionPage.vue";
 import { resolveDocPage } from "./pages";
 import type { ComponentPageModel, DocPageModel, DocsChromeModel, GalleryPageModel } from "./types";
-import { applyLegacyHashTranslation } from "../../lib/legacy-hash.mjs";
 import { leavesRelease, versionOptions, versionsRoot } from "../../lib/version-links.mjs";
 
 interface DocsPage {
@@ -19,7 +18,6 @@ interface DocsPage {
 }
 
 const { theme, page } = useData();
-const route = useRoute();
 const docs = computed(() => (page.value as { docs?: DocsPage }).docs);
 // The page's own component, for the doc pages that draw live content.
 const docPage = computed(() => (docs.value ? resolveDocPage(docs.value.model.id) : null));
@@ -47,7 +45,6 @@ const mainClass = computed(() => {
   if (docs.value && ("groups" in docs.value.model || ["components", "playground"].includes(docs.value.model.id))) return "docs-main--gallery";
   return docs.value?.chrome.routeId === "home" ? "docs-main--home" : undefined;
 });
-const frame = useTemplateRef<{ updateWide(): void }>("frame");
 
 const versions = ref<J3DocsThemeConfig["versions"]>();
 // Read when the menu first opens. A site that was not put together from releases has no such file and keeps its own list.
@@ -69,34 +66,10 @@ if (typeof window !== "undefined") {
 
 // The graph gallery page has a second view that takes the whole width. Its address is #crown.
 const showsCrown = () => docs.value?.chrome.routeId === "gallery-graph" && window.location.hash === "#crown";
-
-const translateLegacyHash = () => {
-  if (typeof window === "undefined") return;
-  if (page.value.isNotFound) return;
-  // The old address of the full-width view, typed on its own page, becomes #crown without a navigation.
-  if (applyLegacyHashTranslation(theme.value?.routeIndex)?.samePage) frame.value?.updateWide();
-};
-
-onMounted(() => {
-  translateLegacyHash();
-  window.addEventListener("hashchange", translateLegacyHash);
-});
-
-onBeforeUnmount(() => {
-  if (typeof window !== "undefined") window.removeEventListener("hashchange", translateLegacyHash);
-});
-
-watch(
-  () => [route.path, page.value.isNotFound],
-  () => {
-    void nextTick(translateLegacyHash);
-  },
-);
 </script>
 
 <template>
   <DocsLayout
-    ref="frame"
     :page="framed"
     :wide="showsCrown"
     :main-class="mainClass"
@@ -123,8 +96,8 @@ watch(
     <template #not-found>
       <h1 id="not-found-title" tabindex="-1">Page not found</h1>
       <p class="docs-not-found-copy">
-        The page you requested does not exist at this address. It may have moved in the v5
-        documentation or the bookmark may be out of date.
+        The page you requested does not exist at this address. Check the address or use one of the
+        links below.
       </p>
       <nav aria-label="Recovery links" class="docs-not-found-nav">
         <ul>

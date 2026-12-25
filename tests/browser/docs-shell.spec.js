@@ -1426,14 +1426,6 @@ test(
     await expect(title).toBeFocused();
     await page.setViewportSize({ width: 1440, height: 900 });
 
-    // The old address typed on the page itself.
-    await page.evaluate(() => { window.location.hash = "#gallery-graph-crown"; });
-    await expect(page).toHaveURL(/gallery-graph\/#crown$/);
-    await expect(back).toBeVisible();
-
-    await page.goto(`${origin}#gallery-graph-crown`);
-    await expect(page.getByRole("heading", { name: "Fixed layout · compact nodes" })).toBeVisible();
-
     await page.goto(`${origin}gallery-shell/`);
     await page.locator(".docs-gallery-nav").getByRole("button", { name: /Overview group/ }).click();
     await page.getByRole("option", { name: "Chat and composer" }).click();

@@ -72,8 +72,8 @@ to proceed if `theme.json`, the packed `package.json`, `release.json`, and the
   `deploy` publishes it, so the site and the package come from one tested commit.
 - `deploy` puts the packed sites of all releases together: the newest stable
   release at `/theme/`, each one at `/theme/v/<version>/`. A release without a site
-  file (before 5.0.0) is left out. While no stable release has one, the newest
-  prerelease is at `/theme/`: a tag such as `v5.0.0-rc.1` replaces the live 4.0 site.
+  file is left out; while no stable release has one, the newest prerelease is at
+  `/theme/`.
 - The version menu of every release reads `/theme/versions.json` when it opens, so
   an older release also lists the later ones.
 - Set `NPM_PUBLISH_DRY_RUN` and `NPM_PUBLISH` as repository variables, not in the `npm`
@@ -137,36 +137,34 @@ before sign-off.
 
 Written for 5.0.0; later releases change the number. Every step needs the one before it.
 
-1. **Merge the release PR** into `v5` after its review and a green `release-gate`. The date in `CHANGELOG.md` is the day
-   of the tag. #368 has passed, the README pictures (#566) are in, and no exception
-   waits for an open issue.
-2. **Merge `v5` into `main`** with a pull request and a merge commit, not a squash, so `main` holds the reviewed commits.
-   Wait for the green CI of that merge commit on `main`.
-3. **Check the ledger, then tag that commit.** The `release` job refuses a short `exports/digests.json`, and by then the
+1. **Merge the release PR** into `main` after its review and a green `release-gate`, and wait for the green CI of
+   that merge commit on `main`. The date in `CHANGELOG.md` is the day of the tag. #368 has passed, the README pictures
+   (#566) are in, and no exception waits for an open issue.
+2. **Check the ledger, then tag that commit.** The `release` job refuses a short `exports/digests.json`, and by then the
    tag cannot move. If anything that changes an export was merged after the release PR, first merge one more pull request
    with a fresh `node scripts/generate.mjs --release`. Only the tag publishes:
 
    ```sh
    git fetch origin main
    git switch --detach origin/main
-   git log -1 --format='%H %s'               # must be the merge commit of step 2
+   git log -1 --format='%H %s'               # must be the merge commit of step 1
    node scripts/generate.mjs --check --release --only=digests   # must pass
    git tag v5.0.0 <that commit>
    git push origin v5.0.0
    ```
 
-4. **Watch the tag's CI run:** `gh run list --branch v5.0.0 --limit 1`. The whole suite runs first, then `release`, then
+3. **Watch the tag's CI run:** `gh run list --branch v5.0.0 --limit 1`. The whole suite runs first, then `release`, then
    `deploy`. `npm` is skipped while `NPM_PUBLISH` is not `enabled`, and `release` says so in a warning. When a job fails for
    an outside reason, rerun it with `gh run rerun <run> --failed`. A fault in the code needs a new patch version, because
    a tag never moves.
-5. **Look at the result:** `gh release view v5.0.0` lists the `.tgz`, `release.json` and `site-5.0.0.tar.gz`. Open
-   <https://j3w1.github.io/theme/>, <https://j3w1.github.io/theme/v/5.0.0/>, <https://j3w1.github.io/theme/versions.json>,
-   <https://j3w1.github.io/theme/llms.txt> and one old address. If the site is broken, see "Rolling back".
-6. **Record the release in a pull request into `main`** (and into `v5` while that branch is in use): set `release` in `theme.json` to the tag and its commit, change the same two
+4. **Look at the result:** `gh release view v5.0.0` lists the `.tgz`, `release.json` and `site-5.0.0.tar.gz`. Open
+   <https://j3w1.github.io/theme/>, <https://j3w1.github.io/theme/v/5.0.0/>, <https://j3w1.github.io/theme/versions.json>
+   and <https://j3w1.github.io/theme/llms.txt>. If the site is broken, see "Rolling back".
+5. **Record the release in a pull request into `main`:** set `release` in `theme.json` to the tag and its commit, change the same two
    values in `tests/obsidian-port.test.js`, and run `pnpm run generate`. The install commands in the app theme guides then
    point to 5.0.0.
-7. **Set the About texts** of the next section.
-8. **npm, when j3w1 has added the token:** set `NPM_PUBLISH` to `enabled` and run
+6. **Set the About texts** of the next section.
+7. **npm, when j3w1 has added the token:** set `NPM_PUBLISH` to `enabled` and run
    `gh workflow run ci.yml --ref v5.0.0 -f npm=true`. Wait until its `npm` job is green, then
    delete the token.
 
@@ -191,26 +189,10 @@ site takes the root, and npm's `latest` moves to it. While that is made:
   `deploy` leaves drafts out, so the earlier release is at the root again. The bad
   release's `.tgz` address stops working too. Do not run the bad tag's own CI again:
   it would publish the draft.
-- **The site, for 5.0.0:** no earlier release has a site file, but the last CI run of
-  4.x on `main` can put its site back. That run deploys only when no deployment counts
-  as live, so switch the 5.0.0 one off first:
-
-  ```sh
-  id=$(gh api 'repos/j3w1/theme/deployments?environment=github-pages&per_page=1' -q '.[0].id')
-  gh api "repos/j3w1/theme/deployments/$id/statuses" -f state=inactive
-  gh run rerun 50641990783
-  ```
-
-  Check that its `deploy` job ran, because a run that skips it is green too:
-  `gh run view 50641990783 --json jobs -q '.jobs[]|select(.name=="deploy").conclusion'`
-  must say `success`. If only that job failed, rerun it alone with
-  `gh run rerun 50641990783 --failed`. A second full run on the same day finds two
-  site files and stops.
 - **npm:** do not unpublish. Run
   `npm deprecate @j3w1/ui@<bad> "<what is wrong>"` and name the good version in it once
   there is one. If an earlier version is there, also run
   `npm dist-tag add @j3w1/ui@<earlier> latest`.
 
-GitHub repeats a run only within 30 days of its start. That holds for both site steps:
-an earlier release older than that needs a corrected release instead, and the way back
-to 4.x ends on Jan 19, 2027.
+GitHub repeats a run only within 30 days of its start: an earlier release older than
+that needs a corrected release instead.
