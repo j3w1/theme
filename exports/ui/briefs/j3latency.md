@@ -1,6 +1,6 @@
-# @j3w1/ui 5.0.0 — J3Latency brief
+# @j3w1/ui 5.1.0 — J3Latency brief
 
-Theme 5.0.0 · Charts > Status
+Theme 5.1.0 · Charts > Status
 
 Import `J3Latency` from `@j3w1/ui`.
 

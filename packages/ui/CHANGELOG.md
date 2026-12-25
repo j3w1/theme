@@ -1,5 +1,16 @@
 # @j3w1/ui
 
+## 5.1.0
+
+### Minor Changes
+
+- 46549142: J3SidebarNav with a `scrollKey` also remembers which groups are open, for each page of the browser history and after a reload. Browsers without the Navigation API keep the old behaviour. Saving a scroll position (J3SidebarNav, J3Panel, J3ScrollArea) no longer erases the app's own Navigation API state.
+
+### Patch Changes
+
+- 7e85cab7: J3ScrollArea, J3Panel and J3SidebarNav with a `scrollKey` go to the saved scroll place as soon as their content has room for it, also when it arrives later than 1.5 seconds after opening. An app that replaces `history.state` no longer loses the place.
+- 53e0d8a4: `J3TimeRange` disables its selection highlight transition under reduced motion (`prefers-reduced-motion: reduce` and `[data-j3-motion="reduce"]`), matching `J3Segmented`.
+
 ## 5.0.0
 
 ### Minor Changes

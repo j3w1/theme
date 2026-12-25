@@ -7,7 +7,7 @@ optional official implementations**. The consumer project's own instructions
 always win over anything in this repository.
 
 <!-- ui-rules:start -->
-## @j3w1/ui 5.0.0 reuse rules
+## @j3w1/ui 5.1.0 reuse rules
 
 Reuse shipped components, layouts, sidebars and tokens as they are. Extend only through props, slots, tokens and scoped styles. Do not restyle a core component. Fonts live in `fonts/`. Run `j3w1-ui check` before finishing consumer work.
 
@@ -22,7 +22,7 @@ For compatible Vue 3.5 web apps, use `@j3w1/ui` at an exact pinned version
 1. At your pinned revision, read `exports/ui/components.json` and the briefs in
    `exports/ui/briefs/`.
 2. Install and wire `@j3w1/ui` at an exact pinned version and commit the lockfile:
-   - **From npm:** install the exact pinned package (each GitHub release also
+   - **From npm (starting with `5.0.0`):** install the exact pinned package (each GitHub release also
      carries the same `.tgz` and its digest in `release.json`), then preview and
      apply Vite or Nuxt wiring (`package.json` exact npm pin, `@j3w1/ui/styles.css` import,
      and the `AGENTS.md` reuse-rules marker block):

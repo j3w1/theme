@@ -1,6 +1,6 @@
-# @j3w1/ui 5.0.0 — J3LoadingIndicator brief
+# @j3w1/ui 5.1.0 — J3LoadingIndicator brief
 
-Theme 5.0.0 · Feedback > Progress
+Theme 5.1.0 · Feedback > Progress
 
 Import `J3LoadingIndicator` from `@j3w1/ui`.
 

@@ -1,6 +1,6 @@
-# @j3w1/ui 5.0.0 — J3Tree brief
+# @j3w1/ui 5.1.0 — J3Tree brief
 
-Theme 5.0.0 · Navigation > In the page
+Theme 5.1.0 · Navigation > In the page
 
 Import `J3Tree` from `@j3w1/ui`.
 

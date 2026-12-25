@@ -1,6 +1,6 @@
-# @j3w1/ui 5.0.0 — J3CodeEditor
+# @j3w1/ui 5.1.0 — J3CodeEditor
 
-Theme 5.0.0 · Developer tools > Code
+Theme 5.1.0 · Developer tools > Code
 
 [Documentation](https://j3w1.github.io/theme/components/j3codeeditor/)
 

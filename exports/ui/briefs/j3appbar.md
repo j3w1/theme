@@ -1,6 +1,6 @@
-# @j3w1/ui 5.0.0 — J3AppBar brief
+# @j3w1/ui 5.1.0 — J3AppBar brief
 
-Theme 5.0.0 · Navigation > App shell
+Theme 5.1.0 · Navigation > App shell
 
 Import `J3AppBar` from `@j3w1/ui`.
 

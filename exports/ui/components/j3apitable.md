@@ -1,6 +1,6 @@
-# @j3w1/ui 5.0.0 — J3ApiTable
+# @j3w1/ui 5.1.0 — J3ApiTable
 
-Theme 5.0.0 · Docs kit > Page content
+Theme 5.1.0 · Docs kit > Page content
 
 [Documentation](https://j3w1.github.io/theme/components/j3apitable/)
 

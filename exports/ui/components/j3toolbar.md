@@ -1,6 +1,6 @@
-# @j3w1/ui 5.0.0 — J3Toolbar
+# @j3w1/ui 5.1.0 — J3Toolbar
 
-Theme 5.0.0 · Navigation > In the page
+Theme 5.1.0 · Navigation > In the page
 
 [Documentation](https://j3w1.github.io/theme/components/j3toolbar/)
 

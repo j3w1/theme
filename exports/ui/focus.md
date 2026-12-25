@@ -1,6 +1,6 @@
-# @j3w1/ui 5.0.0 — focus rings
+# @j3w1/ui 5.1.0 — focus rings
 
-Theme 5.0.0
+Theme 5.1.0
 
 A component's own ring is 1 px solid v5 focus red, or v5 heading where it sits on a red fill, shown on keyboard focus only, never after a mouse click; a part built from another component draws that component's ring. Offsets are exact values, outside or inside the part's edge. The check is packages/ui/tests/browser/focus.spec.mjs.
 

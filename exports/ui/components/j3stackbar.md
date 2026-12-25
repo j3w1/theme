@@ -1,6 +1,6 @@
-# @j3w1/ui 5.0.0 — J3StackBar
+# @j3w1/ui 5.1.0 — J3StackBar
 
-Theme 5.0.0 · Charts > Comparisons
+Theme 5.1.0 · Charts > Comparisons
 
 [Documentation](https://j3w1.github.io/theme/components/j3stackbar/)
 

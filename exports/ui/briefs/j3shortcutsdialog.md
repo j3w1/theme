@@ -1,6 +1,6 @@
-# @j3w1/ui 5.0.0 — J3ShortcutsDialog brief
+# @j3w1/ui 5.1.0 — J3ShortcutsDialog brief
 
-Theme 5.0.0 · Overlays > Dialogs
+Theme 5.1.0 · Overlays > Dialogs
 
 Import `J3ShortcutsDialog` from `@j3w1/ui`.
 

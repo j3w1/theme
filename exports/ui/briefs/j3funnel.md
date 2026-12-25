@@ -1,6 +1,6 @@
-# @j3w1/ui 5.0.0 — J3Funnel brief
+# @j3w1/ui 5.1.0 — J3Funnel brief
 
-Theme 5.0.0 · Charts > Flows and pipelines
+Theme 5.1.0 · Charts > Flows and pipelines
 
 Import `J3Funnel` from `@j3w1/ui`.
 

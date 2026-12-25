@@ -1,6 +1,6 @@
-# @j3w1/ui 5.0.0 — J3DocsOutline brief
+# @j3w1/ui 5.1.0 — J3DocsOutline brief
 
-Theme 5.0.0 · Docs kit > Navigation
+Theme 5.1.0 · Docs kit > Navigation
 
 Import `J3DocsOutline` from `@j3w1/ui/docs`.
 

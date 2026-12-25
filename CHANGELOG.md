@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+## [5.1.0] - 2026-12-25
+
+### Added
+
+- **Remembered sidebar groups:** `J3SidebarNav` with a `scrollKey` now remembers which groups are open per browser history entry and across reloads (via the Navigation API when available), while preserving the app's own Navigation API entry state across scroll saves (#585).
+
+### Fixed
+
+- **Late-loading scroll restoration:** `J3ScrollArea`, `J3Panel`, and `J3SidebarNav` with a `scrollKey` restore the saved scroll place as soon as content has room for it, even when content arrives more than 1.5 seconds after opening, and keep the place when an app replaces `history.state` (#1028).
+- **Reduced motion in `J3TimeRange`:** disabled the selection highlight transition under `prefers-reduced-motion: reduce` and `[data-j3-motion="reduce"]`, matching `J3Segmented` (#1024).
+- **Docs site and documentation:** fixed two docs site layout issues caught by expanded page and phone checks (#990), recorded phone choices (D-096), and documented the `pnpm` skills notice (#1032).
+
 ## [5.0.0] - 2026-12-25
 
 5.0 is a new kit. `@j3w1/ui` is now a Vue 3.5 component library, the tokens have

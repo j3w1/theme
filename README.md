@@ -32,7 +32,7 @@ Starting with `5.0.0`, `@j3w1/ui` is published to npm (see [`docs/release.md`](d
 
 <!-- install:start -->
 ```sh
-pnpm add @j3w1/ui@5.0.0 --save-exact
+pnpm add @j3w1/ui@5.1.0 --save-exact
 ```
 <!-- install:end -->
 
@@ -67,7 +67,7 @@ import { J3Button } from "@j3w1/ui";
 <!-- ports-list:end -->
 
 <!-- version:start -->
-Specification version **5.0.0** (release; default: approved).
+Specification version **5.1.0** (release; default: approved).
 
 Use the pinned approved default profile. Pending roles in that profile use-and-report their decision IDs; this does not approve them. Proposed profiles are preview-only and blocked for delivery. Deprecated roles are blocked for new approved-profile mappings. Consume roles within their documented scope, never primitives. Release numbering does not approve profiles or tokens.
 <!-- version:end -->
