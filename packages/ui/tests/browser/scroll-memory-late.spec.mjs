@@ -154,6 +154,21 @@ for (const [component, selector] of Object.entries(PANES)) {
     await it.shows(500);
   });
 
+  test(`${component}: content that grows before a new page opens brings the pane to its place first`, about(["restore", "late", "push", "traversal"], "the other order of scroll-memory-short's page reached with the pane open: all rows, then two new pages and Back"), async ({ page }) => {
+    const it = await open(page);
+    await it.scroll(500);
+    await it.reopenShort();
+    await it.set({ rows: 60 });
+    await it.shows(500);
+    await page.evaluate(() => history.pushState({}, "", "#next"));
+    await page.waitForTimeout(100);
+    await page.evaluate(() => history.pushState({}, "", "#third"));
+    await it.back("#next");
+    await it.shows(500);
+    await it.back();
+    await it.shows(500);
+  });
+
   test(`${component}: Back while hidden shows a place at the top`, about(["restore", "hidden", "traversal"], "#584 a3 finding 7: a saved top, and an entry that was never scrolled, shown after 0.1 and 1.7 s"), async ({ page }) => {
     for (const saved of [true, false]) for (const wait of [100, RETRIED]) {
       const it = await open(page);
