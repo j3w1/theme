@@ -1072,15 +1072,46 @@ const MOBILE_LAYOUT_STEPS = Object.freeze([
   { name: "844 × 390 (touch)", width: 844, height: 390 },
 ]);
 const MAX_POPUPS = 12;
+const THUMB_SETTLE_MS = 1000;
+const THUMB_SETTLE_FRAMES = 60;
 
 function measureSidewaysScroll(page, textScale, remaining, label, targetWidth = null) {
   return withDeadline(
-    page.evaluate(async ({ scale, expectedWidth }) => {
+    page.evaluate(async ({ scale, expectedWidth, settleMs, settleFrames }) => {
       const root = document.documentElement;
       root.style.fontSize = "";
       if (scale !== 1) root.style.fontSize = `${parseFloat(getComputedStyle(root).fontSize) * scale}px`;
-      // Two frames for resize observers, then what they changed.
-      for (let i = 0; i < 4; i++) await new Promise((done) => requestAnimationFrame(done));
+      const nextFrame = () => new Promise((done) => requestAnimationFrame(done));
+      const segmentedThumbsSettled = () => {
+        for (const group of document.querySelectorAll(".j3-segmented")) {
+          const thumb = group.querySelector(":scope > .j3-segmented-thumb");
+          const chosen = group.querySelector(':scope > button[aria-checked="true"]');
+          if (!thumb || !chosen) continue;
+          if (thumb.getAnimations().some((a) => a.playState === "running")) return false;
+          const t = thumb.getBoundingClientRect();
+          const c = chosen.getBoundingClientRect();
+          if (Math.abs(t.left - c.left) > 1 || Math.abs(t.top - c.top) > 1 || Math.abs(t.width - c.width) > 1 || Math.abs(t.height - c.height) > 1) {
+            return false;
+          }
+        }
+        return true;
+      };
+      // Two frames for resize observers, then what they changed; when a segmented control is present, wait (bounded)
+      // for its sliding thumb to settle onto the chosen option while still failing a thumb that stays out of place.
+      for (let i = 0; i < 4; i++) await nextFrame();
+      if (document.querySelector(".j3-segmented")) {
+        const deadline = performance.now() + settleMs;
+        let stable = 0;
+        for (let frames = 0; frames < settleFrames && performance.now() < deadline; frames += 1) {
+          if (segmentedThumbsSettled()) {
+            stable += 1;
+            if (stable >= 2) break;
+          } else {
+            stable = 0;
+          }
+          await nextFrame();
+        }
+      }
       const out = [];
       const boxes = [];
       // Under isMobile emulation Chromium may shrink-to-fit the layout viewport to a wide child, hiding scrollWidth - innerWidth.
@@ -1106,7 +1137,7 @@ function measureSidewaysScroll(page, textScale, remaining, label, targetWidth = 
       const by = reach.filter((x) => !reach.some((y) => y !== x && x.el.contains(y.el) && y.right >= x.right - 1)).sort((a, b) => b.right - a.right).slice(0, 2)
         .map(({ el, right }) => `${el.tagName.toLowerCase()}.${String(el.getAttribute("class") ?? "").slice(0, 60)} to ${Math.round(right)}`);
       return { found: Boolean(start), out, by };
-    }, { scale: textScale, expectedWidth: targetWidth }),
+    }, { scale: textScale, expectedWidth: targetWidth, settleMs: THUMB_SETTLE_MS, settleFrames: THUMB_SETTLE_FRAMES }),
     remaining(),
     label,
   );

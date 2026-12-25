@@ -246,6 +246,41 @@ test("reflow: each width and text size is measured, in the window and in the pag
   expect(wide.join()).toMatch(/reaching out: \["div\. to 500"/);
 });
 
+test("reflow: waits for a settling segmented thumb without excusing a stuck one", verification({
+  component: "rc-site-quality", category: "reflow", states: ["pass", "fail"], variants: ["reflow"], note: "320 px resize with a J3Segmented-shaped thumb that settles after 8 frames vs one that stays stuck past 320 px.",
+}), async ({ page }) => {
+  const segmented = (script) => doc(
+    `<div class="j3-segmented" style="position:relative;display:flex;width:100%;max-width:100%;box-sizing:border-box">` +
+      `<span class="j3-segmented-thumb" style="position:absolute;top:0;left:0;width:80px;height:22px;transform:translate(280px,0)"></span>` +
+      `<button type="button" aria-checked="true" style="width:80px;height:22px;margin-left:auto;border:0;padding:0;font:12px/22px monospace;overflow:hidden">Custom</button>` +
+    `</div>${script}`,
+  );
+  const settling = segmented(`<script>
+    const group = document.querySelector(".j3-segmented");
+    const thumb = group.querySelector(".j3-segmented-thumb");
+    const chosen = group.querySelector('button[aria-checked="true"]');
+    let raf = 0;
+    const placeLater = () => {
+      cancelAnimationFrame(raf);
+      let left = 8;
+      const step = () => {
+        if ((left -= 1) > 0) { raf = requestAnimationFrame(step); return; }
+        thumb.style.width = chosen.offsetWidth + "px";
+        thumb.style.height = chosen.offsetHeight + "px";
+        thumb.style.transform = "translate(" + chosen.offsetLeft + "px, " + chosen.offsetTop + "px)";
+      };
+      raf = requestAnimationFrame(step);
+    };
+    new ResizeObserver(placeLater).observe(group);
+  </script>`);
+  expect(await whole(page, settling, "reflow")).toEqual({ faults: [], ran: true });
+
+  const stuck = segmented("");
+  const stuckFaults = (await whole(page, stuck, "reflow")).faults;
+  expect(stuckFaults).toHaveLength(1);
+  expect(stuckFaults[0]).toMatch(/at 320 px: .*span\.j3-segmented-thumb to 360/);
+});
+
 const mobileDoc = (main, css = "") =>
   doc(main, css).replace("<title>", '<meta name="viewport" content="width=device-width,initial-scale=1"><title>');
 
