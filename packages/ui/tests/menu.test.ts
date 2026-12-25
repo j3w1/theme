@@ -9,7 +9,7 @@ import { isExternal as isExternalUrl, linkAttrs, safeUrl } from "../src/primitiv
 import { popupPlacementAnchorKey } from "../src/primitives/popup";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 
 const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const rect = (top: number, left: number, height = 24, width = 80) => ({ top, left, height, width, bottom: top + height, right: left + width });
@@ -828,35 +828,6 @@ describe("J3Menu", () => {
     expect(focusColorIndex).toBeGreaterThanOrEqual(0);
     expect(dangerFocusIndex).toBeGreaterThan(focusColorIndex);
     expect(dangerFocusColor).toBe("var(--color-v5-danger)");
-  });
-
-  it("A133/A145: J3Menu parity declares v138Open on example, drops the A55.3 exclusion, and compares the live touch example while excluding only static states", async () => {
-    const parityHref = pathToFileURL(path.join(pkgRoot, "tests/parity/j3menu.mjs")).href;
-    const paritySpec = ((await import(/* @vite-ignore */ parityHref)) as {
-      default: {
-        states: Record<string, { v138Open?: { trigger: string; selector?: string; whenHidden?: boolean } }>;
-        allow: Array<{ id?: string; kind?: string; reason?: string; removalTrigger?: string | number; scope?: Record<string, unknown> }>;
-      };
-    }).default;
-    expect(paritySpec.states.example?.v138Open?.trigger).toBeTruthy();
-    expect(paritySpec.allow.some(e => e.id === "a47-2-example-w412-no-reference")).toBe(false);
-    const ncStatic = paritySpec.allow.find(e => e.id === "a133-touch-sheet-vs-static");
-    expect(ncStatic?.kind).toBe("not-comparable");
-    expect(ncStatic?.reason).toBe("not comparable: kit phone sheet vs v1.38 static specimen (A133)");
-    expect(ncStatic?.removalTrigger).toBe("permanent");
-    expect(ncStatic?.scope).toEqual({ states: ["hover", "disabled"], widths: [412], touch: [true] });
-
-    expect(paritySpec.allow.some(e => e.id === "a145-example-touch-sheet-followup")).toBe(false);
-
-    const exclusions = JSON.parse(readFileSync(path.join(pkgRoot, "tests/parity/j3menu-exclusions.json"), "utf8"));
-    expect(exclusions.component).toBe("j3menu");
-    expect(exclusions.totalNonMatrixComparable).toBe(40);
-    expect(exclusions.countedAsPassing).toBe(0);
-    expect(exclusions.groups.map((g: { id: string; status: string; count: number; removalTrigger: string | number; countedAsPassing: boolean }) => ({
-      id: g.id, status: g.status, count: g.count, removalTrigger: g.removalTrigger, countedAsPassing: g.countedAsPassing,
-    }))).toEqual([
-      { id: "a133-touch-sheet-vs-static", status: "not comparable", count: 40, removalTrigger: "permanent", countedAsPassing: false },
-    ]);
   });
 
   it.each(["actions-first", "details-first"] as const)(

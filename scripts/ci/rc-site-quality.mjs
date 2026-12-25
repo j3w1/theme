@@ -1,54 +1,35 @@
 #!/usr/bin/env node
 // Theme 5.0 RC site quality runner (#368, ADDENDA A61.2-3).
 // Opens each canonical site route ONCE per viewport on an isolated candidate server
-// (separate loopback origin from the private v1.38 reference server, with off-origin
-// requests blocked in both browser contexts) for BOTH:
-//   1. Adapted A61.2 core mockup suite (15 checks with real DOM/style assertions).
-//   2. P5 page compare against docs-site-v1.38.html #<v138Hash> (reusing
-//      captureFullScrollablePng, diffImages, buildMappedPageCapture, and judgePageCaptures).
+// (with off-origin requests blocked) for the adapted A61.2 core suite and whole-page checks.
 // Runs serial per route group with per-operation deadlines (--max-minutes) and
 // writes partial/failed reports plus verified out-of-repo staged artifacts even on error.
 
-import { createHash } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { PNG } from "pngjs";
-import { buildPageMap } from "../../site/lib/page-map.mjs";
-import { judgePageCaptures, stitchVerticalPngs, takeOffFrame, validateFrameList, withDeadline } from "../../site/lib/page-check.mjs";
-import {
-  captureFullScrollablePng, diffImages, drawLateBlocks, KIT_MOTION_CSS_INLINE, measurePageLandmarks, prepare, readBreadcrumb, readReleaseTexts,
-  requireSteady, SITE_BREADCRUMB, steadyPage, V138_BREADCRUMB, watchRequests, writeReleaseTexts,
-} from "../tooling/page-check.mjs";
-import { PAGE_BROWSER_ARGS } from "../tooling/parity-lib.mjs";
-import { assertVisualBrowser, assertVisualEnvironment, visualClock, visualOptions } from "./visual.mjs";
+import { buildDetailedRoutes } from "../../site/lib/routes.mjs";
+import { assertVisualBrowser, visualClock, visualOptions } from "./visual.mjs";
 import {
   assertNoSymlinks,
   assertSafeDirs,
-  buildMappedPageCapture,
   checksForRoute,
-  coarseDiff,
   CORE_SUITE_CHECKS,
   DROPPED_MOCKUP_ONLY,
   idleFaults,
   WHOLE_PAGE_CHECKS,
   loadApprovedTokenHexes,
-  loadRouteAllowanceIndex,
   parseRcQualityArgs,
   partitionRouteGroups,
-  readRegularNoFollow,
-  REFERENCE_SHA256,
-  repeatPicture,
   REPO_ROOT,
-  publicPageCompare,
-  publicProbe,
   ROLE_INKS,
   selectPlannedGroups,
   shardGroups,
   stageRcQualityArtifacts,
   summarizeRcQuality,
   viewNameOf,
+  withDeadline,
   writeExclusiveNoFollow,
 } from "./rc-site-quality-lib.mjs";
 
@@ -70,11 +51,28 @@ const plainText = (text) => String(text).replaceAll("<", "‹");
 /** A report as JSON text. No string in it, page excerpts and error messages included, can hold markup. */
 export const reportJson = (value) => JSON.stringify(value, (_key, v) => (typeof v === "string" ? plainText(v) : v), 2) + "\n";
 
-// The accepted page differences, the same files as the page compare of the parity run.
-const PAGE_ALLOW_DIR = "tests/page-allow";
-const PAGE_FRAME_FILE = `${PAGE_ALLOW_DIR}/_frame.json`;
-const V138_ROUTE_PATH = "/__parity/v138/index.html";
 const CLEANUP_TIMEOUT_MS = 5_000;
+
+const drawLateBlocks = (page, remaining) =>
+  withDeadline(
+    page.evaluate(async () => {
+      const late = "[data-docs-late]";
+      const waiting = [...document.querySelectorAll(late)];
+      if (!waiting.length) return;
+      const end = performance.now() + 5000;
+      for (const block of waiting) {
+        block.scrollIntoView();
+        while (block.matches(late)) {
+          if (performance.now() > end) throw new Error("A late block of the page was never drawn");
+          await new Promise((resolve) => setTimeout(resolve, 50));
+        }
+      }
+      for (let node = waiting[0]; node; node = node.parentElement) node.scrollTop = 0;
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    }),
+    remaining(),
+    "draw-late-blocks",
+  );
 
 function listenLoopback(server, remaining) {
   return withDeadline(
@@ -91,30 +89,11 @@ function listenLoopback(server, remaining) {
   );
 }
 
-function serveFontFile(reqPath, fontsRoot, res) {
-  const relFont = reqPath.replace(/^\/__parity\/(?:v138\/dist\/theme-5\.0\.0-v1\.38\/)?fonts\//, "");
-  const candidate = path.resolve(fontsRoot, relFont);
-  const relative = path.relative(fontsRoot, candidate);
-  if (relative.startsWith("..") || path.isAbsolute(relative) || !existsSync(candidate)) {
-    res.writeHead(404);
-    res.end("Not found");
-    return;
-  }
-  const ext = path.extname(candidate).toLowerCase();
-  res.writeHead(200, { "content-type": MIME_TYPES[ext] || "application/octet-stream" });
-  res.end(readFileSync(candidate));
-}
-
 async function startCandidateServer(distDir, remaining) {
   const distRoot = path.resolve(distDir);
-  const fontsRoot = path.join(REPO_ROOT, "fonts");
   const server = http.createServer((req, res) => {
     try {
       const reqPath = decodeURIComponent((req.url || "/").split("?")[0]);
-      if (reqPath.startsWith("/__parity/fonts/")) {
-        serveFontFile(reqPath, fontsRoot, res);
-        return;
-      }
       const stripped = reqPath.replace(/^\/theme(?=\/|$)/, "") || "/";
       let rel = stripped.replace(/^\/+/, "");
       if (!rel || rel.endsWith("/")) rel = `${rel}index.html`;
@@ -143,31 +122,6 @@ async function startCandidateServer(distDir, remaining) {
   return { server, baseUrl };
 }
 
-async function startReferenceServer(v138Bytes, remaining) {
-  const fontsRoot = path.join(REPO_ROOT, "fonts");
-  const server = http.createServer((req, res) => {
-    try {
-      const reqPath = decodeURIComponent((req.url || "/").split("?")[0]);
-      if (reqPath === V138_ROUTE_PATH) {
-        res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
-        res.end(v138Bytes);
-        return;
-      }
-      if (reqPath.startsWith("/__parity/v138/dist/theme-5.0.0-v1.38/fonts/") || reqPath.startsWith("/__parity/fonts/")) {
-        serveFontFile(reqPath, fontsRoot, res);
-        return;
-      }
-      res.writeHead(404);
-      res.end("Not found");
-    } catch {
-      res.writeHead(400);
-      res.end("Bad request");
-    }
-  });
-  const baseUrl = await listenLoopback(server, remaining);
-  return { server, baseUrl };
-}
-
 async function restrictContextOrigin(ctx, allowedOrigin, remaining) {
   await withDeadline(
     ctx.route("**/*", (route) => {
@@ -185,9 +139,6 @@ async function restrictContextOrigin(ctx, allowedOrigin, remaining) {
     "ctx.routeWebSocket",
   );
 }
-
-// Findings for which v1.38's own values are recorded too: its design may be the reason.
-const COMPARED_FAULTS = Object.freeze(["white-mass", "body-colour", "prose", "overflow"]);
 
 // Run all applicable A61.2 core-suite assertions on the ALREADY-LOADED site page.
 // These components show themselves only after a press, so the states check presses the page's example buttons for them.
@@ -1177,11 +1128,8 @@ export async function runWholePageProbes(page, route, applicableChecks, { remain
 }
 
 export async function runRcSiteQuality(options) {
-  if (options.privateImages && options.uploadDir) {
-    throw new Error("Private image captures cannot be staged for upload");
-  }
-  const pageMap = await buildPageMap();
-  const allGroups = partitionRouteGroups(pageMap.routes, { groupSize: options.groupSize });
+  const { orderedRoutes } = await buildDetailedRoutes();
+  const allGroups = partitionRouteGroups(orderedRoutes, { groupSize: options.groupSize });
   const selectedGroups = shardGroups(selectPlannedGroups(allGroups, { groups: options.groups, routes: options.routes }), options.shard);
   const plannedRoutes = selectedGroups.flatMap((g) => g.routes);
 
@@ -1203,14 +1151,13 @@ export async function runRcSiteQuality(options) {
     return { exitCode: 0, payload: { mode: "empty-shard", pageCount: 0, groups: [], coreChecks: CORE_SUITE_CHECKS, droppedMockupOnly: DROPPED_MOCKUP_ONLY } };
   }
 
-  if (!options.distDir || !options.v138Path || !options.outDir) {
-    throw Object.assign(new Error("Live mode requires --dist, --v138, and --out (or use --list-groups / --dry-run)."), { code: "CLI_USAGE" });
+  if (!options.distDir || !options.outDir) {
+    throw Object.assign(new Error("Live mode requires --dist and --out (or use --list-groups / --dry-run)."), { code: "CLI_USAGE" });
   }
   const safe = assertSafeDirs({
     repoDir: REPO_ROOT,
     outDir: options.outDir,
     uploadDir: options.uploadDir,
-    refPath: options.v138Path,
   });
   if (existsSync(safe.out) && readdirSync(safe.out).length > 0) {
     throw new Error(`--out directory (${safe.out}) must be empty before running.`);
@@ -1218,183 +1165,28 @@ export async function runRcSiteQuality(options) {
   mkdirSync(safe.out, { recursive: true, mode: 0o700 });
   assertNoSymlinks(safe.out);
 
-  const allowanceIndex = loadRouteAllowanceIndex(options.allowPath ?? PAGE_ALLOW_DIR, pageMap.routes, { repoDir: REPO_ROOT });
-  const frameEntries = validateFrameList(JSON.parse(readFileSync(path.join(REPO_ROOT, PAGE_FRAME_FILE), "utf8")), { file: PAGE_FRAME_FILE });
   const startedAt = Date.now();
   const deadline = startedAt + options.maxMinutes * 60_000;
   const remaining = () => Math.max(0, deadline - Date.now());
   let timedOut = false;
-  let repeatedViews = 0;
   const routeResults = [];
 
   let siteSrv = null;
-  let refSrv = null;
   let browser = null;
   let startupError = null;
 
   try {
-    const v138Bytes = readRegularNoFollow(safe.refFile);
-    const actualSha = createHash("sha256").update(v138Bytes).digest("hex");
-    if (actualSha !== REFERENCE_SHA256) {
-      throw new Error(`v1.38 reference SHA-256 mismatch: expected ${REFERENCE_SHA256}, got ${actualSha}`);
+    if (!existsSync(options.distDir)) {
+      throw new Error(`--dist directory does not exist: ${options.distDir}`);
     }
     const themeVersion = JSON.parse(readFileSync(path.join(REPO_ROOT, "packages", "ui", "package.json"), "utf8")).version;
     const paletteHexes = loadApprovedTokenHexes(REPO_ROOT);
-    const fontManifest = JSON.parse(readFileSync(path.join(REPO_ROOT, "fonts", "manifest.json"), "utf8"));
-    const fontFamilies = fontManifest.families.map(({ family }) => family);
 
     const { chromium } = await import("@playwright/test");
     siteSrv = await startCandidateServer(options.distDir, remaining);
-    refSrv = await startReferenceServer(v138Bytes, remaining);
-    const launch = () => chromium.launch({ args: PAGE_BROWSER_ARGS });
-    browser = await withDeadline(launch(), remaining(), "chromium.launch");
+    browser = await withDeadline(chromium.launch(), remaining(), "chromium.launch");
     assertVisualBrowser(browser);
     const { browserName: _browserName, headless: _headless, ...contextOptions } = visualOptions;
-
-    const openSitePage = async (siteCtx, route, width, faults) => {
-      const sitePage = await withDeadline(siteCtx.newPage(), remaining(), `sitePage(${route.id},w${width})`);
-      await withDeadline(sitePage.clock.setFixedTime(visualClock), remaining(), "site-clock");
-      sitePage.on("pageerror", (err) => {
-        faults.push({ check: "regression-list", route: route.id, width, detail: `pageerror: ${err.message}` });
-      });
-      sitePage.on("console", (msg) => {
-        if (msg.type() === "error") {
-          faults.push({ check: "regression-list", route: route.id, width, detail: `console.error: ${msg.text()}` });
-        }
-      });
-      return sitePage;
-    };
-    /** Opens the route and, if it answered, waits until the page is drawn in full. */
-    const gotoSitePage = async (sitePage, route, width) => {
-      const response = await withDeadline(
-        sitePage.goto(`${siteSrv.baseUrl}${route.fullPath}`, { waitUntil: "networkidle" }),
-        remaining(),
-        `goto(${route.fullPath},w${width})`,
-      );
-      if (response?.ok()) {
-        await withDeadline(sitePage.evaluate(() => document.fonts?.ready), remaining(), `fonts(${route.id},w${width})`);
-        await drawLateBlocks(sitePage, remaining, withDeadline);
-      }
-      return response;
-    };
-
-    /**
-     * One attempt of a view: the loaded site page against v1.38 in a context of its own. The first attempt and every repeat
-     * (A537) take their pictures here, so they cannot differ in how.
-     */
-    const compareView = async ({ from, sitePage, siteRequestsClean, route, width, profile, ctxOpts, afterSite = async () => {}, afterReference = async () => {} }) => {
-      const siteRoot = "main, #main";
-      // P5's preparation: reduced motion, fixed environment and settled animations. The site loads the kit fonts itself.
-      const motionTag = await withDeadline(sitePage.addStyleTag({ content: KIT_MOTION_CSS_INLINE }), remaining(), "site-motion-css");
-      await withDeadline(assertVisualEnvironment(sitePage, visualOptions), remaining(), "site-env");
-      await prepare(sitePage, 1, remaining, withDeadline);
-      const siteSteady = await steadyPage(sitePage, siteRoot, remaining, withDeadline);
-      const siteLandmarks = await measurePageLandmarks(sitePage, siteRoot, fontFamilies, remaining, withDeadline);
-      const siteTrail = await withDeadline(sitePage.evaluate(readBreadcrumb, SITE_BREADCRUMB), remaining(), "site-breadcrumb");
-      const releaseTexts = await withDeadline(sitePage.evaluate(readReleaseTexts), remaining(), "site-release-texts");
-      if (!siteLandmarks.found) throw new Error(`Missing site content landmark for ${route.fullPath}`);
-      const siteShot = await captureFullScrollablePng(sitePage, {
-        rootSelector: siteRoot,
-        dpr: 1,
-        remaining,
-        withDeadline,
-        stitchVerticalPngs,
-        PNG,
-      });
-      requireSteady(siteShot, siteSteady);
-      siteRequestsClean("site");
-      // P5's override would hide a long transition from the motion check.
-      await withDeadline(motionTag.evaluate((el) => el.remove()), remaining(), "site-motion-css-off");
-      await afterSite();
-      if (!siteShot.belowFoldCovered || siteShot.coverageError) {
-        return { capture: { state: "page", profile, error: siteShot.coverageError || "Site capture truncated below fold" } };
-      }
-      const refCtx = await withDeadline(from.newContext(ctxOpts), remaining(), `refCtx(${route.id},w${width})`);
-      try {
-        const refRoot = `main[data-page="${route.v138Hash}"]`;
-        await restrictContextOrigin(refCtx, refSrv.baseUrl, remaining);
-        const refRequestsClean = watchRequests(refCtx, []);
-        const refPage = await withDeadline(refCtx.newPage(), remaining(), `refPage(${route.id},w${width})`);
-        await withDeadline(refPage.clock.setFixedTime(visualClock), remaining(), "ref-clock");
-        await withDeadline(
-          refPage.goto(`${refSrv.baseUrl}${V138_ROUTE_PATH}#${route.v138Hash}`, { waitUntil: "networkidle" }),
-          remaining(),
-          `refGoto(${route.v138Hash},w${width})`,
-        );
-        await withDeadline(
-          refPage.locator(refRoot).waitFor({ state: "visible" }),
-          remaining(),
-          `refVisible(${route.v138Hash},w${width})`,
-        );
-        await withDeadline(assertVisualEnvironment(refPage, visualOptions), remaining(), "ref-env");
-        const written = await withDeadline(refPage.evaluate(writeReleaseTexts, releaseTexts), remaining(), "ref-release-texts");
-        await prepare(refPage, 1, remaining, withDeadline);
-        const refSteady = await steadyPage(refPage, refRoot, remaining, withDeadline);
-        const refLandmarks = await measurePageLandmarks(refPage, refRoot, fontFamilies, remaining, withDeadline);
-        const refTrail = await withDeadline(refPage.evaluate(readBreadcrumb, V138_BREADCRUMB), remaining(), "ref-breadcrumb");
-        if (!refLandmarks.found) throw new Error(`Missing v1.38 content landmark for ${route.v138Hash}`);
-        const refShot = await captureFullScrollablePng(refPage, {
-          rootSelector: refRoot,
-          dpr: 1,
-          remaining,
-          withDeadline,
-          stitchVerticalPngs,
-          PNG,
-          drawAnew: true,
-        });
-        requireSteady(refShot, refSteady);
-        refRequestsClean("v1.38");
-        await afterReference(refPage);
-        if (!refShot.belowFoldCovered || refShot.coverageError) {
-          return { capture: { state: "page", profile, error: refShot.coverageError || "v1.38 capture truncated below fold" } };
-        }
-        const rest = takeOffFrame(refShot.png, siteShot.png, frameEntries, profile, {
-          page: route.id,
-          boxes: { v138: refTrail, site: siteTrail },
-        });
-        const diff = diffImages(rest.v138, rest.site, { PNG });
-        const cap = buildMappedPageCapture({
-          profile,
-          v138Values: refLandmarks.values,
-          siteValues: siteLandmarks.values,
-          v138Rects: refLandmarks.rects,
-          siteRects: siteLandmarks.rects,
-          diff,
-          v138Sha256: rest.v138Sha256,
-          kitSha256: rest.kitSha256,
-          v138Coverage: refShot,
-          siteCoverage: siteShot,
-        });
-        if (rest.checks.length) cap.frame = rest.checks;
-        cap.releaseTexts = written;
-        // The exact diff shows v1.38's letters, so it stays in a private run.
-        const pictures = diff.changed === 0 ? {} : {
-          ...(options.privateImages ? { "v138.png": refShot.png } : {}),
-          "site.png": siteShot.png,
-          "diff.png": options.privateImages ? diff.png : coarseDiff(diff.png, { PNG }),
-        };
-        return { capture: cap, pictures };
-      } finally {
-        await withDeadline(refCtx.close(), CLEANUP_TIMEOUT_MS, "close(refCtx)").catch(() => {});
-      }
-    };
-
-    /** The same view again in a fresh browser: only the two pictures, none of the other checks. */
-    const repeatView = async ({ route, width, profile, ctxOpts, faults }) => {
-      const from = await withDeadline(launch(), remaining(), "chromium.launch(repeat)");
-      try {
-        assertVisualBrowser(from);
-        const siteCtx = await withDeadline(from.newContext(ctxOpts), remaining(), `repeatCtx(${route.id},w${width})`);
-        await restrictContextOrigin(siteCtx, siteSrv.baseUrl, remaining);
-        const siteRequestsClean = watchRequests(siteCtx, []);
-        const sitePage = await openSitePage(siteCtx, route, width, faults);
-        const response = await gotoSitePage(sitePage, route, width);
-        if (!response?.ok()) return { capture: { state: "page", profile, error: `HTTP ${response?.status() ?? "no-response"} for ${route.fullPath}` } };
-        return await compareView({ from, sitePage, siteRequestsClean, route, width, profile, ctxOpts });
-      } finally {
-        await withDeadline(from.close(), CLEANUP_TIMEOUT_MS, "close(repeat)").catch(() => {});
-      }
-    };
 
     for (const group of selectedGroups) {
       if (remaining() <= 0) { timedOut = true; break; }
@@ -1403,7 +1195,6 @@ export async function runRcSiteQuality(options) {
         const applicable = checksForRoute(route);
         const routeCoreFaults = [];
         const routeMetrics = {};
-        const pageCaptures = [];
         const exercised = new Set();
         const notExercised = [];
         const checksRun = () => applicable.map((c) => c.id).filter((id) => exercised.has(id));
@@ -1413,7 +1204,6 @@ export async function runRcSiteQuality(options) {
         ];
 
         try {
-          // A phone's width is compared with a mouse and with touch: v1.38 lays its page out differently for each (A465).
           const views = options.widths.flatMap((width) => (width === 412 ? [{ width, isTouch: false }, { width, isTouch: true }] : [{ width, isTouch: false }]));
           for (const view of views) {
             const { width, isTouch } = view;
@@ -1430,22 +1220,34 @@ export async function runRcSiteQuality(options) {
             const siteCtx = await withDeadline(browser.newContext(ctxOpts), remaining(), `siteCtx(${route.id},w${width})`);
             try {
               await restrictContextOrigin(siteCtx, siteSrv.baseUrl, remaining);
-              const siteRequestsClean = watchRequests(siteCtx, []);
-              const sitePage = await openSitePage(siteCtx, route, width, routeCoreFaults);
-              const response = await gotoSitePage(sitePage, route, width);
+              const sitePage = await withDeadline(siteCtx.newPage(), remaining(), `sitePage(${route.id},w${width})`);
+              await withDeadline(sitePage.clock.setFixedTime(visualClock), remaining(), "site-clock");
+              sitePage.on("pageerror", (err) => {
+                routeCoreFaults.push({ check: "regression-list", route: route.id, width, detail: `pageerror: ${err.message}` });
+              });
+              sitePage.on("console", (msg) => {
+                if (msg.type() === "error") {
+                  routeCoreFaults.push({ check: "regression-list", route: route.id, width, detail: `console.error: ${msg.text()}` });
+                }
+              });
+
+              const response = await withDeadline(
+                sitePage.goto(`${siteSrv.baseUrl}${route.fullPath}`, { waitUntil: "networkidle" }),
+                remaining(),
+                `goto(${route.fullPath},w${width})`,
+              );
               if (!response || !response.ok()) {
                 const status = response?.status() ?? "no-response";
                 routeCoreFaults.push({ check: "regression-list", route: route.id, width, detail: `HTTP ${status} for ${route.fullPath}` });
-                pageCaptures.push({ state: "page", profile, error: `HTTP ${status} for ${route.fullPath}` });
               } else {
-                // 1. Core mockup suite probes on the ALREADY-LOADED site page.
+                await withDeadline(sitePage.evaluate(() => document.fonts?.ready), remaining(), `fonts(${route.id},w${width})`);
+                await drawLateBlocks(sitePage, remaining);
+
                 const probe = await runCoreSuiteProbes(sitePage, route, applicable, { themeVersion, paletteHexes, remaining });
                 for (const f of probe.faults) routeCoreFaults.push({ ...f, width });
                 for (const id of probe.exercised) exercised.add(id);
                 routeMetrics[viewName] = probe.metrics;
-                // The interaction checks change the page, so they run once per route, after its first capture.
-                const interact = async () => {
-                  if (view !== views[0]) return;
+                if (view === views[0]) {
                   // Time runs again from the same moment: with a fixed clock Vue calls only the first listener of an event.
                   await withDeadline(sitePage.clock.setSystemTime(visualClock), remaining(), "site-clock-runs");
                   await withDeadline(siteCtx.grantPermissions(["clipboard-read", "clipboard-write"]), remaining(), "clipboard");
@@ -1454,47 +1256,16 @@ export async function runRcSiteQuality(options) {
                   for (const id of acted.exercised) exercised.add(id);
                   for (const item of acted.notExercised) notExercised.push({ ...item, width });
                   Object.assign(routeMetrics[viewName], acted.metrics);
-                };
-                if (route.status !== "mapped" || !route.v138Hash) await interact();
-                if (view === views[0]) {
+
                   const fresh = await withDeadline(siteCtx.newPage(), remaining(), `freshPage(${route.id})`);
                   await withDeadline(fresh.goto(`${siteSrv.baseUrl}${route.fullPath}`, { waitUntil: "networkidle" }), remaining(), `fresh-goto(${route.fullPath})`);
                   await withDeadline(fresh.evaluate(() => document.fonts.ready.then(() => true)), remaining(), `fresh-fonts(${route.id})`);
-                  await drawLateBlocks(fresh, remaining, withDeadline);
+                  await drawLateBlocks(fresh, remaining);
                   const whole = await runWholePageProbes(fresh, route, applicable, { remaining });
                   for (const f of whole.faults) routeCoreFaults.push({ ...f, width });
                   for (const id of whole.exercised) exercised.add(id);
                   Object.assign(routeMetrics[viewName], whole.metrics);
                   await withDeadline(fresh.close(), remaining(), `fresh-close(${route.id})`);
-                }
-
-                // 2. P5 page compare capture on the EXACT SAME loaded site page vs isolated v1.38 reference server.
-                if (route.status === "mapped" && route.v138Hash) {
-                  const first = await compareView({
-                    from: browser, sitePage, siteRequestsClean, route, width, profile, ctxOpts,
-                    afterSite: interact,
-                    // What v1.38 itself gives for a finding that may come from its design, so that a person can rule on it.
-                    afterReference: async (refPage) => {
-                      const asked = COMPARED_FAULTS.filter((id) => routeCoreFaults.some((f) => f.check === id && f.width === width));
-                      if (!asked.length) return;
-                      const own = await runCoreSuiteProbes(refPage, route, asked.map((id) => ({ id })), { themeVersion, paletteHexes, remaining });
-                      routeMetrics[viewName].v138 = { asked, ...publicProbe(own) };
-                    },
-                  });
-                  const { capture, pictures = {} } = await repeatPicture({
-                    route,
-                    first,
-                    allow: allowanceIndex.get(route.id) ?? [],
-                    repeatedBefore: repeatedViews,
-                    again: () => repeatView({ route, width, profile, ctxOpts, faults: routeCoreFaults }),
-                  });
-                  if (capture.attempts) repeatedViews += 1;
-                  if (Object.keys(pictures).length) {
-                    const pairDir = path.join(safe.out, "page-compare", `${route.id}-${viewName}`);
-                    mkdirSync(pairDir, { recursive: true, mode: 0o700 });
-                    for (const [name, bytes] of Object.entries(pictures)) writeExclusiveNoFollow(path.join(pairDir, name), bytes, 0o600);
-                  }
-                  pageCaptures.push(capture);
                 }
               }
             } finally {
@@ -1503,21 +1274,15 @@ export async function runRcSiteQuality(options) {
           }
 
           if (!timedOut) routeCoreFaults.push(...idleFaults(route, exercised));
-          const routeAllow = allowanceIndex.get(route.id) ?? [];
-          const pageCompare = timedOut
-            ? { pass: false, status: "timed-out", problems: ["Timed out before completing all viewports"], stale: [], captures: pageCaptures, diagnostics: [] }
-            : judgePageCaptures({ routeEntry: route, captures: pageCaptures, allow: routeAllow, statesRun: ["page"] });
 
           routeResults.push({
             group: group.id,
             id: route.id,
             fullPath: route.fullPath,
-            v138Hash: route.v138Hash,
             checksRun: checksRun(),
             notExercised: checksIdle(),
             coreFaults: routeCoreFaults,
             metrics: routeMetrics,
-            pageCompare,
           });
         } catch (err) {
           const isTimeout = /timed out|deadline/i.test(String(err?.message ?? err));
@@ -1526,19 +1291,10 @@ export async function runRcSiteQuality(options) {
             group: group.id,
             id: route.id,
             fullPath: route.fullPath,
-            v138Hash: route.v138Hash,
             checksRun: checksRun(),
             notExercised: checksIdle(),
             coreFaults: [...routeCoreFaults, { check: "regression-list", route: route.id, detail: String(err?.message ?? err) }],
             metrics: routeMetrics,
-            pageCompare: {
-              pass: false,
-              status: isTimeout ? "timed-out" : "error",
-              problems: [String(err?.message ?? err)],
-              stale: [],
-              captures: pageCaptures,
-              diagnostics: [],
-            },
           });
           if (isTimeout) break;
         }
@@ -1550,7 +1306,6 @@ export async function runRcSiteQuality(options) {
   } finally {
     if (browser) await withDeadline(browser.close(), CLEANUP_TIMEOUT_MS, "browser.close").catch(() => {});
     if (siteSrv) await withDeadline(new Promise((resolve) => siteSrv.server.close(resolve)), CLEANUP_TIMEOUT_MS, "siteSrv.close").catch(() => {});
-    if (refSrv) await withDeadline(new Promise((resolve) => refSrv.server.close(resolve)), CLEANUP_TIMEOUT_MS, "refSrv.close").catch(() => {});
   }
 
   const elapsedMs = Date.now() - startedAt;
@@ -1572,12 +1327,11 @@ export async function runRcSiteQuality(options) {
   // Always write reports exclusively into the fresh outDir before staging.
   writeExclusiveNoFollow(path.join(safe.out, "rc-site-quality-summary.json"), Buffer.from(reportJson(summary)), 0o600);
   writeExclusiveNoFollow(path.join(safe.out, "core-suite-report.json"), Buffer.from(reportJson({ checks: [...CORE_SUITE_CHECKS, ...WHOLE_PAGE_CHECKS], routes: routeResults.map(({ id, group, fullPath, checksRun, notExercised, coreFaults, metrics }) => ({ id, group, fullPath, checksRun, notExercised, coreFaults, metrics })) })), 0o600);
-  writeExclusiveNoFollow(path.join(safe.out, "page-compare-report.json"), Buffer.from(reportJson({ routes: routeResults.map(({ id, group, fullPath, v138Hash, pageCompare }) => ({ id, group, fullPath, v138Hash, pageCompare: options.privateImages ? pageCompare : publicPageCompare(pageCompare) })) })), 0o600);
   writeExclusiveNoFollow(path.join(safe.out, "dropped-mockup-checks.json"), Buffer.from(reportJson({ dropped: DROPPED_MOCKUP_ONLY })), 0o600);
 
   let staged = null;
   if (safe.upload) {
-    staged = stageRcQualityArtifacts({ outDir: safe.out, uploadDir: safe.upload, repoDir: REPO_ROOT, refPath: safe.refFile });
+    staged = stageRcQualityArtifacts({ outDir: safe.out, uploadDir: safe.upload, repoDir: REPO_ROOT });
     if (process.env.GITHUB_OUTPUT && staged.files.length > 0) {
       appendFileSync(process.env.GITHUB_OUTPUT, "has_artifacts=true\n");
     }
@@ -1594,7 +1348,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
       process.stdout.write(JSON.stringify(payload, null, 2) + "\n");
     } else if (payload.summary) {
       const s = payload.summary;
-      process.stdout.write(`RC site quality (${s.pass ? "PASS" : "FAIL"}): ${s.pagesPassed}/${s.plannedPageCount} pages across ${s.groupCount} groups in ${s.elapsedSeconds}s (cap ${s.maxMinutes}m, timedOut=${s.timedOut}); coreFaults=${s.coreFaults}, pageCompareFailures=${s.pageCompareFailures}, allowed=${s.allowedDifferences}, stale=${s.staleAllowances}, repeatedViews=${s.repeatedViews.length}, droppedMockupOnly=${s.droppedMockupOnlyCount}.\n`);
+      process.stdout.write(`RC site quality (${s.pass ? "PASS" : "FAIL"}): ${s.pagesPassed}/${s.plannedPageCount} pages across ${s.groupCount} groups in ${s.elapsedSeconds}s (cap ${s.maxMinutes}m, timedOut=${s.timedOut}); coreFaults=${s.coreFaults}, droppedMockupOnly=${s.droppedMockupOnlyCount}.\n`);
     } else {
       process.stdout.write(`RC site quality (${payload.mode}): ${payload.pageCount} pages in ${payload.groups.length} groups, ${payload.coreChecks.length} core checks, ${payload.droppedMockupOnly.length} dropped mockup-only items.\n`);
     }

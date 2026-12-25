@@ -14,7 +14,7 @@ set.
 
 **Do / Don't:** Do link a component from its second home. Don't list it twice or drop one by inference.
 
-**Check:** `tests/site-page-map.test.js`, `tests/ui-page-text.test.js`, review.
+**Check:** `tests/site-docs-data.test.js`, `tests/ui-page-text.test.js`, review.
 
 ## component.basics
 

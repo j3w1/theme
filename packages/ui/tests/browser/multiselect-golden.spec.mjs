@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { expect, test } from "../../../../tests/browser/evidence-fixture.mjs";
 import { verification } from "../../../../tests/browser/verification.mjs";
-import { decodePng } from "../../../../scripts/tooling/parity-lib.mjs";
+import { decodePng } from "../../../../scripts/ci/visual.mjs";
 import { compare } from "../golden/multiselect.mjs";
 
 async function fixture(page) {

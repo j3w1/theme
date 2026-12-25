@@ -115,15 +115,6 @@ test("release runs only on v* tag pushes after proof and gate pass, with no draf
 
   const installStep = release.steps.find((s) => s.run === "pnpm install --frozen-lockfile --ignore-scripts");
   assert.ok(installStep, "release installs frozen lockfile with --ignore-scripts");
-  const allowancesStepIndex = release.steps.findIndex((s) => s.run === "pnpm run ui:parity:allowances --no-write");
-  assert.ok(allowancesStepIndex >= 0, "release runs the A61.1 parity allowances gate before publishing");
-  assert.equal(release.steps[allowancesStepIndex].if, undefined, "parity allowances gate must not be conditionally skipped");
-  assert.equal(release.steps[allowancesStepIndex]["continue-on-error"], undefined, "parity allowances gate must fail closed");
-  assert.equal(
-    release.steps[allowancesStepIndex].env?.GH_TOKEN,
-    "${{ github.token }}",
-    "release passes GH_TOKEN to ui:parity:allowances to verify temporary trigger issue states",
-  );
   const verifyStep = release.steps.find((s) => s.run?.includes("scripts/ci/release-dry-run.mjs"));
   assert.ok(verifyStep, "release verifies the single pack, digest, and notices before publishing");
   const publishStep = npm.steps.at(-1);
@@ -134,7 +125,6 @@ test("release runs only on v* tag pushes after proof and gate pass, with no draf
 
   const createStep = release.steps.find((s) => s.run?.includes("gh release create"));
   assert.ok(createStep, "release creates a GitHub release");
-  assert.ok(allowancesStepIndex < release.steps.indexOf(createStep), "parity allowances gate must run before the GitHub release, and so before npm");
   assert.doesNotMatch(createStep.run, /--draft/, "CI must not create draft releases");
 
   const dryRunJob = workflow.jobs["release-dry-run"];
@@ -350,11 +340,9 @@ test("hosted UI browser checks keep the renderer image and its recorded identity
   assert.equal(job.steps.find(step => step.uses === "./.github/actions/playwright").with["system-deps"], "false");
 });
 
-test("both font installs limit the download to 3 minutes and try exactly once more (#843)", () => {
-  const parity = parseYaml(readFileSync(".github/workflows/parity.yml", "utf8"));
-  const [browser, compare] = [workflow.jobs["ui-browser"], parity.jobs["ui-parity"]].map((job) =>
-    job.steps.find((s) => s.run?.includes("fonts-noto-cjk")).run.split("\n").filter((line) => /apt-get|fetch_font/.test(line)));
-  assert.deepEqual(browser, compare, "both workflows use the same lines");
+test("ui-browser font install limits the download to 3 minutes and tries exactly once more (#843)", () => {
+  const job = workflow.jobs["ui-browser"];
+  const browser = job.steps.find((s) => s.run?.includes("fonts-noto-cjk")).run.split("\n").filter((line) => /apt-get|fetch_font/.test(line));
   // Nothing else may use the network, and the install runs after the download without a limit that could stop it halfway.
   assert.equal(browser.length, 3);
   const [fetch, attempts, install] = browser;
@@ -363,12 +351,10 @@ test("both font installs limit the download to 3 minutes and try exactly once mo
   assert.match(attempts, /^sha256sum -c --status <<< '[a-f0-9]{64}  \.cache\/fonts-noto-cjk\.deb' \|\| \{ mkdir -p \.cache; fetch_font \|\| \{ .*; fetch_font; \}; cp \/var\/cache\/apt\/archives\/fonts-noto-cjk_\*\.deb \.cache\/fonts-noto-cjk\.deb; \}$/);
   assert.equal(attempts.match(/\bfetch_font\b/g).length, 2, "one try and one retry");
   assert.equal(install, "DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ./.cache/fonts-noto-cjk.deb");
-  for (const job of [workflow.jobs["ui-browser"], parity.jobs["ui-parity"]]) {
-    const cache = job.steps.findIndex((s) => s.with?.path === ".cache/fonts-noto-cjk.deb");
-    assert.match(job.steps[cache]?.uses ?? "", /^actions\/cache@/);
-    assert.deepEqual(job.steps[cache].with, { path: ".cache/fonts-noto-cjk.deb", key: "fonts-noto-cjk-20230817-repack1-3" });
-    assert.ok(cache < job.steps.findIndex((s) => s.run?.includes("fonts-noto-cjk")), "restored before the install");
-  }
+  const cache = job.steps.findIndex((s) => s.with?.path === ".cache/fonts-noto-cjk.deb");
+  assert.match(job.steps[cache]?.uses ?? "", /^actions\/cache@/);
+  assert.deepEqual(job.steps[cache].with, { path: ".cache/fonts-noto-cjk.deb", key: "fonts-noto-cjk-20230817-repack1-3" });
+  assert.ok(cache < job.steps.findIndex((s) => s.run?.includes("fonts-noto-cjk")), "restored before the install");
 });
 
 test("ui-browser copies the Noto font rule under a name fontconfig loads, before it installs the font", () => {

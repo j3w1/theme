@@ -214,8 +214,6 @@ const KIT_ONLY = [
   ["tests/site-docs-layout.test.js", "tests/site-docs-layout.mjs"],
   ["tests/ui-docs.test.js", "tests/helpers/ui-docs.mjs"],
   ["tests/browser/docs-shell.spec.js", "tests/browser/docs-other.spec.js"],
-  ["tests/page-allow/_frame.json", "tests/page-allow/_frame.mjs"],
-  ["tests/page-leak/j3button.json", "tests/page-other/j3button.json"],
 ];
 
 for (const [file, neighbour] of KIT_ONLY) {
