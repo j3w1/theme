@@ -1129,7 +1129,7 @@ test.describe("touch", () => {
   test("A mouse double-click that ends in the frame a held finger lifts keeps its dblclick", verification({
     component: "j3popover", category: "keyboard",
     states: ["closed-trigger"], variants: ["sheet"],
-    note: "Chromium mobile emulation (hasTouch, isMobile): 100 ms after Escape a CDP touch goes down on the fading dim and stays down after the panel has gone (the leave fade lengthened to 400 ms on this popover). The mouse clicks the input elsewhere, and 80 ms later the finger lifts, and the mouse's second press and release are sent 5 ms after the lift, so that second click lands after the finger's stopped click and before the guard's release task (the page does 30 ms of work on the finger's click, as a busy page would). The input gets its two clicks and its dblclick; the trigger under the finger gets nothing. Not a real device.",
+    note: "Chromium mobile emulation (hasTouch, isMobile): 100 ms after Escape a CDP touch goes down on the fading dim and stays down after the panel has gone (the leave fade lengthened to 400 ms on this popover). The mouse clicks the input elsewhere, then the finger lifts; once the finger's stopped click starts on the main thread (signalled through a CDP Runtime binding while the page does 60 ms of busy work on that click, as a busy page would), the mouse's second press and release are queued so that second click lands strictly after the finger's GestureTap finishes and before the guard's release task. The input gets its two clicks and its dblclick; the trigger under the finger gets nothing. Not a real device.",
   }), async ({ page }) => {
     const root = await fixture(page);
     const trigger = triggerOf(root, "look");
@@ -1148,10 +1148,22 @@ test.describe("touch", () => {
     const cdp = await page.context().newCDPSession(page);
     const mouse = (type, clickCount) => cdp.send("Input.dispatchMouseEvent", { type, ...beside, button: "left", buttons: type === "mousePressed" ? 1 : 0, clickCount });
     await page.evaluate(() => { window.otherEvents = []; window.elsewhereEvents = []; window.pressTargets = []; });
-    // A busy page: 30 ms of work on the finger's click, so the mouse's second click always lands before the guard's
-    // release task.
+    await cdp.send("Runtime.enable");
+    await cdp.send("Runtime.addBinding", { name: "__j3TouchClick" });
+    const touchClick = new Promise(resolve => {
+      const onBinding = ({ name }) => {
+        if (name !== "__j3TouchClick") return;
+        cdp.off("Runtime.bindingCalled", onBinding);
+        resolve();
+      };
+      cdp.on("Runtime.bindingCalled", onBinding);
+    });
+    // A busy page: signal Node as soon as the finger's click starts, then do 60 ms of work so the mouse's second click
+    // queues behind this GestureTap and lands after it finishes and before the guard's release task.
     await page.evaluate(() => window.addEventListener("click", event => {
-      if (event.isTrusted && event.pointerType === "touch") for (const start = performance.now(); performance.now() - start < 30;);
+      if (!event.isTrusted || event.pointerType !== "touch") return;
+      window.__j3TouchClick("");
+      for (const start = performance.now(); performance.now() - start < 60;);
     }, true));
     const up = await escapeKey(cdp);
     await wait(100);
@@ -1160,11 +1172,10 @@ test.describe("touch", () => {
     await cdp.send("Input.dispatchMouseEvent", { type: "mouseMoved", ...beside, button: "none", buttons: 0 });
     await mouse("mousePressed", 1);
     await mouse("mouseReleased", 1);
-    await wait(80);
-    // The mouse's second click is sent 5 ms after the lift, so it lands after the finger's click and before the task
-    // that releases the guard (12 to 18 ms after a touch click in Chromium).
+    // Wait until the finger's click is running on the main thread before sending the mouse's second click, so
+    // Chromium's GestureTap cannot interleave between mousePressed and mouseReleased and clobber click_element_.
     const lift = cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-    await wait(5);
+    await touchClick;
     await Promise.all([lift, mouse("mousePressed", 2), mouse("mouseReleased", 2)]);
     await up();
     await cdp.detach();
