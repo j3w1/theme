@@ -1,6 +1,6 @@
-# @j3w1/ui 5.0.0 — J3Match brief
+# @j3w1/ui 5.1.0 — J3Match brief
 
-Theme 5.0.0 · Text and content > Text
+Theme 5.1.0 · Text and content > Text
 
 Import `J3Match` from `@j3w1/ui`.
 

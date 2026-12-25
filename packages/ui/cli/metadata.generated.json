@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "package": {
     "name": "@j3w1/ui",
-    "version": "5.0.0"
+    "version": "5.1.0"
   },
   "agents": {
     "markerStart": "<!-- ui-rules:start -->",
     "markerEnd": "<!-- ui-rules:end -->",
-    "content": "## @j3w1/ui 5.0.0 reuse rules\n\nReuse shipped components, layouts, sidebars and tokens as they are. Extend only through props, slots, tokens and scoped styles. Do not restyle a core component. Fonts live in `fonts/`. Run `j3w1-ui check` before finishing consumer work.\n\nRead the shipped component briefs in `exports/ui/briefs/` and their matching JSON contracts in `exports/ui/contracts/`."
+    "content": "## @j3w1/ui 5.1.0 reuse rules\n\nReuse shipped components, layouts, sidebars and tokens as they are. Extend only through props, slots, tokens and scoped styles. Do not restyle a core component. Fonts live in `fonts/`. Run `j3w1-ui check` before finishing consumer work.\n\nRead the shipped component briefs in `exports/ui/briefs/` and their matching JSON contracts in `exports/ui/contracts/`."
   },
   "components": [
     {

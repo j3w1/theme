@@ -688,3 +688,37 @@ test(
     }
   },
 );
+
+test(
+  "J3TimeRange thumb disables transition under reduced motion and settles on its chosen segment at 320 px (#1024)",
+  verification({
+    component: "j3timerange",
+    category: "reflow",
+    states: ["chosen", "reduced-motion"],
+    variants: ["default"],
+    note: "Chromium with prefers-reduced-motion: reduce: selecting Custom on J3TimeRange and shrinking the viewport from 360 px to 320 px leaves transition-property none on .j3-segmented-thumb and settles the thumb onto the chosen segment within the track bounds.",
+  }),
+  async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 360, height: 900 });
+    const root = await fixture(page);
+    const tr = root.locator("#tr-live");
+    await tr.locator('button[role="radio"]', { hasText: "Custom" }).click();
+    const chosen = tr.locator('button[role="radio"][aria-checked="true"]');
+    const thumb = tr.locator(".j3-segmented-thumb");
+    await expect(chosen).toHaveText("Custom");
+    await expect(tr).toHaveClass(/j3-segmented--ready/);
+    await expect(thumb).toHaveCSS("transition-property", "none");
+    await page.setViewportSize({ width: 320, height: 900 });
+    await expect.poll(async () => tr.evaluate((el) => {
+      const t = el.querySelector(".j3-segmented-thumb")?.getBoundingClientRect();
+      const c = el.querySelector('button[aria-checked="true"]')?.getBoundingClientRect();
+      if (!t || !c) return null;
+      return {
+        aligned: Math.abs(t.left - c.left) <= 1 && Math.abs(t.top - c.top) <= 1
+          && Math.abs(t.width - c.width) <= 1 && Math.abs(t.height - c.height) <= 1,
+        inside: t.right <= el.getBoundingClientRect().right + 1,
+      };
+    })).toEqual({ aligned: true, inside: true });
+  },
+);

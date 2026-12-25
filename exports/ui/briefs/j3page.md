@@ -1,6 +1,6 @@
-# @j3w1/ui 5.0.0 — J3Page brief
+# @j3w1/ui 5.1.0 — J3Page brief
 
-Theme 5.0.0 · Layout > Page
+Theme 5.1.0 · Layout > Page
 
 Import `J3Page` from `@j3w1/ui`.
 

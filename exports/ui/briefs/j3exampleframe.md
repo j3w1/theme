@@ -1,6 +1,6 @@
-# @j3w1/ui 5.0.0 — J3ExampleFrame brief
+# @j3w1/ui 5.1.0 — J3ExampleFrame brief
 
-Theme 5.0.0 · Docs kit > Page content
+Theme 5.1.0 · Docs kit > Page content
 
 Import `J3ExampleFrame` from `@j3w1/ui/docs`.
 

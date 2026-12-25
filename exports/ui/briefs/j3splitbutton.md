@@ -1,6 +1,6 @@
-# @j3w1/ui 5.0.0 — J3SplitButton brief
+# @j3w1/ui 5.1.0 — J3SplitButton brief
 
-Theme 5.0.0 · Actions > Buttons
+Theme 5.1.0 · Actions > Buttons
 
 Import `J3SplitButton` from `@j3w1/ui`.
 

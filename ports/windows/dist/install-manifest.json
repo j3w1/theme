@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "5.0.0",
+  "version": "5.1.0",
   "files": [
     {
       "path": "dist/j3w1-explorer-native.wh.cpp",
@@ -72,7 +72,7 @@
     },
     {
       "path": "dist/windows-settings.json",
-      "sha256": "90638d7bfc6523b04d4ef30dcaba58a4dadf1746ff2afb6396676572736ca013"
+      "sha256": "c1deabc0c3d38ed8cb31813cee5aeb70e7ec592a8fe3524e3d06431b4056db30"
     },
     {
       "path": "dist/terminal-fragment.json",
@@ -188,7 +188,7 @@
     },
     {
       "path": "dist/j3w1.theme",
-      "sha256": "51e4d7d1cb7daa5c2ff83e1599a7c72b7149e742a0e34fe621e388df22fb48c0"
+      "sha256": "6877bfc84154411716d7e4193763d1373de0e7fafe4d8ce7de1a4f59f8f21f3e"
     },
     {
       "path": "dist/runtime.cjs",

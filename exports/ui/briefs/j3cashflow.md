@@ -1,6 +1,6 @@
-# @j3w1/ui 5.0.0 — J3CashFlow brief
+# @j3w1/ui 5.1.0 — J3CashFlow brief
 
-Theme 5.0.0 · Finance > Ledger
+Theme 5.1.0 · Finance > Ledger
 
 Import `J3CashFlow` from `@j3w1/ui`.
 

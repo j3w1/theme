@@ -1,6 +1,6 @@
-# @j3w1/ui 5.0.0 — J3Wizard
+# @j3w1/ui 5.1.0 — J3Wizard
 
-Theme 5.0.0 · Forms > Form structure
+Theme 5.1.0 · Forms > Form structure
 
 [Documentation](https://j3w1.github.io/theme/components/j3wizard/)
 

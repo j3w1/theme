@@ -1,6 +1,6 @@
-# @j3w1/ui 5.0.0 — J3Icon brief
+# @j3w1/ui 5.1.0 — J3Icon brief
 
-Theme 5.0.0 · Text and content > Icons and marks
+Theme 5.1.0 · Text and content > Icons and marks
 
 Import `J3Icon` from `@j3w1/ui`.
 

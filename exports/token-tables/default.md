@@ -1,8 +1,8 @@
-# @j3w1/ui 5.0.0 — Default token roles
+# @j3w1/ui 5.1.0 — Default token roles
 
-Theme 5.0.0 · Profile `default`
+Theme 5.1.0 · Profile `default`
 
-Source: [resolved tokens](../tokens.resolved.json) (`sha256-EDtLaurEGQIG3RX6vSxDe82jnW8YYwzRQwZuLWGU7VA=`).
+Source: [resolved tokens](../tokens.resolved.json) (`sha256-V+enV+/rEGieNcH1J5Vrl8RVFhHzSKJDZaLrVeGsIBU=`).
 
 Use the pinned approved default profile. Pending roles in that profile use-and-report their decision IDs; this does not approve them. Proposed profiles are preview-only and blocked for delivery. Deprecated roles are blocked for new approved-profile mappings. Consume roles within their documented scope, never primitives. Release numbering does not approve profiles or tokens.
 

@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "theme": "j3w1-theme",
-  "version": "5.0.0",
+  "version": "5.1.0",
   "algorithm": "sha256 over the file bytes with LF line endings, base64",
   "files": {
-    "exports/tokens.resolved.json": "sha256-EDtLaurEGQIG3RX6vSxDe82jnW8YYwzRQwZuLWGU7VA="
+    "exports/tokens.resolved.json": "sha256-V+enV+/rEGieNcH1J5Vrl8RVFhHzSKJDZaLrVeGsIBU="
   }
 }

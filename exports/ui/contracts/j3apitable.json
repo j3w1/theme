@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "package": {
     "name": "@j3w1/ui",
-    "version": "5.0.0"
+    "version": "5.1.0"
   },
-  "version": "5.0.0",
+  "version": "5.1.0",
   "component": {
     "id": "j3apitable",
     "name": "J3ApiTable",

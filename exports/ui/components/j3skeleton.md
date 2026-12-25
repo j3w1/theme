@@ -1,6 +1,6 @@
-# @j3w1/ui 5.0.0 — J3Skeleton
+# @j3w1/ui 5.1.0 — J3Skeleton
 
-Theme 5.0.0 · Feedback > Progress
+Theme 5.1.0 · Feedback > Progress
 
 [Documentation](https://j3w1.github.io/theme/components/j3skeleton/)
 
