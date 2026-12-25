@@ -283,10 +283,11 @@ for (const [component, selector] of Object.entries(PANES)) {
       await it.set({ mounted: true });
       await page.waitForTimeout(RETRIED);
       const calls = await page.evaluate(async () => {
+        const panel = document.querySelector("#a .j3-panel-body");
         let count = 0;
         const orig = ResizeObserver.prototype.observe;
         ResizeObserver.prototype.observe = function (...args) {
-          count += 1;
+          if (panel?.contains(args[0])) count += 1;
           return orig.apply(this, args);
         };
         try {
@@ -299,7 +300,7 @@ for (const [component, selector] of Object.entries(PANES)) {
           ResizeObserver.prototype.observe = orig;
         }
       });
-      // Five single-row additions into a 100-row waiting panel must observe only the 5 added rows (not 500+ re-observes).
+      // Five single-row additions into a 100-row waiting panel must observe only the 5 added rows (memory + overlay, not 500+ re-observes).
       expect(calls).toBeLessThanOrEqual(10);
     });
   }

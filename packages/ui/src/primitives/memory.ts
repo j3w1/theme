@@ -469,10 +469,9 @@ export function useScrollMemory(
     let release: (() => void) | undefined;
     let less = 0;
     let opening = false;
-    let hold = false;
-    let pendingFinish = false;
+    // 0: idle, 1: refreshing is true, 2: refresh ended while hidden and will finish when shown.
+    let hold: 0 | 1 | 2 = 0;
     let savingHold = false;
-    let refreshTurn = 0;
     // Where a smooth jump to the top has come, until it is there, hidden or the reader does something.
     let from = 0;
     let jumping = false;
@@ -496,15 +495,14 @@ export function useScrollMemory(
         if (!from || !el.isConnected) return;
         if (hidden(el)) {
           stopGlide();
+          started = performance.now();
+          opening = true;
           apply();
           return;
         }
         still = el.scrollTop === lastTop ? still + 1 : 0;
-        if (!el.scrollTop || still >= 6) {
-          stopGlide();
-          return;
-        }
-        watchGlide();
+        if (!el.scrollTop || still >= 6) stopGlide();
+        else watchGlide();
       });
     };
     let clicked = -Infinity;
@@ -518,12 +516,16 @@ export function useScrollMemory(
       if (event.isTrusted) clicked = performance.now();
     };
     const byReader = () => performance.now() - clicked < 100;
-    const keep = (now: Position) => {
-      hold = false;
-      pendingFinish = false;
+    const same = () => entry.keyed() && entry.own() && window.location.href === page;
+    const stopWait = () => {
+      hold = 0;
+      savingHold = false;
       opening = false;
       cancel();
       wait(false);
+    };
+    const keep = (now: Position) => {
+      stopWait();
       entry.save(now);
     };
     jumped = () => {
@@ -536,7 +538,6 @@ export function useScrollMemory(
       jumping = from > 0;
       keep({ top: 0, left });
     };
-    const observed = new Set<Element>();
     const added = new Set<Element>();
     // A frame later, a scroll made together with the growth has told of itself.
     const sizes = window.ResizeObserver && new ResizeObserver(() => {
@@ -548,50 +549,30 @@ export function useScrollMemory(
           for (const node of rec.addedNodes) if (node.nodeType === 1) added.add(node as Element);
           for (const node of rec.removedNodes) if (node.nodeType === 1) {
             added.delete(node as Element);
-            if (observed.delete(node as Element)) sizes?.unobserve(node as Element);
+            sizes?.unobserve(node as Element);
           }
         }
         if (!gone(el) && (rec.removedNodes.length || rec.type === "characterData")) less = 2;
       }
       if (!retry) again();
     });
-    const observe = (all = false) => {
-      if (all) {
-        observed.clear();
-        added.clear();
-        for (const box of [el, ...el.children]) {
-          sizes?.observe(box);
-          observed.add(box);
-        }
-        return;
-      }
-      for (const box of added) {
-        if (box.parentElement === el && !observed.has(box)) {
-          sizes?.observe(box);
-          observed.add(box);
-        }
-      }
-      added.clear();
-    };
     const wait = (on: boolean) => {
       if (on === !!release) return;
+      added.clear();
       if (on) {
         less = 0;
         release = holdAnchor(el, () => onApply?.());
-        observe(true);
+        for (const box of [el, ...el.children]) sizes?.observe(box);
         changes?.observe(el, { childList: true, subtree: true, characterData: true });
       } else {
         release?.();
         release = undefined;
         sizes?.disconnect();
-        observed.clear();
-        added.clear();
         changes?.disconnect();
       }
     };
     rest = () => {
-      hold = false;
-      pendingFinish = false;
+      hold = 0;
       if (!retry || !opening) {
         opening = false;
         wait(false);
@@ -609,22 +590,22 @@ export function useScrollMemory(
     const apply = (finishing = false) => {
       const { top, left } = entry.state.value;
       const late = performance.now() - started >= RETRY;
-      const elsewhere = window.location.href !== page;
-      if ((hold || pendingFinish) && (elsewhere || !entry.keyed() || !entry.own())) {
-        hold = false;
-        pendingFinish = false;
+      const ok = same();
+      if (hold && !ok) {
+        hold = 0;
         if (!opening) {
           wait(false);
           return close();
         }
       }
-      const done = finishing || (pendingFinish && !hidden(el));
-      if (!hold && !done && (late ? elsewhere || !entry.keyed() || !entry.own() : elsewhere && !navKey())) {
+      const done = finishing || (hold === 2 && !hidden(el));
+      if (!hold && !done && (late ? !ok : window.location.href !== page && !navKey())) {
         opening = false;
         wait(false);
         return close();
       }
-      if (added.size) observe();
+      for (const box of added) if (box.parentElement === el) sizes?.observe(box);
+      added.clear();
       const read = () => {
         if (gone(el)) {
           if (less) less -= 1;
@@ -635,8 +616,8 @@ export function useScrollMemory(
       };
       // After the first tries (or while refreshing), wait until there is room for the saved place —
       // unless a refresh just finished, in which case move as far as the new content allows and stop waiting.
-      const short = el.scrollHeight - el.clientHeight < Math.abs(top) - 1 || el.scrollWidth - el.clientWidth < Math.abs(left) - 1;
-      if ((hold || late) && !done && short) {
+      if ((hold === 1 || late) && !done
+        && (el.scrollHeight - el.clientHeight < Math.abs(top) - 1 || el.scrollWidth - el.clientWidth < Math.abs(left) - 1)) {
         // The browser's own move after content went. Its scroll event can come when the content is back.
         if (less) {
           read();
@@ -644,10 +625,13 @@ export function useScrollMemory(
         }
         return;
       }
-      if (done && !hidden(el)) pendingFinish = false;
+      if (done && !hidden(el)) hold = 0;
       const before = at(el);
-      if (!from) el.scrollTop = top;
-      el.scrollLeft = left;
+      // Assigning scrollLeft while a smooth vertical jump runs cancels the browser's animation.
+      if (!from) {
+        el.scrollTop = top;
+        el.scrollLeft = left;
+      }
       // A smaller pane can clamp either axis. Remember what the browser
       // applied so its queued scroll event cannot overwrite the shared value.
       read();
@@ -655,14 +639,13 @@ export function useScrollMemory(
       // A hidden pane reads 0, also when that is the place: the browser brings back another one as it shows.
       const reached = !entry.keyed() || (!hidden(el) && (from > 0 || Math.abs(applied.top - top) < 2) && Math.abs(applied.left - left) < 2);
       if (reached) opening = false;
-      if (finishing && hidden(el) && !reached) pendingFinish = true;
-      const stay = el.isConnected && (hold || (!reached && (opening || pendingFinish)));
-      wait(stay);
+      if (finishing && hidden(el) && !reached) hold = 2;
+      wait(el.isConnected && (hold > 0 || (!reached && opening)));
       if (release && opening && !late) again();
       else if (!entry.own()) close();
     };
     const startRefresh = () => {
-      if (!entry.keyed() || !entry.own() || window.location.href !== page) return;
+      if (!same()) return;
       if (!release && !gone(el)) {
         const cur = at(el);
         if ((cur.top !== applied.top || cur.left !== applied.left)
@@ -676,23 +659,8 @@ export function useScrollMemory(
       }
       const { top, left } = entry.state.value;
       if (!opening && !top && !left && (gone(el) || (!el.scrollTop && !el.scrollLeft))) return;
-      pendingFinish = false;
-      hold = true;
+      hold = 1;
       wait(true);
-    };
-    const finishRefresh = () => {
-      if (!hold) return;
-      cancel();
-      hold = false;
-      if (window.location.href !== page || !entry.keyed() || !entry.own()) {
-        pendingFinish = false;
-        if (!opening) {
-          wait(false);
-          close();
-        }
-        return;
-      }
-      apply(true);
     };
     // The reader can scroll a page from the server before it hydrates. Without a stored place, that one stays. Only the
     // run at mount has no previous target (null when there was none): a target that arrives later is not the server's.
@@ -706,10 +674,7 @@ export function useScrollMemory(
         return;
       }
       showing = stored;
-      hold = false;
-      pendingFinish = false;
-      cancel();
-      wait(false);
+      stopWait();
       started = performance.now();
       page = window.location.href;
       const smooth = jumping && !hidden(el);
@@ -717,18 +682,26 @@ export function useScrollMemory(
       if (!smooth) stopGlide();
       else watchGlide();
       opening = true;
-      if (prev === undefined && refreshing?.() && entry.keyed() && entry.own() && (stored.top || stored.left)) hold = true;
+      if (prev === undefined && refreshing?.() && same() && (stored.top || stored.left)) hold = 1;
       apply();
     }, { immediate: !stays || entry.hasStored.value, flush: "post" });
     const stopRefresh = refreshing && watch(() => !!refreshing(), (on) => {
-      refreshTurn += 1;
       if (on) {
         startRefresh();
         return;
       }
-      const turn = refreshTurn;
       void nextTick(() => {
-        if (turn === refreshTurn && el.isConnected) finishRefresh();
+        if (hold !== 1 || refreshing() || !el.isConnected) return;
+        cancel();
+        hold = 0;
+        if (!same()) {
+          if (!opening) {
+            wait(false);
+            close();
+          }
+          return;
+        }
+        apply(true);
       });
     }, { flush: "sync" });
     const save = () => {
@@ -741,7 +714,10 @@ export function useScrollMemory(
       if (from && top <= from) {
         applied.top = top;
         from = top;
-        if (!from) stopGlide();
+        if (!from) {
+          stopGlide();
+          if (release && !retry) again();
+        }
         if (left === applied.left) return;
       } else {
         stopGlide();
@@ -754,29 +730,24 @@ export function useScrollMemory(
         applied = { top, left };
         return;
       }
-      hold = false;
-      pendingFinish = false;
-      opening = false;
-      cancel();
-      wait(false);
+      // Clamping a settled pane leaves Chromium's scroll anchor on the old row, which would pull the pane back when content grows.
+      const clamped = !release && top > 0 && cut(applied.top, top, el.scrollHeight, el.clientHeight);
+      stopWait();
       entry.save(entry.own() ? place(el) : { top, left });
+      if (clamped) holdAnchor(el, () => onApply?.())();
     };
     const inputs = ["wheel", "pointerdown", "keydown", "touchstart"] as const;
     el.addEventListener("scroll", save, { passive: true });
-    el.addEventListener("scrollend", stopGlide, { passive: true });
     for (const type of inputs) el.addEventListener(type, input, { passive: true });
     el.addEventListener("click", click, true);
     cleanup(() => {
       element = null;
-      refreshTurn += 1;
       stop();
       stopRefresh?.();
-      cancel();
       stopGlide();
-      wait(false);
+      stopWait();
       cancelAnimationFrame(settling);
       el.removeEventListener("scroll", save);
-      el.removeEventListener("scrollend", stopGlide);
       for (const type of inputs) el.removeEventListener(type, input);
       el.removeEventListener("click", click, true);
     });
