@@ -346,7 +346,7 @@ test("parseChangelogReleases parses releases after 5.0.0, strips internal decisi
       rows: [
         [
           "Added",
-          "**New J3Sample feature:** works cleanly with docs and wrapped continuation text (#1100); Sub-item detail.",
+          "**New J3Sample feature:** works cleanly with docs and wrapped continuation text (#1100). Sub-item detail.",
         ],
       ],
     },

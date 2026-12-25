@@ -333,7 +333,8 @@ export function parseChangelogReleases(markdown) {
       }
       const nestedBullet = /^\s+[-*]\s+(.+)$/.exec(rawLine);
       if (nestedBullet && openBlock?.type === "bullet") {
-        openBlock.text += `${openBlock.text.endsWith(":") ? " " : "; "}${nestedBullet[1].trim()}`;
+        const sep = /[:.!?]$/.test(openBlock.text) ? " " : "; ";
+        openBlock.text += `${sep}${nestedBullet[1].trim()}`;
         continue;
       }
       if (openBlock) {
