@@ -15,7 +15,7 @@ test.use({
   launchOptions: { args: ["--force-device-scale-factor=1.5", "--font-render-hinting=none"] },
 });
 test("open Topics chooser keeps trigger and popup widths, row heights, selected rows and empty filter", verification({
-  component: "j3multiselect", category: "layout", states: ["open", "selected", "unchecked"],
+  component: "j3multiselect", category: "appearance", states: ["open", "selected", "unchecked"],
   variants: ["searchable"], note: "Chromium at 1440 × 1000 and DPR 1.5; geometry and selection checks only (no image comparison).",
 }), async ({ page }) => {
   await fixture(page);
