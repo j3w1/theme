@@ -349,8 +349,8 @@ export function holdAnchor(el: HTMLElement, tell?: () => void) {
       return;
     }
     anchors.delete(el);
-    // An empty value removes the property.
-    style.setProperty("overflow-anchor", held.value);
+    // An empty value removes the property. A value the app has set meanwhile stays.
+    if (style.getPropertyValue("overflow-anchor") === "none") style.setProperty("overflow-anchor", held.value);
     // Without tell, a pane that is somewhere else was scrolled.
     if (!top || (!held.tell && top !== held.top)) return;
     held.tell?.();

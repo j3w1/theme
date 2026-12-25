@@ -194,12 +194,23 @@ for (const [component, selector] of Object.entries(PANES)) {
     await it.set({ keyed: true });
     await it.set({ rows: 60 });
     await it.scroll(500);
-    await it.pane().evaluate(el => el.style.setProperty("overflow-anchor", "auto"));
+    await it.shows(500);
+    const style = value => it.pane().evaluate((el, value) => el.style.setProperty("overflow-anchor", value), value);
+    await style("auto");
     await it.set({ rows: 0 });
     await expect.poll(it.anchor).toBe("none");
     await it.set({ rows: 60 });
     await expect.poll(() => it.top()).toBe(500);
     await expect.poll(it.anchor).toBe("auto");
+    // One the app sets while the pane waits stays too, instead of the empty one from before.
+    await style("");
+    await it.set({ rows: 0 });
+    await expect.poll(it.anchor).toBe("none");
+    await style("auto");
+    await it.set({ rows: 60 });
+    await expect.poll(() => it.top()).toBe(500);
+    await page.waitForTimeout(300);
+    expect(await it.anchor()).toBe("auto");
   });
 
   test(`${component}: a scroll one pixel up from the end counts`, about(["restore", "short"], "a script or a dragged scroll bar, without input in the pane"), async ({ page }) => {
