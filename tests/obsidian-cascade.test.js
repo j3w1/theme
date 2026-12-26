@@ -247,7 +247,8 @@ for (const { version } of audit.versions) {
       const node = element("div", ["search-result-file-match", ...(state === "mobile-tap" ? [state] : [])], body(), {}, state === "hover" ? [state] : []);
       const result = cascade(css, node), contrast = pair(result.value("color"), result.value("background-color"));
       assert.equal(contrast.pass, true);
-      assert.equal(contrast.display, "7.02");
+      assert.equal(result.value("background-color"), role("color.v5.on-press"));
+      assert.equal(contrast.display, "7.23");
     }
     assert.equal(pair(role("color.v5.text"), role("color.v5.select")).pass, true);
     for (const fg of ["color.v5.muted", "color.v5.subtle"]) assert.equal(pair(role(fg), role("color.v5.select")).pass, true);
