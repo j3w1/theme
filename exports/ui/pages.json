@@ -8,8 +8,8 @@
   "counts": {
     "components": 153,
     "shippedComponents": 153,
-    "pages": 59,
-    "total": 212
+    "pages": 60,
+    "total": 213
   },
   "components": [
     {
@@ -7819,6 +7819,60 @@
   ],
   "pages": [
     {
+      "id": "app-antigravity-cli",
+      "title": "Antigravity CLI",
+      "description": "A native AGY color scheme for prompts, tools, syntax and diffs.",
+      "lead": "Install on the computer running AGY, including when you connect through a remote terminal.",
+      "sections": [
+        {
+          "id": "install",
+          "title": "Install",
+          "paragraphs": [
+            "Use AGY 1.6.1 or later. Run setup in the theme checkout with Node 24 and Git.",
+            "`node setup.mjs --ports antigravity-cli`",
+            "Keep the terminal palette enabled for background and ANSI colors."
+          ],
+          "bullets": [
+            "Run `/theme j3w1` in AGY to select the scheme.",
+            "Check new output for rose prose and red links."
+          ]
+        },
+        {
+          "id": "preview",
+          "title": "Antigravity CLI preview · simulated",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "what-it-themes",
+          "title": "What it themes",
+          "paragraphs": [
+            "AGY reads 23 interface colors, 13 syntax colors and the cursor color."
+          ],
+          "bullets": [
+            "Review prompts, tool output, search and changed words.",
+            "The terminal supplies the canvas, font and ANSI slots."
+          ]
+        },
+        {
+          "id": "update",
+          "title": "Update",
+          "paragraphs": [
+            "Run setup from the newer checkout. Choose the previous scheme in `/theme` to undo the change."
+          ],
+          "bullets": []
+        }
+      ],
+      "related": [
+        "editor-exports",
+        "editor-diff",
+        "tokens"
+      ],
+      "path": "/app-themes/antigravity-cli/",
+      "docsUrl": "https://j3w1.github.io/theme/app-themes/antigravity-cli/",
+      "markdownUrl": "https://j3w1.github.io/theme/app-themes/antigravity-cli.md"
+    },
+    {
       "id": "app-chatgpt",
       "title": "ChatGPT",
       "description": "ChatGPT desktop dark theme presets, imported through Settings > Appearance or entered by hand.",
@@ -8200,11 +8254,11 @@
     {
       "id": "app-themes",
       "title": "App themes",
-      "description": "Preview nine app profiles built from the same palette and font roles.",
+      "description": "Preview app profiles built from the same palette and font roles.",
       "sections": [
         {
           "id": "all-apps",
-          "title": "Nine apps, one palette",
+          "title": "App themes",
           "paragraphs": [
             "Each profile maps the theme tokens to an app. Use Hack for the interface and Inter for messages where the app supports custom fonts."
           ],
@@ -8248,6 +8302,10 @@
                 [
                   "Codex",
                   "Syntax theme for code and diffs"
+                ],
+                [
+                  "Antigravity CLI",
+                  "Native AGY color scheme"
                 ],
                 [
                   "ChatGPT",
@@ -8471,7 +8529,7 @@
     {
       "id": "changelog",
       "title": "Changelog",
-      "description": "Version 5.1.0 includes 153 Vue components and nine app themes.",
+      "description": "Version 5.1.0 includes 153 Vue components and app themes.",
       "sections": [
         {
           "id": "v5-1-0",
@@ -9640,6 +9698,11 @@
                   "Codex",
                   "`ports/codex/dist/j3w1.tmTheme`",
                   "Syntax scopes, changed lines"
+                ],
+                [
+                  "Antigravity CLI",
+                  "`ports/antigravity-cli/dist/j3w1.json`",
+                  "Tool output, syntax, search and diffs"
                 ],
                 [
                   "ChatGPT",
@@ -11221,7 +11284,7 @@
             "Vue 3.5 components, including J3Button, J3DatePicker and 151 more.",
             "J3AppBar J3Status J3Stat J3StackBar J3RangeSlider J3MessageList J3Money J3Thumbnail",
             "Controls keep their 24 px height with 11.5 px labels.",
-            "Search by task or name across 212 pages. Explore related states in the gallery."
+            "Search by task or name across 213 pages. Explore related states in the gallery."
           ]
         },
         {
@@ -11233,7 +11296,7 @@
             "Colour, type, spacing and density, focus, motion, icons, tokens.",
             "One page each for usage, examples, states, API and keyboard.",
             "Forms, tables and filters, chat, dashboards.",
-            "Nine apps themed from the same 5.0 tokens.",
+            "App themes share the same v5 tokens.",
             "Try the props of any component."
           ]
         },
