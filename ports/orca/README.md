@@ -54,10 +54,12 @@ orca plugin install j3w1.j3w1-theme --catalog j3w1 --json
 
 Use `orca plugin update j3w1.j3w1-theme --json` to follow new catalog
 releases; the catalog pins each release's commit and content hash. To roll
-back, select the previous themes, uninstall with
-`orca plugin uninstall j3w1.j3w1-theme --json`, then reload the retained
-development folder or install an earlier version from the catalog. Repeat the
-Appearance steps and check all three surfaces after reopening Orca.
+back, prepare your earlier source first—either keep your retained development
+folder or check out the prior release tag (for example `v5.1.0`)—then select
+the previous themes, uninstall with
+`orca plugin uninstall j3w1.j3w1-theme --json`, and either reload the retained
+development folder or run `node setup.mjs --ports orca` from that checkout.
+Repeat the Appearance steps and check all three surfaces after reopening Orca.
 
 ## Android and remote terminals
 
