@@ -1254,16 +1254,18 @@ describe("J3DataTable row windowing (A57 pattern)", () => {
   });
 
   it.each(["scroll", "sort"])("checks for a field the application put in a cell before a %s can move the window", async (action) => {
-    const wrapper = mount(J3DataTable, { props: eligible({ rows: makeRows(1000) }), attachTo: document.body });
+    const rows = makeRows(250);
+    const wrapper = mount(J3DataTable, { props: eligible({ rows }), attachTo: document.body });
     try {
+      expect(isWindowed(wrapper)).toBe(true);
       const input = document.createElement("input");
       wrapper.get("tbody td").element.append(input);
-      if (action === "scroll") wrapper.vm.scrollToIndex(900);
+      if (action === "scroll") wrapper.vm.scrollToIndex(225);
       else await wrapper.setProps({ sort: { key: "id", direction: "desc" } });
       await nextTick();
       expect(input.isConnected).toBe(true);
       expect(isWindowed(wrapper)).toBe(false);
-      expect(wrapper.findAll("tbody tr")).toHaveLength(1000);
+      expect(wrapper.findAll("tbody tr")).toHaveLength(rows.length);
     } finally {
       wrapper.unmount();
     }

@@ -143,14 +143,10 @@ for (const entry of ports.filter(({ port }) => !["obsidian-theme", "orca-theme",
       assert.equal(JSON.parse(text).version, manifest.version);
     } else if (port.format === "antigravity-theme-json") {
       assert.deepEqual(Object.keys(JSON.parse(text)), ["name", "base", "light", "paintScreen", "cursor", "colors", "code"]);
-    } else if (port.format === "claude-theme-json") {
-      // JSON has no comments and Claude Code's theme takes name, base and
-      // overrides only, so this file cannot name its version; the
-      // shape test above pins its keys instead.
-      assert.deepEqual(Object.keys(JSON.parse(text)), ["name", "base", "overrides"]);
     } else if (port.format === "codex-tmtheme") {
       assert.ok(tmValues(text).theme.comment.startsWith(`j3w1 theme ${manifest.version}, ${port.profile} profile, for Codex CLI. Generated from ports/${port.id}/host.json`));
-    } else {
+    } else if (port.format !== "claude-theme-json") {
+      // Claude Code accepts only the three keys checked above, with no version field.
       assert.ok(text.startsWith(`# j3w1 theme ${manifest.version}, ${port.profile} profile`));
       assert.ok(text.includes(`Generated from ports/${port.id}/mapping.json`));
     }
