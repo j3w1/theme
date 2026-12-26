@@ -1,6 +1,6 @@
-# @j3w1/ui 5.2.0 — J3Composer
+# @j3w1/ui 5.3.0 — J3Composer
 
-Theme 5.2.0 · Messaging > Conversations
+Theme 5.3.0 · Messaging > Conversations
 
 [Documentation](https://j3w1.github.io/theme/components/j3composer/)
 

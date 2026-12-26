@@ -1,6 +1,6 @@
-# @j3w1/ui 5.2.0 — J3Menu brief
+# @j3w1/ui 5.3.0 — J3Menu brief
 
-Theme 5.2.0 · Navigation > Commands
+Theme 5.3.0 · Navigation > Commands
 
 Import `J3Menu` from `@j3w1/ui`.
 

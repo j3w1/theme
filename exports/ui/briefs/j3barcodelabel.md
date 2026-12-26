@@ -1,6 +1,6 @@
-# @j3w1/ui 5.2.0 — J3BarcodeLabel brief
+# @j3w1/ui 5.3.0 — J3BarcodeLabel brief
 
-Theme 5.2.0 · Documents and media > Media
+Theme 5.3.0 · Documents and media > Media
 
 Import `J3BarcodeLabel` from `@j3w1/ui`.
 

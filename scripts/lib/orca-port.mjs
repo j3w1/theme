@@ -1,8 +1,28 @@
-/* Orca 1.4.246 data plugin. Native keys and scope selectors live in the port
+/* Orca 1.4.253 data plugin. Native keys and scope selectors live in the port
    source; every colour resolves through the same canonical mapping as the
    legacy Ghostty import. No plugin code or permissions are needed. */
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { hexOf } from "./color.mjs";
-import { stableJson } from "./fs.mjs";
+import { repoRoot, stableJson } from "./fs.mjs";
+
+const ORCA_DESCRIPTION =
+  "True-black OLED dark theme for Orca's app, code editor, and terminal with rose text, restrained red accents, and semantic syntax colors. Bundles Hack Nerd Font with prompt icons for terminal and editor typography.";
+
+const ORCA_IMAGES = [
+  "icon.png",
+  "cover.png",
+  "workspace.png",
+  "diff.png",
+  "settings.png",
+];
+
+const ORCA_FONTS = [
+  { file: "HackNerdFont-Regular.woff2", weight: "400", style: "normal" },
+  { file: "HackNerdFont-Bold.woff2", weight: "700", style: "normal" },
+  { file: "HackNerdFont-Italic.woff2", weight: "400", style: "italic" },
+  { file: "HackNerdFont-BoldItalic.woff2", weight: "700", style: "italic" },
+];
 
 export function orcaArtifacts(args, ghosttyConfig) {
   const { manifest, mapping, source, resolved } = args;
@@ -53,10 +73,76 @@ export function orcaArtifacts(args, ghosttyConfig) {
     const remaining = keys.filter(key => !consumed.has(key));
     if (remaining.length) legacy.mappings[role] = remaining;
   }
-  const plugin = { manifestVersion: 2, id: "j3w1-theme", name: "j3w1", version: manifest.version, description: "True-black developer theme for Orca's app, code editor and terminal.", repository: "https://github.com/j3w1/theme", license: "MIT", engines: { orca: ">=1.4.246" }, execution: "data", contributes: { themes: [{ id: "j3w1-dark", title: "j3w1", path: "app-theme.json" }], terminalThemes: [{ id: "j3w1-terminal", title: "j3w1", path: "terminal-theme.json" }] } };
+  const plugin = {
+    manifestVersion: 2,
+    id: "j3w1-theme",
+    name: "j3w1",
+    version: manifest.version,
+    description: ORCA_DESCRIPTION,
+    repository: "https://github.com/j3w1/theme",
+    homepage: "https://j3w1.github.io/theme/",
+    license: "MIT",
+    icon: "images/icon.png",
+    cover: {
+      path: "images/cover.png",
+      alt: "The j3w1 true-black OLED dark theme in Orca showing a TypeScript editor, file tree, and split terminal with Hack Nerd Font prompt icons",
+    },
+    screenshots: [
+      {
+        path: "images/workspace.png",
+        alt: "j3w1 theme on Orca's code editor, file tree, and split terminal with ANSI colors and Hack Nerd Font prompt glyphs",
+        caption: "Editor, file tree, and terminal on true black",
+        theme: "dark",
+      },
+      {
+        path: "images/diff.png",
+        alt: "j3w1 theme on Orca's Source Control diff view showing green additions and red deletions on a true-black canvas",
+        caption: "Source Control diff with semantic green and red",
+        theme: "dark",
+      },
+      {
+        path: "images/settings.png",
+        alt: "j3w1 Dark theme and bundled Hack Nerd Font selected in Orca Appearance and Terminal settings",
+        caption: "j3w1 and bundled Hack Nerd Font in Settings",
+        theme: "dark",
+      },
+    ],
+    engines: { orca: ">=1.4.253" },
+    execution: "data",
+    contributes: {
+      themes: [{ id: "j3w1-dark", title: "j3w1", path: "app-theme.json" }],
+      terminalThemes: [{ id: "j3w1-terminal", title: "j3w1", path: "terminal-theme.json" }],
+      fonts: [
+        {
+          family: "Hack Nerd Font",
+          faces: ORCA_FONTS.map(({ file, weight, style }) => ({
+            path: `fonts/${file}`,
+            weight,
+            style,
+          })),
+        },
+      ],
+    },
+  };
+  const images = ORCA_IMAGES.map(name => ({
+    path: `dist/images/${name}`,
+    bytes: readFileSync(join(repoRoot, "ports/orca/src/images", name)),
+  }));
+  const fonts = [
+    ...ORCA_FONTS.map(({ file }) => ({
+      path: `dist/fonts/${file}`,
+      bytes: readFileSync(join(repoRoot, "fonts/hack-nerd-font/woff2-full", file)),
+    })),
+    {
+      path: "dist/fonts/HACK-NERD-FONT-LICENSE.md",
+      bytes: readFileSync(join(repoRoot, "fonts/hack-nerd-font/LICENSE.md")),
+    },
+  ];
   return [
     { path: "dist/config.ghostty", text: ghosttyConfig({ ...args, mapping: legacy }) },
     { path: "dist/agnoster.zsh", text: prompt },
     ...[["orca-plugin.json", plugin], ["app-theme.json", app], ["terminal-theme.json", terminal]].map(([name, value]) => ({ path: `dist/${name}`, text: stableJson(value) })),
+    ...images,
+    ...fonts,
   ];
 }

@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import test from "node:test";
+import { brotliCompressSync } from "node:zlib";
 import { gitFiles, repoRoot } from "../scripts/lib/fs.mjs";
 import {
   FORBIDDEN_PATTERNS,
@@ -439,5 +440,108 @@ test("Telegram credentials are caught without classifying arbitrary base64 as se
     await withFixture("telegram-public.txt", content, async (rel) => {
       assert.deepEqual(await scanFiles([rel]), []);
     });
+  }
+});
+
+function buildWoff2Fixture({ glyfBody, nameBody, trailing = Buffer.alloc(0) }) {
+  const encodeBase128 = (value) => {
+    const out = [value & 0x7f];
+    let n = value >>> 7;
+    while (n > 0) {
+      out.push((n & 0x7f) | 0x80);
+      n >>>= 7;
+    }
+    return Buffer.from(out.reverse());
+  };
+  const compressed = brotliCompressSync(Buffer.concat([glyfBody, nameBody]));
+  // Table 0: glyf (known tag 10, transformVersion=3 -> no transformLength, streamLength=origLength)
+  // Table 1: name (known tag 14, transformVersion=0 -> no transformLength, streamLength=origLength)
+  const dir = Buffer.concat([
+    Buffer.from([(3 << 6) | 10]),
+    encodeBase128(glyfBody.length),
+    Buffer.from([14]),
+    encodeBase128(nameBody.length),
+  ]);
+  const totalLength = 48 + dir.length + compressed.length + trailing.length;
+  const header = Buffer.alloc(48, 0);
+  header.write("wOF2", 0, "ascii");
+  header.writeUInt32BE(0x00010000, 4);
+  header.writeUInt32BE(totalLength, 8);
+  header.writeUInt16BE(2, 12);
+  header.writeUInt32BE(glyfBody.length + nameBody.length, 16);
+  header.writeUInt32BE(compressed.length, 20);
+  return Buffer.concat([header, dir, compressed, trailing]);
+}
+
+test("WOFF2 scanner scans decoded non-outline metadata tables and trailing bytes in both scan modes, and restricts Orca dist fonts to the four exact faces", async (t) => {
+  const root = await scratchDir(t, "woff2-scan-");
+  const put = async (rel, content) => {
+    const full = path.join(root, rel);
+    await fs.mkdir(path.dirname(full), { recursive: true });
+    await fs.writeFile(full, content);
+  };
+  const licence = Buffer.from("MIT License\n");
+  const cleanWoff2 = buildWoff2Fixture({
+    glyfBody: Buffer.from(`outline ${FORBIDDEN_PATTERNS[0].sample} bytes`),
+    nameBody: Buffer.from("Hack Nerd Font Regular"),
+  });
+  const badMetaWoff2 = buildWoff2Fixture({
+    glyfBody: Buffer.from("outline bytes"),
+    nameBody: Buffer.from(`metadata ${FORBIDDEN_TERMS[0]} leaked`),
+  });
+  const badTrailingWoff2 = buildWoff2Fixture({
+    glyfBody: Buffer.from("outline bytes"),
+    nameBody: Buffer.from("Hack Nerd Font Regular"),
+    trailing: Buffer.from(`trailing ${FORBIDDEN_TERMS[0]} bytes`),
+  });
+
+  await put("fonts/hack-nerd-font/LICENSE.md", licence);
+  await put("fonts/hack-nerd-font/woff2-full/HackNerdFont-Regular.woff2", cleanWoff2);
+  await put("fonts/hack-nerd-font/woff2-full/bad-meta.woff2", badMetaWoff2);
+  await put("fonts/hack-nerd-font/woff2-full/bad-trailing.woff2", badTrailingWoff2);
+  await put("ports/orca/dist/fonts/HackNerdFont-Regular.woff2", cleanWoff2);
+  await put("ports/orca/dist/fonts/Other.woff2", cleanWoff2);
+
+  await put(
+    "fonts/manifest.json",
+    JSON.stringify({
+      families: [
+        {
+          family: "Hack Nerd Font",
+          licence: "hack-nerd-font/LICENSE.md",
+          files: [
+            { path: "hack-nerd-font/woff2-full/HackNerdFont-Regular.woff2", sha256: sha256Hex(cleanWoff2) },
+            { path: "hack-nerd-font/woff2-full/bad-meta.woff2", sha256: sha256Hex(badMetaWoff2) },
+            { path: "hack-nerd-font/woff2-full/bad-trailing.woff2", sha256: sha256Hex(badTrailingWoff2) },
+          ],
+        },
+      ],
+    }),
+  );
+  await put(
+    "fonts/SHA256SUMS",
+    [
+      `${sha256Hex(licence)}  hack-nerd-font/LICENSE.md`,
+      `${sha256Hex(cleanWoff2)}  hack-nerd-font/woff2-full/HackNerdFont-Regular.woff2`,
+      `${sha256Hex(badMetaWoff2)}  hack-nerd-font/woff2-full/bad-meta.woff2`,
+      `${sha256Hex(badTrailingWoff2)}  hack-nerd-font/woff2-full/bad-trailing.woff2`,
+    ].join("\n") + "\n",
+  );
+
+  for (const textOnly of [false, true]) {
+    assert.deepEqual(
+      await scanFiles([
+        "fonts/hack-nerd-font/woff2-full/HackNerdFont-Regular.woff2",
+        "ports/orca/dist/fonts/HackNerdFont-Regular.woff2",
+      ], { root, textOnly }),
+      [],
+      `clean WOFF2 and exact Orca dist copy pass (textOnly=${textOnly})`,
+    );
+    const metaFindings = await scanFiles(["fonts/hack-nerd-font/woff2-full/bad-meta.woff2"], { root, textOnly });
+    assert.ok(metaFindings.some((f) => /forbidden term/.test(f.problem)), `metadata leak caught (textOnly=${textOnly})`);
+    const trailingFindings = await scanFiles(["fonts/hack-nerd-font/woff2-full/bad-trailing.woff2"], { root, textOnly });
+    assert.ok(trailingFindings.some((f) => /forbidden term/.test(f.problem)), `trailing leak caught (textOnly=${textOnly})`);
+    const unlistedOrcaFindings = await scanFiles(["ports/orca/dist/fonts/Other.woff2"], { root, textOnly });
+    assert.ok(unlistedOrcaFindings.some((f) => /font binary/.test(f.problem)), `arbitrary Orca font name rejected (textOnly=${textOnly})`);
   }
 });

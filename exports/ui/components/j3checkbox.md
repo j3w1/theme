@@ -1,6 +1,6 @@
-# @j3w1/ui 5.2.0 — J3Checkbox
+# @j3w1/ui 5.3.0 — J3Checkbox
 
-Theme 5.2.0 · Forms > Choices
+Theme 5.3.0 · Forms > Choices
 
 [Documentation](https://j3w1.github.io/theme/components/j3checkbox/)
 

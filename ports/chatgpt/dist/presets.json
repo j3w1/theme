@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "theme": "j3w1-theme",
-  "version": "5.2.0",
+  "version": "5.3.0",
   "host": "ChatGPT desktop app, Settings > Appearance",
   "status": "experimental: the import strings are verified only once imported into a real ChatGPT build",
   "formatSamples": [],

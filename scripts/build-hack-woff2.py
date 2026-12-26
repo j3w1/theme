@@ -20,6 +20,13 @@ from fontTools.ttLib import TTFont
 REPO_ROOT = Path(__file__).resolve().parent.parent
 TTF_DIR = REPO_ROOT / "fonts" / "hack-nerd-font" / "ttf"
 WOFF2_DIR = REPO_ROOT / "fonts" / "hack-nerd-font" / "woff2"
+FULL_WOFF2_DIR = REPO_ROOT / "fonts" / "hack-nerd-font" / "woff2-full"
+FULL_WOFF2_FACES = (
+    "HackNerdFont-Regular",
+    "HackNerdFont-Bold",
+    "HackNerdFont-Italic",
+    "HackNerdFont-BoldItalic",
+)
 
 # Typography, Latin, Greek, Cyrillic, combining marks, math, box drawing,
 # and theme-used symbol codepoints (U+27DC).
@@ -43,6 +50,12 @@ def subset_ttf_to_woff2(ttf_path: Path, dest_path: Path) -> None:
     subsetter = subset.Subsetter(options=opts)
     subsetter.populate(unicodes=UNICODE_CODEPOINTS.intersection(font.getBestCmap()))
     subsetter.subset(font)
+    font.flavor = "woff2"
+    font.save(dest_path)
+
+
+def full_ttf_to_woff2(ttf_path: Path, dest_path: Path) -> None:
+    font = TTFont(ttf_path, recalcTimestamp=False)
     font.flavor = "woff2"
     font.save(dest_path)
 
@@ -77,17 +90,39 @@ def main(argv: list[str]) -> int:
                         f"mismatch {expected.relative_to(REPO_ROOT)}: "
                         f"built {digest(built)} != committed {digest(expected)}"
                     )
+            for face in FULL_WOFF2_FACES:
+                ttf = TTF_DIR / f"{face}.ttf"
+                expected = FULL_WOFF2_DIR / f"{face}.woff2"
+                if not expected.exists():
+                    mismatches.append(f"missing {expected.relative_to(REPO_ROOT)}")
+                    continue
+                built = tmp_dir / f"{face}.full.woff2"
+                full_ttf_to_woff2(ttf, built)
+                if digest(built) != digest(expected):
+                    mismatches.append(
+                        f"mismatch {expected.relative_to(REPO_ROOT)}: "
+                        f"built {digest(built)} != committed {digest(expected)}"
+                    )
         if mismatches:
             for item in mismatches:
                 print(item, file=sys.stderr)
             return 1
-        print(f"Verified {len(ttfs)} Hack WOFF2 subsets match byte-for-byte.")
+        print(
+            f"Verified {len(ttfs)} Hack WOFF2 subsets and "
+            f"{len(FULL_WOFF2_FACES)} full WOFF2 faces match byte-for-byte."
+        )
         return 0
 
     WOFF2_DIR.mkdir(parents=True, exist_ok=True)
+    FULL_WOFF2_DIR.mkdir(parents=True, exist_ok=True)
     for ttf in ttfs:
         dest = WOFF2_DIR / f"{ttf.stem}.woff2"
         subset_ttf_to_woff2(ttf, dest)
+        print(f"Wrote {dest.relative_to(REPO_ROOT)} ({dest.stat().st_size} bytes, {digest(dest)[:12]})")
+    for face in FULL_WOFF2_FACES:
+        ttf = TTF_DIR / f"{face}.ttf"
+        dest = FULL_WOFF2_DIR / f"{face}.woff2"
+        full_ttf_to_woff2(ttf, dest)
         print(f"Wrote {dest.relative_to(REPO_ROOT)} ({dest.stat().st_size} bytes, {digest(dest)[:12]})")
     return 0
 

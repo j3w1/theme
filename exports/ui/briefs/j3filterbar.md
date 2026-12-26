@@ -1,6 +1,6 @@
-# @j3w1/ui 5.2.0 — J3FilterBar brief
+# @j3w1/ui 5.3.0 — J3FilterBar brief
 
-Theme 5.2.0 · Data display > Tables
+Theme 5.3.0 · Data display > Tables
 
 Import `J3FilterBar` from `@j3w1/ui`.
 

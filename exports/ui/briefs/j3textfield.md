@@ -1,6 +1,6 @@
-# @j3w1/ui 5.2.0 — J3TextField brief
+# @j3w1/ui 5.3.0 — J3TextField brief
 
-Theme 5.2.0 · Forms > Text entry
+Theme 5.3.0 · Forms > Text entry
 
 Import `J3TextField` from `@j3w1/ui`.
 

@@ -137,7 +137,12 @@ before sign-off.
 
 Written for 5.0.0; later releases change the number. Every step needs the one before it.
 
-1. **Refresh the Orca plugin catalog before merging the release PR.**
+1. **Refresh the Orca plugin listing assets and catalog before merging the release PR.**
+   When the Orca theme, bundled font, or plugin listing changes, renew its source assets before regenerating:
+   - **Pictures:** keep the square icon (`>=128x128`, `<=256 KB`), cover (`1600x1000`, `<=1 MB`), and 3–4 real 16:10 screenshots (`>=1280x800`, `<=1.5 MB` each, `<=8 MB` total) under `ports/orca/src/images/`. Recapture screenshots only from a real Orca desktop app in a separate test profile against a made-up demo project with no private names, paths, chats, or accounts.
+   - **Font:** when the upstream TTFs in `fonts/hack-nerd-font/ttf/` change, regenerate all Hack Nerd Font WOFF2 files (including `fonts/hack-nerd-font/woff2-full/`) with `uv run --with 'fonttools[woff]' python3 scripts/build-hack-woff2.py`, update `fonts/manifest.json` and `fonts/SHA256SUMS`, and verify byte-for-byte reproducibility in hosted CI with `--check`.
+   - **Description and metadata:** update the listing description, `alt`/`caption` text, and `engines.orca` minimum version in `scripts/lib/orca-port.mjs` so `ports/orca/dist/orca-plugin.json` and `orca-catalog.json` stay in sync from one source.
+
    Commit the bumped version and regenerated files (`node scripts/generate.mjs --release`)
    on the release PR branch, then run `node ports/orca/package.mjs --write`.
    The script pins the root `orca-catalog.json` to the commit containing this

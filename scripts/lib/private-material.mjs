@@ -6,6 +6,7 @@
 import { createHash } from "node:crypto";
 import { promises as fs } from "node:fs";
 import path from "node:path";
+import { brotliDecompressSync } from "node:zlib";
 import postcss from "postcss";
 import valueParser from "postcss-value-parser";
 import { repoRoot } from "./fs.mjs";
@@ -47,6 +48,16 @@ export const CREDENTIAL_PATTERNS = [
 ];
 
 export const FONT_EXTENSIONS = [".ttf", ".otf", ".woff", ".woff2", ".eot"];
+
+/* Generated Orca plugin copies of the four full-glyph Hack Nerd Font WOFF2
+   faces: allowed only at these exact paths with byte-for-byte parity to their
+   canonical entries in fonts/hack-nerd-font/woff2-full/. */
+const ORCA_DIST_FONT_MAP = new Map(
+  ["Regular", "Bold", "Italic", "BoldItalic"].map((face) => [
+    `ports/orca/dist/fonts/HackNerdFont-${face}.woff2`,
+    `fonts/hack-nerd-font/woff2-full/HackNerdFont-${face}.woff2`,
+  ]),
+);
 
 /* Magic numbers of font containers: wOF2, wOFF, OTTO, TrueType 0x00010000, 'true'. */
 const FONT_MAGIC = [
@@ -93,6 +104,99 @@ const sfntTableChecksum = (buffer, offset, length) => {
 const fontPayloadText = (buffer) => {
   if (buffer.length >= 12) {
     const version = buffer.readUInt32BE(0);
+    if (version === 0x774f4632 && buffer.length >= 48) {
+      // WOFF2 container: verify exact container length, table directory and
+      // bounded Brotli stream, then exclude ONLY the `glyf`/`loca` outline
+      // tables from the decompressed stream (matching SFNT `glyf` handling) so
+      // all non-outline metadata tables (`name`, `post`, etc.), header, meta,
+      // private and trailing bytes are scanned in full. Fail closed on any
+      // malformed header, length mismatch or decompression error.
+      const declaredLength = buffer.readUInt32BE(8);
+      const numTables = buffer.readUInt16BE(12);
+      const totalSfntSize = buffer.readUInt32BE(16);
+      const totalCompressedSize = buffer.readUInt32BE(20);
+      const metaOffset = buffer.readUInt32BE(28);
+      const metaLength = buffer.readUInt32BE(32);
+      const privOffset = buffer.readUInt32BE(40);
+      const privLength = buffer.readUInt32BE(44);
+      if (
+        declaredLength === buffer.length
+        && numTables > 0
+        && totalSfntSize > 0
+        && totalSfntSize <= MAX_FONT_FILE_BYTES
+        && totalCompressedSize > 0
+      ) {
+        const readBase128 = (pos) => {
+          let acc = 0;
+          for (let i = 0; i < 5; i += 1) {
+            if (pos >= buffer.length) return null;
+            const byte = buffer[pos++];
+            if (i === 0 && byte === 0x80) return null;
+            acc = (acc << 7) | (byte & 0x7f);
+            if ((byte & 0x80) === 0) return { value: acc, next: pos };
+          }
+          return null;
+        };
+        let pos = 48;
+        let ok = true;
+        let totalStreamLength = 0;
+        const tables = [];
+        for (let i = 0; i < numTables; i += 1) {
+          if (pos >= buffer.length) { ok = false; break; }
+          const flags = buffer[pos++];
+          const tagIdx = flags & 0x3f;
+          if (tagIdx === 0x3f) {
+            if (pos + 4 > buffer.length) { ok = false; break; }
+            pos += 4;
+          }
+          const origLen = readBase128(pos);
+          if (!origLen) { ok = false; break; }
+          pos = origLen.next;
+          const transformVersion = (flags >> 6) & 0x03;
+          const isGlyfOrLoca = tagIdx === 10 || tagIdx === 11;
+          const hasTransformLength = isGlyfOrLoca ? transformVersion === 0 : transformVersion !== 0;
+          let streamLength = origLen.value;
+          if (hasTransformLength) {
+            const trLen = readBase128(pos);
+            if (!trLen) { ok = false; break; }
+            pos = trLen.next;
+            streamLength = trLen.value;
+          }
+          totalStreamLength += streamLength;
+          if (totalStreamLength > MAX_FONT_FILE_BYTES) { ok = false; break; }
+          tables.push({ isOutline: isGlyfOrLoca, streamLength });
+        }
+        const compStart = pos;
+        const compEnd = compStart + totalCompressedSize;
+        if (
+          ok
+          && compEnd <= buffer.length
+          && metaOffset + metaLength <= buffer.length
+          && privOffset + privLength <= buffer.length
+          && totalStreamLength > 0
+        ) {
+          try {
+            const decompressed = brotliDecompressSync(buffer.subarray(compStart, compEnd), {
+              maxOutputLength: totalStreamLength,
+            });
+            if (decompressed.length === totalStreamLength) {
+              const parts = [buffer.subarray(0, compStart)];
+              let cursor = 0;
+              for (const table of tables) {
+                if (!table.isOutline && table.streamLength > 0) {
+                  parts.push(Buffer.from("\n"), decompressed.subarray(cursor, cursor + table.streamLength));
+                }
+                cursor += table.streamLength;
+              }
+              parts.push(Buffer.from("\n"), buffer.subarray(compEnd));
+              return Buffer.concat(parts).toString("utf8");
+            }
+          } catch {
+            // Invalid or oversized Brotli payload: fall through to scan all bytes in full.
+          }
+        }
+      }
+    }
     if (version === 0x00010000 || version === 0x74727565) {
       const numTables = buffer.readUInt16BE(4);
       if (numTables > 0 && 12 + numTables * 16 <= buffer.length) {
@@ -439,6 +543,17 @@ export const scanFiles = async (files, { textOnly = false, root = repoRoot, buil
       isApprovedFont = Boolean(
         realFull && isWithinDir(realFull, fontsDirs.realRoot) && isWithinDir(realFull, fontsDirs.realFontsDir),
       );
+    } else if (fontsDirs && isFontBuffer(buffer)) {
+      const canonicalFont = ORCA_DIST_FONT_MAP.get(file);
+      const expectedFont = canonicalFont ? verifiedFonts.get(canonicalFont) : undefined;
+      if (expectedFont && sha256Hex(buffer) === expectedFont.sha256) {
+        const expectedDir = path.join(fontsDirs.realRoot, "ports", "orca", "dist", "fonts");
+        const realFull = await fs.realpath(full).catch(() => null);
+        const realDir = await fs.realpath(path.join(root, "ports/orca/dist/fonts")).catch(() => null);
+        isApprovedFont = Boolean(
+          realFull && realDir && realDir === expectedDir && isWithinDir(realFull, expectedDir),
+        );
+      }
     }
 
     const limit = isApprovedFont

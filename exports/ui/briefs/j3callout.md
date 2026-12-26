@@ -1,6 +1,6 @@
-# @j3w1/ui 5.2.0 — J3Callout brief
+# @j3w1/ui 5.3.0 — J3Callout brief
 
-Theme 5.2.0 · Docs kit > Page content
+Theme 5.3.0 · Docs kit > Page content
 
 Import `J3Callout` from `@j3w1/ui/docs`.
 

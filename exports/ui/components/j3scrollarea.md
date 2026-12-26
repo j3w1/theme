@@ -1,6 +1,6 @@
-# @j3w1/ui 5.2.0 — J3ScrollArea
+# @j3w1/ui 5.3.0 — J3ScrollArea
 
-Theme 5.2.0 · Layout > Page
+Theme 5.3.0 · Layout > Page
 
 [Documentation](https://j3w1.github.io/theme/components/j3scrollarea/)
 

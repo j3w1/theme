@@ -62,6 +62,34 @@
           "style": "normal",
           "format": "woff2",
           "sha256": "f59cc005454b7b9c56719d156e88f4ca884b7dfdf1bfba432c6ab7661c7d8a99"
+        },
+        {
+          "path": "hack-nerd-font/woff2-full/HackNerdFont-Bold.woff2",
+          "weight": 700,
+          "style": "normal",
+          "format": "woff2",
+          "sha256": "f4af243b07a36885fd0b09406884895ee92e4bbee4781098326cdabbeb397978"
+        },
+        {
+          "path": "hack-nerd-font/woff2-full/HackNerdFont-BoldItalic.woff2",
+          "weight": 700,
+          "style": "italic",
+          "format": "woff2",
+          "sha256": "e0c5d691a9e75bfc15f6549430218229696f75f1611134cfb10c62e291663738"
+        },
+        {
+          "path": "hack-nerd-font/woff2-full/HackNerdFont-Italic.woff2",
+          "weight": 400,
+          "style": "italic",
+          "format": "woff2",
+          "sha256": "b2d8174a60d0ec9ee6a4764beede91e4a50a3b80d2916fd10ddc00de4cf452a4"
+        },
+        {
+          "path": "hack-nerd-font/woff2-full/HackNerdFont-Regular.woff2",
+          "weight": 400,
+          "style": "normal",
+          "format": "woff2",
+          "sha256": "1f854e9a2534755ffd13bd63d877ea5c3b7ddd749dff024d5a2c0d9c7d008ac7"
         }
       ]
     },

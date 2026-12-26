@@ -1,6 +1,6 @@
-# @j3w1/ui 5.2.0 — J3DocumentGallery
+# @j3w1/ui 5.3.0 — J3DocumentGallery
 
-Theme 5.2.0 · Documents and media > Files
+Theme 5.3.0 · Documents and media > Files
 
 [Documentation](https://j3w1.github.io/theme/components/j3documentgallery/)
 

@@ -61,10 +61,10 @@ test("GNU ls directory branding uses rose independently of semantic ANSI blue", 
 test("Orca plugin uses only content contributions and preserves scope selectors and styles", async () => {
   const plugin = await readJson("ports/orca/dist/orca-plugin.json");
   assert.equal(plugin.execution, "data");
-  assert.equal(plugin.engines.orca, ">=1.4.246");
+  assert.equal(plugin.engines.orca, ">=1.4.253");
   assert.equal(plugin.main, undefined);
   assert.equal(plugin.capabilities, undefined);
-  assert.deepEqual(Object.keys(plugin.contributes).sort(), ["terminalThemes", "themes"]);
+  assert.deepEqual(Object.keys(plugin.contributes).sort(), ["fonts", "terminalThemes", "themes"]);
   assert.equal(app.base, "dark");
   assert.equal(terminal.mode, "dark");
   assert.deepEqual(Object.keys(app.tokens), source.appTokens);

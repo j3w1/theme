@@ -1,6 +1,6 @@
-# @j3w1/ui 5.2.0 — J3CurrencyCoin brief
+# @j3w1/ui 5.3.0 — J3CurrencyCoin brief
 
-Theme 5.2.0 · Finance > Amounts
+Theme 5.3.0 · Finance > Amounts
 
 Import `J3CurrencyCoin` from `@j3w1/ui`.
 
