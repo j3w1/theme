@@ -251,15 +251,17 @@ test("contrast pairs validate actual native values without rounding a failure in
   check(".theme-dark button.mod-warning | --background-modifier-border-focus", "--background-modifier-error", 3);
   check("--text-error", "--interactive-normal");
   for (const property of ["color", "--text-muted", "--text-faint", "--text-accent"]) check(`.theme-dark .prompt .suggestion-item.is-selected | ${property}`, ".theme-dark .prompt .suggestion-item.is-selected | background-color");
-  // Obsidian keeps each text colour on a search match and inside a selection. Link and comment stay
-  // below 4.5:1 there, a host limit named in IMPLEMENTATION.md, so every pair is pinned at its measured value.
+  // These native foregrounds persist on both fills. Guard every link variant.
+  for (const fill of ["--text-highlight-bg", "--text-selection"]) {
+    for (const text of ["--link-color", "--link-external-color", "--link-unresolved-color", "--code-comment"]) check(text, fill);
+  }
   for (const [background, ratios] of Object.entries({
-    "--text-highlight-bg": { "--text-normal": "6.86", "--text-muted": "5.68", "--text-faint": "4.61", "--code-keyword": "5.32", "--link-color": "4.28", "--code-comment": "4.02" },
-    "--text-selection": { "--text-normal": "7.02", "--text-muted": "5.81", "--text-faint": "4.71", "--code-keyword": "5.44", "--link-color": "4.38", "--code-comment": "4.11" },
+    "--text-highlight-bg": { "--text-normal": "6.86", "--text-muted": "5.68", "--text-faint": "4.61", "--code-keyword": "5.32", "--link-color": "5.32", "--code-comment": "5.68" },
+    "--text-selection": { "--text-normal": "7.02", "--text-muted": "5.81", "--text-faint": "4.71", "--code-keyword": "5.44", "--link-color": "5.44", "--code-comment": "5.81" },
   })) for (const [foreground, ratio] of Object.entries(ratios)) {
     const result = evaluatePair({ fg: resolved.get(owner[foreground]).resolved, bg: resolved.get(owner[background]).resolved, min: 4.5 });
     assert.equal(result.display, ratio, `${foreground} on ${background}`);
-    assert.equal(result.pass, !["--link-color", "--code-comment"].includes(foreground), `${foreground} on ${background}`);
+    assert.equal(result.pass, true, `${foreground} on ${background}`);
   }
   // A hovered row must differ from the panel it lies on.
   for (const panel of ["--background-primary", "--background-secondary", "--settings-background", "--setting-items-background", "--modal-sidebar-background", "--search-result-background"]) {

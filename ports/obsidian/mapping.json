@@ -92,11 +92,6 @@
       "--icon-color-active",
       "--color-accent"
     ],
-    "color.v5.link": [
-      "--link-color",
-      "--link-external-color",
-      "--link-unresolved-color"
-    ],
     "color.v5.control": [
       "--background-modifier-border",
       "--checkbox-border-color",
@@ -207,9 +202,6 @@
     "color.v5.syntax-plain": [
       "--code-normal"
     ],
-    "color.v5.syntax-comment": [
-      "--code-comment"
-    ],
     "color.v5.syntax-function": [
       "--code-function"
     ],
@@ -218,10 +210,14 @@
       "--code-string"
     ],
     "color.v5.syntax-keyword": [
-      "--code-keyword"
+      "--code-keyword",
+      "--link-color",
+      "--link-external-color",
+      "--link-unresolved-color"
     ],
     "color.v5.syntax-operator": [
-      "--code-operator"
+      "--code-operator",
+      "--code-comment"
     ],
     "color.v5.syntax-property": [
       "--code-property"
@@ -358,6 +354,8 @@
     ]
   },
   "unmapped": {
+    "color.v5.link": "The host retains link color during selection and search. Use the brighter v5 keyword rose on these shared fills.",
+    "color.v5.syntax-comment": "The host retains code comment color during selection and search. Use the muted v5 syntax operator rose on these shared fills.",
     "color.primitive.brand.1688-brand": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives.",
     "color.primitive.brand.alipay": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives.",
     "color.primitive.brand.facebook": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives.",

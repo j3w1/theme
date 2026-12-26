@@ -58,9 +58,9 @@
   --color-accent: #f73f35;
   --nav-item-color-highlighted: #f73f35;
   --tab-text-color-focused-highlighted: #f73f35;
-  --link-color: #f73f35;
-  --link-external-color: #f73f35;
-  --link-unresolved-color: #f73f35;
+  --link-color: #ff5e73;
+  --link-external-color: #ff5e73;
+  --link-unresolved-color: #ff5e73;
   --link-color-hover: #f4eeee;
   --link-external-color-hover: #f4eeee;
   --text-accent-hover: #f4eeee;
@@ -130,7 +130,7 @@
   --indentation-guide-color: #482b2b;
   --indentation-guide-color-active: #482b2b;
   --code-normal: #d8bbbe;
-  --code-comment: #b06f73;
+  --code-comment: #d4868b;
   --code-function: #82b4ff;
   --code-important: #7ee3a8;
   --code-keyword: #ff5e73;

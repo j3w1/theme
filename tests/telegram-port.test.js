@@ -431,7 +431,7 @@ test("on-fill foregrounds retain contrast, rose reading is explicit and semantic
         assert.ok(registry[target].keys.includes(bg), `${target}:${bg} is a registry key`);
         const fill = effective(target, bg), fg = effective(target, key).color;
         assert.ok(fill && fills.has(fill.role), `${target}:${key} sits on ${bg} (${fill?.role ?? "host default"}), not a fill`);
-        if (fill.role === "color.v5.control") assert.ok([["android:chats_unreadCounterText", "chats_unreadCounter"], ["android:chats_unreadCounterText", "chats_unreadCounterMuted"], ["android:checkboxCheck", "radioBackground"]].some(([name, on]) => name === `${target}:${key}` && on === bg), `${target}:${key} on ${bg}: only the unread count and the radio check sit on control (A327, A332)`);
+        if (fill.role === "color.v5.control") assert.ok([["android:chats_unreadCounterText", "chats_unreadCounter"], ["android:chats_unreadCounterText", "chats_unreadCounterMuted"], ["android:checkboxCheck", "radioBackground"], ["desktop:activeButtonFg", "activeButtonBg"], ["desktop:activeButtonSecondaryFg", "activeButtonBg"]].some(([name, on]) => name === `${target}:${key}` && on === bg), `${target}:${key} on ${bg}: only the admitted badge, radio and dual-use Desktop button pairs sit on control`);
         if (fill.role === "color.v5.backdrop") assert.ok((target === "desktop" && ["historyFileThumbIconFg", "historyFileThumbRadialFg", "historyFileThumbIconFgSelected", "historyFileThumbRadialFgSelected"].includes(key)) || (target === "android" && key === "chat_mediaLoaderPhotoIconSelected"), `${target}:${key} is an admitted contrast-critical control on a media scrim`);
         for (const result of contrastResults(fg, fill.color)) assert.ok(result.pass, `${target}:${key} on ${bg}${result.surface ? ` over ${result.surface}` : ""}: ${result.ratio}`);
       }
@@ -585,6 +585,9 @@ test("A327 marks take their ruled roles and stay visible where the clients draw 
       ["color.v5.accent", 3, [["chat_inAudioSeekbarFill", "chat_inBubble"], ["chat_inAudioSeekbarFill", "chat_inBubbleSelected"], ["chat_outAudioSeekbarFill", "chat_outBubble"], ["chat_outAudioSeekbarFill", "chat_outBubbleSelected"]]],
     ],
     desktop: [
+      // Desktop draws the current local theme radio with the primary button brush.
+      ["color.v5.control", 3, [["activeButtonBg", "windowBg"], ["activeButtonBg", "msgInBg"]]],
+      ["color.v5.heading", 4.5, [["activeButtonFg", "activeButtonBg"], ["activeButtonSecondaryFg", "activeButtonBg"]]],
       // One Desktop key paints both the sent and the read tick, so it is rose.
       ["color.v5.rose", 3, [["dialogsSentIconFg", "dialogsBg"], ["dialogsSentIconFgOver", "dialogsBgOver"], ["historyOutIconFg", "msgOutBg"]]],
       ["color.v5.green", 3, [["dialogsOnlineBadgeFg", "dialogsBg"], ["dialogsOnlineBadgeFg", "dialogsBgOver"]]],

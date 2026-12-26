@@ -46,12 +46,14 @@ The CM6 scroller scopes the editor fill over `.cm-content` and its sibling
 `.cm-selectionLayer`; native `::selection` and drawn selection inherit it.
 Which layer a mode draws, table-widget exceptions and selected syntax
 foregrounds remain native; uniform selection rendering is not claimed.
-Obsidian also keeps each text colour on a search match and inside a selection,
-and offers no variable to change it. Four pairs stay below 4.5:1 for that
-reason: on a match (`color.v5.diff-change`), links reach 4.28 and code comments
-4.02; on selected text (`color.v5.select`), links reach 4.38 and code comments
-4.11. This is a host limit for these four pairs only, not a general waiver, and
-the tests pin each value.
+Obsidian keeps the same foreground during search and selection. Internal,
+external and unresolved links use the v5 keyword rose and keep their
+underline. Code comments use the muted syntax operator rose. On a search
+match (`color.v5.diff-change`) the contrast ratios are 5.32:1 for links and
+5.68:1 for comments. On selected text (`color.v5.select`) they are 5.44:1
+and 5.81:1. The ordinary link and syntax comment roles fall below 4.5:1 on
+both fills. Hover colors and the selection and match fills are unchanged.
+
 Status/error/warning/success text and error/warning/success/info callouts use
 matching status roles; host glyphs remain. Monochrome `--code-*` variables
 cover editor and Reading View code. The host shares values/tags/regex

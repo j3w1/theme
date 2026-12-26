@@ -140,7 +140,7 @@ and 10253 are recorded in [coverage](COVERAGE.md).
    targeted Settings `controlStyles` probes (`Background` only using
    `color.v5.strip`; live re-confirmation on z11 decides whether each
    stays):
-   - `SystemSettings.View.CardView > StackPanel#BackgroundStackPanel`: unconfirmed probe for surface (a) Home `CardView` header/subtitle background panel based on log order only; live re-confirmation on z11 decides whether it stays.
+   - `StackPanel#BackgroundStackPanel` targets the named template panel used by the pinned Settings styler. The immediate `CardView` parent constraint left the Home header gray on 26300.10253. Check Home, Cloud storage and Display together after applying. Keep the background-only scope and leave the outer card and its border alone.
    - `SystemSettings.View.RecommendedCard`: unconfirmed probe for surface (a) Home Recommended settings card control; live re-confirmation on z11 decides whether it stays.
    - `SystemSettings.View.EntityItem`: unconfirmed probe for surface (b) Colors Transparency row (and non-button entity rows in surface (c)); live re-confirmation on z11 decides whether it stays.
    - `SystemSettings.View.ExpanderToggleButton#ContainerButton`: unconfirmed probe for surface (c) Colors accent-colour expander header container; live re-confirmation on z11 decides whether it stays.
