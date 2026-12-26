@@ -467,13 +467,21 @@ prior commits reachable. The catalog retains up to 32 releases, newest first.
 If the branch advances before the catalog write finishes, rerun `--write` on
 the same source.
 
-Commit the catalog on the theme task branch. After release approval, hosted
-checks and live review, publish the `orca-plugin` branch and merge the catalog
-to `main` before tagging `vX.Y.Z`. Keep theme tags on the full repository so
-Orca's community directory indexes the tagged release automatically. Test
-direct Git, custom catalog and community directory routes in fresh profiles,
-including updates and rollback. Compare the installed commit with the release
-entry and record visual checks for the app, editor and terminal.
+Commit the catalog on the theme task branch. When merging `main`'s
+`source.path: "ports/orca/dist"` catalog layout into an in-flight release
+branch that still holds a legacy `orca-plugin`-branch release entry, take
+`main`'s migrated `orca-catalog.json` first
+(`git checkout origin/main -- orca-catalog.json`) so no legacy branch commit
+is combined with `source.path`, then rerun `node ports/orca/package.mjs --write`
+and `node ports/orca/package.mjs` against the committed release
+`ports/orca/dist` before merging the release PR. After release approval, hosted
+checks and live review, publish the `orca-plugin` branch and merge the
+regenerated catalog to `main` before tagging `vX.Y.Z`. Keep theme tags on the
+full repository so Orca's community directory indexes the tagged release
+automatically. Test direct Git, custom catalog and community directory routes
+in fresh profiles, including updates and rollback. Compare the installed commit
+with the release entry and record visual checks for the app, editor and
+terminal.
 
 ### Installer checks
 
