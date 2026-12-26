@@ -23,10 +23,10 @@ and press Enter. Look for `Color scheme set to j3w1`. Other open tabs may
 keep their previous choice even after the default is saved.
 
 Without a checkout, use the [AGY import command](https://antigravity.google/docs/themes/?tab=cli)
-to fetch the current main version and activate it in one step.
+to fetch the pinned `v5.2.0` release and activate it in one step.
 
 ```text
-/theme import https://github.com/j3w1/theme/blob/main/ports/antigravity-cli/dist/j3w1.json
+/theme import https://github.com/j3w1/theme/blob/v5.2.0/ports/antigravity-cli/dist/j3w1.json
 ```
 
 ## Check or undo

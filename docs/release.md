@@ -137,36 +137,49 @@ before sign-off.
 
 Written for 5.0.0; later releases change the number. Every step needs the one before it.
 
-1. **Merge the release PR** into `main` after its review and a green `release-gate`, and wait for the green CI of
+1. **Refresh the Orca plugin branch and catalog before merging the release PR.**
+   Commit the bumped version and regenerated files (`node scripts/generate.mjs --release`)
+   on the release PR branch, ensure the previous `orca-plugin` commit is available locally
+   (`git fetch origin orca-plugin`), and run:
+
+   ```sh
+   node ports/orca/package.mjs --write
+   node ports/orca/package.mjs
+   ```
+
+   Commit the updated `orca-catalog.json` on the release PR branch. After release approval,
+   review and green checks, push the `orca-plugin` branch (`git push origin orca-plugin`)
+   before merging the release PR so the catalog on `main` never points at an unpublished commit.
+2. **Merge the release PR** into `main` after its review and a green `release-gate`, and wait for the green CI of
    that merge commit on `main`. The date in `CHANGELOG.md` is the day of the tag. The docs site `/changelog/` page and
    `exports/ui/pages.json` read every release after `5.0.0` from `CHANGELOG.md` automatically, so run
    `node scripts/generate.mjs --release` after updating `CHANGELOG.md`. #368 has passed, the README pictures
    (#566) are in, and no exception waits for an open issue.
-2. **Check the ledger, then tag that commit.** The `release` job refuses a short `exports/digests.json`, and by then the
+3. **Check the ledger, then tag that commit.** The `release` job refuses a short `exports/digests.json`, and by then the
    tag cannot move. If anything that changes an export was merged after the release PR, first merge one more pull request
    with a fresh `node scripts/generate.mjs --release`. Only the tag publishes:
 
    ```sh
    git fetch origin main
    git switch --detach origin/main
-   git log -1 --format='%H %s'               # must be the merge commit of step 1
+   git log -1 --format='%H %s'               # must be the merge commit of step 2
    node scripts/generate.mjs --check --release --only=digests   # must pass
    git tag v5.0.0 <that commit>
    git push origin v5.0.0
    ```
 
-3. **Watch the tag's CI run:** `gh run list --branch v5.0.0 --limit 1`. The whole suite runs first, then `release`, then
+4. **Watch the tag's CI run:** `gh run list --branch v5.0.0 --limit 1`. The whole suite runs first, then `release`, then
    `deploy`. `npm` is skipped while `NPM_PUBLISH` is not `enabled`, and `release` says so in a warning. When a job fails for
    an outside reason, rerun it with `gh run rerun <run> --failed`. A fault in the code needs a new patch version, because
    a tag never moves.
-4. **Look at the result:** `gh release view v5.0.0` lists the `.tgz`, `release.json` and `site-5.0.0.tar.gz`. Open
+5. **Look at the result:** `gh release view v5.0.0` lists the `.tgz`, `release.json` and `site-5.0.0.tar.gz`. Open
    <https://j3w1.github.io/theme/>, <https://j3w1.github.io/theme/v/5.0.0/>, <https://j3w1.github.io/theme/versions.json>
    and <https://j3w1.github.io/theme/llms.txt>. If the site is broken, see "Rolling back".
-5. **Record the release in a pull request into `main`:** set `release` in `theme.json` to the tag and its commit, change the same two
+6. **Record the release in a pull request into `main`:** set `release` in `theme.json` to the tag and its commit, change the same two
    values in `tests/obsidian-port.test.js`, and run `pnpm run generate`. The install commands in the app theme guides then
    point to 5.0.0.
-6. **Set the About texts** of the next section.
-7. **npm, when j3w1 has added the token:** set `NPM_PUBLISH` to `enabled` and run
+7. **Set the About texts** of the next section.
+8. **npm, when j3w1 has added the token:** set `NPM_PUBLISH` to `enabled` and run
    `gh workflow run ci.yml --ref v5.0.0 -f npm=true`. Wait until its `npm` job is green, then
    delete the token.
 

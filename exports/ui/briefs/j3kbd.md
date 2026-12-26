@@ -1,6 +1,6 @@
-# @j3w1/ui 5.1.0 — J3Kbd brief
+# @j3w1/ui 5.2.0 — J3Kbd brief
 
-Theme 5.1.0 · Text and content > Text
+Theme 5.2.0 · Text and content > Text
 
 Import `J3Kbd` from `@j3w1/ui`.
 
