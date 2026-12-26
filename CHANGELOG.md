@@ -2,6 +2,22 @@
 
 ## [Unreleased]
 
+## [5.2.0] - 2026-12-26
+
+### Added
+
+- **Scroll place while refreshing:** `J3ScrollArea`, `J3Panel`, and `J3SidebarNav` accept a `refreshing` prop (default `false`) so an open pane with a `scrollKey` stays put while its content is emptied and refilled in place (#1034).
+- **Antigravity CLI theme:** added an importable Antigravity CLI theme installed from the shared setup menu (`node setup.mjs --ports antigravity-cli`), using the reading rose for ordinary terminal and agent text while keeping the sixteen ANSI colors intact.
+
+### Changed
+
+- **Less near-white:** rose (`color.v5.text`) is now the default text colour across `@j3w1/ui`, reserving near-white (`color.v5.heading`) for titles, current/selected/hovered/pressed items, and filled-surface contrast exceptions. `J3FileBrowser` parent folders rest in rose and turn near-white only on hover or press, and `tone="bright"` on `J3Text`, `J3Chip`, and `J3Status` now renders `color.v5.bright` (`#ffa2a7`) (#1051).
+
+### Fixed
+
+- **Scroll memory edge cases:** fixed smooth `toTop()` and hidden or replaced scrolling-element edge cases in scroll memory (#1034).
+- **App theme readability:** improved the Telegram Desktop theme marker, Obsidian link and comment contrast, and Windows Settings background panel targeting across template wrappers; updated the Antigravity CLI README install URL to pin `v5.2.0` and documented refreshing `orca-plugin` and `orca-catalog.json` during releases.
+
 ## [5.1.0] - 2026-12-25
 
 ### Added

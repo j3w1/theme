@@ -1,5 +1,18 @@
 # @j3w1/ui
 
+## 5.2.0
+
+### Minor Changes
+
+- b16441b: `J3ScrollArea`, `J3Panel`, and `J3SidebarNav` accept a `refreshing` prop (default `false`) so an open pane with a `scrollKey` keeps its scroll place while its content is emptied and refilled in place. Also fixes smooth `toTop()` and hidden/replaced scrolling-element edge cases in scroll memory.
+
+### Patch Changes
+
+- fc4f378: Install the Antigravity CLI theme from the shared setup menu and document how to update and verify the app themes.
+- 212fb16: Improve the Telegram Desktop theme marker and Obsidian link and comment contrast. Target the named Windows Settings background panel across template wrappers.
+- f77184c: Make rose (`color.v5.text`) the default text colour across `@j3w1/ui` and reserve near-white (`color.v5.heading`) for titles, current/selected/hovered/pressed items, and filled-surface contrast exceptions. `J3FileBrowser` parent folders now rest in rose and turn near-white only on hover or press, and `tone="bright"` on `J3Text`, `J3Chip`, and `J3Status` now renders `color.v5.bright` (`#ffa2a7`) instead of `color.v5.heading`.
+- 5fcf0de: Use the v5 reading rose for ordinary terminal and agent prose. Keep the sixteen ANSI colors intact. Add an importable Antigravity CLI theme.
+
 ## 5.1.0
 
 ### Minor Changes
