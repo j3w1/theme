@@ -71,12 +71,13 @@ if (existing) {
   assert(pluginCommand("validate", catalog).valid);
 }
 const sameSource = existing?.plugins[0]?.source?.path === pluginPath;
-const legacyBranchCommit = !sameSource ? existing?.plugins[0]?.releases?.[0]?.commit : null;
+const existingLatest = existing?.plugins[0]?.releases?.[0];
+if (existingLatest && existingLatest.version !== plugin.version) {
+  assert(newer(plugin.version, existingLatest.version), "The catalog already lists a newer release.");
+}
+const legacyBranchCommit = !sameSource ? existingLatest?.commit : null;
 const history = sameSource ? existing.plugins[0].releases : [];
 const last = history[0];
-if (last && last.version !== plugin.version) {
-  assert(newer(plugin.version, last.version), "The catalog already lists a newer release.");
-}
 
 const tip = git(["for-each-ref", "--format=%(objectname)", ref]);
 const remoteTip = git(["for-each-ref", "--format=%(objectname)", `refs/remotes/origin/${branch}`]);
@@ -86,7 +87,22 @@ if (tip && remoteTip && tip !== remoteTip) {
   }
   assert(isAncestor(remoteTip, tip), "Review the divergent plugin history.");
 }
-const parent = tip || remoteTip || (isCommit(legacyBranchCommit) ? legacyBranchCommit : "");
+let parent = tip || remoteTip || "";
+if (legacyBranchCommit) {
+  assert(isCommit(legacyBranchCommit), `Legacy catalog pin ${legacyBranchCommit} is not reachable locally. Fetch ${branch} first.`);
+  if (!parent) {
+    parent = legacyBranchCommit;
+  } else if (parent !== legacyBranchCommit) {
+    if (isAncestor(parent, legacyBranchCommit)) {
+      if (tip) {
+        assert.fail(`Local ${branch} (${tip.slice(0, 8)}) is behind legacy catalog pin (${legacyBranchCommit.slice(0, 8)}). Fast-forward ${branch} first.`);
+      }
+      parent = legacyBranchCommit;
+    } else {
+      assert(isAncestor(legacyBranchCommit, parent), "Review the divergent plugin history.");
+    }
+  }
+}
 assert(parent || !existing, `No reachable ${branch} baseline found. Fetch origin/${branch} before packaging.`);
 const entries = names.map(name => {
   const blob = git(["rev-parse", `${plan.revision}:${pluginPath}/${name}`]);
@@ -130,16 +146,26 @@ function makeCatalog(entry) {
 
 function withDetachedWorktree(folder, targetCommit, fn) {
   let added = false;
+  let primaryError = null;
   try {
     git(["-c", "core.autocrlf=false", "worktree", "add", "--quiet", "--detach", folder, targetCommit]);
     added = true;
     return fn();
+  } catch (error) {
+    primaryError = error;
+    throw error;
   } finally {
     if (added || existsSync(folder)) {
       try {
         git(["worktree", "remove", "--force", folder]);
-      } catch {
-        rmSync(folder, { recursive: true, force: true });
+      } catch (removeError) {
+        try {
+          rmSync(folder, { recursive: true, force: true });
+          git(["worktree", "prune"]);
+        } catch (fallbackError) {
+          if (!primaryError) throw fallbackError;
+          console.error(`Warning: failed to clean up worktree ${folder}: ${removeError.message}; ${fallbackError.message}`);
+        }
       }
     }
   }
