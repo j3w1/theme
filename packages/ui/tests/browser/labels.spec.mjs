@@ -17,6 +17,7 @@ const V138 = {
   muted: "rgb(212, 134, 139)",
   text: "rgb(233, 148, 153)",
   heading: "rgb(244, 238, 238)",
+  bright: "rgb(255, 162, 167)",
   green: "rgb(130, 217, 160)",
   gold: "rgb(242, 198, 114)",
   danger: "rgb(240, 113, 120)",
@@ -201,9 +202,9 @@ test("J3Chip matches v1.38 computed styles for default, selected (D-062 hover/pr
   await expect(root.locator("#chip-danger")).toHaveCSS("color", V138.danger);
   await expect(root.locator("#chip-info")).toHaveCSS("color", V138.sky);
   await expect(root.locator("#chip-violet")).toHaveCSS("color", V138.violet);
-  await expect(root.locator("#chip-bright")).toHaveCSS("color", V138.heading);
+  await expect(root.locator("#chip-bright")).toHaveCSS("color", V138.bright);
   await expect(root.locator("#chip-code")).toHaveCSS("background-color", V138.raised);
-  await expect(root.locator("#chip-code")).toHaveCSS("color", V138.heading);
+  await expect(root.locator("#chip-code")).toHaveCSS("color", V138.text);
   await expect(root.locator("#chip-version")).toHaveCSS("background-color", V138.raised);
   await expect(root.locator("#chip-version")).toHaveCSS("color", V138.text);
   await expect(root.locator("#chip-span-disabled")).toHaveCSS("border-top-color", V138.disabledBorder);
@@ -335,7 +336,7 @@ test("J3Avatar matches v1.38 sizes, text scaling, image error fallback/recovery,
   const av24 = root.locator("#avatar-24");
   const av32 = root.locator("#avatar-32");
   expect(await styleOf(av24, ["color", "background-color", "border-top-color", "border-radius", "font-size", "line-height", "font-weight", "width", "height"])).toEqual({
-    color: V138.heading,
+    color: V138.text,
     "background-color": V138.canvas,
     "border-top-color": V138.line,
     "border-radius": "50%",

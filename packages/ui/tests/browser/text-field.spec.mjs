@@ -96,11 +96,11 @@ test("J3TextField Default, Read-only, Invalid, Busy and Disabled draw v1.38's fi
   expect(rest.label).toMatchObject({ width: 234, height: 18, display: "block", color: V138.muted, fontSize: "11.5px", lineHeight: "18px", fontWeight: "400", margin: "0px 0px 0px 0px" });
   expect(rest.box).toMatchObject({
     width: 234, height: 24, display: "flex", align: "center", gap: "8px", padding: "0px 6px 0px 8px", border: `1px solid ${V138.edge}`,
-    radius: "0px", background: V138.canvas, color: V138.heading, fontSize: "12px", lineHeight: "22px", opacity: "1", outline: "none", shadow: "none",
+    radius: "0px", background: V138.canvas, color: V138.text, fontSize: "12px", lineHeight: "22px", opacity: "1", outline: "none", shadow: "none",
   });
   expect(new Set(rest.box.borders)).toEqual(new Set([V138.edge]));
   expect(rest.control).toMatchObject({
-    width: 218, height: 22, padding: "0px 0px 0px 0px", border: `0px none ${V138.heading}`, color: V138.heading, background: V138.none,
+    width: 218, height: 22, padding: "0px 0px 0px 0px", border: `0px none ${V138.text}`, color: V138.text, background: V138.none,
     fontSize: "11.5px", lineHeight: "normal", numeric: "tabular-nums", cursor: "text", outline: "none",
   });
   expect(rest.error).toBeNull();
@@ -120,13 +120,13 @@ test("J3TextField Default, Read-only, Invalid, Busy and Disabled draw v1.38's fi
 
   const busy = await measure(root.locator(".tf-busy"));
   expect(busy.control).toMatchObject({ width: 194 });
-  expect(busy.busy).toMatchObject({ width: 12, height: 12, margin: "0px 4px 0px 0px", radius: "50%", color: V138.heading });
-  expect(busy.busy.borders).toEqual([V138.none, V138.heading, V138.heading, V138.heading]);
+  expect(busy.busy).toMatchObject({ width: 12, height: 12, margin: "0px 4px 0px 0px", radius: "50%", color: V138.text });
+  expect(busy.busy.borders).toEqual([V138.none, V138.text, V138.text, V138.text]);
   expect(busy.busy.border).toBe(`1px solid ${V138.none}`);
 
   const disabled = await measure(root.locator(".tf-disabled"));
   expect(disabled.box).toMatchObject({ border: `1px solid ${V138.disabledBorder}`, background: V138.none, opacity: "0.38", cursor: "not-allowed", height: 24 });
-  expect(disabled.control).toMatchObject({ cursor: "not-allowed", color: V138.heading });
+  expect(disabled.control).toMatchObject({ cursor: "not-allowed", color: V138.text });
   expect(disabled.label).toMatchObject({ color: V138.muted, opacity: "1" });
 });
 
@@ -183,8 +183,8 @@ test("J3TextField clearable: a 34 px box and a 32 px clear × with the hover fil
   const rest = await measure(root.locator(".tf-clearable"));
   expect(rest.box).toMatchObject({ height: 34, padding: "0px 0px 0px 0px", gap: "0px", border: `1px solid ${V138.edge}` });
   expect(rest.control).toMatchObject({ padding: "0px 8px 0px 8px", height: 22 });
-  expect(rest.clear).toMatchObject({ width: 32, height: 32, background: V138.none, border: `0px none ${V138.heading}`, outline: "none", cursor: "pointer" });
-  expect(rest.glyph).toMatchObject({ width: 18, height: 18, color: V138.heading });
+  expect(rest.clear).toMatchObject({ width: 32, height: 32, background: V138.none, border: `0px none ${V138.text}`, outline: "none", cursor: "pointer" });
+  expect(rest.glyph).toMatchObject({ width: 18, height: 18, color: V138.text });
   const clear = root.locator(".tf-clearable button");
   await page.mouse.move(...await centre(clear));
   expect((await measure(root.locator(".tf-clearable"))).clear.background).toBe(V138.hover);
@@ -264,8 +264,8 @@ test("J3Textarea Default, Read-only, Invalid and Disabled draw v1.38's field.loo
   expect(rest.label).toMatchObject({ height: 17.25, display: "block", color: V138.bright, fontSize: "11.5px", lineHeight: "17.25px", margin: "0px 0px 0px 0px" });
   expect(rest.box).toMatchObject({ width: 234, height: 64, display: "block", padding: "0px 0px 0px 0px", border: `1px solid ${V138.edge}`, radius: "0px", background: V138.canvas, opacity: "1", outline: "none" });
   expect(rest.control).toMatchObject({
-    width: 232, height: 62, padding: "4px 16px 4px 8px", color: V138.heading, background: V138.canvas, fontSize: "12px", lineHeight: "18px",
-    cursor: "text", resize: "none", outline: "none", border: `0px none ${V138.heading}`,
+    width: 232, height: 62, padding: "4px 16px 4px 8px", color: V138.text, background: V138.canvas, fontSize: "12px", lineHeight: "18px",
+    cursor: "text", resize: "none", outline: "none", border: `0px none ${V138.text}`,
   });
   expect(rest.root.height).toBe(rest.label.height + 4 + 64);
 

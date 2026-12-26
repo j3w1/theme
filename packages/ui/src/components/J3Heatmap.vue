@@ -126,6 +126,7 @@ export default /* @__PURE__ */ defineComponent({
                 "data-plot-index": i,
                 "data-intensity": intensity,
                 "data-sign": props.calendar && n !== 0 ? (n < 0 ? "neg" : "pos") : undefined,
+                "data-contrast": props.calendar && n > 0 ? (level > 38 ? "high" : level > 32 ? "bright" : undefined) : undefined,
                 class: ["j3-heatmap-cell", { "j3-plot-hot": i === hot }],
                 style: {
                   ...(props.calendar && calendarSlot(safeOffset + entry.originalIndex)),

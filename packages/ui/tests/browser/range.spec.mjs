@@ -104,7 +104,7 @@ test("J3Range Default, Disabled (38%), Read-only and Invalid match v1.38 compute
     outlineStyle: "none",
   });
   expect(rest.output).toMatchObject({
-    color: V138.heading,
+    color: V138.text,
     fontSize: "12px",
     lineHeight: "18px",
     numeric: "tabular-nums",

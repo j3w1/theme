@@ -106,7 +106,7 @@ test("J3RangeSlider Rest and Disabled match v1.38 computed styles and keep disab
     });
   }
   expect(rest.output).toMatchObject({
-    color: V138.heading,
+    color: V138.text,
     fontSize: "12px",
     lineHeight: "18px",
     numeric: "tabular-nums",

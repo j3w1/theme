@@ -91,7 +91,7 @@
     border-radius: 0;
     appearance: none;
     background-color: transparent;
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
     font: inherit;
     font-size: calc(0.923077rem * 0.8125);
     font-weight: 400;

@@ -31,7 +31,7 @@
   }
 
   .j3-milestone-track .j3-milestone-track-row strong {
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
     min-width: 0;
     overflow-wrap: anywhere;
   }

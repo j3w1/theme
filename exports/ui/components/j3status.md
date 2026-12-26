@@ -192,9 +192,9 @@ Import from `@j3w1/ui`.
 
 ## Tokens
 
+- `--color-v5-bright`
 - `--color-v5-gold-solid`
 - `--color-v5-green-solid`
-- `--color-v5-heading`
 - `--color-v5-primary`
 - `--color-v5-red-solid`
 - `--color-v5-sky-solid`

@@ -314,7 +314,7 @@
   .j3-ex-crumb-btn {
     border: 0;
     background: none;
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
     font: inherit;
     font-size: var(--v5-type-font-panel);
     padding: var(--v5-size-space-2) var(--v5-size-space-4);
@@ -323,10 +323,20 @@
     flex: none;
   }
 
+  .j3-ex-crumb-btn[aria-current="location"] {
+    color: var(--color-v5-heading);
+  }
+
   @media (hover: hover) {
     .j3-ex-crumb-btn:hover {
       background-color: var(--color-v5-hover);
+      color: var(--color-v5-heading);
     }
+  }
+
+  .j3-ex-crumb-btn:active {
+    background-color: var(--color-v5-select);
+    color: var(--color-v5-heading);
   }
 
   .j3-ex-crumb-btn:focus-visible {

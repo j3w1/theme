@@ -27,7 +27,7 @@
   .j3-funnel .j3-funnel-count {
     text-align: end;
     font-size: var(--v5-type-font-ui);
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
     min-width: 0;
     overflow-wrap: anywhere;
   }

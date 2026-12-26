@@ -41,7 +41,7 @@
     background-color: var(--color-v5-raised);
     border: var(--v5-size-hair) solid var(--color-v5-line);
     font-size: calc(0.923077rem * 0.8125);
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
   }
 
   .j3-doc-gallery-scroll {

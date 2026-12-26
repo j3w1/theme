@@ -100,7 +100,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-data-rule`
 - `--color-v5-gold`
 - `--color-v5-hairline`
-- `--color-v5-heading`
 - `--color-v5-money-in`
 - `--color-v5-money-label`
 - `--color-v5-money-out`

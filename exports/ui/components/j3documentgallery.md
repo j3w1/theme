@@ -113,10 +113,10 @@ Import from `@j3w1/ui`.
 ## Tokens
 
 - `--color-v5-data-rule`
-- `--color-v5-heading`
 - `--color-v5-line`
 - `--color-v5-raised`
 - `--color-v5-subtle`
+- `--color-v5-text`
 - `--v5-size-hair`
 - `--v5-size-space-10`
 - `--v5-size-space-6`

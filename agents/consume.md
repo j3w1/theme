@@ -14,6 +14,19 @@ Reuse shipped components, layouts, sidebars and tokens as they are. Extend only 
 Read the shipped component briefs in `exports/ui/briefs/` and their matching JSON contracts in `exports/ui/contracts/`.
 <!-- ui-rules:end -->
 
+## Text colour rule
+
+Rose is the default text colour. Near-white is a signal, not a text colour. All text and icons MUST use a rose role unless listed here.
+`color.v5.heading` (#f4eeee) is allowed only for:
+
+1. page, section and dialog titles
+2. the current, selected or active item
+3. an item while it is hovered or pressed
+4. text on a filled surface where no rose role reaches 4.5:1 contrast
+
+It MUST NOT be used for body text, labels, links, inactive navigation or tabs, parent folders in a path, table cells, metadata, or icons at rest. If unsure, use `color.v5.text`.
+Check before finishing: look at the screen with nothing hovered. Every near-white element must be a title, a current or selected item, or a contrast exception. Change everything else to rose.
+
 ## Official web implementations
 
 For compatible Vue 3.5 web apps, use `@j3w1/ui` at an exact pinned version

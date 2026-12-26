@@ -51,7 +51,7 @@
   }
 
   .j3-uptime-bar .j3-uptime-bar-ends strong {
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
   }
 
   @media (forced-colors: active) {

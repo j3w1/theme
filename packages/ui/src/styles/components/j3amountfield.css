@@ -74,7 +74,7 @@
   }
 
   .j3-amount-field .j3-amount-field-sym {
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
     font-size: calc(1.153846rem * 0.8125);
     font-weight: 700;
     flex: none;
@@ -87,7 +87,7 @@
     min-height: 32px;
     border: 0;
     background: transparent;
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
     font-family: var(--v5-type-mono);
     font-size: calc(1.153846rem * 0.8125);
     font-weight: 700;

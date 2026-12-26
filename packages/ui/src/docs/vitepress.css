@@ -154,9 +154,8 @@ body {
   height: var(--v5-size-control-height);
 }
 
-/* The button shares the bar with other controls, so the kit draws its label rose; v1.38's icon here is brighter. */
 .docs-settings-toggle svg {
-  color: var(--color-v5-heading);
+  color: var(--color-v5-text);
 }
 
 .docs-settings-body {

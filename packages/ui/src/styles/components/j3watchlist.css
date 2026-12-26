@@ -55,7 +55,7 @@
   .j3-watchlist .j3-watchlist-tile-val {
     font-size: var(--v5-type-font-panel);
     font-weight: 700;
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
     font-variant-numeric: tabular-nums;
     min-width: 0;
     max-width: 100%;

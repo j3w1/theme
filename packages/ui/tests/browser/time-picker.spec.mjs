@@ -68,7 +68,7 @@ test(
       cursor: "pointer",
     });
     expect(await styleOf(val, ["color", "font-variant-numeric"])).toEqual({
-      color: V138.heading,
+      color: V138.text,
       "font-variant-numeric": "tabular-nums",
     });
     expect(await styleOf(chev, ["color", "width", "height"])).toEqual({

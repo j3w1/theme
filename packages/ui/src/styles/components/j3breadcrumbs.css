@@ -103,7 +103,7 @@
     background-color: transparent;
     color: var(--color-v5-text);
   }
-  .j3-breadcrumbs .j3-breadcrumbs-dots { color: var(--color-v5-icon); }
+  .j3-breadcrumbs .j3-breadcrumbs-dots { color: var(--color-v5-text); }
   .j3-breadcrumbs .j3-breadcrumbs-more .j3-button.j3-button--tertiary.j3-button--icon-only:is([aria-expanded="true"], :focus-visible) {
     background-color: var(--color-v5-selected);
     color: var(--color-v5-heading);

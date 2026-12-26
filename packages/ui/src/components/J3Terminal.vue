@@ -61,11 +61,11 @@ function renderLineContent(line: J3TerminalLine, index: number): string | VNodeA
   if (line.progress != null) {
     const pct = clampTerminalProgress(line.progress);
     return [
-      h("span", { class: "j3-terminal-t-hi" }, line.label || ""),
+      h("span", { class: "j3-terminal-t-user" }, line.label || ""),
       " ",
       h("span", { class: "j3-terminal-bar" }, h("i", { style: { width: `${pct}%` } })),
       " ",
-      h("span", { class: "j3-terminal-t-hi" }, `${pct}%`),
+      h("span", { class: "j3-terminal-t-user" }, `${pct}%`),
       " ",
       h("span", { class: "j3-terminal-t-dim" }, line.detail || ""),
     ];

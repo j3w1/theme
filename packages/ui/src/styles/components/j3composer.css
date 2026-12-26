@@ -139,7 +139,7 @@
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     word-break: normal;
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
     font-family: var(--v5-type-mono);
     font-size: var(--v5-type-font-lead);
     font-weight: 400;

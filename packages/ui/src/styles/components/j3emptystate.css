@@ -179,7 +179,7 @@
     border: 0;
     border-radius: var(--radius-none);
     background-color: transparent;
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
     font-family: var(--v5-type-mono);
     font-size: var(--v5-type-font-panel);
     font-weight: var(--font-weight-bold);

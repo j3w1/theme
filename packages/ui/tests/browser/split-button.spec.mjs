@@ -93,12 +93,12 @@ test("primary, outline, danger, icon-only, disabled and loading states match v5 
   await expect(danger).toHaveCSS("border-top", `1px solid ${STRUCTURE}`);
   await expect(dangerMain).toHaveCSS("height", "24px");
   await expect(dangerMain).toHaveCSS("background-color", PRIMARY);
-  await expect(dangerMain).toHaveCSS("color", HEADING);
+  await expect(dangerMain).toHaveCSS("color", BRIGHT);
   await expect(dangerTrigger).toHaveCSS("width", "26px");
   await expect(dangerTrigger).toHaveCSS("height", "22px");
   expect(await topOffsetOf(danger, dangerTrigger)).toBe(1);
   await expect(dangerTrigger).toHaveCSS("background-color", PRIMARY);
-  await expect(dangerChev).toHaveCSS("color", HEADING);
+  await expect(dangerChev).toHaveCSS("color", BRIGHT);
   expect(await dividerOf(dangerTrigger)).toMatchObject({ bg: SELECT, opacity: "1", width: "1px" });
 
   // Icon-only outline rest (v1.38 html:1329 outranks html:4946 -> 32x22 px, root 24 px)

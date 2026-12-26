@@ -80,7 +80,7 @@
     color: var(--color-v5-subtle);
   }
   .j3-reconcile .j3-reconcile-side--missing > strong {
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
     font-weight: 700;
   }
   .j3-reconcile .j3-reconcile-side--missing > small {

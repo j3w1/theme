@@ -19,7 +19,7 @@
   .j3-text:is(code, pre) { font-family: var(--v5-type-mono); }
   pre.j3-text { white-space: pre; }
   .j3-text--normal:is(h1, h2, h3, h4) { color: var(--color-v5-heading); }
-  .j3-text--bright { color: var(--color-v5-heading); }
+  .j3-text--bright { color: var(--color-v5-bright); }
   .j3-text--violet { color: var(--color-v5-violet); }
   .j3-text--ok { color: var(--color-v5-green); }
   .j3-text--warn { color: var(--color-v5-gold); }

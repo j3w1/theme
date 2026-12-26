@@ -51,7 +51,7 @@
     text-align: start;
   }
   .j3-file-input .j3-file-input-text strong {
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
     font-weight: 700;
     line-height: calc(1.230769rem * 0.8125);
   }
@@ -159,7 +159,7 @@
   }
   .j3-file-input .j3-file-input-line > [data-j3-cmp="J3Icon"] { margin-inline: var(--v5-size-space-8); }
   .j3-file-input-line > button { height: 28px; margin: calc(-1 * var(--v5-size-space-2)) 0 0 auto; align-self: flex-start; }
-  .j3-file-input .j3-file-input-name { display: block; flex: 1 1 0; min-width: 0; max-width: 100%; color: var(--color-v5-heading); }
+  .j3-file-input .j3-file-input-name { display: block; flex: 1 1 0; min-width: 0; max-width: 100%; color: var(--color-v5-text); }
   .j3-file-input-name > :first-child { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .j3-file-input-name > [tabindex] { cursor: help; }
   .j3-file-input-line .j3-file-input-size { font-variant-numeric: tabular-nums; white-space: nowrap; }

@@ -92,7 +92,7 @@
   }
 
   .j3-asset-row .j3-asset-name {
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
     font-size: calc(0.961538rem * 0.8125);
     line-height: calc(1.230769rem * 0.8125);
     font-weight: 700;

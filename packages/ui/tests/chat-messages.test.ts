@@ -93,7 +93,7 @@ describe("messaging primitives (safeUrl, linkAttrs, senderColour, unreadText)", 
     const allowed = new Set([
       "var(--color-v5-bright)",
       "var(--color-v5-rose)",
-      "var(--color-v5-heading)",
+      "var(--color-v5-muted)",
       "var(--color-v5-status-quiet)",
       "var(--color-v5-string)",
       "var(--color-v5-violet)",

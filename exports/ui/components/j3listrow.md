@@ -56,7 +56,7 @@ A static row adds no tab stop. When interactive, href (passing URL safety), or a
 
 ## Accessibility
 
-Aligns a record title, optional metadata and detail lines, optional leading slot or J3Status state, trailing value/time/J3Badge count column, and optional independent actions. Standalone rows use 5 / 10 px padding, 8 px gaps, a 1 px v5 line bottom border, and 11.5 px mono UI text (1.5 line height); titles use bold v5 heading ink when paired with metadata (resting in v5 text rose when title-only), metadata uses 11 / 16 px v5 muted ink (v5 text rose when active), active rows expose aria-current="true" (with Highlight/HighlightText under forced-colors on enabled rows), and unread rows draw bold v5 heading titles. Safe href values (http/https with host, mailto, anchors, queries, relative paths) render an anchor with external target and noopener noreferrer for absolute http(s); unsafe schemes (javascript:, data:, vbscript:, file:, ftp:, tel:, blob:, network-path //, control chars) are refused and fall back to a button when otherwise actionable or a plain row. Clickable rows lift to v5 hover under pointer; disabled rows fade to 38 % with a 1 px v5 disabled border, not-allowed cursor on the hit-testable root, blocked activation, and never lift on hover. On coarse pointers with an actions slot, swipe left/right or use the visible actions toggle button to reveal actions. Selection follows the provider and defaults to on for content.
+Aligns a record title, optional metadata and detail lines, optional leading slot or J3Status state, trailing value/time/J3Badge count column, and optional independent actions. Standalone rows use 5 / 10 px padding, 8 px gaps, a 1 px v5 line bottom border, and 11.5 px mono UI text (1.5 line height); titles use bold v5 text ink when paired with metadata (resting in v5 text rose when title-only), metadata uses 11 / 16 px v5 muted ink (v5 text rose when active), active rows expose aria-current="true" (with Highlight/HighlightText under forced-colors on enabled rows), and unread rows draw bold v5 text titles. Safe href values (http/https with host, mailto, anchors, queries, relative paths) render an anchor with external target and noopener noreferrer for absolute http(s); unsafe schemes (javascript:, data:, vbscript:, file:, ftp:, tel:, blob:, network-path //, control chars) are refused and fall back to a button when otherwise actionable or a plain row. Clickable rows lift to v5 hover under pointer; disabled rows fade to 38 % with a 1 px v5 disabled border, not-allowed cursor on the hit-testable root, blocked activation, and never lift on hover. On coarse pointers with an actions slot, swipe left/right or use the visible actions toggle button to reveal actions. Selection follows the provider and defaults to on for content.
 
 ## Focus ring
 
@@ -103,7 +103,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-focus`
 - `--color-v5-heading`
 - `--color-v5-hover`
-- `--color-v5-icon`
 - `--color-v5-line`
 - `--color-v5-muted`
 - `--color-v5-text`

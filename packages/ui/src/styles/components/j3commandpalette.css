@@ -184,7 +184,7 @@
   }
 
   .j3-command-palette .j3-command-palette-close > [data-j3-cmp="J3Icon"]:not(.j3-icon-brand) {
-    color: var(--color-v5-icon);
+    color: var(--color-v5-text);
   }
 
   .j3-command-palette .j3-command-palette-close:active {
@@ -287,7 +287,7 @@
     padding: 0;
     border: 0;
     background: transparent;
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
     font-family: var(--v5-type-mono);
     font-size: var(--v5-type-font-ui);
     font-weight: 400;
@@ -345,7 +345,7 @@
   }
 
   .j3-command-palette .j3-command-palette-clear > [data-j3-cmp="J3Icon"]:not(.j3-icon-brand) {
-    color: var(--color-v5-icon);
+    color: var(--color-v5-text);
   }
 
   @media (hover: hover) {

@@ -336,10 +336,10 @@ it("J3RelativeTime's docs name the zone fallback, the English wording and the hy
   expect(example).toContain("<J3RelativeTime :time=");
 });
 
-it("J3Text's docs give a normal heading the same heading ink as bright, with no second role", () => {
+it("J3Text's docs give a normal heading v5 heading and bright v5 bright, with no second heading role", () => {
   const docs = repoFile("exports/ui/components/j3text.md");
   expect(docs).not.toContain("heading light");
-  expect(docs).toContain("a normal heading (h1 to h4) takes v5 heading, the same ink as bright");
+  expect(docs).toContain("a normal heading (h1 to h4) takes v5 heading while bright takes v5 bright");
 });
 
 it("J3Text and J3RelativeTime write every text size and text line height in rem (D-061), so they follow the reader's text size", () => {

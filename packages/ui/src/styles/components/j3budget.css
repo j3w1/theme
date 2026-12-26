@@ -77,7 +77,7 @@
     position: absolute;
     font-size: 0.874999rem;
     font-weight: 700;
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
     font-variant-numeric: tabular-nums;
   }
 

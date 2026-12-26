@@ -34,20 +34,19 @@ test("J3DocsSearch, J3VersionSwitch and J3PageActions match v5 styles, keyboard 
   await expect(searchTrigger).toHaveCSS("height", "32px");
   await expect(searchTrigger).toHaveCSS("width", "220px");
   await expect(searchTrigger.locator(".j3-docs-search-kbd")).toHaveText("Ctrl K");
-  // Without its variable the icon keeps J3Button's colours: v5 icon on its own, the label's colour in a row.
+  // Without its variable the icon uses v5 text rose on its own, and the label's colour in a row.
   const searchIcon = searchTrigger.locator('[data-j3-cmp="J3Icon"]').first();
   const inkOf = (locator) => locator.evaluate((el) => getComputedStyle(el).color);
-  const tokenIcon = await root.evaluate((el) => {
+  const tokenText = await root.evaluate((el) => {
     const probe = el.querySelector("#dn-search").appendChild(document.createElement("i"));
-    probe.style.color = "var(--color-v5-icon)";
+    probe.style.color = "var(--color-v5-text)";
     const { color } = getComputedStyle(probe);
     probe.remove();
     return color;
   });
-  await expect(searchIcon).toHaveCSS("color", tokenIcon);
+  await expect(searchIcon).toHaveCSS("color", tokenText);
   await searchTrigger.evaluate((el) => el.setAttribute("data-j3-in-row", ""));
   await expect.poll(async () => (await inkOf(searchIcon)) === (await inkOf(searchTrigger))).toBe(true);
-  expect(await inkOf(searchTrigger)).not.toBe(tokenIcon);
   await searchTrigger.evaluate((el) => el.style.setProperty("--j3-docs-search-icon-color", "var(--color-v5-active)"));
   await expect(searchIcon).toHaveCSS("color", V5.active);
   await searchTrigger.evaluate((el) => { el.style.removeProperty("--j3-docs-search-icon-color"); el.removeAttribute("data-j3-in-row"); });

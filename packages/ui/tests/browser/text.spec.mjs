@@ -11,6 +11,7 @@ test.use({ locale: "en-US", timezoneId: "Asia/Shanghai" });
 const V138 = {
   rose: "rgb(233, 148, 153)",
   heading: "rgb(244, 238, 238)",
+  bright: "rgb(255, 162, 167)",
   violet: "rgb(217, 166, 255)",
   green: "rgb(130, 217, 160)",
   gold: "rgb(242, 198, 114)",
@@ -133,7 +134,7 @@ test("J3Text tones colour any kind with the v1.38 inks; a status state takes its
 }), async ({ page }) => {
   const root = await fixture(page);
   const inks = {
-    normal: [V138.rose, "--color-v5-text"], bright: [V138.heading, "--color-v5-heading"], violet: [V138.violet, "--color-v5-violet"],
+    normal: [V138.rose, "--color-v5-text"], bright: [V138.bright, "--color-v5-bright"], violet: [V138.violet, "--color-v5-violet"],
     ok: [V138.green, "--color-v5-green"], warn: [V138.gold, "--color-v5-gold"], danger: [V138.danger, "--color-v5-danger"],
     info: [V138.sky, "--color-v5-sky"], quiet: [V138.muted, "--color-v5-muted"], failed: [V138.danger, "--color-v5-danger"],
     waiting: [V138.gold, "--color-v5-gold"],

@@ -164,7 +164,7 @@ test("copy states match the standalone v1.38 buttons", verification({
       await expect(button).toHaveCSS("color", ink);
       await expect(button).toHaveCSS("opacity", off ? "0.38" : "1");
       await expect(button.locator("svg")).toHaveCSS("width", icon ? "18px" : "16px");
-      await expect(button.locator("svg")).toHaveCSS("color", result ? state === "copied" ? green : danger : off ? ink : heading);
+      await expect(button.locator("svg")).toHaveCSS("color", result ? state === "copied" ? green : danger : ink);
       if (!icon) await expect(button.locator(".j3-copy-button-label")).toHaveCSS("color", result ? ink : rose);
       await button.hover();
       if (off) {
@@ -210,7 +210,7 @@ test("Tab, Enter and Space copy the exact text and leave the button focused", ve
     await expect(status).toHaveText("Copied");
     await expect(button.locator("svg")).toHaveCSS("color", green);
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(variant === "icon" ? "var(--color-v5-primary)" : "# Page");
-    await expect(button.locator("svg")).toHaveCSS("color", heading);
+    await expect(button.locator("svg")).toHaveCSS("color", bright);
     await expect(button).toBeFocused();
     await page.keyboard.press("Tab");
     await page.keyboard.press("Tab");
@@ -255,9 +255,9 @@ test("beside other controls the copy button takes the row's colours and keeps th
   await expect(words("row-label-error")).toHaveCSS("color", bright);
   await expect(button("row-label-error").locator("svg")).toHaveCSS("color", danger);
   await expect(button("alone")).not.toHaveAttribute("data-j3-in-row");
-  await expect(button("alone").locator("svg")).toHaveCSS("color", heading);
+  await expect(button("alone").locator("svg")).toHaveCSS("color", bright);
   // A529: a value field is a control of its own, so its icon does not go quiet beside a button; the button does.
   await expect(page.locator("#field-peer")).toHaveAttribute("data-j3-in-row", "");
   await expect(button("field-beside")).not.toHaveAttribute("data-j3-in-row");
-  await expect(button("field-beside").locator("svg")).toHaveCSS("color", heading);
+  await expect(button("field-beside").locator("svg")).toHaveCSS("color", bright);
 });

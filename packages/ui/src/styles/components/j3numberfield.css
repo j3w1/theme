@@ -61,7 +61,7 @@
     border-radius: 0;
     appearance: none;
     background: none;
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
     font: inherit;
     font-size: var(--v5-type-font-ui);
     line-height: normal;

@@ -6,7 +6,7 @@ summary: What the j3w1 theme is, where it came from, and the five rules that kee
 ---
 
 <!-- @compact:start -->
-True-black canvas, editor and terminal interiors (`#000000`), near-black wine steps for raised, hovered and selected layers, rose text, and distinct syntax and status hues. Red marks identity, focus, selection and danger; body text is rose; light text marks headings, emphasis and selected or current items. Keep 1px square borders, zero radii and one monospace family for chrome, reading and code. Darkness is the canvas; readable content is the priority.
+True-black canvas, editor and terminal interiors (`#000000`), near-black wine steps for raised, hovered and selected layers, rose text, and distinct syntax and status hues. Red marks identity, focus, selection and danger; rose is the default text colour; near-white marks titles, current, selected, hovered or pressed items, and contrast exceptions on filled surfaces. Keep 1px square borders, zero radii and one monospace family for chrome, reading and code. Darkness is the canvas; readable content is the priority.
 
 Five rules keep an implementation recognisable:
 

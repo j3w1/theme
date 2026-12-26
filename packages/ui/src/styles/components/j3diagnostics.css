@@ -77,7 +77,7 @@
     border-radius: 0;
     appearance: none;
     background: none;
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
     font-family: inherit;
     font-size: var(--v5-type-font-ui);
     font-weight: var(--font-weight-regular);
@@ -162,7 +162,7 @@
     gap: var(--v5-size-gap);
     min-height: var(--v5-size-control-height);
     padding: 0 var(--v5-size-space-10);
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
   }
 
   @media (prefers-reduced-motion: reduce) {

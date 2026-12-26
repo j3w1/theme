@@ -31,7 +31,7 @@
     border: 0;
     border-radius: var(--radius-none);
     background-color: transparent;
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
     font: 700 var(--v5-type-font-panel) / 1.4 var(--v5-type-mono);
     text-align: start;
     cursor: pointer;

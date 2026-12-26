@@ -59,8 +59,8 @@
     text-overflow: ellipsis;
   }
 
-  /* Icons take the v5 icon colour from their holder (A4, A5); a danger button's icon keeps the danger label colour. */
-  .j3-button > .j3-button-label > [data-j3-cmp="J3Icon"]:not(.j3-icon-brand) { color: var(--color-v5-icon); }
+  /* Icons inherit their button's rose label colour at rest and turn heading on hover/press. */
+  .j3-button > .j3-button-label > [data-j3-cmp="J3Icon"]:not(.j3-icon-brand) { color: currentColor; }
 
   .j3-button--primary {
     border-color: var(--color-v5-active);

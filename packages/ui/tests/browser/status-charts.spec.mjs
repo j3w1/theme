@@ -92,9 +92,9 @@ test(
       "background-color": V138.heading,
     });
     await expect(gaugeUnder.locator(".j3-gauge-fill")).toHaveCSS("background-color", V138.accent);
-    await expect(gaugeUnder.locator(".j3-gauge-label")).toHaveCSS("color", V138.heading);
+    await expect(gaugeUnder.locator(".j3-gauge-label")).toHaveCSS("color", V138.text);
     await expect(gaugeUnder.locator(".j3-gauge-label")).toHaveCSS("font-weight", "700");
-    await expect(gaugeUnder.locator(".j3-gauge-val")).toHaveCSS("color", V138.heading);
+    await expect(gaugeUnder.locator(".j3-gauge-val")).toHaveCSS("color", V138.text);
 
     const gaugeAhead = root.locator("#gauge-ahead");
     await expect(gaugeAhead.locator(".j3-gauge-pace")).toHaveCSS("color", V138.gold);

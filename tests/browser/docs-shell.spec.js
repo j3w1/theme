@@ -1318,7 +1318,7 @@ test(
     expect({
       brand: await colour(".docs-brand"), search: await colour(".docs-search button svg"), settings: await colour(".docs-settings-toggle svg"),
       foot: await colour(".docs-side-foot svg"),
-    }).toEqual({ brand: rose, search: bright, settings: heading, foot: rose });
+    }).toEqual({ brand: rose, search: bright, settings: rose, foot: rose });
     await expect(page.locator(".docs-tabs > [aria-current]")).toHaveCSS("border-bottom", "2px solid rgb(247, 63, 53)");
     const viewBox = (selector) => page.locator(selector).first().evaluate((el) => el.getAttribute("viewBox").split(" ").map((n) => Math.round(n * 10) / 10));
     expect(await viewBox(".docs-rail-link svg")).toEqual([0.6, 2.1, 22.8, 19.8]);

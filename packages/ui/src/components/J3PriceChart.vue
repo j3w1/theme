@@ -1010,7 +1010,7 @@ const RenderNode = (p: { node: VNode | null }) => p.node;
           </div>
           <div class="j3-price-chart-meta">
             <span v-if="freshText" :class="['j3-price-chart-fresh', { 'j3-price-chart-fresh--stale': stale }]">{{ freshText }}</span>
-            <span class="j3-price-chart-hover-time">{{ areaActive.pt.label }}</span>
+            <span :class="['j3-price-chart-hover-time', { 'j3-price-chart-hover-time--active': hoverIdx >= 0 }]">{{ areaActive.pt.label }}</span>
           </div>
         </div>
         <div

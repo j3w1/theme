@@ -76,7 +76,7 @@ test(
     const fn = root.locator("#fn-populated");
     await expect(fn.locator(".j3-funnel-track").first()).toHaveCSS("height", "16px");
     await expect(fn.locator(".j3-funnel-track").first()).toHaveCSS("background-color", V138.track);
-    await expect(fn.locator(".j3-funnel-count").first()).toHaveCSS("color", V138.heading);
+    await expect(fn.locator(".j3-funnel-count").first()).toHaveCSS("color", V138.rose);
     await expect(fn.locator(".j3-funnel-pct").first()).toHaveCSS("color", V138.subtle);
 
     // J3Gantt
@@ -90,7 +90,7 @@ test(
 
     // J3MilestoneTrack
     const mt = root.locator("#mt-populated");
-    await expect(mt.locator(".j3-milestone-track-stop > strong").first()).toHaveCSS("color", V138.heading);
+    await expect(mt.locator(".j3-milestone-track-stop > strong").first()).toHaveCSS("color", V138.rose);
     // A480: v1.38 draws the dates light; they are values, so they take the text colour and stay bold.
     await expect(mt.locator(".j3-milestone-track-dates > strong").first()).toHaveCSS("color", V138.rose);
     await expect(mt.locator(".j3-milestone-track-dates > strong").first()).toHaveCSS("font-weight", "700");
@@ -102,7 +102,7 @@ test(
     await expect(ub.locator('.j3-uptime-bar-cell[data-state="up"]').first()).toHaveCSS("background-color", V138.moneyIn);
     await expect(ub.locator('.j3-uptime-bar-cell[data-state="degraded"]').first()).toHaveCSS("background-color", V138.violet);
     await expect(ub.locator('.j3-uptime-bar-cell[data-state="down"]').first()).toHaveCSS("background-color", V138.moneyOut);
-    await expect(ub.locator(".j3-uptime-bar-ends strong")).toHaveCSS("color", V138.heading);
+    await expect(ub.locator(".j3-uptime-bar-ends strong")).toHaveCSS("color", V138.rose);
 
     // Delegated states
     await expect(root.locator("#fn-loading .j3-skeleton-line")).toHaveCount(4);

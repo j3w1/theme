@@ -77,7 +77,7 @@ test(
       "background-color": V138.clear,
     });
     // Picker trigger SVG uses v5 icon (#f4eeee) even when J3Button wraps slot content in .j3-button-label (a5.3)
-    await expect(openBtn.locator("svg")).toHaveCSS("color", V138.heading);
+    await expect(openBtn.locator("svg")).toHaveCSS("color", V138.text);
 
     // Hover on box turns border control-red; hover on open button lifts to v5 hover.
     await cf.locator(".j3-text-field-input").hover();

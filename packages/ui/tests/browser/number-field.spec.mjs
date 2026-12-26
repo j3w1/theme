@@ -108,7 +108,7 @@ test("J3NumberField Default, At min, At max, Disabled and Read-only draw v1.38's
   });
   expect(new Set(rest.box.borders)).toEqual(new Set([V138.edge]));
   expect(rest.input).toMatchObject({
-    width: value, height: 22, padding: "0px 8px 0px 8px", border: `0px none ${V138.heading}`, color: V138.heading, background: V138.none,
+    width: value, height: 22, padding: "0px 8px 0px 8px", border: `0px none ${V138.text}`, color: V138.text, background: V138.none,
     fontSize: "11.5px", lineHeight: "normal", numeric: "tabular-nums", textAlign: "center", cursor: "text", outline: "none",
   });
   for (const side of ["decrease", "increase"]) {
@@ -133,7 +133,7 @@ test("J3NumberField Default, At min, At max, Disabled and Read-only draw v1.38's
 
   const disabled = await measure(root.locator(".nf-disabled"));
   expect(disabled.box).toMatchObject({ border: `1px solid ${V138.disabledBorder}`, background: V138.none, opacity: "0.38", cursor: "not-allowed", height: 24 });
-  expect(disabled.input).toMatchObject({ cursor: "not-allowed", color: V138.heading });
+  expect(disabled.input).toMatchObject({ cursor: "not-allowed", color: V138.text });
   for (const side of ["decrease", "increase"]) {
     expect(disabled[side], side).toMatchObject({ opacity: "1", cursor: "not-allowed" });
     expect(disabled[`${side}Glyph`].opacity).toBe("0.8");
@@ -142,7 +142,7 @@ test("J3NumberField Default, At min, At max, Disabled and Read-only draw v1.38's
 
   const readonly = await measure(root.locator(".nf-readonly"));
   expect(readonly.box).toMatchObject({ border: `1px solid ${V138.edge}`, background: V138.canvas, opacity: "1" });
-  expect(readonly.input).toMatchObject({ color: V138.heading, cursor: "text" });
+  expect(readonly.input).toMatchObject({ color: V138.text, cursor: "text" });
   for (const side of ["decrease", "increase"]) expect(readonly[side], side).toMatchObject({ opacity: "0.38", cursor: "not-allowed" });
 
   const error = await measure(root.locator(".nf-error"));

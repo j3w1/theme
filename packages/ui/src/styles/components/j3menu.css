@@ -141,7 +141,7 @@
     flex: 0 0 var(--v5-size-check-slot);
     width: var(--v5-size-check-slot);
     height: var(--v5-size-check-slot);
-    color: var(--color-v5-icon);
+    color: currentColor;
   }
   .j3-menu .j3-menu-label {
     flex: 1 1 auto;

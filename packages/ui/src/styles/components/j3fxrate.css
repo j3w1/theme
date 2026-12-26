@@ -68,7 +68,7 @@
     overflow-wrap: anywhere;
   }
   .j3-fx-rate .j3-fx-code {
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
     font-size: var(--v5-type-font-panel);
     line-height: calc(1.230769rem * 0.8125);
     font-weight: 700;
@@ -121,7 +121,7 @@
     max-width: 100%;
     overflow-wrap: anywhere;
     font-variant-numeric: tabular-nums;
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
     font-size: calc(1.846154rem * 0.8125);
     line-height: calc(2.153846rem * 0.8125);
     font-weight: 700;

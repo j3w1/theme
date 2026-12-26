@@ -91,8 +91,17 @@
     grid-template-columns: minmax(0, 1fr);
     align-content: center;
     justify-items: center;
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
     overflow-wrap: anywhere;
+  }
+
+  /* Intermediate positive fills (33-38% money-in on black) use bright rose (>=4.5:1); >38% uses heading. */
+  .j3-heatmap .j3-heatmap-calendar .j3-heatmap-cell[data-contrast="bright"] {
+    color: var(--color-v5-bright);
+  }
+
+  .j3-heatmap .j3-heatmap-calendar .j3-heatmap-cell[data-contrast="high"] {
+    color: var(--color-v5-heading);
   }
 
   .j3-heatmap .j3-heatmap-calendar small {

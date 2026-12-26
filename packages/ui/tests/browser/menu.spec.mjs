@@ -163,7 +163,7 @@ test("J3Menu matches v1.38 computed styles for panel, rest, hover, keyboard focu
 
   // Leading icon slot (16 px slot, 14 px icon, heading/icon ink), J3Kbd (16 px tall, 14 px line), submenu chevron, divider
   expect(await styleOf(first.locator(".j3-menu-icon"), ["width", "height", "color"])).toEqual({
-    width: "16px", height: "16px", color: V138.heading,
+    width: "16px", height: "16px", color: V138.text,
   });
   expect(await styleOf(first.locator(".j3-menu-icon [data-j3-cmp='J3Icon']"), ["width", "height"])).toEqual({
     width: "14px", height: "14px",
