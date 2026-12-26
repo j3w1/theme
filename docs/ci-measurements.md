@@ -30,8 +30,22 @@ component pull requests, which normally select fewer jobs.
 
 ### Coverage decisions
 
-The audit covered 343 files across the root Node and Playwright suites
-(91 and 7) and the UI Vitest and Playwright suites (130 and 115).
+The audit counted source declarations before expanding parameter lists,
+loops and browser projects. It counted the eight calls to the focus helper
+and excluded the helper itself, test hooks and a recursive DOM predicate.
+
+| Suite | Files | Keep | Trim | Delete |
+| --- | ---: | ---: | ---: | ---: |
+| Root Node | 91 | 861 | 3 | 2 |
+| Docs and port browsers | 7 | 103 | 2 | 0 |
+| UI Vitest | 130 | 2,303 | 25 | 2 |
+| UI browser | 115 | 976 | 0 | 0 |
+| Total | 343 | 4,243 | 30 | 4 |
+
+Four duplicate declarations came out of 4,277. Seven equivalent input rows
+and four repeated highlighting calls account for the other 11 executions
+removed. The 13 distinct snippets still have all 17 token-role assertions.
+
 Across 360 historical PR attempts in the preceding 30 days, failure reports
 named 122 current files. Matching reports to fixes and issue records helped
 distinguish real catches from timing failures and obsolete expectations.
@@ -41,6 +55,22 @@ caught a merge that [restored retired files](https://github.com/j3w1/theme/commi
 The [calendar and chart audits](https://github.com/j3w1/theme/actions/runs/51946732691)
 caught insufficient contrast, and the [site comparison](https://github.com/j3w1/theme/pull/1041)
 found styles leaking into the time picker and list. All of these checks stay.
+
+### Deliberate failures
+
+The following runs tested disposable changes. Each result needed a failure
+in the intended surviving assertion. A red gate alone was insufficient.
+
+| Removed work | What still failed |
+| --- | --- |
+| Repeated component colour scans | [The expanded CSS scan caught a literal and the import inventory caught an orphan](https://github.com/j3w1/theme/actions/runs/52019586285/job/160840582446). |
+| Duplicate CLI invocations and retired subpaths | [The retained cases rejected exit zero for a removed command and a restored site source directory](https://github.com/j3w1/theme/actions/runs/52019712121/job/160841689364). |
+| Synthetic writer for a retired comparison tool | [The live page check rejected a footer with the wrong version](https://github.com/j3w1/theme/actions/runs/52019712121/job/160841689443). The writer only changed stand-in markup. |
+| Extra table and chat rows | [Both table actions lost the injected field and the occupied chat key restored the wrong position](https://github.com/j3w1/theme/actions/runs/52021420738/job/160846454953). The tables went from 1,000 to 250 rows and scrolled to 225 instead of 900. The two message lists went from 101 to 60, retaining the saved positions at rows 24 and 40. |
+| Repeated parameters and highlighting | [The checks rejected incomplete grouping, a cents cap, nonfinite values, misplaced drafts and the wrong second token in all four paired snippets](https://github.com/j3w1/theme/actions/runs/52021420738). |
+| Repeated selector and theme-shape checks | [The stylesheet check rejected a kit selector](https://github.com/j3w1/theme/actions/runs/52021432224/job/160847353864) and [the mapping check rejected an extra key](https://github.com/j3w1/theme/actions/runs/52021432224/job/160847353878). |
+| Loop after an empty-array assertion | A broad lint fault failed too early. [A narrower fault made the empty-array assertion reject two inherited warnings](https://github.com/j3w1/theme/actions/runs/52023143654/job/160852963771). |
+| Duplicate trim input and equivalent array replacements | [The text field lost its update and the replacement row inherited the wrong draft and selection](https://github.com/j3w1/theme/actions/runs/52022491313/job/160849848096). |
 
 ### Baseline
 
@@ -65,7 +95,10 @@ through the gate and **4,069.8 s** of suite time. Among the nine passes
 the medians were 936 s and 4,040 s. One attempt in ten failed intermittently.
 The [touch check](https://github.com/j3w1/theme/issues/1072) read the link's
 hover state immediately after moving the pointer. The other nine runs
-observed hover at that point on identical code.
+observed hover at that point on identical code. The [retry](https://github.com/j3w1/theme/actions/runs/52017323509/attempts/2)
+passed. The repair waits for the hover state before reading styles. It
+retains a single pointer move, the original assertion timeout and both
+browser projects.
 
 The last job before the gate was a UI shard five times, the docs browser
 four times and the Windows port once. On passing runs the Windows port
@@ -74,6 +107,27 @@ The largest browser files were `scroll-memory-late.spec.mjs` (245 s),
 `docs-shell.spec.js` (199 s) and `site-css-leak.spec.js` (173 s). These
 browser figures sum rounded case durations across projects and workers
 per run, so overlapping cases count separately.
+
+### Where the time went
+
+In the [first trial](https://github.com/j3w1/theme/actions/runs/52020386919),
+the Windows port job took 428 s. Setup consumed 60 s before the test step.
+Node reported 364.25 s for the suite, and its 111 serial case durations
+sum to 363.98 s. The 12 longest cases took 175.24 s together. Windhawk
+install, verification, repair and uninstall took 18.32 s in one case.
+Four independent recovery conflicts took 17.58 s in another. A third
+spent 16.48 s checking the preview adapter, including rollback and a
+tampered source. These tests run installer processes against isolated
+state. The intentional child timeout took 2.02 s. The logs do not separate
+process startup from filesystem and installer work within each case.
+
+The last UI shard to finish in that trial spent 438 s in Playwright.
+Several scroll tests deliberately cross the 1.5 s retry boundary to check
+late content. Five shards distribute the work while preserving those
+transitions. In the docs job, sharing a single build lets the shell and
+style checks run together after the speed measurements. Waiting for the
+client app and example on each page brought the component comparison to
+80 s in the trial, with 153 matches and the negative control still active.
 
 ## GitHub Actions sample
 

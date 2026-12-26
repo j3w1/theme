@@ -2,9 +2,9 @@
 
 The [workflow](../.github/workflows/ci.yml) runs on pushes to `main`,
 pushes of `v*` tags, pull requests and manual dispatch.
-The [measurements](ci-measurements.md)
-explain the 180 second median target for docs and component PRs. Hosted timing
-of the new lane remains to be measured.
+The [measurements](ci-measurements.md) explain the 180-second median target
+for docs and component PRs. The [full matrix audit](ci-measurements.md#full-matrix-test-audit)
+also includes the Windows and port jobs.
 
 ## What runs
 
