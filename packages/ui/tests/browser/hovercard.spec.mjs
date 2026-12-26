@@ -229,6 +229,7 @@ test("J3HoverCard brightens a plain bold title and leaves the tone of a J3Text a
   await root.locator("#trigger-tones").focus();
   await expect.poll(() => isOpen(card)).toBe(true);
   await expect(card.locator("#tone-title")).toHaveCSS("color", await colour(root, "--color-v5-heading"));
+  await expect(card.locator("#tone-inline-strong")).toHaveCSS("color", await colour(root, "--color-v5-text"));
   await expect(card.locator("#tone-text")).toHaveCSS("color", await colour(root, "--color-v5-text"));
   await expect(card.locator("#tone-stat > strong")).toHaveCSS("color", await colour(root, "--color-v5-danger"));
 });

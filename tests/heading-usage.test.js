@@ -88,7 +88,8 @@ const ALLOWED_AT_REST = new Map([
   ["packages/ui/src/styles/components/j3emptystate.css :: .j3-empty-state--inline .j3-empty-state-title", "title: empty state title"],
   ["packages/ui/src/styles/components/j3errorstate.css :: .j3-error-state .j3-error-state-copy > .j3-error-state-title", "title: error state title"],
   ["packages/ui/src/styles/components/j3fieldset.css :: .j3-fieldset > .j3-fieldset-legend", "title: fieldset section legend"],
-  ["packages/ui/src/styles/components/j3hovercard.css :: .j3-hovercard .j3-scroll-area-content > strong:where(:not(.j3-text))", "title: direct-child hovercard title"],
+  ["packages/ui/src/styles/components/j3hovercard.css :: .j3-hovercard .j3-hovercard-title", "title: explicit hovercard title"],
+  ["packages/ui/src/styles/components/j3hovercard.css :: .j3-hovercard :is(h1, h2, h3, h4):where(:not(.j3-text))", "title: semantic hovercard heading"],
   ["packages/ui/src/styles/components/j3hovercard.css :: .j3-hovercard-sheet-head strong", "title: hovercard sheet title"],
   ["packages/ui/src/styles/components/j3imageviewer.css :: .j3-image-viewer .j3-image-viewer-title", "title: image viewer title"],
   ["packages/ui/src/styles/components/j3imageviewer.css :: .j3-image-viewer .j3-image-viewer-info-title", "title: image info title"],
@@ -137,11 +138,10 @@ const ALLOWED_AT_REST = new Map([
   ["packages/ui/src/styles/components/j3confirmdialog.css :: .j3-dialog.j3-confirm-dialog .j3-dialog-footer", "fill: danger confirm button on danger red fill"],
   ["packages/ui/src/styles/components/j3currencycoin.css :: .j3-currency-coin > .j3-currency-coin-mark--hkd", "identity: HKD silver/white currency coin mark"],
   ["packages/ui/src/styles/components/j3diffview.css :: .j3-diff-view .j3-diff-word", "fill: word-diff highlight on green/red fill"],
-  ["packages/ui/src/styles/components/j3heatmap.css :: .j3-heatmap .j3-heatmap-calendar .j3-heatmap-cell[data-sign]", "fill: non-zero heatmap cell on coloured intensity fill"],
+  ["packages/ui/src/styles/components/j3heatmap.css :: .j3-heatmap .j3-heatmap-calendar .j3-heatmap-cell[data-contrast=\"high\"]", "fill: high-intensity positive heatmap cell (>37% money-in on black, where rose roles fall below 4.5:1)"],
   ["packages/ui/src/styles/components/j3messagebubble.css :: .j3-message-bubble .j3-message-bubble-media-more", "fill: +N count on photo scrim (D-072)"],
   ["packages/ui/src/styles/components/j3messagelist.css :: .j3-message-list .j3-message-list-latest-count", "fill: latest count badge on red fill (D-071)"],
-  ["packages/ui/src/styles/components/j3pnlcalendar.css :: .j3-pnl-calendar .j3-heat-calendar .j3-heat-cell[data-pnl=\"in\"]", "fill: positive PnL calendar cell on coloured fill"],
-  ["packages/ui/src/styles/components/j3pnlcalendar.css :: .j3-pnl-calendar .j3-heat-calendar .j3-heat-cell[data-pnl=\"out\"]", "fill: negative PnL calendar cell on coloured fill"],
+  ["packages/ui/src/styles/components/j3pnlcalendar.css :: .j3-pnl-calendar .j3-heat-calendar .j3-heat-cell[data-contrast=\"high\"]", "fill: high-intensity positive PnL calendar cell (>37% money-in on black, where rose roles fall below 4.5:1)"],
   ["packages/ui/src/styles/components/j3remoteframe.css :: .j3-remote-frame-status", "fill: phone status bar over remote screen image"],
   ["packages/ui/src/styles/components/j3sidebarnav.css :: .j3-sidebar-nav > .j3-sidebar-nav-item > .j3-sidebar-nav-count", "fill: unread count badge on red fill"],
   ["packages/ui/src/styles/components/j3splitbutton.css :: .j3-split-button[data-variant=\"primary\"] :is(.j3-split-button-main, .j3-split-button-trigger):not(:disabled)", "fill: primary filled split button on control red fill"],
@@ -266,7 +266,7 @@ test("near-white rule appears word for word in consume guide and skill, complete
   const fullText = await readText("exports/llms-full.txt");
   assert.doesNotMatch(
     fullText,
-    /(the value in v5 heading|text in v5 heading|the query in v5 heading|tabular-nums v5 heading readout|stage totals in v5 heading|bold v5 heading initials|bright v5 heading)/,
+    /(the value in v5 heading|text in v5 heading|the query in v5 heading|tabular-nums v5 heading readout|stage totals in v5 heading|bold v5 heading initials|bright v5 heading|heading icon\.|v5 icon glyph|v5 icon dots|keeps the v5 icon colour|the same ink as bright|both keeping v5 heading ink)/,
     "Generated component prose must not contradict the #1051 near-white rule",
   );
 });

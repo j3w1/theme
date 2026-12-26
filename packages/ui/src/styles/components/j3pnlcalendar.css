@@ -155,11 +155,14 @@
 
   .j3-pnl-calendar .j3-heat-calendar .j3-heat-cell[data-pnl="in"] {
     background-color: color-mix(in srgb, var(--color-v5-money-in) var(--_j3-pnl-level, 20%), var(--color-v5-canvas));
-    color: var(--color-v5-heading);
   }
 
   .j3-pnl-calendar .j3-heat-calendar .j3-heat-cell[data-pnl="out"] {
     background-color: color-mix(in srgb, var(--color-v5-money-out) var(--_j3-pnl-level, 20%), var(--color-v5-canvas));
+  }
+
+  /* Only high-intensity positive fills (>37% money-in on black) fall below 4.5:1 for rose roles. */
+  .j3-pnl-calendar .j3-heat-calendar .j3-heat-cell[data-contrast="high"] {
     color: var(--color-v5-heading);
   }
 

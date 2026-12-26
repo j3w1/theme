@@ -96,6 +96,9 @@
     font-weight: 700;
     box-shadow: none;
   }
+  .j3-list-row--active > .j3-row-content > strong {
+    color: inherit;
+  }
   .j3-list-row--active > .j3-row-content > small {
     font-weight: 400;
     color: var(--color-v5-text);

@@ -95,7 +95,8 @@
     overflow-wrap: anywhere;
   }
 
-  .j3-heatmap .j3-heatmap-calendar .j3-heatmap-cell[data-sign] {
+  /* Only high-intensity positive fills (>37% money-in on black) fall below 4.5:1 for rose roles. */
+  .j3-heatmap .j3-heatmap-calendar .j3-heatmap-cell[data-contrast="high"] {
     color: var(--color-v5-heading);
   }
 

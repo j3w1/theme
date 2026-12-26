@@ -2,8 +2,9 @@
 
 ## icon.set
 
-**Rule:** One kit icon set: 12 px by default and 14 px in many controls, line drawings in the text colour
-(#f4eeee in a standalone button); icon drawings may be round (radius 0 is for boxes only). Kit components
+**Rule:** One kit icon set: 12 px by default and 14 px in many controls, line drawings in a rose role
+(inheriting their holding text or button label at rest; #f4eeee only for selected, hovered, pressed or
+contrast-critical filled states); icon drawings may be round (radius 0 is for boxes only). Kit components
 bring the icons they use; every other name comes with `app.use(J3w1UI)`. A name that draws nothing warns once
 in development builds. Domain icons cover carton, shipping, customs, warehouse, supplier, store, invoice, QR,
 yuan, sol, exchange and credit card, plus operations, sourcing platform and trade workflows (container and
