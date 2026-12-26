@@ -766,7 +766,7 @@ test(
     const phone = await browser.newContext({ viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true });
     try {
       const page = await phone.newPage();
-      for (const path of ["contrast/", "motion/", "editor-terminal/"]) {
+      for (const path of ["contrast/", "editor-terminal/", "motion/"]) {
         await page.goto(origin + path, { waitUntil: "networkidle" });
         const lines = await page.locator(".docs-table.is-reference td:first-child").evaluateAll((cells) => cells.map((cell) => {
           const range = document.createRange();
@@ -776,8 +776,7 @@ test(
         expect(lines.length, path).toBeGreaterThan(5);
         expect(Math.max(...lines), path).toBe(1);
       }
-      // The still states have long names: scrolled to its end, the table shows the whole second column.
-      await page.goto(`${origin}motion/`, { waitUntil: "networkidle" });
+      // On Motion, scroll the long state names to the end and check the second column.
       const cells = page.locator("#reduced-motion .docs-table.is-reference tbody tr:first-child td");
       await expect(cells).toHaveCount(2);
       await cells.nth(1).scrollIntoViewIfNeeded();

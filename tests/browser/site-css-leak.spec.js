@@ -246,13 +246,15 @@ async function checkSingleComponent({ sitePage, standalonePage, component }) {
   const siteScope = "#example .docs-example-live";
   const standaloneScope = "#leak-stage";
 
-  const response = await sitePage.goto(`${siteOrigin}${route}`, { waitUntil: "networkidle" });
+  const response = await sitePage.goto(`${siteOrigin}${route}`, { waitUntil: "load" });
   expect(response?.status(), `HTTP status for ${route}`).toBe(200);
-  await sitePage.locator(siteScope).waitFor({ state: "attached", timeout: 10_000 });
-  // Wait for async example SFC inside .docs-example-live to render.
-  await sitePage
-    .waitForFunction((sel) => (document.querySelector(sel)?.children.length ?? 0) > 0, siteScope, { timeout: 10_000 })
-    .catch(() => {});
+  // The server also renders the example. Wait for the client app and its
+  // example before measuring, without a network quiet period on every page.
+  await sitePage.waitForFunction(
+    (sel) => Boolean(document.getElementById("app")?.__vue_app__ && document.querySelector(sel)?.childElementCount),
+    siteScope,
+    { timeout: 10_000 },
+  );
 
   // Read container width before opening any top-layer overlay.
   const containerWidth = await sitePage.evaluate((sel) => {
