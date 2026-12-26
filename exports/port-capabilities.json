@@ -3204,7 +3204,7 @@
         "status": "not verified",
         "reason": "No recorded real-import protocol bound to this subject."
       },
-      "subjectDigest": "sha256-awNtlIbp813sDKbszpdiyJPuhzrG38Dt+RqTOz/cIuA=",
+      "subjectDigest": "sha256-/8j28ENjUkGO79wOBmI12xZHqFmML2ri3LObdqPtw20=",
       "evidencePath": null,
       "surfaces": {
         "desktop": {
@@ -3233,7 +3233,7 @@
         }
       },
       "files": [
-        {"path":"dist/windows-settings.json","install":"Use the pinned ports/windows/install.ps1 lifecycle; do not overwrite whole application settings.","source":"ports/windows/dist/windows-settings.json","digest":"sha256-xtszxELmFrdcr15MPZsuT/GBuhSH0UyXJmY/ck8tJPo="},
+        {"path":"dist/windows-settings.json","install":"Use the pinned ports/windows/install.ps1 lifecycle; do not overwrite whole application settings.","source":"ports/windows/dist/windows-settings.json","digest":"sha256-sBVGrb3mxDIQupD74SeV5bGRmONnyCKT/7WLdOlmwsY="},
         {"path":"dist/terminal-fragment.json","install":"Use the pinned ports/windows/install.ps1 lifecycle; do not overwrite whole application settings.","source":"ports/windows/dist/terminal-fragment.json","digest":"sha256-aa9NUMAeT/NkC6ETtKmg9ioZzx07A0Y0ZZUdJz5n9o8="},
         {"path":"dist/terminal-theme.json","install":"Use the pinned ports/windows/install.ps1 lifecycle; do not overwrite whole application settings.","source":"ports/windows/dist/terminal-theme.json","digest":"sha256-duddM2Lojjtf96yUFMRVePSIGODdFKL0YpGxXkLhw3g="},
         {"path":"dist/fancyzones-layouts.json","install":"Use the pinned ports/windows/install.ps1 lifecycle; do not overwrite whole application settings.","source":"ports/windows/dist/fancyzones-layouts.json","digest":"sha256-tBt1KjS7Azw5TOrDrDOkysIFDNwU5rnHUtMZHr9CwRI="},
@@ -3262,7 +3262,7 @@
         {"path":"dist/j3w1-pin.cur","install":"Use the pinned ports/windows/install.ps1 lifecycle; do not overwrite whole application settings.","source":"ports/windows/dist/j3w1-pin.cur","digest":"sha256-YMoFMCRCo6hoBhSOJlEsciiYnvmGICxtErmdS0SrJeg="},
         {"path":"dist/j3w1-person.cur","install":"Use the pinned ports/windows/install.ps1 lifecycle; do not overwrite whole application settings.","source":"ports/windows/dist/j3w1-person.cur","digest":"sha256-be/7eNvDKI8kadus9JedWvDVjQMqn8h+6hKTq6Q2Sas="},
         {"path":"dist/runtime.cjs","install":"Use the pinned Windows lifecycle installer.","source":"ports/windows/dist/runtime.cjs","digest":"sha256-UhMy9T8ij/dYWEnOUYq+uL6qVHxu0IJJei8cJGkvWH8="},
-        {"path":"dist/install-manifest.json","install":"Use the pinned Windows lifecycle installer.","source":"ports/windows/dist/install-manifest.json","digest":"sha256-n7jyHiinxWaxwrucxuLmD9/xEhGQ2Emu6cGcMCjeVcM="},
+        {"path":"dist/install-manifest.json","install":"Use the pinned Windows lifecycle installer.","source":"ports/windows/dist/install-manifest.json","digest":"sha256-3qh3BNV+om6meAenNEyZnZ4wsfDeSo6owtJ9VKmb28s="},
         {"path":"dist/j3w1-explorer-native.wh.cpp","install":"Use the pinned Windows lifecycle installer.","source":"ports/windows/dist/j3w1-explorer-native.wh.cpp","digest":"sha256-7Tv5k3B/soKgjqnIBDPiqCxADPSbo921iQunDC+8VM0="},
         {"path":"dist/j3w1-explorer-native.json","install":"Use the pinned Windows lifecycle installer.","source":"ports/windows/dist/j3w1-explorer-native.json","digest":"sha256-oz1d5tn4XQPDb18+8I0OMfZcePjrZzCkAmnYsNUZaBU="},
         {"path":"dist/j3w1-powertoys-preview.wh.cpp","install":"Use the pinned Windows lifecycle installer.","source":"ports/windows/dist/j3w1-powertoys-preview.wh.cpp","digest":"sha256-8NAPrghr9HbTawVWHhWXu1yLpYAHeK1XJhEU2wYbNhE="},
@@ -3280,7 +3280,7 @@
         {"path":"dist/j3w1-notepad-chrome.json","install":"Use the single pinned ports/windows/install.ps1 lifecycle; chrome changes share its saved rollback.","source":"ports/windows/dist/j3w1-notepad-chrome.json","digest":"sha256-+lwIdlLbogmrj/YARkIQargB+Gxd4ZfFpIhE2gZtznM="},
         {"path":"dist/j3w1-paint-chrome.wh.cpp","install":"Use the single pinned ports/windows/install.ps1 lifecycle; chrome changes share its saved rollback.","source":"ports/windows/dist/j3w1-paint-chrome.wh.cpp","digest":"sha256-vGXT51ASU4F8ZpfR+u2uUZHOs5sZAmqcMkbowiJ2R8M="},
         {"path":"dist/j3w1-paint-chrome.json","install":"Use the single pinned ports/windows/install.ps1 lifecycle; chrome changes share its saved rollback.","source":"ports/windows/dist/j3w1-paint-chrome.json","digest":"sha256-+lwIdlLbogmrj/YARkIQargB+Gxd4ZfFpIhE2gZtznM="},
-        {"path":"dist/j3w1-terminal-chrome.wh.cpp","install":"Use the single pinned ports/windows/install.ps1 lifecycle; chrome changes share its saved rollback.","source":"ports/windows/dist/j3w1-terminal-chrome.wh.cpp","digest":"sha256-JMk46uQpIq6t6xTk0Qp4Eguenxq522wb+9/aP2EcHBA="},
+        {"path":"dist/j3w1-terminal-chrome.wh.cpp","install":"Use the single pinned ports/windows/install.ps1 lifecycle; chrome changes share its saved rollback.","source":"ports/windows/dist/j3w1-terminal-chrome.wh.cpp","digest":"sha256-F51/3RzDMbSSpXgXJxz9hygtv9HVock8b1EY5HmLhnU="},
         {"path":"dist/j3w1-terminal-chrome.json","install":"Use the single pinned ports/windows/install.ps1 lifecycle; chrome changes share its saved rollback.","source":"ports/windows/dist/j3w1-terminal-chrome.json","digest":"sha256-+lwIdlLbogmrj/YARkIQargB+Gxd4ZfFpIhE2gZtznM="}
       ],
       "rollback": "Run install.ps1 -Action Restore for original settings, or add -Latest for the previous transaction; Uninstall also removes owned theme assets.",

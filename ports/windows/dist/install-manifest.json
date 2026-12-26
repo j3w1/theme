@@ -52,7 +52,7 @@
     },
     {
       "path": "dist/j3w1-terminal-chrome.wh.cpp",
-      "sha256": "24c938eae42922aeadeb14e4d10a78120b9e9f1ab9db6c1bfbdfda3f611c1c10"
+      "sha256": "179d7fdd1cc331b492a57817271cfd87282dbfd1d5a1c93c6f5118e4798b8675"
     },
     {
       "path": "dist/j3w1-terminal-chrome.json",
@@ -72,7 +72,7 @@
     },
     {
       "path": "dist/windows-settings.json",
-      "sha256": "c6db33c442e616b75caf5e4c3d9b2e4ff181ba1487d14c9726663f724f2d24fa"
+      "sha256": "b01546adbde6c43210ba90fbe12795e5b19198e367c82293ffb58b74e966c2c6"
     },
     {
       "path": "dist/terminal-fragment.json",

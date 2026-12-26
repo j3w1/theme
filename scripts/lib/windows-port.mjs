@@ -358,7 +358,9 @@ export function windowsArtifacts({manifest,host,resolved}){
   }
   Object.assign(chromeSubs,{POPUP_BACKING_DECLARATIONS:popupDeclarations,POPUP_BACKING_IMPLEMENTATION:popupImplementation,POPUP_BACKING_STATE:popupBacking?' std::vector<PopupBacking> popupBackings; std::vector<PreopenMenuStyle> preopenMenus;\n':'',POPUP_BACKING_APPLY:popupBacking?'  if(auto element=object.try_as<FrameworkElement>()){PreparePaintMenuStyle(root,element);ApplyPopupBacking(root,element);}\n':'',POPUP_BACKING_INACTIVE:popupBacking?' if(active&&!RestorePreopenMenuStyles(state.preopenMenus,true))Log(239);\n if(!active&&!RestorePaintPopups(state))Log(239);\n':'',POPUP_BACKING_RESTORE:popupBacking?' restored=RestorePaintPopups(state)&&restored;\n':'',POPUP_BACKING_FAILURE:popupBacking?'if(!RestorePaintPopups(state))Log(239);':'',POPUP_BACKING_DISCOVERY_FAILURE:popupBacking?'    if(!RestorePaintPopups(*uiState))Log(239);\n':''});
   let chromeSource=renderWindowsTemplate(readFileSync(path.join(repoRoot,'ports/windows/src/winui-chrome.cpp.in'),'utf8'),chromeSubs,'WinUI chrome source');
-  if(legacy)chromeSource=chromeSource.replaceAll('Microsoft::UI::Xaml','Windows::UI::Xaml').replaceAll('L"Microsoft.UI.Xaml.','L"Windows.UI.Xaml.');
+  // Translate projected classes and their DLL. The loaded controls package still
+  // has the literal Microsoft.UI.Xaml.2.8 identity on system XAML.
+  if(legacy)chromeSource=chromeSource.replaceAll('Microsoft::UI::Xaml','Windows::UI::Xaml').replace(/L"Microsoft\.UI\.Xaml\.(?=[A-Z]|dll")/g,'L"Windows.UI.Xaml.');
   if(legacy)chromeSource=chromeSource.replace('type==L"Windows.UI.Xaml.Controls.SplitButton"||type==L"Windows.UI.Xaml.Controls.SplitButton"','type==L"Microsoft.UI.Xaml.Controls.SplitButton"||type==L"Windows.UI.Xaml.Controls.SplitButton"');
   artifacts.push({path:'dist/'+chromeId+'.wh.cpp',text:chromeSource});json(chromeId+'.json',{enabled:1});
   bundledMods.push({id:chromeId,version:chrome.version,path:'dist/'+chromeId+'.wh.cpp',sha256:sha256Hex(chromeSource)});

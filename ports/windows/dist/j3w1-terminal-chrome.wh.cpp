@@ -458,8 +458,8 @@ struct ChromeHost {
     const char* controlsDigest;
 };
 static constexpr ChromeHost chromeHosts[]={
-    {L"Microsoft.WindowsTerminal_1.25.3131.0_x64__8wekyb3d8bbwe", L"", "cda98b583c865c1a47043ea2fc3375290ce9af58d76ad72a426ec1bd0b44a10b", "cda98b583c865c1a47043ea2fc3375290ce9af58d76ad72a426ec1bd0b44a10b", L"Windows.UI.Xaml.2.8_8.2511.26001.0_x64__8wekyb3d8bbwe", "fe5f8d9d545f778e6778e31c7fb4b01227f12dd6aec4d4bfc54ef76ba920baae"},
-    {L"Microsoft.WindowsTerminal_1.25.3551.0_x64__8wekyb3d8bbwe", L"", "4bc8d53af21cf21c42652648ed0370f798dadf769e93be65bbf2e3a72f0e3a7e", "4bc8d53af21cf21c42652648ed0370f798dadf769e93be65bbf2e3a72f0e3a7e", L"Windows.UI.Xaml.2.8_8.2511.26001.0_x64__8wekyb3d8bbwe", "fe5f8d9d545f778e6778e31c7fb4b01227f12dd6aec4d4bfc54ef76ba920baae"},
+    {L"Microsoft.WindowsTerminal_1.25.3131.0_x64__8wekyb3d8bbwe", L"", "cda98b583c865c1a47043ea2fc3375290ce9af58d76ad72a426ec1bd0b44a10b", "cda98b583c865c1a47043ea2fc3375290ce9af58d76ad72a426ec1bd0b44a10b", L"Microsoft.UI.Xaml.2.8_8.2511.26001.0_x64__8wekyb3d8bbwe", "fe5f8d9d545f778e6778e31c7fb4b01227f12dd6aec4d4bfc54ef76ba920baae"},
+    {L"Microsoft.WindowsTerminal_1.25.3551.0_x64__8wekyb3d8bbwe", L"", "4bc8d53af21cf21c42652648ed0370f798dadf769e93be65bbf2e3a72f0e3a7e", "4bc8d53af21cf21c42652648ed0370f798dadf769e93be65bbf2e3a72f0e3a7e", L"Microsoft.UI.Xaml.2.8_8.2511.26001.0_x64__8wekyb3d8bbwe", "fe5f8d9d545f778e6778e31c7fb4b01227f12dd6aec4d4bfc54ef76ba920baae"},
 };
 static std::atomic<const ChromeHost*> selectedHost{nullptr};
 static std::wstring CurrentAppPackage(){
