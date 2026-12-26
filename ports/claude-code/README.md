@@ -5,7 +5,7 @@ rose reading text, a restrained red accent, semantic agent hues, and distinct
 status, diff and usage colours (D-041). Status: experimental (no recorded import evidence).
 
 Check a fresh response and a tool result after setup. Ordinary text should
-be rose `#e99499` on black. Check the terminal foreground too, including
+be rose (`color.terminal.fg`) on black. Check the terminal foreground too, including
 when attaching to a remote session. Keep the sixteen ANSI slots intact.
 White is reserved for special highlights and contrast-critical roles.
 

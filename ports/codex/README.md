@@ -7,7 +7,7 @@ variables on a true-black base. The
 Codex accent uses `color.v5.ember`, which stays readable on both diff tints. Status: experimental (no recorded import evidence).
 
 The syntax theme controls code highlighting. Ordinary CLI text uses the
-terminal foreground. Check fresh prose on black for v5 rose `#e99499`,
+terminal foreground. Check fresh prose on black for v5 rose (`color.terminal.fg`),
 then check a code block separately. Keep the sixteen ANSI slots intact.
 White is reserved for special highlights and contrast-critical roles.
 
