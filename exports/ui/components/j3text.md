@@ -75,6 +75,7 @@ Import from `@j3w1/ui`.
 
 ## Tokens
 
+- `--color-v5-bright`
 - `--color-v5-danger`
 - `--color-v5-gold`
 - `--color-v5-green`

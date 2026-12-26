@@ -47,7 +47,7 @@
   .j3-chip--danger:not([aria-pressed="true"]) { color: var(--color-v5-danger); }
   .j3-chip--info:not([aria-pressed="true"]) { color: var(--color-v5-sky); }
   .j3-chip--violet:not([aria-pressed="true"]) { color: var(--color-v5-violet); }
-  .j3-chip--bright:not([aria-pressed="true"]) { color: var(--color-v5-heading); }
+  .j3-chip--bright:not([aria-pressed="true"]) { color: var(--color-v5-bright); }
   button.j3-chip {
     position: relative;
     isolation: isolate;

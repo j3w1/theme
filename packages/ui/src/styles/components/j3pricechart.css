@@ -179,8 +179,12 @@
 
   .j3-price-chart .j3-price-chart-hover-time {
     font-size: var(--v5-type-font-caption);
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
     font-variant-numeric: tabular-nums;
+  }
+
+  .j3-price-chart .j3-price-chart-hover-time--active {
+    color: var(--color-v5-heading);
   }
 
   .j3-price-chart .j3-price-chart-canvas {

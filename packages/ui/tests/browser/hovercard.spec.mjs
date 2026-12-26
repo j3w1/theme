@@ -245,11 +245,11 @@ test("J3HoverCard lets a normal, bright or violet J3Text paragraph or code keep 
   const card = cardOf(root, "hc-tones");
   await root.locator("#trigger-tones").focus();
   await expect.poll(() => isOpen(card)).toBe(true);
-  const ink = { text: "--color-v5-text", heading: "--color-v5-heading", violet: "--color-v5-violet" };
+  const ink = { text: "--color-v5-text", bright: "--color-v5-bright", heading: "--color-v5-heading", violet: "--color-v5-violet" };
   for (const name of Object.keys(ink)) ink[name] = await colour(root, ink[name]);
   const expected = {
-    p: { plain: ink.text, normal: ink.text, bright: ink.heading, violet: ink.violet, ok: ink.text },
-    code: { plain: ink.text, normal: ink.text, bright: ink.heading, violet: ink.violet, ok: ink.text },
+    p: { plain: ink.text, normal: ink.text, bright: ink.bright, violet: ink.violet, ok: ink.text },
+    code: { plain: ink.text, normal: ink.text, bright: ink.bright, violet: ink.violet, ok: ink.text },
   };
   for (const [kind, tones] of Object.entries(expected)) {
     for (const [tone, value] of Object.entries(tones)) {

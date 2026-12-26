@@ -81,7 +81,6 @@ Import from `@j3w1/ui`.
 
 - `--color-v5-focus`
 - `--color-v5-heading`
-- `--color-v5-icon`
 - `--color-v5-link`
 - `--color-v5-muted`
 - `--color-v5-selected`

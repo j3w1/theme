@@ -18,10 +18,13 @@ const NON_TEXT_PROPS = new Set([
   "box-shadow",
 ]);
 
+const HEADING_VALUE = /var\(\s*--(color-v5-heading|heading|color-v5-icon)\b/;
+
 // Interactive, selected, current, active, focus, and text-selection states
-// allowed by rule 2 & 3 of #1051 (evaluated after stripping :not(...) clauses).
-const INTERACTIVE_SELECTOR =
-  /:hover|:active|:focus|\[aria-selected="true"\]|\[aria-current|\[aria-pressed="true"\]|\[aria-checked="true"\]|\[aria-expanded="true"\]|\[data-current="true"\]|::selection|--selected\b|--active\b|--current\b|--hot\b|--hi\b|--focused\b|--copied\b|j3-plot-hot/;
+// allowed by rule 2 & 3 of #1051. Evaluated per :is()/:where() alternative so
+// :is(:hover, .idle) or [aria-current="false"] cannot bypass review.
+const INTERACTIVE_TOKEN =
+  /:hover|:active|:focus(?:-visible|-within)?|\[aria-selected="true"\]|\[aria-current(?:="(?:page|step|location|date|time|true)")?\]|\[aria-pressed="true"\]|\[aria-checked="true"\]|\[aria-expanded="true"\]|\[data-current="true"\]|::selection|--selected\b|--active\b|--current\b|--hot\b|--hi\b|--focused\b|--copied\b|j3-plot-hot/;
 
 const stripNot = (selector) => {
   let out = selector;
@@ -31,8 +34,36 @@ const stripNot = (selector) => {
   return out;
 };
 
-// Reviewed allowlist of at-rest rules that may reference color.v5.heading (#1051).
-// Every entry maps "file :: normalized selector" to its justification under the 4 rules.
+const splitTopLevelCommas = (input) => {
+  const parts = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < input.length; i += 1) {
+    const ch = input[i];
+    if (ch === "(" || ch === "[") depth += 1;
+    else if (ch === ")" || ch === "]") depth -= 1;
+    else if (ch === "," && depth === 0) {
+      parts.push(input.slice(start, i).trim());
+      start = i + 1;
+    }
+  }
+  parts.push(input.slice(start).trim());
+  return parts.filter(Boolean);
+};
+
+// Expand top-level :is(...) / :where(...) so every branch must independently satisfy INTERACTIVE_TOKEN.
+const isStrictlyInteractive = (selector) => {
+  const cleaned = stripNot(selector);
+  const match = cleaned.match(/:(is|where)\(([^()]*)\)/);
+  if (!match) return INTERACTIVE_TOKEN.test(cleaned);
+  const branches = splitTopLevelCommas(match[2]);
+  return branches.every((branch) => {
+    const expanded = cleaned.slice(0, match.index) + branch + cleaned.slice(match.index + match[0].length);
+    return isStrictlyInteractive(expanded);
+  });
+};
+
+// Reviewed allowlist of at-rest CSS rules that may reference color.v5.heading or color.v5.icon (#1051).
 const ALLOWED_AT_REST = new Map([
   // 1. Page, section, dialog, sheet, viewer and card titles
   ["packages/ui/src/docs/vitepress.css :: .docs-page-head h1", "title: docs page heading"],
@@ -53,7 +84,7 @@ const ALLOWED_AT_REST = new Map([
   ["packages/ui/src/styles/components/j3emptystate.css :: .j3-empty-state--inline .j3-empty-state-title", "title: empty state title"],
   ["packages/ui/src/styles/components/j3errorstate.css :: .j3-error-state .j3-error-state-copy > .j3-error-state-title", "title: error state title"],
   ["packages/ui/src/styles/components/j3fieldset.css :: .j3-fieldset > .j3-fieldset-legend", "title: fieldset section legend"],
-  ["packages/ui/src/styles/components/j3hovercard.css :: .j3-hovercard strong:where(:not(.j3-text))", "title: hovercard title"],
+  ["packages/ui/src/styles/components/j3hovercard.css :: .j3-hovercard > strong:where(:not(.j3-text))", "title: direct-child hovercard title"],
   ["packages/ui/src/styles/components/j3hovercard.css :: .j3-hovercard-sheet-head strong", "title: hovercard sheet title"],
   ["packages/ui/src/styles/components/j3imageviewer.css :: .j3-image-viewer .j3-image-viewer-title", "title: image viewer title"],
   ["packages/ui/src/styles/components/j3imageviewer.css :: .j3-image-viewer .j3-image-viewer-info-title", "title: image info title"],
@@ -74,17 +105,16 @@ const ALLOWED_AT_REST = new Map([
   ["packages/ui/src/styles/components/j3textviewer.css :: .j3-text-viewer-title", "title: text viewer title"],
   ["packages/ui/src/styles/components/j3waitstate.css :: .j3-wait-state .j3-wait-state-title", "title: wait state title"],
 
-  // 2. Current, selected, active, search matches and terminal selection/prompt
+  // 2. Current, selected, active, search matches and terminal ANSI/selection
   ["packages/ui/src/styles/components/j3breadcrumbs.css :: .j3-breadcrumbs .j3-breadcrumbs-current", "current: current breadcrumb"],
   ["packages/ui/src/styles/components/j3chatrow.css :: .j3-chat-row mark.j3-match", "match: search match highlight"],
   ["packages/ui/src/styles/components/j3commandpalette.css :: .j3-command-palette .j3-command-palette-mark", "match: search match highlight"],
   ["packages/ui/src/styles/components/j3filebrowser.css :: .j3-ex-head > [aria-sort=\"ascending\"] > .j3-ex-sort", "active: sorted column header"],
   ["packages/ui/src/styles/components/j3filebrowser.css :: .j3-ex-head > [aria-sort=\"descending\"] > .j3-ex-sort", "active: sorted column header"],
   ["packages/ui/src/styles/components/j3match.css :: .j3-match-text mark.j3-match", "match: search match highlight"],
+  ["packages/ui/src/styles/components/j3menu.css :: .j3-menu .j3-menu-check", "selected: menu selected option checkmark (D-051)"],
   ["packages/ui/src/styles/components/j3taginput.css :: .j3-tag-input .j3-tag-input-tick", "selected: selected option checkmark"],
-  ["packages/ui/src/styles/components/j3terminal.css :: .j3-terminal .j3-terminal-t-path", "current: terminal current directory"],
-  ["packages/ui/src/styles/components/j3terminal.css :: .j3-terminal .j3-terminal-t-cmd", "active: terminal command"],
-  ["packages/ui/src/styles/components/j3terminal.css :: .j3-terminal .j3-terminal-t-hi", "ansi: bright-white terminal highlight"],
+  ["packages/ui/src/styles/components/j3terminal.css :: .j3-terminal .j3-terminal-t-hi", "ansi: explicit bright-white ANSI highlight"],
   ["packages/ui/src/styles/components/j3terminal.css :: .j3-terminal .j3-terminal-t-select", "selected: terminal text selection"],
   ["packages/ui/src/styles/components/j3timepicker.css :: .j3-time-picker .j3-time-tick", "selected: selected option checkmark"],
   ["packages/ui/src/styles/components/j3tree.css :: .j3-tree .j3-tree-mark", "match: search match highlight"],
@@ -94,7 +124,6 @@ const ALLOWED_AT_REST = new Map([
   ["packages/ui/src/styles/components/j3chart.css :: .j3-plot-tip", "tooltip: chart hover tooltip"],
   ["packages/ui/src/styles/components/j3code.css :: .j3-code--copy-result", "transient: copy result toast"],
   ["packages/ui/src/styles/components/j3pnlcalendar.css :: .j3-pnl-calendar .j3-plot-tip", "tooltip: calendar hover tooltip"],
-  ["packages/ui/src/styles/components/j3pricechart.css :: .j3-price-chart .j3-price-chart-hover-time", "tooltip: hover time readout"],
   ["packages/ui/src/styles/components/j3pricechart.css :: .j3-price-chart .j3-price-chart-tip", "tooltip: price chart hover tooltip"],
   ["packages/ui/src/styles/components/j3skiplink.css :: .j3-skip-link", "focus-only: visually hidden until focused"],
   ["packages/ui/src/styles/components/j3tooltip.css :: .j3-tooltip > .j3-tooltip-tip", "tooltip: hover/focus tooltip"],
@@ -107,19 +136,21 @@ const ALLOWED_AT_REST = new Map([
   ["packages/ui/src/styles/components/j3confirmdialog.css :: .j3-dialog.j3-confirm-dialog .j3-dialog-footer", "fill: danger confirm button on danger red fill"],
   ["packages/ui/src/styles/components/j3currencycoin.css :: .j3-currency-coin > .j3-currency-coin-mark--hkd", "identity: HKD silver/white currency coin mark"],
   ["packages/ui/src/styles/components/j3diffview.css :: .j3-diff-view .j3-diff-word", "fill: word-diff highlight on green/red fill"],
-  ["packages/ui/src/styles/components/j3heatmap.css :: .j3-heatmap .j3-heatmap-calendar .j3-heatmap-cell", "fill: heatmap cell on coloured intensity fill"],
+  ["packages/ui/src/styles/components/j3heatmap.css :: .j3-heatmap .j3-heatmap-calendar .j3-heatmap-cell[data-sign]", "fill: non-zero heatmap cell on coloured intensity fill"],
   ["packages/ui/src/styles/components/j3messagebubble.css :: .j3-message-bubble .j3-message-bubble-media-more", "fill: +N count on photo scrim (D-072)"],
   ["packages/ui/src/styles/components/j3messagelist.css :: .j3-message-list .j3-message-list-latest-count", "fill: latest count badge on red fill (D-071)"],
-  ["packages/ui/src/styles/components/j3pnlcalendar.css :: .j3-pnl-calendar .j3-heat-calendar .j3-heat-cell", "fill: PnL calendar cell on coloured fill"],
+  ["packages/ui/src/styles/components/j3pnlcalendar.css :: .j3-pnl-calendar .j3-heat-calendar .j3-heat-cell[data-pnl=\"in\"]", "fill: positive PnL calendar cell on coloured fill"],
+  ["packages/ui/src/styles/components/j3pnlcalendar.css :: .j3-pnl-calendar .j3-heat-calendar .j3-heat-cell[data-pnl=\"out\"]", "fill: negative PnL calendar cell on coloured fill"],
   ["packages/ui/src/styles/components/j3remoteframe.css :: .j3-remote-frame-status", "fill: phone status bar over remote screen image"],
   ["packages/ui/src/styles/components/j3sidebarnav.css :: .j3-sidebar-nav > .j3-sidebar-nav-item > .j3-sidebar-nav-count", "fill: unread count badge on red fill"],
-  ["packages/ui/src/styles/components/j3splitbutton.css :: .j3-split-button:is([data-variant=\"primary\"], [data-variant=\"danger\"]) :is(.j3-split-button-main, .j3-split-button-trigger):not(:disabled)", "fill: primary/danger filled split button"],
-  ["packages/ui/src/styles/components/j3splitbutton.css :: .j3-split-button:is([data-variant=\"primary\"], [data-variant=\"danger\"]) .j3-split-button-trigger:not(:disabled) :is(.j3-split-button-chevron-wrap, .j3-split-button-chevron)", "fill: primary/danger filled split button chevron"],
+  ["packages/ui/src/styles/components/j3splitbutton.css :: .j3-split-button[data-variant=\"primary\"] :is(.j3-split-button-main, .j3-split-button-trigger):not(:disabled)", "fill: primary filled split button on control red fill"],
+  ["packages/ui/src/styles/components/j3splitbutton.css :: .j3-split-button[data-variant=\"primary\"] .j3-split-button-trigger:not(:disabled) :is(.j3-split-button-chevron-wrap, .j3-split-button-chevron)", "fill: primary filled split button chevron on control red fill"],
+]);
 
-  // Explicit opt-in tone="bright" API variants (never default)
-  ["packages/ui/src/styles/components/j3chip.css :: .j3-chip--bright:not([aria-pressed=\"true\"])", "opt-in: explicit tone=bright chip"],
-  ["packages/ui/src/styles/components/j3status.css :: .j3-status--bright", "opt-in: explicit tone=bright status"],
-  ["packages/ui/src/styles/components/j3text.css :: .j3-text--bright", "opt-in: explicit tone=bright text"],
+// Reviewed allowlist of dynamic Vue/TS references to --color-v5-heading.
+const ALLOWED_DYNAMIC_FILES = new Map([
+  ["packages/ui/src/components/J3Chart.vue", 2], // hot point fill + SVG series badge
+  ["packages/ui/src/components/J3Graph.vue", 5], // hot edge/label/marker + animated comet dot
 ]);
 
 const EXACT_RULE = [
@@ -135,7 +166,10 @@ const EXACT_RULE = [
   "Check before finishing: look at the screen with nothing hovered. Every near-white element must be a title, a current or selected item, or a contrast exception. Change everything else to rose.",
 ].join("\n");
 
-test("color.v5.heading is refused at rest outside the reviewed allowlist (#1051)", async () => {
+const SHORT_RULE =
+  "Rose (`color.v5.text`) is the default text colour. Near-white (`color.v5.heading`, `#f4eeee`) is a signal only: page/section/dialog titles, current/selected/active items, hovered/pressed items, or contrast exceptions on filled surfaces. Never use it for body text, labels, links, inactive nav/tabs, parent path folders, table cells, metadata or icons at rest.";
+
+test("color.v5.heading and color.v5.icon are refused at rest outside the reviewed allowlist (#1051)", async () => {
   const componentFiles = readdirSync("packages/ui/src/styles/components")
     .filter((file) => file.endsWith(".css"))
     .sort()
@@ -157,12 +191,12 @@ test("color.v5.heading is refused at rest outside the reviewed allowlist (#1051)
         (node) =>
           node.type === "decl" &&
           !NON_TEXT_PROPS.has(node.prop) &&
-          /var\(--(color-v5-heading|heading)\)/.test(node.value),
+          HEADING_VALUE.test(node.value),
       );
       if (!setsHeading) return;
       for (const rawSelector of rule.selectors) {
         const selector = rawSelector.replace(/\s+/g, " ").trim();
-        if (INTERACTIVE_SELECTOR.test(stripNot(selector))) continue;
+        if (isStrictlyInteractive(selector)) continue;
         const key = `${file} :: ${selector}`;
         found.add(key);
         if (!ALLOWED_AT_REST.has(key)) unexpected.push(key);
@@ -173,7 +207,7 @@ test("color.v5.heading is refused at rest outside the reviewed allowlist (#1051)
   assert.deepEqual(
     unexpected,
     [],
-    `Unexpected at-rest color.v5.heading usage outside the reviewed allowlist:\n${unexpected.join("\n")}`,
+    `Unexpected at-rest color.v5.heading/icon usage outside the reviewed allowlist:\n${unexpected.join("\n")}`,
   );
 
   const stale = [...ALLOWED_AT_REST.keys()].filter((key) => !found.has(key));
@@ -181,6 +215,25 @@ test("color.v5.heading is refused at rest outside the reviewed allowlist (#1051)
     stale,
     [],
     `Stale entries in ALLOWED_AT_REST (no longer present in CSS):\n${stale.join("\n")}`,
+  );
+});
+
+test("dynamic Vue/TS sources do not emit unreviewed color.v5.heading (#1051)", async () => {
+  const dirs = ["packages/ui/src/components", "packages/ui/src/primitives"];
+  const observed = new Map();
+  for (const dir of dirs) {
+    for (const entry of readdirSync(dir).sort()) {
+      if (!entry.endsWith(".vue") && !entry.endsWith(".ts")) continue;
+      const file = join(dir, entry);
+      const text = await readText(file);
+      const matches = text.match(/var\(\s*--(color-v5-heading|heading|color-v5-icon)\b/g);
+      if (matches?.length) observed.set(file, matches.length);
+    }
+  }
+  assert.deepEqual(
+    Object.fromEntries(observed),
+    Object.fromEntries(ALLOWED_DYNAMIC_FILES),
+    "Dynamic Vue/TS references to --color-v5-heading/--color-v5-icon must match the reviewed allowlist",
   );
 });
 
@@ -201,11 +254,18 @@ test("J3FileBrowser breadcrumb parents rest in rose; only current, hover and pre
   assert.equal(colorOf.get(".j3-ex-crumb-btn:active"), "var(--color-v5-heading)");
 });
 
-test("near-white rule appears word for word in consume guide and skill, short form in llms.txt", async () => {
+test("near-white rule appears word for word in consume guide and skill, complete short form in llms.txt, and no stale v5 heading input prose", async () => {
   for (const file of ["agents/consume.md", "skills/j3w1-ui/SKILL.md", "packages/ui/skills/j3w1-ui/SKILL.md"]) {
     const text = await readText(file);
     assert.ok(text.includes(EXACT_RULE), `${file} must contain the exact #1051 near-white rule`);
   }
   const llms = await readText("exports/llms.txt");
-  assert.match(llms, /Rose \(`color\.v5\.text`\) is the default text colour\. Near-white \(`color\.v5\.heading`, `#f4eeee`\) is a signal only/);
+  assert.ok(llms.includes(SHORT_RULE), "exports/llms.txt must contain the complete #1051 short rule");
+
+  const fullText = await readText("exports/llms-full.txt");
+  assert.doesNotMatch(
+    fullText,
+    /(the value in v5 heading|text in v5 heading|the query in v5 heading|tabular-nums v5 heading readout|stage totals in v5 heading|bold v5 heading initials|bright v5 heading)/,
+    "Generated component prose must not contradict the #1051 near-white rule",
+  );
 });

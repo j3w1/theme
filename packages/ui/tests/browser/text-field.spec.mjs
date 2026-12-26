@@ -183,8 +183,8 @@ test("J3TextField clearable: a 34 px box and a 32 px clear × with the hover fil
   const rest = await measure(root.locator(".tf-clearable"));
   expect(rest.box).toMatchObject({ height: 34, padding: "0px 0px 0px 0px", gap: "0px", border: `1px solid ${V138.edge}` });
   expect(rest.control).toMatchObject({ padding: "0px 8px 0px 8px", height: 22 });
-  expect(rest.clear).toMatchObject({ width: 32, height: 32, background: V138.none, border: `0px none ${V138.heading}`, outline: "none", cursor: "pointer" });
-  expect(rest.glyph).toMatchObject({ width: 18, height: 18, color: V138.heading });
+  expect(rest.clear).toMatchObject({ width: 32, height: 32, background: V138.none, border: `0px none ${V138.text}`, outline: "none", cursor: "pointer" });
+  expect(rest.glyph).toMatchObject({ width: 18, height: 18, color: V138.text });
   const clear = root.locator(".tf-clearable button");
   await page.mouse.move(...await centre(clear));
   expect((await measure(root.locator(".tf-clearable"))).clear.background).toBe(V138.hover);

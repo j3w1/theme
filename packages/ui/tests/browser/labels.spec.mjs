@@ -17,6 +17,7 @@ const V138 = {
   muted: "rgb(212, 134, 139)",
   text: "rgb(233, 148, 153)",
   heading: "rgb(244, 238, 238)",
+  bright: "rgb(255, 162, 167)",
   green: "rgb(130, 217, 160)",
   gold: "rgb(242, 198, 114)",
   danger: "rgb(240, 113, 120)",
@@ -201,7 +202,7 @@ test("J3Chip matches v1.38 computed styles for default, selected (D-062 hover/pr
   await expect(root.locator("#chip-danger")).toHaveCSS("color", V138.danger);
   await expect(root.locator("#chip-info")).toHaveCSS("color", V138.sky);
   await expect(root.locator("#chip-violet")).toHaveCSS("color", V138.violet);
-  await expect(root.locator("#chip-bright")).toHaveCSS("color", V138.heading);
+  await expect(root.locator("#chip-bright")).toHaveCSS("color", V138.bright);
   await expect(root.locator("#chip-code")).toHaveCSS("background-color", V138.raised);
   await expect(root.locator("#chip-code")).toHaveCSS("color", V138.text);
   await expect(root.locator("#chip-version")).toHaveCSS("background-color", V138.raised);

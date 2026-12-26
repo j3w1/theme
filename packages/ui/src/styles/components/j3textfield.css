@@ -130,7 +130,7 @@
     border: 0;
     border-radius: 0;
     background: none;
-    color: var(--color-v5-icon);
+    color: var(--color-v5-text);
     font: inherit;
     font-size: var(--v5-type-font-ui);
     cursor: pointer;

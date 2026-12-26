@@ -63,14 +63,17 @@ test("J3FileBrowser matches D-079/D-080 explorer roles, keyboard navigation, sor
   if (await page.evaluate(() => matchMedia("(hover: hover)").matches)) {
     await parentCrumb.hover();
     await expect(parentCrumb).toHaveCSS("color", V5.heading);
-    const box = await parentCrumb.boundingBox();
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-    await page.mouse.down();
-    await expect(parentCrumb).toHaveCSS("color", V5.heading);
     await page.mouse.move(0, 0);
-    await page.mouse.up();
     await expect(parentCrumb).toHaveCSS("color", V5.text);
   }
+  // Active press with pointer away (works on both hover and non-hover viewports without emitting a click).
+  await parentCrumb.focus();
+  await page.keyboard.down("Space");
+  await expect(parentCrumb).toHaveCSS("color", V5.heading);
+  await page.keyboard.press("Escape");
+  await page.keyboard.up("Space");
+  await parentCrumb.evaluate((el) => el.blur());
+  await expect(parentCrumb).toHaveCSS("color", V5.text);
 
   // v1.38's pane headings and captions, and file rows that grow with wrapped text (A336).
   const level = explorer.locator(".j3-ex-tree-level");

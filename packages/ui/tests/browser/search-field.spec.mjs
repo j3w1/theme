@@ -97,7 +97,7 @@ test("J3SearchField Empty, With query, Loading, Disabled, Read-only, Invalid and
   expect(query.lens.x - query.box.x).toBe(1 + 6);
   expect(query.input).toMatchObject({ width: 176, padding: "0px 8px 0px 8px", color: V138.text });
   expect(query.clear).toMatchObject({ width: 32, height: 32, color: V138.text, background: V138.none, cursor: "pointer", outline: "none" });
-  expect(query.clearSvg).toMatchObject({ width: 18, height: 18, color: V138.heading });
+  expect(query.clearSvg).toMatchObject({ width: 18, height: 18, color: V138.text });
 
   const loading = await measure(root.locator(".sf-loading"));
   expect(loading.busy).toMatchObject({ width: 12, height: 12, margin: "0px 4px 0px 0px", color: V138.text });

@@ -216,9 +216,12 @@ pointer (D-054). Rules: `overlay.look`, `overlay.hovercard`.
 SVG line icons, `stroke: currentColor`, `fill: none`, 12px by default
 (`v5.size.icon-size` is the 14px size). `J3Icon` draws on a 24-unit viewBox
 with a `1.8` stroke and has no colour of its own (D-051). In the UI kit, icons
-are light by default (`color.v5.icon`, the heading role), red when active and
-rose when secondary; the holding component sets the colour. Icon-only controls
-carry `aria-label` and a tooltip. Rule: `icon.set`.
+at rest take a rose role (inheriting their holding text or button label, or
+`color.v5.text`), turn red when active, and use near-white (`color.v5.heading` /
+`color.v5.icon`, which remains on the D-051 ramp step for selected checkmarks
+and filled-surface contrast exceptions) only for selected, hovered, pressed or
+contrast-critical states; the holding component sets the colour. Icon-only
+controls carry `aria-label` and a tooltip. Rule: `icon.set`.
 
 ## Layout
 

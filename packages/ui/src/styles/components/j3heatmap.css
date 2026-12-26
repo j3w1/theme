@@ -91,8 +91,12 @@
     grid-template-columns: minmax(0, 1fr);
     align-content: center;
     justify-items: center;
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
     overflow-wrap: anywhere;
+  }
+
+  .j3-heatmap .j3-heatmap-calendar .j3-heatmap-cell[data-sign] {
+    color: var(--color-v5-heading);
   }
 
   .j3-heatmap .j3-heatmap-calendar small {

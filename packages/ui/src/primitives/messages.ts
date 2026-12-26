@@ -242,7 +242,7 @@ export function linkAttrs(raw: unknown): J3SafeLinkAttrs | null {
 export const SENDER_HUES = [
   "var(--color-v5-bright)",
   "var(--color-v5-rose)",
-  "var(--color-v5-heading)",
+  "var(--color-v5-muted)",
   "var(--color-v5-status-quiet)",
   "var(--color-v5-string)",
   "var(--color-v5-violet)",

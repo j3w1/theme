@@ -15,19 +15,19 @@ const C = {
 const FONT = '"Hack Nerd Font", "Hack Nerd Font Mono", "J3 CJK", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "HarmonyOS Sans SC", "Noto Sans CJK SC", "Source Han Sans SC", monospace';
 const V138 = {
   primary: {
-    rest: { color: C.bright, bg: C.primary, border: C.active, weight: "700", icon: C.heading },
+    rest: { color: C.bright, bg: C.primary, border: C.active, weight: "700", icon: C.bright },
     hover: { color: C.bright, bg: C.primaryHover, border: C.active },
     keyPressed: C.primary, focus: { offset: "1px", border: C.none },
     disabled: C.hint, arc: C.heading, busy: C.none, busyHover: C.primary, only: { box: 36, icon: 20, color: C.bright },
   },
   secondary: {
-    rest: { color: C.bright, bg: C.canvas, border: C.line, weight: "400", icon: C.heading },
+    rest: { color: C.bright, bg: C.canvas, border: C.line, weight: "400", icon: C.bright },
     hover: { color: C.bright, bg: C.hover, border: C.line },
     keyPressed: C.canvas, focus: { offset: "2px", border: C.line },
     disabled: C.bright, arc: C.active, busy: C.bright, busyHover: C.hover, only: { box: 32, icon: 18, color: C.bright },
   },
   tertiary: {
-    rest: { color: C.bright, bg: C.none, border: C.none, weight: "400", icon: C.heading },
+    rest: { color: C.bright, bg: C.none, border: C.none, weight: "400", icon: C.bright },
     hover: { color: C.bright, bg: C.hover, border: C.none },
     keyPressed: C.select, focus: { offset: "2px", border: C.none },
     disabled: C.rose, arc: C.bright, busy: C.bright, busyHover: C.hover, only: { box: 32, icon: 18, color: C.rose },
@@ -404,7 +404,7 @@ test("J3Button sharing a line with other controls takes v1.38's row look: rose l
   const alone = root.locator("#alone-button");
   await expect(alone).not.toHaveAttribute("data-j3-in-row");
   await expect(alone).toHaveCSS("color", C.bright);
-  await expect(alone.locator(".j3-icon")).toHaveCSS("color", C.heading);
+  await expect(alone.locator(".j3-icon")).toHaveCSS("color", C.bright);
 });
 
 test("J3Button row detection: a row container even when it wraps, buttons side by side; not a button alone on its line or stacked; it follows peers leaving", verification({

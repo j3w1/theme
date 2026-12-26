@@ -150,15 +150,17 @@
     align-content: center;
     justify-items: center;
     background-color: var(--color-v5-track);
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
   }
 
   .j3-pnl-calendar .j3-heat-calendar .j3-heat-cell[data-pnl="in"] {
     background-color: color-mix(in srgb, var(--color-v5-money-in) var(--_j3-pnl-level, 20%), var(--color-v5-canvas));
+    color: var(--color-v5-heading);
   }
 
   .j3-pnl-calendar .j3-heat-calendar .j3-heat-cell[data-pnl="out"] {
     background-color: color-mix(in srgb, var(--color-v5-money-out) var(--_j3-pnl-level, 20%), var(--color-v5-canvas));
+    color: var(--color-v5-heading);
   }
 
   .j3-pnl-calendar .j3-heat-calendar .j3-heat-cell[data-pnl="in"] > small {

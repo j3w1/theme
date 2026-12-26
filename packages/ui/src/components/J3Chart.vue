@@ -1672,7 +1672,7 @@ export default /* @__PURE__ */ defineComponent({
               class: "j3-chart-value",
               "data-value-index": t.index,
               "font-size": size,
-              fill: "var(--color-v5-heading)",
+              fill: "var(--color-v5-text)",
               stroke: "var(--color-v5-canvas)",
               "stroke-width": 2,
               "paint-order": "stroke",
