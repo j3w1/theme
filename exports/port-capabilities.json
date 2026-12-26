@@ -26,7 +26,7 @@
         "status": "not verified",
         "reason": "No recorded real-import protocol bound to this subject."
       },
-      "subjectDigest": "sha256-sJwjE40EgD4oYwWGI1dXDwL5hmBb3S/4lWe2hp4TBuI=",
+      "subjectDigest": "sha256-+O6q7BG5Z9CDTCAAbVkeND3+GBykNHvG8bkwDIocU7I=",
       "evidencePath": null,
       "surfaces": {
         "interactive-colors": {
@@ -67,7 +67,7 @@
         }
       },
       "files": [
-        {"path":"dist/j3w1.json","install":"Install in ~/.gemini/antigravity-cli/themes/ and select /theme j3w1.","source":"ports/antigravity-cli/dist/j3w1.json","digest":"sha256-FOYnqu2+E8xku9jwRKQC0YNGeVLh1TNdqtAuavFa8VE="}
+        {"path":"dist/j3w1.json","install":"Install in ~/.gemini/antigravity-cli/themes/ and select /theme j3w1.","source":"ports/antigravity-cli/dist/j3w1.json","digest":"sha256-8EKQ7PaZ1J3i2cRskopHhh4Qul+NNvUIsy7yi5TknWE="}
       ],
       "rollback": null,
       "readme": "ports/antigravity-cli/README.md",
@@ -155,7 +155,7 @@
         {"role":"color.primitive.ramp.wine-700","nativeKeys":[],"value":"#911410","eligibility":{"action":"blocked","reason":"Inspection only: consume semantic roles, not primitives.","decisionIds":[]},"state":"unmapped","surface":null,"reason":"No separate AGY color slot for this role.","source":"ports/antigravity-cli/mapping.json","spec":"spec/portability.md"},
         {"role":"color.primitive.ramp.wine-750","nativeKeys":[],"value":"#9e231f","eligibility":{"action":"blocked","reason":"Inspection only: consume semantic roles, not primitives.","decisionIds":[]},"state":"unmapped","surface":null,"reason":"No separate AGY color slot for this role.","source":"ports/antigravity-cli/mapping.json","spec":"spec/portability.md"},
         {"role":"color.terminal.ansi.0","nativeKeys":[],"value":"#000000","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"unmapped","surface":null,"reason":"ANSI slots belong to the host terminal.","source":"ports/antigravity-cli/mapping.json","spec":"spec/portability.md"},
-        {"role":"color.terminal.ansi.1","nativeKeys":[],"value":"#ff6e75","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"unmapped","surface":null,"reason":"ANSI slots belong to the host terminal.","source":"ports/antigravity-cli/mapping.json","spec":"spec/portability.md"},
+        {"role":"color.terminal.ansi.1","nativeKeys":["colors.accent"],"value":"#ff6e75","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"mapped","surface":null,"reason":"Declared native-key mapping; verification is separate.","source":"ports/antigravity-cli/mapping.json","spec":"spec/portability.md"},
         {"role":"color.terminal.ansi.10","nativeKeys":[],"value":"#a4f0c4","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"unmapped","surface":null,"reason":"ANSI slots belong to the host terminal.","source":"ports/antigravity-cli/mapping.json","spec":"spec/portability.md"},
         {"role":"color.terminal.ansi.11","nativeKeys":[],"value":"#fae0a2","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"unmapped","surface":null,"reason":"ANSI slots belong to the host terminal.","source":"ports/antigravity-cli/mapping.json","spec":"spec/portability.md"},
         {"role":"color.terminal.ansi.12","nativeKeys":[],"value":"#b3d9ff","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"unmapped","surface":null,"reason":"ANSI slots belong to the host terminal.","source":"ports/antigravity-cli/mapping.json","spec":"spec/portability.md"},
@@ -212,7 +212,7 @@
         {"role":"color.v5.divider-start","nativeKeys":[],"value":"#4a1614","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"unmapped","surface":null,"reason":"No separate AGY color slot for this role.","source":"ports/antigravity-cli/mapping.json","spec":"spec/portability.md"},
         {"role":"color.v5.document-page","nativeKeys":[],"value":"#0d0707","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"unmapped","surface":null,"reason":"No separate AGY color slot for this role.","source":"ports/antigravity-cli/mapping.json","spec":"spec/portability.md"},
         {"role":"color.v5.edge","nativeKeys":[],"value":"#986f72","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"unmapped","surface":null,"reason":"No separate AGY color slot for this role.","source":"ports/antigravity-cli/mapping.json","spec":"spec/portability.md"},
-        {"role":"color.v5.ember","nativeKeys":["colors.accent"],"value":"#ff5e73","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"mapped","surface":null,"reason":"Declared native-key mapping; verification is separate.","source":"ports/antigravity-cli/mapping.json","spec":"spec/portability.md"},
+        {"role":"color.v5.ember","nativeKeys":[],"value":"#ff5e73","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"unmapped","surface":null,"reason":"The inline code fill needs the higher contrast of terminal red.","source":"ports/antigravity-cli/mapping.json","spec":"spec/portability.md"},
         {"role":"color.v5.explorer-selected","nativeKeys":[],"value":"#4a1010","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"unmapped","surface":null,"reason":"No separate AGY color slot for this role.","source":"ports/antigravity-cli/mapping.json","spec":"spec/portability.md"},
         {"role":"color.v5.explorer-selected-border","nativeKeys":[],"value":"#b23a32","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"unmapped","surface":null,"reason":"No separate AGY color slot for this role.","source":"ports/antigravity-cli/mapping.json","spec":"spec/portability.md"},
         {"role":"color.v5.facebook","nativeKeys":[],"value":"#0866ff","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"unmapped","surface":null,"reason":"No separate AGY color slot for this role.","source":"ports/antigravity-cli/mapping.json","spec":"spec/portability.md"},

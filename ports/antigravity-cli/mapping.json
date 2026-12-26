@@ -13,7 +13,7 @@
     "color.terminal.prompt-text": [
       "colors.userFg"
     ],
-    "color.v5.ember": [
+    "color.terminal.ansi.1": [
       "colors.accent"
     ],
     "color.v5.control": [
@@ -191,7 +191,7 @@
     "color.terminal.selection-text": "No separate AGY color slot for this role.",
     "color.terminal.prompt-bg": "No separate AGY color slot for this role.",
     "color.terminal.ansi.0": "ANSI slots belong to the host terminal.",
-    "color.terminal.ansi.1": "ANSI slots belong to the host terminal.",
+    "color.v5.ember": "The inline code fill needs the higher contrast of terminal red.",
     "color.terminal.ansi.2": "ANSI slots belong to the host terminal.",
     "color.terminal.ansi.3": "ANSI slots belong to the host terminal.",
     "color.terminal.ansi.4": "ANSI slots belong to the host terminal.",
