@@ -443,37 +443,61 @@ test("Telegram credentials are caught without classifying arbitrary base64 as se
   }
 });
 
-function buildWoff2Fixture({ glyfBody, nameBody, trailing = Buffer.alloc(0) }) {
+function buildOpenTypeNameTable(utf16Text) {
+  const encoded = Buffer.from(utf16Text, "utf16le");
+  encoded.swap16();
+  const header = Buffer.alloc(6 + 12, 0);
+  header.writeUInt16BE(0, 0); // format 0
+  header.writeUInt16BE(1, 2); // count 1
+  header.writeUInt16BE(18, 4); // storageOffset
+  header.writeUInt16BE(3, 6); // platformID = Windows
+  header.writeUInt16BE(1, 8); // encodingID = Unicode BMP (UTF-16BE)
+  header.writeUInt16BE(0x0409, 10); // languageID
+  header.writeUInt16BE(1, 12); // nameID = Family
+  header.writeUInt16BE(encoded.length, 14);
+  header.writeUInt16BE(0, 16); // string offset
+  return Buffer.concat([header, encoded]);
+}
+
+function buildWoff2Fixture({ glyfBody, nameBody, postBody = Buffer.from("post ok"), metaXml = null, trailing = Buffer.alloc(0), totalSfntSizeOverride = null }) {
   const encodeBase128 = (value) => {
     const out = [value & 0x7f];
-    let n = value >>> 7;
+    let n = Math.floor(value / 128);
     while (n > 0) {
       out.push((n & 0x7f) | 0x80);
-      n >>>= 7;
+      n = Math.floor(n / 128);
     }
     return Buffer.from(out.reverse());
   };
-  const compressed = brotliCompressSync(Buffer.concat([glyfBody, nameBody]));
-  // Table 0: glyf (known tag 10, transformVersion=3 -> no transformLength, streamLength=origLength)
-  // Table 1: name (known tag 14, transformVersion=0 -> no transformLength, streamLength=origLength)
+  const compressed = brotliCompressSync(Buffer.concat([glyfBody, nameBody, postBody]));
+  const metaCompressed = metaXml ? brotliCompressSync(metaXml) : Buffer.alloc(0);
+  // Known WOFF2 tags: 10 = glyf (transformVersion=3 -> raw), 5 = name (transformVersion=0), 12 = post (transformVersion=0)
   const dir = Buffer.concat([
     Buffer.from([(3 << 6) | 10]),
     encodeBase128(glyfBody.length),
-    Buffer.from([14]),
+    Buffer.from([5]),
     encodeBase128(nameBody.length),
+    Buffer.from([12]),
+    encodeBase128(postBody.length),
   ]);
-  const totalLength = 48 + dir.length + compressed.length + trailing.length;
+  const metaOffset = metaCompressed.length ? 48 + dir.length + compressed.length : 0;
+  const totalLength = 48 + dir.length + compressed.length + metaCompressed.length + trailing.length;
   const header = Buffer.alloc(48, 0);
   header.write("wOF2", 0, "ascii");
   header.writeUInt32BE(0x00010000, 4);
   header.writeUInt32BE(totalLength, 8);
-  header.writeUInt16BE(2, 12);
-  header.writeUInt32BE(glyfBody.length + nameBody.length, 16);
+  header.writeUInt16BE(3, 12);
+  header.writeUInt32BE(totalSfntSizeOverride ?? (glyfBody.length + nameBody.length + postBody.length), 16);
   header.writeUInt32BE(compressed.length, 20);
-  return Buffer.concat([header, dir, compressed, trailing]);
+  if (metaCompressed.length) {
+    header.writeUInt32BE(metaOffset, 28);
+    header.writeUInt32BE(metaCompressed.length, 32);
+    header.writeUInt32BE(metaXml.length, 36);
+  }
+  return Buffer.concat([header, dir, compressed, metaCompressed, trailing]);
 }
 
-test("WOFF2 scanner scans decoded non-outline metadata tables and trailing bytes in both scan modes, and restricts Orca dist fonts to the four exact faces", async (t) => {
+test("WOFF2 scanner scans UTF-16BE name records, raw non-outline tables, Brotli extended metadata, trailing bytes, and rejects oversized expansion in both modes", async (t) => {
   const root = await scratchDir(t, "woff2-scan-");
   const put = async (rel, content) => {
     const full = path.join(root, rel);
@@ -483,22 +507,47 @@ test("WOFF2 scanner scans decoded non-outline metadata tables and trailing bytes
   const licence = Buffer.from("MIT License\n");
   const cleanWoff2 = buildWoff2Fixture({
     glyfBody: Buffer.from(`outline ${FORBIDDEN_PATTERNS[0].sample} bytes`),
-    nameBody: Buffer.from("Hack Nerd Font Regular"),
+    nameBody: buildOpenTypeNameTable("Hack Nerd Font Regular"),
+    metaXml: Buffer.from("<metadata><uniqueid id=\"hack\"/></metadata>"),
   });
-  const badMetaWoff2 = buildWoff2Fixture({
+  const badUtf16NameWoff2 = buildWoff2Fixture({
     glyfBody: Buffer.from("outline bytes"),
-    nameBody: Buffer.from(`metadata ${FORBIDDEN_TERMS[0]} leaked`),
+    nameBody: buildOpenTypeNameTable(`Family ${FORBIDDEN_TERMS[0]} Regular`),
+  });
+  const badPostWoff2 = buildWoff2Fixture({
+    glyfBody: Buffer.from("outline bytes"),
+    nameBody: buildOpenTypeNameTable("Hack Nerd Font Regular"),
+    postBody: Buffer.from(`post ${FORBIDDEN_TERMS[0]} glyph`),
+  });
+  const badExtendedMetaWoff2 = buildWoff2Fixture({
+    glyfBody: Buffer.from("outline bytes"),
+    nameBody: buildOpenTypeNameTable("Hack Nerd Font Regular"),
+    metaXml: Buffer.from(`<metadata><description>${FORBIDDEN_TERMS[0]}</description></metadata>`),
   });
   const badTrailingWoff2 = buildWoff2Fixture({
     glyfBody: Buffer.from("outline bytes"),
-    nameBody: Buffer.from("Hack Nerd Font Regular"),
+    nameBody: buildOpenTypeNameTable("Hack Nerd Font Regular"),
     trailing: Buffer.from(`trailing ${FORBIDDEN_TERMS[0]} bytes`),
   });
+  // Compressed small (< 3 MiB), expands above MAX_FONT_FILE_BYTES (3 MiB)
+  const hugeExpandedWoff2 = buildWoff2Fixture({
+    glyfBody: Buffer.alloc(16, 0),
+    nameBody: buildOpenTypeNameTable("Hack Nerd Font Regular"),
+    postBody: Buffer.concat([Buffer.alloc(MAX_FONT_FILE_BYTES + 1024, 0x41), Buffer.from(FORBIDDEN_TERMS[0])]),
+  });
+  assert.ok(hugeExpandedWoff2.length < MAX_FONT_FILE_BYTES, "compressed fixture stays under 3 MiB");
+
+  const fixtures = [
+    ["hack-nerd-font/woff2-full/HackNerdFont-Regular.woff2", cleanWoff2],
+    ["hack-nerd-font/woff2-full/bad-utf16-name.woff2", badUtf16NameWoff2],
+    ["hack-nerd-font/woff2-full/bad-post.woff2", badPostWoff2],
+    ["hack-nerd-font/woff2-full/bad-ext-meta.woff2", badExtendedMetaWoff2],
+    ["hack-nerd-font/woff2-full/bad-trailing.woff2", badTrailingWoff2],
+    ["hack-nerd-font/woff2-full/huge-expanded.woff2", hugeExpandedWoff2],
+  ];
 
   await put("fonts/hack-nerd-font/LICENSE.md", licence);
-  await put("fonts/hack-nerd-font/woff2-full/HackNerdFont-Regular.woff2", cleanWoff2);
-  await put("fonts/hack-nerd-font/woff2-full/bad-meta.woff2", badMetaWoff2);
-  await put("fonts/hack-nerd-font/woff2-full/bad-trailing.woff2", badTrailingWoff2);
+  for (const [rel, buf] of fixtures) await put(`fonts/${rel}`, buf);
   await put("ports/orca/dist/fonts/HackNerdFont-Regular.woff2", cleanWoff2);
   await put("ports/orca/dist/fonts/Other.woff2", cleanWoff2);
 
@@ -509,11 +558,7 @@ test("WOFF2 scanner scans decoded non-outline metadata tables and trailing bytes
         {
           family: "Hack Nerd Font",
           licence: "hack-nerd-font/LICENSE.md",
-          files: [
-            { path: "hack-nerd-font/woff2-full/HackNerdFont-Regular.woff2", sha256: sha256Hex(cleanWoff2) },
-            { path: "hack-nerd-font/woff2-full/bad-meta.woff2", sha256: sha256Hex(badMetaWoff2) },
-            { path: "hack-nerd-font/woff2-full/bad-trailing.woff2", sha256: sha256Hex(badTrailingWoff2) },
-          ],
+          files: fixtures.map(([rel, buf]) => ({ path: rel, sha256: sha256Hex(buf) })),
         },
       ],
     }),
@@ -522,9 +567,7 @@ test("WOFF2 scanner scans decoded non-outline metadata tables and trailing bytes
     "fonts/SHA256SUMS",
     [
       `${sha256Hex(licence)}  hack-nerd-font/LICENSE.md`,
-      `${sha256Hex(cleanWoff2)}  hack-nerd-font/woff2-full/HackNerdFont-Regular.woff2`,
-      `${sha256Hex(badMetaWoff2)}  hack-nerd-font/woff2-full/bad-meta.woff2`,
-      `${sha256Hex(badTrailingWoff2)}  hack-nerd-font/woff2-full/bad-trailing.woff2`,
+      ...fixtures.map(([rel, buf]) => `${sha256Hex(buf)}  ${rel}`),
     ].join("\n") + "\n",
   );
 
@@ -537,10 +580,17 @@ test("WOFF2 scanner scans decoded non-outline metadata tables and trailing bytes
       [],
       `clean WOFF2 and exact Orca dist copy pass (textOnly=${textOnly})`,
     );
-    const metaFindings = await scanFiles(["fonts/hack-nerd-font/woff2-full/bad-meta.woff2"], { root, textOnly });
-    assert.ok(metaFindings.some((f) => /forbidden term/.test(f.problem)), `metadata leak caught (textOnly=${textOnly})`);
-    const trailingFindings = await scanFiles(["fonts/hack-nerd-font/woff2-full/bad-trailing.woff2"], { root, textOnly });
-    assert.ok(trailingFindings.some((f) => /forbidden term/.test(f.problem)), `trailing leak caught (textOnly=${textOnly})`);
+    for (const rel of [
+      "fonts/hack-nerd-font/woff2-full/bad-utf16-name.woff2",
+      "fonts/hack-nerd-font/woff2-full/bad-post.woff2",
+      "fonts/hack-nerd-font/woff2-full/bad-ext-meta.woff2",
+      "fonts/hack-nerd-font/woff2-full/bad-trailing.woff2",
+    ]) {
+      const findings = await scanFiles([rel], { root, textOnly });
+      assert.ok(findings.some((f) => /forbidden term/.test(f.problem)), `${rel} caught (textOnly=${textOnly})`);
+    }
+    const hugeFindings = await scanFiles(["fonts/hack-nerd-font/woff2-full/huge-expanded.woff2"], { root, textOnly });
+    assert.ok(hugeFindings.some((f) => /WOFF2 scan failed/.test(f.problem)), `oversized WOFF2 expansion rejected (textOnly=${textOnly})`);
     const unlistedOrcaFindings = await scanFiles(["ports/orca/dist/fonts/Other.woff2"], { root, textOnly });
     assert.ok(unlistedOrcaFindings.some((f) => /font binary/.test(f.problem)), `arbitrary Orca font name rejected (textOnly=${textOnly})`);
   }
