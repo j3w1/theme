@@ -88,14 +88,28 @@ and Close. These observations establish identity and public-call admission on
   `false`/`true`) via isolated empty-content helper probe
   (`ports/windows/host.json` `markdownPreview.headers`).
 
-**Unverified 26300.10248 / 26300.10251 / 26300.10253 items (guarded / measured-only, not admitted):**
+**26300.10253 application updates.** The following exact combinations are
+additional candidates. The previous identities remain available in host.json.
+
+- PowerToys 0.103.3551.0 ships a module-based Monaco preview. Its handler
+  version, HTML and monaco.js must all match before applying the dark theme.
+  The original light and forced-colour paths remain intact.
+- Markdown requires the matching 0.103.3551.0 handler, control and helper.
+  All four header variants matched. An isolated x64 WebView2 controller
+  on 159.0.4402.78 confirmed both navigation methods, transparent and opaque
+  background round trips, restoration and Close. This measurement does
+  not admit any other WebView2 build.
+- Notepad 11.2609.11.0 and Paint 11.2609.441.0 can also use App Runtime
+  2.7.2.0 with its matching XAML and diagnostics bridge. Notepad's editor
+  retains the same RichEdit digest. Terminal 1.25.3551.0 requires the
+  measured system XAML and WinUI 2.8 controls together. Each adapter selects
+  a complete row. It cannot combine fields from different releases.
+
+**Unverified 26300.10248 / 26300.10251 / 26300.10253 items:**
 Measured 26300.10248/10251/10253 evidence establishes shell/module/package identities only;
 it does not verify binary ABI/symbol resolution, native compilation, hook
 initialization or rendered acceptance. Separate live observations for 10251
-and 10253 are recorded in [coverage](COVERAGE.md). Updated application
-runtimes observed on these hosts remain **measured-only, not admitted**;
-existing app chrome/editor guards remain pinned to their 26300.10075 versions
-and hashes and fail closed (refuse):
+and 10253 are recorded in [coverage](COVERAGE.md).
 
 1. `ExplorerFrame.dll` and `DUI70.dll` (10.0.26100.10248) marquee symbols
    (`UIMarqueeSelector`, `UIItemsView`, `DirectUI::Element::GetRoot`,
@@ -131,13 +145,8 @@ and hashes and fail closed (refuse):
    - `SystemSettings.View.EntityItem`: unconfirmed probe for surface (b) Colors Transparency row (and non-button entity rows in surface (c)); live re-confirmation on z11 decides whether it stays.
    - `SystemSettings.View.ExpanderToggleButton#ContainerButton`: unconfirmed probe for surface (c) Colors accent-colour expander header container; live re-confirmation on z11 decides whether it stays.
    - `SystemSettings.View.ExpandItemsControl`: unconfirmed probe for surface (c) Colors accent-colour expander group body container; live re-confirmation on z11 decides whether it stays.
-5. Application runtimes on 26300.10248/10251/10253 remain **measured-only, not
-   admitted**: `WindowsAppRuntime.2 2.7.2.0` (observed vs pinned `2.7.0.0`,
-   so `j3w1-notepad-chrome` and `j3w1-paint-chrome` refuse),
-   `j3w1-terminal-chrome` (pinned to 10075's `Windows.UI.Xaml.dll` `cda98b58...`,
-   so it refuses `4bc8d53a...`), Notepad RichEdit (`editorSha256`), Calculator
-   runtime, and WebView2 `158.0.4370.61` RVAs (listed above). No version or
-   hash guard was widened for these updated app runtimes.
+5. WebView2 `158.0.4370.61` remains outside the measured list. The new
+   measurements do not establish rendering on other application versions.
 
 ### Preceding candidate history
 

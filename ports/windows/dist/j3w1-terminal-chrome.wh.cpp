@@ -2,7 +2,7 @@
 // @id j3w1-terminal-chrome
 // @name j3w1 Terminal chrome
 // @description Exact-package Terminal chrome resources; document and artwork colors remain native
-// @version 1.0.21
+// @version 1.0.22
 // @author j3w1
 // @include WindowsTerminal.exe
 // @architecture x86-64
@@ -448,13 +448,30 @@ static bool ChromeUiThread(FrameworkElement const& element) {
  return element&&element.DispatcherQueue().HasThreadAccess();
 #endif
 }
-static std::atomic<int> runtimeStatus{0};
-static bool ReviewedPackage(){
+// Every admitted runtime is paired with one application, controls and bridge.
+struct ChromeHost {
+    const wchar_t* package;
+    const wchar_t* runtimePackage;
+    const char* runtimeDigest;
+    const char* bridgeDigest;
+    const wchar_t* controlsPackage;
+    const char* controlsDigest;
+};
+static constexpr ChromeHost chromeHosts[]={
+    {L"Microsoft.WindowsTerminal_1.25.3131.0_x64__8wekyb3d8bbwe", L"", "cda98b583c865c1a47043ea2fc3375290ce9af58d76ad72a426ec1bd0b44a10b", "cda98b583c865c1a47043ea2fc3375290ce9af58d76ad72a426ec1bd0b44a10b", L"Windows.UI.Xaml.2.8_8.2511.26001.0_x64__8wekyb3d8bbwe", "fe5f8d9d545f778e6778e31c7fb4b01227f12dd6aec4d4bfc54ef76ba920baae"},
+    {L"Microsoft.WindowsTerminal_1.25.3551.0_x64__8wekyb3d8bbwe", L"", "4bc8d53af21cf21c42652648ed0370f798dadf769e93be65bbf2e3a72f0e3a7e", "4bc8d53af21cf21c42652648ed0370f798dadf769e93be65bbf2e3a72f0e3a7e", L"Windows.UI.Xaml.2.8_8.2511.26001.0_x64__8wekyb3d8bbwe", "fe5f8d9d545f778e6778e31c7fb4b01227f12dd6aec4d4bfc54ef76ba920baae"},
+};
+static std::atomic<const ChromeHost*> selectedHost{nullptr};
+static std::wstring CurrentAppPackage(){
     UINT32 length=0;
-    if(GetCurrentPackageFullName(&length,nullptr)!=ERROR_INSUFFICIENT_BUFFER||length>512)return false;
+    if(GetCurrentPackageFullName(&length,nullptr)!=ERROR_INSUFFICIENT_BUFFER||!length||length>512)return {};
     std::vector<wchar_t> name(length);
-    if(GetCurrentPackageFullName(&length,name.data())!=ERROR_SUCCESS)return false;
-    for(auto allowed:{L"Microsoft.WindowsTerminal_1.25.3131.0_x64__8wekyb3d8bbwe"})if(wcscmp(name.data(),allowed)==0)return true;
+    if(GetCurrentPackageFullName(&length,name.data())!=ERROR_SUCCESS)return {};
+    return name.data();
+}
+static bool ReviewedPackage(){
+    const auto package=CurrentAppPackage();
+    for(const auto& host:chromeHosts)if(package==host.package)return true;
     return false;
 }
 static bool RuntimeFileDigest(std::wstring const& path,const char* expected) {
@@ -480,26 +497,36 @@ static bool RuntimeFileDigest(std::wstring const& path,const char* expected) {
     return valid;
 }
 static bool ReviewedRuntime(){
-    if(int status=runtimeStatus.load())return status==1;
+    if(selectedHost.load())return true;
+    static std::atomic<bool> rejected{false};
+    if(rejected.load())return false;
     auto module=GetModuleHandleW(L"Windows.UI.Xaml.dll");if(!module)return false;
     wchar_t path[32768]{};DWORD length=GetModuleFileNameW(module,path,std::size(path));
     if(!length||length>=std::size(path))return false;
     std::wstring name=path;
 #if J3W1_LEGACY_XAML
     wchar_t system[32768]{};auto systemLength=GetSystemDirectoryW(system,std::size(system));
-    if(!systemLength||systemLength>=std::size(system)||_wcsicmp(name.c_str(),(std::wstring(system)+L"\\Windows.UI.Xaml.dll").c_str())){runtimeStatus=-1;return false;}
-#else
-    if(name.find(L"\\\\")==std::wstring::npos){runtimeStatus=-1;return false;}
-#endif
-    bool valid=RuntimeFileDigest(path,"cda98b583c865c1a47043ea2fc3375290ce9af58d76ad72a426ec1bd0b44a10b");
-#if J3W1_LEGACY_XAML
+    if(!systemLength||systemLength>=std::size(system)||_wcsicmp(name.c_str(),(std::wstring(system)+L"\\Windows.UI.Xaml.dll").c_str())){rejected=true;return false;}
     auto controls=GetModuleHandleW(L"Microsoft.UI." L"Xaml.dll");if(!controls)return false;
     wchar_t controlsPath[32768]{};auto controlsLength=GetModuleFileNameW(controls,controlsPath,std::size(controlsPath));
     if(!controlsLength||controlsLength>=std::size(controlsPath))return false;
-    if(std::wstring(controlsPath).find(L"\\Microsoft.UI.Xaml.2.8_8.2511.26001.0_x64__8wekyb3d8bbwe\\")==std::wstring::npos)valid=false;
-    else valid=RuntimeFileDigest(controlsPath,"fe5f8d9d545f778e6778e31c7fb4b01227f12dd6aec4d4bfc54ef76ba920baae")&&valid;
 #endif
-    runtimeStatus=valid?1:-1;return valid;
+    const auto package=CurrentAppPackage();
+    for(const auto& host:chromeHosts){
+        if(package!=host.package)continue;
+#if J3W1_LEGACY_XAML
+        const auto folder=std::wstring(L"\\")+host.controlsPackage+L"\\";
+        if(std::wstring(controlsPath).find(folder)==std::wstring::npos||!RuntimeFileDigest(controlsPath,host.controlsDigest))continue;
+#else
+        const auto folder=std::wstring(L"\\")+host.runtimePackage+L"\\";
+        if(name.find(folder)==std::wstring::npos)continue;
+#endif
+        if(!RuntimeFileDigest(path,host.runtimeDigest))continue;
+        selectedHost.store(&host);
+        return true;
+    }
+    rejected=true;
+    return false;
 }
 
 static Windows::Foundation::IActivationFactory Factory(wchar_t const* name) {
@@ -2170,25 +2197,8 @@ static void ObservePopupChrome(FrameworkElement const& element) {
 // targets this admitted process and passes our already-loaded adapter DLL.
 // Existing roots and later mutations arrive on each object's UI dispatcher.
 static bool ReviewedDiagnosticsBridge(std::wstring const& path) {
- HANDLE file=CreateFileW(path.c_str(),GENERIC_READ,FILE_SHARE_READ,nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);
- if(file==INVALID_HANDLE_VALUE)return false;
- BCRYPT_ALG_HANDLE algorithm=nullptr;BCRYPT_HASH_HANDLE hash=nullptr;
- DWORD size=0,written=0;std::vector<BYTE> object;BYTE digest[32]{};bool valid=false;
- if(BCryptOpenAlgorithmProvider(&algorithm,BCRYPT_SHA256_ALGORITHM,nullptr,0)>=0
-  &&BCryptGetProperty(algorithm,BCRYPT_OBJECT_LENGTH,reinterpret_cast<PUCHAR>(&size),sizeof(size),&written,0)>=0) {
-  object.resize(size);
-  if(BCryptCreateHash(algorithm,&hash,object.data(),size,nullptr,0,0)>=0) {
-   BYTE buffer[65536];DWORD count=0;bool complete=false;
-   for(;;){if(!ReadFile(file,buffer,sizeof(buffer),&count,nullptr))break;
-    if(!count){complete=true;break;}if(BCryptHashData(hash,buffer,count,0)<0)break;}
-   if(complete&&BCryptFinishHash(hash,digest,sizeof(digest),0)>=0) {
-    constexpr char hex[]="0123456789abcdef";std::string actual;
-    for(BYTE byte:digest){actual+=hex[byte>>4];actual+=hex[byte&15];}
-    valid=actual=="cda98b583c865c1a47043ea2fc3375290ce9af58d76ad72a426ec1bd0b44a10b";
-   }
-  }
- }
- if(hash)BCryptDestroyHash(hash);if(algorithm)BCryptCloseAlgorithmProvider(algorithm,0);CloseHandle(file);return valid;
+    const auto* host=selectedHost.load();
+    return host && RuntimeFileDigest(path,host->bridgeDigest);
 }
 struct RootDiscoverySession {
  std::mutex mutex;

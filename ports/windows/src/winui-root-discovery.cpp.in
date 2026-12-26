@@ -3,25 +3,8 @@
 // targets this admitted process and passes our already-loaded adapter DLL.
 // Existing roots and later mutations arrive on each object's UI dispatcher.
 static bool ReviewedDiagnosticsBridge(std::wstring const& path) {
- HANDLE file=CreateFileW(path.c_str(),GENERIC_READ,FILE_SHARE_READ,nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);
- if(file==INVALID_HANDLE_VALUE)return false;
- BCRYPT_ALG_HANDLE algorithm=nullptr;BCRYPT_HASH_HANDLE hash=nullptr;
- DWORD size=0,written=0;std::vector<BYTE> object;BYTE digest[32]{};bool valid=false;
- if(BCryptOpenAlgorithmProvider(&algorithm,BCRYPT_SHA256_ALGORITHM,nullptr,0)>=0
-  &&BCryptGetProperty(algorithm,BCRYPT_OBJECT_LENGTH,reinterpret_cast<PUCHAR>(&size),sizeof(size),&written,0)>=0) {
-  object.resize(size);
-  if(BCryptCreateHash(algorithm,&hash,object.data(),size,nullptr,0,0)>=0) {
-   BYTE buffer[65536];DWORD count=0;bool complete=false;
-   for(;;){if(!ReadFile(file,buffer,sizeof(buffer),&count,nullptr))break;
-    if(!count){complete=true;break;}if(BCryptHashData(hash,buffer,count,0)<0)break;}
-   if(complete&&BCryptFinishHash(hash,digest,sizeof(digest),0)>=0) {
-    constexpr char hex[]="0123456789abcdef";std::string actual;
-    for(BYTE byte:digest){actual+=hex[byte>>4];actual+=hex[byte&15];}
-    valid=actual=="@DIAGNOSTICS_BRIDGE_SHA256@";
-   }
-  }
- }
- if(hash)BCryptDestroyHash(hash);if(algorithm)BCryptCloseAlgorithmProvider(algorithm,0);CloseHandle(file);return valid;
+    const auto* host=selectedHost.load();
+    return host && RuntimeFileDigest(path,host->bridgeDigest);
 }
 struct RootDiscoverySession {
  std::mutex mutex;

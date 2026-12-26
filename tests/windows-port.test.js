@@ -1715,6 +1715,25 @@ test('bundled native source is generated, pinned and rejected on tampering',t=>{
  assert.deepEqual(f.db(),{});
 });
 
+test('WinUI chrome selects a complete package and runtime row before using its bridge',()=>{
+ const host=read(path.join(source,'host.json'));
+ for(const app of ['notepad','paint','terminal']){
+  const chrome=host[app+'Chrome'];
+  const text=fs.readFileSync(path.join(source,'dist/j3w1-'+app+'-chrome.wh.cpp'),'utf8');
+  const table=text.split('ChromeHost chromeHosts[]={')[1].split('};')[0];
+  const rows=table.trim().split('\n').map(line=>[...line.matchAll(/"([^"]*)"/g)].map(m=>m[1]));
+  assert.ok(rows.length>=2);
+  assert.deepEqual(rows,[chrome,...chrome.additionalHosts].map(p=>[
+   p.packageFullName,p.runtimePackage??'',p.runtimeSha256,p.diagnosticsBridgeSha256,
+   p.controlsPackage??'',p.controlsSha256??''
+  ]));
+  assert.match(text,/if\(package!=host.package\)continue;[\s\S]*!RuntimeFileDigest\(path,host.runtimeDigest\)\)continue;\s*selectedHost.store\(&host\)/);
+  assert.match(text,/const auto\* host=selectedHost.load\(\);\s*return host && RuntimeFileDigest\(path,host->bridgeDigest\)/);
+  if(app==='terminal')assert.match(text,/!RuntimeFileDigest\(controlsPath,host.controlsDigest\)\)continue;/);
+  else assert.match(text,/host.runtimePackage[\s\S]*name.find\(folder\)==std::wstring::npos\)continue;/);
+ }
+});
+
 test('preview adapter is pinned and journaled; taskbar edge uses the canonical divider',async t=>{
  const tokens=await defaultTokens();
  const f=windhawkFixture(t);

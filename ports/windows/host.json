@@ -2236,12 +2236,17 @@
     }
   ],
   "monacoPreview": {
-    "version": "1.1.3",
+    "version": "1.2.0",
     "hostVersions": [
       "0.102.3101.0",
       "0.102.3290.0"
     ],
     "templateSha256": "7e8f2bfb81aa6498bd2d236c3eae54c8e42633cf288f9299df62d2537b553bac",
+    "moduleTemplate": {
+      "hostVersion": "0.103.3551.0",
+      "templateSha256": "3fb6065544333245c27daeb1cfe538098a77c67c892e906a4aa4ba854bd44bcf",
+      "moduleSha256": "44edc385af49a00637611f4429fc50e4ebf543d71a9beff896c00186f701d5a3"
+    },
     "colors": {
       "editor.background": "color.v5.canvas",
       "editor.foreground": "color.v5.text",
@@ -2488,7 +2493,7 @@
     "buttonStyleTarget": "CalculatorApp.Controls.CalculatorButton, CalculatorApp, Version=11.2607.0.0, Culture=neutral, PublicKeyToken=null"
   },
   "markdownPreview": {
-    "version": "1.4.5",
+    "version": "1.4.6",
     "hostPins": [
       {
         "hostVersion": "0.102.3101.0",
@@ -2501,6 +2506,12 @@
         "hostSha256": "654611a6c50d30a70b8d1e0cdd4e51323c8731aa99383e63b77a9912ddb60871",
         "controlSha256": "230c7e3d2fccc3fb2551b44c409595ddf3313b10436db945729f3d9206840699",
         "helperSha256": "59dc508fdc7fc3796bdc5469ee0a058d396a17496e159dcc924f4310b8b6747b"
+      },
+      {
+        "hostVersion": "0.103.3551.0",
+        "hostSha256": "1768e65eda07b0dcd20f14c09430c3a1d84ad9a54a209588448082b32a2c3b13",
+        "controlSha256": "a369b87d1c91b93681cc67dfd8a417bcdabc1bb683fce598d87b1608bbfd8c6d",
+        "helperSha256": "1b7fe0c0eeb107062b8e742f13c7274f271671d919e2c4fc188d48097e7313f0"
       }
     ],
     "headers": [
@@ -2632,6 +2643,15 @@
         "backgroundGetterRva": 383696,
         "backgroundSetterRva": 383888,
         "controllerCloseRva": 375280
+      },
+      {
+        "version": "159.0.4402.78",
+        "sha256": "b98eaf4cfcc86cd2d4ae4d93735c9257baf010a403df77bddf523dfc682f4580",
+        "navigateToStringRva": 453248,
+        "navigateRva": 453088,
+        "backgroundGetterRva": 395152,
+        "backgroundSetterRva": 395344,
+        "controllerCloseRva": 386736
       }
     ],
     "nativeHost": {
@@ -2655,7 +2675,15 @@
     }
   },
   "notepadChrome": {
-    "version": "1.2.40",
+    "version": "1.2.41",
+    "additionalHosts": [
+      {
+        "packageFullName": "Microsoft.WindowsNotepad_11.2609.11.0_x64__8wekyb3d8bbwe",
+        "runtimePackage": "Microsoft.WindowsAppRuntime.2_2.7.2.0_x64__8wekyb3d8bbwe",
+        "runtimeSha256": "92f7b9b7fd0a26368c6a28afb34697a80ab88349032a701c86bcf89009916d76",
+        "diagnosticsBridgeSha256": "5eb9b3f8b9982dd432343dbf151934ba240430971af1e40ea38a78491de612be"
+      }
+    ],
     "packageFullName": "Microsoft.WindowsNotepad_11.2609.11.0_x64__8wekyb3d8bbwe",
     "runtimePackage": "Microsoft.WindowsAppRuntime.2_2.7.0.0_x64__8wekyb3d8bbwe",
     "runtimeSha256": "0554f662e7abfbf2472e3eac4eab296d15e9a6999ea11842378478e1665749e1",
@@ -3032,7 +3060,15 @@
     "TabViewItemHeaderBackgroundDisabled": "color.v5.canvas"
   },
   "paintChrome": {
-    "version": "1.0.37",
+    "version": "1.0.38",
+    "additionalHosts": [
+      {
+        "packageFullName": "Microsoft.Paint_11.2609.441.0_x64__8wekyb3d8bbwe",
+        "runtimePackage": "Microsoft.WindowsAppRuntime.2_2.7.2.0_x64__8wekyb3d8bbwe",
+        "runtimeSha256": "92f7b9b7fd0a26368c6a28afb34697a80ab88349032a701c86bcf89009916d76",
+        "diagnosticsBridgeSha256": "5eb9b3f8b9982dd432343dbf151934ba240430971af1e40ea38a78491de612be"
+      }
+    ],
     "packageFullName": "Microsoft.Paint_11.2609.441.0_x64__8wekyb3d8bbwe",
     "runtimePackage": "Microsoft.WindowsAppRuntime.2_2.7.0.0_x64__8wekyb3d8bbwe",
     "runtimeSha256": "0554f662e7abfbf2472e3eac4eab296d15e9a6999ea11842378478e1665749e1",
@@ -3053,7 +3089,16 @@
     }
   },
   "terminalChrome": {
-    "version": "1.0.21",
+    "version": "1.0.22",
+    "additionalHosts": [
+      {
+        "packageFullName": "Microsoft.WindowsTerminal_1.25.3551.0_x64__8wekyb3d8bbwe",
+        "runtimeSha256": "4bc8d53af21cf21c42652648ed0370f798dadf769e93be65bbf2e3a72f0e3a7e",
+        "diagnosticsBridgeSha256": "4bc8d53af21cf21c42652648ed0370f798dadf769e93be65bbf2e3a72f0e3a7e",
+        "controlsPackage": "Microsoft.UI.Xaml.2.8_8.2511.26001.0_x64__8wekyb3d8bbwe",
+        "controlsSha256": "fe5f8d9d545f778e6778e31c7fb4b01227f12dd6aec4d4bfc54ef76ba920baae"
+      }
+    ],
     "packageFullName": "Microsoft.WindowsTerminal_1.25.3131.0_x64__8wekyb3d8bbwe",
     "runtimeSha256": "cda98b583c865c1a47043ea2fc3375290ce9af58d76ad72a426ec1bd0b44a10b",
     "diagnosticsBridgeSha256": "cda98b583c865c1a47043ea2fc3375290ce9af58d76ad72a426ec1bd0b44a10b",

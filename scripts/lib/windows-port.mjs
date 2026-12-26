@@ -229,7 +229,12 @@ export function windowsArtifacts({manifest,host,resolved}){
   return `    ${mv(parts)}, // ${v}`;
  }).join('\n');
  const previewColors=Object.fromEntries(Object.entries(preview.colors).map(([key,role])=>[key,val(role)]));
+ const moduleTemplate=preview.moduleTemplate;
+ if(!moduleTemplate||previewVersions.includes(moduleTemplate.hostVersion))throw Error('Module preview needs a distinct host version');
+ shaList(undefined,[moduleTemplate.templateSha256,moduleTemplate.moduleSha256],'Module preview needs both exact asset identities');
  const previewSubs={VERSION:preview.version,HOST_VERSIONS:previewHostVersions,
+  MODULE_HOST_VERSION:mv(versionParts(moduleTemplate.hostVersion,'Invalid module preview fixed version')),
+  MODULE_TEMPLATE_SHA256:moduleTemplate.templateSha256,MODULE_SHA256:moduleTemplate.moduleSha256,
   TEMPLATE_SHA256:preview.templateSha256,COLORS_JSON:JSON.stringify(previewColors),
   LOADING_BACKGROUND:rgb(val(preview.loading.background)).join(','),
   LOADING_FOREGROUND:rgb(val(preview.loading.foreground)).join(','),
@@ -278,16 +283,30 @@ export function windowsArtifacts({manifest,host,resolved}){
   [host.terminalChrome,'j3w1-terminal-chrome','Terminal','WindowsTerminal.exe',/^Microsoft\.WindowsTerminal_\d+\.\d+\.\d+\.\d+_x64__8wekyb3d8bbwe$/,'CASCADIA_HOSTING_WINDOW_CLASS',['TerminalApp.TabRowControl'],'0xa9309bc1,0x0b98,0x4a64,{0x9a,0x7d,0x1c,0x91,0xf3,0x8d,0x26,0x0e}'],
  ]) {
   const legacy=chromeId==='j3w1-terminal-chrome';
-  if(legacy&&(!/^Microsoft\.UI\.Xaml\.2\.8_\d+\.\d+\.\d+\.\d+_x64__8wekyb3d8bbwe$/.test(chrome.controlsPackage)||! /^[a-f0-9]{64}$/.test(chrome.controlsSha256)))throw Error('Terminal chrome requires its exact WinUI controls identity');
-  if(!packagePattern.test(chrome.packageFullName)||(!legacy&&!/^Microsoft\.WindowsAppRuntime\.2_\d+\.\d+\.\d+\.\d+_x64__8wekyb3d8bbwe$/.test(chrome.runtimePackage))||! /^[a-f0-9]{64}$/.test(chrome.runtimeSha256))throw Error(label+' chrome requires exact package/runtime identities');
-  if(chromeId==='j3w1-notepad-chrome'&&chrome.packageFullName!==notepad.packageFullName)throw Error('Notepad chrome/editor package mismatch');
+  const identities=new Set();
+  const chromeHosts=[chrome,...(chrome.additionalHosts??[])].map(pin=>{
+   const {packageFullName,runtimePackage,runtimeSha256,diagnosticsBridgeSha256,controlsPackage,controlsSha256}=pin;
+   if(!packagePattern.test(packageFullName))throw Error(label+' chrome requires an exact package identity');
+   if(chromeId==='j3w1-notepad-chrome'&&packageFullName!==notepad.packageFullName)throw Error('Notepad chrome/editor package mismatch');
+   if(legacy){
+    if(!/^Microsoft\.UI\.Xaml\.2\.8_\d+\.\d+\.\d+\.\d+_x64__8wekyb3d8bbwe$/.test(controlsPackage)
+       ||runtimePackage!==undefined||diagnosticsBridgeSha256!==runtimeSha256)throw Error('Terminal chrome requires its exact WinUI controls and system XAML identities');
+    shaList(controlsSha256,undefined,'Terminal requires an exact controls digest');
+   }else if(!/^Microsoft\.WindowsAppRuntime\.2_\d+\.\d+\.\d+\.\d+_x64__8wekyb3d8bbwe$/.test(runtimePackage)
+            ||controlsPackage!==undefined||controlsSha256!==undefined)throw Error(label+' chrome requires its exact App Runtime identity');
+   shaList(runtimeSha256,undefined,label+' requires an exact XAML digest');
+   shaList(diagnosticsBridgeSha256,undefined,label+' root discovery requires an exact diagnostics bridge identity');
+   const key=[packageFullName,runtimePackage,runtimeSha256,controlsPackage,controlsSha256].join(':');
+   if(identities.has(key))throw Error(label+' has an ambiguous runtime identity');
+   identities.add(key);
+   return '    {L"'+packageFullName+'", L"'+(runtimePackage??'')+'", "'+runtimeSha256+'", "'+diagnosticsBridgeSha256+'", L"'+(controlsPackage??'')+'", "'+(controlsSha256??'')+'"},';
+  }).join('\n');
   const chromeRules=Object.entries(host.winuiChromeResources).map(([key,role])=>{
    if(!/^[A-Za-z][A-Za-z0-9]*$/.test(key))throw Error('Unsafe WinUI chrome resource key');
    const token=resolved.get(role);val(role);
    return ' {L"'+key+'",{'+Math.round((token.resolved.alpha??1)*255)+','+rgb(val(role)).join(',')+'},L"'+role+'"},';
   }).join('\n');
-  if(!/^[a-f0-9]{64}$/.test(chrome.diagnosticsBridgeSha256))throw Error(label+' root discovery requires an exact diagnostics bridge identity');
-  const discoverySubs={XAML_MODULE:legacy?'Windows.UI.Xaml.dll':'Microsoft.UI.Xaml.dll',DIAGNOSTICS_BRIDGE_SHA256:chrome.diagnosticsBridgeSha256,DIAGNOSTICS_CLSID:clsid};
+  const discoverySubs={XAML_MODULE:legacy?'Windows.UI.Xaml.dll':'Microsoft.UI.Xaml.dll',DIAGNOSTICS_CLSID:clsid};
   const rootDiscovery=renderWindowsTemplate(readFileSync(path.join(repoRoot,'ports/windows/src/winui-root-discovery.cpp.in'),'utf8'),discoverySubs,'WinUI discovery');
   const publicCaptionNames=['BackgroundColor','ForegroundColor','ButtonBackgroundColor','ButtonForegroundColor','ButtonHoverBackgroundColor','ButtonHoverForegroundColor','ButtonPressedBackgroundColor','ButtonPressedForegroundColor','InactiveBackgroundColor','InactiveForegroundColor','ButtonInactiveBackgroundColor','ButtonInactiveForegroundColor'];
   // Calling the public caption path, even with only button colors, revives
@@ -328,8 +347,8 @@ export function windowsArtifacts({manifest,host,resolved}){
   if(legacy)Object.assign(publicSubs,{PUBLIC_CAPTION_INCLUDE:'',PUBLIC_CAPTION_DECLARATIONS:'static thread_local bool publicCaptionWrite=false;\n',PUBLIC_CAPTION_IMPLEMENTATION:'',PUBLIC_CAPTION_STATE:'',PUBLIC_CAPTION_REFRESH:'',PUBLIC_CAPTION_RESTORE:'',PUBLIC_CAPTION_RESTORE_RESULT:'',PUBLIC_CAPTION_NATIVE_EXCLUSION:'&&false',NATIVE_CAPTION_BACKDROP:'false'});
   if(customCaption)publicSubs.PUBLIC_CAPTION_INCLUDE+='\n#include <winrt/Microsoft.UI.Content.h>';
   publicSubs.PUBLIC_CAPTION_STATE=publicSubs.PUBLIC_CAPTION_STATE.trimEnd();
-  const chromeSubs={THEME_REFRESH:readFileSync(path.join(repoRoot,'ports/windows/src/theme-refresh.cpp.in'),'utf8').trimEnd(),CONTROL_RESOURCES:readFileSync(path.join(repoRoot,'ports/windows/src/control-resources.cpp.in'),'utf8'),...tabSubs,...existingSubs,LEGACY_XAML:legacy?'1':'0',XAML_MODULE:legacy?'Windows.UI.Xaml.dll':'Microsoft.UI.Xaml.dll',CHROME_COLOR_STATE:readFileSync(path.join(repoRoot,'ports/windows/src/chrome-color-state.cpp.in'),'utf8'),...publicSubs,ADAPTER_ID:chromeId,APP_LABEL:label,APP_EXE:exe,NATIVE_CLASS:nativeClass,ROOT_CLASSES:rootClasses.map(c=>'L"'+c+'"').join(','),ROOT_DISCOVERY:rootDiscovery,VERSION:chrome.version,PACKAGE_FULL_NAME:chrome.packageFullName,RUNTIME_PACKAGE:chrome.runtimePackage??'',RUNTIME_SHA256:chrome.runtimeSha256,RESOURCE_RULES:chromeRules};
-  Object.assign(chromeSubs,{CONTROLS_PACKAGE:chrome.controlsPackage??'',CONTROLS_SHA256:chrome.controlsSha256??'',WINDOW_BACKING_DECLARATIONS:backingDeclarations,WINDOW_BACKING_IMPLEMENTATION:backingImplementation});
+  const chromeSubs={THEME_REFRESH:readFileSync(path.join(repoRoot,'ports/windows/src/theme-refresh.cpp.in'),'utf8').trimEnd(),CONTROL_RESOURCES:readFileSync(path.join(repoRoot,'ports/windows/src/control-resources.cpp.in'),'utf8'),...tabSubs,...existingSubs,LEGACY_XAML:legacy?'1':'0',XAML_MODULE:legacy?'Windows.UI.Xaml.dll':'Microsoft.UI.Xaml.dll',CHROME_COLOR_STATE:readFileSync(path.join(repoRoot,'ports/windows/src/chrome-color-state.cpp.in'),'utf8'),...publicSubs,ADAPTER_ID:chromeId,APP_LABEL:label,APP_EXE:exe,NATIVE_CLASS:nativeClass,ROOT_CLASSES:rootClasses.map(c=>'L"'+c+'"').join(','),ROOT_DISCOVERY:rootDiscovery,VERSION:chrome.version,RESOURCE_RULES:chromeRules};
+  Object.assign(chromeSubs,{CHROME_HOSTS:chromeHosts,WINDOW_BACKING_DECLARATIONS:backingDeclarations,WINDOW_BACKING_IMPLEMENTATION:backingImplementation});
   let popupDeclarations='',popupImplementation='';
   const popupBacking=chromeId==='j3w1-paint-chrome';
   if(popupBacking){
