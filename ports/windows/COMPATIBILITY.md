@@ -125,10 +125,11 @@ and 10253 are recorded in [coverage](COVERAGE.md).
    `*Brush` resource keys (`CardBackgroundFillColorDefaultBrush`,
    `CardBackgroundFillColorSecondaryBrush`, `CardStrokeColorDefaultBrush`,
    `LayerFillColorDefaultBrush`, `LayerOnMicaBaseAltFillColorDefaultBrush`) are
-   added on the hypothesis from the investigation; visual effect on the Home
-   cards is to be confirmed live on z11, and 26300.10253 Settings Home remains
-   unaccepted until then. Live z11 observation of the initial six-rule
-   `controlStyles` probes (`7d6606bc`) confirmed Home Recommended settings
+   added based on the investigation. The `5be1b02a3` live observation on
+   26300.10253 covered the Home Recommended settings header, Sound, Cloud
+   storage and System > Display, as recorded in [coverage](COVERAGE.md).
+   The earlier z11 observation of the six-rule `controlStyles` probes
+   (`7d6606bc`) confirmed Home Recommended settings
    header/subtitle, Colors Transparency, the accent swatch body, and most of
    the accent-colour expander header were themed, while exposing two
    regressions: (1) the Home Cloud storage card reverted from black/rose back
@@ -140,7 +141,14 @@ and 10253 are recorded in [coverage](COVERAGE.md).
    targeted Settings `controlStyles` probes (`Background` only using
    `color.v5.strip`; live re-confirmation on z11 decides whether each
    stays):
-   - `StackPanel#BackgroundStackPanel` targets the named template panel used by the pinned Settings styler. The immediate `CardView` parent constraint left the Home header gray on 26300.10253. The named panel alone restored the header strip on that build. Recheck Home, Cloud storage and Display after applying. Keep the background-only scope and leave the outer card and its border alone.
+   - `StackPanel#BackgroundStackPanel` targets the named template panel used
+     by the pinned Settings styler. The immediate `CardView` parent constraint
+     left the Home header gray on 26300.10253. The named panel alone restored
+     the header strip on that build. With `5be1b02a3`, the header, Sound and
+     Cloud storage showed the expected strip. The Display check included
+     Night light, Color profile and HDR. The Taskbar row was absent from the
+     dynamic recommendations. Keep the background-only scope and leave the
+     outer card and its border alone.
    - `SystemSettings.View.RecommendedCard`: unconfirmed probe for surface (a) Home Recommended settings card control; live re-confirmation on z11 decides whether it stays.
    - `SystemSettings.View.EntityItem`: unconfirmed probe for surface (b) Colors Transparency row (and non-button entity rows in surface (c)); live re-confirmation on z11 decides whether it stays.
    - `SystemSettings.View.ExpanderToggleButton#ContainerButton`: unconfirmed probe for surface (c) Colors accent-colour expander header container; live re-confirmation on z11 decides whether it stays.

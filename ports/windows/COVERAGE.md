@@ -115,16 +115,18 @@ rose border. Other Search states and accessibility acceptance remain open.
 | Terminal | Native generated scheme, font and opaque chrome, plus an exact-package legacy-XAML tab/menu adapter | Owner confirmed the earlier general appearance; the new native-menu path needs rendered acceptance. Command output can intentionally choose other colors |
 | PowerToys utilities | Configurable FancyZones, Always On Top and Command Palette appearance | Command Palette exposes tint, not every text role |
 | Obsidian | Separate j3w1 CSS/manifest port | Installed pair readback is separate from Windows installation; third-party plugin surfaces may override it |
-| Orca, Warp, Ghostty, Codex CLI, Claude Code and ChatGPT Appearance | Separate repository ports | Import only through the corresponding port guide; the Windows installer does not claim these imports |
+| Orca, Warp, Ghostty, Codex CLI, Claude Code, Antigravity CLI and ChatGPT Appearance | Separate repository ports | Import only through the corresponding port guide; the Windows installer does not claim these imports |
 | Notepad++, browsers, Office, media and archive apps | No application-specific port installed by Windows setup | Use documented theme APIs where available; dark mode alone is not a complete j3w1 match |
 | Secure desktop, authentication, protected system surfaces and arbitrary document/media colors | Host-owned | No binary patching, isolation changes, or whole-screen color filters |
 
 ## Current owner scope and historical evidence
 
-Earlier Markdown acceptance covers the previously tested provider. The
-0.102.3290.0 and 0.103.3551.0 Markdown previews rendered with their own colors.
-Paint’s drawing surround remains excluded. Historical observations do not
-carry forward to a changed host or application.
+Earlier Markdown acceptance covers the previously tested provider. An
+earlier PowerToys 0.102.3290.0 observation showed provider colors. On
+26300.10253, the PowerToys 0.103.3551.0 preview observed with `5be1b02a3`
+showed a black canvas, rose text and red links, with about 5.0:1 contrast
+for the sampled link. Paint’s drawing surround remains excluded. Historical
+observations do not carry forward to a changed host or application.
 
 The owner accepted ordinary Start, notification and Settings menus after the
 shared-menu update. Subsequent screenshots establish separate textbox command
