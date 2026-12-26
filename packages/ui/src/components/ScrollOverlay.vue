@@ -150,7 +150,10 @@ watch(bar.shown, (shown) => {
 
 // New children re-measure the bar when they change size.
 const children = typeof MutationObserver === "function"
-  ? new MutationObserver(() => { for (const child of props.target.children) bar.observe(child); bar.measure(); })
+  ? new MutationObserver((records) => {
+      for (const rec of records) for (const node of rec.addedNodes) if (node.nodeType === 1) bar.observe(node as Element);
+      bar.measure();
+    })
   : null;
 const enter = (event: PointerEvent) => {
   if (event.pointerType === "touch") return;

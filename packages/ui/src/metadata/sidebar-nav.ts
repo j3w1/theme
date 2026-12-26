@@ -66,6 +66,8 @@ export interface J3SidebarNavProps {
   modelValue?: J3SidebarNavValue;
   /** Remembers the scroll position and the open groups per history entry under this key; without one nothing is kept. */
   scrollKey?: string;
+  /** Set while replacing items or groups in place to keep the scroll position; only used with scrollKey. */
+  refreshing?: boolean;
   selectable?: J3Selectable;
 }
 
@@ -84,6 +86,7 @@ export const sidebarNavDefaults = {
   label: "Pages",
   modelValue: undefined,
   scrollKey: undefined,
+  refreshing: false,
   selectable: undefined,
 } as const;
 
@@ -103,6 +106,7 @@ export const sidebarNavMetadata = {
     label: { required: false, type: "string", default: sidebarNavDefaults.label },
     modelValue: { required: false, type: "string | number" },
     scrollKey: { required: false, type: "string" },
+    refreshing: { required: false, type: "boolean", default: sidebarNavDefaults.refreshing },
     selectable: { required: false, type: 'boolean | "all"' },
   },
   slots: { item: { props: ["scope: { item: J3SidebarNavItem }"] } },
