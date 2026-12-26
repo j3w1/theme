@@ -21,6 +21,8 @@ export interface J3PanelProps {
   label?: string;
   /** Remembers the content's scroll position under exactly this key; only used with height. */
   scrollKey?: string;
+  /** Set while replacing content in place to keep the scroll position; only used with height and scrollKey. */
+  refreshing?: boolean;
   selectable?: J3Selectable;
 }
 
@@ -58,6 +60,7 @@ export const panelDefaults = {
   height: undefined,
   label: undefined,
   scrollKey: undefined,
+  refreshing: false,
   selectable: undefined,
 } as const satisfies Partial<J3PanelProps>;
 
@@ -82,6 +85,7 @@ export const panelMetadata = {
     height: { required: false, type: "number | string" },
     label: { required: false, type: "string" },
     scrollKey: { required: false, type: "string" },
+    refreshing: { required: false, type: "boolean", default: panelDefaults.refreshing },
     selectable: { required: false, type: 'boolean | "all"' },
   },
   slots: surfaceSlots,

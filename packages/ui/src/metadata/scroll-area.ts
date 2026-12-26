@@ -7,6 +7,8 @@ export interface J3ScrollAreaProps {
   both?: boolean;
   restore?: boolean;
   scrollKey?: string;
+  /** Set while replacing content in place to keep the scroll position; only used with scrollKey and restore. */
+  refreshing?: boolean;
   selectable?: J3Selectable;
 }
 
@@ -23,6 +25,7 @@ export const scrollAreaDefaults = {
   horizontal: false,
   both: false,
   restore: true,
+  refreshing: false,
   selectable: undefined,
 } as const satisfies Partial<J3ScrollAreaProps>;
 
@@ -33,6 +36,7 @@ export const scrollAreaMetadata = {
     both: { required: false, type: "boolean", default: scrollAreaDefaults.both },
     restore: { required: false, type: "boolean", default: scrollAreaDefaults.restore },
     scrollKey: { required: false, type: "string" },
+    refreshing: { required: false, type: "boolean", default: scrollAreaDefaults.refreshing },
     selectable: { required: false, type: 'boolean | "all"' },
   },
   slots: { default: { props: [] } },

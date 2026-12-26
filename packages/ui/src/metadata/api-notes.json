@@ -753,6 +753,7 @@
       "pages": "Available pages or total page count."
     },
     "J3Panel": {
+      "refreshing": "Set while replacing content in place to keep the scroll position until the refreshed content is back. It has an effect only with height and a scrollKey.",
       "scrollKey": "Remember the scroll position for each history entry under this key. Without a key, nothing is kept. It needs a height."
     },
     "J3PlatformMark": {
@@ -829,6 +830,7 @@
       "both": "Allow scrolling on both axes.",
       "horizontal": "Scroll along the horizontal axis.",
       "measure()": "Recalculate the scroll range after layout changes.",
+      "refreshing": "Set while replacing content in place to keep the scroll position until the refreshed content is back. It has an effect only with a scrollKey and restore.",
       "restore": "Set it to false to stop keeping the scroll position. It has an effect only with a scrollKey.",
       "scrollKey": "Remember the scroll position for each history entry under this key. Without a key, nothing is kept.",
       "toTop()": "Return to the start of the scroll area."
@@ -858,6 +860,7 @@
       "@select": "Returns the original item after updating the model. Modified link clicks stay native.",
       "groups": "Sections with id, label, optional icon, open, count and nested items. A caption row has only caption. Groups replace items.",
       "items": "Flat list of links or buttons. A disabled entry cannot navigate.",
+      "refreshing": "Set while replacing items or groups in place to keep the scroll position until the refreshed content is back. It has an effect only with a scrollKey.",
       "scrollKey": "Remember the scroll position for each history entry under this key. Without a key, nothing is kept."
     },
     "J3SkipLink": {

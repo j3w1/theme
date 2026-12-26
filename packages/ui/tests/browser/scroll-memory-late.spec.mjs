@@ -345,8 +345,78 @@ for (const [component, selector] of Object.entries(PANES)) {
     expect(await it.top()).toBe(0);
   });
 
+  test(`${component}: a pane inside a real closed details keeps its place`, about(["restore", "late", "hidden", "details"], "#1034 review a5 notes 3 and 6: real closed <details> (and flex child without explicit height where applicable), opened short, rows stepped while closed, then opened and filled"), async ({ page }) => {
+    const queries = component === "j3panel" ? ["&details"] : ["&details", "&details&flex"];
+    for (const query of queries) {
+      const it = await open(page, query);
+      await it.scroll(500);
+      await it.set({ mounted: false, rows: 10 });
+      await expect(it.pane()).toHaveCount(0);
+      await it.set({ open: false, mounted: true });
+      for (const rows of [12, 10, 0, 12]) {
+        await page.waitForTimeout(100);
+        await it.set({ rows });
+      }
+      await page.waitForTimeout(RETRIED);
+      expect(await it.saved()).toBe(500);
+      await it.set({ open: true });
+      await page.waitForTimeout(100);
+      expect(await it.saved()).toBe(500);
+      await it.set({ rows: 60 });
+      await it.shows(500);
+    }
+  });
+
+  test(`${component}: a scroll in the task that shows a pane whose content changed while hidden counts`, about(["restore", "late", "hidden", "scroll"], "#1034 review a5 notes 2 and 6: hidden waiting pane has rows removed and added, then shown and scrolled in one frame"), async ({ page }) => {
+    const it = await open(page);
+    await it.scroll(500);
+    await it.reopenShort();
+    await it.set({ shown: false });
+    await page.waitForTimeout(100);
+    await it.pane().evaluate(async (el) => {
+      window.shortPane.rows = 0;
+      await Promise.resolve();
+      window.shortPane.rows = 14;
+      window.shortPane.shown = true;
+      await Promise.resolve();
+      await Promise.resolve();
+      el.scrollTop = 80;
+    });
+    await expect.poll(it.saved).toBe(80);
+    await it.set({ rows: 60 });
+    await it.shows(80);
+  });
+
+  test(`${component}: hiding or showing in the same frame as a shrink keeps the place`, about(["restore", "late", "hidden", "refresh"], "#1034 review a5 note 2: waiting pane shrinks and hides/shows in the same frame, and a scroll event delivered after hiding"), async ({ page }) => {
+    const it = await open(page);
+    await it.scroll(500);
+    await it.reopenShort();
+    await page.evaluate(async () => {
+      window.shortPane.rows = 0;
+      await Promise.resolve();
+      window.shortPane.shown = false;
+      await Promise.resolve();
+      window.shortPane.rows = 10;
+      window.shortPane.shown = true;
+    });
+    await page.waitForTimeout(200);
+    expect(await it.saved()).toBe(500);
+    // Scroll event delivered after hiding: scrolled and hidden in one task, before the event fires.
+    await it.set({ rows: 60 });
+    await it.shows(500);
+    await it.pane().evaluate((el) => {
+      el.scrollTop = 100;
+      window.shortPane.shown = false;
+    });
+    await page.waitForTimeout(200);
+    expect(await it.saved()).toBe(500);
+    await it.set({ shown: true });
+    await page.waitForTimeout(100);
+    expect(await it.saved()).toBe(500);
+  });
+
   if (component === "j3sidebarnav") continue;
-  test(`${component}: the wait goes on in a new scrolling element`, about(["restore", "late", "replaced"], "#584 a3 finding 5: the element or its memory taken away and back while waiting"), async ({ page }) => {
+  test(`${component}: the wait goes on in a new scrolling element`, about(["restore", "late", "replaced"], "#584 a3 finding 5 and #1034 review a5 notes 1 and 6: the element or its memory taken away and back while waiting, both visible and hidden"), async ({ page }) => {
     const it = await open(page);
     await it.scroll(500);
     await it.reopenShort();
@@ -355,6 +425,28 @@ for (const [component, selector] of Object.entries(PANES)) {
     await page.waitForTimeout(RETRIED);
     await it.set({ rows: 60 });
     await it.shows(500);
+    // Replaced while hidden, then shown and filled; on J3Panel (a brand-new element), the old reached offset is reset.
+    const end = await it.reopenShort();
+    await it.set({ shown: false });
+    await page.waitForTimeout(100);
+    await it.set({ pane: false });
+    await it.set({ pane: true });
+    await page.waitForTimeout(RETRIED);
+    await it.set({ shown: true, rows: 60 });
+    await it.shows(500);
+    if (component === "j3panel") {
+      await it.reopenShort();
+      await it.set({ shown: false });
+      await page.waitForTimeout(100);
+      await it.set({ pane: false });
+      await it.set({ pane: true });
+      await page.waitForTimeout(RETRIED);
+      await it.set({ shown: true });
+      await it.pane().evaluate((el, to) => { el.scrollTop = to; }, end);
+      await expect.poll(it.saved).toBe(end);
+      await it.set({ rows: 60 });
+      await it.shows(end);
+    }
   });
 
   if (component === "j3scrollarea") {
@@ -384,6 +476,56 @@ for (const [component, selector] of Object.entries(PANES)) {
         await it.set({ rows: 60 });
         await it.shows(0);
       }
+    });
+
+    test("j3scrollarea: hiding during a smooth toTop() finishes at the top and does not swallow later scrolls", about(["restore", "hidden", "to-top"], "#1034 review a5 note 4: smooth toTop() interrupted by hiding in the same task and one frame later, then shown and scrolled"), async ({ page }) => {
+      for (const delayFrame of [false, true]) {
+        const it = await open(page);
+        await it.scroll(500);
+        await page.evaluate((delayFrame) => {
+          window.shortAreas.a.toTop("smooth");
+          if (delayFrame) requestAnimationFrame(() => { window.shortPane.shown = false; });
+          else window.shortPane.shown = false;
+        }, delayFrame);
+        await page.waitForTimeout(250);
+        await it.set({ shown: true });
+        await it.shows(0);
+        await it.scroll(200);
+        expect(await it.saved()).toBe(200);
+      }
+    });
+
+    test("j3scrollarea: toTop() in a both-axis area keeps smooth scrolling while sideways waits and preserves sideways when hidden", about(["restore", "both", "hidden", "to-top"], "#1034 review a5 note 5: smooth toTop() while narrow stays smooth and restores sideways when wide; toTop() while hidden keeps sideways"), async ({ page }) => {
+      const it = await open(page, "&both");
+      const left = () => it.pane().evaluate(el => Math.round(el.scrollLeft));
+      const savedLeft = () => page.evaluate(() => history.state?.["j3:scroll:a"]?.left);
+      await it.scroll(500);
+      await it.pane().evaluate(el => { el.scrollLeft = 400; });
+      await expect.poll(savedLeft).toBe(400);
+      // Narrow: vertical reaches 500 while sideways waits for 400. Smooth toTop() must not snap immediately.
+      await it.set({ mounted: false, wide: false });
+      await expect(it.pane()).toHaveCount(0);
+      await it.set({ mounted: true });
+      await expect.poll(it.top).toBe(500);
+      const afterStart = await page.evaluate(() => {
+        window.shortAreas.a.toTop("smooth");
+        return new Promise(resolve => requestAnimationFrame(() => resolve(Math.round(document.querySelector("#a > .j3-scroll-area-viewport").scrollTop))));
+      });
+      expect(afterStart).toBeGreaterThan(0);
+      await expect.poll(it.top).toBe(0);
+      await it.set({ wide: true });
+      await expect.poll(left).toBe(400);
+      expect([await it.top(), await it.saved(), await savedLeft()]).toEqual([0, 0, 400]);
+      // Hidden both-axis area: toTop() keeps the saved sideways place.
+      await it.scroll(500);
+      await it.set({ shown: false });
+      await page.waitForTimeout(100);
+      await page.evaluate(() => window.shortAreas.a.toTop());
+      await page.waitForTimeout(100);
+      await it.set({ shown: true });
+      await expect.poll(it.top).toBe(0);
+      await expect.poll(left).toBe(400);
+      expect([await it.saved(), await savedLeft()]).toEqual([0, 400]);
     });
 
     test("j3scrollarea: narrower content leaves a scroll the other way alone", about(["restore", "both"], "review a1 finding 1: scrolled down in the task that makes the rows narrow, then wide again"), async ({ page }) => {
