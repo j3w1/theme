@@ -806,14 +806,16 @@ test.describe("J3MessageBubble on a touch device", () => {
     }
     const link = root.locator("#mb-text-link .j3-message-bubble-text a");
     const faint = await colour(root, "--color-v5-link", 60);
+    // After touch input the pointer move can finish before Chromium updates
+    // :hover. Move once and observe the state before checking the colours.
     await link.hover();
-    expect(await link.evaluate(el => el.matches(":hover"))).toBe(true);
+    await expect.poll(() => link.evaluate(el => el.matches(":hover"))).toBe(true);
     await expect(link).toHaveCSS("background-image", strip(faint));
     await root.locator("#mb-media button.j3-message-bubble-media-cell").first().tap();
     const close = root.locator("#mb-media .j3-message-bubble-lightbox-close");
     await expect(close).toBeVisible();
     await close.hover();
-    expect(await close.evaluate(el => el.matches(":hover"))).toBe(true);
+    await expect.poll(() => close.evaluate(el => el.matches(":hover"))).toBe(true);
     expect(await styleOf(close, looks)).toEqual({ color: V5.rose, "background-color": V5.canvas });
   });
 });

@@ -5,6 +5,76 @@ starting through `release-gate` completing. The three v5 pushes took 645,
 699 and 803 seconds (median 699). Their Linux unit and port step alone took 527, 559 and
 674 seconds. Removing Windows runners alone cannot reach the target.
 
+## Full matrix test audit
+
+The [test audit](https://github.com/j3w1/theme/issues/1070) used
+`workflow_dispatch` on GitHub-hosted runners. Each run included every port
+and all four Windows jobs. The 180-second target above applies to docs and
+component pull requests, which normally select fewer jobs.
+
+### What the measurements count
+
+- **Wall time** starts when the first non-skipped job starts and ends when
+  `release-gate (non-PR)` finishes. Queue time ends at the workflow start.
+  Runner wait covers the gap from workflow start to that first job.
+- **Suite time** adds Node's `duration_ms` summaries, Vitest's reported
+  duration and the Playwright test steps across jobs. Parallel work counts
+  in each job. Builds outside those steps, Lighthouse and consumer proofs
+  contribute to wall time only.
+- **Passes** count successful executions, including parameterized cases,
+  browser projects, platform repeats and the pack job's second run of the
+  density and CSS checks. A test declaration can produce many executions.
+- **Flakiness** counts first attempts that failed without a code cause.
+  A failed run needs investigation before it can count as flaky. Reruns
+  and deliberate faults stay outside the timing sample.
+
+### Coverage decisions
+
+The audit covered 343 files across the root Node and Playwright suites
+(91 and 7) and the UI Vitest and Playwright suites (130 and 115).
+Across 360 historical PR attempts in the preceding 30 days, failure reports
+named 122 current files. Matching reports to fixes and issue records helped
+distinguish real catches from timing failures and obsolete expectations.
+
+For example, the [form export guard](https://github.com/j3w1/theme/actions/runs/50610092242)
+caught a merge that [restored retired files](https://github.com/j3w1/theme/commit/bbdc9581e).
+The [calendar and chart audits](https://github.com/j3w1/theme/actions/runs/51946732691)
+caught insufficient contrast, and the [site comparison](https://github.com/j3w1/theme/pull/1041)
+found styles leaking into the time picker and list. All of these checks stay.
+
+### Baseline
+
+All ten dispatches used [the same main snapshot](https://github.com/j3w1/theme/commit/673c43280fd004a0420ebc3496f01ddace366890).
+Times are seconds. The last column names the final job to finish before the gate.
+
+| Run | Gate | Queue s | Runner wait s | Wall s | Suite s | Passed | Last job before gate |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
+| [52007182649](https://github.com/j3w1/theme/actions/runs/52007182649) | success | 0 | 7 | 822 | 3833.3 | 6385 | docs-browser |
+| [52007535416](https://github.com/j3w1/theme/actions/runs/52007535416) | success | 0 | 7 | 950 | 4099.6 | 6385 | ui-browser (1) |
+| [52008876936](https://github.com/j3w1/theme/actions/runs/52008876936) | success | 0 | 7 | 901 | 4175.1 | 6385 | docs-browser |
+| [52009512681](https://github.com/j3w1/theme/actions/runs/52009512681) | success | 0 | 8 | 849 | 4115.1 | 6385 | ui-browser (2) |
+| [52011062768](https://github.com/j3w1/theme/actions/runs/52011062768) | success | 0 | 9 | 936 | 3892.8 | 6385 | docs-browser |
+| [52011655160](https://github.com/j3w1/theme/actions/runs/52011655160) | success | 0 | 9 | 880 | 4015.7 | 6385 | docs-browser |
+| [52015033920](https://github.com/j3w1/theme/actions/runs/52015033920) | success | 0 | 7 | 954 | 4007.0 | 6385 | ui-browser (1) |
+| [52015068780](https://github.com/j3w1/theme/actions/runs/52015068780) | success | 0 | 7 | 946 | 4040.0 | 6385 | windows-port |
+| [52017323509](https://github.com/j3w1/theme/actions/runs/52017323509) | failure | 0 | 8 | 945 | 4504.9 | 6384 | ui-browser (2) |
+| [52017343800](https://github.com/j3w1/theme/actions/runs/52017343800) | success | 0 | 10 | 942 | 4171.2 | 6385 | ui-browser (2) |
+
+Nine of ten first attempts passed. The median across all ten was **918.5 s**
+through the gate and **4,069.8 s** of suite time. Among the nine passes
+the medians were 936 s and 4,040 s. One attempt in ten failed intermittently.
+The [touch check](https://github.com/j3w1/theme/issues/1072) read the link's
+hover state immediately after moving the pointer. The other nine runs
+observed hover at that point on identical code.
+
+The last job before the gate was a UI shard five times, the docs browser
+four times and the Windows port once. On passing runs the Windows port
+file took a median 336 s in the native job excluding lock-screen cases.
+The largest browser files were `scroll-memory-late.spec.mjs` (245 s),
+`docs-shell.spec.js` (199 s) and `site-css-leak.spec.js` (173 s). These
+browser figures sum rounded case durations across projects and workers
+per run, so overlapping cases count separately.
+
 ## GitHub Actions sample
 
 I used `gh run list --workflow ci.yml --branch <branch> --limit 10` and
