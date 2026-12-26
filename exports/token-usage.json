@@ -7221,6 +7221,7 @@
           "usedByAliases": [],
           "unmappedPorts": [
             {"port":"chatgpt","reason":"ChatGPT has no setting for this accepted 5.0 colour role.","source":{"file":"ports/chatgpt/mapping.json","pointer":"/unmapped/color.v5.diff-add","line":153}},
+            {"port":"claude-code","reason":"The shared rose foreground needs a darker green tint to meet 7:1 on added rows.","source":{"file":"ports/claude-code/mapping.json","pointer":"/unmapped/color.v5.diff-add","line":262}},
             {"port":"ghostty","reason":"Accepted 5.0 colour role; a Ghostty theme file carries terminal colours only.","source":{"file":"ports/ghostty/mapping.json","pointer":"/unmapped/color.v5.diff-add","line":171}},
             {"port":"obsidian","reason":"color.v5.diff-add: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.","source":{"file":"ports/obsidian/mapping.json","pointer":"/unmapped/color.v5.diff-add","line":473}},
             {"port":"telegram","reason":"Accepted 5.0 colour role that no Telegram key in this port takes.","source":{"file":"ports/telegram/mapping.json","pointer":"/unmapped/color.v5.diff-add","line":1388}},
@@ -7244,8 +7245,6 @@
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.diff-add","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/234","line":1233}},
             {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"app.tokens.--diff-added-background","port":"orca","source":{"file":"ports/orca/mapping.json","pointer":"/mappings/color.v5.diff-add/0","line":245}},
             {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"app.tokens.--diff-added-emphasis","port":"orca","source":{"file":"ports/orca/mapping.json","pointer":"/mappings/color.v5.diff-add/1","line":246}},
-            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"diffAdded","port":"claude-code","source":{"file":"ports/claude-code/mapping.json","pointer":"/mappings/color.v5.diff-add/0","line":45}},
-            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"diffAddedDimmed","port":"claude-code","source":{"file":"ports/claude-code/mapping.json","pointer":"/mappings/color.v5.diff-add/1","line":46}},
             {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"Inserted.background","port":"codex","source":{"file":"ports/codex/mapping.json","pointer":"/mappings/color.v5.diff-add/0","line":45}}
           ],
           "contrast": [
@@ -8671,7 +8670,6 @@
           "usedByAliases": [],
           "unmappedPorts": [
             {"port":"chatgpt","reason":"ChatGPT has no setting for this accepted 5.0 colour role.","source":{"file":"ports/chatgpt/mapping.json","pointer":"/unmapped/color.v5.green-tint","line":171}},
-            {"port":"claude-code","reason":"Accepted 5.0 colour role not mapped to a Claude Code theme key.","source":{"file":"ports/claude-code/mapping.json","pointer":"/unmapped/color.v5.green-tint","line":262}},
             {"port":"codex","reason":"Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.","source":{"file":"ports/codex/mapping.json","pointer":"/unmapped/color.v5.green-tint","line":201}},
             {"port":"ghostty","reason":"Accepted 5.0 colour role; a Ghostty theme file carries terminal colours only.","source":{"file":"ports/ghostty/mapping.json","pointer":"/unmapped/color.v5.green-tint","line":191}},
             {"port":"orca","reason":"Accepted 5.0 colour role not mapped to an Orca port key prior to release.","source":{"file":"ports/orca/mapping.json","pointer":"/unmapped/color.v5.green-tint","line":404}},
@@ -8683,7 +8681,9 @@
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.green-tint","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/239","line":1258}},
             {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"--background-modifier-success","port":"obsidian","source":{"file":"ports/obsidian/mapping.json","pointer":"/mappings/color.v5.green-tint/0","line":199}},
             {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:chat_msgIvButtonSuccessIn","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.v5.green-tint/0","line":1193}},
-            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:chat_msgIvButtonSuccessOut","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.v5.green-tint/1","line":1194}}
+            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"android:chat_msgIvButtonSuccessOut","port":"telegram","source":{"file":"ports/telegram/mapping.json","pointer":"/mappings/color.v5.green-tint/1","line":1194}},
+            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"diffAdded","port":"claude-code","source":{"file":"ports/claude-code/mapping.json","pointer":"/mappings/color.v5.green-tint/0","line":45}},
+            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"diffAddedDimmed","port":"claude-code","source":{"file":"ports/claude-code/mapping.json","pointer":"/mappings/color.v5.green-tint/1","line":46}}
           ],
           "contrast": [
             {"fg":"color.v5.status-ok","bg":"color.v5.green-tint","label":"v5 status-ok on green-tint","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/239","line":1258}},

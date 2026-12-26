@@ -101,11 +101,11 @@
       "why": "Preserve the named categorical terminal hue so concurrent agents remain distinguishable (D-089)."
     },
     "diffAdded": {
-      "token": "color.v5.diff-add",
-      "why": "Added line background."
+      "token": "color.v5.green-tint",
+      "why": "Use the quieter green tint so reading rose clears 7:1 on added lines."
     },
     "diffAddedDimmed": {
-      "token": "color.v5.diff-add",
+      "token": "color.v5.green-tint",
       "why": "Dimmed/rejected lines retain the corresponding semantic line tint; the host key is a background, not disabled text."
     },
     "diffAddedWord": {

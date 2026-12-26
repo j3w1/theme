@@ -5,7 +5,7 @@ one guide.
 
 ## Antigravity CLI
 
-The [native j3w1 scheme](../exports/antigravity-cli/j3w1.json) is a standalone
+The [native j3w1 scheme](../examples/antigravity-cli/j3w1.json) is a standalone
 export for AGY. Copy it to `~/.gemini/antigravity-cli/themes/j3w1.json` and
 choose `/theme j3w1` in the CLI. The [Google theme guide](https://antigravity.google/docs/themes/?tab=cli)
 describes the live picker and the settings file. To revert, select the previous
