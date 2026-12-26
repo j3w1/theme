@@ -117,7 +117,14 @@ In Settings > Appearance:
 
 The app and editor theme applies to Orca-rendered Claude and Codex chats.
 CLI agent tabs additionally need the terminal palette and their respective
-[Claude Code](../claude-code/README.md) and [Codex](../codex/README.md) ports.
+[Claude Code](../claude-code/README.md), [Codex](../codex/README.md) or
+[Antigravity CLI](../antigravity-cli/README.md) theme on the machine
+running the CLI. Check an existing tab in the desktop app. Compare fresh
+plain text against the black canvas before judging explicit syntax colors.
+
+Check sleeping worktrees separately. [Orca dims sleeping cards](https://github.com/stablyai/orca/blob/179447e3f697bcd68f19d0a31fd2d2f1346c28e1/src/renderer/src/assets/main.css#L3619)
+by mixing text with the sidebar background. Their names and branch labels
+can fall below 4.5:1. The plugin has no separate sleeping-row color keys.
 The plugin preserves font size, zoom and layout. Orca retains its own trust
 and approval dialog colours, geometry, focus behavior and unsupported syntax
 selectors. It owns diff backgrounds; the theme supplies supported syntax
@@ -455,12 +462,11 @@ catalog write finishes, rerun `--write` on the same source.
 
 Commit the catalog on the theme task branch. After release approval, hosted
 checks and live review, publish the plugin branch before the catalog reaches
-the default branch. Keep theme tags on the full repository. Add the
-`orca-plugin` GitHub topic and check the
-[directory listing](https://www.onorca.dev/plugins/j3w1/theme) separately.
+the default branch. Keep theme tags on the full repository. Distribute
+through direct Git and the custom catalog in this repository.
 Test both routes in fresh profiles, including updates and rollback. Compare
 the installed commit with the release entry and record visual checks for the
-app, editor and terminal. Directory indexing of this layout is unconfirmed.
+app, editor and terminal.
 
 ### Installer checks
 

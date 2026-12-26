@@ -4,9 +4,10 @@ A Claude Code custom theme, `custom:j3w1`, built only from approved roles:
 rose reading text, a restrained red accent, semantic agent hues, and distinct
 status, diff and usage colours (D-041). Status: experimental (no recorded import evidence).
 
-Ordinary agent text follows the shared rose UI/terminal palette; white is
-reserved for document headings, exceptional highlights and contrast-critical
-roles. Semantic code, status and diff colours remain distinct.
+Check a fresh response and a tool result after setup. Ordinary text should
+be rose `#e99499` on black. Check the terminal foreground too, including
+when attaching to a remote session. Keep the sixteen ANSI slots intact.
+White is reserved for special highlights and contrast-critical roles.
 
 Needs Node 24, Git, a clone of this repository and Claude Code 2.1.281 or
 later. Claude Code also uses the terminal's sixteen colours (see Limits), so
