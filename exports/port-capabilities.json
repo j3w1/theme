@@ -25,7 +25,7 @@
         "status": "not verified",
         "reason": "No recorded real-import protocol bound to this subject."
       },
-      "subjectDigest": "sha256-nhM2QkTUvhhUtj8OTN1DFQwws+Sr+o19S4e0WByInnw=",
+      "subjectDigest": "sha256-GMW1izjqcrWJHFVTC8R5UdzZm7XgLpbtQ3OM7sg94pc=",
       "evidencePath": null,
       "surfaces": {
         "appearance-settings": {
@@ -179,7 +179,7 @@
         {"role":"color.terminal.ansi.9","nativeKeys":[],"value":"#ff999e","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"unsupported","surface":"code-colours","reason":"Code colours come from the chosen code theme, not from separate settings.","source":"ports/chatgpt/mapping.json","spec":"spec/portability.md"},
         {"role":"color.terminal.bg","nativeKeys":[],"value":"#000000","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"unsupported","surface":"code-colours","reason":"Code colours come from the chosen code theme, not from separate settings.","source":"ports/chatgpt/mapping.json","spec":"spec/portability.md"},
         {"role":"color.terminal.cursor","nativeKeys":[],"value":"#e53935","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"unsupported","surface":"code-colours","reason":"Code colours come from the chosen code theme, not from separate settings.","source":"ports/chatgpt/mapping.json","spec":"spec/portability.md"},
-        {"role":"color.terminal.fg","nativeKeys":[],"value":"#f2d6d8","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"unsupported","surface":"code-colours","reason":"Code colours come from the chosen code theme, not from separate settings.","source":"ports/chatgpt/mapping.json","spec":"spec/portability.md"},
+        {"role":"color.terminal.fg","nativeKeys":[],"value":"#e99499","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"unsupported","surface":"code-colours","reason":"Code colours come from the chosen code theme, not from separate settings.","source":"ports/chatgpt/mapping.json","spec":"spec/portability.md"},
         {"role":"color.terminal.prompt-bg","nativeKeys":[],"value":"#000000","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"unsupported","surface":"code-colours","reason":"Code colours come from the chosen code theme, not from separate settings.","source":"ports/chatgpt/mapping.json","spec":"spec/portability.md"},
         {"role":"color.terminal.prompt-text","nativeKeys":[],"value":"#ffa2a7","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"unsupported","surface":"code-colours","reason":"Code colours come from the chosen code theme, not from separate settings.","source":"ports/chatgpt/mapping.json","spec":"spec/portability.md"},
         {"role":"color.terminal.selection-bg","nativeKeys":[],"value":"#420f0c","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"unsupported","surface":"code-colours","reason":"Code colours come from the chosen code theme, not from separate settings.","source":"ports/chatgpt/mapping.json","spec":"spec/portability.md"},
@@ -435,7 +435,7 @@
         "status": "not verified",
         "reason": "No recorded real-import protocol bound to this subject."
       },
-      "subjectDigest": "sha256-HteKHy3Woax401eBFA25asQTBj5BzG+A1Y/5Mge/VZs=",
+      "subjectDigest": "sha256-YMCaJzKxgEtcA0Zy95ESG5a8M7TQFgp1RvU0vektcR4=",
       "evidencePath": null,
       "surfaces": {
         "theme-roles": {
@@ -460,7 +460,7 @@
         }
       },
       "files": [
-        {"path":"dist/j3w1.json","install":"Save as ~/.claude/themes/j3w1.json and set \"theme\": \"custom:j3w1\" in ~/.claude/settings.json; or run node ports/claude-code/install.mjs apply in a clone of this repository (see its README).","source":"ports/claude-code/dist/j3w1.json","digest":"sha256-zu7gNkC/0nt3bJ+EkCzMKjO2pldzs9Sh0rou64t/mKg="}
+        {"path":"dist/j3w1.json","install":"Save as ~/.claude/themes/j3w1.json and set \"theme\": \"custom:j3w1\" in ~/.claude/settings.json; or run node ports/claude-code/install.mjs apply in a clone of this repository (see its README).","source":"ports/claude-code/dist/j3w1.json","digest":"sha256-96vy05s3x0zPZhRW94Ru/6ozhAHAhL2A4gFWW1S/tWE="}
       ],
       "rollback": "Run node ports/claude-code/install.mjs restore in the same clone. By hand: set \"theme\" in ~/.claude/settings.json back to your previous theme (or remove the key) and delete ~/.claude/themes/j3w1.json.",
       "readme": "ports/claude-code/README.md",
@@ -565,7 +565,7 @@
         {"role":"color.terminal.ansi.9","nativeKeys":["red_FOR_SUBAGENTS_ONLY"],"value":"#ff999e","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"mapped","surface":"theme-roles","reason":"Mapped to red_FOR_SUBAGENTS_ONLY.","source":"ports/claude-code/mapping.json","spec":"spec/portability.md"},
         {"role":"color.terminal.bg","nativeKeys":["clawd_background"],"value":"#000000","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"mapped","surface":"theme-roles","reason":"Written to the theme's clawd_background key.","source":"ports/claude-code/mapping.json","spec":"spec/portability.md"},
         {"role":"color.terminal.cursor","nativeKeys":[],"value":"#e53935","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"inherited","surface":"terminal-palette","reason":"The terminal draws this; Claude Code's theme has no key for it, so it comes from the terminal's own palette (the Orca port sets it).","source":"ports/claude-code/mapping.json","spec":"spec/portability.md"},
-        {"role":"color.terminal.fg","nativeKeys":["text"],"value":"#f2d6d8","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"mapped","surface":"theme-roles","reason":"Written to the theme's text key for rose terminal and agent prose.","source":"ports/claude-code/mapping.json","spec":"spec/portability.md"},
+        {"role":"color.terminal.fg","nativeKeys":["text"],"value":"#e99499","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"mapped","surface":"theme-roles","reason":"Written to the theme's text key for rose terminal and agent prose.","source":"ports/claude-code/mapping.json","spec":"spec/portability.md"},
         {"role":"color.terminal.prompt-bg","nativeKeys":[],"value":"#000000","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"inherited","surface":"terminal-palette","reason":"The terminal draws this; Claude Code's theme has no key for it, so it comes from the terminal's own palette (the Orca port sets it).","source":"ports/claude-code/mapping.json","spec":"spec/portability.md"},
         {"role":"color.terminal.prompt-text","nativeKeys":[],"value":"#ffa2a7","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"inherited","surface":"terminal-palette","reason":"The terminal draws this; Claude Code's theme has no key for it, so it comes from the terminal's own palette (the Orca port sets it).","source":"ports/claude-code/mapping.json","spec":"spec/portability.md"},
         {"role":"color.terminal.selection-bg","nativeKeys":[],"value":"#420f0c","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"inherited","surface":"terminal-palette","reason":"The terminal draws this; Claude Code's theme has no key for it, so it comes from the terminal's own palette (the Orca port sets it).","source":"ports/claude-code/mapping.json","spec":"spec/portability.md"},
@@ -820,7 +820,7 @@
         "status": "not verified",
         "reason": "No recorded real-import protocol bound to this subject."
       },
-      "subjectDigest": "sha256-cwdCSxC4JyiV2MQGJy3zhfecOshoegtADBgAfZ6Tyxk=",
+      "subjectDigest": "sha256-UJrjy/GdAXO/ephyjZNktlCg4ApNscblm1bRRzjwYFQ=",
       "evidencePath": null,
       "surfaces": {
         "theme-scopes": {
@@ -954,7 +954,7 @@
         {"role":"color.terminal.ansi.9","nativeKeys":[],"value":"#ff999e","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"inherited","surface":"terminal-palette","reason":"The terminal draws this; a tmTheme has no key for it, so it comes from the terminal's own palette (the Orca port sets it).","source":"ports/codex/mapping.json","spec":"spec/portability.md"},
         {"role":"color.terminal.bg","nativeKeys":[],"value":"#000000","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"inherited","surface":"terminal-palette","reason":"The terminal draws this; a tmTheme has no key for it, so it comes from the terminal's own palette (the Orca port sets it).","source":"ports/codex/mapping.json","spec":"spec/portability.md"},
         {"role":"color.terminal.cursor","nativeKeys":[],"value":"#e53935","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"inherited","surface":"terminal-palette","reason":"The terminal draws this; a tmTheme has no key for it, so it comes from the terminal's own palette (the Orca port sets it).","source":"ports/codex/mapping.json","spec":"spec/portability.md"},
-        {"role":"color.terminal.fg","nativeKeys":[],"value":"#f2d6d8","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"inherited","surface":"terminal-palette","reason":"The terminal draws this; a tmTheme has no key for it, so it comes from the terminal's own palette (the Orca port sets it).","source":"ports/codex/mapping.json","spec":"spec/portability.md"},
+        {"role":"color.terminal.fg","nativeKeys":[],"value":"#e99499","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"inherited","surface":"terminal-palette","reason":"The terminal draws this; a tmTheme has no key for it, so it comes from the terminal's own palette (the Orca port sets it).","source":"ports/codex/mapping.json","spec":"spec/portability.md"},
         {"role":"color.terminal.prompt-bg","nativeKeys":[],"value":"#000000","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"inherited","surface":"terminal-palette","reason":"The terminal draws this; a tmTheme has no key for it, so it comes from the terminal's own palette (the Orca port sets it).","source":"ports/codex/mapping.json","spec":"spec/portability.md"},
         {"role":"color.terminal.prompt-text","nativeKeys":[],"value":"#ffa2a7","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"inherited","surface":"terminal-palette","reason":"The terminal draws this; a tmTheme has no key for it, so it comes from the terminal's own palette (the Orca port sets it).","source":"ports/codex/mapping.json","spec":"spec/portability.md"},
         {"role":"color.terminal.selection-bg","nativeKeys":[],"value":"#420f0c","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"inherited","surface":"terminal-palette","reason":"The terminal draws this; a tmTheme has no key for it, so it comes from the terminal's own palette (the Orca port sets it).","source":"ports/codex/mapping.json","spec":"spec/portability.md"},
@@ -1206,7 +1206,7 @@
         "status": "not verified",
         "reason": "No recorded real-import protocol bound to this subject."
       },
-      "subjectDigest": "sha256-8927JW5Jcv9yYfcLlrh0Js7gbQO2dUf1RUYosKPpHmo=",
+      "subjectDigest": "sha256-/vBVQS4B9UJwQQnnInvQubkPsW9WEri+70Ca9UdRP4M=",
       "evidencePath": null,
       "surfaces": {
         "terminal-colours": {
@@ -1235,7 +1235,7 @@
         }
       },
       "files": [
-        {"path":"dist/j3w1","install":"Save as ~/.config/ghostty/themes/j3w1 and add `theme = j3w1` to your Ghostty config.","source":"ports/ghostty/dist/j3w1","digest":"sha256-qik3hFRigGSL+ks1gdFy9wMpEAK+zfNYa1qeJMhyAsI="}
+        {"path":"dist/j3w1","install":"Save as ~/.config/ghostty/themes/j3w1 and add `theme = j3w1` to your Ghostty config.","source":"ports/ghostty/dist/j3w1","digest":"sha256-kXC3C+hCe7yhJWzPw6ueY1wLz1Pfue0dzKph7rCkH28="}
       ],
       "rollback": "Remove the `theme = j3w1` line (or point it at your previous theme) and delete ~/.config/ghostty/themes/j3w1.",
       "readme": "ports/ghostty/README.md",
@@ -1340,7 +1340,7 @@
         {"role":"color.terminal.ansi.9","nativeKeys":["palette[9]"],"value":"#ff999e","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"mapped","surface":"terminal-colours","reason":"Written to the file's palette[9] key.","source":"ports/ghostty/mapping.json","spec":"spec/portability.md"},
         {"role":"color.terminal.bg","nativeKeys":["background","cursor-text"],"value":"#000000","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"mapped","surface":"terminal-colours","reason":"Written to the file's background and cursor-text keys.","source":"ports/ghostty/mapping.json","spec":"spec/portability.md"},
         {"role":"color.terminal.cursor","nativeKeys":["cursor-color"],"value":"#e53935","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"mapped","surface":"terminal-colours","reason":"Written to the file's cursor-color key.","source":"ports/ghostty/mapping.json","spec":"spec/portability.md"},
-        {"role":"color.terminal.fg","nativeKeys":["foreground"],"value":"#f2d6d8","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"mapped","surface":"terminal-colours","reason":"Written to the file's foreground key.","source":"ports/ghostty/mapping.json","spec":"spec/portability.md"},
+        {"role":"color.terminal.fg","nativeKeys":["foreground"],"value":"#e99499","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"mapped","surface":"terminal-colours","reason":"Written to the file's foreground key.","source":"ports/ghostty/mapping.json","spec":"spec/portability.md"},
         {"role":"color.terminal.prompt-bg","nativeKeys":[],"value":"#000000","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-terminal","reason":"The prompt chooses its own segment colours; a terminal theme carries the palette only.","source":"ports/ghostty/mapping.json","spec":"spec/portability.md"},
         {"role":"color.terminal.prompt-text","nativeKeys":[],"value":"#ffa2a7","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-terminal","reason":"The prompt chooses its own segment colours; a terminal theme carries the palette only.","source":"ports/ghostty/mapping.json","spec":"spec/portability.md"},
         {"role":"color.terminal.selection-bg","nativeKeys":["selection-background"],"value":"#420f0c","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"mapped","surface":"terminal-selection","reason":"Written to the file's selection-background key.","source":"ports/ghostty/mapping.json","spec":"spec/portability.md"},
@@ -1592,7 +1592,7 @@
         "status": "not verified",
         "reason": "No recorded real-import protocol bound to this subject."
       },
-      "subjectDigest": "sha256-SSa5A4c3yjhi+bsFHeN5TdZFT5WvXBMq/IJ6BOao8S0=",
+      "subjectDigest": "sha256-O1h3Y+gfZ2nhlEZi+kdRrofYaRBbtzruGInwiF1cBH4=",
       "evidencePath": null,
       "surfaces": {
         "interface": {
@@ -1735,7 +1735,7 @@
         {"role":"color.terminal.ansi.9","nativeKeys":[],"value":"#ff999e","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"extended-content","reason":"color.terminal.ansi.9: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port.","source":"ports/obsidian/mapping.json","spec":"spec/portability.md"},
         {"role":"color.terminal.bg","nativeKeys":[],"value":"#000000","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"extended-content","reason":"color.terminal.bg: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port.","source":"ports/obsidian/mapping.json","spec":"spec/portability.md"},
         {"role":"color.terminal.cursor","nativeKeys":[],"value":"#e53935","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"extended-content","reason":"color.terminal.cursor: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port.","source":"ports/obsidian/mapping.json","spec":"spec/portability.md"},
-        {"role":"color.terminal.fg","nativeKeys":[],"value":"#f2d6d8","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"extended-content","reason":"color.terminal.fg: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port.","source":"ports/obsidian/mapping.json","spec":"spec/portability.md"},
+        {"role":"color.terminal.fg","nativeKeys":[],"value":"#e99499","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"extended-content","reason":"color.terminal.fg: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port.","source":"ports/obsidian/mapping.json","spec":"spec/portability.md"},
         {"role":"color.terminal.prompt-bg","nativeKeys":[],"value":"#000000","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"extended-content","reason":"color.terminal.prompt-bg: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port.","source":"ports/obsidian/mapping.json","spec":"spec/portability.md"},
         {"role":"color.terminal.prompt-text","nativeKeys":[],"value":"#ffa2a7","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"extended-content","reason":"color.terminal.prompt-text: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port.","source":"ports/obsidian/mapping.json","spec":"spec/portability.md"},
         {"role":"color.terminal.selection-bg","nativeKeys":[],"value":"#420f0c","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"extended-content","reason":"color.terminal.selection-bg: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port.","source":"ports/obsidian/mapping.json","spec":"spec/portability.md"},
@@ -1988,7 +1988,7 @@
         "status": "not verified",
         "reason": "No recorded real-import protocol bound to this subject."
       },
-      "subjectDigest": "sha256-Jq1P1DQA0JFWZfzkaZd5ineFUpKJSpfECs/+Ah+njOQ=",
+      "subjectDigest": "sha256-oF7jFsGpmBLqafy6g3l03F02qouXizca/Qac0OQngQM=",
       "evidencePath": null,
       "surfaces": {
         "terminal-colours": {
@@ -2045,10 +2045,10 @@
         }
       },
       "files": [
-        {"path":"dist/config.ghostty","install":"Save as %APPDATA%\\ghostty\\config.ghostty (Windows) or ~/.config/ghostty/config.ghostty, then Orca > Settings > Terminal > Import from Ghostty > Apply Changes.","source":"ports/orca/dist/config.ghostty","digest":"sha256-aSnhh0+0xJbyCoTdOppSoVlYOKocWGHKviJ6zgmUoes="},
+        {"path":"dist/config.ghostty","install":"Save as %APPDATA%\\ghostty\\config.ghostty (Windows) or ~/.config/ghostty/config.ghostty, then Orca > Settings > Terminal > Import from Ghostty > Apply Changes.","source":"ports/orca/dist/config.ghostty","digest":"sha256-37DFC4856WeKH68jbb3oKeLJDEzttB3L82eiX3CN83c="},
         {"path":"dist/orca-plugin.json","install":"Keep all three JSON files together, then load this folder with orca plugin dev load and select j3w1 in Appearance for the app, editor and terminal. See ports/orca/README.md.","source":"ports/orca/dist/orca-plugin.json","digest":"sha256-c9Tx0ifKRsVtN2/o7w+7mGM1Kt/E7tNqAzNGLk9fUyo="},
         {"path":"dist/app-theme.json","install":"Keep all three JSON files together, then load this folder with orca plugin dev load and select j3w1 in Appearance for the app, editor and terminal. See ports/orca/README.md.","source":"ports/orca/dist/app-theme.json","digest":"sha256-BqHMCzD7tWTLJyGZob6kehob9AjU9PgCrBfA2dnXYbk="},
-        {"path":"dist/terminal-theme.json","install":"Keep all three JSON files together, then load this folder with orca plugin dev load and select j3w1 in Appearance for the app, editor and terminal. See ports/orca/README.md.","source":"ports/orca/dist/terminal-theme.json","digest":"sha256-qcTnDYewWQzDd4AL6pFUkdtT+2tQvIR1JDrkZyq3v1E="},
+        {"path":"dist/terminal-theme.json","install":"Keep all three JSON files together, then load this folder with orca plugin dev load and select j3w1 in Appearance for the app, editor and terminal. See ports/orca/README.md.","source":"ports/orca/dist/terminal-theme.json","digest":"sha256-1OmHvGzlJ+EdnZmVgUFYxhiGGqQjymKiuLBOB3xZxLk="},
         {"path":"dist/agnoster.zsh","install":"Source after Agnoster loads. CE Devbox: source from ~/.config/ce-devbox/zshrc.local; see README prompt installation.","source":"ports/orca/dist/agnoster.zsh","digest":"sha256-XXTBKG1gK3u79dKZGoWT0LspUwIH424v1JJZSDPuDi4="}
       ],
       "rollback": "Select the previous app, editor and terminal themes, then orca plugin dev unload the plugin folder. For the legacy Ghostty installer, use its key-scoped Restore script.",
@@ -2154,7 +2154,7 @@
         {"role":"color.terminal.ansi.9","nativeKeys":["palette[9]","terminal.brightRed"],"value":"#ff999e","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"mapped","surface":"terminal-colours","reason":"Generated from canonical roles into Orca public theme keys; no private CSS injection.","source":"ports/orca/mapping.json","spec":"spec/portability.md"},
         {"role":"color.terminal.bg","nativeKeys":["background","cursor-text","terminal.background","terminal.cursorAccent"],"value":"#000000","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"mapped","surface":"terminal-colours","reason":"Generated from canonical roles into Orca public theme keys; no private CSS injection.","source":"ports/orca/mapping.json","spec":"spec/portability.md"},
         {"role":"color.terminal.cursor","nativeKeys":["cursor-color","terminal.cursor"],"value":"#e53935","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"mapped","surface":"terminal-colours","reason":"Generated from canonical roles into Orca public theme keys; no private CSS injection.","source":"ports/orca/mapping.json","spec":"spec/portability.md"},
-        {"role":"color.terminal.fg","nativeKeys":["foreground","terminal.foreground"],"value":"#f2d6d8","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"mapped","surface":"terminal-colours","reason":"Generated from canonical roles into Orca public theme keys; no private CSS injection.","source":"ports/orca/mapping.json","spec":"spec/portability.md"},
+        {"role":"color.terminal.fg","nativeKeys":["foreground","terminal.foreground"],"value":"#e99499","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"mapped","surface":"terminal-colours","reason":"Generated from canonical roles into Orca public theme keys; no private CSS injection.","source":"ports/orca/mapping.json","spec":"spec/portability.md"},
         {"role":"color.terminal.prompt-bg","nativeKeys":["prompt.AGNOSTER_CONTEXT_BG","prompt.AGNOSTER_BZR_CLEAN_BG","prompt.AGNOSTER_BZR_DIRTY_BG","prompt.AGNOSTER_HG_NEWFILE_BG","prompt.AGNOSTER_HG_CHANGED_BG","prompt.AGNOSTER_HG_CLEAN_BG","prompt.AGNOSTER_VENV_BG","prompt.AGNOSTER_AWS_PROD_BG","prompt.AGNOSTER_AWS_BG","prompt.AGNOSTER_STATUS_BG"],"value":"#000000","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"mapped","surface":"shell-prompt","reason":"Generated from canonical roles into supported Orca theme or shell prompt keys.","source":"ports/orca/mapping.json","spec":"spec/portability.md"},
         {"role":"color.terminal.prompt-text","nativeKeys":["prompt.AGNOSTER_DIR_FG","prompt.AGNOSTER_CONTEXT_FG","prompt.AGNOSTER_GIT_CLEAN_FG","prompt.AGNOSTER_GIT_DIRTY_FG","prompt.AGNOSTER_BZR_CLEAN_FG","prompt.AGNOSTER_BZR_DIRTY_FG","prompt.AGNOSTER_HG_NEWFILE_FG","prompt.AGNOSTER_HG_CHANGED_FG","prompt.AGNOSTER_HG_CLEAN_FG","prompt.AGNOSTER_VENV_FG","prompt.AGNOSTER_AWS_PROD_FG","prompt.AGNOSTER_AWS_FG","prompt.AGNOSTER_STATUS_FG"],"value":"#ffa2a7","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"mapped","surface":"shell-prompt","reason":"Generated from canonical roles into supported Orca theme or shell prompt keys.","source":"ports/orca/mapping.json","spec":"spec/portability.md"},
         {"role":"color.terminal.selection-bg","nativeKeys":["selection-background","terminal.selectionBackground"],"value":"#420f0c","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"mapped","surface":"terminal-colours","reason":"Generated from canonical roles into Orca public theme keys; no private CSS injection.","source":"ports/orca/mapping.json","spec":"spec/portability.md"},
@@ -2412,7 +2412,7 @@
         "status": "stale",
         "reason": "Target, mapping, capabilities, tokens or artifact bytes changed since the recorded import."
       },
-      "subjectDigest": "sha256-uPvgVayKRvlYs+4x+ajgm8YJZgGnZIxy7cG4T9VweEk=",
+      "subjectDigest": "sha256-xftT55TZLUDgRBy4LDhMTs+hLcS7U8t7jID5O+rG9Qk=",
       "evidencePath": "ports/telegram/evidence/2026-10-06-import.json",
       "surfaces": {
         "interface": {
@@ -2563,7 +2563,7 @@
         {"role":"color.terminal.ansi.9","nativeKeys":[],"value":"#ff999e","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"developer-surfaces","reason":"No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port.","source":"ports/telegram/mapping.json","spec":"spec/portability.md"},
         {"role":"color.terminal.bg","nativeKeys":[],"value":"#000000","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"developer-surfaces","reason":"No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port.","source":"ports/telegram/mapping.json","spec":"spec/portability.md"},
         {"role":"color.terminal.cursor","nativeKeys":[],"value":"#e53935","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"developer-surfaces","reason":"No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port.","source":"ports/telegram/mapping.json","spec":"spec/portability.md"},
-        {"role":"color.terminal.fg","nativeKeys":[],"value":"#f2d6d8","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"developer-surfaces","reason":"No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port.","source":"ports/telegram/mapping.json","spec":"spec/portability.md"},
+        {"role":"color.terminal.fg","nativeKeys":[],"value":"#e99499","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"developer-surfaces","reason":"No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port.","source":"ports/telegram/mapping.json","spec":"spec/portability.md"},
         {"role":"color.terminal.prompt-bg","nativeKeys":[],"value":"#000000","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"developer-surfaces","reason":"No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port.","source":"ports/telegram/mapping.json","spec":"spec/portability.md"},
         {"role":"color.terminal.prompt-text","nativeKeys":[],"value":"#ffa2a7","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"developer-surfaces","reason":"No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port.","source":"ports/telegram/mapping.json","spec":"spec/portability.md"},
         {"role":"color.terminal.selection-bg","nativeKeys":[],"value":"#420f0c","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"developer-surfaces","reason":"No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port.","source":"ports/telegram/mapping.json","spec":"spec/portability.md"},
@@ -2816,7 +2816,7 @@
         "status": "not verified",
         "reason": "No recorded real-import protocol bound to this subject."
       },
-      "subjectDigest": "sha256-0VHkzGvVGyiLMqrJgLjUO+USG3LkG/QyqRZ5Mly0kFE=",
+      "subjectDigest": "sha256-iPrC/cdtj2UqnNpZsM9P14tvVpgNG6vJZKgCKzE/uto=",
       "evidencePath": null,
       "surfaces": {
         "terminal-colours": {
@@ -2845,7 +2845,7 @@
         }
       },
       "files": [
-        {"path":"dist/j3w1.yaml","install":"Orca → Settings → Terminal Themes → Import from YAML (or save into %APPDATA%\\warp\\Warp\\data\\themes\\ and use Import from Warp), then select \"j3w1 theme\" as the Dark Theme. Warp: save into its themes folder.","source":"ports/warp/dist/j3w1.yaml","digest":"sha256-oYcMoPnbW/tAbSMDWaKKN69wwt8VBZtZKFdgO5XtQng="}
+        {"path":"dist/j3w1.yaml","install":"Orca → Settings → Terminal Themes → Import from YAML (or save into %APPDATA%\\warp\\Warp\\data\\themes\\ and use Import from Warp), then select \"j3w1 theme\" as the Dark Theme. Warp: save into its themes folder.","source":"ports/warp/dist/j3w1.yaml","digest":"sha256-+4AIH7xwr1ACYA0OvYoN7kogyJ60cTd3LNEB/9LQ92M="}
       ],
       "rollback": "Orca: select your previous Dark Theme in Settings → Terminal Themes and remove the imported \"j3w1 theme\". Warp: select another theme and delete j3w1.yaml from its themes folder.",
       "readme": "ports/warp/README.md",
@@ -2950,7 +2950,7 @@
         {"role":"color.terminal.ansi.9","nativeKeys":["terminal_colors.bright.red"],"value":"#ff999e","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"mapped","surface":"terminal-colours","reason":"Written to the file's terminal_colors.bright.red key.","source":"ports/warp/mapping.json","spec":"spec/portability.md"},
         {"role":"color.terminal.bg","nativeKeys":["background"],"value":"#000000","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"mapped","surface":"terminal-colours","reason":"Written to the file's background key.","source":"ports/warp/mapping.json","spec":"spec/portability.md"},
         {"role":"color.terminal.cursor","nativeKeys":["cursor"],"value":"#e53935","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"mapped","surface":"terminal-colours","reason":"Written to the file's cursor key.","source":"ports/warp/mapping.json","spec":"spec/portability.md"},
-        {"role":"color.terminal.fg","nativeKeys":["foreground"],"value":"#f2d6d8","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"mapped","surface":"terminal-colours","reason":"Written to the file's foreground key.","source":"ports/warp/mapping.json","spec":"spec/portability.md"},
+        {"role":"color.terminal.fg","nativeKeys":["foreground"],"value":"#e99499","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"mapped","surface":"terminal-colours","reason":"Written to the file's foreground key.","source":"ports/warp/mapping.json","spec":"spec/portability.md"},
         {"role":"color.terminal.prompt-bg","nativeKeys":[],"value":"#000000","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-terminal","reason":"The prompt chooses its own segment colours; a terminal theme carries the palette only.","source":"ports/warp/mapping.json","spec":"spec/portability.md"},
         {"role":"color.terminal.prompt-text","nativeKeys":[],"value":"#ffa2a7","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-terminal","reason":"The prompt chooses its own segment colours; a terminal theme carries the palette only.","source":"ports/warp/mapping.json","spec":"spec/portability.md"},
         {"role":"color.terminal.selection-bg","nativeKeys":[],"value":"#420f0c","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"unsupported","surface":"terminal-selection","reason":"The Warp theme format, and Orca's import of it, carry no selection colours.","source":"ports/warp/mapping.json","spec":"spec/portability.md"},
@@ -3204,7 +3204,7 @@
         "status": "not verified",
         "reason": "No recorded real-import protocol bound to this subject."
       },
-      "subjectDigest": "sha256-/8j28ENjUkGO79wOBmI12xZHqFmML2ri3LObdqPtw20=",
+      "subjectDigest": "sha256-wtiNgKIu58XhuKlyo6wIFMKJW1ESen5eYPGfspfriYY=",
       "evidencePath": null,
       "surfaces": {
         "desktop": {
@@ -3233,8 +3233,8 @@
         }
       },
       "files": [
-        {"path":"dist/windows-settings.json","install":"Use the pinned ports/windows/install.ps1 lifecycle; do not overwrite whole application settings.","source":"ports/windows/dist/windows-settings.json","digest":"sha256-sBVGrb3mxDIQupD74SeV5bGRmONnyCKT/7WLdOlmwsY="},
-        {"path":"dist/terminal-fragment.json","install":"Use the pinned ports/windows/install.ps1 lifecycle; do not overwrite whole application settings.","source":"ports/windows/dist/terminal-fragment.json","digest":"sha256-aa9NUMAeT/NkC6ETtKmg9ioZzx07A0Y0ZZUdJz5n9o8="},
+        {"path":"dist/windows-settings.json","install":"Use the pinned ports/windows/install.ps1 lifecycle; do not overwrite whole application settings.","source":"ports/windows/dist/windows-settings.json","digest":"sha256-e0wCgGzstEqn+lPBwDED1eup+IVZ97RpqN9cIqbLB5A="},
+        {"path":"dist/terminal-fragment.json","install":"Use the pinned ports/windows/install.ps1 lifecycle; do not overwrite whole application settings.","source":"ports/windows/dist/terminal-fragment.json","digest":"sha256-VtPyu+OFOcAdgkiHGhLrFTZ862DWQ916TuseHAzDM8Q="},
         {"path":"dist/terminal-theme.json","install":"Use the pinned ports/windows/install.ps1 lifecycle; do not overwrite whole application settings.","source":"ports/windows/dist/terminal-theme.json","digest":"sha256-duddM2Lojjtf96yUFMRVePSIGODdFKL0YpGxXkLhw3g="},
         {"path":"dist/fancyzones-layouts.json","install":"Use the pinned ports/windows/install.ps1 lifecycle; do not overwrite whole application settings.","source":"ports/windows/dist/fancyzones-layouts.json","digest":"sha256-tBt1KjS7Azw5TOrDrDOkysIFDNwU5rnHUtMZHr9CwRI="},
         {"path":"dist/windows-11-taskbar-styler.json","install":"Use the pinned ports/windows/install.ps1 lifecycle; do not overwrite whole application settings.","source":"ports/windows/dist/windows-11-taskbar-styler.json","digest":"sha256-rdnS119tUDwPZynUZQStmOU7pWNU71CpdqnZs05skx4="},
@@ -3262,7 +3262,7 @@
         {"path":"dist/j3w1-pin.cur","install":"Use the pinned ports/windows/install.ps1 lifecycle; do not overwrite whole application settings.","source":"ports/windows/dist/j3w1-pin.cur","digest":"sha256-YMoFMCRCo6hoBhSOJlEsciiYnvmGICxtErmdS0SrJeg="},
         {"path":"dist/j3w1-person.cur","install":"Use the pinned ports/windows/install.ps1 lifecycle; do not overwrite whole application settings.","source":"ports/windows/dist/j3w1-person.cur","digest":"sha256-be/7eNvDKI8kadus9JedWvDVjQMqn8h+6hKTq6Q2Sas="},
         {"path":"dist/runtime.cjs","install":"Use the pinned Windows lifecycle installer.","source":"ports/windows/dist/runtime.cjs","digest":"sha256-UhMy9T8ij/dYWEnOUYq+uL6qVHxu0IJJei8cJGkvWH8="},
-        {"path":"dist/install-manifest.json","install":"Use the pinned Windows lifecycle installer.","source":"ports/windows/dist/install-manifest.json","digest":"sha256-3qh3BNV+om6meAenNEyZnZ4wsfDeSo6owtJ9VKmb28s="},
+        {"path":"dist/install-manifest.json","install":"Use the pinned Windows lifecycle installer.","source":"ports/windows/dist/install-manifest.json","digest":"sha256-1/rsCAvU3vmoXUqDK6xzIiYsocO+i8VdFypvDQ4fm/8="},
         {"path":"dist/j3w1-explorer-native.wh.cpp","install":"Use the pinned Windows lifecycle installer.","source":"ports/windows/dist/j3w1-explorer-native.wh.cpp","digest":"sha256-7Tv5k3B/soKgjqnIBDPiqCxADPSbo921iQunDC+8VM0="},
         {"path":"dist/j3w1-explorer-native.json","install":"Use the pinned Windows lifecycle installer.","source":"ports/windows/dist/j3w1-explorer-native.json","digest":"sha256-oz1d5tn4XQPDb18+8I0OMfZcePjrZzCkAmnYsNUZaBU="},
         {"path":"dist/j3w1-powertoys-preview.wh.cpp","install":"Use the pinned Windows lifecycle installer.","source":"ports/windows/dist/j3w1-powertoys-preview.wh.cpp","digest":"sha256-8NAPrghr9HbTawVWHhWXu1yLpYAHeK1XJhEU2wYbNhE="},
@@ -3386,7 +3386,7 @@
         {"role":"color.terminal.ansi.9","nativeKeys":["terminal.ansi.9"],"value":"#ff999e","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"mapped","surface":"desktop","reason":"Canonical semantic role mapped by host.json.","source":"ports/windows/mapping.json","spec":"spec/portability.md"},
         {"role":"color.terminal.bg","nativeKeys":[],"value":"#000000","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"unsupported","surface":"unsupported","reason":"Outside Windows visual adapter scope; preserve host semantics.","source":"ports/windows/mapping.json","spec":"spec/portability.md"},
         {"role":"color.terminal.cursor","nativeKeys":["terminal.cursor"],"value":"#e53935","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"mapped","surface":"desktop","reason":"Canonical semantic role mapped by host.json.","source":"ports/windows/mapping.json","spec":"spec/portability.md"},
-        {"role":"color.terminal.fg","nativeKeys":["terminal.foreground"],"value":"#f2d6d8","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"mapped","surface":"desktop","reason":"Canonical semantic role mapped by host.json.","source":"ports/windows/mapping.json","spec":"spec/portability.md"},
+        {"role":"color.terminal.fg","nativeKeys":["terminal.foreground"],"value":"#e99499","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"mapped","surface":"desktop","reason":"Canonical semantic role mapped by host.json.","source":"ports/windows/mapping.json","spec":"spec/portability.md"},
         {"role":"color.terminal.prompt-bg","nativeKeys":[],"value":"#000000","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"unsupported","surface":"unsupported","reason":"Outside Windows visual adapter scope; preserve host semantics.","source":"ports/windows/mapping.json","spec":"spec/portability.md"},
         {"role":"color.terminal.prompt-text","nativeKeys":[],"value":"#ffa2a7","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"unsupported","surface":"unsupported","reason":"Outside Windows visual adapter scope; preserve host semantics.","source":"ports/windows/mapping.json","spec":"spec/portability.md"},
         {"role":"color.terminal.selection-bg","nativeKeys":[],"value":"#420f0c","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"unsupported","surface":"unsupported","reason":"Outside Windows visual adapter scope; preserve host semantics.","source":"ports/windows/mapping.json","spec":"spec/portability.md"},

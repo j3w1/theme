@@ -4,7 +4,7 @@
   "values": {
     "native.accent": "#e53935",
     "native.desktop": "#000000",
-    "terminal.foreground": "#f2d6d8",
+    "terminal.foreground": "#e99499",
     "terminal.background": "#000000",
     "terminal.cursor": "#e53935",
     "terminal.selection": "#420f0c",

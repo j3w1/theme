@@ -1,7 +1,7 @@
 # j3w1 theme 5.1.0, default profile, for Orca (app, editor and terminal).
 # Generated from ports/orca/mapping.json by npm run generate; do not edit.
 background = #000000
-foreground = #f2d6d8
+foreground = #e99499
 cursor-color = #e53935
 cursor-text = #000000
 selection-background = #420f0c

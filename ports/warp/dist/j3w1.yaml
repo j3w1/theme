@@ -4,7 +4,7 @@ name: j3w1 theme
 accent: "#e53935"
 cursor: "#e53935"
 background: "#000000"
-foreground: "#f2d6d8"
+foreground: "#e99499"
 details: darker
 terminal_colors:
   normal:
