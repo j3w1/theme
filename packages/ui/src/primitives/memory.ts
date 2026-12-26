@@ -545,18 +545,14 @@ export function useScrollMemory(
       keep({ top: 0, left });
     };
     const added = new Set<Element>();
-    let room = "";
     // A frame later, a scroll made together with the growth has told of itself.
-    // A viewport box change (such as a second gutter mounting on reshow) can clamp scroll before save() runs.
+    // If an earlier ResizeObserver (such as J3ScrollArea mounting a second gutter on reshow) already shrank el this frame,
+    // its gathered contentRect exceeds clientWidth/clientHeight so the queued clamped scroll event stays browser-caused.
     const sizes = window.ResizeObserver && new ResizeObserver((entries) => {
       if (!release) return;
-      if (!gone(el)) for (const e of entries) if (e.target === el) {
+      for (const e of entries) {
         const { width: w, height: h } = e.contentRect;
-        if (w || h) {
-          const box = `${w},${h}`;
-          if ((room && box !== room) || w > el.clientWidth + 1 || h > el.clientHeight + 1) less = 2;
-          room = box;
-        }
+        if (e.target === el && !gone(el) && (w > el.clientWidth + 1 || h > el.clientHeight + 1)) less = 2;
       }
       again();
     });
@@ -574,7 +570,6 @@ export function useScrollMemory(
       if (on === !!release) return;
       added.clear();
       less = 0;
-      room = "";
       if (on) {
         release = holdAnchor(el, tell);
         for (const box of [el, ...el.children]) sizes?.observe(box);
@@ -606,11 +601,14 @@ export function useScrollMemory(
       const ok = same();
       if (hold && !ok) {
         hold = 0;
-        if (opening && finishing) return;
-        finishing = false;
+        if (!opening) {
+          stopWait();
+          return close();
+        }
+        if (finishing) return;
       }
       const done = finishing || (hold === 2 && !hidden(el) && !from);
-      if (!hold && !done && (!opening || (late ? !ok : window.location.href !== page && !navKey()))) {
+      if (!hold && !done && (late ? !ok : window.location.href !== page && !navKey())) {
         stopWait();
         return close();
       }
