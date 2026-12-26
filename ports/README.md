@@ -3,6 +3,17 @@
 One folder per app, holding its theme files, its installer if it has one, and
 one guide.
 
+## Antigravity CLI
+
+The [native j3w1 scheme](../examples/antigravity-cli/j3w1.json) is a standalone
+export for AGY. Copy it to `~/.gemini/antigravity-cli/themes/j3w1.json` and
+choose `/theme j3w1` in the CLI. The [Google theme guide](https://antigravity.google/docs/themes/?tab=cli)
+describes the live picker and the settings file. To revert, select the previous
+scheme. The export covers all 23 UI and 13 syntax keys and leaves screen
+painting off. Use the j3w1 host terminal palette as well. Fenced code can
+retain the old palette until a fresh session. Syntax over changed-word fills
+needs separate live review. This export is outside the setup menu.
+
 ## One-click setup from a checkout
 
 Use a reviewed Git checkout with Node 24 and Git on your PATH. Check out the

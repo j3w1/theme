@@ -2,7 +2,7 @@
 // @id j3w1-powertoys-markdown
 // @name j3w1 Windows preview backing and PowerToys Markdown
 // @description Exact-version black and rose Markdown rendering adapter
-// @version 1.4.5
+// @version 1.4.6
 // @author j3w1
 // @include PowerToys.MarkdownPreviewHandler.exe
 // @include prevhost.exe
@@ -35,6 +35,7 @@ struct MarkdownHostPin {const char* hostSha256,*controlSha256,*helperSha256;};
 static constexpr MarkdownHostPin markdownHostPins[]={
  {"f842df3e1bd6f806d0b7d5d163a5dc793a2afe7ee5c55e452cd1c58a880c8af0","00f022bcdd148154512d52a0b4107f8141df283875a064b28547dcfcdaac807d","4aedea9f7b2374a315112b1433155f2eb06d65b7f0d0e2c78ea25d3e2ede2902"}, // 0.102.3101.0
  {"654611a6c50d30a70b8d1e0cdd4e51323c8731aa99383e63b77a9912ddb60871","230c7e3d2fccc3fb2551b44c409595ddf3313b10436db945729f3d9206840699","59dc508fdc7fc3796bdc5469ee0a058d396a17496e159dcc924f4310b8b6747b"}, // 0.102.3290.0
+ {"1768e65eda07b0dcd20f14c09430c3a1d84ad9a54a209588448082b32a2c3b13","a369b87d1c91b93681cc67dfd8a417bcdabc1bb683fce598d87b1608bbfd8c6d","1b7fe0c0eeb107062b8e742f13c7274f271671d919e2c4fc188d48097e7313f0"}, // 0.103.3551.0
 };
 struct HeaderPin {size_t length,styleOffset,styleLength;const char* sha256;};
 static constexpr HeaderPin headers[]={
@@ -43,7 +44,7 @@ static constexpr HeaderPin headers[]={
  {2452,175,2240,"449a8fe0d7c0bca0b8792cf7d9597d0702773cb3ef71daf09c783c8bc39839ab"},
  {2467,190,2240,"30bebcadec2095b34c18f9a77e85dd3327b556a6864b84b5e55bb15eafecd651"},
 };
-static constexpr char palette[]=R"MD(*{box-sizing:border-box}body{margin:0;font:13px/1.6 "Hack Nerd Font", "Hack Nerd Font Mono", "J3 CJK", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "HarmonyOS Sans SC", "Noto Sans CJK SC", "Source Han Sans SC", monospace;text-align:left}.container{width:100%;max-width:72ch;margin:auto;padding:16px;overflow-wrap:anywhere}.container>:first-child{margin-top:0}p,ul,ol,pre,blockquote,table{margin:0 0 16px}li{margin-block:4px}ul,ol{padding-left:24px}li>p{margin:0}img{max-width:100%;height:auto}h1,h2,h3,h4,h5,h6{margin:24px 0 12px;font-weight:700;text-wrap:balance}h1{font-size:22px;line-height:1.3}h2{font-size:18px;line-height:1.3}h3,h4,h5,h6{font-size:15px;line-height:1.3}pre{padding:12px;border:1px solid;overflow-x:auto}code,tt{font-size:13px;line-height:1.6;padding:2px 4px}pre code{display:block;padding:0;font:inherit;white-space:pre;overflow-wrap:normal}strong,th{font-weight:700}em{font-style:italic}hr{border:0;border-top:1px solid;margin:24px 0}table{width:100%;border-spacing:0;border-collapse:collapse}td,th{padding:8px 12px;border:1px solid;text-align:left;vertical-align:top}blockquote{margin-inline:0;padding:8px 12px;border-left:4px solid}blockquote>:last-child{margin-bottom:0}input[type=checkbox]{accent-color:#701713}@media(forced-colors:none){html,body{background:#000000;color:#e99499}h1,h2,h3,h4,h5,h6{color:#f4eeee}hr,td,th{border-color:#482b2b}th{background:#070303}pre,code,tt{font-family:"Hack Nerd Font", "Hack Nerd Font Mono", "J3 CJK", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "HarmonyOS Sans SC", "Noto Sans CJK SC", "Source Han Sans SC", monospace;color:#e99499;background:#000000;border-radius:0}pre{font-size:13px;line-height:1.6;border-color:#c81a1a}blockquote{background:#070303;color:#e99499;border-color:#7d1310}a{color:#f73f35;text-decoration:underline;text-decoration-color:color-mix(in srgb,#f73f35 60%,transparent)}a:hover{color:#f4eeee}a:focus-visible{outline:1px solid #e53935;outline-offset:2px}::selection{background:#5a1512;color:#f4eeee}html{scrollbar-color:#c81a1a #000000}})MD";
+static constexpr char palette[]=R"MD(*{box-sizing:border-box}body{margin:0;font:13px/1.6 "Hack Nerd Font", "Hack Nerd Font Mono", "J3 CJK", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "HarmonyOS Sans SC", "Noto Sans CJK SC", "Source Han Sans SC", monospace;text-align:left}.container{width:100%;max-width:72ch;margin:auto;padding:16px;overflow-wrap:anywhere}.container>:first-child{margin-top:0}p,ul,ol,pre,blockquote,table{margin:0 0 16px}li{margin-block:4px}ul,ol{padding-left:24px}li>p{margin:0}img{max-width:100%;height:auto}h1,h2,h3,h4,h5,h6{margin:24px 0 12px;font-weight:700;text-wrap:balance}h1{font-size:22px;line-height:1.3}h2{font-size:18px;line-height:1.3}h3,h4,h5,h6{font-size:15px;line-height:1.3}pre{padding:12px;border:1px solid;overflow-x:auto}code,tt{font-size:13px;line-height:1.6;padding:2px 4px}pre code{display:block;padding:0;font:inherit;white-space:pre;overflow-wrap:normal}strong,th{font-weight:700}em{font-style:italic}hr{border:0;border-top:1px solid;margin:24px 0}table{width:100%;border-spacing:0;border-collapse:collapse}td,th{padding:8px 12px;border:1px solid;text-align:left;vertical-align:top}blockquote{margin-inline:0;padding:8px 12px;border-left:4px solid}blockquote>:last-child{margin-bottom:0}input[type=checkbox]{accent-color:#701713}@media(forced-colors:none){html,body{background:#000000;color:#e99499}h1,h2,h3,h4,h5,h6{color:#f4eeee}hr,td,th{border-color:#482b2b}th{background:#070303}pre,code,tt{font-family:"Hack Nerd Font", "Hack Nerd Font Mono", "J3 CJK", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "HarmonyOS Sans SC", "Noto Sans CJK SC", "Source Han Sans SC", monospace;color:#e99499;background:#000000;border-radius:0}pre{font-size:13px;line-height:1.6;border-color:#c81a1a}blockquote{background:#070303;color:#e99499;border-color:#7d1310}a{color:#f73f35;text-decoration:none;border-bottom:1px solid color-mix(in srgb,#f73f35 60%,transparent);padding-bottom:.125em}a code{color:inherit}a:focus{border-color:#f73f35}@media(hover:hover){a:hover{color:#f4eeee;border-color:#f73f35}}a:focus-visible{outline:1px solid #e53935;outline-offset:2px}::selection{background:#5a1512;color:#f4eeee}html{scrollbar-color:#c81a1a #000000}})MD";
 static constexpr IID coreViewIID={0x76eceacb,0x0462,0x4d94,{0xac,0x83,0x42,0x3a,0x67,0x93,0x77,0x5e}};
 static std::atomic<bool> enabled{false};
 static std::mutex hookMutex,filesMutex;
@@ -63,6 +64,7 @@ static constexpr BrowserPin browserPins[]={
  {"19eec800fb666a0f939c1fc2113c3bcfc2ad352776d5ddfcb4994d15f77d9b4c",0x87bb0,0x87b10,0x56780,0x56840,0x54cc0}, // 155.0.4283.45
  {"f01ee4397e3f366460011ce1224e7e0f779d96321f97b6de5a0bb435d319dcc4",0x88510,0x88470,0x56750,0x56810,0x54c60}, // 156.0.4314.58
  {"c2f47e25ff8dccf853ba668a1e1d275a70b5ca909d02e433bb6829219cae1879",0x6be80,0x6bde0,0x5dad0,0x5db90,0x5b9f0}, // 158.0.4370.45
+ {"b98eaf4cfcc86cd2d4ae4d93735c9257baf010a403df77bddf523dfc682f4580",0x6ea80,0x6e9e0,0x60790,0x60850,0x5e6b0}, // 159.0.4402.78
 };
 struct Boundary {HMODULE module=nullptr;bool attempted=false;std::atomic<bool> ready{false};NavigateFn originalString=nullptr,originalNavigate=nullptr;GetBackgroundFn getBackground=nullptr;SetBackgroundFn originalBackground=nullptr,publicBackground=nullptr;CloseControllerFn originalClose=nullptr;};
 static Boundary boundaries[std::size(browserPins)];
@@ -572,6 +574,7 @@ static bool InstallBoundary(HMODULE module){
   case 4:return HookBoundary<4>(module);
   case 5:return HookBoundary<5>(module);
   case 6:return HookBoundary<6>(module);
+  case 7:return HookBoundary<7>(module);
  }
  return false;
 }

@@ -4,7 +4,7 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 
 | Pair | State | Kind | Foreground | Background | Ratio | Minimum | Result |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| terminal foreground | — | text | `color.terminal.fg` #f2d6d8 | `color.terminal.bg` #000000 | 15.39 | 4.5 | pass |
+| terminal foreground | — | text | `color.terminal.fg` #e99499 | `color.terminal.bg` #000000 | 9.16 | 4.5 | pass |
 | text on the own-message fill of app ports (D-093) | — | text | `color.v5.text` #e99499 | `color.v5.message-own-app` #3d0c0a | 7.30 | 4.5 | pass |
 | muted text on the own-message fill of app ports (D-093) | — | text | `color.v5.muted` #d4868b | `color.v5.message-own-app` #3d0c0a | 6.04 | 4.5 | pass |
 | bright text on the own-message fill of app ports (D-093) | — | text | `color.v5.bright` #ffa2a7 | `color.v5.message-own-app` #3d0c0a | 8.74 | 4.5 | pass |

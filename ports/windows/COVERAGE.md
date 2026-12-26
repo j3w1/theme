@@ -17,7 +17,30 @@ identity evidence here. On **26300.10253**, revision
 Repeating Update preserved the journal byte for byte and Test passed again.
 Explorer showed a black empty preview and themed code when displaying a real
 package.json. A real README.md still showed gray, pale text and blue links.
-Settings Home cards remain open. Repeat the [visual checks](UPDATE.md) on each update.
+
+On **26300.10253** with PowerToys **0.103.3551.0** and WebView2
+**159.0.4402.78** (2026-12-26), Full Update from `9a795bce` to
+`7285160bb` verified all thirteen adapters. Installed Test passed twice.
+The repeat Update returned unchanged with identical journal and receipt
+hashes and the same transaction count.
+
+- Explorer showed a black empty pane, black code canvas and gutter for
+  package.json, then a black README.md with rose text, red links and a
+  red scrollbar. Switching back restored the code preview. The two content
+  canvases had been gray. A sampled Markdown link improved from about
+  2.9:1 to 5.0:1 against its canvas. These are screenshot estimates.
+  Image placeholders were present before and after.
+- Settings Home showed rose labels on the strip surface for Sound, Display,
+  Wi-Fi and Cloud storage, visible dividers and a keyboard focus outline
+  on Rename. Taskbar appeared only in the earlier baseline. The Recommended
+  settings header remained neutral gray (`#0d0d0d`) instead of the intended
+  strip (`#0d0707`). Header color fidelity remains open.
+- Notepad menus and the Paint toolbar changed from gray to black with rose
+  labels. Calculator's Scientific view stayed black and rose. All 21 fields
+  in the installed Windows Terminal scheme matched the export. Terminal
+  rendering and the remaining shell states were not verified in this pass.
+
+Repeat the [visual checks](UPDATE.md) on each update.
 Earlier owner acceptances below retain their recorded host scope; the port
 remains experimental.
 
@@ -97,7 +120,7 @@ rose border. Other Search states and accessibility acceptance remain open.
 ## Current owner scope and historical evidence
 
 Earlier Markdown acceptance covers the previously tested provider. The
-current 0.102.3290.0 Markdown preview still renders with its own colors.
+0.102.3290.0 and 0.103.3551.0 Markdown previews rendered with their own colors.
 Paint’s drawing surround remains excluded. Historical observations do not
 carry forward to a changed host or application.
 

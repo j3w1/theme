@@ -511,7 +511,7 @@
           },
           {
             "text": "+ const added = true; ",
-            "bgToken": "color.v5.diff-add"
+            "bgToken": "color.v5.green-tint"
           },
           {
             "text": " - const removed = 1; ",

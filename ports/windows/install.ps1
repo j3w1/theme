@@ -421,7 +421,17 @@ function Test-ThemeFont {
  if($Fixture){return (Test-Path -LiteralPath (Join-Path $StateRoot 'fixture/font-registered.json'))}
 
  foreach($keyPath in @('HKCU:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts','HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts')){
-  if(Test-Path -LiteralPath $keyPath){if(@((Get-Item -LiteralPath $keyPath).GetValueNames()|Where-Object {$_ -match '^Hack Nerd Font(?: Regular)? \(TrueType\)$'}).Count){return $true}}
+  if(-not (Test-Path -LiteralPath $keyPath)){continue}
+  $key=Get-Item -LiteralPath $keyPath
+  if($key.GetValueNames() -match '^Hack Nerd Font(?: Regular)? \(TrueType\)$'){return $true}
+  # Some per-user installers register the filename instead of the family name.
+  $regular=$key.GetValue('HackNerdFont-Regular (TrueType)')
+  if(-not $regular -or -not [IO.Path]::IsPathFullyQualified($regular) -or -not [IO.File]::Exists($regular)){continue}
+  try{$family=[System.Drawing.FontFamily]::new('Hack Nerd Font')}
+  catch [ArgumentException]{continue}
+  try{
+   if($family.Name -eq 'Hack Nerd Font' -and $family.IsStyleAvailable([System.Drawing.FontStyle]::Regular)){return $true}
+  }finally{$family.Dispose()}
  }
  return $false
 }

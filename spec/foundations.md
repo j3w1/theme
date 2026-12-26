@@ -45,7 +45,7 @@ photos, video, document content or user-defined data colours. Rule:
 | `color.v5.peer-name-app` | Telegram Desktop sender names, and the received-message quote bar and 12% quote fill they drive (D-094); nothing else |
 
 `color.v5.heading` marks emphasis, never a block of text. Terminal and agent
-prose uses `color.terminal.fg` (`#f2d6d8`, D-089); prompts use
+prose uses `color.terminal.fg` (`#e99499`, D-097). Prompts use
 `color.terminal.prompt-text` (`#ffa2a7`). Exact values and ratios per surface
 are in the token and contrast reports. Rule: `colour.text-roles`.
 
@@ -164,7 +164,8 @@ keeps its own `color.v5.terminal-text` (D-069):
 
 - The sixteen slots are semantic (D-089): black, red, green, amber, blue,
   violet, cyan and light rose, followed by their bright variants. Slot 7
-  (`#f2d6d8`) is also the terminal text; slot 15 (`#f4eeee`) is bright white.
+  (`#f2d6d8`) is explicit white. Slot 15 (`#f4eeee`) is bright white.
+  Unstyled text uses the reading rose (`#e99499`, D-097).
   The cursor is `#e53935` and the selection `#420f0c` with `#f4eeee` text.
 - Slot 0 is the true-black background; slots 1–15, including bright black,
   reach at least 4.5:1 on it. Slots 2 and 10 stay green so programs using ANSI

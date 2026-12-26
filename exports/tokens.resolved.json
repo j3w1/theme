@@ -2030,24 +2030,48 @@
             "decisionIds": []
           }
         },
+        "color.v5.text": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9137,
+              0.5804,
+              0.6
+            ],
+            "alpha": 1,
+            "hex": "#e99499"
+          },
+          "css": "#e99499",
+          "aliasOf": "color.primitive.ramp.rose-350",
+          "description": "Theme 5.0 colour role text aliasing ramp step rose-350 (D-048).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-048",
+          "eligibility": {
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
+          }
+        },
         "color.terminal.fg": {
           "type": "color",
           "value": {
             "colorSpace": "srgb",
             "components": [
-              0.949,
-              0.8392,
-              0.8471
+              0.9137,
+              0.5804,
+              0.6
             ],
             "alpha": 1,
-            "hex": "#f2d6d8"
+            "hex": "#e99499"
           },
-          "css": "#f2d6d8",
-          "aliasOf": null,
-          "description": "D-089 terminal text: warm rose (#f2d6d8), the same as ANSI 7 in the default profile.",
+          "css": "#e99499",
+          "aliasOf": "color.v5.text",
+          "description": "D-097 terminal and agent prose uses the reading rose, independent of explicit ANSI 7.",
           "status": "approved",
           "deprecated": false,
-          "decisionId": "D-089",
+          "decisionId": "D-097",
           "eligibility": {
             "action": "use",
             "reason": "Use within the role's documented scope and restrictions.",
@@ -2452,7 +2476,7 @@
           },
           "css": "#f2d6d8",
           "aliasOf": null,
-          "description": "D-089 ANSI 7: warm rose, the normal text (#f2d6d8).",
+          "description": "D-089 ANSI 7: explicit normal white, warm rose (#f2d6d8).",
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-089",
@@ -2765,30 +2789,6 @@
           "css": "#bd787d",
           "aliasOf": "color.primitive.ramp.rose-200",
           "description": "Theme 5.0 colour role subtle aliasing ramp step rose-200 (D-048).",
-          "status": "approved",
-          "deprecated": false,
-          "decisionId": "D-048",
-          "eligibility": {
-            "action": "use",
-            "reason": "Use within the role's documented scope and restrictions.",
-            "decisionIds": []
-          }
-        },
-        "color.v5.text": {
-          "type": "color",
-          "value": {
-            "colorSpace": "srgb",
-            "components": [
-              0.9137,
-              0.5804,
-              0.6
-            ],
-            "alpha": 1,
-            "hex": "#e99499"
-          },
-          "css": "#e99499",
-          "aliasOf": "color.primitive.ramp.rose-350",
-          "description": "Theme 5.0 colour role text aliasing ramp step rose-350 (D-048).",
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-048",

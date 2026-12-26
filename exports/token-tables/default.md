@@ -2,7 +2,7 @@
 
 Theme 5.1.0 · Profile `default`
 
-Source: [resolved tokens](../tokens.resolved.json) (`sha256-V+enV+/rEGieNcH1J5Vrl8RVFhHzSKJDZaLrVeGsIBU=`).
+Source: [resolved tokens](../tokens.resolved.json) (`sha256-YE9FZLdtZzclYJ/YyvCARy5lkCawKL9OyC3WHa9hbYk=`).
 
 Use the pinned approved default profile. Pending roles in that profile use-and-report their decision IDs; this does not approve them. Proposed profiles are preview-only and blocked for delivery. Deprecated roles are blocked for new approved-profile mappings. Consume roles within their documented scope, never primitives. Release numbering does not approve profiles or tokens.
 
@@ -11,6 +11,7 @@ Use the pinned approved default profile. Pending roles in that profile use-and-r
 | Role | CSS variable | Default value | Status | Eligibility |
 | --- | --- | --- | --- | --- |
 | `color.v5.canvas` | `--color-v5-canvas` | `#000000` | approved | use |
+| `color.v5.text` | `--color-v5-text` | `#e99499` | approved | use |
 | `color.v5.active` | `--color-v5-active` | `#e53935` | approved | use |
 | `color.v5.select` | `--color-v5-select` | `#420f0c` | approved | use |
 | `color.v5.heading` | `--color-v5-heading` | `#f4eeee` | approved | use |
@@ -20,7 +21,6 @@ Use the pinned approved default profile. Pending roles in that profile use-and-r
 | `color.v5.line` | `--color-v5-line` | `#482b2b` | approved | use |
 | `color.v5.muted` | `--color-v5-muted` | `#d4868b` | approved | use |
 | `color.v5.subtle` | `--color-v5-subtle` | `#bd787d` | approved | use |
-| `color.v5.text` | `--color-v5-text` | `#e99499` | approved | use |
 | `color.v5.rose` | `--color-v5-rose` | `#e99499` | approved | use |
 | `color.v5.icon` | `--color-v5-icon` | `#f4eeee` | approved | use |
 | `color.v5.control` | `--color-v5-control` | `#c81a1a` | approved | use |
@@ -163,7 +163,7 @@ Use the pinned approved default profile. Pending roles in that profile use-and-r
 | Role | CSS variable | Default value | Status | Eligibility |
 | --- | --- | --- | --- | --- |
 | `color.terminal.bg` | `--color-terminal-bg` | `#000000` | approved | use |
-| `color.terminal.fg` | `--color-terminal-fg` | `#f2d6d8` | approved | use |
+| `color.terminal.fg` | `--color-terminal-fg` | `#e99499` | approved | use |
 | `color.terminal.cursor` | `--color-terminal-cursor` | `#e53935` | approved | use |
 | `color.terminal.selection-bg` | `--color-terminal-selection-bg` | `#420f0c` | observed | use |
 | `color.terminal.selection-text` | `--color-terminal-selection-text` | `#f4eeee` | observed | use |

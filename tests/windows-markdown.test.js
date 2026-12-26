@@ -55,7 +55,7 @@ test('Markdown handler binds paired per-version binary tuples and refuses cross-
  const rows=[...table.matchAll(/\{"([a-f0-9]{64})","([a-f0-9]{64})","([a-f0-9]{64})"\},\s*\/\/\s*(\d+\.\d+\.\d+\.\d+)/g)]
   .map(m=>({hostSha256:m[1],controlSha256:m[2],helperSha256:m[3],hostVersion:m[4]}));
  assert.equal(rows.length,host.markdownPreview.hostPins.length);
- assert.deepEqual(rows.map(r=>r.hostVersion),['0.102.3101.0','0.102.3290.0']);
+ assert.deepEqual(rows.map(r=>r.hostVersion),['0.102.3101.0','0.102.3290.0','0.103.3551.0']);
  assert.deepEqual(rows,host.markdownPreview.hostPins);
  assert.match(source,/if\(DigestFile\(exe,pin\.hostSha256\)&&DigestFile\(control,pin\.controlSha256\)&&DigestFile\(helper,pin\.helperSha256\)\)return true;/);
  const admitTuple=candidate=>rows.some(pin=>pin.hostSha256===candidate.hostSha256&&pin.controlSha256===candidate.controlSha256&&pin.helperSha256===candidate.helperSha256);

@@ -2,7 +2,7 @@
   "schemes": [
     {
       "name": "j3w1",
-      "foreground": "#f2d6d8",
+      "foreground": "#e99499",
       "background": "#000000",
       "cursorColor": "#e53935",
       "selectionBackground": "#420f0c",

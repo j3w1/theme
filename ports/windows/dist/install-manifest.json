@@ -12,7 +12,7 @@
     },
     {
       "path": "dist/j3w1-powertoys-preview.wh.cpp",
-      "sha256": "5be8185fe2e6442ea09b025dd3c4aac37015d1f5dbcca914b8974cfb0ab8566a"
+      "sha256": "f0d00fae086bf476d36b05561e1597bb5c8ba5800778ad57261114db061b3611"
     },
     {
       "path": "dist/j3w1-powertoys-preview.json",
@@ -36,7 +36,7 @@
     },
     {
       "path": "dist/j3w1-notepad-chrome.wh.cpp",
-      "sha256": "6e042f9180831c48954119b64a5d4d91311fa725b72b20793d76923e2cb5d117"
+      "sha256": "1b79f3e2cfb3edae8c2c6e14b78fc6e213f692d807911e2b321cc1f0861bb5f5"
     },
     {
       "path": "dist/j3w1-notepad-chrome.json",
@@ -44,7 +44,7 @@
     },
     {
       "path": "dist/j3w1-paint-chrome.wh.cpp",
-      "sha256": "2879b6ede5feb7f648770ab9ada9b1a7533d043c0cadf84e9e4e835478d8d424"
+      "sha256": "bc65d3e7501253817c6697d1faedae5191ceb39b19026a9c3246e8c2227647c3"
     },
     {
       "path": "dist/j3w1-paint-chrome.json",
@@ -52,7 +52,7 @@
     },
     {
       "path": "dist/j3w1-terminal-chrome.wh.cpp",
-      "sha256": "5fe809beeb0e21df9c3ae73bb289729fb9f64910b60f1ae4ba48fec92cb40a8b"
+      "sha256": "179d7fdd1cc331b492a57817271cfd87282dbfd1d5a1c93c6f5118e4798b8675"
     },
     {
       "path": "dist/j3w1-terminal-chrome.json",
@@ -60,11 +60,11 @@
     },
     {
       "path": "dist/j3w1-powertoys-markdown.wh.cpp",
-      "sha256": "6ff672f0658c72219e561d60b50c63469b014b083635715a843cc2c387b3f20a"
+      "sha256": "8940fe12a0ce6bd7f2269d7429f6579987ab2fc46ffa59c8c9cd328d893847f8"
     },
     {
       "path": "dist/markdown-theme.css",
-      "sha256": "a514f92ae9ec7cd2cea0d61a308fe36daaa47ff8f55e6357eb981d54203089b7"
+      "sha256": "5025dc860a629db92ea1a715be1fadb0fbb5e1de9e3479893b07addee9d270bf"
     },
     {
       "path": "dist/j3w1-powertoys-markdown.json",
@@ -72,11 +72,11 @@
     },
     {
       "path": "dist/windows-settings.json",
-      "sha256": "c1deabc0c3d38ed8cb31813cee5aeb70e7ec592a8fe3524e3d06431b4056db30"
+      "sha256": "7b4c02806cecb44aa7fa53c1c03103d5eba9f88559f7b469a8df5c22a6cb0790"
     },
     {
       "path": "dist/terminal-fragment.json",
-      "sha256": "69af4d50c01e4ff3640ba113b4a9a0f62a19cf1d3b03463465951d273e67f68f"
+      "sha256": "56d3f2bbe38539c01d8248871a12eb15367ceb60d643dd7a4eeb1e1c0cc333c4"
     },
     {
       "path": "dist/terminal-theme.json",
@@ -196,7 +196,7 @@
     },
     {
       "path": "install.ps1",
-      "sha256": "7fc1fc11ae4cc9c4686e86ff1bb62e548bbae0c941690fa778677b6419c54901"
+      "sha256": "307db9c272a231d76af0279af8ab5e3f1ceabff09245d0f6a1ca4f1ff0bef742"
     },
     {
       "path": "adapter.ps1",
@@ -212,7 +212,7 @@
     },
     {
       "path": "host.json",
-      "sha256": "c9b86e4c96fd45c752c5ad9cf30cf894a4f951885d0486b7da4fc1e5abab039e"
+      "sha256": "d66d69c9cdb58e98f6805d8a161730b29cbacd8c494ed1a6a014fe7a1dd1dd78"
     }
   ]
 }

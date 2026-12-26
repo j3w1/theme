@@ -621,9 +621,9 @@
       "reason": "Written to the theme's error key."
     },
     "color.v5.diff-add": {
-      "state": "mapped",
-      "surface": "theme-roles",
-      "reason": "Written to the theme's diffAdded and diffAddedDimmed keys."
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "The shared rose foreground needs a darker green tint to meet 7:1 on added rows."
     },
     "color.v5.diff-change": {
       "state": "out-of-scope",
@@ -721,9 +721,9 @@
       "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
     },
     "color.v5.green-tint": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+      "state": "mapped",
+      "surface": "theme-roles",
+      "reason": "Written to the theme's diffAdded and diffAddedDimmed keys."
     },
     "color.v5.hairline": {
       "state": "out-of-scope",

@@ -19,6 +19,29 @@ const ctx = {
 };
 const contrast = (fg, bg) => ratio(colorValue(fg), colorValue(bg));
 
+test("D-097 CLI prose stays rose while ANSI whites remain explicit", async () => {
+  const theme = await readJson("examples/antigravity-cli/j3w1.json");
+  const { colors: c, code } = theme;
+  assert.equal(Object.keys(c).length, 23);
+  assert.equal(Object.keys(code).length, 13);
+  assert.equal(theme.paintScreen, false);
+  assert.equal(c.fg, color("color.v5.text"));
+  assert.equal(c.fg, claudeTheme(ctx).overrides.text);
+  assert.equal(c.fg, (await readJson("ports/orca/dist/terminal-theme.json")).terminal.foreground);
+  for (const slot of [7, 15]) assert.notEqual(c.fg, color("color.terminal.ansi." + slot));
+  for (const [key, fg] of Object.entries(c)) {
+    if (key === "bg" || key.endsWith("Bg") || key === "border") continue;
+    for (const bg of [c.bg, c.hoverBg]) assert.ok(contrast(fg, bg) >= 4.5, key);
+  }
+  for (const bg of [c.searchBg, c.searchActiveBg]) assert.ok(contrast(c.fg, bg) >= 4.5);
+  for (const [key, fg] of Object.entries(code)) {
+    for (const bg of [c.bg, c.addBg, c.removeBg]) assert.ok(contrast(fg, bg) >= 4.5, key);
+  }
+  for (const side of ["add", "remove"]) {
+    for (const fill of ["Bg", "WordBg"]) assert.ok(contrast(c[side + "Fg"], c[side + fill]) >= 4.5);
+  }
+});
+
 test("Claude shared diff keys balance summary and word-fill contrast without dark summary counts", () => {
   // Claude 2.1.303 shares these as summary foreground and word background.
   // D-041 records the ~3:1 host compromise; normal line text still needs 4.5.

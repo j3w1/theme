@@ -28,7 +28,8 @@ and manual runs run all nine. Ports are regenerated before their digests are che
 
 ## platform.terminals
 
-**Rule:** Editor themes use the code colour roles. Terminal themes use the 16 ANSI slots toned to the palette,
+**Rule:** Editor themes use the code colour roles. Ordinary terminal and agent prose uses
+`color.terminal.fg` (D-097). Terminal themes use the 16 ANSI slots toned to the palette,
 with bright white #f4eeee, and #420f0c selection with #f4eeee text where the app allows it. Terminals keep
 their own scrollbars.
 
