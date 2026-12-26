@@ -19,6 +19,24 @@
       ],
       "releases": [
         {
+          "version": "5.2.0",
+          "commit": "238e58467a6f87e00acd3248201b5e899d734c83",
+          "contentHash": "1ee4af05c87a98c8c83ff55e11175420ae138c61ce28de55fd27cf41469d792a",
+          "execution": "data",
+          "minimumOrca": "1.4.246",
+          "name": "j3w1",
+          "contributes": [
+            {
+              "kind": "themes",
+              "name": "j3w1"
+            },
+            {
+              "kind": "terminalThemes",
+              "name": "j3w1"
+            }
+          ]
+        },
+        {
           "version": "5.1.0",
           "commit": "5fcf0dee58dda2d82ba326f0dc546da0a2c9ce89",
           "contentHash": "1c0d6982e83633a21f069ccdc647e21762d762f45d6b5022d23cd8d76f3a6319",
