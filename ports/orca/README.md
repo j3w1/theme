@@ -28,6 +28,59 @@ include a dry run and multi-port setup.
 The published legacy terminal-only commands later in this guide are separate
 from this checkout's full application plugin setup.
 
+## Public plugin installation after release
+
+These routes are staged for publication in `j3w1/theme`. Until the branch
+and catalog are published, use the checkout setup above. The plugin needs
+Orca 1.4.246 or newer and a CLI that supports the chosen installation route.
+On Linux use `orca-ide` for the Orca CLI.
+
+Choose one route. Both use the same plugin key, `j3w1.j3w1-theme`. To switch
+from a development folder, record your Appearance settings, select the
+previous themes and run `orca plugin dev unload "<registered folder>" --json`.
+Keep that folder for rollback. The development publisher is `local`, so
+reselect the app, editor and terminal themes after installing.
+
+**Catalog.** Add the catalog and review its URL and branch. To trust that
+catalog for installations and updates, repeat the command with the exact
+`--approve` fingerprint Orca returns. Then install the listed release.
+
+```sh
+orca plugin catalog add j3w1/theme --json
+orca plugin install j3w1.j3w1-theme --catalog j3w1 --json
+```
+
+**Direct Git install.** Use the dedicated branch. The main repository tree
+exceeds Orca's plugin limits and the theme's version tags refer to that tree.
+
+```sh
+orca plugin install j3w1/theme@orca-plugin --json
+```
+
+Use `orca plugin update j3w1.j3w1-theme --json` to follow the selected
+source. The catalog pins a release commit and content hash. Branch updates
+follow the latest commit on `orca-plugin`. To roll back, select the previous
+themes, uninstall with `orca plugin uninstall j3w1.j3w1-theme --json`, then
+reload the retained development folder or install
+`j3w1/theme@<previous-plugin-commit>` with `orca plugin install`.
+A commit pin stays fixed. Repeat the Appearance steps and check all three
+surfaces after reopening Orca.
+
+## Android and remote terminals
+
+The mobile terminal receives the [terminal palette of its host](https://github.com/stablyai/orca/blob/179447e3f697bcd68f19d0a31fd2d2f1346c28e1/src/shared/terminal-themes/mobile-terminal-theme.ts).
+Select j3w1 on the computer serving the session. A different computer viewing
+that session can have a different local theme. In the serving Orca profile,
+choose Dark, select the j3w1 terminal theme and check the dark terminal color
+overrides. Import [config.ghostty](dist/config.ghostty) there if the plugin
+palette is unavailable. A disconnected or disabled plugin can fall back to
+the host default. Compare plain output, the cursor and the canvas on both
+devices after sync. Existing scrollback can contain explicit colors.
+
+The [mobile Appearance screen](https://github.com/stablyai/orca/blob/179447e3f697bcd68f19d0a31fd2d2f1346c28e1/mobile/src/settings/appearance-settings-screen.tsx)
+selects System, Light or Dark for its own controls. A terminal palette does
+not restyle those controls. Android rendering still needs live confirmation.
+
 ## Appearance selection and manual plugin setup
 
 For manual development loading directly from the checkout:
@@ -363,6 +416,44 @@ These are Orca's limits; Apply and Test print them every time.
   native key, and the reason for each role that is not mapped.
 
 ## For maintainers
+
+### Prepare the branch and catalog offline
+
+Run from a reviewed checkout with Git, Node 24 and the Orca CLI (tested
+with 1.4.321). Commit the generated port files before packaging. Have the
+previous `orca-plugin` commit available locally when updating. Keep that
+branch out of active worktrees.
+
+```sh
+node ports/orca/package.mjs --write
+node ports/orca/package.mjs
+```
+
+The first command builds a plugin-only Git tree from the same committed
+bytes that setup uses. It advances the local `orca-plugin` branch and writes
+the root [catalog](../../orca-catalog.json). Both routes use that branch's
+root, so the catalog omits `source.path`. Only `orca-plugin.json`,
+`app-theme.json` and `terminal-theme.json` ship. The shell prompt and
+Ghostty config remain available through checkout setup.
+
+The second command checks the branch, exact files, manifest, permissions,
+Orca release entry and catalog against each other. Neither command installs
+or publishes. An unchanged release reuses its commit. For changed files,
+bump the shared theme version through the [release process](../../docs/release.md)
+and regenerate before packaging. Keep prior commits reachable. The catalog
+retains up to 32 releases, newest first. If the branch advances before the
+catalog write finishes, rerun `--write` on the same source.
+
+Commit the catalog on the theme task branch. After release approval, hosted
+checks and live review, publish the plugin branch before the catalog reaches
+the default branch. Keep theme tags on the full repository. Add the
+`orca-plugin` GitHub topic and check the
+[directory listing](https://www.onorca.dev/plugins/j3w1/theme) separately.
+Test both routes in fresh profiles, including updates and rollback. Compare
+the installed commit with the release entry and record visual checks for the
+app, editor and terminal. Directory indexing of this layout is unconfirmed.
+
+### Installer checks
 
 `tests/orca-install.test.js` drives the scripts through `pwsh` (from `PATH` or
 `$J3W1_PWSH`) in a fake Windows profile. The test seam (`J3W1_KIT_TEST_ROOT`,

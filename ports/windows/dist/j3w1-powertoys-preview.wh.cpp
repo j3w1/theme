@@ -2,7 +2,7 @@
 // @id j3w1-powertoys-preview
 // @name j3w1 PowerToys text preview
 // @description Token palette for the exact reviewed Monaco preview template
-// @version 1.1.3
+// @version 1.2.0
 // @author j3w1
 // @include PowerToys.MonacoPreviewHandler.exe
 // @architecture x86-64
@@ -164,11 +164,17 @@ static HRESULT WINAPI ProgressBackgroundHook(HTHEME theme,HDC dc,int part,int st
     DeleteObject(bitmap);DeleteDC(buffer);return FAILED(result)?native():result;
 }
 struct HostVersion { DWORD ms, ls; };
+// Only the new host uses the ES module. Never mix its assets with the inline hosts.
+static constexpr HostVersion moduleHostVersion={MAKELONG(103,0),MAKELONG(0,3551)};
+static bool moduleTemplate=false;
+static std::wstring modulePath;
 static constexpr HostVersion admittedHostVersions[]={
     {MAKELONG(102,0),MAKELONG(0,3101)}, // 0.102.3101.0
     {MAKELONG(102,0),MAKELONG(0,3290)}, // 0.102.3290.0
 };
 static bool AdmittedHostVersion(DWORD ms,DWORD ls) noexcept {
+    moduleTemplate=moduleHostVersion.ms==ms && moduleHostVersion.ls==ls;
+    if(moduleTemplate) return true;
     for(const auto& host:admittedHostVersions)
         if(host.ms==ms && host.ls==ls) return true;
     return false;
@@ -183,7 +189,7 @@ static bool ReviewedVersion(const wchar_t* exe) {
         && length>=sizeof(*fixed) && fixed->dwSignature==0xfeef04bd
         && AdmittedHostVersion(fixed->dwFileVersionMS,fixed->dwFileVersionLS);
 }
-static bool ReviewedTemplate(const std::string& bytes) {
+static bool MatchesDigest(const std::string& bytes,const char* expected) {
     BCRYPT_ALG_HANDLE algorithm=nullptr;BCRYPT_HASH_HANDLE hash=nullptr;
     unsigned char digest[32]{};bool ok=false;
     if(BCryptOpenAlgorithmProvider(&algorithm,BCRYPT_SHA256_ALGORITHM,nullptr,0)<0) return false;
@@ -196,24 +202,32 @@ static bool ReviewedTemplate(const std::string& bytes) {
     if(!ok) return false;
     const char hex[]="0123456789abcdef";std::string actual;
     for(auto byte:digest){actual+=hex[byte>>4];actual+=hex[byte&15];}
-    return actual=="7e8f2bfb81aa6498bd2d236c3eae54c8e42633cf288f9299df62d2537b553bac";
+    return actual==expected;
 }
-// The loading panel paints before the host reads its HTML. Validate the same
-// pinned template at initialization so native styling also fails closed.
-static bool ReviewedInstalledTemplate() {
-    HANDLE source=CreateFileW(templatePath.c_str(),GENERIC_READ,FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,
+static bool ReviewedAsset(const std::wstring& path,DWORD limit,const char* expected) {
+    HANDLE source=CreateFileW(path.c_str(),GENERIC_READ,FILE_SHARE_READ,
         nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);
     if(source==INVALID_HANDLE_VALUE)return false;
     bool reviewed=false;
     try {
         LARGE_INTEGER size{};
-        if(GetFileSizeEx(source,&size) && size.QuadPart>0 && size.QuadPart<=65536) {
+        if(GetFileSizeEx(source,&size) && size.QuadPart>0 && size.QuadPart<=limit) {
             std::string bytes(static_cast<size_t>(size.QuadPart),'\0');DWORD count=0;
             reviewed=ReadFile(source,bytes.data(),static_cast<DWORD>(bytes.size()),&count,nullptr)
-                && count==bytes.size() && ReviewedTemplate(bytes);
+                && count==bytes.size() && MatchesDigest(bytes,expected);
         }
     } catch(...) { reviewed=false; }
     CloseHandle(source);return reviewed;
+}
+static const char* TemplateDigest() {
+    return moduleTemplate ? "3fb6065544333245c27daeb1cfe538098a77c67c892e906a4aa4ba854bd44bcf" : "7e8f2bfb81aa6498bd2d236c3eae54c8e42633cf288f9299df62d2537b553bac";
+}
+static bool ReviewedModule() {
+    return !moduleTemplate || ReviewedAsset(modulePath,8*1024*1024,"44edc385af49a00637611f4429fc50e4ebf543d71a9beff896c00186f701d5a3");
+}
+// Loading controls are painted before the first request for the HTML.
+static bool ReviewedInstalledTemplate() {
+    return ReviewedAsset(templatePath,65536,TemplateDigest()) && ReviewedModule();
 }
 static bool ReplaceOnce(std::string& text,const std::string& from,const std::string& to) {
     auto offset=text.find(from);
@@ -223,6 +237,21 @@ static bool ReplaceOnce(std::string& text,const std::string& from,const std::str
 static bool ApplyPalette(std::string& html) {
     // Called only on the hash-verified installed template, before PowerToys adds
     // any document content. Tokenization, layout, size and behavior stay intact.
+    if(moduleTemplate) {
+        // The bundled helper owns its private theme rules. Register the palette
+        // through the public editor API and keep the original light/forced path.
+        return ReplaceOnce(html,"definePowerToysTheme(theme);",
+            R"J3W1(if (theme === "vs-dark" && !window.matchMedia("(forced-colors: active)").matches) {
+            monaco.editor.defineTheme("theme", {
+                base: "vs-dark", inherit: true, colors: {"editor.background":"#000000","editor.foreground":"#e99499","editorGutter.background":"#000000","editorLineNumber.foreground":"#bd787d","editorLineNumber.activeForeground":"#ffa2a7","editor.selectionBackground":"#420f0c","editor.inactiveSelectionBackground":"#420f0c","editor.selectionForeground":"#e99499","editor.lineHighlightBackground":"#000000","editor.lineHighlightBorder":"#000000","editorCursor.foreground":"#ffa2a7","editorIndentGuide.background1":"#482b2b","editorWhitespace.foreground":"#986f72","editorStickyScroll.background":"#000000","editorStickyScrollHover.background":"#0d0707","minimap.background":"#000000","scrollbarSlider.background":"#c81a1a","scrollbarSlider.hoverBackground":"#9e231f","scrollbarSlider.activeBackground":"#9e231f","editorWidget.background":"#070303","editorWidget.foreground":"#e99499","editorWidget.border":"#c81a1a","menu.background":"#070303","menu.foreground":"#e99499","menu.selectionBackground":"#420f0c","menu.selectionForeground":"#e99499","menu.border":"#c81a1a","menu.separatorBackground":"#482b2b","focusBorder":"#e53935","descriptionForeground":"#d4868b","input.background":"#000000","input.foreground":"#e99499","input.border":"#c81a1a"}, rules: [{"token":"","foreground":"e99499"},{"token":"comment","foreground":"bd787d"},{"token":"string","foreground":"7ee3a8"},{"token":"keyword","foreground":"ff5e73"},{"token":"number","foreground":"f2c672"},{"token":"regexp","foreground":"7ee3a8"},{"token":"operator","foreground":"d4868b"},{"token":"delimiter","foreground":"d4868b"},{"token":"type","foreground":"d9a6ff"},{"token":"variable","foreground":"d8bbbe"},{"token":"function","foreground":"82b4ff"},{"token":"tag","foreground":"f07178"},{"token":"attribute.name","foreground":"ffa2a7"}]
+            });
+            const style = document.createElement("style");
+            style.textContent = "@media (forced-colors: none) { html, body, #container { background: #000000; color: #e99499; } }";
+            document.head.appendChild(style);
+        } else {
+            definePowerToysTheme(theme);
+        })J3W1");
+    }
     return ReplaceOnce(html,"colors: {}",R"J3W1(colors: {"editor.background":"#000000","editor.foreground":"#e99499","editorGutter.background":"#000000","editorLineNumber.foreground":"#bd787d","editorLineNumber.activeForeground":"#ffa2a7","editor.selectionBackground":"#420f0c","editor.inactiveSelectionBackground":"#420f0c","editor.selectionForeground":"#e99499","editor.lineHighlightBackground":"#000000","editor.lineHighlightBorder":"#000000","editorCursor.foreground":"#ffa2a7","editorIndentGuide.background1":"#482b2b","editorWhitespace.foreground":"#986f72","editorStickyScroll.background":"#000000","editorStickyScrollHover.background":"#0d0707","minimap.background":"#000000","scrollbarSlider.background":"#c81a1a","scrollbarSlider.hoverBackground":"#9e231f","scrollbarSlider.activeBackground":"#9e231f","editorWidget.background":"#070303","editorWidget.foreground":"#e99499","editorWidget.border":"#c81a1a","menu.background":"#070303","menu.foreground":"#e99499","menu.selectionBackground":"#420f0c","menu.selectionForeground":"#e99499","menu.border":"#c81a1a","menu.separatorBackground":"#482b2b","focusBorder":"#e53935","descriptionForeground":"#d4868b","input.background":"#000000","input.foreground":"#e99499","input.border":"#c81a1a"})J3W1")
         && ReplaceOnce(html,"rules: customTokenThemeRules",R"J3W1(rules: customTokenThemeRules.concat([{"token":"","foreground":"e99499"},{"token":"comment","foreground":"bd787d"},{"token":"string","foreground":"7ee3a8"},{"token":"keyword","foreground":"ff5e73"},{"token":"number","foreground":"f2c672"},{"token":"regexp","foreground":"7ee3a8"},{"token":"operator","foreground":"d4868b"},{"token":"delimiter","foreground":"d4868b"},{"token":"type","foreground":"d9a6ff"},{"token":"variable","foreground":"d8bbbe"},{"token":"function","foreground":"82b4ff"},{"token":"tag","foreground":"f07178"},{"token":"attribute.name","foreground":"ffa2a7"}]))J3W1")
         && ReplaceOnce(html,"/* Fits content to window size */",
@@ -235,7 +264,8 @@ static HANDLE ThemedTemplate(HANDLE source) {
     std::string html(static_cast<size_t>(size.QuadPart),'\0');DWORD count=0;
     bool read=ReadFile(source,html.data(),static_cast<DWORD>(html.size()),&count,nullptr) && count==html.size();
     LARGE_INTEGER zero{};
-    if(!SetFilePointerEx(source,zero,nullptr,FILE_BEGIN) || !read || !ReviewedTemplate(html) || !ApplyPalette(html)) return INVALID_HANDLE_VALUE;
+    if(!SetFilePointerEx(source,zero,nullptr,FILE_BEGIN) || !read
+        || !MatchesDigest(html,TemplateDigest()) || !ReviewedModule() || !ApplyPalette(html)) return INVALID_HANDLE_VALUE;
     // An exclusive, delete-on-close temporary template leaves Program Files and
     // previewed documents untouched. It contains no previewed file content.
     // Preview handlers run at low integrity. The ordinary temp directory can
@@ -291,6 +321,7 @@ BOOL Wh_ModInit() {
     std::wstring path=exe;auto split=path.find_last_of(L"\\");
     if(split==std::wstring::npos || _wcsicmp(path.c_str()+split+1,L"PowerToys.MonacoPreviewHandler.exe")!=0) return FALSE;
     templatePath=L"\\\\?\\"+path.substr(0,split)+L"\\Assets\\Monaco\\index.html";
+    if(moduleTemplate)modulePath=L"\\\\?\\"+path.substr(0,split)+L"\\Assets\\Monaco\\monaco.js";
     if(!ReviewedInstalledTemplate())return FALSE;
     themeClass=reinterpret_cast<ThemeClassFn>(GetProcAddress(GetModuleHandleW(L"uxtheme.dll"),MAKEINTRESOURCEA(74)));
     if(!themeClass)return FALSE;

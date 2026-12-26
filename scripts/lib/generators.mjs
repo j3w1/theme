@@ -37,6 +37,7 @@ import { uiMetadataGenerator } from "./ui-metadata.mjs";
 import { portCapabilitiesSchema, portImportEvidenceSchema, portCatalogueSchema } from "../../schemas/port-capabilities.mjs";
 import { portCatalogueGenerator, readPortDescription } from "./port-capabilities.mjs";
 import { installerSpecimenGenerator, portArtifactsGenerator } from "./port-artifacts.mjs";
+import { antigravityTheme } from "./antigravity-cli.mjs";
 import { guideBlocks, INSTALL_GUIDES } from "./install-guides.mjs";
 import { buildChatgptPresets, chatgptReadmeBlock, CHATGPT_SOURCE } from "./chatgpt-port.mjs";
 import { releaseComparisonSchema, releaseCatalogueSchema, releaseMigrationSchema } from "../../schemas/release-comparison.mjs";
@@ -106,6 +107,7 @@ export const tokensGenerator = {
     await write("exports/tokens.resolved.json", resolvedText, { check, changed, files });
     await write("exports/token-tables/default.md", tables, { check, changed, files });
     await write("exports/tokens.css", buildCss({ profiles, defaultId }), { check, changed, files });
+    await write("examples/antigravity-cli/j3w1.json", stableJson(antigravityTheme(profiles.get(defaultId))), { check, changed, files });
     const orphans = await pruneOrphans("exports/token-tables", files, { check });
     return { files, changed, orphans, note: `${profiles.get(defaultId).size} tokens × ${profiles.size} profiles` };
   },

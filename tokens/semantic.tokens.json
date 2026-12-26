@@ -16,22 +16,13 @@
         }
       },
       "fg": {
-        "$value": {
-          "colorSpace": "srgb",
-          "components": [
-            0.949,
-            0.8392,
-            0.8471
-          ],
-          "alpha": 1,
-          "hex": "#f2d6d8"
-        },
-        "$description": "D-089 terminal text: warm rose (#f2d6d8), the same as ANSI 7 in the default profile.",
+        "$value": "{color.v5.text}",
+        "$description": "D-097 terminal and agent prose uses the reading rose, independent of explicit ANSI 7.",
         "$extensions": {
           "io.github.j3w1.theme": {
             "status": "approved",
             "approval": {
-              "decision": "D-089"
+              "decision": "D-097"
             }
           }
         }
@@ -230,7 +221,7 @@
             "alpha": 1,
             "hex": "#f2d6d8"
           },
-          "$description": "D-089 ANSI 7: warm rose, the normal text (#f2d6d8).",
+            "$description": "D-089 ANSI 7: explicit normal white, warm rose (#f2d6d8).",
           "$extensions": {
             "io.github.j3w1.theme": {
               "status": "approved",

@@ -93,6 +93,7 @@ ordered by topic.
 | D-093 | color.v5.message-own-app | accepted | 2026-12-24 | owner (j3w1, D-035; renamed only, Analyst A317) |
 | D-094 | color.v5.quote-bar-app and color.v5.peer-name-app | accepted | 2026-12-24 | owner (j3w1, D-043 and D-044; renamed only, Analyst A327) |
 | D-095 | The 4.x tokens and the heritage and extended profiles are removed | accepted | 2026-12-24 | owner (j3w1, Dec 18 instruction and card oq-72546c8cae6d576d86dae89a, "Delete both") |
+| D-097 | Rose prose in terminals and agent CLIs | accepted | 2026-12-26 | owner (j3w1, explicit palette choice) |
 
 ### Typography and density
 
@@ -1826,3 +1827,17 @@ The label and the busy arc use `color.v5.heading` (`#f4eeee`: 6.92:1 on the fill
 **Why.** On a Fold (Edge), the live 5.0 site text renders about 25 % larger than in the v1.38 mockup, and the `j3w1/theme` line above the title is bold where the mockup's is regular. Analyst ruling A541 proposed setting `text-size-adjust: 100%` on `:root` and returning the page-head trail to regular weight. Reviewing the live page on 2026-12-25, j3w1 chose to keep both as rendered — verbatim: `"keep the larger text"`, then `"keep the small line above the tilte as bold"` (#1032). (The absent `"new"`/`"changed"` labels are also intended under A462; j3w1: `"i dont want any label back, theme 5.0.0 is all new, so makes no sense to have labels back"`.) Rejected: ruling A541's `text-size-adjust: 100%` rule and regular-weight override on the page-head trail.
 
 **Status.** accepted · 2026-12-25 · owner (j3w1, Dec 25: `"keep the larger text"`, then `"keep the small line above the tilte as bold"`, #1032). Overrides decision 327 and ruling A541 (both points) for the 5.0 site.
+
+## D-097 Rose prose in terminals and agent CLIs
+
+**Decision.** Use `color.v5.text` (#e99499) for `color.terminal.fg`. This replaces
+the default foreground part of D-089. Keep all sixteen explicit ANSI slots,
+the cursor, prompt and selection. Use near-white sparingly for emphasis.
+
+**Why.** Ordinary replies appeared almost white in a live Claude Code view.
+Rose gives 9.16:1 on black. Changing ANSI 7 would also recolour explicit
+program output. The shared Claude changed-word fills in D-091 reach about
+3:1 under rose. Keep that host limitation visible and test it separately
+from ordinary text. J3Terminal retains its separate role from D-069.
+
+**Status.** accepted · 2026-12-26 · owner (j3w1, "Use v5 rose #e99499 for CLI and terminal prose, keep the 16 ANSI colors intact").

@@ -102,10 +102,16 @@ static HRESULT WINAPI ProgressBackgroundHook(HTHEME theme,HDC dc,int part,int st
     DeleteObject(bitmap);DeleteDC(buffer);return FAILED(result)?native():result;
 }
 struct HostVersion { DWORD ms, ls; };
+// Only the new host uses the ES module. Never mix its assets with the inline hosts.
+static constexpr HostVersion moduleHostVersion=@MODULE_HOST_VERSION@;
+static bool moduleTemplate=false;
+static std::wstring modulePath;
 static constexpr HostVersion admittedHostVersions[]={
 @HOST_VERSIONS@
 };
 static bool AdmittedHostVersion(DWORD ms,DWORD ls) noexcept {
+    moduleTemplate=moduleHostVersion.ms==ms && moduleHostVersion.ls==ls;
+    if(moduleTemplate) return true;
     for(const auto& host:admittedHostVersions)
         if(host.ms==ms && host.ls==ls) return true;
     return false;
@@ -120,7 +126,7 @@ static bool ReviewedVersion(const wchar_t* exe) {
         && length>=sizeof(*fixed) && fixed->dwSignature==0xfeef04bd
         && AdmittedHostVersion(fixed->dwFileVersionMS,fixed->dwFileVersionLS);
 }
-static bool ReviewedTemplate(const std::string& bytes) {
+static bool MatchesDigest(const std::string& bytes,const char* expected) {
     BCRYPT_ALG_HANDLE algorithm=nullptr;BCRYPT_HASH_HANDLE hash=nullptr;
     unsigned char digest[32]{};bool ok=false;
     if(BCryptOpenAlgorithmProvider(&algorithm,BCRYPT_SHA256_ALGORITHM,nullptr,0)<0) return false;
@@ -133,24 +139,32 @@ static bool ReviewedTemplate(const std::string& bytes) {
     if(!ok) return false;
     const char hex[]="0123456789abcdef";std::string actual;
     for(auto byte:digest){actual+=hex[byte>>4];actual+=hex[byte&15];}
-    return actual=="@TEMPLATE_SHA256@";
+    return actual==expected;
 }
-// The loading panel paints before the host reads its HTML. Validate the same
-// pinned template at initialization so native styling also fails closed.
-static bool ReviewedInstalledTemplate() {
-    HANDLE source=CreateFileW(templatePath.c_str(),GENERIC_READ,FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,
+static bool ReviewedAsset(const std::wstring& path,DWORD limit,const char* expected) {
+    HANDLE source=CreateFileW(path.c_str(),GENERIC_READ,FILE_SHARE_READ,
         nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);
     if(source==INVALID_HANDLE_VALUE)return false;
     bool reviewed=false;
     try {
         LARGE_INTEGER size{};
-        if(GetFileSizeEx(source,&size) && size.QuadPart>0 && size.QuadPart<=65536) {
+        if(GetFileSizeEx(source,&size) && size.QuadPart>0 && size.QuadPart<=limit) {
             std::string bytes(static_cast<size_t>(size.QuadPart),'\0');DWORD count=0;
             reviewed=ReadFile(source,bytes.data(),static_cast<DWORD>(bytes.size()),&count,nullptr)
-                && count==bytes.size() && ReviewedTemplate(bytes);
+                && count==bytes.size() && MatchesDigest(bytes,expected);
         }
     } catch(...) { reviewed=false; }
     CloseHandle(source);return reviewed;
+}
+static const char* TemplateDigest() {
+    return moduleTemplate ? "@MODULE_TEMPLATE_SHA256@" : "@TEMPLATE_SHA256@";
+}
+static bool ReviewedModule() {
+    return !moduleTemplate || ReviewedAsset(modulePath,8*1024*1024,"@MODULE_SHA256@");
+}
+// Loading controls are painted before the first request for the HTML.
+static bool ReviewedInstalledTemplate() {
+    return ReviewedAsset(templatePath,65536,TemplateDigest()) && ReviewedModule();
 }
 static bool ReplaceOnce(std::string& text,const std::string& from,const std::string& to) {
     auto offset=text.find(from);
@@ -160,6 +174,21 @@ static bool ReplaceOnce(std::string& text,const std::string& from,const std::str
 static bool ApplyPalette(std::string& html) {
     // Called only on the hash-verified installed template, before PowerToys adds
     // any document content. Tokenization, layout, size and behavior stay intact.
+    if(moduleTemplate) {
+        // The bundled helper owns its private theme rules. Register the palette
+        // through the public editor API and keep the original light/forced path.
+        return ReplaceOnce(html,"definePowerToysTheme(theme);",
+            R"J3W1(if (theme === "vs-dark" && !window.matchMedia("(forced-colors: active)").matches) {
+            monaco.editor.defineTheme("theme", {
+                base: "vs-dark", inherit: true, colors: @COLORS_JSON@, rules: @RULES_JSON@
+            });
+            const style = document.createElement("style");
+            style.textContent = "@MEDIA_CSS@";
+            document.head.appendChild(style);
+        } else {
+            definePowerToysTheme(theme);
+        })J3W1");
+    }
     return ReplaceOnce(html,"colors: {}",R"J3W1(colors: @COLORS_JSON@)J3W1")
         && ReplaceOnce(html,"rules: customTokenThemeRules",R"J3W1(rules: customTokenThemeRules.concat(@RULES_JSON@))J3W1")
         && ReplaceOnce(html,"/* Fits content to window size */",
@@ -172,7 +201,8 @@ static HANDLE ThemedTemplate(HANDLE source) {
     std::string html(static_cast<size_t>(size.QuadPart),'\0');DWORD count=0;
     bool read=ReadFile(source,html.data(),static_cast<DWORD>(html.size()),&count,nullptr) && count==html.size();
     LARGE_INTEGER zero{};
-    if(!SetFilePointerEx(source,zero,nullptr,FILE_BEGIN) || !read || !ReviewedTemplate(html) || !ApplyPalette(html)) return INVALID_HANDLE_VALUE;
+    if(!SetFilePointerEx(source,zero,nullptr,FILE_BEGIN) || !read
+        || !MatchesDigest(html,TemplateDigest()) || !ReviewedModule() || !ApplyPalette(html)) return INVALID_HANDLE_VALUE;
     // An exclusive, delete-on-close temporary template leaves Program Files and
     // previewed documents untouched. It contains no previewed file content.
     // Preview handlers run at low integrity. The ordinary temp directory can
@@ -228,6 +258,7 @@ BOOL Wh_ModInit() {
     std::wstring path=exe;auto split=path.find_last_of(L"\\");
     if(split==std::wstring::npos || _wcsicmp(path.c_str()+split+1,L"PowerToys.MonacoPreviewHandler.exe")!=0) return FALSE;
     templatePath=L"\\\\?\\"+path.substr(0,split)+L"\\Assets\\Monaco\\index.html";
+    if(moduleTemplate)modulePath=L"\\\\?\\"+path.substr(0,split)+L"\\Assets\\Monaco\\monaco.js";
     if(!ReviewedInstalledTemplate())return FALSE;
     themeClass=reinterpret_cast<ThemeClassFn>(GetProcAddress(GetModuleHandleW(L"uxtheme.dll"),MAKEINTRESOURCEA(74)));
     if(!themeClass)return FALSE;

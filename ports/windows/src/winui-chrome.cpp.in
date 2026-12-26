@@ -83,13 +83,29 @@ static bool ChromeUiThread(FrameworkElement const& element) {
  return element&&element.DispatcherQueue().HasThreadAccess();
 #endif
 }
-static std::atomic<int> runtimeStatus{0};
-static bool ReviewedPackage(){
+// Every admitted runtime is paired with one application, controls and bridge.
+struct ChromeHost {
+    const wchar_t* package;
+    const wchar_t* runtimePackage;
+    const char* runtimeDigest;
+    const char* bridgeDigest;
+    const wchar_t* controlsPackage;
+    const char* controlsDigest;
+};
+static constexpr ChromeHost chromeHosts[]={
+@CHROME_HOSTS@
+};
+static std::atomic<const ChromeHost*> selectedHost{nullptr};
+static std::wstring CurrentAppPackage(){
     UINT32 length=0;
-    if(GetCurrentPackageFullName(&length,nullptr)!=ERROR_INSUFFICIENT_BUFFER||length>512)return false;
+    if(GetCurrentPackageFullName(&length,nullptr)!=ERROR_INSUFFICIENT_BUFFER||!length||length>512)return {};
     std::vector<wchar_t> name(length);
-    if(GetCurrentPackageFullName(&length,name.data())!=ERROR_SUCCESS)return false;
-    for(auto allowed:{L"@PACKAGE_FULL_NAME@"})if(wcscmp(name.data(),allowed)==0)return true;
+    if(GetCurrentPackageFullName(&length,name.data())!=ERROR_SUCCESS)return {};
+    return name.data();
+}
+static bool ReviewedPackage(){
+    const auto package=CurrentAppPackage();
+    for(const auto& host:chromeHosts)if(package==host.package)return true;
     return false;
 }
 static bool RuntimeFileDigest(std::wstring const& path,const char* expected) {
@@ -115,26 +131,36 @@ static bool RuntimeFileDigest(std::wstring const& path,const char* expected) {
     return valid;
 }
 static bool ReviewedRuntime(){
-    if(int status=runtimeStatus.load())return status==1;
+    if(selectedHost.load())return true;
+    static std::atomic<bool> rejected{false};
+    if(rejected.load())return false;
     auto module=GetModuleHandleW(L"@XAML_MODULE@");if(!module)return false;
     wchar_t path[32768]{};DWORD length=GetModuleFileNameW(module,path,std::size(path));
     if(!length||length>=std::size(path))return false;
     std::wstring name=path;
 #if J3W1_LEGACY_XAML
     wchar_t system[32768]{};auto systemLength=GetSystemDirectoryW(system,std::size(system));
-    if(!systemLength||systemLength>=std::size(system)||_wcsicmp(name.c_str(),(std::wstring(system)+L"\\@XAML_MODULE@").c_str())){runtimeStatus=-1;return false;}
-#else
-    if(name.find(L"\\@RUNTIME_PACKAGE@\\")==std::wstring::npos){runtimeStatus=-1;return false;}
-#endif
-    bool valid=RuntimeFileDigest(path,"@RUNTIME_SHA256@");
-#if J3W1_LEGACY_XAML
+    if(!systemLength||systemLength>=std::size(system)||_wcsicmp(name.c_str(),(std::wstring(system)+L"\\@XAML_MODULE@").c_str())){rejected=true;return false;}
     auto controls=GetModuleHandleW(L"Microsoft.UI." L"Xaml.dll");if(!controls)return false;
     wchar_t controlsPath[32768]{};auto controlsLength=GetModuleFileNameW(controls,controlsPath,std::size(controlsPath));
     if(!controlsLength||controlsLength>=std::size(controlsPath))return false;
-    if(std::wstring(controlsPath).find(L"\\@CONTROLS_PACKAGE@\\")==std::wstring::npos)valid=false;
-    else valid=RuntimeFileDigest(controlsPath,"@CONTROLS_SHA256@")&&valid;
 #endif
-    runtimeStatus=valid?1:-1;return valid;
+    const auto package=CurrentAppPackage();
+    for(const auto& host:chromeHosts){
+        if(package!=host.package)continue;
+#if J3W1_LEGACY_XAML
+        const auto folder=std::wstring(L"\\")+host.controlsPackage+L"\\";
+        if(std::wstring(controlsPath).find(folder)==std::wstring::npos||!RuntimeFileDigest(controlsPath,host.controlsDigest))continue;
+#else
+        const auto folder=std::wstring(L"\\")+host.runtimePackage+L"\\";
+        if(name.find(folder)==std::wstring::npos)continue;
+#endif
+        if(!RuntimeFileDigest(path,host.runtimeDigest))continue;
+        selectedHost.store(&host);
+        return true;
+    }
+    rejected=true;
+    return false;
 }
 
 static Windows::Foundation::IActivationFactory Factory(wchar_t const* name) {

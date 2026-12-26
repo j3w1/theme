@@ -41,7 +41,7 @@
     "color.v5.selection": [
       "userMessageBackgroundHover"
     ],
-    "color.v5.diff-add": [
+    "color.v5.green-tint": [
       "diffAdded",
       "diffAddedDimmed"
     ],
@@ -259,7 +259,7 @@
     "color.v5.green": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.green-line": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.green-solid": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
-    "color.v5.green-tint": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
+    "color.v5.diff-add": "The shared rose foreground needs a darker green tint to meet 7:1 on added rows.",
     "color.v5.hairline": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.header-separator": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.heading": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
