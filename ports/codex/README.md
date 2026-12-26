@@ -107,7 +107,9 @@ Codex's own; `test` prints them.
 - Status, diff signs, the brand and the status line use terminal colours 1 to
   6 that Codex names; no theme reaches them.
 - The prompt and composer backgrounds are computed from the terminal
-  background.
+  background. On black, Orca showed gray panels and dim timing labels
+  below 3:1. The syntax theme cannot override that dimming. Blue links
+  and mint commands alone do not indicate a missing theme.
 - Codex draws only bold from a theme: comments are not italic, and links and
   invalid code are not underlined.
 - Codex paints no code background, current line, selection, gutter or find
