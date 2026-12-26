@@ -1,0 +1,39 @@
+{
+  "catalogVersion": 2,
+  "name": "j3w1",
+  "owner": "j3w1",
+  "plugins": [
+    {
+      "id": "j3w1.j3w1-theme",
+      "source": {
+        "kind": "git",
+        "url": "https://github.com/j3w1/theme.git",
+        "ref": "orca-plugin"
+      },
+      "description": "True-black developer theme for Orca's app, code editor and terminal.",
+      "categories": [
+        "themes"
+      ],
+      "releases": [
+        {
+          "version": "5.1.0",
+          "commit": "3747dda3fa01df3f299315677e28feaad9bc8179",
+          "contentHash": "ff0b81d977afe7344201855f6bc16b16ed587e9903c2ac2f0cd793d825559686",
+          "execution": "data",
+          "minimumOrca": "1.4.246",
+          "name": "j3w1",
+          "contributes": [
+            {
+              "kind": "themes",
+              "name": "j3w1"
+            },
+            {
+              "kind": "terminalThemes",
+              "name": "j3w1"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
