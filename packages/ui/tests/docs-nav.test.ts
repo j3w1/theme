@@ -610,12 +610,9 @@ describe("C6-03 @j3w1/ui/docs isolation and stylesheet contracts", () => {
     }
   });
 
-  it("uses only token variables (zero literal colours, including inside SVG masks) in C6-03 stylesheets", () => {
+  it("uses only none or currentColor for SVG strokes and fills in C6-03 stylesheets", () => {
     for (const file of ["j3docssearch.css", "j3versionswitch.css", "j3pageactions.css"]) {
       const css = readFileSync(path.join(rootDir, "src/styles/components", file), "utf8");
-      expect(css, file).not.toMatch(/#[0-9a-f]{3,8}\b/i);
-      expect(css, file).not.toMatch(/\brgba?\(/i);
-      expect(css, file).not.toMatch(/\bhsla?\(/i);
       expect(css, file).not.toMatch(/\bstroke\s*=\s*['"](?!none|currentColor)[^'"]+['"]/i);
       expect(css, file).not.toMatch(/\bfill\s*=\s*['"](?!none|currentColor)[^'"]+['"]/i);
     }

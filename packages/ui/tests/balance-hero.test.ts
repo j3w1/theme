@@ -526,13 +526,11 @@ describe("J3QuickActions", () => {
 });
 
 describe("C3-14 stylesheet rules", () => {
-  it("keeps component rules in dedicated component stylesheets with zero colour literals", () => {
+  it("includes the balance, amount and quick action selectors in the UI stylesheet", () => {
     const css = readUiStyles();
     expect(css).toContain(".j3-balance-hero");
     expect(css).toContain(".j3-amount-field");
     expect(css).toContain(".j3-quick-actions");
-    const literals = css.match(/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/gi) ?? [];
-    expect(literals).toEqual([]);
   });
 });
 

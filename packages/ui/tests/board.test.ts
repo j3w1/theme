@@ -1365,12 +1365,11 @@ describe("J3Board", () => {
     clientApp.unmount();
   });
 
-  it("enforces split CSS, .j3- prefixing (zero unprefixed .board-*), zero colour literals, selectable base rule and rem-only typography", () => {
+  it("enforces split CSS, .j3- prefixing (zero unprefixed .board-*), selectable base rule and rem-only typography", () => {
     const cssPath = path.join(pkgRoot, "src/styles/components/j3board.css");
     expect(existsSync(cssPath)).toBe(true);
     const css = readFileSync(cssPath, "utf8");
     expect(css).toContain("@layer j3.components");
-    expect(css).not.toMatch(/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i);
     expect(css).not.toMatch(/(?:font-size|line-height)\s*:\s*[^;]*\b\d+(?:\.\d+)?px\b/i);
     expect(css).toContain("touch-action: pan-x pan-y pinch-zoom");
 

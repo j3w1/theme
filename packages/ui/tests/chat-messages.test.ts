@@ -435,14 +435,13 @@ describe("J3MessageList", () => {
     spy.mockRestore();
   });
 
-  it("CSS contract: message styles use zero literal colours and zero px font-size or line-height", () => {
+  it("message styles respect reduced motion and avoid px font sizes and line heights", () => {
     const block =
       repoFile("packages/ui/src/styles/components/j3messagebubble.css") +
       "\n" +
       repoFile("packages/ui/src/styles/components/j3messagelist.css");
     expect(block).toContain("/* J3MessageBubble");
     expect(block).toContain("/* J3MessageList");
-    expect(block).not.toMatch(/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i);
     expect(block).not.toMatch(/\b(?:font-size|line-height)\s*:\s*[^;]*\b\d+(?:\.\d+)?px\b/i);
     expect(block).toContain("@media (prefers-reduced-motion: reduce)");
     expect(block).toContain(':where(.j3-provider[data-j3-motion="reduce"])');

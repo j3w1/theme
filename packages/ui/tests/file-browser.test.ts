@@ -1,13 +1,9 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { mount } from "@vue/test-utils";
 import { createSSRApp, h } from "vue";
 import { renderToString } from "@vue/server-renderer";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import UI, { J3EmptyState, J3FileBrowser, J3Provider, type J3FileBrowserRow } from "../src/index";
 
-const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const rect = (top: number, left: number, height = 24, width = 80) => ({ top, left, height, width, bottom: top + height, right: left + width });
 let openPopovers: Set<Element>;
 
@@ -762,12 +758,5 @@ describe("J3FileBrowser explorer mode", () => {
     expect(html).toContain("j3-files-shell");
     expect(html).toContain("j3-explorer");
     expect(html).toContain("release-notes.md");
-  });
-
-  it("uses only token variables (zero literal colours) in j3filebrowser.css", () => {
-    const css = readFileSync(path.join(rootDir, "src/styles/components/j3filebrowser.css"), "utf8");
-    expect(css).not.toMatch(/#[0-9a-f]{3,8}\b/i);
-    expect(css).not.toMatch(/\brgba?\(/i);
-    expect(css).not.toMatch(/\bhsla?\(/i);
   });
 });

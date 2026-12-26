@@ -1,10 +1,9 @@
 import { readdirSync, readFileSync } from "node:fs";
 import fs from "node:fs/promises";
-import { tmpdir } from "node:os";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { spawnSync } from "node:child_process";
+import { cleanupSharedSiteDist, getSharedSiteDist } from "../helpers/site-dist.mjs";
 import { test, expect } from "./evidence-fixture.mjs";
 import { verification } from "./verification.mjs";
 import { repoRoot } from "../../scripts/lib/fs.mjs";
@@ -30,40 +29,6 @@ function readReleaseTexts() {
   };
 }
 
-function writeReleaseTexts(ours) {
-  const all = (selector) => [...document.querySelectorAll(selector)];
-  const footer = all(".doc-footer .footer-meta > span");
-  const dated = (node) => node.textContent.startsWith("Last updated");
-  const places = {
-    "version switch": all(".top .vchip > .j3-anchor > .btn"),
-    "sidebar foot": all(".side-foot"),
-    "footer version": footer.filter((node) => !dated(node)),
-    "footer date": footer.filter(dated),
-    "version stamp": all(".top .stamp"),
-  };
-  const written = [];
-  for (const [place, nodes] of Object.entries(places)) {
-    if (!nodes.length) continue;
-    if (nodes.length > 1) throw new Error(`v1.38 has the ${place} ${nodes.length} times`);
-    const texts = ours[place] ?? [];
-    const removed = place === "version stamp" || (place === "footer date" && !texts.length);
-    if (!removed && texts.length !== 1) throw new Error(`The page has the ${place} ${texts.length} times, v1.38 once`);
-    if (removed) {
-      nodes[0].remove();
-    } else {
-      const walker = document.createTreeWalker(nodes[0], NodeFilter.SHOW_TEXT);
-      const pieces = [];
-      while (walker.nextNode()) if (walker.currentNode.data.trim()) pieces.push(walker.currentNode);
-      if (!pieces.length) throw new Error(`v1.38's ${place} has no text`);
-      pieces[0].data = texts[0];
-      for (const piece of pieces.slice(1)) (piece.parentNode === nodes[0] ? piece : piece.parentNode).remove();
-    }
-    written.push({ place, text: removed ? null : texts[0] });
-  }
-  return written;
-}
-
-let scratchDir = "";
 let server;
 let origin = "";
 
@@ -72,17 +37,7 @@ test.describe.configure({ mode: "default" });
 
 test.beforeAll(async () => {
   test.setTimeout(180_000);
-  const { withVitePressBuildLock } = await import("../../site/lib/build-lock.mjs");
-  scratchDir = await fs.mkdtemp(path.join(tmpdir(), "docs-shell-browser-"));
-  const dist = path.join(scratchDir, "dist");
-  const res = await withVitePressBuildLock(() =>
-    spawnSync(
-      "pnpm",
-      ["exec", "vitepress", "build", "site", "--outDir", dist, "--cacheDir", path.join(scratchDir, "cache")],
-      { cwd: repoRoot, encoding: "utf8" },
-    ),
-  );
-  expect(res.status, `vitepress build failed:\n${res.stdout}\n${res.stderr}`).toBe(0);
+  const dist = await getSharedSiteDist();
   server = serveTree({ root: dist, base: "/theme/" });
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   origin = `http://127.0.0.1:${server.address().port}/theme/`;
@@ -90,7 +45,7 @@ test.beforeAll(async () => {
 
 test.afterAll(async () => {
   if (server) await new Promise((resolve) => server.close(resolve));
-  if (scratchDir) await fs.rm(scratchDir, { recursive: true, force: true });
+  await cleanupSharedSiteDist();
 });
 
 const scope = (states, note) =>
@@ -1990,7 +1945,7 @@ test(
 
 test(
   "the header's icons sit where v1.38 puts them on a narrow window and a phone",
-  scope(["default"], "Measured icon positions at 1024 and 412 px, the search label's colour at 1440 px, and how the settings icon is drawn. Pixels are compared by the page compare."),
+  scope(["default"], "Measured icon positions at 1024 and 412 px, the search label's colour at 1440 px, and how the settings icon is drawn."),
   async ({ page }) => {
     const place = async (selector) => {
       const { x, width } = await page.locator(selector).first().boundingBox();
@@ -2368,8 +2323,8 @@ test(
 );
 
 test(
-  "the page compare reads the page's release texts and writes them into the other page, never into ours",
-  scope(["rest"], "The site's own page, and a small stand-in for the reference page's version, date and stamp places."),
+  "the published page shows the package version and its breadcrumb matches the heading",
+  scope(["rest"], "The Principles page at 1440 px, including the version menu, sidebar, footer and breadcrumb."),
   async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`${origin}principles/`, { waitUntil: "networkidle" });
@@ -2377,7 +2332,6 @@ test(
     const before = await html();
     const ours = await page.evaluate(readReleaseTexts);
     expect(await html()).toBe(before);
-    // The compare copies our version into the other page, so a wrong one would pass there: it is checked here.
     const { version } = JSON.parse(await fs.readFile(path.join(repoRoot, "packages/ui/package.json"), "utf8"));
     expect(ours["version switch"]).toEqual([version]);
     for (const place of ["version switch", "sidebar foot", "footer version"]) expect(ours[place], place).toHaveLength(1);
@@ -2386,37 +2340,6 @@ test(
     const trail = await page.evaluate(readBreadcrumb, ".docs-page-head .j3-breadcrumbs");
     expect(trail.levels.at(-1)).toBe((await page.locator(".docs-page-head h1").textContent()).trim());
     expect(await page.evaluate(readBreadcrumb, "li")).toBeNull();
-
-    const foot = '<div class="side-foot"><i></i> 1.0 · <span>old</span></div>';
-    const standIn = (extra = "") => page.setContent(`<div class="top"><div class="vchip"><span class="j3-anchor">
-      <button class="btn"><span class="label"><i></i>1.0</span></button></span></div><span class="stamp">old</span></div>${foot}${extra}
-      <footer class="doc-footer"><div class="footer-meta"><span>Last updated Jan 1</span><span>name 1.0</span></div></footer>`);
-    const texts = { "version switch": ["2.0"], "sidebar foot": ["2.0"], "footer version": ["name 2.0"], "footer date": [] };
-    await standIn();
-    expect(await page.evaluate(writeReleaseTexts, texts)).toEqual([
-      { place: "version switch", text: "2.0" }, { place: "sidebar foot", text: "2.0" }, { place: "footer version", text: "name 2.0" },
-      { place: "footer date", text: null }, { place: "version stamp", text: null },
-    ]);
-    await expect(page.locator(".btn")).toHaveText("2.0");
-    await expect(page.locator(".side-foot")).toHaveText("2.0");
-    await expect(page.locator("i")).toHaveCount(2);
-    await expect(page.locator(".footer-meta > span")).toHaveText(["name 2.0"]);
-    await expect(page.locator(".stamp")).toHaveCount(0);
-
-    await standIn();
-    await page.evaluate(writeReleaseTexts, { ...texts, "footer date": ["Last updated Feb 2"] });
-    await expect(page.locator(".footer-meta > span")).toHaveText(["Last updated Feb 2", "name 2.0"]);
-    // A place the other page lacks is left out; one found twice there, or missing on ours, is an error.
-    await page.setContent(foot);
-    expect(await page.evaluate(writeReleaseTexts, texts)).toEqual([{ place: "sidebar foot", text: "2.0" }]);
-    await standIn(foot);
-    await expect(page.evaluate(writeReleaseTexts, texts)).rejects.toThrow(/sidebar foot 2 times/);
-    await standIn();
-    await expect(page.evaluate(writeReleaseTexts, { ...texts, "version switch": [] })).rejects.toThrow(/version switch 0 times/);
-    await standIn();
-    await expect(page.evaluate(writeReleaseTexts, { ...texts, "sidebar foot": ["2.0", "2.0"] })).rejects.toThrow(/sidebar foot 2 times/);
-    await page.setContent('<div class="side-foot"></div>');
-    await expect(page.evaluate(writeReleaseTexts, texts)).rejects.toThrow(/sidebar foot has no text/);
   },
 );
 

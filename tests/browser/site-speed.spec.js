@@ -1,36 +1,19 @@
 import fs from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
 import { test, expect } from "./evidence-fixture.mjs";
 import { verification } from "./verification.mjs";
-import { repoRoot } from "../../scripts/lib/fs.mjs";
+import { cleanupSharedSiteDist, getSharedSiteDist } from "../helpers/site-dist.mjs";
 import { SAMPLED_SPEED_ROUTES } from "../../site/lib/seo.mjs";
 import { measureInteractionLatency } from "../../scripts/site-speed.mjs";
 
-let scratchDir = "";
 let builtDistDir = "";
 
 test.beforeAll(async () => {
-  const { withVitePressBuildLock } = await import("../../site/lib/build-lock.mjs");
-  scratchDir = await fs.mkdtemp(path.join(tmpdir(), "site-speed-browser-"));
-  builtDistDir = path.join(scratchDir, "dist");
-  const cacheDir = path.join(scratchDir, "cache");
-  const res = await withVitePressBuildLock(() =>
-    spawnSync(
-      "pnpm",
-      ["exec", "vitepress", "build", "site", "--outDir", builtDistDir, "--cacheDir", cacheDir],
-      { cwd: repoRoot, encoding: "utf8" },
-    ),
-  );
-  expect(res.status, `vitepress build failed:\n${res.stdout}\n${res.stderr}`).toBe(0);
+  builtDistDir = await getSharedSiteDist();
 });
 
-test.afterAll(async () => {
-  if (scratchDir) {
-    await fs.rm(scratchDir, { recursive: true, force: true });
-  }
-});
+test.afterAll(() => cleanupSharedSiteDist());
 
 test(
   "site-speed --measure records real Chromium lab metrics, trusted nav clicks, and fails closed without nav links",

@@ -1,8 +1,4 @@
-import fs from "node:fs/promises";
-import { existsSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
-import { spawnSync } from "node:child_process";
+import { cleanupSharedSiteDist, getSharedSiteDist } from "../helpers/site-dist.mjs";
 import vue from "@vitejs/plugin-vue";
 import { createServer as createViteServer } from "vite";
 import { test, expect } from "./evidence-fixture.mjs";
@@ -17,8 +13,6 @@ import {
   summarizeCssLeakRun,
 } from "../../site/lib/css-leak.mjs";
 
-let scratchDir = "";
-let builtDistDir = "";
 let siteServer;
 let siteOrigin = "";
 let viteServer;
@@ -28,24 +22,8 @@ const VIEWPORT = { width: 1280, height: 800 };
 
 test.beforeAll(async () => {
   test.setTimeout(180_000);
-  const envDist = process.env.J3W1_SITE_DIST?.trim();
-  if (envDist && existsSync(path.resolve(repoRoot, envDist, "index.html"))) {
-    builtDistDir = path.resolve(repoRoot, envDist);
-  } else {
-    const { withVitePressBuildLock } = await import("../../site/lib/build-lock.mjs");
-    scratchDir = await fs.mkdtemp(path.join(tmpdir(), "site-css-leak-"));
-    builtDistDir = path.join(scratchDir, "dist");
-    const res = await withVitePressBuildLock(() =>
-      spawnSync(
-        "pnpm",
-        ["exec", "vitepress", "build", "site", "--outDir", builtDistDir, "--cacheDir", path.join(scratchDir, "cache")],
-        { cwd: repoRoot, encoding: "utf8" },
-      ),
-    );
-    expect(res.status, `vitepress build failed:\n${res.stdout}\n${res.stderr}`).toBe(0);
-  }
-
-  siteServer = serveTree({ root: builtDistDir, base: "/theme/" });
+  const dist = await getSharedSiteDist();
+  siteServer = serveTree({ root: dist, base: "/theme/" });
   await new Promise((resolve) => siteServer.listen(0, "127.0.0.1", resolve));
   siteOrigin = `http://127.0.0.1:${siteServer.address().port}`;
 
@@ -71,7 +49,7 @@ test.beforeAll(async () => {
 test.afterAll(async () => {
   if (viteServer) await viteServer.close();
   if (siteServer) await new Promise((resolve) => siteServer.close(resolve));
-  if (scratchDir) await fs.rm(scratchDir, { recursive: true, force: true });
+  await cleanupSharedSiteDist();
 });
 
 async function lockToOrigin(context, allowedOrigin) {

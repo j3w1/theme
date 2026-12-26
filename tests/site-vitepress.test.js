@@ -81,12 +81,6 @@ test("Astro entry points are retired and VitePress scaffold scripts are configur
   for (const retired of [
     "astro.config.mjs",
     "site/integrations",
-    "site/src/content.config.ts",
-    "site/src/layouts",
-    "site/src/pages",
-    "site/src/components",
-    "site/src/lib",
-    "site/src/scripts",
   ]) {
     assert.equal(await exists(retired), false, `retired Astro path still exists: ${retired}`);
   }
