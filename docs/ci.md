@@ -55,7 +55,7 @@ changes require the native Windows group when the same diff touches
 `ports/` or Windows-specific inputs, or an input that requires the full
 matrix. Other port selections continue to require all four native Windows
 jobs. Unknown inputs, incomplete history, manual runs and tag pushes select
-all nine ports and all four native Windows jobs.
+all ports and all four native Windows jobs.
 Shared test files run in full, including cross-port cases. The two short
 Windows CSS browser specs run in `docs-browser` on every change.
 The regeneration step must match the clean checkout before digest checks

@@ -53,8 +53,8 @@ is built from `packages/ui/src/` by `pnpm --filter @j3w1/ui build`.
 
 CI rules and the check pipeline live in `docs/ci.md` (`scripts/ci/proofs.json`
 and `scripts/ci/select.mjs`). Every push, pull request and `workflow_dispatch`
-runs the core checks and selects applicable port jobs. Tags run all nine
-ports. `release-gate` is the required check.
+runs the core checks and selects applicable port jobs. Tags run every
+port. `release-gate` is the required check.
 
 Checks run only on GitHub's hosted CI, never on the shared development host
 (decision by j3w1, 2026-12-24):

@@ -19,8 +19,8 @@ Explorer showed a black empty preview and themed code when displaying a real
 package.json. A real README.md still showed gray, pale text and blue links.
 
 On **26300.10253** with PowerToys **0.103.3551.0** and WebView2
-**159.0.4402.78** (2026-12-26), Full Update from `9a795bce` to
-`7285160bb` verified all thirteen adapters. Installed Test passed twice.
+**159.0.4402.78** (2026-12-26), Full Update from `7285160bb` to
+`5be1b02a3` changed only the Settings adapter and verified all thirteen. Installed Test passed twice.
 The repeat Update returned unchanged with identical journal and receipt
 hashes and the same transaction count.
 
@@ -30,12 +30,14 @@ hashes and the same transaction count.
   canvases had been gray. A sampled Markdown link improved from about
   2.9:1 to 5.0:1 against its canvas. These are screenshot estimates.
   Image placeholders were present before and after.
-- Settings Home showed rose labels on the strip surface for Sound, Display,
-  Wi-Fi and Cloud storage, visible dividers and a keyboard focus outline
-  on Rename. Taskbar appeared only in the earlier baseline. The Recommended
-  settings header remained neutral gray (`#0d0d0d`) instead of the intended
-  strip (`#0d0707`). Header color fidelity remains open.
-- Notepad menus and the Paint toolbar changed from gray to black with rose
+- Settings Home showed the expected strip (`#0d0707`) on the Recommended
+  settings header, Sound and Cloud storage. The header previously sampled
+  neutral gray. Approximate text contrast was 10.6:1, 9.5:1 and 10.5:1
+  respectively. Power and Mouse pointer and touch were also visible.
+  Dividers and the focus outline on Rename were distinct. Checked Display
+  under System, including Night light, Color profile and HDR. The Taskbar
+  row was absent from the dynamic recommendations.
+- In the earlier `7285160bb` pass, Notepad menus and the Paint toolbar changed from gray to black with rose
   labels. Calculator's Scientific view stayed black and rose. All 21 fields
   in the installed Windows Terminal scheme matched the export. Terminal
   rendering and the remaining shell states were not verified in this pass.

@@ -30,6 +30,12 @@ explicitly, use `--windows-mode Native`. Compatibility and runtime restrictions
 still apply. Save work, close app settings windows and reopen affected apps
 afterward. See [common setup options](../README.md#one-click-setup-from-a-checkout).
 
+For an update, run the [repeat and visual checks](UPDATE.md). Open a fresh
+Settings Home window and check the Recommended settings header, its rows,
+keyboard focus and Cloud storage together. In Explorer switch from
+`package.json` to `README.md` and back. The installed Test checks activation
+and compatibility. It cannot verify the rendered colors.
+
 This checkout route needs Node and Git. The standalone published-release
 installer below obtains its own dependencies and has different prerequisites.
 An unpublished candidate remains a candidate until a release is published.

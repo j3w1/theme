@@ -8,7 +8,7 @@ import { listFiles, readJson, readText, repoRoot, sha256 } from "../scripts/lib/
 import { portTokenDigestGenerator } from "../scripts/lib/generators.mjs";
 import { buildPlan, parseOptions, PORTS } from "../scripts/lib/port-setup.mjs";
 
-test("all 9 ports carry the exact generated tokenDigest of exports/tokens.resolved.json", async () => {
+test("all ports carry the exact generated tokenDigest of exports/tokens.resolved.json", async () => {
   const resolvedBytes = await readText("exports/tokens.resolved.json");
   const expectedDigest = sha256(resolvedBytes);
   const digests = await readJson("exports/digests.json");

@@ -1,11 +1,11 @@
 # j3w1 for Obsidian
 
 Experimental, dark-only theme for Obsidian, minimum app version **1.13.4**.
-The hooks it relies on are source-audited on 1.13.4 and 1.13.7 only; later
-versions are not audited or imported. Windows and Android use the same two
-files, `manifest.json` and `theme.css`. A Windows 1.13.7 import and visible
-rendering were **user-reported**; no Android import is recorded. The port is
-not `verified`: see [implementation and verification limits](IMPLEMENTATION.md).
+The hooks it relies on are source-audited on 1.13.4 and 1.13.7 only.
+On Windows, 1.16.2 was checked visually with a sample note. The 1.13.7
+import was **user-reported**. Both Windows and Android use `manifest.json`
+and `theme.css`. So far, no Android import is recorded. See the experimental
+port’s [verification limits](IMPLEMENTATION.md).
 
 ## One-click setup from this checkout on Windows
 
@@ -23,6 +23,12 @@ not guess among vaults. Keep the app closed until replacement finishes, then
 select j3w1 as described under Enable and verify. The helper's pair validation
 and recovery behavior still apply. See
 [common setup options](../README.md#one-click-setup-from-a-checkout).
+After updating, open a sample note in Live Preview and Reading view. Check
+external, internal and unresolved links, a highlighted link and a fenced
+code comment. Select across the links and search for a shared word. Links
+should stay red and readable on both dark fills. See the
+[contrast notes](IMPLEMENTATION.md) for the expected colors.
+
 Android uses the separate Termux helper below; common setup does not claim a
 Linux desktop or Android installation.
 

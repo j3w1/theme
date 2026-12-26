@@ -2,6 +2,15 @@
 
 For the official Telegram for Android and Telegram Desktop (Windows, Linux and macOS).
 
+## Keep cloud updates
+
+Open [the existing j3w1 theme](https://t.me/addtheme/TRhfHcbvZHlOucyc)
+on each client and confirm the preview. On Desktop choose **Keep changes**
+if prompted. After testing a local file, reapply this link to follow public
+updates again. Check the active marker in Chat Settings. On Android check
+both day and night theme selections. The verification status below applies
+to the current files.
+
 ## Prepare imports from this checkout
 
 Double-click the repository root's [setup.cmd](../../setup.cmd) on Windows and
