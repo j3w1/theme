@@ -28,10 +28,12 @@ include a dry run and multi-port setup.
 The published legacy terminal-only commands later in this guide are separate
 from this checkout's full application plugin setup.
 
-## Public plugin installation after release
+## Public plugin installation
 
-These routes are staged for publication in `j3w1/theme`. Until the branch
-and catalog are published, use the checkout setup above. The plugin needs
+The [catalog](../../orca-catalog.json) and the
+[direct install branch](https://github.com/j3w1/theme/tree/orca-plugin)
+are published in `j3w1/theme`. Both work independently of discovery in
+Orca's public directory. The plugin needs
 Orca 1.4.246 or newer and a CLI that supports the chosen installation route.
 On Linux use `orca-ide` for the Orca CLI.
 
@@ -72,14 +74,21 @@ The mobile terminal receives the [terminal palette of its host](https://github.c
 Select j3w1 on the computer serving the session. A different computer viewing
 that session can have a different local theme. In the serving Orca profile,
 choose Dark, select the j3w1 terminal theme and check the dark terminal color
-overrides. Import [config.ghostty](dist/config.ghostty) there if the plugin
-palette is unavailable. A disconnected or disabled plugin can fall back to
+overrides. If the host supports custom colors, import
+[config.ghostty](dist/config.ghostty) there when the plugin palette is
+unavailable. A disconnected or disabled plugin can fall back to
 the host default. Compare plain output, the cursor and the canvas on both
 devices after sync. Existing scrollback can contain explicit colors.
 
 The [mobile Appearance screen](https://github.com/stablyai/orca/blob/179447e3f697bcd68f19d0a31fd2d2f1346c28e1/mobile/src/settings/appearance-settings-screen.tsx)
 selects System, Light or Dark for its own controls. A terminal palette does
-not restyle those controls. Android rendering still needs live confirmation.
+not restyle those controls.
+
+On a headless Orca 1.4.322 host with no plugin service, the paired server
+picker offered built-in palettes only. Selecting **Tango Dark** there gave
+the Android terminal a black canvas with gray default text. It has its own
+ANSI colors. Keep the j3w1 palette for hosts that support it. Exact Android
+rendering remains unverified. See [Orca #84176](https://github.com/stablyai/orca/issues/84176).
 
 ## Appearance selection and manual plugin setup
 
