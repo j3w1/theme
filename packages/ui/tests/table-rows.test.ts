@@ -260,7 +260,7 @@ describe("data table rows without an ID, and rows listed more than once", () => 
     }
   });
 
-  it.each(["splice", "replace", "filter", "splice-copy", "sorted"])("retains the surviving occurrence's draft and selection after %s", async (method) => {
+  it.each(["splice", "replace", "sorted"])("retains the surviving occurrence's draft and selection after %s", async (method) => {
     const same = { name: "Repeated" };
     const rows = ref([same, { id: "B", name: "Middle" }, same]);
     const sorted = ref(false);
@@ -275,17 +275,10 @@ describe("data table rows without an ID, and rows listed more than once", () => 
       await inputs[0]!.setValue("Earlier");
       await inputs[2]!.setValue("Surviving");
       await table.findAll('tbody [role="checkbox"]')[2]!.trigger("click");
-      if (method === "sorted") {
-        sorted.value = true;
-        rows.value = rows.value.slice(1);
-      }
       if (method === "splice") rows.value.splice(0, 1);
-      if (method === "replace") rows.value = rows.value.slice(1);
-      if (method === "filter") rows.value = rows.value.filter((_, i) => i !== 0);
-      if (method === "splice-copy") {
-        const copy = [...rows.value];
-        copy.splice(0, 1);
-        rows.value = copy;
+      else {
+        if (method === "sorted") sorted.value = true;
+        rows.value = rows.value.slice(1);
       }
       await nextTick();
       const index = method === "sorted" ? 0 : 1;
