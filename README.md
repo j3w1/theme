@@ -55,6 +55,7 @@ import { J3Button } from "@j3w1/ui";
 ## App themes
 
 <!-- ports-list:start -->
+- [Antigravity CLI](ports/antigravity-cli/README.md) — antigravity-cli
 - [ChatGPT desktop app (Appearance)](ports/chatgpt/README.md) — chatgpt
 - [Claude Code (custom theme)](ports/claude-code/README.md) — claude-code
 - [Codex CLI (tmTheme)](ports/codex/README.md) — codex

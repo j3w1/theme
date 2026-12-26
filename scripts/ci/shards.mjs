@@ -5,7 +5,7 @@ import { run } from "node:test";
 import { spec } from "node:test/reporters";
 import { pathToFileURL } from "node:url";
 
-export const PORTS = ["chatgpt", "claude-code", "codex", "ghostty", "obsidian", "orca", "telegram", "warp", "windows"];
+export const PORTS = ["antigravity-cli", "chatgpt", "claude-code", "codex", "ghostty", "obsidian", "orca", "telegram", "warp", "windows"];
 export const HOSTS = ["claude-code", "codex", "orca"];
 
 // linux-core runs as two matrix shards. Shard 1 holds the files named below,

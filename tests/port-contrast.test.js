@@ -55,6 +55,13 @@ const parseTelegramDesktop = (text) => {
 
 const CHECKED_PORTS = new Set();
 
+test("AGY keeps rose prose and v5 links legible on its terminal canvas", async () => {
+  CHECKED_PORTS.add("antigravity-cli");
+  const { colors } = await readJson("ports/antigravity-cli/dist/j3w1.json");
+  for (const key of ["fg", "linkFg", "mutedFg"]) assertContrast("AGY " + key, colors[key], colors.bg, 4.5);
+  assertContrast("AGY border", colors.border, colors.bg, 3);
+});
+
 test("chatgpt port colours meet contrast floors", async () => {
   CHECKED_PORTS.add("chatgpt");
   const built = await readJson("ports/chatgpt/dist/presets.json");

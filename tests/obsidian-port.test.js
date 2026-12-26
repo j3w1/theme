@@ -184,7 +184,9 @@ test("the 1.13 hook audit, selector ledger and dark-only hazard contracts stay c
       assert.ok(!declarations.has(key), `${key} must not inflate mapped coverage`);
     }
   }
-  assert.equal(capabilities.roles["color.v5.gold-tint"].state, "out-of-scope");
+  assert.equal(capabilities.roles["color.v5.gold-tint"].state, "mapped");
+  assertRole("--text-highlight-bg", "color.v5.gold-tint");
+  for (const link of ["--link-color", "--link-external-color", "--link-unresolved-color"]) assertRole(link, "color.v5.link");
   assert.equal(capabilities.roles["color.v5.danger"].state, "mapped");
   assert.doesNotMatch(css, /--color-accent-[12]\s*:/);
   const implementation = await readText("ports/obsidian/IMPLEMENTATION.md");
@@ -225,7 +227,8 @@ test("Android shares the port: one README entry, an operational guide and the sa
   // Recovery after an abrupt stop, and the audited versions, are stated rather than implied.
   for (const line of [".j3w1-backup-…", ".j3w1-install-…", "as long as no other app changes", "later versions are not"]) assert.ok(android.includes(line), `ANDROID.md: ${line}`);
   assert.doesNotMatch(android, /delete what is left/, "recovery never tells the user to delete unknown content");
-  assert.match(readme, /source-audited on 1\.13\.4\s+and\s+1\.13\.7\s+only;\s+later\s+versions\s+are\s+not\s+audited\s+or\s+imported/);
+  assert.match(readme, /source-audited on 1\.13\.4\s+and\s+1\.13\.7\s+only/);
+  assert.match(readme, /On Windows, 1\.16\.2 was checked visually with a sample note/);
   for (const [name, text] of [["README.md", readme], ["ANDROID.md", android]]) {
     assert.doesNotMatch(text, /\|\s*(?:ba|da)?sh\b/, `${name} never pipes a download into a shell`);
     assert.doesNotMatch(text, /\/main\//, `${name} links no branch`);
@@ -251,15 +254,17 @@ test("contrast pairs validate actual native values without rounding a failure in
   check(".theme-dark button.mod-warning | --background-modifier-border-focus", "--background-modifier-error", 3);
   check("--text-error", "--interactive-normal");
   for (const property of ["color", "--text-muted", "--text-faint", "--text-accent"]) check(`.theme-dark .prompt .suggestion-item.is-selected | ${property}`, ".theme-dark .prompt .suggestion-item.is-selected | background-color");
-  // Obsidian keeps each text colour on a search match and inside a selection. Link and comment stay
-  // below 4.5:1 there, a host limit named in IMPLEMENTATION.md, so every pair is pinned at its measured value.
+  // These native foregrounds persist on both fills. Guard every link variant.
+  for (const fill of ["--text-highlight-bg", "--text-selection"]) {
+    for (const text of ["--link-color", "--link-external-color", "--link-unresolved-color", "--code-comment"]) check(text, fill);
+  }
   for (const [background, ratios] of Object.entries({
-    "--text-highlight-bg": { "--text-normal": "6.86", "--text-muted": "5.68", "--text-faint": "4.61", "--code-keyword": "5.32", "--link-color": "4.28", "--code-comment": "4.02" },
-    "--text-selection": { "--text-normal": "7.02", "--text-muted": "5.81", "--text-faint": "4.71", "--code-keyword": "5.44", "--link-color": "4.38", "--code-comment": "4.11" },
+    "--text-highlight-bg": { "--text-normal": "8.06", "--text-muted": "6.67", "--text-faint": "5.41", "--code-keyword": "6.25", "--link-color": "5.03", "--code-comment": "6.67" },
+    "--text-selection": { "--text-normal": "7.23", "--text-muted": "5.98", "--text-faint": "4.85", "--code-keyword": "5.60", "--link-color": "4.51", "--code-comment": "5.98" },
   })) for (const [foreground, ratio] of Object.entries(ratios)) {
     const result = evaluatePair({ fg: resolved.get(owner[foreground]).resolved, bg: resolved.get(owner[background]).resolved, min: 4.5 });
     assert.equal(result.display, ratio, `${foreground} on ${background}`);
-    assert.equal(result.pass, !["--link-color", "--code-comment"].includes(foreground), `${foreground} on ${background}`);
+    assert.equal(result.pass, true, `${foreground} on ${background}`);
   }
   // A hovered row must differ from the panel it lies on.
   for (const panel of ["--background-primary", "--background-secondary", "--settings-background", "--setting-items-background", "--modal-sidebar-background", "--search-result-background"]) {

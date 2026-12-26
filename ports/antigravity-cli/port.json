@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "antigravity-cli",
+  "displayName": "Antigravity CLI",
+  "status": "experimental",
+  "themeVersion": "5.1.0",
+  "tokenDigest": "sha256-ViJ8ScDwHtdq7oiwdsws705LDH/eGgWdhzVySB/XpE4=",
+  "profile": "default",
+  "format": "antigravity-theme-json",
+  "targetVersions": [
+    "1.6.1+"
+  ],
+  "testedVersions": [],
+  "os": [
+    "windows",
+    "macos",
+    "linux"
+  ],
+  "surfaces": {
+    "supported": [
+      "interactive-colors",
+      "syntax",
+      "diff",
+      "search",
+      "cursor"
+    ],
+    "inherited": [
+      "terminal-palette",
+      "terminal-font",
+      "terminal-background"
+    ],
+    "unsupported": [
+      "light-mode"
+    ]
+  },
+  "files": [
+    {
+      "path": "dist/j3w1.json",
+      "install": "Install in ~/.gemini/antigravity-cli/themes/ and select /theme j3w1."
+    }
+  ],
+  "mappingPath": "mapping.json",
+  "evidence": []
+}

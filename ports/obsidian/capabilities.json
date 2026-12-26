@@ -638,9 +638,9 @@
       "reason": "color.v5.diff-add: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
     },
     "color.v5.diff-change": {
-      "state": "mapped",
-      "surface": "markdown",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "state": "unsupported",
+      "surface": "unsupported-hooks",
+      "reason": "The shared highlight keeps link ink. Use color.v5.gold-tint to keep the canonical link above 4.5:1."
     },
     "color.v5.diff-remove": {
       "state": "out-of-scope",
@@ -713,9 +713,9 @@
       "reason": "color.v5.gold-solid: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
     },
     "color.v5.gold-tint": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.v5.gold-tint: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+      "state": "mapped",
+      "surface": "markdown",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
     },
     "color.v5.green": {
       "state": "out-of-scope",
@@ -895,7 +895,7 @@
     "color.v5.search-hit": {
       "state": "out-of-scope",
       "surface": "markdown",
-      "reason": "Obsidian keeps each text colour on a match, and this fill is made for its own gold text; the port uses color.v5.diff-change there."
+      "reason": "Obsidian keeps each text colour on a match, and this fill is made for its own gold text; the port uses color.v5.gold-tint there."
     },
     "color.v5.select": {
       "state": "mapped",
@@ -943,9 +943,9 @@
       "reason": "color.v5.on-hover: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
     },
     "color.v5.on-press": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.v5.on-press: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+      "state": "mapped",
+      "surface": "markdown",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
     },
     "color.v5.print-surface": {
       "state": "out-of-scope",
@@ -1158,9 +1158,9 @@
       "reason": "Obsidian has one --code-punctuation key for all punctuation; color.v5.syntax-punctuation owns it."
     },
     "color.v5.syntax-comment": {
-      "state": "mapped",
-      "surface": "markdown",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "state": "unsupported",
+      "surface": "unsupported-hooks",
+      "reason": "The host retains code comment color during selection and search. Use the muted v5 syntax operator rose on these shared fills."
     },
     "color.v5.syntax-function": {
       "state": "mapped",

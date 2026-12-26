@@ -20,7 +20,7 @@ const ctx = {
 const contrast = (fg, bg) => ratio(colorValue(fg), colorValue(bg));
 
 test("D-097 CLI prose stays rose while ANSI whites remain explicit", async () => {
-  const theme = await readJson("examples/antigravity-cli/j3w1.json");
+  const theme = await readJson("ports/antigravity-cli/dist/j3w1.json");
   const { colors: c, code } = theme;
   assert.equal(Object.keys(c).length, 23);
   assert.equal(Object.keys(code).length, 13);

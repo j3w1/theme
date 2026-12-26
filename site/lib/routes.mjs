@@ -141,7 +141,7 @@ const DOC_PAGES = Object.freeze([
   { id: "editor-diff", kind: "doc", path: "/editor-diff/", group: "Patterns", subgroup: "Editor and terminal", tab: "Docs", sections: [section("side-by-side", "Side by side"), section("inline", "Inline")] },
   { id: "editor-terminal", kind: "doc", path: "/editor-terminal/", group: "Patterns", subgroup: "Editor and terminal", tab: "Docs", sections: [section("ansi-16", "16 ANSI colours"), section("session", "Realistic terminal session")] },
   { id: "editor-exports", kind: "doc", path: "/editor-exports/", group: "Patterns", subgroup: "Editor and terminal", tab: "Docs", sections: [section("targets", "Export targets")] },
-  { id: "app-themes", kind: "app-themes-index", path: "/app-themes/", group: "App themes", subgroup: null, tab: "App themes", sections: [section("all-apps", "Nine apps, one palette"), section("install-any", "Use an app profile")] },
+  { id: "app-themes", kind: "app-themes-index", path: "/app-themes/", group: "App themes", subgroup: null, tab: "App themes", sections: [section("all-apps", "App themes"), section("install-any", "Use an app profile")] },
   // Sections come from page-text.json with releases after 5.0.0 read from CHANGELOG.md.
   { id: "changelog", kind: "doc", path: "/changelog/", group: "Resources", subgroup: null, tab: "Docs" },
   { id: "playground", kind: "doc", path: "/playground/", group: "Playground", subgroup: null, tab: "Playground", sections: [section("component", "Component"), section("props", "Props")] },
@@ -156,6 +156,7 @@ const PORT_ORDER = Object.freeze([
   "warp",
   "claude-code",
   "codex",
+  "antigravity-cli",
   "chatgpt",
 ]);
 

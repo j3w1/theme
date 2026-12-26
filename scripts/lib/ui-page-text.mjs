@@ -1,6 +1,6 @@
 /* Single typed source reader and deterministic renderer for Theme 5.0 page text
    (D2-07, #373). Reads packages/ui/src/metadata/page-text.json (all 153 components
-   and all 59 doc/index/gallery/app-theme pages) for both D1 metadata exports
+   and all doc/index/gallery/app-theme pages) for both D1 metadata exports
    (scripts/lib/ui-metadata.mjs -> components.json, pages.json, contracts, twins, llms)
    and the VitePress site (site/lib/routes.mjs, site/pages/[route].paths.mjs,
    site/lib/agent-files.mjs). */
@@ -667,7 +667,7 @@ export function renderRouteMarkdown(route, { pageText, portEntries = [], gallery
 
 /**
  * Build deterministic exports/ui/pages.json covering all 153 components' page text
- * and all 59 doc/index/gallery/app-theme pages (no timestamps, sorted keys).
+ * and all doc/index/gallery/app-theme pages (no timestamps, sorted keys).
  * Only currently shipped components (present in shippedIds) advertise live docsUrl
  * and markdownUrl; unshipped components record shipped: false with null URLs so
  * pages.json never advertises 404 routes.

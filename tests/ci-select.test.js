@@ -34,7 +34,7 @@ const WINDOWS = [
 
 const ROUTED = ["linux-host", "linux-orca", "linux-ports", "linux-windows", "linux-windows-port", ...WINDOWS];
 const ALL = [...EXPECTED_MANDATORY, ...ROUTED].sort();
-const ALL_PORTS = ["chatgpt", "claude-code", "codex", "ghostty", "obsidian", "orca", "telegram", "warp", "windows"];
+const ALL_PORTS = ["antigravity-cli", "chatgpt", "claude-code", "codex", "ghostty", "obsidian", "orca", "telegram", "warp", "windows"];
 
 const EXPECTED_CONDITIONAL = [
   "dependabot-refresh",

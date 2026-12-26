@@ -6,9 +6,10 @@ rose keys and operators, mint strings, blue functions, violet types and plain
 variables on a true-black base. The
 Codex accent uses `color.v5.ember`, which stays readable on both diff tints. Status: experimental (no recorded import evidence).
 
-Ordinary agent text follows the shared rose UI/terminal palette; white is
-reserved for document headings, exceptional highlights and contrast-critical
-roles. Semantic code, status and diff colours remain distinct.
+The syntax theme controls code highlighting. Ordinary CLI text uses the
+terminal foreground. Check fresh prose on black for v5 rose (`color.terminal.fg`),
+then check a code block separately. Keep the sixteen ANSI slots intact.
+White is reserved for special highlights and contrast-critical roles.
 
 Needs Node 24, Git, a clone of this repository (with `pnpm install --frozen-lockfile` done) and Codex
 CLI 0.156.1 or later. Codex also uses the terminal's colours (see Limits), so

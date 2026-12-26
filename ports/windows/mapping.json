@@ -1597,7 +1597,7 @@
       "windows-11-notification-center-styler | Border#ItemOpaquePlating | Background",
       "windows-11-settings-styler.resource.CardBackgroundFillColorDefaultBrush",
       "windows-11-settings-styler.resource.LayerFillColorDefaultBrush",
-      "windows-11-settings-styler | SystemSettings.View.CardView > StackPanel#BackgroundStackPanel | Background",
+      "windows-11-settings-styler | StackPanel#BackgroundStackPanel | Background",
       "windows-11-settings-styler | SystemSettings.View.RecommendedCard | Background",
       "windows-11-settings-styler | SystemSettings.View.EntityItem | Background",
       "windows-11-settings-styler | SystemSettings.View.ExpanderToggleButton#ContainerButton | Background",

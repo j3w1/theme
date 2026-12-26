@@ -3,17 +3,6 @@
 One folder per app, holding its theme files, its installer if it has one, and
 one guide.
 
-## Antigravity CLI
-
-The [native j3w1 scheme](../examples/antigravity-cli/j3w1.json) is a standalone
-export for AGY. Copy it to `~/.gemini/antigravity-cli/themes/j3w1.json` and
-choose `/theme j3w1` in the CLI. The [Google theme guide](https://antigravity.google/docs/themes/?tab=cli)
-describes the live picker and the settings file. To revert, select the previous
-scheme. The export covers all 23 UI and 13 syntax keys and leaves screen
-painting off. Use the j3w1 host terminal palette as well. Fenced code can
-retain the old palette until a fresh session. Syntax over changed-word fills
-needs separate live review. This export is outside the setup menu.
-
 ## One-click setup from a checkout
 
 Use a reviewed Git checkout with Node 24 and Git on your PATH. Check out the
@@ -47,6 +36,7 @@ It installs repository dependencies when the Codex TOML parser is missing;
 | Port | What setup prepares or installs | Remaining app step |
 | --- | --- | --- |
 | Orca | Copies and registers the app/editor/terminal data plugin in a retained local folder | Select j3w1 for app, editor and terminal in Appearance; remove conflicting terminal overrides |
+| [Antigravity CLI](antigravity-cli/README.md) | Installs the native JSON scheme on the AGY host | Run `/theme j3w1` |
 | Claude Code | Runs its existing theme installer and installed-file check | Restart sessions that do not reload the changed theme |
 | Codex | Runs its existing theme installer and installed-file check | Open a new Codex session |
 | Windows | Runs the existing compatibility-aware installer and its checks | Reopen affected apps; inspect appearance |
@@ -94,6 +84,7 @@ verification.
 <!-- guides:start -->
 | Application | Guide | Importable files |
 | --- | --- | --- |
+| Antigravity CLI | [antigravity-cli](antigravity-cli/README.md) | `j3w1.json` |
 | ChatGPT desktop app (Appearance) | [chatgpt](chatgpt/README.md) | `presets.json` |
 | Claude Code (custom theme) | [claude-code](claude-code/README.md) | `j3w1.json` |
 | Codex CLI (tmTheme) | [codex](codex/README.md) | `j3w1.tmTheme` |
@@ -105,8 +96,8 @@ verification.
 | Windows 11 native and Windhawk theme | [windows](windows/README.md) | `windows-settings.json`, `terminal-fragment.json`, `terminal-theme.json`, `fancyzones-layouts.json`, `windows-11-taskbar-styler.json`, `windows-11-start-menu-styler.json`, `windows-11-file-explorer-styler.json`, `windows-11-notification-center-styler.json`, `windows-11-settings-styler.json`, `j3w1-wallpaper.bmp`, `j3w1.theme`, `j3w1-arrow.cur`, `j3w1-help.cur`, `j3w1-appstarting.cur`, `j3w1-wait.cur`, `j3w1-crosshair.cur`, `j3w1-ibeam.cur`, `j3w1-nwpen.cur`, `j3w1-no.cur`, `j3w1-sizens.cur`, `j3w1-sizewe.cur`, `j3w1-sizenwse.cur`, `j3w1-sizenesw.cur`, `j3w1-sizeall.cur`, `j3w1-uparrow.cur`, `j3w1-hand.cur`, `j3w1-pin.cur`, `j3w1-person.cur`, `runtime.cjs`, `install-manifest.json`, `j3w1-explorer-native.wh.cpp`, `j3w1-explorer-native.json`, `j3w1-powertoys-preview.wh.cpp`, `j3w1-powertoys-preview.json`, `j3w1-calculator.wh.cpp`, `j3w1-calculator.json`, `j3w1-powertoys-markdown.wh.cpp`, `j3w1-powertoys-markdown.json`, `markdown-theme.css`, `j3w1-folder.ico`, `j3w1-folder-open.ico`, `j3w1-notepad-native.wh.cpp`, `j3w1-notepad-native.json`, `j3w1-notepad-chrome.wh.cpp`, `j3w1-notepad-chrome.json`, `j3w1-paint-chrome.wh.cpp`, `j3w1-paint-chrome.json`, `j3w1-terminal-chrome.wh.cpp`, `j3w1-terminal-chrome.json` |
 <!-- guides:end -->
 
-Claude Code and Codex use the terminal's sixteen colours for code, links and
-status; install a terminal theme too.
+Use a j3w1 host terminal alongside Claude Code, Codex and AGY. Set ordinary
+text to rose `#e99499` on black. Keep the sixteen ANSI slots intact.
 
 All ports remain experimental: published import evidence is incomplete or
 stale. Each file is also in the repository README's Downloads table and on

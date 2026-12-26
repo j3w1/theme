@@ -50,7 +50,7 @@ Every upstream colour key is in exactly one of three states, and `tests/telegram
 | Target | Keys | Mapped | Inherited | Unset | Legacy editor keys |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Android | 819 | 669 | 83 | 67 | 77 |
-| Desktop | 586 | 442 | 99 | 45 | 0 |
+| Desktop | 586 | 443 | 98 | 45 | 0 |
 <!-- coverage:end -->
 
 Non-colour keys (`wallpaperFileOffset`, `chat_wallpaper_gradient_rotation`, `chat_outBubbleGradientAnimated`) and animated-wallpaper keys are never written.
@@ -142,7 +142,7 @@ One theme titled "j3w1" holds an Android document (format `android`, `applicatio
 - **Android white glyphs Telegram fixes in code.** The theme sets only the fills behind them:
   - **Composer send and mic buttons:** the icon is always white (`ChatActivityEnterView`, new design), drawn on `chat_messagePanelSend`, the accent red: above the 3:1 needed for an icon, below the 4.5:1 used for near-white text here.
   - **Profile action buttons (Message, Mute, …):** labels are white, or black on a light button, chosen by brightness (`ProfileActionsView`).
-- **Desktop trending stickers' "installed" button.** Its style (`stickersTrendingInstalled`) uses the primary-button fill, `activeButtonBg`, as text on `lightButtonBgOver`. That fill must be dark for its near-white button text, so this one label stays dim, below 3:1. No palette can satisfy both uses.
+- **Desktop theme marker and active buttons.** [Telegram 7.5.4](https://github.com/telegramdesktop/tdesktop/blob/v7.5.4/Telegram/SourceFiles/window/themes/window_themes_cloud_list.cpp#L210-L219) reuses `activeButtonBg` for the current local theme marker. This key takes v5 `control` directly, leaving the other `windowBgActive` consumers unchanged. The marker reaches 3.62:1 on black and 3.54:1 on the raised surface. Both active button labels reach 5.06:1. The trending sticker “installed” label also uses this fill as text on `lightButtonBgOver` and remains below 4.5:1.
 - **Android Settings icons.** Telegram Android 12.x paints the squares behind the Settings icons from fixed gradients in its code (`IconBackgroundColors`, `SettingsActivity`), not theme keys, so they stay blue, orange, green and purple under every theme. On Desktop they are theme keys and use the action fill.
 - **Desktop style-file colours.** Telegram Desktop's `.style` files name a few colours, such as `overviewFileExtFg`, that are not palette keys. They follow the palette key they point to, so the theme reaches them only through those keys; the audit lists palette keys only.
 

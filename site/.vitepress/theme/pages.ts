@@ -14,7 +14,7 @@ const PAGES: Record<string, Component> = Object.fromEntries(
   ]),
 );
 
-// The nine app pages share one component.
+// The app pages share one component.
 const loadAppTheme = () => import("./components/AppThemePage.vue");
 const APP_THEME = defineAsyncComponent(loadAppTheme);
 
