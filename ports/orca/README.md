@@ -476,7 +476,7 @@ is combined with `source.path`, then rerun `node ports/orca/package.mjs --write`
 and `node ports/orca/package.mjs` against the committed release
 `ports/orca/dist` before merging the release PR. After release approval, hosted
 checks and live review, publish the `orca-plugin` branch and merge the
-regenerated catalog to `main` before tagging `vX.Y.Z`. Keep theme tags on the
+regenerated catalog to `main` before tagging the release. Keep theme tags on the
 full repository so Orca's community directory indexes the tagged release
 automatically. Test direct Git, custom catalog and community directory routes
 in fresh profiles, including updates and rollback. Compare the installed commit
