@@ -53,7 +53,7 @@
   }
   .j3-activity-row--unread > .j3-row-content > strong {
     font-weight: 700;
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
   }
   .j3-activity-row > .j3-row-content > small,
   .j3-activity-row > .j3-end > small {

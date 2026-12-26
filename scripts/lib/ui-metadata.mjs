@@ -1142,6 +1142,8 @@ const buildLlms = (manifest, components) => {
     "",
     UI_RULES,
     "",
+    "Rose (`color.v5.text`) is the default text colour. Near-white (`color.v5.heading`, `#f4eeee`) is a signal only: page/section/dialog titles, current/selected/active items, hovered/pressed items, or contrast exceptions on filled surfaces. Never use it for body text, labels, links, inactive nav/tabs, parent path folders, table cells, metadata or icons at rest.",
+    "",
     "## Start here",
     "",
     `- [Reading protocol](${raw}agents/consume.md): the seven steps, what you may not do, the lock and report formats`,

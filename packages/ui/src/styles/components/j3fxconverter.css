@@ -67,7 +67,7 @@
     border-color: var(--color-v5-focus);
   }
   .j3-fx-converter .j3-fxc-amt-sym {
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
     font-size: calc(1.153846rem * 0.8125);
     font-weight: 700;
     flex: none;
@@ -79,7 +79,7 @@
     min-height: 32px;
     border: 0;
     background: transparent;
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
     font: 700 calc(1.153846rem * 0.8125) / calc(1.538462rem * 0.8125) var(--v5-type-mono);
     font-variant-numeric: tabular-nums;
     padding: var(--v5-size-space-6) 0;
@@ -134,7 +134,7 @@
     max-width: 100%;
     overflow-wrap: anywhere;
     font-size: calc(0.923077rem * 0.8125);
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
     font-variant-numeric: tabular-nums;
   }
   .j3-fx-converter .j3-fxc-fresh {

@@ -55,6 +55,23 @@ test("J3FileBrowser matches D-079/D-080 explorer roles, keyboard navigation, sor
   await expect(currentPlace).toHaveCSS("font-weight", "700");
   await expect(currentPlace).toHaveCSS("padding-left", "16px");
 
+  // #1051: path parents rest in rose; only the current folder is near-white; parent turns near-white on hover and press.
+  const parentCrumb = explorer.locator('.j3-ex-crumb-btn:not([aria-current="location"])').first();
+  const currentCrumb = explorer.locator('.j3-ex-crumb-btn[aria-current="location"]');
+  await expect(parentCrumb).toHaveCSS("color", V5.text);
+  await expect(currentCrumb).toHaveCSS("color", V5.heading);
+  if (await page.evaluate(() => matchMedia("(hover: hover)").matches)) {
+    await parentCrumb.hover();
+    await expect(parentCrumb).toHaveCSS("color", V5.heading);
+    const box = await parentCrumb.boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await expect(parentCrumb).toHaveCSS("color", V5.heading);
+    await page.mouse.up();
+    await page.mouse.move(0, 0);
+    await expect(parentCrumb).toHaveCSS("color", V5.text);
+  }
+
   // v1.38's pane headings and captions, and file rows that grow with wrapped text (A336).
   const level = explorer.locator(".j3-ex-tree-level");
   await expect(level).toHaveCSS("font-size", "12px");

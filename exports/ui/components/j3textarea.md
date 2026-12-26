@@ -101,7 +101,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-canvas`
 - `--color-v5-danger`
 - `--color-v5-edge`
-- `--color-v5-heading`
 - `--color-v5-muted`
 - `--color-v5-text`
 - `--v5-motion-motion-ease`

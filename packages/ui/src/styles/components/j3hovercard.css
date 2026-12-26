@@ -95,7 +95,7 @@
   }
   /* A normal, bright or violet J3Text keeps its tone in the card; a status tone takes the card's colour, as in v1.38. */
   .j3-hovercard p:where(:not(.j3-text--normal, .j3-text--bright, .j3-text--violet)) { color: var(--color-v5-text); }
-  .j3-hovercard code:where(:not(.j3-text--normal, .j3-text--bright, .j3-text--violet)) { color: var(--color-v5-heading); }
+  .j3-hovercard code:where(:not(.j3-text--normal, .j3-text--bright, .j3-text--violet)) { color: var(--color-v5-text); }
   .j3-hovercard a {
     color: var(--color-v5-bright);
   }

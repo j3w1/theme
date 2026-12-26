@@ -74,25 +74,26 @@ card depth. Separation order: space first, then a surface step, then a line only
 
 ## colour.text-roles
 
-**Rule:** Text roles: headings, emphasis, selected #f4eeee; body (paragraphs and most descriptions) #e99499;
-bold in reading text #e99499 at 700; italic in J3Prose #ffa2a7; secondary #d4868b; list markers #bd787d;
-captions, meta and hints #bd787d or #d4868b; code line numbers #b06f73; links #f73f35 underlined (terminal
-output, code and hover cards have their own link colour); danger #f07178 with its ✕ glyph or a label (J3Status
-and J3AmountField use their own red). In UI, headings, the one name in most rows, selected, current and
-hovered items and primary values are light; most button labels are bright rose #ffa2a7, or rose on toggles and
-in a row of controls (danger #f07178, light on a filled split or confirm button); everything else rests in
-rose. Icons take the colour of their text, and are light in standalone buttons; top-level group icons in the
-sidebar and folder icons in the file browser are red.
+**Rule:** Text roles: titles, current, selected, hovered or pressed items, and contrast exceptions on filled
+surfaces #f4eeee; default for all text, labels and navigation #e99499; bold inherits its colour at 700;
+italic in J3Prose #ffa2a7; secondary #d4868b; list markers #bd787d; captions, meta and hints #bd787d or
+#d4868b; code line numbers #b06f73; links #f73f35 underlined (terminal output, code and hover cards have
+their own link colour); danger #f07178 with its ✕ glyph or a label (J3Status and J3AmountField use their
+own red). Near-white is a signal, not a text colour: typed input text, key numbers, row names, parent
+folders in a path, table cells, metadata and icons at rest use rose; most button labels are bright rose
+#ffa2a7, or rose on toggles and in a row of controls (danger #f07178, light on a filled split or confirm
+button). Icons take the colour of their text, and are light in standalone buttons; top-level group icons in
+the sidebar and folder icons in the file browser are red.
 
-**Why:** one body colour and a clear light/rose split make pages calm.
+**Why:** one default rose text colour and a clear near-white signal make pages calm.
 
-**Do / Don't:** Do keep reading paragraphs rose. Don't mix white and rose paragraphs.
+**Do / Don't:** Do keep body text, labels, inputs and numbers rose. Don't use near-white at rest outside titles, current/selected items or contrast exceptions.
 
-**Check:** `browser/text.spec.mjs`, `browser/prose.spec.mjs`, `tests/contrast.test.js`.
+**Check:** `browser/text.spec.mjs`, `browser/prose.spec.mjs`, `tests/contrast.test.js`, `tests/heading-usage.test.js`.
 
 ## colour.white-mass
 
-**Rule:** White marks emphasis, never a block. Measured on every docs route at 1440, 1024, 412 and 360 px
+**Rule:** Near-white is a signal, never a block or default text colour. Measured on every docs route at 1440, 1024, 412 and 360 px
 (touch at the two narrow widths), at rest with reduced motion, plus the phone nav drawer and the list-like
 pop-ups opened once:
 - **Rows:** at most 3 consecutive light rows. A row is one line of one row element (table row, list item,

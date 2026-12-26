@@ -28,7 +28,7 @@
       border-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease),
       color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
   }
-  .j3-chip--code { background-color: var(--color-v5-raised); color: var(--color-v5-heading); }
+  .j3-chip--code { background-color: var(--color-v5-raised); color: var(--color-v5-text); }
   .j3-chip--version { background-color: var(--color-v5-raised); color: var(--color-v5-text); }
   .j3-chip--unit {
     flex: none;

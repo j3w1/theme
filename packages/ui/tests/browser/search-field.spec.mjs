@@ -88,14 +88,14 @@ test("J3SearchField Empty, With query, Loading, Disabled, Read-only, Invalid and
   });
   expect(empty.lens).toMatchObject({ width: 18, height: 18, color: V138.text, stroke: "1.8px" });
   expect(empty.lens.x - empty.box.x).toBe(1 + 8);
-  expect(empty.input).toMatchObject({ width: 192, padding: "0px 0px 0px 0px", color: V138.heading, cursor: "text" });
+  expect(empty.input).toMatchObject({ width: 192, padding: "0px 0px 0px 0px", color: V138.text, cursor: "text" });
   expect(empty.placeholder.color).toBe(V138.muted);
   expect([empty.clear, empty.busy, empty.count]).toEqual([null, null, null]);
 
   const query = await measure(root.locator(".sf-query"));
   expect(query.box).toMatchObject({ width: 234, height: 34, gap: "0px", padding: "0px 0px 0px 6px", border: `1px solid ${V138.edge}` });
   expect(query.lens.x - query.box.x).toBe(1 + 6);
-  expect(query.input).toMatchObject({ width: 176, padding: "0px 8px 0px 8px", color: V138.heading });
+  expect(query.input).toMatchObject({ width: 176, padding: "0px 8px 0px 8px", color: V138.text });
   expect(query.clear).toMatchObject({ width: 32, height: 32, color: V138.text, background: V138.none, cursor: "pointer", outline: "none" });
   expect(query.clearSvg).toMatchObject({ width: 18, height: 18, color: V138.heading });
 

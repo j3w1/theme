@@ -76,9 +76,9 @@ Import from `@j3w1/ui`.
 - `--color-v5-danger`
 - `--color-v5-gold`
 - `--color-v5-green`
-- `--color-v5-heading`
 - `--color-v5-line`
 - `--color-v5-muted`
+- `--color-v5-text`
 - `--v5-size-hair`
 - `--v5-type-mono`
 

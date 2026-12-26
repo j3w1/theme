@@ -103,7 +103,7 @@
     height: 16px;
     padding-inline: 3px;
     border: var(--v5-size-hair) solid var(--color-v5-line);
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
     font-size: var(--v5-type-font-caption);
     line-height: 1;
     font-variant-numeric: tabular-nums;
@@ -397,7 +397,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     margin-left: auto;
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
     font-variant-numeric: tabular-nums;
   }
 

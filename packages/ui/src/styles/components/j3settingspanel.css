@@ -230,7 +230,7 @@
   }
   .j3-settings-panel-row-title {
     min-width: 0;
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
     font-weight: 700;
     line-height: 1.35;
     overflow-wrap: anywhere;

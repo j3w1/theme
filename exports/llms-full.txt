@@ -2773,7 +2773,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-disabled-border`
 - `--color-v5-edge`
 - `--color-v5-focus`
-- `--color-v5-heading`
 - `--color-v5-hover`
 - `--color-v5-icon`
 - `--color-v5-line`
@@ -2909,7 +2908,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-canvas`
 - `--color-v5-danger`
 - `--color-v5-edge`
-- `--color-v5-heading`
 - `--color-v5-muted`
 - `--color-v5-text`
 - `--v5-motion-motion-ease`
@@ -3415,8 +3413,8 @@ Import from `@j3w1/ui`.
 ## Tokens
 
 - `--color-v5-danger`
-- `--color-v5-heading`
 - `--color-v5-line`
+- `--color-v5-text`
 - `--v5-size-control-height`
 - `--v5-size-hair`
 - `--v5-size-space-4`
@@ -4949,7 +4947,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-danger`
 - `--color-v5-focus`
 - `--color-v5-green`
-- `--color-v5-heading`
 - `--color-v5-line`
 - `--color-v5-muted`
 - `--color-v5-rose`
@@ -6915,6 +6912,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-line`
 - `--color-v5-muted`
 - `--color-v5-sky`
+- `--color-v5-text`
 - `--color-v5-track`
 - `--v5-size-hair`
 - `--v5-size-space-4`
@@ -7374,9 +7372,9 @@ Import from `@j3w1/ui`.
 - `--color-v5-danger`
 - `--color-v5-gold`
 - `--color-v5-green`
-- `--color-v5-heading`
 - `--color-v5-line`
 - `--color-v5-muted`
+- `--color-v5-text`
 - `--v5-size-hair`
 - `--v5-type-mono`
 
@@ -7502,7 +7500,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-danger`
 - `--color-v5-gold`
 - `--color-v5-green`
-- `--color-v5-heading`
 - `--color-v5-line`
 - `--color-v5-money-in`
 - `--color-v5-money-label`
@@ -10640,7 +10637,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-focus`
 - `--color-v5-gold`
 - `--color-v5-green`
-- `--color-v5-heading`
 - `--color-v5-rose`
 - `--color-v5-selected`
 - `--color-v5-sky`
@@ -10775,7 +10771,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-focus`
 - `--color-v5-gold`
 - `--color-v5-green`
-- `--color-v5-heading`
 - `--color-v5-rose`
 - `--color-v5-selected`
 - `--color-v5-sky`
@@ -10910,7 +10905,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-focus`
 - `--color-v5-gold`
 - `--color-v5-green`
-- `--color-v5-heading`
 - `--color-v5-rose`
 - `--color-v5-selected`
 - `--color-v5-sky`
@@ -11040,7 +11034,6 @@ Import from `@j3w1/ui`.
 ## Tokens
 
 - `--color-v5-accent`
-- `--color-v5-heading`
 - `--color-v5-line`
 - `--color-v5-muted`
 - `--color-v5-text`
@@ -13325,7 +13318,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-data-rule`
 - `--color-v5-gold`
 - `--color-v5-hairline`
-- `--color-v5-heading`
 - `--color-v5-money-in`
 - `--color-v5-money-label`
 - `--color-v5-money-out`
@@ -13476,7 +13468,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-edge`
 - `--color-v5-focus`
 - `--color-v5-gold`
-- `--color-v5-heading`
 - `--color-v5-subtle`
 - `--color-v5-text`
 - `--v5-motion-motion-ease`
@@ -13736,7 +13727,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-control`
 - `--color-v5-data-rule`
 - `--color-v5-gold`
-- `--color-v5-heading`
 - `--color-v5-money-label`
 - `--color-v5-subtle`
 - `--color-v5-text`
@@ -15047,6 +15037,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-hover`
 - `--color-v5-line`
 - `--color-v5-muted`
+- `--color-v5-select`
 - `--color-v5-subtle`
 - `--color-v5-text`
 - `--font-weight-bold`
@@ -15192,10 +15183,10 @@ Import from `@j3w1/ui`.
 ## Tokens
 
 - `--color-v5-data-rule`
-- `--color-v5-heading`
 - `--color-v5-line`
 - `--color-v5-raised`
 - `--color-v5-subtle`
+- `--color-v5-text`
 - `--v5-size-hair`
 - `--v5-size-space-10`
 - `--v5-size-space-6`

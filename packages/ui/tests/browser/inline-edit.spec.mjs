@@ -56,7 +56,7 @@ test("J3InlineEdit Read, Hover, Focus, Editing, Origin, Invalid and Disabled mat
   const readTrigger = await readBox(root.locator(".ie-read .j3-inline-edit-trigger"));
   expect(readRoot).toMatchObject({
     height: 26, display: "flex", columnGap: "8px", padding: "0px 6px 0px 6px",
-    border: `1px solid ${V138.none}`, color: V138.heading, background: V138.none,
+    border: `1px solid ${V138.none}`, color: V138.text, background: V138.none,
     fontSize: "12px", lineHeight: "18px", shadow: "none",
   });
   expect(readTrigger).toMatchObject({
@@ -76,12 +76,12 @@ test("J3InlineEdit Read, Hover, Focus, Editing, Origin, Invalid and Disabled mat
   const disBtn = root.locator(".ie-disabled .j3-inline-edit-trigger");
   const disRest = await readBox(disBtn);
   expect(disRest).toMatchObject({
-    height: 24, opacity: "0.38", cursor: "not-allowed", color: V138.heading,
+    height: 24, opacity: "0.38", cursor: "not-allowed", color: V138.text,
     background: V138.none, border: `1px solid ${V138.disabledBorder}`,
   });
   await disBtn.hover({ force: true });
   const disHover = await readBox(disBtn);
-  expect(disHover).toMatchObject({ opacity: "0.38", color: V138.heading, background: V138.none, border: `1px solid ${V138.disabledBorder}` });
+  expect(disHover).toMatchObject({ opacity: "0.38", color: V138.text, background: V138.none, border: `1px solid ${V138.disabledBorder}` });
 
   // Read-only cannot enter edit mode
   await expect(root.locator(".ie-readonly .j3-inline-edit-trigger")).toBeDisabled();

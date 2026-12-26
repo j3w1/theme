@@ -29,7 +29,7 @@ test("J3Disclosure matches v1.38 computed cascade across closed, open, hover, fo
 
   const closedBtn = root.locator('[data-id="disclosure-closed"] .j3-disclosure-trigger');
   const closedChev = root.locator('[data-id="disclosure-closed"] .j3-disclosure-chevron');
-  await expect(closedBtn).toHaveCSS("color", V138.heading);
+  await expect(closedBtn).toHaveCSS("color", V138.text);
   await expect(closedBtn).toHaveCSS("background-color", V138.clear);
   await expect(closedBtn).toHaveCSS("font-size", "13px");
   await expect(closedBtn).toHaveCSS("font-weight", "700");

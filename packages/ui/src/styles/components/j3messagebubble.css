@@ -316,7 +316,7 @@
     padding: var(--v5-size-space-8);
     border: var(--v5-size-hair) solid var(--color-v5-line);
     background-color: var(--color-v5-canvas);
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
   }
   .j3-message-bubble .j3-message-bubble-file > strong {
     min-width: 0;
@@ -367,7 +367,7 @@
     line-height: calc(1.230769rem * 0.8125);
   }
   .j3-message-bubble .j3-message-bubble-link-card strong {
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;

@@ -34,8 +34,8 @@ photos, video, document content or user-defined data colours. Rule:
 
 | Role | Use |
 | --- | --- |
-| `color.v5.heading` | headings, emphasis, and selected or current items (`#f4eeee`) |
-| `color.v5.text` | body and reading text (`#e99499`) |
+| `color.v5.heading` | titles and current, selected, hovered or pressed items, or contrast exceptions on filled surfaces; never the default (`#f4eeee`) |
+| `color.v5.text` | default for all text, labels and navigation (`#e99499`) |
 | `color.v5.bright` | button labels and italic text in prose |
 | `color.v5.muted` | secondary text |
 | `color.v5.subtle` | captions, meta text and list markers |
@@ -44,9 +44,10 @@ photos, video, document content or user-defined data colours. Rule:
 | `color.v5.danger` | danger text, with its `✕` glyph or a label |
 | `color.v5.peer-name-app` | Telegram Desktop sender names, and the received-message quote bar and 12% quote fill they drive (D-094); nothing else |
 
-`color.v5.heading` marks emphasis, never a block of text. Terminal and agent
-prose uses `color.terminal.fg` (`#e99499`, D-097). Prompts use
-`color.terminal.prompt-text` (`#ffa2a7`). Exact values and ratios per surface
+Rose (`color.v5.text`) is the default text colour; bold inherits its colour.
+`color.v5.heading` is a signal, never a block of text or default text colour.
+Terminal and agent prose uses `color.terminal.fg` (`#e99499`, D-097). Prompts
+use `color.terminal.prompt-text` (`#ffa2a7`). Exact values and ratios per surface
 are in the token and contrast reports. Rule: `colour.text-roles`.
 
 ## Borders

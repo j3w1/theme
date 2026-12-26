@@ -124,7 +124,7 @@ test("J3ErrorState Block (centred per A35 / decision 287) and Inline match compu
     "border-top-width": "0px", "min-height": "24px", color: V138.danger,
   });
   await expect(inline.locator(".j3-error-state-sep")).toHaveCSS("color", V138.muted);
-  await expect(inline.locator("button.j3-error-state-quiet-retry")).toHaveCSS("color", V138.heading);
+  await expect(inline.locator("button.j3-error-state-quiet-retry")).toHaveCSS("color", V138.rose);
   await inline.locator("button.j3-error-state-quiet-retry").click();
   expect(await page.evaluate(() => window.stateEvents.retries)).toContain("error-inline");
 });

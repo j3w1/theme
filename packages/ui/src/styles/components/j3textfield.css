@@ -25,7 +25,7 @@
     border: 0;
     border-radius: 0;
     appearance: none;
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
     font: inherit;
     outline: none;
   }
@@ -72,7 +72,7 @@
     gap: var(--v5-size-space-8);
     height: var(--v5-size-control-height);
     padding: 0 var(--v5-size-space-6) 0 var(--v5-size-space-8);
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
     font-size: calc(0.923077rem * 0.8125);
     line-height: calc(1.692308rem * 0.8125);
   }

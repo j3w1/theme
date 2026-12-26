@@ -2,8 +2,8 @@
 
 ## intro.principles
 
-**Rule:** Eight principles govern every decision: 1 Black first (black canvas, wine steps for depth, white
-only for emphasis, dark only); 2 Red with restraint (red marks action, state and thin structure, never
+**Rule:** Eight principles govern every decision: 1 Black first (black canvas, wine steps for depth, near-white
+only as a signal, dark only); 2 Red with restraint (red marks action, state and thin structure, never
 decoration; no colour outside the palette); 3 Say it once (one icon, one action, one label per thing; nothing
 repeats what the screen shows); 4 Compact, never cramped (smallest readable size, tight even gaps, invisible
 touch reach); 5 Nothing jumps (focus, hover, copy and loading never resize or move a control; short motion;

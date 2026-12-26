@@ -157,7 +157,7 @@
     padding: 0 var(--v5-size-space-4);
     border: 0;
     background-color: transparent;
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
   }
 
   @media (prefers-reduced-motion: reduce) {

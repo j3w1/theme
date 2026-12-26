@@ -52,14 +52,14 @@
     overflow-wrap: anywhere;
   }
   .j3-list-row:not(.j3-list-row--unread):not([aria-disabled="true"]) > .j3-row-content > strong {
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
   }
   .j3-list-row:not(.j3-list-row--unread):not([aria-disabled="true"]) > .j3-row-content > strong:only-child {
     color: var(--color-v5-text);
   }
   .j3-list-row--unread > .j3-row-content > strong {
     font-weight: 700;
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
   }
   .j3-list-row > .j3-row-content > small,
   .j3-list-row > .j3-end > small {

@@ -6,6 +6,8 @@ Pin a tag or commit and use the same revision for every file. Never read `main`.
 
 Reuse shipped components, layouts, sidebars and tokens as they are. Extend only through props, slots, tokens and scoped styles. Do not restyle a core component. Fonts live in `fonts/`. Run `j3w1-ui check` before finishing consumer work.
 
+Rose (`color.v5.text`) is the default text colour. Near-white (`color.v5.heading`, `#f4eeee`) is a signal only: page/section/dialog titles, current/selected/active items, hovered/pressed items, or contrast exceptions on filled surfaces. Never use it for body text, labels, links, inactive nav/tabs, parent path folders, table cells, metadata or icons at rest.
+
 ## Start here
 
 - [Reading protocol](https://raw.githubusercontent.com/j3w1/theme/v5.1.0/agents/consume.md): the seven steps, what you may not do, the lock and report formats

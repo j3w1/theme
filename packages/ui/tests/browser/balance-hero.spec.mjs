@@ -109,7 +109,7 @@ test("J3AmountField renders all four inventory states, groups live digits, clean
   await expect(input).toHaveCSS("font-size", "15px");
   await expect(input).toHaveCSS("line-height", "20px");
   await expect(input).toHaveCSS("font-weight", "700");
-  await expect(input).toHaveCSS("color", V138.heading);
+  await expect(input).toHaveCSS("color", V138.text);
   await expect(input).toHaveValue("12,500.00");
 
   // Compact 82 px currency select.
