@@ -7833,7 +7833,7 @@
             "Keep the terminal palette enabled for background and ANSI colors."
           ],
           "bullets": [
-            "Run `/theme j3w1` in AGY to select the scheme.",
+            "In AGY, type /theme j3w1 to select the scheme.",
             "Check new output for rose prose and red links."
           ]
         },
@@ -7858,7 +7858,7 @@
           "id": "update",
           "title": "Update",
           "paragraphs": [
-            "Run setup from the newer checkout. Choose the previous scheme in `/theme` to undo the change."
+            "Run setup from the newer checkout. To undo, choose your previous scheme in the color picker."
           ],
           "bullets": []
         }
