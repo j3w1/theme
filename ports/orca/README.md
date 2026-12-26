@@ -30,12 +30,13 @@ from this checkout's full application plugin setup.
 
 ## Public plugin installation
 
-The [catalog](../../orca-catalog.json) and the
-[direct install branch](https://github.com/j3w1/theme/tree/orca-plugin)
+The [catalog](../../orca-catalog.json) (pointing at `ports/orca/dist` on `main`)
+and the [direct install branch](https://github.com/j3w1/theme/tree/orca-plugin)
 are published in `j3w1/theme`. Both work independently of discovery in
-Orca's public directory. The plugin needs
-Orca 1.4.246 or newer and a CLI that supports the chosen installation route.
-On Linux use `orca-ide` for the Orca CLI.
+Orca's community plugin directory (`onorca.dev/plugins`), which indexes
+`j3w1/theme` automatically from each tagged release via the root catalog. The
+plugin needs Orca 1.4.246 or newer and a CLI that supports the chosen
+installation route. On Linux use `orca-ide` for the Orca CLI.
 
 Choose one route. Both use the same plugin key, `j3w1.j3w1-theme`. To switch
 from a development folder, record your Appearance settings, select the
@@ -445,28 +446,34 @@ node ports/orca/package.mjs --write
 node ports/orca/package.mjs
 ```
 
-The first command builds a plugin-only Git tree from the same committed
-bytes that setup uses. It advances the local `orca-plugin` branch and writes
-the root [catalog](../../orca-catalog.json). Both routes use that branch's
-root, so the catalog omits `source.path`. Only `orca-plugin.json`,
-`app-theme.json` and `terminal-theme.json` ship. The shell prompt and
-Ghostty config remain available through checkout setup.
+The first command updates both targets from the same committed bytes that setup
+uses:
 
-The second command checks the branch, exact files, manifest, permissions,
-Orca release entry and catalog against each other. Neither command installs
-or publishes. An unchanged release reuses its commit. For changed files,
-bump the shared theme version through the [release process](../../docs/release.md)
-and regenerate before packaging. Keep prior commits reachable. The catalog
-retains up to 32 releases, newest first. If the branch advances before the
-catalog write finishes, rerun `--write` on the same source.
+1. It builds a plugin-only Git tree (`orca-plugin.json`, `app-theme.json`,
+   `terminal-theme.json`) and advances the local `orca-plugin` branch for direct
+   Git installs.
+2. It writes the root [catalog](../../orca-catalog.json) pointing at `main`
+   with `source.path` set to `ports/orca/dist`, pinned to the latest commit
+   that changed `ports/orca/dist`, so both our custom catalog and Orca's
+   community directory indexer read the plugin directory directly from tagged
+   releases.
+
+The second command checks the `orca-plugin` branch, `ports/orca/dist`, exact
+files, manifest, permissions, Orca release entry and catalog against each
+other. Neither command installs or publishes. An unchanged release reuses its
+commit. For changed files, bump the shared theme version through the
+[release process](../../docs/release.md) and regenerate before packaging. Keep
+prior commits reachable. The catalog retains up to 32 releases, newest first.
+If the branch advances before the catalog write finishes, rerun `--write` on
+the same source.
 
 Commit the catalog on the theme task branch. After release approval, hosted
-checks and live review, publish the plugin branch before the catalog reaches
-the default branch. Keep theme tags on the full repository. Distribute
-through direct Git and the custom catalog in this repository.
-Test both routes in fresh profiles, including updates and rollback. Compare
-the installed commit with the release entry and record visual checks for the
-app, editor and terminal.
+checks and live review, publish the `orca-plugin` branch and merge the catalog
+to `main` before tagging `vX.Y.Z`. Keep theme tags on the full repository so
+Orca's community directory indexes the tagged release automatically. Test
+direct Git, custom catalog and community directory routes in fresh profiles,
+including updates and rollback. Compare the installed commit with the release
+entry and record visual checks for the app, editor and terminal.
 
 ### Installer checks
 
