@@ -1,4 +1,5 @@
 {
+  "$schema": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/orca-catalog.v2.schema.json",
   "catalogVersion": 2,
   "name": "j3w1",
   "owner": "j3w1",
@@ -8,17 +9,19 @@
       "source": {
         "kind": "git",
         "url": "https://github.com/j3w1/theme.git",
-        "ref": "orca-plugin"
+        "ref": "main",
+        "path": "ports/orca/dist"
       },
       "description": "True-black developer theme for Orca's app, code editor and terminal.",
       "categories": [
-        "themes"
+        "themes",
+        "terminal-themes"
       ],
       "releases": [
         {
           "version": "5.1.0",
-          "commit": "4fe178dafe7b37bce8cf429e2d73ed0f1d0ab60d",
-          "contentHash": "9e3df01c55ef5ddbbf66eda8067faaf5e38be06daa694dcff1e8e8f9b6b71fc5",
+          "commit": "5fcf0dee58dda2d82ba326f0dc546da0a2c9ce89",
+          "contentHash": "1c0d6982e83633a21f069ccdc647e21762d762f45d6b5022d23cd8d76f3a6319",
           "execution": "data",
           "minimumOrca": "1.4.246",
           "name": "j3w1",
