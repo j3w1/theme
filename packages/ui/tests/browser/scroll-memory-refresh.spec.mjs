@@ -779,7 +779,7 @@ for (const [component, selector] of Object.entries(PANES)) {
           await hToBoth.set({ wide: true, refreshing: false });
           await expect.poll(hLeft).toBe(400);
           expect(await hSavedLeft()).toBe(400);
-          expect(await hToBoth.anchor()).toBe("");
+          await expect.poll(() => hToBoth.anchor()).toBe("");
         }
       }
     });

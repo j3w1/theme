@@ -550,9 +550,9 @@ export function useScrollMemory(
     // A viewport box change (such as a second gutter mounting on reshow) can clamp scroll before save() runs.
     const sizes = window.ResizeObserver && new ResizeObserver((entries) => {
       if (!release) return;
-      for (const e of entries) {
+      if (!gone(el)) for (const e of entries) if (e.target === el) {
         const { width: w, height: h } = e.contentRect;
-        if (e.target === el && !gone(el) && (w || h)) {
+        if (w || h) {
           const box = `${w},${h}`;
           if ((room && box !== room) || w > el.clientWidth + 1 || h > el.clientHeight + 1) less = 2;
           room = box;
@@ -606,14 +606,11 @@ export function useScrollMemory(
       const ok = same();
       if (hold && !ok) {
         hold = 0;
-        if (!opening) {
-          stopWait();
-          return close();
-        }
-        if (finishing) return;
+        if (opening && finishing) return;
+        finishing = false;
       }
       const done = finishing || (hold === 2 && !hidden(el) && !from);
-      if (!hold && !done && (late ? !ok : window.location.href !== page && !navKey())) {
+      if (!hold && !done && (!opening || (late ? !ok : window.location.href !== page && !navKey()))) {
         stopWait();
         return close();
       }
