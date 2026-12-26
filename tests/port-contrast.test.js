@@ -59,6 +59,8 @@ test("AGY keeps rose prose and v5 links legible on its terminal canvas", async (
   CHECKED_PORTS.add("antigravity-cli");
   const { colors } = await readJson("ports/antigravity-cli/dist/j3w1.json");
   for (const key of ["fg", "linkFg", "mutedFg"]) assertContrast("AGY " + key, colors[key], colors.bg, 4.5);
+  // AGY 1.6.4 renders inline code on this fixed gray fill in Orca.
+  assertContrast("AGY inline code", colors.accent, "#303030", 4.5);
   assertContrast("AGY border", colors.border, colors.bg, 3);
 });
 

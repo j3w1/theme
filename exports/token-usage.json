@@ -4058,7 +4058,6 @@
           "aliases": [],
           "usedByAliases": [],
           "unmappedPorts": [
-            {"port":"antigravity-cli","reason":"ANSI slots belong to the host terminal.","source":{"file":"ports/antigravity-cli/mapping.json","pointer":"/unmapped/color.terminal.ansi.1","line":194}},
             {"port":"chatgpt","reason":"Code colours come from the chosen code theme, not from separate settings.","source":{"file":"ports/chatgpt/mapping.json","pointer":"/unmapped/color.terminal.ansi.1","line":120}},
             {"port":"claude-code","reason":"The terminal draws this; Claude Code's theme has no key for it, so it comes from the terminal's own palette (the Orca port sets it).","source":{"file":"ports/claude-code/mapping.json","pointer":"/unmapped/color.terminal.ansi.1","line":223}},
             {"port":"codex","reason":"The terminal draws this; a tmTheme has no key for it, so it comes from the terminal's own palette (the Orca port sets it).","source":{"file":"ports/codex/mapping.json","pointer":"/unmapped/color.terminal.ansi.1","line":150}},
@@ -4066,6 +4065,7 @@
             {"port":"telegram","reason":"No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port.","source":{"file":"ports/telegram/mapping.json","pointer":"/unmapped/color.terminal.ansi.1","line":1360}}
           ],
           "uses": [
+            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"colors.accent","port":"antigravity-cli","source":{"file":"ports/antigravity-cli/mapping.json","pointer":"/mappings/color.terminal.ansi.1/0","line":17}},
             {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"palette[1]","port":"ghostty","source":{"file":"ports/ghostty/mapping.json","pointer":"/mappings/color.terminal.ansi.1/0","line":11}},
             {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"palette[1]","port":"orca","source":{"file":"ports/orca/mapping.json","pointer":"/mappings/color.terminal.ansi.1/0","line":15}},
             {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"terminal_colors.normal.red","port":"warp","source":{"file":"ports/warp/mapping.json","pointer":"/mappings/color.terminal.ansi.1/0","line":8}},
@@ -8120,6 +8120,7 @@
           ],
           "usedByAliases": [],
           "unmappedPorts": [
+            {"port":"antigravity-cli","reason":"The inline code fill needs the higher contrast of terminal red.","source":{"file":"ports/antigravity-cli/mapping.json","pointer":"/unmapped/color.v5.ember","line":194}},
             {"port":"chatgpt","reason":"ChatGPT has no setting for this accepted 5.0 colour role.","source":{"file":"ports/chatgpt/mapping.json","pointer":"/unmapped/color.v5.ember","line":161}},
             {"port":"claude-code","reason":"Accepted 5.0 colour role not mapped to a Claude Code theme key.","source":{"file":"ports/claude-code/mapping.json","pointer":"/unmapped/color.v5.ember","line":250}},
             {"port":"ghostty","reason":"Accepted 5.0 colour role; a Ghostty theme file carries terminal colours only.","source":{"file":"ports/ghostty/mapping.json","pointer":"/unmapped/color.v5.ember","line":179}},
@@ -8135,8 +8136,7 @@
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.diff-remove","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/163","line":846}},
             {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"app.tokenColors.bracket.foreground","port":"orca","source":{"file":"ports/orca/mapping.json","pointer":"/mappings/color.v5.ember/0","line":292}},
             {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"Bracket.foreground","port":"codex","source":{"file":"ports/codex/mapping.json","pointer":"/mappings/color.v5.ember/1","line":55}},
-            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"Codex accent.foreground","port":"codex","source":{"file":"ports/codex/mapping.json","pointer":"/mappings/color.v5.ember/0","line":54}},
-            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"colors.accent","port":"antigravity-cli","source":{"file":"ports/antigravity-cli/mapping.json","pointer":"/mappings/color.v5.ember/0","line":17}}
+            {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"Codex accent.foreground","port":"codex","source":{"file":"ports/codex/mapping.json","pointer":"/mappings/color.v5.ember/0","line":54}}
           ],
           "contrast": [
             {"fg":"color.v5.ember","bg":"color.v5.cap","label":"v5 lit key legend on lit key face (D-090)","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/9","line":54}},

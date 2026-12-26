@@ -17,6 +17,11 @@ In AGY, run `/theme j3w1` or choose **j3w1** from `/theme`. Setup installs
 AGY saves your selection as `colorScheme` in its own settings file.
 Repeat from a newer checkout to update. An identical file needs no backup.
 
+Installing the JSON does not install the CLI. In an existing Orca terminal,
+open `/theme` when idle. If `terminal (current)` is marked, select **j3w1**
+and press Enter. Look for `Color scheme set to j3w1`. Other open tabs may
+keep their previous choice even after the default is saved.
+
 Without a checkout, use the [AGY import command](https://antigravity.google/docs/themes/?tab=cli)
 to fetch the current main version and activate it in one step.
 
@@ -28,8 +33,11 @@ to fetch the current main version and activate it in one step.
 
 Check new output in an idle session. Look for rose prose on black,
 red links, separate tool labels and readable added and removed words.
-The file covers 23 UI and 13 syntax colors plus the cursor. Screen painting
-is off. Use [Orca's terminal palette](../orca/README.md#android-and-remote-terminals)
+Inline code uses v5 terminal red on AGY’s gray fill. This leaves the
+sixteen ANSI entries and syntax keywords unchanged. AGY can still draw
+Markdown headings in cyan. The file covers 23 UI and 13 syntax colors
+plus the cursor. Screen painting is off.
+Use [Orca's terminal palette](../orca/README.md#android-and-remote-terminals)
 or another j3w1 terminal for the canvas and ANSI colors. Explicit colors in
 old output can remain. Check fenced code again in the next fresh session.
 Syntax over changed words still needs live verification.
