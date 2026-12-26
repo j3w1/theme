@@ -17,7 +17,17 @@ identity evidence here. On **26300.10253**, revision
 Repeating Update preserved the journal byte for byte and Test passed again.
 Explorer showed a black empty preview and themed code when displaying a real
 package.json. A real README.md still showed gray, pale text and blue links.
-Settings Home cards remain open. Repeat the [visual checks](UPDATE.md) on each update.
+
+On **26300.10253** with PowerToys **0.103.3551.0** (2026-12-26), the installed
+Full revision `9a795bce` passed Test. This was a baseline before the v5
+upgrade. Settings Home showed rose labels and dark rows for Sound, Taskbar,
+Display and Cloud storage. The Recommended settings header stayed neutral
+gray. Explorer's empty preview was black. Switching from package.json to
+README.md and back rendered the correct content each time, but both providers
+used gray canvases and Markdown links stayed blue. Calculator's Scientific
+view was black and rose. Notepad menus and the Paint toolbar were gray with
+Windows App Runtime 2.7.2.0. Full v5 acceptance remains pending.
+Repeat the [visual checks](UPDATE.md) on each update.
 Earlier owner acceptances below retain their recorded host scope; the port
 remains experimental.
 
@@ -97,7 +107,7 @@ rose border. Other Search states and accessibility acceptance remain open.
 ## Current owner scope and historical evidence
 
 Earlier Markdown acceptance covers the previously tested provider. The
-current 0.102.3290.0 Markdown preview still renders with its own colors.
+0.102.3290.0 and 0.103.3551.0 Markdown previews rendered with their own colors.
 Paint’s drawing surround remains excluded. Historical observations do not
 carry forward to a changed host or application.
 
