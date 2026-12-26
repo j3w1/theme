@@ -55,26 +55,6 @@ test("J3FileBrowser matches D-079/D-080 explorer roles, keyboard navigation, sor
   await expect(currentPlace).toHaveCSS("font-weight", "700");
   await expect(currentPlace).toHaveCSS("padding-left", "16px");
 
-  // #1051: path parents rest in rose; only the current folder is near-white; parent turns near-white on hover and press.
-  const parentCrumb = explorer.locator('.j3-ex-crumb-btn:not([aria-current="location"])').first();
-  const currentCrumb = explorer.locator('.j3-ex-crumb-btn[aria-current="location"]');
-  await expect(parentCrumb).toHaveCSS("color", V5.text);
-  await expect(currentCrumb).toHaveCSS("color", V5.heading);
-  if (await page.evaluate(() => matchMedia("(hover: hover)").matches)) {
-    await parentCrumb.hover();
-    await expect(parentCrumb).toHaveCSS("color", V5.heading);
-    await page.mouse.move(0, 0);
-    await expect(parentCrumb).toHaveCSS("color", V5.text);
-  }
-  // Active press with pointer away (works on both hover and non-hover viewports without emitting a click).
-  await parentCrumb.focus();
-  await page.keyboard.down("Space");
-  await expect(parentCrumb).toHaveCSS("color", V5.heading);
-  await page.keyboard.press("Escape");
-  await page.keyboard.up("Space");
-  await parentCrumb.evaluate((el) => el.blur());
-  await expect(parentCrumb).toHaveCSS("color", V5.text);
-
   // v1.38's pane headings and captions, and file rows that grow with wrapped text (A336).
   const level = explorer.locator(".j3-ex-tree-level");
   await expect(level).toHaveCSS("font-size", "12px");
@@ -253,6 +233,24 @@ test("J3FileBrowser matches D-079/D-080 explorer roles, keyboard navigation, sor
   // Date sort button and ellipsis label stay clipped inside the Date column without overlapping Size, including at 200% text scale.
   await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
   const dateHeaderBox = await narrow.locator(".j3-ex-head > :nth-child(2)").boundingBox();
+
+  // #1051: path parents rest in rose; only the current folder is near-white; parent turns near-white on hover and press.
+  const parentCrumb = explorer.locator('.j3-ex-crumb-btn:not([aria-current="location"])').first();
+  const currentCrumb = explorer.locator('.j3-ex-crumb-btn[aria-current="location"]');
+  await expect(parentCrumb).toHaveCSS("color", V5.text);
+  await expect(currentCrumb).toHaveCSS("color", V5.heading);
+  if (await page.evaluate(() => matchMedia("(hover: hover)").matches)) {
+    await parentCrumb.hover();
+    await expect(parentCrumb).toHaveCSS("color", V5.heading);
+    await page.mouse.move(0, 0);
+    await expect(parentCrumb).toHaveCSS("color", V5.text);
+  }
+  await parentCrumb.focus();
+  await page.keyboard.down("Space");
+  await expect(parentCrumb).toHaveCSS("color", V5.heading);
+  await page.keyboard.up("Space");
+  await parentCrumb.evaluate((el) => el.blur());
+  await expect(parentCrumb).toHaveCSS("color", V5.text);
   const dateSortBox = await narrow.locator(".j3-ex-head > :nth-child(2) .j3-ex-sort").boundingBox();
   const dateLabelBox = await narrow.locator(".j3-ex-head > :nth-child(2) .j3-ex-ellipsis").boundingBox();
   const sizeSortBox = await narrow.locator(".j3-ex-head > :nth-child(4) .j3-ex-sort").boundingBox();

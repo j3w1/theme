@@ -57,6 +57,10 @@ const isStrictlyInteractive = (selector) => {
   const match = cleaned.match(/:(is|where)\(([^()]*)\)/);
   if (!match) return INTERACTIVE_TOKEN.test(cleaned);
   const branches = splitTopLevelCommas(match[2]);
+  if (branches.length === 0) {
+    const expanded = cleaned.slice(0, match.index) + cleaned.slice(match.index + match[0].length);
+    return isStrictlyInteractive(expanded);
+  }
   return branches.every((branch) => {
     const expanded = cleaned.slice(0, match.index) + branch + cleaned.slice(match.index + match[0].length);
     return isStrictlyInteractive(expanded);
@@ -84,7 +88,7 @@ const ALLOWED_AT_REST = new Map([
   ["packages/ui/src/styles/components/j3emptystate.css :: .j3-empty-state--inline .j3-empty-state-title", "title: empty state title"],
   ["packages/ui/src/styles/components/j3errorstate.css :: .j3-error-state .j3-error-state-copy > .j3-error-state-title", "title: error state title"],
   ["packages/ui/src/styles/components/j3fieldset.css :: .j3-fieldset > .j3-fieldset-legend", "title: fieldset section legend"],
-  ["packages/ui/src/styles/components/j3hovercard.css :: .j3-hovercard > strong:where(:not(.j3-text))", "title: direct-child hovercard title"],
+  ["packages/ui/src/styles/components/j3hovercard.css :: .j3-hovercard .j3-scroll-area-content > strong:where(:not(.j3-text))", "title: direct-child hovercard title"],
   ["packages/ui/src/styles/components/j3hovercard.css :: .j3-hovercard-sheet-head strong", "title: hovercard sheet title"],
   ["packages/ui/src/styles/components/j3imageviewer.css :: .j3-image-viewer .j3-image-viewer-title", "title: image viewer title"],
   ["packages/ui/src/styles/components/j3imageviewer.css :: .j3-image-viewer .j3-image-viewer-info-title", "title: image info title"],

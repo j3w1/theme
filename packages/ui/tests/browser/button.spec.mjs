@@ -107,7 +107,7 @@ test("J3Button at rest matches v1.38 for every level: 24 px box, 8 px sides, 11.
     const offset = (only.box - only.icon) / 2;
     expect({ width: outer.width, height: outer.height, icon: inner.width, left: inner.left - outer.left, top: inner.top - outer.top }, `${level} icon-only`)
       .toEqual({ width: only.box, height: only.box, icon: only.icon, left: offset, top: offset });
-    await expect(square.locator(".j3-icon")).toHaveCSS("color", rest.icon);
+    await expect(square.locator(".j3-icon")).toHaveCSS("color", only.color);
   }
 });
 
