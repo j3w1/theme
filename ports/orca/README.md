@@ -66,6 +66,21 @@ reload the retained development folder or install
 A commit pin stays fixed. Repeat the Appearance steps and check all three
 surfaces after reopening Orca.
 
+## Android and remote terminals
+
+The mobile terminal receives the [terminal palette of its host](https://github.com/stablyai/orca/blob/179447e3f697bcd68f19d0a31fd2d2f1346c28e1/src/shared/terminal-themes/mobile-terminal-theme.ts).
+Select j3w1 on the computer serving the session. A different computer viewing
+that session can have a different local theme. In the serving Orca profile,
+choose Dark, select the j3w1 terminal theme and check the dark terminal color
+overrides. Import [config.ghostty](dist/config.ghostty) there if the plugin
+palette is unavailable. A disconnected or disabled plugin can fall back to
+the host default. Compare plain output, the cursor and the canvas on both
+devices after sync. Existing scrollback can contain explicit colors.
+
+The [mobile Appearance screen](https://github.com/stablyai/orca/blob/179447e3f697bcd68f19d0a31fd2d2f1346c28e1/mobile/src/settings/appearance-settings-screen.tsx)
+selects System, Light or Dark for its own controls. A terminal palette does
+not restyle those controls. Android rendering still needs live confirmation.
+
 ## Appearance selection and manual plugin setup
 
 For manual development loading directly from the checkout:
