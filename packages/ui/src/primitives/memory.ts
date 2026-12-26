@@ -545,14 +545,26 @@ export function useScrollMemory(
       keep({ top: 0, left });
     };
     const added = new Set<Element>();
+    let rw = 0;
+    let rh = 0;
     // A frame later, a scroll made together with the growth has told of itself.
-    // If an earlier ResizeObserver (such as J3ScrollArea mounting a second gutter on reshow) already shrank el this frame,
-    // its gathered contentRect exceeds clientWidth/clientHeight so the queued clamped scroll event stays browser-caused.
+    // If an earlier ResizeObserver (such as J3ScrollArea mounting a second gutter) already shrank el this frame,
+    // either the last laid-out size or the gathered contentRect exceeds clientWidth/clientHeight so the queued scroll stays browser-caused.
     const sizes = window.ResizeObserver && new ResizeObserver((entries) => {
       if (!release) return;
-      for (const e of entries) {
-        const { width: w, height: h } = e.contentRect;
-        if (e.target === el && !gone(el) && (w > el.clientWidth + 1 || h > el.clientHeight + 1)) less = 2;
+      const cw = el.clientWidth;
+      const ch = el.clientHeight;
+      if (cw || ch) {
+        let w = rw;
+        let h = rh;
+        for (const e of entries) if (e.target === el) {
+          const r = e.contentRect;
+          if (r.width > w) w = r.width;
+          if (r.height > h) h = r.height;
+        }
+        if (w > cw + 1 || h > ch + 1) less = 2;
+        rw = cw;
+        rh = ch;
       }
       again();
     });
@@ -570,6 +582,8 @@ export function useScrollMemory(
       if (on === !!release) return;
       added.clear();
       less = 0;
+      rw = on ? el.clientWidth : 0;
+      rh = on ? el.clientHeight : 0;
       if (on) {
         release = holdAnchor(el, tell);
         for (const box of [el, ...el.children]) sizes?.observe(box);

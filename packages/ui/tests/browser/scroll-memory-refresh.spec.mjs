@@ -782,6 +782,27 @@ for (const [component, selector] of Object.entries(PANES)) {
           await expect.poll(() => hToBoth.anchor()).toBe("");
         }
       }
+      // Review a10.1: visible both-axis J3ScrollArea already observed at 1 gutter keeps saved scroll when adding rows and narrowing width via style mounts the second gutter without el in pass-1 ResizeObserver entries.
+      const vis = await open(page, "&both");
+      const vLeft = () => vis.pane().evaluate(el => Math.round(el.scrollLeft));
+      const vSavedLeft = () => page.evaluate(() => history.state?.["j3:scroll:a"]?.left);
+      await vis.set({ rows: 4, wide: true, shown: true });
+      await expect(page.locator("#a > .j3-scroll-area-gutter--across")).toHaveCount(1);
+      await expect(page.locator("#a > .j3-scroll-area-gutter:not(.j3-scroll-area-gutter--across)")).toHaveCount(0);
+      await vis.pane().evaluate(el => { el.scrollLeft = 400; });
+      await expect.poll(vLeft).toBe(400);
+      await expect.poll(vSavedLeft).toBe(400);
+      await vis.set({ refreshing: true });
+      await page.waitForTimeout(60);
+      await vis.set({ rows: 30, wide: false });
+      await expect(page.locator("#a > .j3-scroll-area-gutter:not(.j3-scroll-area-gutter--across)")).toHaveCount(1);
+      await page.waitForTimeout(100);
+      expect(await vSavedLeft()).toBe(400);
+      expect(await vis.anchor()).toBe("none");
+      await vis.set({ wide: true, refreshing: false });
+      await expect.poll(vLeft).toBe(400);
+      expect(await vSavedLeft()).toBe(400);
+      await expect.poll(() => vis.anchor()).toBe("");
     });
   }
 
