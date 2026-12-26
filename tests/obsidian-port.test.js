@@ -184,7 +184,9 @@ test("the 1.13 hook audit, selector ledger and dark-only hazard contracts stay c
       assert.ok(!declarations.has(key), `${key} must not inflate mapped coverage`);
     }
   }
-  assert.equal(capabilities.roles["color.v5.gold-tint"].state, "out-of-scope");
+  assert.equal(capabilities.roles["color.v5.gold-tint"].state, "mapped");
+  assertRole("--text-highlight-bg", "color.v5.gold-tint");
+  for (const link of ["--link-color", "--link-external-color", "--link-unresolved-color"]) assertRole(link, "color.v5.link");
   assert.equal(capabilities.roles["color.v5.danger"].state, "mapped");
   assert.doesNotMatch(css, /--color-accent-[12]\s*:/);
   const implementation = await readText("ports/obsidian/IMPLEMENTATION.md");
@@ -256,8 +258,8 @@ test("contrast pairs validate actual native values without rounding a failure in
     for (const text of ["--link-color", "--link-external-color", "--link-unresolved-color", "--code-comment"]) check(text, fill);
   }
   for (const [background, ratios] of Object.entries({
-    "--text-highlight-bg": { "--text-normal": "6.86", "--text-muted": "5.68", "--text-faint": "4.61", "--code-keyword": "5.32", "--link-color": "5.32", "--code-comment": "5.68" },
-    "--text-selection": { "--text-normal": "7.02", "--text-muted": "5.81", "--text-faint": "4.71", "--code-keyword": "5.44", "--link-color": "5.44", "--code-comment": "5.81" },
+    "--text-highlight-bg": { "--text-normal": "8.06", "--text-muted": "6.67", "--text-faint": "5.41", "--code-keyword": "6.25", "--link-color": "5.03", "--code-comment": "6.67" },
+    "--text-selection": { "--text-normal": "7.23", "--text-muted": "5.98", "--text-faint": "4.85", "--code-keyword": "5.60", "--link-color": "4.51", "--code-comment": "5.98" },
   })) for (const [foreground, ratio] of Object.entries(ratios)) {
     const result = evaluatePair({ fg: resolved.get(owner[foreground]).resolved, bg: resolved.get(owner[background]).resolved, min: 4.5 });
     assert.equal(result.display, ratio, `${foreground} on ${background}`);

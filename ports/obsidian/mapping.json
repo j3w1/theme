@@ -92,6 +92,11 @@
       "--icon-color-active",
       "--color-accent"
     ],
+    "color.v5.link": [
+      "--link-color",
+      "--link-external-color",
+      "--link-unresolved-color"
+    ],
     "color.v5.control": [
       "--background-modifier-border",
       "--checkbox-border-color",
@@ -143,7 +148,9 @@
       ".theme-dark .prompt .suggestion-item.is-selected | background-color",
       ".theme-dark .workspace-tab-header-container .workspace-tab-header.is-active | background-color",
       ".theme-dark .workspace-tab-header-container .workspace-tab-header.is-active:hover | background-color",
-      "--background-modifier-active-hover",
+      "--background-modifier-active-hover"
+    ],
+    "color.v5.on-press": [
       ".theme-dark .markdown-source-view.mod-cm6 .cm-scroller | --text-selection",
       "--text-selection"
     ],
@@ -196,7 +203,7 @@
     "color.v5.status-info": [
       "--callout-info"
     ],
-    "color.v5.diff-change": [
+    "color.v5.gold-tint": [
       "--text-highlight-bg"
     ],
     "color.v5.syntax-plain": [
@@ -210,10 +217,7 @@
       "--code-string"
     ],
     "color.v5.syntax-keyword": [
-      "--code-keyword",
-      "--link-color",
-      "--link-external-color",
-      "--link-unresolved-color"
+      "--code-keyword"
     ],
     "color.v5.syntax-operator": [
       "--code-operator",
@@ -354,7 +358,6 @@
     ]
   },
   "unmapped": {
-    "color.v5.link": "The host retains link color during selection and search. Use the brighter v5 keyword rose on these shared fills.",
     "color.v5.syntax-comment": "The host retains code comment color during selection and search. Use the muted v5 syntax operator rose on these shared fills.",
     "color.primitive.brand.1688-brand": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives.",
     "color.primitive.brand.alipay": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives.",
@@ -469,7 +472,7 @@
     "color.v5.code-line": "color.v5.code-line: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
     "color.v5.code-surface": "color.v5.code-surface: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
     "color.v5.diff-add": "color.v5.diff-add: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
-    "color.v5.search-hit": "Obsidian keeps each text colour on a match, and this fill is made for its own gold text; the port uses color.v5.diff-change there.",
+    "color.v5.search-hit": "Obsidian keeps each text colour on a match, and this fill is made for its own gold text; the port uses color.v5.gold-tint there.",
     "color.v5.diff-remove": "color.v5.diff-remove: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
     "color.v5.divider": "color.v5.divider: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
     "color.v5.divider-accent": "color.v5.divider-accent: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
@@ -481,7 +484,7 @@
     "color.v5.gold": "color.v5.gold: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
     "color.v5.gold-line": "color.v5.gold-line: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
     "color.v5.gold-solid": "color.v5.gold-solid: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
-    "color.v5.gold-tint": "color.v5.gold-tint: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
+    "color.v5.diff-change": "The shared highlight keeps link ink. Use color.v5.gold-tint to keep the canonical link above 4.5:1.",
     "color.v5.green": "color.v5.green: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
     "color.v5.green-line": "color.v5.green-line: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
     "color.v5.green-solid": "color.v5.green-solid: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
@@ -512,7 +515,6 @@
     "color.v5.title-line": "color.v5.title-line: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
     "color.v5.time-rule": "color.v5.time-rule: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
     "color.v5.on-hover": "color.v5.on-hover: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
-    "color.v5.on-press": "color.v5.on-press: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
     "color.v5.print-surface": "color.v5.print-surface: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
     "color.v5.aliwangwang": "color.v5.aliwangwang: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
     "color.v5.diff-remove-text": "color.v5.diff-remove-text: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",

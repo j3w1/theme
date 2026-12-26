@@ -225,10 +225,10 @@ for (const { version } of audit.versions) {
       const root = body(), view = element("div", ["markdown-source-view", "mod-cm6", mode], root);
       const editor = element("div", ["cm-editor"], view), scroller = element("div", ["cm-scroller"], editor);
       const content = element("div", ["cm-content"], scroller), layer = element("div", ["cm-selectionLayer"], scroller), selection = element("div", ["cm-selectionBackground"], layer);
-      for (const node of [content, layer, selection]) assert.equal(cascade(css, node).value("--text-selection"), role("color.v5.select"));
-      assert.equal(cascade(css, element("input", [], root)).value("--text-selection"), role("color.v5.select"));
+      for (const node of [content, layer, selection]) assert.equal(cascade(css, node).value("--text-selection"), role("color.v5.on-press"));
+      assert.equal(cascade(css, element("input", [], root)).value("--text-selection"), role("color.v5.on-press"));
       const broken = native + emitted.replace(".theme-dark .markdown-source-view.mod-cm6 .cm-scroller", ".theme-dark .markdown-source-view.mod-cm6 .cm-content");
-      assert.equal(cascade(broken, selection).value("--text-selection"), role("color.v5.select"));
+      assert.equal(cascade(broken, selection).value("--text-selection"), role("color.v5.on-press"));
     }
   });
   test(`${version}: prompt clear-button end space survives both entrypoints and RTL`, () => {
