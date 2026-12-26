@@ -131,13 +131,15 @@ const extractOpenTypeNameStrings = (table) => {
    tokens (which otherwise collide with random 3-byte coordinate sequences).
    All metadata tables (`name` including UTF-16BE records, `post`, etc.),
    WOFF2 Brotli-compressed extended metadata, private data, trailing bytes, and
-   non-SFNT/synthetic font buffers are scanned in full. A valid WOFF2 container
-   whose compressed payload or metadata cannot be decoded within MAX_FONT_FILE_BYTES
-   returns an explicit scan error rather than silently falling back. */
+   non-SFNT/synthetic font buffers are scanned in full. WOFF2 containers with
+   invalid headers or payloads that cannot be decoded within MAX_FONT_FILE_BYTES
+   return an explicit scan error along with the raw bytes for inspection. */
 const fontPayloadText = (buffer) => {
-  if (buffer.length >= 12) {
+  if (buffer.length >= 4) {
     const version = buffer.readUInt32BE(0);
-    if (version === 0x774f4632 && buffer.length >= 48) {
+    if (version === 0x774f4632) {
+      const fail = (reason) => ({ text: buffer.toString("utf8"), error: `WOFF2 scan failed: ${reason}` });
+      if (buffer.length < 48) return fail("truncated header");
       const declaredLength = buffer.readUInt32BE(8);
       const numTables = buffer.readUInt16BE(12);
       const totalSfntSize = buffer.readUInt32BE(16);
@@ -147,112 +149,112 @@ const fontPayloadText = (buffer) => {
       const metaOrigLength = buffer.readUInt32BE(36);
       const privOffset = buffer.readUInt32BE(40);
       const privLength = buffer.readUInt32BE(44);
-      if (declaredLength === buffer.length && numTables > 0 && totalCompressedSize > 0) {
-        const fail = (reason) => ({ text: buffer.toString("utf8"), error: `WOFF2 scan failed: ${reason}` });
-        if (totalSfntSize === 0 || totalSfntSize > MAX_FONT_FILE_BYTES) {
-          return fail(`decoded SFNT size ${totalSfntSize} exceeds scan bound ${MAX_FONT_FILE_BYTES}`);
+      if (declaredLength !== buffer.length) return fail("declared length does not match container");
+      if (numTables === 0) return fail("no tables declared");
+      if (totalCompressedSize === 0) return fail("empty compressed table stream");
+      if (totalSfntSize === 0 || totalSfntSize > MAX_FONT_FILE_BYTES) {
+        return fail(`decoded SFNT size ${totalSfntSize} exceeds scan bound ${MAX_FONT_FILE_BYTES}`);
+      }
+      const readBase128 = (pos) => {
+        let acc = 0;
+        for (let i = 0; i < 5; i += 1) {
+          if (pos >= buffer.length) return null;
+          const byte = buffer[pos++];
+          if (i === 0 && byte === 0x80) return null;
+          if (acc > 0x01ffffff) return null;
+          acc = (acc * 128) + (byte & 0x7f);
+          if ((byte & 0x80) === 0) return { value: acc, next: pos };
         }
-        const readBase128 = (pos) => {
-          let acc = 0;
-          for (let i = 0; i < 5; i += 1) {
-            if (pos >= buffer.length) return null;
-            const byte = buffer[pos++];
-            if (i === 0 && byte === 0x80) return null;
-            if (acc > 0x01ffffff) return null;
-            acc = (acc * 128) + (byte & 0x7f);
-            if ((byte & 0x80) === 0) return { value: acc, next: pos };
-          }
-          return null;
-        };
-        let pos = 48;
-        let totalStreamLength = 0;
-        const tables = [];
-        for (let i = 0; i < numTables; i += 1) {
-          if (pos >= buffer.length) return fail("truncated table directory");
-          const flags = buffer[pos++];
-          const tagIdx = flags & 0x3f;
-          let customTag = null;
-          if (tagIdx === 0x3f) {
-            if (pos + 4 > buffer.length) return fail("truncated custom table tag");
-            customTag = buffer.subarray(pos, pos + 4).toString("ascii");
-            pos += 4;
-          }
-          const origLen = readBase128(pos);
-          if (!origLen) return fail("invalid UIntBase128 table length");
-          pos = origLen.next;
-          const transformVersion = (flags >> 6) & 0x03;
-          const isGlyfOrLoca = tagIdx === 10 || tagIdx === 11;
-          const isName = tagIdx === 5 || customTag === "name";
-          const hasTransformLength = isGlyfOrLoca ? transformVersion === 0 : transformVersion !== 0;
-          let streamLength = origLen.value;
-          if (hasTransformLength) {
-            const trLen = readBase128(pos);
-            if (!trLen) return fail("invalid UIntBase128 transform length");
-            pos = trLen.next;
-            streamLength = trLen.value;
-          }
-          totalStreamLength += streamLength;
-          if (totalStreamLength > MAX_FONT_FILE_BYTES) {
-            return fail(`decoded table stream exceeds scan bound ${MAX_FONT_FILE_BYTES}`);
-          }
-          tables.push({ isOutline: isGlyfOrLoca, isName, streamLength });
+        return null;
+      };
+      let pos = 48;
+      let totalStreamLength = 0;
+      const tables = [];
+      for (let i = 0; i < numTables; i += 1) {
+        if (pos >= buffer.length) return fail("truncated table directory");
+        const flags = buffer[pos++];
+        const tagIdx = flags & 0x3f;
+        let customTag = null;
+        if (tagIdx === 0x3f) {
+          if (pos + 4 > buffer.length) return fail("truncated custom table tag");
+          customTag = buffer.subarray(pos, pos + 4).toString("ascii");
+          pos += 4;
         }
-        const compStart = pos;
-        const compEnd = compStart + totalCompressedSize;
-        if (compEnd > buffer.length) return fail("compressed table stream exceeds container length");
-        if (metaLength > 0 && (metaOffset < compEnd || metaOffset + metaLength > buffer.length)) {
-          return fail("extended metadata block out of bounds");
+        const origLen = readBase128(pos);
+        if (!origLen) return fail("invalid UIntBase128 table length");
+        pos = origLen.next;
+        const transformVersion = (flags >> 6) & 0x03;
+        const isGlyfOrLoca = tagIdx === 10 || tagIdx === 11;
+        const isName = tagIdx === 5 || customTag === "name";
+        const hasTransformLength = isGlyfOrLoca ? transformVersion === 0 : transformVersion !== 0;
+        let streamLength = origLen.value;
+        if (hasTransformLength) {
+          const trLen = readBase128(pos);
+          if (!trLen) return fail("invalid UIntBase128 transform length");
+          pos = trLen.next;
+          streamLength = trLen.value;
         }
-        if (privLength > 0 && (privOffset < compEnd || privOffset + privLength > buffer.length)) {
-          return fail("private data block out of bounds");
+        totalStreamLength += streamLength;
+        if (totalStreamLength > MAX_FONT_FILE_BYTES) {
+          return fail(`decoded table stream exceeds scan bound ${MAX_FONT_FILE_BYTES}`);
         }
-        if (totalStreamLength === 0) return fail("empty decoded table stream");
-        let decompressed;
+        tables.push({ isOutline: isGlyfOrLoca, isName, streamLength });
+      }
+      const compStart = pos;
+      const compEnd = compStart + totalCompressedSize;
+      if (compEnd > buffer.length) return fail("compressed table stream exceeds container length");
+      if (metaLength > 0 && (metaOffset < compEnd || metaOffset + metaLength > buffer.length)) {
+        return fail("extended metadata block out of bounds");
+      }
+      if (privLength > 0 && (privOffset < compEnd || privOffset + privLength > buffer.length)) {
+        return fail("private data block out of bounds");
+      }
+      if (totalStreamLength === 0) return fail("empty decoded table stream");
+      let decompressed;
+      try {
+        decompressed = brotliDecompressSync(buffer.subarray(compStart, compEnd), {
+          maxOutputLength: totalStreamLength,
+        });
+      } catch {
+        return fail("compressed table stream failed bounded Brotli decompression");
+      }
+      if (decompressed.length !== totalStreamLength) {
+        return fail("decoded table stream length does not match table directory");
+      }
+      const parts = [buffer.subarray(0, compStart)];
+      let cursor = 0;
+      for (const table of tables) {
+        if (!table.isOutline && table.streamLength > 0) {
+          const slice = decompressed.subarray(cursor, cursor + table.streamLength);
+          parts.push(Buffer.from("\n"), slice);
+          if (table.isName) {
+            const nameText = extractOpenTypeNameStrings(slice);
+            if (nameText) parts.push(Buffer.from("\n"), Buffer.from(nameText, "utf8"));
+          }
+        }
+        cursor += table.streamLength;
+      }
+      if (metaLength > 0) {
+        if (metaOrigLength === 0 || metaOrigLength > MAX_FONT_FILE_BYTES) {
+          return fail(`extended metadata original length ${metaOrigLength} exceeds scan bound`);
+        }
+        let metaDecoded;
         try {
-          decompressed = brotliDecompressSync(buffer.subarray(compStart, compEnd), {
-            maxOutputLength: totalStreamLength,
+          metaDecoded = brotliDecompressSync(buffer.subarray(metaOffset, metaOffset + metaLength), {
+            maxOutputLength: metaOrigLength,
           });
         } catch {
-          return fail("compressed table stream failed bounded Brotli decompression");
+          return fail("extended metadata failed bounded Brotli decompression");
         }
-        if (decompressed.length !== totalStreamLength) {
-          return fail("decoded table stream length does not match table directory");
+        if (metaDecoded.length !== metaOrigLength) {
+          return fail("decoded extended metadata length does not match header");
         }
-        const parts = [buffer.subarray(0, compStart)];
-        let cursor = 0;
-        for (const table of tables) {
-          if (!table.isOutline && table.streamLength > 0) {
-            const slice = decompressed.subarray(cursor, cursor + table.streamLength);
-            parts.push(Buffer.from("\n"), slice);
-            if (table.isName) {
-              const nameText = extractOpenTypeNameStrings(slice);
-              if (nameText) parts.push(Buffer.from("\n"), Buffer.from(nameText, "utf8"));
-            }
-          }
-          cursor += table.streamLength;
-        }
-        if (metaLength > 0) {
-          if (metaOrigLength === 0 || metaOrigLength > MAX_FONT_FILE_BYTES) {
-            return fail(`extended metadata original length ${metaOrigLength} exceeds scan bound`);
-          }
-          let metaDecoded;
-          try {
-            metaDecoded = brotliDecompressSync(buffer.subarray(metaOffset, metaOffset + metaLength), {
-              maxOutputLength: metaOrigLength,
-            });
-          } catch {
-            return fail("extended metadata failed bounded Brotli decompression");
-          }
-          if (metaDecoded.length !== metaOrigLength) {
-            return fail("decoded extended metadata length does not match header");
-          }
-          parts.push(Buffer.from("\n"), metaDecoded);
-        }
-        parts.push(Buffer.from("\n"), buffer.subarray(compEnd));
-        return { text: Buffer.concat(parts).toString("utf8"), error: null };
+        parts.push(Buffer.from("\n"), metaDecoded);
       }
+      parts.push(Buffer.from("\n"), buffer.subarray(compEnd));
+      return { text: Buffer.concat(parts).toString("utf8"), error: null };
     }
-    if (version === 0x00010000 || version === 0x74727565) {
+    if (buffer.length >= 12 && (version === 0x00010000 || version === 0x74727565)) {
       const numTables = buffer.readUInt16BE(4);
       if (numTables > 0 && 12 + numTables * 16 <= buffer.length) {
         let valid = true;

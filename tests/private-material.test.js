@@ -107,7 +107,7 @@ test("narrow font exception allows verified fonts/ entries and rejects unlisted,
   };
 
   const licence = Buffer.from("MIT License\n");
-  const listedOk = Buffer.concat([Buffer.from("wOF2"), Buffer.alloc(1024, 1)]);
+  const listedOk = await fs.readFile(path.join(repoRoot, "fonts/hack-nerd-font/woff2/HackNerdFont-Regular.woff2"));
   const listedTooBig = Buffer.concat([Buffer.from("wOF2"), Buffer.alloc(MAX_FONT_FILE_BYTES + 1, 2)]);
   const unlisted = Buffer.concat([Buffer.from("wOF2"), Buffer.alloc(512, 3)]);
   const outside = Buffer.concat([Buffer.from("wOF2"), Buffer.alloc(512, 4)]);
@@ -186,7 +186,7 @@ test("font exception requires real in-tree font magic bytes and keeps credential
   };
 
   const licence = Buffer.from("MIT License\n");
-  const realFont = Buffer.concat([Buffer.from("wOF2"), Buffer.alloc(256, 1)]);
+  const realFont = await fs.readFile(path.join(repoRoot, "fonts/hack-nerd-font/woff2/HackNerdFont-Regular.woff2"));
   const fakeFont = Buffer.from("not actually a font binary at all\n");
   const credFont = Buffer.concat([
     Buffer.from("wOF2"),
@@ -537,6 +537,23 @@ test("WOFF2 scanner scans UTF-16BE name records, raw non-outline tables, Brotli 
   });
   assert.ok(hugeExpandedWoff2.length < MAX_FONT_FILE_BYTES, "compressed fixture stays under 3 MiB");
 
+  const noTables = Buffer.from(cleanWoff2);
+  noTables.writeUInt16BE(0, 12);
+  const noCompressedStream = Buffer.from(cleanWoff2);
+  noCompressedStream.writeUInt32BE(0, 20);
+  const badCompressedStream = Buffer.from(cleanWoff2);
+  const compressedEnd = badCompressedStream.readUInt32BE(28);
+  const compressedStart = compressedEnd - badCompressedStream.readUInt32BE(20);
+  badCompressedStream.fill(0xff, compressedStart, compressedEnd);
+
+  const malformedFixtures = [
+    ["truncated-header", cleanWoff2.subarray(0, 4), "truncated header"],
+    ["stale-length", Buffer.concat([badUtf16NameWoff2, Buffer.alloc(1)]), "declared length does not match container"],
+    ["no-tables", noTables, "no tables declared"],
+    ["no-compressed-stream", noCompressedStream, "empty compressed table stream"],
+    ["bad-compressed-stream", badCompressedStream, "compressed table stream failed bounded Brotli decompression"],
+  ].map(([name, buffer, reason]) => [`hack-nerd-font/woff2-full/${name}.woff2`, buffer, reason]);
+
   const fixtures = [
     ["hack-nerd-font/woff2-full/HackNerdFont-Regular.woff2", cleanWoff2],
     ["hack-nerd-font/woff2-full/bad-utf16-name.woff2", badUtf16NameWoff2],
@@ -544,6 +561,7 @@ test("WOFF2 scanner scans UTF-16BE name records, raw non-outline tables, Brotli 
     ["hack-nerd-font/woff2-full/bad-ext-meta.woff2", badExtendedMetaWoff2],
     ["hack-nerd-font/woff2-full/bad-trailing.woff2", badTrailingWoff2],
     ["hack-nerd-font/woff2-full/huge-expanded.woff2", hugeExpandedWoff2],
+    ...malformedFixtures,
   ];
 
   await put("fonts/hack-nerd-font/LICENSE.md", licence);
@@ -591,6 +609,10 @@ test("WOFF2 scanner scans UTF-16BE name records, raw non-outline tables, Brotli 
     }
     const hugeFindings = await scanFiles(["fonts/hack-nerd-font/woff2-full/huge-expanded.woff2"], { root, textOnly });
     assert.ok(hugeFindings.some((f) => /WOFF2 scan failed/.test(f.problem)), `oversized WOFF2 expansion rejected (textOnly=${textOnly})`);
+    for (const [rel, , reason] of malformedFixtures) {
+      const findings = await scanFiles([`fonts/${rel}`], { root, textOnly });
+      assert.ok(findings.some((f) => f.problem === `WOFF2 scan failed: ${reason}`), `${rel} rejected (textOnly=${textOnly})`);
+    }
     const unlistedOrcaFindings = await scanFiles(["ports/orca/dist/fonts/Other.woff2"], { root, textOnly });
     assert.ok(unlistedOrcaFindings.some((f) => /font binary/.test(f.problem)), `arbitrary Orca font name rejected (textOnly=${textOnly})`);
   }
