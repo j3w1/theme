@@ -246,10 +246,11 @@ async function checkSingleComponent({ sitePage, standalonePage, component }) {
   const siteScope = "#example .docs-example-live";
   const standaloneScope = "#leak-stage";
 
-  const response = await sitePage.goto(`${siteOrigin}${route}`, { waitUntil: "load" });
+  // A server-rendered button can be visible before its async example has
+  // attached the click handler. Let those pages finish loading their chunks.
+  const response = await sitePage.goto(`${siteOrigin}${route}`, { waitUntil: opensOnPress ? "networkidle" : "load" });
   expect(response?.status(), `HTTP status for ${route}`).toBe(200);
-  // The server also renders the example. Wait for the client app and its
-  // example before measuring, without a network quiet period on every page.
+  // Check for a mounted app and nonempty markup before measuring.
   await sitePage.waitForFunction(
     (sel) => Boolean(document.getElementById("app")?.__vue_app__ && document.querySelector(sel)?.childElementCount),
     siteScope,

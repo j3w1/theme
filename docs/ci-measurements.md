@@ -90,8 +90,8 @@ Times are seconds. The last column names the final job to finish before the gate
 | [52017323509](https://github.com/j3w1/theme/actions/runs/52017323509) | failure | 0 | 8 | 945 | 4504.9 | 6384 | ui-browser (2) |
 | [52017343800](https://github.com/j3w1/theme/actions/runs/52017343800) | success | 0 | 10 | 942 | 4171.2 | 6385 | ui-browser (2) |
 
-Nine of ten first attempts passed. The median across all ten was **918.5 s**
-through the gate and **4,069.8 s** of suite time. Among the nine passes
+Nine of ten first attempts passed. The median across all ten was **939 s**
+through the gate (the mean of 936 and 942 s) and **4,069.8 s** of suite time. Among the nine passes
 the medians were 936 s and 4,040 s. One attempt in ten failed intermittently.
 The [touch check](https://github.com/j3w1/theme/issues/1072) read the link's
 hover state immediately after moving the pointer. The other nine runs
@@ -133,6 +133,9 @@ client app and example on each page brought the component comparison to
 
 Three full dispatches ran on [the same candidate](https://github.com/j3w1/theme/commit/8ba32668ae56980b93caca618dceee9f08959a3b)
 before the documentation update and merge of the latest main branch.
+After measurement, review restored the network quiet period on the seven
+examples that need a click to open. Their server-rendered buttons can
+appear before the client attaches the click handler.
 The pilot, deliberate faults and pull request runs are separate.
 
 | Measure | Before (10 runs) | After (3 runs) |
@@ -141,10 +144,10 @@ The pilot, deliberate faults and pull request runs are separate.
 | Source declarations | 4,277 | 4,273 |
 | Passes per successful run | 6,385 | 6,370 |
 | Median suite time | 4,069.8 s | 3,623.1 s |
-| Median wall time | 918.5 s | 687 s |
+| Median wall time | 939 s | 687 s |
 | Intermittent failures on first attempt | 1/10 | 0/3 |
 
-The median wait fell by **231.5 seconds (25.2%)**. Comparing only successful
+The median wait fell by **252 seconds (26.8%)**. Comparing only successful
 attempts gives 936 s to 687 s, a 26.6% reduction. The slowest of the three
 new runs finished sooner than the fastest baseline run. Three runs cannot
 establish a long-term failure rate or isolate the effect of any one change.
