@@ -112,7 +112,6 @@ const ALLOWED_AT_REST = new Map([
   ["packages/ui/src/styles/components/j3filebrowser.css :: .j3-ex-head > [aria-sort=\"ascending\"] > .j3-ex-sort", "active: sorted column header"],
   ["packages/ui/src/styles/components/j3filebrowser.css :: .j3-ex-head > [aria-sort=\"descending\"] > .j3-ex-sort", "active: sorted column header"],
   ["packages/ui/src/styles/components/j3match.css :: .j3-match-text mark.j3-match", "match: search match highlight"],
-  ["packages/ui/src/styles/components/j3menu.css :: .j3-menu .j3-menu-check", "selected: menu selected option checkmark (D-051)"],
   ["packages/ui/src/styles/components/j3taginput.css :: .j3-tag-input .j3-tag-input-tick", "selected: selected option checkmark"],
   ["packages/ui/src/styles/components/j3terminal.css :: .j3-terminal .j3-terminal-t-hi", "ansi: explicit bright-white ANSI highlight"],
   ["packages/ui/src/styles/components/j3terminal.css :: .j3-terminal .j3-terminal-t-select", "selected: terminal text selection"],
@@ -130,8 +129,6 @@ const ALLOWED_AT_REST = new Map([
 
   // 4. Filled surfaces where no rose role reaches 4.5:1 contrast (and device/media overlays)
   ["packages/ui/src/styles/components/j3button.css :: .j3-button--primary > .j3-button-arc", "fill: busy arc on primary red fill"],
-  ["packages/ui/src/styles/components/j3chart.css :: .j3-plot-svg .j3-plot-series-badge", "fill: SVG series badge over filled bars/lines"],
-  ["packages/ui/src/styles/components/j3chart.css :: .j3-chart .j3-plot-series-badge", "fill: SVG series badge over filled bars/lines"],
   ["packages/ui/src/styles/components/j3chatrow.css :: .j3-chat-row .j3-chat-row-count", "fill: unread count on control red fill"],
   ["packages/ui/src/styles/components/j3confirmdialog.css :: .j3-dialog.j3-confirm-dialog .j3-dialog-footer", "fill: danger confirm button on danger red fill"],
   ["packages/ui/src/styles/components/j3currencycoin.css :: .j3-currency-coin > .j3-currency-coin-mark--hkd", "identity: HKD silver/white currency coin mark"],
@@ -149,7 +146,7 @@ const ALLOWED_AT_REST = new Map([
 
 // Reviewed allowlist of dynamic Vue/TS references to --color-v5-heading.
 const ALLOWED_DYNAMIC_FILES = new Map([
-  ["packages/ui/src/components/J3Chart.vue", 2], // hot point fill + SVG series badge
+  ["packages/ui/src/components/J3Chart.vue", 1], // hot point fill
   ["packages/ui/src/components/J3Graph.vue", 5], // hot edge/label/marker + animated comet dot
 ]);
 

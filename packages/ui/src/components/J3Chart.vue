@@ -1582,7 +1582,7 @@ export default /* @__PURE__ */ defineComponent({
                       "text-anchor": "middle",
                       "dominant-baseline": "central",
                       "font-size": 11,
-                      fill: "var(--color-v5-heading)",
+                      fill: "var(--color-v5-text)",
                       stroke: "var(--color-v5-canvas)",
                       "stroke-width": BADGE_STROKE_WIDTH,
                       "paint-order": "stroke",

@@ -121,7 +121,7 @@
 
   .j3-plot-svg .j3-plot-series-badge,
   .j3-chart .j3-plot-series-badge {
-    fill: var(--color-v5-heading);
+    fill: var(--color-v5-text);
     stroke: var(--color-v5-canvas);
     font-size: var(--v5-type-font-caption);
     pointer-events: none;
