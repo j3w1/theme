@@ -139,17 +139,17 @@ Written for 5.0.0; later releases change the number. Every step needs the one be
 
 1. **Refresh the Orca plugin branch and catalog before merging the release PR.**
    Commit the bumped version and regenerated files (`node scripts/generate.mjs --release`)
-   on the release PR branch, ensure the previous `orca-plugin` commit is available locally
-   (`git fetch origin orca-plugin`), and run:
-
-   ```sh
-   node ports/orca/package.mjs --write
-   node ports/orca/package.mjs
-   ```
+   on the release PR branch, fetch the previous direct-install branch
+   (`git fetch origin orca-plugin`), and run `node ports/orca/package.mjs --write`.
+   The generator refreshes the direct-install branch and pins the root catalog
+   to the commit containing this version of `ports/orca/dist`. The catalog
+   uses `main` with that source path so Orca's community directory can discover
+   the plugin from the tagged release.
 
    Commit the updated `orca-catalog.json` on the release PR branch. After release approval,
-   review and green checks, push the `orca-plugin` branch (`git push origin orca-plugin`)
-   before merging the release PR so the catalog on `main` never points at an unpublished commit.
+   review and green checks, push the direct-install branch (`git push origin orca-plugin`).
+   Merge the release PR so the catalog's new release commit is reachable from `main`
+   before pushing the tag.
 2. **Merge the release PR** into `main` after its review and a green `release-gate`, and wait for the green CI of
    that merge commit on `main`. The date in `CHANGELOG.md` is the day of the tag. The docs site `/changelog/` page and
    `exports/ui/pages.json` read every release after `5.0.0` from `CHANGELOG.md` automatically, so run
