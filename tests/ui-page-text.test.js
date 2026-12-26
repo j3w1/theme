@@ -19,7 +19,7 @@ import { buildDetailedRoutes } from "../site/lib/routes.mjs";
 import { splitPortFiles } from "../site/lib/port-files.mjs";
 import { generateAgentFiles } from "../site/lib/agent-files.mjs";
 
-test("page-text.json and exports/ui/pages.json cover all 153 components and 59 doc pages deterministically", async () => {
+test("page-text.json and exports/ui/pages.json cover all 153 components and all doc pages deterministically", async () => {
   const pageText = await loadPageText();
   const pagesExport = await readJson("exports/ui/pages.json");
   const catalogue = await readJson("exports/ui/components.json");
@@ -29,11 +29,12 @@ test("page-text.json and exports/ui/pages.json cover all 153 components and 59 d
   const shippedIds = new Set(catalogue.components.map((c) => c.id));
 
   assert.equal(Object.keys(pageText.components).length, 153);
-  assert.equal(Object.keys(pageText.pages).length, 59);
+  const pageCount = docEntries.length + portEntries.length;
+  assert.equal(Object.keys(pageText.pages).length, pageCount);
   assert.equal(pagesExport.counts.components, 153);
   assert.equal(pagesExport.counts.shippedComponents, shippedIds.size);
-  assert.equal(pagesExport.counts.pages, 59);
-  assert.equal(pagesExport.counts.total, 212);
+  assert.equal(pagesExport.counts.pages, pageCount);
+  assert.equal(pagesExport.counts.total, pageCount + pagesExport.counts.components);
   assert.equal(pagesExport.version, pkg.version);
 
   // Generated export matches fresh deterministic build byte-for-byte.

@@ -24,7 +24,14 @@ The colours always come from the j3w1 tokens and `mapping.json`. Change them the
 
 This route needs no API application, api_id or api_hash.
 
-1. **Get the files.** Use the two files linked above, which are the released ones. To test files that are not released yet, download them from the pull request branch.
+1. **Keep both platforms on one revision.** For an approved update from a
+   checkout, run `node setup.mjs --ports telegram` at the reviewed commit.
+   Use both files from the printed directory. Check the theme name and
+   shortname before saving each tab. Reload each saved tab and compare
+   key names and values with the import, including inherited colors. Record
+   any mismatch before retrying. Never include private account data in evidence.
+
+   For a tagged release, use both downloads above after checking the version.
 2. **Android.**
    - Open the Android Theme Editor link above.
    - Log in: Telegram sends a confirmation message to your account.

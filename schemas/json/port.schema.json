@@ -37,6 +37,7 @@
     "format": {
       "type": "string",
       "enum": [
+        "antigravity-theme-json",
         "ghostty-config",
         "orca-theme",
         "warp-yaml",

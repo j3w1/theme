@@ -148,6 +148,21 @@ test("prompt setup preserves shell contents and writes one source block with quo
   assert.throws(() => managedBlock("# j3w1 setup: prompt begin\nowner", "prompt", "source new"), /Broken/);
 });
 
+test("AGY setup replaces only its scheme and backs up a changed file once", t => {
+  const f = fixture(t), plan = f.plan(["--ports", "antigravity-cli"], "linux");
+  const dir = path.join(f.home, ".gemini/antigravity-cli"), themes = path.join(dir, "themes");
+  const file = path.join(themes, "j3w1.json"), settings = path.join(dir, "settings.json");
+  fs.mkdirSync(themes, { recursive: true });
+  fs.writeFileSync(file, "previous");
+  fs.writeFileSync(settings, '{"colorScheme":"current"}');
+  for (let i = 0; i < 2; i++) executePlan(plan, { log() {} });
+  assert.deepEqual(fs.readFileSync(file), plan.targets[0].files[0].bytes);
+  assert.equal(fs.readFileSync(settings, "utf8"), '{"colorScheme":"current"}');
+  const backups = fs.readdirSync(themes).filter(name => name.includes("backup"));
+  assert.equal(backups.length, 1);
+  assert.equal(fs.readFileSync(path.join(themes, backups[0]), "utf8"), "previous");
+});
+
 test("prompt setup reuses the previously documented source line without duplicating it", t => {
   const f = fixture(t), hook = path.join(f.home, ".zshrc");
   const text = 'source agnoster.zsh\nsource "$HOME/.config/j3w1-theme/agnoster.zsh"\n';

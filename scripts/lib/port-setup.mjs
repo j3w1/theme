@@ -10,7 +10,7 @@ import { spawnSync, execFileSync } from "node:child_process";
 import { createInterface } from "node:readline/promises";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-export const PORTS = ["orca", "claude-code", "codex", "windows", "obsidian", "ghostty", "warp", "chatgpt", "telegram"];
+export const PORTS = ["orca", "claude-code", "codex", "antigravity-cli", "windows", "obsidian", "ghostty", "warp", "chatgpt", "telegram"];
 const PLATFORMS = { win32: "windows", darwin: "macos", linux: "linux" };
 export const HELP = `j3w1 setup — run from a reviewed Git checkout with Node 24+ and Git
 
@@ -214,6 +214,10 @@ export function executePlan(plan, { run = runCommand, log = console.log } = {}) 
       } else if (id === "obsidian") {
         run("powershell.exe", ["-NoProfile", "-File", path.join(plan.root, "ports/obsidian/install.ps1"), "-VaultPath", path.resolve(plan.options.vault), "-SourcePath", target.directory], plan);
         log("Obsidian pair installed. Select Dark base scheme and j3w1 in Appearance. See the port guide for rollback.");
+      } else if (id === "antigravity-cli") {
+        const file = path.join(plan.home, ".gemini/antigravity-cli/themes/j3w1.json");
+        replaceFile(file, target.files[0].bytes, log);
+        log("AGY theme installed. Run /theme j3w1 in the CLI. To undo, select your previous scheme and restore any backup.");
       } else if (id === "ghostty" || id === "warp") {
         const config = plan.env.XDG_CONFIG_HOME || path.join(plan.home, ".config");
         const destination = id === "ghostty" ? path.join(config, "ghostty/themes/j3w1") : plan.platform === "win32" ? path.join(plan.env.APPDATA, "warp/Warp/data/themes/j3w1.yaml") : plan.platform === "darwin" ? path.join(plan.home, ".warp/themes/j3w1.yaml") : path.join(plan.env.XDG_DATA_HOME || path.join(plan.home, ".local/share"), "warp-terminal/themes/j3w1.yaml");
@@ -221,12 +225,12 @@ export function executePlan(plan, { run = runCommand, log = console.log } = {}) 
         log(id === "ghostty" ? "Ghostty file installed. Set theme = j3w1 in your config and reload." : "Warp file installed. Select j3w1 theme in Settings > Appearance > Themes.");
         log(`Rollback: select the previous theme, then restore the printed backup or remove ${destination} if it was newly created.`);
       } else if (id === "chatgpt") log(`ChatGPT import file: ${path.join(target.directory, "presets.json")}. Paste the chosen import string in Appearance; set the remaining options from ports/chatgpt/README.md.`);
-      else if (id === "telegram") log(`Telegram files staged in ${target.directory}. Open the matching file in Telegram, Apply, then Keep changes. Cloud publication is separate.`);
+      else if (id === "telegram") log(`Telegram files staged in ${target.directory}. Open the matching file in Telegram, Apply, then Keep changes. For public updates, follow ports/telegram/PUBLISHING.md. File imports do not follow the cloud theme.`);
     }
-    log(`${id}: setup step completed${["orca", "obsidian", "ghostty", "warp", "chatgpt", "telegram"].includes(id) ? "; complete the printed app selection/import" : ""}.`);
+    log(`${id}: setup step completed${target.files.length ? "; complete the printed app selection/import" : ""}.`);
   }
   if (plan.prompt) installPrompt(plan, log);
-  log("Setup finished. Running agent sessions keep their startup theme; reopen them when convenient.");
+  log("Setup finished. Use the app theme picker where available. Reopen other sessions when convenient.");
 }
 
 export async function main(argv) {

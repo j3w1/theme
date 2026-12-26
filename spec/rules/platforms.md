@@ -6,7 +6,7 @@
 and Windows. Each maps the token roles its app can show, sets Hack Nerd Font where the theme sets a font, and
 carries a `tokenDigest` (sha256 of `exports/tokens.resolved.json`) written by the generate step, never by
 hand; a stale digest fails its check. On pull requests the checks of the affected app themes run; release tags
-and manual runs run all nine. Ports are regenerated before their digests are checked.
+and manual runs cover every port. Ports are regenerated before their digests are checked.
 
 **Why:** apps stay in step with the tokens without hand edits.
 
@@ -41,7 +41,7 @@ their own scrollbars.
 
 ## platform.release-scan
 
-**Rule:** The release scans the built site, the exports and all nine ports for retired values, names and
+**Rule:** The release scans the built site, the exports and all ports for retired values, names and
 assets and fails on any hit. Ports are regenerated in the release. Where an app needs a manual step (Telegram
 re-imports its theme), the release notes state it for the owner.
 

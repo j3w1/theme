@@ -62,14 +62,14 @@ const tmValues = (text) => {
 };
 
 test("the registered generated ports declare their complete artifact sets", () => {
-  assert.deepEqual(ports.map(({ port }) => `${port.id}:${port.format}`), ["chatgpt:chatgpt-appearance", "claude-code:claude-theme-json", "codex:codex-tmtheme", "ghostty:ghostty-config", "obsidian:obsidian-theme", "orca:orca-theme", "telegram:telegram-theme", "warp:warp-yaml", "windows:windows-theme"]);
+  assert.deepEqual(ports.map(({ port }) => `${port.id}:${port.format}`), ["antigravity-cli:antigravity-theme-json", "chatgpt:chatgpt-appearance", "claude-code:claude-theme-json", "codex:codex-tmtheme", "ghostty:ghostty-config", "obsidian:obsidian-theme", "orca:orca-theme", "telegram:telegram-theme", "warp:warp-yaml", "windows:windows-theme"]);
   for (const format of Object.keys(PORT_EMITTERS)) assert.ok(PORT_FORMATS.includes(format), `${format} is in the closed list of port formats`);
 });
 
 // Multi-artifact ports have dedicated semantic, binary and lifecycle contracts.
 for (const entry of ports.filter(({ port }) => !["obsidian-theme", "orca-theme", "windows-theme", "telegram-theme"].includes(port.format))) {
   const { port, text } = entry;
-  test(`${port.id}: every mapped role is written at its native key with the resolved value, and nothing else is`, () => {
+  test(`${port.id}: every mapped role is written at its native key with the resolved value, and nothing else is`, async () => {
     if (port.format === "chatgpt-appearance") {
       const built = JSON.parse(text);
       const tokens = resolved.profiles[port.profile].tokens;
@@ -88,7 +88,15 @@ for (const entry of ports.filter(({ port }) => !["obsidian-theme", "orca-theme",
       return;
     }
     const want = expected(entry);
-    if (port.format === "claude-theme-json") {
+    if (port.format === "antigravity-theme-json") {
+      const { cursor, colors, code } = JSON.parse(text);
+      const actual = new Map([["cursor", cursor]]);
+      for (const [group, values] of Object.entries({ colors, code })) {
+        for (const [key, value] of Object.entries(values)) actual.set(group + "." + key, value);
+      }
+      assert.deepEqual(actual, want);
+      assert.equal(text, await readText("examples/antigravity-cli/j3w1.json"));
+    } else if (port.format === "claude-theme-json") {
       const theme = JSON.parse(text);
       assert.deepEqual(Object.keys(theme), ["name", "base", "overrides"]);
       assert.equal(theme.name, "j3w1");
@@ -133,6 +141,8 @@ for (const entry of ports.filter(({ port }) => !["obsidian-theme", "orca-theme",
   test(`${port.id}: the file names its version and source and carries no timestamp`, () => {
     if (port.format === "chatgpt-appearance") {
       assert.equal(JSON.parse(text).version, manifest.version);
+    } else if (port.format === "antigravity-theme-json") {
+      assert.deepEqual(Object.keys(JSON.parse(text)), ["name", "base", "light", "paintScreen", "cursor", "colors", "code"]);
     } else if (port.format === "claude-theme-json") {
       // JSON has no comments and Claude Code's theme takes name, base and
       // overrides only, so this file cannot name its version; the
