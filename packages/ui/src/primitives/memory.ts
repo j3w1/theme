@@ -545,9 +545,20 @@ export function useScrollMemory(
       keep({ top: 0, left });
     };
     const added = new Set<Element>();
+    let room = "";
     // A frame later, a scroll made together with the growth has told of itself.
-    const sizes = window.ResizeObserver && new ResizeObserver(() => {
-      if (release) again();
+    // A viewport box change (such as a second gutter mounting on reshow) can clamp scroll before save() runs.
+    const sizes = window.ResizeObserver && new ResizeObserver((entries) => {
+      if (!release) return;
+      for (const e of entries) {
+        const { width: w, height: h } = e.contentRect;
+        if (e.target === el && !gone(el) && (w || h)) {
+          const box = `${w},${h}`;
+          if ((room && box !== room) || w > el.clientWidth + 1 || h > el.clientHeight + 1) less = 2;
+          room = box;
+        }
+      }
+      again();
     });
     const changes = window.MutationObserver && new MutationObserver((records) => {
       for (const rec of records) {
@@ -563,6 +574,7 @@ export function useScrollMemory(
       if (on === !!release) return;
       added.clear();
       less = 0;
+      room = "";
       if (on) {
         release = holdAnchor(el, tell);
         for (const box of [el, ...el.children]) sizes?.observe(box);

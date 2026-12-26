@@ -707,6 +707,81 @@ for (const [component, selector] of Object.entries(PANES)) {
           await hid.shows(500);
         }
       }
+      // Review a9.1 (a7.1): both-axis J3ScrollArea gaining a second overflowing axis while hidden mounts the new gutter on reshow without clobbering saved scroll or hold.
+      for (const finishWhileHidden of [false, true]) {
+        // Vertical-only overflow -> gains horizontal overflow while hidden (mounts horizontal gutter on reshow).
+        const vToBoth = await open(page, "&both");
+        await vToBoth.set({ rows: 30, wide: 200, shown: true });
+        await expect(page.locator("#a > .j3-scroll-area-gutter:not(.j3-scroll-area-gutter--across)")).toHaveCount(1);
+        await expect(page.locator("#a > .j3-scroll-area-gutter--across")).toHaveCount(0);
+        await vToBoth.scroll(500);
+        await vToBoth.set({ shown: false });
+        await page.waitForTimeout(60);
+        await vToBoth.set({ refreshing: true, rows: 10, wide: true });
+        await page.waitForTimeout(60);
+        if (finishWhileHidden) {
+          await vToBoth.set({ refreshing: false });
+          await page.waitForTimeout(60);
+        }
+        expect(await vToBoth.anchor()).toBe("none");
+        await vToBoth.set({ shown: true });
+        await expect(page.locator("#a > .j3-scroll-area-gutter--across")).toHaveCount(1);
+        if (finishWhileHidden) {
+          await expect.poll(() => vToBoth.anchor()).toBe("");
+          const clampedTop = await vToBoth.top();
+          expect(await vToBoth.saved()).toBe(500);
+          expect(clampedTop).toBeGreaterThan(0);
+          expect(clampedTop).toBeLessThan(200);
+          await vToBoth.set({ rows: 30 });
+          await page.waitForTimeout(200);
+          expect(await vToBoth.top()).toBe(clampedTop);
+        } else {
+          await page.waitForTimeout(100);
+          expect(await vToBoth.saved()).toBe(500);
+          expect(await vToBoth.anchor()).toBe("none");
+          await vToBoth.set({ rows: 30, refreshing: false });
+          await vToBoth.shows(500);
+        }
+        // Horizontal-only overflow -> gains vertical overflow while hidden (mounts vertical gutter on reshow).
+        const hToBoth = await open(page, "&both");
+        const hLeft = () => hToBoth.pane().evaluate(el => Math.round(el.scrollLeft));
+        const hSavedLeft = () => page.evaluate(() => history.state?.["j3:scroll:a"]?.left);
+        await hToBoth.set({ rows: 4, wide: true, shown: true });
+        await expect(page.locator("#a > .j3-scroll-area-gutter--across")).toHaveCount(1);
+        await expect(page.locator("#a > .j3-scroll-area-gutter:not(.j3-scroll-area-gutter--across)")).toHaveCount(0);
+        await hToBoth.pane().evaluate(el => { el.scrollLeft = 400; });
+        await expect.poll(hLeft).toBe(400);
+        await expect.poll(hSavedLeft).toBe(400);
+        await hToBoth.set({ shown: false });
+        await page.waitForTimeout(60);
+        await hToBoth.set({ refreshing: true, rows: 30, wide: false });
+        await page.waitForTimeout(60);
+        if (finishWhileHidden) {
+          await hToBoth.set({ refreshing: false });
+          await page.waitForTimeout(60);
+        }
+        expect(await hToBoth.anchor()).toBe("none");
+        await hToBoth.set({ shown: true });
+        await expect(page.locator("#a > .j3-scroll-area-gutter:not(.j3-scroll-area-gutter--across)")).toHaveCount(1);
+        if (finishWhileHidden) {
+          await expect.poll(() => hToBoth.anchor()).toBe("");
+          const clampedLeft = await hLeft();
+          expect(await hSavedLeft()).toBe(400);
+          expect(clampedLeft).toBeGreaterThan(0);
+          expect(clampedLeft).toBeLessThan(200);
+          await hToBoth.set({ wide: true });
+          await page.waitForTimeout(200);
+          expect(await hLeft()).toBe(clampedLeft);
+        } else {
+          await page.waitForTimeout(100);
+          expect(await hSavedLeft()).toBe(400);
+          expect(await hToBoth.anchor()).toBe("none");
+          await hToBoth.set({ wide: true, refreshing: false });
+          await expect.poll(hLeft).toBe(400);
+          expect(await hSavedLeft()).toBe(400);
+          expect(await hToBoth.anchor()).toBe("");
+        }
+      }
     });
   }
 

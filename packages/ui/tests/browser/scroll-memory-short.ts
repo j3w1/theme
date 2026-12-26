@@ -3,7 +3,7 @@ import UI, { J3Panel, J3ScrollArea, J3SidebarNav } from "../../src/index";
 
 // Two panes of the component the query names, whose content comes and goes, for scroll-memory-short.spec.mjs (#582).
 // text: plain text straight in the panel; pane: false takes the scrolling element away and keeps the component.
-const state = reactive({ rows: 60, text: false, pane: true, wide: true, shown: true, open: true, refreshing: false, mounted: true, keyed: true, keyA: "a", active: true, order: ["a", "b"] });
+const state = reactive({ rows: 60, text: false, pane: true, wide: true as boolean | number, shown: true, open: true, refreshing: false, mounted: true, keyed: true, keyA: "a", active: true, order: ["a", "b"] });
 (window as unknown as { shortPane: typeof state }).shortPane = state;
 // The mounted J3ScrollAreas, for their exposed methods.
 const areas: Record<string, unknown> = {};
@@ -22,7 +22,7 @@ const flex = query.has("flex");
 const groups = query.has("groups");
 const toggle = query.has("toggle");
 const keepAlive = query.has("keepalive");
-const row = () => "height: 24px" + (both || horizontal ? `; width: ${state.wide ? 900 : 300}px` : "");
+const row = () => "height: 24px" + (both || horizontal ? `; width: ${typeof state.wide === "number" ? state.wide : state.wide ? 900 : 300}px` : "");
 const size = flex ? "flex: 1; min-height: 0; width: 240px" : "height: 200px; width: 240px";
 const rows = () => {
   if (wrap) return Array.from({ length: state.rows }, (_, i) => h("div", { key: i, style: "display: flex; flex-wrap: wrap" }, Array.from({ length: 3 }, (_, j) => h("span", { key: j, style: "flex: 0 0 78px; height: 24px" }, `${i + 1}.${j + 1}`))));
