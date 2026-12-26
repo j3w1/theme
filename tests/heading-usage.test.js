@@ -138,10 +138,10 @@ const ALLOWED_AT_REST = new Map([
   ["packages/ui/src/styles/components/j3confirmdialog.css :: .j3-dialog.j3-confirm-dialog .j3-dialog-footer", "fill: danger confirm button on danger red fill"],
   ["packages/ui/src/styles/components/j3currencycoin.css :: .j3-currency-coin > .j3-currency-coin-mark--hkd", "identity: HKD silver/white currency coin mark"],
   ["packages/ui/src/styles/components/j3diffview.css :: .j3-diff-view .j3-diff-word", "fill: word-diff highlight on green/red fill"],
-  ["packages/ui/src/styles/components/j3heatmap.css :: .j3-heatmap .j3-heatmap-calendar .j3-heatmap-cell[data-contrast=\"high\"]", "fill: high-intensity positive heatmap cell (>32% money-in on black, where color.v5.text falls below 4.5:1)"],
+  ["packages/ui/src/styles/components/j3heatmap.css :: .j3-heatmap .j3-heatmap-calendar .j3-heatmap-cell[data-contrast=\"high\"]", "fill: high-intensity positive heatmap cell (>38% money-in on black, where even bright rose falls below 4.5:1)"],
   ["packages/ui/src/styles/components/j3messagebubble.css :: .j3-message-bubble .j3-message-bubble-media-more", "fill: +N count on photo scrim (D-072)"],
   ["packages/ui/src/styles/components/j3messagelist.css :: .j3-message-list .j3-message-list-latest-count", "fill: latest count badge on red fill (D-071)"],
-  ["packages/ui/src/styles/components/j3pnlcalendar.css :: .j3-pnl-calendar .j3-heat-calendar .j3-heat-cell[data-contrast=\"high\"]", "fill: high-intensity positive PnL calendar cell (>32% money-in on black, where color.v5.text falls below 4.5:1)"],
+  ["packages/ui/src/styles/components/j3pnlcalendar.css :: .j3-pnl-calendar .j3-heat-calendar .j3-heat-cell[data-contrast=\"high\"]", "fill: high-intensity positive PnL calendar cell (>38% money-in on black, where even bright rose falls below 4.5:1)"],
   ["packages/ui/src/styles/components/j3remoteframe.css :: .j3-remote-frame-status", "fill: phone status bar over remote screen image"],
   ["packages/ui/src/styles/components/j3sidebarnav.css :: .j3-sidebar-nav > .j3-sidebar-nav-item > .j3-sidebar-nav-count", "fill: unread count badge on red fill"],
   ["packages/ui/src/styles/components/j3splitbutton.css :: .j3-split-button[data-variant=\"primary\"] :is(.j3-split-button-main, .j3-split-button-trigger):not(:disabled)", "fill: primary filled split button on control red fill"],
@@ -269,4 +269,40 @@ test("near-white rule appears word for word in consume guide and skill, complete
     /(the value in v5 heading|text in v5 heading|the query in v5 heading|tabular-nums v5 heading readout|stage totals in v5 heading|bold v5 heading initials|bright v5 heading|heading icon\.|v5 icon glyph|v5 icon dots|keeps the v5 icon colour|the same ink as bright|both keeping v5 heading ink)/,
     "Generated component prose must not contradict the #1051 near-white rule",
   );
+});
+
+test("calendar cells use three contrast bands (rose <=32%, bright rose 33-38%, heading >38% where no rose role reaches 4.5:1)", async () => {
+  const specs = [
+    {
+      cssFile: "packages/ui/src/styles/components/j3heatmap.css",
+      vueFile: "packages/ui/src/components/J3Heatmap.vue",
+      baseSel: ".j3-heatmap .j3-heatmap-calendar .j3-heatmap-cell",
+      levelRe: /level > 38 \? "high" : level > 32 \? "bright" : undefined/,
+    },
+    {
+      cssFile: "packages/ui/src/styles/components/j3pnlcalendar.css",
+      vueFile: "packages/ui/src/components/J3PnLCalendar.vue",
+      baseSel: ".j3-pnl-calendar .j3-heat-calendar .j3-heat-cell",
+      levelRe: /paint\.level > 38 \? "high" : paint\.level > 32 \? "bright" : undefined/,
+    },
+  ];
+
+  for (const { cssFile, vueFile, baseSel, levelRe } of specs) {
+    const css = await readText(cssFile);
+    const root = postcss.parse(css, { from: cssFile });
+    const colorOf = new Map();
+    root.walkRules((rule) => {
+      const colorDecl = rule.nodes.find((n) => n.type === "decl" && n.prop === "color");
+      if (!colorDecl) return;
+      for (const rawSel of rule.selectors) {
+        colorOf.set(rawSel.replace(/\s+/g, " ").trim(), colorDecl.value.trim());
+      }
+    });
+    assert.equal(colorOf.get(baseSel), "var(--color-v5-text)", `${cssFile} base cell must use v5.text`);
+    assert.equal(colorOf.get(`${baseSel}[data-contrast="bright"]`), "var(--color-v5-bright)", `${cssFile} intermediate fill must use v5.bright`);
+    assert.equal(colorOf.get(`${baseSel}[data-contrast="high"]`), "var(--color-v5-heading)", `${cssFile} >38% fill must use v5.heading`);
+
+    const vue = await readText(vueFile);
+    assert.match(vue, levelRe, `${vueFile} must classify >38% as high and 33-38% as bright`);
+  }
 });

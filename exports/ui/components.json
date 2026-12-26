@@ -10435,6 +10435,7 @@
       "group": "Charts > Comparisons",
       "import": "@j3w1/ui",
       "tokens": [
+        "--color-v5-bright",
         "--color-v5-canvas",
         "--color-v5-focus",
         "--color-v5-hairline",
@@ -16346,6 +16347,7 @@
       "group": "Finance > Planning",
       "import": "@j3w1/ui",
       "tokens": [
+        "--color-v5-bright",
         "--color-v5-canvas",
         "--color-v5-control",
         "--color-v5-data-rule",

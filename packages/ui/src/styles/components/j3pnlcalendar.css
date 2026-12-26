@@ -161,7 +161,11 @@
     background-color: color-mix(in srgb, var(--color-v5-money-out) var(--_j3-pnl-level, 20%), var(--color-v5-canvas));
   }
 
-  /* Only high-intensity positive fills (>32% money-in on black) fall below 4.5:1 for rose text. */
+  /* Intermediate positive fills (33-38% money-in on black) use bright rose (>=4.5:1); >38% uses heading. */
+  .j3-pnl-calendar .j3-heat-calendar .j3-heat-cell[data-contrast="bright"] {
+    color: var(--color-v5-bright);
+  }
+
   .j3-pnl-calendar .j3-heat-calendar .j3-heat-cell[data-contrast="high"] {
     color: var(--color-v5-heading);
   }
