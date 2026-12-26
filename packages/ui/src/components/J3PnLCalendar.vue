@@ -113,7 +113,7 @@ const cells = computed(() =>
       amounts,
       dateLabel,
       kind: paint.kind,
-      highContrast: paint.kind === "in" && paint.level > 37,
+      highContrast: paint.kind === "in" && paint.level > 32,
       levelStyle: paint.level > 0 ? { "--_j3-pnl-level": `${paint.level}%` } : undefined,
       // One cell has room for one amount, so a day with several currencies shows the mixed mark, as the month net does.
       shortValue: amounts.length > 1 ? "—" : amount ? `${amount > 0 ? "+" : ""}${numberText(amount)}${mixedCurrencies.value ? ` ${currency}` : ""}` : "",
