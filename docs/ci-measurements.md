@@ -129,6 +129,37 @@ style checks run together after the speed measurements. Waiting for the
 client app and example on each page brought the component comparison to
 80 s in the trial, with 153 matches and the negative control still active.
 
+### After the changes
+
+Three full dispatches ran on [the same candidate](https://github.com/j3w1/theme/commit/8ba32668ae56980b93caca618dceee9f08959a3b)
+before the documentation update and merge of the latest main branch.
+The pilot, deliberate faults and pull request runs are separate.
+
+| Measure | Before (10 runs) | After (3 runs) |
+| --- | ---: | ---: |
+| Files | 343 | 343 |
+| Source declarations | 4,277 | 4,273 |
+| Passes per successful run | 6,385 | 6,370 |
+| Median suite time | 4,069.8 s | 3,623.1 s |
+| Median wall time | 918.5 s | 687 s |
+| Intermittent failures on first attempt | 1/10 | 0/3 |
+
+The median wait fell by **231.5 seconds (25.2%)**. Comparing only successful
+attempts gives 936 s to 687 s, a 26.6% reduction. The slowest of the three
+new runs finished sooner than the fastest baseline run. Three runs cannot
+establish a long-term failure rate or isolate the effect of any one change.
+
+| Run | Gate | Queue s | Runner wait s | Wall s | Suite s | Passed | Last job before gate |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
+| [52022503575](https://github.com/j3w1/theme/actions/runs/52022503575) | success | 0 | 12 | 687 | 3535.9 | 6370 | docs-browser |
+| [52024111842](https://github.com/j3w1/theme/actions/runs/52024111842) | success | 0 | 9 | 670 | 3687.7 | 6370 | ui-browser (2) |
+| [52024123394](https://github.com/j3w1/theme/actions/runs/52024123394) | success | 0 | 9 | 737 | 3623.1 | 6370 | ui-browser (2) |
+
+The median summed browser time for the component comparison fell from
+173 s to 105 s. The shell rose from 199 s to 233 s, but the two projects
+can now run together. The late scroll cases still took 245 s. The UI shard
+containing them finished last before the gate twice in three runs.
+
 ## GitHub Actions sample
 
 I used `gh run list --workflow ci.yml --branch <branch> --limit 10` and
