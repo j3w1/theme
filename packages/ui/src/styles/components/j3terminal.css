@@ -43,12 +43,12 @@
   }
   .j3-terminal .j3-terminal-line small { color: var(--color-v5-muted); }
   .j3-terminal .j3-terminal-t-user { color: var(--color-v5-text); }
-  .j3-terminal .j3-terminal-t-path { color: var(--color-v5-heading); }
+  .j3-terminal .j3-terminal-t-path { color: var(--color-v5-text); }
   .j3-terminal .j3-terminal-t-branch,
   .j3-terminal .j3-terminal-t-dim,
   .j3-terminal .j3-terminal-t-skip { color: var(--color-v5-muted); }
   .j3-terminal .j3-terminal-t-sigil { color: var(--color-v5-accent); }
-  .j3-terminal .j3-terminal-t-cmd,
+  .j3-terminal .j3-terminal-t-cmd { color: var(--color-v5-text); }
   .j3-terminal .j3-terminal-t-hi { color: var(--color-v5-heading); }
   .j3-terminal .j3-terminal-t-add,
   .j3-terminal .j3-terminal-t-ok { color: var(--color-v5-money-in); }
@@ -62,7 +62,7 @@
   .j3-terminal .j3-terminal-t-num { color: var(--color-v5-syntax-number); white-space: nowrap; }
   .j3-terminal .j3-terminal-t-bool { color: var(--color-v5-syntax-number); }
   .j3-terminal .j3-terminal-t-link { color: var(--color-v5-sky); text-decoration: underline; }
-  .j3-terminal .j3-terminal-t-bold { color: var(--color-v5-heading); font-weight: 700; }
+  .j3-terminal .j3-terminal-t-bold { font-weight: 700; }
   .j3-terminal .j3-terminal-t-italic { font-style: italic; }
   .j3-terminal .j3-terminal-t-underline { text-decoration: underline; }
   .j3-terminal .j3-terminal-t-strikethrough { text-decoration: line-through; }

@@ -77,7 +77,7 @@
     text-overflow: ellipsis;
   }
   .j3-select .j3-select-value { max-width: var(--j3-select-value-max-width, none); }
-  .j3-select .j3-select-value:not(.j3-select-placeholder), .j3-select-content > .j3-select-icon { color: var(--color-v5-heading); }
+  .j3-select .j3-select-value:not(.j3-select-placeholder), .j3-select-content > .j3-select-icon { color: var(--color-v5-text); }
   .j3-select .j3-select-end {
     display: grid;
     place-items: center;
@@ -148,7 +148,7 @@
     padding: 0;
     border: 0;
     outline: none;
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
     user-select: text;
   }
   /* The last row's hanging letters end with the list, so they never make it scroll. */

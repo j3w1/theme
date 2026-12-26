@@ -24,7 +24,7 @@ test("the closed, open and disabled switcher has v1.38's measured look", verific
   expect(await size(root)).toEqual([112, 45.25]);
   expect(await size(trigger)).toEqual([112, 24]);
   await expect(trigger).toHaveCSS("border-top-color", "rgb(152, 111, 114)");
-  await expect(trigger.locator(".j3-select-value")).toHaveCSS("color", "rgb(244, 238, 238)");
+  await expect(trigger.locator(".j3-select-value")).toHaveCSS("color", "rgb(233, 148, 153)");
   const scan = async () => (await new AxeBuilder({ page }).include("#switchers").analyze()).violations.map(item => item.id);
   expect(await scan()).toEqual([]);
 

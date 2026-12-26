@@ -1060,7 +1060,7 @@ export function renderExtraChart(
                 "stroke-linecap": "round",
               })
             : null,
-          svgText(cx, cy + 4, pctText, "middle", "var(--color-v5-heading)", 24),
+          svgText(cx, cy + 4, pctText, "middle", "var(--color-v5-text)", 24),
           readingInside ? svgText(cx, cy + 26, readingText, "middle", "var(--color-v5-text)", 12) : null,
         ]),
         readingText !== null && !readingInside ? h("figcaption", { class: "j3-chart-gauge-meta" }, readingText) : null,
@@ -1906,7 +1906,7 @@ export function drawSpecialSeries(
             "text-anchor": "middle",
             "dominant-baseline": "central",
             "font-size": 11,
-            fill: "var(--color-v5-heading)",
+            fill: "var(--color-v5-text)",
             stroke: "var(--color-v5-canvas)",
             "stroke-width": BADGE_STROKE_WIDTH,
             "paint-order": "stroke",

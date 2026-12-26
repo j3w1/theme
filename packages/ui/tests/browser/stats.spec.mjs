@@ -67,7 +67,7 @@ test(
       "font-variant-numeric": "tabular-nums",
     });
 
-    await expect(root.locator("#s-loaded > strong")).toHaveCSS("color", V138.heading);
+    await expect(root.locator("#s-loaded > strong")).toHaveCSS("color", V138.text);
     await expect(root.locator("#s-loaded > strong")).toHaveCSS("font-weight", "700");
     await expect(root.locator("#s-loaded > strong")).toHaveCSS("font-variant-numeric", "tabular-nums");
     await expect(root.locator("#s-loaded > small")).toHaveCSS("font-size", "12px");

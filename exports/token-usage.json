@@ -9585,7 +9585,7 @@
           "group": "v5",
           "css": "#f4eeee",
           "variable": "--color-v5-icon",
-          "description": "D-051: Theme 5.0 UI kit icon colour, the light heading role (ramp step rose-600, as color.v5.heading). Holders set it on J3Icon (stroke=currentColor) in rows, buttons and menus; active icons take the red role and secondary icons the rose role.",
+          "description": "D-051: Theme 5.0 UI kit light icon role (ramp step rose-600, as color.v5.heading). Superseded for resting holders by #1051 (near-white is a signal, not a text colour): resting UI icons inherit a rose role; color.v5.icon remains available on the D-051 ramp step for selected checkmarks and contrast-critical filled surfaces.",
           "status": "approved",
           "deprecated": false,
           "eligibility": {

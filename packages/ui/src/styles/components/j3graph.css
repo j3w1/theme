@@ -160,7 +160,7 @@
   }
 
   .j3-graph .j3-node-chip:not(.j3-node-chip--dim) strong {
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
   }
 
   .j3-graph .j3-node-chip--dim .j3-node-chip-body,

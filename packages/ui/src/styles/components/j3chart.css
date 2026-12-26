@@ -103,7 +103,7 @@
     height: 16px;
     padding-inline: 3px;
     border: var(--v5-size-hair) solid var(--color-v5-line);
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
     font-size: var(--v5-type-font-caption);
     line-height: 1;
     font-variant-numeric: tabular-nums;
@@ -121,7 +121,7 @@
 
   .j3-plot-svg .j3-plot-series-badge,
   .j3-chart .j3-plot-series-badge {
-    fill: var(--color-v5-heading);
+    fill: var(--color-v5-text);
     stroke: var(--color-v5-canvas);
     font-size: var(--v5-type-font-caption);
     pointer-events: none;
@@ -397,7 +397,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     margin-left: auto;
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
     font-variant-numeric: tabular-nums;
   }
 

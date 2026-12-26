@@ -33,7 +33,7 @@ test("the idle, dragging and disabled cards match the v1.38 cascade", verificati
   await expect(icon).toHaveCSS("width", "32px");
   await expect(icon).toHaveCSS("color", "rgb(233, 148, 153)");
   await expect(icon.locator("path")).toHaveCSS("stroke-width", "1.5px");
-  await expect(card.locator("strong")).toHaveCSS("color", "rgb(244, 238, 238)");
+  await expect(card.locator("strong")).toHaveCSS("color", "rgb(233, 148, 153)");
   await expect(card.locator("strong")).toHaveCSS("font-size", "13px");
   await expect(card.locator("strong")).toHaveCSS("line-height", "16px");
   await expect(card.locator("small")).toHaveCSS("font-size", "11px");
@@ -605,14 +605,14 @@ test("compact Remove stays outside the action row scan alone and inside J3Field 
     const remove = root.getByRole("button", { name: "Remove " + label });
     await remove.hover();
     const icon = remove.locator('[data-j3-cmp="J3Icon"]');
-    await expect(icon).toHaveCSS("color", glyph);
+    await expect(icon).toHaveCSS("color", text);
     await expect(remove).toHaveCSS("color", text);
     await page.mouse.move(0, 0);
     await input.press("Tab");
     await expect(remove).toBeFocused();
     await expect(remove).toHaveCSS("outline-style", "solid");
     await expect(remove).toHaveCSS("color", text);
-    await expect(icon).toHaveCSS("color", glyph);
+    await expect(icon).toHaveCSS("color", text);
     await expect(remove).not.toHaveAttribute("data-j3-in-row");
   }
 });

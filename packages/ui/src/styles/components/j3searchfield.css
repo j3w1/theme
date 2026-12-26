@@ -30,7 +30,7 @@
   .j3-search-field .j3-search-field-count:not(:last-child) { padding-inline-end: var(--v5-size-space-4); }
   .j3-search-field > .j3-text-field-box:has(> .j3-text-field-clear) > .j3-search-field-count { margin-inline-start: var(--v5-size-space-8); }
   .j3-search-field .j3-text-field-clear { color: var(--color-v5-text); }
-  .j3-search-field .j3-text-field-clear > .j3-search-field-glyph { color: var(--color-v5-icon); }
+  .j3-search-field .j3-text-field-clear > .j3-search-field-glyph { color: var(--color-v5-text); }
   .j3-search-field .j3-text-field-clear:active { color: var(--color-v5-heading); }
   @media (forced-colors: active) {
     .j3-text-field.j3-search-field > .j3-text-field-box:has(> .j3-text-field-input:focus) { border-color: Highlight; }

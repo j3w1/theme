@@ -57,7 +57,7 @@ Tab reaches the textarea unless it is disabled. A read-only textarea still takes
 
 ## Accessibility
 
-Inside a J3Field the field's label names the textarea, its help or error line describes it, and its invalid, required and disabled reach the textarea, which then draws no label of its own. Alone, label names it; without a label, an aria-label or aria-labelledby attribute, development builds warn. Its own error is shown under the box in v5 danger with the × hidden, announced (role alert), added to aria-describedby and sets aria-invalid. The autocomplete, name and inputmode props and other attributes go to the native textarea. The look: a grid with 4 px between the label and the box, the label in v5 bright at 11.5 px (v5.type.font-ui) with v5.type.leading-ui; a 1 px v5 edge frame on the v5 canvas around exactly rows lines (rows × 18 px + 8 px, default 3, so 62 px) of 12 / 18 px text in v5 heading, 4 px above and below, 8 px before and 16 px after. Text wraps; longer text scrolls inside under the kit's own bar (v-j3-scroll), never a native bar or a resize grip, and the textarea stays the only tab stop. There is no hover change; any focus turns the frame v5 active red with no outline; invalid keeps it v5 active. Read-only shows the text in v5 muted on no fill. Disabled fades the box to v5.state.disabled-opacity, keeps its frame and shows the not-allowed cursor. The placeholder is v5 muted. maxLength limits the characters natively; lang sets the text's language. It does not grow with its text. Selection follows the provider and defaults to on for content; the text stays selectable.
+Inside a J3Field the field's label names the textarea, its help or error line describes it, and its invalid, required and disabled reach the textarea, which then draws no label of its own. Alone, label names it; without a label, an aria-label or aria-labelledby attribute, development builds warn. Its own error is shown under the box in v5 danger with the × hidden, announced (role alert), added to aria-describedby and sets aria-invalid. The autocomplete, name and inputmode props and other attributes go to the native textarea. The look: a grid with 4 px between the label and the box, the label in v5 bright at 11.5 px (v5.type.font-ui) with v5.type.leading-ui; a 1 px v5 edge frame on the v5 canvas around exactly rows lines (rows × 18 px + 8 px, default 3, so 62 px) of 12 / 18 px text in v5 text, 4 px above and below, 8 px before and 16 px after. Text wraps; longer text scrolls inside under the kit's own bar (v-j3-scroll), never a native bar or a resize grip, and the textarea stays the only tab stop. There is no hover change; any focus turns the frame v5 active red with no outline; invalid keeps it v5 active. Read-only shows the text in v5 muted on no fill. Disabled fades the box to v5.state.disabled-opacity, keeps its frame and shows the not-allowed cursor. The placeholder is v5 muted. maxLength limits the characters natively; lang sets the text's language. It does not grow with its text. Selection follows the provider and defaults to on for content; the text stays selectable.
 
 ## Focus ring
 
@@ -101,7 +101,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-canvas`
 - `--color-v5-danger`
 - `--color-v5-edge`
-- `--color-v5-heading`
 - `--color-v5-muted`
 - `--color-v5-text`
 - `--v5-motion-motion-ease`

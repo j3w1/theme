@@ -48,11 +48,11 @@
     border: 0;
     border-radius: 999px;
     background-color: var(--color-v5-track);
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
     font-size: calc(0.769231rem * 0.8125);
     line-height: calc(1.230769rem * 0.8125);
     font-weight: 700;
   }
-  .j3-chip[aria-pressed="true"] > .j3-badge { background-color: var(--color-v5-canvas); }
+  .j3-chip[aria-pressed="true"] > .j3-badge { background-color: var(--color-v5-canvas); color: var(--color-v5-heading); }
   .j3-chip > .j3-badge.j3-badge--action { color: var(--color-v5-accent); }
 }

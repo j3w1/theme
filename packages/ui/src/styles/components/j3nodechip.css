@@ -146,7 +146,7 @@
   }
 
   .j3-node-chip-body strong {
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
     font-weight: 700;
   }
 
@@ -251,7 +251,7 @@
   }
 
   .j3-node-chip:not(.j3-node-chip--dim) .j3-node-chip-line--title .j3-node-chip-ink > [data-j3-cmp="J3Icon"]:not(.j3-icon-brand) {
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
   }
 
   @media (hover: hover) {

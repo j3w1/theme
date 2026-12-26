@@ -58,7 +58,7 @@ A static activity row adds no tab stop. When interactive, href (passing URL safe
 
 ## Accessibility
 
-Shares the compact row layout (5 / 10 px padding, 8 px gaps, 1 px v5 line bottom border, 11.5 px mono text at 1.5 line height) tailored for activity and sync history: leading J3Status state (or leading slot), bold v5 bright title at rest switching to bold v5 heading when unread, 11 / 16 px v5 text rose metadata and short trailing timestamp, and an actions slot for recovery actions such as Retry. Active rows expose aria-current="true" (with Highlight/HighlightText under forced-colors on enabled rows). Safe href handling, clickable v5 hover lift, disabled guard (38 % opacity, 1 px v5 disabled border, not-allowed cursor on the hit-testable root, never lifts on hover), and coarse-pointer swipe/toggle row actions match J3ListRow. Selection follows the provider and defaults to on for content.
+Shares the compact row layout (5 / 10 px padding, 8 px gaps, 1 px v5 line bottom border, 11.5 px mono text at 1.5 line height) tailored for activity and sync history: leading J3Status state (or leading slot), bold v5 bright title at rest switching to bold v5 text when unread, 11 / 16 px v5 text rose metadata and short trailing timestamp, and an actions slot for recovery actions such as Retry. Active rows expose aria-current="true" (with Highlight/HighlightText under forced-colors on enabled rows). Safe href handling, clickable v5 hover lift, disabled guard (38 % opacity, 1 px v5 disabled border, not-allowed cursor on the hit-testable root, never lifts on hover), and coarse-pointer swipe/toggle row actions match J3ListRow. Selection follows the provider and defaults to on for content.
 
 ## Focus ring
 
@@ -105,7 +105,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-focus`
 - `--color-v5-heading`
 - `--color-v5-hover`
-- `--color-v5-icon`
 - `--color-v5-line`
 - `--color-v5-text`
 - `--v5-motion-motion-ease`

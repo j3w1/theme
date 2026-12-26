@@ -102,7 +102,7 @@
     line-height: inherit;
   }
   .j3-time-picker .j3-time-val {
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
     font-variant-numeric: tabular-nums;
   }
   .j3-time-picker .j3-time-picker-end {
@@ -164,7 +164,7 @@
     border: var(--v5-size-hair) solid var(--color-v5-line);
     border-radius: var(--v5-size-key-radius);
     background-color: var(--color-v5-raised);
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
     font: 400 calc(0.923077rem * 0.8125) / calc(1.692308rem * 0.8125) var(--v5-type-mono);
     outline: none;
     user-select: text;

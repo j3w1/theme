@@ -113,6 +113,7 @@ const cells = computed(() =>
       amounts,
       dateLabel,
       kind: paint.kind,
+      contrast: (paint.kind === "in" ? (paint.level > 38 ? "high" : paint.level > 32 ? "bright" : undefined) : undefined) as "bright" | "high" | undefined,
       levelStyle: paint.level > 0 ? { "--_j3-pnl-level": `${paint.level}%` } : undefined,
       // One cell has room for one amount, so a day with several currencies shows the mixed mark, as the month net does.
       shortValue: amounts.length > 1 ? "—" : amount ? `${amount > 0 ? "+" : ""}${numberText(amount)}${mixedCurrencies.value ? ` ${currency}` : ""}` : "",
@@ -214,10 +215,11 @@ function onSliderPointermove(event: PointerEvent): void {
   }
 }
 
-function cellDataAttrs(index: number, kind: "in" | "out" | "flat"): Record<string, string> {
+function cellDataAttrs(index: number, kind: "in" | "out" | "flat", contrast: "bright" | "high" | undefined): Record<string, string> {
   return {
     "data-plot-index": String(index),
     "data-pnl": kind,
+    ...(contrast ? { "data-contrast": contrast } : {}),
   };
 }
 
@@ -317,7 +319,7 @@ function onSliderPointerleave(): void {
           <template v-for="(cell, slot) in calendarSlots" :key="slot">
             <div
               v-if="cell"
-              v-bind="cellDataAttrs(cell.index, cell.kind)"
+              v-bind="cellDataAttrs(cell.index, cell.kind, cell.contrast)"
               :class="['j3-heat-cell', { 'j3-heat-cell--hot': cell.index === activeIdx }]"
               :style="cell.levelStyle"
             >

@@ -209,10 +209,10 @@ test("J3Terminal matches v1.38 computed styles for Running, Exit 0, Exit 1, ANSI
   // ANSI / session tones, progress bar, 7 ch level column, and block cursor.
   const session = root.locator("#term-session");
   await expect(session.locator(".j3-terminal-t-user").first()).toHaveCSS("color", V138.text);
-  await expect(session.locator(".j3-terminal-t-path").first()).toHaveCSS("color", V138.heading);
+  await expect(session.locator(".j3-terminal-t-path").first()).toHaveCSS("color", V138.text);
   await expect(session.locator(".j3-terminal-t-branch").first()).toHaveCSS("color", V138.muted);
   await expect(session.locator(".j3-terminal-t-sigil").first()).toHaveCSS("color", V138.accent);
-  await expect(session.locator(".j3-terminal-t-cmd").first()).toHaveCSS("color", V138.heading);
+  await expect(session.locator(".j3-terminal-t-cmd").first()).toHaveCSS("color", V138.text);
   await expect(session.locator(".j3-terminal-t-str").first()).toHaveCSS("color", V138.syntaxString);
   await expect(session.locator(".j3-terminal-t-num").first()).toHaveCSS("color", V138.gold);
   await expect(session.locator(".j3-terminal-t-link").first()).toHaveCSS("color", V138.sky);

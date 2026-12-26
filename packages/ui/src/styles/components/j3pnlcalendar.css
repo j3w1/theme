@@ -150,7 +150,7 @@
     align-content: center;
     justify-items: center;
     background-color: var(--color-v5-track);
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
   }
 
   .j3-pnl-calendar .j3-heat-calendar .j3-heat-cell[data-pnl="in"] {
@@ -159,6 +159,15 @@
 
   .j3-pnl-calendar .j3-heat-calendar .j3-heat-cell[data-pnl="out"] {
     background-color: color-mix(in srgb, var(--color-v5-money-out) var(--_j3-pnl-level, 20%), var(--color-v5-canvas));
+  }
+
+  /* Intermediate positive fills (33-38% money-in on black) use bright rose (>=4.5:1); >38% uses heading. */
+  .j3-pnl-calendar .j3-heat-calendar .j3-heat-cell[data-contrast="bright"] {
+    color: var(--color-v5-bright);
+  }
+
+  .j3-pnl-calendar .j3-heat-calendar .j3-heat-cell[data-contrast="high"] {
+    color: var(--color-v5-heading);
   }
 
   .j3-pnl-calendar .j3-heat-calendar .j3-heat-cell[data-pnl="in"] > small {

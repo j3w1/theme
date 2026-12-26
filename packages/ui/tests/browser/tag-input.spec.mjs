@@ -82,7 +82,7 @@ test("J3TagInput Empty, Populated, Disabled, Read-only, Invalid and Placeholder 
     opacity: "1", outlineStyle: "none", shadow: "none",
   });
   expect(empty.input).toMatchObject({
-    height: 20, padding: "0px 0px 0px 0px", color: V138.heading, background: V138.none,
+    height: 20, padding: "0px 0px 0px 0px", color: V138.text, background: V138.none,
     fontSize: "12px", lineHeight: "normal", cursor: "text", outlineStyle: "none",
   });
   expect(empty.chip).toBeNull();

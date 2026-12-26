@@ -92,7 +92,6 @@ Import from `@j3w1/ui`.
 ## Tokens
 
 - `--color-v5-accent`
-- `--color-v5-heading`
 - `--color-v5-line`
 - `--color-v5-muted`
 - `--color-v5-text`

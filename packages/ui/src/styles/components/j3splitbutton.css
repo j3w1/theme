@@ -201,12 +201,33 @@
     --_split-deep: var(--color-v5-select);
   }
 
-  .j3-split-button:is([data-variant="primary"], [data-variant="danger"]) :is(.j3-split-button-main, .j3-split-button-trigger):not(:disabled) {
+  .j3-split-button[data-variant="primary"] :is(.j3-split-button-main, .j3-split-button-trigger):not(:disabled) {
     background-color: var(--_split-fill);
     color: var(--color-v5-heading);
   }
 
-  .j3-split-button:is([data-variant="primary"], [data-variant="danger"]) .j3-split-button-trigger:not(:disabled) :is(.j3-split-button-chevron-wrap, .j3-split-button-chevron) {
+  .j3-split-button[data-variant="primary"] .j3-split-button-trigger:not(:disabled) :is(.j3-split-button-chevron-wrap, .j3-split-button-chevron) {
+    color: var(--color-v5-heading);
+  }
+
+  .j3-split-button[data-variant="danger"] :is(.j3-split-button-main, .j3-split-button-trigger):not(:disabled) {
+    background-color: var(--_split-fill);
+    color: var(--color-v5-bright);
+  }
+
+  .j3-split-button[data-variant="danger"] .j3-split-button-trigger:not(:disabled) :is(.j3-split-button-chevron-wrap, .j3-split-button-chevron) {
+    color: var(--color-v5-bright);
+  }
+
+  @media (hover: hover) {
+    .j3-split-button[data-variant="danger"] :is(.j3-split-button-main, .j3-split-button-trigger):hover:not(:disabled),
+    .j3-split-button[data-variant="danger"] .j3-split-button-trigger:hover:not(:disabled) :is(.j3-split-button-chevron-wrap, .j3-split-button-chevron) {
+      color: var(--color-v5-heading);
+    }
+  }
+
+  .j3-split-button[data-variant="danger"] :is(.j3-split-button-main, .j3-split-button-trigger):is(:active, [aria-expanded="true"]):not(:disabled),
+  .j3-split-button[data-variant="danger"] .j3-split-button-trigger:is(:active, [aria-expanded="true"]):not(:disabled) :is(.j3-split-button-chevron-wrap, .j3-split-button-chevron) {
     color: var(--color-v5-heading);
   }
 

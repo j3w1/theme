@@ -99,7 +99,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-focus`
 - `--color-v5-gold`
 - `--color-v5-green`
-- `--color-v5-heading`
 - `--color-v5-rose`
 - `--color-v5-selected`
 - `--color-v5-sky`

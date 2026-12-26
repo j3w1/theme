@@ -26,7 +26,7 @@
   .j3-status--warn { --_j3-status: var(--color-v5-status-warn); --_j3-solid: var(--color-v5-gold-solid); }
   .j3-status--danger { --_j3-status: var(--color-v5-status-danger); --_j3-solid: var(--color-v5-red-solid); }
   .j3-status--violet { --_j3-status: var(--color-v5-status-violet); --_j3-solid: var(--color-v5-violet-solid); }
-  .j3-status--bright { --_j3-status: var(--color-v5-heading); }
+  .j3-status--bright { --_j3-status: var(--color-v5-bright); }
   .j3-status--sm { height: 14px; font-size: var(--v5-type-font-caption); }
   .j3-status--plain { padding: 0; background: none; }
   .j3-status--boxed { background: none; box-shadow: inset 0 0 0 var(--v5-size-hair) currentColor; }

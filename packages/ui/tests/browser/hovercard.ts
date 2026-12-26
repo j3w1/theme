@@ -81,7 +81,10 @@ createApp(() => [
     h(J3HoverCard, { id: "hc-tones", label: "Tones" }, {
       default: () => h("button", { id: "trigger-tones", type: "button" }, "Tones"),
       card: () => [
-        h("strong", { id: "tone-title" }, "Plain title"),
+        h("strong", { id: "tone-title", class: "j3-hovercard-title" }, "Plain title"),
+        "Balance ",
+        h("strong", { id: "tone-inline-strong" }, "42"),
+        " due",
         h(J3Text, { id: "tone-text", kind: "strong", text: "Text tone" }),
         h(J3Stat, { id: "tone-stat", label: "Checks", value: "3", status: "failed" }),
         ...(["p", "code"] as const).flatMap(kind => [

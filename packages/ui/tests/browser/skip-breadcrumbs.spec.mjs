@@ -419,7 +419,7 @@ test("J3Breadcrumbs Collapsed levels: a 24 px button without a frame, on one lin
   const selected = await colour(root, "--color-v5-selected");
   expect(await read(button)).toMatchObject({ width: 24, height: 24, padding: "0px", background: V138.clear, color: text });
   await expect(button).toHaveCSS("border-top-width", "0px");
-  await expect(button.locator("svg")).toHaveCSS("color", await colour(root, "--color-v5-icon"));
+  await expect(button.locator("svg")).toHaveCSS("color", await colour(root, "--color-v5-text"));
   expect(await read(nav)).toMatchObject({ height: 24 });
   await expect(nav.locator("ol")).toHaveCSS("align-items", "center");
   await button.hover();

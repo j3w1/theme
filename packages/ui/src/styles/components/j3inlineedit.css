@@ -17,7 +17,7 @@
     border: var(--v5-size-hair) solid transparent;
     border-radius: 0;
     background-color: transparent;
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
     font-family: var(--v5-type-mono);
     font-size: calc(0.923077rem * 0.8125);
     font-weight: 400;
@@ -59,7 +59,7 @@
     }
   }
   .j3-inline-edit > .j3-inline-edit-trigger:disabled {
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
   }
   /* Origin chip + tooltip wrapper (v1.38 html:1529, 2944-2946). */
   .j3-inline-edit > .j3-inline-edit-origin-tip {

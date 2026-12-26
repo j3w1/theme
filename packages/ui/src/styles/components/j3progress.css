@@ -93,7 +93,7 @@
     overflow-wrap: anywhere;
   }
   .j3-progress .j3-progress-item-content > strong {
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
     font-size: var(--v5-type-font-ui);
     line-height: var(--v5-type-leading-ui);
     font-weight: 700;

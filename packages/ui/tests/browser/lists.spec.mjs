@@ -50,7 +50,7 @@ test(
       "font-size": "11.5px",
       "line-height": "17.25px",
     });
-    await expect(row.locator(".j3-row-content > strong")).toHaveCSS("color", V138.heading);
+    await expect(row.locator(".j3-row-content > strong")).toHaveCSS("color", V138.text);
     await expect(row.locator(".j3-row-content > small")).toHaveCSS("color", V138.muted);
 
     await row.locator(".j3-row-action").hover();
@@ -189,7 +189,7 @@ test(
     await expect(root.locator("#lists-event")).toHaveText("activity-retry");
 
     const activityUnread = root.locator("#activity-unread");
-    await expect(activityUnread.locator(".j3-row-content > strong")).toHaveCSS("color", V138.heading);
+    await expect(activityUnread.locator(".j3-row-content > strong")).toHaveCSS("color", V138.text);
     await expect(activityUnread.locator(".j3-row-content > strong")).toHaveCSS("font-weight", "700");
     await activityUnread.locator(".j3-row-action").hover();
     await expect(activityUnread).toHaveCSS("background-color", V138.hover);
