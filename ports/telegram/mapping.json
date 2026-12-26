@@ -866,6 +866,7 @@
       "android:radioBackground",
       "desktop:inputBorderFg",
       "desktop:checkboxFg",
+      "desktop:activeButtonBg",
       "android:chats_unreadCounter",
       "android:chats_unreadCounterMuted"
     ],

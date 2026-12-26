@@ -46,12 +46,13 @@ The CM6 scroller scopes the editor fill over `.cm-content` and its sibling
 `.cm-selectionLayer`; native `::selection` and drawn selection inherit it.
 Which layer a mode draws, table-widget exceptions and selected syntax
 foregrounds remain native; uniform selection rendering is not claimed.
-Obsidian also keeps each text colour on a search match and inside a selection,
-and offers no variable to change it. Four pairs stay below 4.5:1 for that
-reason: on a match (`color.v5.diff-change`), links reach 4.28 and code comments
-4.02; on selected text (`color.v5.select`), links reach 4.38 and code comments
-4.11. This is a host limit for these four pairs only, not a general waiver, and
-the tests pin each value.
+Obsidian keeps the same foreground during search and selection. Internal,
+external and unresolved links keep the canonical `color.v5.link` red and
+their underline. Code comments use the muted syntax operator rose. On a
+highlight (`color.v5.gold-tint`) the contrast ratios are 5.03:1 for links
+and 6.67:1 for comments. On selected text (`color.v5.on-press`) they are
+4.51:1 and 5.98:1. Navigation selections retain `color.v5.select`.
+
 Status/error/warning/success text and error/warning/success/info callouts use
 matching status roles; host glyphs remain. Monochrome `--code-*` variables
 cover editor and Reading View code. The host shares values/tags/regex
@@ -124,9 +125,8 @@ pinned to revision `c56c7e770ba25dd0ea392aacf4588f9425970d36`.
   meets the text floor on `--text-selection`; Search `:hover`, `.mobile-tap`
   and ordinary Reading View selection now retain readable text. The
   muted/faint UI foregrounds also meet the 4.5:1 text floor on the dark
-  red `color.v5.select` fill. The port uses this fill, not the brighter
-  `color.v5.selection`, because the host preserves
-  foregrounds during selection; ordinary rose text must remain readable.
+  red `color.v5.on-press` text selection fill. This darker surface preserves
+  readable links alongside ordinary rose text.
   CM6's scoped fill passes for ordinary text in synthetic cascade tests;
   selected syntax handling remains host-owned. This limitation is explicit,
   not a contrast waiver or a conformance claim. The canonical near-white

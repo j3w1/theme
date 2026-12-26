@@ -91,7 +91,7 @@
   --tab-text-color-focused-active: #f4eeee;
   --tab-text-color-focused-active-current: #f4eeee;
   --tab-text-color-active: #e99499;
-  --text-selection: #420f0c;
+  --text-selection: #3a1110;
   --background-modifier-hover: #0d0707;
   --nav-item-background-hover: #0d0707;
   --dropdown-background-hover: #0d0707;
@@ -126,11 +126,11 @@
   --callout-info: #8ac4ff;
   --code-background: #000000;
   --caret-color: #ffa2a7;
-  --text-highlight-bg: #2a2210;
+  --text-highlight-bg: #191304;
   --indentation-guide-color: #482b2b;
   --indentation-guide-color-active: #482b2b;
   --code-normal: #d8bbbe;
-  --code-comment: #b06f73;
+  --code-comment: #d4868b;
   --code-function: #82b4ff;
   --code-important: #7ee3a8;
   --code-keyword: #ff5e73;
@@ -271,7 +271,7 @@
 
 /* CM6 scroller contains both content and the sibling drawn-selection layer; scope editor selection above both. */
 .theme-dark .markdown-source-view.mod-cm6 .cm-scroller {
-  --text-selection: #420f0c;
+  --text-selection: #3a1110;
 }
 
 /* File preview popovers use the canvas variable locally; raised content requires a scoped value. */

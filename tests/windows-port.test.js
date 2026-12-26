@@ -692,7 +692,7 @@ test('Settings surface probes add only the five Background-only controlStyles ru
   'SystemSettings.View.SettingsNavigationViewItem > Grid#NVIRootGrid > Microsoft.UI.Xaml.Controls.Primitives.NavigationViewItemPresenter#NavigationViewItemPresenter > Grid#LayoutRoot@PointerStates',
  ];
  const probeTargets=[
-  'SystemSettings.View.CardView > StackPanel#BackgroundStackPanel',
+  'StackPanel#BackgroundStackPanel',
   'SystemSettings.View.RecommendedCard',
   'SystemSettings.View.EntityItem',
   'SystemSettings.View.ExpanderToggleButton#ContainerButton',
@@ -701,6 +701,7 @@ test('Settings surface probes add only the five Background-only controlStyles ru
  assert.deepEqual(settings.targets.map(rule=>rule.target),[...baselineTargets,...probeTargets]);
  assert.deepEqual(payload.controlStyles.map(rule=>rule.target),[...host.menuTargets.map(rule=>rule.target),...baselineTargets,...probeTargets]);
  assert.ok(!payload.controlStyles.some(entry=>entry.target==='SystemSettings.View.CardView'),'Plain CardView probe must stay removed');
+ assert.ok(!payload.controlStyles.some(entry=>entry.target.endsWith(' > StackPanel#BackgroundStackPanel')), 'The named panel can be nested below a template wrapper');
  const expectedStyles=['Background='+tokens['color.v5.strip'].css];
  for(const target of probeTargets){
   const rule=payload.controlStyles.find(entry=>entry.target===target);

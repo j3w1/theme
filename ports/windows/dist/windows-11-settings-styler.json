@@ -334,7 +334,7 @@
       ]
     },
     {
-      "target": "SystemSettings.View.CardView > StackPanel#BackgroundStackPanel",
+      "target": "StackPanel#BackgroundStackPanel",
       "styles": [
         "Background=#0d0707"
       ]
