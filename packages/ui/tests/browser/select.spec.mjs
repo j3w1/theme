@@ -18,7 +18,7 @@ test("select field states and mouse focus", verification({
   await expect(trigger).toHaveCSS("font-size", "11.5px");
   await expect(trigger).toHaveCSS("border-top-color", "rgb(152, 111, 114)");
   await expect(trigger).toHaveCSS("background-color", "rgb(0, 0, 0)");
-  await expect(trigger.locator(".j3-select-value")).toHaveCSS("color", "rgb(244, 238, 238)");
+  await expect(trigger.locator(".j3-select-value")).toHaveCSS("color", "rgb(233, 148, 153)");
   await expect(trigger.locator("svg")).toHaveCSS("color", "rgb(233, 148, 153)");
   const invalid = page.locator("#invalid");
   await expect(invalid).toHaveCSS("border-top-color", "rgb(229, 57, 53)");

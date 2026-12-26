@@ -67,8 +67,8 @@ test("J3FileBrowser matches D-079/D-080 explorer roles, keyboard navigation, sor
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.mouse.down();
     await expect(parentCrumb).toHaveCSS("color", V5.heading);
-    await page.mouse.up();
     await page.mouse.move(0, 0);
+    await page.mouse.up();
     await expect(parentCrumb).toHaveCSS("color", V5.text);
   }
 

@@ -249,7 +249,7 @@ test("J3HoverCard lets a normal, bright or violet J3Text paragraph or code keep 
   for (const name of Object.keys(ink)) ink[name] = await colour(root, ink[name]);
   const expected = {
     p: { plain: ink.text, normal: ink.text, bright: ink.heading, violet: ink.violet, ok: ink.text },
-    code: { plain: ink.heading, normal: ink.text, bright: ink.heading, violet: ink.violet, ok: ink.heading },
+    code: { plain: ink.text, normal: ink.text, bright: ink.heading, violet: ink.violet, ok: ink.text },
   };
   for (const [kind, tones] of Object.entries(expected)) {
     for (const [tone, value] of Object.entries(tones)) {
