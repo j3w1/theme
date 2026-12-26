@@ -31,14 +31,13 @@ from this checkout's full application plugin setup.
 ## Public plugin installation
 
 The [catalog](../../orca-catalog.json) (pointing at `ports/orca/dist` on `main`)
-and the [direct install branch](https://github.com/j3w1/theme/tree/orca-plugin)
-are published in `j3w1/theme`. Both work independently of discovery in
+is published in `j3w1/theme`. It works independently of discovery in
 Orca's community plugin directory (`onorca.dev/plugins`), which indexes
 `j3w1/theme` automatically from each tagged release via the root catalog. The
-plugin needs Orca 1.4.246 or newer and a CLI that supports the chosen
-installation route. On Linux use `orca-ide` for the Orca CLI.
+plugin needs Orca 1.4.246 or newer and a CLI that supports plugin catalog
+installation. On Linux use `orca-ide` for the Orca CLI.
 
-Choose one route. Both use the same plugin key, `j3w1.j3w1-theme`. To switch
+The published plugin key is `j3w1.j3w1-theme`. To switch
 from a development folder, record your Appearance settings, select the
 previous themes and run `orca plugin dev unload "<registered folder>" --json`.
 Keep that folder for rollback. The development publisher is `local`, so
@@ -53,21 +52,15 @@ orca plugin catalog add j3w1/theme --json
 orca plugin install j3w1.j3w1-theme --catalog j3w1 --json
 ```
 
-**Direct Git install.** Use the dedicated branch. The main repository tree
-exceeds Orca's plugin limits and the theme's version tags refer to that tree.
-
-```sh
-orca plugin install j3w1/theme@orca-plugin --json
-```
-
-Use `orca plugin update j3w1.j3w1-theme --json` to follow the selected
-source. The catalog pins a release commit and content hash. Branch updates
-follow the latest commit on `orca-plugin`. To roll back, select the previous
-themes, uninstall with `orca plugin uninstall j3w1.j3w1-theme --json`, then
-reload the retained development folder or install
-`j3w1/theme@<previous-plugin-commit>` with `orca plugin install`.
-A commit pin stays fixed. Repeat the Appearance steps and check all three
-surfaces after reopening Orca.
+Use `orca plugin update j3w1.j3w1-theme --json` to follow new catalog
+releases; the catalog pins each release's commit and content hash. To roll
+back, prepare your earlier source first—either keep your retained development
+folder or check out the desired release's pinned `commit` from
+[orca-catalog.json](../../orca-catalog.json)—then select the previous themes,
+uninstall with `orca plugin uninstall j3w1.j3w1-theme --json`, and either
+reload the retained development folder or run `node setup.mjs --ports orca`
+from that checkout. Repeat the Appearance steps and check all three surfaces
+after reopening Orca.
 
 ## Android and remote terminals
 
@@ -434,54 +427,37 @@ These are Orca's limits; Apply and Test print them every time.
 
 ## For maintainers
 
-### Prepare the branch and catalog offline
+### Prepare the catalog offline
 
 Run from a reviewed checkout with Git, Node 24 and the Orca CLI (tested
-with 1.4.321). Commit the generated port files before packaging. Have the
-previous `orca-plugin` commit available locally when updating. Keep that
-branch out of active worktrees.
+with 1.4.321). Commit the generated port files before packaging.
 
 ```sh
 node ports/orca/package.mjs --write
 node ports/orca/package.mjs
 ```
 
-The first command updates both targets from the same committed bytes that setup
-uses:
+The first command writes the root [catalog](../../orca-catalog.json) from the
+same committed bytes that setup uses, pointing at `main` with `source.path`
+set to `ports/orca/dist`, pinned to the latest commit that changed
+`ports/orca/dist`. Both our custom catalog and Orca's community directory
+indexer read the plugin directory directly from tagged releases.
 
-1. It builds a plugin-only Git tree (`orca-plugin.json`, `app-theme.json`,
-   `terminal-theme.json`) and advances the local `orca-plugin` branch for direct
-   Git installs.
-2. It writes the root [catalog](../../orca-catalog.json) pointing at `main`
-   with `source.path` set to `ports/orca/dist`, pinned to the latest commit
-   that changed `ports/orca/dist`, so both our custom catalog and Orca's
-   community directory indexer read the plugin directory directly from tagged
-   releases.
-
-The second command checks the `orca-plugin` branch, `ports/orca/dist`, exact
-files, manifest, permissions, Orca release entry and catalog against each
-other. Neither command installs or publishes. An unchanged release reuses its
-commit. For changed files, bump the shared theme version through the
+The second command checks `ports/orca/dist`, exact files, manifest,
+permissions, Orca release entry and catalog against each other. Neither
+command installs or publishes. An unchanged release reuses its commit. For
+changed files, bump the shared theme version through the
 [release process](../../docs/release.md) and regenerate before packaging. Keep
-prior commits reachable. The catalog retains up to 32 releases, newest first.
-If the branch advances before the catalog write finishes, rerun `--write` on
-the same source.
+prior commits reachable on `main`. The catalog retains up to 32 releases,
+newest first.
 
-Commit the catalog on the theme task branch. When merging `main`'s
-`source.path: "ports/orca/dist"` catalog layout into an in-flight release
-branch that still holds a legacy `orca-plugin`-branch release entry, take
-`main`'s migrated `orca-catalog.json` first
-(`git checkout origin/main -- orca-catalog.json`) so no legacy branch commit
-is combined with `source.path`, then rerun `node ports/orca/package.mjs --write`
-and `node ports/orca/package.mjs` against the committed release
-`ports/orca/dist` before merging the release PR. After release approval, hosted
-checks and live review, publish the `orca-plugin` branch and merge the
-regenerated catalog to `main` before tagging the release. Keep theme tags on the
-full repository so Orca's community directory indexes the tagged release
-automatically. Test direct Git, custom catalog and community directory routes
-in fresh profiles, including updates and rollback. Compare the installed commit
-with the release entry and record visual checks for the app, editor and
-terminal.
+Commit the catalog on the theme task branch. After release approval, hosted
+checks and live review, merge the regenerated catalog to `main` before
+tagging the release. Keep theme tags on the full repository so Orca's
+community directory indexes the tagged release automatically. Test the custom
+catalog and community directory routes in fresh profiles, including updates
+and rollback. Compare the installed commit with the release entry and record
+visual checks for the app, editor and terminal.
 
 ### Installer checks
 
