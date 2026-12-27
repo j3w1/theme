@@ -84,6 +84,15 @@ createApp(() =>
           selectable: "all",
         }),
         h(J3DescriptionList, { id: "dl-loading", loading: true }),
+        h(J3DescriptionList, {
+          id: "dl-label-tones",
+          items: [
+            { label: "Why", value: "Show the reason", labelTone: "violet" },
+            { label: "How", value: "Show the steps", labelTone: "sky" },
+            { label: "Never", value: "Show the limit", labelTone: "link" },
+            { label: "Updated", value: "Today" },
+          ],
+        }),
       ]),
     ]),
   ),

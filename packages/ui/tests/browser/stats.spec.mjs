@@ -215,6 +215,37 @@ test(
 );
 
 test(
+  "J3DescriptionList colours and bolds only labels with a named tone",
+  verification({
+    component: "j3descriptionlist",
+    category: "appearance",
+    states: ["default"],
+    variants: ["violet", "sky", "link", "omitted"],
+    note: "Chromium computed colour and weight for mixed term rows, with rose descriptions.",
+  }),
+  async ({ page }) => {
+    const root = await fixture(page);
+    const list = root.locator("#dl-label-tones");
+    const terms = [
+      ["Why", "rgb(217, 166, 255)", "700"],
+      ["How", "rgb(130, 180, 255)", "700"],
+      ["Never", "rgb(247, 63, 53)", "700"],
+      ["Updated", V138.muted, "400"],
+    ];
+    for (const [label, color, weight] of terms) {
+      const term = list.locator("dt").filter({ hasText: label });
+      await expect(term).toHaveCSS("color", color);
+      await expect(term).toHaveCSS("font-weight", weight);
+    }
+    const values = list.locator("dd");
+    await expect(values).toHaveCount(terms.length);
+    for (const value of await values.all()) {
+      await expect(value).toHaveCSS("color", V138.text);
+    }
+  },
+);
+
+test(
   "J3Stat, J3StatList, and J3DescriptionList have zero horizontal overflow at 1440 px, 412 px, and 200% text scale",
   verification({
     component: "j3statlist",

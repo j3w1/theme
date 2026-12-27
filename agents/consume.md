@@ -27,6 +27,15 @@ Rose is the default text colour. Near-white is a signal, not a text colour. All 
 It MUST NOT be used for body text, labels, links, inactive navigation or tabs, parent folders in a path, table cells, metadata, or icons at rest. If unsure, use `color.v5.text`.
 Check before finishing: look at the screen with nothing hovered. Every near-white element must be a title, a current or selected item, or a contrast exception. Change everything else to rose.
 
+### Labels beside text
+
+A label that readers must find beside text is bold and at least 40 away from
+that text in CIE76 colour distance (ΔE in Lab). With `color.v5.text`, use
+`color.v5.violet`, `color.v5.sky` or `color.v5.link`. A separate heading is
+another way to make the label easy to find. Reserve white for headings and
+keep rose tones for quiet details such as times and file sizes. Inline
+labels also need 4.5:1 contrast on their actual background.
+
 ## Official web implementations
 
 For compatible Vue 3.5 web apps, use `@j3w1/ui` at an exact pinned version

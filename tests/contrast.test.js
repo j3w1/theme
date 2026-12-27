@@ -1,11 +1,44 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { composite, contrastHex, evaluatePair, luminance, ratio, round2 } from "../scripts/lib/contrast.mjs";
+import { composite, contrastHex, deltaE76, evaluatePair, luminance, ratio, round2 } from "../scripts/lib/contrast.mjs";
 import { readJson, readText } from "../scripts/lib/fs.mjs";
 import { hexToColor } from "../scripts/lib/tokens.mjs";
 import { loadDeclaredPairs, validateContrast, validateTokens } from "../scripts/lib/validators.mjs";
 
 const c = (hex, alpha) => hexToColor(hex, alpha);
+
+const LABEL_ROLES = ["violet", "sky", "link"];
+
+test("D-098 inline labels differ from the adjacent rose text by at least 40 CIE76", async () => {
+  const { profiles, defaultId } = await validateTokens();
+  const colors = profiles.get(defaultId);
+  const components = (role) => {
+    const color = colors.get(`color.v5.${role}`).resolved;
+    assert.equal(color.alpha, 1, `${role} must be opaque for this comparison`);
+    return color.components;
+  };
+  const text = components("text");
+  const assertLabelDistance = (role) => {
+    const distance = deltaE76(components(role), text);
+    assert.ok(distance >= 40, `${role} beside text: CIE76 ${distance.toFixed(2)} < 40`);
+  };
+
+  for (const role of LABEL_ROLES) assertLabelDistance(role);
+  for (const role of ["muted", "subtle"]) {
+    assert.throws(() => assertLabelDistance(role), { message: new RegExp(`^${role} beside text: CIE76 `) });
+  }
+});
+
+test("D-098 label roles have declared 4.5:1 contrast on each supported surface", async () => {
+  const pairs = await loadDeclaredPairs(await validateTokens());
+  for (const role of LABEL_ROLES) {
+    for (const surface of ["canvas", "raised", "hover", "selected"]) {
+      const pair = pairs.find(({ fgPath, bgPath, kind }) =>
+        fgPath === `color.v5.${role}` && bgPath === `color.v5.${surface}` && kind === "text");
+      assert.ok(pair?.ratio >= 4.5, `${role} on ${surface}: ${pair?.display ?? "missing pair"}`);
+    }
+  }
+});
 
 // The only v5 pairs that may fail with a waiver, each named exactly: the
 // expanded scrollbar thumb (D-052), the lit keycap's 2px bottom edge, a

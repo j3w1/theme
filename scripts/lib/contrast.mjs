@@ -16,6 +16,25 @@ export const luminanceRgb = channels => luminance({ components: channels.map(c =
 export const luminanceHex = hex => luminance(colorValue(hex));
 export const contrastHex = (a, b) => ratio(colorValue(a), colorValue(b));
 
+// CIE76 colour distance of two opaque sRGB colours, through XYZ (D65) to Lab.
+function toLab(components) {
+  const [r, g, b] = components.map(linear);
+  const xyz = [
+    (0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047,
+    0.2126 * r + 0.7152 * g + 0.0722 * b,
+    (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883,
+  ];
+  const [x, y, z] = xyz.map((value) =>
+    value > 216 / 24389 ? Math.cbrt(value) : (24389 / 27 * value + 16) / 116);
+  return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
+}
+
+export function deltaE76(a, b) {
+  const [l1, a1, b1] = toLab(a);
+  const [l2, a2, b2] = toLab(b);
+  return Math.hypot(l1 - l2, a1 - a2, b1 - b2);
+}
+
 /* Composites `top` (with alpha) over `under` (assumed opaque). */
 export const composite = (top, under) => {
   const a = top.alpha ?? 1;
