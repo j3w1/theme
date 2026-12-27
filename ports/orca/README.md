@@ -173,9 +173,8 @@ pass. Panel, popover, input and browser base backgrounds stay black.
 
 Orca shares primary color between active links, buttons and input selections.
 The port uses readable red with black text on primary fills, so links such as
-Settings → Agents remain visible. A dark-red selection with rose text cannot be
-configured independently of those links in this host version. Terminal and
-editor selections keep their separately supported palette.
+Settings → Agents remain visible. [Editor and chat selections](#text-selection)
+have their own theme keys on supported versions.
 
 Check sleeping worktrees separately. [Orca dims sleeping cards](https://github.com/stablyai/orca/blob/179447e3f697bcd68f19d0a31fd2d2f1346c28e1/src/renderer/src/assets/main.css#L3619)
 by mixing text with the sidebar background. Their names and branch labels can
@@ -192,8 +191,8 @@ Some surfaces are not exposed by the public theme contract:
   replace these colors.
 - Tooltips invert the ordinary foreground and background, producing rose fills.
   There is no independent tooltip token.
-- Plain prose selection and explicitly system-colored selections can retain
-  Chromium blue; only shared input selection uses the primary colors above.
+- App prose outside chat and explicitly system-colored selections can retain
+  Chromium blue. Shared inputs use the primary colors above.
 - Sleeping/disconnected workspaces and some navigation labels apply host-owned
   opacity. Theme colors do not remove those opacity reductions.
 - Websites inside browser tabs own their document colors. The app theme styles
@@ -409,13 +408,27 @@ The status bar uses the shared card surface and border tokens, not an independen
 status-bar token. The plugin maps these to black and `color.v5.line` respectively;
 other cards and separators share those colors.
 
-Ordinary app-text selection has no public theme token or global selection override.
-Orca leaves it to Chromium/system Highlight colors. Some workspace detail inputs
-explicitly request Highlight/HighlightText; the shared input component instead
-uses the primary/primary-foreground roles for selection. The plugin maps this
-shared pair to a readable red fill with black text, which also colors primary
-buttons. Terminal selection is
-independently mapped by the terminal theme.
+### Text selection
+
+The terminal and native chat use the same dark red and light text. Orca
+[1.4.254](https://github.com/stablyai/orca/blob/v1.4.254/src/shared/plugins/artifacts/plugin-theme-artifact.ts#L68-L69)
+introduced the chat keys `--chat-selection` and `--chat-selection-foreground`.
+Orca [1.4.260](https://github.com/stablyai/orca/blob/v1.4.260/src/renderer/src/lib/editor/appearance/plugin-monaco-theme.ts#L87-L108)
+added `--editor-selection`, so 1.4.260 is the first stable version with both.
+The editor keeps its text colours and uses the terminal selection red at 80%
+opacity so find matches can show through. Orca halves the opacity in an
+unfocused editor when the resulting fill still gives normal text 4.5:1
+contrast over the editor surface.
+
+The plugin installs on Orca 1.4.253 and later. Older supported runtimes
+[skip unknown keys](https://github.com/stablyai/orca/blob/v1.4.253/src/shared/plugins/artifacts/plugin-theme-artifact.ts#L233-L261)
+and use host defaults for those selections. Strict authoring validation on
+older Orca versions can reject the newer keys.
+
+Ordinary app prose outside native chat uses Chromium or system selection
+colours. Shared inputs use the same red fill with black text as primary
+buttons. Some workspace detail inputs explicitly request system
+Highlight/HighlightText.
 
 ## Limits
 

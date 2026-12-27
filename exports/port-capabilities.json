@@ -2387,7 +2387,7 @@
         "status": "not verified",
         "reason": "No recorded real-import protocol bound to this subject."
       },
-      "subjectDigest": "sha256-KUC28UqNo7p8wax87GdXF+2oiVZwGjUUQbOqTe5IXZY=",
+      "subjectDigest": "sha256-h7K4s9JVDeJhC3JsbrSSBuY0m1OReEgukK9aJG216uY=",
       "evidencePath": null,
       "surfaces": {
         "terminal-colours": {
@@ -2424,7 +2424,7 @@
         },
         "code-editor": {
           "state": "supported",
-          "reason": "App theme editor-surface and TextMate tokenColors colour the editor and supported code previews."
+          "reason": "App theme editor-surface and TextMate tokenColors colour the editor and supported code previews. Orca 1.4.260 adds the translucent editor selection fill."
         },
         "shell-prompt": {
           "state": "supported",
@@ -2440,13 +2440,13 @@
         },
         "app-text-selection": {
           "state": "inherited",
-          "reason": "Shared inputs use primary/primary-foreground; plain prose and explicit system Highlight selections remain host-owned."
+          "reason": "Orca 1.4.254 adds chat selection colours. Shared inputs use primary/primary-foreground; other prose and explicit system Highlight selections remain host-owned."
         }
       },
       "files": [
         {"path":"dist/config.ghostty","install":"Save as %APPDATA%\\ghostty\\config.ghostty (Windows) or ~/.config/ghostty/config.ghostty, then Orca > Settings > Terminal > Import from Ghostty > Apply Changes.","source":"ports/orca/dist/config.ghostty","digest":"sha256-xuaepFLFadE4fh51i89O7BkA0EjylnwK1AMBrI2bEuo="},
         {"path":"dist/orca-plugin.json","install":"Keep the plugin manifest, theme JSONs, images/ and fonts/ together, then install from the catalog or load this folder with orca plugin dev load and select j3w1 and Hack Nerd Font in Appearance. See ports/orca/README.md.","source":"ports/orca/dist/orca-plugin.json","digest":"sha256-HGfBg4sHOzNVo8+Mgeo9yrSp8/WiimnzMrMG8kUq6iY="},
-        {"path":"dist/app-theme.json","install":"Keep the plugin manifest, theme JSONs, images/ and fonts/ together, then install from the catalog or load this folder with orca plugin dev load and select j3w1 and Hack Nerd Font in Appearance. See ports/orca/README.md.","source":"ports/orca/dist/app-theme.json","digest":"sha256-BqHMCzD7tWTLJyGZob6kehob9AjU9PgCrBfA2dnXYbk="},
+        {"path":"dist/app-theme.json","install":"Keep the plugin manifest, theme JSONs, images/ and fonts/ together, then install from the catalog or load this folder with orca plugin dev load and select j3w1 and Hack Nerd Font in Appearance. See ports/orca/README.md.","source":"ports/orca/dist/app-theme.json","digest":"sha256-+ODZDLrM7EZt+ZUeYLloU6LTiMfo/7zqIn4bNukOUxY="},
         {"path":"dist/terminal-theme.json","install":"Keep the plugin manifest, theme JSONs, images/ and fonts/ together, then install from the catalog or load this folder with orca plugin dev load and select j3w1 and Hack Nerd Font in Appearance. See ports/orca/README.md.","source":"ports/orca/dist/terminal-theme.json","digest":"sha256-1OmHvGzlJ+EdnZmVgUFYxhiGGqQjymKiuLBOB3xZxLk="},
         {"path":"dist/images/icon.png","install":"Plugin listing icon packaged with ports/orca/dist.","source":"ports/orca/dist/images/icon.png","digest":"sha256-Fg1bZp0iRHM633B1hbV1FRG/xcvUn+5+CteJqIkqI7Y="},
         {"path":"dist/images/cover.png","install":"Plugin listing cover packaged with ports/orca/dist.","source":"ports/orca/dist/images/cover.png","digest":"sha256-lNH48+rScnjVIZcRlGxHckpOoK2VQoiLZN8e1fAlLLQ="},
@@ -2566,8 +2566,8 @@
         {"role":"color.terminal.fg","nativeKeys":["foreground","terminal.foreground"],"value":"#e99499","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"mapped","surface":"terminal-colours","reason":"Generated from canonical roles into Orca public theme keys; no private CSS injection.","source":"ports/orca/mapping.json","spec":"spec/portability.md"},
         {"role":"color.terminal.prompt-bg","nativeKeys":["prompt.AGNOSTER_CONTEXT_BG","prompt.AGNOSTER_BZR_CLEAN_BG","prompt.AGNOSTER_BZR_DIRTY_BG","prompt.AGNOSTER_HG_NEWFILE_BG","prompt.AGNOSTER_HG_CHANGED_BG","prompt.AGNOSTER_HG_CLEAN_BG","prompt.AGNOSTER_VENV_BG","prompt.AGNOSTER_AWS_PROD_BG","prompt.AGNOSTER_AWS_BG","prompt.AGNOSTER_STATUS_BG"],"value":"#000000","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"mapped","surface":"shell-prompt","reason":"Generated from canonical roles into supported Orca theme or shell prompt keys.","source":"ports/orca/mapping.json","spec":"spec/portability.md"},
         {"role":"color.terminal.prompt-text","nativeKeys":["prompt.AGNOSTER_DIR_FG","prompt.AGNOSTER_CONTEXT_FG","prompt.AGNOSTER_GIT_CLEAN_FG","prompt.AGNOSTER_GIT_DIRTY_FG","prompt.AGNOSTER_BZR_CLEAN_FG","prompt.AGNOSTER_BZR_DIRTY_FG","prompt.AGNOSTER_HG_NEWFILE_FG","prompt.AGNOSTER_HG_CHANGED_FG","prompt.AGNOSTER_HG_CLEAN_FG","prompt.AGNOSTER_VENV_FG","prompt.AGNOSTER_AWS_PROD_FG","prompt.AGNOSTER_AWS_FG","prompt.AGNOSTER_STATUS_FG"],"value":"#ffa2a7","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"mapped","surface":"shell-prompt","reason":"Generated from canonical roles into supported Orca theme or shell prompt keys.","source":"ports/orca/mapping.json","spec":"spec/portability.md"},
-        {"role":"color.terminal.selection-bg","nativeKeys":["selection-background","terminal.selectionBackground"],"value":"#420f0c","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"mapped","surface":"terminal-colours","reason":"Generated from canonical roles into Orca public theme keys; no private CSS injection.","source":"ports/orca/mapping.json","spec":"spec/portability.md"},
-        {"role":"color.terminal.selection-text","nativeKeys":["selection-foreground","terminal.selectionForeground"],"value":"#f4eeee","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"mapped","surface":"terminal-colours","reason":"Generated from canonical roles into Orca public theme keys; no private CSS injection.","source":"ports/orca/mapping.json","spec":"spec/portability.md"},
+        {"role":"color.terminal.selection-bg","nativeKeys":["selection-background","terminal.selectionBackground","app.tokens.--chat-selection","app.tokens.--editor-selection"],"value":"#420f0c","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"mapped","surface":"terminal-colours","reason":"Generated from canonical roles into Orca public theme keys; no private CSS injection.","source":"ports/orca/mapping.json","spec":"spec/portability.md"},
+        {"role":"color.terminal.selection-text","nativeKeys":["selection-foreground","terminal.selectionForeground","app.tokens.--chat-selection-foreground"],"value":"#f4eeee","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"mapped","surface":"terminal-colours","reason":"Generated from canonical roles into Orca public theme keys; no private CSS injection.","source":"ports/orca/mapping.json","spec":"spec/portability.md"},
         {"role":"color.v5.1688-brand","nativeKeys":[],"value":"#ff4000","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-terminal","reason":"Accepted 5.0 colour role not mapped to an Orca port key prior to release.","source":"ports/orca/mapping.json","spec":"spec/portability.md"},
         {"role":"color.v5.accent","nativeKeys":["app.tokens.--primary"],"value":"#f73f35","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"mapped","surface":"app-chrome","reason":"Readable red with black foreground serves shared primary links/buttons/input selections. Accent segments and agent rows use a separate dark-red/rose compromise.","source":"ports/orca/mapping.json","spec":"spec/portability.md"},
         {"role":"color.v5.active","nativeKeys":["app.tokens.--worktree-sidebar-active-border","app.tokens.--tab-active-indicator"],"value":"#e53935","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"mapped","surface":"app-chrome","reason":"Generated from canonical roles into supported Orca theme or shell prompt keys.","source":"ports/orca/mapping.json","spec":"spec/portability.md"},

@@ -24,6 +24,11 @@ to proceed if `theme.json`, the packed `package.json`, `release.json`, and the
 | **Vue component API** (`@j3w1/ui`, `@j3w1/ui/code`, `@j3w1/ui/documents`, `@j3w1/ui/docs`, `@j3w1/ui/docs/vitepress`, `@j3w1/ui/docs/vitepress-config`) | Bug fixes, accessibility fixes, visual parity fixes within existing rules, internal refactors | New components, new optional props/slots/events, new optional entry points | Removing/renaming components, props, slots, events, or entry points; narrowing prop types; changing default behaviour incompatibly |
 | **Design tokens & CSS** (`tokens/`, `@j3w1/ui/styles.css`, `@j3w1/ui/tokens.css`, `exports/tokens.*`) | Documentation, contrast/evidence fixes, exact rounding fixes that preserve visual intent | New approved roles or profiles; additive CSS custom properties | Removing/renaming approved roles or CSS custom properties; breaking changes to focus, selection, density, or contrast rules |
 | **CLI** (`j3w1-ui` init / kit / check) | Bug fixes, improved diagnostics, non-breaking output clarifications | New subcommands, new optional flags, new check rules that are opt-in | Removing/renaming subcommands or flags; breaking exit-code or output-schema changes |
+| **App themes** (`ports/`) | Colours, pictures, text, fonts and fixes for an existing app theme | A new app theme | Removing or renaming an app theme |
+
+Collect small changes into a shared release roughly once a week at most. Ship a
+fault that breaks real use immediately as a patch. The package and app themes
+share one release version. Existing tags stay in place.
 
 ## Distribution (A37)
 
@@ -140,6 +145,7 @@ Written for 5.0.0; later releases change the number. Every step needs the one be
 1. **Refresh the Orca plugin listing assets and catalog before merging the release PR.**
    When the Orca theme, bundled font, or plugin listing changes, renew its source assets before regenerating:
    - **Pictures:** keep the square icon (`>=128x128`, `<=256 KB`), cover (`1600x1000`, `<=1 MB`), and 3–4 real 16:10 screenshots (`>=1280x800`, `<=1.5 MB` each, `<=8 MB` total) under `ports/orca/src/images/`. Recapture screenshots only from a real Orca desktop app in a separate test profile against a made-up demo project with no private names, paths, chats, or accounts.
+     Keep every agent CLI stopped in the Orca test copy.
    - **Font:** when the upstream TTFs in `fonts/hack-nerd-font/ttf/` change, regenerate all Hack Nerd Font WOFF2 files (including `fonts/hack-nerd-font/woff2-full/`) with `uv run --with 'fonttools[woff]' python3 scripts/build-hack-woff2.py`, update `fonts/manifest.json` and `fonts/SHA256SUMS`, and verify byte-for-byte reproducibility with `uv run --with 'fonttools[woff]' python3 scripts/build-hack-woff2.py --check` before committing (hosted CI verifies `fonts/SHA256SUMS` and `fonts/manifest.json` parity).
    - **Description and metadata:** update the listing description, `alt`/`caption` text, and `engines.orca` minimum version in `scripts/lib/orca-port.mjs` so `ports/orca/dist/orca-plugin.json` and `orca-catalog.json` stay in sync from one source.
 

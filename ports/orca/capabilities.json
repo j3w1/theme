@@ -37,7 +37,7 @@
     },
     "code-editor": {
       "state": "supported",
-      "reason": "App theme editor-surface and TextMate tokenColors colour the editor and supported code previews."
+      "reason": "App theme editor-surface and TextMate tokenColors colour the editor and supported code previews. Orca 1.4.260 adds the translucent editor selection fill."
     },
     "shell-prompt": {
       "state": "supported",
@@ -53,7 +53,7 @@
     },
     "app-text-selection": {
       "state": "inherited",
-      "reason": "Shared inputs use primary/primary-foreground; plain prose and explicit system Highlight selections remain host-owned."
+      "reason": "Orca 1.4.254 adds chat selection colours. Shared inputs use primary/primary-foreground; other prose and explicit system Highlight selections remain host-owned."
     }
   },
   "roles": {

@@ -87,11 +87,14 @@
     ],
     "color.terminal.selection-bg": [
       "selection-background",
-      "terminal.selectionBackground"
+      "terminal.selectionBackground",
+      "app.tokens.--chat-selection",
+      "app.tokens.--editor-selection"
     ],
     "color.terminal.selection-text": [
       "selection-foreground",
-      "terminal.selectionForeground"
+      "terminal.selectionForeground",
+      "app.tokens.--chat-selection-foreground"
     ],
     "v5.type.mono": [
       "font-family"

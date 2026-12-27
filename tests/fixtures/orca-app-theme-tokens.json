@@ -1,7 +1,7 @@
 {
-  "hostVersion": "1.4.246",
-  "source": "https://github.com/stablyai/orca/blob/main/docs/reference/plugin-theme-tokens.md",
-  "verifiedAgainst": "Installed out/shared/plugins/artifacts/plugin-theme-artifact.js PLUGIN_APP_THEME_TOKENS",
+  "hostVersion": "1.4.260",
+  "source": "https://github.com/stablyai/orca/blob/v1.4.260/src/shared/plugins/artifacts/plugin-theme-artifact.ts",
+  "verifiedAgainst": "The 1.4.246 installed contract plus the three selection keys verified in the 1.4.260 PLUGIN_APP_THEME_TOKENS",
   "tokens": [
     "--background",
     "--editor-surface",
@@ -53,6 +53,9 @@
     "--split-divider",
     "--split-divider-hover",
     "--chat-user-message",
+    "--chat-selection",
+    "--chat-selection-foreground",
+    "--editor-selection",
     "--text-link",
     "--diff-added",
     "--diff-added-background",

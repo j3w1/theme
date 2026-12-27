@@ -39,7 +39,8 @@ export function orcaArtifacts(args, ghosttyConfig) {
     const value = token && hexOf(token);
     if (!value || (token.resolved?.alpha ?? 1) !== 1) throw new Error(`ports/orca: missing opaque mapped colour ${key}`);
     consumed.add(key);
-    return value;
+    // Orca paints this behind editor text and find matches. Keep the mapped RGB at 80% opacity.
+    return key === "app.tokens.--editor-selection" ? `${value}cc` : value;
   };
   const app = { schemaVersion: 1, base: "dark", tokens: Object.fromEntries(source.appTokens.map(key => [key, color(`app.tokens.${key}`)])), tokenColors: source.scopes.map(({ name, scope, fontStyle }) => ({ name, scope, settings: { foreground: color(`app.tokenColors.${name}.foreground`), ...(fontStyle ? { fontStyle } : {}) } })) };
   const terminal = { schemaVersion: 1, mode: "dark", terminal: Object.fromEntries(source.terminalKeys.map(key => [key, color(`terminal.${key}`)])) };

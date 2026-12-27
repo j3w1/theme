@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { colorValue } from "../scripts/lib/color.mjs";
+import { composite, contrastHex, ratio as contrastRatio } from "../scripts/lib/contrast.mjs";
 import { readJson, readText } from "../scripts/lib/fs.mjs";
 
 const mapping = await readJson("ports/orca/mapping.json");
@@ -7,6 +9,22 @@ const source = await readJson("ports/orca/src/theme.json");
 const tokens = (await readJson("exports/tokens.resolved.json")).profiles.default.tokens;
 const app = await readJson("ports/orca/dist/app-theme.json");
 const terminal = await readJson("ports/orca/dist/terminal-theme.json");
+
+test("Orca editor and chat selection use the terminal palette with readable selected text", () => {
+  const editor = app.tokens["--editor-selection"];
+  assert.match(editor, /^#[a-f0-9]{8}$/);
+  assert.equal(editor.slice(0, 7), terminal.terminal.selectionBackground);
+  const alpha = Number.parseInt(editor.slice(7), 16) / 255;
+  assert.ok(alpha > 0 && alpha < 1, "editor find matches must show through the selection");
+  const editorSelection = composite(colorValue(editor, alpha), colorValue(app.tokens["--editor-surface"]));
+  assert.ok(contrastRatio(colorValue(app.tokens["--foreground"]), editorSelection) >= 4.5);
+
+  const chat = app.tokens["--chat-selection"];
+  const chatText = app.tokens["--chat-selection-foreground"];
+  assert.equal(chat, terminal.terminal.selectionBackground);
+  assert.equal(chatText, terminal.terminal.selectionForeground);
+  assert.ok(contrastHex(chatText, chat) >= 4.5);
+});
 
 test("Orca app, syntax, terminal and legacy palette carry every mapped role exactly once", async () => {
   const actual = new Map();
@@ -31,7 +49,7 @@ test("Orca app, syntax, terminal and legacy palette carry every mapped role exac
   const expected = new Map();
   for (const [role, keys] of Object.entries(mapping.mappings)) for (const key of keys) {
     assert.ok(!expected.has(key), `${key} is mapped once`);
-    const css = tokens[role].css;
+    const css = key === "app.tokens.--editor-selection" ? `${tokens[role].css}cc` : tokens[role].css;
     expected.set(key, key === "font-family" ? css.split(",")[0].trim().replace(/^"|"$/g, "") : key === "font-size" ? String(/rem$/.test(css) ? Number.parseFloat(css) * 16 : Number.parseFloat(css)) : css);
   }
   assert.deepEqual([...actual].sort(), [...expected].sort());
@@ -77,9 +95,9 @@ test("Orca plugin uses only content contributions and preserves scope selectors 
 });
 
 
-test("Orca maps the complete installed public app token contract without fallback colors", async () => {
+test("Orca maps every key in the port’s public app token contract", async () => {
   const contract = await readJson("tests/fixtures/orca-app-theme-tokens.json");
-  assert.equal(contract.hostVersion, "1.4.246");
+  assert.equal(contract.hostVersion, "1.4.260");
   assert.deepEqual(source.appTokens, contract.tokens);
   assert.deepEqual(Object.keys(app.tokens), contract.tokens);
   for (const key of ["--sidebar-primary-foreground", "--sidebar-accent-foreground", "--worktree-sidebar-accent-foreground", "--host-badge-foreground", "--tab-active-foreground", "--tab-inactive-foreground"]) {
