@@ -89,6 +89,8 @@ the sidebar and folder icons in the file browser are red.
 
 **Do / Don't:** Do keep body text, labels, inputs and numbers rose. Don't use near-white at rest outside titles, current/selected items or contrast exceptions.
 
+For labels that readers need to find beside text, follow [Labels beside text](../../agents/consume.md#labels-beside-text) (D-098).
+
 **Check:** `browser/text.spec.mjs`, `browser/prose.spec.mjs`, `tests/contrast.test.js`, `tests/heading-usage.test.js`.
 
 ## colour.white-mass

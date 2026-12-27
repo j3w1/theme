@@ -94,6 +94,7 @@ ordered by topic.
 | D-094 | color.v5.quote-bar-app and color.v5.peer-name-app | accepted | 2026-12-24 | owner (j3w1, D-043 and D-044; renamed only, Analyst A327) |
 | D-095 | The 4.x tokens and the heritage and extended profiles are removed | accepted | 2026-12-24 | owner (j3w1, Dec 18 instruction and card oq-72546c8cae6d576d86dae89a, "Delete both") |
 | D-097 | Rose prose in terminals and agent CLIs | accepted | 2026-12-26 | owner (j3w1, explicit palette choice) |
+| D-098 | Make important labels stand apart from nearby text | accepted | 2026-12-27 | owner (j3w1, #1085) |
 
 ### Typography and density
 
@@ -1841,3 +1842,21 @@ program output. The shared Claude changed-word fills in D-091 reach about
 from ordinary text. J3Terminal retains its separate role from D-069.
 
 **Status.** accepted · 2026-12-26 · owner (j3w1, "Use v5 rose #e99499 for CLI and terminal prose, keep the 16 ANSI colors intact").
+
+## D-098 Make important labels stand apart from nearby text
+
+**Decision.** Give an important inline label bold weight and a CIE76 colour
+distance of at least 40 from the adjacent text, or place it on its own line as
+a heading. For `color.v5.text`, use the existing `color.v5.violet`,
+`color.v5.sky` or `color.v5.link` roles for the inline label. Each reaches
+4.5:1 on canvas, raised, hover and selected. In `J3DescriptionList`, set
+`labelTone` on an array item to opt in. Ordinary terms remain muted and
+regular weight. Rule: [Labels beside text](../agents/consume.md#labels-beside-text).
+
+**Why.** The muted and subtle rose roles made labels such as “Why” and “How”
+hard to pick out from the rose prose. On Dec 27, j3w1 asked:
+“can we improve something in thestandards so this wont happen? what colors would you use to differentiate why and how. not white.”
+After seeing the pairs: “A · violet and sky blue” and
+“lets fix the 3. The gap in the theme and tell the director about it”.
+
+**Status.** accepted · 2026-12-27 · owner (j3w1, #1085).

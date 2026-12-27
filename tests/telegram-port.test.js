@@ -1,5 +1,5 @@
 // Native format and semantic contracts; these are not real-import evidence.
-import { luminanceRgb as luminance } from "../scripts/lib/contrast.mjs";
+import { deltaE76, luminanceRgb as luminance } from "../scripts/lib/contrast.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
@@ -65,17 +65,7 @@ const pairRatio = (fgKey, bgKey, target = "desktop") => {
 const rgba = (target, key) => effective(target, key)?.color;
 const roleOf = (target, key) => owner[`${target}:${key}`] ?? owner[`${target}:${parent(target, key)}`];
 const rgbHex = bytes => "#" + bytes.slice(0, 3).map(n => n.toString(16).padStart(2, "0")).join("");
-// CIE76 colour difference of two opaque colours, through sRGB → XYZ (D65) → Lab.
-const deltaE = (a, b) => {
-  const lab = ([r, g, b]) => {
-    const [R, G, B] = [r, g, b].map(v => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
-    const xyz = [(0.4124 * R + 0.3576 * G + 0.1805 * B) / 0.95047, 0.2126 * R + 0.7152 * G + 0.0722 * B, (0.0193 * R + 0.1192 * G + 0.9505 * B) / 1.08883];
-    const [fx, fy, fz] = xyz.map(t => t > 216 / 24389 ? Math.cbrt(t) : (24389 / 27 * t + 16) / 116);
-    return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
-  };
-  const [p, q] = [lab(a), lab(b)];
-  return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
-};
+const deltaE = (a, b) => deltaE76(a.slice(0, 3).map(n => n / 255), b.slice(0, 3).map(n => n / 255));
 
 test("Telegram registers a two-artifact default-profile port, verified only while its import record matches", async () => {
   assert.equal(PORT_EMITTERS[port.format], telegramArtifacts);

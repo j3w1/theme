@@ -33,6 +33,18 @@
     line-height: calc(1.384615rem * 0.8125);
     overflow-wrap: anywhere;
   }
+  .j3-description-list.j3-facts > dt:is([data-j3-label-tone="violet"], [data-j3-label-tone="sky"], [data-j3-label-tone="link"]) {
+    font-weight: var(--font-weight-bold);
+  }
+  .j3-description-list.j3-facts > dt[data-j3-label-tone="violet"] {
+    color: var(--color-v5-violet);
+  }
+  .j3-description-list.j3-facts > dt[data-j3-label-tone="sky"] {
+    color: var(--color-v5-sky);
+  }
+  .j3-description-list.j3-facts > dt[data-j3-label-tone="link"] {
+    color: var(--color-v5-link);
+  }
   .j3-description-list.j3-facts > dd {
     margin: 0;
     padding: 0;

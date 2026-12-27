@@ -176,6 +176,8 @@ export interface J3DescriptionListItem {
   label?: string;
   title?: string;
   name?: string;
+  /** Emphasise this row's label with a named colour and bold weight. */
+  labelTone?: "violet" | "sky" | "link";
   value?: unknown;
   [key: string]: unknown;
 }
@@ -190,7 +192,7 @@ export type J3DescriptionListItems =
   | Readonly<Record<string, unknown>>;
 
 export interface J3DescriptionListProps {
-  /** Array of { label, value } objects or a plain { Label: value } record. */
+  /** Array of { label, value, labelTone? } objects or a plain { Label: value } record. */
   items?: J3DescriptionListItems;
   /** Render a three-line J3Skeleton placeholder in place of the list. */
   loading?: boolean;
