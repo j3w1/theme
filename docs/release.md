@@ -145,6 +145,7 @@ Written for 5.0.0; later releases change the number. Every step needs the one be
 1. **Refresh the Orca plugin listing assets and catalog before merging the release PR.**
    When the Orca theme, bundled font, or plugin listing changes, renew its source assets before regenerating:
    - **Pictures:** keep the square icon (`>=128x128`, `<=256 KB`), cover (`1600x1000`, `<=1 MB`), and 3–4 real 16:10 screenshots (`>=1280x800`, `<=1.5 MB` each, `<=8 MB` total) under `ports/orca/src/images/`. Recapture screenshots only from a real Orca desktop app in a separate test profile against a made-up demo project with no private names, paths, chats, or accounts.
+     Keep every agent CLI stopped in the Orca test copy.
    - **Font:** when the upstream TTFs in `fonts/hack-nerd-font/ttf/` change, regenerate all Hack Nerd Font WOFF2 files (including `fonts/hack-nerd-font/woff2-full/`) with `uv run --with 'fonttools[woff]' python3 scripts/build-hack-woff2.py`, update `fonts/manifest.json` and `fonts/SHA256SUMS`, and verify byte-for-byte reproducibility with `uv run --with 'fonttools[woff]' python3 scripts/build-hack-woff2.py --check` before committing (hosted CI verifies `fonts/SHA256SUMS` and `fonts/manifest.json` parity).
    - **Description and metadata:** update the listing description, `alt`/`caption` text, and `engines.orca` minimum version in `scripts/lib/orca-port.mjs` so `ports/orca/dist/orca-plugin.json` and `orca-catalog.json` stay in sync from one source.
 
