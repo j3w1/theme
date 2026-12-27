@@ -6,12 +6,16 @@ import { parseShikiHtmlLines } from "../src/primitives/code-highlight";
 
 describe("@j3w1/ui/code optional Shiki subpath", () => {
   it("auto-registers highlightCode with code-registry and emits role-mapped CSS variables without hex literals", async () => {
+    expect(await isShikiAvailable()).toBe(true);
     const loader = getCodeHighlighterLoader();
     expect(loader).not.toBeNull();
     expect(await loader!()).toBe(highlightCode);
 
     const source = 'const count: number = 18;\n// comment\nfunction run(x: string) { return "ok"; }';
     const result = await highlightCode(source, "ts");
+    expect(result.lang).toBe("ts");
+    expect(result.html).toContain("<pre");
+    expect(result.html).toContain("count");
     expect(result.usedShiki).toBe(true);
     expect(result.fallback).toBe(false);
     expect(result.html).not.toMatch(/#[0-9a-f]{3,8}\b/i);
@@ -208,16 +212,6 @@ describe("@j3w1/ui/code optional Shiki subpath", () => {
       }),
     });
     expect(context).toBe(expected);
-  });
-
-  it("highlights supported languages with Shiki when installed", async () => {
-    expect(await isShikiAvailable()).toBe(true);
-    const result = await highlightCode("const count: number = 1;", "ts");
-    expect(result.usedShiki).toBe(true);
-    expect(result.fallback).toBe(false);
-    expect(result.lang).toBe("ts");
-    expect(result.html).toContain("<pre");
-    expect(result.html).toContain("count");
   });
 
   it("falls back to plain escaped HTML for text and unknown languages", async () => {

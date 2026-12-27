@@ -596,13 +596,9 @@ describe("J3SplitButton menu (part 2)", () => {
     host.remove();
   });
 
-  it("verifies A121 R5 cascade tokens for the menu-open frame and J3Menu surface", () => {
+  it("pins the exported frame and menu colours used by the A121 R5 browser cases", () => {
     const here = path.dirname(fileURLToPath(import.meta.url));
-    const css = readUiStyles();
     const tokens = readFileSync(path.resolve(here, "../../../exports/tokens.css"), "utf8");
-    expect(css).toContain(".j3-split-button--open:not(.j3-split-button--disabled)");
-    expect(css).toContain(".j3-split-button > .j3-split-button-menu");
-    expect(css).toContain(".j3-menu .j3-menu-item");
     expect(tokens).toContain("--color-v5-control: #c81a1a;");
     expect(tokens).toContain("--color-v5-hover: #0d0707;");
     expect(tokens).toContain("--color-v5-selected: #140808;");

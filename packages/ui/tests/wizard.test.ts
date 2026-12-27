@@ -162,20 +162,23 @@ it("keeps wizard type and line heights in rem (A16, D-061)", () => {
   for (const declaration of text) expect(declaration).not.toMatch(/\dpx/);
 });
 
-it("hands focus to a native input button in the actions slot before falling back to the body", async () => {
+it.each([
+  { type: "button", value: "Save draft" },
+  { type: "image", alt: "Submit with icon" },
+])("hands focus to an input of type $type in the actions slot before falling back to the body (a5.2)", async attrs => {
   const wizard = mount(J3Wizard, {
     attachTo: document.body,
     props: { steps, modelValue: 1, disabled: true },
-    slots: { actions: () => h("input", { type: "button", value: "Save draft" }) },
+    slots: { actions: () => h("input", attrs) },
   });
   const back = wizard.findAll("button")[0].element;
-  const saveDraft = wizard.get('input[type="button"]').element as HTMLInputElement;
+  const action = wizard.get(`input[type="${attrs.type}"]`).element;
   back.focus();
   expect(document.activeElement).toBe(back);
   await wizard.setProps({ modelValue: 0 });
   await nextTick();
   expect(back.disabled).toBe(true);
-  expect(document.activeElement).toBe(saveDraft);
+  expect(document.activeElement).toBe(action);
   wizard.unmount();
 });
 
@@ -246,23 +249,6 @@ it.each(["open", "closed"] as const)("does not steal focus when a parent updated
   expect(shadow.activeElement).toBeFalsy();
   wrapper.unmount();
   host.remove();
-});
-
-it("hands focus to an enabled input type=image in the actions slot before falling back to the body (a5.2)", async () => {
-  const wizard = mount(J3Wizard, {
-    attachTo: document.body,
-    props: { steps, modelValue: 1, disabled: true },
-    slots: { actions: () => h("input", { type: "image", alt: "Submit with icon" }) },
-  });
-  const back = wizard.findAll("button")[0].element;
-  const imageSubmit = wizard.get('input[type="image"]').element as HTMLInputElement;
-  back.focus();
-  expect(document.activeElement).toBe(back);
-  await wizard.setProps({ modelValue: 0 });
-  await nextTick();
-  expect(back.disabled).toBe(true);
-  expect(document.activeElement).toBe(imageSubmit);
-  wizard.unmount();
 });
 
 it("maps the body fallback focus-visible ring to Highlight in forced-colors mode and registers it out of Tab order (a5.3, a5.4)", () => {

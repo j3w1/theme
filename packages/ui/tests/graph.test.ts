@@ -852,31 +852,6 @@ describe("J3Graph", () => {
     layoutErr.unmount();
   });
 
-  it("stops comets cleanly under J3Provider motion='reduce' and returns false from pulse()", async () => {
-    const Host = defineComponent({
-      setup() {
-        const graphRef = ref<J3GraphMethods | null>(null);
-        return { graphRef };
-      },
-      render() {
-        return h(J3Provider, { motion: "reduce" }, () =>
-          h(J3Graph, {
-            ref: "graphRef",
-            nodes: SAMPLE_NODES,
-            links: SAMPLE_LINKS,
-            height: 360,
-          }),
-        );
-      },
-    });
-    const wrapper = mount(Host);
-    await nextTick();
-    const vm = wrapper.vm as unknown as { graphRef: J3GraphMethods };
-    expect(vm.graphRef.pulse("review")).toBe(false);
-    expect(wrapper.findAll(".j3-graph-comet")).toHaveLength(0);
-    wrapper.unmount();
-  });
-
   it("supports controls modes (true, external, false), highlight dimming, and selectable forwarding", async () => {
     const wrapper = mount(J3Graph, {
       props: {

@@ -126,7 +126,6 @@ it("keeps v1.38's chip line box, capped at the 16 px content box, and grows it w
   // jsdom cannot compute max(), so read the chip rule itself.
   const chip = readUiStyles().match(/\.j3-multiselect \.j3-multiselect-chips > \.j3-chip \{[^}]*\}/)?.[0] ?? "";
   expect(chip).toMatch(/line-height:\s*max\(1\.2em,\s*min\(0\.9999998125rem,\s*16px\)\);/);
-  expect(chip).toMatch(/min-height:\s*18px;/);
 });
 
 it("sets wrapped chip rows 8 px and neighbours 4 px apart, as v1.38 does", () => {

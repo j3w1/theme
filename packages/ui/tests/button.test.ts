@@ -8,20 +8,19 @@ import { createSSRApp, h, nextTick, ref } from "vue";
 import { J3Button, J3ButtonGroup, J3Cluster, J3Icon, J3IconButton, J3Provider, J3ToggleButton } from "../src/index";
 
 describe("J3Button", () => {
-  it("renders with j3-button classes and emits click when enabled", async () => {
-    const wrapper = mount(J3Button, {
-      props: { variant: "primary" },
-      slots: { default: "Save changes" },
-    });
-
-    const button = wrapper.get("button");
-    expect(button.classes()).toContain("j3-button");
-    expect(button.classes()).toContain("j3-button--primary");
-    expect(button.text()).toBe("Save changes");
-    expect(button.attributes("type")).toBe("button");
-
-    await button.trigger("click");
-    expect(wrapper.emitted("click")).toHaveLength(1);
+  it("renders each level with its native type and emits one click when enabled", async () => {
+    for (const [variant, type] of [
+      ["primary", undefined], ["secondary", "submit"], ["tertiary", "reset"], ["danger", undefined],
+    ] as const) {
+      const wrapper = mount(J3Button, { props: { variant, type }, slots: { default: "Save changes" } });
+      const button = wrapper.get("button");
+      expect(button.classes(), variant).toEqual(["j3-button", `j3-button--${variant}`]);
+      expect(button.text()).toBe("Save changes");
+      expect(button.attributes("type")).toBe(type ?? "button");
+      await button.trigger("click");
+      expect(wrapper.emitted("click"), variant).toHaveLength(1);
+      wrapper.unmount();
+    }
   });
 
   it("does not emit click when disabled", async () => {
@@ -71,18 +70,6 @@ describe("J3Button", () => {
 });
 
 describe("J3Button levels, loading and icon (C1 row 1)", () => {
-  it("renders each level v1.38 documents as its own class", () => {
-    for (const variant of ["primary", "secondary", "tertiary", "danger"] as const) {
-      const button = mount(J3Button, { props: { variant }, slots: { default: "Save" } }).get("button");
-      expect(button.classes()).toEqual(["j3-button", `j3-button--${variant}`]);
-    }
-  });
-
-  it("passes its type to the native button", () => {
-    expect(mount(J3Button, { props: { type: "submit" }, slots: { default: "Send" } }).get("button").attributes("type")).toBe("submit");
-    expect(mount(J3Button, { props: { type: "reset" }, slots: { default: "Reset" } }).get("button").attributes("type")).toBe("reset");
-  });
-
   it("is natively disabled, marked aria-disabled, and emits no click", async () => {
     const wrapper = mount(J3Button, { props: { disabled: true }, slots: { default: "Locked" } });
     const button = wrapper.get("button");
@@ -192,7 +179,11 @@ describe("J3Button levels, loading and icon (C1 row 1)", () => {
     const labelled = mount(J3Button, { props: { icon: "save" }, slots: { default: "Save" } });
     const icon = labelled.getComponent(J3Icon);
     expect(icon.props()).toMatchObject({ name: "save", size: 16 });
-    expect(labelled.get("button > span.j3-button-label").element.firstElementChild).toBe(icon.element);
+    expect(labelled.findAll(".j3-button-label")).toHaveLength(1);
+    const label = labelled.get("button > span.j3-button-label");
+    expect(label.element.firstElementChild).toBe(icon.element);
+    expect(label.get(".j3-icon").element).toBe(icon.element);
+    expect(label.text()).toBe("Save");
     expect(labelled.get("button").classes()).not.toContain("j3-button--icon-only");
 
     const only = mount(J3Button, { props: { icon: "save" }, attrs: { "aria-label": "Save" } });
@@ -249,14 +240,6 @@ describe("J3Button levels, loading and icon (C1 row 1)", () => {
 });
 
 describe("J3Button label (A78)", () => {
-  it("centres the icon and text together in one standalone label", () => {
-    const button = mount(J3Button, { props: { icon: "save" }, slots: { default: "Save" } });
-    expect(button.findAll(".j3-button-label")).toHaveLength(1);
-    const label = button.get("button > span.j3-button-label");
-    expect(label.get(".j3-icon").element).toBe(button.getComponent(J3Icon).element);
-    expect(label.text()).toBe("Save");
-  });
-
   it("keeps an icon-only button's icon inside the label and the busy arc after it", () => {
     const button = mount(J3Button, { props: { icon: "save", loading: true }, attrs: { "aria-label": "Save" } });
     const label = button.get("button > span.j3-button-label");

@@ -144,6 +144,11 @@ describe("J3Toolbar", () => {
       },
     });
     const buttons = wrapper.findAll("button.j3-toolbar-item");
+    const row = buttons[0].get(".j3-button-label").element;
+    const parts = [...row.childNodes].filter((node) => node.nodeType !== Node.COMMENT_NODE && node.textContent !== "" || node instanceof Element);
+    expect(parts).toHaveLength(3);
+    expect(parts[1].textContent).toBe("Forms");
+    expect((parts[2] as Element).classList.contains("j3-toolbar-count")).toBe(true);
     expect(buttons[0].find('[data-j3-cmp="J3Icon"]').exists()).toBe(true);
     expect(buttons[0].find("small.j3-toolbar-count").text()).toBe("1,200");
     expect(buttons[1].find('[data-j3-cmp="J3PlatformMark"]').exists()).toBe(true);
@@ -207,16 +212,6 @@ describe("J3Toolbar", () => {
   it.each([[undefined, "false"], [false, "false"], [true, "true"], ["all", "all"]] as const)("passes selectable %s to every tool", (selectable, expected) => {
     const wrapper = mount(J3Toolbar, { props: { label: "Layout", items: ["List", "Grid"], selectable } });
     expect(wrapper.findAll("button").map((b) => b.attributes("data-j3-selectable"))).toEqual([expected, expected]);
-    wrapper.unmount();
-  });
-
-  it("lays the icon, text and count out as separate parts of the label row", () => {
-    const wrapper = mount(J3Toolbar, { props: { label: "Tools", items: [{ label: "Forms", icon: "search", count: 1200 }] } });
-    const row = wrapper.get("button .j3-button-label").element;
-    const parts = [...row.childNodes].filter((node) => node.nodeType !== Node.COMMENT_NODE && node.textContent !== "" || node instanceof Element);
-    expect(parts).toHaveLength(3);
-    expect(parts[1].textContent).toBe("Forms");
-    expect((parts[2] as Element).classList.contains("j3-toolbar-count")).toBe(true);
     wrapper.unmount();
   });
 });

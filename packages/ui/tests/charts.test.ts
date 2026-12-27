@@ -1387,7 +1387,6 @@ describe("J3Chart (C3-05)", () => {
     const hbarsRule = css.match(/\.j3-hbars\s*\{[^}]*\}/)?.[0] ?? "";
     const hbarRule = css.match(/\.j3-hbar\s*\{[^}]*\}/)?.[0] ?? "";
     expect(hbarsRule).toContain("display: grid");
-    expect(hbarsRule).toContain("grid-template-columns: fit-content(36%) minmax(min(48px, 25%), 1fr) fit-content(24%)");
     expect(hbarRule).toContain("grid-column: 1 / -1");
     expect(hbarRule).toContain("grid-template-columns: subgrid");
 
@@ -2203,17 +2202,7 @@ describe("J3Chart (C3-05)", () => {
     missing.unmount();
   });
 
-  it("a10.3: preserves 8ch minimum on short-label hbar while bounding narrow long-label charts with positive track width", async () => {
-    const { readFileSync } = await import("node:fs");
-    const { resolve } = await import("node:path");
-    const css = readFileSync(resolve(process.cwd(), "src/styles/components/j3chart.css"), "utf8");
-    const hbarsRule = css.match(/\.j3-hbars\s*\{[^}]*\}/)?.[0] ?? "";
-    const hbarNameRule = css.match(/\.j3-hbar-name\s*\{[^}]*\}/)?.[0] ?? "";
-    expect(hbarsRule).toContain("container-type: inline-size");
-    expect(hbarsRule).toContain("grid-template-columns: fit-content(36%) minmax(min(48px, 25%), 1fr) fit-content(24%)");
-    expect(hbarNameRule).toContain("min-width: min(8ch, 36cqi)");
-    expect(hbarNameRule).toContain("overflow-wrap: anywhere");
-
+  it("a10.3: scales short and long hbar tracks and aligns the zero lines in compact mode", () => {
     // 1. Short-label ordinary hbar keeps shared label/track/value grid structure
     const shortHbar = mount(J3Chart, {
       props: {

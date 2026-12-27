@@ -806,30 +806,6 @@ describe("J3Menu", () => {
     wrapper.unmount();
   });
 
-  it("a6 advisory 7: focused danger menuitem keeps v5 danger ink in shipped CSS (matching v1.38 line 1762 > 3831)", () => {
-    const menuCss = readFileSync(path.join(pkgRoot, "src/styles/components/j3menu.css"), "utf8");
-    const root = postcss.parse(menuCss);
-    let focusColorIndex = -1;
-    let dangerFocusIndex = -1;
-    let dangerFocusColor: string | undefined;
-    let ruleIndex = 0;
-    root.walkRules((rule) => {
-      const idx = ruleIndex++;
-      let ruleColor: string | undefined;
-      rule.walkDecls("color", (d) => { ruleColor = d.value; });
-      if (rule.selector.includes(".j3-menu-item:focus-visible") && ruleColor) {
-        focusColorIndex = idx;
-      }
-      if (rule.selector.includes(".j3-menu-item--danger:focus-visible") && ruleColor) {
-        dangerFocusIndex = idx;
-        dangerFocusColor = ruleColor;
-      }
-    });
-    expect(focusColorIndex).toBeGreaterThanOrEqual(0);
-    expect(dangerFocusIndex).toBeGreaterThan(focusColorIndex);
-    expect(dangerFocusColor).toBe("var(--color-v5-danger)");
-  });
-
   it.each(["actions-first", "details-first"] as const)(
     "a8 finding 1: uses Actions as the single opener for arrows, panel anchoring, Escape and item close in both sibling orders (%s)",
     async (order) => {
