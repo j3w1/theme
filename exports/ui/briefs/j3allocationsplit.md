@@ -1,6 +1,6 @@
-# @j3w1/ui 5.3.0 — J3AllocationSplit brief
+# @j3w1/ui 5.4.0 — J3AllocationSplit brief
 
-Theme 5.3.0 · Finance > Ledger
+Theme 5.4.0 · Finance > Ledger
 
 Import `J3AllocationSplit` from `@j3w1/ui`.
 

@@ -1,6 +1,6 @@
-# @j3w1/ui 5.3.0 — J3RouteProgress brief
+# @j3w1/ui 5.4.0 — J3RouteProgress brief
 
-Theme 5.3.0 · Feedback > Progress
+Theme 5.4.0 · Feedback > Progress
 
 Import `J3RouteProgress` from `@j3w1/ui`.
 

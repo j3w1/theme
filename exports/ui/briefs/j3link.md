@@ -1,6 +1,6 @@
-# @j3w1/ui 5.3.0 — J3Link brief
+# @j3w1/ui 5.4.0 — J3Link brief
 
-Theme 5.3.0 · Actions > Links
+Theme 5.4.0 · Actions > Links
 
 Import `J3Link` from `@j3w1/ui`.
 

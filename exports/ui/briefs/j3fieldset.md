@@ -1,6 +1,6 @@
-# @j3w1/ui 5.3.0 — J3Fieldset brief
+# @j3w1/ui 5.4.0 — J3Fieldset brief
 
-Theme 5.3.0 · Forms > Form structure
+Theme 5.4.0 · Forms > Form structure
 
 Import `J3Fieldset` from `@j3w1/ui`.
 

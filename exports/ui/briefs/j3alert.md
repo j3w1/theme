@@ -1,6 +1,6 @@
-# @j3w1/ui 5.3.0 — J3Alert brief
+# @j3w1/ui 5.4.0 — J3Alert brief
 
-Theme 5.3.0 · Feedback > Messages
+Theme 5.4.0 · Feedback > Messages
 
 Import `J3Alert` from `@j3w1/ui`.
 

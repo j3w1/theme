@@ -1,6 +1,6 @@
-# @j3w1/ui 5.3.0 — J3CommandPalette brief
+# @j3w1/ui 5.4.0 — J3CommandPalette brief
 
-Theme 5.3.0 · Navigation > Commands
+Theme 5.4.0 · Navigation > Commands
 
 Import `J3CommandPalette` from `@j3w1/ui`.
 

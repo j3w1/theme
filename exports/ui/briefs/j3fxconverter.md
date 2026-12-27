@@ -1,6 +1,6 @@
-# @j3w1/ui 5.3.0 — J3FxConverter brief
+# @j3w1/ui 5.4.0 — J3FxConverter brief
 
-Theme 5.3.0 · Finance > Markets
+Theme 5.4.0 · Finance > Markets
 
 Import `J3FxConverter` from `@j3w1/ui`.
 

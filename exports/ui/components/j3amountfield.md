@@ -1,6 +1,6 @@
-# @j3w1/ui 5.3.0 — J3AmountField
+# @j3w1/ui 5.4.0 — J3AmountField
 
-Theme 5.3.0 · Finance > Amounts
+Theme 5.4.0 · Finance > Amounts
 
 [Documentation](https://j3w1.github.io/theme/components/j3amountfield/)
 

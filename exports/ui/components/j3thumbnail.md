@@ -1,6 +1,6 @@
-# @j3w1/ui 5.3.0 — J3Thumbnail
+# @j3w1/ui 5.4.0 — J3Thumbnail
 
-Theme 5.3.0 · Documents and media > Files
+Theme 5.4.0 · Documents and media > Files
 
 [Documentation](https://j3w1.github.io/theme/components/j3thumbnail/)
 

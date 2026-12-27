@@ -1,6 +1,6 @@
-# @j3w1/ui 5.3.0 — J3SheetViewer brief
+# @j3w1/ui 5.4.0 — J3SheetViewer brief
 
-Theme 5.3.0 · Documents and media > Viewers
+Theme 5.4.0 · Documents and media > Viewers
 
 Import `J3SheetViewer` from `@j3w1/ui`.
 

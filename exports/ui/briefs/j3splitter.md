@@ -1,6 +1,6 @@
-# @j3w1/ui 5.3.0 — J3Splitter brief
+# @j3w1/ui 5.4.0 — J3Splitter brief
 
-Theme 5.3.0 · Layout > Page
+Theme 5.4.0 · Layout > Page
 
 Import `J3Splitter` from `@j3w1/ui`.
 

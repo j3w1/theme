@@ -1,6 +1,6 @@
-# @j3w1/ui 5.3.0 — J3Textarea
+# @j3w1/ui 5.4.0 — J3Textarea
 
-Theme 5.3.0 · Forms > Text entry
+Theme 5.4.0 · Forms > Text entry
 
 [Documentation](https://j3w1.github.io/theme/components/j3textarea/)
 

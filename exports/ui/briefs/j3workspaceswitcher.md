@@ -1,6 +1,6 @@
-# @j3w1/ui 5.3.0 — J3WorkspaceSwitcher brief
+# @j3w1/ui 5.4.0 — J3WorkspaceSwitcher brief
 
-Theme 5.3.0 · Navigation > App shell
+Theme 5.4.0 · Navigation > App shell
 
 Import `J3WorkspaceSwitcher` from `@j3w1/ui`.
 
