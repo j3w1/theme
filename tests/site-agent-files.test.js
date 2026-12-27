@@ -174,15 +174,6 @@ test("checkAgentDrift, checkDocsLint, and checkAnchors all pass on clean built d
     "checkDocsLint must report inheritedD1WarningsCount matching inheritedD1Warnings.length",
   );
   assert.deepEqual(lint.inheritedD1Warnings, [], "component texts name no internal version, decision or work item");
-  for (const warning of lint.inheritedD1Warnings) {
-    assert.ok(
-      warning.file.startsWith("components/") || warning.file === "llms-full.txt",
-      `inheritedD1Warnings must only come from verbatim D1 component sources, got ${warning.file}`,
-    );
-    assert.equal(typeof warning.line, "number");
-    assert.equal(typeof warning.rule, "string");
-    assert.equal(typeof warning.message, "string");
-  }
 
   const anchors = await checkAnchors(distDir);
   assert.equal(anchors.ok, true, `checkAnchors failed:\n${JSON.stringify(anchors.errors, null, 2)}`);

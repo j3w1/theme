@@ -90,30 +90,28 @@ describe("@j3w1/ui/code optional Shiki subpath", () => {
     expect(text(tokens.filter((token) => token.color === "var(--j3-code-token-bracket)"))).toBe(expected);
   });
 
-  // [language, source, word, its role]
-  it.each([
-    ["ts", "queue.start(jobs);", "queue", "foreground"],
-    ["ts", "queue.start(jobs);", "start", "token-function"],
-    ["ts", "type Queue = { jobs: number };", "jobs", "token-property"],
-    ["ts", "const double = (n: number) => n * 2;", "=>", "token-operator"],
-    ["ts", "const s = `${count} left`;", "count", "foreground"],
-    ["ts", "const s = `${count} left`;", "left", "token-string"],
-    ["twig", "{{ path('home') }}", "path", "token-function"],
-    ["less", ".batch-count { color: red; }", "batch-count", "token-type"],
-    ["python", "batches(jobs, 4)", "batches", "token-function"],
-    ["python", "batches(jobs, 4)", "jobs", "foreground"],
-    ["css", ".batch-count { color: var(--heading); }", "batch-count", "token-type"],
-    ["css", "#total { color: var(--heading); }", "total", "token-type"],
-    ["css", ".batch-count { color: var(--heading); }", "--heading", "token-property"],
-    ["css", "a[href] { color: red; }", "href", "token-property"],
-    ["markdown", "## Queue", "##", "token-type"],
-    ["markdown", "Two **big** jobs", "**", "token-property"],
-    ["markdown", "- first job", "-", "token-keyword"],
-  ])("in %s, colours `%s`: %s as %s (code.syntax-roles, A388)", async (lang, source, word, role) => {
+  // Highlight each snippet once and check every character of each named token.
+  it.each<[string, string, Record<string, string>]>([
+    ["ts", "queue.start(jobs);", { queue: "foreground", start: "token-function" }],
+    ["ts", "type Queue = { jobs: number };", { jobs: "token-property" }],
+    ["ts", "const double = (n: number) => n * 2;", { "=>": "token-operator" }],
+    ["ts", "const s = `${count} left`;", { count: "foreground", left: "token-string" }],
+    ["twig", "{{ path('home') }}", { path: "token-function" }],
+    ["less", ".batch-count { color: red; }", { "batch-count": "token-type" }],
+    ["python", "batches(jobs, 4)", { batches: "token-function", jobs: "foreground" }],
+    ["css", ".batch-count { color: var(--heading); }", { "batch-count": "token-type", "--heading": "token-property" }],
+    ["css", "#total { color: var(--heading); }", { total: "token-type" }],
+    ["css", "a[href] { color: red; }", { href: "token-property" }],
+    ["markdown", "## Queue", { "##": "token-type" }],
+    ["markdown", "Two **big** jobs", { "**": "token-property" }],
+    ["markdown", "- first job", { "-": "token-keyword" }],
+  ])("in %s, colours `%s` by token role (code.syntax-roles, A388)", async (lang, source, roles) => {
     const [line] = parseShikiHtmlLines((await highlightCode(source, lang)).html, [source])!;
     const colours = line.flatMap(({ text, color }) => Array.from(text, () => color));
-    const start = source.indexOf(word);
-    expect([...new Set(colours.slice(start, start + word.length))]).toEqual([`var(--j3-code-${role})`]);
+    for (const [word, role] of Object.entries(roles)) {
+      const start = source.indexOf(word);
+      expect([...new Set(colours.slice(start, start + word.length))], word).toEqual([`var(--j3-code-${role})`]);
+    }
   });
 
   const cssRoles = async (source: string) => {

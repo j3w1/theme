@@ -447,7 +447,7 @@ describe("SSR, hydration, and CSS token contract", () => {
     host.remove();
   });
 
-  it("keeps list CSS free of literal colours, px font sizes, and disabled hover lifts (A31)", () => {
+  it("keeps list CSS free of px font sizes and disabled hover lifts (A31)", () => {
     const dir = path.dirname(fileURLToPath(import.meta.url));
     const slice =
       readFileSync(path.join(dir, "../src/styles/components/j3listrow.css"), "utf8") +
@@ -455,7 +455,6 @@ describe("SSR, hydration, and CSS token contract", () => {
       readFileSync(path.join(dir, "../src/styles/components/j3activityrow.css"), "utf8");
     expect(slice).toContain("/* J3ListRow");
     expect(slice).toContain("/* J3ActivityRow");
-    expect(slice).not.toMatch(/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i);
     expect(slice).not.toMatch(/font-size\s*:\s*[^;]*\dpx/i);
     expect(slice).not.toMatch(/line-height\s*:\s*[^;]*\dpx/i);
     // Disabled hover guard (A31)

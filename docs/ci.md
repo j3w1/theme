@@ -2,9 +2,9 @@
 
 The [workflow](../.github/workflows/ci.yml) runs on pushes to `main`,
 pushes of `v*` tags, pull requests and manual dispatch.
-The [measurements](ci-measurements.md)
-explain the 180 second median target for docs and component PRs. Hosted timing
-of the new lane remains to be measured.
+The [measurements](ci-measurements.md) explain the 180-second median target
+for docs and component PRs. The [full matrix audit](ci-measurements.md#full-matrix-test-audit)
+also includes the Windows and port jobs.
 
 ## What runs
 
@@ -27,7 +27,7 @@ run whole root test files in parallel jobs. Each selected shard needs both
 | `pack` | After `check` | Build the UI package, run `tests/density-default.test.js` and `tests/css-prefix.test.js` with `REQUIRE_UI_DIST=1`, run `pnpm run ui:pack` and upload the tarball and `release.json` |
 | `clean-install-proof` | After `pack` | Install Chromium, download that artifact and run `node scripts/verify-clean-install.mjs` outside the workspace in a fresh Vue/Vite app (installing `@j3w1/ui` through a local registry). Check declarations with `vue-tsc --noEmit` and `skipLibCheck: false`, CSS, production build, a real click, notices, and the optional code entry without Shiki. Then build a two-page VitePress docs site from the same package and open it in Chromium. Then run `node scripts/verify-ssr-consumers.mjs`: build a Nuxt app and a VitePress site from the same tarball with every component in `exports/ui/components.json`, check the served HTML, and hydrate both in Chromium with no mismatch, Vue warning, console error or page error. A new component needs an entry in `scripts/ssr-consumers-entries.mjs` |
 | `release-dry-run` | After `pack` | Read-only dry run (`node scripts/ci/release-dry-run.mjs --dry-run`) verifying one pack, digest, and notices on every push and PR with no publish, environment, or secrets. It also builds the docs site, runs `scripts/site-check.mjs` on it (links and anchors, outside hosts, `data:` links, script paths, ids, `.nojekyll`), packs it with `scripts/ci/site-release.mjs --pack` and assembles it as `deploy` does |
-| `ui-browser` | After `check` | Three parallel Playwright shards, each with its own 15-minute limit. `release-gate` needs all of them. Use the pinned Playwright image and run `pnpm run test:browser:ui` (one shard per job) for the Vue harness and visual self-test |
+| `ui-browser` | After `check` | Five parallel Playwright shards, each with its own 15-minute limit. `release-gate` needs all of them. Use the pinned Playwright image and run `pnpm run test:browser:ui` (one shard per job) for the Vue harness and visual self-test |
 | `docs-browser` | After `check` | In the same image and with the same fonts, build `@j3w1/ui` and the docs site, run `pnpm run test:browser:ports` (generated Markdown and Search CSS, the site quality rules, the site speed checks, the A61 per-component docs-CSS leak check across all shipped components, the docs shell and the site links), and run `node scripts/site-lighthouse.mjs` to enforce every `lighthouserc.json` category, timing and size budget on the six sampled routes and upload `.cache/lhci/`. Its own 15-minute limit keeps a slow machine from stopping them behind a `ui-browser` shard |
 | `windows-port` | Native Windows group selected | Run `tests/windows-port.test.js` serially excluding names matching `lock-screen` |
 | `windows-lockscreen` | Native Windows group selected | Run the complementary `lock-screen` subset serially |
@@ -58,6 +58,13 @@ jobs. Unknown inputs, incomplete history, manual runs and tag pushes select
 all ports and all four native Windows jobs.
 Shared test files run in full, including cross-port cases. The two short
 Windows CSS browser specs run in `docs-browser` on every change.
+
+The docs job builds the site once. Lighthouse and the browser tests use those
+same files. The speed test makes a separate copy for its broken-navigation
+case. After the desktop project finishes its measurements, the docs shell,
+CSS comparison and link checks can run in parallel. The shared site helper
+rejects an incomplete `J3W1_SITE_DIST` and only cleans up builds it created.
+
 The regeneration step must match the clean checkout before digest checks
 or port suites start. Downstream jobs check out that same revision.
 

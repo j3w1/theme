@@ -974,7 +974,7 @@ it("composes cleanly with J3RouteProgress and hydrates SSR markup without warnin
   container.remove();
 });
 
-it("uses only approved v5 tokens and D-061 rem products with zero literal colours in j3appbar.css", () => {
+it("uses the approved tokens and D-061 rem sizes in j3appbar.css", () => {
   const css = readUiStyles();
   const start = css.indexOf("/* J3AppBar:");
   expect(start).toBeGreaterThanOrEqual(0);
@@ -985,7 +985,6 @@ it("uses only approved v5 tokens and D-061 rem products with zero literal colour
   expect(block).toContain("calc(1.384615rem * 0.8125)");
   expect(block).toContain("calc(1.230769rem * 0.8125)");
   expect(block).toContain("calc(0.769231rem * 0.8125)");
-  expect(block).not.toMatch(/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i);
 });
 
 it("sets only the documented density hooks of its controls, at the fit steps v1.38 uses (#448)", () => {

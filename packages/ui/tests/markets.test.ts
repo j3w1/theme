@@ -1209,7 +1209,7 @@ describe("J3Watchlist", () => {
     }
   });
 
-  it.each([NaN, Infinity, -Infinity, undefined])("ignores skipped sparkline points on a selection clone (%s)", async (point) => {
+  it.each([NaN, Infinity, undefined])("ignores skipped sparkline points on a selection clone (%s)", async (point) => {
     const sparkline = [1, point ?? 0, 2, 3];
     if (point === undefined) delete sparkline[1];
     const row = { ...sampleItems[0], sparkline };

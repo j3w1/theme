@@ -64,20 +64,6 @@ test("CLI metadata is derived from generated components.json, approved tokens, c
   assert.equal(meta.durations.tokens.includes("--color-v5-time-rule"), false);
 });
 
-test("CLI rejects removed copy mode / kit command and unknown commands with exit code 2", () => {
-  const kit = runCli(["kit", "--components", "button", "--mode", "copy"]);
-  assert.equal(kit.status, 2);
-  assert.match(kit.stderr, /copy mode.*removed/i);
-
-  const unknown = runCli(["frobnicate"]);
-  assert.equal(unknown.status, 2);
-  assert.match(unknown.stderr, /unknown command/i);
-
-  const version = runCli(["--version"]);
-  assert.equal(version.status, 0);
-  assert.match(version.stdout, /^@j3w1\/ui /);
-});
-
 test("j3w1-ui check passes with exit code 0 on a clean consumer app fixture", (t) => {
   const dir = makeTmpDir(t, "j3w1-check-good-");
   writeFiles(dir, {

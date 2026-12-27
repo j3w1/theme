@@ -1,6 +1,6 @@
 /* Shared built VitePress site helper for read-only tests.
-   In CI (`linux-core`), `.github/workflows/ci.yml` builds the site once per
-   shard and exports `J3W1_SITE_DIST`. When set, this helper verifies the
+   In CI, each linux-core shard and docs-browser build the site once
+   and export `J3W1_SITE_DIST`. When set, this helper verifies the
    prebuilt directory (fail-closed) and never mutates or deletes it.
    In standalone `node --test` / `pnpm test` runs, it memoizes a single
    isolated VitePress build per process under `.cache/site-dist-test-*`

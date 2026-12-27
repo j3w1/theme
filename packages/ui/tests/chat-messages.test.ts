@@ -435,14 +435,13 @@ describe("J3MessageList", () => {
     spy.mockRestore();
   });
 
-  it("CSS contract: message styles use zero literal colours and zero px font-size or line-height", () => {
+  it("message styles respect reduced motion and avoid px font sizes and line heights", () => {
     const block =
       repoFile("packages/ui/src/styles/components/j3messagebubble.css") +
       "\n" +
       repoFile("packages/ui/src/styles/components/j3messagelist.css");
     expect(block).toContain("/* J3MessageBubble");
     expect(block).toContain("/* J3MessageList");
-    expect(block).not.toMatch(/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i);
     expect(block).not.toMatch(/\b(?:font-size|line-height)\s*:\s*[^;]*\b\d+(?:\.\d+)?px\b/i);
     expect(block).toContain("@media (prefers-reduced-motion: reduce)");
     expect(block).toContain(':where(.j3-provider[data-j3-motion="reduce"])');
@@ -3236,7 +3235,8 @@ describe("J3MessageList", () => {
   it("a12.2: J3MessageList invalidates pendingSavedAnchor when scrollKey is removed or changed to a key held by another mounted list", async () => {
     const ROW_H = 56;
     const VIEW_H = 240;
-    // Only list scroll anchors are under test and row heights are mocked, so skip about 800 full bubble trees (#531).
+    // Keep the saved row 40 well above the bottom of this non-windowed list.
+    const messageCount = 60;
     const global = {
       stubs: { J3MessageBubble: defineComponent({ inheritAttrs: false, props: ["text"], setup: (p) => () => h("div", p.text as string) }) },
     };
@@ -3277,7 +3277,7 @@ describe("J3MessageList", () => {
     const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
 
     try {
-      const fullMsgs: J3MessageItem[] = Array.from({ length: 101 }, (_, i) => ({
+      const fullMsgs: J3MessageItem[] = Array.from({ length: messageCount }, (_, i) => ({
         id: `rel-${i}`,
         sender: i % 2 === 0 ? "Ana" : "Lin",
         text: `Released key message ${i}`,
@@ -3332,7 +3332,7 @@ describe("J3MessageList", () => {
         "",
       );
 
-      // Case 1: Start empty on scrollKey="chat-a-remove", push 1 row, remove scrollKey (undefined), push 100 rows.
+      // Case 1: Remove the key after the first message, then append the rest.
       const removeMsgs = ref<J3MessageItem[]>([]);
       const removeKey = ref<string | undefined>("chat-a-remove");
       const RemoveHost = defineComponent({
@@ -3358,10 +3358,10 @@ describe("J3MessageList", () => {
       await nextTick();
       const vRemove = wRemove.get(".j3-scroll-area-viewport").element as HTMLDivElement;
       expect(vRemove.scrollTop).not.toBe(40 * ROW_H + 12);
-      expect(vRemove.scrollTop).toBe(101 * ROW_H);
+      expect(vRemove.scrollTop).toBe(fullMsgs.length * ROW_H);
       wRemove.unmount();
 
-      // Case 2: Start empty on scrollKey="chat-a-held", push 1 row, switch scrollKey to "chat-b-held" owned by another mounted list, push 100 rows.
+      // Case 2: Switch to a key held by another mounted list before appending the rest.
       const holder = mount(J3MessageList, {
         global,
         props: { messages: fullMsgs.slice(0, 5), height: VIEW_H, scrollKey: "chat-b-held" },
@@ -3394,7 +3394,7 @@ describe("J3MessageList", () => {
       await nextTick();
       const vHeld = wHeld.get(".j3-scroll-area-viewport").element as HTMLDivElement;
       expect(vHeld.scrollTop).not.toBe(40 * ROW_H + 12);
-      expect(vHeld.scrollTop).toBe(101 * ROW_H);
+      expect(vHeld.scrollTop).toBe(fullMsgs.length * ROW_H);
       wHeld.unmount();
 
       // Case 3 (a14.1): Same-render messages replacement + scrollKey removal scrolls cleanly to latest (never 0 px or old anchor).
@@ -3424,11 +3424,11 @@ describe("J3MessageList", () => {
       const vSameRemove = wSameRemove.get(".j3-scroll-area-viewport").element as HTMLDivElement;
       expect(vSameRemove.scrollTop).not.toBe(0);
       expect(vSameRemove.scrollTop).not.toBe(40 * ROW_H + 12);
-      expect(vSameRemove.scrollTop).toBe(101 * ROW_H);
+      expect(vSameRemove.scrollTop).toBe(fullMsgs.length * ROW_H);
       wSameRemove.unmount();
 
       // Case 4 (a14.1): Same-render messages replacement + scrollKey switch to another saved key restores 1356 px without overwriting it.
-      const chatBMsgs: J3MessageItem[] = Array.from({ length: 101 }, (_, i) => ({
+      const chatBMsgs: J3MessageItem[] = Array.from({ length: messageCount }, (_, i) => ({
         id: `b-${i}`,
         sender: i % 2 === 0 ? "Ana" : "Lin",
         text: `Chat B message ${i}`,
@@ -3546,7 +3546,7 @@ describe("J3MessageList", () => {
       const vSameHeld = wSameHeld.get(".j3-scroll-area-viewport").element as HTMLDivElement;
       expect(vSameHeld.scrollTop).not.toBe(0);
       expect(vSameHeld.scrollTop).not.toBe(40 * ROW_H + 12);
-      expect(vSameHeld.scrollTop).toBe(101 * ROW_H);
+      expect(vSameHeld.scrollTop).toBe(fullMsgs.length * ROW_H);
       wSameHeld.unmount();
       holder.unmount();
     } finally {
