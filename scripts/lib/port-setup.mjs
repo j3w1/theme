@@ -93,8 +93,8 @@ export function buildPlan(options, { root = ROOT, platform = process.platform, h
     if (port.tokenDigest !== declared) throw new Error(`${id} token digest is stale`);
     const staged = !["windows", "claude-code", "codex"].includes(id);
     const files = (staged ? port.files : []).map(({ path: file }) => {
-      if (!/^dist\/[a-zA-Z0-9._-]+$/.test(file)) throw new Error(`Unsafe or unsupported artifact path: ${file}`);
-      return { name: path.posix.basename(file), bytes: sourceFile(root, revision, `ports/${id}/${file}`) };
+      if (!/^dist\/[a-zA-Z0-9._-]+(?:\/[a-zA-Z0-9._-]+)*$/.test(file) || file.split("/").some(seg => seg === "." || seg === "..")) throw new Error(`Unsafe or unsupported artifact path: ${file}`);
+      return { name: file.slice("dist/".length), bytes: sourceFile(root, revision, `ports/${id}/${file}`) };
     });
     return { id, files, directory: path.join(state, "setup", revision, id) };
   });
@@ -108,14 +108,59 @@ export function runCommand(command, args, { root, env }, capture = false) {
   return result.stdout;
 }
 
+function withinDir(candidate, rootDir) {
+  const rel = path.relative(rootDir, candidate);
+  return rel !== "" && !rel.startsWith("..") && !path.isAbsolute(rel);
+}
+
+function assertStagePath(rootDir, rootReal, relName, { createDirs = false } = {}) {
+  const segments = relName.split("/");
+  let cur = rootDir;
+  for (const segment of segments.slice(0, -1)) {
+    cur = path.join(cur, segment);
+    let stat = null;
+    try { stat = fs.lstatSync(cur); } catch (error) { if (error.code !== "ENOENT") throw error; }
+    if (stat) {
+      if (stat.isSymbolicLink() || !stat.isDirectory()) throw new Error(`Refusing non-directory or symlink in staging path: ${cur}`);
+      if (!withinDir(fs.realpathSync(cur), rootReal)) throw new Error(`Staging path escapes target directory: ${cur}`);
+    } else if (createDirs) {
+      fs.mkdirSync(cur);
+      if (!withinDir(fs.realpathSync(cur), rootReal)) throw new Error(`Staging path escapes target directory: ${cur}`);
+    } else {
+      return { file: path.join(rootDir, ...segments), exists: false };
+    }
+  }
+  const file = path.join(cur, segments.at(-1));
+  let stat = null;
+  try { stat = fs.lstatSync(file); } catch (error) { if (error.code !== "ENOENT") throw error; }
+  if (stat) {
+    if (stat.isSymbolicLink() || !stat.isFile()) throw new Error(`Refusing non-file or symlink in staging path: ${file}`);
+    if (!withinDir(fs.realpathSync(file), rootReal)) throw new Error(`Staging path escapes target directory: ${file}`);
+    return { file, exists: true };
+  }
+  return { file, exists: false };
+}
+
 export function stageFiles(target) {
   // Revision directories are immutable; a partial previous staging is resumable.
-  for (const { name, bytes } of target.files) {
-    const file = path.join(target.directory, name);
-    if (fs.existsSync(file) && !same(file, bytes)) throw new Error(`Staged file differs from its pinned revision: ${file}`);
+  let rootStat = null;
+  try { rootStat = fs.lstatSync(target.directory); } catch (error) { if (error.code !== "ENOENT") throw error; }
+  if (rootStat && (rootStat.isSymbolicLink() || !rootStat.isDirectory())) {
+    throw new Error(`Refusing non-directory or symlink staging root: ${target.directory}`);
+  }
+  if (rootStat) {
+    const rootReal = fs.realpathSync(target.directory);
+    for (const { name, bytes } of target.files) {
+      const { file, exists } = assertStagePath(target.directory, rootReal, name);
+      if (exists && !same(file, bytes)) throw new Error(`Staged file differs from its pinned revision: ${file}`);
+    }
   }
   fs.mkdirSync(target.directory, { recursive: true });
-  for (const { name, bytes } of target.files) if (!same(path.join(target.directory, name), bytes)) fs.writeFileSync(path.join(target.directory, name), bytes, { flag: "wx" });
+  const rootReal = fs.realpathSync(target.directory);
+  for (const { name, bytes } of target.files) {
+    const { file, exists } = assertStagePath(target.directory, rootReal, name, { createDirs: true });
+    if (!exists || !same(file, bytes)) fs.writeFileSync(file, bytes, { flag: "wx" });
+  }
 }
 
 export function replaceFile(file, bytes, log = console.log) {
@@ -157,7 +202,11 @@ export function managedBlock(text, id, content) {
 function installPrompt(plan, log) {
   const config = plan.env.XDG_CONFIG_HOME || path.join(plan.home, ".config");
   const file = path.join(config, "j3w1-theme", "agnoster.zsh");
-  const hook = fs.existsSync(path.join(config, "ce-devbox")) ? path.join(config, "ce-devbox/zshrc.local") : path.join(plan.env.ZDOTDIR || plan.home, ".zshrc");
+  const hook = fs.existsSync(path.join(config, "ce-dev"))
+    ? path.join(config, "ce-dev/zshrc.local")
+    : fs.existsSync(path.join(config, "ce-devbox"))
+      ? path.join(config, "ce-devbox/zshrc.local")
+      : path.join(plan.env.ZDOTDIR || plan.home, ".zshrc");
   const text = fs.existsSync(hook) ? fs.readFileSync(hook, "utf8") : "";
   const line = `source ${quoteZsh(file)}`;
   let updated = managedBlock(text, "prompt", line);

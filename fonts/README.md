@@ -4,7 +4,7 @@ Hack Nerd Font sets the interface, reading text and code. Choose Hack Nerd Font 
 
 Chinese text uses the system’s own Chinese font. fonts.css names it J3 CJK and draws it at 110%, so 12 px text shows Chinese at about 13 px. No Chinese font file is included.
 
-Load fonts.css with the adjacent family folders. Web pages use trimmed Hack WOFF2 and variable Inter 4.1. Desktop apps use full static TTFs. The manifest records sources, licences and checksums.
+Load fonts.css with the adjacent family folders. Web pages use trimmed Hack WOFF2 (`woff2/`) and variable Inter 4.1. The Orca plugin bundles full-glyph Hack Nerd Font WOFF2 (`woff2-full/`) with prompt icons. Desktop apps use full static TTFs. The manifest records sources, licences and checksums.
 
 ## Install for your account
 

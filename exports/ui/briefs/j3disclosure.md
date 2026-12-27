@@ -1,6 +1,6 @@
-# @j3w1/ui 5.2.0 — J3Disclosure brief
+# @j3w1/ui 5.3.0 — J3Disclosure brief
 
-Theme 5.2.0 · Navigation > In the page
+Theme 5.3.0 · Navigation > In the page
 
 Import `J3Disclosure` from `@j3w1/ui`.
 

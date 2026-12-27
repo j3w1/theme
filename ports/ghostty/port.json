@@ -3,8 +3,8 @@
   "id": "ghostty",
   "displayName": "Ghostty theme",
   "status": "experimental",
-  "themeVersion": "5.2.0",
-  "tokenDigest": "sha256-p2MPN2JJpTCn729ta535Ej2rNXqtPAl3kQgjF1s2xBE=",
+  "themeVersion": "5.3.0",
+  "tokenDigest": "sha256-QGwSQ5+lW81Bzf5aZ4pJMKQnjEDdSVjRxSeGkxXcR0U=",
   "profile": "default",
   "format": "ghostty-config",
   "targetVersions": [

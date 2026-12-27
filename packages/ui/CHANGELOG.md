@@ -1,5 +1,11 @@
 # @j3w1/ui
 
+## 5.3.0
+
+### Minor Changes
+
+- Orca plugin listing update: bundled full-glyph Hack Nerd Font WOFF2 (`contributes.fonts`, minimum Orca `1.4.253`), plugin icon, cover, real screenshots, searchable description, and updated Orca install/Android/release documentation (#1069).
+
 ## 5.2.0
 
 ### Minor Changes

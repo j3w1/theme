@@ -2,12 +2,38 @@
   "manifestVersion": 2,
   "id": "j3w1-theme",
   "name": "j3w1",
-  "version": "5.2.0",
-  "description": "True-black developer theme for Orca's app, code editor and terminal.",
+  "version": "5.3.0",
+  "description": "True-black OLED dark theme for Orca's app, code editor, and terminal with rose text, restrained red accents, and semantic syntax colors. Bundles Hack Nerd Font with prompt icons for terminal and editor typography.",
   "repository": "https://github.com/j3w1/theme",
+  "homepage": "https://j3w1.github.io/theme/",
   "license": "MIT",
+  "icon": "images/icon.png",
+  "cover": {
+    "path": "images/cover.png",
+    "alt": "The j3w1 true-black OLED dark theme in Orca showing a TypeScript editor, file tree, and split terminal with Hack Nerd Font prompt icons"
+  },
+  "screenshots": [
+    {
+      "path": "images/workspace.png",
+      "alt": "j3w1 theme on Orca's code editor, file tree, and split terminal with ANSI colors and Hack Nerd Font prompt glyphs",
+      "caption": "Editor, file tree, and terminal on true black",
+      "theme": "dark"
+    },
+    {
+      "path": "images/diff.png",
+      "alt": "j3w1 theme on Orca's Source Control diff view showing green additions and red deletions on a true-black canvas",
+      "caption": "Source Control diff with semantic green and red",
+      "theme": "dark"
+    },
+    {
+      "path": "images/settings.png",
+      "alt": "j3w1 Dark theme and bundled Hack Nerd Font selected in Orca Appearance and Terminal settings",
+      "caption": "j3w1 and bundled Hack Nerd Font in Settings",
+      "theme": "dark"
+    }
+  ],
   "engines": {
-    "orca": ">=1.4.246"
+    "orca": ">=1.4.253"
   },
   "execution": "data",
   "contributes": {
@@ -23,6 +49,33 @@
         "id": "j3w1-terminal",
         "title": "j3w1",
         "path": "terminal-theme.json"
+      }
+    ],
+    "fonts": [
+      {
+        "family": "Hack Nerd Font",
+        "faces": [
+          {
+            "path": "fonts/HackNerdFont-Regular.woff2",
+            "weight": "400",
+            "style": "normal"
+          },
+          {
+            "path": "fonts/HackNerdFont-Bold.woff2",
+            "weight": "700",
+            "style": "normal"
+          },
+          {
+            "path": "fonts/HackNerdFont-Italic.woff2",
+            "weight": "400",
+            "style": "italic"
+          },
+          {
+            "path": "fonts/HackNerdFont-BoldItalic.woff2",
+            "weight": "700",
+            "style": "italic"
+          }
+        ]
       }
     ]
   }

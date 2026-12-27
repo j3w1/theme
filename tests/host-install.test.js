@@ -182,13 +182,17 @@ test("lock objects validate against the theme.lock schema", async () => {
 
 test("no hex colour literal lives in the three app folders or the installer library, outside generated dist/", async () => {
   const offenders = [];
+  const orcaImages = path.join(repoRoot, "ports/orca/src/images");
+  const pngSignature = Buffer.from("89504e470d0a1a0a", "hex");
   const walk = async (dir) => {
     for (const entry of await fs.readdir(dir, { withFileTypes: true })) {
       const full = path.join(dir, entry.name);
       if (entry.isDirectory()) {
         if (entry.name !== "dist") await walk(full);
       } else {
-        const text = await fs.readFile(full, "utf8");
+        const bytes = await fs.readFile(full);
+        if (dir === orcaImages && path.extname(entry.name) === ".png" && bytes.subarray(0, pngSignature.length).equals(pngSignature)) continue;
+        const text = bytes.toString("utf8");
         for (const m of text.matchAll(/#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![0-9A-Za-z_])/g)) offenders.push(`${path.relative(repoRoot, full)}: ${m[0]}`);
       }
     }

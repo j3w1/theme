@@ -1,6 +1,6 @@
-# @j3w1/ui 5.2.0 — J3Grid brief
+# @j3w1/ui 5.3.0 — J3Grid brief
 
-Theme 5.2.0 · Layout > Arrange
+Theme 5.3.0 · Layout > Arrange
 
 Import `J3Grid` from `@j3w1/ui`.
 

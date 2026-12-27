@@ -1,6 +1,6 @@
-# @j3w1/ui 5.2.0 — J3JsonViewer brief
+# @j3w1/ui 5.3.0 — J3JsonViewer brief
 
-Theme 5.2.0 · Developer tools > Runtime
+Theme 5.3.0 · Developer tools > Runtime
 
 Import `J3JsonViewer` from `@j3w1/ui`.
 

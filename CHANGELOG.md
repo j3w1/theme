@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+## [5.3.0] - 2026-12-27
+
+### Added
+
+- **Orca plugin page, bundled font, and real screenshots:** added the j3w1 plugin icon, 1600×1000 cover image, real 16:10 Orca screenshots (workspace, diff, and settings), a searchable description from the theme specification, and bundled full-glyph Hack Nerd Font WOFF2 faces (`contributes.fonts`, four faces with prompt icons and license; raises minimum Orca to `1.4.253`) (#1069).
+- **Orca Android fallback guide:** documented the recommended server-side **Tango Dark** + **Hack Nerd Font** setup for the Orca Android app until upstream [Orca #84176](https://github.com/stablyai/orca/issues/84176) adds plugin theme support (#1069).
+
+### Changed
+
+- **Orca install and release documentation:** reorganized `ports/orca/README.md` with user installation, theme/font selection, and screenshots first, updated the shell prompt override path to `~/.config/ce-dev/zshrc.local`, and documented renewing Orca plugin pictures, fonts, and descriptions in `docs/release.md` (#1069).
+
 ## [5.2.0] - 2026-12-26
 
 ### Added

@@ -1,6 +1,6 @@
-# @j3w1/ui 5.2.0 — J3PlatformMark brief
+# @j3w1/ui 5.3.0 — J3PlatformMark brief
 
-Theme 5.2.0 · Text and content > Icons and marks
+Theme 5.3.0 · Text and content > Icons and marks
 
 Import `J3PlatformMark` from `@j3w1/ui`.
 

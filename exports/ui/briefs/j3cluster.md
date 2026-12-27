@@ -1,6 +1,6 @@
-# @j3w1/ui 5.2.0 — J3Cluster brief
+# @j3w1/ui 5.3.0 — J3Cluster brief
 
-Theme 5.2.0 · Layout > Arrange
+Theme 5.3.0 · Layout > Arrange
 
 Import `J3Cluster` from `@j3w1/ui`.
 

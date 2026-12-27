@@ -1,90 +1,137 @@
 # j3w1 theme for Orca
 
-Gives Orca 1.4.246 and later the j3w1 app, editor and terminal colours.
-The data-only plugin themes supported application surfaces through public
-colour tokens, including sidebars, tabs, settings and structured agent views.
-TextMate scopes colour code, including green inserted text and red deletions.
+True-black OLED dark theme for Orca 1.4.253 and later: app surfaces, code
+editor syntax, terminal ANSI palette, and bundled **Hack Nerd Font** (with
+prompt icons) in one data-only plugin. No plugin code runs and no executable
+permissions are requested.
 Status: experimental; structural validation is separate from live import evidence.
 
-## One-click setup from this checkout
+On Android? See [Android app (until Orca supports plugin themes there)](#android-app-until-orca-supports-plugin-themes-there).
 
-With Node 24, Git and Orca 1.4.246 or later available, double-click the repository
-root's [setup.cmd](../../setup.cmd) on Windows and select Orca. On any supported
-platform, run from the repository root:
+## Install
 
-```sh
-node setup.mjs --ports orca
-```
-
-The common setup copies the committed app/editor/terminal plugin to a retained
-local folder, validates it and registers it through Orca's supported plugin
-CLI. Keep that folder: Orca reloads the registered development folder on later
-starts. This data-only plugin needs no executable permissions. Appearance
-selection is still an app step: use the settings below to choose j3w1 and
-remove old terminal overrides. No app restart is forced and running sessions
-are preserved. [Common setup options](../README.md#one-click-setup-from-a-checkout)
-include a dry run and multi-port setup.
-
-The published legacy terminal-only commands later in this guide are separate
-from this checkout's full application plugin setup.
-
-## Public plugin installation
-
-The [catalog](../../orca-catalog.json) (pointing at `ports/orca/dist` on `main`)
-is published in `j3w1/theme`. It works independently of discovery in
-Orca's community plugin directory (`onorca.dev/plugins`), which indexes
-`j3w1/theme` automatically from each tagged release via the root catalog. The
-plugin needs Orca 1.4.246 or newer and a CLI that supports plugin catalog
-installation. On Linux use `orca-ide` for the Orca CLI.
-
-The published plugin key is `j3w1.j3w1-theme`. To switch
-from a development folder, record your Appearance settings, select the
-previous themes and run `orca plugin dev unload "<registered folder>" --json`.
-Keep that folder for rollback. The development publisher is `local`, so
-reselect the app, editor and terminal themes after installing.
-
-**Catalog.** Add the catalog and review its URL and branch. To trust that
-catalog for installations and updates, repeat the command with the exact
-`--approve` fingerprint Orca returns. Then install the listed release.
+- **Plugin directory:** <https://orca.dev/plugins/j3w1/theme> · [Open in Orca](https://orca.dev/plugins/j3w1.j3w1-theme?catalog=community)
+- **Catalog CLI** (requires Orca 1.4.253 or newer; on Linux use `orca-ide` instead of `orca`):
 
 ```sh
 orca plugin catalog add j3w1/theme --json
 orca plugin install j3w1.j3w1-theme --catalog j3w1 --json
 ```
 
-Use `orca plugin update j3w1.j3w1-theme --json` to follow new catalog
-releases; the catalog pins each release's commit and content hash. To roll
-back, prepare your earlier source first—either keep your retained development
-folder or check out the desired release's pinned `commit` from
-[orca-catalog.json](../../orca-catalog.json)—then select the previous themes,
-uninstall with `orca plugin uninstall j3w1.j3w1-theme --json`, and either
-reload the retained development folder or run `node setup.mjs --ports orca`
-from that checkout. Repeat the Appearance steps and check all three surfaces
-after reopening Orca.
+When adding the catalog for the first time, review its URL and branch, then repeat
+the `catalog add` command with the exact `--approve` fingerprint Orca returns.
+The published plugin key is `j3w1.j3w1-theme`. Enable plugins in Settings if Orca
+reports that the plugin system is disabled.
 
-## Android and remote terminals
+## Choose the themes and font
+
+Installing the plugin registers the themes and the bundled **Hack Nerd Font**
+family; Orca applies a plugin font and theme only after you pick them.
+
+In **Settings > Appearance**:
+
+1. **Theme:** choose **Dark** mode and **j3w1** as the **Dark theme**.
+2. **Dark editor theme:** choose **Same as app theme**.
+3. **Terminal Dark Theme:** choose **j3w1**. Clear any old custom terminal
+   colour overrides (overrides take precedence over a selected terminal
+   palette).
+4. **Sidebar:** keep the app theme for sidebar appearance (a separate sidebar
+   tint or Match Terminal mode overrides the app theme's sidebar colours).
+5. **Font:** pick **Hack Nerd Font** (from `j3w1.j3w1-theme`) for the
+   **Interface font**, **Terminal font family**, and **Editor font** if you do
+   not already have Hack Nerd Font installed on the machine.
+
+The app and editor theme applies to Orca-rendered Claude and Codex chats. CLI
+agent tabs additionally need the terminal palette and their respective
+[Claude Code](../claude-code/README.md), [Codex](../codex/README.md) or
+[Antigravity CLI](../antigravity-cli/README.md) theme on the machine running
+the CLI.
+
+## Update and remove
+
+- **Update:** run `orca plugin update j3w1.j3w1-theme --json` (or update from
+  Settings > Plugins). The root [catalog](../../orca-catalog.json) pins each
+  release's commit and content hash; older Orca 1.4.246–1.4.252 clients keep
+  receiving the previous compatible release entry.
+- **Remove:** select your previous app, editor, terminal themes and fonts in
+  Settings > Appearance, then run:
+
+```sh
+orca plugin uninstall j3w1.j3w1-theme --json
+```
+
+To roll back to an earlier release, prepare that source first—either keep your
+retained development folder or check out the desired release's pinned `commit`
+from [orca-catalog.json](../../orca-catalog.json)—uninstall `j3w1.j3w1-theme`,
+and reload the development folder or run `node setup.mjs --ports orca` from
+that checkout. Repeat the Appearance selections after reopening Orca.
+
+## Screenshots
+
+![j3w1 theme on Orca's code editor, file tree, and split terminal with ANSI colors and Hack Nerd Font prompt glyphs](dist/images/workspace.png)
+
+![j3w1 theme on Orca's Source Control diff view showing green additions and red deletions on a true-black canvas](dist/images/diff.png)
+
+![j3w1 Dark theme and bundled Hack Nerd Font selected in Orca Appearance and Terminal settings](dist/images/settings.png)
+
+## Android app (until Orca supports plugin themes there)
+
+Orca's Android app does not yet support plugin themes (see
+[Orca #84176](https://github.com/stablyai/orca/issues/84176)). Until it does,
+set the closest built-in fallback on the computer that serves your sessions:
+
+1. Open the serving host's **Settings > Terminal**.
+2. Set **Theme mode** to **Dark**.
+3. Set **Dark theme** to **Tango Dark**.
+4. Set **Font family** to **Hack Nerd Font**.
+
+**What this does:** gives the Android terminal a true-black canvas with a dark
+look close to j3w1, and keeps Hack Nerd Font active for desktop/headless
+terminals on that host.
+**What this does not do:** Tango Dark uses its own ANSI colours (not the j3w1
+rose/red palette), the serving host sends mode, colours and contrast only (the
+Android app chooses its own local terminal font), and the
+[mobile Appearance screen](https://github.com/stablyai/orca/blob/179447e3f697bcd68f19d0a31fd2d2f1346c28e1/mobile/src/settings/appearance-settings-screen.tsx)
+selects System, Light or Dark for its own controls—a terminal palette does not
+restyle Android app menus or chrome.
 
 The mobile terminal receives the [terminal palette of its host](https://github.com/stablyai/orca/blob/179447e3f697bcd68f19d0a31fd2d2f1346c28e1/src/shared/terminal-themes/mobile-terminal-theme.ts).
-Select j3w1 on the computer serving the session. A different computer viewing
-that session can have a different local theme. In the serving Orca profile,
-choose Dark, select the j3w1 terminal theme and check the dark terminal color
-overrides. If the host supports custom colors, import
-[config.ghostty](dist/config.ghostty) there when the plugin palette is
-unavailable. A disconnected or disabled plugin can fall back to
-the host default. Compare plain output, the cursor and the canvas on both
-devices after sync. Existing scrollback can contain explicit colors.
+On hosts where the plugin service is available, keep **j3w1** selected as the
+terminal theme and check that no stale dark terminal color overrides conflict;
+a disconnected or disabled plugin can fall back to the host default. If a host
+has no plugin service (such as a headless Orca 1.4.322 host whose paired server
+picker offers built-in palettes only), use **Tango Dark** above, or import
+[config.ghostty](dist/config.ghostty) where custom color overrides are
+supported. Compare plain output, the cursor and the canvas on both devices
+after sync (existing scrollback can contain explicit colors). Exact Android
+rendering remains unverified. When Orca adds plugin theme support on Android,
+this section goes away.
 
-The [mobile Appearance screen](https://github.com/stablyai/orca/blob/179447e3f697bcd68f19d0a31fd2d2f1346c28e1/mobile/src/settings/appearance-settings-screen.tsx)
-selects System, Light or Dark for its own controls. A terminal palette does
-not restyle those controls.
+## Development setup from this checkout
 
-On a headless Orca 1.4.322 host with no plugin service, the paired server
-picker offered built-in palettes only. Selecting **Tango Dark** there gave
-the Android terminal a black canvas with gray default text. It has its own
-ANSI colors. Keep the j3w1 palette for hosts that support it. Exact Android
-rendering remains unverified. See [Orca #84176](https://github.com/stablyai/orca/issues/84176).
+With Node 24, Git and Orca 1.4.253 or later available, double-click the
+repository root's [setup.cmd](../../setup.cmd) on Windows and select Orca. On
+any supported platform, run from the repository root:
 
-## Appearance selection and manual plugin setup
+```sh
+node setup.mjs --ports orca
+```
+
+The common setup copies the committed plugin (themes, images and bundled Hack
+Nerd Font WOFF2 faces) to a retained local folder, validates it and registers
+it through Orca's supported plugin CLI. Keep that folder: Orca reloads the
+registered development folder on later starts. Appearance and font selection
+are still app steps. No app restart is forced and running sessions are
+preserved. [Common setup options](../README.md#one-click-setup-from-a-checkout)
+include a dry run and multi-port setup.
+
+To switch from a development folder to the published catalog plugin, record
+your Appearance settings, select the previous themes, and run
+`orca plugin dev unload "<registered folder>" --json`. Keep that folder for
+rollback. The development publisher is `local`, so reselect the app, editor,
+terminal themes and font after installing `j3w1.j3w1-theme`.
+
+### Manual development loading
 
 For manual development loading directly from the checkout:
 
@@ -94,82 +141,55 @@ orca plugin validate ./ports/orca/dist --json
 orca plugin dev load ./ports/orca/dist --json
 ```
 
-Keep `orca-plugin.json`, `app-theme.json` and `terminal-theme.json` together.
-The plugin contains data only: no executable entry point or capabilities.
-It requires Orca 1.4.246 or newer. Enable plugins in Settings if Orca reports
-that the plugin system is disabled.
+Keep `orca-plugin.json`, `app-theme.json`, `terminal-theme.json`, `images/`,
+and `fonts/` together. To restore, select the previous themes and fonts, then
+run `orca plugin dev unload ./ports/orca/dist --json`. Keep the loaded folder
+at a stable path: development loading watches it for updates.
 
-In Settings > Appearance:
+To update a common-setup checkout, check out the newer revision and rerun
+`node setup.mjs --ports orca`. The legacy PowerShell Restore script below
+applies only to settings managed by that terminal-only installer, not the data
+plugin.
 
-1. Select **Dark** mode and **j3w1** as the Dark theme.
-2. Select **Same as app theme** for the Dark editor theme.
-3. Select **j3w1** as the terminal Dark Theme. Remove old custom colour
-   overrides, or import the current `config.ghostty` to update them; overrides
-   take precedence over a selected terminal palette.
-4. Use the app theme for sidebar appearance. A separately configured sidebar
-   tint or Match Terminal mode can override the app theme's sidebar colours.
-
-The app and editor theme applies to Orca-rendered Claude and Codex chats.
-CLI agent tabs additionally need the terminal palette and their respective
-[Claude Code](../claude-code/README.md), [Codex](../codex/README.md) or
-[Antigravity CLI](../antigravity-cli/README.md) theme on the machine
-running the CLI. Check an existing tab in the desktop app. Compare fresh
-plain text against the black canvas before judging explicit syntax colors.
-
-Check sleeping worktrees separately. [Orca dims sleeping cards](https://github.com/stablyai/orca/blob/179447e3f697bcd68f19d0a31fd2d2f1346c28e1/src/renderer/src/assets/main.css#L3619)
-by mixing text with the sidebar background. Their names and branch labels
-can fall below 4.5:1. The plugin has no separate sleeping-row color keys.
-The plugin preserves font size, zoom and layout. Orca retains its own trust
-and approval dialog colours, geometry, focus behavior and unsupported syntax
-selectors. It owns diff backgrounds; the theme supplies supported syntax
-foregrounds and terminal ANSI slots without injecting CSS.
-
-For a plugin loaded manually from the checkout, restore by selecting the
-previous app, editor and terminal themes, then run
-`orca plugin dev unload ./ports/orca/dist --json`. Keep the loaded folder at a
-stable path: development loading watches it for updates. This is a local
-installation, not a public plugin-catalog release.
-
-## Update or remove the full app plugin
-
-For common setup, review and check out the desired newer revision, then rerun
-`node setup.mjs --ports orca`. Setup retains and registers that revision's
-plugin folder; Appearance selections remain an Orca setting. To stop using it,
-select the previous app, editor and terminal themes, then unload the registered
-folder using the exact retained path printed by setup. The legacy PowerShell
-Restore script below applies only to settings managed by that terminal-only
-installer, not the new data plugin.
-
-## Host limits in Orca 1.4.246
+## Host limits in Orca 1.4.253
 
 Application panels, menus, resource manager and browser chrome use black fills;
 rose carries ordinary text, a quiet rose-brown (`color.v5.line`) carries
 borders, and red carries the split divider, active markers and focus rings.
-Input backgrounds are black, including the address field. Orca shares its input token with idle input
-borders, so those borders also become black; focus rings and the browser address
-field's separate outer red border remain.
+Input backgrounds are black, including the address field. Orca shares its input
+token with idle input borders, so those borders also become black; focus rings
+and the browser address field's separate outer red border remain.
 
-Selected segmented controls and active menu rows use dark red `color.v5.primary` with
-bright rose labels (5.57:1). Unselected controls and surrounding panels stay
-black with rose text. Orca also forces focused agent rows to 70% of this same
-accent while retaining ordinary rose foreground: full-opacity labels reach
+Selected segmented controls and active menu rows use dark red `color.v5.primary`
+with bright rose labels (5.57:1). Unselected controls and surrounding panels
+stay black with rose text. Orca also forces focused agent rows to 70% of this
+same accent while retaining ordinary rose foreground: full-opacity labels reach
 6.20:1, but host-dimmed metadata reaches only 3.76:1. Separate worktree tokens
-cannot override that host CSS rule. The owner's correction prioritizes readable,
-restrained rows over the rejected bright-red fill. Selected-vs-black fill
-contrast is 1.97:1, below 3:1; the host's font-weight change also marks selected
-segments. This is a documented host compromise, not an accessibility pass.
-Panel, popover, input and browser base backgrounds stay black.
+cannot override that host CSS rule. The owner's correction prioritizes
+readable, restrained rows over the rejected bright-red fill. Selected-vs-black
+fill contrast is 1.97:1, below 3:1; the host's font-weight change also marks
+selected segments. This is a documented host compromise, not an accessibility
+pass. Panel, popover, input and browser base backgrounds stay black.
 
 Orca shares primary color between active links, buttons and input selections.
 The port uses readable red with black text on primary fills, so links such as
-Settings → Agents remain visible. A dark-red selection with rose text cannot
-be configured independently of those links in this host version. Terminal and
+Settings → Agents remain visible. A dark-red selection with rose text cannot be
+configured independently of those links in this host version. Terminal and
 editor selections keep their separately supported palette.
+
+Check sleeping worktrees separately. [Orca dims sleeping cards](https://github.com/stablyai/orca/blob/179447e3f697bcd68f19d0a31fd2d2f1346c28e1/src/renderer/src/assets/main.css#L3619)
+by mixing text with the sidebar background. Their names and branch labels can
+fall below 4.5:1. The plugin has no separate sleeping-row color keys. The
+plugin preserves font size, zoom and layout. Orca retains its own trust and
+approval dialog colours, geometry, focus behavior and unsupported syntax
+selectors. It owns diff backgrounds; the theme supplies supported syntax
+foregrounds and terminal ANSI slots without injecting CSS.
 
 Some surfaces are not exposed by the public theme contract:
 
-- The browser loading line uses the private callout-note color, and tab loading spinners and fallback
-  icons use a fixed blue utility. A data theme cannot replace these colors.
+- The browser loading line uses the private callout-note color, and tab loading
+  spinners and fallback icons use a fixed blue utility. A data theme cannot
+  replace these colors.
 - Tooltips invert the ordinary foreground and background, producing rose fills.
   There is no independent tooltip token.
 - Plain prose selection and explicitly system-colored selections can retain
@@ -184,14 +204,16 @@ or inject unsupported CSS.
 
 ## Legacy Ghostty installer
 
-The following PowerShell lifecycle remains available for terminal settings
-and font import. It does not install or select the full app plugin above.
+The following PowerShell lifecycle remains available for terminal settings and
+system font import on Windows. It does not install or select the full app
+plugin above.
 
 You need Windows, [PowerShell 7.4 or later](https://learn.microsoft.com/powershell/scripting/install/installing-powershell-on-windows)
 (`winget install Microsoft.PowerShell`), Orca started at least once, and the
 `Hack Nerd Font` font: run `fonts\install-windows.ps1` from this repository, or
-use the [Nerd Fonts](https://github.com/ryanoasis/nerd-fonts/releases) `Hack` download. Without the font the installer stops and says how to
-get it; `-SkipFontCheck` goes on without it.
+use the [Nerd Fonts](https://github.com/ryanoasis/nerd-fonts/releases) `Hack`
+download. Without the font the installer stops and says how to get it;
+`-SkipFontCheck` goes on without it.
 
 ## Legacy install
 
@@ -334,7 +356,7 @@ node setup.mjs --ports claude-code,codex --shell-prompt
 ```
 
 The flag is opt-in and can accompany another port selection. It uses the
-existing CE Devbox user override when present, otherwise the user's `.zshrc`;
+existing CE Dev user override when present, otherwise the user's `.zshrc`;
 it does not install Agnoster. It sets `CE_THEME=off` in `~/.zshenv` only when
 the older `/etc/profile.d/ce-theme.sh` exists. Source the installed prompt once
 or open a new shell to see the change. Existing agent sessions are preserved.
@@ -346,19 +368,19 @@ backup if it already exists, then source it from your final shell configuration:
 source "$HOME/.config/j3w1-theme/agnoster.zsh"
 ```
 
-On CE Devbox, put that line in `~/.config/ce-devbox/zshrc.local`, the supported
-user override sourced after its generated `.zshrc`. If its older generated
+On CE Dev, put that line in `~/.config/ce-dev/zshrc.local`, the supported
+user override sourced after its generated `.zshrc`. If an older generated
 `/etc/profile.d/ce-theme.sh` resets the terminal palette, use its documented
 opt-out, `export CE_THEME=off` in `~/.zshenv`, to keep Orca's selected terminal
 theme authoritative. Preserve existing file contents; do not edit generated
 system files. This opt-out requires the terminal itself to have the current
-theme installed. It does not migrate CE Devbox's console, Hermes or browser
+theme installed. It does not migrate CE Dev's console, Hermes or browser
 theme. Existing shells can load the prompt with the source command above;
 new shells load the final override automatically. Active agents need no restart.
 
 ## Public app color coverage
 
-The plugin explicitly maps all 66 public app tokens accepted by Orca 1.4.246,
+The plugin explicitly maps all 66 public app tokens accepted by Orca 1.4.246+,
 including workspace selection, host badges, active/inactive tabs, split dividers,
 chat user messages, links, diff fills and Git decorations. This prevents omitted
 tokens from falling back to Orca's stock colors. Selected rows and buttons use
@@ -372,14 +394,14 @@ consume the public app roles. They do not style external web pages such as GitHu
 those pages own their content CSS. Browser profiles or explicit site theming are a
 separate integration, not an effect claimed by this plugin.
 
-Orca 1.4.246 hardcodes sleeping-workspace text to a 52% OKLab mix with the sidebar
+Orca hardcodes sleeping-workspace text to a 52% OKLab mix with the sidebar
 background. Its sidebar navigation also uses 60% text and 30% icon opacity. These
 factors have no public theme token. Bright rose sidebar text improves the base
 color but cannot remove the host's dimming. The repository does not patch Orca's
 private styles or configuration to override it.
 
 Orca's standard tooltip component also inverts the global foreground/background
-roles (`bg-foreground text-background`). Orca 1.4.246 exposes neither tooltip
+roles (`bg-foreground text-background`). Orca exposes neither tooltip
 color tokens nor a documented custom-CSS field in its strict app-theme schema.
 A black tooltip with rose text therefore requires an Orca-side theme hook;
 changing the global foreground to black would make the rest of the app unreadable.
@@ -421,7 +443,9 @@ These are Orca's limits; Apply and Test print them every time.
   tokens. Do not edit it.
 - `host.json`: which Orca setting takes which role, and the limits above.
 - `src/theme.json`: public Orca app tokens, TextMate scopes and terminal keys.
-- `dist/`: generated Ghostty config and data plugin files; do not edit them.
+- `src/images/`: plugin icon, 1600×1000 cover, and real 16:10 Orca screenshots.
+- `dist/`: generated Ghostty config, Agnoster prompt, and data plugin files
+  (manifest, themes, images, and bundled Hack Nerd Font WOFF2 faces); do not edit them.
 - `port.json`, `mapping.json`, `capabilities.json`: the port's scope, every
   native key, and the reason for each role that is not mapped.
 
@@ -430,7 +454,7 @@ These are Orca's limits; Apply and Test print them every time.
 ### Prepare the catalog offline
 
 Run from a reviewed checkout with Git, Node 24 and the Orca CLI (tested
-with 1.4.321). Commit the generated port files before packaging.
+with 1.4.322). Commit the generated port files before packaging.
 
 ```sh
 node ports/orca/package.mjs --write

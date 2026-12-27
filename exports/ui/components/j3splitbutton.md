@@ -1,6 +1,6 @@
-# @j3w1/ui 5.2.0 — J3SplitButton
+# @j3w1/ui 5.3.0 — J3SplitButton
 
-Theme 5.2.0 · Actions > Buttons
+Theme 5.3.0 · Actions > Buttons
 
 [Documentation](https://j3w1.github.io/theme/components/j3splitbutton/)
 

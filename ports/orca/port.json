@@ -3,12 +3,12 @@
   "id": "orca",
   "displayName": "Orca (app, editor and terminal)",
   "status": "experimental",
-  "themeVersion": "5.2.0",
-  "tokenDigest": "sha256-p2MPN2JJpTCn729ta535Ej2rNXqtPAl3kQgjF1s2xBE=",
+  "themeVersion": "5.3.0",
+  "tokenDigest": "sha256-QGwSQ5+lW81Bzf5aZ4pJMKQnjEDdSVjRxSeGkxXcR0U=",
   "profile": "default",
   "format": "orca-theme",
   "targetVersions": [
-    "1.4.246"
+    "1.4.253"
   ],
   "testedVersions": [],
   "os": [
@@ -40,19 +40,59 @@
     },
     {
       "path": "dist/orca-plugin.json",
-      "install": "Keep all three JSON files together, then load this folder with orca plugin dev load and select j3w1 in Appearance for the app, editor and terminal. See ports/orca/README.md."
+      "install": "Keep the plugin manifest, theme JSONs, images/ and fonts/ together, then install from the catalog or load this folder with orca plugin dev load and select j3w1 and Hack Nerd Font in Appearance. See ports/orca/README.md."
     },
     {
       "path": "dist/app-theme.json",
-      "install": "Keep all three JSON files together, then load this folder with orca plugin dev load and select j3w1 in Appearance for the app, editor and terminal. See ports/orca/README.md."
+      "install": "Keep the plugin manifest, theme JSONs, images/ and fonts/ together, then install from the catalog or load this folder with orca plugin dev load and select j3w1 and Hack Nerd Font in Appearance. See ports/orca/README.md."
     },
     {
       "path": "dist/terminal-theme.json",
-      "install": "Keep all three JSON files together, then load this folder with orca plugin dev load and select j3w1 in Appearance for the app, editor and terminal. See ports/orca/README.md."
+      "install": "Keep the plugin manifest, theme JSONs, images/ and fonts/ together, then install from the catalog or load this folder with orca plugin dev load and select j3w1 and Hack Nerd Font in Appearance. See ports/orca/README.md."
+    },
+    {
+      "path": "dist/images/icon.png",
+      "install": "Plugin listing icon packaged with ports/orca/dist."
+    },
+    {
+      "path": "dist/images/cover.png",
+      "install": "Plugin listing cover packaged with ports/orca/dist."
+    },
+    {
+      "path": "dist/images/workspace.png",
+      "install": "Plugin listing workspace screenshot packaged with ports/orca/dist."
+    },
+    {
+      "path": "dist/images/diff.png",
+      "install": "Plugin listing diff screenshot packaged with ports/orca/dist."
+    },
+    {
+      "path": "dist/images/settings.png",
+      "install": "Plugin listing settings screenshot packaged with ports/orca/dist."
+    },
+    {
+      "path": "dist/fonts/HackNerdFont-Regular.woff2",
+      "install": "Bundled Hack Nerd Font (400 normal) contributed by the Orca plugin; pick Hack Nerd Font in Orca settings."
+    },
+    {
+      "path": "dist/fonts/HackNerdFont-Bold.woff2",
+      "install": "Bundled Hack Nerd Font (700 normal) contributed by the Orca plugin; pick Hack Nerd Font in Orca settings."
+    },
+    {
+      "path": "dist/fonts/HackNerdFont-Italic.woff2",
+      "install": "Bundled Hack Nerd Font (400 italic) contributed by the Orca plugin; pick Hack Nerd Font in Orca settings."
+    },
+    {
+      "path": "dist/fonts/HackNerdFont-BoldItalic.woff2",
+      "install": "Bundled Hack Nerd Font (700 italic) contributed by the Orca plugin; pick Hack Nerd Font in Orca settings."
+    },
+    {
+      "path": "dist/fonts/HACK-NERD-FONT-LICENSE.md",
+      "install": "License notice for the bundled Hack Nerd Font WOFF2 faces."
     },
     {
       "path": "dist/agnoster.zsh",
-      "install": "Source after Agnoster loads. CE Devbox: source from ~/.config/ce-devbox/zshrc.local; see README prompt installation."
+      "install": "Source after Agnoster loads. CE Dev: source from ~/.config/ce-dev/zshrc.local; see README prompt installation."
     }
   ],
   "mappingPath": "mapping.json",

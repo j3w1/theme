@@ -1,6 +1,6 @@
-# @j3w1/ui 5.2.0 — J3VirtualList brief
+# @j3w1/ui 5.3.0 — J3VirtualList brief
 
-Theme 5.2.0 · Data display > Lists
+Theme 5.3.0 · Data display > Lists
 
 Import `J3VirtualList` from `@j3w1/ui`.
 

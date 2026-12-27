@@ -1,6 +1,6 @@
-# @j3w1/ui 5.2.0 — J3Code brief
+# @j3w1/ui 5.3.0 — J3Code brief
 
-Theme 5.2.0 · Developer tools > Code
+Theme 5.3.0 · Developer tools > Code
 
 Import `J3Code` from `@j3w1/ui`.
 

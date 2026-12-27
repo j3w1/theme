@@ -185,3 +185,13 @@ test("replacing a linked private config keeps the link, mode and target backup",
   assert.throws(() => replaceFile(dangling, Buffer.from("replacement"), () => {}), /ENOENT/);
   assert.equal(fs.lstatSync(dangling).isSymbolicLink(), true);
 });
+
+test("resumed nested staging rejects symlinked intermediate directories pointing outside target", { skip: process.platform === "win32" && "POSIX symlink semantics" }, t => {
+  const f = fixture(t), target = f.plan(["--ports", "orca"]).targets[0];
+  const outside = path.join(f.root, "outside-stage");
+  fs.mkdirSync(outside, { recursive: true });
+  fs.mkdirSync(target.directory, { recursive: true });
+  fs.symlinkSync(outside, path.join(target.directory, "images"));
+  assert.throws(() => stageFiles(target), /symlink|escapes/i);
+  assert.deepEqual(fs.readdirSync(outside), []);
+});

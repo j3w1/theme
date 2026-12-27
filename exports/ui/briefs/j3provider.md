@@ -1,6 +1,6 @@
-# @j3w1/ui 5.2.0 — J3Provider brief
+# @j3w1/ui 5.3.0 — J3Provider brief
 
-Theme 5.2.0 · Layout > Page
+Theme 5.3.0 · Layout > Page
 
 Import `J3Provider` from `@j3w1/ui`.
 

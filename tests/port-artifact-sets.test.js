@@ -61,7 +61,7 @@ test("generation rebuilds deleted Obsidian files, validation stays strict, and f
   const { scratchDir } = await import("./helpers/scratch.mjs");
   const root = await scratchDir(t, "j3w1-port-artifacts-");
   // A source-only fixture, no checkout, browser or upstream app.
-  for (const directory of ["scripts/lib", "schemas", "tokens", "ports"]) await fs.cp(path.join(repoRoot, directory), path.join(root, directory), { recursive: true });
+  for (const directory of ["scripts/lib", "schemas", "tokens", "ports", "fonts/hack-nerd-font"]) await fs.cp(path.join(repoRoot, directory), path.join(root, directory), { recursive: true });
   await fs.copyFile(path.join(repoRoot, "theme.json"), path.join(root, "theme.json"));
   await fs.symlink(path.join(repoRoot, "node_modules"), path.join(root, "node_modules"), process.platform === "win32" ? "junction" : "dir");
   const original = await Promise.all(["manifest.json", "theme.css"].map(name => fs.readFile(path.join(root, "ports/obsidian/dist", name), "utf8")));

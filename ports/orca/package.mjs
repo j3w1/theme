@@ -16,8 +16,8 @@ const defaultCli = process.platform === "linux" ? "orca-ide" : "orca";
 const orca = process.env.ORCA_CLI_COMMAND || (process.env.ORCA_DEV_REPO_ROOT ? "orca-dev" : defaultCli);
 const pluginPath = "ports/orca/dist";
 const catalog = join(repoRoot, "orca-catalog.json");
-const names = ["app-theme.json", "orca-plugin.json", "terminal-theme.json"];
 const files = new Map(plan.targets[0].files.map(file => [file.name, file.bytes]));
+const names = [...files.keys()].filter(name => name !== "config.ghostty" && name !== "agnoster.zsh").sort();
 const plugin = JSON.parse(files.get("orca-plugin.json"));
 
 function git(args) {
@@ -37,6 +37,7 @@ assert.equal(plugin.execution, "data");
 assert.equal(plugin.id, "j3w1-theme");
 assert.equal(plugin.contributes.themes[0].id, "j3w1-dark");
 assert.equal(plugin.contributes.terminalThemes[0].id, "j3w1-terminal");
+assert.equal(plugin.contributes.fonts[0].family, "Hack Nerd Font");
 
 const previous = existsSync(catalog) ? readFileSync(catalog, "utf8") : null;
 const existing = previous && JSON.parse(previous);
@@ -106,7 +107,6 @@ function withDetachedWorktree(folder, targetCommit, fn) {
 // Use a detached worktree so the developer's checkout and index stay in place.
 const scratch = mkdtempSync(join(repoRoot, ".orca-release-"));
 const distWorktree = join(scratch, "dist");
-const candidate = join(scratch, "orca-catalog.json");
 try {
   withDetachedWorktree(distWorktree, distCommit, () => {
     const distFolder = join(distWorktree, pluginPath);
@@ -122,6 +122,7 @@ try {
     assert.equal(entry.commit, distCommit);
     assert.equal(entry.contentHash, distInspection.contentHash);
     const output = makeCatalog(entry);
+    const candidate = join(distWorktree, "orca-catalog.json");
     writeFileSync(candidate, output);
     assert(pluginCommand("validate", candidate).valid);
     if (write) {
@@ -133,7 +134,6 @@ try {
     console.log(`j3w1.${plugin.id} ${entry.version}  main:${pluginPath} ${distCommit}  content ${entry.contentHash}`);
   });
 } finally {
-  rmSync(candidate, { force: true });
   try {
     rmdirSync(scratch);
   } catch {

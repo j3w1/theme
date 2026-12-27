@@ -1,6 +1,6 @@
-# @j3w1/ui 5.2.0 — J3StackBar brief
+# @j3w1/ui 5.3.0 — J3StackBar brief
 
-Theme 5.2.0 · Charts > Comparisons
+Theme 5.3.0 · Charts > Comparisons
 
 Import `J3StackBar` from `@j3w1/ui`.
 
