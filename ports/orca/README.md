@@ -217,12 +217,12 @@ download. Without the font the installer stops and says how to get it;
 ## Legacy install
 
 <!-- install:start -->
-Release v5.3.0 (commit `ae45cfef366ec1c2ff27a3d0eb077a4ca09bed06`).
+Release v5.4.0 (commit `c67957e4d2d16954e3837d668ad4e081a79277ec`).
 
 1. Quit Orca, including its tray icon. Then paste this into PowerShell 7 (`pwsh`):
 
    ```powershell
-   & ([scriptblock]::Create((Invoke-RestMethod https://raw.githubusercontent.com/j3w1/theme/ae45cfef366ec1c2ff27a3d0eb077a4ca09bed06/ports/orca/install/Get-J3w1Orca.ps1))) -Revision ae45cfef366ec1c2ff27a3d0eb077a4ca09bed06 -Apply
+   & ([scriptblock]::Create((Invoke-RestMethod https://raw.githubusercontent.com/j3w1/theme/c67957e4d2d16954e3837d668ad4e081a79277ec/ports/orca/install/Get-J3w1Orca.ps1))) -Revision c67957e4d2d16954e3837d668ad4e081a79277ec -Apply
    ```
 
    It downloads this release, checks it, applies it and runs the checks.
@@ -230,7 +230,7 @@ Release v5.3.0 (commit `ae45cfef366ec1c2ff27a3d0eb077a4ca09bed06`).
 3. Open a terminal in Orca and run the test. It draws the colours and prints PASS or FAIL for each setting:
 
    ```powershell
-   pwsh -NoProfile -File "$env:LOCALAPPDATA\j3w1-theme\orca\releases\ae45cfef366ec1c2ff27a3d0eb077a4ca09bed06\ports\orca\install\Test-J3w1OrcaTheme.ps1"
+   pwsh -NoProfile -File "$env:LOCALAPPDATA\j3w1-theme\orca\releases\c67957e4d2d16954e3837d668ad4e081a79277ec\ports\orca\install\Test-J3w1OrcaTheme.ps1"
    ```
 <!-- install:end -->
 
@@ -269,7 +269,7 @@ installer and are refused.
 Quit Orca (tray icon too), then run:
 
 ```powershell
-pwsh -NoProfile -File "$env:LOCALAPPDATA\j3w1-theme\orca\releases\ae45cfef366ec1c2ff27a3d0eb077a4ca09bed06\ports\orca\install\Restore-J3w1OrcaTheme.ps1"
+pwsh -NoProfile -File "$env:LOCALAPPDATA\j3w1-theme\orca\releases\c67957e4d2d16954e3837d668ad4e081a79277ec\ports\orca\install\Restore-J3w1OrcaTheme.ps1"
 ```
 <!-- restore:end -->
 
