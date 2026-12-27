@@ -24,6 +24,11 @@ to proceed if `theme.json`, the packed `package.json`, `release.json`, and the
 | **Vue component API** (`@j3w1/ui`, `@j3w1/ui/code`, `@j3w1/ui/documents`, `@j3w1/ui/docs`, `@j3w1/ui/docs/vitepress`, `@j3w1/ui/docs/vitepress-config`) | Bug fixes, accessibility fixes, visual parity fixes within existing rules, internal refactors | New components, new optional props/slots/events, new optional entry points | Removing/renaming components, props, slots, events, or entry points; narrowing prop types; changing default behaviour incompatibly |
 | **Design tokens & CSS** (`tokens/`, `@j3w1/ui/styles.css`, `@j3w1/ui/tokens.css`, `exports/tokens.*`) | Documentation, contrast/evidence fixes, exact rounding fixes that preserve visual intent | New approved roles or profiles; additive CSS custom properties | Removing/renaming approved roles or CSS custom properties; breaking changes to focus, selection, density, or contrast rules |
 | **CLI** (`j3w1-ui` init / kit / check) | Bug fixes, improved diagnostics, non-breaking output clarifications | New subcommands, new optional flags, new check rules that are opt-in | Removing/renaming subcommands or flags; breaking exit-code or output-schema changes |
+| **App themes** (`ports/`) | Colours, pictures, text, fonts and fixes for an existing app theme | A new app theme | Removing or renaming an app theme |
+
+Collect small changes into a shared release roughly once a week at most. Ship a
+fault that breaks real use immediately as a patch. The package and app themes
+share one release version. Existing tags stay in place.
 
 ## Distribution (A37)
 

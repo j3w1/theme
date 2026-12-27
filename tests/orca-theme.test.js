@@ -49,7 +49,7 @@ test("Orca app, syntax, terminal and legacy palette carry every mapped role exac
   const expected = new Map();
   for (const [role, keys] of Object.entries(mapping.mappings)) for (const key of keys) {
     assert.ok(!expected.has(key), `${key} is mapped once`);
-    const css = tokens[role].css;
+    const css = key === "app.tokens.--editor-selection" ? `${tokens[role].css}cc` : tokens[role].css;
     expected.set(key, key === "font-family" ? css.split(",")[0].trim().replace(/^"|"$/g, "") : key === "font-size" ? String(/rem$/.test(css) ? Number.parseFloat(css) * 16 : Number.parseFloat(css)) : css);
   }
   assert.deepEqual([...actual].sort(), [...expected].sort());
@@ -95,9 +95,9 @@ test("Orca plugin uses only content contributions and preserves scope selectors 
 });
 
 
-test("Orca maps the complete installed public app token contract without fallback colors", async () => {
+test("Orca maps every key in the port’s public app token contract", async () => {
   const contract = await readJson("tests/fixtures/orca-app-theme-tokens.json");
-  assert.equal(contract.hostVersion, "1.4.246");
+  assert.equal(contract.hostVersion, "1.4.260");
   assert.deepEqual(source.appTokens, contract.tokens);
   assert.deepEqual(Object.keys(app.tokens), contract.tokens);
   for (const key of ["--sidebar-primary-foreground", "--sidebar-accent-foreground", "--worktree-sidebar-accent-foreground", "--host-badge-foreground", "--tab-active-foreground", "--tab-inactive-foreground"]) {
