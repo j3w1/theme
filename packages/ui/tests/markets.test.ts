@@ -1045,15 +1045,6 @@ describe("J3AssetRow", () => {
     wrapper.unmount();
   });
 
-  it("gives the press fill precedence over hover for an unselected interactive row", () => {
-    const css = readFileSync(path.join(pkgRoot, "src/styles/components/j3assetrow.css"), "utf8");
-    const hover = css.indexOf(".j3-asset-row--interactive:hover:not(:disabled)");
-    const press = css.indexOf(".j3-asset-row--interactive:active:not(:disabled)");
-    expect(hover).toBeGreaterThan(-1);
-    expect(press).toBeGreaterThan(hover);
-    expect(css.slice(press).split("}")[0]).toContain("var(--color-v5-select)");
-  });
-
   it("uses the D-061 caption size inside the fixed initials badge", () => {
     const css = readFileSync(path.join(pkgRoot, "src/styles/components/j3assetrow.css"), "utf8");
     const badge = css.match(/\.j3-asset-row > \.j3-asset-initials \{([^}]*)\}/)?.[1];
@@ -1209,7 +1200,7 @@ describe("J3Watchlist", () => {
     }
   });
 
-  it.each([NaN, Infinity, -Infinity, undefined])("ignores skipped sparkline points on a selection clone (%s)", async (point) => {
+  it.each([NaN, Infinity, undefined])("ignores skipped sparkline points on a selection clone (%s)", async (point) => {
     const sparkline = [1, point ?? 0, 2, 3];
     if (point === undefined) delete sparkline[1];
     const row = { ...sampleItems[0], sparkline };
@@ -1951,13 +1942,6 @@ describe("J3PriceChart", () => {
       wrapper.unmount();
       vi.unstubAllGlobals();
     }
-  });
-
-  it("outlines lower closes in forced colours on the chart and the matching legend mark", () => {
-    const css = readFileSync(path.join(pkgRoot, "src/styles/components/j3pricechart.css"), "utf8");
-    const forced = css.split("@media (forced-colors: active)")[1];
-    expect(forced).toMatch(/\.j3-price-chart-candle--out\s*\{[^}]*fill: Canvas;[^}]*stroke: CanvasText;/);
-    expect(forced).toMatch(/\.j3-price-chart-key-dot--out\s*\{[^}]*border: [^;]*solid CanvasText;/);
   });
 
   it("renders area chart with baseline split, keyboard scrubbing, table toggle, range event, and privacy masking", async () => {

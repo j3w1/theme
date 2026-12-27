@@ -263,7 +263,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4, 5]
     runs-on: ubuntu-24.04
     container:
       image: &visual-image mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
@@ -312,8 +312,7 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
-  # The browser checks of the docs site and of the Windows port's CSS, with their own 15-minute limit: beside a third of
-  # the @j3w1/ui suite they once ran out of time on a slow machine.
+  # Docs and Windows CSS checks share a site build and have their own 15-minute limit.
   docs-browser:
     needs: [check]
     runs-on: ubuntu-24.04

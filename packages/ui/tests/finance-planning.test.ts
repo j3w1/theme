@@ -152,6 +152,8 @@ describe("J3AllocationSplit", () => {
     expect(rows[0]!.find(".j3-allocation-split-name").text()).toBe("Inventory goods");
     expect(rows[0]!.find(".j3-allocation-split-pct").text()).toBe("64.2%");
     expect(rows[1]!.find(".j3-allocation-split-pct").text()).toBe("18.4%");
+    // The chart and table round the third share differently.
+    expect(rows[2]!.find(".j3-allocation-split-pct").text()).toBe("9.8%");
 
     // Pointer hover dims other segments and marks hovered row hot
     await rows[1]!.trigger("pointerenter");
@@ -166,6 +168,9 @@ describe("J3AllocationSplit", () => {
     await segs[2]!.trigger("click");
     await rows[0]!.trigger("click");
     expect(wrapper.emitted("select")).toEqual([[ALLOCATION_ITEMS[2]], [ALLOCATION_ITEMS[0]]]);
+    await wrapper.get("button.j3-plot-toggle").trigger("click");
+    expect(wrapper.findAll("tbody tr")[2]!.text()).toContain("9.9%");
+    wrapper.unmount();
   });
 
   it("keeps signed allocations in the total and table while sizing positive segment widths", async () => {
@@ -180,14 +185,6 @@ describe("J3AllocationSplit", () => {
     expect(wrapper.findAll(".j3-allocation-split-seg")[1]!.attributes("style")).toContain("25.93%");
     await wrapper.get("button.j3-plot-toggle").trigger("click");
     expect(wrapper.findAll("tbody tr")[1]!.text()).toContain("−35");
-    wrapper.unmount();
-  });
-
-  it("keeps the v1.38 allocation share formatting in the chart and table", async () => {
-    const wrapper = mount(J3AllocationSplit, { props: { items: ALLOCATION_ITEMS } });
-    expect(wrapper.findAll(".j3-allocation-split-pct")[2]!.text()).toBe("9.8%");
-    await wrapper.get("button.j3-plot-toggle").trigger("click");
-    expect(wrapper.findAll("tbody tr")[2]!.text()).toContain("9.9%");
     wrapper.unmount();
   });
 

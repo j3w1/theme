@@ -493,7 +493,6 @@ it("draws the overlay look from v5 roles only", () => {
   expect(css).not.toContain(":disabled > .j3-popover-chevron");
   expect(css).not.toContain(":disabled > .j3-button-label > .j3-popover-chevron");
   expect(css).toContain(".j3-popover > .j3-popover-panel[data-sheet] { translate: none !important; }");
-  expect(css.slice(css.indexOf("/* J3Popover:"))).not.toMatch(/#[0-9a-f]{3,8}\b/i);
 });
 
 it("keeps its trigger's chevron state styling inside a J3ButtonGroup (#430 review a5)", async () => {

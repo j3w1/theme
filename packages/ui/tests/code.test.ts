@@ -6,12 +6,16 @@ import { parseShikiHtmlLines } from "../src/primitives/code-highlight";
 
 describe("@j3w1/ui/code optional Shiki subpath", () => {
   it("auto-registers highlightCode with code-registry and emits role-mapped CSS variables without hex literals", async () => {
+    expect(await isShikiAvailable()).toBe(true);
     const loader = getCodeHighlighterLoader();
     expect(loader).not.toBeNull();
     expect(await loader!()).toBe(highlightCode);
 
     const source = 'const count: number = 18;\n// comment\nfunction run(x: string) { return "ok"; }';
     const result = await highlightCode(source, "ts");
+    expect(result.lang).toBe("ts");
+    expect(result.html).toContain("<pre");
+    expect(result.html).toContain("count");
     expect(result.usedShiki).toBe(true);
     expect(result.fallback).toBe(false);
     expect(result.html).not.toMatch(/#[0-9a-f]{3,8}\b/i);
@@ -90,30 +94,28 @@ describe("@j3w1/ui/code optional Shiki subpath", () => {
     expect(text(tokens.filter((token) => token.color === "var(--j3-code-token-bracket)"))).toBe(expected);
   });
 
-  // [language, source, word, its role]
-  it.each([
-    ["ts", "queue.start(jobs);", "queue", "foreground"],
-    ["ts", "queue.start(jobs);", "start", "token-function"],
-    ["ts", "type Queue = { jobs: number };", "jobs", "token-property"],
-    ["ts", "const double = (n: number) => n * 2;", "=>", "token-operator"],
-    ["ts", "const s = `${count} left`;", "count", "foreground"],
-    ["ts", "const s = `${count} left`;", "left", "token-string"],
-    ["twig", "{{ path('home') }}", "path", "token-function"],
-    ["less", ".batch-count { color: red; }", "batch-count", "token-type"],
-    ["python", "batches(jobs, 4)", "batches", "token-function"],
-    ["python", "batches(jobs, 4)", "jobs", "foreground"],
-    ["css", ".batch-count { color: var(--heading); }", "batch-count", "token-type"],
-    ["css", "#total { color: var(--heading); }", "total", "token-type"],
-    ["css", ".batch-count { color: var(--heading); }", "--heading", "token-property"],
-    ["css", "a[href] { color: red; }", "href", "token-property"],
-    ["markdown", "## Queue", "##", "token-type"],
-    ["markdown", "Two **big** jobs", "**", "token-property"],
-    ["markdown", "- first job", "-", "token-keyword"],
-  ])("in %s, colours `%s`: %s as %s (code.syntax-roles, A388)", async (lang, source, word, role) => {
+  // Highlight each snippet once and check every character of each named token.
+  it.each<[string, string, Record<string, string>]>([
+    ["ts", "queue.start(jobs);", { queue: "foreground", start: "token-function" }],
+    ["ts", "type Queue = { jobs: number };", { jobs: "token-property" }],
+    ["ts", "const double = (n: number) => n * 2;", { "=>": "token-operator" }],
+    ["ts", "const s = `${count} left`;", { count: "foreground", left: "token-string" }],
+    ["twig", "{{ path('home') }}", { path: "token-function" }],
+    ["less", ".batch-count { color: red; }", { "batch-count": "token-type" }],
+    ["python", "batches(jobs, 4)", { batches: "token-function", jobs: "foreground" }],
+    ["css", ".batch-count { color: var(--heading); }", { "batch-count": "token-type", "--heading": "token-property" }],
+    ["css", "#total { color: var(--heading); }", { total: "token-type" }],
+    ["css", "a[href] { color: red; }", { href: "token-property" }],
+    ["markdown", "## Queue", { "##": "token-type" }],
+    ["markdown", "Two **big** jobs", { "**": "token-property" }],
+    ["markdown", "- first job", { "-": "token-keyword" }],
+  ])("in %s, colours `%s` by token role (code.syntax-roles, A388)", async (lang, source, roles) => {
     const [line] = parseShikiHtmlLines((await highlightCode(source, lang)).html, [source])!;
     const colours = line.flatMap(({ text, color }) => Array.from(text, () => color));
-    const start = source.indexOf(word);
-    expect([...new Set(colours.slice(start, start + word.length))]).toEqual([`var(--j3-code-${role})`]);
+    for (const [word, role] of Object.entries(roles)) {
+      const start = source.indexOf(word);
+      expect([...new Set(colours.slice(start, start + word.length))], word).toEqual([`var(--j3-code-${role})`]);
+    }
   });
 
   const cssRoles = async (source: string) => {
@@ -210,16 +212,6 @@ describe("@j3w1/ui/code optional Shiki subpath", () => {
       }),
     });
     expect(context).toBe(expected);
-  });
-
-  it("highlights supported languages with Shiki when installed", async () => {
-    expect(await isShikiAvailable()).toBe(true);
-    const result = await highlightCode("const count: number = 1;", "ts");
-    expect(result.usedShiki).toBe(true);
-    expect(result.fallback).toBe(false);
-    expect(result.lang).toBe("ts");
-    expect(result.html).toContain("<pre");
-    expect(result.html).toContain("count");
   });
 
   it("falls back to plain escaped HTML for text and unknown languages", async () => {

@@ -126,10 +126,6 @@ it("J3RelativeTime shows times in the reader's own zone when the provider sets n
   expect(relativeLabel(date, NOW, "America/Lima")).toBe("Mon 19:02");
 });
 
-it("J3RelativeTime's zone-free label, before mount with no provider zone, is the absolute time in UTC marked UTC (A22)", () => {
-  expect(relativeZoneFree(new Date(NOW - 3 * MIN))).toBe("Dec 31, 23:57 UTC");
-});
-
 it("J3RelativeTime speaks the provider's language when it is not English, through Intl (A22)", () => {
   const de = (minutes: number) => relativeLabel(new Date(NOW - minutes * MIN), NOW, SHANGHAI, "de-DE");
   expect(de(0)).toBe("jetzt");

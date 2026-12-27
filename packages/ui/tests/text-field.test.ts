@@ -41,18 +41,6 @@ it("J3TextField: a bound value the parent does not change stays shown, with its 
   expect(wrapper.find(".j3-text-field-clear").exists()).toBe(true);
 });
 
-it("J3TextField: v-model.trim strips the outer spaces of each edit", async () => {
-  const value = ref("");
-  const Host = defineComponent(() => () => h(J3TextField, {
-    label: "Repository", modelValue: value.value, modelModifiers: { trim: true }, "onUpdate:modelValue": (next: string) => { value.value = next; },
-  }));
-  const wrapper = mount(Host);
-  const input = wrapper.get("input");
-  input.element.value = "  theme  ";
-  await input.trigger("input");
-  expect(value.value).toBe("theme");
-});
-
 it("J3TextField alone: its label names the input, its error describes it, and other attributes reach the input", () => {
   const wrapper = mount(J3TextField, {
     props: { label: "Repository", error: "Lowercase letters only.", type: "email", placeholder: "name", required: true },

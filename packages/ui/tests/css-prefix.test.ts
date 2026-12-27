@@ -14,6 +14,9 @@ describe("@j3w1/ui CSS layers and .j3- prefix contract", () => {
     expect(css).toContain("@layer j3.tokens {");
     expect(css).toContain("@layer j3.base {");
     expect(css).toContain("@layer j3.components {");
+    // css-split checks the import list. Every local import must also have
+    // expanded here for the colour and class checks to see its contents.
+    expect(css).not.toMatch(/@import\s+["']\.\//i);
     expect(css).not.toMatch(/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i);
     const stripped = css
       .replace(/@import\s+[^;]+;/g, "")

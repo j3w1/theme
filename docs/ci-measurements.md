@@ -5,6 +5,164 @@ starting through `release-gate` completing. The three v5 pushes took 645,
 699 and 803 seconds (median 699). Their Linux unit and port step alone took 527, 559 and
 674 seconds. Removing Windows runners alone cannot reach the target.
 
+## Full matrix test audit
+
+The [test audit](https://github.com/j3w1/theme/issues/1070) used
+`workflow_dispatch` on GitHub-hosted runners. Each run included every port
+and all four Windows jobs. The 180-second target above applies to docs and
+component pull requests, which normally select fewer jobs.
+
+### What the measurements count
+
+- **Wall time** starts when the first non-skipped job starts and ends when
+  `release-gate (non-PR)` finishes. Queue time ends at the workflow start.
+  Runner wait covers the gap from workflow start to that first job.
+- **Suite time** adds Node's `duration_ms` summaries, Vitest's reported
+  duration and the Playwright test steps across jobs. Parallel work counts
+  in each job. Builds outside those steps, Lighthouse and consumer proofs
+  contribute to wall time only.
+- **Passes** count successful executions, including parameterized cases,
+  browser projects, platform repeats and the pack job's second run of the
+  density and CSS checks. A test declaration can produce many executions.
+- **Flakiness** counts first attempts that failed without a code cause.
+  A failed run needs investigation before it can count as flaky. Reruns
+  and deliberate faults stay outside the timing sample.
+
+### Coverage decisions
+
+The audit counted source declarations before expanding parameter lists,
+loops and browser projects. It counted the eight calls to the focus helper
+and excluded the helper itself, test hooks and a recursive DOM predicate.
+
+| Suite | Files | Keep | Trim | Delete |
+| --- | ---: | ---: | ---: | ---: |
+| Root Node | 91 | 861 | 3 | 2 |
+| Docs and port browsers | 7 | 103 | 2 | 0 |
+| UI Vitest | 130 | 2,303 | 25 | 2 |
+| UI browser | 115 | 976 | 0 | 0 |
+| Total | 343 | 4,243 | 30 | 4 |
+
+Four duplicate declarations came out of 4,277. Seven equivalent input rows
+and four repeated highlighting calls account for the other 11 executions
+removed. The 13 distinct snippets still have all 17 token-role assertions.
+
+Across 360 historical PR attempts in the preceding 30 days, failure reports
+named 122 current files. Matching reports to fixes and issue records helped
+distinguish real catches from timing failures and obsolete expectations.
+
+For example, the [form export guard](https://github.com/j3w1/theme/actions/runs/50610092242)
+caught a merge that [restored retired files](https://github.com/j3w1/theme/commit/bbdc9581e).
+The [calendar and chart audits](https://github.com/j3w1/theme/actions/runs/51946732691)
+caught insufficient contrast, and the [site comparison](https://github.com/j3w1/theme/pull/1041)
+found styles leaking into the time picker and list. All of these checks stay.
+
+### Deliberate failures
+
+The following runs tested disposable changes. Each result needed a failure
+in the intended surviving assertion. A red gate alone was insufficient.
+
+| Removed work | What still failed |
+| --- | --- |
+| Repeated component colour scans | [The expanded CSS scan caught a literal and the import inventory caught an orphan](https://github.com/j3w1/theme/actions/runs/52019586285/job/160840582446). |
+| Duplicate CLI invocations and retired subpaths | [The retained cases rejected exit zero for a removed command and a restored site source directory](https://github.com/j3w1/theme/actions/runs/52019712121/job/160841689364). |
+| Synthetic writer for a retired comparison tool | [The live page check rejected a footer with the wrong version](https://github.com/j3w1/theme/actions/runs/52019712121/job/160841689443). The writer only changed stand-in markup. |
+| Extra table and chat rows | [Both table actions lost the injected field and the occupied chat key restored the wrong position](https://github.com/j3w1/theme/actions/runs/52021420738/job/160846454953). The tables went from 1,000 to 250 rows and scrolled to 225 instead of 900. The two message lists went from 101 to 60, retaining the saved positions at rows 24 and 40. |
+| Repeated parameters and highlighting | [The checks rejected incomplete grouping, a cents cap, nonfinite values, misplaced drafts and the wrong second token in all four paired snippets](https://github.com/j3w1/theme/actions/runs/52021420738). |
+| Repeated selector and theme-shape checks | [The stylesheet check rejected a kit selector](https://github.com/j3w1/theme/actions/runs/52021432224/job/160847353864) and [the mapping check rejected an extra key](https://github.com/j3w1/theme/actions/runs/52021432224/job/160847353878). |
+| Loop after an empty-array assertion | A broad lint fault failed too early. [A narrower fault made the empty-array assertion reject two inherited warnings](https://github.com/j3w1/theme/actions/runs/52023143654/job/160852963771). |
+| Duplicate trim input and equivalent array replacements | [The text field lost its update and the replacement row inherited the wrong draft and selection](https://github.com/j3w1/theme/actions/runs/52022491313/job/160849848096). |
+
+### Baseline
+
+All ten dispatches used [the same main snapshot](https://github.com/j3w1/theme/commit/673c43280fd004a0420ebc3496f01ddace366890).
+Times are seconds. The last column names the final job to finish before the gate.
+
+| Run | Gate | Queue s | Runner wait s | Wall s | Suite s | Passed | Last job before gate |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
+| [52007182649](https://github.com/j3w1/theme/actions/runs/52007182649) | success | 0 | 7 | 822 | 3833.3 | 6385 | docs-browser |
+| [52007535416](https://github.com/j3w1/theme/actions/runs/52007535416) | success | 0 | 7 | 950 | 4099.6 | 6385 | ui-browser (1) |
+| [52008876936](https://github.com/j3w1/theme/actions/runs/52008876936) | success | 0 | 7 | 901 | 4175.1 | 6385 | docs-browser |
+| [52009512681](https://github.com/j3w1/theme/actions/runs/52009512681) | success | 0 | 8 | 849 | 4115.1 | 6385 | ui-browser (2) |
+| [52011062768](https://github.com/j3w1/theme/actions/runs/52011062768) | success | 0 | 9 | 936 | 3892.8 | 6385 | docs-browser |
+| [52011655160](https://github.com/j3w1/theme/actions/runs/52011655160) | success | 0 | 9 | 880 | 4015.7 | 6385 | docs-browser |
+| [52015033920](https://github.com/j3w1/theme/actions/runs/52015033920) | success | 0 | 7 | 954 | 4007.0 | 6385 | ui-browser (1) |
+| [52015068780](https://github.com/j3w1/theme/actions/runs/52015068780) | success | 0 | 7 | 946 | 4040.0 | 6385 | windows-port |
+| [52017323509](https://github.com/j3w1/theme/actions/runs/52017323509) | failure | 0 | 8 | 945 | 4504.9 | 6384 | ui-browser (2) |
+| [52017343800](https://github.com/j3w1/theme/actions/runs/52017343800) | success | 0 | 10 | 942 | 4171.2 | 6385 | ui-browser (2) |
+
+Nine of ten first attempts passed. The median across all ten was **939 s**
+through the gate (the mean of 936 and 942 s) and **4,069.8 s** of suite time. Among the nine passes
+the medians were 936 s and 4,040 s. One attempt in ten failed intermittently.
+The [touch check](https://github.com/j3w1/theme/issues/1072) read the link's
+hover state immediately after moving the pointer. The other nine runs
+observed hover at that point on identical code. The [retry](https://github.com/j3w1/theme/actions/runs/52017323509/attempts/2)
+passed. The repair waits for the hover state before reading styles. It
+retains a single pointer move, the original assertion timeout and both
+browser projects.
+
+The last job before the gate was a UI shard five times, the docs browser
+four times and the Windows port once. On passing runs the Windows port
+file took a median 336 s in the native job excluding lock-screen cases.
+The largest browser files were `scroll-memory-late.spec.mjs` (245 s),
+`docs-shell.spec.js` (199 s) and `site-css-leak.spec.js` (173 s). These
+browser figures sum rounded case durations across projects and workers
+per run, so overlapping cases count separately.
+
+### Where the time went
+
+In the [first trial](https://github.com/j3w1/theme/actions/runs/52020386919),
+the Windows port job took 428 s. Setup consumed 60 s before the test step.
+Node reported 364.25 s for the suite, and its 111 serial case durations
+sum to 363.98 s. The 12 longest cases took 175.24 s together. Windhawk
+install, verification, repair and uninstall took 18.32 s in one case.
+Four independent recovery conflicts took 17.58 s in another. A third
+spent 16.48 s checking the preview adapter, including rollback and a
+tampered source. These tests run installer processes against isolated
+state. The intentional child timeout took 2.02 s. The logs do not separate
+process startup from filesystem and installer work within each case.
+
+The last UI shard to finish in that trial spent 438 s in Playwright.
+Several scroll tests deliberately cross the 1.5 s retry boundary to check
+late content. Five shards distribute the work while preserving those
+transitions. In the docs job, sharing a single build lets the shell and
+style checks run together after the speed measurements. Waiting for the
+client app and example on each page brought the component comparison to
+80 s in the trial, with 153 matches and the negative control still active.
+
+### After the changes
+
+Three full dispatches ran on [the same candidate](https://github.com/j3w1/theme/commit/8ba32668ae56980b93caca618dceee9f08959a3b)
+before the documentation update and merge of the latest main branch.
+After measurement, review restored the network quiet period on the seven
+examples that need a click to open. Their server-rendered buttons can
+appear before the client attaches the click handler.
+The pilot, deliberate faults and pull request runs are separate.
+
+| Measure | Before (10 runs) | After (3 runs) |
+| --- | ---: | ---: |
+| Files | 343 | 343 |
+| Source declarations | 4,277 | 4,273 |
+| Passes per successful run | 6,385 | 6,370 |
+| Median suite time | 4,069.8 s | 3,623.1 s |
+| Median wall time | 939 s | 687 s |
+| Intermittent failures on first attempt | 1/10 | 0/3 |
+
+The median wait fell by **252 seconds (26.8%)**. Comparing only successful
+attempts gives 936 s to 687 s, a 26.6% reduction. The slowest of the three
+new runs finished sooner than the fastest baseline run. Three runs cannot
+establish a long-term failure rate or isolate the effect of any one change.
+
+| Run | Gate | Queue s | Runner wait s | Wall s | Suite s | Passed | Last job before gate |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
+| [52022503575](https://github.com/j3w1/theme/actions/runs/52022503575) | success | 0 | 12 | 687 | 3535.9 | 6370 | docs-browser |
+| [52024111842](https://github.com/j3w1/theme/actions/runs/52024111842) | success | 0 | 9 | 670 | 3687.7 | 6370 | ui-browser (2) |
+| [52024123394](https://github.com/j3w1/theme/actions/runs/52024123394) | success | 0 | 9 | 737 | 3623.1 | 6370 | ui-browser (2) |
+
+The median summed browser time for the component comparison fell from
+173 s to 105 s. The shell rose from 199 s to 233 s, but the two projects
+can now run together. The late scroll cases still took 245 s. The UI shard
+containing them finished last before the gate twice in three runs.
+
 ## GitHub Actions sample
 
 I used `gh run list --workflow ci.yml --branch <branch> --limit 10` and

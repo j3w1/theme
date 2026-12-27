@@ -163,7 +163,7 @@ const focusTest = (title, { states, variants, note }, body) =>
   test(title, verification({ component: "c0", category: "keyboard", states, variants, note: `${note} ${NOTE}` }), body);
 
 /** Which parts are rendered while closed, decided before any press, since pressing the trigger opens the panel. */
-const splitParts = async root => {
+const splitParts = async (root, include = () => true) => {
   const closed = [];
   const open = [];
   for (const [name, parts] of Object.entries(focusRings)) {
@@ -172,6 +172,9 @@ const splitParts = async root => {
         await expect(partOf(root, name, selector), `${name}: ${selector} is hidden on fine pointer`).toBeHidden();
         continue;
       }
+      // Only query visibility for parts this case will exercise. The Tab
+      // walk still checks the complete inventory, including all open parts.
+      if (!include(name)) continue;
       (await partOf(root, name, selector).isVisible() ? closed : open).push({ name, selector, ring, tabStop });
     }
   }
@@ -261,9 +264,8 @@ for (let group = 0; group < MOUSE_GROUPS; group += 1) {
     note: "A mouse press leaves outline entries without a ring. For frame entries, the red clears on blur, and a mouse click focuses the control and restores the same frame.",
   }, async ({ page }) => {
     const root = await fixture(page);
-    const { closed } = await splitParts(root);
     const names = Object.keys(focusRings);
-    const parts = closed.filter(({ name }) => names.indexOf(name) % MOUSE_GROUPS === group);
+    const { closed: parts } = await splitParts(root, name => names.indexOf(name) % MOUSE_GROUPS === group);
     expect(parts.length).toBeGreaterThan(0);
     for (const { name, selector, ring, tabStop } of parts) {
       if (ring === null) continue;
@@ -296,10 +298,10 @@ for (let group = 0; group < MOUSE_GROUPS; group += 1) {
 /** Opens a fresh page for one component's open parts. */
 const openParts = async (page, name) => {
   const root = await fixture(page);
-  const { open } = await splitParts(root);
+  const { open } = await splitParts(root, component => component === name);
   const maxSteps = await stepsFor(page);
   const references = await referenceRings(page, root, maxSteps);
-  return { root, maxSteps, references, parts: open.filter(part => part.name === name) };
+  return { root, maxSteps, references, parts: open };
 };
 
 focusTest("Focus table: J3Popover open parts", {

@@ -399,13 +399,12 @@ it("J3Money and J3CurrencyCoin render deterministically on the server and hydrat
   app.unmount();
 });
 
-it("J3Money uses rem (D-061) for text sizes/line-heights and zero literal colours in styles", () => {
+it("J3Money uses rem for text sizes and line heights (D-061)", () => {
   const css = readUiStyles();
   const from = css.indexOf("/* J3Money:");
   expect(from).toBeGreaterThan(-1);
   const block = css.slice(from);
   const clean = block.replace(/\/\*[\s\S]*?\*\//g, "");
-  expect(clean).not.toMatch(/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i);
   const moneySection = clean.slice(0, clean.indexOf(".j3-currency-coin"));
   const sizes = [...moneySection.matchAll(/(font-size|line-height):\s*([^;]+);/g)].map(m => `${m[1]}: ${m[2]}`);
   expect(sizes.filter(s => /\dpx/.test(s))).toEqual([]);

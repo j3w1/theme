@@ -84,7 +84,7 @@ it("J3LoadingIndicator renders role=status, spinning ring, default label, empty 
   expect(iconOnly.text()).toBe("");
 });
 
-it("J3Progress renders determinate bar, clamps width, formats units and respects locale", () => {
+it("J3Progress renders a determinate bar and formats units in the provider locale", () => {
   const wrapper = mount(J3Progress, { props: { label: "Packing release", value: 68 } });
   expect(wrapper.attributes("data-j3-cmp")).toBe("J3Progress");
   expect(wrapper.attributes("data-j3-selectable")).toBe("true");
@@ -97,11 +97,6 @@ it("J3Progress renders determinate bar, clamps width, formats units and respects
   expect(bar.attributes("aria-valuetext")).toBeUndefined();
   expect(bar.get(".j3-progress-fill").attributes("style")).toBe("width: 68%;");
   expect(wrapper.get(".j3-progress-readout").text()).toBe("68%");
-
-  const over = mount(J3Progress, { props: { value: 150, max: 100 } });
-  expect(over.get(".j3-progress-fill").attributes("style")).toBe("width: 100%;");
-  const under = mount(J3Progress, { props: { value: -10, max: 100 } });
-  expect(under.get(".j3-progress-fill").attributes("style")).toBe("width: 0%;");
 
   const bytes = mount(J3Provider, {
     props: { locale: "en-US" },

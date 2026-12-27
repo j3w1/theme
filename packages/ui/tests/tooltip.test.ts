@@ -250,5 +250,4 @@ it("draws the overlay look from v5 roles only", () => {
   expect(block).toContain(`max-width: min(${TOOLTIP_MAX_WIDTH}px, calc(100vw - ${2 * TOOLTIP_GAP}px));`);
   expect(block).toContain("box-shadow: none;");
   expect(block).toContain("pointer-events: none;");
-  expect(block).not.toMatch(/#[0-9a-f]{3,8}\b/i);
 });

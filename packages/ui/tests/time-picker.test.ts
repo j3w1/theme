@@ -401,7 +401,7 @@ it("renders deterministically on the server and hydrates without mismatch warnin
   host.remove();
 });
 
-it("uses D-061 rem text sizes, D-074 toggle-rest, D-073 data-rule, D-062 on-hover/on-press and zero literal colours", () => {
+it("uses D-061 rem text sizes, D-074 toggle-rest, D-073 data-rule, and D-062 on-hover/on-press", () => {
   const css = readFileSync(path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), "src/styles/components/j3timepicker.css"), "utf8");
   const rules = [...css.matchAll(/\n  ([^{}\n@]*\.j3-time-picker(?![\w-])[^{]*)\{([^}]*)\}/g)].map((m) => m[2]);
   expect(rules.length).toBeGreaterThan(5);
@@ -413,8 +413,6 @@ it("uses D-061 rem text sizes, D-074 toggle-rest, D-073 data-rule, D-062 on-hove
   // D-062: chosen day chip hover/press reference --color-v5-on-hover and --color-v5-on-press.
   expect(joined).toContain("var(--color-v5-on-hover)");
   expect(joined).toContain("var(--color-v5-on-press)");
-  // Zero literal hex or rgb/hsl colours in J3TimePicker rules.
-  expect(joined).not.toMatch(/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i);
   // Every font-size and line-height uses rem or tokens (no px text sizing).
   const textDecls = rules.flatMap((body) => body.match(/(?:font|font-size|line-height):[^;]+;/g) ?? []);
   expect(textDecls.length).toBeGreaterThanOrEqual(5);
