@@ -1,6 +1,6 @@
-# @j3w1/ui 5.3.0 — J3WaitState brief
+# @j3w1/ui 5.4.0 — J3WaitState brief
 
-Theme 5.3.0 · Feedback > States
+Theme 5.4.0 · Feedback > States
 
 Import `J3WaitState` from `@j3w1/ui`.
 

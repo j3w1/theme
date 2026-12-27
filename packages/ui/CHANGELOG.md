@@ -1,5 +1,15 @@
 # @j3w1/ui
 
+## 5.4.0
+
+### Minor Changes
+
+- `J3DescriptionList` array items can set `labelTone` to `violet`, `sky` or `link` to colour and bold a label (#1085).
+
+### Patch Changes
+
+- Use the terminal’s dark red for selected text in Orca’s native chat and editor. Chat also uses the terminal’s light selection text. The editor keeps its syntax colours and uses a translucent fill so find highlights can show through. (#1080)
+
 ## 5.3.0
 
 ### Minor Changes

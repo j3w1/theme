@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "j3w1-theme",
   "name": "j3w1",
-  "version": "5.3.0",
+  "version": "5.4.0",
   "description": "True-black OLED dark theme for Orca's app, code editor, and terminal with rose text, restrained red accents, and semantic syntax colors. Bundles Hack Nerd Font with prompt icons for terminal and editor typography.",
   "repository": "https://github.com/j3w1/theme",
   "homepage": "https://j3w1.github.io/theme/",

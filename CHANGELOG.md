@@ -2,6 +2,21 @@
 
 ## [Unreleased]
 
+## [5.4.0] - 2026-12-28
+
+### Added
+
+- **Description list label tones:** `J3DescriptionList` array items can set `labelTone` to `violet`, `sky` or `link` to colour and bold a label (#1085).
+
+### Fixed
+
+- **Orca selection:** selected text in chat and the editor uses the theme’s dark red. Chat also uses the theme’s light selection text. The editor keeps syntax colours and lets find highlights show through (#1080).
+- **Agent setup guide:** link Claude Code instructions to `AGENTS.md` (#1082).
+
+### Changed
+
+- Updated the development dependencies Shiki and Node.js type definitions (#1076, #1077).
+
 ## [5.3.0] - 2026-12-27
 
 ### Added

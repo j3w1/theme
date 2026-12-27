@@ -1,6 +1,6 @@
-# @j3w1/ui 5.3.0 — J3Segmented brief
+# @j3w1/ui 5.4.0 — J3Segmented brief
 
-Theme 5.3.0 · Forms > Choices
+Theme 5.4.0 · Forms > Choices
 
 Import `J3Segmented` from `@j3w1/ui`.
 

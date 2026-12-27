@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "package": {
     "name": "@j3w1/ui",
-    "version": "5.3.0"
+    "version": "5.4.0"
   },
-  "version": "5.3.0",
+  "version": "5.4.0",
   "counts": {
     "components": 153,
     "shippedComponents": 153,
@@ -8529,8 +8529,41 @@
     {
       "id": "changelog",
       "title": "Changelog",
-      "description": "Version 5.3.0 includes 153 Vue components and app themes.",
+      "description": "Version 5.4.0 includes 153 Vue components and app themes.",
       "sections": [
+        {
+          "id": "v5-4-0",
+          "title": "5.4.0 · Dec 28, 2026",
+          "paragraphs": [],
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Version 5.4.0",
+              "columns": [
+                "Type",
+                "Version 5.4.0"
+              ],
+              "rows": [
+                [
+                  "Added",
+                  "**Description list label tones:** `J3DescriptionList` array items can set `labelTone` to `violet`, `sky` or `link` to colour and bold a label (#1085)."
+                ],
+                [
+                  "Fixed",
+                  "**Orca selection:** selected text in chat and the editor uses the theme’s dark red. Chat also uses the theme’s light selection text. The editor keeps syntax colours and lets find highlights show through (#1080)."
+                ],
+                [
+                  "Fixed",
+                  "**Agent setup guide:** link Claude Code instructions to `AGENTS.md` (#1082)."
+                ],
+                [
+                  "Changed",
+                  "Updated the development dependencies Shiki and Node.js type definitions (#1076, #1077)."
+                ]
+              ]
+            }
+          ]
+        },
         {
           "id": "v5-3-0",
           "title": "5.3.0 · Dec 27, 2026",

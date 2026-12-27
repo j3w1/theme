@@ -1,6 +1,6 @@
-# @j3w1/ui 5.3.0 — J3Progress
+# @j3w1/ui 5.4.0 — J3Progress
 
-Theme 5.3.0 · Feedback > Progress
+Theme 5.4.0 · Feedback > Progress
 
 [Documentation](https://j3w1.github.io/theme/components/j3progress/)
 

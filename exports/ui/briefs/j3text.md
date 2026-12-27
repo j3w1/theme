@@ -1,6 +1,6 @@
-# @j3w1/ui 5.3.0 — J3Text brief
+# @j3w1/ui 5.4.0 — J3Text brief
 
-Theme 5.3.0 · Text and content > Text
+Theme 5.4.0 · Text and content > Text
 
 Import `J3Text` from `@j3w1/ui`.
 

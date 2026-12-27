@@ -1,6 +1,6 @@
-# @j3w1/ui 5.3.0 — J3Stat
+# @j3w1/ui 5.4.0 — J3Stat
 
-Theme 5.3.0 · Data display > Values
+Theme 5.4.0 · Data display > Values
 
 [Documentation](https://j3w1.github.io/theme/components/j3stat/)
 

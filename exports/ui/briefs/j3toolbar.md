@@ -1,6 +1,6 @@
-# @j3w1/ui 5.3.0 — J3Toolbar brief
+# @j3w1/ui 5.4.0 — J3Toolbar brief
 
-Theme 5.3.0 · Navigation > In the page
+Theme 5.4.0 · Navigation > In the page
 
 Import `J3Toolbar` from `@j3w1/ui`.
 

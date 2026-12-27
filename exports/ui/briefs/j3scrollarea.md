@@ -1,6 +1,6 @@
-# @j3w1/ui 5.3.0 — J3ScrollArea brief
+# @j3w1/ui 5.4.0 — J3ScrollArea brief
 
-Theme 5.3.0 · Layout > Page
+Theme 5.4.0 · Layout > Page
 
 Import `J3ScrollArea` from `@j3w1/ui`.
 
