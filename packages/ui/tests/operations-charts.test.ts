@@ -598,7 +598,10 @@ describe("Operations chart style contracts", () => {
     expect(styles("grid")["--_j3-heatmap-label-width"]).toBe("28px");
     expect(styles("row")["grid-template-columns"]).toBe("var(--_j3-heatmap-label-width) minmax(0, 1fr)");
     expect(styles("axis")["margin-inline-start"]).toBe("calc(var(--_j3-heatmap-label-width) + var(--v5-size-space-8))");
-    expect(styles("row-label")["overflow-wrap"]).toBe("anywhere");
+    const label = styles("row-label");
+    expect(label["overflow-wrap"]).toBe("anywhere");
+    expect(label["white-space"]).not.toBe("nowrap");
+    expect(label.overflow).not.toBe("hidden");
   });
 
   it("allows the compressed blank weekdays to wrap inside the same track", () => {
@@ -655,7 +658,9 @@ describe("Operations chart style contracts", () => {
     const strip = history(36);
     expect(declarations("j3uptimebar", strip)).toMatchObject({ display: "flex", height: "36px" });
     expect(declarations("j3uptimebar", strip.firstElementChild!).flex).toBe("1");
-    expect(declarations("j3uptimebar", history(288))).toMatchObject({ display: "grid", "grid-auto-rows": "36px" });
+    const dense = declarations("j3uptimebar", history(288));
+    expect(dense).toMatchObject({ display: "grid", "grid-auto-rows": "36px" });
+    expect(dense["grid-template-columns"]).toContain("auto-fit");
   });
 
   it("reserves a full week between Apr 7 and Apr 15 without enlarging the weekday header", () => {
@@ -679,20 +684,6 @@ describe("Operations chart style contracts", () => {
     expect(cell["min-height"]).toBe("44px");
     expect(cell.height).toBe("auto");
     expect(cell.overflow).not.toBe("hidden");
-  });
-
-  it("keeps weekday labels readable when text grows", () => {
-    const plot = mount(J3Heatmap, { props: { items: HEATMAP_ACTIVITY } });
-    const label = declarations("j3heatmap", plot.get(".j3-heatmap-row-label").element);
-    expect(label["white-space"]).not.toBe("nowrap");
-    expect(label.overflow).not.toBe("hidden");
-  });
-
-  it("flows dense uptime marks into width-dependent rows", () => {
-    const plot = mount(J3UptimeBar, { props: { items: HEALTH } });
-    const history = declarations("j3uptimebar", plot.get(".j3-uptime-bar-history").element);
-    expect(history["grid-template-columns"]).toContain("auto-fit");
-    expect(history["grid-auto-rows"]).toBe("36px");
   });
 
   it("backs the signed calendar reading with a system surface over the hatch", () => {

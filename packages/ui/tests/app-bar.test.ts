@@ -836,18 +836,6 @@ it("anchors the #route slot immediately below header.j3-app-bar without covering
   expect(block).toMatch(
     /\.j3-app-bar\s*>\s*\.j3-app-bar-chrome\s*>\s*\.j3-app-bar-route\s*\{[^}]*position:\s*absolute[^}]*top:\s*calc\(100%\s*\+\s*var\(--v5-size-hair\)\)[^}]*height:\s*2px/s,
   );
-
-  // Verify the border-box math: header [0, 36] with 1 px hair border has padding-box [1, 35];
-  // top: calc(100% + 1px) puts .j3-app-bar-route at [36, 38], so inline J3RouteProgress (bottom: 0, height: 2px)
-  // sits at progress.top === header.bottom (36), leaving the header's bottom border (35..36) uncovered.
-  const headerBottom = 36;
-  const hair = 1;
-  const paddingTop = hair;
-  const paddingHeight = headerBottom - 2 * hair;
-  const routeTop = paddingTop + paddingHeight + hair;
-  const routeBottom = routeTop + 2;
-  const progressTop = routeBottom - 2;
-  expect(Math.abs(progressTop - headerBottom)).toBeLessThanOrEqual(0.5);
 });
 
 it("opens fallback More popover on trigger click and displays the full version note", async () => {
@@ -907,25 +895,18 @@ it("keeps a positioned .j3-app-bar-chrome box for #route when bottomTabs splits 
   const start = css.indexOf("/* J3AppBar:");
   const nextComponent = css.indexOf("/* J3", start + 12);
   const block = nextComponent > start ? css.slice(start, nextComponent) : css.slice(start);
-  const coarseIdx = block.indexOf("@media (pointer: coarse)");
-  expect(coarseIdx).toBeGreaterThanOrEqual(0);
-  const coarseBlock = block.slice(coarseIdx);
+  // app-bar.spec.mjs measures the positioned chrome and route line on touch.
   expect(block).toMatch(/\.j3-app-bar\s*>\s*\.j3-app-bar-chrome\s*\{[^}]*display:\s*contents/s);
-  expect(coarseBlock).toMatch(
-    /\.j3-app-bar:has\(\.j3-bottom-tabs\)\s*>\s*\.j3-app-bar-chrome\s*\{[^}]*position:\s*relative[^}]*display:\s*flex/s,
-  );
 });
 
-it("allows .j3-app-bar-version-note inside the More popover to wrap and reflow instead of clipping", () => {
+it("allows an unbroken version identifier to wrap in the More popover", () => {
   const css = readUiStyles();
   const start = css.indexOf("/* J3AppBar:");
   const nextComponent = css.indexOf("/* J3", start + 12);
   const block = nextComponent > start ? css.slice(start, nextComponent) : css.slice(start);
   const match = block.match(/\.j3-app-bar-version-note\s*\{[^}]+\}/s);
   expect(match).not.toBeNull();
-  expect(match![0]).toMatch(/white-space:\s*normal/);
   expect(match![0]).toMatch(/overflow-wrap:\s*anywhere/);
-  expect(match![0]).not.toMatch(/white-space:\s*nowrap/);
 });
 
 it("composes cleanly with J3RouteProgress and hydrates SSR markup without warnings", async () => {

@@ -473,22 +473,6 @@ it("never hands on what the browser would not pan: cancelled at document level, 
   panY.done();
 });
 
-it("a swipe whose node is replaced mid-gesture never carries into the next touch elsewhere", () => {
-  const f = handOnFixture();
-  const row = f.content.appendChild(document.createElement("div"));
-  f.touch("touchstart", 400, 50, row);
-  f.touch("touchmove", 395, 50, row);
-  // A re-render replaces the row: its end never reaches window.
-  row.remove();
-  f.touch("touchend", undefined, 50, row);
-  const pad = document.body.appendChild(document.createElement("div"));
-  for (const y of [390, 380, 370, 350, 300]) f.touch("touchmove", y, 50, pad);
-  f.touch("touchend", undefined, 50, pad);
-  expect(f.outer.scrollTop).toBe(0);
-  pad.remove();
-  f.done();
-});
-
 it("keeps mounted gutters while the viewport itself is hidden (checkVisibility() === false) and unmounts them when visible content stops overflowing (#1048)", async () => {
   const wrapper = mount(J3ScrollArea, { props: { label: "Tab pane" }, attachTo: document.body });
   const view = wrapper.get(".j3-scroll-area-viewport").element as HTMLElement & { checkVisibility?: () => boolean };

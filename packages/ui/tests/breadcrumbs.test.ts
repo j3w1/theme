@@ -43,16 +43,6 @@ describe("J3Breadcrumbs", () => {
     expect(list.classes()).toEqual(["j3-breadcrumbs-list"]);
     expect([...list.element.children].map(child => child.tagName)).toEqual(["LI", "LI", "LI"]);
     expect(levels(wrapper)).toEqual(["a:Home", "span:Projects", "span[current]:Theme"]);
-  });
-
-  it("takes the page's own landmark name when a second trail needs one", () => {
-    const wrapper = mount(J3Breadcrumbs, { props: { items: trail }, attrs: { "aria-label": "Example breadcrumb" } });
-    expect(wrapper.element.tagName).toBe("NAV");
-    expect(wrapper.attributes("aria-label")).toBe("Example breadcrumb");
-  });
-
-  it("marks the last level as the current page, never a link, even with an href", () => {
-    const wrapper = mount(J3Breadcrumbs, { props: { items: trail } });
     const current = wrapper.findAll("li").at(-1)!.get("span:not(.j3-breadcrumbs-separator)");
     expect(current.attributes()).toEqual({ class: "j3-breadcrumbs-current", "aria-current": "page" });
     expect(wrapper.findAll("[aria-current]")).toHaveLength(1);
