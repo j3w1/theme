@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import test from "node:test";
-import { readJson, readText } from "../scripts/lib/fs.mjs";
+import { readJson, readText, repoRoot } from "../scripts/lib/fs.mjs";
 import { validateDecisions, validateDocs, validateManifest } from "../scripts/lib/validators.mjs";
 
 test("theme.json validates, points at existing files and agrees with package.json and the changelog", async () => {
@@ -42,7 +43,9 @@ test("normative docs validate and contain no root-absolute links", async () => {
 });
 
 test("the contributor bridge imports AGENTS.md and the consumer contract never points at main", async () => {
-  assert.equal((await readText("CLAUDE.md")).trim(), "@AGENTS.md");
+  const git = (args) => execFileSync("git", args, { cwd: repoRoot, encoding: "utf8" });
+  assert.match(git(["ls-files", "-s", "-z", "--", "CLAUDE.md"]), /^120000 [0-9a-f]+ 0\tCLAUDE\.md\0$/);
+  assert.equal(git(["cat-file", "blob", ":CLAUDE.md"]), "AGENTS.md");
   const consume = await readText("agents/consume.md");
   assert.doesNotMatch(consume, /raw\.githubusercontent\.com\/j3w1\/theme\/main\//);
   assert.match(consume, /theme\.lock\.json/);
