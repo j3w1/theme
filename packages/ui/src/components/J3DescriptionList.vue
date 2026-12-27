@@ -42,7 +42,7 @@ const entries = computed(() => normalizeDescriptionItems(props.items));
     :data-j3-selectable="String(selectable)"
   >
     <template v-for="(item, index) in entries" :key="`${item.label}-${index}`">
-      <dt :data-j3-label-tone="item.labelTone">{{ item.label }}</dt>
+      <dt v-bind="{ 'data-j3-label-tone': item.labelTone }">{{ item.label }}</dt>
       <dd>
         <slot name="value" :item="item">{{ numberText(item.value) }}</slot>
       </dd>
