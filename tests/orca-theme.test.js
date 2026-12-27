@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { colorValue } from "../scripts/lib/color.mjs";
+import { composite, contrastHex, ratio as contrastRatio } from "../scripts/lib/contrast.mjs";
 import { readJson, readText } from "../scripts/lib/fs.mjs";
 
 const mapping = await readJson("ports/orca/mapping.json");
@@ -7,6 +9,22 @@ const source = await readJson("ports/orca/src/theme.json");
 const tokens = (await readJson("exports/tokens.resolved.json")).profiles.default.tokens;
 const app = await readJson("ports/orca/dist/app-theme.json");
 const terminal = await readJson("ports/orca/dist/terminal-theme.json");
+
+test("Orca editor and chat selection use the terminal palette with readable selected text", () => {
+  const editor = app.tokens["--editor-selection"];
+  assert.match(editor, /^#[a-f0-9]{8}$/);
+  assert.equal(editor.slice(0, 7), terminal.terminal.selectionBackground);
+  const alpha = Number.parseInt(editor.slice(7), 16) / 255;
+  assert.ok(alpha > 0 && alpha < 1, "editor find matches must show through the selection");
+  const editorSelection = composite(colorValue(editor, alpha), colorValue(app.tokens["--editor-surface"]));
+  assert.ok(contrastRatio(colorValue(app.tokens["--foreground"]), editorSelection) >= 4.5);
+
+  const chat = app.tokens["--chat-selection"];
+  const chatText = app.tokens["--chat-selection-foreground"];
+  assert.equal(chat, terminal.terminal.selectionBackground);
+  assert.equal(chatText, terminal.terminal.selectionForeground);
+  assert.ok(contrastHex(chatText, chat) >= 4.5);
+});
 
 test("Orca app, syntax, terminal and legacy palette carry every mapped role exactly once", async () => {
   const actual = new Map();
