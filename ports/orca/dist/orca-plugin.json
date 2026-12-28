@@ -51,6 +51,13 @@
         "path": "terminal-theme.json"
       }
     ],
+    "iconThemes": [
+      {
+        "id": "j3w1-icons",
+        "title": "j3w1",
+        "path": "icon-theme.json"
+      }
+    ],
     "fonts": [
       {
         "family": "Hack Nerd Font",

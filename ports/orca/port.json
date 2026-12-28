@@ -24,7 +24,8 @@
       "terminal-font",
       "app-chrome",
       "code-editor",
-      "shell-prompt"
+      "shell-prompt",
+      "file-icons"
     ],
     "inherited": [
       "terminal-line-height"
@@ -40,15 +41,119 @@
     },
     {
       "path": "dist/orca-plugin.json",
-      "install": "Keep the plugin manifest, theme JSONs, images/ and fonts/ together, then install from the catalog or load this folder with orca plugin dev load and select j3w1 and Hack Nerd Font in Appearance. See ports/orca/README.md."
+      "install": "Keep the plugin manifest, theme JSONs, icons/, images/ and fonts/ together, then install from the catalog or load this folder with orca plugin dev load and select j3w1 and Hack Nerd Font in Appearance. See ports/orca/README.md."
     },
     {
       "path": "dist/app-theme.json",
-      "install": "Keep the plugin manifest, theme JSONs, images/ and fonts/ together, then install from the catalog or load this folder with orca plugin dev load and select j3w1 and Hack Nerd Font in Appearance. See ports/orca/README.md."
+      "install": "Keep the plugin manifest, theme JSONs, icons/, images/ and fonts/ together, then install from the catalog or load this folder with orca plugin dev load and select j3w1 and Hack Nerd Font in Appearance. See ports/orca/README.md."
     },
     {
       "path": "dist/terminal-theme.json",
-      "install": "Keep the plugin manifest, theme JSONs, images/ and fonts/ together, then install from the catalog or load this folder with orca plugin dev load and select j3w1 and Hack Nerd Font in Appearance. See ports/orca/README.md."
+      "install": "Keep the plugin manifest, theme JSONs, icons/, images/ and fonts/ together, then install from the catalog or load this folder with orca plugin dev load and select j3w1 and Hack Nerd Font in Appearance. See ports/orca/README.md."
+    },
+    {
+      "path": "dist/icon-theme.json",
+      "install": "File and folder icon theme manifest packaged with ports/orca/dist; select j3w1 as the file icon theme in Orca Appearance settings."
+    },
+    {
+      "path": "dist/icons/folder.svg",
+      "install": "Sharp 1px square SVG icon packaged with the j3w1 Orca icon theme."
+    },
+    {
+      "path": "dist/icons/folder-open.svg",
+      "install": "Sharp 1px square SVG icon packaged with the j3w1 Orca icon theme."
+    },
+    {
+      "path": "dist/icons/folder-src.svg",
+      "install": "Sharp 1px square SVG icon packaged with the j3w1 Orca icon theme."
+    },
+    {
+      "path": "dist/icons/folder-src-open.svg",
+      "install": "Sharp 1px square SVG icon packaged with the j3w1 Orca icon theme."
+    },
+    {
+      "path": "dist/icons/folder-test.svg",
+      "install": "Sharp 1px square SVG icon packaged with the j3w1 Orca icon theme."
+    },
+    {
+      "path": "dist/icons/folder-test-open.svg",
+      "install": "Sharp 1px square SVG icon packaged with the j3w1 Orca icon theme."
+    },
+    {
+      "path": "dist/icons/folder-docs.svg",
+      "install": "Sharp 1px square SVG icon packaged with the j3w1 Orca icon theme."
+    },
+    {
+      "path": "dist/icons/folder-docs-open.svg",
+      "install": "Sharp 1px square SVG icon packaged with the j3w1 Orca icon theme."
+    },
+    {
+      "path": "dist/icons/folder-git.svg",
+      "install": "Sharp 1px square SVG icon packaged with the j3w1 Orca icon theme."
+    },
+    {
+      "path": "dist/icons/folder-git-open.svg",
+      "install": "Sharp 1px square SVG icon packaged with the j3w1 Orca icon theme."
+    },
+    {
+      "path": "dist/icons/file.svg",
+      "install": "Sharp 1px square SVG icon packaged with the j3w1 Orca icon theme."
+    },
+    {
+      "path": "dist/icons/file-ts.svg",
+      "install": "Sharp 1px square SVG icon packaged with the j3w1 Orca icon theme."
+    },
+    {
+      "path": "dist/icons/file-js.svg",
+      "install": "Sharp 1px square SVG icon packaged with the j3w1 Orca icon theme."
+    },
+    {
+      "path": "dist/icons/file-vue.svg",
+      "install": "Sharp 1px square SVG icon packaged with the j3w1 Orca icon theme."
+    },
+    {
+      "path": "dist/icons/file-html.svg",
+      "install": "Sharp 1px square SVG icon packaged with the j3w1 Orca icon theme."
+    },
+    {
+      "path": "dist/icons/file-css.svg",
+      "install": "Sharp 1px square SVG icon packaged with the j3w1 Orca icon theme."
+    },
+    {
+      "path": "dist/icons/file-json.svg",
+      "install": "Sharp 1px square SVG icon packaged with the j3w1 Orca icon theme."
+    },
+    {
+      "path": "dist/icons/file-yaml.svg",
+      "install": "Sharp 1px square SVG icon packaged with the j3w1 Orca icon theme."
+    },
+    {
+      "path": "dist/icons/file-md.svg",
+      "install": "Sharp 1px square SVG icon packaged with the j3w1 Orca icon theme."
+    },
+    {
+      "path": "dist/icons/file-sh.svg",
+      "install": "Sharp 1px square SVG icon packaged with the j3w1 Orca icon theme."
+    },
+    {
+      "path": "dist/icons/file-code.svg",
+      "install": "Sharp 1px square SVG icon packaged with the j3w1 Orca icon theme."
+    },
+    {
+      "path": "dist/icons/file-test.svg",
+      "install": "Sharp 1px square SVG icon packaged with the j3w1 Orca icon theme."
+    },
+    {
+      "path": "dist/icons/file-git.svg",
+      "install": "Sharp 1px square SVG icon packaged with the j3w1 Orca icon theme."
+    },
+    {
+      "path": "dist/icons/file-lock.svg",
+      "install": "Sharp 1px square SVG icon packaged with the j3w1 Orca icon theme."
+    },
+    {
+      "path": "dist/icons/file-media.svg",
+      "install": "Sharp 1px square SVG icon packaged with the j3w1 Orca icon theme."
     },
     {
       "path": "dist/images/icon.png",

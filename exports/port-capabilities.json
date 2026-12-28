@@ -2387,7 +2387,7 @@
         "status": "not verified",
         "reason": "No recorded real-import protocol bound to this subject."
       },
-      "subjectDigest": "sha256-cfWHa+Chl+uDR01sTFPFPEm/yTc4Yj+6i/ykfM4XhBk=",
+      "subjectDigest": "sha256-9tG2uuNXkQxitpT89wdnbNRNwlyiFpuh3n9u5diFYEQ=",
       "evidencePath": null,
       "surfaces": {
         "terminal-colours": {
@@ -2430,6 +2430,10 @@
           "state": "supported",
           "reason": "Generated agnoster variables set prompt surfaces and ordinary text from canonical terminal prompt roles; status icons retain semantic colors."
         },
+        "file-icons": {
+          "state": "supported",
+          "reason": "Orca data plugin iconThemes contribution provides sharp 1px square SVGs for files and folders in canonical theme colours."
+        },
         "browser-loading": {
           "state": "unsupported",
           "reason": "Installed Orca 1.4.246 uses bg-callout-note for the address progress bar and hardcoded text-blue-500 for tab loading spinners and fallback icons. Neither color is exposed by the public app-theme token contract."
@@ -2445,9 +2449,35 @@
       },
       "files": [
         {"path":"dist/config.ghostty","install":"Save as %APPDATA%\\ghostty\\config.ghostty (Windows) or ~/.config/ghostty/config.ghostty, then Orca > Settings > Terminal > Import from Ghostty > Apply Changes.","source":"ports/orca/dist/config.ghostty","digest":"sha256-mBK/O9sEwHtEpMzmg80FFKP2XqcgqrPies4kcZ5dlhA="},
-        {"path":"dist/orca-plugin.json","install":"Keep the plugin manifest, theme JSONs, images/ and fonts/ together, then install from the catalog or load this folder with orca plugin dev load and select j3w1 and Hack Nerd Font in Appearance. See ports/orca/README.md.","source":"ports/orca/dist/orca-plugin.json","digest":"sha256-9eWaWz7Cj/jGu5ReWVwXMhOv37IuEWSE5eW3O/DxXXE="},
-        {"path":"dist/app-theme.json","install":"Keep the plugin manifest, theme JSONs, images/ and fonts/ together, then install from the catalog or load this folder with orca plugin dev load and select j3w1 and Hack Nerd Font in Appearance. See ports/orca/README.md.","source":"ports/orca/dist/app-theme.json","digest":"sha256-XDYo/Ms2lPIN4ifhFwv1INI7rBkwZsgHXcJKDE9Inxs="},
-        {"path":"dist/terminal-theme.json","install":"Keep the plugin manifest, theme JSONs, images/ and fonts/ together, then install from the catalog or load this folder with orca plugin dev load and select j3w1 and Hack Nerd Font in Appearance. See ports/orca/README.md.","source":"ports/orca/dist/terminal-theme.json","digest":"sha256-1OmHvGzlJ+EdnZmVgUFYxhiGGqQjymKiuLBOB3xZxLk="},
+        {"path":"dist/orca-plugin.json","install":"Keep the plugin manifest, theme JSONs, icons/, images/ and fonts/ together, then install from the catalog or load this folder with orca plugin dev load and select j3w1 and Hack Nerd Font in Appearance. See ports/orca/README.md.","source":"ports/orca/dist/orca-plugin.json","digest":"sha256-IRENgLI6p0dvJqQc3s4NGvOuy2p8Mrg5nFV6lMBbbOg="},
+        {"path":"dist/app-theme.json","install":"Keep the plugin manifest, theme JSONs, icons/, images/ and fonts/ together, then install from the catalog or load this folder with orca plugin dev load and select j3w1 and Hack Nerd Font in Appearance. See ports/orca/README.md.","source":"ports/orca/dist/app-theme.json","digest":"sha256-XDYo/Ms2lPIN4ifhFwv1INI7rBkwZsgHXcJKDE9Inxs="},
+        {"path":"dist/terminal-theme.json","install":"Keep the plugin manifest, theme JSONs, icons/, images/ and fonts/ together, then install from the catalog or load this folder with orca plugin dev load and select j3w1 and Hack Nerd Font in Appearance. See ports/orca/README.md.","source":"ports/orca/dist/terminal-theme.json","digest":"sha256-1OmHvGzlJ+EdnZmVgUFYxhiGGqQjymKiuLBOB3xZxLk="},
+        {"path":"dist/icon-theme.json","install":"File and folder icon theme manifest packaged with ports/orca/dist; select j3w1 as the file icon theme in Orca Appearance settings.","source":"ports/orca/dist/icon-theme.json","digest":"sha256-CHCB8v5Ep/kC7JUjD8BvxJPC20amGm58D73Ui/2keR0="},
+        {"path":"dist/icons/folder.svg","install":"Sharp 1px square SVG icon packaged with the j3w1 Orca icon theme.","source":"ports/orca/dist/icons/folder.svg","digest":"sha256-E537azdjNHAGwNZBdwVm2Ed82nffAxY0Io5BbbjTFdM="},
+        {"path":"dist/icons/folder-open.svg","install":"Sharp 1px square SVG icon packaged with the j3w1 Orca icon theme.","source":"ports/orca/dist/icons/folder-open.svg","digest":"sha256-63VCXcpL8uDKVdQDLdZyNIJyPV7cZEYrxQupKWgljdw="},
+        {"path":"dist/icons/folder-src.svg","install":"Sharp 1px square SVG icon packaged with the j3w1 Orca icon theme.","source":"ports/orca/dist/icons/folder-src.svg","digest":"sha256-Qjmf6r9cK3Y/A2rYmEfZ5JGCyJF4QVg3zW9/LOmlex8="},
+        {"path":"dist/icons/folder-src-open.svg","install":"Sharp 1px square SVG icon packaged with the j3w1 Orca icon theme.","source":"ports/orca/dist/icons/folder-src-open.svg","digest":"sha256-HhEu18xO8t6KI15oc3b+0l9n4898UaJ3dfWTWgwvNuE="},
+        {"path":"dist/icons/folder-test.svg","install":"Sharp 1px square SVG icon packaged with the j3w1 Orca icon theme.","source":"ports/orca/dist/icons/folder-test.svg","digest":"sha256-GszfA/jjgyM5i9wEEPLQeDO8O/y9p63VXDh3k6oC3Ms="},
+        {"path":"dist/icons/folder-test-open.svg","install":"Sharp 1px square SVG icon packaged with the j3w1 Orca icon theme.","source":"ports/orca/dist/icons/folder-test-open.svg","digest":"sha256-J6YBJhSHm89k2rY1dxM2pBJJ0X2iN2/1ThXuSzVVlZ4="},
+        {"path":"dist/icons/folder-docs.svg","install":"Sharp 1px square SVG icon packaged with the j3w1 Orca icon theme.","source":"ports/orca/dist/icons/folder-docs.svg","digest":"sha256-JXCu6sOaHHdQuIkBsPB+6K4nF+3yxWZawykhc9FAMmo="},
+        {"path":"dist/icons/folder-docs-open.svg","install":"Sharp 1px square SVG icon packaged with the j3w1 Orca icon theme.","source":"ports/orca/dist/icons/folder-docs-open.svg","digest":"sha256-jfMqnVzvA4DNBz2RwyEiEPWUwJVts92ujuvfydreZJw="},
+        {"path":"dist/icons/folder-git.svg","install":"Sharp 1px square SVG icon packaged with the j3w1 Orca icon theme.","source":"ports/orca/dist/icons/folder-git.svg","digest":"sha256-oI10R4pJbHbDPZIO/B2qMmfqBA1peWXS/FHqPxTOcSE="},
+        {"path":"dist/icons/folder-git-open.svg","install":"Sharp 1px square SVG icon packaged with the j3w1 Orca icon theme.","source":"ports/orca/dist/icons/folder-git-open.svg","digest":"sha256-E/dv+n0LhpYj0rHEYt08pyf/+lp6y7Qg7pe5qr9tmVE="},
+        {"path":"dist/icons/file.svg","install":"Sharp 1px square SVG icon packaged with the j3w1 Orca icon theme.","source":"ports/orca/dist/icons/file.svg","digest":"sha256-hd5lZMUZDUMWDKu2m+uODeqDw+pscMiRTFVF3MW5shc="},
+        {"path":"dist/icons/file-ts.svg","install":"Sharp 1px square SVG icon packaged with the j3w1 Orca icon theme.","source":"ports/orca/dist/icons/file-ts.svg","digest":"sha256-MZGFDlvsUwmNuRhowPKTyepRkxL/bByMdpIgJ5BdXak="},
+        {"path":"dist/icons/file-js.svg","install":"Sharp 1px square SVG icon packaged with the j3w1 Orca icon theme.","source":"ports/orca/dist/icons/file-js.svg","digest":"sha256-/7BwMPiqfujoXkCmLHyaKleeraCvtt1X5cdN+ALxdBA="},
+        {"path":"dist/icons/file-vue.svg","install":"Sharp 1px square SVG icon packaged with the j3w1 Orca icon theme.","source":"ports/orca/dist/icons/file-vue.svg","digest":"sha256-jbAitBKrHMhryv5BSrk4NludoHTC1qwWGy4b+gzq6lw="},
+        {"path":"dist/icons/file-html.svg","install":"Sharp 1px square SVG icon packaged with the j3w1 Orca icon theme.","source":"ports/orca/dist/icons/file-html.svg","digest":"sha256-bP50ZTiJxP/v1uAVdcwUup4uRNb+eOaW9/htJ3HkxPw="},
+        {"path":"dist/icons/file-css.svg","install":"Sharp 1px square SVG icon packaged with the j3w1 Orca icon theme.","source":"ports/orca/dist/icons/file-css.svg","digest":"sha256-2nhvDRyWl1iDCj3Qkoiep5zpR8oGtu77+JG7s0O3sPI="},
+        {"path":"dist/icons/file-json.svg","install":"Sharp 1px square SVG icon packaged with the j3w1 Orca icon theme.","source":"ports/orca/dist/icons/file-json.svg","digest":"sha256-x2S9QTuydQdyrfKzWykJ01tp1KvbeDCSI5DIB8mBDBM="},
+        {"path":"dist/icons/file-yaml.svg","install":"Sharp 1px square SVG icon packaged with the j3w1 Orca icon theme.","source":"ports/orca/dist/icons/file-yaml.svg","digest":"sha256-tIjHDTb543OoMZ5rpM5UB76Wrz70vss7qMHtZXJtsms="},
+        {"path":"dist/icons/file-md.svg","install":"Sharp 1px square SVG icon packaged with the j3w1 Orca icon theme.","source":"ports/orca/dist/icons/file-md.svg","digest":"sha256-oCNHzNCIVyFOgWew2QUUYU7gCCwUFytirjJyEUphUY4="},
+        {"path":"dist/icons/file-sh.svg","install":"Sharp 1px square SVG icon packaged with the j3w1 Orca icon theme.","source":"ports/orca/dist/icons/file-sh.svg","digest":"sha256-X9HvAOTOP8PZ6HPdZHuA8iLaOmDvrZhEraTfnXi2Yj4="},
+        {"path":"dist/icons/file-code.svg","install":"Sharp 1px square SVG icon packaged with the j3w1 Orca icon theme.","source":"ports/orca/dist/icons/file-code.svg","digest":"sha256-nYbvBsGXvfBheYyktVTun0vFUm0peDU3ZxjX1aMrFaM="},
+        {"path":"dist/icons/file-test.svg","install":"Sharp 1px square SVG icon packaged with the j3w1 Orca icon theme.","source":"ports/orca/dist/icons/file-test.svg","digest":"sha256-rI6hpUUw0kExDNcD6VhEpR3DvjK1yqFeHhUp6r+3VtQ="},
+        {"path":"dist/icons/file-git.svg","install":"Sharp 1px square SVG icon packaged with the j3w1 Orca icon theme.","source":"ports/orca/dist/icons/file-git.svg","digest":"sha256-58iyKlSiPunWiDB3YwKvM3WvjEZHMwE/LmOXxqB9AoI="},
+        {"path":"dist/icons/file-lock.svg","install":"Sharp 1px square SVG icon packaged with the j3w1 Orca icon theme.","source":"ports/orca/dist/icons/file-lock.svg","digest":"sha256-+sEGGp0T3XU0fwOhdXvcJ8aiqrzo3M55x5Jdoc8Qb30="},
+        {"path":"dist/icons/file-media.svg","install":"Sharp 1px square SVG icon packaged with the j3w1 Orca icon theme.","source":"ports/orca/dist/icons/file-media.svg","digest":"sha256-taE1E7ktIw5NB2jKdPSpNHGCqYn3QCgbUyAFJWX4JIo="},
         {"path":"dist/images/icon.png","install":"Plugin listing icon packaged with ports/orca/dist.","source":"ports/orca/dist/images/icon.png","digest":"sha256-Fg1bZp0iRHM633B1hbV1FRG/xcvUn+5+CteJqIkqI7Y="},
         {"path":"dist/images/cover.png","install":"Plugin listing cover packaged with ports/orca/dist.","source":"ports/orca/dist/images/cover.png","digest":"sha256-lNH48+rScnjVIZcRlGxHckpOoK2VQoiLZN8e1fAlLLQ="},
         {"path":"dist/images/workspace.png","install":"Plugin listing workspace screenshot packaged with ports/orca/dist.","source":"ports/orca/dist/images/workspace.png","digest":"sha256-MZyl/eExj6/LzZiZCHFd6Ec6JABNXXpqP0deEP4MF2s="},
@@ -2460,7 +2490,7 @@
         {"path":"dist/fonts/HACK-NERD-FONT-LICENSE.md","install":"License notice for the bundled Hack Nerd Font WOFF2 faces.","source":"ports/orca/dist/fonts/HACK-NERD-FONT-LICENSE.md","digest":"sha256-H2G7fHkMWbSw7N8wRii5TkKuTIAgCUqMPaczgashJiM="},
         {"path":"dist/agnoster.zsh","install":"Source after Agnoster loads. CE Dev: source from ~/.config/ce-dev/zshrc.local; see README prompt installation.","source":"ports/orca/dist/agnoster.zsh","digest":"sha256-XXTBKG1gK3u79dKZGoWT0LspUwIH424v1JJZSDPuDi4="}
       ],
-      "rollback": "Select the previous app, editor and terminal themes, then orca plugin dev unload the plugin folder. For the legacy Ghostty installer, use its key-scoped Restore script.",
+      "rollback": "Select the previous app, editor, terminal and file icon themes, then orca plugin dev unload the plugin folder. For the legacy Ghostty installer, use its key-scoped Restore script.",
       "readme": "ports/orca/README.md",
       "mappings": [
         {"role":"color.primitive.brand.1688-brand","nativeKeys":[],"value":"#ff4000","eligibility":{"action":"blocked","reason":"Inspection only: consume semantic roles, not primitives.","decisionIds":[]},"state":"out-of-scope","surface":"outside-terminal","reason":"Primitive; ports consume roles, never primitives.","source":"ports/orca/mapping.json","spec":"spec/portability.md"},

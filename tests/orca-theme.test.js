@@ -82,7 +82,8 @@ test("Orca plugin uses only content contributions and preserves scope selectors 
   assert.equal(plugin.engines.orca, ">=1.4.253");
   assert.equal(plugin.main, undefined);
   assert.equal(plugin.capabilities, undefined);
-  assert.deepEqual(Object.keys(plugin.contributes).sort(), ["fonts", "terminalThemes", "themes"]);
+  assert.deepEqual(Object.keys(plugin.contributes).sort(), ["fonts", "iconThemes", "terminalThemes", "themes"]);
+  assert.deepEqual(plugin.contributes.iconThemes, [{ id: "j3w1-icons", title: "j3w1", path: "icon-theme.json" }]);
   assert.equal(app.base, "dark");
   assert.equal(terminal.mode, "dark");
   assert.deepEqual(Object.keys(app.tokens), source.appTokens);
@@ -144,4 +145,76 @@ test("Orca maps every key in the port’s public app token contract", async () =
   assert.equal(app.tokens["--diff-added"], tokens["color.v5.green"].css);
   assert.equal(app.tokens["--git-decoration-added"], tokens["color.v5.green"].css);
   assert.equal(app.tokens["--split-divider"], tokens["color.v5.control"].css);
+});
+
+test("Orca icon theme covers files and folders with sharp 1px square SVGs following colour.text-roles", async () => {
+  const iconTheme = await readJson("ports/orca/dist/icon-theme.json");
+  assert.equal(iconTheme.schemaVersion, 1);
+  assert.deepEqual(Object.keys(iconTheme.icons).sort(), ["file", "folder", "folder-open"]);
+  assert.notEqual(iconTheme.icons.folder, iconTheme.icons["folder-open"], "open and closed generic folder icons are distinct");
+  assert.deepEqual(Object.keys(iconTheme.folderNames).sort(), Object.keys(iconTheme.folderNamesExpanded).sort(), "every named folder has an expanded icon");
+  for (const [name, closedRef] of Object.entries(iconTheme.folderNames)) {
+    assert.notEqual(iconTheme.folderNamesExpanded[name], closedRef, `expanded folder ${name} uses a distinct SVG from its closed state`);
+  }
+
+  const refs = [
+    ...Object.values(iconTheme.icons),
+    ...["fileNames", "fileExtensions", "folderNames", "folderNamesExpanded"].flatMap(map => {
+      const seen = new Set();
+      for (const key of Object.keys(iconTheme[map])) {
+        assert.doesNotMatch(key, /[\\/]/, `${map} key ${key} must not contain path separators`);
+        const lower = key.toLowerCase();
+        assert.ok(!seen.has(lower), `duplicate case-insensitive key ${key} in ${map}`);
+        seen.add(lower);
+      }
+      return Object.values(iconTheme[map]);
+    }),
+  ];
+  assert.ok(refs.length <= 512, "within Orca's 512-mapping limit");
+  const distinct = [...new Set(refs)].sort();
+  assert.ok(distinct.length > 0 && distinct.length <= 512, "within Orca's 512-SVG limit");
+
+  const folderRefs = new Set([
+    iconTheme.icons.folder,
+    iconTheme.icons["folder-open"],
+    ...Object.values(iconTheme.folderNames),
+    ...Object.values(iconTheme.folderNamesExpanded),
+  ]);
+  const openFolderRefs = new Set([
+    iconTheme.icons["folder-open"],
+    ...Object.values(iconTheme.folderNamesExpanded),
+  ]);
+  const rosePaints = new Set([
+    tokens["color.v5.text"].css,
+    tokens["color.v5.bright"].css,
+    tokens["color.v5.muted"].css,
+  ]);
+  const redPaint = tokens["color.v5.active"].css;
+  const selectPaint = tokens["color.v5.select"].css;
+
+  for (const rel of distinct) {
+    assert.match(rel, /^icons\/[a-z0-9-]+\.svg$/);
+    const svg = await readText(`ports/orca/dist/${rel}`);
+    assert.match(svg, /^<svg\s+xmlns="http:\/\/www\.w3\.org\/2000\/svg"\s+viewBox="0 0 16 16"/);
+    assert.doesNotMatch(svg, /<!(?:DOCTYPE|ENTITY)|<text\b|\br[xy]=|stroke-linecap="round"|stroke-linejoin="round"/i, `${rel} stays sharp 1px vector geometry`);
+    const strokeWidths = [...svg.matchAll(/\bstroke-width="([^"]+)"/g)].map(m => m[1]);
+    assert.ok(strokeWidths.length > 0 && strokeWidths.every(w => w === "1"), `${rel} uses 1px strokes only`);
+    const paints = [...svg.matchAll(/\b(?:fill|stroke)="([^"]+)"/g)].map(m => m[1].toLowerCase());
+    assert.ok(paints.some(p => p !== "none"), `${rel} declares explicit paint values`);
+    const isFolder = folderRefs.has(rel);
+    const allowedPaints = isFolder
+      ? new Set(["none", redPaint, ...(openFolderRefs.has(rel) ? [selectPaint] : []), ...rosePaints])
+      : new Set(["none", ...rosePaints]);
+    for (const paint of paints) {
+      assert.ok(allowedPaints.has(paint), `${rel} paint ${paint} follows colour.text-roles`);
+    }
+    if (isFolder) {
+      assert.ok(paints.includes(redPaint), `${rel} folder outline uses color.v5.active red`);
+    }
+  }
+
+  const port = await readJson("ports/orca/port.json");
+  const capabilities = await readJson("ports/orca/capabilities.json");
+  assert.ok(port.surfaces.supported.includes("file-icons"));
+  assert.equal(capabilities.surfaces["file-icons"]?.state, "supported");
 });

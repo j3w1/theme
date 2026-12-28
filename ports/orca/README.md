@@ -1,9 +1,9 @@
 # j3w1 theme for Orca
 
 True-black OLED dark theme for Orca 1.4.253 and later: app surfaces, code
-editor syntax, terminal ANSI palette, and bundled **Hack Nerd Font** (with
-prompt icons) in one data-only plugin. No plugin code runs and no executable
-permissions are requested.
+editor syntax, terminal ANSI palette, sharp 1px square file and folder icons,
+and bundled **Hack Nerd Font** (with prompt icons) in one data-only plugin. No
+plugin code runs and no executable permissions are requested.
 Status: experimental; structural validation is separate from live import evidence.
 
 On Android? See [Android app (until Orca supports plugin themes there)](#android-app-until-orca-supports-plugin-themes-there).
@@ -35,9 +35,11 @@ In **Settings > Appearance**:
 3. **Terminal Dark Theme:** choose **j3w1**. Clear any old custom terminal
    colour overrides (overrides take precedence over a selected terminal
    palette).
-4. **Sidebar:** keep the app theme for sidebar appearance (a separate sidebar
+4. **File Icon Theme:** choose **j3w1** for sharp 1px square file and folder
+   icons in theme colours.
+5. **Sidebar:** keep the app theme for sidebar appearance (a separate sidebar
    tint or Match Terminal mode overrides the app theme's sidebar colours).
-5. **Font:** pick **Hack Nerd Font** (from `j3w1.j3w1-theme`) for the
+6. **Font:** pick **Hack Nerd Font** (from `j3w1.j3w1-theme`) for the
    **Interface font**, **Terminal font family**, and **Editor font** if you do
    not already have Hack Nerd Font installed on the machine.
 
@@ -53,8 +55,8 @@ the CLI.
   Settings > Plugins). The root [catalog](../../orca-catalog.json) pins each
   release's commit and content hash; older Orca 1.4.246–1.4.252 clients keep
   receiving the previous compatible release entry.
-- **Remove:** select your previous app, editor, terminal themes and fonts in
-  Settings > Appearance, then run:
+- **Remove:** select your previous app, editor, terminal, and file icon themes
+  and fonts in Settings > Appearance, then run:
 
 ```sh
 orca plugin uninstall j3w1.j3w1-theme --json
@@ -129,7 +131,7 @@ To switch from a development folder to the published catalog plugin, record
 your Appearance settings, select the previous themes, and run
 `orca plugin dev unload "<registered folder>" --json`. Keep that folder for
 rollback. The development publisher is `local`, so reselect the app, editor,
-terminal themes and font after installing `j3w1.j3w1-theme`.
+terminal, and file icon themes and font after installing `j3w1.j3w1-theme`.
 
 ### Manual development loading
 
@@ -141,9 +143,9 @@ orca plugin validate ./ports/orca/dist --json
 orca plugin dev load ./ports/orca/dist --json
 ```
 
-Keep `orca-plugin.json`, `app-theme.json`, `terminal-theme.json`, `images/`,
-and `fonts/` together. To restore, select the previous themes and fonts, then
-run `orca plugin dev unload ./ports/orca/dist --json`. Keep the loaded folder
+Keep `orca-plugin.json`, `app-theme.json`, `terminal-theme.json`,
+`icon-theme.json`, `icons/`, `images/`, and `fonts/` together. To restore,
+select the previous themes and fonts, then run `orca plugin dev unload ./ports/orca/dist --json`. Keep the loaded folder
 at a stable path: development loading watches it for updates.
 
 To update a common-setup checkout, check out the newer revision and rerun
@@ -463,7 +465,8 @@ These are Orca's limits; Apply and Test print them every time.
 - `src/theme.json`: public Orca app tokens, TextMate scopes and terminal keys.
 - `src/images/`: plugin icon, 1600×1000 cover, and real 16:10 Orca screenshots.
 - `dist/`: generated Ghostty config, Agnoster prompt, and data plugin files
-  (manifest, themes, images, and bundled Hack Nerd Font WOFF2 faces); do not edit them.
+  (manifest, app/terminal/icon themes, sharp 1px square SVGs under `icons/`,
+  images, and bundled Hack Nerd Font WOFF2 faces); do not edit them.
 - `port.json`, `mapping.json`, `capabilities.json`: the port's scope, every
   native key, and the reason for each role that is not mapped.
 
