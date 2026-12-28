@@ -41,15 +41,15 @@
     },
     {
       "path": "dist/orca-plugin.json",
-      "install": "Keep the plugin manifest, theme JSONs, images/ and fonts/ together, then install from the catalog or load this folder with orca plugin dev load and select j3w1 and Hack Nerd Font in Appearance. See ports/orca/README.md."
+      "install": "Keep the plugin manifest, theme JSONs, icons/, images/ and fonts/ together, then install from the catalog or load this folder with orca plugin dev load and select j3w1 and Hack Nerd Font in Appearance. See ports/orca/README.md."
     },
     {
       "path": "dist/app-theme.json",
-      "install": "Keep the plugin manifest, theme JSONs, images/ and fonts/ together, then install from the catalog or load this folder with orca plugin dev load and select j3w1 and Hack Nerd Font in Appearance. See ports/orca/README.md."
+      "install": "Keep the plugin manifest, theme JSONs, icons/, images/ and fonts/ together, then install from the catalog or load this folder with orca plugin dev load and select j3w1 and Hack Nerd Font in Appearance. See ports/orca/README.md."
     },
     {
       "path": "dist/terminal-theme.json",
-      "install": "Keep the plugin manifest, theme JSONs, images/ and fonts/ together, then install from the catalog or load this folder with orca plugin dev load and select j3w1 and Hack Nerd Font in Appearance. See ports/orca/README.md."
+      "install": "Keep the plugin manifest, theme JSONs, icons/, images/ and fonts/ together, then install from the catalog or load this folder with orca plugin dev load and select j3w1 and Hack Nerd Font in Appearance. See ports/orca/README.md."
     },
     {
       "path": "dist/icon-theme.json",

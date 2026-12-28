@@ -1707,5 +1707,5 @@
       "reason": "Written to the file's font-family key."
     }
   },
-  "rollback": "Select the previous app, editor and terminal themes, then orca plugin dev unload the plugin folder. For the legacy Ghostty installer, use its key-scoped Restore script."
+  "rollback": "Select the previous app, editor, terminal and file icon themes, then orca plugin dev unload the plugin folder. For the legacy Ghostty installer, use its key-scoped Restore script."
 }

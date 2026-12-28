@@ -35,17 +35,11 @@ function fileSvg(frameColor, inner) {
 }
 
 export const ORCA_ICON_ROLES = {
+  active: "color.v5.active",
+  select: "color.v5.select",
   text: "color.v5.text",
   bright: "color.v5.bright",
   muted: "color.v5.muted",
-  active: "color.v5.active",
-  select: "color.v5.select",
-  fn: "color.v5.syntax-function",
-  num: "color.v5.syntax-number",
-  str: "color.v5.syntax-string",
-  type: "color.v5.syntax-type",
-  kw: "color.v5.syntax-keyword",
-  tag: "color.v5.syntax-tag",
 };
 
 export const ORCA_ICON_THEME = {
@@ -245,37 +239,41 @@ export function orcaIconArtifacts(resolved) {
     }),
   );
 
-  const srcMark = strokePath("M5.5 8.5H4.5V11.5H5.5 M10.5 8.5H11.5V11.5H10.5 M7.5 8.5V11.5", c.fn);
-  const testMark = strokePath("M5.5 10.5H6.5V11.5H8.5V9.5H10.5V8.5", c.str);
-  const docsMark = strokePath("M4.5 8.5H11.5 M4.5 10.5H9.5", c.num);
-  const gitMark = `${strokePath("M5.5 8.5V11.5 M5.5 9.5H10.5V8.5", c.active)}${fillRect(5, 8, 2, 2, c.active)}${fillRect(10, 8, 2, 2, c.active)}`;
+  const folderMark = color => ({
+    src: strokePath("M5.5 8.5H4.5V11.5H5.5 M10.5 8.5H11.5V11.5H10.5 M7.5 8.5V11.5", color),
+    test: strokePath("M5.5 10.5H6.5V11.5H8.5V9.5H10.5V8.5", color),
+    docs: strokePath("M4.5 8.5H11.5 M4.5 10.5H9.5", color),
+    git: `${strokePath("M5.5 8.5V11.5 M5.5 9.5H10.5V8.5", color)}${fillRect(5, 8, 2, 2, color)}${fillRect(10, 8, 2, 2, color)}`,
+  });
+  const closedMark = folderMark(c.text);
+  const openMark = folderMark(c.bright);
 
   const svgs = {
-    "folder.svg": folderSvg(c.text, "", false, c.select),
-    "folder-open.svg": folderSvg(c.bright, "", true, c.select),
-    "folder-src.svg": folderSvg(c.text, srcMark, false, c.select),
-    "folder-src-open.svg": folderSvg(c.bright, srcMark, true, c.select),
-    "folder-test.svg": folderSvg(c.text, testMark, false, c.select),
-    "folder-test-open.svg": folderSvg(c.bright, testMark, true, c.select),
-    "folder-docs.svg": folderSvg(c.text, docsMark, false, c.select),
-    "folder-docs-open.svg": folderSvg(c.bright, docsMark, true, c.select),
-    "folder-git.svg": folderSvg(c.text, gitMark, false, c.select),
-    "folder-git-open.svg": folderSvg(c.bright, gitMark, true, c.select),
+    "folder.svg": folderSvg(c.active, "", false, c.select),
+    "folder-open.svg": folderSvg(c.active, "", true, c.select),
+    "folder-src.svg": folderSvg(c.active, closedMark.src, false, c.select),
+    "folder-src-open.svg": folderSvg(c.active, openMark.src, true, c.select),
+    "folder-test.svg": folderSvg(c.active, closedMark.test, false, c.select),
+    "folder-test-open.svg": folderSvg(c.active, openMark.test, true, c.select),
+    "folder-docs.svg": folderSvg(c.active, closedMark.docs, false, c.select),
+    "folder-docs-open.svg": folderSvg(c.active, openMark.docs, true, c.select),
+    "folder-git.svg": folderSvg(c.active, closedMark.git, false, c.select),
+    "folder-git-open.svg": folderSvg(c.active, openMark.git, true, c.select),
     "file.svg": fileSvg(c.text, strokePath("M4.5 7.5H11.5 M4.5 10.5H9.5", c.muted)),
-    "file-ts.svg": fileSvg(c.fn, strokePath("M4.5 7.5H6.5 M5.5 7.5V12.5 M11.5 7.5H8.5V9.5H11.5V12.5H8.5", c.fn)),
-    "file-js.svg": fileSvg(c.num, strokePath("M6.5 7.5V12.5H4.5V10.5 M11.5 7.5H8.5V9.5H11.5V12.5H8.5", c.num)),
-    "file-vue.svg": fileSvg(c.str, strokePath("M4.5 7.5V9.5H6.5V11.5H9.5V9.5H11.5V7.5", c.str)),
-    "file-html.svg": fileSvg(c.tag, strokePath("M6.5 7.5H5.5V9.5H4.5 M4.5 10.5H5.5V12.5H6.5 M9.5 7.5H10.5V9.5H11.5 M11.5 10.5H10.5V12.5H9.5", c.tag)),
-    "file-css.svg": fileSvg(c.type, strokePath("M6.5 7.5V12.5 M9.5 7.5V12.5 M4.5 8.5H11.5 M4.5 11.5H11.5", c.type)),
-    "file-json.svg": fileSvg(c.num, strokePath("M6.5 7.5H5.5V9.5H4.5V10.5H5.5V12.5H6.5 M9.5 7.5H10.5V9.5H11.5V10.5H10.5V12.5H9.5", c.num)),
-    "file-yaml.svg": fileSvg(c.muted, strokePath("M4.5 7.5H5.5 M7.5 7.5H11.5 M4.5 10.5H5.5 M7.5 10.5H10.5", c.num)),
+    "file-ts.svg": fileSvg(c.text, strokePath("M4.5 7.5H6.5 M5.5 7.5V12.5 M11.5 7.5H8.5V9.5H11.5V12.5H8.5", c.bright)),
+    "file-js.svg": fileSvg(c.text, strokePath("M6.5 7.5V12.5H4.5V10.5 M11.5 7.5H8.5V9.5H11.5V12.5H8.5", c.bright)),
+    "file-vue.svg": fileSvg(c.text, strokePath("M4.5 7.5V9.5H6.5V11.5H9.5V9.5H11.5V7.5", c.bright)),
+    "file-html.svg": fileSvg(c.text, strokePath("M6.5 7.5H5.5V9.5H4.5 M4.5 10.5H5.5V12.5H6.5 M9.5 7.5H10.5V9.5H11.5 M11.5 10.5H10.5V12.5H9.5", c.text)),
+    "file-css.svg": fileSvg(c.text, strokePath("M6.5 7.5V12.5 M9.5 7.5V12.5 M4.5 8.5H11.5 M4.5 11.5H11.5", c.text)),
+    "file-json.svg": fileSvg(c.text, strokePath("M6.5 7.5H5.5V9.5H4.5V10.5H5.5V12.5H6.5 M9.5 7.5H10.5V9.5H11.5V10.5H10.5V12.5H9.5", c.muted)),
+    "file-yaml.svg": fileSvg(c.muted, strokePath("M4.5 7.5H5.5 M7.5 7.5H11.5 M4.5 10.5H5.5 M7.5 10.5H10.5", c.text)),
     "file-md.svg": fileSvg(c.bright, strokePath("M4.5 12.5V7.5H6.5V9.5H9.5V7.5H11.5V12.5", c.bright)),
-    "file-sh.svg": fileSvg(c.str, strokePath("M4.5 7.5H5.5V9.5H6.5V10.5H5.5V12.5H4.5 M8.5 12.5H11.5", c.str)),
-    "file-code.svg": fileSvg(c.kw, `${strokePath("M6.5 7.5H4.5V12.5H6.5 M9.5 7.5H11.5V12.5H9.5", c.kw)}${fillRect(7, 9, 2, 2, c.kw)}`),
-    "file-test.svg": fileSvg(c.str, strokePath("M4.5 10.5H5.5V11.5H7.5V9.5H9.5V7.5H11.5", c.str)),
-    "file-git.svg": fileSvg(c.active, `${strokePath("M5.5 7.5V12.5 M5.5 9.5H10.5V7.5", c.active)}${fillRect(5, 7, 2, 2, c.active)}${fillRect(5, 11, 2, 2, c.active)}${fillRect(10, 7, 2, 2, c.active)}`),
-    "file-lock.svg": fileSvg(c.muted, `${strokePath("M6.5 9.5V7.5H9.5V9.5", c.active)}<rect x="5.5" y="9.5" width="5" height="3" stroke="${c.active}" stroke-width="1"/>`),
-    "file-media.svg": fileSvg(c.type, `<rect x="4.5" y="7.5" width="7" height="5" stroke="${c.type}" stroke-width="1"/>${strokePath("M6.5 9.5H7.5 M8.5 10.5H10.5", c.type)}`),
+    "file-sh.svg": fileSvg(c.text, strokePath("M4.5 7.5H5.5V9.5H6.5V10.5H5.5V12.5H4.5 M8.5 12.5H11.5", c.bright)),
+    "file-code.svg": fileSvg(c.text, `${strokePath("M6.5 7.5H4.5V12.5H6.5 M9.5 7.5H11.5V12.5H9.5", c.text)}${fillRect(7, 9, 2, 2, c.bright)}`),
+    "file-test.svg": fileSvg(c.text, strokePath("M4.5 10.5H5.5V11.5H7.5V9.5H9.5V7.5H11.5", c.bright)),
+    "file-git.svg": fileSvg(c.muted, `${strokePath("M5.5 7.5V12.5 M5.5 9.5H10.5V7.5", c.bright)}${fillRect(5, 7, 2, 2, c.bright)}${fillRect(5, 11, 2, 2, c.bright)}${fillRect(10, 7, 2, 2, c.bright)}`),
+    "file-lock.svg": fileSvg(c.muted, `${strokePath("M6.5 9.5V7.5H9.5V9.5", c.text)}<rect x="5.5" y="9.5" width="5" height="3" stroke="${c.text}" stroke-width="1"/>`),
+    "file-media.svg": fileSvg(c.bright, `<rect x="4.5" y="7.5" width="7" height="5" stroke="${c.text}" stroke-width="1"/>${strokePath("M6.5 9.5H7.5 M8.5 10.5H10.5", c.bright)}`),
   };
 
   return [

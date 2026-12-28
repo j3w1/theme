@@ -55,8 +55,8 @@ the CLI.
   Settings > Plugins). The root [catalog](../../orca-catalog.json) pins each
   release's commit and content hash; older Orca 1.4.246–1.4.252 clients keep
   receiving the previous compatible release entry.
-- **Remove:** select your previous app, editor, terminal themes and fonts in
-  Settings > Appearance, then run:
+- **Remove:** select your previous app, editor, terminal, and file icon themes
+  and fonts in Settings > Appearance, then run:
 
 ```sh
 orca plugin uninstall j3w1.j3w1-theme --json
@@ -131,7 +131,7 @@ To switch from a development folder to the published catalog plugin, record
 your Appearance settings, select the previous themes, and run
 `orca plugin dev unload "<registered folder>" --json`. Keep that folder for
 rollback. The development publisher is `local`, so reselect the app, editor,
-terminal themes and font after installing `j3w1.j3w1-theme`.
+terminal, and file icon themes and font after installing `j3w1.j3w1-theme`.
 
 ### Manual development loading
 

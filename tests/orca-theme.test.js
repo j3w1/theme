@@ -147,11 +147,15 @@ test("Orca maps every key in the port’s public app token contract", async () =
   assert.equal(app.tokens["--split-divider"], tokens["color.v5.control"].css);
 });
 
-test("Orca icon theme covers files and folders with sharp 1px square SVGs in approved theme colours only", async () => {
+test("Orca icon theme covers files and folders with sharp 1px square SVGs following colour.text-roles", async () => {
   const iconTheme = await readJson("ports/orca/dist/icon-theme.json");
   assert.equal(iconTheme.schemaVersion, 1);
   assert.deepEqual(Object.keys(iconTheme.icons).sort(), ["file", "folder", "folder-open"]);
+  assert.notEqual(iconTheme.icons.folder, iconTheme.icons["folder-open"], "open and closed generic folder icons are distinct");
   assert.deepEqual(Object.keys(iconTheme.folderNames).sort(), Object.keys(iconTheme.folderNamesExpanded).sort(), "every named folder has an expanded icon");
+  for (const [name, closedRef] of Object.entries(iconTheme.folderNames)) {
+    assert.notEqual(iconTheme.folderNamesExpanded[name], closedRef, `expanded folder ${name} uses a distinct SVG from its closed state`);
+  }
 
   const refs = [
     ...Object.values(iconTheme.icons),
@@ -170,23 +174,42 @@ test("Orca icon theme covers files and folders with sharp 1px square SVGs in app
   const distinct = [...new Set(refs)].sort();
   assert.ok(distinct.length > 0 && distinct.length <= 512, "within Orca's 512-SVG limit");
 
-  const approvedHexes = new Set(
-    Object.entries(tokens)
-      .filter(([role, token]) => role.startsWith("color.v5.") && /^#[0-9a-f]{6}$/.test(token.css))
-      .map(([, token]) => token.css),
-  );
-  const headingHex = tokens["color.v5.heading"].css;
+  const folderRefs = new Set([
+    iconTheme.icons.folder,
+    iconTheme.icons["folder-open"],
+    ...Object.values(iconTheme.folderNames),
+    ...Object.values(iconTheme.folderNamesExpanded),
+  ]);
+  const openFolderRefs = new Set([
+    iconTheme.icons["folder-open"],
+    ...Object.values(iconTheme.folderNamesExpanded),
+  ]);
+  const rosePaints = new Set([
+    tokens["color.v5.text"].css,
+    tokens["color.v5.bright"].css,
+    tokens["color.v5.muted"].css,
+  ]);
+  const redPaint = tokens["color.v5.active"].css;
+  const selectPaint = tokens["color.v5.select"].css;
 
   for (const rel of distinct) {
     assert.match(rel, /^icons\/[a-z0-9-]+\.svg$/);
     const svg = await readText(`ports/orca/dist/${rel}`);
     assert.match(svg, /^<svg\s+xmlns="http:\/\/www\.w3\.org\/2000\/svg"\s+viewBox="0 0 16 16"/);
     assert.doesNotMatch(svg, /<!(?:DOCTYPE|ENTITY)|<text\b|\br[xy]=|stroke-linecap="round"|stroke-linejoin="round"/i, `${rel} stays sharp 1px vector geometry`);
-    const hexes = [...svg.matchAll(/#[0-9a-fA-F]{3,8}\b/g)].map(m => m[0].toLowerCase());
-    assert.ok(hexes.length > 0, `${rel} uses explicit theme colours`);
-    for (const hex of hexes) {
-      assert.ok(approvedHexes.has(hex), `${rel} uses approved theme colour ${hex}`);
-      assert.notEqual(hex, headingHex, `${rel} must not use near-white color.v5.heading at rest`);
+    const strokeWidths = [...svg.matchAll(/\bstroke-width="([^"]+)"/g)].map(m => m[1]);
+    assert.ok(strokeWidths.length > 0 && strokeWidths.every(w => w === "1"), `${rel} uses 1px strokes only`);
+    const paints = [...svg.matchAll(/\b(?:fill|stroke)="([^"]+)"/g)].map(m => m[1].toLowerCase());
+    assert.ok(paints.some(p => p !== "none"), `${rel} declares explicit paint values`);
+    const isFolder = folderRefs.has(rel);
+    const allowedPaints = isFolder
+      ? new Set(["none", redPaint, ...(openFolderRefs.has(rel) ? [selectPaint] : []), ...rosePaints])
+      : new Set(["none", ...rosePaints]);
+    for (const paint of paints) {
+      assert.ok(allowedPaints.has(paint), `${rel} paint ${paint} follows colour.text-roles`);
+    }
+    if (isFolder) {
+      assert.ok(paints.includes(redPaint), `${rel} folder outline uses color.v5.active red`);
     }
   }
 
