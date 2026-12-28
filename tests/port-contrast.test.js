@@ -164,9 +164,16 @@ test("orca port colours meet contrast floors across app, syntax, terminal, and p
   const term = (await readJson("ports/orca/dist/terminal-theme.json")).terminal;
   const bg = app.tokens["--background"];
   assertContrast("orca --foreground/--background", app.tokens["--foreground"], bg, 7);
-  assertContrast("orca --primary/--background", app.tokens["--primary"], bg, 4.5);
+  assertContrast("orca --primary/--background", app.tokens["--primary"], bg, 3);
+  assertContrast("orca --text-link/--background", app.tokens["--text-link"], bg, 4.5);
   assertContrast("orca --primary-foreground/--primary", app.tokens["--primary-foreground"], app.tokens["--primary"], 4.5);
+  assertContrast("orca --theme-accent-foreground/--text-link", app.tokens["--theme-accent-foreground"], app.tokens["--text-link"], 4.5);
+  assertContrast("orca --tab-active-foreground/--tab-active", app.tokens["--tab-active-foreground"], app.tokens["--tab-active"], 4.5);
   assertContrast("orca --accent-foreground/--accent", app.tokens["--accent-foreground"], app.tokens["--accent"], 4.5);
+  assertContrast("orca --muted-foreground/--accent", app.tokens["--muted-foreground"], app.tokens["--accent"], 4.5);
+  assertContrast("orca --chat-inline-code-foreground/--chat-inline-code", app.tokens["--chat-inline-code-foreground"], app.tokens["--chat-inline-code"], 4.5);
+  assertContrast("orca --text-link/--chat-inline-code", app.tokens["--text-link"], app.tokens["--chat-inline-code"], 4.5);
+  assertContrast("orca --chat-muted-foreground/--chat-code-block", app.tokens["--chat-muted-foreground"], app.tokens["--chat-code-block"], 4.5);
   for (const key of ["--diff-added-background", "--diff-removed-background", "--diff-added-emphasis", "--diff-removed-emphasis"]) {
     assertContrast(`orca --foreground/${key}`, app.tokens["--foreground"], app.tokens[key], 4.5);
   }
@@ -188,6 +195,29 @@ test("orca port colours meet contrast floors across app, syntax, terminal, and p
   assertContrast("orca prompt DIR fg/bg", prompt.AGNOSTER_DIR_FG, prompt.AGNOSTER_DIR_BG, 4.5);
   assertContrast("orca prompt GIT_CLEAN fg/bg", prompt.AGNOSTER_GIT_CLEAN_FG, prompt.AGNOSTER_GIT_CLEAN_BG, 4.5);
   assertContrast("orca prompt GIT_DIRTY fg/bg", prompt.AGNOSTER_GIT_DIRTY_FG, prompt.AGNOSTER_GIT_DIRTY_BG, 4.5);
+});
+
+test("Orca host limits report the shipped selection, button and link contrast", async () => {
+  const { tokens } = await readJson("ports/orca/dist/app-theme.json");
+  const guide = await readText("ports/orca/README.md");
+  const limits = guide.split(/^## Host limits\b/m)[1]?.split(/^## /m)[0];
+  assert.ok(limits, "Orca guide documents host limits");
+  const reported = new Set(limits.match(/\b\d+\.\d+:1\b/g));
+  for (const [fg, bg] of [
+    ["--accent-foreground", "--accent"], ["--muted-foreground", "--accent"],
+    ["--accent", "--background"], ["--primary-foreground", "--primary"],
+    ["--text-link", "--background"], ["--primary", "--background"],
+  ]) {
+    const ratio = contrastHex(tokens[fg], tokens[bg]).toFixed(2) + ":1";
+    assert.ok(reported.has(ratio), `Orca host limits should report ${fg} on ${bg} at ${ratio}`);
+  }
+});
+
+test("Orca contrast decision is indexed and points to the port coverage", async () => {
+  const decisions = await readText("spec/decisions.md");
+  assert.match(decisions, /^\| D-099 \|/m);
+  const decision = decisions.split(/^## D-099\b/m)[1]?.split(/^## /m)[0];
+  assert.ok(decision?.includes("(../ports/orca/README.md#public-app-color-coverage)"));
 });
 
 test("telegram port colours meet contrast floors on Desktop and Android", async () => {

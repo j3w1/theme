@@ -33,7 +33,7 @@
     },
     "app-chrome": {
       "state": "supported",
-      "reason": "Orca 1.4.246 data theme tokens colour the application, sidebars, settings and structured agent views. Trust and approval dialogs remain host-owned."
+      "reason": "Orca 1.4.326 data theme tokens colour the application, sidebars, tabs, menus, settings and structured agent chat views. Trust and approval dialogs remain host-owned."
     },
     "code-editor": {
       "state": "supported",
@@ -588,9 +588,9 @@
       "reason": "Accepted 5.0 colour role not mapped to an Orca port key prior to release."
     },
     "color.v5.accent": {
-      "state": "mapped",
-      "surface": "app-chrome",
-      "reason": "Readable red with black foreground serves shared primary links/buttons/input selections. Accent segments and agent rows use a separate dark-red/rose compromise."
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "Orca primary buttons use color.v5.control with color.v5.heading so button labels stay readable; links use color.v5.link (D-099)."
     },
     "color.v5.active": {
       "state": "mapped",
@@ -638,14 +638,14 @@
       "reason": "Accepted 5.0 colour role not mapped to an Orca port key prior to release."
     },
     "color.v5.code-surface": {
-      "state": "out-of-scope",
-      "surface": "outside-terminal",
-      "reason": "Accepted 5.0 colour role not mapped to an Orca port key prior to release."
+      "state": "mapped",
+      "surface": "app-chrome",
+      "reason": "Generated from canonical roles into Orca native chat code block surfaces."
     },
     "color.v5.control": {
       "state": "mapped",
       "surface": "app-chrome",
-      "reason": "Generated from canonical roles into supported Orca theme or shell prompt keys."
+      "reason": "Crimson red fill with near-white heading label serves primary buttons, checkboxes and input selections while keeping split dividers distinct (D-099)."
     },
     "color.v5.danger": {
       "state": "mapped",
@@ -688,9 +688,9 @@
       "reason": "Accepted 5.0 colour role not mapped to an Orca port key prior to release."
     },
     "color.v5.edge": {
-      "state": "out-of-scope",
-      "surface": "outside-terminal",
-      "reason": "Accepted 5.0 colour role not mapped to an Orca port key prior to release."
+      "state": "mapped",
+      "surface": "app-chrome",
+      "reason": "Outlines floating menus, popovers, dialogs and the command palette on true black (D-099)."
     },
     "color.v5.ember": {
       "state": "mapped",
@@ -788,14 +788,14 @@
       "reason": "Accepted 5.0 colour role not mapped to an Orca port key prior to release."
     },
     "color.v5.inline-frame": {
-      "state": "out-of-scope",
-      "surface": "outside-terminal",
-      "reason": "Accepted 5.0 colour role not mapped to an Orca port key prior to release."
+      "state": "mapped",
+      "surface": "app-chrome",
+      "reason": "Frames inline code chips in native Orca agent chat (D-099)."
     },
     "color.v5.inline-tint": {
-      "state": "out-of-scope",
-      "surface": "outside-terminal",
-      "reason": "Accepted 5.0 colour role not mapped to an Orca port key prior to release."
+      "state": "mapped",
+      "surface": "app-chrome",
+      "reason": "Fills inline code chips in native Orca agent chat (D-099)."
     },
     "color.v5.instagram": {
       "state": "out-of-scope",
@@ -878,9 +878,9 @@
       "reason": "Accepted 5.0 colour role not mapped to an Orca port key prior to release."
     },
     "color.v5.primary": {
-      "state": "mapped",
-      "surface": "app-chrome",
-      "reason": "Dark red shared accent keeps selected-segment labels readable and avoids bright selected agent rows. Orca also mixes this accent at 70% for focused rows while retaining rose foreground; no independent row hook exists."
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "Selected rows and segments use darker color.v5.select so muted text clears 4.5:1 on --accent (D-099)."
     },
     "color.v5.primary-hover": {
       "state": "out-of-scope",
@@ -919,8 +919,8 @@
     },
     "color.v5.select": {
       "state": "mapped",
-      "surface": "shell-prompt",
-      "reason": "Dark red path segment; Orca input selections share the brighter primary role with action links."
+      "surface": "app-chrome",
+      "reason": "Dark wine fill for the active tab pill, selected rows and segments, and the Agnoster path segment so muted text stays above 4.5:1 (D-099)."
     },
     "color.v5.selected": {
       "state": "out-of-scope",

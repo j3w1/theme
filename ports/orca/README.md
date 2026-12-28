@@ -160,21 +160,25 @@ Input backgrounds are black, including the address field. Orca shares its input
 token with idle input borders, so those borders also become black; focus rings
 and the browser address field's separate outer red border remain.
 
-Selected segmented controls and active menu rows use dark red `color.v5.primary`
-with bright rose labels (5.57:1). Unselected controls and surrounding panels
-stay black with rose text. Orca also forces focused agent rows to 70% of this
-same accent while retaining ordinary rose foreground: full-opacity labels reach
-6.20:1, but host-dimmed metadata reaches only 3.76:1. Separate worktree tokens
-cannot override that host CSS rule. The owner's correction prioritizes
-readable, restrained rows over the rejected bright-red fill. Selected-vs-black
-fill contrast is 1.97:1, below 3:1; the host's font-weight change also marks
-selected segments. This is a documented host compromise, not an accessibility
-pass. Panel, popover, input and browser base backgrounds stay black.
+Selected segmented controls and active menu rows use dark wine `color.v5.select`
+with bright rose labels (8.41:1) and muted text (5.81:1). Unselected controls
+and surrounding panels stay black with rose text. Orca also forces focused agent
+rows to 70% of this same accent while retaining ordinary rose foreground:
+full-opacity labels reach 7.85:1, while host-dimmed metadata reaches 4.45:1.
+Separate worktree tokens cannot override that host CSS rule. The owner's
+correction prioritizes readable, restrained rows over a brighter fill.
+Selected-vs-black fill contrast is 1.31:1, below 3:1; the host's font-weight
+change also marks selected segments. This is a documented host compromise, not
+an accessibility pass. Panel, popover, input and browser base backgrounds stay
+black.
 
-Orca shares primary color between active links, buttons and input selections.
-The port uses readable red with black text on primary fills, so links such as
-Settings → Agents remain visible. [Editor and chat selections](#text-selection)
-have their own theme keys on supported versions.
+Orca shares `--primary` between filled buttons, checkboxes, input selections and
+a few secondary links. The port maps `--primary` to crimson red
+`color.v5.control` with near-white `color.v5.heading` labels (5.06:1) so filled
+buttons and controls read clearly. Primary Markdown, editor and chat links use
+`--text-link` (`color.v5.link`, 5.72:1 on black), while secondary text painted
+with `--primary` drops to 3.62:1 on black (D-099). [Editor and chat
+selections](#text-selection) have their own theme keys on supported versions.
 
 Check sleeping worktrees separately. [Orca dims sleeping cards](https://github.com/stablyai/orca/blob/179447e3f697bcd68f19d0a31fd2d2f1346c28e1/src/renderer/src/assets/main.css#L3619)
 by mixing text with the sidebar background. Their names and branch labels can
@@ -379,12 +383,13 @@ new shells load the final override automatically. Active agents need no restart.
 
 ## Public app color coverage
 
-The plugin explicitly maps all 66 public app tokens accepted by Orca 1.4.246+,
-including workspace selection, host badges, active/inactive tabs, split dividers,
-chat user messages, links, diff fills and Git decorations. This prevents omitted
-tokens from falling back to Orca's stock colors. Selected rows and buttons use
-rose foregrounds on dark canonical surfaces; the primary button is black text on
-the red accent. Semantic green remains for additions
+The plugin explicitly maps all 78 active public app tokens accepted by Orca 1.4.326+ (plus deprecated `--tab-active-indicator` for older clients),
+including workspace selection, host badges, active/inactive tabs, floating menu borders and separators, split dividers,
+native agent chat bold/muted/inline-code/code-block/selection tokens, links, diff fills and Git decorations. This prevents omitted
+tokens from falling back to Orca's stock colors. The active tab pill uses dark wine (`color.v5.select`) with near-white text (`color.v5.heading`),
+selected rows and segments use dark wine (`color.v5.select`) with bright rose foreground (`color.v5.bright`) so muted text clears 4.5:1,
+and primary filled buttons use near-white text (`color.v5.heading`) on crimson red (`color.v5.control`),
+while `--text-link` stays bright red (`color.v5.link`, 5.72:1 on black) and secondary text painted with `--primary` reaches 3.62:1 on black (D-099). Semantic green remains for additions
 and added/untracked files. Character diff emphasis uses the same dark semantic
 fill as the line, preserving readable syntax instead of a saturated opaque fill.
 
@@ -426,7 +431,7 @@ and use host defaults for those selections. Strict authoring validation on
 older Orca versions can reject the newer keys.
 
 Ordinary app prose outside native chat uses Chromium or system selection
-colours. Shared inputs use the same red fill with black text as primary
+colours. Shared inputs use the same crimson fill with near-white text as primary
 buttons. Some workspace detail inputs explicitly request system
 Highlight/HighlightText.
 

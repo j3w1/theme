@@ -144,6 +144,7 @@ ordered by topic.
 | --- | --- | --- | --- | --- |
 | D-018 | Declared port capabilities and fresh import evidence | proposed | 2026-09-08 | — |
 | D-034 | Versioned Windows native and Windhawk adapters | accepted | 2026-09-28 | owner (explicit implementation plan) |
+| D-099 | Orca app theme active tab, chat, floating chrome, primary button and selected row tokens | accepted | 2026-12-28 | owner (j3w1, card oq-240f8e3fb546582cf3a91bb7) |
 
 ## D-041 True-black developer palette and semantic terminal colours
 
@@ -1860,3 +1861,17 @@ After seeing the pairs: “A · violet and sky blue” and
 “lets fix the 3. The gap in the theme and tell the director about it”.
 
 **Status.** accepted · 2026-12-27 · owner (j3w1, #1085).
+
+## D-099 Orca app theme active tab, chat, floating chrome, primary button and selected row tokens
+
+**Decision.** Update the Orca data plugin's app theme (`ports/orca/mapping.json`, `ports/orca/src/theme.json`) to cover all 78 active public app tokens in Orca 1.4.326 (retaining deprecated `--tab-active-indicator` for pre-1.4.292 compatibility). Rule: [Orca port guide](../ports/orca/README.md#public-app-color-coverage).
+
+- Active tab pill: `--tab-active` = `color.v5.select` (`#420f0c`) and `--tab-active-foreground` = `color.v5.heading` (`#f4eeee`, 14.03:1), replacing the invisible `#000000`-on-`#000000` active tab after Orca 1.4.292 stopped painting `--tab-active-indicator`.
+- Native agent chat (6 newly mapped tokens): `--chat-bold-foreground` = `color.v5.bright` (`#ffa2a7`), `--chat-muted-foreground` = `color.v5.muted` (`#d4868b`), `--chat-inline-code` = `color.v5.inline-tint` (`#070303`), `--chat-inline-code-foreground` = `color.v5.bright` (`#ffa2a7`), `--chat-inline-code-border` = `color.v5.inline-frame` (`#3d1412`), and `--chat-code-block` = `color.v5.code-surface` (`#070303`).
+- Floating chrome and dividers (4 newly mapped tokens): `--floating-border` = `color.v5.edge` (`#986f72`, 4.85:1 on `#000000`), `--menu-separator` = `color.v5.line` (`#482b2b`), `--worktree-sidebar-section-divider` = `color.v5.line` (`#482b2b`), and `--theme-accent-foreground` = `color.v5.canvas` (`#000000`, 5.72:1 on `--text-link` `#f73f35`).
+- Primary buttons and controls: `--primary` = `color.v5.control` (`#c81a1a`) and `--primary-foreground` = `color.v5.heading` (`#f4eeee`, 5.06:1), while `--text-link` remains `color.v5.link` (`#f73f35`, 5.72:1 on `#000000`). Where Orca paints `--primary` as text on `#000000` (underlined secondary links in CSV cells, declarative plugin Markdown, Jira credential guides and GitHub attachment media, plus radio dots and picker icons), contrast drops to 3.62:1 on black (passing WCAG 1.4.11 non-text 3:1 for checkboxes, radio indicators, sliders and progress bars, but below 4.5:1 for normal text). No red can satisfy both >= 4.5:1 against `#f4eeee` (max luminance 0.1536) and >= 4.5:1 against `#000000` (min luminance 0.1750); main Markdown, editor and chat links continue to use `--text-link` (`#f73f35`, 5.72:1).
+- Selected rows and segments: `--accent` = `color.v5.select` (`#420f0c`) with `--accent-foreground` = `color.v5.bright` (`#ffa2a7`, 8.41:1), lifting `--muted-foreground` (`#d4868b`) on `--accent` from 3.84:1 to 5.81:1 while keeping selected rows distinct on `#000000`.
+
+**Why.** In Theme 5.4.0, Orca 1.4.292+ rendered the active tab invisible (`#000000` on `#000000`), ten Orca 1.4.254–1.4.284 app tokens fell back to Orca defaults, black text on bright red `--primary` (`#f73f35`) buttons read poorly on OLED, and muted text on `--accent` (`#7d1310`) dropped to 3.84:1. j3w1 approved this exact scope on card `oq-240f8e3fb546582cf3a91bb7` ("Colours and icons") and provided live screenshots for the button and selected-row contrast fixes.
+
+**Status.** accepted · 2026-12-28 · owner (j3w1, card oq-240f8e3fb546582cf3a91bb7, "Colours and icons", #1091).
