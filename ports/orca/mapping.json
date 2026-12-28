@@ -434,7 +434,7 @@
     "color.v5.money-out-fill": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.panel": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.pinduoduo": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
-    "color.v5.primary": "Selected rows and segments use darker color.v5.select (#420f0c) so muted text clears 4.5:1 on --accent (D-099).",
+    "color.v5.primary": "Selected rows and segments use darker color.v5.select so muted text clears 4.5:1 on --accent (D-099).",
     "color.v5.primary-hover": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.red-line": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.red-solid": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",

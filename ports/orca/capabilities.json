@@ -880,7 +880,7 @@
     "color.v5.primary": {
       "state": "out-of-scope",
       "surface": "outside-terminal",
-      "reason": "Selected rows and segments use darker color.v5.select (#420f0c) so muted text clears 4.5:1 on --accent (D-099)."
+      "reason": "Selected rows and segments use darker color.v5.select so muted text clears 4.5:1 on --accent (D-099)."
     },
     "color.v5.primary-hover": {
       "state": "out-of-scope",

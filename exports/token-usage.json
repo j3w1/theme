@@ -11150,7 +11150,7 @@
             {"port":"claude-code","reason":"Accepted 5.0 colour role not mapped to a Claude Code theme key.","source":{"file":"ports/claude-code/mapping.json","pointer":"/unmapped/color.v5.primary","line":284}},
             {"port":"codex","reason":"Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.","source":{"file":"ports/codex/mapping.json","pointer":"/unmapped/color.v5.primary","line":224}},
             {"port":"ghostty","reason":"Accepted 5.0 colour role; a Ghostty theme file carries terminal colours only.","source":{"file":"ports/ghostty/mapping.json","pointer":"/unmapped/color.v5.primary","line":215}},
-            {"port":"orca","reason":"Selected rows and segments use darker color.v5.select (#420f0c) so muted text clears 4.5:1 on --accent (D-099).","source":{"file":"ports/orca/mapping.json","pointer":"/unmapped/color.v5.primary","line":437}},
+            {"port":"orca","reason":"Selected rows and segments use darker color.v5.select so muted text clears 4.5:1 on --accent (D-099).","source":{"file":"ports/orca/mapping.json","pointer":"/unmapped/color.v5.primary","line":437}},
             {"port":"warp","reason":"Accepted 5.0 colour role; a Warp theme file carries terminal colours only.","source":{"file":"ports/warp/mapping.json","pointer":"/unmapped/color.v5.primary","line":210}}
           ],
           "uses": [
