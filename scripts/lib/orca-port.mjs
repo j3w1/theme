@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { hexOf } from "./color.mjs";
 import { repoRoot, stableJson } from "./fs.mjs";
+import { orcaIconArtifacts } from "./orca-icons.mjs";
 
 const ORCA_DESCRIPTION =
   "True-black OLED dark theme for Orca's app, code editor, and terminal with rose text, restrained red accents, and semantic syntax colors. Bundles Hack Nerd Font with prompt icons for terminal and editor typography.";
@@ -113,6 +114,7 @@ export function orcaArtifacts(args, ghosttyConfig) {
     contributes: {
       themes: [{ id: "j3w1-dark", title: "j3w1", path: "app-theme.json" }],
       terminalThemes: [{ id: "j3w1-terminal", title: "j3w1", path: "terminal-theme.json" }],
+      iconThemes: [{ id: "j3w1-icons", title: "j3w1", path: "icon-theme.json" }],
       fonts: [
         {
           family: "Hack Nerd Font",
@@ -143,6 +145,7 @@ export function orcaArtifacts(args, ghosttyConfig) {
     { path: "dist/config.ghostty", text: ghosttyConfig({ ...args, mapping: legacy }) },
     { path: "dist/agnoster.zsh", text: prompt },
     ...[["orca-plugin.json", plugin], ["app-theme.json", app], ["terminal-theme.json", terminal]].map(([name, value]) => ({ path: `dist/${name}`, text: stableJson(value) })),
+    ...orcaIconArtifacts(resolved),
     ...images,
     ...fonts,
   ];

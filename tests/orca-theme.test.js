@@ -82,7 +82,8 @@ test("Orca plugin uses only content contributions and preserves scope selectors 
   assert.equal(plugin.engines.orca, ">=1.4.253");
   assert.equal(plugin.main, undefined);
   assert.equal(plugin.capabilities, undefined);
-  assert.deepEqual(Object.keys(plugin.contributes).sort(), ["fonts", "terminalThemes", "themes"]);
+  assert.deepEqual(Object.keys(plugin.contributes).sort(), ["fonts", "iconThemes", "terminalThemes", "themes"]);
+  assert.deepEqual(plugin.contributes.iconThemes, [{ id: "j3w1-icons", title: "j3w1", path: "icon-theme.json" }]);
   assert.equal(app.base, "dark");
   assert.equal(terminal.mode, "dark");
   assert.deepEqual(Object.keys(app.tokens), source.appTokens);
@@ -144,4 +145,53 @@ test("Orca maps every key in the port’s public app token contract", async () =
   assert.equal(app.tokens["--diff-added"], tokens["color.v5.green"].css);
   assert.equal(app.tokens["--git-decoration-added"], tokens["color.v5.green"].css);
   assert.equal(app.tokens["--split-divider"], tokens["color.v5.control"].css);
+});
+
+test("Orca icon theme covers files and folders with sharp 1px square SVGs in approved theme colours only", async () => {
+  const iconTheme = await readJson("ports/orca/dist/icon-theme.json");
+  assert.equal(iconTheme.schemaVersion, 1);
+  assert.deepEqual(Object.keys(iconTheme.icons).sort(), ["file", "folder", "folder-open"]);
+  assert.deepEqual(Object.keys(iconTheme.folderNames).sort(), Object.keys(iconTheme.folderNamesExpanded).sort(), "every named folder has an expanded icon");
+
+  const refs = [
+    ...Object.values(iconTheme.icons),
+    ...["fileNames", "fileExtensions", "folderNames", "folderNamesExpanded"].flatMap(map => {
+      const seen = new Set();
+      for (const key of Object.keys(iconTheme[map])) {
+        assert.doesNotMatch(key, /[\\/]/, `${map} key ${key} must not contain path separators`);
+        const lower = key.toLowerCase();
+        assert.ok(!seen.has(lower), `duplicate case-insensitive key ${key} in ${map}`);
+        seen.add(lower);
+      }
+      return Object.values(iconTheme[map]);
+    }),
+  ];
+  assert.ok(refs.length <= 512, "within Orca's 512-mapping limit");
+  const distinct = [...new Set(refs)].sort();
+  assert.ok(distinct.length > 0 && distinct.length <= 512, "within Orca's 512-SVG limit");
+
+  const approvedHexes = new Set(
+    Object.entries(tokens)
+      .filter(([role, token]) => role.startsWith("color.v5.") && /^#[0-9a-f]{6}$/.test(token.css))
+      .map(([, token]) => token.css),
+  );
+  const headingHex = tokens["color.v5.heading"].css;
+
+  for (const rel of distinct) {
+    assert.match(rel, /^icons\/[a-z0-9-]+\.svg$/);
+    const svg = await readText(`ports/orca/dist/${rel}`);
+    assert.match(svg, /^<svg\s+xmlns="http:\/\/www\.w3\.org\/2000\/svg"\s+viewBox="0 0 16 16"/);
+    assert.doesNotMatch(svg, /<!(?:DOCTYPE|ENTITY)|<text\b|\br[xy]=|stroke-linecap="round"|stroke-linejoin="round"/i, `${rel} stays sharp 1px vector geometry`);
+    const hexes = [...svg.matchAll(/#[0-9a-fA-F]{3,8}\b/g)].map(m => m[0].toLowerCase());
+    assert.ok(hexes.length > 0, `${rel} uses explicit theme colours`);
+    for (const hex of hexes) {
+      assert.ok(approvedHexes.has(hex), `${rel} uses approved theme colour ${hex}`);
+      assert.notEqual(hex, headingHex, `${rel} must not use near-white color.v5.heading at rest`);
+    }
+  }
+
+  const port = await readJson("ports/orca/port.json");
+  const capabilities = await readJson("ports/orca/capabilities.json");
+  assert.ok(port.surfaces.supported.includes("file-icons"));
+  assert.equal(capabilities.surfaces["file-icons"]?.state, "supported");
 });

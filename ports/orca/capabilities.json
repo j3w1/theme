@@ -43,6 +43,10 @@
       "state": "supported",
       "reason": "Generated agnoster variables set prompt surfaces and ordinary text from canonical terminal prompt roles; status icons retain semantic colors."
     },
+    "file-icons": {
+      "state": "supported",
+      "reason": "Orca data plugin iconThemes contribution provides sharp 1px square SVGs for files and folders in canonical theme colours."
+    },
     "browser-loading": {
       "state": "unsupported",
       "reason": "Installed Orca 1.4.246 uses bg-callout-note for the address progress bar and hardcoded text-blue-500 for tab loading spinners and fallback icons. Neither color is exposed by the public app-theme token contract."
