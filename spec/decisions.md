@@ -144,6 +144,7 @@ ordered by topic.
 | --- | --- | --- | --- | --- |
 | D-018 | Declared port capabilities and fresh import evidence | proposed | 2026-09-08 | — |
 | D-034 | Versioned Windows native and Windhawk adapters | accepted | 2026-09-28 | owner (explicit implementation plan) |
+| D-099 | Orca app theme active tab, chat, floating chrome, primary button and selected row tokens | accepted | 2026-12-28 | owner (j3w1, card oq-240f8e3fb546582cf3a91bb7) |
 
 ## D-041 True-black developer palette and semantic terminal colours
 
@@ -1863,7 +1864,7 @@ After seeing the pairs: “A · violet and sky blue” and
 
 ## D-099 Orca app theme active tab, chat, floating chrome, primary button and selected row tokens
 
-**Decision.** Update the Orca data plugin's app theme (`ports/orca/mapping.json`, `ports/orca/src/theme.json`) to cover all 78 active public app tokens in Orca 1.4.326 (retaining deprecated `--tab-active-indicator` for pre-1.4.292 compatibility):
+**Decision.** Update the Orca data plugin's app theme (`ports/orca/mapping.json`, `ports/orca/src/theme.json`) to cover all 78 active public app tokens in Orca 1.4.326 (retaining deprecated `--tab-active-indicator` for pre-1.4.292 compatibility). Rule: [Orca port guide](../ports/orca/README.md#public-app-color-coverage).
 
 - Active tab pill: `--tab-active` = `color.v5.select` (`#420f0c`) and `--tab-active-foreground` = `color.v5.heading` (`#f4eeee`, 14.03:1), replacing the invisible `#000000`-on-`#000000` active tab after Orca 1.4.292 stopped painting `--tab-active-indicator`.
 - Native agent chat (6 newly mapped tokens): `--chat-bold-foreground` = `color.v5.bright` (`#ffa2a7`), `--chat-muted-foreground` = `color.v5.muted` (`#d4868b`), `--chat-inline-code` = `color.v5.inline-tint` (`#070303`), `--chat-inline-code-foreground` = `color.v5.bright` (`#ffa2a7`), `--chat-inline-code-border` = `color.v5.inline-frame` (`#3d1412`), and `--chat-code-block` = `color.v5.code-surface` (`#070303`).

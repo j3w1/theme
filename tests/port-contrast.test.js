@@ -171,6 +171,9 @@ test("orca port colours meet contrast floors across app, syntax, terminal, and p
   assertContrast("orca --tab-active-foreground/--tab-active", app.tokens["--tab-active-foreground"], app.tokens["--tab-active"], 4.5);
   assertContrast("orca --accent-foreground/--accent", app.tokens["--accent-foreground"], app.tokens["--accent"], 4.5);
   assertContrast("orca --muted-foreground/--accent", app.tokens["--muted-foreground"], app.tokens["--accent"], 4.5);
+  assertContrast("orca --chat-inline-code-foreground/--chat-inline-code", app.tokens["--chat-inline-code-foreground"], app.tokens["--chat-inline-code"], 4.5);
+  assertContrast("orca --text-link/--chat-inline-code", app.tokens["--text-link"], app.tokens["--chat-inline-code"], 4.5);
+  assertContrast("orca --chat-muted-foreground/--chat-code-block", app.tokens["--chat-muted-foreground"], app.tokens["--chat-code-block"], 4.5);
   for (const key of ["--diff-added-background", "--diff-removed-background", "--diff-added-emphasis", "--diff-removed-emphasis"]) {
     assertContrast(`orca --foreground/${key}`, app.tokens["--foreground"], app.tokens[key], 4.5);
   }
