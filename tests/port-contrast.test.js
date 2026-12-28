@@ -197,6 +197,29 @@ test("orca port colours meet contrast floors across app, syntax, terminal, and p
   assertContrast("orca prompt GIT_DIRTY fg/bg", prompt.AGNOSTER_GIT_DIRTY_FG, prompt.AGNOSTER_GIT_DIRTY_BG, 4.5);
 });
 
+test("Orca host limits report the shipped selection, button and link contrast", async () => {
+  const { tokens } = await readJson("ports/orca/dist/app-theme.json");
+  const guide = await readText("ports/orca/README.md");
+  const limits = guide.split(/^## Host limits\b/m)[1]?.split(/^## /m)[0];
+  assert.ok(limits, "Orca guide documents host limits");
+  const reported = new Set(limits.match(/\b\d+\.\d+:1\b/g));
+  for (const [fg, bg] of [
+    ["--accent-foreground", "--accent"], ["--muted-foreground", "--accent"],
+    ["--accent", "--background"], ["--primary-foreground", "--primary"],
+    ["--text-link", "--background"], ["--primary", "--background"],
+  ]) {
+    const ratio = contrastHex(tokens[fg], tokens[bg]).toFixed(2) + ":1";
+    assert.ok(reported.has(ratio), `Orca host limits should report ${fg} on ${bg} at ${ratio}`);
+  }
+});
+
+test("Orca contrast decision is indexed and points to the port coverage", async () => {
+  const decisions = await readText("spec/decisions.md");
+  assert.match(decisions, /^\| D-099 \|/m);
+  const decision = decisions.split(/^## D-099\b/m)[1]?.split(/^## /m)[0];
+  assert.ok(decision?.includes("(../ports/orca/README.md#public-app-color-coverage)"));
+});
+
 test("telegram port colours meet contrast floors on Desktop and Android", async () => {
   CHECKED_PORTS.add("telegram");
   const d = parseTelegramDesktop(await readText("ports/telegram/dist/j3w1.tdesktop-theme"));
