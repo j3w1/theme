@@ -97,24 +97,41 @@ test("Orca plugin uses only content contributions and preserves scope selectors 
 
 test("Orca maps every key in the port’s public app token contract", async () => {
   const contract = await readJson("tests/fixtures/orca-app-theme-tokens.json");
-  assert.equal(contract.hostVersion, "1.4.260");
+  assert.equal(contract.hostVersion, "1.4.326");
   assert.deepEqual(source.appTokens, contract.tokens);
   assert.deepEqual(Object.keys(app.tokens), contract.tokens);
-  for (const key of ["--sidebar-primary-foreground", "--sidebar-accent-foreground", "--worktree-sidebar-accent-foreground", "--host-badge-foreground", "--tab-active-foreground", "--tab-inactive-foreground"]) {
+  for (const key of ["--sidebar-primary-foreground", "--sidebar-accent-foreground", "--worktree-sidebar-accent-foreground", "--host-badge-foreground", "--tab-inactive-foreground"]) {
     assert.ok([tokens["color.v5.text"].css, tokens["color.v5.bright"].css].includes(app.tokens[key]), key + " uses ordinary rose text");
   }
-  for (const key of ["--background","--editor-surface","--card","--popover","--secondary","--muted","--sidebar","--sidebar-primary","--sidebar-accent","--worktree-sidebar","--worktree-sidebar-accent","--worktree-sidebar-active","--host-badge","--tab-bar","--tab-active","--tab-inactive","--chat-user-message","--input"]) assert.equal(app.tokens[key], "#000000", key + " preserves the requested solid-black application surface");
-  assert.equal(app.tokens["--primary"], tokens["color.v5.accent"].css);
-  assert.equal(app.tokens["--primary-foreground"], tokens["color.v5.canvas"].css);
+  assert.equal(app.tokens["--tab-active"], tokens["color.v5.select"].css);
+  assert.equal(app.tokens["--tab-active-foreground"], tokens["color.v5.heading"].css);
+  for (const key of ["--background","--editor-surface","--card","--popover","--secondary","--muted","--sidebar","--sidebar-primary","--sidebar-accent","--worktree-sidebar","--worktree-sidebar-accent","--worktree-sidebar-active","--host-badge","--tab-bar","--tab-inactive","--chat-user-message","--input"]) assert.equal(app.tokens[key], "#000000", key + " preserves the requested solid-black application surface");
+  assert.equal(app.tokens["--primary"], tokens["color.v5.control"].css);
+  assert.equal(app.tokens["--primary-foreground"], tokens["color.v5.heading"].css);
+  assert.equal(app.tokens["--text-link"], tokens["color.v5.link"].css);
+  assert.equal(app.tokens["--theme-accent-foreground"], tokens["color.v5.canvas"].css);
+  assert.equal(app.tokens["--floating-border"], tokens["color.v5.edge"].css);
+  assert.equal(app.tokens["--menu-separator"], tokens["color.v5.line"].css);
+  assert.equal(app.tokens["--worktree-sidebar-section-divider"], tokens["color.v5.line"].css);
+  assert.equal(app.tokens["--chat-bold-foreground"], tokens["color.v5.bright"].css);
+  assert.equal(app.tokens["--chat-muted-foreground"], tokens["color.v5.muted"].css);
+  assert.equal(app.tokens["--chat-inline-code"], tokens["color.v5.inline-tint"].css);
+  assert.equal(app.tokens["--chat-inline-code-foreground"], tokens["color.v5.bright"].css);
+  assert.equal(app.tokens["--chat-inline-code-border"], tokens["color.v5.inline-frame"].css);
+  assert.equal(app.tokens["--chat-code-block"], tokens["color.v5.code-surface"].css);
   const channels = hex => hex.slice(1).match(/../g).map(c => { const v = parseInt(c, 16) / 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; });
   const luminance = hex => channels(hex).reduce((n, v, i) => n + v * [.2126, .7152, .0722][i], 0);
   const ratio = (a, b) => (Math.max(luminance(a), luminance(b)) + .05) / (Math.min(luminance(a), luminance(b)) + .05);
-  assert.ok(ratio(app.tokens["--primary"], app.tokens["--background"]) >= 4.5, "active primary links must not look disabled");
+  assert.ok(ratio(app.tokens["--primary"], app.tokens["--background"]) >= 3, "primary controls and checkboxes remain distinct on canvas");
+  assert.ok(ratio(app.tokens["--text-link"], app.tokens["--background"]) >= 4.5, "links remain readable on canvas");
   assert.ok(ratio(app.tokens["--primary-foreground"], app.tokens["--primary"]) >= 4.5, "shared primary selections and buttons remain readable");
+  assert.ok(ratio(app.tokens["--theme-accent-foreground"], app.tokens["--text-link"]) >= 4.5, "accent-filled link labels remain readable");
+  assert.ok(ratio(app.tokens["--tab-active-foreground"], app.tokens["--tab-active"]) >= 4.5, "active tab label remains readable");
   // Orca SettingsFormControls uses accent for the checked segment and background for the unchecked one.
   assert.notEqual(app.tokens["--accent"], app.tokens["--background"], "selected segments retain a distinct fill");
   assert.ok(ratio(app.tokens["--accent-foreground"], app.tokens["--accent"]) >= 4.5, "selected segment labels remain readable");
-  assert.equal(app.tokens["--accent"], tokens["color.v5.primary"].css);
+  assert.ok(ratio(app.tokens["--muted-foreground"], app.tokens["--accent"]) >= 4.5, "muted text on selected rows remains readable");
+  assert.equal(app.tokens["--accent"], tokens["color.v5.select"].css);
   assert.equal(app.tokens["--accent-foreground"], tokens["color.v5.bright"].css);
   // Installed dark focused agent rows force 70% accent and retain ordinary foreground.
   const mix = (fg, bg, alpha) => "#" + fg.slice(1).match(/../g).map((part, i) => Math.round(parseInt(part, 16) * alpha + parseInt(bg.slice(1 + i * 2, 3 + i * 2), 16) * (1 - alpha)).toString(16).padStart(2, "0")).join("");

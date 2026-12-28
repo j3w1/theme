@@ -164,9 +164,13 @@ test("orca port colours meet contrast floors across app, syntax, terminal, and p
   const term = (await readJson("ports/orca/dist/terminal-theme.json")).terminal;
   const bg = app.tokens["--background"];
   assertContrast("orca --foreground/--background", app.tokens["--foreground"], bg, 7);
-  assertContrast("orca --primary/--background", app.tokens["--primary"], bg, 4.5);
+  assertContrast("orca --primary/--background", app.tokens["--primary"], bg, 3);
+  assertContrast("orca --text-link/--background", app.tokens["--text-link"], bg, 4.5);
   assertContrast("orca --primary-foreground/--primary", app.tokens["--primary-foreground"], app.tokens["--primary"], 4.5);
+  assertContrast("orca --theme-accent-foreground/--text-link", app.tokens["--theme-accent-foreground"], app.tokens["--text-link"], 4.5);
+  assertContrast("orca --tab-active-foreground/--tab-active", app.tokens["--tab-active-foreground"], app.tokens["--tab-active"], 4.5);
   assertContrast("orca --accent-foreground/--accent", app.tokens["--accent-foreground"], app.tokens["--accent"], 4.5);
+  assertContrast("orca --muted-foreground/--accent", app.tokens["--muted-foreground"], app.tokens["--accent"], 4.5);
   for (const key of ["--diff-added-background", "--diff-removed-background", "--diff-added-emphasis", "--diff-removed-emphasis"]) {
     assertContrast(`orca --foreground/${key}`, app.tokens["--foreground"], app.tokens[key], 4.5);
   }

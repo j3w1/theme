@@ -379,12 +379,12 @@ new shells load the final override automatically. Active agents need no restart.
 
 ## Public app color coverage
 
-The plugin explicitly maps all 66 public app tokens accepted by Orca 1.4.246+,
-including workspace selection, host badges, active/inactive tabs, split dividers,
-chat user messages, links, diff fills and Git decorations. This prevents omitted
-tokens from falling back to Orca's stock colors. Selected rows and buttons use
-rose foregrounds on dark canonical surfaces; the primary button is black text on
-the red accent. Semantic green remains for additions
+The plugin explicitly maps all 78 active public app tokens accepted by Orca 1.4.326+ (plus deprecated `--tab-active-indicator` for older clients),
+including workspace selection, host badges, active/inactive tabs, floating menu borders and separators, split dividers,
+native agent chat bold/muted/inline-code/code-block/selection tokens, links, diff fills and Git decorations. This prevents omitted
+tokens from falling back to Orca's stock colors. The active tab pill uses dark wine (`#420f0c`) with near-white text (`#f4eeee`),
+selected rows and segments use dark wine (`#420f0c`) with bright rose foreground (`#ffa2a7`) so muted text clears 4.5:1,
+and primary filled buttons use near-white text (`#f4eeee`) on crimson red (`#c81a1a`) while links stay bright red (`#f73f35`). Semantic green remains for additions
 and added/untracked files. Character diff emphasis uses the same dark semantic
 fill as the line, preserving readable syntax instead of a saturated opaque fill.
 
