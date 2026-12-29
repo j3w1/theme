@@ -1,6 +1,6 @@
-# @j3w1/ui 5.4.0 — J3MessageList brief
+# @j3w1/ui 5.5.0 — J3MessageList brief
 
-Theme 5.4.0 · Messaging > Conversations
+Theme 5.5.0 · Messaging > Conversations
 
 Import `J3MessageList` from `@j3w1/ui`.
 

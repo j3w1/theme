@@ -1,6 +1,6 @@
-# @j3w1/ui 5.4.0 — J3Grid
+# @j3w1/ui 5.5.0 — J3Grid
 
-Theme 5.4.0 · Layout > Arrange
+Theme 5.5.0 · Layout > Arrange
 
 [Documentation](https://j3w1.github.io/theme/components/j3grid/)
 

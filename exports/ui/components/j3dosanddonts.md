@@ -1,6 +1,6 @@
-# @j3w1/ui 5.4.0 — J3DosAndDonts
+# @j3w1/ui 5.5.0 — J3DosAndDonts
 
-Theme 5.4.0 · Docs kit > Page content
+Theme 5.5.0 · Docs kit > Page content
 
 [Documentation](https://j3w1.github.io/theme/components/j3dosanddonts/)
 

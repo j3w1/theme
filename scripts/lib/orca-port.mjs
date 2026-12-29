@@ -8,7 +8,7 @@ import { repoRoot, stableJson } from "./fs.mjs";
 import { orcaIconArtifacts } from "./orca-icons.mjs";
 
 const ORCA_DESCRIPTION =
-  "True-black OLED dark theme for Orca's app, code editor, and terminal with rose text, restrained red accents, and semantic syntax colors. Bundles Hack Nerd Font with prompt icons for terminal and editor typography.";
+  "True-black OLED dark theme for Orca's app, code editor, and terminal with rose text, restrained red accents, semantic syntax colors, and sharp 1px square file and folder icons. Bundles Hack Nerd Font with prompt icons for terminal and editor typography.";
 
 const ORCA_IMAGES = [
   "icon.png",
@@ -87,13 +87,13 @@ export function orcaArtifacts(args, ghosttyConfig) {
     icon: "images/icon.png",
     cover: {
       path: "images/cover.png",
-      alt: "The j3w1 true-black OLED dark theme in Orca showing a TypeScript editor, file tree, and split terminal with Hack Nerd Font prompt icons",
+      alt: "j3w1 true-black OLED dark theme in Orca: TypeScript editor, file tree with red folder outlines and rose file icons, and terminal with Hack Nerd Font",
     },
     screenshots: [
       {
         path: "images/workspace.png",
-        alt: "j3w1 theme on Orca's code editor, file tree, and split terminal with ANSI colors and Hack Nerd Font prompt glyphs",
-        caption: "Editor, file tree, and terminal on true black",
+        alt: "j3w1 theme in Orca: code editor, file tree with red folder outlines and rose file icons, and split terminal with ANSI colors and Hack Nerd Font",
+        caption: "Editor, file tree icons, and terminal on true black",
         theme: "dark",
       },
       {
@@ -104,8 +104,8 @@ export function orcaArtifacts(args, ghosttyConfig) {
       },
       {
         path: "images/settings.png",
-        alt: "j3w1 Dark theme and bundled Hack Nerd Font selected in Orca Appearance and Terminal settings",
-        caption: "j3w1 and bundled Hack Nerd Font in Settings",
+        alt: "j3w1 Dark theme, j3w1 Icon theme, and bundled Hack Nerd Font selected in Orca Appearance and Terminal settings",
+        caption: "j3w1 theme, icon theme, and bundled Hack Nerd Font in Settings",
         theme: "dark",
       },
     ],

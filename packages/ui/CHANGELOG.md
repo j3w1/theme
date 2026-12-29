@@ -1,5 +1,12 @@
 # @j3w1/ui
 
+## 5.5.0
+
+### Minor Changes
+
+- Add sharp 1px square j3w1 file and folder icon theme (`j3w1-icons`) to the Orca plugin (#1090).
+- Improve Orca open tab visibility, chat and chrome tokens, and button and selected-row readability (#1091).
+
 ## 5.4.0
 
 ### Minor Changes

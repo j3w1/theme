@@ -1,6 +1,6 @@
-# @j3w1/ui 5.4.0 — J3Fieldset
+# @j3w1/ui 5.5.0 — J3Fieldset
 
-Theme 5.4.0 · Forms > Form structure
+Theme 5.5.0 · Forms > Form structure
 
 [Documentation](https://j3w1.github.io/theme/components/j3fieldset/)
 
