@@ -31,6 +31,18 @@ export function verifyVersionAlignment({ releaseVersion, packedVersion, themeVer
   }
 }
 
+/** Verify docs/release-notes/v<version>.md exists, is non-empty, and starts with "## What's new". */
+export function verifyReleaseNotes({ version, root = repoRoot }) {
+  assert.ok(version, "verifyReleaseNotes requires a version");
+  const relPath = path.posix.join("docs/release-notes", `v${version}.md`);
+  const notesPath = path.join(root, "docs/release-notes", `v${version}.md`);
+  assert.ok(existsSync(notesPath), `Missing required release notes file: ${relPath}`);
+  const text = readFileSync(notesPath, "utf8").trim();
+  assert.ok(text.length > 0, `Release notes file is empty: ${relPath}`);
+  assert.match(text, /^## What's new\b/, `Release notes file ${relPath} must start with "## What's new"`);
+  return notesPath;
+}
+
 /** Verify the tagged commit is reachable from origin/main before live publication. */
 export function verifyMainReachability({ ref = "HEAD", mainRef = "origin/main", dryRun, exec = execFileSync }) {
   try {
@@ -174,6 +186,7 @@ export function verifyReleasePack({ pkgDir, tag = null, dryRun = false, mainRef 
     tag,
     dryRun,
   });
+  verifyReleaseNotes({ version: release.version });
   verifyMainReachability({ ref: "HEAD", mainRef, dryRun, exec });
 
   return { release, tarballPath, releasePath, actualSha256 };

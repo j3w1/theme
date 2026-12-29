@@ -67,8 +67,11 @@ share one release version. Existing tags stay in place.
   `node scripts/ci/release-dry-run.mjs --dry-run`) verifies the single pack,
   digest, notices (`LICENSE.md`, `THIRD-PARTY-NOTICES.md`), and publish command
   without publishing to npm or creating a GitHub release.
-- **Release notes:** GitHub writes the list of changes. Above it stand how to install
-  and, if it exists, the text of `docs/release-notes/v<version>.md`.
+- **Release notes:** `docs/release-notes/v<version>.md` is required for every release;
+  `scripts/ci/release-dry-run.mjs` and the `release` job refuse a release without it.
+  The file starts with `## What's new` in plain words (what changed, any trade-offs,
+  and how to update) and stands at the top of the GitHub release page above the web
+  package install snippet and GitHub's generated list of changes.
 
 ## Site deploy
 
@@ -147,7 +150,8 @@ Written for 5.0.0; later releases change the number. Every step needs the one be
    - **Pictures:** keep the square icon (`>=128x128`, `<=256 KB`), cover (`1600x1000`, `<=1 MB`), and 3–4 real 16:10 screenshots (`>=1280x800`, `<=1.5 MB` each, `<=8 MB` total) under `ports/orca/src/images/`. Recapture screenshots only from a real Orca desktop app in a separate test profile against a made-up demo project with no private names, paths, chats, or accounts.
      Keep every agent CLI stopped in the Orca test copy.
    - **Font:** when the upstream TTFs in `fonts/hack-nerd-font/ttf/` change, regenerate all Hack Nerd Font WOFF2 files (including `fonts/hack-nerd-font/woff2-full/`) with `uv run --with 'fonttools[woff]' python3 scripts/build-hack-woff2.py`, update `fonts/manifest.json` and `fonts/SHA256SUMS`, and verify byte-for-byte reproducibility with `uv run --with 'fonttools[woff]' python3 scripts/build-hack-woff2.py --check` before committing (hosted CI verifies `fonts/SHA256SUMS` and `fonts/manifest.json` parity).
-   - **Description and metadata:** update the listing description, `alt`/`caption` text, and `engines.orca` minimum version in `scripts/lib/orca-port.mjs` so `ports/orca/dist/orca-plugin.json` and `orca-catalog.json` stay in sync from one source.
+   - **Description and metadata:** review the Orca plugin description in the same release change and update the listing description, `alt`/`caption` text, and `engines.orca` minimum version in `scripts/lib/orca-port.mjs` so `ports/orca/dist/orca-plugin.json` and `orca-catalog.json` stay in sync from one source.
+   - **Release notes:** write `docs/release-notes/v<version>.md` starting with `## What's new` in plain words (changes, trade-offs, how to update); `release-dry-run` and `release` refuse a release without it.
 
    Commit the bumped version and regenerated files (`node scripts/generate.mjs --release`)
    on the release PR branch, then run `node ports/orca/package.mjs --write`.

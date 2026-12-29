@@ -8,7 +8,7 @@ import { repoRoot, stableJson } from "./fs.mjs";
 import { orcaIconArtifacts } from "./orca-icons.mjs";
 
 const ORCA_DESCRIPTION =
-  "True-black OLED dark theme for Orca's app, code editor, and terminal with rose text, restrained red accents, semantic syntax colors, and sharp 1px square file and folder icons. Bundles Hack Nerd Font with prompt icons for terminal and editor typography.";
+  "Black-and-red dark theme for Orca's app, editor, and terminal with a visible open tab, readable buttons and selected rows, square file and folder icons, and Hack Nerd Font. Choose j3w1 in Settings > Appearance for Dark theme, editor theme, and Icon theme.";
 
 const ORCA_IMAGES = [
   "icon.png",
