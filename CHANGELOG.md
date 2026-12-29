@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+## [5.5.0] - 2026-12-29
+
+### Added
+
+- **Orca file and folder icon theme:** added sharp 1px square j3w1 file and folder icons (`j3w1-icons`) with red folder outlines and rose/semantic file icons (#1090).
+
+### Changed
+
+- **Orca colours and chrome:** made the open editor tab clearly visible, improved chat and chrome token clarity, and made buttons and selected rows readable against theme contrast rules (#1091).
+- **Orca plugin listing:** renewed the listing screenshots and description to show the 5.5.0 colours and file and folder icon theme (#1094).
+
 ## [5.4.0] - 2026-12-28
 
 ### Added

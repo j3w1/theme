@@ -12,12 +12,77 @@
         "ref": "main",
         "path": "ports/orca/dist"
       },
-      "description": "True-black OLED dark theme for Orca's app, code editor, and terminal with rose text, restrained red accents, and semantic syntax colors. Bundles Hack Nerd Font with prompt icons for terminal and editor typography.",
+      "description": "True-black OLED dark theme for Orca's app, code editor, and terminal with rose text, restrained red accents, semantic syntax colors, and sharp 1px square file and folder icons. Bundles Hack Nerd Font with prompt icons for terminal and editor typography.",
       "categories": [
         "themes",
         "terminal-themes"
       ],
       "releases": [
+        {
+          "version": "5.5.0",
+          "commit": "e47c499fbafa8a87460ab569540aa5bee3639519",
+          "contentHash": "c9c80fcd81799ea95d4468f9b8993ae9704d3de94a2b3e0be4be6eb3de2922a7",
+          "execution": "data",
+          "minimumOrca": "1.4.253",
+          "name": "j3w1",
+          "contributes": [
+            {
+              "kind": "themes",
+              "name": "j3w1"
+            },
+            {
+              "kind": "terminalThemes",
+              "name": "j3w1"
+            },
+            {
+              "kind": "iconThemes",
+              "name": "j3w1"
+            },
+            {
+              "kind": "fonts",
+              "name": "Hack Nerd Font"
+            }
+          ],
+          "images": {
+            "icon": {
+              "path": "ports/orca/dist/images/icon.png",
+              "alt": "j3w1",
+              "sha256": "160d5b669d2244733adf707585b5751511bfc5cbd49fee7e0ad789a8892a23b6",
+              "width": 256,
+              "height": 256
+            },
+            "cover": {
+              "path": "ports/orca/dist/images/cover.png",
+              "alt": "j3w1 true-black OLED dark theme in Orca: TypeScript editor, file tree with red folder outlines and rose file icons, and terminal with Hack Nerd Font",
+              "sha256": "f4908d9cc946f15ac2c2d153e8665249367b70e6bfb39e4f36be014c82a438ef",
+              "width": 1600,
+              "height": 1000
+            },
+            "screenshots": [
+              {
+                "path": "ports/orca/dist/images/workspace.png",
+                "alt": "j3w1 theme in Orca: code editor, file tree with red folder outlines and rose file icons, and split terminal with ANSI colors and Hack Nerd Font",
+                "sha256": "32d86a3a54a436e7887e812ebff9e2791a4dda0249c3e2ee90678f147749b5c5",
+                "width": 1600,
+                "height": 1000
+              },
+              {
+                "path": "ports/orca/dist/images/diff.png",
+                "alt": "j3w1 theme on Orca's Source Control diff view showing green additions and red deletions on a true-black canvas",
+                "sha256": "bbeda4c6caf33109f2dfd292d8395e743628dcd3c7ca769800ea8cc2a0d341e1",
+                "width": 1600,
+                "height": 1000
+              },
+              {
+                "path": "ports/orca/dist/images/settings.png",
+                "alt": "j3w1 Dark theme, j3w1 Icon theme, and bundled Hack Nerd Font selected in Orca Appearance and Terminal settings",
+                "sha256": "ffd51b3120342f3556dfc54e67bfc6a5c1b0e305cda8f6bf27ea3487f2ab40bc",
+                "width": 1600,
+                "height": 1000
+              }
+            ]
+          }
+        },
         {
           "version": "5.4.0",
           "commit": "2fc0ca65e47e312eb3e0407ff9f863de7119f650",
@@ -38,46 +103,7 @@
               "kind": "fonts",
               "name": "Hack Nerd Font"
             }
-          ],
-          "images": {
-            "icon": {
-              "path": "ports/orca/dist/images/icon.png",
-              "alt": "j3w1",
-              "sha256": "160d5b669d2244733adf707585b5751511bfc5cbd49fee7e0ad789a8892a23b6",
-              "width": 256,
-              "height": 256
-            },
-            "cover": {
-              "path": "ports/orca/dist/images/cover.png",
-              "alt": "The j3w1 true-black OLED dark theme in Orca showing a TypeScript editor, file tree, and split terminal with Hack Nerd Font prompt icons",
-              "sha256": "94d1f8f3ead27278d5219711946c47724a4ea0ad9542888b64df1ed5f0252cb4",
-              "width": 1600,
-              "height": 1000
-            },
-            "screenshots": [
-              {
-                "path": "ports/orca/dist/images/workspace.png",
-                "alt": "j3w1 theme on Orca's code editor, file tree, and split terminal with ANSI colors and Hack Nerd Font prompt glyphs",
-                "sha256": "319ca5fde1318fafcbcd989908715de8473a24004d5d7a6a3f475e10fe0c176b",
-                "width": 1600,
-                "height": 1000
-              },
-              {
-                "path": "ports/orca/dist/images/diff.png",
-                "alt": "j3w1 theme on Orca's Source Control diff view showing green additions and red deletions on a true-black canvas",
-                "sha256": "5437c039432daccfa71b55c581946f9aeed6139a94ae3d533eaaab29a3c4627b",
-                "width": 1600,
-                "height": 1000
-              },
-              {
-                "path": "ports/orca/dist/images/settings.png",
-                "alt": "j3w1 Dark theme and bundled Hack Nerd Font selected in Orca Appearance and Terminal settings",
-                "sha256": "bdbd71128b283a9ba816343765950f2bac85eb4bcc289f14fb167d541a6a803e",
-                "width": 1600,
-                "height": 1000
-              }
-            ]
-          }
+          ]
         },
         {
           "version": "5.3.0",
@@ -99,46 +125,7 @@
               "kind": "fonts",
               "name": "Hack Nerd Font"
             }
-          ],
-          "images": {
-            "icon": {
-              "path": "ports/orca/dist/images/icon.png",
-              "alt": "j3w1",
-              "sha256": "160d5b669d2244733adf707585b5751511bfc5cbd49fee7e0ad789a8892a23b6",
-              "width": 256,
-              "height": 256
-            },
-            "cover": {
-              "path": "ports/orca/dist/images/cover.png",
-              "alt": "The j3w1 true-black OLED dark theme in Orca showing a TypeScript editor, file tree, and split terminal with Hack Nerd Font prompt icons",
-              "sha256": "94d1f8f3ead27278d5219711946c47724a4ea0ad9542888b64df1ed5f0252cb4",
-              "width": 1600,
-              "height": 1000
-            },
-            "screenshots": [
-              {
-                "path": "ports/orca/dist/images/workspace.png",
-                "alt": "j3w1 theme on Orca's code editor, file tree, and split terminal with ANSI colors and Hack Nerd Font prompt glyphs",
-                "sha256": "319ca5fde1318fafcbcd989908715de8473a24004d5d7a6a3f475e10fe0c176b",
-                "width": 1600,
-                "height": 1000
-              },
-              {
-                "path": "ports/orca/dist/images/diff.png",
-                "alt": "j3w1 theme on Orca's Source Control diff view showing green additions and red deletions on a true-black canvas",
-                "sha256": "5437c039432daccfa71b55c581946f9aeed6139a94ae3d533eaaab29a3c4627b",
-                "width": 1600,
-                "height": 1000
-              },
-              {
-                "path": "ports/orca/dist/images/settings.png",
-                "alt": "j3w1 Dark theme and bundled Hack Nerd Font selected in Orca Appearance and Terminal settings",
-                "sha256": "bdbd71128b283a9ba816343765950f2bac85eb4bcc289f14fb167d541a6a803e",
-                "width": 1600,
-                "height": 1000
-              }
-            ]
-          }
+          ]
         },
         {
           "version": "5.2.0",

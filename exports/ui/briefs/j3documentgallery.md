@@ -1,6 +1,6 @@
-# @j3w1/ui 5.4.0 — J3DocumentGallery brief
+# @j3w1/ui 5.5.0 — J3DocumentGallery brief
 
-Theme 5.4.0 · Documents and media > Files
+Theme 5.5.0 · Documents and media > Files
 
 Import `J3DocumentGallery` from `@j3w1/ui`.
 

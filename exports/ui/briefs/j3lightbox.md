@@ -1,6 +1,6 @@
-# @j3w1/ui 5.4.0 — J3Lightbox brief
+# @j3w1/ui 5.5.0 — J3Lightbox brief
 
-Theme 5.4.0 · Documents and media > Viewers
+Theme 5.5.0 · Documents and media > Viewers
 
 Import `J3Lightbox` from `@j3w1/ui`.
 

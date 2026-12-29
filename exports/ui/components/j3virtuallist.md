@@ -1,6 +1,6 @@
-# @j3w1/ui 5.4.0 — J3VirtualList
+# @j3w1/ui 5.5.0 — J3VirtualList
 
-Theme 5.4.0 · Data display > Lists
+Theme 5.5.0 · Data display > Lists
 
 [Documentation](https://j3w1.github.io/theme/components/j3virtuallist/)
 

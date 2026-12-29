@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "package": {
     "name": "@j3w1/ui",
-    "version": "5.4.0"
+    "version": "5.5.0"
   },
-  "version": "5.4.0",
+  "version": "5.5.0",
   "counts": {
     "components": 153,
     "shippedComponents": 153,
@@ -8529,8 +8529,37 @@
     {
       "id": "changelog",
       "title": "Changelog",
-      "description": "Version 5.4.0 includes 153 Vue components and app themes.",
+      "description": "Version 5.5.0 includes 153 Vue components and app themes.",
       "sections": [
+        {
+          "id": "v5-5-0",
+          "title": "5.5.0 · Dec 29, 2026",
+          "paragraphs": [],
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Version 5.5.0",
+              "columns": [
+                "Type",
+                "Version 5.5.0"
+              ],
+              "rows": [
+                [
+                  "Added",
+                  "**Orca file and folder icon theme:** added sharp 1px square j3w1 file and folder icons (`j3w1-icons`) with red folder outlines and rose/semantic file icons (#1090)."
+                ],
+                [
+                  "Changed",
+                  "**Orca colours and chrome:** made the open editor tab clearly visible, improved chat and chrome token clarity, and made buttons and selected rows readable against theme contrast rules (#1091)."
+                ],
+                [
+                  "Changed",
+                  "**Orca plugin listing:** renewed the listing screenshots and description to show the 5.5.0 colours and file and folder icon theme (#1094)."
+                ]
+              ]
+            }
+          ]
+        },
         {
           "id": "v5-4-0",
           "title": "5.4.0 · Dec 28, 2026",
