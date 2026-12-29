@@ -51,12 +51,12 @@ An unpublished candidate remains a candidate until a release is published.
    compatibility, applies the theme and runs Test. Reopen affected apps afterward.
 
 <!-- install:start -->
-Release v5.4.0 (commit `c67957e4d2d16954e3837d668ad4e081a79277ec`).
+Release v5.5.0 (commit `93718c019a3eb118b216c6e8117a09c39654ef0f`).
 
 ```powershell
 $setup = Join-Path $env:TEMP ('j3w1-install-' + [guid]::NewGuid().ToString('N') + '.ps1')
-Invoke-WebRequest -UseBasicParsing 'https://raw.githubusercontent.com/j3w1/theme/c67957e4d2d16954e3837d668ad4e081a79277ec/ports/windows/install.ps1' -OutFile $setup -ErrorAction Stop
-& $setup -Revision c67957e4d2d16954e3837d668ad4e081a79277ec
+Invoke-WebRequest -UseBasicParsing 'https://raw.githubusercontent.com/j3w1/theme/93718c019a3eb118b216c6e8117a09c39654ef0f/ports/windows/install.ps1' -OutFile $setup -ErrorAction Stop
+& $setup -Revision 93718c019a3eb118b216c6e8117a09c39654ef0f
 ```
 <!-- install:end -->
 
@@ -121,19 +121,19 @@ script, revision selection or runtime path is needed.
 Choose one recovery action. To undo the last transaction:
 
 ```powershell
-& "$env:LOCALAPPDATA\j3w1-theme\windows\releases\c67957e4d2d16954e3837d668ad4e081a79277ec\install.ps1" -Action Restore -Latest
+& "$env:LOCALAPPDATA\j3w1-theme\windows\releases\93718c019a3eb118b216c6e8117a09c39654ef0f\install.ps1" -Action Restore -Latest
 ```
 
 To restore the original baseline across all theme transactions:
 
 ```powershell
-& "$env:LOCALAPPDATA\j3w1-theme\windows\releases\c67957e4d2d16954e3837d668ad4e081a79277ec\install.ps1" -Action Restore
+& "$env:LOCALAPPDATA\j3w1-theme\windows\releases\93718c019a3eb118b216c6e8117a09c39654ef0f\install.ps1" -Action Restore
 ```
 
 To restore the baseline and remove owned theme integration:
 
 ```powershell
-& "$env:LOCALAPPDATA\j3w1-theme\windows\releases\c67957e4d2d16954e3837d668ad4e081a79277ec\install.ps1" -Action Uninstall
+& "$env:LOCALAPPDATA\j3w1-theme\windows\releases\93718c019a3eb118b216c6e8117a09c39654ef0f\install.ps1" -Action Uninstall
 ```
 <!-- restore:end -->
 
