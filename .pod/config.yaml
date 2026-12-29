@@ -1,8 +1,8 @@
 schema: pod-project/v1
 # An independent review covers every changed path before a merge.
 review: required
-# Picks the depth of a review dispatched without --profile. Light only when all changed files are plain text/docs and none are agent-rule or process docs; an error means deep.
-review_risk: g() { git diff --quiet --ignore-submodules=none "$POD_BASE" "$POD_COMMIT" -- "$@"; }; g . ':!*.md' ':!*.txt' && g ':(glob)**/AGENTS.md' ':(glob)**/CLAUDE.md' agents spec ':(glob)ports/**/UPDATE.md' docs/release.md docs/ci.md && echo review-fast || echo review-deep
+# Picks the depth of a review dispatched without --profile. Light only when all changed files are plain text/docs and none are agent-rule/process docs or submodules; an error means deep.
+review_risk: node scripts/ci/pod-review-risk.mjs "$POD_BASE" "$POD_COMMIT"
 merge_method: merge
 required_checks:
   - release-gate
