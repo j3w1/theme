@@ -9,6 +9,7 @@ import {
   checkNpmPublicationState,
   syncGitHubRelease,
   verifyMainReachability,
+  verifyReleaseNotes,
   verifyVersionAlignment,
 } from "../scripts/ci/release-dry-run.mjs";
 
@@ -109,6 +110,53 @@ test("verifyMainReachability rejects unmerged commits in live mode and reports c
   assert.equal(verifyMainReachability({ dryRun: false, exec: okExec }), true);
   assert.throws(() => verifyMainReachability({ dryRun: false, exec: failExec }), /not reachable from origin\/main/);
   assert.equal(verifyMainReachability({ dryRun: true, exec: failExec }), false);
+});
+
+test("verifyReleaseNotes requires docs/release-notes/v<version>.md starting with ## What's new", async () => {
+  const { mkdirSync } = await import("node:fs");
+  const theme = JSON.parse(readFileSync("theme.json", "utf8"));
+  assert.doesNotThrow(() => verifyReleaseNotes({ version: theme.version }));
+
+  const tmpDir = mkdtempSync(path.join(os.tmpdir(), "j3w1-release-notes-"));
+  try {
+    assert.throws(
+      () => verifyReleaseNotes({ version: "9.9.9", root: tmpDir }),
+      /Missing required release notes file: docs\/release-notes\/v9\.9\.9\.md/,
+    );
+
+    const notesDir = path.join(tmpDir, "docs", "release-notes");
+    mkdirSync(notesDir, { recursive: true });
+    const notesPath = path.join(notesDir, "v9.9.9.md");
+
+    writeFileSync(notesPath, "   \n");
+    assert.throws(
+      () => verifyReleaseNotes({ version: "9.9.9", root: tmpDir }),
+      /Release notes file is empty/,
+    );
+
+    writeFileSync(notesPath, "## Summary\n\nMissing required heading.\n");
+    assert.throws(
+      () => verifyReleaseNotes({ version: "9.9.9", root: tmpDir }),
+      /must start with "## What's new"/,
+    );
+
+    writeFileSync(notesPath, "## What's new\n\nPlain words about changes, trade-offs, and how to update.\n");
+    assert.equal(verifyReleaseNotes({ version: "9.9.9", root: tmpDir }), notesPath);
+  } finally {
+    rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test("release docs and workflow require release notes and Orca description review", () => {
+  const doc = readFileSync("docs/release.md", "utf8");
+  assert.match(doc, /docs\/release-notes\/v<version>\.md.*required/i);
+  assert.ok(doc.includes("## What's new"));
+  assert.match(doc, /Orca plugin description.*same release change/i);
+
+  const workflow = parseYaml(readFileSync(".github/workflows/ci.yml", "utf8"));
+  const ghStep = workflow.jobs.release.steps.find((s) => s.run?.includes("gh release create"));
+  assert.match(ghStep.run, /test -s "\$own"/);
+  assert.doesNotMatch(ghStep.run, /if \[ -f "\$own" \]/);
 });
 
 test("checkNpmPublicationState distinguishes absent, matching integrity, and mismatched integrity", () => {
