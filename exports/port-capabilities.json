@@ -2387,7 +2387,7 @@
         "status": "not verified",
         "reason": "No recorded real-import protocol bound to this subject."
       },
-      "subjectDigest": "sha256-FKiG+nRoGm+eQlLNGBqEA10qzspqMXYwN5kNdAzcK7E=",
+      "subjectDigest": "sha256-87CLYNnke9WC0/QEy9RZQsWh+L3/+iBJ2bZ5z39Sclc=",
       "evidencePath": null,
       "surfaces": {
         "terminal-colours": {
@@ -2450,10 +2450,10 @@
       "files": [
         {"path":"dist/config.ghostty","install":"Save as %APPDATA%\\ghostty\\config.ghostty (Windows) or ~/.config/ghostty/config.ghostty, then Orca > Settings > Terminal > Import from Ghostty > Apply Changes.","source":"ports/orca/dist/config.ghostty","digest":"sha256-S0QVchH7TvDzbPdBmODK1SEL6bSYEGTAVRqjbg9cvw8="},
         {"path":"dist/README.md","install":"Plugin folder README packaged with ports/orca/dist.","source":"ports/orca/dist/README.md","digest":"sha256-5N9hIchjsEseBL3e4bQNuGw5VjMzUScpFenE33m3H9U="},
-        {"path":"dist/orca-plugin.json","install":"Keep the plugin manifest, theme JSONs, icons/, images/ and fonts/ together, then install from the catalog or load this folder with orca plugin dev load and select j3w1 and Hack Nerd Font in Appearance. See ports/orca/README.md.","source":"ports/orca/dist/orca-plugin.json","digest":"sha256-9hessvZ2kT3nExlCk3hUt+DZTNKetDI1610jzCjUric="},
-        {"path":"dist/app-theme.json","install":"Keep the plugin manifest, theme JSONs, icons/, images/ and fonts/ together, then install from the catalog or load this folder with orca plugin dev load and select j3w1 and Hack Nerd Font in Appearance. See ports/orca/README.md.","source":"ports/orca/dist/app-theme.json","digest":"sha256-XDYo/Ms2lPIN4ifhFwv1INI7rBkwZsgHXcJKDE9Inxs="},
-        {"path":"dist/terminal-theme.json","install":"Keep the plugin manifest, theme JSONs, icons/, images/ and fonts/ together, then install from the catalog or load this folder with orca plugin dev load and select j3w1 and Hack Nerd Font in Appearance. See ports/orca/README.md.","source":"ports/orca/dist/terminal-theme.json","digest":"sha256-1OmHvGzlJ+EdnZmVgUFYxhiGGqQjymKiuLBOB3xZxLk="},
-        {"path":"dist/icon-theme.json","install":"File and folder icon theme manifest packaged with ports/orca/dist; select j3w1 as the file icon theme in Orca Appearance settings.","source":"ports/orca/dist/icon-theme.json","digest":"sha256-CHCB8v5Ep/kC7JUjD8BvxJPC20amGm58D73Ui/2keR0="},
+        {"path":"dist/orca-plugin.json","install":"Keep the plugin manifest, theme JSONs, icons/, images/ and fonts/ together, then install from the catalog or load this folder with orca plugin dev load and select j3w1 App, j3w1 Icons, j3w1 Terminal and Hack Nerd Font in Appearance. See ports/orca/README.md.","source":"ports/orca/dist/orca-plugin.json","digest":"sha256-9hessvZ2kT3nExlCk3hUt+DZTNKetDI1610jzCjUric="},
+        {"path":"dist/app-theme.json","install":"Keep the plugin manifest, theme JSONs, icons/, images/ and fonts/ together, then install from the catalog or load this folder with orca plugin dev load and select j3w1 App, j3w1 Icons, j3w1 Terminal and Hack Nerd Font in Appearance. See ports/orca/README.md.","source":"ports/orca/dist/app-theme.json","digest":"sha256-XDYo/Ms2lPIN4ifhFwv1INI7rBkwZsgHXcJKDE9Inxs="},
+        {"path":"dist/terminal-theme.json","install":"Keep the plugin manifest, theme JSONs, icons/, images/ and fonts/ together, then install from the catalog or load this folder with orca plugin dev load and select j3w1 App, j3w1 Icons, j3w1 Terminal and Hack Nerd Font in Appearance. See ports/orca/README.md.","source":"ports/orca/dist/terminal-theme.json","digest":"sha256-1OmHvGzlJ+EdnZmVgUFYxhiGGqQjymKiuLBOB3xZxLk="},
+        {"path":"dist/icon-theme.json","install":"File and folder icon theme manifest packaged with ports/orca/dist; select j3w1 Icons as the file icon theme in Orca Appearance settings.","source":"ports/orca/dist/icon-theme.json","digest":"sha256-CHCB8v5Ep/kC7JUjD8BvxJPC20amGm58D73Ui/2keR0="},
         {"path":"dist/icons/folder.svg","install":"Sharp 1px square SVG icon packaged with the j3w1 Orca icon theme.","source":"ports/orca/dist/icons/folder.svg","digest":"sha256-E537azdjNHAGwNZBdwVm2Ed82nffAxY0Io5BbbjTFdM="},
         {"path":"dist/icons/folder-open.svg","install":"Sharp 1px square SVG icon packaged with the j3w1 Orca icon theme.","source":"ports/orca/dist/icons/folder-open.svg","digest":"sha256-63VCXcpL8uDKVdQDLdZyNIJyPV7cZEYrxQupKWgljdw="},
         {"path":"dist/icons/folder-src.svg","install":"Sharp 1px square SVG icon packaged with the j3w1 Orca icon theme.","source":"ports/orca/dist/icons/folder-src.svg","digest":"sha256-Qjmf6r9cK3Y/A2rYmEfZ5JGCyJF4QVg3zW9/LOmlex8="},
