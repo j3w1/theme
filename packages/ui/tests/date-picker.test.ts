@@ -20,7 +20,18 @@ let openPopovers: Set<Element>;
 
 beforeEach(() => {
   if (process.env.J3W1_TEST_NOW) {
-    vi.useFakeTimers({ toFake: ["Date"], now: new Date(process.env.J3W1_TEST_NOW) });
+    const RealDate = Date;
+    const offset = new RealDate(process.env.J3W1_TEST_NOW).getTime() - RealDate.now();
+    class ShiftedDate extends RealDate {
+      constructor(...args: unknown[]) {
+        if (args.length === 0) super(RealDate.now() + offset);
+        else super(...(args as [number]));
+      }
+      static now(): number {
+        return RealDate.now() + offset;
+      }
+    }
+    vi.stubGlobal("Date", ShiftedDate);
   }
   openPopovers = new Set();
   vi.spyOn(HTMLElement.prototype, "matches").mockImplementation(function (this: HTMLElement, selector: string) {
