@@ -11810,10 +11810,10 @@
             "Paste this into a coding agent before it writes a screen. It names the install, the rules and where to read."
           ],
           "bullets": [
-            "Build this screen with j3w1/theme: choose the current stable release (@j3w1/ui@{uiVersion}), resolve its tag to a commit, and read agents/consume.md at that commit.",
-            "Use Vue {vueVersion} and @j3w1/ui@{uiVersion}. Import @j3w1/ui/styles.css once.",
+            "Build this screen with j3w1/theme: open GitHub Releases, choose the newest published stable release, resolve its tag to a full commit SHA, and read agents/consume.md at that commit.",
+            "Use the exact @j3w1/ui and Vue versions pinned in that resolved guide (this page documents @j3w1/ui@{uiVersion} with Vue {vueVersion}). Import @j3w1/ui/styles.css once.",
             "Start with the person's task: black page and navigation, rose text, compact controls, Hack for controls and Inter for people’s messages. Reserve tint for its named role.",
-            "Choose the matching screen pattern (shell, chat, forms, tables, maps) and read the chosen briefs and contracts in components.json before adding props.",
+            "Choose the matching screen pattern (shell, chat, forms, tables, maps), find component ids in components.json, and read each chosen exports/ui/briefs/<id>.md and exports/ui/contracts/<id>.json at the chosen commit before adding props.",
             "Run j3w1-ui check --strict --json (report scope and file count; zero files means uncovered) and inspect desktop, 412 px and 768 px screenshots, normal work with one failure/recovery, keyboard path and deviations before showing the screen."
           ]
         },

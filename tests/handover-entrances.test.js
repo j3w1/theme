@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import path from "node:path";
 import test from "node:test";
-import { readJson, readText } from "../scripts/lib/fs.mjs";
+import { readJson, readText, repoRoot } from "../scripts/lib/fs.mjs";
 import {
   buildShortStart,
   buildShortStartLinks,
@@ -71,11 +73,11 @@ test("agents/consume.md puts release choice first, links UX patterns and no-buil
   for (const phrase of [
     "release.commit",
     "currency unconfirmed",
-    "spec/rules/principles.md",
-    "spec/rules/patterns.md",
-    "spec/rules/messaging.md",
-    "spec/rules/forms.md",
-    "spec/rules/data-feedback.md",
+    "../spec/rules/principles.md",
+    "../spec/rules/patterns.md",
+    "../spec/rules/messaging.md",
+    "../spec/rules/forms.md",
+    "../spec/rules/data-feedback.md",
     NO_BUILD_SNIPPET,
     "Zero scanned files means uncovered",
     "412 px",
@@ -86,6 +88,17 @@ test("agents/consume.md puts release choice first, links UX patterns and no-buil
     assert.ok(consume.includes(phrase), `agents/consume.md missing required handover phrase: ${phrase}`);
   }
   assert.doesNotMatch(consume, /\bv?0\.1\.0\b/, "agents/consume.md must not carry stale 0.1.0 example versions");
+
+  // Regression (a1.1): every relative Markdown link in agents/consume.md must resolve to an existing repo file.
+  const relLinks = [...consume.matchAll(/\]\(([^)]+)\)/g)]
+    .map(([, target]) => target)
+    .filter((target) => !/^(?:https?:|mailto:|#)/.test(target));
+  assert.ok(relLinks.length >= 10, "agents/consume.md must include relative links to rules and examples");
+  for (const target of relLinks) {
+    const cleanTarget = target.split("#")[0];
+    const resolved = path.resolve(repoRoot, "agents", cleanTarget);
+    assert.ok(existsSync(resolved), `Broken relative link in agents/consume.md: ${target} -> ${resolved}`);
+  }
 });
 
 test("listed stale statements and floating install pins are corrected", async () => {
@@ -120,4 +133,11 @@ test("listed stale statements and floating install pins are corrected", async ()
 
   const noBuildCode = pageText.pages.install.sections.find((s) => s.id === "use-a-component").code;
   assert.equal(noBuildCode.text, NO_BUILD_SNIPPET);
+
+  // Regression (a1.2): copy-ready prompt must not treat a versioned docs build as the current stable release.
+  const promptBullets = pageText.pages["use-with-agents"].sections.find((s) => s.id === "prompt").bullets;
+  const promptText = promptBullets.join("\n");
+  assert.doesNotMatch(promptText, /current stable release \(@j3w1\/ui@/, "copy-ready prompt must not call the page build version the current stable release");
+  assert.match(promptText, /newest published stable release/, "copy-ready prompt must instruct resolving the newest published stable release first");
+  assert.match(promptText, /this page documents @j3w1\/ui@/, "copy-ready prompt must keep the page version conditional");
 });
