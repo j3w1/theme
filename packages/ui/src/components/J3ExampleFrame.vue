@@ -1,3 +1,24 @@
+<script lang="ts">
+import { computed as moduleComputed, defineComponent, provide } from "vue";
+import { CODE_HIGHLIGHT_ACTIVE_KEY } from "../primitives/code-registry";
+
+export type {
+  J3ExampleFrameEvents,
+  J3ExampleFrameProps,
+  J3ExampleFrameSlots,
+} from "../metadata/example-frame";
+
+// Scopes deferred syntax highlighting to the collapsible source panel so a J3Code in the default live example still highlights at once.
+const SourceHighlightGate = defineComponent({
+  name: "J3ExampleFrameHighlightGate",
+  props: { active: { type: Boolean, required: true } },
+  setup(gateProps, { slots }) {
+    provide(CODE_HIGHLIGHT_ACTIVE_KEY, moduleComputed(() => gateProps.active));
+    return () => slots.default?.();
+  },
+});
+</script>
+
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from "vue";
 import { useSelectable } from "../config";
@@ -14,12 +35,6 @@ import J3Icon from "./J3Icon.vue";
 
 defineOptions({ name: "J3ExampleFrame" });
 
-export type {
-  J3ExampleFrameEvents,
-  J3ExampleFrameProps,
-  J3ExampleFrameSlots,
-} from "../metadata/example-frame";
-
 const props = withDefaults(defineProps<J3ExampleFrameProps>(), exampleFrameDefaults);
 const emit = defineEmits<J3ExampleFrameEvents>();
 defineSlots<J3ExampleFrameSlots>();
@@ -27,6 +42,7 @@ defineSlots<J3ExampleFrameSlots>();
 const resolvedSelectable = useSelectable("content", () => props.selectable);
 const sourceId = useId();
 const shown = ref(Boolean(props.expanded));
+const highlightActive = ref(shown.value);
 const barEl = ref<HTMLDivElement | null>(null);
 const panelEl = ref<HTMLDivElement | null>(null);
 const linkEl = ref<HTMLAnchorElement | null>(null);
@@ -94,6 +110,7 @@ watch(
   shown,
   (next, prev) => {
     if (next) {
+      highlightActive.value = true;
       stopCollapsedDialogObserver();
       return;
     }
@@ -181,19 +198,21 @@ function onToggle(): void {
       v-show="shown"
       class="j3-example-frame-code"
     >
-      <slot name="source">
-        <J3Code
-          :lang="props.lang"
-          :text="props.code"
-          :tabs="props.tabs"
-          :label="props.label"
-          :line-numbers="props.lineNumbers"
-          :highlights="props.highlights"
-          :copyable="props.copyable"
-          :wrap="props.wrap"
-          :selectable="resolvedSelectable"
-        />
-      </slot>
+      <SourceHighlightGate :active="highlightActive">
+        <slot name="source">
+          <J3Code
+            :lang="props.lang"
+            :text="props.code"
+            :tabs="props.tabs"
+            :label="props.label"
+            :line-numbers="props.lineNumbers"
+            :highlights="props.highlights"
+            :copyable="props.copyable"
+            :wrap="props.wrap"
+            :selectable="resolvedSelectable"
+          />
+        </slot>
+      </SourceHighlightGate>
     </div>
   </div>
 </template>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onDeactivated, onMounted, ref, shallowRef, useId, useTemplateRef, watch } from "vue";
+import { computed, inject, nextTick, onBeforeUnmount, onDeactivated, onMounted, ref, shallowRef, useId, useTemplateRef, watch } from "vue";
 import { useJ3Config, useSelectable } from "../config";
 import {
   codeDefaults,
@@ -7,7 +7,7 @@ import {
   type J3CodeProps,
   type J3CodeSlots,
 } from "../metadata/code";
-import { getCodeHighlighterLoader } from "../primitives/code-registry";
+import { CODE_HIGHLIGHT_ACTIVE_KEY, getCodeHighlighterLoader } from "../primitives/code-registry";
 import {
   highlightCodeLines,
   normalizeCodeLang,
@@ -86,6 +86,8 @@ interface CachedHighlight {
 }
 
 const highlighted = shallowRef<CachedHighlight | null>(null);
+const highlightActive = inject(CODE_HIGHLIGHT_ACTIVE_KEY, null);
+const shouldHighlight = (): boolean => highlightActive === null || highlightActive.value;
 let mounted = false;
 let unmounted = false;
 let highlightGeneration = 0;
@@ -541,8 +543,8 @@ watch([source, wrapped, folded], () => {
     syncViewportFocusable();
   });
 });
-watch([source, grammar, getCodeHighlighterLoader], () => {
-  if (mounted) void refreshHighlight();
+watch([source, grammar, getCodeHighlighterLoader, () => highlightActive?.value], () => {
+  if (mounted && shouldHighlight()) void refreshHighlight();
 });
 watch(
   () => props.inline,
@@ -581,7 +583,7 @@ onMounted(() => {
     attachViewportObserver();
     attachDialogCloseGuard();
   }
-  void refreshHighlight();
+  if (shouldHighlight()) void refreshHighlight();
 });
 
 onBeforeUnmount(() => {
