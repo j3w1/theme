@@ -5,9 +5,10 @@ import { createSSRApp, h, nextTick } from "vue";
 import { renderToString } from "@vue/server-renderer";
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
-import UI, { J3Provider, J3Status } from "../src/index";
+import UI, { J3Code, J3Provider, J3Status } from "../src/index";
 import * as mainEntry from "../src/index";
 import { J3ExampleFrame } from "../src/docs";
+import { registerCodeHighlighter, registerCodeHighlighterLoader } from "../src/primitives/code-registry";
 
 const SAMPLE_CODE = '<J3Status state="ok" label="Delivered" />';
 
@@ -386,5 +387,54 @@ describe("J3ExampleFrame", () => {
     expect(css).toContain(".j3-example-frame-toggle > .j3-button-label > [data-j3-cmp=\"J3Icon\"]:not(.j3-icon-brand)");
     expect(css).not.toContain(".j3-example-frame-toggle > .j3-example-frame-toggle-label");
     expect(css).not.toContain(".j3-example-frame-toggle > [data-j3-cmp=\"J3Icon\"]");
+  });
+
+  it("defers syntax highlighting for the collapsed source panel until expanded while keeping default-slot J3Code active", async () => {
+    const calls: Array<{ code: string; lang: string | undefined }> = [];
+    registerCodeHighlighter(async (code, lang) => {
+      calls.push({ code, lang });
+      const escaped = code.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+      return {
+        html: `<pre class="shiki"><code><span class="line"><span style="color:var(--j3-code-token-keyword)">${escaped}</span></span></code></pre>`,
+        lang: lang ?? "text",
+        fallback: false,
+      };
+    });
+
+    const flush = async () => {
+      for (let i = 0; i < 6; i += 1) await Promise.resolve();
+      await nextTick();
+    };
+
+    const wrapper = mount(J3ExampleFrame, {
+      props: { code: SAMPLE_CODE, lang: "vue" },
+      slots: {
+        default: () => h(J3Code, { lang: "ts", label: "live.ts", text: "const live = 1;" }),
+      },
+    });
+
+    try {
+      await flush();
+      // Default-slot J3Code highlights immediately, while the collapsed source panel stays plain until opened.
+      expect(calls).toEqual([{ code: "const live = 1;", lang: "ts" }]);
+      expect(wrapper.find('.j3-example-frame-code span[style*="--j3-code-token-keyword"]').exists()).toBe(false);
+
+      await wrapper.find("button.j3-example-frame-toggle").trigger("click");
+      await flush();
+      expect(calls).toEqual([
+        { code: "const live = 1;", lang: "ts" },
+        { code: SAMPLE_CODE, lang: "vue" },
+      ]);
+      expect(wrapper.find('.j3-example-frame-code span[style*="--j3-code-token-keyword"]').exists()).toBe(true);
+
+      // Collapsing and re-expanding does not re-highlight the unchanged source.
+      await wrapper.find("button.j3-example-frame-toggle").trigger("click");
+      await wrapper.find("button.j3-example-frame-toggle").trigger("click");
+      await flush();
+      expect(calls).toHaveLength(2);
+    } finally {
+      wrapper.unmount();
+      registerCodeHighlighterLoader(null);
+    }
   });
 });

@@ -2,7 +2,7 @@
    Resolves every shipped packages/ui/examples/<Name>.vue SFC and supplies
    safe default props for examples that declare required props. */
 
-import { defineAsyncComponent, type Component } from "vue";
+import { defineAsyncComponent, hydrateOnInteraction, type Component, type HydrationStrategy } from "vue";
 
 interface ExampleModule {
   default: Component;
@@ -21,11 +21,71 @@ const galleryModules = import.meta.glob<ExampleModule>("../../../packages/ui/exa
 // v1.38's still, open picture beside a page's main example (A357). "Show code" prints the main example only.
 const stillModules = import.meta.glob<ExampleModule>("../../../packages/ui/examples/still/*.vue");
 
-function byName(found: Record<string, () => Promise<ExampleModule>>): Record<string, Component> {
+// Examples and States sections sit below the fold; hydrate them in their own task once scrolled into view or interacted with.
+const hydrateWhenReached: HydrationStrategy = (hydrate, forEachElement) => {
+  let started = false;
+  let watcher: IntersectionObserver | undefined;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let stopInteraction: (() => void) | void;
+
+  const stop = () => {
+    clearTimeout(timer);
+    timer = undefined;
+    watcher?.disconnect();
+    watcher = undefined;
+    stopInteraction?.();
+    stopInteraction = undefined;
+  };
+
+  const start = () => {
+    if (started) return;
+    started = true;
+    stop();
+    hydrate();
+  };
+
+  stopInteraction = hydrateOnInteraction(["pointerdown", "click", "focusin", "keydown"])(start, forEachElement);
+
+  if (typeof IntersectionObserver !== "function") {
+    start();
+    return stop;
+  }
+
+  const observed: Element[] = [];
+  forEachElement((el) => observed.push(el));
+  if (!observed.length) {
+    start();
+    return stop;
+  }
+
+  const root = observed[0].closest(".j3-scroll-area-viewport");
+  watcher = new IntersectionObserver(
+    (entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        watcher?.disconnect();
+        watcher = undefined;
+        timer = setTimeout(start);
+      }
+    },
+    { root },
+  );
+  for (const el of observed) watcher.observe(el);
+  return stop;
+};
+
+function byName(
+  found: Record<string, () => Promise<ExampleModule>>,
+  hydrate?: HydrationStrategy,
+): Record<string, Component> {
   const components: Record<string, Component> = {};
   for (const [filePath, load] of Object.entries(found)) {
     const match = filePath.match(/\/([A-Za-z0-9]+)\.vue$/);
-    if (match) components[match[1]] = defineAsyncComponent(async () => (await load()).default);
+    if (match) {
+      components[match[1]] = defineAsyncComponent({
+        loader: async () => (await load()).default,
+        ...(hydrate ? { hydrate } : {}),
+      });
+    }
   }
   return components;
 }
@@ -33,7 +93,10 @@ function byName(found: Record<string, () => Promise<ExampleModule>>): Record<str
 const EXAMPLE_COMPONENTS = byName(modules);
 const GALLERY_COMPONENTS = byName(galleryModules);
 const STILL_COMPONENTS = byName(stillModules);
-const SECTION_COMPONENTS = { context: byName(contextModules), states: byName(stateModules) };
+const SECTION_COMPONENTS = {
+  context: byName(contextModules, hydrateWhenReached),
+  states: byName(stateModules, hydrateWhenReached),
+};
 
 export interface ExampleContext {
   markdown?: string;
