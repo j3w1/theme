@@ -45,7 +45,7 @@ import J3TimePicker from "./J3TimePicker.vue";
 
 defineOptions({ name: "J3DatePicker", inheritAttrs: false });
 
-const props = withDefaults(defineProps<J3DatePickerProps<Range>>(), datePickerDefaults as never);
+const props = withDefaults(defineProps<J3DatePickerProps<Range>>(), datePickerDefaults);
 const emit = defineEmits<J3DatePickerEvents<Range>>();
 defineSlots<Record<never, never>>();
 

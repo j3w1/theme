@@ -1,5 +1,5 @@
 import { mount } from "@vue/test-utils";
-import { createSSRApp, defineComponent, h, nextTick, ref } from "vue";
+import { createSSRApp, defineComponent, h, nextTick } from "vue";
 import { renderToString } from "@vue/server-renderer";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import UI, {
@@ -233,7 +233,7 @@ describe("J3DateRangePicker and J3DatePicker (range)", () => {
 
   it("supports J3DatePicker with range=true while leaving single-date mode unchanged", async () => {
     const rangeUpdates: J3DateRangeValue[] = [];
-    const rangeWrapper = mount(J3DatePicker, {
+    const rangeWrapper = mount(J3DatePicker<true>, {
       attachTo: document.body,
       props: {
         range: true,

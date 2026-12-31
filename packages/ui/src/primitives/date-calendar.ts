@@ -113,7 +113,7 @@ export function rangeContainsDisabled(
   if (!startIso || !endIso || startIso > endIso) return true;
   if (!inMinMax(startIso, min, max) || !inMinMax(endIso, min, max)) return true;
   if (!disabledDates) return false;
-  if (Array.isArray(disabledDates)) {
+  if (typeof disabledDates !== "function") {
     return disabledDates.some((d) => d >= startIso && d <= endIso);
   }
   const days = spanDays(startIso, endIso);

@@ -23,7 +23,7 @@ const tree = () =>
         modelValue: { start: "", end: "" },
         presets: false,
       }),
-      h(J3DatePicker, {
+      h(J3DatePicker<true>, {
         "data-ssr": "range-dp",
         range: true,
         label: "Via date picker",

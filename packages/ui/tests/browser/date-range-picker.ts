@@ -74,7 +74,7 @@ createApp(() =>
         }),
       ]),
       h("div", { id: "drp-via-dp" }, [
-        h(J3DatePicker, {
+        h(J3DatePicker<true>, {
           range: true,
           label: "Year-end window",
           modelValue: state.viaDatePicker,

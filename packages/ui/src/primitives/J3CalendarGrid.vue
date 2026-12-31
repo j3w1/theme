@@ -5,7 +5,6 @@ import {
   addDays,
   buildMonthGrid,
   civilDate,
-  formatIso,
   formatMonthHeading,
   formatWordDate,
   MAX_YEAR,

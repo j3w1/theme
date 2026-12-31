@@ -13,7 +13,9 @@ import type { ComponentMetadata } from "./component";
 // J3Field so ids and labels never duplicate.
 
 export type J3DatePickerModelValue<Range extends boolean = false> =
-  Range extends true ? J3DateRangeValue : string;
+  boolean extends Range ? string :
+  Range extends true ? J3DateRangeValue :
+  string;
 
 export interface J3DatePickerProps<Range extends boolean = false> {
   /** Selected date in ISO YYYY-MM-DD format, or { start, end } when range is true (v-model). */
@@ -67,7 +69,7 @@ export interface J3DatePickerMethods {
 
 export const datePickerDefaults = {
   modelValue: undefined,
-  range: false as never,
+  range: undefined,
   label: undefined,
   placeholder: undefined,
   startPlaceholder: undefined,

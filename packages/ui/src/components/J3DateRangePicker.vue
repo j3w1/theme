@@ -88,7 +88,6 @@ const resolvedStartName = computed(() => props.startName || (baseFormName.value 
 const resolvedEndName = computed(() => props.endName || (baseFormName.value ? `${baseFormName.value}-end` : undefined));
 const formAttr = computed(() => (typeof attrs.form === "string" ? attrs.form : undefined));
 
-const rootEl = useTemplateRef<HTMLDivElement>("rootEl");
 const boxEl = useTemplateRef<HTMLDivElement>("boxEl");
 const startInputEl = useTemplateRef<HTMLInputElement>("startInputEl");
 const endInputEl = useTemplateRef<HTMLInputElement>("endInputEl");
@@ -151,7 +150,7 @@ const endDisplay = computed(() => {
 
 const effectiveError = computed(() => props.error || internalError.value);
 const isInvalid = computed(() => Boolean(effectiveError.value || outerField?.value?.invalid));
-const showOwnError = computed(() => Boolean(effectiveError.value && (!inField.value || !outerField?.value?.error)));
+const showOwnError = computed(() => Boolean(effectiveError.value && (!inField.value || !outerField?.value?.invalid)));
 
 const describedBy = computed(() => {
   const parts: string[] = [];
@@ -582,7 +581,6 @@ defineExpose({
 
 <template>
   <div
-    ref="rootEl"
     class="j3-date-range-picker"
     data-j3-cmp="J3DateRangePicker"
     :data-j3-selectable="String(selectable)"
