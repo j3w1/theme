@@ -4655,7 +4655,6 @@
         "range": {
           "required": false,
           "type": "boolean",
-          "default": false,
           "description": "Enables range selection using J3DateRangePicker with a { start, end } model."
         },
         "label": {

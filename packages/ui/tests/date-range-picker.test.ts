@@ -12,14 +12,45 @@ import UI, {
 
 const FIXED_NOW = new Date("2026-12-12T12:00:00Z");
 
+const rect = (top: number, left: number, height = 34, width = 300) => ({
+  top,
+  left,
+  height,
+  width,
+  bottom: top + height,
+  right: left + width,
+});
+
 describe("J3DateRangePicker and J3DatePicker (range)", () => {
+  let openPopovers: Set<Element>;
+
   beforeEach(() => {
     vi.useFakeTimers();
     vi.setSystemTime(FIXED_NOW);
+    openPopovers = new Set();
+    vi.spyOn(HTMLElement.prototype, "matches").mockImplementation(function (this: HTMLElement, selector: string) {
+      if (selector === ":popover-open") return openPopovers.has(this);
+      return Element.prototype.matches.call(this, selector);
+    });
+    Object.assign(HTMLElement.prototype, {
+      showPopover(this: HTMLElement) {
+        openPopovers.add(this);
+      },
+      hidePopover(this: HTMLElement) {
+        openPopovers.delete(this);
+      },
+    });
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      const r = this.classList.contains("j3-popover-panel") ? rect(0, 0, 320, 620) : rect(200, 100);
+      return { ...r, x: r.left, y: r.top, toJSON() {} } as DOMRect;
+    });
+    vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(1280);
+    vi.spyOn(document.documentElement, "clientHeight", "get").mockReturnValue(800);
   });
 
   afterEach(() => {
     vi.useRealTimers();
+    vi.restoreAllMocks();
     document.body.innerHTML = "";
   });
 

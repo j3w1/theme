@@ -72,7 +72,7 @@ Import from `@j3w1/ui`.
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `modelValue` | `string \| J3DateRangeValue` | No | — | Parent value for modelValue. |
-| `range` | `boolean` | No | `false` | Enables range selection using J3DateRangePicker with a { start, end } model. |
+| `range` | `boolean` | No | — | Enables range selection using J3DateRangePicker with a { start, end } model. |
 | `label` | `string` | No | — | Visible or accessible name of the control. |
 | `placeholder` | `string` | No | — | Hint shown while the input is empty. |
 | `startPlaceholder` | `string` | No | — | — |

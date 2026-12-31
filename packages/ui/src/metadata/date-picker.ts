@@ -92,7 +92,7 @@ export const datePickerDefaults = {
 export const datePickerMetadata = {
   props: {
     modelValue: { required: false, type: "string | J3DateRangeValue" },
-    range: { required: false, type: "boolean", default: false },
+    range: { required: false, type: "boolean" },
     label: { required: false, type: "string" },
     placeholder: { required: false, type: "string" },
     startPlaceholder: { required: false, type: "string" },
