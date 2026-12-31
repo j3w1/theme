@@ -9,10 +9,36 @@ always win over anything in this repository.
 <!-- ui-rules:start -->
 ## @j3w1/ui 5.5.0 reuse rules
 
+**I use the theme** · [Choose a release](https://github.com/j3w1/theme/releases) · [Consumer guide for 5.5.0](https://github.com/j3w1/theme/blob/v5.5.0/agents/consume.md)
+New app or fresh redesign? Choose the current stable release first. Old locks describe the existing app. Small change? Keep its compatible pin. Read the guide at the chosen commit.
+Start with the person's task. Black page and navigation, rose text, compact controls. Reserve tint for its named role.
+[Principles](https://github.com/j3w1/theme/blob/v5.5.0/spec/rules/principles.md) · [Page patterns](https://github.com/j3w1/theme/blob/v5.5.0/spec/rules/patterns.md) · [Chat](https://github.com/j3w1/theme/blob/v5.5.0/spec/rules/messaging.md) · [Components](https://github.com/j3w1/theme/blob/v5.5.0/exports/llms.txt)
+Choose the screen pattern, then read the chosen briefs and contracts. Use the shipped kit. The guide covers Vue, one HTML file and host limits.
+Before showing it, report the pin, check scope, pictures, keyboard path, recovery and deviations.
+**I change the theme** · [Contributor instructions](https://github.com/j3w1/theme/blob/v5.5.0/AGENTS.md) · [Approved rules](https://github.com/j3w1/theme/blob/v5.5.0/spec/rules/README.md)
+
 Reuse shipped components, layouts, sidebars and tokens as they are. Extend only through props, slots, tokens and scoped styles. Do not restyle a core component. Fonts live in `fonts/`. Run `j3w1-ui check` before finishing consumer work.
 
-Read the shipped component briefs in `exports/ui/briefs/` and their matching JSON contracts in `exports/ui/contracts/`.
+Read the shipped component briefs in `exports/ui/briefs/` ([pinned release](https://github.com/j3w1/theme/tree/v5.5.0/exports/ui/briefs)) and their matching JSON contracts in `exports/ui/contracts/` ([pinned release](https://github.com/j3w1/theme/tree/v5.5.0/exports/ui/contracts)).
 <!-- ui-rules:end -->
+
+## 0. Choose and resolve the release first
+
+Choose the release before reading rules, picking components or installing packages:
+
+1. **Classify the job first.** Honour explicit required versions and project constraints. If a project requires an old implementation while the request asks for current work, raise the conflict with the coordinator before coding. A deployed `theme.lock.json` describes the *existing* app; by itself it is not a mandate to keep an old major for a fresh redesign.
+2. **New work and fresh redesigns:** open [published GitHub releases](https://github.com/j3w1/theme/releases) and select the highest published stable semantic version (excluding drafts and prereleases). Resolve its tag (`vX.Y.Z`) to the full 40-character commit SHA, following any annotated tag to its commit:
+
+   ```sh
+   GET https://api.github.com/repos/j3w1/theme/git/ref/tags/<tag>   # follow tag object to commit SHA
+   git ls-remote --tags https://github.com/j3w1/theme "refs/tags/<tag>" "refs/tags/<tag>^{}"
+   ```
+
+   Use that resolved commit SHA as `<rev>` for every file you fetch (`theme.json`, `agents/consume.md`, `spec/rules/`, `exports/`, and `exports/digests.json`). **Never use `release.commit` inside a tagged `theme.json`** — a file cannot name the commit that contains it, so at a release tag `release.commit` names the *previous* release. Cross-check `theme.json.version`, the `@j3w1/ui` package version, and the release asset digest in `release.json`. If a publication is incomplete or mismatched, report it; never silently fall back.
+3. **Small change in an existing app:** keep its compatible exact pin. Verify the existing lock/package pin and note any newer release separately; do not perform an unrequested major upgrade. For an old app (such as v3/v4) under maintenance, bound the change and surface the migration need (see `docs/release-notes/v5.0.0.md` and `CHANGELOG.md`).
+4. **Offline:** use only a locally evidenced pin and state **"currency unconfirmed"**. If current-release proof is required, withhold that claim until access is restored. (A stale checkout's Git object store can still hold a newer tag even when its checked-out branch is old.)
+
+`<rev>` is always a release tag resolved to its full 40-character commit SHA — never `main`, a branch name or `"latest"`. Mixing revisions breaks the contract.
 
 ## Text colour rule
 
@@ -27,6 +53,8 @@ Rose is the default text colour. Near-white is a signal, not a text colour. All 
 It MUST NOT be used for body text, labels, links, inactive navigation or tabs, parent folders in a path, table cells, metadata, or icons at rest. If unsure, use `color.v5.text`.
 Check before finishing: look at the screen with nothing hovered. Every near-white element must be a title, a current or selected item, or a contrast exception. Change everything else to rose.
 
+Other colour roles defined by [`colour.text-roles`](spec/rules/colour.md) and [`spec/foundations.md`](spec/foundations.md) apply to their named jobs: links (`color.v5.link`), labels beside text (`color.v5.violet`, `color.v5.sky`, `color.v5.link`), status (`color.v5.status-*`), and code syntax tokens. Keep body text at >=7:1 contrast, other text at >=4.5:1, and state boundaries at >=3:1 (`colour.contrast` in [`spec/rules/colour.md`](spec/rules/colour.md)); report any spec contradiction instead of improvising.
+
 ### Labels beside text
 
 A label that readers must find beside text is bold and at least 40 away from
@@ -35,6 +63,41 @@ that text in CIE76 colour distance (ΔE in Lab). With `color.v5.text`, use
 another way to make the label easy to find. Reserve white for headings and
 keep rose tones for quiet details such as times and file sizes. Inline
 labels also need 4.5:1 contrast on their actual background.
+
+## UX patterns and no-build route
+
+Choose the screen pattern for the person's primary task before browsing the 153-component catalogue. Keep the existing rule files under `spec/rules/` authoritative:
+
+- **Principles, shell and screen patterns:** [Principles](spec/rules/principles.md) (`intro.principles`, `intro.reference-screen` J3Multiselect benchmark, `intro.extend-dont-modify`), [Page patterns](spec/rules/patterns.md) (`pattern.states`, `pattern.page-integrity`, `pattern.settings`, `pattern.phone`, `pattern.dashboards`), [Shell and navigation](spec/rules/shell-navigation.md) (`J3Provider`, `J3Page`, `J3AppBar`, `J3SidebarNav`, `J3Splitter`), [Colour](spec/rules/colour.md) (black canvas/bars/sidebars; reserve wine tint for its named role), [Lines, density and focus](spec/rules/lines-density-focus.md) (24 px usual controls, >=8 px between separate actions), and [Motion and phones](spec/rules/motion-mobile.md) (412 px cover and 768 px open Fold widths).
+- **Chat and messaging:** read [Messaging](spec/rules/messaging.md) (`msg.structure`, `msg.bubble`, `msg.composer`) and the [chat example](site/.vitepress/theme/pages/chat.vue) (rendered at `/chat/`). Assemble conversations from `J3ChatRow`, `J3MessageList`, `J3MessageBubble` and `J3Composer` (grouped bubbles, Inter for messages, Hack for chrome/code, per-chat draft, unread and IME handling). Do not substitute generic record cards or stack persistent `J3Alert` warnings above the conversation (see `exports/ui/components/j3alert.md`).
+- **Forms, actions and recovery:** [Forms](spec/rules/forms.md), [Actions](spec/rules/actions.md) (concrete verbs, one primary per group, busy width), `exports/ui/briefs/j3confirmdialog.md` (safe action first, name consequence), and `/forms/`. Retain entered values on validation or network failure and focus Retry.
+- **Tables and filters:** [Tables and feedback](spec/rules/data-feedback.md) (`table.lines`, `table.columns`), `J3Table`, `J3DataTable`, `J3SearchField`, `J3FilterBar`, and `/tables-and-filters/`. Distinguish empty data from zero filter matches and keep a visible clear path.
+- **Maps, graphs and charts:** [Charts and graphs](spec/rules/data-feedback.md) (`chart.style`, `chart.graph`), `J3Graph` (directed relationships, selected entity, inspectable list alternative), `J3Chart` (values and table alternative), and `/dashboards/`.
+- **Single HTML file (no build step):** copy mode was removed in 5.0; use pinned ES modules with an import map and a render function (exact versions generated from the current release):
+
+<!-- no-build:start -->
+```html
+<link rel="stylesheet" href="https://unpkg.com/@j3w1/ui@5.5.0/dist/styles.css">
+<script type="importmap">
+{ "imports": { "vue": "https://unpkg.com/vue@3.5.48/dist/vue.esm-browser.prod.js" } }
+</script>
+<div id="app"></div>
+<script type="module">
+import { createApp, ref, h } from 'vue'
+import J3w1UI, { J3Button } from 'https://unpkg.com/@j3w1/ui@5.5.0/dist/index.js'
+
+createApp({
+  setup() {
+    const saved = ref(false)
+    return () => h(J3Button, { variant: 'primary', onClick: () => saved.value = true },
+      () => saved.value ? 'Saved' : 'Save changes')
+  }
+}).use(J3w1UI).mount('#app')
+</script>
+```
+<!-- no-build:end -->
+
+  If the target host blocks remote ES modules, use an approved self-contained export of the pinned kit where supported, or report the host boundary explicitly (never claim Vue behaviour from a static HTML imitation).
 
 ## Official web implementations
 
@@ -105,25 +168,13 @@ keep the mapping, lock and deviation workflow below.
 - `@j3w1/ui/styles.css` — layered tokens, base styles and component styles.
 - `@j3w1/ui/tokens.css` — token custom properties only.
 
-## 0. Pin a revision first
-
-`<rev>` is a release tag (`v0.1.0`) or a full 40-character commit SHA, never
-`main`, a branch name or "latest". Resolve a tag to its commit before you read
-anything, and use the same `<rev>` in every URL below; mixing revisions breaks
-the contract.
-
-```
-GET https://api.github.com/repos/j3w1/theme/git/ref/tags/<tag>   → object.sha
-git ls-remote https://github.com/j3w1/theme refs/tags/<tag>
-```
-
 ## 1. Read the manifest
 
 ```
 https://raw.githubusercontent.com/j3w1/theme/<rev>/theme.json
 ```
 
-Take `version`, `profiles`, `exports.canonicalForAgents` and `exports.digests`.
+Use the `<rev>` commit SHA resolved in step 0 (never `release.commit` from inside the file). Take `version`, `profiles`, `exports.canonicalForAgents` and `exports.digests`.
 
 ## 2. Read this document at the same revision
 
@@ -183,18 +234,21 @@ of values; screenshots never override tokens.
 - Keep host accessibility at least as strong as before: never remove a focus
   indicator, never lower a contrast ratio the host already met, never set
   `outline: none` without drawing the specified ring.
-- Radii are 0, borders 1px, the family is monospace; a host that forbids one
-  gets a deviation, not a redesign.
+- Radii are 0, borders 1px, and the family is monospace (Hack Nerd Font) by default, with named exceptions in the rules (such as Inter and rounded chat bubbles, composer pills, toggles and avatars in `spec/rules/messaging.md` and `spec/rules/lines-density-focus.md`); a host that forbids a required value gets a deviation, not a redesign.
 - Selection is a fill; focus is a ring. On fills, the ring takes the colour
   the rule `focus.ring` gives for that fill (D-015). Status roles keep their
   glyphs.
 
-## 7. Validate and report
+## 7. Validate and report (checklist before showing j3w1)
 
-1. Check computed values against the resolved tokens for every state the
-   component contract lists.
-2. Write the deviation report (below) into the pull request or commit body.
-3. Write `theme.lock.json` (below) at the path the consumer chooses.
+Complete this checklist proportionally to the changed screens before presenting work as ready (source lint alone cannot prove a usable screen):
+
+1. **Pin and provenance:** record assignment type (new work, fresh redesign, small fix, or maintenance), chosen tag and full commit SHA, exact `@j3w1/ui` version or asset, `theme.lock.json` / `exports/digests.json` evidence, profile, reused components, pending decision IDs (`eligibility.decisionIds`), and any currency-unconfirmed offline note.
+2. **Checker scope and file count:** in the consumer's allowed environment, run `pnpm exec j3w1-ui check --strict --json` on supported `.vue` and `.css` sources. Report the scanned scope, file count, warnings and errors. **Zero scanned files means uncovered** — `j3w1-ui check` only scans `.vue` and `.css` (not HTML-only exports, JSON locks, layout hierarchy, semantic surface placement, or missing domain components). Inspect single-HTML deliverables independently.
+3. **Pictures at desktop, 412 and 768:** save labelled screenshots of the same normal task at desktop, 412 px (Fold cover) and 768 px (Fold open), plus changed exceptional states. Compare computed canvas, text, tint, typography, gaps, focus and contrast against pinned roles and the `intro.reference-screen` J3Multiselect benchmark (without applying its popup dimensions to the whole app). Confirm no page-wide horizontal scroll and 320 px / 200% text reflow.
+4. **Normal work and one failure with recovery:** demonstrate realistic synthetic data, the primary action, a cancel/back path, and one failure with recovery (retaining entered drafts). Check applicable states (idle, loading, empty, selected, focused, disabled, error, offline, uncertain outcome) and note any that do not apply.
+5. **Keyboard path and non-colour signals:** verify Tab, Shift+Tab, activation, Escape, focus return, reduced motion, touch reach, and non-colour status signals. Record manual assistive-technology checks separately.
+6. **Deviations and lock:** write the deviation report (below) into the pull request or commit body (reporting `implemented`, never `verified`), and write or update `theme.lock.json` (for native mappings or where the consumer maintains a theme lock; Vue package consumers also keep their exact package pin and lockfile).
 
 ## What you may not do
 
@@ -243,22 +297,31 @@ no install, no auto-update. To update the theme, change `ref`, `revision`,
 `version` and `exports`, rerun the consumer's own checks, and write the
 deviations again.
 
+Example (the version and tag below are generated from the current release; replace `revision` and `exports` with the values from your resolved commit):
+
+<!-- lock-example:start -->
 ```json
 {
   "schemaVersion": 1,
   "theme": "j3w1-theme",
-  "version": "0.1.0",
-  "ref": "v0.1.0",
+  "version": "5.5.0",
+  "ref": "v5.5.0",
   "revision": "0123456789abcdef0123456789abcdef01234567",
   "profile": "default",
-  "integration": { "id": "my-app-css-vars", "version": "1", "kind": "css-vars" },
+  "integration": {
+    "id": "my-app-css-vars",
+    "version": "1",
+    "kind": "css-vars"
+  },
   "resolvedAt": "2026-10-01T12:00:00Z",
   "exports": {
     "exports/theme.compact.md": "sha256-…",
     "exports/tokens.resolved.json": "sha256-…",
     "exports/ui/contracts/j3textfield.json": "sha256-…"
   },
-  "components": ["j3textfield"],
+  "components": [
+    "j3textfield"
+  ],
   "deviations": [
     {
       "component": "j3textfield",
@@ -271,6 +334,7 @@ deviations again.
   ]
 }
 ```
+<!-- lock-example:end -->
 
 - `revision` is always the full commit, even when `ref` is a tag.
 - `exports` keys are the repository-relative paths listed in
@@ -282,14 +346,4 @@ deviations again.
 
 ## The short prompt
 
-Once a consumer project points its own agent instructions at this document and
-records a pinned revision, the everyday request can be:
-
-> Implement this interface using j3w1/theme's approved default profile.
-
-Without that setup, say it in full:
-
-> Implement this interface using `j3w1/theme`. Resolve and record a theme
-> revision, follow `agents/consume.md`, use the approved default profile, and
-> read the relevant component contracts. Preserve this project's
-> behaviour and framework; report unsupported mappings and deviations.
+Saying **"use j3w1/theme"** is enough to start: resolve the release first (step 0), read this guide at that commit, pick the screen pattern for the person's task, and complete the step 7 checklist before showing the screen. Ask only when the main task itself is genuinely ambiguous ("What must someone be able to do first on this screen?").

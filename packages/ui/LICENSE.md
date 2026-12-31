@@ -9,7 +9,7 @@ reference material is listed at the end and is **not** relicensed here.
 | Specification prose and specimens (`docs/**`, `spec/**`, `agents/**`, `README.md`, `AGENTS.md`, `CHANGELOG.md`, `exports/*.md`, `exports/llms.txt`) | [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/) |
 | Screenshots and captures under `references/**` | All rights reserved by the repository owner. Reference only; not licensed for reuse or redistribution. |
 | Excerpts and catalogue entries pointing at `j3w1/1w3j` and `j3w1/j3w1.github.io` | As licensed in the source repository at the pinned revision. Nothing is relicensed by being catalogued here. |
-| Fonts | Not distributed. The recommended family (Source Code Pro / SauceCodePro Nerd Font) is referenced by name; obtain it from its publisher under the SIL Open Font License. |
+| Fonts | Hack Nerd Font (MIT + Bitstream Vera, `fonts/hack-nerd-font/LICENSE.md`) and Inter 4.1 (SIL OFL 1.1, `fonts/inter/LICENSE.txt`) are staged under `fonts/` under their upstream licences (see `fonts/SOURCES.md`) and are not bundled inside `@j3w1/ui`. |
 
 The name "j3w1" identifies the owner; this license grants no rights to present
 derived work as the owner's own theme release.

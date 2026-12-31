@@ -1,6 +1,6 @@
 # Rules
 
-These are the approved rules for the j3w1 theme 5.0.0 and its Vue package `@j3w1/ui`. Every
+These are the approved rules for the j3w1 theme v5 and its Vue package `@j3w1/ui`. Every
 rule has a stable id, for example `button.levels`; component metadata and scripts cite that id.
 
 Each rule has four parts:

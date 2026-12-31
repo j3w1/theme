@@ -5,6 +5,14 @@ description: Build or update Vue interfaces with @j3w1/ui using the shipped comp
 
 # @j3w1/ui 5.5.0
 
+**I use the theme** · [Choose a release](https://github.com/j3w1/theme/releases) · [Consumer guide for 5.5.0](https://github.com/j3w1/theme/blob/v5.5.0/agents/consume.md)
+New app or fresh redesign? Choose the current stable release first. Old locks describe the existing app. Small change? Keep its compatible pin. Read the guide at the chosen commit.
+Start with the person's task. Black page and navigation, rose text, compact controls. Reserve tint for its named role.
+[Principles](https://github.com/j3w1/theme/blob/v5.5.0/spec/rules/principles.md) · [Page patterns](https://github.com/j3w1/theme/blob/v5.5.0/spec/rules/patterns.md) · [Chat](https://github.com/j3w1/theme/blob/v5.5.0/spec/rules/messaging.md) · [Components](https://github.com/j3w1/theme/blob/v5.5.0/exports/llms.txt)
+Choose the screen pattern, then read the chosen briefs and contracts. Use the shipped kit. The guide covers Vue, one HTML file and host limits.
+Before showing it, report the pin, check scope, pictures, keyboard path, recovery and deviations.
+**I change the theme** · [Contributor instructions](https://github.com/j3w1/theme/blob/v5.5.0/AGENTS.md) · [Approved rules](https://github.com/j3w1/theme/blob/v5.5.0/spec/rules/README.md)
+
 Reuse shipped components, layouts, sidebars and tokens as they are. Extend only through props, slots, tokens and scoped styles. Do not restyle a core component. Fonts live in `fonts/`.
 
 Rose is the default text colour. Near-white is a signal, not a text colour. All text and icons MUST use a rose role unless listed here.
@@ -17,6 +25,8 @@ Rose is the default text colour. Near-white is a signal, not a text colour. All 
 
 It MUST NOT be used for body text, labels, links, inactive navigation or tabs, parent folders in a path, table cells, metadata, or icons at rest. If unsure, use `color.v5.text`.
 Check before finishing: look at the screen with nothing hovered. Every near-white element must be a title, a current or selected item, or a contrast exception. Change everything else to rose.
+
+For other roles defined by the spec (`colour.text-roles` in `spec/rules/colour.md` and `spec/foundations.md`), use the role assigned to links (`color.v5.link`), labels beside text (`color.v5.violet`, `color.v5.sky`, `color.v5.link`), status (`color.v5.status-*`) and syntax tokens.
 
 Choose the closest shipped component before writing markup. Use semantic colour tokens for the intended role. If the kit lacks a layout or sidebar, report the gap before creating a substitute.
 

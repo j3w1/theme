@@ -2,7 +2,7 @@ import postcss from "postcss";
 import valueParser from "postcss-value-parser";
 import { z } from "zod";
 import { uiContractSchema } from "../../schemas/ui-contract.mjs";
-import { UI_RULES } from "./ui-rules.mjs";
+import { SHORT_START, UI_RULES } from "./ui-rules.mjs";
 import ui from "../../packages/ui/package.json" with { type: "json" };
 import { buttonMetadata } from "../../packages/ui/src/metadata/button.ts";
 import { iconMetadata } from "../../packages/ui/src/metadata/icon.ts";
@@ -1136,9 +1136,11 @@ const buildLlms = (manifest, components) => {
   return [
     `# ${ui.name} ${ui.version} — j3w1 UI Theme Spec`,
     "",
-    `> Versioned design tokens and component rules for the j3w1 identity: True Black / Rose, rose foregrounds, dark-red actions, square borders and monospace typography. Version ${manifest.version}. Agents: use pinned canonical contracts and official package or complete copy distributions.`,
+    `> Versioned design tokens and component rules for the j3w1 identity: True Black / Rose, rose foregrounds, dark-red actions, 1px square borders (with named exceptions) and Hack Nerd Font / Inter typography. Version ${manifest.version}. Agents: use pinned canonical contracts and the official @j3w1/ui package (copy mode was removed in 5.0).`,
     "",
-    "Pin a tag or commit and use the same revision for every file. Never read `main`.",
+    "Locate a published release first, resolve its tag to a full commit SHA, and use that same revision for every file. Never read `main` as a pinned source.",
+    "",
+    SHORT_START,
     "",
     UI_RULES,
     "",

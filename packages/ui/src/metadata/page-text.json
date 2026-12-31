@@ -10631,7 +10631,7 @@
           "title": "Overview",
           "paragraphs": [
             "Black canvas, rose text and red for interaction. One size on every screen. Install an exact version of the package.",
-            "`pnpm add -E @j3w1/ui vue@^3.5`"
+            "`pnpm add -E @j3w1/ui@{uiVersion} vue@{vueVersion}`"
           ],
           "bullets": []
         },
@@ -10742,23 +10742,23 @@
               "rows": [
                 [
                   "pnpm",
-                  "`pnpm add -E @j3w1/ui vue@^3.5`",
-                  "`pnpm add -E @j3w1/ui@latest`"
+                  "`pnpm add -E @j3w1/ui@{uiVersion} vue@{vueVersion}`",
+                  "`pnpm add -E @j3w1/ui@{uiVersion}`"
                 ],
                 [
                   "npm",
-                  "`npm install -E @j3w1/ui vue@^3.5`",
-                  "`npm install -E @j3w1/ui@latest`"
+                  "`npm install -E @j3w1/ui@{uiVersion} vue@{vueVersion}`",
+                  "`npm install -E @j3w1/ui@{uiVersion}`"
                 ],
                 [
                   "yarn",
-                  "`yarn add -E @j3w1/ui vue@^3.5`",
-                  "`yarn add -E @j3w1/ui@latest`"
+                  "`yarn add -E @j3w1/ui@{uiVersion} vue@{vueVersion}`",
+                  "`yarn add -E @j3w1/ui@{uiVersion}`"
                 ],
                 [
                   "bun",
-                  "`bun add -E @j3w1/ui vue@^3.5`",
-                  "`bun add -E @j3w1/ui@latest`"
+                  "`bun add -E @j3w1/ui@{uiVersion} vue@{vueVersion}`",
+                  "`bun add -E @j3w1/ui@{uiVersion}`"
                 ]
               ]
             }
@@ -10779,7 +10779,12 @@
             "Import what a component needs and bind its value with `v-model`.",
             "For a single HTML file with no bundler, import Vue and the package as ES modules and write the component as a render function."
           ],
-          "bullets": []
+          "bullets": [],
+          "code": {
+            "lang": "html",
+            "label": "html · index.html",
+            "text": "{noBuildSnippet}"
+          }
         },
         {
           "id": "update",
@@ -11738,6 +11743,14 @@
       "description": "Give an agent the exact package version, component name and expected behaviour before it writes a screen.",
       "sections": [
         {
+          "id": "start",
+          "title": "Start",
+          "paragraphs": [
+            "{shortStart}"
+          ],
+          "bullets": []
+        },
+        {
           "id": "entry-points",
           "title": "Entry points",
           "paragraphs": [],
@@ -11797,12 +11810,11 @@
             "Paste this into a coding agent before it writes a screen. It names the install, the rules and where to read."
           ],
           "bullets": [
-            "Build this screen with the j3w1 theme.",
-            "Use Vue 3.5 and @j3w1/ui. Import @j3w1/ui/styles.css once.",
-            "Use the dark palette, Hack for controls and Inter for people’s messages.",
-            "Use J3Prose for reading, J3Code for blocks and J3Table for structured values.",
-            "Read the contract in components.json and the matching component page before adding props.",
-            "Test keyboard navigation, reduced motion and the layout at 360 px."
+            "Build this screen with j3w1/theme: choose the current stable release (@j3w1/ui@{uiVersion}), resolve its tag to a commit, and read agents/consume.md at that commit.",
+            "Use Vue {vueVersion} and @j3w1/ui@{uiVersion}. Import @j3w1/ui/styles.css once.",
+            "Start with the person's task: black page and navigation, rose text, compact controls, Hack for controls and Inter for people’s messages. Reserve tint for its named role.",
+            "Choose the matching screen pattern (shell, chat, forms, tables, maps) and read the chosen briefs and contracts in components.json before adding props.",
+            "Run j3w1-ui check --strict --json (report scope and file count; zero files means uncovered) and inspect desktop, 412 px and 768 px screenshots, normal work with one failure/recovery, keyboard path and deviations before showing the screen."
           ]
         },
         {
