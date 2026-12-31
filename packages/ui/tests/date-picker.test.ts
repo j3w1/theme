@@ -57,6 +57,7 @@ it("displays short date in current year vs other year when blurred, raw ISO when
     props: { label: "Release date", modelValue: sameYearIso },
     attachTo: document.body,
   });
+  await nextTick();
   expect(chosen.classes()).toContain("j3-date-picker");
   expect(chosen.attributes("data-j3-cmp")).toBe("J3DatePicker");
   const input = chosen.get("input.j3-text-field-input");
@@ -492,6 +493,54 @@ it("renders deterministically on the server and hydrates without mismatch warnin
   host.remove();
 });
 
+it("renders the year during SSR and hydrates cleanly across a New Year server/client boundary (#1105)", async () => {
+  vi.useFakeTimers();
+  try {
+    const tree = () => h(J3DatePicker, { label: "Release date", modelValue: "2026-12-12" });
+
+    // Server renders on New Year's Eve UTC (year 2026).
+    vi.setSystemTime(new Date("2026-12-31T21:40:00Z"));
+    vi.stubGlobal("window", undefined);
+    const html = await renderToString(createSSRApp(tree).use(UI));
+    vi.unstubAllGlobals();
+    expect(html).toContain('value="Dec 12 2026"');
+
+    // Client hydrates in the next calendar year (e.g. Asia/Shanghai or Pacific/Kiritimati on 2027-01-01).
+    vi.setSystemTime(new Date("2027-01-01T05:40:00Z"));
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const hostNextYear = document.body.appendChild(document.createElement("div"));
+    hostNextYear.innerHTML = html;
+    const appNextYear = createSSRApp(tree).use(UI);
+    appNextYear.mount(hostNextYear);
+    await nextTick();
+    expect(
+      [...warn.mock.calls, ...error.mock.calls].map((args) => String(args[0])).filter((text) => /hydration|mismatch/i.test(text)),
+    ).toEqual([]);
+    expect((hostNextYear.querySelector("input.j3-text-field-input") as HTMLInputElement).value).toBe("Dec 12 2026");
+    appNextYear.unmount();
+    hostNextYear.remove();
+
+    // Hydrating the same SSR HTML while still in 2026 also matches without warnings, then shortens after mount.
+    vi.setSystemTime(new Date("2026-12-31T21:40:00Z"));
+    warn.mockClear();
+    error.mockClear();
+    const hostSameYear = document.body.appendChild(document.createElement("div"));
+    hostSameYear.innerHTML = html;
+    const appSameYear = createSSRApp(tree).use(UI);
+    appSameYear.mount(hostSameYear);
+    await nextTick();
+    expect(
+      [...warn.mock.calls, ...error.mock.calls].map((args) => String(args[0])).filter((text) => /hydration|mismatch/i.test(text)),
+    ).toEqual([]);
+    expect((hostSameYear.querySelector("input.j3-text-field-input") as HTMLInputElement).value).toBe("Dec 12");
+    appSameYear.unmount();
+    hostSameYear.remove();
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
 it("uses D-061 rem text sizes in j3datepicker.css", () => {
   const css = readFileSync(
     path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), "src/styles/components/j3datepicker.css"),
@@ -639,6 +688,7 @@ it("submits committed ISO date via hidden form input for chosen, invalid draft, 
   );
   const form = wrapper.get("form").element as HTMLFormElement;
   const visibleInput = wrapper.get("input.j3-text-field-input");
+  await nextTick();
   expect(visibleInput.attributes("name")).toBeUndefined();
   expect((visibleInput.element as HTMLInputElement).value).toBe("Dec 12");
   expect(new FormData(form).get("release_date")).toBe("2026-12-12");

@@ -492,7 +492,7 @@ test(
     await page.clock.resume();
     await page.goto("/tests/browser/harness.html");
     await page.evaluate(() => import("/tests/browser/date-picker-ssr.ts").then(() => undefined));
-    await expect(page.locator('[data-ssr="field-dp"] input.j3-text-field-input')).toHaveValue("Dec 12");
+    await expect(page.locator('[data-ssr="field-dp"] input.j3-text-field-input')).toHaveValue("Dec 12 2026");
     await expect(page.locator('[data-ssr="field-dp"] .j3-time-val')).toHaveText("09:30");
     await expect(page.locator('[data-ssr="empty-dp"] input.j3-text-field-input')).toHaveAttribute("placeholder", "Pick a ship date");
     const dupIds = await page.locator("#ssr-date-pickers").evaluate((el) => {
@@ -502,6 +502,41 @@ test(
     expect(dupIds).toBe(0);
     await page.evaluate(() => window.hydrate());
     await page.waitForFunction(() => window.ssrHydrated === true);
+    await expect(page.locator('[data-ssr="field-dp"] input.j3-text-field-input')).toHaveValue("Dec 12");
     expect(warnings.filter((t) => /hydration|mismatch/i.test(t))).toEqual([]);
   },
 );
+
+test.describe("across a New Year timezone boundary (#1105)", () => {
+  test.use({ timezoneId: "Pacific/Kiritimati" });
+
+  test(
+    "server-rendered J3DatePicker hydrates in Chromium with zero mismatch warnings when the client is in the next year",
+    verification({
+      component: "j3datepicker",
+      category: "rendering",
+      states: ["a date chosen", "empty"],
+      variants: ["ssr", "hydration", "timezone-boundary"],
+      note: "Chromium SSR renderToString in 2026 followed by createSSRApp hydration in 2027 (Pacific/Kiritimati across New Year's Eve), asserting zero Vue hydration mismatch warnings and year preservation.",
+    }),
+    async ({ page }) => {
+      const warnings = [];
+      page.on("console", (msg) => {
+        if (["warning", "error"].includes(msg.type())) warnings.push(msg.text());
+      });
+      // 2026-12-31T08:00:00Z is 2026-12-31 22:00 in Pacific/Kiritimati (still 2026).
+      await page.clock.install({ time: new Date("2026-12-31T08:00:00Z") });
+      await page.clock.resume();
+      await page.goto("/tests/browser/harness.html");
+      await page.evaluate(() => import("/tests/browser/date-picker-ssr.ts").then(() => undefined));
+      const input = page.locator('[data-ssr="field-dp"] input.j3-text-field-input');
+      await expect(input).toHaveValue("Dec 12 2026");
+      // Jump 4 hours to 2026-12-31T12:00:00Z -> 2027-01-01 02:00 in Pacific/Kiritimati (year 2027).
+      await page.clock.setFixedTime(new Date("2026-12-31T12:00:00Z"));
+      await page.evaluate(() => window.hydrate());
+      await page.waitForFunction(() => window.ssrHydrated === true);
+      await expect(input).toHaveValue("Dec 12 2026");
+      expect(warnings.filter((t) => /hydration|mismatch/i.test(t))).toEqual([]);
+    },
+  );
+});
