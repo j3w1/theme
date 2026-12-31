@@ -713,7 +713,7 @@ defineExpose({
             role="dialog"
             aria-label="Date range calendar"
             class="j3-date-range-picker-dialog"
-            :data-months="monthCount"
+            v-bind="{ 'data-months': monthCount }"
           >
             <div class="j3-date-range-picker-body">
               <div

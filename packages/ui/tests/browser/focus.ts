@@ -19,7 +19,7 @@ import { J3TimePicker } from "../../src/index";
 import { J3Range, J3RangeSlider } from "../../src/index";
 import { J3Multiselect } from "../../src/index";
 import { J3InlineEdit, J3TagInput } from "../../src/index";
-import { J3DatePicker } from "../../src/index";
+import { J3DatePicker, J3DateRangePicker } from "../../src/index";
 import { J3ColorField } from "../../src/index";
 import { J3SplitButton } from "../../src/index";
 import { J3IconButton } from "../../src/index";
@@ -179,6 +179,7 @@ createApp(() => [
   // Controlled editing: false keeps the read-mode trigger mounted during the mouse-ring check.
   box("J3InlineEdit", h(J3InlineEdit, { label: "Name", modelValue: "Release", editing: false })),
   box("J3DatePicker", h(J3DatePicker, { label: "Release date", modelValue: "2026-12-12", "onUpdate:modelValue": () => undefined })),
+  box("J3DateRangePicker", h(J3DateRangePicker, { label: "Reporting period", modelValue: { start: "2026-12-10", end: "2026-12-16" }, "onUpdate:modelValue": () => undefined })),
   // Controlled off-swatch hex keeps swatch 0 unchecked on mouse click so mouse-ring absence is verified cleanly.
   box("J3ColorField", h(J3ColorField, { label: "Accent", modelValue: "#123456", "onUpdate:modelValue": () => undefined })),
   box("J3SplitButton", h(J3SplitButton, { label: "Sync now", options: ["From a date", "Full history"] })),

@@ -65,6 +65,10 @@ test(
     const axe = await new AxeBuilder({ page }).include("#date-range-pickers").analyze();
     expect(axe.violations).toEqual([]);
 
+    // Close emptyDialog before opening the J3DatePicker range dialog.
+    await page.keyboard.press("Escape");
+    await expect(emptyDialog).toBeHidden();
+
     // J3DatePicker with range=true works identically and spans year boundary.
     const viaDp = root.locator("#drp-via-dp");
     await expect(viaDp.locator('[data-j3-cmp="J3DateRangePicker"]')).toBeVisible();

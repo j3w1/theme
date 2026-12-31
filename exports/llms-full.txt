@@ -4401,7 +4401,8 @@ Renders a 300 px framed field (at least 34 px tall, black v5 canvas, 1 px v5 edg
 
 ## Focus ring
 
-- The start and end date inputs: no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer.
+- The start date input: no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer.
+- The end date input: no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer.
 - The clear ×, while a range is chosen: 1 px solid v5 focus red, 1 px inside its edge.
 - The calendar trigger button: 1 px solid v5 focus red, 1 px inside its edge.
 

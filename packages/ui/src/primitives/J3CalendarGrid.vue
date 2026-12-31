@@ -490,14 +490,16 @@ defineExpose({ focusDayButton, resetFocus });
           class="j3-date-picker-day"
           :disabled="!day.enabled"
           :aria-label="dayAriaLabel(day)"
-          :data-iso="day.iso"
-          :data-day="day.weekday"
-          :data-today="day.iso === todayIso ? 'true' : undefined"
-          :data-range-start="isRangeStart(day.iso) ? 'true' : undefined"
-          :data-range-end="isRangeEnd(day.iso) ? 'true' : undefined"
-          :data-in-range="isInRange(day.iso) ? 'true' : undefined"
-          :data-in-preview="isInPreview(day.iso) ? 'true' : undefined"
-          :data-range-invalid="isInPreview(day.iso) && previewInvalid ? 'true' : undefined"
+          v-bind="{
+            'data-iso': day.iso,
+            'data-day': day.weekday,
+            'data-today': day.iso === todayIso ? 'true' : undefined,
+            'data-range-start': isRangeStart(day.iso) ? 'true' : undefined,
+            'data-range-end': isRangeEnd(day.iso) ? 'true' : undefined,
+            'data-in-range': isInRange(day.iso) ? 'true' : undefined,
+            'data-in-preview': isInPreview(day.iso) ? 'true' : undefined,
+            'data-range-invalid': isInPreview(day.iso) && previewInvalid ? 'true' : undefined,
+          }"
           :aria-pressed="dayAriaPressed(day.iso)"
           :tabindex="day.iso === rovingDayIso ? 0 : -1"
           :style="idx === 0 ? { gridColumnStart: pane.firstColumn } : undefined"
