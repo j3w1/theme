@@ -32,7 +32,7 @@ import { usageGenerator } from "./usage-generator.mjs";
 import { uiContractSchema } from "../../schemas/ui-contract.mjs";
 import { uiSkillGenerator } from "./ui-skill.mjs";
 import { uiCliMetadataGenerator } from "./ui-cli-metadata.mjs";
-import { applyUiRules } from "./ui-rules.mjs";
+import { applyUiRules, SHORT_START } from "./ui-rules.mjs";
 import { uiMetadataGenerator } from "./ui-metadata.mjs";
 import { portCapabilitiesSchema, portImportEvidenceSchema, portCatalogueSchema } from "../../schemas/port-capabilities.mjs";
 import { portCatalogueGenerator, readPortDescription } from "./port-capabilities.mjs";
@@ -298,8 +298,15 @@ export const readmeGenerator = {
       return `| \`${path}\` | \`${toCss(token.type, token.resolved)}\` | ${statusOf(token)}; ${eligibilityText(eligibilityOf(manifest.profiles.find((p) => p.id === defaultId), token, resolved))} | ${token.description ?? ""} |`;
     });
     if (readme.includes("<!-- tokens:start -->")) readme = replaceMarkerBlock(readme, "tokens", ["| Role | Value | Status | Use |", "| --- | --- | --- | --- |", ...rows].join("\n"));
+    if (readme.includes("<!-- short-start:start -->")) readme = replaceMarkerBlock(readme, "short-start", SHORT_START);
     readme = replaceMarkerBlock(readme, "install", ["```sh", `pnpm add @j3w1/ui@${ui.version} --save-exact`, "```"].join("\n"));
     readme = replaceMarkerBlock(readme, "version", `Specification version **${manifest.version}** (${releaseOf(manifest.version).stability}; ${manifest.profiles.map((p) => `${p.id}: ${p.status}`).join(", ")}).\n\n${POLICY_TEXT}`);
+    {
+      const pkgReadme = "packages/ui/README.md";
+      const text = replaceMarkerBlock(await readText(pkgReadme), "short-start", SHORT_START);
+      files.push(pkgReadme);
+      if (await writeOrCheck(pkgReadme, text, { check })) changed.push(pkgReadme);
+    }
     {
       const guide = "ports/chatgpt/README.md";
       const port = await readJson("ports/chatgpt/port.json");

@@ -26,6 +26,16 @@
   </tr>
 </table>
 
+<!-- short-start:start -->
+**I use the theme** · [Choose a release](https://github.com/j3w1/theme/releases) · [Consumer guide for 5.6.0](https://github.com/j3w1/theme/blob/v5.6.0/agents/consume.md)
+New app or fresh redesign? Choose the current stable release first. Old locks describe the existing app. Small change? Keep its compatible pin. Read the guide at the chosen commit.
+Start with the person's task. Black page and navigation, rose text, compact controls. Reserve tint for its named role.
+[Principles](https://github.com/j3w1/theme/blob/v5.6.0/spec/rules/principles.md) · [Page patterns](https://github.com/j3w1/theme/blob/v5.6.0/spec/rules/patterns.md) · [Chat](https://github.com/j3w1/theme/blob/v5.6.0/spec/rules/messaging.md) · [Components](https://github.com/j3w1/theme/blob/v5.6.0/exports/llms.txt)
+Choose the screen pattern, then read the chosen briefs and contracts. Use the shipped kit. The guide covers Vue, one HTML file and host limits.
+Before showing it, report the pin, check scope, pictures, keyboard path, recovery and deviations.
+**I change the theme** · [Contributor instructions](https://github.com/j3w1/theme/blob/v5.6.0/AGENTS.md) · [Approved rules](https://github.com/j3w1/theme/blob/v5.6.0/spec/rules/README.md)
+<!-- short-start:end -->
+
 ## Quick start
 
 Starting with `5.0.0`, `@j3w1/ui` is published to npm (see [`docs/release.md`](docs/release.md)). While npm does not have a version yet, install the `.tgz` named in its [GitHub release](https://github.com/j3w1/theme/releases).

@@ -22,7 +22,7 @@ const fixture = async (t, files) => {
 test("the packaged skill matches the shared rules and pinned shipped briefs", async () => {
   const bytes = await readFile(join(repoRoot, skill));
   assert.deepEqual(await readFile(join(repoRoot, bundled)), bytes);
-  const { UI_REUSE, UI_CHECK } = await import("../scripts/lib/ui-rules.mjs");
+  const { buildShortStartLinks, SHORT_START, UI_REUSE, UI_CHECK } = await import("../scripts/lib/ui-rules.mjs");
   const manifest = await readJson("theme.json");
   const ui = await readJson("packages/ui/package.json");
   const raw = manifest.sourceRevision.rawBase.replace("{rev}", `v${manifest.version}`);
@@ -31,10 +31,12 @@ test("the packaged skill matches the shared rules and pinned shipped briefs", as
   assert.equal(metadata.name, "j3w1-ui");
   assert.ok(metadata.description.includes(ui.name));
   assert.ok(body.includes(`${ui.name} ${ui.version}`));
+  assert.ok(body.includes(SHORT_START));
   assert.ok(body.includes(UI_REUSE));
   assert.ok(body.trimEnd().endsWith(UI_CHECK));
   const { components } = await readJson("exports/ui/components.json");
   assert.deepEqual([...body.matchAll(/\]\(([^)]+)\)/g)].map((match) => match[1]), [
+    ...buildShortStartLinks(manifest.version),
     `${raw}exports/llms.txt`, `${raw}exports/ui/components.json`,
     ...components.map(({ id }) => `${raw}exports/ui/briefs/${id}.md`),
   ]);
