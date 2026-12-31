@@ -2,7 +2,7 @@
    Resolves every shipped packages/ui/examples/<Name>.vue SFC and supplies
    safe default props for examples that declare required props. */
 
-import { defineAsyncComponent, hydrateOnInteraction, type Component, type HydrationStrategy } from "vue";
+import { defineAsyncComponent, type Component } from "vue";
 
 interface ExampleModule {
   default: Component;
@@ -21,97 +21,11 @@ const galleryModules = import.meta.glob<ExampleModule>("../../../packages/ui/exa
 // v1.38's still, open picture beside a page's main example (A357). "Show code" prints the main example only.
 const stillModules = import.meta.glob<ExampleModule>("../../../packages/ui/examples/still/*.vue");
 
-// Examples and States sections sit below the fold; hydrate them in their own task once scrolled into view or interacted with.
-const hydrateWhenReached: HydrationStrategy = (hydrate, forEachElement) => {
-  let started = false;
-  let watcher: IntersectionObserver | undefined;
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  let stopInteraction: (() => void) | void;
-
-  const stop = () => {
-    clearTimeout(timer);
-    timer = undefined;
-    watcher?.disconnect();
-    watcher = undefined;
-    stopInteraction?.();
-    stopInteraction = undefined;
-  };
-
-  const start = () => {
-    if (started) return;
-    started = true;
-    stop();
-    hydrate();
-  };
-
-  stopInteraction = hydrateOnInteraction(["pointerdown", "click", "focusin", "keydown"])(start, forEachElement);
-
-  if (typeof IntersectionObserver !== "function") {
-    start();
-    return stop;
-  }
-
-  const observed: Element[] = [];
-  forEachElement((el) => observed.push(el));
-  if (!observed.length) {
-    start();
-    return stop;
-  }
-
-  const root = observed[0].closest(".j3-scroll-area-viewport");
-  watcher = new IntersectionObserver(
-    (entries) => {
-      if (entries.some((entry) => entry.isIntersecting)) {
-        watcher?.disconnect();
-        watcher = undefined;
-        timer = setTimeout(start);
-      }
-    },
-    { root },
-  );
-  for (const el of observed) watcher.observe(el);
-  return stop;
-};
-
-// Section examples that register page-wide listeners (useHotkeys) or hover-only triggers (pointerenter)
-// must hydrate on load so a first hotkey or immediate hover after scrolling is never missed.
-const EAGER_CONTEXT_EXAMPLES = new Set([
-  "J3AllocationSplit",
-  "J3AppBar",
-  "J3CashFlow",
-  "J3DocumentViewer",
-  "J3HoverCard",
-  "J3IconButton",
-  "J3PriceChart",
-  "J3ScrollArea",
-  "J3ShortcutsDialog",
-  "J3Tabs",
-  "J3Tooltip",
-]);
-const EAGER_STATE_EXAMPLES = new Set([
-  "J3AllocationSplit",
-  "J3CashFlow",
-  "J3DocumentViewer",
-  "J3HoverCard",
-  "J3PriceChart",
-  "J3ScrollArea",
-]);
-
-function byName(
-  found: Record<string, () => Promise<ExampleModule>>,
-  hydrate?: HydrationStrategy,
-  eager?: ReadonlySet<string>,
-): Record<string, Component> {
+function byName(found: Record<string, () => Promise<ExampleModule>>): Record<string, Component> {
   const components: Record<string, Component> = {};
   for (const [filePath, load] of Object.entries(found)) {
     const match = filePath.match(/\/([A-Za-z0-9]+)\.vue$/);
-    if (match) {
-      const strategy = eager?.has(match[1]) ? undefined : hydrate;
-      components[match[1]] = defineAsyncComponent({
-        loader: async () => (await load()).default,
-        ...(strategy ? { hydrate: strategy } : {}),
-      });
-    }
+    if (match) components[match[1]] = defineAsyncComponent(async () => (await load()).default);
   }
   return components;
 }
@@ -119,10 +33,7 @@ function byName(
 const EXAMPLE_COMPONENTS = byName(modules);
 const GALLERY_COMPONENTS = byName(galleryModules);
 const STILL_COMPONENTS = byName(stillModules);
-const SECTION_COMPONENTS = {
-  context: byName(contextModules, hydrateWhenReached, EAGER_CONTEXT_EXAMPLES),
-  states: byName(stateModules, hydrateWhenReached, EAGER_STATE_EXAMPLES),
-};
+const SECTION_COMPONENTS = { context: byName(contextModules), states: byName(stateModules) };
 
 export interface ExampleContext {
   markdown?: string;
