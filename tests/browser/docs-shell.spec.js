@@ -2366,3 +2366,23 @@ test(
     await expect(page).toHaveURL(/\/theme\/v\/5\.0\.0\/$/);
   },
 );
+
+test(
+  "hover-dependent examples in Examples and States open on first hover immediately after scrolling into view",
+  scope(["hover"], "First pointerenter on J3HoverCard in #examples and #states right after synchronous scroll, before any visibility timer could run, at 1280 px."),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(`${origin}components/j3hovercard/`, { waitUntil: "networkidle" });
+    for (const sectionId of ["examples", "states"]) {
+      const card = page.locator(`#${sectionId} [data-j3-cmp="J3HoverCard"]`).first();
+      await card.evaluate((el) => {
+        el.scrollIntoView({ block: "center", behavior: "instant" });
+        el.dispatchEvent(new PointerEvent("pointerenter", { pointerType: "mouse", bubbles: false }));
+      });
+      await expect(card.locator('[role="dialog"]'), sectionId).toBeVisible();
+      await card.evaluate((el) => {
+        el.dispatchEvent(new PointerEvent("pointerleave", { pointerType: "mouse", bubbles: false }));
+      });
+    }
+  },
+);

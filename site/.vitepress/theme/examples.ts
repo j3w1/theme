@@ -73,8 +73,29 @@ const hydrateWhenReached: HydrationStrategy = (hydrate, forEachElement) => {
   return stop;
 };
 
-// Context examples that register page-wide listeners (such as useHotkeys) must hydrate on load rather than waiting for scroll.
-const EAGER_CONTEXT_EXAMPLES = new Set(["J3ShortcutsDialog"]);
+// Section examples that register page-wide listeners (useHotkeys) or hover-only triggers (pointerenter)
+// must hydrate on load so a first hotkey or immediate hover after scrolling is never missed.
+const EAGER_CONTEXT_EXAMPLES = new Set([
+  "J3AllocationSplit",
+  "J3AppBar",
+  "J3CashFlow",
+  "J3DocumentViewer",
+  "J3HoverCard",
+  "J3IconButton",
+  "J3PriceChart",
+  "J3ScrollArea",
+  "J3ShortcutsDialog",
+  "J3Tabs",
+  "J3Tooltip",
+]);
+const EAGER_STATE_EXAMPLES = new Set([
+  "J3AllocationSplit",
+  "J3CashFlow",
+  "J3DocumentViewer",
+  "J3HoverCard",
+  "J3PriceChart",
+  "J3ScrollArea",
+]);
 
 function byName(
   found: Record<string, () => Promise<ExampleModule>>,
@@ -100,7 +121,7 @@ const GALLERY_COMPONENTS = byName(galleryModules);
 const STILL_COMPONENTS = byName(stillModules);
 const SECTION_COMPONENTS = {
   context: byName(contextModules, hydrateWhenReached, EAGER_CONTEXT_EXAMPLES),
-  states: byName(stateModules, hydrateWhenReached),
+  states: byName(stateModules, hydrateWhenReached, EAGER_STATE_EXAMPLES),
 };
 
 export interface ExampleContext {
