@@ -80,6 +80,8 @@ const rootAttrs = computed<Record<string, unknown>>(() => {
       out[key] = value;
     }
   }
+  if (isInvalid.value) out["data-j3-invalid"] = "true";
+  if (isDisabled.value) out["data-j3-disabled"] = "true";
   return out;
 });
 
@@ -584,8 +586,6 @@ defineExpose({
     class="j3-date-range-picker"
     data-j3-cmp="J3DateRangePicker"
     :data-j3-selectable="String(selectable)"
-    :data-j3-invalid="isInvalid ? 'true' : undefined"
-    :data-j3-disabled="isDisabled ? 'true' : undefined"
     v-bind="rootAttrs"
   >
     <input

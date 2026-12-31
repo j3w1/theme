@@ -20,7 +20,7 @@ test(
   "J3DateRangePicker desktop choosing, preview, quick picks, month/year jump, and J3DatePicker range",
   verification({
     component: "j3daterangepicker",
-    category: "interaction",
+    category: "appearance",
     states: ["empty", "choosing", "a range chosen", "invalid", "disabled"],
     variants: ["default", "with-limits", "via-j3datepicker-range"],
     note: "Desktop 1280x800 Chromium test covering two-month calendar layout, first-pick start + hover preview + second-pick commit, restart on earlier date, 1-day range, Escape keeping previous range, quick picks, month/year jump, J3DatePicker range mode, and axe-core checks.",
@@ -116,7 +116,7 @@ test(
   "J3DateRangePicker fits 768 and 412 viewports with responsive 2-month and 1-month layouts",
   verification({
     component: "j3daterangepicker",
-    category: "responsive",
+    category: "reflow",
     states: ["a range chosen", "choosing"],
     variants: ["768px", "412px"],
     note: "768px shows two months without horizontal overflow; 412px switches to one month with wrapping quick picks and zero horizontal overflow.",
@@ -150,7 +150,7 @@ test(
   "J3DateRangePicker SSR HTML hydrates cleanly with zero console or page errors",
   verification({
     component: "j3daterangepicker",
-    category: "ssr",
+    category: "rendering",
     states: ["a range chosen", "empty"],
     variants: ["default", "via-j3datepicker-range"],
     note: "Server-rendered markup includes full years before mount and hydrates cleanly with zero Vue warnings or console errors.",

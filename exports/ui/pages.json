@@ -9266,7 +9266,7 @@
           "id": "cat-forms",
           "title": "Forms",
           "paragraphs": [
-            "21 components across Text entry, Choices, Pickers and ranges, Form structure."
+            "22 components across Text entry, Choices, Pickers and ranges, Form structure."
           ],
           "bullets": []
         },
@@ -11126,6 +11126,12 @@
         {
           "id": "sample-j3datepicker",
           "title": "J3DatePicker",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3daterangepicker",
+          "title": "J3DateRangePicker",
           "paragraphs": [],
           "bullets": []
         },

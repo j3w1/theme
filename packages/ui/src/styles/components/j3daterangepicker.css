@@ -14,7 +14,7 @@
     color: var(--color-v5-text);
     font: 400 var(--v5-type-font-ui) / var(--v5-type-leading-ui) var(--v5-type-mono);
   }
-  .j3-date-range-picker-label {
+  .j3-date-range-picker .j3-date-range-picker-label {
     display: inline-flex;
     align-items: center;
     gap: var(--v5-size-space-4);
@@ -23,10 +23,10 @@
     font-size: var(--v5-type-font-panel);
     line-height: 18px;
   }
-  .j3-date-range-picker-required {
+  .j3-date-range-picker .j3-date-range-picker-required {
     color: var(--color-v5-active);
   }
-  .j3-date-range-picker-box {
+  .j3-date-range-picker .j3-date-range-picker-box {
     display: flex;
     align-items: center;
     box-sizing: border-box;
@@ -41,21 +41,21 @@
     transition: border-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
   }
   @media (hover: hover) {
-    .j3-date-range-picker-box:not(.j3-date-range-picker-box--disabled):hover {
+    .j3-date-range-picker .j3-date-range-picker-box:not(.j3-date-range-picker-box--disabled):hover {
       border-color: var(--color-v5-active);
     }
   }
-  .j3-date-range-picker-box:not(.j3-date-range-picker-box--disabled):focus-within,
-  .j3-date-range-picker-box--open:not(.j3-date-range-picker-box--disabled),
-  .j3-date-range-picker-box--invalid:not(.j3-date-range-picker-box--disabled) {
+  .j3-date-range-picker .j3-date-range-picker-box:not(.j3-date-range-picker-box--disabled):focus-within,
+  .j3-date-range-picker .j3-date-range-picker-box--open:not(.j3-date-range-picker-box--disabled),
+  .j3-date-range-picker .j3-date-range-picker-box--invalid:not(.j3-date-range-picker-box--disabled) {
     border-color: var(--color-v5-active);
   }
-  .j3-date-range-picker-box--disabled {
+  .j3-date-range-picker .j3-date-range-picker-box--disabled {
     border-color: var(--color-v5-disabled-border);
     opacity: var(--v5-state-disabled-opacity);
     cursor: not-allowed;
   }
-  .j3-date-range-picker-input {
+  .j3-date-range-picker .j3-date-range-picker-input {
     flex: 1 1 0;
     min-width: 0;
     width: 0;
@@ -69,19 +69,19 @@
     font-variant-numeric: tabular-nums;
     outline: none;
   }
-  .j3-date-range-picker-input::placeholder {
+  .j3-date-range-picker .j3-date-range-picker-input::placeholder {
     color: var(--color-v5-muted);
     opacity: 1;
   }
-  .j3-date-range-picker-input:disabled {
+  .j3-date-range-picker .j3-date-range-picker-input:disabled {
     cursor: not-allowed;
   }
-  .j3-date-range-picker-sep {
+  .j3-date-range-picker .j3-date-range-picker-sep {
     flex: none;
     color: var(--color-v5-muted);
     user-select: none;
   }
-  .j3-date-range-picker-clear {
+  .j3-date-range-picker .j3-date-range-picker-clear {
     position: relative;
     display: inline-flex;
     flex: none;
@@ -101,20 +101,20 @@
     appearance: none;
     outline: none;
   }
-  .j3-date-range-picker-clear:focus:not(:focus-visible) {
+  .j3-date-range-picker .j3-date-range-picker-clear:focus:not(:focus-visible) {
     outline: none;
   }
-  .j3-date-range-picker-clear:focus-visible {
+  .j3-date-range-picker .j3-date-range-picker-clear:focus-visible {
     z-index: 2;
     outline: var(--v5-size-hair) solid var(--color-v5-focus);
     outline-offset: -1px;
   }
   @media (hover: hover) {
-    .j3-date-range-picker-clear:hover:not(:disabled) {
+    .j3-date-range-picker .j3-date-range-picker-clear:hover:not(:disabled) {
       color: var(--color-v5-bright);
     }
   }
-  .j3-date-range-picker-trigger {
+  .j3-date-range-picker .j3-date-range-picker-trigger {
     position: relative;
     display: inline-flex;
     flex: none;
@@ -136,30 +136,30 @@
     appearance: none;
     outline: none;
   }
-  .j3-date-range-picker-trigger:focus:not(:focus-visible) {
+  .j3-date-range-picker .j3-date-range-picker-trigger:focus:not(:focus-visible) {
     outline: none;
   }
-  .j3-date-range-picker-trigger:focus-visible {
+  .j3-date-range-picker .j3-date-range-picker-trigger:focus-visible {
     z-index: 2;
     outline: var(--v5-size-hair) solid var(--color-v5-focus);
     outline-offset: -1px;
   }
   @media (hover: hover) {
-    .j3-date-range-picker-trigger:hover:not(:disabled) :is(.j3-date-range-picker-end, .j3-date-range-picker-chevron) {
+    .j3-date-range-picker .j3-date-range-picker-trigger:hover:not(:disabled) :is(.j3-date-range-picker-end, .j3-date-range-picker-chevron) {
       color: var(--color-v5-bright);
     }
   }
-  .j3-date-range-picker-trigger[aria-expanded="true"]:not(:disabled) :is(.j3-date-range-picker-end, .j3-date-range-picker-chevron) {
+  .j3-date-range-picker .j3-date-range-picker-trigger[aria-expanded="true"]:not(:disabled) :is(.j3-date-range-picker-end, .j3-date-range-picker-chevron) {
     color: var(--color-v5-active);
   }
-  .j3-date-range-picker-trigger[aria-expanded="true"] .j3-date-range-picker-chevron {
+  .j3-date-range-picker .j3-date-range-picker-trigger[aria-expanded="true"] .j3-date-range-picker-chevron {
     transform: rotate(180deg);
   }
-  .j3-date-range-picker-trigger:disabled {
+  .j3-date-range-picker .j3-date-range-picker-trigger:disabled {
     opacity: var(--v5-state-disabled-opacity);
     cursor: not-allowed;
   }
-  .j3-date-range-picker-end {
+  .j3-date-range-picker .j3-date-range-picker-end {
     display: grid;
     place-items: center;
     flex: none;
@@ -167,7 +167,7 @@
     height: 5px;
     color: var(--color-v5-rose);
   }
-  .j3-date-range-picker-chevron {
+  .j3-date-range-picker .j3-date-range-picker-chevron {
     display: block;
     flex: none;
     width: 8px;
@@ -177,7 +177,7 @@
       transform var(--v5-motion-motion-fast) var(--v5-motion-motion-ease),
       color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
   }
-  .j3-date-range-picker-error {
+  .j3-date-range-picker .j3-date-range-picker-error {
     display: flex;
     align-items: baseline;
     gap: var(--v5-size-space-4);
@@ -185,7 +185,7 @@
     font-size: var(--v5-type-font-panel);
     line-height: 18px;
   }
-  .j3-date-range-picker-sr {
+  .j3-date-range-picker .j3-date-range-picker-sr {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -230,22 +230,22 @@
   }
 
   /* Dialog body: presets beside calendar on desktop, stacked on narrow/sheet */
-  .j3-date-range-picker-dialog {
+  .j3-date-range-picker .j3-date-range-picker-dialog {
     display: flex;
     flex-direction: column;
     max-width: 100%;
   }
-  .j3-date-range-picker-body {
+  .j3-date-range-picker .j3-date-range-picker-body {
     display: flex;
     align-items: stretch;
     gap: var(--v5-size-space-12);
     max-width: 100%;
   }
-  .j3-date-range-picker-dialog[data-months="1"] .j3-date-range-picker-body {
+  .j3-date-range-picker .j3-date-range-picker-dialog[data-months="1"] .j3-date-range-picker-body {
     flex-direction: column;
     gap: var(--v5-size-space-8);
   }
-  .j3-date-range-picker-presets {
+  .j3-date-range-picker .j3-date-range-picker-presets {
     display: flex;
     flex-direction: column;
     gap: var(--v5-size-space-2);
@@ -253,7 +253,7 @@
     padding-right: var(--v5-size-space-8);
     border-right: var(--v5-size-hair) solid var(--color-v5-line);
   }
-  .j3-date-range-picker-dialog[data-months="1"] .j3-date-range-picker-presets {
+  .j3-date-range-picker .j3-date-range-picker-dialog[data-months="1"] .j3-date-range-picker-presets {
     flex-direction: row;
     flex-wrap: wrap;
     min-width: 0;
@@ -262,7 +262,7 @@
     border-right: 0;
     border-bottom: var(--v5-size-hair) solid var(--color-v5-line);
   }
-  .j3-date-range-picker-preset {
+  .j3-date-range-picker .j3-date-range-picker-preset {
     display: inline-flex;
     align-items: center;
     justify-content: flex-start;
@@ -281,30 +281,30 @@
     appearance: none;
     outline: none;
   }
-  .j3-date-range-picker-preset:focus:not(:focus-visible) {
+  .j3-date-range-picker .j3-date-range-picker-preset:focus:not(:focus-visible) {
     outline: none;
   }
-  .j3-date-range-picker-preset:focus-visible {
+  .j3-date-range-picker .j3-date-range-picker-preset:focus-visible {
     outline: var(--v5-size-hair) solid var(--color-v5-focus);
     outline-offset: -1px;
   }
   @media (hover: hover) {
-    .j3-date-range-picker-preset:hover:not(:disabled) {
+    .j3-date-range-picker .j3-date-range-picker-preset:hover:not(:disabled) {
       background-color: var(--color-v5-hover);
       color: var(--color-v5-heading);
     }
   }
-  .j3-date-range-picker-preset[aria-pressed="true"] {
+  .j3-date-range-picker .j3-date-range-picker-preset[aria-pressed="true"] {
     background-color: var(--color-v5-select);
     border-color: var(--color-v5-active);
     color: var(--color-v5-heading);
   }
-  .j3-date-range-picker-preset:disabled {
+  .j3-date-range-picker .j3-date-range-picker-preset:disabled {
     opacity: var(--v5-state-disabled-opacity);
     cursor: not-allowed;
   }
 
-  .j3-date-range-picker-main {
+  .j3-date-range-picker .j3-date-range-picker-main {
     display: flex;
     flex-direction: column;
     gap: var(--v5-size-space-8);
@@ -346,7 +346,7 @@
     border: var(--v5-size-hair) solid transparent;
     border-radius: var(--radius-none);
     background: transparent;
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
     font: inherit;
     font-size: var(--v5-type-font-ui);
     line-height: var(--v5-type-leading-ui);
@@ -362,10 +362,12 @@
     .j3-date-range-picker .j3-date-picker-month-jump:hover {
       background-color: var(--color-v5-hover);
       border-color: var(--color-v5-line);
+      color: var(--color-v5-heading);
     }
   }
   .j3-date-range-picker .j3-date-picker-month-jump[aria-expanded="true"] {
     border-color: var(--color-v5-active);
+    color: var(--color-v5-heading);
   }
 
   /* Inline month & year jumper */
@@ -381,7 +383,7 @@
     gap: var(--v5-size-space-4);
   }
   .j3-date-range-picker .j3-date-picker-jump-year-label {
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
     font-variant-numeric: tabular-nums;
   }
   .j3-date-range-picker .j3-date-picker-jump-months {
@@ -475,7 +477,7 @@
   /* Continuous band between start and end (colour + top/bottom hairline rails) */
   .j3-date-range-picker .j3-date-picker-day[data-in-range="true"] {
     background-color: var(--color-v5-select);
-    color: var(--color-v5-heading);
+    color: var(--color-v5-bright);
     box-shadow:
       inset 0 var(--v5-size-hair) 0 var(--color-v5-line),
       inset 0 calc(-1 * var(--v5-size-hair)) 0 var(--color-v5-line);
@@ -483,7 +485,7 @@
   /* Hover / focus preview band (distinct dashed rails) */
   .j3-date-range-picker .j3-date-picker-day[data-in-preview="true"] {
     background-color: var(--color-v5-on-hover);
-    color: var(--color-v5-heading);
+    color: var(--color-v5-bright);
     border-top: var(--v5-size-hair) dashed var(--color-v5-edge);
     border-bottom: var(--v5-size-hair) dashed var(--color-v5-edge);
   }
@@ -494,8 +496,7 @@
     border-bottom: var(--v5-size-hair) dashed var(--color-v5-danger);
   }
   /* Marked start and end endpoints: primary fill + active frame + bold text + outer edge accent */
-  .j3-date-range-picker .j3-date-picker-day[data-range-start="true"],
-  .j3-date-range-picker .j3-date-picker-day[data-range-end="true"] {
+  .j3-date-range-picker .j3-date-picker-day[aria-pressed="true"] {
     background-color: var(--color-v5-primary);
     color: var(--color-v5-heading);
     font-weight: 700;
@@ -504,14 +505,14 @@
   }
   .j3-date-range-picker .j3-date-picker-day[data-range-start="true"]:not([data-range-end="true"]) {
     border-left-width: 2px;
-    border-left-color: var(--color-v5-heading);
+    border-left-color: var(--color-v5-bright);
   }
   .j3-date-range-picker .j3-date-picker-day[data-range-end="true"]:not([data-range-start="true"]) {
     border-right-width: 2px;
-    border-right-color: var(--color-v5-heading);
+    border-right-color: var(--color-v5-bright);
   }
   @media (hover: hover) {
-    .j3-date-range-picker .j3-date-picker-day:hover:not(:disabled):not([data-range-start="true"]):not([data-range-end="true"]) {
+    .j3-date-range-picker .j3-date-picker-day:hover:not(:disabled):not([aria-pressed="true"]) {
       background-color: var(--color-v5-hover);
       color: var(--color-v5-heading);
     }
@@ -522,7 +523,7 @@
   }
 
   /* Summary & footer */
-  .j3-date-range-picker-footer {
+  .j3-date-range-picker .j3-date-range-picker-footer {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -530,49 +531,48 @@
     padding-top: var(--v5-size-space-6);
     border-top: var(--v5-size-hair) solid var(--color-v5-line);
   }
-  .j3-date-range-picker-summary {
+  .j3-date-range-picker .j3-date-range-picker-summary {
     display: flex;
     flex-direction: column;
     gap: var(--v5-size-space-2);
     min-width: 0;
   }
-  .j3-date-range-picker-summary-text {
-    color: var(--color-v5-heading);
+  .j3-date-range-picker .j3-date-range-picker-summary-text {
+    color: var(--color-v5-bright);
     font-size: var(--v5-type-font-ui);
     line-height: var(--v5-type-leading-ui);
   }
-  .j3-date-range-picker-hint {
+  .j3-date-range-picker .j3-date-range-picker-hint {
     color: var(--color-v5-muted);
     font-size: var(--v5-type-font-caption);
   }
-  .j3-date-range-picker-hint--error {
+  .j3-date-range-picker .j3-date-range-picker-hint--error {
     color: var(--color-v5-danger);
   }
-  .j3-date-range-picker-actions {
+  .j3-date-range-picker .j3-date-range-picker-actions {
     display: inline-flex;
     flex: none;
     gap: var(--v5-size-space-4);
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .j3-date-range-picker-box,
-    .j3-date-range-picker-chevron {
+    .j3-date-range-picker .j3-date-range-picker-box,
+    .j3-date-range-picker .j3-date-range-picker-chevron {
       transition: none;
     }
   }
-  :where(.j3-provider[data-j3-motion="reduce"]) .j3-date-range-picker-box,
-  :where(.j3-provider[data-j3-motion="reduce"]) .j3-date-range-picker-chevron {
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-date-range-picker .j3-date-range-picker-box,
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-date-range-picker .j3-date-range-picker-chevron {
     transition: none;
   }
   @media (forced-colors: active) {
-    .j3-date-range-picker-trigger:focus-visible,
-    .j3-date-range-picker-clear:focus-visible,
-    .j3-date-range-picker-preset:focus-visible,
+    .j3-date-range-picker .j3-date-range-picker-trigger:focus-visible,
+    .j3-date-range-picker .j3-date-range-picker-clear:focus-visible,
+    .j3-date-range-picker .j3-date-range-picker-preset:focus-visible,
     .j3-date-range-picker .j3-date-picker-day:focus-visible {
       outline-color: Highlight;
     }
-    .j3-date-range-picker .j3-date-picker-day[data-range-start="true"],
-    .j3-date-range-picker .j3-date-picker-day[data-range-end="true"] {
+    .j3-date-range-picker .j3-date-picker-day[aria-pressed="true"] {
       background-color: Highlight;
       color: HighlightText;
       border-color: HighlightText;
