@@ -406,8 +406,13 @@ describe("J3ExampleFrame", () => {
       await nextTick();
     };
 
+    // Earlier tests in this file leave expanded wrappers mounted; flush their reactive loader updates before recording.
+    await flush();
+    calls.length = 0;
+
+    const sourceCode = '<J3Button variant="primary">Save</J3Button>';
     const wrapper = mount(J3ExampleFrame, {
-      props: { code: SAMPLE_CODE, lang: "vue" },
+      props: { code: sourceCode, lang: "vue" },
       slots: {
         default: () => h(J3Code, { lang: "ts", label: "live.ts", text: "const live = 1;" }),
       },
@@ -423,7 +428,7 @@ describe("J3ExampleFrame", () => {
       await flush();
       expect(calls).toEqual([
         { code: "const live = 1;", lang: "ts" },
-        { code: SAMPLE_CODE, lang: "vue" },
+        { code: sourceCode, lang: "vue" },
       ]);
       expect(wrapper.find('.j3-example-frame-code span[style*="--j3-code-token-keyword"]').exists()).toBe(true);
 
