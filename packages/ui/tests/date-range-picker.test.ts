@@ -1,0 +1,288 @@
+import { mount } from "@vue/test-utils";
+import { createSSRApp, defineComponent, h, nextTick, ref } from "vue";
+import { renderToString } from "@vue/server-renderer";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import UI, {
+  J3DatePicker,
+  J3DateRangePicker,
+  J3Field,
+  J3Provider,
+  type J3DateRangeValue,
+} from "../src/index";
+
+const FIXED_NOW = new Date("2026-12-12T12:00:00Z");
+
+describe("J3DateRangePicker and J3DatePicker (range)", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(FIXED_NOW);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    document.body.innerHTML = "";
+  });
+
+  it("picks a range with first click start, preview on hover, second click end and close", async () => {
+    const updates: J3DateRangeValue[] = [];
+    const wrapper = mount(J3DateRangePicker, {
+      attachTo: document.body,
+      props: {
+        label: "Reporting period",
+        modelValue: { start: "", end: "" },
+        "onUpdate:modelValue": (v: J3DateRangeValue) => {
+          updates.push(v);
+          wrapper.setProps({ modelValue: v });
+        },
+      },
+    });
+
+    await wrapper.find("button.j3-date-range-picker-trigger").trigger("click");
+    await nextTick();
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(true);
+
+    // First click sets start, does NOT commit or close.
+    await wrapper.find('button.j3-date-picker-day[data-iso="2026-12-10"]').trigger("click");
+    await nextTick();
+    expect(updates).toHaveLength(0);
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(true);
+    expect(wrapper.find('button.j3-date-picker-day[data-iso="2026-12-10"]').attributes("data-range-start")).toBe("true");
+
+    // Hover previews the span.
+    await wrapper.find('button.j3-date-picker-day[data-iso="2026-12-14"]').trigger("mouseenter");
+    await nextTick();
+    expect(wrapper.find('button.j3-date-picker-day[data-iso="2026-12-12"]').attributes("data-in-preview")).toBe("true");
+    expect(wrapper.find(".j3-date-range-picker-summary-text").text()).toContain("5 days");
+
+    // Second click commits end and closes.
+    await wrapper.find('button.j3-date-picker-day[data-iso="2026-12-14"]').trigger("click");
+    await nextTick();
+    expect(updates).toEqual([{ start: "2026-12-10", end: "2026-12-14" }]);
+    expect(wrapper.find("button.j3-date-range-picker-trigger").attributes("aria-expanded")).toBe("false");
+    wrapper.unmount();
+  });
+
+  it("restarts when clicking a day before start, supports 1-day range, and never commits half range on close", async () => {
+    const updates: J3DateRangeValue[] = [];
+    const wrapper = mount(J3DateRangePicker, {
+      attachTo: document.body,
+      props: {
+        label: "Period",
+        modelValue: { start: "2026-12-01", end: "2026-12-05" },
+        "onUpdate:modelValue": (v: J3DateRangeValue) => {
+          updates.push(v);
+          wrapper.setProps({ modelValue: v });
+        },
+      },
+    });
+
+    const trigger = wrapper.find("button.j3-date-range-picker-trigger");
+    await trigger.trigger("click");
+    await nextTick();
+
+    // Pick Dec 15, then pick Dec 10 (before start -> restarts at Dec 10).
+    await wrapper.find('button.j3-date-picker-day[data-iso="2026-12-15"]').trigger("click");
+    await wrapper.find('button.j3-date-picker-day[data-iso="2026-12-10"]').trigger("click");
+    await nextTick();
+    expect(updates).toHaveLength(0);
+    expect(wrapper.find('button.j3-date-picker-day[data-iso="2026-12-10"]').attributes("data-range-start")).toBe("true");
+
+    // Close mid-selection -> previous complete range is preserved, no half range emitted.
+    await trigger.trigger("click");
+    await nextTick();
+    expect(updates).toHaveLength(0);
+    expect(wrapper.props("modelValue")).toEqual({ start: "2026-12-01", end: "2026-12-05" });
+
+    // Reopen and pick same day twice -> 1-day range.
+    await trigger.trigger("click");
+    await nextTick();
+    await wrapper.find('button.j3-date-picker-day[data-iso="2026-12-12"]').trigger("click");
+    await wrapper.find('button.j3-date-picker-day[data-iso="2026-12-12"]').trigger("click");
+    await nextTick();
+    expect(updates).toEqual([{ start: "2026-12-12", end: "2026-12-12" }]);
+    wrapper.unmount();
+  });
+
+  it("handles month and year boundaries across two months", async () => {
+    const updates: J3DateRangeValue[] = [];
+    const wrapper = mount(J3DateRangePicker, {
+      attachTo: document.body,
+      props: {
+        label: "Year boundary",
+        modelValue: { start: "", end: "" },
+        "onUpdate:modelValue": (v: J3DateRangeValue) => updates.push(v),
+      },
+    });
+
+    await wrapper.find("button.j3-date-range-picker-trigger").trigger("click");
+    await nextTick();
+
+    // Two months visible by default on desktop: December 2026 and January 2027.
+    expect(wrapper.findAll(".j3-date-picker-cal")).toHaveLength(2);
+    await wrapper.find('button.j3-date-picker-day[data-iso="2026-12-28"]').trigger("click");
+    await wrapper.find('button.j3-date-picker-day[data-iso="2027-01-03"]').trigger("click");
+    await nextTick();
+    expect(updates).toEqual([{ start: "2026-12-28", end: "2027-01-03" }]);
+    wrapper.unmount();
+  });
+
+  it("validates typed inputs, min/max, disabledDates, and maxSpan with clear explanations", async () => {
+    const updates: J3DateRangeValue[] = [];
+    const validityEvents: boolean[] = [];
+    const wrapper = mount(J3DateRangePicker, {
+      attachTo: document.body,
+      props: {
+        label: "Sprint",
+        modelValue: { start: "", end: "" },
+        min: "2026-12-01",
+        max: "2026-12-31",
+        maxSpan: 5,
+        disabledDates: ["2026-12-15"],
+        "onUpdate:modelValue": (v: J3DateRangeValue) => {
+          updates.push(v);
+          wrapper.setProps({ modelValue: v });
+        },
+        onValidity: (ok: boolean) => validityEvents.push(ok),
+      },
+    });
+
+    const [startInput, endInput] = wrapper.findAll("input.j3-date-range-picker-input");
+
+    // Half range typed -> error, never committed.
+    await startInput.setValue("2026-12-10");
+    await startInput.trigger("keydown", { key: "Enter" });
+    await nextTick();
+    expect(updates).toHaveLength(0);
+    expect(wrapper.find('[role="alert"]').text()).toContain("Enter both a start and end date.");
+
+    // Exceeds maxSpan -> explained.
+    await endInput.setValue("2026-12-20");
+    await endInput.trigger("keydown", { key: "Enter" });
+    await nextTick();
+    expect(updates).toHaveLength(0);
+    expect(wrapper.find('[role="alert"]').text()).toContain("cannot exceed 5 days");
+
+    // Spans disabled date -> explained.
+    await startInput.setValue("2026-12-14");
+    await endInput.setValue("2026-12-16");
+    await endInput.trigger("keydown", { key: "Enter" });
+    await nextTick();
+    expect(updates).toHaveLength(0);
+    expect(wrapper.find('[role="alert"]').text()).toContain("unavailable dates");
+
+    // Valid range -> commits.
+    await startInput.setValue("Dec 10, 2026");
+    await endInput.setValue("Dec 14, 2026");
+    await endInput.trigger("keydown", { key: "Enter" });
+    await nextTick();
+    expect(updates).toEqual([{ start: "2026-12-10", end: "2026-12-14" }]);
+    expect(validityEvents.at(-1)).toBe(true);
+    wrapper.unmount();
+  });
+
+  it("supports quick picks by default, custom presets, and removing presets with false", async () => {
+    const updates: J3DateRangeValue[] = [];
+    const wrapper = mount(J3DateRangePicker, {
+      attachTo: document.body,
+      props: {
+        label: "Period",
+        modelValue: { start: "", end: "" },
+        "onUpdate:modelValue": (v: J3DateRangeValue) => updates.push(v),
+      },
+    });
+
+    await wrapper.find("button.j3-date-range-picker-trigger").trigger("click");
+    await nextTick();
+    const presetLabels = wrapper.findAll("button.j3-date-range-picker-preset").map((b) => b.text());
+    expect(presetLabels).toEqual(["Today", "Last 7 days", "Last 30 days", "This month", "Last month"]);
+
+    await wrapper.findAll("button.j3-date-range-picker-preset")[1].trigger("click");
+    await nextTick();
+    expect(updates).toEqual([{ start: "2026-12-06", end: "2026-12-12" }]);
+
+    // Remove presets via presets=false.
+    await wrapper.setProps({ presets: false });
+    await wrapper.find("button.j3-date-range-picker-trigger").trigger("click");
+    await nextTick();
+    expect(wrapper.findAll("button.j3-date-range-picker-preset")).toHaveLength(0);
+    wrapper.unmount();
+  });
+
+  it("submits two named values in a native form", () => {
+    const wrapper = mount(
+      defineComponent({
+        render() {
+          return h("form", null, [
+            h(J3DateRangePicker, {
+              label: "Billing",
+              name: "billing",
+              modelValue: { start: "2026-12-01", end: "2026-12-15" },
+            }),
+          ]);
+        },
+      }),
+      { attachTo: document.body },
+    );
+
+    const form = wrapper.find("form").element as HTMLFormElement;
+    const data = new FormData(form);
+    expect(data.get("billing-start")).toBe("2026-12-01");
+    expect(data.get("billing-end")).toBe("2026-12-15");
+    wrapper.unmount();
+  });
+
+  it("supports J3DatePicker with range=true while leaving single-date mode unchanged", async () => {
+    const rangeUpdates: J3DateRangeValue[] = [];
+    const rangeWrapper = mount(J3DatePicker, {
+      attachTo: document.body,
+      props: {
+        range: true,
+        label: "Range via J3DatePicker",
+        modelValue: { start: "2026-12-10", end: "2026-12-12" },
+        "onUpdate:modelValue": (v: J3DateRangeValue) => rangeUpdates.push(v),
+      },
+    });
+    expect(rangeWrapper.find('[data-j3-cmp="J3DateRangePicker"]').exists()).toBe(true);
+    await rangeWrapper.find("button.j3-date-range-picker-clear").trigger("click");
+    await nextTick();
+    expect(rangeUpdates).toEqual([{ start: "", end: "" }]);
+    rangeWrapper.unmount();
+
+    const singleUpdates: string[] = [];
+    const singleWrapper = mount(J3DatePicker, {
+      attachTo: document.body,
+      props: {
+        label: "Single date",
+        modelValue: "2026-12-12",
+        "onUpdate:modelValue": (v: string) => singleUpdates.push(v),
+      },
+    });
+    expect(singleWrapper.find('[data-j3-cmp="J3DatePicker"]').exists()).toBe(true);
+    await singleWrapper.find("button.j3-date-picker-trigger").trigger("click");
+    await nextTick();
+    await singleWrapper.find('button.j3-date-picker-day[aria-label="2026-12-14"]').trigger("click");
+    await nextTick();
+    expect(singleUpdates).toEqual(["2026-12-14"]);
+    singleWrapper.unmount();
+  });
+
+  it("renders deterministic SSR HTML across years and zones", async () => {
+    const renderAt = async (isoTime: string) => {
+      vi.setSystemTime(new Date(isoTime));
+      const app = createSSRApp(() =>
+        h(J3Provider, null, () =>
+          h(J3Field, { label: "Reporting period" }, () =>
+            h(J3DateRangePicker, { modelValue: { start: "2026-12-28", end: "2027-01-03" } }),
+          ),
+        ),
+      ).use(UI);
+      return renderToString(app);
+    };
+
+    const html2026 = await renderAt("2026-12-31T23:30:00Z");
+    const html2027 = await renderAt("2027-06-15T04:00:00Z");
+    expect(html2026).toContain("Dec 28 2026");
+    expect(html2026).toContain("Jan 3 2027");
+    expect(html2026).toBe(html2027);
+  });
+});

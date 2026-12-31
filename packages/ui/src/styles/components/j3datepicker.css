@@ -155,6 +155,14 @@
     max-width: 100%;
     margin-inline: auto;
   }
+  .j3-date-picker .j3-date-picker-months {
+    display: contents;
+  }
+  .j3-date-picker .j3-date-picker-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--v5-size-space-2);
+  }
   .j3-date-picker .j3-date-picker-cal {
     max-width: 100%;
   }
