@@ -20,8 +20,7 @@ let openPopovers: Set<Element>;
 
 beforeEach(() => {
   if (process.env.J3W1_TEST_NOW) {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date(process.env.J3W1_TEST_NOW));
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date(process.env.J3W1_TEST_NOW) });
   }
   openPopovers = new Set();
   vi.spyOn(HTMLElement.prototype, "matches").mockImplementation(function (this: HTMLElement, selector: string) {
