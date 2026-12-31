@@ -1,6 +1,6 @@
-# @j3w1/ui 5.5.0 — J3Toast brief
+# @j3w1/ui 5.6.0 — J3Toast brief
 
-Theme 5.5.0 · Feedback > Messages
+Theme 5.6.0 · Feedback > Messages
 
 Import `J3Toast` from `@j3w1/ui`.
 

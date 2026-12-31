@@ -1,6 +1,6 @@
-# @j3w1/ui 5.5.0 — J3Select brief
+# @j3w1/ui 5.6.0 — J3Select brief
 
-Theme 5.5.0 · Forms > Choices
+Theme 5.6.0 · Forms > Choices
 
 Import `J3Select` from `@j3w1/ui`.
 

@@ -1,6 +1,6 @@
-# @j3w1/ui 5.5.0 — J3Composer brief
+# @j3w1/ui 5.6.0 — J3Composer brief
 
-Theme 5.5.0 · Messaging > Conversations
+Theme 5.6.0 · Messaging > Conversations
 
 Import `J3Composer` from `@j3w1/ui`.
 

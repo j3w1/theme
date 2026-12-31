@@ -134,10 +134,12 @@ test("listed stale statements and floating install pins are corrected", async ()
   const noBuildCode = pageText.pages.install.sections.find((s) => s.id === "use-a-component").code;
   assert.equal(noBuildCode.text, NO_BUILD_SNIPPET);
 
-  // Regression (a1.2): copy-ready prompt must not treat a versioned docs build as the current stable release.
+  // Regression (a1.2, a2.1): copy-ready prompt must not treat a versioned docs build as the current stable release,
+  // and its second bullet must explicitly take both @j3w1/ui and Vue pins from the resolved guide.
   const promptBullets = pageText.pages["use-with-agents"].sections.find((s) => s.id === "prompt").bullets;
   const promptText = promptBullets.join("\n");
   assert.doesNotMatch(promptText, /current stable release \(@j3w1\/ui@/, "copy-ready prompt must not call the page build version the current stable release");
   assert.match(promptText, /newest published stable release/, "copy-ready prompt must instruct resolving the newest published stable release first");
-  assert.match(promptText, /this page documents @j3w1\/ui@/, "copy-ready prompt must keep the page version conditional");
+  assert.match(promptBullets[1], /exact @j3w1\/ui and Vue versions pinned in that resolved guide/, "second prompt bullet must take both @j3w1/ui and Vue pins from the resolved guide");
+  assert.match(promptBullets[1], /this page documents @j3w1\/ui@/, "copy-ready prompt must keep the page version conditional");
 });

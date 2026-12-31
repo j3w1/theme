@@ -1,6 +1,6 @@
-# @j3w1/ui 5.5.0 — J3RelativeTime brief
+# @j3w1/ui 5.6.0 — J3RelativeTime brief
 
-Theme 5.5.0 · Text and content > Text
+Theme 5.6.0 · Text and content > Text
 
 Import `J3RelativeTime` from `@j3w1/ui`.
 

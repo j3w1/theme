@@ -1,6 +1,6 @@
-# @j3w1/ui 5.5.0 — J3AssetRow brief
+# @j3w1/ui 5.6.0 — J3AssetRow brief
 
-Theme 5.5.0 · Finance > Markets
+Theme 5.6.0 · Finance > Markets
 
 Import `J3AssetRow` from `@j3w1/ui`.
 

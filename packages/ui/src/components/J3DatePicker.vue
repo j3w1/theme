@@ -173,10 +173,14 @@ function normalizeInput(raw: string): string {
   return `${year}-${pad(monthIdx + 1)}-${pad(day)}`;
 }
 
+const mounted = ref(false);
+
 function formatShort(iso: string): string {
   const parsed = parseIso(iso, true);
   if (!parsed) return iso;
-  const currentYear = todayDate().getFullYear();
+  // Before mount, always include the year so SSR HTML and client hydration
+  // never depend on the host or browser timezone or clock.
+  const currentYear = mounted.value ? todayDate().getFullYear() : null;
   return `${MONTHS[parsed.getUTCMonth()]} ${parsed.getUTCDate()}${parsed.getUTCFullYear() === currentYear ? "" : ` ${pad(parsed.getUTCFullYear(), 4)}`}`;
 }
 
@@ -464,6 +468,7 @@ function bindSubmitTarget(): void {
 }
 
 onBeforeUnmount(() => {
+  mounted.value = false;
   unmounted = true;
   clearPendingReset();
   clearMidnightTimer();
@@ -549,6 +554,7 @@ function syncNativeValidity(rawDraft: string = currentDraft.value): void {
 if (popOpen.value) showMonth();
 
 onMounted(() => {
+  mounted.value = true;
   if (popOpen.value) {
     showMonth();
     scheduleMidnightRefresh();

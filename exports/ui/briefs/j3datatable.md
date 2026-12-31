@@ -1,6 +1,6 @@
-# @j3w1/ui 5.5.0 — J3DataTable brief
+# @j3w1/ui 5.6.0 — J3DataTable brief
 
-Theme 5.5.0 · Data display > Tables
+Theme 5.6.0 · Data display > Tables
 
 Import `J3DataTable` from `@j3w1/ui`.
 

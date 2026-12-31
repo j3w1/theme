@@ -27,13 +27,13 @@
 </table>
 
 <!-- short-start:start -->
-**I use the theme** · [Choose a release](https://github.com/j3w1/theme/releases) · [Consumer guide for 5.5.0](https://github.com/j3w1/theme/blob/v5.5.0/agents/consume.md)
+**I use the theme** · [Choose a release](https://github.com/j3w1/theme/releases) · [Consumer guide for 5.6.0](https://github.com/j3w1/theme/blob/v5.6.0/agents/consume.md)
 New app or fresh redesign? Choose the current stable release first. Old locks describe the existing app. Small change? Keep its compatible pin. Read the guide at the chosen commit.
 Start with the person's task. Black page and navigation, rose text, compact controls. Reserve tint for its named role.
-[Principles](https://github.com/j3w1/theme/blob/v5.5.0/spec/rules/principles.md) · [Page patterns](https://github.com/j3w1/theme/blob/v5.5.0/spec/rules/patterns.md) · [Chat](https://github.com/j3w1/theme/blob/v5.5.0/spec/rules/messaging.md) · [Components](https://github.com/j3w1/theme/blob/v5.5.0/exports/llms.txt)
+[Principles](https://github.com/j3w1/theme/blob/v5.6.0/spec/rules/principles.md) · [Page patterns](https://github.com/j3w1/theme/blob/v5.6.0/spec/rules/patterns.md) · [Chat](https://github.com/j3w1/theme/blob/v5.6.0/spec/rules/messaging.md) · [Components](https://github.com/j3w1/theme/blob/v5.6.0/exports/llms.txt)
 Choose the screen pattern, then read the chosen briefs and contracts. Use the shipped kit. The guide covers Vue, one HTML file and host limits.
 Before showing it, report the pin, check scope, pictures, keyboard path, recovery and deviations.
-**I change the theme** · [Contributor instructions](https://github.com/j3w1/theme/blob/v5.5.0/AGENTS.md) · [Approved rules](https://github.com/j3w1/theme/blob/v5.5.0/spec/rules/README.md)
+**I change the theme** · [Contributor instructions](https://github.com/j3w1/theme/blob/v5.6.0/AGENTS.md) · [Approved rules](https://github.com/j3w1/theme/blob/v5.6.0/spec/rules/README.md)
 <!-- short-start:end -->
 
 ## Quick start
@@ -42,7 +42,7 @@ Starting with `5.0.0`, `@j3w1/ui` is published to npm (see [`docs/release.md`](d
 
 <!-- install:start -->
 ```sh
-pnpm add @j3w1/ui@5.5.0 --save-exact
+pnpm add @j3w1/ui@5.6.0 --save-exact
 ```
 <!-- install:end -->
 
@@ -78,7 +78,7 @@ import { J3Button } from "@j3w1/ui";
 <!-- ports-list:end -->
 
 <!-- version:start -->
-Specification version **5.5.0** (release; default: approved).
+Specification version **5.6.0** (release; default: approved).
 
 Use the pinned approved default profile. Pending roles in that profile use-and-report their decision IDs; this does not approve them. Proposed profiles are preview-only and blocked for delivery. Deprecated roles are blocked for new approved-profile mappings. Consume roles within their documented scope, never primitives. Release numbering does not approve profiles or tokens.
 <!-- version:end -->
