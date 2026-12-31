@@ -82,8 +82,17 @@ test("Orca plugin uses only content contributions and preserves scope selectors 
   assert.equal(plugin.engines.orca, ">=1.4.253");
   assert.equal(plugin.main, undefined);
   assert.equal(plugin.capabilities, undefined);
+  assert.equal(plugin.id, "theme");
+  assert.equal(plugin.name, "j3w1 Theme");
+  assert.equal(
+    plugin.description,
+    "Black-and-red dark theme for Orca: app, editor, terminal and file icons, plus Hack Nerd Font. Turn each part on with Use now; pick the font in Settings > Appearance.",
+  );
+  assert.deepEqual(plugin.screenshots.map(item => item.path), ["images/diff.png", "images/settings.png"]);
   assert.deepEqual(Object.keys(plugin.contributes).sort(), ["fonts", "iconThemes", "terminalThemes", "themes"]);
-  assert.deepEqual(plugin.contributes.iconThemes, [{ id: "j3w1-icons", title: "j3w1", path: "icon-theme.json" }]);
+  assert.deepEqual(plugin.contributes.themes, [{ id: "j3w1-dark", title: "j3w1 App", path: "app-theme.json" }]);
+  assert.deepEqual(plugin.contributes.terminalThemes, [{ id: "j3w1-terminal", title: "j3w1 Terminal", path: "terminal-theme.json" }]);
+  assert.deepEqual(plugin.contributes.iconThemes, [{ id: "j3w1-icons", title: "j3w1 Icons", path: "icon-theme.json" }]);
   assert.equal(app.base, "dark");
   assert.equal(terminal.mode, "dark");
   assert.deepEqual(Object.keys(app.tokens), source.appTokens);
@@ -217,4 +226,59 @@ test("Orca icon theme covers files and folders with sharp 1px square SVGs follow
   const capabilities = await readJson("ports/orca/capabilities.json");
   assert.ok(port.surfaces.supported.includes("file-icons"));
   assert.equal(capabilities.surfaces["file-icons"]?.state, "supported");
+});
+
+test("Orca plugin folder README works at a pinned commit and uses relative links only", async () => {
+  const port = await readJson("ports/orca/port.json");
+  const filePaths = port.files.map(file => file.path);
+  assert.ok(filePaths.includes("dist/README.md"), "dist/README.md is listed with plugin files");
+  assert.ok(!filePaths.includes("dist/images/workspace.png"), "duplicate workspace screenshot is removed");
+
+  const readme = await readText("ports/orca/dist/README.md");
+  for (const required of [
+    "![j3w1 Theme in Orca](images/cover.png)",
+    "orca plugin install j3w1.theme",
+    "j3w1 App",
+    "j3w1 Icons",
+    "j3w1 Terminal",
+    "Hack Nerd Font",
+    "orca plugin update j3w1.theme",
+    "orca plugin uninstall j3w1.theme",
+    "[Full guide](../README.md)",
+  ]) {
+    assert.ok(readme.includes(required), `dist/README.md includes ${required}`);
+  }
+  assert.doesNotMatch(readme, /https?:\/\//, "dist/README.md uses relative links only");
+  assert.doesNotMatch(readme, /\b\d+\.\d+\.\d+\b/, "dist/README.md contains no version numbers");
+  assert.doesNotMatch(readme, /\b[0-9a-f]{40}\b/, "dist/README.md contains no commit hashes");
+});
+
+test("Orca catalog keeps legacy j3w1.j3w1-theme frozen and lists j3w1.theme for 5.6.0", async () => {
+  const plugin = await readJson("ports/orca/dist/orca-plugin.json");
+  const catalog = await readJson("orca-catalog.json");
+  assert.equal(catalog.catalogVersion, 2);
+  assert.deepEqual(catalog.plugins.map(item => item.id), ["j3w1.theme", "j3w1.j3w1-theme"]);
+
+  const active = catalog.plugins.find(item => item.id === "j3w1.theme");
+  assert.equal(active.description, plugin.description);
+  assert.equal(active.source.ref, "main");
+  assert.equal(active.source.path, "ports/orca/dist");
+  const latest = active.releases[0];
+  assert.equal(latest.version, plugin.version);
+  assert.equal(latest.name, "j3w1 Theme");
+  assert.deepEqual(latest.contributes, [
+    { kind: "themes", name: "j3w1 App" },
+    { kind: "terminalThemes", name: "j3w1 Terminal" },
+    { kind: "iconThemes", name: "j3w1 Icons" },
+    { kind: "fonts", name: "Hack Nerd Font" },
+  ]);
+  assert.deepEqual(
+    latest.images.screenshots.map(item => item.path),
+    ["ports/orca/dist/images/diff.png", "ports/orca/dist/images/settings.png"],
+  );
+
+  const legacy = catalog.plugins.find(item => item.id === "j3w1.j3w1-theme");
+  assert.equal(legacy.releases[0].version, "5.5.0");
+  assert.equal(legacy.releases[0].commit, "e47c499fbafa8a87460ab569540aa5bee3639519");
+  assert.equal(legacy.releases[0].contentHash, "c9c80fcd81799ea95d4468f9b8993ae9704d3de94a2b3e0be4be6eb3de2922a7");
 });

@@ -1,6 +1,6 @@
-# @j3w1/ui 5.5.0 — J3Dialog brief
+# @j3w1/ui 5.6.0 — J3Dialog brief
 
-Theme 5.5.0 · Overlays > Dialogs
+Theme 5.6.0 · Overlays > Dialogs
 
 Import `J3Dialog` from `@j3w1/ui`.
 

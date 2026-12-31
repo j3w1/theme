@@ -1,6 +1,6 @@
-# @j3w1/ui 5.5.0 — J3LoadingIndicator
+# @j3w1/ui 5.6.0 — J3LoadingIndicator
 
-Theme 5.5.0 · Feedback > Progress
+Theme 5.6.0 · Feedback > Progress
 
 [Documentation](https://j3w1.github.io/theme/components/j3loadingindicator/)
 

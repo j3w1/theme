@@ -1,6 +1,6 @@
-# @j3w1/ui 5.5.0 — J3InlineEdit brief
+# @j3w1/ui 5.6.0 — J3InlineEdit brief
 
-Theme 5.5.0 · Forms > Text entry
+Theme 5.6.0 · Forms > Text entry
 
 Import `J3InlineEdit` from `@j3w1/ui`.
 

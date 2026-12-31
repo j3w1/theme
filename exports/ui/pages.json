@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "package": {
     "name": "@j3w1/ui",
-    "version": "5.5.0"
+    "version": "5.6.0"
   },
-  "version": "5.5.0",
+  "version": "5.6.0",
   "counts": {
     "components": 153,
     "shippedComponents": 153,
@@ -8529,8 +8529,33 @@
     {
       "id": "changelog",
       "title": "Changelog",
-      "description": "Version 5.5.0 includes 153 Vue components and app themes.",
+      "description": "Version 5.6.0 includes 153 Vue components and app themes.",
       "sections": [
+        {
+          "id": "v5-6-0",
+          "title": "5.6.0 · Jan 1, 2027",
+          "paragraphs": [],
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Version 5.6.0",
+              "columns": [
+                "Type",
+                "Version 5.6.0"
+              ],
+              "rows": [
+                [
+                  "Added",
+                  "**Orca plugin folder README:** generated `ports/orca/dist/README.md` with install, turn-on, update, and remove steps using relative links only so \"Read the README\" works at a pinned commit (#1101)."
+                ],
+                [
+                  "Changed",
+                  "**Orca plugin ID, names, description, and screenshots:** changed the manifest ID from `j3w1-theme` to `theme` (published as `j3w1.theme`, keeping the old `j3w1.j3w1-theme` catalog entry frozen), renamed the plugin to **j3w1 Theme** with contribution titles **j3w1 App**, **j3w1 Icons**, and **j3w1 Terminal**, shortened the listing description, and dropped the duplicate workspace screenshot (#1101)."
+                ]
+              ]
+            }
+          ]
+        },
         {
           "id": "v5-5-0",
           "title": "5.5.0 · Dec 29, 2026",
@@ -9799,7 +9824,7 @@
                 ],
                 [
                   "Orca",
-                  "`ports/orca/dist/config.ghostty`, `ports/orca/dist/orca-plugin.json`, `ports/orca/dist/app-theme.json`, `ports/orca/dist/terminal-theme.json`, `ports/orca/dist/icon-theme.json`, `ports/orca/dist/icons/folder.svg`, `ports/orca/dist/icons/folder-open.svg`, `ports/orca/dist/icons/folder-src.svg`, `ports/orca/dist/icons/folder-src-open.svg`, `ports/orca/dist/icons/folder-test.svg`, `ports/orca/dist/icons/folder-test-open.svg`, `ports/orca/dist/icons/folder-docs.svg`, `ports/orca/dist/icons/folder-docs-open.svg`, `ports/orca/dist/icons/folder-git.svg`, `ports/orca/dist/icons/folder-git-open.svg`, `ports/orca/dist/icons/file.svg`, `ports/orca/dist/icons/file-ts.svg`, `ports/orca/dist/icons/file-js.svg`, `ports/orca/dist/icons/file-vue.svg`, `ports/orca/dist/icons/file-html.svg`, `ports/orca/dist/icons/file-css.svg`, `ports/orca/dist/icons/file-json.svg`, `ports/orca/dist/icons/file-yaml.svg`, `ports/orca/dist/icons/file-md.svg`, `ports/orca/dist/icons/file-sh.svg`, `ports/orca/dist/icons/file-code.svg`, `ports/orca/dist/icons/file-test.svg`, `ports/orca/dist/icons/file-git.svg`, `ports/orca/dist/icons/file-lock.svg`, `ports/orca/dist/icons/file-media.svg`, `ports/orca/dist/images/icon.png`, `ports/orca/dist/images/cover.png`, `ports/orca/dist/images/workspace.png`, `ports/orca/dist/images/diff.png`, `ports/orca/dist/images/settings.png`, `ports/orca/dist/fonts/HackNerdFont-Regular.woff2`, `ports/orca/dist/fonts/HackNerdFont-Bold.woff2`, `ports/orca/dist/fonts/HackNerdFont-Italic.woff2`, `ports/orca/dist/fonts/HackNerdFont-BoldItalic.woff2`, `ports/orca/dist/fonts/HACK-NERD-FONT-LICENSE.md`, `ports/orca/dist/agnoster.zsh`",
+                  "`ports/orca/dist/config.ghostty`, `ports/orca/dist/README.md`, `ports/orca/dist/orca-plugin.json`, `ports/orca/dist/app-theme.json`, `ports/orca/dist/terminal-theme.json`, `ports/orca/dist/icon-theme.json`, `ports/orca/dist/icons/folder.svg`, `ports/orca/dist/icons/folder-open.svg`, `ports/orca/dist/icons/folder-src.svg`, `ports/orca/dist/icons/folder-src-open.svg`, `ports/orca/dist/icons/folder-test.svg`, `ports/orca/dist/icons/folder-test-open.svg`, `ports/orca/dist/icons/folder-docs.svg`, `ports/orca/dist/icons/folder-docs-open.svg`, `ports/orca/dist/icons/folder-git.svg`, `ports/orca/dist/icons/folder-git-open.svg`, `ports/orca/dist/icons/file.svg`, `ports/orca/dist/icons/file-ts.svg`, `ports/orca/dist/icons/file-js.svg`, `ports/orca/dist/icons/file-vue.svg`, `ports/orca/dist/icons/file-html.svg`, `ports/orca/dist/icons/file-css.svg`, `ports/orca/dist/icons/file-json.svg`, `ports/orca/dist/icons/file-yaml.svg`, `ports/orca/dist/icons/file-md.svg`, `ports/orca/dist/icons/file-sh.svg`, `ports/orca/dist/icons/file-code.svg`, `ports/orca/dist/icons/file-test.svg`, `ports/orca/dist/icons/file-git.svg`, `ports/orca/dist/icons/file-lock.svg`, `ports/orca/dist/icons/file-media.svg`, `ports/orca/dist/images/icon.png`, `ports/orca/dist/images/cover.png`, `ports/orca/dist/images/diff.png`, `ports/orca/dist/images/settings.png`, `ports/orca/dist/fonts/HackNerdFont-Regular.woff2`, `ports/orca/dist/fonts/HackNerdFont-Bold.woff2`, `ports/orca/dist/fonts/HackNerdFont-Italic.woff2`, `ports/orca/dist/fonts/HackNerdFont-BoldItalic.woff2`, `ports/orca/dist/fonts/HACK-NERD-FONT-LICENSE.md`, `ports/orca/dist/agnoster.zsh`",
                   "16 ANSI colours, app chrome, code editor, shell prompt"
                 ],
                 [

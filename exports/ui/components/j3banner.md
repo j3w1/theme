@@ -1,6 +1,6 @@
-# @j3w1/ui 5.5.0 — J3Banner
+# @j3w1/ui 5.6.0 — J3Banner
 
-Theme 5.5.0 · Feedback > Messages
+Theme 5.6.0 · Feedback > Messages
 
 [Documentation](https://j3w1.github.io/theme/components/j3banner/)
 
