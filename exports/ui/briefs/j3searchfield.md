@@ -1,6 +1,6 @@
-# @j3w1/ui 5.5.0 — J3SearchField brief
+# @j3w1/ui 5.6.0 — J3SearchField brief
 
-Theme 5.5.0 · Forms > Text entry
+Theme 5.6.0 · Forms > Text entry
 
 Import `J3SearchField` from `@j3w1/ui`.
 

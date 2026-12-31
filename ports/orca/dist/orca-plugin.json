@@ -1,9 +1,9 @@
 {
   "manifestVersion": 2,
-  "id": "j3w1-theme",
-  "name": "j3w1",
-  "version": "5.5.0",
-  "description": "Black-and-red dark theme for Orca's app, editor, and terminal with a visible open tab, readable buttons and selected rows, square file and folder icons, and Hack Nerd Font. Choose j3w1 in Settings > Appearance for Dark theme, editor theme, and Icon theme.",
+  "id": "theme",
+  "name": "j3w1 Theme",
+  "version": "5.6.0",
+  "description": "Black-and-red dark theme for Orca: app, editor, terminal and file icons, plus Hack Nerd Font. Turn each part on with Use now; pick the font in Settings > Appearance.",
   "repository": "https://github.com/j3w1/theme",
   "homepage": "https://j3w1.github.io/theme/",
   "license": "MIT",
@@ -13,12 +13,6 @@
     "alt": "j3w1 true-black OLED dark theme in Orca: TypeScript editor, file tree with red folder outlines and rose file icons, and terminal with Hack Nerd Font"
   },
   "screenshots": [
-    {
-      "path": "images/workspace.png",
-      "alt": "j3w1 theme in Orca: code editor, file tree with red folder outlines and rose file icons, and split terminal with ANSI colors and Hack Nerd Font",
-      "caption": "Editor, file tree icons, and terminal on true black",
-      "theme": "dark"
-    },
     {
       "path": "images/diff.png",
       "alt": "j3w1 theme on Orca's Source Control diff view showing green additions and red deletions on a true-black canvas",
@@ -40,21 +34,21 @@
     "themes": [
       {
         "id": "j3w1-dark",
-        "title": "j3w1",
+        "title": "j3w1 App",
         "path": "app-theme.json"
       }
     ],
     "terminalThemes": [
       {
         "id": "j3w1-terminal",
-        "title": "j3w1",
+        "title": "j3w1 Terminal",
         "path": "terminal-theme.json"
       }
     ],
     "iconThemes": [
       {
         "id": "j3w1-icons",
-        "title": "j3w1",
+        "title": "j3w1 Icons",
         "path": "icon-theme.json"
       }
     ],

@@ -1,6 +1,6 @@
-# @j3w1/ui 5.5.0 — J3Budget brief
+# @j3w1/ui 5.6.0 — J3Budget brief
 
-Theme 5.5.0 · Finance > Planning
+Theme 5.6.0 · Finance > Planning
 
 Import `J3Budget` from `@j3w1/ui`.
 

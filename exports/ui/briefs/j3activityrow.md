@@ -1,6 +1,6 @@
-# @j3w1/ui 5.5.0 — J3ActivityRow brief
+# @j3w1/ui 5.6.0 — J3ActivityRow brief
 
-Theme 5.5.0 · Data display > Lists
+Theme 5.6.0 · Data display > Lists
 
 Import `J3ActivityRow` from `@j3w1/ui`.
 

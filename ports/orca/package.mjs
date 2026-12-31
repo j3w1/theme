@@ -34,24 +34,38 @@ const theme = JSON.parse(git(["show", `${plan.revision}:theme.json`]));
 assert.equal(plugin.version, theme.version);
 assert.equal(plugin.repository, "https://github.com/j3w1/theme");
 assert.equal(plugin.execution, "data");
-assert.equal(plugin.id, "j3w1-theme");
+assert.equal(plugin.id, "theme");
 assert.equal(plugin.contributes.themes[0].id, "j3w1-dark");
 assert.equal(plugin.contributes.terminalThemes[0].id, "j3w1-terminal");
 assert.equal(plugin.contributes.fonts[0].family, "Hack Nerd Font");
 
+const activeId = `j3w1.${plugin.id}`;
+const legacyId = "j3w1.j3w1-theme";
+const allowedIds = new Set([activeId, legacyId]);
+
 const previous = existsSync(catalog) ? readFileSync(catalog, "utf8") : null;
 const existing = previous && JSON.parse(previous);
 if (existing) {
-  assert.equal(existing.plugins.length, 1, "Review additional catalog entries before replacing this file.");
-  assert.equal(existing.plugins[0].id, `j3w1.${plugin.id}`);
-  assert.equal(existing.plugins[0].source?.ref, "main", "Catalog source.ref must be main.");
-  assert.equal(existing.plugins[0].source?.path, pluginPath, `Catalog source.path must be ${pluginPath}.`);
+  assert(Array.isArray(existing.plugins) && existing.plugins.length >= 1 && existing.plugins.length <= 2, "Review additional catalog entries before replacing this file.");
+  const seen = new Set();
+  for (const item of existing.plugins) {
+    assert(allowedIds.has(item.id), `Unexpected catalog plugin entry: ${item.id}`);
+    assert(!seen.has(item.id), `Duplicate catalog plugin entry: ${item.id}`);
+    seen.add(item.id);
+    assert.equal(item.source?.ref, "main", "Catalog source.ref must be main.");
+    assert.equal(item.source?.path, pluginPath, `Catalog source.path must be ${pluginPath}.`);
+  }
   assert(pluginCommand("validate", catalog).valid);
 }
-const history = existing?.plugins[0]?.releases ?? [];
+const existingActive = existing?.plugins.find(item => item.id === activeId) ?? null;
+const existingLegacy = existing?.plugins.find(item => item.id === legacyId) ?? null;
+const history = existingActive?.releases ?? [];
 const last = history[0];
 if (last && last.version !== plugin.version) {
   assert(newer(plugin.version, last.version), "The catalog already lists a newer release.");
+}
+if (!last && existingLegacy?.releases?.[0]?.version) {
+  assert(newer(plugin.version, existingLegacy.releases[0].version), "The catalog already lists a newer release under the legacy plugin ID.");
 }
 
 const distCommit = git(["rev-list", "-1", plan.revision, "--", pluginPath]);
@@ -61,18 +75,19 @@ function makeCatalog(entry) {
   if (last?.version === plugin.version) {
     assert.deepEqual(entry, last, "Existing release pin or metadata changed.");
   }
+  const activePlugin = {
+    id: activeId,
+    source: { kind: "git", url: `${plugin.repository}.git`, ref: "main", path: pluginPath },
+    description: plugin.description,
+    categories: ["themes", "terminal-themes"],
+    releases: [entry, ...history.filter(item => item.version !== entry.version)].slice(0, 32),
+  };
   return stableJson({
     $schema: "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/orca-catalog.v2.schema.json",
     catalogVersion: 2,
     name: "j3w1",
     owner: "j3w1",
-    plugins: [{
-      id: `j3w1.${plugin.id}`,
-      source: { kind: "git", url: `${plugin.repository}.git`, ref: "main", path: pluginPath },
-      description: plugin.description,
-      categories: ["themes", "terminal-themes"],
-      releases: [entry, ...history.filter(item => item.version !== entry.version)].slice(0, 32),
-    }],
+    plugins: existingLegacy ? [activePlugin, existingLegacy] : [activePlugin],
   });
 }
 

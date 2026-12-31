@@ -1,5 +1,11 @@
 # @j3w1/ui
 
+## 5.6.0
+
+### Minor Changes
+
+- Orca plugin 5.6.0: add generated plugin folder README, rename plugin to `j3w1 Theme` with contribution titles `j3w1 App` / `j3w1 Icons` / `j3w1 Terminal`, shorten listing description, drop duplicate workspace screenshot, and change plugin ID to `j3w1.theme` (#1101).
+
 ## 5.5.0
 
 ### Minor Changes

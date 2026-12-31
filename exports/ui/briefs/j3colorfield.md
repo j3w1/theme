@@ -1,6 +1,6 @@
-# @j3w1/ui 5.5.0 — J3ColorField brief
+# @j3w1/ui 5.6.0 — J3ColorField brief
 
-Theme 5.5.0 · Forms > Pickers and ranges
+Theme 5.6.0 · Forms > Pickers and ranges
 
 Import `J3ColorField` from `@j3w1/ui`.
 
