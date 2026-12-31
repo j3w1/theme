@@ -2,6 +2,12 @@
 import { computed as moduleComputed, defineComponent, provide } from "vue";
 import { CODE_HIGHLIGHT_ACTIVE_KEY } from "../primitives/code-registry";
 
+export type {
+  J3ExampleFrameEvents,
+  J3ExampleFrameProps,
+  J3ExampleFrameSlots,
+} from "../metadata/example-frame";
+
 // Scopes deferred syntax highlighting to the collapsible source panel so a J3Code in the default live example still highlights at once.
 const SourceHighlightGate = defineComponent({
   name: "J3ExampleFrameHighlightGate",
@@ -28,12 +34,6 @@ import J3Code from "./J3Code.vue";
 import J3Icon from "./J3Icon.vue";
 
 defineOptions({ name: "J3ExampleFrame" });
-
-export type {
-  J3ExampleFrameEvents,
-  J3ExampleFrameProps,
-  J3ExampleFrameSlots,
-} from "../metadata/example-frame";
 
 const props = withDefaults(defineProps<J3ExampleFrameProps>(), exampleFrameDefaults);
 const emit = defineEmits<J3ExampleFrameEvents>();
