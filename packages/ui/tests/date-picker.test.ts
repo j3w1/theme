@@ -16,9 +16,23 @@ const rect = (top: number, left: number, height = 32, width = 32) => ({
   right: left + width,
 });
 
+const RealDate = Date;
 let openPopovers: Set<Element>;
 
 beforeEach(() => {
+  if (process.env.J3W1_TEST_NOW) {
+    const offset = new RealDate(process.env.J3W1_TEST_NOW).getTime() - RealDate.now();
+    class ShiftedDate extends RealDate {
+      constructor(...args: unknown[]) {
+        if (args.length === 0) super(RealDate.now() + offset);
+        else super(...(args as [number]));
+      }
+      static now(): number {
+        return RealDate.now() + offset;
+      }
+    }
+    globalThis.Date = ShiftedDate as unknown as DateConstructor;
+  }
   openPopovers = new Set();
   vi.spyOn(HTMLElement.prototype, "matches").mockImplementation(function (this: HTMLElement, selector: string) {
     if (selector === ":popover-open") return openPopovers.has(this);
@@ -42,6 +56,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
+  globalThis.Date = RealDate;
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   document.body.innerHTML = "";
@@ -497,16 +512,18 @@ it("renders the year during SSR and hydrates cleanly across a New Year server/cl
   vi.useFakeTimers();
   try {
     const tree = () => h(J3DatePicker, { label: "Release date", modelValue: "2026-12-12" });
+    const local2026 = new Date(2026, 11, 31, 21, 40, 0);
+    const local2027 = new Date(2027, 0, 1, 5, 40, 0);
 
-    // Server renders on New Year's Eve UTC (year 2026).
-    vi.setSystemTime(new Date("2026-12-31T21:40:00Z"));
+    // Server renders on New Year's Eve (local year 2026 in any timezone).
+    vi.setSystemTime(local2026);
     vi.stubGlobal("window", undefined);
     const html = await renderToString(createSSRApp(tree).use(UI));
     vi.unstubAllGlobals();
     expect(html).toContain('value="Dec 12 2026"');
 
-    // Client hydrates in the next calendar year (e.g. Asia/Shanghai or Pacific/Kiritimati on 2027-01-01).
-    vi.setSystemTime(new Date("2027-01-01T05:40:00Z"));
+    // Client hydrates in the next calendar year (local year 2027 in any timezone).
+    vi.setSystemTime(local2027);
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
     const hostNextYear = document.body.appendChild(document.createElement("div"));
@@ -521,8 +538,8 @@ it("renders the year during SSR and hydrates cleanly across a New Year server/cl
     appNextYear.unmount();
     hostNextYear.remove();
 
-    // Hydrating the same SSR HTML while still in 2026 also matches without warnings, then shortens after mount.
-    vi.setSystemTime(new Date("2026-12-31T21:40:00Z"));
+    // Hydrating the same SSR HTML while still in local year 2026 also matches without warnings, then shortens after mount.
+    vi.setSystemTime(local2026);
     warn.mockClear();
     error.mockClear();
     const hostSameYear = document.body.appendChild(document.createElement("div"));
@@ -669,6 +686,9 @@ it("commits immediate clear even after a native input event leaves text unchange
 });
 
 it("submits committed ISO date via hidden form input for chosen, invalid draft, empty, and disabled states (a2.5)", async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date(2026, 11, 12, 12, 0, 0));
+
   const chosen = ref("2026-12-12");
   const disabledFlag = ref(false);
   const wrapper = mount(
