@@ -4,7 +4,7 @@
   "name": "j3w1-theme",
   "displayName": "j3w1 UI Theme Spec",
   "version": "5.6.0",
-  "description": "Canonical versioned theme specification for the j3w1 identity: true-black canvas, editor and terminal interiors, neutral near-black surfaces, rose application text and terminal/agent prose, white document headings and exceptional highlights, semantic syntax colours, restrained red focus and selection, 1px square borders, zero radii and monospace character.",
+  "description": "Canonical versioned theme specification for the j3w1 identity: true-black canvas, editor and terminal interiors, near-black wine surfaces for depth, rose application text and terminal/agent prose, white document headings and exceptional highlights, semantic syntax and status colours, restrained red focus and selection, 1px square borders, zero radii (with named exceptions such as chat bubbles, composer and avatars) and monospace character (Hack Nerd Font, with Inter for people's messages).",
   "repository": "https://github.com/j3w1/theme",
   "tokenFormat": {
     "spec": "dtcg-2025.10",
@@ -110,8 +110,8 @@
     "sources": "references/sources.json"
   },
   "font": {
-    "family": "SauceCodePro NFM",
-    "lineage": "Source Code Pro (Adobe, SIL OFL) via the Nerd Fonts patched build (SauceCodePro Nerd Font Mono)",
+    "family": "Hack Nerd Font",
+    "lineage": "Hack 3.003 (MIT + Bitstream Vera) via Nerd Fonts v3.5.1 (Hack Nerd Font / Hack Nerd Font Mono) for UI, reading and code; Inter 4.1 (SIL OFL 1.1) for people's messages; staged under fonts/",
     "source": "https://github.com/ryanoasis/nerd-fonts/releases/tag/v3.5.1",
     "bundled": false
   },

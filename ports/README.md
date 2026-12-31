@@ -35,7 +35,7 @@ It installs repository dependencies when the Codex TOML parser is missing;
 
 | Port | What setup prepares or installs | Remaining app step |
 | --- | --- | --- |
-| Orca | Copies and registers the app/editor/terminal data plugin in a retained local folder | Select j3w1 for app, editor and terminal in Appearance; remove conflicting terminal overrides |
+| Orca | Copies and registers the app/editor/terminal data plugin in a retained local folder | Select j3w1 App, j3w1 Icons and j3w1 Terminal in Appearance; remove conflicting terminal overrides |
 | [Antigravity CLI](antigravity-cli/README.md) | Installs the native JSON scheme on the AGY host | Run `/theme j3w1` |
 | Claude Code | Runs its existing theme installer and installed-file check | Restart sessions that do not reload the changed theme |
 | Codex | Runs its existing theme installer and installed-file check | Open a new Codex session |

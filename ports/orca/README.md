@@ -53,8 +53,8 @@ the CLI.
 
 - **Update:** run `orca plugin update j3w1.theme --json` (or update from
   Settings > Plugins). The root [catalog](../../orca-catalog.json) pins each
-  release's commit and content hash; older Orca 1.4.246–1.4.252 clients keep
-  receiving the previous compatible release entry.
+  release's commit and content hash; the Orca 1.4.246–1.4.252 fallback applies
+  only to the old `j3w1.j3w1-theme` entry, not to `j3w1.theme`.
 - **Remove:** select your previous app, editor, terminal, and file icon themes
   and fonts in Settings > Appearance, then run:
 

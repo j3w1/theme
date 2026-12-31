@@ -15,6 +15,7 @@ const parts = computed(() => splitMarks(props.text));
     <strong v-if="part.tag === 'b'">{{ part.text }}</strong>
     <J3Kbd v-else-if="part.tag === 'code' && KEYS.has(part.text)">{{ part.text }}</J3Kbd>
     <code v-else-if="part.tag === 'code'">{{ part.text }}</code>
+    <a v-else-if="part.tag === 'a'" :href="part.href">{{ part.text }}</a>
     <template v-else>{{ part.text }}</template>
   </template>
 </template>

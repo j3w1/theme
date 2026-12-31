@@ -90,7 +90,7 @@ export interface ComponentPageModel {
     note: { title: string; paragraphs: string[] } | null;
     onPhones: string;
     anatomy: {
-      parts: { tag: "b" | "code" | null; text: string }[][];
+      parts: ({ tag: "b" | "code" | null; text: string } | { tag: "a"; text: string; href: string })[][];
       note: string | null;
     };
   };

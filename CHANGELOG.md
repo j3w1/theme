@@ -11,6 +11,7 @@
 ### Changed
 
 - **Orca plugin ID, names, description, and screenshots:** changed the manifest ID from `j3w1-theme` to `theme` (published as `j3w1.theme`, keeping the old `j3w1.j3w1-theme` catalog entry frozen), renamed the plugin to **j3w1 Theme** with contribution titles **j3w1 App**, **j3w1 Icons**, and **j3w1 Terminal**, shortened the listing description, and dropped the duplicate workspace screenshot (#1101).
+- **Agent handover and entrance alignment:** put release selection first in `agents/consume.md`, generated one shared short start across all seven entrances (`README.md`, `AGENTS.md`, repo and site `llms.txt`, `packages/ui/README.md`, `SKILL.md`, `j3w1-ui init` metadata, and `/use-with-agents/`), added UX pattern links, a pinned no-build HTML route, and a pre-show checklist, and fixed stale copy-mode, SauceCodePro, exception, and floating-pin texts (#1102).
 
 ## [5.5.0] - 2026-12-29
 
