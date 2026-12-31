@@ -258,7 +258,7 @@ export function executePlan(plan, { run = runCommand, log = console.log } = {}) 
       if (id === "orca") {
         run(orca, ["plugin", "validate", target.directory, "--json"], plan);
         run(orca, ["plugin", "dev", "load", target.directory, "--json"], plan);
-        log("Orca registered. In Appearance select j3w1 for Dark app and terminal; editor Same as app. Remove old terminal color overrides. Keep the staged folder for future restarts.");
+        log("Orca registered. In Appearance select j3w1 App, j3w1 Icons and j3w1 Terminal; editor Same as app. Remove old terminal color overrides. Keep the staged folder for future restarts.");
         log(`Unregister Orca: ${orca} plugin dev unload "${target.directory}" --json (select the previous themes first).`);
       } else if (id === "obsidian") {
         run("powershell.exe", ["-NoProfile", "-File", path.join(plan.root, "ports/obsidian/install.ps1"), "-VaultPath", path.resolve(plan.options.vault), "-SourcePath", target.directory], plan);

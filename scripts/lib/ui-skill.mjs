@@ -2,7 +2,7 @@ import { lstat } from "node:fs/promises";
 import { join } from "node:path";
 import ui from "../../packages/ui/package.json" with { type: "json" };
 import { pruneOrphans, readJson, repoRoot, writeOrCheck } from "./fs.mjs";
-import { UI_CHECK, UI_REUSE } from "./ui-rules.mjs";
+import { SHORT_START, UI_CHECK, UI_REUSE } from "./ui-rules.mjs";
 
 const buildSkill = (manifest, navigation) => {
   const raw = manifest.sourceRevision.rawBase.replace("{rev}", `v${manifest.version}`);
@@ -12,6 +12,7 @@ const buildSkill = (manifest, navigation) => {
     `description: Build or update Vue interfaces with ${ui.name} using the shipped components, layouts, sidebars and theme colours. Use for j3w1 web UI work, not native theme installation.`,
     "---", "",
     `# ${ui.name} ${ui.version}`, "",
+    SHORT_START, "",
     UI_REUSE, "",
     "Rose is the default text colour. Near-white is a signal, not a text colour. All text and icons MUST use a rose role unless listed here.",
     "`color.v5.heading` (#f4eeee) is allowed only for:", "",
@@ -21,6 +22,7 @@ const buildSkill = (manifest, navigation) => {
     "4. text on a filled surface where no rose role reaches 4.5:1 contrast", "",
     "It MUST NOT be used for body text, labels, links, inactive navigation or tabs, parent folders in a path, table cells, metadata, or icons at rest. If unsure, use `color.v5.text`.",
     "Check before finishing: look at the screen with nothing hovered. Every near-white element must be a title, a current or selected item, or a contrast exception. Change everything else to rose.", "",
+    "For other roles defined by the spec (`colour.text-roles` in `spec/rules/colour.md` and `spec/foundations.md`), use the role assigned to links (`color.v5.link`), labels beside text (`color.v5.violet`, `color.v5.sky`, `color.v5.link`), status (`color.v5.status-*`) and syntax tokens.", "",
     "Choose the closest shipped component before writing markup. Use semantic colour tokens for the intended role. If the kit lacks a layout or sidebar, report the gap before creating a substitute.", "",
     `Start with the [theme index](${raw}exports/llms.txt) and check the [component catalogue](${raw}exports/ui/components.json) for imports, props and events.`, "",
     ...navigation.map(({ id }) => `- [${id} brief](${raw}exports/ui/briefs/${id}.md)`),

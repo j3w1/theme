@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "package": {
     "name": "@j3w1/ui",
-    "version": "5.5.0"
+    "version": "5.6.0"
   },
-  "version": "5.5.0",
+  "version": "5.6.0",
   "counts": {
     "components": 153,
     "shippedComponents": 153,
@@ -8529,8 +8529,37 @@
     {
       "id": "changelog",
       "title": "Changelog",
-      "description": "Version 5.5.0 includes 153 Vue components and app themes.",
+      "description": "Version 5.6.0 includes 153 Vue components and app themes.",
       "sections": [
+        {
+          "id": "v5-6-0",
+          "title": "5.6.0 · Jan 1, 2027",
+          "paragraphs": [],
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Version 5.6.0",
+              "columns": [
+                "Type",
+                "Version 5.6.0"
+              ],
+              "rows": [
+                [
+                  "Added",
+                  "**Orca plugin folder README:** generated `ports/orca/dist/README.md` with install, turn-on, update, and remove steps using relative links only so \"Read the README\" works at a pinned commit (#1101)."
+                ],
+                [
+                  "Changed",
+                  "**Orca plugin ID, names, description, and screenshots:** changed the manifest ID from `j3w1-theme` to `theme` (published as `j3w1.theme`, keeping the old `j3w1.j3w1-theme` catalog entry frozen), renamed the plugin to **j3w1 Theme** with contribution titles **j3w1 App**, **j3w1 Icons**, and **j3w1 Terminal**, shortened the listing description, and dropped the duplicate workspace screenshot (#1101)."
+                ],
+                [
+                  "Changed",
+                  "**Agent handover and entrance alignment:** put release selection first in `agents/consume.md`, generated one shared short start across all seven entrances (`README.md`, `AGENTS.md`, repo and site `llms.txt`, `packages/ui/README.md`, `SKILL.md`, `j3w1-ui init` metadata, and `/use-with-agents/`), added UX pattern links, a pinned no-build HTML route, and a pre-show checklist, and fixed stale copy-mode, SauceCodePro, exception, and floating-pin texts (#1102)."
+                ]
+              ]
+            }
+          ]
+        },
         {
           "id": "v5-5-0",
           "title": "5.5.0 · Dec 29, 2026",
@@ -9799,7 +9828,7 @@
                 ],
                 [
                   "Orca",
-                  "`ports/orca/dist/config.ghostty`, `ports/orca/dist/orca-plugin.json`, `ports/orca/dist/app-theme.json`, `ports/orca/dist/terminal-theme.json`, `ports/orca/dist/icon-theme.json`, `ports/orca/dist/icons/folder.svg`, `ports/orca/dist/icons/folder-open.svg`, `ports/orca/dist/icons/folder-src.svg`, `ports/orca/dist/icons/folder-src-open.svg`, `ports/orca/dist/icons/folder-test.svg`, `ports/orca/dist/icons/folder-test-open.svg`, `ports/orca/dist/icons/folder-docs.svg`, `ports/orca/dist/icons/folder-docs-open.svg`, `ports/orca/dist/icons/folder-git.svg`, `ports/orca/dist/icons/folder-git-open.svg`, `ports/orca/dist/icons/file.svg`, `ports/orca/dist/icons/file-ts.svg`, `ports/orca/dist/icons/file-js.svg`, `ports/orca/dist/icons/file-vue.svg`, `ports/orca/dist/icons/file-html.svg`, `ports/orca/dist/icons/file-css.svg`, `ports/orca/dist/icons/file-json.svg`, `ports/orca/dist/icons/file-yaml.svg`, `ports/orca/dist/icons/file-md.svg`, `ports/orca/dist/icons/file-sh.svg`, `ports/orca/dist/icons/file-code.svg`, `ports/orca/dist/icons/file-test.svg`, `ports/orca/dist/icons/file-git.svg`, `ports/orca/dist/icons/file-lock.svg`, `ports/orca/dist/icons/file-media.svg`, `ports/orca/dist/images/icon.png`, `ports/orca/dist/images/cover.png`, `ports/orca/dist/images/workspace.png`, `ports/orca/dist/images/diff.png`, `ports/orca/dist/images/settings.png`, `ports/orca/dist/fonts/HackNerdFont-Regular.woff2`, `ports/orca/dist/fonts/HackNerdFont-Bold.woff2`, `ports/orca/dist/fonts/HackNerdFont-Italic.woff2`, `ports/orca/dist/fonts/HackNerdFont-BoldItalic.woff2`, `ports/orca/dist/fonts/HACK-NERD-FONT-LICENSE.md`, `ports/orca/dist/agnoster.zsh`",
+                  "`ports/orca/dist/config.ghostty`, `ports/orca/dist/README.md`, `ports/orca/dist/orca-plugin.json`, `ports/orca/dist/app-theme.json`, `ports/orca/dist/terminal-theme.json`, `ports/orca/dist/icon-theme.json`, `ports/orca/dist/icons/folder.svg`, `ports/orca/dist/icons/folder-open.svg`, `ports/orca/dist/icons/folder-src.svg`, `ports/orca/dist/icons/folder-src-open.svg`, `ports/orca/dist/icons/folder-test.svg`, `ports/orca/dist/icons/folder-test-open.svg`, `ports/orca/dist/icons/folder-docs.svg`, `ports/orca/dist/icons/folder-docs-open.svg`, `ports/orca/dist/icons/folder-git.svg`, `ports/orca/dist/icons/folder-git-open.svg`, `ports/orca/dist/icons/file.svg`, `ports/orca/dist/icons/file-ts.svg`, `ports/orca/dist/icons/file-js.svg`, `ports/orca/dist/icons/file-vue.svg`, `ports/orca/dist/icons/file-html.svg`, `ports/orca/dist/icons/file-css.svg`, `ports/orca/dist/icons/file-json.svg`, `ports/orca/dist/icons/file-yaml.svg`, `ports/orca/dist/icons/file-md.svg`, `ports/orca/dist/icons/file-sh.svg`, `ports/orca/dist/icons/file-code.svg`, `ports/orca/dist/icons/file-test.svg`, `ports/orca/dist/icons/file-git.svg`, `ports/orca/dist/icons/file-lock.svg`, `ports/orca/dist/icons/file-media.svg`, `ports/orca/dist/images/icon.png`, `ports/orca/dist/images/cover.png`, `ports/orca/dist/images/diff.png`, `ports/orca/dist/images/settings.png`, `ports/orca/dist/fonts/HackNerdFont-Regular.woff2`, `ports/orca/dist/fonts/HackNerdFont-Bold.woff2`, `ports/orca/dist/fonts/HackNerdFont-Italic.woff2`, `ports/orca/dist/fonts/HackNerdFont-BoldItalic.woff2`, `ports/orca/dist/fonts/HACK-NERD-FONT-LICENSE.md`, `ports/orca/dist/agnoster.zsh`",
                   "16 ANSI colours, app chrome, code editor, shell prompt"
                 ],
                 [
@@ -11400,7 +11429,7 @@
           "title": "Overview",
           "paragraphs": [
             "Black canvas, rose text and red for interaction. One size on every screen. Install an exact version of the package.",
-            "`pnpm add -E @j3w1/ui vue@^3.5`"
+            "`pnpm add -E @j3w1/ui@5.6.0 vue@3.5.48`"
           ],
           "bullets": []
         },
@@ -11517,23 +11546,23 @@
               "rows": [
                 [
                   "pnpm",
-                  "`pnpm add -E @j3w1/ui vue@^3.5`",
-                  "`pnpm add -E @j3w1/ui@latest`"
+                  "`pnpm add -E @j3w1/ui@5.6.0 vue@3.5.48`",
+                  "`pnpm add -E @j3w1/ui@5.6.0`"
                 ],
                 [
                   "npm",
-                  "`npm install -E @j3w1/ui vue@^3.5`",
-                  "`npm install -E @j3w1/ui@latest`"
+                  "`npm install -E @j3w1/ui@5.6.0 vue@3.5.48`",
+                  "`npm install -E @j3w1/ui@5.6.0`"
                 ],
                 [
                   "yarn",
-                  "`yarn add -E @j3w1/ui vue@^3.5`",
-                  "`yarn add -E @j3w1/ui@latest`"
+                  "`yarn add -E @j3w1/ui@5.6.0 vue@3.5.48`",
+                  "`yarn add -E @j3w1/ui@5.6.0`"
                 ],
                 [
                   "bun",
-                  "`bun add -E @j3w1/ui vue@^3.5`",
-                  "`bun add -E @j3w1/ui@latest`"
+                  "`bun add -E @j3w1/ui@5.6.0 vue@3.5.48`",
+                  "`bun add -E @j3w1/ui@5.6.0`"
                 ]
               ]
             }
@@ -11554,7 +11583,12 @@
             "Import what a component needs and bind its value with `v-model`.",
             "For a single HTML file with no bundler, import Vue and the package as ES modules and write the component as a render function."
           ],
-          "bullets": []
+          "bullets": [],
+          "code": {
+            "lang": "html",
+            "label": "html · index.html",
+            "text": "<link rel=\"stylesheet\" href=\"https://unpkg.com/@j3w1/ui@5.6.0/dist/styles.css\">\n<script type=\"importmap\">\n{ \"imports\": { \"vue\": \"https://unpkg.com/vue@3.5.48/dist/vue.esm-browser.prod.js\" } }\n</script>\n<div id=\"app\"></div>\n<script type=\"module\">\nimport { createApp, ref, h } from 'vue'\nimport J3w1UI, { J3Button } from 'https://unpkg.com/@j3w1/ui@5.6.0/dist/index.js'\n\ncreateApp({\n  setup() {\n    const saved = ref(false)\n    return () => h(J3Button, { variant: 'primary', onClick: () => saved.value = true },\n      () => saved.value ? 'Saved' : 'Save changes')\n  }\n}).use(J3w1UI).mount('#app')\n</script>"
+          }
         },
         {
           "id": "update",
@@ -12546,6 +12580,20 @@
       "description": "Give an agent the exact package version, component name and expected behaviour before it writes a screen.",
       "sections": [
         {
+          "id": "start",
+          "title": "Start",
+          "paragraphs": [
+            "**I use the theme** · [Choose a release](https://github.com/j3w1/theme/releases) · [Consumer guide for 5.6.0](https://github.com/j3w1/theme/blob/v5.6.0/agents/consume.md)",
+            "New app or fresh redesign? Choose the current stable release first. Old locks describe the existing app. Small change? Keep its compatible pin. Read the guide at the chosen commit.",
+            "Start with the person's task. Black page and navigation, rose text, compact controls. Reserve tint for its named role.",
+            "[Principles](https://github.com/j3w1/theme/blob/v5.6.0/spec/rules/principles.md) · [Page patterns](https://github.com/j3w1/theme/blob/v5.6.0/spec/rules/patterns.md) · [Chat](https://github.com/j3w1/theme/blob/v5.6.0/spec/rules/messaging.md) · [Components](https://github.com/j3w1/theme/blob/v5.6.0/exports/llms.txt)",
+            "Choose the screen pattern, then read the chosen briefs and contracts. Use the shipped kit. The guide covers Vue, one HTML file and host limits.",
+            "Before showing it, report the pin, check scope, pictures, keyboard path, recovery and deviations.",
+            "**I change the theme** · [Contributor instructions](https://github.com/j3w1/theme/blob/v5.6.0/AGENTS.md) · [Approved rules](https://github.com/j3w1/theme/blob/v5.6.0/spec/rules/README.md)"
+          ],
+          "bullets": []
+        },
+        {
           "id": "entry-points",
           "title": "Entry points",
           "paragraphs": [],
@@ -12605,12 +12653,11 @@
             "Paste this into a coding agent before it writes a screen. It names the install, the rules and where to read."
           ],
           "bullets": [
-            "Build this screen with the j3w1 theme.",
-            "Use Vue 3.5 and @j3w1/ui. Import @j3w1/ui/styles.css once.",
-            "Use the dark palette, Hack for controls and Inter for people’s messages.",
-            "Use J3Prose for reading, J3Code for blocks and J3Table for structured values.",
-            "Read the contract in components.json and the matching component page before adding props.",
-            "Test keyboard navigation, reduced motion and the layout at 360 px."
+            "Build this screen with j3w1/theme: open GitHub Releases, choose the newest published stable release, resolve its tag to a full commit SHA, and read agents/consume.md at that commit.",
+            "Use the exact @j3w1/ui and Vue versions pinned in that resolved guide (this page documents @j3w1/ui@5.6.0 with Vue 3.5.48). Import @j3w1/ui/styles.css once.",
+            "Start with the person's task: black page and navigation, rose text, compact controls, Hack for controls and Inter for people’s messages. Reserve tint for its named role.",
+            "Choose the matching screen pattern (shell, chat, forms, tables, maps), find component ids in components.json, and read each chosen exports/ui/briefs/<id>.md and exports/ui/contracts/<id>.json at the chosen commit before adding props.",
+            "Run j3w1-ui check --strict --json (report scope and file count; zero files means uncovered) and inspect desktop, 412 px and 768 px screenshots, normal work with one failure/recovery, keyboard path and deviations before showing the screen."
           ]
         },
         {

@@ -1,6 +1,6 @@
-# @j3w1/ui 5.5.0 — J3RangeSlider brief
+# @j3w1/ui 5.6.0 — J3RangeSlider brief
 
-Theme 5.5.0 · Forms > Pickers and ranges
+Theme 5.6.0 · Forms > Pickers and ranges
 
 Import `J3RangeSlider` from `@j3w1/ui`.
 

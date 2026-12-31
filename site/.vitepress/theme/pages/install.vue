@@ -44,24 +44,7 @@ function save() {
 </template>`;
 
 // The package imports "vue" by name, so a page without a bundler maps that name to a file.
-const dist = "https://unpkg.com/@j3w1/ui@5/dist";
-const single = `<link rel="stylesheet" href="${dist}/styles.css">
-<script type="importmap">
-{ "imports": { "vue": "https://unpkg.com/vue@3.5/dist/vue.esm-browser.prod.js" } }
-</${"script"}>
-<div id="app"></div>
-<script type="module">
-import { createApp, ref, h } from 'vue'
-import J3w1UI, { J3Button } from '${dist}/index.js'
-
-createApp({
-  setup() {
-    const saved = ref(false)
-    return () => h(J3Button, { variant: 'primary', onClick: () => saved.value = true },
-      () => saved.value ? 'Saved' : 'Save changes')
-  }
-}).use(J3w1UI).mount('#app')
-</${"script"}>`;
+// The exact pinned snippet lives in page-text.json (expanded from packages/ui/package.json).
 
 // A Vue template can't read import.meta, so the script passes it on.
 const provider = `<script setup>
@@ -97,9 +80,9 @@ const dev = import.meta.env.DEV
         <J3Button variant="primary" @click="saved = true">{{ saved ? "Saved" : "Save changes" }}</J3Button>
       </div>
       <J3Code lang="vue" label="vue · src/App.vue" :text="component" />
-      <J3Disclosure label="Without a build step" :open="false" class="docs-single">
+      <J3Disclosure v-if="section.code" label="Without a build step" :open="false" class="docs-single">
         <p>{{ section.paragraphs[1] }}</p>
-        <J3Code lang="html" label="html · index.html" :text="single" />
+        <J3Code :lang="section.code.lang" :label="section.code.label" :text="section.code.text" />
       </J3Disclosure>
     </template>
 

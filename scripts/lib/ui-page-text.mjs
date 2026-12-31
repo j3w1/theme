@@ -9,6 +9,7 @@ import { z } from "zod";
 import { anchorFor } from "./anchors.mjs";
 import { contrastHex } from "./contrast.mjs";
 import { readJson, readText } from "./fs.mjs";
+import { NO_BUILD_SNIPPET, SHORT_START, UI_VERSION, VUE_VERSION } from "./ui-rules.mjs";
 import navigation from "../../packages/ui/src/metadata/navigation.json" with { type: "json" };
 
 /** The first page of each part of the site, on the home page. Its text there is one bullet each, in this order. */
@@ -195,6 +196,7 @@ export function validatePageText(raw) {
    the files that port ships. */
 const VALUE_CELL = /^\{([^{}]+)\}$/;
 const CODE_COLOUR = /\{(color\.[a-z0-9.-]+)\}/g;
+const INLINE_TOKENS = /\{(uiVersion|vueVersion|noBuildSnippet)\}/g;
 
 async function fillValueCells(pageText) {
   const { defaultProfile, profiles } = await readJson("exports/tokens.resolved.json");
@@ -207,20 +209,31 @@ async function fillValueCells(pageText) {
     const { css } = tokens[path];
     return measure ? `${contrastHex(css, "#000000").toFixed(2)}:1` : css;
   };
+  const inlineValues = {
+    uiVersion: UI_VERSION,
+    vueVersion: VUE_VERSION,
+    noBuildSnippet: NO_BUILD_SNIPPET,
+  };
+  const fillInline = (text) => text.replace(INLINE_TOKENS, (_, key) => inlineValues[key]);
   const valueOf = async (name) => {
     if (!name.startsWith("ports/")) return tokenValue(name);
     const { files } = await readJson(`${name}/port.json`);
     return files.map(({ path }) => `\`${name}/${path}\``).join(", ");
   };
   for (const { sections } of Object.values(pageText.pages)) {
-    for (const { code } of sections) {
-      if (code) code.text = code.text.replace(CODE_COLOUR, (_, name) => tokenValue(name));
-    }
-    for (const { rows } of sections.flatMap(({ tables = [] }) => tables)) {
-      for (const row of rows) {
-        for (const [index, cell] of row.entries()) {
-          const name = VALUE_CELL.exec(cell)?.[1];
-          if (name) row[index] = await valueOf(name);
+    for (const section of sections) {
+      section.paragraphs = section.paragraphs.flatMap((p) => (p === "{shortStart}" ? SHORT_START.split("\n") : [fillInline(p)]));
+      section.bullets = section.bullets.map(fillInline);
+      if (section.code) {
+        section.code.text = fillInline(section.code.text).replace(CODE_COLOUR, (_, name) => tokenValue(name));
+      }
+      for (const { rows } of section.tables ?? []) {
+        for (const row of rows) {
+          for (const [index, cell] of row.entries()) {
+            const name = VALUE_CELL.exec(cell)?.[1];
+            if (name && !Object.hasOwn(inlineValues, name)) row[index] = await valueOf(name);
+            else row[index] = fillInline(cell);
+          }
         }
       }
     }

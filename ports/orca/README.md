@@ -10,17 +10,17 @@ On Android? See [Android app (until Orca supports plugin themes there)](#android
 
 ## Install
 
-- **Plugin directory:** <https://orca.dev/plugins/j3w1/theme> · [Open in Orca](https://orca.dev/plugins/j3w1.j3w1-theme?catalog=community)
+- **Plugin directory:** <https://orca.dev/plugins/j3w1/theme> · [Open in Orca](https://orca.dev/plugins/j3w1.theme?catalog=community)
 - **Catalog CLI** (requires Orca 1.4.253 or newer; on Linux use `orca-ide` instead of `orca`):
 
 ```sh
 orca plugin catalog add j3w1/theme --json
-orca plugin install j3w1.j3w1-theme --catalog j3w1 --json
+orca plugin install j3w1.theme --catalog j3w1 --json
 ```
 
 When adding the catalog for the first time, review its URL and branch, then repeat
 the `catalog add` command with the exact `--approve` fingerprint Orca returns.
-The published plugin key is `j3w1.j3w1-theme`. Enable plugins in Settings if Orca
+The published plugin key is `j3w1.theme`. Enable plugins in Settings if Orca
 reports that the plugin system is disabled.
 
 ## Choose the themes and font
@@ -30,16 +30,16 @@ family; Orca applies a plugin font and theme only after you pick them.
 
 In **Settings > Appearance**:
 
-1. **Theme:** choose **Dark** mode and **j3w1** as the **Dark theme**.
+1. **Theme:** choose **Dark** mode and **j3w1 App** as the **Dark theme**.
 2. **Dark editor theme:** choose **Same as app theme**.
-3. **Terminal Dark Theme:** choose **j3w1**. Clear any old custom terminal
+3. **Terminal Dark Theme:** choose **j3w1 Terminal**. Clear any old custom terminal
    colour overrides (overrides take precedence over a selected terminal
    palette).
-4. **File Icon Theme:** choose **j3w1** for sharp 1px square file and folder
+4. **File Icon Theme:** choose **j3w1 Icons** for sharp 1px square file and folder
    icons in theme colours.
 5. **Sidebar:** keep the app theme for sidebar appearance (a separate sidebar
    tint or Match Terminal mode overrides the app theme's sidebar colours).
-6. **Font:** pick **Hack Nerd Font** (from `j3w1.j3w1-theme`) for the
+6. **Font:** pick **Hack Nerd Font** (from `j3w1.theme`) for the
    **Interface font**, **Terminal font family**, and **Editor font** if you do
    not already have Hack Nerd Font installed on the machine.
 
@@ -51,26 +51,26 @@ the CLI.
 
 ## Update and remove
 
-- **Update:** run `orca plugin update j3w1.j3w1-theme --json` (or update from
+- **Update:** run `orca plugin update j3w1.theme --json` (or update from
   Settings > Plugins). The root [catalog](../../orca-catalog.json) pins each
-  release's commit and content hash; older Orca 1.4.246–1.4.252 clients keep
-  receiving the previous compatible release entry.
+  release's commit and content hash; the Orca 1.4.246–1.4.252 fallback applies
+  only to the old `j3w1.j3w1-theme` entry, not to `j3w1.theme`.
 - **Remove:** select your previous app, editor, terminal, and file icon themes
   and fonts in Settings > Appearance, then run:
 
 ```sh
-orca plugin uninstall j3w1.j3w1-theme --json
+orca plugin uninstall j3w1.theme --json
 ```
 
 To roll back to an earlier release, prepare that source first—either keep your
 retained development folder or check out the desired release's pinned `commit`
-from [orca-catalog.json](../../orca-catalog.json)—uninstall `j3w1.j3w1-theme`,
+from [orca-catalog.json](../../orca-catalog.json)—uninstall `j3w1.theme`,
 and reload the development folder or run `node setup.mjs --ports orca` from
 that checkout. Repeat the Appearance selections after reopening Orca.
 
 ## Screenshots
 
-![j3w1 theme on Orca's code editor, file tree, and split terminal with ANSI colors and Hack Nerd Font prompt glyphs](dist/images/workspace.png)
+![j3w1 true-black OLED dark theme in Orca: TypeScript editor, file tree with red folder outlines and rose file icons, and terminal with Hack Nerd Font](dist/images/cover.png)
 
 ![j3w1 theme on Orca's Source Control diff view showing green additions and red deletions on a true-black canvas](dist/images/diff.png)
 
@@ -98,7 +98,7 @@ selects System, Light or Dark for its own controls—a terminal palette does not
 restyle Android app menus or chrome.
 
 The mobile terminal receives the [terminal palette of its host](https://github.com/stablyai/orca/blob/179447e3f697bcd68f19d0a31fd2d2f1346c28e1/src/shared/terminal-themes/mobile-terminal-theme.ts).
-On hosts where the plugin service is available, keep **j3w1** selected as the
+On hosts where the plugin service is available, keep **j3w1 Terminal** selected as the
 terminal theme and check that no stale dark terminal color overrides conflict;
 a disconnected or disabled plugin can fall back to the host default. If a host
 has no plugin service (such as a headless Orca 1.4.322 host whose paired server
@@ -131,7 +131,7 @@ To switch from a development folder to the published catalog plugin, record
 your Appearance settings, select the previous themes, and run
 `orca plugin dev unload "<registered folder>" --json`. Keep that folder for
 rollback. The development publisher is `local`, so reselect the app, editor,
-terminal, and file icon themes and font after installing `j3w1.j3w1-theme`.
+terminal, and file icon themes and font after installing `j3w1.theme`.
 
 ### Manual development loading
 
@@ -465,7 +465,7 @@ These are Orca's limits; Apply and Test print them every time.
 - `src/theme.json`: public Orca app tokens, TextMate scopes and terminal keys.
 - `src/images/`: plugin icon, 1600×1000 cover, and real 16:10 Orca screenshots.
 - `dist/`: generated Ghostty config, Agnoster prompt, and data plugin files
-  (manifest, app/terminal/icon themes, sharp 1px square SVGs under `icons/`,
+  (README, manifest, app/terminal/icon themes, sharp 1px square SVGs under `icons/`,
   images, and bundled Hack Nerd Font WOFF2 faces); do not edit them.
 - `port.json`, `mapping.json`, `capabilities.json`: the port's scope, every
   native key, and the reason for each role that is not mapped.

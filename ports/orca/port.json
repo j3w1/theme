@@ -3,8 +3,8 @@
   "id": "orca",
   "displayName": "Orca (app, editor and terminal)",
   "status": "experimental",
-  "themeVersion": "5.5.0",
-  "tokenDigest": "sha256-+H8IgVzKzskNRVhcvrIfASJmW7guOq4rOR3F5Wd7xic=",
+  "themeVersion": "5.6.0",
+  "tokenDigest": "sha256-2SSv7arrmMlxZ7f542tcBdk/c1GG3kgz2A//PCBIhHk=",
   "profile": "default",
   "format": "orca-theme",
   "targetVersions": [
@@ -40,20 +40,24 @@
       "install": "Save as %APPDATA%\\ghostty\\config.ghostty (Windows) or ~/.config/ghostty/config.ghostty, then Orca > Settings > Terminal > Import from Ghostty > Apply Changes."
     },
     {
+      "path": "dist/README.md",
+      "install": "Plugin folder README packaged with ports/orca/dist."
+    },
+    {
       "path": "dist/orca-plugin.json",
-      "install": "Keep the plugin manifest, theme JSONs, icons/, images/ and fonts/ together, then install from the catalog or load this folder with orca plugin dev load and select j3w1 and Hack Nerd Font in Appearance. See ports/orca/README.md."
+      "install": "Keep the plugin manifest, theme JSONs, icons/, images/ and fonts/ together, then install from the catalog or load this folder with orca plugin dev load and select j3w1 App, j3w1 Icons, j3w1 Terminal and Hack Nerd Font in Appearance. See ports/orca/README.md."
     },
     {
       "path": "dist/app-theme.json",
-      "install": "Keep the plugin manifest, theme JSONs, icons/, images/ and fonts/ together, then install from the catalog or load this folder with orca plugin dev load and select j3w1 and Hack Nerd Font in Appearance. See ports/orca/README.md."
+      "install": "Keep the plugin manifest, theme JSONs, icons/, images/ and fonts/ together, then install from the catalog or load this folder with orca plugin dev load and select j3w1 App, j3w1 Icons, j3w1 Terminal and Hack Nerd Font in Appearance. See ports/orca/README.md."
     },
     {
       "path": "dist/terminal-theme.json",
-      "install": "Keep the plugin manifest, theme JSONs, icons/, images/ and fonts/ together, then install from the catalog or load this folder with orca plugin dev load and select j3w1 and Hack Nerd Font in Appearance. See ports/orca/README.md."
+      "install": "Keep the plugin manifest, theme JSONs, icons/, images/ and fonts/ together, then install from the catalog or load this folder with orca plugin dev load and select j3w1 App, j3w1 Icons, j3w1 Terminal and Hack Nerd Font in Appearance. See ports/orca/README.md."
     },
     {
       "path": "dist/icon-theme.json",
-      "install": "File and folder icon theme manifest packaged with ports/orca/dist; select j3w1 as the file icon theme in Orca Appearance settings."
+      "install": "File and folder icon theme manifest packaged with ports/orca/dist; select j3w1 Icons as the file icon theme in Orca Appearance settings."
     },
     {
       "path": "dist/icons/folder.svg",
@@ -162,10 +166,6 @@
     {
       "path": "dist/images/cover.png",
       "install": "Plugin listing cover packaged with ports/orca/dist."
-    },
-    {
-      "path": "dist/images/workspace.png",
-      "install": "Plugin listing workspace screenshot packaged with ports/orca/dist."
     },
     {
       "path": "dist/images/diff.png",

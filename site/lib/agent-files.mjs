@@ -5,7 +5,7 @@ import postcss from "postcss";
 import valueParser from "postcss-value-parser";
 import { repoRoot, stableJson, writeFileEnsured } from "../../scripts/lib/fs.mjs";
 import { attribute } from "../../scripts/lib/markup.mjs";
-import { UI_RULES } from "../../scripts/lib/ui-rules.mjs";
+import { SHORT_START, UI_RULES } from "../../scripts/lib/ui-rules.mjs";
 import { buildDetailedRoutes, renderRouteMarkdown, SITE_BASE, SITE_URL } from "./routes.mjs";
 
 const D1_COMPONENTS_JSON = path.join(repoRoot, "exports/ui/components.json");
@@ -191,6 +191,8 @@ function buildLlmsIndex({ packageName, version, siteUrl, orderedRoutes }) {
     `# ${packageName} ${version} — j3w1/theme`,
     "",
     "> Compact, dark Vue 3.5 UI kit: components, design tokens and app themes.",
+    "",
+    SHORT_START,
     "",
     UI_RULES,
     "",
