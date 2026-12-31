@@ -73,17 +73,22 @@ const hydrateWhenReached: HydrationStrategy = (hydrate, forEachElement) => {
   return stop;
 };
 
+// Context examples that register page-wide listeners (such as useHotkeys) must hydrate on load rather than waiting for scroll.
+const EAGER_CONTEXT_EXAMPLES = new Set(["J3ShortcutsDialog"]);
+
 function byName(
   found: Record<string, () => Promise<ExampleModule>>,
   hydrate?: HydrationStrategy,
+  eager?: ReadonlySet<string>,
 ): Record<string, Component> {
   const components: Record<string, Component> = {};
   for (const [filePath, load] of Object.entries(found)) {
     const match = filePath.match(/\/([A-Za-z0-9]+)\.vue$/);
     if (match) {
+      const strategy = eager?.has(match[1]) ? undefined : hydrate;
       components[match[1]] = defineAsyncComponent({
         loader: async () => (await load()).default,
-        ...(hydrate ? { hydrate } : {}),
+        ...(strategy ? { hydrate: strategy } : {}),
       });
     }
   }
@@ -94,7 +99,7 @@ const EXAMPLE_COMPONENTS = byName(modules);
 const GALLERY_COMPONENTS = byName(galleryModules);
 const STILL_COMPONENTS = byName(stillModules);
 const SECTION_COMPONENTS = {
-  context: byName(contextModules, hydrateWhenReached),
+  context: byName(contextModules, hydrateWhenReached, EAGER_CONTEXT_EXAMPLES),
   states: byName(stateModules, hydrateWhenReached),
 };
 
