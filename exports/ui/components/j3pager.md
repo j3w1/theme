@@ -1,6 +1,6 @@
-# @j3w1/ui 5.5.0 — J3Pager
+# @j3w1/ui 5.6.0 — J3Pager
 
-Theme 5.5.0 · Docs kit > Navigation
+Theme 5.6.0 · Docs kit > Navigation
 
 [Documentation](https://j3w1.github.io/theme/components/j3pager/)
 

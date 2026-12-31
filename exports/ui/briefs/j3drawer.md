@@ -1,6 +1,6 @@
-# @j3w1/ui 5.5.0 — J3Drawer brief
+# @j3w1/ui 5.6.0 — J3Drawer brief
 
-Theme 5.5.0 · Overlays > Dialogs
+Theme 5.6.0 · Overlays > Dialogs
 
 Import `J3Drawer` from `@j3w1/ui`.
 

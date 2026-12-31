@@ -1,6 +1,6 @@
-# @j3w1/ui 5.5.0 — J3Sparkline
+# @j3w1/ui 5.6.0 — J3Sparkline
 
-Theme 5.5.0 · Charts > Trends
+Theme 5.6.0 · Charts > Trends
 
 [Documentation](https://j3w1.github.io/theme/components/j3sparkline/)
 

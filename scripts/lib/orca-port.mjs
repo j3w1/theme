@@ -8,15 +8,61 @@ import { repoRoot, stableJson } from "./fs.mjs";
 import { orcaIconArtifacts } from "./orca-icons.mjs";
 
 const ORCA_DESCRIPTION =
-  "Black-and-red dark theme for Orca's app, editor, and terminal with a visible open tab, readable buttons and selected rows, square file and folder icons, and Hack Nerd Font. Choose j3w1 in Settings > Appearance for Dark theme, editor theme, and Icon theme.";
+  "Black-and-red dark theme for Orca: app, editor, terminal and file icons, plus Hack Nerd Font. Turn each part on with Use now; pick the font in Settings > Appearance.";
 
 const ORCA_IMAGES = [
   "icon.png",
   "cover.png",
-  "workspace.png",
   "diff.png",
   "settings.png",
 ];
+
+const ORCA_DIST_README = [
+  "# j3w1 Theme for Orca",
+  "",
+  "A true-black dark theme with red accents: app, code editor, terminal, file icons and",
+  "Hack Nerd Font. Colours and fonts only; nothing runs.",
+  "",
+  "![j3w1 Theme in Orca](images/cover.png)",
+  "",
+  "## Install",
+  "",
+  "In Orca open Settings > Plugins, find **j3w1 Theme** and install it. Or:",
+  "",
+  "```sh",
+  "orca plugin install j3w1.theme",
+  "```",
+  "",
+  "On Linux the command is `orca-ide`.",
+  "",
+  "## Turn it on",
+  "",
+  "On the plugin page, press the three **Use now** buttons: **j3w1 App**, **j3w1 Icons**,",
+  "**j3w1 Terminal**. The app theme needs Dark mode; leave the dark editor theme on",
+  "\"Same as app theme\".",
+  "",
+  "**Font:** in Settings > Appearance pick **Hack Nerd Font** for the interface, terminal",
+  "and editor fonts.",
+  "",
+  "## Update",
+  "",
+  "```sh",
+  "orca plugin update j3w1.theme",
+  "```",
+  "",
+  "Orca may show a code and ask you to run the command again with `--approve`.",
+  "",
+  "## Remove",
+  "",
+  "Pick your earlier themes and fonts in Settings > Appearance, then:",
+  "",
+  "```sh",
+  "orca plugin uninstall j3w1.theme",
+  "```",
+  "",
+  "[Full guide](../README.md)",
+  "",
+].join("\n");
 
 const ORCA_FONTS = [
   { file: "HackNerdFont-Regular.woff2", weight: "400", style: "normal" },
@@ -77,8 +123,8 @@ export function orcaArtifacts(args, ghosttyConfig) {
   }
   const plugin = {
     manifestVersion: 2,
-    id: "j3w1-theme",
-    name: "j3w1",
+    id: "theme",
+    name: "j3w1 Theme",
     version: manifest.version,
     description: ORCA_DESCRIPTION,
     repository: "https://github.com/j3w1/theme",
@@ -90,12 +136,6 @@ export function orcaArtifacts(args, ghosttyConfig) {
       alt: "j3w1 true-black OLED dark theme in Orca: TypeScript editor, file tree with red folder outlines and rose file icons, and terminal with Hack Nerd Font",
     },
     screenshots: [
-      {
-        path: "images/workspace.png",
-        alt: "j3w1 theme in Orca: code editor, file tree with red folder outlines and rose file icons, and split terminal with ANSI colors and Hack Nerd Font",
-        caption: "Editor, file tree icons, and terminal on true black",
-        theme: "dark",
-      },
       {
         path: "images/diff.png",
         alt: "j3w1 theme on Orca's Source Control diff view showing green additions and red deletions on a true-black canvas",
@@ -112,9 +152,9 @@ export function orcaArtifacts(args, ghosttyConfig) {
     engines: { orca: ">=1.4.253" },
     execution: "data",
     contributes: {
-      themes: [{ id: "j3w1-dark", title: "j3w1", path: "app-theme.json" }],
-      terminalThemes: [{ id: "j3w1-terminal", title: "j3w1", path: "terminal-theme.json" }],
-      iconThemes: [{ id: "j3w1-icons", title: "j3w1", path: "icon-theme.json" }],
+      themes: [{ id: "j3w1-dark", title: "j3w1 App", path: "app-theme.json" }],
+      terminalThemes: [{ id: "j3w1-terminal", title: "j3w1 Terminal", path: "terminal-theme.json" }],
+      iconThemes: [{ id: "j3w1-icons", title: "j3w1 Icons", path: "icon-theme.json" }],
       fonts: [
         {
           family: "Hack Nerd Font",
@@ -144,6 +184,7 @@ export function orcaArtifacts(args, ghosttyConfig) {
   return [
     { path: "dist/config.ghostty", text: ghosttyConfig({ ...args, mapping: legacy }) },
     { path: "dist/agnoster.zsh", text: prompt },
+    { path: "dist/README.md", text: ORCA_DIST_README },
     ...[["orca-plugin.json", plugin], ["app-theme.json", app], ["terminal-theme.json", terminal]].map(([name, value]) => ({ path: `dist/${name}`, text: stableJson(value) })),
     ...orcaIconArtifacts(resolved),
     ...images,

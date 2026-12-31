@@ -1,6 +1,6 @@
-# @j3w1/ui 5.5.0 — J3MessageBubble
+# @j3w1/ui 5.6.0 — J3MessageBubble
 
-Theme 5.5.0 · Messaging > Conversations
+Theme 5.6.0 · Messaging > Conversations
 
 [Documentation](https://j3w1.github.io/theme/components/j3messagebubble/)
 

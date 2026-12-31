@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [5.6.0] - 2027-01-01
+
+### Added
+
+- **Orca plugin folder README:** generated `ports/orca/dist/README.md` with install, turn-on, update, and remove steps using relative links only so "Read the README" works at a pinned commit (#1101).
+
+### Changed
+
+- **Orca plugin ID, names, description, and screenshots:** changed the manifest ID from `j3w1-theme` to `theme` (published as `j3w1.theme`, keeping the old `j3w1.j3w1-theme` catalog entry frozen), renamed the plugin to **j3w1 Theme** with contribution titles **j3w1 App**, **j3w1 Icons**, and **j3w1 Terminal**, shortened the listing description, and dropped the duplicate workspace screenshot (#1101).
+
 ## [5.5.0] - 2026-12-29
 
 ### Added
