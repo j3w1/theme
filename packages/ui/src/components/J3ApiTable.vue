@@ -2,6 +2,7 @@
 import { computed, inject, provide } from "vue";
 import { J3_CONFIG_KEY, resolveConfig, selectionKey, useJ3Config, useSelectable, type J3Selectable } from "../config";
 import { apiTableDefaults, type J3ApiTableProps, type J3ApiTableRow } from "../metadata/docs-kit";
+import J3Code from "./J3Code.vue";
 import J3Prose from "./J3Prose.vue";
 import J3ScrollArea from "./J3ScrollArea.vue";
 
@@ -67,7 +68,9 @@ const noteCellAttrs: Record<string, unknown> = { role: "cell" };
         class="j3-api-table-row"
         role="row"
       >
-        <code class="j3-api-table-name" role="cell">{{ row[0] }}</code>
+        <span class="j3-api-table-name" role="cell">
+          <J3Code inline :text="row[0]" :selectable="scopedSelection" />
+        </span>
         <span class="j3-api-table-type" role="cell">{{ row[1] }}</span>
         <J3Prose as="div" class="j3-api-table-note" :selectable="scopedSelection" v-bind="noteCellAttrs">{{ row[2] || "" }}</J3Prose>
       </div>

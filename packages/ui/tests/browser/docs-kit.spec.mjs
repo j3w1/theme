@@ -175,3 +175,52 @@ test("C6-02 docs-kit base hydrates cleanly from SSR markup with zero mismatches"
   await expect(page.locator('#docs-kit-ssr [data-j3-cmp="J3Callout"]')).toBeVisible();
   expect(warnings).toEqual([]);
 });
+
+test("J3ApiTable name chips copy on click and keyboard activation with Copied feedback", verification({
+  component: "j3apitable",
+  category: "keyboard",
+  states: ["default", "focus-visible", "copied"],
+  variants: ["desktop-1440", "narrow-412"],
+  note: "Chromium click and keyboard (Enter and Space) copy on J3ApiTable name chips, verifying clipboard text, focus ring, and Copied top-layer popup.",
+}), async ({ context, page }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const root = await fixture(page);
+  const chips = root.locator('#dk-api .j3-api-table-name > code.j3-code--inline[data-copy-chip]');
+  await expect(chips).toHaveCount(3);
+
+  const popup = page.locator(".j3-code--copy-result");
+  const firstChip = chips.first();
+  await firstChip.scrollIntoViewIfNeeded();
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  await firstChip.click();
+  await expect(popup).toBeVisible();
+  await expect(popup).toContainText("Copied");
+  await expect(firstChip).toHaveCSS("outline-style", "none");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("reference");
+
+  await page.evaluate(() => window.dispatchEvent(new Event("scroll")));
+  await expect(popup).toHaveCount(0);
+
+  const secondChip = chips.nth(1);
+  await firstChip.focus();
+  await page.keyboard.press("Tab");
+  await expect(secondChip).toBeFocused();
+  await expect(secondChip).toHaveCSS("outline-style", "solid");
+  await expect(secondChip).toHaveCSS("outline-color", V5.focus);
+  await expect(secondChip).toHaveCSS("outline-offset", "2px");
+  await page.keyboard.press("Enter");
+  await expect(popup).toBeVisible();
+  await expect(popup).toContainText("Copied");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("includeStops");
+
+  await page.evaluate(() => window.dispatchEvent(new Event("scroll")));
+  await expect(popup).toHaveCount(0);
+
+  const thirdChip = chips.nth(2);
+  await page.keyboard.press("Tab");
+  await expect(thirdChip).toBeFocused();
+  await page.keyboard.press("Space");
+  await expect(popup).toBeVisible();
+  await expect(popup).toContainText("Copied");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("@refresh");
+});
