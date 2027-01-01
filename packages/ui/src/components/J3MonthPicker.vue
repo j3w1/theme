@@ -1062,16 +1062,12 @@ defineExpose({
                   v-if="hasValue || spanDraftStart !== null"
                   variant="tertiary"
                   @click="clearFromDialog(close)"
-                >
-                  Clear
-                </J3Button>
+                >Clear</J3Button>
                 <J3Button
                   v-if="mode === 'multiple'"
                   variant="secondary"
                   @click="close"
-                >
-                  Done
-                </J3Button>
+                >Done</J3Button>
               </div>
             </div>
           </div>
