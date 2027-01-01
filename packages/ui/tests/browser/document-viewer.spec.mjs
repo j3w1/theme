@@ -295,6 +295,9 @@ test("J3DocumentViewer fits 1440 px and 412 px, touch, forced colours and server
     for (const part of [".j3-doc-viewer-fit", ".j3-doc-viewer-thumb >> nth=0"]) {
       await expect(viewer.locator(part)).toHaveCSS("background-color", highlight);
     }
+    const currentThumb = viewer.locator(".j3-doc-viewer-thumb").first();
+    const currentThumbText = await currentThumb.evaluate((el) => getComputedStyle(el).color);
+    await expect(currentThumb.locator(".j3-doc-viewer-thumb-label")).toHaveCSS("color", currentThumbText);
     await expect(viewer.locator(".j3-doc-viewer-rotate")).not.toHaveCSS("background-color", highlight);
   });
 

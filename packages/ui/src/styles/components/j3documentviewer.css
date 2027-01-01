@@ -156,8 +156,10 @@
     white-space: normal;
   }
 
-  .j3-doc-viewer-thumbs > .j3-button:is([aria-pressed="true"], :active:not(:disabled, .j3-button--disabled, [data-j3-press-cancelled])) .j3-doc-viewer-thumb-label {
-    color: var(--color-v5-muted);
+  @media (forced-colors: none) {
+    .j3-doc-viewer-thumbs > .j3-button:is([aria-pressed="true"], :active:not(:disabled, .j3-button--disabled, [data-j3-press-cancelled])) .j3-doc-viewer-thumb-label {
+      color: var(--color-v5-muted);
+    }
   }
 
   .j3-doc-viewer-panes {
