@@ -362,22 +362,6 @@ const chosenRow = computed(() => {
   return rowsList.value.find((r) => typedKey(rowKey(r)) === target);
 });
 
-const visibleRowSelectionKeys = computed<Array<string | number>>(() =>
-  visibleEntries.value.flatMap((entry) => (entry.kind === "item" ? [rowKey(entry.row)] : [])),
-);
-
-const ms = useMultiSelect<string | number>({
-  enabled: () => Boolean(props.multiSelect),
-  keys: () => visibleRowSelectionKeys.value,
-  modelValue: () => props.selectedIds,
-  onChange: (next) => emit("update:selectedIds", next),
-});
-
-function isRowSelected(entryKey: string, row: J3FileBrowserRow): boolean {
-  if (props.multiSelect) return ms.isSelected(rowKey(row));
-  return props.selected !== undefined && typedKey(props.selected) === entryKey;
-}
-
 const tabColumnsStyle = computed(() => ({
   "--_j3-ex-tab-columns": tabEntries.value.length
     ? `repeat(${tabEntries.value.length}, minmax(0, var(--_j3-ex-tab-track, 200px))) 24px`
@@ -554,6 +538,22 @@ function colAriaIndex(index: number): number | undefined {
   if (index === 1) return 2;
   if (index === 2) return isNarrowGrid.value ? undefined : 3;
   return isNarrowGrid.value ? 3 : 4;
+}
+
+const visibleRowSelectionKeys = computed<Array<string | number>>(() =>
+  visibleEntries.value.flatMap((entry) => (entry.kind === "item" ? [rowKey(entry.row)] : [])),
+);
+
+const ms = useMultiSelect<string | number>({
+  enabled: () => Boolean(props.multiSelect),
+  keys: () => visibleRowSelectionKeys.value,
+  modelValue: () => props.selectedIds,
+  onChange: (next) => emit("update:selectedIds", next),
+});
+
+function isRowSelected(entryKey: string, row: J3FileBrowserRow): boolean {
+  if (props.multiSelect) return ms.isSelected(rowKey(row));
+  return props.selected !== undefined && typedKey(props.selected) === entryKey;
 }
 
 watch(

@@ -499,24 +499,13 @@ const disabledRowKeySet = computed<ReadonlySet<J3TableRowKey>>(() => {
   return disabled;
 });
 
-// Active selection excludes rows currently marked disabled and resolves displaced fallback keys to their owning row's
-// current key while preserving enabled selections hidden by filters (reviews a2.5, a4.1, a5.1-a5.3).
-const activeSelectedList = computed<J3TableRowKey[]>(() => {
-  const out: J3TableRowKey[] = [];
-  const seen = new Set<J3TableRowKey>();
-  for (const id of selectedList.value) {
-    const resolved = resolveSelected(id);
-    if (resolved === undefined || disabledRowKeySet.value.has(resolved) || seen.has(resolved)) continue;
-    seen.add(resolved);
-    out.push(resolved);
-  }
-  return out;
-});
-
-const activeSelectedSet = computed(() => new Set(activeSelectedList.value));
-
 const inlineFilters = computed(() =>
   Boolean(props.filterable && sourceColumns.value.some((col) => Boolean(tableColumnObject(col)?.filter))),
+);
+
+const hasActiveFilter = computed(() =>
+  Boolean(queryState.value.trim()) ||
+  Object.values(filtersState.value).some((value) => value !== null && value !== undefined && value !== ""),
 );
 
 const processedEntries = computed<IndexedTableRow[]>(() => {
@@ -556,6 +545,27 @@ const processedEntries = computed<IndexedTableRow[]>(() => {
   }
   return list;
 });
+
+const processedRowKeys = computed<J3TableRowKey[]>(() => processedEntries.value.map((entry) => entry.key));
+const processedRowKeySet = computed<ReadonlySet<J3TableRowKey>>(() => new Set(processedRowKeys.value));
+
+// Active selection excludes disabled rows, resolves displaced fallback keys, and (per D-100) never silently retains
+// rows hidden by an active filter.
+const activeSelectedList = computed<J3TableRowKey[]>(() => {
+  const out: J3TableRowKey[] = [];
+  const seen = new Set<J3TableRowKey>();
+  const filterHidden = hasActiveFilter.value && Boolean(props.rows?.length);
+  for (const id of selectedList.value) {
+    const resolved = resolveSelected(id);
+    if (resolved === undefined || disabledRowKeySet.value.has(resolved) || seen.has(resolved)) continue;
+    if (filterHidden && !processedRowKeySet.value.has(resolved)) continue;
+    seen.add(resolved);
+    out.push(resolved);
+  }
+  return out;
+});
+
+const activeSelectedSet = computed(() => new Set(activeSelectedList.value));
 
 const validPageSize = computed(() =>
   typeof props.pageSize === "number" && Number.isFinite(props.pageSize) && props.pageSize > 0
@@ -650,14 +660,32 @@ const measured = ref({ viewport: 0, header: 0, row: 0, layout: "" });
 // The measured rows that are not as tall as the estimate, which stands for every other row.
 const rowHeights = shallowRef<ReadonlyMap<J3TableRowKey, number>>(new Map());
 const canSelect = computed(() => Boolean(props.multiSelect || props.selectRows));
-const processedRowKeys = computed<J3TableRowKey[]>(() => processedEntries.value.map((entry) => entry.key));
 const ms = useMultiSelect<J3TableRowKey>({
   enabled: () => canSelect.value,
   keys: () => processedRowKeys.value,
   disabledKeys: () => disabledRowKeySet.value,
   modelValue: () => activeSelectedList.value,
+  pruneWhen: () => hasActiveFilter.value && Boolean(props.rows?.length),
   onChange: (next) => reportSelection(next),
 });
+
+// D-100: when multiSelect/selectRows is on and a filter hides previously selected rows (including on initial mount),
+// emit update:selected with hidden rows pruned and announce the updated count so the parent never holds hidden rows.
+watch(
+  [canSelect, hasActiveFilter, processedRowKeySet, selectedList],
+  ([enabled, filtered, allowed, current]) => {
+    if (!enabled || !filtered || !props.rows?.length) return;
+    const hasHidden = current.some((id) => {
+      const resolved = resolveSelected(id);
+      return resolved !== undefined && !disabledRowKeySet.value.has(resolved) && !allowed.has(resolved);
+    });
+    if (!hasHidden) return;
+    const next = activeSelectedList.value;
+    reportSelection(next);
+    ms.announcement.value = `${next.length} selected`;
+  },
+  { immediate: true },
+);
 
 const maxHeight = computed(() => tableWindowRowHeight(props.height, DATA_TABLE_WINDOW.viewport));
 const rowSize = computed(() => measured.value.row || tableWindowRowHeight(
@@ -1138,7 +1166,7 @@ defineExpose<J3DataTableMethods>({ measure, scrollToIndex });
 
     <span v-if="canSelect" class="j3-ms-sr" role="status" aria-live="polite" aria-atomic="true">{{ ms.announcement.value }}</span>
 
-    <div v-if="canSelect && (ms.selecting.value || activeSelectedList.length)" class="j3-data-table-bulk">
+    <div v-if="canSelect && activeSelectedList.length" class="j3-data-table-bulk">
       <span class="j3-data-table-bulk-count">{{ bulkCountLabel }}</span>
       <slot v-if="slots.selectionActions" name="selectionActions" :selected="activeSelectedList" :clear="clearSelection" />
       <slot v-else name="bulk" :selected="activeSelectedList">

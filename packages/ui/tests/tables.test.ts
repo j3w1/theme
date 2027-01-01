@@ -531,8 +531,8 @@ describe("J3DataTable", () => {
     expect(wrapper.find("tbody tr button.j3-checkbox-control").attributes("aria-checked")).toBe("true");
   });
 
-  it("excludes rows that become disabled from bulk actions while preserving hidden enabled selections", async () => {
-    const selected = ref<Array<string | number>>(["R1", "R2"]);
+  it("excludes rows that become disabled from bulk actions and prunes rows hidden by a filter (D-100)", async () => {
+    const selected = ref<Array<string | number>>(["R1", "R2", "R3"]);
     const rowsState = ref<J3TableRow[]>([
       { id: "R1", group: "Ops", disabled: false },
       { id: "R2", group: "Docs", disabled: false },
@@ -562,9 +562,12 @@ describe("J3DataTable", () => {
         );
       },
     }));
+    await nextTick();
 
-    // R1 (visible) and R2 (hidden by Ops filter) are both enabled and counted.
+    // Hidden R2 (Docs) is pruned from selection, emitted to the parent, and announced; visible R1 and R3 remain.
+    expect(selected.value).toEqual(["R1", "R3"]);
     expect(wrapper.find(".j3-data-table-bulk-count").text()).toBe("2 selected items");
+    expect(wrapper.find(".j3-ms-sr").text()).toBe("2 selected");
 
     // Now disable R1 after it was already selected.
     rowsState.value = [
@@ -574,10 +577,10 @@ describe("J3DataTable", () => {
     ];
     await nextTick();
 
-    // Only enabled R2 remains active in bulk count and Apply payload; disabled R1 is excluded.
+    // Only enabled visible R3 remains active in bulk count and Apply payload; disabled R1 is excluded.
     expect(wrapper.find(".j3-data-table-bulk-count").text()).toBe("1 selected item");
     await wrapper.find(".j3-data-table-bulk-apply").trigger("click");
-    expect(bulkEvents).toEqual([["R2"]]);
+    expect(bulkEvents).toEqual([["R3"]]);
 
     // Also verify custom bulk slot receives only active non-disabled keys.
     const slotWrapper = mount(defineComponent({
@@ -602,7 +605,7 @@ describe("J3DataTable", () => {
         );
       },
     }));
-    expect(slotWrapper.find(".slot-bulk").text()).toBe("R2");
+    expect(slotWrapper.find(".slot-bulk").text()).toBe("R3");
     expect(slotCounts.at(-1)).toBe(1);
   });
 

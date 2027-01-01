@@ -13,6 +13,8 @@ export interface UseMultiSelectOptions<K extends J3MultiSelectKey = J3MultiSelec
   modelValue?: () => readonly K[] | undefined;
   /** Called whenever the selected key list changes. */
   onChange?: (next: K[]) => void;
+  /** Optional guard controlling when keys absent from `keys()` are pruned (default true). */
+  pruneWhen?: () => boolean;
   /** Long-press delay in milliseconds on touch/pen pointers (default 520). */
   longPressMs?: number;
 }
@@ -113,28 +115,26 @@ export function useMultiSelect<K extends J3MultiSelectKey = J3MultiSelectKey>(
 ): UseMultiSelectReturn<K> {
   const longPressMs = options.longPressMs ?? DEFAULT_LONG_PRESS_MS;
 
-  const isControlled = computed(() => options.modelValue !== undefined && options.modelValue() !== undefined);
-  const internalSelected = ref<K[]>([]) as Ref<K[]>;
+  const internalSelected = ref<K[]>(uniqueKeys(options.modelValue?.() ?? [])) as Ref<K[]>;
 
   const visibleKeys = computed<readonly K[]>(() => options.keys());
   const visibleKeySet = computed<ReadonlySet<K>>(() => new Set(visibleKeys.value));
   const disabledSet = computed<ReadonlySet<K>>(() => options.disabledKeys?.() ?? new Set<K>());
+  const shouldPrune = computed(() => (options.pruneWhen ? options.pruneWhen() : true));
 
   const selectableKeys = computed<readonly K[]>(() =>
     visibleKeys.value.filter((key) => !disabledSet.value.has(key)),
   );
 
-  const rawSelected = computed<readonly K[]>(() => {
-    const source = isControlled.value ? (options.modelValue?.() ?? []) : internalSelected.value;
-    return uniqueKeys(source);
-  });
-
-  // Never silently include keys absent from the current visible/filtered list or disabled.
+  // Never silently include keys absent from the current visible/filtered list when pruning is active.
   const selected = computed<readonly K[]>(() => {
     if (!options.enabled()) return [];
-    const allowed = visibleKeySet.value;
     const disabled = disabledSet.value;
-    return rawSelected.value.filter((key) => allowed.has(key) && !disabled.has(key));
+    if (!shouldPrune.value) {
+      return internalSelected.value.filter((key) => !disabled.has(key));
+    }
+    const allowed = visibleKeySet.value;
+    return internalSelected.value.filter((key) => allowed.has(key) && !disabled.has(key));
   });
 
   const selectedSet = computed<ReadonlySet<K>>(() => new Set(selected.value));
@@ -166,9 +166,7 @@ export function useMultiSelect<K extends J3MultiSelectKey = J3MultiSelectKey>(
 
   function commit(next: K[], silent = false): void {
     const clean = uniqueKeys(next).filter((key) => visibleKeySet.value.has(key) && !disabledSet.value.has(key));
-    if (!isControlled.value) {
-      internalSelected.value = clean;
-    }
+    internalSelected.value = clean;
     options.onChange?.(clean);
     if (!silent) {
       announce(clean.length === 0 ? "0 selected" : `${clean.length} selected`);
@@ -192,21 +190,19 @@ export function useMultiSelect<K extends J3MultiSelectKey = J3MultiSelectKey>(
   );
 
   watch(
-    [visibleKeys, disabledSet],
+    [visibleKeys, disabledSet, shouldPrune],
     () => {
-      if (!options.enabled()) return;
+      if (!options.enabled() || !shouldPrune.value) return;
       const allowed = visibleKeySet.value;
       const disabled = disabledSet.value;
       if (anchorKey.value !== null && (!allowed.has(anchorKey.value) || disabled.has(anchorKey.value))) {
         anchorKey.value = null;
         shiftBase = new Set();
       }
-      const raw = rawSelected.value;
+      const raw = internalSelected.value;
       const pruned = raw.filter((key) => allowed.has(key) && !disabled.has(key));
       if (!sameKeys(raw, pruned)) {
-        if (!isControlled.value) {
-          internalSelected.value = pruned;
-        }
+        internalSelected.value = pruned;
         options.onChange?.(pruned);
         if (selecting.value) {
           announce(`${pruned.length} selected`);
@@ -216,13 +212,18 @@ export function useMultiSelect<K extends J3MultiSelectKey = J3MultiSelectKey>(
   );
 
   watch(
-    () => (isControlled.value ? options.modelValue?.() : undefined),
+    () => options.modelValue?.(),
     (next) => {
-      if (!options.enabled() || !Array.isArray(next)) return;
-      if (next.length > 0 && !selecting.value) {
+      if (!Array.isArray(next)) return;
+      const clean = uniqueKeys(next);
+      if (!sameKeys(internalSelected.value, clean)) {
+        internalSelected.value = clean;
+      }
+      if (options.enabled() && clean.length > 0 && !selecting.value) {
         selecting.value = true;
       }
     },
+    { deep: true },
   );
 
   function isSelected(key: K): boolean {
@@ -286,13 +287,12 @@ export function useMultiSelect<K extends J3MultiSelectKey = J3MultiSelectKey>(
   function clear(): void {
     cancelHold();
     const hadSelection = selected.value.length > 0 || selecting.value;
+    const hadInternal = internalSelected.value.length > 0;
     selecting.value = false;
     anchorKey.value = null;
     shiftBase = new Set<K>();
-    if (!isControlled.value) {
-      internalSelected.value = [];
-    }
-    if (rawSelected.value.length > 0) {
+    internalSelected.value = [];
+    if (hadInternal) {
       options.onChange?.([]);
     }
     if (hadSelection) {

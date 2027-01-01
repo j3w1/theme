@@ -40,7 +40,7 @@
     outline: var(--v5-size-hair) solid var(--color-v5-focus);
     outline-offset: 1px;
   }
-  /* Label-less checkboxes (e.g. list row selectors) sit flush inside a 24 px tap cell and draw their keyboard
+  /* Label-less checkboxes (for example list row selectors) sit flush inside a 24 px tap cell and draw their keyboard
      focus frame directly on the 16 px box instead of a 1 px offset outer rectangle that reads as a second box. */
   .j3-checkbox--bare > .j3-checkbox-control {
     justify-content: center;
