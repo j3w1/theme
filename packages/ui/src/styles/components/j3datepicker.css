@@ -387,7 +387,7 @@
   .j3-date-picker .j3-date-picker-day-tag {
     position: absolute;
     inset: auto 0 1px;
-    font-size: min(calc(var(--v5-type-font-caption) * 0.8), 9px);
+    font-size: calc(var(--v5-type-font-caption) * 0.75);
     line-height: 1;
     font-weight: 400;
     text-align: center;

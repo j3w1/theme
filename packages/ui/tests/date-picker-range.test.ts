@@ -332,12 +332,13 @@ describe("J3DatePicker (range)", () => {
     expect(html2026).toBe(html2027);
   });
 
-  it("coerces bare boolean range shorthand in SFC templates (a1.1)", () => {
+  it("coerces bare boolean range shorthand in SFC templates (a1.1)", async () => {
     const Host = defineComponent({
       components: { J3DatePicker },
       template: `<J3DatePicker range label="Bare range" :model-value="{ start: '2026-12-10', end: '2026-12-14' }" />`,
     });
     const wrapper = mount(Host, { attachTo: document.body });
+    await nextTick();
     expect(wrapper.find('[data-j3-cmp="J3DatePicker"]').exists()).toBe(true);
     expect(wrapper.findAll("input.j3-text-field-input")).toHaveLength(1);
     expect((wrapper.find("input.j3-text-field-input").element as HTMLInputElement).value).toBe("Dec 10 – Dec 14");
