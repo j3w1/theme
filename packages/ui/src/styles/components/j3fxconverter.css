@@ -69,6 +69,7 @@
   .j3-fx-converter .j3-fxc-amt-sym {
     color: var(--color-v5-text);
     font-size: calc(1.153846rem * 0.8125);
+    line-height: calc(1.538462rem * 0.8125);
     font-weight: 700;
     flex: none;
   }
