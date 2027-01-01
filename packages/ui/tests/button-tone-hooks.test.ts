@@ -58,7 +58,7 @@ describe.each([["J3Dialog", J3Dialog], ["J3Drawer", J3Drawer]] as const)("%s but
       expect(look(root, ".j3-dialog-close", states), name).toEqual({ ...expected[name], ...noFrame });
     }
     // Beside header actions the row look still applies, as v1.38's in-action-row rule outranks the header's.
-    expect(look(root, ".j3-dialog-close", [], { row: true }).color).toBe(v5("text"));
+    expect(look(root, ".j3-dialog-close", [], { row: true }).color).toBe(v5("rose"));
     expect(look(root, ".j3-dialog-close", ["hover"], { row: true }).color).toBe(v5("heading"));
   });
 
@@ -89,7 +89,7 @@ describe.each([["J3Dialog", J3Dialog], ["J3Drawer", J3Drawer]] as const)("%s but
     const root = open(component as typeof J3Dialog);
     expect(look(root, "#off", [], { row: true })).toEqual({ color: v5("danger"), background: "transparent", ...frame(v5("disabled-border")) });
     expect(look(root, "#cancel-off", [], { row: true })).toEqual({ color: v5("bright"), background: "transparent", ...frame(v5("disabled-border")) });
-    expect(look(root, "#quiet", [], { row: true }).color).toBe(v5("text"));
+    expect(look(root, "#quiet", [], { row: true }).color).toBe(v5("rose"));
     expect(look(root, "#quiet", ["active"], { row: true }).background).toBe(v5("select"));
     expect(look(root, "#body-danger", []).background).toBe("transparent");
     expect(look(root, "#body-danger", ["hover"]).color).toBe(v5("heading"));
@@ -108,11 +108,11 @@ describe("J3Button tone hook defaults (#450)", () => {
       h(J3Button, { id: "danger", variant: "danger" }, () => "Delete"),
       h(J3Button, { id: "icon", variant: "tertiary", icon: "close", "aria-label": "Close" }),
     ]), { attachTo: document.body }).element.parentElement!;
-    expect(look(root, "#secondary", [], { row: true }).color).toBe(v5("text"));
+    expect(look(root, "#secondary", [], { row: true }).color).toBe(v5("rose"));
     expect(look(root, "#danger", [])).toEqual({ color: v5("danger"), background: "transparent", ...frame(v5("active")) });
     expect(look(root, "#danger", ["active"]).background).toBe(v5("select"));
     expect(look(root, "#danger", ["hover"]).color).toBe(v5("heading"));
-    expect(look(root, "#icon", [])).toEqual({ color: v5("text"), background: "transparent", ...frame("transparent") });
+    expect(look(root, "#icon", [])).toEqual({ color: v5("rose"), background: "transparent", ...frame("transparent") });
     expect(look(root, "#icon", ["active"]).background).toBe(v5("select"));
   });
 
