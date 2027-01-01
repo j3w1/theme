@@ -61,7 +61,7 @@ function onKey(event: KeyboardEvent, row: Row) {
       />
     </div>
     <div v-else class="j3-select-filter">
-      <J3Icon name="search" :size="multiple ? 16 : 18" />
+      <J3Icon name="search" :size="multiple ? 16 : 14" />
       <input
         ref="filter" v-model="query" type="text" :placeholder="multiple ? 'Filter ' + (label || 'options').toLowerCase() : undefined"
         aria-label="Filter options" :aria-controls="listId"
@@ -69,7 +69,7 @@ function onKey(event: KeyboardEvent, row: Row) {
       />
       <span v-if="!multiple" role="status">{{ numberText(rows.length) }}</span>
       <button v-if="query" type="button" aria-label="Clear filter" @click="query = ''; filter?.focus()">
-        <J3Icon name="close" :size="18" />
+        <J3Icon name="close" :size="14" />
       </button>
     </div>
     <button v-if="multiple" type="button" class="j3-multiselect-clear" :disabled="!canClear" @click="clear">Clear</button>

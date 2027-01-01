@@ -11,7 +11,7 @@ export type { J3SearchFieldProps } from "../metadata/search-field";
 // v1.38 draws J3SearchField as its J3TextField with search and count (fields.js, ui.js). The kit does the same: the root
 // is also a .j3-text-field and every part takes J3TextField's class, so J3TextField's look applies as it is, and the
 // .j3-search-field block adds only what v1.38's search field draws differently (the lens, the count, the hidden label,
-// the 34 px box at rest and its hover frame).
+// the compact 24 px box at rest and its hover frame).
 defineOptions({ inheritAttrs: false });
 const props = withDefaults(defineProps<J3SearchFieldProps>(), searchFieldDefaults);
 const emit = defineEmits<J3SearchFieldEvents>();
@@ -66,7 +66,7 @@ defineExpose({ focus: () => input.value?.focus() });
       :aria-busy="loading || undefined"
       @keydown.esc="escape"
     >
-      <J3Icon class="j3-search-field-lens" name="search" :size="18" />
+      <J3Icon class="j3-search-field-lens" name="search" :size="14" />
       <input
         ref="input"
         class="j3-text-field-input"
@@ -94,7 +94,7 @@ defineExpose({ focus: () => input.value?.focus() });
         v-bind="wiring.action('clear', 'Clear')"
         @click="clear"
       >
-        <J3Icon class="j3-search-field-glyph" name="close" :size="18" />
+        <J3Icon class="j3-search-field-glyph" name="close" :size="14" />
       </button>
     </div>
     <span class="j3-search-field-hidden" role="status" :aria-label="loading ? 'Checking' : undefined">{{ loading ? "Checking" : "" }}</span>

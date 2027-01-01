@@ -5,9 +5,9 @@
 **Rule:** Fields are black with a quiet #986f72 border (≥ 3:1); the time picker's filter (on #070303) and the
 file drop card use the quieter #482b2b. Red means hover, focus, open, active or invalid; hover changes the
 border of most fields (J3TimePicker's trigger also lifts to #0d0707; J3Textarea, J3TagInput and the amount
-fields don't change). Plain fields are 24 px; a field that holds a 32 px icon button, the amount fields and
-every standalone search field are at least 34 px (filters inside an open multi-select list and in table
-headers: 24 px). Single-line text is vertically centred; textareas show exactly `rows` lines, wrap, and scroll
+fields don't change). Single-line fields — plain, clearable, search, amount, colour, FX, month picker,
+command-palette search, and select/table filters — are 24 px high with their inner buttons and icons fitting
+inside, growing when larger text settings need more room. Single-line text is vertically centred; textareas show exactly `rows` lines, wrap, and scroll
 only beyond them. Invalid = border colour (a ghost select has no border to colour) plus the message below,
 never a fill or stripe. Search field: lens inside left, optional count at the right, then a clear ✕ when there
 is text, no "/" hint. Trailing buttons (copy, clear, chevron, stepper, remove) sit flush at the inner edge.

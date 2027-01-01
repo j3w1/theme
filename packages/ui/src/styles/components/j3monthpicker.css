@@ -32,7 +32,7 @@
     width: 240px;
     max-width: 100%;
     min-width: 0;
-    min-height: 34px;
+    min-height: var(--v5-size-control-height);
     border: var(--v5-size-hair) solid var(--color-v5-edge);
     border-radius: var(--radius-none);
     background-color: var(--color-v5-canvas);
@@ -71,7 +71,7 @@
     box-sizing: border-box;
     width: 100%;
     min-width: 0;
-    min-height: 32px;
+    min-height: calc(var(--v5-size-control-height) - 2 * var(--v5-size-hair));
     margin: 0;
     padding: 0 var(--v5-size-space-8);
     border: 0;
@@ -142,8 +142,10 @@
     align-items: center;
     justify-content: center;
     box-sizing: border-box;
-    width: 28px;
-    height: 32px;
+    width: var(--v5-size-control-height);
+    height: auto;
+    min-height: calc(var(--v5-size-control-height) - 2 * var(--v5-size-hair));
+    align-self: stretch;
     margin: 0;
     padding: 0;
     border: 0;

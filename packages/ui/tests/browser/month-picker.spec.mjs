@@ -30,6 +30,7 @@ test(
 
     // Chosen picker opens 3x4 grid with 4 quick picks and check marks on chosen months.
     const chosen = root.locator("#mp-chosen");
+    expect(Math.round((await chosen.locator(".j3-month-picker-box").boundingBox()).height)).toBe(24);
     await expect(chosen.locator(".j3-month-picker-value")).toHaveText("Oct–Dec 2026");
     await chosen.locator("button.j3-month-picker-trigger").click();
     const dialog = chosen.locator('[role="dialog"]');

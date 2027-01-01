@@ -472,7 +472,7 @@ export const focusRings = {
   J3FxRate: [],
   J3FxConverter: [
     { part: "The send amount input", selector: "input.j3-fxc-amt-input", ring: { frame: ".j3-fxc-amt-box" } },
-    { part: "The source currency selector trigger", selector: ".j3-fxc-amt-cur .j3-select-trigger", ring: { offset: 2 } },
+    { part: "The source currency selector trigger", selector: ".j3-fxc-amt-cur .j3-select-trigger", ring: { offset: -1 } },
     { part: "The currency swap button", selector: "button.j3-fxc-swap", ring: "J3Button" },
     { part: "The target currency selector trigger", selector: ".j3-fxc-to-cur .j3-select-trigger", ring: { offset: 2 } },
     { part: "The primary convert or refresh button", selector: "button.j3-fxc-submit", ring: { offset: 1 } },
@@ -508,7 +508,7 @@ export const focusRings = {
   J3AmountField: [
     { part: "The Max shortcut button (when max is set)", selector: "button.j3-amount-field-max", ring: "J3Button" },
     { part: "The amount input", selector: "input.j3-amount-field-input", ring: { frame: ".j3-amount-field-box" } },
-    { part: "The currency selector trigger (when multiple currencies are configured)", selector: ".j3-amount-field-cur .j3-select-trigger", ring: { offset: 2 } },
+    { part: "The currency selector trigger (when multiple currencies are configured)", selector: ".j3-amount-field-cur .j3-select-trigger", ring: { offset: -1 } },
     { part: "Each quick-amount preset button (when quickAmounts is set)", selector: "button.j3-amount-field-chip", ring: "J3Button" },
   ],
   J3QuickActions: [

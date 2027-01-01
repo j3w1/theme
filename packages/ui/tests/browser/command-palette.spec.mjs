@@ -39,6 +39,7 @@ test("J3CommandPalette modal lifecycle, keyboard navigation, filtering, highligh
   await expect(specActive).toBeVisible();
   await expect(specActive).toHaveCSS("background-color", V138.canvas);
   await expect(specActive).toHaveCSS("border-top-color", V138.line);
+  expect(Math.round((await specActive.locator(".j3-command-palette-input-box").boundingBox()).height)).toBe(24);
   await expect(specActive.locator("[role='option']")).toHaveCSS("background-color", V138.hover);
   await expect(specActive.locator("[role='option']")).toHaveCSS("color", V138.heading);
   await expect(specActive.locator(".j3-command-palette-scroll")).toHaveCSS("border-bottom-color", V138.control);

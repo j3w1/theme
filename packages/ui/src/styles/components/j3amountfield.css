@@ -51,8 +51,8 @@
     display: flex;
     align-items: center;
     gap: 0;
-    padding: 0 var(--v5-size-space-4) 0 var(--v5-size-space-8);
-    min-height: 34px;
+    padding: 0 0 0 var(--v5-size-space-8);
+    min-height: var(--v5-size-control-height);
     min-width: 0;
     background-color: var(--color-v5-canvas);
     border: var(--v5-size-hair) solid var(--color-v5-edge);
@@ -76,6 +76,7 @@
   .j3-amount-field .j3-amount-field-sym {
     color: var(--color-v5-text);
     font-size: calc(1.153846rem * 0.8125);
+    line-height: calc(1.538462rem * 0.8125);
     font-weight: 700;
     flex: none;
   }
@@ -84,7 +85,7 @@
     flex: 1 1 auto;
     width: 0;
     min-width: 0;
-    min-height: 32px;
+    min-height: calc(var(--v5-size-control-height) - 2 * var(--v5-size-hair));
     border: 0;
     background: transparent;
     color: var(--color-v5-text);
@@ -93,7 +94,7 @@
     font-weight: 700;
     line-height: calc(1.538462rem * 0.8125);
     font-variant-numeric: tabular-nums;
-    padding: var(--v5-size-space-6) 0;
+    padding: 0 var(--v5-size-space-4) 0 0;
     outline: none;
     box-shadow: none;
   }
@@ -114,9 +115,19 @@
 
   .j3-amount-field .j3-amount-field-cur {
     flex: none;
+    align-self: stretch;
+    align-content: stretch;
+    grid-template-rows: 1fr;
     width: 82px;
     min-width: 0;
     gap: 0;
+    margin-block: calc(-1 * var(--v5-size-hair));
+    margin-inline-end: calc(-1 * var(--v5-size-hair));
+  }
+
+  .j3-amount-field .j3-amount-field-cur > .j3-select-popup,
+  .j3-amount-field .j3-amount-field-cur > .j3-select-popup > .j3-popover-trigger {
+    height: 100%;
   }
 
   .j3-amount-field .j3-amount-field-cur > .j3-select-label {
@@ -130,6 +141,16 @@
   .j3-amount-field .j3-amount-field-cur .j3-select-trigger {
     width: 100%;
     min-width: 0;
+    height: 100%;
+    min-height: var(--v5-size-control-height);
+  }
+
+  .j3-amount-field .j3-amount-field-cur .j3-select-trigger:focus-visible {
+    outline-offset: -1px;
+  }
+
+  .j3-amount-field .j3-amount-field-cur .j3-select-trigger:focus-visible:not([aria-expanded="true"]) {
+    border-color: var(--color-v5-edge);
   }
 
   .j3-amount-field .j3-amount-field-cur-fixed {

@@ -1,4 +1,4 @@
-/* J3ColorField (C1 row 22): typed hex input with 16 px preview chip, 32 px picker trigger opening an anchored
+/* J3ColorField (C1 row 22): typed hex input with 16 px preview chip, 24 × 22 px picker trigger opening an anchored
    272 px SV + Hue + Opacity + Hex popover, and a wrapping radiogroup of 24 px solid swatch tiles, matching v1.38's
    final computed cascade (A15) through v5 roles only. */
 @layer j3.components {
@@ -23,7 +23,7 @@
     color: var(--color-v5-muted);
   }
   .j3-color-field .j3-color-field-field > .j3-text-field > .j3-text-field-box {
-    min-height: 34px;
+    min-height: var(--v5-size-control-height);
     height: auto;
     line-height: calc(1.384615rem * 0.8125);
   }
@@ -54,10 +54,10 @@
     box-shadow: 0 0 0 var(--v5-size-hair) var(--color-v5-line);
   }
   .j3-color-field .j3-color-field-open {
-    width: 32px;
-    height: 32px;
-    min-width: 32px;
-    min-height: 32px;
+    width: var(--v5-size-control-height);
+    height: calc(var(--v5-size-control-height) - 2 * var(--v5-size-hair));
+    min-width: var(--v5-size-control-height);
+    min-height: calc(var(--v5-size-control-height) - 2 * var(--v5-size-hair));
     padding: 0;
     line-height: calc(1.384615rem * 0.8125);
   }

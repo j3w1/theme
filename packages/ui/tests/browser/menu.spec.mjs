@@ -332,7 +332,7 @@ test.describe("touch", () => {
     const searchWrap = panel.locator(".j3-menu-search");
     await expect(searchWrap).toBeVisible();
     const searchBox = await searchWrap.evaluate(el => el.getBoundingClientRect().toJSON());
-    expect(Math.round(searchBox.height)).toBe(42);
+    expect(Math.round(searchBox.height)).toBe(32);
     // The bar is outside the scroller, so it stays put while the rows scroll (#586).
     await expect(panel.locator(".j3-scroll-area .j3-menu-search")).toHaveCount(0);
     const filterInput = searchWrap.getByRole("textbox", { name: "Filter options" });
