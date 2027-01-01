@@ -619,9 +619,9 @@ describe("C6-03 @j3w1/ui/docs isolation and stylesheet contracts", () => {
   });
 });
 
-it("reads the search trigger's height hook with the shipped 32 px as its fallback (#375)", () => {
+it("reads the search trigger's height hook with the shipped 24 px compact control height as its fallback (#375, #1137)", () => {
   const css = readFileSync(path.join(rootDir, "src/styles/components/j3docssearch.css"), "utf8");
-  expect(css).toContain("height: var(--j3-docs-search-height, 32px);");
+  expect(css).toContain("height: var(--j3-docs-search-height, var(--v5-size-control-height));");
   expect(css).toContain("padding-inline: var(--j3-docs-search-key-padding-x, 5px);");
 });
 
