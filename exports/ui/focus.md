@@ -361,6 +361,7 @@ A component's own ring is 1 px solid v5 focus red, or v5 heading where it sits o
 | J3Pager | The Previous destination link | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Pager | The Next destination link | 1 px solid v5 focus red, 2 px outside its edge |
 | J3ApiTable | Its horizontal scroll area viewport, when the table scrolls (tabindex 0) | J3ScrollArea's ring |
+| J3ApiTable | Each row's copyable name chip | 1 px solid v5 focus red, 2 px outside its edge |
 | J3DosAndDonts | none | no focusable element of its own |
 | J3Callout | none | no focusable element of its own |
 | J3MessageBubble | A reply quote button | 1 px solid v5 focus red, 3 px inside its edge |
