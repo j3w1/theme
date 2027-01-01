@@ -105,7 +105,7 @@ const transcript: J3MessageItem[] = [
 
 ## Usage
 
-Keep messages in order and identify the first unread one by id. Use the jump button to return to the latest message.
+Keep messages in order and identify the first unread one by id. Use the jump button to return to the latest message. Pass multiSelect (off by default) with v-model:selected for standard multi-select: hidden-until-hover checkboxes, selection mode on first tick or touch long-press, Shift+click and Shift+Space ranges, Escape/Done exit, filtered Select all, and polite count announcements.
 
 ### Do and don't
 
@@ -139,7 +139,7 @@ Renders a chronological conversation inside a named J3ScrollArea (label, default
 
 - Its scroll area's viewport, when the thread scrolls (tabindex 0): J3ScrollArea's ring.
 - The Load earlier button (when hasMore is set): J3Button's ring.
-- A message selection checkbox (when selection is enabled): 1 px solid v5 focus red, 1 px outside its edge.
+- A message selection checkbox (when selection is enabled): 1 px solid v5 focus red, 4 px inside its edge.
 - The jump-to-latest button: 1 px solid v5 focus red, 2 px outside its edge.
 
 ## API
@@ -156,7 +156,8 @@ Import from `@j3w1/ui`.
 | `hasMore` | `boolean` | No | `false` | More records can be requested. |
 | `height` | `number` | No | `360` | Maximum viewport height. The 12 px scrollbar gutter is reserved outside the message width. |
 | `label` | `string` | No | — | Visible or accessible name of the control. |
-| `selection` | `boolean` | No | `false` | Show selection controls. With a mouse, an unchecked box shows while the pointer or the focus is in its row; touch shows all. |
+| `multiSelect` | `boolean` | No | `false` | Enable standard multi-select (off by default): hidden checkboxes reveal on pointer hover or keyboard focus, first tick or touch long-press starts selection mode, Shift+click and Shift+Space select ranges, Escape or Done exits, and filtered Select all never keeps hidden rows. |
+| `selection` | `boolean` | No | `false` | Alias for multiSelect. Checkboxes stay hidden at rest, reveal on fine-pointer row hover or keyboard focus, and all show once selection mode starts on the first tick or a touch/pen long press. |
 | `selected` | `readonly (string \| number)[]` | No | — | Current selection. |
 | `scrollKey` | `string` | No | — | Unique key for restoring a scroll position. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
@@ -165,6 +166,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- |
 | `message` | `scope: { message: J3MessageItem; position: J3MessagePosition }` | Replace the built-in bubble of each message. Receives message and position. |
 | `empty` | — | Message shown when there are no records. |
+| `selectionActions` | `scope: { selected: readonly (string \| number)[]; clear: () => void }` | Provide bulk actions rendered inside the multi-select selection bar. |
 
 | Event | Payload | Description |
 | --- | --- | --- |
@@ -188,6 +190,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-latest-count`
 - `--color-v5-line`
 - `--color-v5-muted`
+- `--color-v5-selected`
 - `--color-v5-text`
 - `--color-v5-track`
 - `--color-v5-typing-pill`

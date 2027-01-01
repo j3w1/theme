@@ -1,4 +1,5 @@
 import type { J3Selectable } from "../config";
+import type { J3MultiSelectKey } from "../primitives/multi-select";
 import type { ComponentMetadata } from "./component";
 import type { J3StatusState } from "./display.ts";
 
@@ -120,6 +121,12 @@ export interface J3ListProps {
   empty?: string;
   /** Enables pointer drag and keyboard reordering via a leading grip handle. */
   sortable?: boolean;
+  /** Enables standard multi-select with hidden-until-hover checkboxes, selection mode, Shift ranges, touch long-press and Escape/Done (default false). */
+  multiSelect?: boolean;
+  /** Controlled selected item keys when multiSelect is enabled (`v-model:selected`). */
+  selected?: readonly J3MultiSelectKey[];
+  /** Optional stable key resolver for items when multiSelect is enabled (defaults to item.id, item.key, or index). */
+  itemKey?: (item: unknown, index: number) => J3MultiSelectKey;
   selectable?: J3Selectable;
 }
 
@@ -127,11 +134,13 @@ export interface J3ListSlots {
   default?(): unknown;
   item?(scope: { item: unknown; index: number }): unknown;
   empty?(): unknown;
+  selectionActions?(scope: { selected: readonly J3MultiSelectKey[]; clear: () => void }): unknown;
 }
 
 export interface J3ListEvents {
   select: [item: unknown];
   "update:items": [items: unknown[]];
+  "update:selected": [selected: J3MultiSelectKey[]];
   reorder: [payload: J3ListReorderPayload];
 }
 
@@ -139,6 +148,9 @@ export const listDefaults = {
   items: undefined,
   empty: undefined,
   sortable: false,
+  multiSelect: false,
+  selected: undefined,
+  itemKey: undefined,
   selectable: undefined,
 } as const satisfies Partial<J3ListProps>;
 
@@ -147,16 +159,21 @@ export const listMetadata = {
     items: { required: false, type: "readonly unknown[]" },
     empty: { required: false, type: "string" },
     sortable: { required: false, type: "boolean", default: false },
+    multiSelect: { required: false, type: "boolean", default: false },
+    selected: { required: false, type: "readonly (string | number)[]" },
+    itemKey: { required: false, type: "(item: unknown, index: number) => string | number" },
     selectable: { required: false, type: 'boolean | "all"' },
   },
   slots: {
     default: { props: [] },
     item: { props: ["scope: { item: unknown; index: number }"] },
     empty: { props: [] },
+    selectionActions: { props: ["scope: { selected: readonly (string | number)[]; clear: () => void }"] },
   },
   events: {
     select: { payload: ["item: unknown"] },
     "update:items": { payload: ["items: unknown[]"] },
+    "update:selected": { payload: ["selected: (string | number)[]"] },
     reorder: { payload: ["payload: { from: number; to: number; items: unknown[] }"] },
   },
   methods: {},

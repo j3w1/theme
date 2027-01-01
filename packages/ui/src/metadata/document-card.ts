@@ -132,7 +132,9 @@ export interface J3DocumentGalleryBulkPayload {
 export interface J3DocumentGalleryProps {
   /** Documents with stable unique ids rendered in the virtualized grid or list. */
   items?: readonly J3DocumentGalleryItem[];
-  /** Selected document ids for multi-select and bulk actions. */
+  /** Enables standard multi-select with hidden-until-hover checkboxes, selection mode, Shift ranges, touch long-press and Escape/Done (default false). */
+  multiSelect?: boolean;
+  /** Selected document ids for multi-select and bulk actions (`v-model:selected`). */
   selected?: readonly string[];
   /** Active layout mode ("grid" or "list", default "grid"). */
   view?: J3DocumentCardView;
@@ -160,10 +162,13 @@ export interface J3DocumentGalleryEvents {
   retry: [];
 }
 
-export interface J3DocumentGallerySlots {}
+export interface J3DocumentGallerySlots {
+  selectionActions?(scope: { selected: readonly string[]; clear: () => void }): unknown;
+}
 
 export const documentGalleryDefaults = {
   items: undefined,
+  multiSelect: false,
   selected: undefined,
   view: "grid",
   height: 420,
@@ -176,6 +181,7 @@ export const documentGalleryDefaults = {
 export const documentGalleryMetadata = {
   props: {
     items: { required: false, type: "readonly J3DocumentGalleryItem[]" },
+    multiSelect: { required: false, type: "boolean", default: documentGalleryDefaults.multiSelect },
     selected: { required: false, type: "readonly string[]" },
     view: { required: false, type: '"grid" | "list"', default: documentGalleryDefaults.view },
     height: { required: false, type: "number", default: documentGalleryDefaults.height },
@@ -184,7 +190,9 @@ export const documentGalleryMetadata = {
     error: { required: false, type: "string" },
     selectable: { required: false, type: 'boolean | "all"' },
   },
-  slots: {},
+  slots: {
+    selectionActions: { props: ["scope: { selected: readonly string[]; clear: () => void }"] },
+  },
   events: {
     "update:selected": { payload: ["ids: string[]"] },
     "update:view": { payload: ["view: J3DocumentCardView"] },

@@ -4,7 +4,7 @@ import J3Button from "../components/J3Button.vue";
 import J3EmptyState from "../components/J3EmptyState.vue";
 import J3ErrorState from "../components/J3ErrorState.vue";
 import J3Skeleton from "../components/J3Skeleton.vue";
-import J3Table from "../components/J3Table.vue";
+import J3Table from "./TableCore.vue";
 import { PLOT_SERIES_PALETTE } from "../metadata/charts";
 import { bounded, navigation, numeric, useDrag } from "./charts";
 

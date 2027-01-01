@@ -78,4 +78,19 @@
     font-size: var(--v5-type-font-caption);
     line-height: calc(1.230769rem * 0.8125);
   }
+
+  /* Standard multi-select reveal on J3DocumentGallery (D-100). */
+  .j3-doc-gallery:not(.j3-doc-gallery--multi-select) .j3-doc-card-check {
+    display: none;
+  }
+
+  .j3-doc-gallery--multi-select:not(.j3-doc-gallery--selecting) .j3-doc-card:not(:focus-within) .j3-doc-card-check {
+    opacity: 0;
+  }
+
+  @media (hover: hover) {
+    .j3-doc-gallery--multi-select:not(.j3-doc-gallery--selecting) .j3-doc-card:hover .j3-doc-card-check {
+      opacity: 1;
+    }
+  }
 }

@@ -35,6 +35,7 @@ import {
 } from "../metadata/tables";
 import type { J3VirtualListAlign } from "../metadata/virtual-list";
 import type { J3ChoiceItem, J3ChoiceValue } from "../primitives/options";
+import { useMultiSelect } from "../primitives/multi-select";
 import { filterTableRows, formatTableCellText, tableCountText } from "../primitives/table-rules";
 import J3Button from "./J3Button.vue";
 import J3Checkbox from "./J3Checkbox.vue";
@@ -498,24 +499,13 @@ const disabledRowKeySet = computed<ReadonlySet<J3TableRowKey>>(() => {
   return disabled;
 });
 
-// Active selection excludes rows currently marked disabled and resolves displaced fallback keys to their owning row's
-// current key while preserving enabled selections hidden by filters (reviews a2.5, a4.1, a5.1-a5.3).
-const activeSelectedList = computed<J3TableRowKey[]>(() => {
-  const out: J3TableRowKey[] = [];
-  const seen = new Set<J3TableRowKey>();
-  for (const id of selectedList.value) {
-    const resolved = resolveSelected(id);
-    if (resolved === undefined || disabledRowKeySet.value.has(resolved) || seen.has(resolved)) continue;
-    seen.add(resolved);
-    out.push(resolved);
-  }
-  return out;
-});
-
-const activeSelectedSet = computed(() => new Set(activeSelectedList.value));
-
 const inlineFilters = computed(() =>
   Boolean(props.filterable && sourceColumns.value.some((col) => Boolean(tableColumnObject(col)?.filter))),
+);
+
+const hasActiveFilter = computed(() =>
+  Boolean(queryState.value.trim()) ||
+  Object.values(filtersState.value).some((value) => value !== null && value !== undefined && value !== ""),
 );
 
 const processedEntries = computed<IndexedTableRow[]>(() => {
@@ -555,6 +545,27 @@ const processedEntries = computed<IndexedTableRow[]>(() => {
   }
   return list;
 });
+
+const processedRowKeys = computed<J3TableRowKey[]>(() => processedEntries.value.map((entry) => entry.key));
+const processedRowKeySet = computed<ReadonlySet<J3TableRowKey>>(() => new Set(processedRowKeys.value));
+
+// Active selection excludes disabled rows, resolves displaced fallback keys, and (per D-100) never silently retains
+// rows hidden by an active filter.
+const activeSelectedList = computed<J3TableRowKey[]>(() => {
+  const out: J3TableRowKey[] = [];
+  const seen = new Set<J3TableRowKey>();
+  const filterHidden = hasActiveFilter.value && Boolean(props.rows?.length);
+  for (const id of selectedList.value) {
+    const resolved = resolveSelected(id);
+    if (resolved === undefined || disabledRowKeySet.value.has(resolved) || seen.has(resolved)) continue;
+    if (filterHidden && !processedRowKeySet.value.has(resolved)) continue;
+    seen.add(resolved);
+    out.push(resolved);
+  }
+  return out;
+});
+
+const activeSelectedSet = computed(() => new Set(activeSelectedList.value));
 
 const validPageSize = computed(() =>
   typeof props.pageSize === "number" && Number.isFinite(props.pageSize) && props.pageSize > 0
@@ -648,9 +659,48 @@ const scrollOffset = ref(0);
 const measured = ref({ viewport: 0, header: 0, row: 0, layout: "" });
 // The measured rows that are not as tall as the estimate, which stands for every other row.
 const rowHeights = shallowRef<ReadonlyMap<J3TableRowKey, number>>(new Map());
+const canSelect = computed(() => Boolean(props.multiSelect || props.selectRows));
+let selfSelectionUpdate = false;
+const ms = useMultiSelect<J3TableRowKey>({
+  enabled: () => canSelect.value,
+  keys: () => processedRowKeys.value,
+  disabledKeys: () => disabledRowKeySet.value,
+  modelValue: () => activeSelectedList.value,
+  pruneWhen: () => hasActiveFilter.value && Boolean(props.rows?.length),
+  onChange: (next) => {
+    selfSelectionUpdate = true;
+    reportSelection(next);
+    void nextTick(() => {
+      selfSelectionUpdate = false;
+    });
+  },
+});
+
+watch(activeSelectedList, (next) => {
+  if (!next.length && !selfSelectionUpdate) ms.selecting.value = false;
+});
+
+// D-100: when multiSelect/selectRows is on and a filter hides previously selected rows (including on initial mount),
+// emit update:selected with hidden rows pruned and announce the updated count so the parent never holds hidden rows.
+watch(
+  [canSelect, hasActiveFilter, processedRowKeySet, selectedList],
+  ([enabled, filtered, allowed, current]) => {
+    if (!enabled || !filtered || !props.rows?.length) return;
+    const hasHidden = current.some((id) => {
+      const resolved = resolveSelected(id);
+      return resolved !== undefined && !disabledRowKeySet.value.has(resolved) && !allowed.has(resolved);
+    });
+    if (!hasHidden) return;
+    const next = activeSelectedList.value;
+    reportSelection(next);
+    ms.announcement.value = `${next.length} selected`;
+  },
+  { immediate: true },
+);
+
 const maxHeight = computed(() => tableWindowRowHeight(props.height, DATA_TABLE_WINDOW.viewport));
 const rowSize = computed(() => measured.value.row || tableWindowRowHeight(
-  props.rowHeight, props.selectRows ? DATA_TABLE_WINDOW.selectableRowHeight : DATA_TABLE_WINDOW.rowHeight,
+  props.rowHeight, canSelect.value ? DATA_TABLE_WINDOW.selectableRowHeight : DATA_TABLE_WINDOW.rowHeight,
 ));
 const bodyHeight = computed(() =>
   Math.max(rowSize.value, (measured.value.viewport || maxHeight.value) - measured.value.header),
@@ -701,6 +751,18 @@ const tableBridge = computed<J3DataTableBridge>(() => ({
   rowKeys: visibleRowKeys.value,
   renderKeys: visibleEntries.value.map((entry) => entry.renderKey),
   windowFor: (rows) => (ownRows.has(rows) ? rowWindow.value : undefined),
+  multiSelect: canSelect.value
+    ? {
+      enabled: true,
+      selecting: ms.selecting.value,
+      onRowClick: ms.onRowClick,
+      onRowKeydown: ms.onRowKeydown,
+      onRowPointerDown: ms.onRowPointerDown,
+      onRowPointerMove: ms.onRowPointerMove,
+      cancelHold: ms.cancelHold,
+      onRowContextMenu: ms.onRowContextMenu,
+    }
+    : undefined,
 }));
 
 provide(TABLE_DATATABLE_CONTEXT_KEY, tableBridge);
@@ -858,6 +920,7 @@ watch([visibleRows, windowed, sortOrder], ([, isWindowed, order], [, wasWindowed
 }, { flush: "post" });
 
 function onKeydown(event: KeyboardEvent): void {
+  if (ms.onContainerKeydown(event)) return;
   const index = windowed.value ? rowIndexOf(event.target) : -1;
   if (index < 0 || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
   if (event.key === " " || event.key === "Enter") return scrollToIndex(index, "nearest");
@@ -929,7 +992,7 @@ const tableColumns = computed<J3TableColumn[]>(() => {
     }
     return { ...col, ariaSort };
   });
-  return props.selectRows ? [{ key: SELECT_COLUMN_KEY, label: "" }, ...mapped] : mapped;
+  return canSelect.value ? [{ key: SELECT_COLUMN_KEY, label: "" }, ...mapped] : mapped;
 });
 
 const enabledRowIds = computed<J3TableRowKey[]>(() =>
@@ -981,17 +1044,8 @@ function setSort(key: string): void {
   emit("update:sort", next);
 }
 
-function choose(checked: boolean, keys: readonly J3TableRowKey[]): void {
-  const usableKeys = keys.filter((id) => !disabledRowKeySet.value.has(id));
-  const targets = new Set(keys);
-  const next = checked
-    ? [...new Set([...activeSelectedList.value, ...usableKeys])]
-    : activeSelectedList.value.filter((item) => !targets.has(item));
-  reportSelection(next);
-}
-
 function clearSelection(): void {
-  reportSelection([]);
+  ms.clear();
 }
 
 function setPage(next: number): void {
@@ -1093,7 +1147,7 @@ defineExpose<J3DataTableMethods>({ measure, scrollToIndex });
 <template>
   <div
     ref="rootEl"
-    :class="['j3-data-table', { 'j3-data-table--interactive': selectRows }]"
+    :class="['j3-data-table', { 'j3-data-table--interactive': canSelect }]"
     data-j3-cmp="J3DataTable"
     :data-j3-selectable="String(resolvedSelectable)"
     @scroll.capture.passive="onScroll"
@@ -1121,11 +1175,15 @@ defineExpose<J3DataTableMethods>({ measure, scrollToIndex });
       <slot name="actions" />
     </div>
 
-    <div v-if="selectRows && activeSelectedList.length" class="j3-data-table-bulk">
+    <span v-if="canSelect" class="j3-ms-sr" role="status" aria-live="polite" aria-atomic="true">{{ ms.announcement.value }}</span>
+
+    <div v-if="canSelect && (activeSelectedList.length || ms.selecting.value)" class="j3-data-table-bulk">
       <span class="j3-data-table-bulk-count">{{ bulkCountLabel }}</span>
-      <slot name="bulk" :selected="activeSelectedList">
+      <slot v-if="slots.selectionActions" name="selectionActions" :selected="activeSelectedList" :clear="clearSelection" />
+      <slot v-else name="bulk" :selected="activeSelectedList">
         <J3Button
           class="j3-data-table-bulk-apply"
+          :disabled="!activeSelectedList.length"
           :selectable="resolvedSelectable"
           @click="emit('bulk', [...activeSelectedList])"
         >{{ bulkLabel || "Apply to selection" }}</J3Button>
@@ -1151,14 +1209,14 @@ defineExpose<J3DataTableMethods>({ measure, scrollToIndex });
       :loading="loading"
       :error="error"
       :show-numbers="numbersState"
-      :selected="selectRows ? activeSelectedList : []"
+      :selected="canSelect ? activeSelectedList : []"
       :selectable="resolvedSelectable"
       @retry="emit('retry')"
     >
       <template v-if="inlineFilters" #filters>
         <tr class="j3-data-table-filters" :aria-rowindex="windowed ? 2 : undefined">
           <th v-if="numbersState" />
-          <th v-if="selectRows" />
+          <th v-if="canSelect" />
           <th v-for="(col, colIdx) in sourceColumns" :key="columnRenderKeys[colIdx]">
             <J3Select
               v-if="isColumnFilterOptions(col)"
@@ -1189,7 +1247,7 @@ defineExpose<J3DataTableMethods>({ measure, scrollToIndex });
           :disabled="!enabledRowIds.length"
           label="All"
           :selectable="resolvedSelectable"
-          @update:model-value="choose($event, enabledRowIds)"
+          @update:model-value="ms.toggleAll($event)"
         >
           <em v-if="inlineFilters" class="j3-table-sr">Select all</em>
           <template v-else>All</template>
@@ -1211,7 +1269,7 @@ defineExpose<J3DataTableMethods>({ measure, scrollToIndex });
           :disabled="Boolean(row.disabled)"
           :label="String(entryKeyAt(row, index))"
           :selectable="resolvedSelectable"
-          @update:model-value="!row.disabled && choose($event, [entryKeyAt(row, index)])"
+          v-bind="ms.checkboxAttrs(entryKeyAt(row, index))"
         >
           <em v-if="inlineFilters" class="j3-table-sr">Select {{ entryKeyAt(row, index) }}</em>
           <J3Match

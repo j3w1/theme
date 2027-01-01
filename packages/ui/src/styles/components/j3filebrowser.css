@@ -442,11 +442,39 @@
     color: var(--color-v5-active);
   }
 
+  .j3-ex-list-shell {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+  }
+
+  .j3-ex-list-shell > .j3-ms-bar {
+    border-inline: 0;
+    border-top: 0;
+    flex: 0 0 auto;
+  }
+
   .j3-ex-list {
     display: grid;
     grid-template-rows: auto minmax(0, 1fr);
+    flex: 1 1 auto;
     min-height: 0;
     min-width: 0;
+  }
+
+  .j3-ex-list--multi-select:not(.j3-ex-list--selecting) .j3-ex-row:not(:focus-within) .j3-ex-ms-check {
+    opacity: 0;
+  }
+
+  @media (hover: hover) {
+    .j3-ex-list--multi-select:not(.j3-ex-list--selecting) .j3-ex-row:hover .j3-ex-ms-check {
+      opacity: 1;
+    }
+  }
+
+  .j3-ex-list--selecting .j3-ex-row {
+    cursor: pointer;
   }
 
   .j3-ex-head,

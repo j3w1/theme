@@ -39,7 +39,7 @@ Use items for a flat list or groups for nested sections. Give groups stable IDs.
 
 ### Styling hooks
 
-In a flat list, `--j3-sidebar-nav-icon-gap` sets the gap between icon and label (none when unset).
+In a flat list, `--j3-sidebar-nav-icon-gap` overrides the gap between a leading `J3Icon` and its label (defaults to `--v5-size-control-icon-gap`, 8 px; 0 px without an icon).
 
 ### Do and don't
 
@@ -114,6 +114,7 @@ Import from `@j3w1/ui`.
 - `--v5-motion-motion-ease`
 - `--v5-motion-motion-fast`
 - `--v5-size-control-height`
+- `--v5-size-control-icon-gap`
 - `--v5-size-hair`
 - `--v5-size-link-icon-gap`
 - `--v5-size-space-12`

@@ -16,6 +16,12 @@
         "required": false,
         "description": "Documents with stable unique ids."
       },
+      "multiSelect": {
+        "type": "boolean",
+        "required": false,
+        "description": "Enable standard multi-select (off by default): hidden checkboxes reveal on pointer hover or keyboard focus, first tick or touch long-press starts selection mode, Shift+click and Shift+Space select ranges, Escape or Done exits, and filtered Select all never keeps hidden rows.",
+        "default": false
+      },
       "selected": {
         "type": "readonly string[]",
         "required": false,
@@ -56,7 +62,14 @@
         "description": "Inherit selection or choose true, false or all."
       }
     },
-    "slots": {},
+    "slots": {
+      "selectionActions": {
+        "props": [
+          "scope: { selected: readonly string[]; clear: () => void }"
+        ],
+        "description": "Provide bulk actions rendered inside the multi-select selection bar."
+      }
+    },
     "events": {
       "update:selected": {
         "payload": [
@@ -101,7 +114,7 @@
       "--v5-type-font-caption"
     ],
     "purpose": "Browse, filter and multi-select hundreds of documents in grid or list view using virtual scrolling and lazy thumbnails.",
-    "usage": "Arrow keys move across cards, Space toggles selection and Enter opens the focused document. Virtual windowing keeps 500+ cards responsive inside J3ScrollArea.",
+    "usage": "Arrow keys move across cards, Space toggles selection and Enter opens the focused document. Virtual windowing keeps 500+ cards responsive inside J3ScrollArea. Pass multiSelect (off by default) with v-model:selected for standard multi-select: hidden-until-hover checkboxes, selection mode on first tick or touch long-press, Shift+click and Shift+Space ranges, Escape/Done exit, filtered Select all, and polite count announcements.",
     "onPhones": "The virtual grid uses fewer columns. Selection actions wrap as whole controls.",
     "doAndDont": {
       "do": [
@@ -146,6 +159,14 @@
         [
           "Space",
           "Toggle selection."
+        ],
+        [
+          "Shift+Space / Shift+click",
+          "Select a contiguous range from the last toggled row when multiSelect is enabled."
+        ],
+        [
+          "Escape",
+          "Clear selection and exit multi-select mode."
         ]
       ],
       "notes": []

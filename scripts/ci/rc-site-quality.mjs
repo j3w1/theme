@@ -154,11 +154,29 @@ async function restrictContextOrigin(ctx, allowedOrigin, remaining) {
 // These components show themselves only after a press, so the states check presses the page's example buttons for them.
 export const OPENS_ON_PRESS = Object.freeze(["j3commandpalette", "j3routeprogress", "j3dialog", "j3confirmdialog", "j3drawer", "j3shortcutsdialog", "j3lightbox"]);
 
+const GRAPH_READY_TIMEOUT_MS = 10_000;
+const GRAPH_PLANE_TIMEOUT_MS = 3_000;
+
 export async function runCoreSuiteProbes(page, route, applicableChecks, { themeVersion, paletteHexes, remaining, whiteMassRoot = null, whiteMassLabel = null }) {
-  // A graph draws its cards at their given places first and fits the map a step later. One that needs no fit keeps this
-  // first transform, so the wait has a limit.
+  // A real J3Graph sets data-j3-ready="true" after mount, narrow-width layout, and fitPlane() flush, and may run a
+  // 140 ms flip() animation on follow-up font/resize passes. Wait for every visible J3Graph to settle and finish any
+  // running WAAPI animations before measuring; keep the bare .j3-graph-plane transform wait for synthetic fixtures.
   await withDeadline(
-    page.waitForFunction(() => [...document.querySelectorAll(".j3-graph-plane")].every((el) => el.style.transform !== "translate(0px, 0px) scale(1)"), null, { timeout: 3000, polling: 50 }).catch(() => {}),
+    page.waitForFunction(() => {
+      const graphs = [...document.querySelectorAll('[data-j3-cmp="J3Graph"] .j3-graph')].filter((el) => el.offsetWidth > 0 && el.offsetHeight > 0);
+      for (const g of graphs) {
+        if (g.dataset.j3Ready !== "true") return false;
+        for (const el of g.querySelectorAll(".j3-graph-plane, .j3-node-chip, .j3-graph-region, .j3-graph-edge, svg text")) {
+          if (typeof el.getAnimations === "function" && el.getAnimations().some((a) => a.playState === "running")) return false;
+        }
+      }
+      return true;
+    }, null, { timeout: GRAPH_READY_TIMEOUT_MS, polling: 50 }).catch(() => {}),
+    remaining(),
+    `graph-ready(${route.id})`,
+  );
+  await withDeadline(
+    page.waitForFunction(() => [...document.querySelectorAll(".j3-graph-plane")].every((el) => el.closest('[data-j3-cmp="J3Graph"]') || el.style.transform !== "translate(0px, 0px) scale(1)"), null, { timeout: GRAPH_PLANE_TIMEOUT_MS, polling: 50 }).catch(() => {}),
     remaining(),
     `graph-fit(${route.id})`,
   );

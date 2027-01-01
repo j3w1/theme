@@ -1359,7 +1359,7 @@
           "group": "primitive",
           "css": "#867d7d",
           "variable": "--color-primitive-ramp-neutral-150",
-          "description": "Warm-neutral text ramp step neutral-150 (#867d7d, D-100).",
+          "description": "Warm-neutral text ramp step neutral-150 (#867d7d, D-101).",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -1376,11 +1376,11 @@
             "status": "approved",
             "origin": {
               "kind": "derived",
-              "ref": "spec/decisions.md#d-100",
-              "note": "Warm-neutral soft grey text ramp (D-100, #1136)."
+              "ref": "spec/decisions.md#d-101",
+              "note": "Warm-neutral soft grey text ramp (D-101, #1136)."
             },
             "approval": {
-              "decision": "D-100"
+              "decision": "D-101"
             }
           },
           "aliases": [],
@@ -1408,7 +1408,7 @@
           "group": "primitive",
           "css": "#948b8b",
           "variable": "--color-primitive-ramp-neutral-200",
-          "description": "Warm-neutral text ramp step neutral-200 (#948b8b, D-100).",
+          "description": "Warm-neutral text ramp step neutral-200 (#948b8b, D-101).",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -1425,11 +1425,11 @@
             "status": "approved",
             "origin": {
               "kind": "derived",
-              "ref": "spec/decisions.md#d-100",
-              "note": "Warm-neutral soft grey text ramp (D-100, #1136)."
+              "ref": "spec/decisions.md#d-101",
+              "note": "Warm-neutral soft grey text ramp (D-101, #1136)."
             },
             "approval": {
-              "decision": "D-100"
+              "decision": "D-101"
             }
           },
           "aliases": [],
@@ -1456,7 +1456,7 @@
           "group": "primitive",
           "css": "#a69d9d",
           "variable": "--color-primitive-ramp-neutral-300",
-          "description": "Warm-neutral text ramp step neutral-300 (#a69d9d, D-100).",
+          "description": "Warm-neutral text ramp step neutral-300 (#a69d9d, D-101).",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -1473,11 +1473,11 @@
             "status": "approved",
             "origin": {
               "kind": "derived",
-              "ref": "spec/decisions.md#d-100",
-              "note": "Warm-neutral soft grey text ramp (D-100, #1136)."
+              "ref": "spec/decisions.md#d-101",
+              "note": "Warm-neutral soft grey text ramp (D-101, #1136)."
             },
             "approval": {
-              "decision": "D-100"
+              "decision": "D-101"
             }
           },
           "aliases": [],
@@ -1505,7 +1505,7 @@
           "group": "primitive",
           "css": "#c4bbbb",
           "variable": "--color-primitive-ramp-neutral-350",
-          "description": "Warm-neutral text ramp step neutral-350 (#c4bbbb, D-100).",
+          "description": "Warm-neutral text ramp step neutral-350 (#c4bbbb, D-101).",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -1522,11 +1522,11 @@
             "status": "approved",
             "origin": {
               "kind": "derived",
-              "ref": "spec/decisions.md#d-100",
-              "note": "Warm-neutral soft grey text ramp (D-100, #1136)."
+              "ref": "spec/decisions.md#d-101",
+              "note": "Warm-neutral soft grey text ramp (D-101, #1136)."
             },
             "approval": {
-              "decision": "D-100"
+              "decision": "D-101"
             }
           },
           "aliases": [],
@@ -4973,7 +4973,7 @@
           "group": "terminal",
           "css": "#e99499",
           "variable": "--color-terminal-fg",
-          "description": "D-097/D-100 terminal and agent prose stays rose (#e99499), decoupled from ordinary UI text and independent of explicit ANSI 7.",
+          "description": "D-097/D-101 terminal and agent prose stays rose (#e99499), decoupled from ordinary UI text and independent of explicit ANSI 7.",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -4989,7 +4989,7 @@
           "provenance": {
             "status": "approved",
             "approval": {
-              "decision": "D-100"
+              "decision": "D-101"
             }
           },
           "aliases": [
@@ -5024,7 +5024,7 @@
           "group": "terminal",
           "css": "#d4868b",
           "variable": "--color-terminal-muted",
-          "description": "D-100 terminal and agent CLI secondary/muted rose (#d4868b), keeping CLI ports unchanged when UI text moves to soft grey.",
+          "description": "D-101 terminal and agent CLI secondary/muted rose (#d4868b), keeping CLI ports unchanged when UI text moves to soft grey.",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -5040,7 +5040,7 @@
           "provenance": {
             "status": "approved",
             "approval": {
-              "decision": "D-100"
+              "decision": "D-101"
             }
           },
           "aliases": [
@@ -5050,12 +5050,12 @@
           "unmappedPorts": [
             {"port":"chatgpt","reason":"Code colours come from the chosen code theme, not from separate settings.","source":{"file":"ports/chatgpt/mapping.json","pointer":"/unmapped/color.terminal.muted","line":357}},
             {"port":"codex","reason":"Codex tmTheme has no separate muted terminal slot.","source":{"file":"ports/codex/mapping.json","pointer":"/unmapped/color.terminal.muted","line":379}},
-            {"port":"ghostty","reason":"Agent CLI rose secondary/subtle role (D-100); not mapped in this port.","source":{"file":"ports/ghostty/mapping.json","pointer":"/unmapped/color.terminal.muted","line":380}},
+            {"port":"ghostty","reason":"Agent CLI rose secondary/subtle role (D-101); not mapped in this port.","source":{"file":"ports/ghostty/mapping.json","pointer":"/unmapped/color.terminal.muted","line":380}},
             {"port":"obsidian","reason":"color.terminal.fg: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port.","source":{"file":"ports/obsidian/mapping.json","pointer":"/unmapped/color.terminal.muted","line":640}},
-            {"port":"orca","reason":"Agent CLI rose secondary/subtle role (D-100); not mapped in this port.","source":{"file":"ports/orca/mapping.json","pointer":"/unmapped/color.terminal.muted","line":581}},
+            {"port":"orca","reason":"Agent CLI rose secondary/subtle role (D-101); not mapped in this port.","source":{"file":"ports/orca/mapping.json","pointer":"/unmapped/color.terminal.muted","line":581}},
             {"port":"telegram","reason":"No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port.","source":{"file":"ports/telegram/mapping.json","pointer":"/unmapped/color.terminal.muted","line":1565}},
-            {"port":"warp","reason":"Agent CLI rose secondary/subtle role (D-100); not mapped in this port.","source":{"file":"ports/warp/mapping.json","pointer":"/unmapped/color.terminal.muted","line":375}},
-            {"port":"windows","reason":"Agent CLI rose secondary/subtle role (D-100); not mapped in this port.","source":{"file":"ports/windows/mapping.json","pointer":"/unmapped/color.terminal.muted","line":2630}}
+            {"port":"warp","reason":"Agent CLI rose secondary/subtle role (D-101); not mapped in this port.","source":{"file":"ports/warp/mapping.json","pointer":"/unmapped/color.terminal.muted","line":375}},
+            {"port":"windows","reason":"Agent CLI rose secondary/subtle role (D-101); not mapped in this port.","source":{"file":"ports/windows/mapping.json","pointer":"/unmapped/color.terminal.muted","line":2630}}
           ],
           "uses": [
             {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"claudeBlue_FOR_SYSTEM_SPINNER","port":"claude-code","source":{"file":"ports/claude-code/mapping.json","pointer":"/mappings/color.terminal.muted/0","line":129}},
@@ -5267,7 +5267,7 @@
           "group": "terminal",
           "css": "#bd787d",
           "variable": "--color-terminal-subtle",
-          "description": "D-100 terminal and agent CLI subtle/dim/comment rose (#bd787d), keeping CLI ports unchanged when UI text moves to soft grey.",
+          "description": "D-101 terminal and agent CLI subtle/dim/comment rose (#bd787d), keeping CLI ports unchanged when UI text moves to soft grey.",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -5283,7 +5283,7 @@
           "provenance": {
             "status": "approved",
             "approval": {
-              "decision": "D-100"
+              "decision": "D-101"
             }
           },
           "aliases": [
@@ -5292,12 +5292,12 @@
           "usedByAliases": [],
           "unmappedPorts": [
             {"port":"chatgpt","reason":"Code colours come from the chosen code theme, not from separate settings.","source":{"file":"ports/chatgpt/mapping.json","pointer":"/unmapped/color.terminal.subtle","line":358}},
-            {"port":"ghostty","reason":"Agent CLI rose secondary/subtle role (D-100); not mapped in this port.","source":{"file":"ports/ghostty/mapping.json","pointer":"/unmapped/color.terminal.subtle","line":381}},
+            {"port":"ghostty","reason":"Agent CLI rose secondary/subtle role (D-101); not mapped in this port.","source":{"file":"ports/ghostty/mapping.json","pointer":"/unmapped/color.terminal.subtle","line":381}},
             {"port":"obsidian","reason":"color.terminal.fg: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port.","source":{"file":"ports/obsidian/mapping.json","pointer":"/unmapped/color.terminal.subtle","line":641}},
-            {"port":"orca","reason":"Agent CLI rose secondary/subtle role (D-100); not mapped in this port.","source":{"file":"ports/orca/mapping.json","pointer":"/unmapped/color.terminal.subtle","line":582}},
+            {"port":"orca","reason":"Agent CLI rose secondary/subtle role (D-101); not mapped in this port.","source":{"file":"ports/orca/mapping.json","pointer":"/unmapped/color.terminal.subtle","line":582}},
             {"port":"telegram","reason":"No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port.","source":{"file":"ports/telegram/mapping.json","pointer":"/unmapped/color.terminal.subtle","line":1566}},
-            {"port":"warp","reason":"Agent CLI rose secondary/subtle role (D-100); not mapped in this port.","source":{"file":"ports/warp/mapping.json","pointer":"/unmapped/color.terminal.subtle","line":376}},
-            {"port":"windows","reason":"Agent CLI rose secondary/subtle role (D-100); not mapped in this port.","source":{"file":"ports/windows/mapping.json","pointer":"/unmapped/color.terminal.subtle","line":2631}}
+            {"port":"warp","reason":"Agent CLI rose secondary/subtle role (D-101); not mapped in this port.","source":{"file":"ports/warp/mapping.json","pointer":"/unmapped/color.terminal.subtle","line":376}},
+            {"port":"windows","reason":"Agent CLI rose secondary/subtle role (D-101); not mapped in this port.","source":{"file":"ports/windows/mapping.json","pointer":"/unmapped/color.terminal.subtle","line":2631}}
           ],
           "uses": [
             {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"code.comment","port":"antigravity-cli","source":{"file":"ports/antigravity-cli/mapping.json","pointer":"/mappings/color.terminal.subtle/2","line":95}},
@@ -9496,7 +9496,7 @@
           "group": "v5",
           "css": "#867d7d",
           "variable": "--color-v5-hint",
-          "description": "Theme 5.0 colour role hint aliasing warm-neutral ramp step neutral-150 (#867d7d, D-100).",
+          "description": "Theme 5.0 colour role hint aliasing warm-neutral ramp step neutral-150 (#867d7d, D-101).",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -9512,7 +9512,7 @@
           "provenance": {
             "status": "approved",
             "approval": {
-              "decision": "D-100"
+              "decision": "D-101"
             }
           },
           "aliases": [
@@ -10060,7 +10060,7 @@
           "group": "v5",
           "css": "#e99499",
           "variable": "--color-v5-item-title",
-          "description": "D-100 item title role aliasing ramp step rose-350 (#e99499): bold rose for item headers in lists, cards, rows and detail items.",
+          "description": "D-101 item title role aliasing ramp step rose-350 (#e99499): bold rose for item headers in lists, cards, rows and detail items.",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -10076,7 +10076,7 @@
           "provenance": {
             "status": "approved",
             "approval": {
-              "decision": "D-100"
+              "decision": "D-101"
             }
           },
           "aliases": [
@@ -10090,8 +10090,8 @@
             {"port":"codex","reason":"Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.","source":{"file":"ports/codex/mapping.json","pointer":"/unmapped/color.v5.item-title","line":384}},
             {"port":"ghostty","reason":"Accepted 5.0 colour role; a Ghostty theme file carries terminal colours only.","source":{"file":"ports/ghostty/mapping.json","pointer":"/unmapped/color.v5.item-title","line":386}},
             {"port":"obsidian","reason":"color.v5.rose: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.","source":{"file":"ports/obsidian/mapping.json","pointer":"/unmapped/color.v5.item-title","line":646}},
-            {"port":"orca","reason":"UI kit item-title role (D-100); not mapped to a native slot in this port.","source":{"file":"ports/orca/mapping.json","pointer":"/unmapped/color.v5.item-title","line":587}},
-            {"port":"telegram","reason":"UI kit item-title role (D-100); not mapped to a native slot in this port.","source":{"file":"ports/telegram/mapping.json","pointer":"/unmapped/color.v5.item-title","line":1571}},
+            {"port":"orca","reason":"UI kit item-title role (D-101); not mapped to a native slot in this port.","source":{"file":"ports/orca/mapping.json","pointer":"/unmapped/color.v5.item-title","line":587}},
+            {"port":"telegram","reason":"UI kit item-title role (D-101); not mapped to a native slot in this port.","source":{"file":"ports/telegram/mapping.json","pointer":"/unmapped/color.v5.item-title","line":1571}},
             {"port":"warp","reason":"Accepted 5.0 colour role; a Warp theme file carries terminal colours only.","source":{"file":"ports/warp/mapping.json","pointer":"/unmapped/color.v5.item-title","line":381}},
             {"port":"windows","reason":"Outside Windows visual adapter scope; preserve host semantics.","source":{"file":"ports/windows/mapping.json","pointer":"/unmapped/color.v5.item-title","line":2636}}
           ],
@@ -10752,7 +10752,7 @@
           "group": "v5",
           "css": "#a69d9d",
           "variable": "--color-v5-money-label",
-          "description": "Theme 5.0 colour role money-label aliasing warm-neutral ramp step neutral-300 (#a69d9d, D-100).",
+          "description": "Theme 5.0 colour role money-label aliasing warm-neutral ramp step neutral-300 (#a69d9d, D-101).",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -10768,7 +10768,7 @@
           "provenance": {
             "status": "approved",
             "approval": {
-              "decision": "D-100"
+              "decision": "D-101"
             }
           },
           "aliases": [
@@ -10838,7 +10838,7 @@
           "group": "v5",
           "css": "#867d7d",
           "variable": "--color-v5-money-note",
-          "description": "Theme 5.0 colour role money-note aliasing warm-neutral ramp step neutral-150 (#867d7d, D-100).",
+          "description": "Theme 5.0 colour role money-note aliasing warm-neutral ramp step neutral-150 (#867d7d, D-101).",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -10854,7 +10854,7 @@
           "provenance": {
             "status": "approved",
             "approval": {
-              "decision": "D-100"
+              "decision": "D-101"
             }
           },
           "aliases": [
@@ -10968,7 +10968,7 @@
           "group": "v5",
           "css": "#a69d9d",
           "variable": "--color-v5-muted",
-          "description": "Theme 5.0 colour role muted aliasing warm-neutral ramp step neutral-300 (#a69d9d, D-100).",
+          "description": "Theme 5.0 colour role muted aliasing warm-neutral ramp step neutral-300 (#a69d9d, D-101).",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -10984,7 +10984,7 @@
           "provenance": {
             "status": "approved",
             "approval": {
-              "decision": "D-100"
+              "decision": "D-101"
             }
           },
           "aliases": [
@@ -10992,9 +10992,9 @@
           ],
           "usedByAliases": [],
           "unmappedPorts": [
-            {"port":"antigravity-cli","reason":"CLI port keeps rose secondary colours via color.terminal.muted (D-100).","source":{"file":"ports/antigravity-cli/mapping.json","pointer":"/unmapped/color.v5.muted","line":402}},
+            {"port":"antigravity-cli","reason":"CLI port keeps rose secondary colours via color.terminal.muted (D-101).","source":{"file":"ports/antigravity-cli/mapping.json","pointer":"/unmapped/color.v5.muted","line":402}},
             {"port":"chatgpt","reason":"ChatGPT has no setting for this accepted 5.0 colour role.","source":{"file":"ports/chatgpt/mapping.json","pointer":"/unmapped/color.v5.muted","line":193}},
-            {"port":"claude-code","reason":"CLI port keeps rose secondary/inactive colours via color.terminal.muted (D-100).","source":{"file":"ports/claude-code/mapping.json","pointer":"/unmapped/color.v5.muted","line":437}},
+            {"port":"claude-code","reason":"CLI port keeps rose secondary/inactive colours via color.terminal.muted (D-101).","source":{"file":"ports/claude-code/mapping.json","pointer":"/unmapped/color.v5.muted","line":437}},
             {"port":"codex","reason":"Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.","source":{"file":"ports/codex/mapping.json","pointer":"/unmapped/color.v5.muted","line":221}},
             {"port":"ghostty","reason":"Accepted 5.0 colour role; a Ghostty theme file carries terminal colours only.","source":{"file":"ports/ghostty/mapping.json","pointer":"/unmapped/color.v5.muted","line":212}},
             {"port":"warp","reason":"Accepted 5.0 colour role; a Warp theme file carries terminal colours only.","source":{"file":"ports/warp/mapping.json","pointer":"/unmapped/color.v5.muted","line":207}}
@@ -13748,7 +13748,7 @@
           "group": "v5",
           "css": "#948b8b",
           "variable": "--color-v5-subtle",
-          "description": "Theme 5.0 colour role subtle aliasing warm-neutral ramp step neutral-200 (#948b8b, D-100).",
+          "description": "Theme 5.0 colour role subtle aliasing warm-neutral ramp step neutral-200 (#948b8b, D-101).",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -13764,7 +13764,7 @@
           "provenance": {
             "status": "approved",
             "approval": {
-              "decision": "D-100"
+              "decision": "D-101"
             }
           },
           "aliases": [
@@ -13772,10 +13772,10 @@
           ],
           "usedByAliases": [],
           "unmappedPorts": [
-            {"port":"antigravity-cli","reason":"CLI port keeps rose dim/comment colours via color.terminal.subtle (D-100).","source":{"file":"ports/antigravity-cli/mapping.json","pointer":"/unmapped/color.v5.subtle","line":403}},
+            {"port":"antigravity-cli","reason":"CLI port keeps rose dim/comment colours via color.terminal.subtle (D-101).","source":{"file":"ports/antigravity-cli/mapping.json","pointer":"/unmapped/color.v5.subtle","line":403}},
             {"port":"chatgpt","reason":"ChatGPT has no setting for this accepted 5.0 colour role.","source":{"file":"ports/chatgpt/mapping.json","pointer":"/unmapped/color.v5.subtle","line":252}},
-            {"port":"claude-code","reason":"CLI port keeps rose subtle colour via color.terminal.subtle (D-100).","source":{"file":"ports/claude-code/mapping.json","pointer":"/unmapped/color.v5.subtle","line":438}},
-            {"port":"codex","reason":"CLI port keeps rose comment/gutter colour via color.terminal.subtle (D-100).","source":{"file":"ports/codex/mapping.json","pointer":"/unmapped/color.v5.subtle","line":378}},
+            {"port":"claude-code","reason":"CLI port keeps rose subtle colour via color.terminal.subtle (D-101).","source":{"file":"ports/claude-code/mapping.json","pointer":"/unmapped/color.v5.subtle","line":438}},
+            {"port":"codex","reason":"CLI port keeps rose comment/gutter colour via color.terminal.subtle (D-101).","source":{"file":"ports/codex/mapping.json","pointer":"/unmapped/color.v5.subtle","line":378}},
             {"port":"ghostty","reason":"Accepted 5.0 colour role; a Ghostty theme file carries terminal colours only.","source":{"file":"ports/ghostty/mapping.json","pointer":"/unmapped/color.v5.subtle","line":272}},
             {"port":"warp","reason":"Accepted 5.0 colour role; a Warp theme file carries terminal colours only.","source":{"file":"ports/warp/mapping.json","pointer":"/unmapped/color.v5.subtle","line":267}}
           ],
@@ -14690,7 +14690,7 @@
           "group": "v5",
           "css": "#c4bbbb",
           "variable": "--color-v5-text",
-          "description": "Theme 5.0 colour role text aliasing warm-neutral ramp step neutral-350 (#c4bbbb, D-100).",
+          "description": "Theme 5.0 colour role text aliasing warm-neutral ramp step neutral-350 (#c4bbbb, D-101).",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -14706,7 +14706,7 @@
           "provenance": {
             "status": "approved",
             "approval": {
-              "decision": "D-100"
+              "decision": "D-101"
             }
           },
           "aliases": [
@@ -14715,7 +14715,7 @@
           "usedByAliases": [],
           "unmappedPorts": [
             {"port":"antigravity-cli","reason":"No separate AGY color slot for this role.","source":{"file":"ports/antigravity-cli/mapping.json","pointer":"/unmapped/color.v5.text","line":186}},
-            {"port":"claude-code","reason":"CLI port keeps rose prose and shimmer via color.terminal.fg (D-100).","source":{"file":"ports/claude-code/mapping.json","pointer":"/unmapped/color.v5.text","line":436}},
+            {"port":"claude-code","reason":"CLI port keeps rose prose and shimmer via color.terminal.fg (D-101).","source":{"file":"ports/claude-code/mapping.json","pointer":"/unmapped/color.v5.text","line":436}},
             {"port":"codex","reason":"Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.","source":{"file":"ports/codex/mapping.json","pointer":"/unmapped/color.v5.text","line":282}},
             {"port":"ghostty","reason":"Accepted 5.0 colour role; a Ghostty theme file carries terminal colours only.","source":{"file":"ports/ghostty/mapping.json","pointer":"/unmapped/color.v5.text","line":288}},
             {"port":"warp","reason":"Accepted 5.0 colour role; a Warp theme file carries terminal colours only.","source":{"file":"ports/warp/mapping.json","pointer":"/unmapped/color.v5.text","line":283}}

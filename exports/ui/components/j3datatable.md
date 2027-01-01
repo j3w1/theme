@@ -56,7 +56,7 @@ const message = ref("");
 
 ## Usage
 
-Keep ids stable across sorting. The header checkbox targets the filtered set. Listen for bulk before changing records.
+Keep ids stable across sorting. The header checkbox targets the filtered set. Listen for bulk before changing records. Pass multiSelect (off by default) with v-model:selected for standard multi-select: hidden-until-hover checkboxes, selection mode on first tick or touch long-press, Shift+click and Shift+Space ranges, Escape/Done exit, filtered Select all, and polite count announcements.
 
 ### Do and don't
 
@@ -120,6 +120,7 @@ Import from `@j3w1/ui`.
 | `showNumbersToggle` | `boolean` | No | `true` | Show the toolbar switch that lets readers toggle row numbers. Turn it off to set showNumbers from the application only. |
 | `sort` | `J3TableSort` | No | — | Parent value for sort. |
 | `selected` | `readonly J3TableRowKey[]` | No | — | Current selection. |
+| `multiSelect` | `boolean` | No | `false` | Enable standard multi-select (off by default): hidden checkboxes reveal on pointer hover or keyboard focus, first tick or touch long-press starts selection mode, Shift+click and Shift+Space select ranges, Escape or Done exits, and filtered Select all never keeps hidden rows. |
 | `selectRows` | `boolean` | No | `false` | Allow the user to select records. |
 | `filterable` | `boolean` | No | `false` | Offer filters above the records. |
 | `filters` | `Readonly<Record<string, J3ChoiceValue>>` | No | — | Available filters or current filter values. |
@@ -136,6 +137,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- |
 | `cell` | `scope: { row: J3TableRow; column: J3TableColumn; value: unknown; index: number; highlight: (value: unknown) => unknown }` | Provide custom cell content. |
 | `bulk` | `scope: { selected: readonly J3TableRowKey[] }` | Provide custom bulk content. |
+| `selectionActions` | `scope: { selected: readonly J3TableRowKey[]; clear: () => void }` | Provide bulk actions rendered inside the multi-select selection bar. |
 | `empty` | — | Message shown when there are no records. |
 | `actions` | — | Provide custom actions content. |
 

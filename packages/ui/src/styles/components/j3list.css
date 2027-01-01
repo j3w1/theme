@@ -28,6 +28,30 @@
   .j3-list > .j3-sort-row--target {
     background-color: var(--color-v5-selected);
   }
+  .j3-list--multi-select .j3-list-ms-row {
+    display: grid;
+    grid-template-columns: var(--v5-size-control-height) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--v5-size-space-4);
+    min-width: 0;
+  }
+  .j3-list--multi-select > .j3-sort-row.j3-list-ms-row {
+    grid-template-columns: var(--v5-size-control-height) var(--v5-size-control-height) minmax(0, 1fr);
+  }
+  .j3-list--multi-select .j3-list-ms-row--selected {
+    background-color: var(--color-v5-selected);
+  }
+  .j3-list--selecting .j3-list-ms-row {
+    cursor: pointer;
+  }
+  .j3-list--multi-select:not(.j3-list--selecting) .j3-list-ms-row:not(:focus-within) > .j3-list-ms-check {
+    opacity: 0;
+  }
+  @media (hover: hover) {
+    .j3-list--multi-select:not(.j3-list--selecting) .j3-list-ms-row:hover > .j3-list-ms-check {
+      opacity: 1;
+    }
+  }
   .j3-list .j3-sort-grip {
     cursor: grab;
     width: var(--v5-size-control-height);

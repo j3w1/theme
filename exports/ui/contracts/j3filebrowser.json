@@ -67,6 +67,17 @@
         "required": false,
         "description": "Current selection."
       },
+      "multiSelect": {
+        "type": "boolean",
+        "required": false,
+        "description": "Enable standard multi-select (off by default): hidden checkboxes reveal on pointer hover or keyboard focus, first tick or touch long-press starts selection mode, Shift+click and Shift+Space select ranges, Escape or Done exits, and filtered Select all never keeps hidden rows.",
+        "default": false
+      },
+      "selectedIds": {
+        "type": "readonly (string | number)[]",
+        "required": false,
+        "description": "Selected item ids when multiSelect is enabled."
+      },
       "pinned": {
         "type": "readonly J3FileBrowserPlace[]",
         "required": false,
@@ -127,6 +138,12 @@
       "bar": {
         "props": [],
         "description": "Provide custom bar content."
+      },
+      "selectionActions": {
+        "props": [
+          "scope: { selected: readonly (string | number)[]; clear: () => void }"
+        ],
+        "description": "Provide bulk actions rendered inside the multi-select selection bar."
       }
     },
     "events": {
@@ -159,6 +176,11 @@
           "id: string | number"
         ],
         "description": "Write the new value to selected."
+      },
+      "update:selectedIds": {
+        "payload": [
+          "ids: Array<string | number>"
+        ]
       },
       "command": {
         "payload": [
@@ -220,7 +242,7 @@
       "--v5-type-mono"
     ],
     "purpose": "Browse nested files beside a detail pane.",
-    "usage": "Arrow keys expand folders. The parent decides what to show for the selected id. The splitter stacks on narrow screens.",
+    "usage": "Arrow keys expand folders. The parent decides what to show for the selected id. The splitter stacks on narrow screens. Pass multiSelect (off by default) with v-model:selected for standard multi-select: hidden-until-hover checkboxes, selection mode on first tick or touch long-press, Shift+click and Shift+Space ranges, Escape/Done exit, filtered Select all, and polite count announcements.",
     "onPhones": "Folders and pins sit in separate groups. Long names wrap instead of losing the extension.",
     "doAndDont": {
       "do": [
@@ -256,7 +278,16 @@
     ],
     "change": null,
     "a11y": {
-      "keys": [],
+      "keys": [
+        [
+          "Shift+Space / Shift+click",
+          "Select a contiguous range from the last toggled row when multiSelect is enabled."
+        ],
+        [
+          "Escape",
+          "Clear selection and exit multi-select mode."
+        ]
+      ],
       "notes": []
     },
     "keyboard": "In classic mode, Tab moves through any pinned place buttons, the J3Tree folder stop (arrow keys navigate and expand/collapse branches, Enter opens), and the J3Splitter divider. In explorer mode, Tab moves through window tabs (ArrowLeft/ArrowRight/Home/End switch tabs; Close buttons sit beside each tab outside role tab), Back/Forward/Up/Refresh buttons, scrollable clickable breadcrumb segments, the Commands toolbar (roving tabindex with ArrowLeft/ArrowRight/Home/End across enabled commands and J3Menu triggers), navigation pane places and folders, sortable column headers and keyboard-operable column resize separators (ArrowLeft/ArrowRight resize, Home resets, Escape cancels pointer drag), collapsible date groups, and the active file row (roving tabindex with ArrowUp/ArrowDown/Home/End across visible rows, Space selects, Enter selects and opens); pressing Backspace navigates up when parent navigation is available.",

@@ -849,6 +849,13 @@ export type { J3ClusterProps } from "./components/J3Cluster.vue";
 export type { J3GridProps } from "./components/J3Grid.vue";
 export type { J3LayoutAlign, J3LayoutJustify } from "./metadata/layout";
 export { DEFAULT_J3_CONFIG, J3_CONFIG_KEY, useJ3Config, useSelectable, vJ3Selectable } from "./config";
+export {
+  useMultiSelect,
+  type J3MultiSelectKey,
+  type J3MultiSelectToggleOptions,
+  type UseMultiSelectOptions,
+  type UseMultiSelectReturn,
+} from "./primitives/multi-select";
 export { vJ3Scroll } from "./scroll";
 export { vJ3Tooltip, type J3TooltipValue } from "./tooltip";
 export {

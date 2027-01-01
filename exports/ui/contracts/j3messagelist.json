@@ -54,10 +54,16 @@
         "required": false,
         "description": "Visible or accessible name of the control."
       },
+      "multiSelect": {
+        "type": "boolean",
+        "required": false,
+        "description": "Enable standard multi-select (off by default): hidden checkboxes reveal on pointer hover or keyboard focus, first tick or touch long-press starts selection mode, Shift+click and Shift+Space select ranges, Escape or Done exits, and filtered Select all never keeps hidden rows.",
+        "default": false
+      },
       "selection": {
         "type": "boolean",
         "required": false,
-        "description": "Show selection controls. With a mouse, an unchecked box shows while the pointer or the focus is in its row; touch shows all.",
+        "description": "Alias for multiSelect. Checkboxes stay hidden at rest, reveal on fine-pointer row hover or keyboard focus, and all show once selection mode starts on the first tick or a touch/pen long press.",
         "default": false
       },
       "selected": {
@@ -86,6 +92,12 @@
       "empty": {
         "props": [],
         "description": "Message shown when there are no records."
+      },
+      "selectionActions": {
+        "props": [
+          "scope: { selected: readonly (string | number)[]; clear: () => void }"
+        ],
+        "description": "Provide bulk actions rendered inside the multi-select selection bar."
       }
     },
     "events": {
@@ -148,6 +160,7 @@
       "--color-v5-latest-count",
       "--color-v5-line",
       "--color-v5-muted",
+      "--color-v5-selected",
       "--color-v5-text",
       "--color-v5-track",
       "--color-v5-typing-pill",
@@ -165,7 +178,7 @@
       "--v5-type-mono"
     ],
     "purpose": "Group a chronological conversation by day and sender.",
-    "usage": "Keep messages in order and identify the first unread one by id. Use the jump button to return to the latest message.",
+    "usage": "Keep messages in order and identify the first unread one by id. Use the jump button to return to the latest message. Pass multiSelect (off by default) with v-model:selected for standard multi-select: hidden-until-hover checkboxes, selection mode on first tick or touch long-press, Shift+click and Shift+Space ranges, Escape/Done exit, filtered Select all, and polite count announcements.",
     "onPhones": "Day labels stick while messages scroll. Tap the latest control to return to the end.",
     "doAndDont": {
       "do": [
@@ -196,7 +209,16 @@
     ],
     "change": null,
     "a11y": {
-      "keys": [],
+      "keys": [
+        [
+          "Shift+Space / Shift+click",
+          "Select a contiguous range from the last toggled row when multiSelect is enabled."
+        ],
+        [
+          "Escape",
+          "Clear selection and exit multi-select mode."
+        ]
+      ],
       "notes": []
     },
     "keyboard": "The thread scrolls inside J3ScrollArea: when messages overflow, its viewport is one tab stop with arrow, Page Up, Page Down, Home, End and Space scrolling. When hasMore is set, Load earlier is a J3Button tab stop; when selection is enabled, each message adds a J3Checkbox tab stop; when scrolled up or unreadCount is positive, the jump-to-latest button is one tab stop (1 px solid v5 focus ring 2 px outside its edge) and recovers focus deterministically into the thread when activating it removes the button. Interactive parts inside each J3MessageBubble keep their own tab stops in source order.",

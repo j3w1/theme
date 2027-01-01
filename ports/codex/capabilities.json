@@ -1137,7 +1137,7 @@
     "color.v5.subtle": {
       "state": "out-of-scope",
       "surface": "outside-codex",
-      "reason": "CLI port keeps rose comment/gutter colour via color.terminal.subtle (D-100)."
+      "reason": "CLI port keeps rose comment/gutter colour via color.terminal.subtle (D-101)."
     },
     "color.v5.surface": {
       "state": "out-of-scope",

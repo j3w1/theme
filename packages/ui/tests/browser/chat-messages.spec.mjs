@@ -378,9 +378,22 @@ test("J3MessageList selection keeps a 24 px column and shows an unchecked box on
 
   const context = await browser.newContext({ viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true });
   try {
-    const touch = await fixture(await context.newPage());
-    const boxes = touch.locator("#ml-thread .j3-message-list-slot--can-select > .j3-checkbox");
+    const touchPage = await context.newPage();
+    const touch = await fixture(touchPage);
+    const slots = touch.locator("#ml-thread .j3-message-list-slot--can-select");
+    const boxes = slots.locator(":scope > .j3-checkbox");
     expect(await boxes.count()).toBeGreaterThan(0);
+    // D-100: on touch, checkboxes stay hidden at rest until a long press starts selection mode.
+    expect(await boxes.evaluateAll((els) => els.map((el) => getComputedStyle(el).opacity).filter((opacity) => opacity !== "0"))).toEqual([]);
+
+    const firstSlot = slots.first();
+    await firstSlot.evaluate((el) => {
+      el.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 1, pointerType: "touch", isPrimary: true, button: 0, clientX: 40, clientY: 40 }));
+    });
+    await touchPage.waitForTimeout(580);
+    await firstSlot.evaluate((el) => {
+      el.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, pointerId: 1, pointerType: "touch", isPrimary: true, button: 0, clientX: 40, clientY: 40 }));
+    });
     expect(await boxes.evaluateAll((els) => els.map((el) => getComputedStyle(el).opacity).filter((opacity) => opacity !== "1"))).toEqual([]);
   } finally {
     await context.close();

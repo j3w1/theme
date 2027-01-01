@@ -41,7 +41,7 @@ Each rule has four parts:
 | [Scrolling](scrolling.md) | `scroll.bar`, `scroll.behaviour` |
 | [App shell and navigation](shell-navigation.md) | `shell.sidebar`, `shell.sidebar-tree`, `shell.app-bar`, `shell.press-feedback`, `shell.drag-capture`, `nav.disclosure`, `nav.breadcrumbs-menus` |
 | [Page patterns](patterns.md) | `pattern.action-card`, `pattern.action-rows`, `pattern.states`, `pattern.page-integrity`, `pattern.settings`, `pattern.phone`, `pattern.dashboards` |
-| [Every component](components.md) | `component.tree`, `component.basics`, `component.a11y`, `component.vue-api`, `component.selectable`, `component.instance-marker`, `component.behaviours` |
+| [Every component](components.md) | `component.tree`, `component.basics`, `component.a11y`, `component.vue-api`, `component.selectable`, `component.instance-marker`, `component.behaviours`, `component.multi-select` |
 | [Links, buttons and copy](actions.md) | `link.text`, `link.icons`, `button.levels`, `button.states`, `button.groups`, `button.selected`, `copy.inline`, `copy.button` |
 | [Forms](forms.md) | `field.look`, `field.pickers`, `field.number`, `field.choices`, `field.range`, `field.time-date`, `field.colour-file-tag`, `chip.remove` |
 | [Overlays, keys and splitter](overlays-layout.md) | `overlay.look`, `overlay.hovercard`, `overlay.match-highlight`, `text.keycaps`, `layout.splitter` |

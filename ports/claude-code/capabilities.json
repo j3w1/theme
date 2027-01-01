@@ -833,7 +833,7 @@
     "color.v5.muted": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "CLI port keeps rose secondary/inactive colours via color.terminal.muted (D-100)."
+      "reason": "CLI port keeps rose secondary/inactive colours via color.terminal.muted (D-101)."
     },
     "color.v5.panel": {
       "state": "out-of-scope",
@@ -1133,7 +1133,7 @@
     "color.v5.subtle": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "CLI port keeps rose subtle colour via color.terminal.subtle (D-100)."
+      "reason": "CLI port keeps rose subtle colour via color.terminal.subtle (D-101)."
     },
     "color.v5.surface": {
       "state": "out-of-scope",
@@ -1213,7 +1213,7 @@
     "color.v5.text": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "CLI port keeps rose prose and shimmer via color.terminal.fg (D-100)."
+      "reason": "CLI port keeps rose prose and shimmer via color.terminal.fg (D-101)."
     },
     "color.v5.thumb-expanded": {
       "state": "out-of-scope",

@@ -371,7 +371,7 @@ A component's own ring is 1 px solid v5 focus red, or v5 heading where it sits o
 | J3MessageBubble | The Retry button on a failed message | J3Button's ring |
 | J3MessageList | Its scroll area's viewport, when the thread scrolls (tabindex 0) | J3ScrollArea's ring |
 | J3MessageList | The Load earlier button (when hasMore is set) | J3Button's ring |
-| J3MessageList | A message selection checkbox (when selection is enabled) | 1 px solid v5 focus red, 1 px outside its edge |
+| J3MessageList | A message selection checkbox (when selection is enabled) | 1 px solid v5 focus red, 4 px inside its edge |
 | J3MessageList | The jump-to-latest button | 1 px solid v5 focus red, 2 px outside its edge |
 | J3ChatRow | The conversation row hit button or link | 1 px solid v5 focus red, 3 px inside its edge |
 | J3ChatRow | The mobile actions toggle (coarse pointer, when actions slot is set) | J3Button's ring |

@@ -4,7 +4,7 @@
 
 **Rule:** The 5.0 roles use only the j3w1 hues: black/wine, warm-neutral soft grey, red, rose, and the status hues green, gold, violet
 and sky. "More tones" means more steps of these hues; a new step stays within 8° of its hue. Black, warm-neutral, red and
-rose are anchored at #000, #c4bbbb, #e53935, #c81a1a, #e99499 and #f4eeee (D-100). A role usually takes a ramp step where one
+rose are anchored at #000, #c4bbbb, #e53935, #c81a1a, #e99499 and #f4eeee (D-101). A role usually takes a ramp step where one
 fits; a role with a value of its own is recorded in `spec/decisions.md`. Token names stay stable. Brand marks,
 graph identities and the terminal's ANSI slots have their own rules (`colour.identity-exceptions`,
 `platform.terminals`).
@@ -75,7 +75,7 @@ card depth. Separation order: space first, then a surface step, then a line only
 ## colour.text-roles
 
 **Rule:** Text roles: page and section headings, current, selected, hovered or pressed items, and contrast exceptions on filled
-surfaces #f4eeee; item titles (the name in a list row, card, job, product, supplier — the first bold line naming an item) bold rose #e99499 via `color.v5.item-title` (D-100); default for all body text, labels and navigation soft warm grey #c4bbbb (D-100); bold inherits its colour at 700;
+surfaces #f4eeee; item titles (the name in a list row, card, job, product, supplier — the first bold line naming an item) bold rose #e99499 via `color.v5.item-title` (D-101); default for all body text, labels and navigation soft warm grey #c4bbbb (D-101); bold inherits its colour at 700;
 italic in J3Prose #ffa2a7; secondary #a69d9d; list markers #948b8b; captions, meta and hints #948b8b or
 #a69d9d; code line numbers #867d7d; links #f73f35 underlined (terminal output, code and hover cards have
 their own link colour); danger #f07178 with its ✕ glyph or a label (J3Status and J3AmountField use their
@@ -109,7 +109,7 @@ pop-ups opened once:
   counts them. A measurement exclusion is not permission to use near-white: at rest, near-white is allowed
   only for the four exceptions (titles, current/selected/active items, hovered/pressed items, and contrast
   exceptions on filled surfaces).
-- In lists, menus, nav, tables, forms and stats, items and values rest in soft grey (#c4bbbb; D-100). Repeated controls side by side
+- In lists, menus, nav, tables, forms and stats, items and values rest in soft grey (#c4bbbb; D-101). Repeated controls side by side
   rest in rose or soft grey with quiet frames; at most one light item per group at rest. Page-head chips have no exemption.
   Pure white appears only where a brand, a print or a device needs it: brand marks, the barcode label and the
   colour field's own picker.

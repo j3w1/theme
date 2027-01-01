@@ -1784,17 +1784,17 @@
             "alpha": 1,
             "hex": "#867d7d"
           },
-          "$description": "Warm-neutral text ramp step neutral-150 (#867d7d, D-100).",
+          "$description": "Warm-neutral text ramp step neutral-150 (#867d7d, D-101).",
           "$extensions": {
             "io.github.j3w1.theme": {
               "status": "approved",
               "origin": {
                 "kind": "derived",
-                "ref": "spec/decisions.md#d-100",
-                "note": "Warm-neutral soft grey text ramp (D-100, #1136)."
+                "ref": "spec/decisions.md#d-101",
+                "note": "Warm-neutral soft grey text ramp (D-101, #1136)."
               },
               "approval": {
-                "decision": "D-100"
+                "decision": "D-101"
               }
             }
           }
@@ -1810,17 +1810,17 @@
             "alpha": 1,
             "hex": "#948b8b"
           },
-          "$description": "Warm-neutral text ramp step neutral-200 (#948b8b, D-100).",
+          "$description": "Warm-neutral text ramp step neutral-200 (#948b8b, D-101).",
           "$extensions": {
             "io.github.j3w1.theme": {
               "status": "approved",
               "origin": {
                 "kind": "derived",
-                "ref": "spec/decisions.md#d-100",
-                "note": "Warm-neutral soft grey text ramp (D-100, #1136)."
+                "ref": "spec/decisions.md#d-101",
+                "note": "Warm-neutral soft grey text ramp (D-101, #1136)."
               },
               "approval": {
-                "decision": "D-100"
+                "decision": "D-101"
               }
             }
           }
@@ -1836,17 +1836,17 @@
             "alpha": 1,
             "hex": "#a69d9d"
           },
-          "$description": "Warm-neutral text ramp step neutral-300 (#a69d9d, D-100).",
+          "$description": "Warm-neutral text ramp step neutral-300 (#a69d9d, D-101).",
           "$extensions": {
             "io.github.j3w1.theme": {
               "status": "approved",
               "origin": {
                 "kind": "derived",
-                "ref": "spec/decisions.md#d-100",
-                "note": "Warm-neutral soft grey text ramp (D-100, #1136)."
+                "ref": "spec/decisions.md#d-101",
+                "note": "Warm-neutral soft grey text ramp (D-101, #1136)."
               },
               "approval": {
-                "decision": "D-100"
+                "decision": "D-101"
               }
             }
           }
@@ -1862,17 +1862,17 @@
             "alpha": 1,
             "hex": "#c4bbbb"
           },
-          "$description": "Warm-neutral text ramp step neutral-350 (#c4bbbb, D-100).",
+          "$description": "Warm-neutral text ramp step neutral-350 (#c4bbbb, D-101).",
           "$extensions": {
             "io.github.j3w1.theme": {
               "status": "approved",
               "origin": {
                 "kind": "derived",
-                "ref": "spec/decisions.md#d-100",
-                "note": "Warm-neutral soft grey text ramp (D-100, #1136)."
+                "ref": "spec/decisions.md#d-101",
+                "note": "Warm-neutral soft grey text ramp (D-101, #1136)."
               },
               "approval": {
-                "decision": "D-100"
+                "decision": "D-101"
               }
             }
           }

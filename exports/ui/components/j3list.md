@@ -56,7 +56,7 @@ const selected = ref("default");
 
 ## Usage
 
-Give items a stable id. Use the item slot for custom rows and a virtual list for large fixed-height collections.
+Give items a stable id. Use the item slot for custom rows and a virtual list for large fixed-height collections. Pass multiSelect (off by default) with v-model:selected for standard multi-select: hidden-until-hover checkboxes, selection mode on first tick or touch long-press, Shift+click and Shift+Space ranges, Escape/Done exit, filtered Select all, and polite count announcements.
 
 ### Do and don't
 
@@ -99,6 +99,9 @@ Import from `@j3w1/ui`.
 | `items` | `readonly unknown[]` | No | — | Ordered entries to display. |
 | `empty` | `string` | No | — | Message shown when there are no records. |
 | `sortable` | `boolean` | No | `false` | Show reorder handles. Drag or use the arrow keys to move a row. |
+| `multiSelect` | `boolean` | No | `false` | Enable standard multi-select (off by default): hidden checkboxes reveal on pointer hover or keyboard focus, first tick or touch long-press starts selection mode, Shift+click and Shift+Space select ranges, Escape or Done exits, and filtered Select all never keeps hidden rows. |
+| `selected` | `readonly (string \| number)[]` | No | — | Current selection. |
+| `itemKey` | `(item: unknown, index: number) => string \| number` | No | — | — |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
@@ -106,11 +109,13 @@ Import from `@j3w1/ui`.
 | `default` | — | Main content supplied by the caller. |
 | `item` | `scope: { item: unknown; index: number }` | Provide custom item content. |
 | `empty` | — | Message shown when there are no records. |
+| `selectionActions` | `scope: { selected: readonly (string \| number)[]; clear: () => void }` | Provide bulk actions rendered inside the multi-select selection bar. |
 
 | Event | Payload | Description |
 | --- | --- | --- |
 | `select` | `item: unknown` | Emits the chosen entry. |
 | `update:items` | `items: unknown[]` | Write the new value to items. |
+| `update:selected` | `selected: (string \| number)[]` | Write the new value to selected. |
 | `reorder` | `payload: { from: number; to: number; items: unknown[] }` | Emits the original index, target index and ordered items. |
 
 ## Tokens

@@ -146,6 +146,7 @@ export default /* @__PURE__ */ defineComponent({
     const comets = ref<Record<string, GraphCometFrame>>({});
     const inks = ref<Record<string, ResolvedRegionColor>>({});
     const mounted = ref(false);
+    const settled = ref(false);
     const mediaReduced = ref(false);
     const ancestorReduced = ref(false);
     const uid = useId();
@@ -824,11 +825,15 @@ export default /* @__PURE__ */ defineComponent({
       const height = el.clientHeight;
       const bodies = [...el.querySelectorAll<HTMLElement>(".j3-node-chip-body")];
       const sizes = bodies.map((n) => n.offsetHeight);
-      const sig = JSON.stringify([width, height, sizes, structureSig()]);
+      const structure = structureSig();
+      const sig = JSON.stringify([width, height, sizes, structure]);
       if (sig === previousSignature && lastLayout === props.layout) return;
       previousSignature = sig;
       lastLayout = props.layout;
-      if (!width || !height) return;
+      if (!width || !height) {
+        settled.value = false;
+        return;
+      }
 
       const first = priorSnapshot;
       const planeTransform = (el.firstElementChild as HTMLElement | null)?.style.transform ?? "";
@@ -862,6 +867,7 @@ export default /* @__PURE__ */ defineComponent({
       }
 
       const ticket = ++serial;
+      settled.value = false;
       narrow.value = width < 490;
       dimensions.value = sizes;
       placement.value = nextPlacement;
@@ -872,12 +878,17 @@ export default /* @__PURE__ */ defineComponent({
         return;
       }
       corrections = 0;
+      const fittedHeight = viewport.value.clientHeight;
       fitPlane();
       await nextTick();
       if (!viewport.value || ticket !== serial || unmounted) return;
+      if (!fixed.value && previousSignature === sig && fittedHeight !== height) {
+        previousSignature = JSON.stringify([width, fittedHeight, sizes, structure]);
+      }
       priorSnapshot = snapshot();
       if (ready) flip(first, planeTransform);
       ready = true;
+      settled.value = true;
       reportRoutes();
       reconcileLiveComets();
     }
@@ -1151,6 +1162,7 @@ export default /* @__PURE__ */ defineComponent({
               ],
               role: "group",
               "aria-label": props.label || "Graph",
+              "data-j3-ready": settled.value ? "true" : undefined,
               style: { height: `${viewportHeight}px` },
               onPointerdown: startPan,
               onWheel: (e: WheelEvent) => {

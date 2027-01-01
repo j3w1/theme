@@ -5,6 +5,13 @@
    column-set width sizing, phone-stack card layout on coarse pointers, and synchronized two-row table skeleton.
    Static J3Table rows never take a pointer hover fill. */
 @layer j3.components {
+  .j3-table-ms-shell {
+    display: grid;
+    gap: var(--v5-size-gap);
+    max-width: 100%;
+    min-width: 0;
+  }
+
   .j3-table-wrap {
     max-width: 100%;
     min-width: 0;
@@ -205,6 +212,21 @@
     white-space: nowrap;
   }
 
+  /* Standard multi-select reveal: checkbox boxes stay hidden at rest (preserving any adjacent ID text
+     and keyboard/SR reachability), reveal on fine-pointer row hover or focus-within, and all show in
+     selection mode where row clicks toggle selection (D-100). */
+  .j3-table--multi-select:not(.j3-table--selecting) tbody > tr:not(:focus-within) .j3-checkbox-box {
+    opacity: 0;
+  }
+  @media (hover: hover) {
+    .j3-table--multi-select:not(.j3-table--selecting) tbody > tr:hover .j3-checkbox-box {
+      opacity: 1;
+    }
+  }
+  .j3-table--selecting tbody > tr:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
   .j3-table thead th .j3-checkbox > .j3-checkbox-control,
   .j3-table tbody td .j3-checkbox > .j3-checkbox-control {
     padding: 0 var(--v5-size-space-4) 0 0;
@@ -372,6 +394,10 @@
       font-size: var(--v5-type-font-caption);
       color: var(--color-v5-subtle);
       text-align: start;
+    }
+
+    .j3-table.j3-table--stack.j3-table--multi-select:not(.j3-table--selecting) tbody > tr:not(:focus-within) > td[data-column="Select"]::before {
+      opacity: 0;
     }
 
     .j3-table.j3-table--stack .j3-table-column-set {

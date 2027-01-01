@@ -1568,6 +1568,6 @@
     "color.primitive.ramp.neutral-200": "Primitives are blocked inspection values; Telegram consumes semantic roles only.",
     "color.primitive.ramp.neutral-300": "Primitives are blocked inspection values; Telegram consumes semantic roles only.",
     "color.primitive.ramp.neutral-350": "Primitives are blocked inspection values; Telegram consumes semantic roles only.",
-    "color.v5.item-title": "UI kit item-title role (D-100); not mapped to a native slot in this port."
+    "color.v5.item-title": "UI kit item-title role (D-101); not mapped to a native slot in this port."
   }
 }
