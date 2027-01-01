@@ -57,10 +57,6 @@ A component's own ring is 1 px solid v5 focus red, or v5 heading where it sits o
 | J3DatePicker | The date input | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
 | J3DatePicker | The clear ×, while a date is chosen | 1 px solid v5 focus red, 1 px inside its edge |
 | J3DatePicker | The calendar trigger button | 1 px solid v5 focus red, 1 px inside its edge |
-| J3DateRangePicker | The start date input | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
-| J3DateRangePicker | The end date input | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
-| J3DateRangePicker | The clear ×, while a range is chosen | 1 px solid v5 focus red, 1 px inside its edge |
-| J3DateRangePicker | The calendar trigger button | 1 px solid v5 focus red, 1 px inside its edge |
 | J3MonthPicker | The month picker trigger button | 1 px solid v5 focus red, 1 px inside its edge |
 | J3MonthPicker | The clear ×, while months are chosen | 1 px solid v5 focus red, 1 px inside its edge |
 | J3FollowUpPicker | The follow-up trigger button | 1 px solid v5 focus red, 1 px inside its edge |

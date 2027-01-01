@@ -80,8 +80,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Multiselect: 26 * 1024, // 25866 B in run 51775951619 with the scroll memory that waits for late content (#1028), 24989 B without; next KiB only, not +10 %. Before, 25 KiB: measured 22599 B including J3Chip and the shared chooser
   J3TagInput: 21 * 1024, // 21000 B in run 51800246986 with explicit refresh scroll memory (#1034), 20409 B without (run 51799530126); next KiB only, not +10 %. Before, 20 KiB: measured 18186 B (+10 % = 20005 B, next KiB; composes J3Chip, J3Match, J3Icon, J3ScrollArea and usePopup)
   J3InlineEdit: 14 * 1024, // measured 12912 B (+10 % = 14204 B, next KiB; composes J3TextField, J3Button, J3Chip and J3Tooltip)
-  J3DatePicker: 36 * 1024, // 35746 B in hosted clean-install-proof (run 53060997386; composes J3TextField, J3Popover, J3Button, optional J3TimePicker, and shared J3DateRangePicker for range mode, #1111)
-  J3DateRangePicker: 29 * 1024, // 28072 B in hosted clean-install-proof (run 53060997386; composes J3Popover, J3Button, and shared J3CalendarGrid, #1111)
+  J3DatePicker: 37 * 1024, // 37177 B in hosted clean-install-proof (run 53112888142; composes J3TextField, J3Popover, J3Button, J3CalendarGrid, v-j3-scroll, optional J3TimePicker, and single-field range mode, #1131)
   J3MonthPicker: 28 * 1024, // 27170 B in hosted clean-install-proof (run 53075202870; composes J3Popover and J3Button, #1118)
   J3FollowUpPicker: 32 * 1024, // composes J3Popover, J3Button, and J3TimePicker; tightened from hosted clean-install-proof measurement
   J3ColorField: 31 * 1024, // measured 28658 B in hosted clean-install-proof (run 51534281613; #583 keeps scroll places per page entry; +10 % = 31523.8 B, next KiB); before, 28 KiB: measured 25510 B in hosted clean-install-proof (+10 % = 28061 B, next KiB; composes J3TextField, J3Popover, J3Button, J3Range, J3Tooltip and J3Icon)
@@ -655,8 +654,7 @@ export default defineConfig({
       <J3InlineEdit label="Name" model-value="Release" origin="Agent guess" :max-length="24" required @update:model-value="(value: string) => value.length" @save="(value: string) => value.length" @cancel="() => undefined" />
       <J3Field label="Branch"><J3InlineEdit model-value="main" :editing="false" @update:editing="(editing: boolean) => editing" /></J3Field>
       <J3DatePicker model-value="2026-12-12" label="Release date" min="2026-12-01" max="2026-12-31" time="08:30" @update:model-value="(value: string) => value" @update:time="(value: string) => value" @validity="(valid: boolean) => !valid" />
-      <J3DatePicker range :model-value="{ start: '2026-12-10', end: '2026-12-14' }" label="Release span" @update:model-value="(value: { start: string; end: string }) => value.start" />
-      <J3DateRangePicker :model-value="{ start: '2026-12-10', end: '2026-12-14' }" label="Reporting period" min="2026-12-01" max="2026-12-31" :max-span="14" @update:model-value="(value: { start: string; end: string }) => value.start" @validity="(valid: boolean) => !valid" />
+      <J3DatePicker range :model-value="{ start: '2026-12-10', end: '2026-12-14' }" label="Release span" min="2026-12-01" max="2026-12-31" :max-span="14" @update:model-value="(value: { start: string; end: string }) => value.start" @validity="(valid: boolean) => !valid" />
       <J3MonthPicker :model-value="['2026-11', '2026-12']" label="Billing months" min="2026-01" max="2026-12" @update:model-value="(value) => value" @validity="(valid: boolean) => !valid" />
       <J3FollowUpPicker :model-value="{ date: '2026-12-14', time: '09:00' }" now="2026-12-13T10:00" label="Follow-up" min="2026-12-13" max="2026-12-31" @update:model-value="(value) => value?.date ?? ''" @change="(value) => value?.time ?? ''" />
       <J3ColorField model-value="#f73f35" label="Series colour" :opacity="false" :swatches-only="false" @update:model-value="(value: string | undefined) => value?.length ?? 0" />
@@ -900,7 +898,7 @@ import type { J3RangeProps, J3RangeSliderProps, J3RangeTuple } from "@j3w1/ui";
 import type { J3MultiselectProps } from "@j3w1/ui";
 import type { J3TagInputEvents, J3TagInputMethods, J3TagInputProps } from "@j3w1/ui";
 import type { J3InlineEditEvents, J3InlineEditMethods, J3InlineEditProps } from "@j3w1/ui";
-import type { J3DatePicker, J3DatePickerEvents, J3DatePickerMethods, J3DatePickerProps, J3DateRangePickerEvents, J3DateRangePickerMethods, J3DateRangePickerProps, J3MonthPickerEvents, J3MonthPickerMethods, J3MonthPickerProps, J3MonthPickerValue, J3MonthPreset, J3MonthSpan } from "@j3w1/ui";
+import type { J3DatePicker, J3DatePickerEvents, J3DatePickerMethods, J3DatePickerProps, J3DateRangeDisabledDates, J3DateRangePreset, J3DateRangeValue, J3MonthPickerEvents, J3MonthPickerMethods, J3MonthPickerProps, J3MonthPickerValue, J3MonthPreset, J3MonthSpan } from "@j3w1/ui";
 import type { J3FollowUpChoice, J3FollowUpPickerEvents, J3FollowUpPickerMethods, J3FollowUpPickerProps, J3FollowUpValue } from "@j3w1/ui";
 import type { J3ColorFieldEvents, J3ColorFieldMethods, J3ColorFieldProps } from "@j3w1/ui";
 import type { J3SplitButtonEvents, J3SplitButtonOption, J3SplitButtonProps, J3SplitButtonSlots, J3SplitButtonVariant } from "@j3w1/ui";
@@ -1193,14 +1191,15 @@ export const datePickerProps: J3DatePickerProps = {
 export const datePickerFocus: J3DatePickerMethods["focus"] = () => undefined;
 export const datePickerEvents: J3DatePickerEvents["validity"] = [true];
 export type DatePickerInstanceCheck = InstanceType<typeof J3DatePicker>;
-export const dateRangePickerProps: J3DateRangePickerProps = {
+export const datePickerRangeProps: J3DatePickerProps<true> = {
+  range: true,
   modelValue: { start: "2026-12-10", end: "2026-12-14" },
   label: "Reporting period",
   min: "2026-12-01",
   max: "2026-12-31",
   maxSpan: 14,
 };
-export type DateRangePickerCheck = [J3DateRangePickerEvents, J3DateRangePickerMethods];
+export type DateRangeTypesCheck = [J3DateRangeValue, J3DateRangeDisabledDates, J3DateRangePreset];
 export const monthPickerProps: J3MonthPickerProps = {
   modelValue: ["2026-11", "2026-12"],
   mode: "multiple",

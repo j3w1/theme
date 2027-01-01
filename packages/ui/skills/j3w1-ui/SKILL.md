@@ -70,7 +70,6 @@ Start with the [theme index](https://raw.githubusercontent.com/j3w1/theme/v5.7.0
 - [j3select brief](https://raw.githubusercontent.com/j3w1/theme/v5.7.0/exports/ui/briefs/j3select.md)
 - [j3multiselect brief](https://raw.githubusercontent.com/j3w1/theme/v5.7.0/exports/ui/briefs/j3multiselect.md)
 - [j3datepicker brief](https://raw.githubusercontent.com/j3w1/theme/v5.7.0/exports/ui/briefs/j3datepicker.md)
-- [j3daterangepicker brief](https://raw.githubusercontent.com/j3w1/theme/v5.7.0/exports/ui/briefs/j3daterangepicker.md)
 - [j3monthpicker brief](https://raw.githubusercontent.com/j3w1/theme/v5.7.0/exports/ui/briefs/j3monthpicker.md)
 - [j3followuppicker brief](https://raw.githubusercontent.com/j3w1/theme/v5.7.0/exports/ui/briefs/j3followuppicker.md)
 - [j3timepicker brief](https://raw.githubusercontent.com/j3w1/theme/v5.7.0/exports/ui/briefs/j3timepicker.md)

@@ -47,14 +47,6 @@ import Multiselect from "./components/J3Multiselect.vue";
 import J3TagInput, { type J3TagInputEvents, type J3TagInputMethods, type J3TagInputProps } from "./components/J3TagInput.vue";
 import J3InlineEdit, { type J3InlineEditEvents, type J3InlineEditMethods, type J3InlineEditProps } from "./components/J3InlineEdit.vue";
 import DatePicker from "./components/J3DatePicker.vue";
-import J3DateRangePicker, {
-  type J3DateRangeDisabledDates,
-  type J3DateRangePickerEvents,
-  type J3DateRangePickerMethods,
-  type J3DateRangePickerProps,
-  type J3DateRangePreset,
-  type J3DateRangeValue,
-} from "./components/J3DateRangePicker.vue";
 import MonthPicker from "./components/J3MonthPicker.vue";
 import J3FollowUpPicker, {
   type J3FollowUpChoice,
@@ -260,16 +252,10 @@ export type {
   J3DatePickerMethods,
   J3DatePickerModelValue,
   J3DatePickerProps,
+  J3DateRangeDisabledDates,
+  J3DateRangePreset,
+  J3DateRangeValue,
 } from "./metadata/date-picker";
-export {
-  J3DateRangePicker,
-  type J3DateRangeDisabledDates,
-  type J3DateRangePickerEvents,
-  type J3DateRangePickerMethods,
-  type J3DateRangePickerProps,
-  type J3DateRangePreset,
-  type J3DateRangeValue,
-};
 import type {
   J3MonthPickerMode,
   J3MonthPickerModelValue,
@@ -920,7 +906,6 @@ export const components: {
   readonly J3TagInput: typeof J3TagInput;
   readonly J3InlineEdit: typeof J3InlineEdit;
   readonly J3DatePicker: typeof J3DatePicker;
-  readonly J3DateRangePicker: typeof J3DateRangePicker;
   readonly J3MonthPicker: typeof J3MonthPicker;
   readonly J3FollowUpPicker: typeof J3FollowUpPicker;
   readonly J3ColorField: typeof J3ColorField;
@@ -1073,7 +1058,6 @@ export const components: {
   J3TagInput,
   J3InlineEdit,
   J3DatePicker,
-  J3DateRangePicker,
   J3MonthPicker,
   J3FollowUpPicker,
   J3ColorField,
@@ -1255,7 +1239,6 @@ declare module "vue" {
     J3TagInput: typeof J3TagInput;
     J3InlineEdit: typeof J3InlineEdit;
     J3DatePicker: typeof J3DatePicker;
-    J3DateRangePicker: typeof J3DateRangePicker;
     J3MonthPicker: typeof J3MonthPicker;
     J3FollowUpPicker: typeof J3FollowUpPicker;
     J3ColorField: typeof J3ColorField;

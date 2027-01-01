@@ -6,11 +6,17 @@ import type {
 } from "../primitives/date-calendar";
 import type { ComponentMetadata } from "./component";
 
-// J3DatePicker (C1 row 20): ISO date text entry with short-date display, Monday-first calendar popover,
-// min/max range validation, clear × action, optional integrated J3TimePicker (fields.js J3DatePicker,
-// SPEC field.look / field.time-date), and optional range mode backed by J3DateRangePicker. Inside a J3Field,
-// the date input inherits field wiring naturally while any child J3TimePicker is isolated from the outer
-// J3Field so ids and labels never duplicate.
+export type {
+  J3DateRangeDisabledDates,
+  J3DateRangePreset,
+  J3DateRangeValue,
+} from "../primitives/date-calendar";
+
+// J3DatePicker (C1 row 20): ISO date or date-range entry in one compact field with short-date display,
+// Monday-first calendar popover (and stacked scrollable sheet on touch/narrow screens for range mode),
+// min/max/disabledDates/maxSpan validation, clear × action, and optional integrated J3TimePicker
+// (single mode). Inside a J3Field, the date input inherits field wiring naturally while any child
+// J3TimePicker is isolated from the outer J3Field so ids and labels never duplicate.
 
 export type J3DatePickerModelValue<Range extends boolean = false> =
   boolean extends Range ? string :
@@ -23,8 +29,6 @@ export interface J3DatePickerRuntimeProps {
   range?: boolean;
   label?: string;
   placeholder?: string;
-  startPlaceholder?: string;
-  endPlaceholder?: string;
   min?: string;
   max?: string;
   disabledDates?: J3DateRangeDisabledDates;
@@ -43,16 +47,12 @@ export interface J3DatePickerRuntimeProps {
 export interface J3DatePickerProps<Range extends boolean = false> {
   /** Selected date in ISO YYYY-MM-DD format, or { start, end } when range is true (v-model). */
   modelValue?: J3DatePickerModelValue<Range>;
-  /** Enables range selection using the shared J3DateRangePicker implementation. */
+  /** Enables single-field date range selection with a { start, end } model. */
   range?: Range;
   /** Visible label above the date field (suppressed inside a J3Field, which draws its own label). */
   label?: string;
-  /** Placeholder shown when the date is empty; defaults to "All" when omitted or empty (single mode). */
+  /** Placeholder shown when empty; defaults to "All" when omitted or empty. */
   placeholder?: string;
-  /** Placeholder for the start date input when range is true. */
-  startPlaceholder?: string;
-  /** Placeholder for the end date input when range is true. */
-  endPlaceholder?: string;
   /** Inclusive earliest selectable date in ISO YYYY-MM-DD format. */
   min?: string;
   /** Inclusive latest selectable date in ISO YYYY-MM-DD format. */
@@ -61,11 +61,11 @@ export interface J3DatePickerProps<Range extends boolean = false> {
   disabledDates?: J3DateRangeDisabledDates;
   /** Optional maximum inclusive span length in days when range is true. */
   maxSpan?: number;
-  /** Quick picks beside the calendar when range is true. Pass false or [] to hide. */
+  /** Optional quick picks shown when range is true and a non-empty list is passed. Hidden when omitted, empty, or false. */
   presets?: readonly J3DateRangePreset[] | false;
-  /** Form field name for the submitted ISO start date when range is true. */
+  /** Form field name for the submitted ISO start date when range is true (falls back to `${name}-start`). */
   startName?: string;
-  /** Form field name for the submitted ISO end date when range is true. */
+  /** Form field name for the submitted ISO end date when range is true (falls back to `${name}-end`). */
   endName?: string;
   /** Optional 24-hour time ("HH:MM") rendered as a companion J3TimePicker beside the date field (v-model:time, single mode). */
   time?: string;
@@ -95,8 +95,6 @@ export const datePickerDefaults = {
   range: false,
   label: undefined,
   placeholder: undefined,
-  startPlaceholder: undefined,
-  endPlaceholder: undefined,
   min: undefined,
   max: undefined,
   disabledDates: undefined,
@@ -118,8 +116,6 @@ export const datePickerMetadata = {
     range: { required: false, type: "boolean", default: datePickerDefaults.range },
     label: { required: false, type: "string" },
     placeholder: { required: false, type: "string" },
-    startPlaceholder: { required: false, type: "string" },
-    endPlaceholder: { required: false, type: "string" },
     min: { required: false, type: "string" },
     max: { required: false, type: "string" },
     disabledDates: { required: false, type: "readonly string[] | ((iso: string) => boolean)" },

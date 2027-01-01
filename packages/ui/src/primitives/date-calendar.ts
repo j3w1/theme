@@ -221,56 +221,50 @@ export function formatDayCount(days: number): string {
   return days === 1 ? "1 day" : `${days} days`;
 }
 
-export function formatRangeSummary(startIso: string, endIso: string): string {
+export function formatRangeDisplay(startIso: string, endIso: string, mounted: boolean): string {
+  if (!startIso && !endIso) return "";
+  if (startIso && !endIso) return formatShortDate(startIso, mounted);
+  if (!startIso && endIso) return formatShortDate(endIso, mounted);
+  if (startIso === endIso) return formatShortDate(startIso, mounted);
+  return `${formatShortDate(startIso, mounted)} – ${formatShortDate(endIso, mounted)}`;
+}
+
+export function formatRangeSummary(startIso: string, endIso: string, mounted = false): string {
   if (!startIso || !endIso) return "No range selected";
   const days = spanDays(startIso, endIso);
   if (startIso === endIso) {
-    return `${formatWordDate(startIso)} (${formatDayCount(days)})`;
+    return `${formatShortDate(startIso, mounted)} · ${formatDayCount(days)}`;
   }
-  return `${formatWordDate(startIso)} – ${formatWordDate(endIso)} (${formatDayCount(days)})`;
+  return `${formatShortDate(startIso, mounted)} – ${formatShortDate(endIso, mounted)} · ${formatDayCount(days)}`;
 }
 
-export function defaultRangePresets(): readonly J3DateRangePreset[] {
-  return [
-    {
-      label: "Today",
-      value: (todayIso) => ({ start: todayIso, end: todayIso }),
-    },
-    {
-      label: "Last 7 days",
-      value: (todayIso) => ({ start: addDays(todayIso, -6) ?? todayIso, end: todayIso }),
-    },
-    {
-      label: "Last 30 days",
-      value: (todayIso) => ({ start: addDays(todayIso, -29) ?? todayIso, end: todayIso }),
-    },
-    {
-      label: "This month",
-      value: (todayIso) => {
-        const d = parseIso(todayIso, undefined, undefined, true);
-        if (!d) return { start: todayIso, end: todayIso };
-        const y = d.getUTCFullYear();
-        const m = d.getUTCMonth();
-        return {
-          start: formatIso(civilDate(y, m, 1)),
-          end: formatIso(civilDate(y, m + 1, 0)),
-        };
-      },
-    },
-    {
-      label: "Last month",
-      value: (todayIso) => {
-        const d = parseIso(todayIso, undefined, undefined, true);
-        if (!d) return { start: todayIso, end: todayIso };
-        const y = d.getUTCFullYear();
-        const m = d.getUTCMonth();
-        return {
-          start: formatIso(civilDate(y, m - 1, 1)),
-          end: formatIso(civilDate(y, m, 0)),
-        };
-      },
-    },
-  ];
+export interface ParsedRangeInput {
+  start: string;
+  end: string;
+  rawStart: string;
+  rawEnd: string;
+}
+
+export function parseRangeInput(raw: string): ParsedRangeInput {
+  const str = String(raw ?? "");
+  const trimmed = str.trim();
+  if (!trimmed) {
+    return { start: "", end: "", rawStart: str, rawEnd: "" };
+  }
+  // Split on en-dash, em-dash, "..", " to ", or " - " (spaces around hyphen preserve YYYY-MM-DD).
+  const match = trimmed.match(/^(.*?)(?:\s*[–—]\s*|\s+\.\.\s*|\.\.|\s+to\s+|\s+-\s+)(.*)$/i);
+  if (!match) {
+    const norm = normalizeDateInput(trimmed);
+    return { start: norm, end: "", rawStart: trimmed, rawEnd: "" };
+  }
+  const rawStart = match[1].trim();
+  const rawEnd = match[2].trim();
+  return {
+    start: normalizeDateInput(rawStart),
+    end: normalizeDateInput(rawEnd),
+    rawStart,
+    rawEnd,
+  };
 }
 
 export interface RangeValidationResult {

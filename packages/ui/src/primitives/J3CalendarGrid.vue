@@ -20,6 +20,8 @@ import {
 export interface J3CalendarGridProps {
   mode?: "single" | "range";
   months?: 1 | 2;
+  stacked?: boolean;
+  stackedMonths?: number;
   viewMonth: Date;
   min?: string;
   max?: string;
@@ -37,6 +39,8 @@ export interface J3CalendarGridProps {
 const props = withDefaults(defineProps<J3CalendarGridProps>(), {
   mode: "single",
   months: 1,
+  stacked: false,
+  stackedMonths: 6,
   min: undefined,
   max: undefined,
   disabledDates: undefined,
@@ -72,18 +76,23 @@ interface MonthPane {
   days: CalendarDay[];
 }
 
-function clampViewMonth(date: Date, count: 1 | 2): Date {
+function clampViewMonth(date: Date, count: number): Date {
   const year = date.getUTCFullYear();
   const month = date.getUTCMonth();
   const total = year * 12 + month;
   const minTotal = MIN_YEAR * 12;
-  const maxTotal = MAX_YEAR * 12 + (count === 2 ? 10 : 11);
+  const maxTotal = MAX_YEAR * 12 + Math.max(0, 12 - count);
   const clamped = Math.min(Math.max(total, minTotal), maxTotal);
   return civilDate(Math.floor(clamped / 12), clamped % 12, 1);
 }
 
+const effectiveMonthCount = computed<number>(() => {
+  if (props.stacked) return Math.max(1, Math.min(12, Math.floor(props.stackedMonths)));
+  return props.months === 2 ? 2 : 1;
+});
+
 const panes = computed<MonthPane[]>(() => {
-  const count = props.months === 2 ? 2 : 1;
+  const count = effectiveMonthCount.value;
   const base = clampViewMonth(props.viewMonth, count);
   const baseYear = base.getUTCFullYear();
   const baseMonth = base.getUTCMonth();
@@ -134,13 +143,17 @@ const rovingDayIso = computed<string | null>(() => {
   if (preferred && days.some((d) => d.iso === preferred && d.enabled)) {
     return preferred;
   }
+  if (props.todayIso && days.some((d) => d.iso === props.todayIso && d.enabled)) {
+    return props.todayIso;
+  }
   return days.find((d) => d.enabled)?.iso ?? null;
 });
 
 function stepMonth(delta: number): void {
-  const cur = clampViewMonth(props.viewMonth, props.months === 2 ? 2 : 1);
+  const count = effectiveMonthCount.value;
+  const cur = clampViewMonth(props.viewMonth, count);
   const next = civilDate(cur.getUTCFullYear(), cur.getUTCMonth() + delta, 1);
-  const clamped = clampViewMonth(next, props.months === 2 ? 2 : 1);
+  const clamped = clampViewMonth(next, count);
   if (
     clamped.getUTCFullYear() === cur.getUTCFullYear() &&
     clamped.getUTCMonth() === cur.getUTCMonth()
@@ -173,7 +186,7 @@ async function chooseJumpMonth(monthIndex: number): Promise<void> {
   const paneOffset = jumpPaneIndex.value ?? 0;
   const chosenYear = jumpYear.value;
   const rawBase = civilDate(chosenYear, monthIndex - paneOffset, 1);
-  const nextBase = clampViewMonth(rawBase, props.months === 2 ? 2 : 1);
+  const nextBase = clampViewMonth(rawBase, effectiveMonthCount.value);
   jumpPaneIndex.value = null;
   focusedDayIso.value = null;
   emit("update:viewMonth", nextBase);
@@ -203,6 +216,11 @@ function focusDayButton(iso: string | null): void {
   focusedDayIso.value = iso;
   emit("focus-day", iso);
   btn.focus();
+}
+
+/** Puts focus on the grid's one tab stop: the chosen day, else today, else the first day that can be picked. */
+function focusRovingDay(): void {
+  focusDayButton(rovingDayIso.value);
 }
 
 function onDayFocus(iso: string): void {
@@ -247,6 +265,16 @@ function dayAriaPressed(iso: string): "true" | "false" {
   return isRangeStart(iso) || isRangeEnd(iso) ? "true" : "false";
 }
 
+function rangeMarker(iso: string): string {
+  if (props.mode !== "range") return "";
+  const isStart = isRangeStart(iso);
+  const isEnd = isRangeEnd(iso);
+  if (isStart && isEnd) return "1d";
+  if (isStart) return "Start";
+  if (isEnd) return "End";
+  return "";
+}
+
 function dayAriaLabel(day: CalendarDay): string {
   if (props.mode === "single") return day.iso;
   const parts = [formatWordDate(day.iso)];
@@ -281,7 +309,7 @@ async function moveMonthAndFocus(
     if (boundary) focusDayButton(boundary.iso);
     return;
   }
-  const count = props.months === 2 ? 2 : 1;
+  const count = effectiveMonthCount.value;
   const nextBase = clampViewMonth(civilDate(targetYear, targetMonthIdx - paneIdx, 1), count);
   emit("update:viewMonth", nextBase);
   focusedDayIso.value = null;
@@ -426,13 +454,16 @@ function resetFocus(): void {
   jumpPaneIndex.value = null;
 }
 
-defineExpose({ focusDayButton, resetFocus });
+defineExpose({ focusDayButton, focusRovingDay, resetFocus });
 </script>
 
 <template>
   <div
     ref="rootEl"
-    :class="months === 2 ? 'j3-date-picker-months j3-date-picker-months--two' : 'j3-date-picker-months'"
+    :class="[
+      'j3-date-picker-months',
+      stacked ? 'j3-date-picker-months--stacked' : months === 2 ? 'j3-date-picker-months--two' : undefined,
+    ]"
     @mouseleave="onDaysMouseLeave"
   >
     <div
@@ -445,6 +476,7 @@ defineExpose({ focusDayButton, resetFocus });
         <div class="j3-date-picker-nav">
           <J3Button
             v-if="showJump && paneIdx === 0"
+            variant="tertiary"
             aria-label="Previous year"
             :disabled="!canStepPrevYear"
             @click="stepMonth(-12)"
@@ -471,13 +503,14 @@ defineExpose({ focusDayButton, resetFocus });
 
         <div class="j3-date-picker-nav">
           <J3Button
-            v-if="paneIdx === panes.length - 1"
+            v-if="stacked ? paneIdx === 0 : paneIdx === panes.length - 1"
             aria-label="Next month"
             :disabled="!canStepNext"
             @click="stepMonth(1)"
           >›</J3Button>
           <J3Button
-            v-if="showJump && paneIdx === panes.length - 1"
+            v-if="showJump && (stacked ? paneIdx === 0 : paneIdx === panes.length - 1)"
+            variant="tertiary"
             aria-label="Next year"
             :disabled="!canStepNextYear"
             @click="stepMonth(12)"
@@ -535,7 +568,13 @@ defineExpose({ focusDayButton, resetFocus });
           @mouseenter="onDayMouseEnter(day.iso, day.enabled)"
           @click="emit('select', day.iso)"
           @keydown="onDayKeydown($event, paneIdx, idx)"
-        >{{ day.day }}</button>
+        >
+          <template v-if="mode === 'range'">
+            <span class="j3-date-picker-day-num">{{ day.day }}</span>
+            <span v-if="rangeMarker(day.iso)" class="j3-date-picker-day-tag" aria-hidden="true">{{ rangeMarker(day.iso) }}</span>
+          </template>
+          <template v-else>{{ day.day }}</template>
+        </button>
       </div>
     </div>
   </div>
