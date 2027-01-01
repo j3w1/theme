@@ -180,7 +180,7 @@
     flex: none;
     box-sizing: border-box;
     min-width: 24px;
-    min-height: 24px;
+    min-height: calc(var(--density-control-height, var(--v5-size-control-height)) - 2px);
     margin: 0;
     padding: 0 var(--v5-size-space-6);
     border: 0;
@@ -207,8 +207,8 @@
     }
   }
 
-  /* Popover panel */
-  .j3-follow-up-picker .j3-popover > .j3-popover-panel:not([data-sheet]) {
+  /* Popover panel (direct child only so nested J3TimePicker keeps its own 176 px panel width) */
+  .j3-follow-up-picker > .j3-popover > .j3-popover-panel:not([data-sheet]) {
     padding: 0;
     min-width: 256px;
     max-width: min(320px, calc(100vw - 12px));
@@ -216,7 +216,7 @@
     border-color: var(--color-v5-control);
     box-shadow: none;
   }
-  .j3-follow-up-picker .j3-popover > .j3-popover-panel > .j3-scroll-area {
+  .j3-follow-up-picker > .j3-popover > .j3-popover-panel > .j3-scroll-area {
     width: 100%;
   }
   .j3-follow-up-picker .j3-follow-up-picker-dialog {
@@ -252,6 +252,7 @@
     cursor: pointer;
     appearance: none;
     outline: none;
+    transition-property: none;
   }
   .j3-follow-up-picker .j3-follow-up-picker-choice:focus:not(:focus-visible) {
     outline: none;
@@ -415,6 +416,7 @@
     cursor: pointer;
     appearance: none;
     outline: none;
+    transition-property: none;
   }
   .j3-follow-up-picker .j3-follow-up-picker-day[data-today="true"] {
     box-shadow: inset 0 -1px 0 var(--color-v5-active);

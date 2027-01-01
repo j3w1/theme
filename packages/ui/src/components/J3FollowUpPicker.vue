@@ -19,7 +19,9 @@ import {
   computed as vueComputed,
   inject,
   nextTick,
+  onBeforeUnmount,
   onMounted,
+  provide as vueProvide,
   ref,
   useAttrs,
   useId,
@@ -35,6 +37,7 @@ import {
   type J3FollowUpValue,
 } from "../metadata/follow-up-picker";
 import { useField, useFieldsetDisabled } from "../primitives/field";
+import { popupPlacementAnchorKey } from "../primitives/popup";
 import {
   CALENDAR_WEEKDAYS,
   MONTHS,
@@ -147,12 +150,45 @@ const describedBy = vueComputed<string | undefined>(() => {
 
 const model = useModel(props, "modelValue");
 const mounted = ref(false);
+const liveTick = ref(0);
+let liveTimer: ReturnType<typeof setInterval> | null = null;
+
+function stopLiveClock(): void {
+  if (liveTimer !== null) {
+    clearInterval(liveTimer);
+    liveTimer = null;
+  }
+}
+
+function syncLiveClock(): void {
+  stopLiveClock();
+  if (!mounted.value || props.now != null) return;
+  liveTimer = setInterval(() => {
+    liveTick.value += 1;
+  }, 30_000);
+}
+
 onMounted(() => {
   mounted.value = true;
+  syncLiveClock();
 });
 
+onBeforeUnmount(() => {
+  stopLiveClock();
+});
+
+watch(
+  () => props.now,
+  () => {
+    syncLiveClock();
+  },
+);
+
 const effectiveTimeZone = vueComputed(() => props.timeZone || config.value.timeZone);
-const effectiveClock = vueComputed(() => resolveLocalClock(props.now, effectiveTimeZone.value, mounted.value));
+const effectiveClock = vueComputed(() => {
+  void liveTick.value;
+  return resolveLocalClock(props.now, effectiveTimeZone.value, mounted.value);
+});
 const effectiveWorkingDays = vueComputed(() => normalizeWorkingDays(props.workingDays));
 const effectiveDefaultTimes = vueComputed(() => normalizeDefaultTimes(props.defaultTimes));
 const effectiveDefaultTime = vueComputed(() => parseClockTime(props.defaultTime) ?? "09:00");
@@ -209,6 +245,7 @@ const popOpen = vueComputed<boolean>({
   get: () => (props.open !== undefined ? props.open : ownOpen.value),
   set: (next) => {
     const allowed = next && (isDisabled.value || props.readonly) ? false : next;
+    if (allowed === popOpen.value) return;
     ownOpen.value = allowed;
     emit("update:open", allowed);
   },
@@ -225,19 +262,34 @@ const view = ref<"quick" | "custom">("quick");
 const draftDate = ref<string>("");
 const draftTime = ref<string>(effectiveDefaultTime.value);
 const focusedDayIso = ref<string | null>(null);
+const focusedChoiceId = ref<string | null>(null);
 
+const controlEl = useTemplateRef<HTMLDivElement>("controlEl");
 const triggerEl = useTemplateRef<HTMLButtonElement>("triggerEl");
+const dialogEl = useTemplateRef<HTMLDivElement>("dialogEl");
 const choicesEl = useTemplateRef<HTMLDivElement>("choicesEl");
+const customBtnEl = useTemplateRef<HTMLButtonElement>("customBtnEl");
+const customHeadEl = useTemplateRef<HTMLDivElement>("customHeadEl");
 const daysEl = useTemplateRef<HTMLDivElement>("daysEl");
+
+vueProvide(popupPlacementAnchorKey, () => controlEl.value);
 
 function initialMonthForDraft(): Date {
   const fromDraft = parseIsoDate(draftDate.value);
   if (fromDraft) return civilDate(fromDraft.getUTCFullYear(), fromDraft.getUTCMonth(), 1);
-  const fromClock = effectiveClock.value ? parseIsoDate(effectiveClock.value.date) : null;
-  if (fromClock) return civilDate(fromClock.getUTCFullYear(), fromClock.getUTCMonth(), 1);
   const minBound = parseBound(props.min);
+  const maxBound = parseBound(props.max);
+  let targetIso = effectiveClock.value?.date ?? null;
+  if (targetIso) {
+    if (minBound && targetIso < minBound.date) targetIso = minBound.date;
+    else if (maxBound && targetIso > maxBound.date) targetIso = maxBound.date;
+    const fromTarget = parseIsoDate(targetIso);
+    if (fromTarget) return civilDate(fromTarget.getUTCFullYear(), fromTarget.getUTCMonth(), 1);
+  }
   const fromMin = minBound ? parseIsoDate(minBound.date) : null;
   if (fromMin) return civilDate(fromMin.getUTCFullYear(), fromMin.getUTCMonth(), 1);
+  const fromMax = maxBound ? parseIsoDate(maxBound.date) : null;
+  if (fromMax) return civilDate(fromMax.getUTCFullYear(), fromMax.getUTCMonth(), 1);
   return civilDate(2026, 0, 1);
 }
 
@@ -265,6 +317,24 @@ function isSameValue(a: J3FollowUpValue | null, b: J3FollowUpValue | null): bool
   return (a.time ?? "") === (b.time ?? "");
 }
 
+const selectedChoiceIndex = vueComputed<number>(() => {
+  const cur = normalizedValue.value;
+  if (!cur) return -1;
+  return resolvedChoices.value.findIndex((choice) => isSameValue(choice.value, cur));
+});
+
+const rovingChoiceId = vueComputed<string | null>(() => {
+  const list = resolvedChoices.value;
+  if (focusedChoiceId.value && list.some((c) => c.id === focusedChoiceId.value && !c.disabled)) {
+    return focusedChoiceId.value;
+  }
+  if (selectedChoiceIndex.value >= 0) {
+    const sel = list[selectedChoiceIndex.value];
+    if (sel && !sel.disabled) return sel.id;
+  }
+  return list.find((c) => !c.disabled)?.id ?? null;
+});
+
 function syncDraftFromModel(): void {
   const cur = normalizedValue.value;
   if (cur) {
@@ -282,10 +352,13 @@ function syncDraftFromModel(): void {
 
 watch(popOpen, (shown) => {
   if (shown) {
+    if (props.now == null) liveTick.value += 1;
     view.value = "quick";
+    focusedChoiceId.value = null;
     syncDraftFromModel();
   } else {
     view.value = "quick";
+    focusedChoiceId.value = null;
   }
 });
 
@@ -449,14 +522,33 @@ async function openCustomView(): Promise<void> {
   view.value = "custom";
   await nextTick();
   const target = rovingDayIso.value;
-  if (target) focusDayButton(target);
+  if (target) {
+    focusDayButton(target);
+    return;
+  }
+  const backButton = customHeadEl.value?.querySelector<HTMLButtonElement>("button:not(:disabled)");
+  if (backButton) {
+    backButton.focus();
+    return;
+  }
+  dialogEl.value?.focus();
 }
 
 async function backToQuick(): Promise<void> {
   view.value = "quick";
   await nextTick();
-  const firstEnabled = choicesEl.value?.querySelector<HTMLButtonElement>("button.j3-follow-up-picker-choice:not(:disabled)");
-  firstEnabled?.focus();
+  const targetChoice =
+    choicesEl.value?.querySelector<HTMLButtonElement>('button.j3-follow-up-picker-choice[tabindex="0"]:not(:disabled)') ??
+    choicesEl.value?.querySelector<HTMLButtonElement>("button.j3-follow-up-picker-choice:not(:disabled)");
+  if (targetChoice) {
+    targetChoice.focus();
+    return;
+  }
+  if (customBtnEl.value) {
+    customBtnEl.value.focus();
+    return;
+  }
+  dialogEl.value?.focus();
 }
 
 function onTriggerClick(toggle: () => void): void {
@@ -485,6 +577,8 @@ function onChoiceKeydown(event: KeyboardEvent, index: number): void {
     return;
   }
   event.preventDefault();
+  const targetChoice = resolvedChoices.value[targetIdx];
+  if (targetChoice) focusedChoiceId.value = targetChoice.id;
   buttons[targetIdx]?.focus();
 }
 
@@ -640,6 +734,7 @@ defineExpose({
     >
       <template #trigger="{ toggle, open: isPopOpen }">
         <div
+          ref="controlEl"
           class="j3-follow-up-picker-control"
           :class="{
             'j3-follow-up-picker-control--open': isPopOpen,
@@ -736,7 +831,14 @@ defineExpose({
       </template>
 
       <template #default="{ close }">
-        <div :id="ids.panel" role="dialog" :aria-label="panelAriaLabel" class="j3-follow-up-picker-dialog">
+        <div
+          :id="ids.panel"
+          ref="dialogEl"
+          role="dialog"
+          :aria-label="panelAriaLabel"
+          tabindex="-1"
+          class="j3-follow-up-picker-dialog"
+        >
           <template v-if="view === 'quick'">
             <div
               v-if="resolvedChoices.length"
@@ -752,7 +854,9 @@ defineExpose({
                 role="option"
                 class="j3-follow-up-picker-choice"
                 :disabled="choice.disabled"
-                :aria-selected="isSameValue(choice.value, normalizedValue) ? 'true' : 'false'"
+                :aria-selected="idx === selectedChoiceIndex ? 'true' : 'false'"
+                :tabindex="choice.id === rovingChoiceId ? 0 : -1"
+                @focus="focusedChoiceId = choice.id"
                 @click="selectChoice(choice, close)"
                 @keydown="onChoiceKeydown($event, idx)"
               >
@@ -760,7 +864,7 @@ defineExpose({
                 <span class="j3-follow-up-picker-choice-meta">
                   <span class="j3-follow-up-picker-choice-detail">{{ choice.detail }}</span>
                   <span
-                    v-if="isSameValue(choice.value, normalizedValue)"
+                    v-if="idx === selectedChoiceIndex"
                     class="j3-follow-up-picker-tick"
                     aria-hidden="true"
                   >✓</span>
@@ -771,6 +875,7 @@ defineExpose({
 
             <div class="j3-follow-up-picker-actions">
               <button
+                ref="customBtnEl"
                 type="button"
                 class="j3-follow-up-picker-custom-btn"
                 @click="openCustomView()"
@@ -785,7 +890,7 @@ defineExpose({
           </template>
 
           <template v-else>
-            <div class="j3-follow-up-picker-custom-head">
+            <div ref="customHeadEl" class="j3-follow-up-picker-custom-head">
               <J3Button variant="tertiary" aria-label="Back to quick choices" @click="backToQuick()">‹ Back</J3Button>
               <span class="j3-follow-up-picker-custom-title">
                 {{ dateOnly ? "Pick date" : "Pick date and time" }}

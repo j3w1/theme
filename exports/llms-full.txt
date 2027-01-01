@@ -4726,7 +4726,7 @@ Import from `@j3w1/ui`.
 | `max` | `string` | No | — | Upper bound of the control. |
 | `disabledDays` | `readonly (string \| number)[] \| ((isoDate: string) => boolean)` | No | — | Disabled ISO dates, weekday numbers (0 = Sunday .. 6 = Saturday) or predicate function. |
 | `use24h` | `boolean` | No | `true` | Use 24-hour clock labels when true (default) or 12-hour AM/PM when false. |
-| `minuteStep` | `number` | No | `30` | — |
+| `minuteStep` | `number` | No | `30` | Minute interval for the exact time list (default 30). |
 | `dateName` | `string` | No | — | Optional hidden form input name for the chosen ISO YYYY-MM-DD date. |
 | `timeName` | `string` | No | — | Optional hidden form input name for the chosen HH:mm time. |
 | `open` | `boolean` | No | — | Controlled open state of the follow-up popover. |

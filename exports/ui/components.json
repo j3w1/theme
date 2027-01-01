@@ -5361,7 +5361,8 @@
         "minuteStep": {
           "required": false,
           "type": "number",
-          "default": 30
+          "default": 30,
+          "description": "Minute interval for the exact time list (default 30)."
         },
         "dateName": {
           "required": false,

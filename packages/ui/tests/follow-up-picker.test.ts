@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { createSSRApp, h } from "vue";
 import { renderToString } from "@vue/server-renderer";
 import { mount } from "@vue/test-utils";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import UI, {
   J3Field,
   J3Fieldset,
@@ -310,7 +310,7 @@ describe("J3FollowUpPicker component", () => {
     expect(htmlA).not.toContain("data-overdue");
   });
 
-  it("uses D-061 rem text sizes and no literal colours in j3followuppicker.css", () => {
+  it("uses D-061 rem text sizes, no literal colours, and transition-property: none on choice/day buttons", () => {
     const css = readFileSync(
       path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), "src/styles/components/j3followuppicker.css"),
       "utf8",
@@ -319,5 +319,65 @@ describe("J3FollowUpPicker component", () => {
     expect(css).not.toMatch(/\brgba?\s*\(/i);
     expect(css).toContain("var(--v5-type-font-ui)");
     expect(css).toContain("var(--v5-type-font-caption)");
+    expect(css).toContain("transition-property: none");
+  });
+
+  it("handles runtime null now, invalid timeZone fallback, single aria-selected on Sunday, and no redundant update:open on Clear", async () => {
+    expect(resolveLocalClock(null, undefined, true)).not.toBeNull();
+    expect(resolveLocalClock(new Date("2026-01-01T10:30:00Z"), "Invalid/Zone", true)).not.toBeNull();
+
+    // Sunday 4 Jan 2026: Tomorrow and Next week both resolve to Mon 5 Jan 09:00; only one option may be aria-selected="true"
+    const sunday = mount(J3FollowUpPicker, {
+      props: {
+        label: "Follow-up",
+        now: "2026-01-04T10:00",
+        modelValue: { date: "2026-01-05", time: "09:00" },
+        open: true,
+      },
+      global: { plugins: [UI] },
+    });
+    const selected = sunday.findAll('button.j3-follow-up-picker-choice[aria-selected="true"]');
+    expect(selected).toHaveLength(1);
+    const tabbable = sunday.findAll('button.j3-follow-up-picker-choice[tabindex="0"]');
+    expect(tabbable).toHaveLength(1);
+    sunday.unmount();
+
+    // Inline Clear while closed does not emit redundant update:open(false)
+    const closed = mount(J3FollowUpPicker, {
+      props: {
+        label: "Follow-up",
+        now: "2026-01-01T10:30",
+        modelValue: { date: "2026-01-02", time: "09:00" },
+      },
+      global: { plugins: [UI] },
+    });
+    await closed.find(".j3-follow-up-picker-clear").trigger("click");
+    expect(closed.emitted("update:open")).toBeUndefined();
+    closed.unmount();
+  });
+
+  it("refreshes live clock when now is omitted across time advances", async () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date(2026, 0, 1, 10, 0, 0));
+      const wrapper = mount(J3FollowUpPicker, {
+        props: {
+          label: "Follow-up",
+          modelValue: { date: "2026-01-01", time: "10:15" },
+        },
+        global: { plugins: [UI] },
+      });
+      await wrapper.vm.$nextTick();
+      expect(wrapper.attributes("data-overdue")).toBeUndefined();
+
+      // Advance clock past 10:15 by 20 minutes and tick interval
+      vi.setSystemTime(new Date(2026, 0, 1, 10, 20, 0));
+      vi.advanceTimersByTime(30_000);
+      await wrapper.vm.$nextTick();
+      expect(wrapper.attributes("data-overdue")).toBe("true");
+      wrapper.unmount();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

@@ -150,11 +150,11 @@ function formatLocalSystemDate(date: Date): J3FollowUpClock | null {
  * server HTML and client hydration match in any year and any time zone.
  */
 export function resolveLocalClock(
-  now: J3FollowUpNow | undefined,
+  now: J3FollowUpNow | null | undefined,
   timeZone: string | undefined,
   mounted: boolean,
 ): J3FollowUpClock | null {
-  if (now !== undefined) {
+  if (now !== undefined && now !== null) {
     if (typeof now === "object" && !(now instanceof Date)) {
       const date = parseIsoDate(now.date) ? now.date : null;
       const time = parseClockTime(now.time);
@@ -170,20 +170,29 @@ export function resolveLocalClock(
       }
       const parsedInstant = new Date(trimmed);
       if (!Number.isNaN(parsedInstant.getTime())) {
-        if (timeZone) return formatDateInTimeZone(parsedInstant, timeZone);
+        if (timeZone) {
+          const zoned = formatDateInTimeZone(parsedInstant, timeZone);
+          if (zoned) return zoned;
+        }
         return mounted ? formatLocalSystemDate(parsedInstant) : null;
       }
       return null;
     }
     if (now instanceof Date) {
       if (Number.isNaN(now.getTime())) return null;
-      if (timeZone) return formatDateInTimeZone(now, timeZone);
+      if (timeZone) {
+        const zoned = formatDateInTimeZone(now, timeZone);
+        if (zoned) return zoned;
+      }
       return mounted ? formatLocalSystemDate(now) : null;
     }
   }
   if (!mounted) return null;
   const live = new Date();
-  if (timeZone) return formatDateInTimeZone(live, timeZone);
+  if (timeZone) {
+    const zoned = formatDateInTimeZone(live, timeZone);
+    if (zoned) return zoned;
+  }
   return formatLocalSystemDate(live);
 }
 

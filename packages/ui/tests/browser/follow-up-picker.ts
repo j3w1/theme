@@ -11,6 +11,7 @@ const state = reactive<{
   yearEnd: J3FollowUpValue | null;
   chinaZone: J3FollowUpValue | null;
   constrained: J3FollowUpValue | null;
+  futureMin: J3FollowUpValue | null;
   buttonVar: J3FollowUpValue | null;
   formValue: J3FollowUpValue | null;
 }>({
@@ -23,6 +24,7 @@ const state = reactive<{
   yearEnd: null,
   chinaZone: null,
   constrained: null,
+  futureMin: null,
   buttonVar: null,
   formValue: { date: "2026-01-02", time: "09:00" },
 });
@@ -130,6 +132,19 @@ createApp(() =>
           modelValue: state.constrained,
           "onUpdate:modelValue": (v: J3FollowUpValue | null) => {
             state.constrained = v;
+          },
+        }),
+      ]),
+      h("div", { id: "fup-future-min" }, [
+        h(J3FollowUpPicker, {
+          label: "Future window",
+          now: "2026-01-31T10:30",
+          min: "2026-02-05",
+          max: "2026-02-20",
+          choices: [{ id: "past-only", label: "Too early", date: "2026-02-01", time: "09:00" }],
+          modelValue: state.futureMin,
+          "onUpdate:modelValue": (v: J3FollowUpValue | null) => {
+            state.futureMin = v;
           },
         }),
       ]),

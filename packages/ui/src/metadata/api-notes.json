@@ -541,6 +541,7 @@
       "defaultTime": "Initial HH:mm time when picking an exact date without a prior time.",
       "defaultTimes": "Overrides default HH:mm times for the built-in quick choices.",
       "disabledDays": "Disabled ISO dates, weekday numbers (0 = Sunday .. 6 = Saturday) or predicate function.",
+      "minuteStep": "Minute interval for the exact time list (default 30).",
       "now": "Reference current local time (Date, ISO string or { date, time }) for quick choices, relative wording and overdue detection.",
       "pastChoices": "Hide or disable quick choices that are already in the past.",
       "timeName": "Optional hidden form input name for the chosen HH:mm time.",

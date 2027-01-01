@@ -54,6 +54,9 @@ test(
     await expect(emptyDialog.locator(".j3-follow-up-picker-cal")).toBeVisible();
     await emptyDialog.locator('button.j3-follow-up-picker-day[aria-label="2026-01-08"]').click();
     await emptyDialog.locator(".j3-follow-up-picker-time button.j3-time-picker-trigger").click();
+    const nestedTimePanel = emptyDialog.locator(".j3-follow-up-picker-time .j3-popover-panel");
+    await expect(nestedTimePanel).toBeVisible();
+    await expect(nestedTimePanel).toHaveCSS("min-width", "176px");
     await emptyDialog.locator('.j3-follow-up-picker-time [role="option"]', { hasText: "14:30" }).click();
     await emptyDialog.locator(".j3-follow-up-picker-footer button", { hasText: "Set" }).click();
     await expect(emptyDialog).toBeHidden();
@@ -125,13 +128,16 @@ test(
     const trigger = root.locator("#fup-chosen button.j3-follow-up-picker-trigger");
     await trigger.focus();
     await page.keyboard.press("Enter");
+    const panel = root.locator("#fup-chosen > .j3-follow-up-picker > .j3-popover > .j3-popover-panel");
+    await expect(panel).toHaveAttribute("data-attach", "join");
     const dialog = root.locator('#fup-chosen [role="dialog"]');
     await expect(dialog).toBeVisible();
 
-    const firstChoice = dialog.locator("button.j3-follow-up-picker-choice").nth(0);
-    await firstChoice.focus();
-    await page.keyboard.press("ArrowDown");
+    // Roving tabindex: exactly one option has tabindex="0" and reopening focuses the selected option (Tomorrow)
+    await expect(dialog.locator('button.j3-follow-up-picker-choice[tabindex="0"]')).toHaveCount(1);
     await expect(dialog.locator("button.j3-follow-up-picker-choice").nth(1)).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await expect(dialog.locator("button.j3-follow-up-picker-choice").nth(2)).toBeFocused();
 
     const axe = await new AxeBuilder({ page }).include("#follow-up-pickers").analyze();
     expect(axe.violations).toEqual([]);
@@ -139,6 +145,20 @@ test(
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
     await expect(trigger).toBeFocused();
+
+    // View switching keeps focus inside dialog and Escape returns focus even when all quick choices are disabled and min is next month
+    const futureTrigger = root.locator("#fup-future-min button.j3-follow-up-picker-trigger");
+    await futureTrigger.click();
+    const futureDialog = root.locator('#fup-future-min [role="dialog"]');
+    await expect(futureDialog).toBeVisible();
+    await futureDialog.locator("button.j3-follow-up-picker-custom-btn").click();
+    await expect(futureDialog.locator(".j3-follow-up-picker-month")).toHaveText("Feb 2026");
+    await expect(futureDialog.locator('button.j3-follow-up-picker-day[aria-label="2026-02-05"]')).toBeFocused();
+    await futureDialog.locator('button[aria-label="Back to quick choices"]').click();
+    await expect(futureDialog.locator("button.j3-follow-up-picker-custom-btn")).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(futureDialog).toBeHidden();
+    await expect(futureTrigger).toBeFocused();
   },
 );
 
@@ -166,6 +186,8 @@ test(
       await page.evaluate(() => {
         document.documentElement.style.fontSize = "32px";
       });
+      const overflow32 = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(overflow32).toBeLessThanOrEqual(1);
       const trigger = root.locator("#fup-overdue button.j3-follow-up-picker-trigger");
       await trigger.click();
       const dialog = root.locator('#fup-overdue [role="dialog"]');
