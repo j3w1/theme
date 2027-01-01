@@ -110,7 +110,7 @@ Primary buttons in a group keep their fill. Segmented controls rebalance their r
 ## copy.inline
 
 **Rule:** Inline code is one compact chip: about 12.6 px, #ffa2a7 text, padding 0.1em 0.3em, 2 px corners,
-sized to its text, padding kept when wrapped, a long path breaking after / . _ - first; background #070303 and
+sized to its text, padding kept when wrapped, a long path breaking after / . _ - first; background #000000 (D-103) and
 a 1 px #3d1412 inset frame that takes no space, #6a1c1a on hover; keyboard focus shows the red ring instead.
 Kinds: value and path/command (copies), key (J3Kbd), link (no fill or frame, link style, opens, does not
 copy). A single click or tap copies (Enter or Space from the keyboard); a drag still selects. Feedback is a

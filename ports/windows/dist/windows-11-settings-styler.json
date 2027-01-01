@@ -336,31 +336,31 @@
     {
       "target": "StackPanel#BackgroundStackPanel",
       "styles": [
-        "Background=#0d0707"
+        "Background=#000000"
       ]
     },
     {
       "target": "SystemSettings.View.RecommendedCard",
       "styles": [
-        "Background=#0d0707"
+        "Background=#000000"
       ]
     },
     {
       "target": "SystemSettings.View.EntityItem",
       "styles": [
-        "Background=#0d0707"
+        "Background=#000000"
       ]
     },
     {
       "target": "SystemSettings.View.ExpanderToggleButton#ContainerButton",
       "styles": [
-        "Background=#0d0707"
+        "Background=#000000"
       ]
     },
     {
       "target": "SystemSettings.View.ExpandItemsControl",
       "styles": [
-        "Background=#0d0707"
+        "Background=#000000"
       ]
     }
   ],
@@ -373,10 +373,10 @@
     "SystemControlForegroundBaseMediumBrush=#bd787d",
     "SystemControlForegroundBaseLowBrush=#a66a6e",
     "SolidBackgroundFillColorBase=#000000",
-    "SolidBackgroundFillColorSecondary=#0d0707",
-    "LayerFillColorDefault=#0d0707",
+    "SolidBackgroundFillColorSecondary=#000000",
+    "LayerFillColorDefault=#000000",
     "LayerFillColorAlt=#000000",
-    "CardBackgroundFillColorDefault=#0d0707",
+    "CardBackgroundFillColorDefault=#000000",
     "CardBackgroundFillColorSecondary=#000000",
     "ControlFillColorDefault=#000000",
     "ControlFillColorSecondary=#0d0707",
@@ -635,10 +635,10 @@
     "NavigationViewItemForegroundSelectedPressed=#f4eeee",
     "NavigationViewItemBackgroundSelectedDisabled=#000000",
     "NavigationViewItemForegroundSelectedDisabled=#a66a6e",
-    "CardBackgroundFillColorDefaultBrush=#0d0707",
+    "CardBackgroundFillColorDefaultBrush=#000000",
     "CardBackgroundFillColorSecondaryBrush=#000000",
     "CardStrokeColorDefaultBrush=#482b2b",
-    "LayerFillColorDefaultBrush=#0d0707",
+    "LayerFillColorDefaultBrush=#000000",
     "LayerOnMicaBaseAltFillColorDefaultBrush=#000000"
   ]
 }

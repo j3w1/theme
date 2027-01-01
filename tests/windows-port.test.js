@@ -589,10 +589,10 @@ test('Settings resource overrides retain shared brushes and stay isolated from o
   expected['NavigationViewItemForeground'+suffix]=fg;
  }
  const cardLayerBrushes={
-  CardBackgroundFillColorDefaultBrush:'color.v5.strip',
+  CardBackgroundFillColorDefaultBrush:'color.v5.canvas',
   CardBackgroundFillColorSecondaryBrush:'color.v5.raised',
   CardStrokeColorDefaultBrush:'color.v5.line',
-  LayerFillColorDefaultBrush:'color.v5.strip',
+  LayerFillColorDefaultBrush:'color.v5.canvas',
   LayerOnMicaBaseAltFillColorDefaultBrush:'color.v5.canvas',
  };
  Object.assign(expected,cardLayerBrushes);
@@ -702,12 +702,12 @@ test('Settings surface probes add only the five Background-only controlStyles ru
  assert.deepEqual(payload.controlStyles.map(rule=>rule.target),[...host.menuTargets.map(rule=>rule.target),...baselineTargets,...probeTargets]);
  assert.ok(!payload.controlStyles.some(entry=>entry.target==='SystemSettings.View.CardView'),'Plain CardView probe must stay removed');
  assert.ok(!payload.controlStyles.some(entry=>entry.target.endsWith(' > StackPanel#BackgroundStackPanel')), 'The named panel can be nested below a template wrapper');
- const expectedStyles=['Background='+tokens['color.v5.strip'].css];
+ const expectedStyles=['Background='+tokens['color.v5.canvas'].css];
  for(const target of probeTargets){
   const rule=payload.controlStyles.find(entry=>entry.target===target);
   assert.ok(rule,'Missing probe rule '+target);
   assert.deepEqual(rule.styles,expectedStyles,'Unexpected styles for '+target);
-  assert.ok(mapping.mappings['color.v5.strip'].includes(id+' | '+target+' | Background'));
+  assert.ok(mapping.mappings['color.v5.canvas'].includes(id+' | '+target+' | Background'));
   assert.ok(!mapping.mappings['color.v5.line'].includes(id+' | '+target+' | BorderBrush'));
   for(const mod of host.stylers.filter(mod=>mod.id!==id))
    assert.ok(!mod.targets.some(entry=>entry.target===target),'Settings probe leaked into '+mod.id+': '+target);

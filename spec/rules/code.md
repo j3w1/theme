@@ -56,8 +56,8 @@ Markdown grammar. Never guess a language.
 
 ## code.block
 
-**Rule:** One frame per block (#482b2b on #070303). Code text is 12 px / 20 px (larger in full screen), each
-line at least 20 px with 12 px side padding. The header strip is at least 28 px, one tone up (#0d0707) with an
+**Rule:** One frame per block (#482b2b on #000000, D-103). Code text is 12 px / 20 px (larger in full screen), each
+line at least 20 px with 12 px side padding. The header bar is at least 28 px on #000000 with an
 inset hairline, padding 4 px 4 px 4 px 12 px: language and file name in caption tone on the left, icon-only
 actions (copy, wrap, expand, full screen) as 20 px icon buttons on the right, which may wrap; on phones the
 tabs get their own row. Code tabs are 20 px; the selected tab has the selected fill, light text and a red line

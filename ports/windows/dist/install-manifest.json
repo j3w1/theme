@@ -72,7 +72,7 @@
     },
     {
       "path": "dist/windows-settings.json",
-      "sha256": "a2a4e81333033618cf9bfc99aa28733788478779a66ae3578f70da62a5c8786f"
+      "sha256": "22b354f599fb3563585ca3d69fcb644bacec48d94bb19f5aef7a7d892cbe3485"
     },
     {
       "path": "dist/terminal-fragment.json",
@@ -88,23 +88,23 @@
     },
     {
       "path": "dist/windows-11-taskbar-styler.json",
-      "sha256": "fb085cc23900350c20bf684238806989f6712561b689fb09f57890e5b9de8162"
+      "sha256": "1f955070b5f359651b9fcd838cb12667592b0377d572eb821dcb30563645ccfd"
     },
     {
       "path": "dist/windows-11-start-menu-styler.json",
-      "sha256": "36b58980ebc6cd033747246117edea249398242f1af3314ffed803c1a34580b5"
+      "sha256": "bf9f13405734a5f010a7c2d2c3a4b887ef07fcf402fc12bc2b0b147b1d2a2651"
     },
     {
       "path": "dist/windows-11-file-explorer-styler.json",
-      "sha256": "4a5d3fad8603032a8b2c338c4e5e2a1a9b24a66e38ecb4c3c3c6aba3f64fd4cf"
+      "sha256": "65074b2582369b654c485ae751f006772299097fbe2c9a1011322e20f33da16b"
     },
     {
       "path": "dist/windows-11-notification-center-styler.json",
-      "sha256": "c3fe11eb606b98fafa67e347af17cfa64a3f3c671d060a1ae6c0c8118146a77e"
+      "sha256": "825d48f53bd9699ab07f88034e783047d2fbb4d38004112dfe240c2b496732a0"
     },
     {
       "path": "dist/windows-11-settings-styler.json",
-      "sha256": "045f7cdfe7082473f811b58baddd17a095a0fc1fddf9baff99c4ac043d896699"
+      "sha256": "4a847ceaf4f1a5aaa2b50e3f70915ab1c3e7978293348bc07811af0c3b0db8b8"
     },
     {
       "path": "dist/j3w1-wallpaper.bmp",
@@ -212,7 +212,7 @@
     },
     {
       "path": "host.json",
-      "sha256": "afeda6665bac2bbed770d927c238763f9de3ddbde259fba029019bfaed733e35"
+      "sha256": "c46f319edd468bbd47f5414f8cf9146d2b65e76a244f5d13f6f1590f9af749c2"
     }
   ]
 }

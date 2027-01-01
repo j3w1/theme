@@ -22,7 +22,7 @@ D-007 (control boundary) and D-008 (divider); this port does not approve them.
 Native surface variables keep the Markdown canvas, sidebars, settings panels,
 fields and bars true black on `color.v5.canvas`, and menus, popovers, command
 surfaces and dialogs on `color.v5.raised`. Only the alternate background
-(`--background-primary-alt`) uses `color.v5.strip`.
+(`--background-primary-alt`) uses `color.v5.canvas`.
 
 Typography follows D-033 with no port-only override. Reading View and CM6 note
 bodies use `color.v5.text`; content titles (`--inline-title-color`) and

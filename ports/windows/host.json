@@ -50,10 +50,10 @@
     "SystemControlForegroundBaseMediumBrush": "color.v5.muted",
     "SystemControlForegroundBaseLowBrush": "color.v5.hint",
     "SolidBackgroundFillColorBase": "color.v5.canvas",
-    "SolidBackgroundFillColorSecondary": "color.v5.strip",
-    "LayerFillColorDefault": "color.v5.strip",
+    "SolidBackgroundFillColorSecondary": "color.v5.canvas",
+    "LayerFillColorDefault": "color.v5.canvas",
     "LayerFillColorAlt": "color.v5.raised",
-    "CardBackgroundFillColorDefault": "color.v5.strip",
+    "CardBackgroundFillColorDefault": "color.v5.canvas",
     "CardBackgroundFillColorSecondary": "color.v5.raised",
     "ControlFillColorDefault": "color.v5.canvas",
     "ControlFillColorSecondary": "color.v5.hover",
@@ -795,7 +795,7 @@
           {
             "target": "StartMenu.CategoryControl > Grid > Border",
             "styles": {
-              "Background": "color.v5.strip",
+              "Background": "color.v5.canvas",
               "BorderBrush": "color.v5.line",
               "BorderThickness": "v5.size.hair",
               "CornerRadius": "radius.none"
@@ -1238,7 +1238,7 @@
         {
           "target": "Border#AcrylicBorder",
           "styles": {
-            "Background": "color.v5.strip"
+            "Background": "color.v5.canvas"
           }
         },
         {
@@ -1281,7 +1281,7 @@
         {
           "target": "Border#ItemOpaquePlating",
           "styles": {
-            "Background": "color.v5.strip",
+            "Background": "color.v5.canvas",
             "CornerRadius": "radius.none"
           }
         },
@@ -1961,31 +1961,31 @@
         {
           "target": "StackPanel#BackgroundStackPanel",
           "styles": {
-            "Background": "color.v5.strip"
+            "Background": "color.v5.canvas"
           }
         },
         {
           "target": "SystemSettings.View.RecommendedCard",
           "styles": {
-            "Background": "color.v5.strip"
+            "Background": "color.v5.canvas"
           }
         },
         {
           "target": "SystemSettings.View.EntityItem",
           "styles": {
-            "Background": "color.v5.strip"
+            "Background": "color.v5.canvas"
           }
         },
         {
           "target": "SystemSettings.View.ExpanderToggleButton#ContainerButton",
           "styles": {
-            "Background": "color.v5.strip"
+            "Background": "color.v5.canvas"
           }
         },
         {
           "target": "SystemSettings.View.ExpandItemsControl",
           "styles": {
-            "Background": "color.v5.strip"
+            "Background": "color.v5.canvas"
           }
         }
       ],
@@ -2077,10 +2077,10 @@
         "NavigationViewItemForegroundSelectedPressed": "color.v5.heading",
         "NavigationViewItemBackgroundSelectedDisabled": "color.v5.canvas",
         "NavigationViewItemForegroundSelectedDisabled": "color.v5.hint",
-        "CardBackgroundFillColorDefaultBrush": "color.v5.strip",
+        "CardBackgroundFillColorDefaultBrush": "color.v5.canvas",
         "CardBackgroundFillColorSecondaryBrush": "color.v5.raised",
         "CardStrokeColorDefaultBrush": "color.v5.line",
-        "LayerFillColorDefaultBrush": "color.v5.strip",
+        "LayerFillColorDefaultBrush": "color.v5.canvas",
         "LayerOnMicaBaseAltFillColorDefaultBrush": "color.v5.canvas"
       }
     }

@@ -87,7 +87,7 @@ when work begins.
   records never enter it.
 - Every port classifies a new role, even when only one maps it. Telegram takes
   `color.v5.message-own-app` for outgoing bubbles (D-093; incoming take
-  `color.v5.raised`, timestamps on both `color.v5.muted`, selected bubbles on
+  `color.v5.message-other`, timestamps on both `color.v5.muted`, selected bubbles on
   both sides `color.v5.selection`), `color.v5.primary-hover` at 50% for
   Android text selection (Desktop takes `color.v5.selection` with
   near-white text), `color.v5.quote-bar-app` for decorative quote and reply bars so Telegram's

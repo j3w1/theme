@@ -224,7 +224,7 @@
     {
       "target": "Border#AcrylicBorder",
       "styles": [
-        "Background=#0d0707"
+        "Background=#000000"
       ]
     },
     {
@@ -267,7 +267,7 @@
     {
       "target": "Border#ItemOpaquePlating",
       "styles": [
-        "Background=#0d0707",
+        "Background=#000000",
         "CornerRadius=0"
       ]
     },
@@ -784,10 +784,10 @@
     "SystemControlForegroundBaseMediumBrush=#bd787d",
     "SystemControlForegroundBaseLowBrush=#a66a6e",
     "SolidBackgroundFillColorBase=#000000",
-    "SolidBackgroundFillColorSecondary=#0d0707",
-    "LayerFillColorDefault=#0d0707",
+    "SolidBackgroundFillColorSecondary=#000000",
+    "LayerFillColorDefault=#000000",
     "LayerFillColorAlt=#000000",
-    "CardBackgroundFillColorDefault=#0d0707",
+    "CardBackgroundFillColorDefault=#000000",
     "CardBackgroundFillColorSecondary=#000000",
     "ControlFillColorDefault=#000000",
     "ControlFillColorSecondary=#0d0707",

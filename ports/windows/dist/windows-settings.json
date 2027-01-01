@@ -80,7 +80,7 @@
         {
           "target": "StartMenu.CategoryControl > Grid > Border",
           "styles": [
-            "Background=#0d0707",
+            "Background=#000000",
             "BorderBrush=#482b2b",
             "BorderThickness=1",
             "CornerRadius=0"
