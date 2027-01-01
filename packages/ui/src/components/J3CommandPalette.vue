@@ -359,7 +359,7 @@ function onBodyScroll(event: Event): void {
         <div class="j3-command-palette-field" :data-j3-selectable="String(selectable)">
           <label :for="inputId" class="j3-command-palette-sr">{{ resolvedTitle }}</label>
           <div class="j3-command-palette-input-box">
-            <J3Icon name="search" :size="18" class="j3-command-palette-search-icon" />
+            <J3Icon name="search" :size="14" class="j3-command-palette-search-icon" />
             <input
               :id="inputId"
               ref="inputEl"
@@ -384,7 +384,7 @@ function onBodyScroll(event: Event): void {
               :aria-label="`Clear ${resolvedTitle}`"
               @click="clearQuery"
             >
-              <J3Icon name="close" :size="18" />
+              <J3Icon name="close" :size="14" />
             </button>
           </div>
         </div>

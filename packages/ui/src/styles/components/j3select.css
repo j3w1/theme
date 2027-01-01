@@ -127,20 +127,24 @@
     align-items: center;
     padding: 0 var(--v5-size-space-8);
     gap: var(--v5-size-space-4);
-    height: 34px;
+    height: auto;
+    min-height: var(--v5-size-control-height);
     border: var(--v5-size-hair) solid var(--color-v5-edge);
     color: var(--color-v5-muted);
   }
   .j3-select .j3-select-filter:has(button) { padding-inline-end: 0; }
   .j3-select .j3-select-filter button {
     justify-content: center;
-    width: 32px;
-    height: 32px;
+    align-self: stretch;
+    width: var(--v5-size-control-height);
+    height: auto;
+    min-height: calc(var(--v5-size-control-height) - 2 * var(--v5-size-hair));
     padding: 0;
   }
   .j3-select .j3-select-filter:focus-within { border-color: var(--color-v5-active); }
   .j3-select .j3-select-filter input {
     min-width: 0;
+    min-height: calc(var(--v5-size-control-height) - 2 * var(--v5-size-hair));
     flex: 1;
     font: inherit;
     line-height: normal;

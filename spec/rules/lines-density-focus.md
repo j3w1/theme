@@ -60,8 +60,9 @@ line.
 
 **Rule:** One density: compact. Controls are usually 24 px. Checkbox, radio and switch rows and wrapped
 segmented rows grow with a label that wraps; button and select labels end in "…". `data-density="comfortable"`
-has no effect. A field that holds a 32 px icon button, and a standalone search field, is at least 34 px; the
-filters inside an open multi-select list and in table headers are 24 px. J3IconButton is 32 px with an 18 px
+has no effect. Single-line fields — including search fields, clearable text fields, amount, colour and FX fields,
+month pickers, command-palette search and select/table filters — are 24 px high with inner buttons and icons
+fitting inside, growing when larger text settings need more room. J3IconButton is 32 px with an 18 px
 icon, or 36 px with a 20 px icon for a primary action; the composer's send button is 40 px. Smaller icon
 actions keep their own sizes (20 px in code headers, the 14 px chip remove), and J3Toolbar items are 22 px
 with a label. Rows of one list share one height and centre line; containers have even padding. At least 8 px

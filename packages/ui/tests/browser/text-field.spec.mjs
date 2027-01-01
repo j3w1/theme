@@ -174,17 +174,17 @@ test("J3TextField hover brightens the frame only where v1.38 does, and any focus
   expect((await frame("tf-rest")).border).toBe(`1px solid ${V138.edge}`);
 });
 
-test("J3TextField clearable: a 34 px box and a 32 px clear × with the hover fill and an inside ring on keyboard focus", verification({
+test("J3TextField clearable: a 24 px box and a 24 × 22 px clear × with the hover fill and an inside ring on keyboard focus", verification({
   component: "j3textfield", category: "appearance",
   states: ["filled", "hover", "focus-visible"], variants: ["clearable"],
-  note: "Chromium computed style against the J3TextField measured inside v1.38's J3DatePicker 'a date chosen' specimen (the only clearable text field the v1.38 States cards draw): box 34 px with no padding or gap, the input 8 px either side, the clear × 32 x 32 with an 18 px heading glyph, the v5 hover fill under the pointer and a 1 px focus-red ring 1 px inside on keyboard focus. No manual screen reader claim.",
+  note: "Chromium computed style for clearable J3TextField (#1137 compact 24 px fields): box 24 px with no padding or gap, the input 8 px either side, the clear × 24 x 22 with a 14 px glyph, the v5 hover fill under the pointer and a 1 px focus-red ring 1 px inside on keyboard focus. No manual screen reader claim.",
 }), async ({ page }) => {
   const root = await fixture(page);
   const rest = await measure(root.locator(".tf-clearable"));
-  expect(rest.box).toMatchObject({ height: 34, padding: "0px 0px 0px 0px", gap: "0px", border: `1px solid ${V138.edge}` });
+  expect(rest.box).toMatchObject({ height: 24, padding: "0px 0px 0px 0px", gap: "0px", border: `1px solid ${V138.edge}` });
   expect(rest.control).toMatchObject({ padding: "0px 8px 0px 8px", height: 22 });
-  expect(rest.clear).toMatchObject({ width: 32, height: 32, background: V138.none, border: `0px none ${V138.text}`, outline: "none", cursor: "pointer" });
-  expect(rest.glyph).toMatchObject({ width: 18, height: 18, color: V138.text });
+  expect(rest.clear).toMatchObject({ width: 24, height: 22, background: V138.none, border: `0px none ${V138.text}`, outline: "none", cursor: "pointer" });
+  expect(rest.glyph).toMatchObject({ width: 14, height: 14, color: V138.text });
   const clear = root.locator(".tf-clearable button");
   await page.mouse.move(...await centre(clear));
   expect((await measure(root.locator(".tf-clearable"))).clear.background).toBe(V138.hover);

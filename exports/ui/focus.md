@@ -197,7 +197,7 @@ A component's own ring is 1 px solid v5 focus red, or v5 heading where it sits o
 | J3NodeChip | The standalone node chip button | 1 px solid v5 focus red, 2 px outside its edge |
 | J3FxRate | none | no focusable element of its own |
 | J3FxConverter | The send amount input | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
-| J3FxConverter | The source currency selector trigger | 1 px solid v5 focus red, 2 px outside its edge |
+| J3FxConverter | The source currency selector trigger | 1 px solid v5 focus red, 1 px inside its edge |
 | J3FxConverter | The currency swap button | J3Button's ring |
 | J3FxConverter | The target currency selector trigger | 1 px solid v5 focus red, 2 px outside its edge |
 | J3FxConverter | The primary convert or refresh button | 1 px solid v5 focus red, 1 px outside its edge |
@@ -216,7 +216,7 @@ A component's own ring is 1 px solid v5 focus red, or v5 heading where it sits o
 | J3BalanceHero | The session privacy toggle button (in the live state) | J3Button's ring |
 | J3AmountField | The Max shortcut button (when max is set) | J3Button's ring |
 | J3AmountField | The amount input | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
-| J3AmountField | The currency selector trigger (when multiple currencies are configured) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3AmountField | The currency selector trigger (when multiple currencies are configured) | 1 px solid v5 focus red, 1 px inside its edge |
 | J3AmountField | Each quick-amount preset button (when quickAmounts is set) | J3Button's ring |
 | J3QuickActions | Each enabled circular action button | J3Button's ring |
 | J3AllocationSplit | Each category row button | 1 px solid v5 focus red, 2 px outside its edge |

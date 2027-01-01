@@ -132,6 +132,7 @@ test("the field names the searchable list and Enter chooses its first enabled ma
   await trigger.press("Space");
   const input = page.getByRole("textbox", { name: "Filter options" });
   await expect(input).toBeFocused();
+  expect(Math.round((await page.locator(".j3-select-filter").boundingBox()).height)).toBe(24);
   await expect(page.getByRole("listbox", { name: "City" })).toHaveAttribute("aria-required", "true");
   await input.fill("zzz");
   await expect(page.getByText("No matches")).toBeVisible();
@@ -180,7 +181,7 @@ test.describe("coarse pointer", () => {
     const filter = sheet.getByRole("textbox", { name: "Filter options" });
     await expect(filter).not.toBeFocused();
     const searchWrap = sheet.locator(".j3-select-search");
-    expect(Math.round((await searchWrap.boundingBox()).height)).toBe(42);
+    expect(Math.round((await searchWrap.boundingBox()).height)).toBe(32);
     // D-061 / A145: 30.875 rem cap narrows a 412 px sheet to 395.2 px at 0.8 text scale (12.8 px root).
     await page.evaluate(() => { document.documentElement.style.fontSize = "12.8px"; });
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
