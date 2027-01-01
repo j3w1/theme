@@ -80,7 +80,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Multiselect: 26 * 1024, // 25866 B in run 51775951619 with the scroll memory that waits for late content (#1028), 24989 B without; next KiB only, not +10 %. Before, 25 KiB: measured 22599 B including J3Chip and the shared chooser
   J3TagInput: 21 * 1024, // 21000 B in run 51800246986 with explicit refresh scroll memory (#1034), 20409 B without (run 51799530126); next KiB only, not +10 %. Before, 20 KiB: measured 18186 B (+10 % = 20005 B, next KiB; composes J3Chip, J3Match, J3Icon, J3ScrollArea and usePopup)
   J3InlineEdit: 14 * 1024, // measured 12912 B (+10 % = 14204 B, next KiB; composes J3TextField, J3Button, J3Chip and J3Tooltip)
-  J3DatePicker: 36 * 1024, // 35746 B in hosted clean-install-proof (composes J3TextField, J3Popover, J3Button, J3CalendarGrid, optional J3TimePicker, and single-field range mode, #1131)
+  J3DatePicker: 37 * 1024, // 37177 B in hosted clean-install-proof (run 53112888142; composes J3TextField, J3Popover, J3Button, J3CalendarGrid, v-j3-scroll, optional J3TimePicker, and single-field range mode, #1131)
   J3MonthPicker: 28 * 1024, // 27170 B in hosted clean-install-proof (run 53075202870; composes J3Popover and J3Button, #1118)
   J3FollowUpPicker: 32 * 1024, // composes J3Popover, J3Button, and J3TimePicker; tightened from hosted clean-install-proof measurement
   J3ColorField: 31 * 1024, // measured 28658 B in hosted clean-install-proof (run 51534281613; #583 keeps scroll places per page entry; +10 % = 31523.8 B, next KiB); before, 28 KiB: measured 25510 B in hosted clean-install-proof (+10 % = 28061 B, next KiB; composes J3TextField, J3Popover, J3Button, J3Range, J3Tooltip and J3Icon)

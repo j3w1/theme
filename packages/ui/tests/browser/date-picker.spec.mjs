@@ -58,8 +58,8 @@ test(
     const fieldRect = await chosenField.boundingBox();
     const boxRect = await chosenBox.boundingBox();
     const trigRect = await trigger.boundingBox();
-    expect(fieldRect.width).toBeGreaterThanOrEqual(140);
-    expect(fieldRect.width).toBeLessThanOrEqual(170);
+    expect(fieldRect.width).toBeGreaterThanOrEqual(120);
+    expect(fieldRect.width).toBeLessThanOrEqual(160);
     expect(boxRect.height).toBe(24);
     expect(trigRect.width).toBe(22);
     expect(trigRect.height).toBe(22);

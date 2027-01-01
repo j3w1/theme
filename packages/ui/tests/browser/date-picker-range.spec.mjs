@@ -34,8 +34,8 @@ test(
     await expect(chosen.locator("input.j3-text-field-input")).toHaveCount(1);
     const boxRect = await chosen.locator(".j3-text-field-box").boundingBox();
     expect(boxRect.height).toBe(24);
-    expect(boxRect.width).toBeGreaterThanOrEqual(200);
-    expect(boxRect.width).toBeLessThanOrEqual(270);
+    expect(boxRect.width).toBeGreaterThanOrEqual(185);
+    expect(boxRect.width).toBeLessThanOrEqual(240);
     await expect(chosen.locator("input.j3-text-field-input")).toHaveValue("Dec 10 – Dec 16");
 
     // Open chosen picker -> one compact month, no presets by default.

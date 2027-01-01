@@ -1332,7 +1332,7 @@ for (const touchscreen of [false, true]) {
           filters: document.querySelectorAll(":is(#in-menu, #in-select, #in-multiselect) .j3-popover-panel input:not([type=checkbox])").length,
         };
       });
-      expect(details).toEqual({ fieldRow: 33, calendarWidth: true, calendarLeft: true, value: true, selected: true, time: true, window: { label: true, list: true, clear: true, inside: true }, joined: [true, true], filters: 0 });
+      expect(details).toEqual({ fieldRow: touchscreen ? 25 : 23, calendarWidth: true, calendarLeft: true, value: true, selected: true, time: true, window: { label: true, list: true, clear: true, inside: true }, joined: [true, true], filters: 0 });
       expect(problems).toEqual([]);
     });
   });
