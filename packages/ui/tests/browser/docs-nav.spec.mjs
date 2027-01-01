@@ -5,7 +5,7 @@ import { verification } from "../../../../tests/browser/verification.mjs";
 const V5 = {
   canvas: "rgb(0, 0, 0)",
   line: "rgb(72, 43, 43)",
-  text: "rgb(196, 187, 187)",
+  text: "rgb(233, 148, 153)",
   bright: "rgb(255, 162, 167)",
   heading: "rgb(244, 238, 238)",
   active: "rgb(229, 57, 53)",
@@ -39,7 +39,7 @@ test("J3DocsSearch, J3VersionSwitch and J3PageActions match v5 styles, keyboard 
   const inkOf = (locator) => locator.evaluate((el) => getComputedStyle(el).color);
   const tokenText = await root.evaluate((el) => {
     const probe = el.querySelector("#dn-search").appendChild(document.createElement("i"));
-    probe.style.color = "var(--color-v5-text)";
+    probe.style.color = "var(--color-v5-rose)";
     const { color } = getComputedStyle(probe);
     probe.remove();
     return color;
@@ -124,6 +124,9 @@ test("J3DocsSearch, J3VersionSwitch and J3PageActions match v5 styles, keyboard 
   await expect(wideToggle).toHaveCSS("border-top-color", V5.line);
   await expect(wideToggle).toHaveCSS("background-color", V5.canvas);
   await expect(wideToggle).toHaveCSS("color", V5.text);
+  await expect(wide.locator(".j3-page-actions-copy > .j3-button")).toHaveCSS("color", V5.text);
+  await expect(wideEdit).toHaveCSS("color", V5.text);
+  await expect(widePlay).toHaveCSS("color", V5.text);
   await expect(wideEdit).toBeVisible();
   await expect(widePlay).toBeVisible();
   await expect(wide.locator(".j3-page-actions-more")).toBeHidden();

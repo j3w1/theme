@@ -1273,6 +1273,10 @@ test(
       brand: await colour(".docs-brand"), search: await colour(".docs-search button svg"), settings: await colour(".docs-settings-toggle svg"),
       foot: await colour(".docs-side-foot svg"),
     }).toEqual({ brand: rose, search: bright, settings: rose, foot: rose });
+    // #1136 (D-100): doc page action buttons (Copy page as Markdown, View as Markdown, Edit on GitHub, Open in Playground) stay rose.
+    for (const action of await page.locator(".docs-page-head .j3-page-actions > .j3-page-actions-copy > .j3-button, .docs-page-head .j3-page-actions > .j3-page-actions-toggle, .docs-page-head .j3-page-actions > .j3-page-actions-link").all()) {
+      await expect(action).toHaveCSS("color", rose);
+    }
     await expect(page.locator(".docs-tabs > [aria-current]")).toHaveCSS("border-bottom", "2px solid rgb(247, 63, 53)");
     const viewBox = (selector) => page.locator(selector).first().evaluate((el) => el.getAttribute("viewBox").split(" ").map((n) => Math.round(n * 10) / 10));
     expect(await viewBox(".docs-rail-link svg")).toEqual([0.6, 2.1, 22.8, 19.8]);

@@ -40,7 +40,7 @@
     border: var(--v5-size-hair) solid var(--color-v5-line);
     border-radius: 0;
     background-color: var(--color-v5-canvas);
-    color: var(--color-v5-text);
+    color: var(--color-v5-rose);
     font-family: var(--v5-type-mono);
     font-size: var(--v5-type-font-ui);
     font-weight: var(--font-weight-regular);
@@ -170,7 +170,7 @@
     justify-content: center;
     border: var(--v5-size-hair) solid var(--color-v5-line);
     background-color: var(--color-v5-canvas);
-    color: var(--color-v5-text);
+    color: var(--color-v5-rose);
   }
 
   @media (hover: hover) {

@@ -94,7 +94,7 @@ Import from `@j3w1/ui/docs`.
 - `--color-v5-green`
 - `--color-v5-heading`
 - `--color-v5-line`
-- `--color-v5-text`
+- `--color-v5-rose`
 - `--font-weight-regular`
 - `--j3-page-actions-font-size`
 - `--v5-motion-motion-ease`

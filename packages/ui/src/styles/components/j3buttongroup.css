@@ -12,7 +12,7 @@
     gap: 0;
     border: var(--v5-size-hair) solid var(--color-v5-structure);
     background-color: var(--color-v5-canvas);
-    color: var(--color-v5-text);
+    color: var(--color-v5-rose);
     font: var(--font-weight-regular) var(--v5-type-font-panel) / calc(1.384615rem * 0.8125) var(--mono);
   }
 

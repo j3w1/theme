@@ -98,6 +98,7 @@ Import from `@j3w1/ui/docs`.
 
 - `--color-v5-bright`
 - `--color-v5-line`
+- `--color-v5-rose`
 - `--color-v5-structure`
 - `--color-v5-text`
 - `--v5-size-hair`
