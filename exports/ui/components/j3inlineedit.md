@@ -94,6 +94,7 @@ Import from `@j3w1/ui`.
 
 - `--color-v5-danger`
 - `--color-v5-line`
+- `--color-v5-muted`
 - `--color-v5-text`
 - `--v5-size-control-height`
 - `--v5-size-hair`

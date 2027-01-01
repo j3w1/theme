@@ -98,7 +98,7 @@ test("plain inputs and clearable fields with add-ons accommodate doubled text", 
 test("empty chart and operations plot use the same neutral wording", verify(
   "j3chart", "appearance", ["empty"], ["chart", "operations plot"], "Checks the complete rendered empty text in both plot paths.",
 ), async ({ page }) => {
-  const states = page.locator("#empty-charts [data-j3-state='empty']");
+  const states = page.locator("#empty-charts .j3-empty-state");
   for (const size of textScales) {
     await scaleText(page, size);
     await expect(states).toHaveText(["No observations", "No observations"]);
