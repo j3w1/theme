@@ -188,6 +188,7 @@
     --color-v5-cap: #050303;
     --color-v5-track: #241414;
     --color-v5-message-own: #1a0908;
+    --color-v5-message-other: #070303;
     --color-v5-wechat: #07c160;
     --color-v5-taobao: #fc6420;
     --color-v5-1688-brand: #ff4000;
@@ -482,6 +483,7 @@
     --cap: #050303;
     --track: var(--wine-300);
     --message-own: var(--wine-200);
+    --message-other: var(--wine-50);
     --wechat: #07c160;
     --taobao: #fc6420;
     --1688-brand: #ff4000;

@@ -4430,6 +4430,30 @@
             "decisionIds": []
           }
         },
+        "color.v5.message-other": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.0275,
+              0.0118,
+              0.0118
+            ],
+            "alpha": 1,
+            "hex": "#070303"
+          },
+          "css": "#070303",
+          "aliasOf": "color.primitive.ramp.wine-50",
+          "description": "Theme 5.0 colour role message-other aliasing ramp step wine-50 (#070303, D-103): other people's chat bubbles in J3MessageBubble and Telegram.",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-103",
+          "eligibility": {
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
+          }
+        },
         "color.v5.wechat": {
           "type": "color",
           "value": {

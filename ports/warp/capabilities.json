@@ -804,6 +804,11 @@
       "surface": "outside-terminal",
       "reason": "Accepted 5.0 colour role; a Warp theme file carries terminal colours only."
     },
+    "color.v5.message-other": {
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "Accepted 5.0 colour role; a Warp theme file carries terminal colours only."
+    },
     "color.v5.message-own": {
       "state": "out-of-scope",
       "surface": "outside-terminal",

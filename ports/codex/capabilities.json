@@ -804,6 +804,11 @@
       "surface": "outside-codex",
       "reason": "Links in code take color.v5.sky, as in the kit's code components."
     },
+    "color.v5.message-other": {
+      "state": "out-of-scope",
+      "surface": "outside-codex",
+      "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
+    },
     "color.v5.message-own": {
       "state": "out-of-scope",
       "surface": "outside-codex",

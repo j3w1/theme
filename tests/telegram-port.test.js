@@ -320,7 +320,7 @@ test("wallpaper, solid bubbles, rose messages, chrome emphasis and avatars keep 
   assert.equal(roleOf("android", "chat_wallpaper_gradient_to"), "color.v5.canvas");
   const wallpaper = [android.get("chat_wallpaper"), android.get("chat_wallpaper_gradient_to")];
   for (const [target, incoming, outgoing, inSelected, outSelected] of [["android", "chat_inBubble", "chat_outBubble", "chat_inBubbleSelected", "chat_outBubbleSelected"], ["desktop", "msgInBg", "msgOutBg", "msgInBgSelected", "msgOutBgSelected"]]) {
-    assert.equal(roleOf(target, incoming), "color.v5.raised"); assert.equal(roleOf(target, outgoing), "color.v5.message-own-app");
+    assert.equal(roleOf(target, incoming), "color.v5.message-other"); assert.equal(roleOf(target, outgoing), "color.v5.message-own-app");
     // D-035: the owner found own and other people's messages too alike at
     // ΔE 7.4, and still too alike at 12.6; own bubbles stay ΔE ≥ 20 apart (CIE76).
     assert.ok(deltaE(values[target].get(incoming), values[target].get(outgoing)) >= 20, `${target} bubbles are visibly apart`);
@@ -356,7 +356,7 @@ test("wallpaper, solid bubbles, rose messages, chrome emphasis and avatars keep 
   assert.match(palette, /^msgInReplyBarColor: #6e4448;$/m);
   assert.match(palette, /^msgOutReplyBarColor: #6e4448;$/m);
   // The recorded limit of the decorative bars (spec/accessibility.md), pinned so it cannot drift.
-  assert.equal(pairRatio("msgInReplyBarColor", "msgInBg").display, "2.58");
+  assert.equal(pairRatio("msgInReplyBarColor", "msgInBg").display, "2.52");
   assert.equal(pairRatio("msgOutReplyBarColor", "msgOutBg").display, "2.06");
   assert.equal(roleOf("android", "chat_stickerReplyLine"), "color.v5.active");
   assert.equal(roleOf("desktop", "msgImgReplyBarColor"), "color.v5.accent");
@@ -379,14 +379,14 @@ test("wallpaper, solid bubbles, rose messages, chrome emphasis and avatars keep 
   const peerOnIn = pairRatio("historyPeer1NameFg", "msgInBg");
   const peerOnOut = pairRatio("historyPeer1NameFg", "msgOutBg");
   assert.equal(peerOnIn.pass, true, "sender names on msgInBg reach 4.5:1");
-  assert.equal(peerOnIn.display, "4.71");
+  assert.equal(peerOnIn.display, "4.60");
   assert.equal(peerOnOut.pass, false, "sender names on msgOutBg stay below 4.5:1");
   assert.equal(peerOnOut.display, "3.75");
   const peerOnInk30 = evaluatePair({ fg: hexToColor("#a3676b"), bg: hexToColor("#160b0b"), min: 4.5 });
   assert.equal(peerOnInk30.pass, false, "sender names on ink.30 stay below 4.5:1");
   assert.equal(peerOnInk30.display, "4.33");
   const contrastReport = await readJson("exports/contrast.json");
-  assert.deepEqual(contrastReport.pairs.filter(p => [p.fg, p.bg].includes("color.v5.peer-name-app") && p.pass).map(p => p.bg), ["color.v5.raised"], "the contrast report shows sender names as a pass on the incoming bubble only");
+  assert.deepEqual(contrastReport.pairs.filter(p => [p.fg, p.bg].includes("color.v5.peer-name-app") && p.pass).map(p => p.bg), ["color.v5.message-other"], "the contrast report shows sender names as a pass on the incoming bubble only");
 });
 
 test("on-fill foregrounds retain contrast, rose reading is explicit and semantic hues stay scoped", () => {

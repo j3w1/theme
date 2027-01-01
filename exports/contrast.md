@@ -9,7 +9,7 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 | muted text on the own-message fill of app ports (D-093) | — | text | `color.v5.muted` #bd787d | `color.v5.message-own-app` #3d0c0a | 4.90 | 4.5 | pass |
 | bright text on the own-message fill of app ports (D-093) | — | text | `color.v5.bright` #ffa2a7 | `color.v5.message-own-app` #3d0c0a | 8.74 | 4.5 | pass |
 | link on the own-message fill of app ports (D-093) | — | text | `color.v5.link` #f73f35 | `color.v5.message-own-app` #3d0c0a | 4.55 | 4.5 | pass |
-| Telegram Desktop sender name on the incoming bubble (D-094) | — | text | `color.v5.peer-name-app` #a3676b | `color.v5.raised` #000000 | 4.71 | 4.5 | pass |
+| Telegram Desktop sender name on the incoming bubble (D-094) | — | text | `color.v5.peer-name-app` #a3676b | `color.v5.message-other` #070303 | 4.60 | 4.5 | pass |
 | v5 thumb indicator on canvas (D-052) | — | ui | `color.v5.thumb-indicator` #c81a1a | `color.v5.canvas` #000000 | 3.62 | 3 | pass |
 | v5 thumb expanded on canvas (D-052) | — | ui | `color.v5.thumb-expanded` #9e231f | `color.v5.canvas` #000000 | 2.71 | 3 | waived: color.v5.thumb-expanded only shows while the pointer is on or dragging the thumb, which stays visible at rest as color.v5.thumb-indicator and meets the floor there; the expanded colour is a supplementary pointer cue and is never the only channel (D-047 waiver extended by D-052) |
 | v5 pressed key legend on pressed key face (D-053) | — | text | `color.v5.key-legend-pressed` #ff4a3d | `color.v5.canvas` #000000 | 6.30 | 4.5 | pass |

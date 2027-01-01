@@ -82,10 +82,10 @@
       "kind": "text",
       "min": 4.5,
       "fg": "color.v5.peer-name-app",
-      "bg": "color.v5.raised",
+      "bg": "color.v5.message-other",
       "fgHex": "#a3676b",
-      "bgHex": "#000000",
-      "ratio": 4.71,
+      "bgHex": "#070303",
+      "ratio": 4.6,
       "pass": true,
       "waiver": null
     },

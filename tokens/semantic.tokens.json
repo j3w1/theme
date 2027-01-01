@@ -1574,6 +1574,18 @@
           }
         }
       },
+      "message-other": {
+        "$value": "{color.primitive.ramp.wine-50}",
+        "$description": "Theme 5.0 colour role message-other aliasing ramp step wine-50 (#070303, D-103): other people's chat bubbles in J3MessageBubble and Telegram.",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-103"
+            }
+          }
+        }
+      },
       "wechat": {
         "$value": "{color.primitive.brand.wechat}",
         "$description": "Theme 5.0 brand identity colour role wechat (D-048).",

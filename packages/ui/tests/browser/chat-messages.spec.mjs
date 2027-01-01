@@ -3,7 +3,7 @@ import { verification } from "../../../../tests/browser/verification.mjs";
 
 const V5 = {
   canvas: "rgb(0, 0, 0)",
-  raised: "rgb(0, 0, 0)",
+  raised: "rgb(7, 3, 3)",
   typingPill: "rgb(13, 7, 7)",
   messageOwn: "rgb(26, 9, 8)",
   track: "rgb(36, 20, 20)",

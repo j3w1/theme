@@ -55,7 +55,7 @@
     flex-direction: row-reverse;
   }
   .j3-message-bubble > .j3-message-bubble-row > .j3-message-bubble-card {
-    --_j3-bubble-bg: var(--color-v5-raised);
+    --_j3-bubble-bg: var(--color-v5-message-other);
     --_j3-bubble-frame: var(--color-v5-line);
     position: relative;
     anchor-scope: --j3-meta;

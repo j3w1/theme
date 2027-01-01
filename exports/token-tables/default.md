@@ -2,7 +2,7 @@
 
 Theme 5.7.0 · Profile `default`
 
-Source: [resolved tokens](../tokens.resolved.json) (`sha256-k8aHERavxiPFptsCS8BNLHQV8LqhJ1CiQ7/cjr3NPAw=`).
+Source: [resolved tokens](../tokens.resolved.json) (`sha256-OgL/UEUhENZ0XjSjyrlytphP2DZIRzwkI0fxOsyD/ys=`).
 
 Use the pinned approved default profile. Pending roles in that profile use-and-report their decision IDs; this does not approve them. Proposed profiles are preview-only and blocked for delivery. Deprecated roles are blocked for new approved-profile mappings. Consume roles within their documented scope, never primitives. Release numbering does not approve profiles or tokens.
 
@@ -86,6 +86,7 @@ Use the pinned approved default profile. Pending roles in that profile use-and-r
 | `color.v5.cap` | `--color-v5-cap` | `#050303` | approved | use |
 | `color.v5.track` | `--color-v5-track` | `#241414` | approved | use |
 | `color.v5.message-own` | `--color-v5-message-own` | `#1a0908` | approved | use |
+| `color.v5.message-other` | `--color-v5-message-other` | `#070303` | approved | use |
 | `color.v5.wechat` | `--color-v5-wechat` | `#07c160` | approved | use |
 | `color.v5.taobao` | `--color-v5-taobao` | `#fc6420` | approved | use |
 | `color.v5.1688-brand` | `--color-v5-1688-brand` | `#ff4000` | approved | use |

@@ -74,7 +74,6 @@
       "android:voipgroup_mutedByAdminGradient3",
       "desktop:mediaviewTransparentFg",
       "android:chat_inTableBackground",
-      "android:chat_inBubble",
       "android:chat_inFileBackground",
       "android:chat_outFileBackground",
       "android:chat_inContactBackground",
@@ -85,7 +84,6 @@
       "desktop:menuBg",
       "desktop:emojiPanBg",
       "desktop:stickerPanDeleteBg",
-      "desktop:msgInBg",
       "desktop:mainMenuCloudBg",
       "desktop:mediaviewMenuBg",
       "desktop:groupCallMenuBg",
@@ -99,6 +97,10 @@
       "desktop:boxBg",
       "desktop:boxDividerBg",
       "desktop:notificationBg"
+    ],
+    "color.v5.message-other": [
+      "android:chat_inBubble",
+      "desktop:msgInBg"
     ],
     "color.v5.strip": [
       "android:dialogTopBackground",

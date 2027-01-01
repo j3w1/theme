@@ -842,6 +842,7 @@
     "hex": [
       "#000000",
       "#050303",
+      "#070303",
       "#07160d",
       "#07c160",
       "#08121e",
@@ -1139,6 +1140,7 @@
       "--color-v5-line",
       "--color-v5-link",
       "--color-v5-media-scrim",
+      "--color-v5-message-other",
       "--color-v5-message-own",
       "--color-v5-message-own-app",
       "--color-v5-money-in",
@@ -1287,6 +1289,7 @@
       "--line",
       "--link",
       "--media-scrim",
+      "--message-other",
       "--message-own",
       "--message-own-app",
       "--money-in",

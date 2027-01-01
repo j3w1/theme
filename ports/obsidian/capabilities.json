@@ -812,6 +812,11 @@
       "surface": "interface",
       "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
     },
+    "color.v5.message-other": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.message-other: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
     "color.v5.message-own": {
       "state": "out-of-scope",
       "surface": "extended-content",

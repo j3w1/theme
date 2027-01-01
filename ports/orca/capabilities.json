@@ -836,6 +836,11 @@
       "surface": "app-chrome",
       "reason": "Generated from canonical roles into supported Orca theme or shell prompt keys."
     },
+    "color.v5.message-other": {
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "Accepted 5.0 colour role not mapped to an Orca port key prior to release."
+    },
     "color.v5.message-own": {
       "state": "out-of-scope",
       "surface": "outside-terminal",

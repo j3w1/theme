@@ -29,7 +29,7 @@
     {
       "label": "Telegram Desktop sender name on the incoming bubble (D-094)",
       "fg": "color.v5.peer-name-app",
-      "bg": "color.v5.raised"
+      "bg": "color.v5.message-other"
     },
     {
       "label": "v5 thumb indicator on canvas (D-052)",
