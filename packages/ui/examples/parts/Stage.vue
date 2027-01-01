@@ -26,8 +26,7 @@ provide("j3-specimen", true);
 }
 
 :is(.docs-stage--panel, .docs-stage--date) .j3-popover--inline > .j3-popover-trigger,
-.docs-stage--date :is(.j3-text-field-label, .j3-text-field-input, .j3-text-field-clear),
-.docs-stage--date-range :is(.j3-date-range-picker-label, .j3-date-range-picker-input, .j3-date-range-picker-sep, .j3-date-range-picker-clear) {
+.docs-stage--date :is(.j3-text-field-label, .j3-text-field-input, .j3-text-field-clear) {
   display: none;
 }
 
@@ -35,8 +34,7 @@ provide("j3-specimen", true);
   margin: 0;
 }
 
-.docs-stage--date .j3-text-field > .j3-text-field-box,
-.docs-stage--date-range .j3-date-range-picker-box {
+.docs-stage--date .j3-text-field > .j3-text-field-box {
   min-height: 0;
   border: 0;
 }

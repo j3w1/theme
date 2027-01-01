@@ -4,7 +4,7 @@ Theme 5.7.0 · Forms > Date and time
 
 [Documentation](https://j3w1.github.io/theme/components/j3datepicker/)
 
-Choose or type a date, or a date range.
+Choose or type a single date, date with time, or date range in one compact 24 px field.
 
 ## Example
 
@@ -25,22 +25,24 @@ const releaseDate = ref("2026-12-12");
 
 ## Usage
 
-The model uses YYYY-MM-DD (or { start, end } with range). Check on blur or Enter. Arrow keys move between days in the displayed month.
+A date range is always ONE J3DatePicker with range, never two separate date fields. Single mode binds a YYYY-MM-DD string (v-model) and optional HH:MM time (v-model:time); range mode binds { start, end } in YYYY-MM-DD (empty strings when cleared) and supports min, max, disabledDates (ISO array or predicate), maxSpan (inclusive day limit), and optional presets (hidden unless passed). In a form, single mode submits one hidden ISO input (name); range mode submits two (startName/endName, defaulting to <name>-start and <name>-end). Typing validates on Enter or blur and emits update:modelValue and validity without committing invalid or half-chosen values. In range mode, first click sets Start (keeping the calendar open), hover or focus previews the band, and second click sets End and applies on desktop (clicking before Start restarts; Escape or closing halfway keeps the previous value).
 
 ### Do and don't
 
-- Do: Keep the field compact; let the calendar open at its width.
+- Do: Keep the field compact (24 px high, sized to its date content); let the calendar open at its width.
+- Do: Use ONE J3DatePicker with range for start-to-end spans, passing presets only when quick picks help.
 - Don't: Stretch the field or the calendar across the column.
+- Don't: Build a date range from two separate J3DatePicker fields (no From/Through pair).
 
 ### On phones
 
-Use the sheet calendar. The month controls and date grid stay inside the viewport.
+Opens as a bottom sheet. In range mode, months stack vertically to scroll above a pinned summary and primary Confirm button, keeping the grid and actions inside the viewport.
 
 ### Anatomy
 
-1. **Date field** keeps the trigger inside the frame.
-2. **Calendar** marks the chosen day and disables dates outside the range.
-3. **Time** can be set separately.
+1. **Date field** keeps the clear × and trigger inside one compact 24 px frame.
+2. **Calendar** marks the chosen day (or Start/End endpoints and tinted range band) and disables unavailable dates.
+3. **Time** can be set separately in single-date mode.
 
 ## States
 
@@ -53,11 +55,11 @@ Use the sheet calendar. The month controls and date grid stay inside the viewpor
 
 ## Keyboard
 
-Tab reaches the date input, the clear × button (when a date is chosen), the calendar trigger button, and any companion J3TimePicker trigger. Typing edits the raw draft without committing on every keystroke; Enter or blur parses ISO YYYY-MM-DD or short/full month names, validates real calendar dates and inclusive min/max bounds, and commits valid dates or empty string (ignored during IME composition). ArrowDown on the input or Enter/Space on the trigger opens the Monday-first calendar dialog on the current date or closest selectable month. Inside the calendar, Tab moves between Previous month (‹), Next month (›), the single roving tabindex 0 enabled day cell, All and Today; ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home, End, PageUp and PageDown navigate days and selectable months (clamping at min/max without dropping focus); Enter or Space selects a day and closes the popover; Escape closes without changing the date and returns focus to the trigger. Clearing via × commits empty string immediately and focuses the input. Disabled controls are skipped; readonly keeps the input focusable while disabling the trigger and ignoring edits. With range set, delegates keyboard behaviour to J3DateRangePicker.
+A date range is always ONE J3DatePicker with range, never two separate date fields. Tab reaches the date input, the clear × button (when a date or range is chosen), the calendar trigger button, and any companion J3TimePicker trigger (single mode). Typing edits the raw draft without committing on every keystroke; Enter or blur parses ISO YYYY-MM-DD or short/full month names (or start – end in range mode), validates real calendar dates, inclusive min/max bounds, disabledDates and maxSpan, and commits valid values or empty state while emitting update:modelValue and validity (ignored during IME composition). ArrowDown on the input or Enter/Space on the trigger opens the Monday-first calendar dialog and focuses the chosen day or today (never the Previous month button). Inside the calendar, Tab moves between navigation/jump controls, the single roving tabindex 0 enabled day cell, and footer actions (All, Today on desktop, or Confirm on touch/narrow sheets); ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home, End, PageUp, PageDown (and Shift+PageUp/PageDown in range mode) navigate days, months and years while previewing the range on focus. Enter or Space selects a day and closes in single mode; in range mode the first pick sets Start (keeping the popover open; picking before Start restarts; picking the same day twice selects a 1-day range), and the second pick commits and closes on desktop or stages the range for Confirm in a touch/narrow sheet. Escape closes an open month/year jump view or closes the popover without changing the committed value and returns focus to the trigger. Clearing via × commits empty immediately and focuses the input. Disabled controls are skipped; readonly keeps the input focusable while disabling the trigger and ignoring edits.
 
 ## Accessibility
 
-Composes a 230 px J3TextField (at least 34 px box height, placeholder defaulting to "All") with short-date display when blurred ("Dec 12" in the current year, "Dec 12 2025" in other years) and raw ISO or draft text while focused or invalid, a hidden ISO form input when name is provided so FormData always submits the committed YYYY-MM-DD value (omitted while disabled), a 32 x 32 px calendar trigger button named "Choose date" with aria-expanded, aria-haspopup dialog and aria-controls linked to the open named nonmodal Calendar dialog containing an 8 x 5 px rose chevron (v5 bright on hover, v5 active rotated 180 degrees while open), a J3Popover calendar panel on v5 canvas with a 1 px v5 line frame (borderless on the joined edge on desktop, preserving sheet safe-area padding and centred at 224 px on touch), a polite live-region month-and-year heading, a Monday-first 7-column grid of 32 x 24 px day buttons named by ISO YYYY-MM-DD with aria-pressed and disabled state outside min/max, footer All (tertiary) and Today buttons, and an optional companion J3TimePicker when time is supplied. With range set, delegates to J3DateRangePicker with a { start, end } model while leaving single-date picking unchanged. Inside a J3Field, the date input inherits field id, labelId, description, invalid, required and disabled state while dropping its duplicate label, and the companion J3TimePicker is isolated from the enclosing J3Field so ids and labels never duplicate in DOM or SSR. Invalid input sets internal error "Enter a valid date within range." (overridden by an external error prop), emits validity false without emitting an invalid model value, and announces the error in a role alert × line. Keyboard focus turns the input box frame v5 active red on input focus or while open, and draws the 1 px solid v5 focus ring 1 px inside the clear ×, calendar trigger and day cells, never after a mouse press. Selection follows the provider and defaults to on for content.
+A date range is always ONE J3DatePicker with range (modelValue { start, end } in YYYY-MM-DD), never two date fields. Composes a compact 24 px tall content-width J3TextField (placeholder defaulting to "All") with short-date display when blurred ("Dec 12" or "Dec 10 – Dec 14" in the current year, with full years before mount for deterministic SSR) and raw ISO or draft text while focused or invalid, hidden ISO form input(s) (name in single mode; startName/endName or <name>-start/<name>-end in range mode, omitted while disabled), a 22 x 22 px (24 x 24 px on coarse pointers) calendar trigger button with aria-expanded, aria-haspopup dialog and aria-controls linked to the open named nonmodal Calendar dialog containing an 8 x 5 px rose chevron (v5 bright on hover, v5 active rotated 180 degrees while open), and a compact J3Popover calendar panel aligned to the field box on v5 canvas with a 1 px v5 line frame. Supports single date, with min/max limits, companion v-model:time (single mode), range, disabledDates (ISO array or predicate), maxSpan (inclusive days), and optional presets (shown only when explicitly passed). In range mode, desktop shows one compact month with inline month/year jump, non-colour-only Start/End endpoint cells (primary fill, active frame, outer edge bar, Start/End tag, heading-white focus ring) and tinted select band with hairline rails, dashed preview band, short summary ("Dec 10 – Dec 14 · 5 days"), quiet All/Today actions, and a polite live region; touch/narrow viewports switch to a bottom sheet with stacked scrollable months, summary, All, and a primary Confirm button. Inside a J3Field, inherits field id, labelId, description, invalid, required and disabled state while dropping its duplicate label and isolating any companion J3TimePicker. Selection follows the provider and defaults to on for content.
 
 ## Focus ring
 
@@ -72,18 +74,16 @@ Import from `@j3w1/ui`.
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `modelValue` | `string \| J3DateRangeValue` | No | — | Parent value for modelValue. |
-| `range` | `boolean` | No | `false` | Enables range selection using J3DateRangePicker with a { start, end } model. |
+| `range` | `boolean` | No | `false` | Enables single-field date range selection with a { start, end } model. |
 | `label` | `string` | No | — | Visible or accessible name of the control. |
 | `placeholder` | `string` | No | — | Hint shown while the input is empty. |
-| `startPlaceholder` | `string` | No | — | — |
-| `endPlaceholder` | `string` | No | — | — |
 | `min` | `string` | No | — | Lower bound of the control. |
 | `max` | `string` | No | — | Upper bound of the control. |
-| `disabledDates` | `readonly string[] \| ((iso: string) => boolean)` | No | — | — |
-| `maxSpan` | `number` | No | — | — |
-| `presets` | `readonly J3DateRangePreset[] \| false` | No | — | — |
-| `startName` | `string` | No | — | — |
-| `endName` | `string` | No | — | — |
+| `disabledDates` | `readonly string[] \| ((iso: string) => boolean)` | No | — | ISO date list or predicate returning true for unavailable days when range is set. |
+| `maxSpan` | `number` | No | — | Maximum inclusive span length in days when range is set. |
+| `presets` | `readonly J3DateRangePreset[] \| false` | No | — | Optional quick picks shown when range is set and a non-empty list is passed; hidden when omitted, empty, or false. |
+| `startName` | `string` | No | — | Form field name for the submitted ISO start date when range is set (defaults to <name>-start when name is set). |
+| `endName` | `string` | No | — | Form field name for the submitted ISO end date when range is set (defaults to <name>-end when name is set). |
 | `time` | `string` | No | — | Optional v-model:time in HH:mm opens a companion J3TimePicker. |
 | `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
 | `readonly` | `boolean` | No | `false` | Allow reading and selection without edits. |
@@ -106,22 +106,31 @@ Import from `@j3w1/ui`.
 - `--color-v5-active`
 - `--color-v5-bright`
 - `--color-v5-canvas`
+- `--color-v5-danger`
+- `--color-v5-edge`
 - `--color-v5-focus`
 - `--color-v5-heading`
 - `--color-v5-hover`
 - `--color-v5-line`
 - `--color-v5-muted`
+- `--color-v5-on-hover`
+- `--color-v5-primary`
 - `--color-v5-rose`
+- `--color-v5-select`
 - `--color-v5-text`
+- `--density-control-height`
 - `--radius-none`
 - `--v5-motion-motion-ease`
 - `--v5-motion-motion-fast`
+- `--v5-size-control-height`
 - `--v5-size-gap`
 - `--v5-size-hair`
 - `--v5-size-option-height`
 - `--v5-size-option-inset`
+- `--v5-size-space-12`
 - `--v5-size-space-2`
 - `--v5-size-space-4`
+- `--v5-size-space-6`
 - `--v5-size-space-8`
 - `--v5-state-disabled-opacity`
 - `--v5-type-font-caption`
@@ -131,7 +140,7 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- [J3DateRangePicker](https://j3w1.github.io/theme/components/j3daterangepicker/)
+- [J3MonthPicker](https://j3w1.github.io/theme/components/j3monthpicker/)
 - [J3TimePicker](https://j3w1.github.io/theme/components/j3timepicker/)
 - [J3TextField](https://j3w1.github.io/theme/components/j3textfield/)
 - [J3NumberField](https://j3w1.github.io/theme/components/j3numberfield/)

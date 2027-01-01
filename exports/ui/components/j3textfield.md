@@ -113,6 +113,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-muted`
 - `--color-v5-select`
 - `--color-v5-text`
+- `--density-control-height`
 - `--v5-motion-busy-turn`
 - `--v5-motion-motion-ease`
 - `--v5-motion-motion-fast`

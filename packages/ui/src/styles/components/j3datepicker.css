@@ -1,7 +1,8 @@
-/* J3DatePicker (C1 row 20): ISO date entry paired with a Monday-first calendar popover and optional companion
-   J3TimePicker (the field look and time-date rules). Values follow v1.38's final computed cascade (A15), D-061 exact
-   rem products for text sizes and line heights, A16 fixed px for borders/heights/spacing, and A14 1 px solid focus
-   rings (-1 px inside the field box and calendar cells). */
+/* J3DatePicker (C1 row 20): compact 24 px ISO date or date-range entry in one content-width field
+   paired with a Monday-first calendar popover (and stacked scrollable bottom sheet on touch/narrow
+   screens for range mode) plus optional companion J3TimePicker in single mode. Values follow D-087
+   compact density (--v5-size-control-height = 24 px), D-061 exact rem products, A16 fixed px for
+   borders/heights/spacing, and A14 1 px solid focus rings. */
 @layer j3.components {
   .j3-date-picker {
     display: flex;
@@ -15,7 +16,11 @@
     font: 400 var(--v5-type-font-ui) / var(--v5-type-leading-ui) var(--v5-type-mono);
   }
   .j3-date-picker > .j3-text-field {
-    width: 230px;
+    width: calc(16ch + 58px);
+    max-width: 100%;
+  }
+  .j3-date-picker.j3-date-picker--range > .j3-text-field {
+    width: calc(26ch + 58px);
     max-width: 100%;
   }
   .j3-date-picker > .j3-text-field > .j3-text-field-label {
@@ -23,22 +28,28 @@
   }
   .j3-date-picker > .j3-text-field > .j3-text-field-box {
     height: auto;
-    min-height: 34px;
+    min-height: var(--density-control-height, var(--v5-size-control-height));
     color: var(--color-v5-text);
     line-height: calc(1.384615rem * 0.8125);
   }
   .j3-date-picker > .j3-text-field > .j3-text-field-box:not(.j3-text-field-box--disabled):has(.j3-date-picker-trigger[aria-expanded="true"]) {
     border-color: var(--color-v5-active);
   }
-  .j3-date-picker .j3-text-field-input {
+  .j3-date-picker > .j3-text-field > .j3-text-field-box > .j3-text-field-input {
     min-width: 0;
     width: 0;
-    padding: 0 var(--v5-size-space-8);
+    height: max(22px, 1lh);
+    padding: 0 var(--v5-size-space-6);
+  }
+  .j3-date-picker .j3-text-field-clear {
+    width: 22px;
+    min-height: 22px;
   }
   .j3-date-picker .j3-text-field-addon--suffix {
     border: none;
     padding: 0;
     height: auto;
+    min-height: 0;
   }
   .j3-date-picker .j3-text-field-addon--suffix > .j3-popover {
     align-self: center;
@@ -50,10 +61,10 @@
     align-items: center;
     justify-content: center;
     box-sizing: border-box;
-    width: 32px;
-    height: 32px;
-    min-width: 32px;
-    min-height: 32px;
+    width: 22px;
+    height: 22px;
+    min-width: 22px;
+    min-height: 22px;
     margin: 0;
     padding: 0;
     border: 0;
@@ -67,6 +78,24 @@
     cursor: pointer;
     appearance: none;
     outline: none;
+  }
+  @media (pointer: coarse) {
+    .j3-date-picker > .j3-text-field {
+      width: calc(16ch + 62px);
+    }
+    .j3-date-picker.j3-date-picker--range > .j3-text-field {
+      width: calc(26ch + 62px);
+    }
+    .j3-date-picker .j3-text-field-clear {
+      width: 24px;
+      min-height: 24px;
+    }
+    .j3-date-picker .j3-date-picker-trigger {
+      width: 24px;
+      height: 24px;
+      min-width: 24px;
+      min-height: 24px;
+    }
   }
   .j3-date-picker .j3-date-picker-trigger:focus:not(:focus-visible) {
     outline: none;
@@ -115,7 +144,7 @@
       color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
   }
   .j3-date-picker > .j3-time-picker {
-    grid-template-rows: 18px 34px;
+    grid-template-rows: 18px var(--density-control-height, var(--v5-size-control-height));
     align-items: center;
   }
   /* In the docs' specimen mode the companion's open list is part of its row, so the row grows with it. */
@@ -123,9 +152,8 @@
     grid-template-rows: 18px auto;
     align-items: start;
   }
-  /* Calendar popover panel (v1.38 .j3-fly.j3-pop-body:has(.j3-calendar)), scoped strictly to the date
-     field's own popover so any companion J3TimePicker keeps its standalone popup styling and touch
-     [data-sheet] keeps J3Popover's safe-area padding. */
+  /* Calendar popover panel scoped strictly to the date field's own popover so any companion
+     J3TimePicker keeps its standalone popup styling and touch [data-sheet] keeps safe-area padding. */
   .j3-date-picker > .j3-text-field .j3-popover > .j3-popover-panel {
     background-color: var(--color-v5-canvas);
     border-color: var(--color-v5-line);
@@ -141,19 +169,19 @@
   .j3-date-picker > .j3-text-field .j3-popover > .j3-popover-panel[data-side="above"]:not([data-sheet]) {
     border-bottom: 0;
   }
-  /* The docs' specimen mode: the calendar is the second row of the field box. It covers the box's own border there, so
-     the field keeps its row and value, with the calendar directly under it. */
+  /* The docs' specimen mode: the calendar sits directly under the field box at its natural 230 px grid width. */
+  .j3-date-picker > .j3-text-field:has(.j3-popover--inline) { width: max-content; max-width: 100%; }
   .j3-date-picker > .j3-text-field > .j3-text-field-box:has(.j3-popover--inline) { flex-wrap: wrap; }
   .j3-date-picker > .j3-text-field > .j3-text-field-box > .j3-text-field-addon--suffix:has(> .j3-popover--inline),
   .j3-date-picker > .j3-text-field .j3-popover.j3-popover--inline { display: contents; }
   .j3-date-picker > .j3-text-field .j3-popover.j3-popover--inline > .j3-popover-panel {
     flex: none;
-    width: calc(100% + 2 * var(--v5-size-hair));
-    min-width: 0;
-    max-width: none;
+    width: max-content;
+    min-width: calc(100% + 2 * var(--v5-size-hair));
+    max-width: 100%;
     margin: 0 calc(-1 * var(--v5-size-hair)) calc(-1 * var(--v5-size-hair));
   }
-  .j3-date-picker > .j3-text-field .j3-popover > .j3-popover-panel[data-sheet] :is(.j3-date-picker-cal, .j3-date-picker-footer) {
+  .j3-date-picker > .j3-text-field .j3-popover > .j3-popover-panel[data-sheet] :is(.j3-date-picker-cal, .j3-date-picker-footer, .j3-date-picker-range-footer) {
     width: 224px;
     max-width: 100%;
     margin-inline: auto;
@@ -161,42 +189,181 @@
   .j3-date-picker .j3-date-picker-months {
     display: contents;
   }
+  .j3-date-picker .j3-date-picker-months--stacked {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--v5-size-space-8);
+  }
+  .j3-date-picker .j3-date-picker-months--stacked > .j3-date-picker-cal + .j3-date-picker-cal {
+    padding-top: var(--v5-size-space-8);
+    border-top: var(--v5-size-hair) solid var(--color-v5-line);
+  }
+  /* 12 px either side keeps the months centred and the scroll bar clear of the last column. */
+  .j3-date-picker .j3-date-picker-sheet-scroll {
+    max-height: min(52dvh, 380px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-inline: var(--v5-size-space-12);
+  }
   .j3-date-picker .j3-date-picker-nav {
     display: inline-flex;
     align-items: center;
     gap: var(--v5-size-space-2);
   }
   .j3-date-picker .j3-date-picker-cal {
+    width: 224px;
     max-width: 100%;
   }
+  /* Equal side columns keep the month centred whatever buttons a side holds; a long or scaled label wraps between them. */
   .j3-date-picker .j3-date-picker-head {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
     align-items: center;
-    justify-content: space-between;
-    gap: var(--v5-size-gap);
+    column-gap: var(--v5-size-space-2);
+    min-height: var(--v5-size-option-height);
+  }
+  .j3-date-picker .j3-date-picker-nav:last-child {
+    justify-self: end;
+  }
+  .j3-date-picker :is(.j3-date-picker-nav, .j3-date-picker-jump-year) > .j3-button {
+    width: var(--density-control-height, var(--v5-size-control-height));
+    padding: 0;
+  }
+  /* The panel clips what leaves it, so every button inside the calendar draws its focus ring on its own edge. */
+  .j3-date-picker .j3-date-picker-dialog .j3-button:focus-visible {
+    outline-offset: -1px;
+  }
+  .j3-date-picker .j3-date-picker-dialog .j3-button--primary:focus-visible {
+    outline-color: var(--color-v5-heading);
   }
   .j3-date-picker .j3-date-picker-month {
     color: var(--color-v5-text);
     font-size: var(--v5-type-font-ui);
     line-height: var(--v5-type-leading-ui);
+    text-align: center;
+  }
+  .j3-date-picker .j3-date-picker-month-jump {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: var(--v5-size-option-height);
+    margin: 0;
+    padding: 0 var(--v5-size-space-4);
+    border: var(--v5-size-hair) solid transparent;
+    border-radius: var(--radius-none);
+    background: transparent;
+    color: var(--color-v5-text);
+    font: inherit;
+    font-size: var(--v5-type-font-ui);
+    font-weight: 700;
+    line-height: var(--v5-type-leading-ui);
+    cursor: pointer;
+    appearance: none;
+    outline: none;
+  }
+  .j3-date-picker .j3-date-picker-month-jump:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: -1px;
+  }
+  @media (hover: hover) {
+    .j3-date-picker .j3-date-picker-month-jump:hover {
+      background-color: var(--color-v5-hover);
+      border-color: var(--color-v5-line);
+      color: var(--color-v5-heading);
+    }
+  }
+  .j3-date-picker .j3-date-picker-month-jump[aria-expanded="true"] {
+    border-color: var(--color-v5-active);
+    color: var(--color-v5-heading);
+  }
+  /* Inline month & year jumper */
+  .j3-date-picker .j3-date-picker-jump {
+    display: grid;
+    gap: var(--v5-size-space-6);
+    margin-top: var(--v5-size-space-4);
+  }
+  .j3-date-picker .j3-date-picker-jump-year {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--v5-size-space-4);
+  }
+  .j3-date-picker .j3-date-picker-jump-year-label {
+    color: var(--color-v5-text);
+    font-variant-numeric: tabular-nums;
+  }
+  .j3-date-picker .j3-date-picker-jump-months {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--v5-size-space-4);
+  }
+  .j3-date-picker .j3-date-picker-jump-month {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: var(--v5-size-option-height);
+    margin: 0;
+    padding: 0 var(--v5-size-space-4);
+    border: var(--v5-size-hair) solid var(--color-v5-line);
+    border-radius: var(--radius-none);
+    background: transparent;
+    color: var(--color-v5-text);
+    font: inherit;
+    cursor: pointer;
+    appearance: none;
+    outline: none;
+  }
+  .j3-date-picker .j3-date-picker-jump-month:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: -1px;
+  }
+  @media (hover: hover) {
+    .j3-date-picker .j3-date-picker-jump-month:hover:not(:disabled) {
+      background-color: var(--color-v5-hover);
+      color: var(--color-v5-heading);
+    }
+  }
+  .j3-date-picker .j3-date-picker-jump-month[aria-pressed="true"] {
+    background-color: var(--color-v5-primary);
+    border-color: var(--color-v5-active);
+    color: var(--color-v5-heading);
+  }
+  .j3-date-picker .j3-date-picker-jump-month[aria-pressed="true"]:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-heading);
+    outline-offset: -2px;
+  }
+  .j3-date-picker .j3-date-picker-jump-month:disabled {
+    opacity: var(--v5-state-disabled-opacity);
+    cursor: not-allowed;
   }
   .j3-date-picker .j3-date-picker-days {
     display: grid;
     grid-template-columns: repeat(7, 32px);
     gap: 0;
-    margin-top: var(--v5-size-space-2);
+    margin-top: var(--v5-size-space-4);
     text-align: center;
+  }
+  /* A band that runs over several weeks reads as one clean strip per week. */
+  .j3-date-picker.j3-date-picker--range .j3-date-picker-days {
+    row-gap: var(--v5-size-space-2);
   }
   .j3-date-picker .j3-date-picker-days > small {
     color: var(--color-v5-text);
     font-size: var(--v5-type-font-caption);
     line-height: calc(1.230769rem * 0.8125);
   }
+  .j3-date-picker.j3-date-picker--range .j3-date-picker-days > small {
+    color: var(--color-v5-muted);
+  }
   .j3-date-picker .j3-date-picker-day {
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     box-sizing: border-box;
+    width: 32px;
     height: var(--v5-size-option-height);
     min-height: 0;
     margin: 0;
@@ -211,23 +378,105 @@
     cursor: pointer;
     appearance: none;
     outline: none;
+    /* No transition: reduced motion gives every element a 0.01 ms one, which leaves a pressed or focused day at its old colour for one frame. */
+    transition-property: none;
+  }
+  /* Every number sits on one line 2 px above the middle; the Start and End tags hang below it without moving it. */
+  .j3-date-picker.j3-date-picker--range .j3-date-picker-day {
+    height: max(30px, 1.875rem);
+    padding: 0 0 var(--v5-size-space-4);
+  }
+  .j3-date-picker .j3-date-picker-day-num {
+    line-height: 1;
+  }
+  /* Five letters have to fit the fixed 32 px column using pure rem token scaling (D-061). */
+  .j3-date-picker .j3-date-picker-day-tag {
+    position: absolute;
+    inset: auto 0 1px;
+    font-size: calc(var(--v5-type-font-caption) * 0.75);
+    line-height: 1;
+    font-weight: 400;
+    text-align: center;
+  }
+  /* Today: a small square in the corner, clear of the number, the tags and the focus ring. */
+  .j3-date-picker .j3-date-picker-day[data-today="true"]::after {
+    content: "";
+    position: absolute;
+    top: var(--v5-size-space-2);
+    right: var(--v5-size-space-2);
+    width: 4px;
+    height: 4px;
+    background-color: var(--color-v5-bright);
+    pointer-events: none;
   }
   .j3-date-picker .j3-date-picker-day:focus:not(:focus-visible) {
     outline: none;
   }
   .j3-date-picker .j3-date-picker-day:focus-visible {
+    z-index: 2;
     outline: var(--v5-size-hair) solid var(--color-v5-focus);
     outline-offset: -1px;
   }
-  .j3-date-picker .j3-date-picker-day[aria-pressed="true"] {
+  .j3-date-picker:not(.j3-date-picker--range) .j3-date-picker-day[aria-pressed="true"] {
     background-color: var(--color-v5-hover);
     color: var(--color-v5-heading);
     box-shadow: none;
   }
+  /* Range mode day markers (non-colour-only cues using existing theme roles only) */
+  .j3-date-picker.j3-date-picker--range .j3-date-picker-day[data-in-range="true"] {
+    background-color: var(--color-v5-select);
+    color: var(--color-v5-bright);
+    box-shadow:
+      inset 0 var(--v5-size-hair) 0 var(--color-v5-line),
+      inset 0 calc(-1 * var(--v5-size-hair)) 0 var(--color-v5-line);
+  }
+  .j3-date-picker.j3-date-picker--range .j3-date-picker-day[data-in-preview="true"] {
+    background-color: var(--color-v5-on-hover);
+    color: var(--color-v5-bright);
+    border-top: var(--v5-size-hair) dashed var(--color-v5-edge);
+    border-bottom: var(--v5-size-hair) dashed var(--color-v5-edge);
+  }
+  .j3-date-picker.j3-date-picker--range .j3-date-picker-day[data-range-invalid="true"] {
+    background-color: var(--color-v5-hover);
+    color: var(--color-v5-danger);
+    border-top: var(--v5-size-hair) dashed var(--color-v5-danger);
+    border-bottom: var(--v5-size-hair) dashed var(--color-v5-danger);
+  }
+  .j3-date-picker.j3-date-picker--range .j3-date-picker-day[aria-pressed="true"] {
+    background-color: var(--color-v5-primary);
+    color: var(--color-v5-heading);
+    font-weight: 700;
+    border: var(--v5-size-hair) solid var(--color-v5-active);
+    box-shadow: none;
+  }
+  .j3-date-picker.j3-date-picker--range .j3-date-picker-day[aria-pressed="true"]:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-heading);
+    outline-offset: -2px;
+  }
+  .j3-date-picker.j3-date-picker--range .j3-date-picker-day[data-range-start="true"]:not([data-range-end="true"]) {
+    padding-right: 1px;
+    border-left-width: 2px;
+    border-left-color: var(--color-v5-bright);
+  }
+  .j3-date-picker.j3-date-picker--range .j3-date-picker-day[data-range-end="true"]:not([data-range-start="true"]) {
+    padding-left: 1px;
+    border-right-width: 2px;
+    border-right-color: var(--color-v5-bright);
+  }
+  /* An end that breaks a limit is never drawn as chosen. */
+  .j3-date-picker.j3-date-picker--range .j3-date-picker-day[data-range-invalid="true"][data-range-end="true"]:not([data-range-start="true"]) {
+    padding-left: 0;
+    background-color: var(--color-v5-hover);
+    color: var(--color-v5-danger);
+    border: var(--v5-size-hair) dashed var(--color-v5-danger);
+  }
   @media (hover: hover) {
-    .j3-date-picker .j3-date-picker-day:hover:not(:disabled) {
+    .j3-date-picker .j3-date-picker-day:hover:not(:disabled):not([aria-pressed="true"]) {
       background-color: var(--color-v5-hover);
       color: var(--color-v5-heading);
+    }
+    .j3-date-picker.j3-date-picker--range .j3-date-picker-day[data-in-range="true"]:hover:not(:disabled):not([aria-pressed="true"]) {
+      background-color: var(--color-v5-on-hover);
     }
   }
   .j3-date-picker .j3-date-picker-day:disabled {
@@ -238,7 +487,135 @@
     display: flex;
     justify-content: space-between;
     gap: var(--v5-size-gap);
+    margin-top: var(--v5-size-space-4);
     padding: var(--v5-size-space-4) 0 0;
+    border-top: var(--v5-size-hair) solid var(--color-v5-line);
+  }
+  /* Range body, optional presets, and summary footer */
+  .j3-date-picker .j3-date-picker-range-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--v5-size-space-4);
+    width: 224px;
+    max-width: 100%;
+  }
+  .j3-date-picker .j3-date-picker-dialog--sheet .j3-date-picker-range-body {
+    width: auto;
+  }
+  .j3-date-picker .j3-date-picker-dialog--sheet :is(.j3-date-picker-presets, .j3-date-picker-range-footer) {
+    width: 224px;
+    max-width: 100%;
+    margin-inline: auto;
+  }
+  /* Presets wrap above the month: a popover is at most 320 px wide, too narrow for a column beside seven 32 px days. */
+  .j3-date-picker .j3-date-picker-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--v5-size-space-2);
+    padding-bottom: var(--v5-size-space-4);
+    border-bottom: var(--v5-size-hair) solid var(--color-v5-line);
+  }
+  .j3-date-picker .j3-date-picker-preset {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
+    box-sizing: border-box;
+    min-height: var(--v5-size-option-height);
+    margin: 0;
+    padding: var(--v5-size-space-4) var(--v5-size-space-8);
+    border: var(--v5-size-hair) solid transparent;
+    border-radius: var(--radius-none);
+    background: transparent;
+    color: var(--color-v5-text);
+    font: inherit;
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+    appearance: none;
+    outline: none;
+  }
+  .j3-date-picker .j3-date-picker-preset:focus:not(:focus-visible) {
+    outline: none;
+  }
+  .j3-date-picker .j3-date-picker-preset:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: -1px;
+  }
+  @media (hover: hover) {
+    .j3-date-picker .j3-date-picker-preset:hover:not(:disabled) {
+      background-color: var(--color-v5-hover);
+      color: var(--color-v5-heading);
+    }
+  }
+  .j3-date-picker .j3-date-picker-preset[aria-pressed="true"] {
+    background-color: var(--color-v5-select);
+    border-color: var(--color-v5-active);
+    color: var(--color-v5-heading);
+  }
+  .j3-date-picker .j3-date-picker-preset:disabled {
+    opacity: var(--v5-state-disabled-opacity);
+    cursor: not-allowed;
+  }
+  .j3-date-picker .j3-date-picker-range-main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--v5-size-space-4);
+    min-width: 0;
+  }
+  .j3-date-picker .j3-date-picker-range-footer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--v5-size-space-4);
+    padding-top: var(--v5-size-space-4);
+    border-top: var(--v5-size-hair) solid var(--color-v5-line);
+  }
+  /* The sheet's summary and Confirm stay in view when the room is too short for the whole sheet. */
+  .j3-date-picker .j3-date-picker-dialog--sheet .j3-date-picker-range-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    background-color: var(--color-v5-canvas);
+  }
+  /* The summary starts where the All label below it starts. */
+  .j3-date-picker .j3-date-picker-summary {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding-inline: var(--v5-size-space-8);
+  }
+  .j3-date-picker .j3-date-picker-summary-text {
+    color: var(--color-v5-bright);
+    font-size: var(--v5-type-font-caption);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--v5-type-leading-ui);
+  }
+  .j3-date-picker .j3-date-picker-hint {
+    color: var(--color-v5-muted);
+    font-size: var(--v5-type-font-caption);
+    line-height: var(--v5-type-leading-ui);
+  }
+  .j3-date-picker .j3-date-picker-hint--error {
+    color: var(--color-v5-danger);
+  }
+  .j3-date-picker .j3-date-picker-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--v5-size-gap);
+  }
+  .j3-date-picker .j3-date-picker-dialog--sheet .j3-date-picker-actions > .j3-button--primary {
+    flex: 1 1 auto;
+  }
+  .j3-date-picker .j3-date-picker-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
   }
   @media (prefers-reduced-motion: reduce) {
     .j3-date-picker .j3-date-picker-chevron { transition: none; }
@@ -246,10 +623,24 @@
   :where(.j3-provider[data-j3-motion="reduce"]) .j3-date-picker .j3-date-picker-chevron { transition: none; }
   @media (forced-colors: active) {
     .j3-date-picker .j3-date-picker-trigger:focus-visible,
-    .j3-date-picker .j3-date-picker-day:focus-visible { outline-color: Highlight; }
-    .j3-date-picker .j3-date-picker-day[aria-pressed="true"] {
+    .j3-date-picker .j3-date-picker-dialog .j3-button--primary:focus-visible,
+    .j3-date-picker .j3-date-picker-day:focus-visible,
+    .j3-date-picker .j3-date-picker-preset:focus-visible,
+    .j3-date-picker .j3-date-picker-month-jump:focus-visible,
+    .j3-date-picker .j3-date-picker-jump-month:focus-visible { outline-color: Highlight; }
+    .j3-date-picker.j3-date-picker--range .j3-date-picker-day[data-in-range="true"] {
+      border-top: 2px solid Highlight;
+      border-bottom: 2px solid Highlight;
+    }
+    .j3-date-picker.j3-date-picker--range .j3-date-picker-day[aria-pressed="true"],
+    .j3-date-picker:not(.j3-date-picker--range) .j3-date-picker-day[aria-pressed="true"] {
       background-color: Highlight;
       color: HighlightText;
+      border-color: HighlightText;
     }
+    .j3-date-picker.j3-date-picker--range .j3-date-picker-day[aria-pressed="true"]:focus-visible,
+    .j3-date-picker:not(.j3-date-picker--range) .j3-date-picker-day[aria-pressed="true"]:focus-visible { outline-color: HighlightText; }
+    .j3-date-picker .j3-date-picker-day[data-today="true"]::after { background-color: CanvasText; }
+    .j3-date-picker .j3-date-picker-day[data-today="true"][aria-pressed="true"]::after { background-color: HighlightText; }
   }
 }
