@@ -223,8 +223,16 @@ export { J3TagInput, type J3TagInputEvents, type J3TagInputMethods, type J3TagIn
 export { J3InlineEdit, type J3InlineEditEvents, type J3InlineEditMethods, type J3InlineEditProps };
 import type { J3DatePickerModelValue, J3DatePickerProps } from "./metadata/date-picker";
 
+type J3DatePickerInstance = Omit<InstanceType<typeof DatePicker>, "$props"> & {
+  $props: J3DatePickerProps<false> & {
+    "onUpdate:modelValue"?: (value: string) => unknown;
+    "onUpdate:time"?: (value: string) => unknown;
+    onValidity?: (valid: boolean) => unknown;
+  };
+};
+
 type J3DatePickerComponent = {
-  new (): InstanceType<typeof DatePicker>;
+  new (): J3DatePickerInstance;
   <Range extends boolean = false>(
     props: J3DatePickerProps<Range> & {
       "onUpdate:modelValue"?: (value: J3DatePickerModelValue<Range>) => unknown;
