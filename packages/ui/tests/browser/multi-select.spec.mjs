@@ -251,7 +251,7 @@ test("Multi-select regressions: interactive J3List row toggle, J3DocumentGallery
 
   // 2. J3DocumentGallery: Shift+Space on card checkbox selects contiguous range; touch long-press + click stays selected.
   const gallery = root.locator("#ms-gallery");
-  const gBoxes = gallery.locator('.j3-doc-card-select button[role="checkbox"]');
+  const gBoxes = gallery.locator('.j3-doc-card-check button[role="checkbox"]');
   await gBoxes.nth(0).click();
   await expect(gallery.locator(".j3-ms-bar-count")).toHaveText("1 selected");
   await gBoxes.nth(2).focus();
@@ -287,4 +287,146 @@ test("Multi-select regressions: interactive J3List row toggle, J3DocumentGallery
   await expect(dt.locator(".j3-data-table-bulk")).toBeVisible();
   await dt.locator(".j3-data-table-bulk-clear").click();
   await expect(dt.locator(".j3-data-table-bulk")).toHaveCount(0);
+});
+
+test("0px shift: showing or hiding multi-select checkboxes moves no content horizontally across all 7 listing components (mouse, keyboard, selection mode)", verification({
+  component: "j3list",
+  category: "rendering",
+  states: ["rest", "hover", "focus", "selecting"],
+  variants: ["list", "table", "data-table", "virtual-list", "file-browser", "message-list", "document-gallery"],
+  note: "Chromium: exact getBoundingClientRect().x equality before and after mouse hover, checkbox keyboard focus, selection mode entry, and exit across J3List, J3Table, J3DataTable (with ID text), J3VirtualList, J3FileBrowser, J3MessageList, and J3DocumentGallery (with thumbnails).",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const measureX = (loc) => loc.evaluate((el) => el.getBoundingClientRect().x);
+
+  const cases = [
+    {
+      name: "J3List",
+      row: root.locator("#ms-list .j3-list-ms-row").nth(0),
+      checkbox: root.locator('#ms-list .j3-list-ms-check button[role="checkbox"]').nth(0),
+      content: root.locator("#ms-list .j3-list-ms-row").nth(0).locator(".j3-row-content"),
+      exit: () => root.locator("#ms-list .j3-ms-bar-done").click(),
+    },
+    {
+      name: "J3Table",
+      row: root.locator("#ms-table tbody tr").nth(0),
+      checkbox: root.locator('#ms-table tbody button[role="checkbox"]').nth(0),
+      content: root.locator("#ms-table tbody tr").nth(0).locator("td").nth(1),
+      exit: () => root.locator("#ms-table .j3-ms-bar-done").click(),
+    },
+    {
+      name: "J3DataTable (with ID column)",
+      row: root.locator("#ms-dt tbody tr").nth(0),
+      checkbox: root.locator('#ms-dt tbody button[role="checkbox"]').nth(0),
+      content: root.locator("#ms-dt tbody tr").nth(0).locator("td").nth(1),
+      exit: () => root.locator("#ms-dt .j3-data-table-bulk-clear").click(),
+    },
+    {
+      name: "J3VirtualList",
+      row: root.locator("#ms-vl .j3-virtual-list-row").nth(0),
+      checkbox: root.locator('#ms-vl .j3-virtual-list-check button[role="checkbox"]').nth(0),
+      content: root.locator("#ms-vl .j3-virtual-list-row").nth(0).locator(".j3-vl-text"),
+      exit: () => root.locator("#ms-vl .j3-ms-bar-done").click(),
+    },
+    {
+      name: "J3FileBrowser",
+      row: root.locator("#ms-fb .j3-ex-row").nth(0),
+      checkbox: root.locator('#ms-fb .j3-ex-ms-check button[role="checkbox"]').nth(0),
+      content: root.locator("#ms-fb .j3-ex-row").nth(0).locator(".j3-ex-ellipsis").first(),
+      exit: () => root.locator("#ms-fb .j3-ms-bar-done").click(),
+    },
+    {
+      name: "J3MessageList",
+      row: root.locator("#ms-msg .j3-message-list-slot").nth(0),
+      checkbox: root.locator('#ms-msg .j3-message-list-slot button[role="checkbox"]').nth(0),
+      content: root.locator("#ms-msg .j3-message-list-slot").nth(0).locator(".j3-message-bubble"),
+      exit: () => root.locator("#ms-msg .j3-ms-bar-done").click(),
+    },
+    {
+      name: "J3DocumentGallery (thumbnail + title)",
+      row: root.locator("#ms-gallery .j3-doc-card").nth(0),
+      checkbox: root.locator('#ms-gallery .j3-doc-card-check button[role="checkbox"]').nth(0),
+      content: root.locator("#ms-gallery .j3-doc-card").nth(0).locator(".j3-doc-card-thumb"),
+      exit: () => root.locator("#ms-gallery .j3-ms-bar-done").click(),
+    },
+  ];
+
+  for (const c of cases) {
+    const restX = await measureX(c.content);
+
+    // Mouse hover reveals checkbox with 0px content shift.
+    await c.row.hover();
+    expect(await measureX(c.content), `${c.name}: hover x`).toBe(restX);
+
+    // Keyboard focus on checkbox reveals it with 0px content shift.
+    await c.checkbox.focus();
+    expect(await measureX(c.content), `${c.name}: focus x`).toBe(restX);
+
+    // Entering selection mode reveals all checkboxes with 0px content shift.
+    await c.checkbox.click();
+    expect(await measureX(c.content), `${c.name}: selecting x`).toBe(restX);
+
+    // Exiting selection mode hides checkboxes with 0px content shift.
+    await c.exit();
+    await page.mouse.move(0, 0);
+    expect(await measureX(c.content), `${c.name}: after exit x`).toBe(restX);
+  }
+});
+
+test("0px shift on touch (coarse pointer): J3Table stack card mode, J3List, J3DataTable, and J3DocumentGallery move 0px on long-press and selection mode", verification({
+  component: "j3table",
+  category: "rendering",
+  states: ["rest", "long-press", "selecting"],
+  variants: ["coarse-pointer", "stack-card", "thumbnail"],
+  note: "Chromium coarse-pointer 390x844: exact getBoundingClientRect().x equality before and after touch long-press selection mode entry and exit on J3Table stack card mode, J3List, J3DataTable, and J3DocumentGallery.",
+}), async ({ browser }) => {
+  const context = await browser.newContext({ hasTouch: true, viewport: { width: 390, height: 844 } });
+  try {
+    const page = await context.newPage();
+    const root = await fixture(page);
+    const measureX = (loc) => loc.evaluate((el) => el.getBoundingClientRect().x);
+
+    const touchCases = [
+      {
+        name: "J3Table stack card",
+        target: root.locator("#ms-table tbody tr").nth(0),
+        content: root.locator("#ms-table tbody tr").nth(0).locator("td").nth(1),
+        exit: () => root.locator("#ms-table .j3-ms-bar-done").click(),
+      },
+      {
+        name: "J3List touch",
+        target: root.locator("#ms-list .j3-list-ms-row").nth(0),
+        content: root.locator("#ms-list .j3-list-ms-row").nth(0).locator(".j3-row-content"),
+        exit: () => root.locator("#ms-list .j3-ms-bar-done").click(),
+      },
+      {
+        name: "J3DataTable touch",
+        target: root.locator("#ms-dt tbody tr").nth(0),
+        content: root.locator("#ms-dt tbody tr").nth(0).locator("td").nth(1),
+        exit: () => root.locator("#ms-dt .j3-data-table-bulk-clear").click(),
+      },
+      {
+        name: "J3DocumentGallery touch thumbnail",
+        target: root.locator("#ms-gallery .j3-doc-card").nth(0),
+        content: root.locator("#ms-gallery .j3-doc-card").nth(0).locator(".j3-doc-card-thumb"),
+        exit: () => root.locator("#ms-gallery .j3-ms-bar-done").click(),
+      },
+    ];
+
+    for (const tc of touchCases) {
+      const restX = await measureX(tc.content);
+      await tc.target.evaluate((el) => {
+        el.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 9, pointerType: "touch", isPrimary: true, button: 0, clientX: 30, clientY: 30 }));
+      });
+      await page.waitForTimeout(580);
+      await tc.target.evaluate((el) => {
+        el.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, pointerId: 9, pointerType: "touch", isPrimary: true, button: 0, clientX: 30, clientY: 30 }));
+      });
+      expect(await measureX(tc.content), `${tc.name}: selecting x`).toBe(restX);
+      await tc.exit();
+      expect(await measureX(tc.content), `${tc.name}: after exit x`).toBe(restX);
+    }
+  } finally {
+    await context.close();
+  }
 });

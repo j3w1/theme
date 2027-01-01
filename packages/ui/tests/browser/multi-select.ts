@@ -4,7 +4,9 @@ import UI, {
   J3Checkbox,
   J3DataTable,
   J3DocumentGallery,
+  J3FileBrowser,
   J3List,
+  J3MessageList,
   J3SidebarNav,
   J3Table,
   J3VirtualList,
@@ -29,11 +31,24 @@ const listSelected = ref<Array<string | number>>([]);
 const interactiveSelected = ref<Array<string | number>>([]);
 const interactiveActivations = ref(0);
 const gallerySelected = ref<string[]>([]);
+const thumbData = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='60'%3E%3Crect width='80' height='60' fill='%23222'/%3E%3C/svg%3E";
 const galleryItems = [
-  { id: "g1", title: "Invoice 01", type: "pdf", status: "ok" as const, date: "2026-12-01" },
-  { id: "g2", title: "Invoice 02", type: "pdf", status: "ok" as const, date: "2026-12-02" },
-  { id: "g3", title: "Invoice 03", type: "pdf", status: "ok" as const, date: "2026-12-03" },
-  { id: "g4", title: "Invoice 04", type: "pdf", status: "ok" as const, date: "2026-12-04" },
+  { id: "g1", title: "Invoice 01", type: "pdf", status: "ok" as const, date: "2026-12-01", thumb: thumbData },
+  { id: "g2", title: "Invoice 02", type: "pdf", status: "ok" as const, date: "2026-12-02", thumb: thumbData },
+  { id: "g3", title: "Invoice 03", type: "pdf", status: "ok" as const, date: "2026-12-03", thumb: thumbData },
+  { id: "g4", title: "Invoice 04", type: "pdf", status: "ok" as const, date: "2026-12-04", thumb: thumbData },
+];
+const fbSelected = ref<Array<string | number>>([]);
+const fbRows = [
+  { id: "f1", name: "Alpha.pdf", kind: "file" as const, date: "2026-12-01", type: "PDF", size: "12 KB" },
+  { id: "f2", name: "Bravo.pdf", kind: "file" as const, date: "2026-12-02", type: "PDF", size: "18 KB" },
+  { id: "f3", name: "Charlie.pdf", kind: "file" as const, date: "2026-12-03", type: "PDF", size: "24 KB" },
+];
+const msgSelected = ref<Array<string | number>>([]);
+const msgItems = [
+  { id: "m1", sender: "Ada", text: "First order note", time: "09:00", own: false },
+  { id: "m2", sender: "Lin", text: "Second order note", time: "09:05", own: true },
+  { id: "m3", sender: "Ada", text: "Third order note", time: "09:10", own: false },
 ];
 const tableSelected = ref<Array<string | number>>([]);
 const dtSelected = ref<Array<string | number>>([]);
@@ -88,7 +103,7 @@ createApp(() => [
   h("div", { id: "ms-dt-box" }, [
     h(J3DataTable, {
       id: "ms-dt",
-      columns: ["name", "region"],
+      columns: ["id", "name", "region"],
       rows: dtRows,
       rowKey: "id",
       filterable: true,
@@ -100,17 +115,24 @@ createApp(() => [
     }),
   ]),
   h("div", { id: "ms-vl-box" }, [
-    h(J3VirtualList, {
-      id: "ms-vl",
-      items: manyItems,
-      height: 160,
-      itemHeight: 26,
-      multiSelect: true,
-      selected: vlSelected.value,
-      "onUpdate:selected": (next: Array<string | number>) => {
-        vlSelected.value = next;
+    h(
+      J3VirtualList,
+      {
+        id: "ms-vl",
+        items: manyItems,
+        height: 160,
+        itemHeight: 26,
+        multiSelect: true,
+        selected: vlSelected.value,
+        "onUpdate:selected": (next: Array<string | number>) => {
+          vlSelected.value = next;
+        },
       },
-    }),
+      {
+        item: ({ item }: { item: unknown }) =>
+          h("span", { class: "j3-vl-text" }, String((item as { label?: string }).label ?? "")),
+      },
+    ),
   ]),
   h("div", { id: "ms-bare-check-box" }, [
     h("button", { id: "ms-before-bare", type: "button" }, "Before"),
@@ -157,6 +179,30 @@ createApp(() => [
       selected: gallerySelected.value,
       "onUpdate:selected": (next: string[]) => {
         gallerySelected.value = next;
+      },
+    }),
+  ]),
+  h("div", { id: "ms-fb-box" }, [
+    h(J3FileBrowser, {
+      id: "ms-fb",
+      explorer: true,
+      rows: fbRows,
+      multiSelect: true,
+      selectedIds: fbSelected.value,
+      "onUpdate:selectedIds": (next: Array<string | number>) => {
+        fbSelected.value = next;
+      },
+    }),
+  ]),
+  h("div", { id: "ms-msg-box" }, [
+    h(J3MessageList, {
+      id: "ms-msg",
+      messages: msgItems,
+      height: 220,
+      multiSelect: true,
+      selected: msgSelected.value,
+      "onUpdate:selected": (next: Array<string | number>) => {
+        msgSelected.value = next;
       },
     }),
   ]),
