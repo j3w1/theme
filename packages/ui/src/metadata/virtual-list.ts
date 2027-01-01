@@ -16,16 +16,22 @@ export interface J3VirtualListProps {
   height?: number;
   label?: string;
   itemKey?: (item: unknown, index: number) => J3VirtualListKey;
+  /** Enables standard multi-select with hidden-until-hover checkboxes, selection mode, Shift ranges across off-DOM rows, touch long-press and Escape/Done (default false). */
+  multiSelect?: boolean;
+  /** Controlled selected item keys when multiSelect is enabled (`v-model:selected`). */
+  selected?: readonly J3VirtualListKey[];
   selectable?: J3Selectable;
 }
 
 export interface J3VirtualListSlots {
   item?(scope: { item: unknown; index: number }): unknown;
   empty?(): unknown;
+  selectionActions?(scope: { selected: readonly J3VirtualListKey[]; clear: () => void }): unknown;
 }
 
 export interface J3VirtualListEvents {
   range: [range: J3VirtualListRange];
+  "update:selected": [selected: J3VirtualListKey[]];
 }
 
 export interface J3VirtualListMethods {
@@ -58,6 +64,8 @@ export const virtualListDefaults = {
   height: undefined,
   label,
   itemKey: undefined,
+  multiSelect: false,
+  selected: undefined,
   selectable: undefined,
 } as const satisfies Partial<J3VirtualListProps>;
 
@@ -69,13 +77,19 @@ export const virtualListMetadata = {
     height: { required: false, type: "number" },
     label: { required: false, type: "string", default: virtualListDefaults.label },
     itemKey: { required: false, type: "(item: unknown, index: number) => string | number" },
+    multiSelect: { required: false, type: "boolean", default: false },
+    selected: { required: false, type: "readonly (string | number)[]" },
     selectable: { required: false, type: 'boolean | "all"' },
   },
   slots: {
     item: { props: ["scope: { item: unknown; index: number }"] },
     empty: { props: [] },
+    selectionActions: { props: ["scope: { selected: readonly (string | number)[]; clear: () => void }"] },
   },
-  events: { range: { payload: ["range: { start: number; end: number }"] } },
+  events: {
+    range: { payload: ["range: { start: number; end: number }"] },
+    "update:selected": { payload: ["selected: (string | number)[]"] },
+  },
   methods: {
     measure: { parameters: [], returns: "void" },
     scrollToIndex: { parameters: ["index: number", 'align?: "start" | "center" | "end" | "nearest"'], returns: "void" },

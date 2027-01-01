@@ -60,6 +60,10 @@ export interface J3FileBrowserProps {
   rows?: readonly J3FileBrowserRow[];
   /** Currently selected row id in explorer mode (supports v-model:selected). */
   selected?: string | number;
+  /** Enables standard multi-select on explorer rows with hidden-until-hover checkboxes, selection mode, Shift ranges, touch long-press and Escape/Done (default false). */
+  multiSelect?: boolean;
+  /** Controlled selected row ids when multiSelect is enabled in explorer mode (`v-model:selectedIds`). */
+  selectedIds?: readonly (string | number)[];
   /** Pinned folders shown in the explorer navigation pane. */
   pinned?: readonly J3FileBrowserPlace[];
   /** Optional total item count shown in the explorer status bar (defaults to rows.length). */
@@ -91,6 +95,8 @@ export interface J3FileBrowserEvents {
   place: [place: J3FileBrowserPlace];
   /** Emitted when the selected row changes in explorer mode. */
   "update:selected": [id: string | number];
+  /** Emitted when the selected row ids change while multiSelect is enabled in explorer mode. */
+  "update:selectedIds": [ids: Array<string | number>];
   /** Emitted with the action label when a command bar or tab command runs in explorer mode. */
   command: [name: string];
   /** Emitted with the target when Back/Forward/Up/Refresh, Backspace, or a breadcrumb is activated. */
@@ -106,6 +112,8 @@ export interface J3FileBrowserSlots {
   detail?(scope: { id: string | number | undefined }): unknown;
   /** Optional bar rendered above the splitter in classic mode. */
   bar?(): unknown;
+  /** Optional bulk action controls rendered inside the multi-select bar in explorer mode. */
+  selectionActions?(scope: { selected: readonly (string | number)[]; clear: () => void }): unknown;
 }
 
 export const fileBrowserDefaults = {
@@ -120,6 +128,8 @@ export const fileBrowserDefaults = {
   path: undefined,
   rows: undefined,
   selected: undefined,
+  multiSelect: false,
+  selectedIds: undefined,
   pinned: undefined,
   total: undefined,
   clipboard: false,
@@ -144,6 +154,8 @@ export const fileBrowserMetadata = {
     path: { required: false, type: "readonly J3FileBrowserPathSegment[]" },
     rows: { required: false, type: "readonly J3FileBrowserRow[]" },
     selected: { required: false, type: "string | number" },
+    multiSelect: { required: false, type: "boolean", default: fileBrowserDefaults.multiSelect },
+    selectedIds: { required: false, type: "readonly (string | number)[]" },
     pinned: { required: false, type: "readonly J3FileBrowserPlace[]" },
     total: { required: false, type: "number" },
     clipboard: { required: false, type: "boolean", default: fileBrowserDefaults.clipboard },
@@ -157,6 +169,7 @@ export const fileBrowserMetadata = {
   slots: {
     detail: { props: ["scope: { id: string | number | undefined }"] },
     bar: { props: [] },
+    selectionActions: { props: ["scope: { selected: readonly (string | number)[]; clear: () => void }"] },
   },
   events: {
     "update:modelValue": { payload: ["value: string | number"] },
@@ -164,6 +177,7 @@ export const fileBrowserMetadata = {
     open: { payload: ["item: J3TreeItem | J3FileBrowserRow"] },
     place: { payload: ["place: J3FileBrowserPlace"] },
     "update:selected": { payload: ["id: string | number"] },
+    "update:selectedIds": { payload: ["ids: Array<string | number>"] },
     command: { payload: ["name: string"] },
     navigate: { payload: ["target: J3FileBrowserPathSegment"] },
     tab: { payload: ["tab: J3FileBrowserTab"] },

@@ -11,7 +11,9 @@ import {
 } from "../metadata/document-card";
 import { numberText } from "../metadata/number-field";
 import { effectiveDocumentDisplay, J3Card, matchesDocumentQuery } from "../primitives/document-surface";
+import { useMultiSelect } from "../primitives/multi-select";
 import J3Button from "./J3Button.vue";
+import J3Checkbox from "./J3Checkbox.vue";
 import J3DocumentCard from "./J3DocumentCard.vue";
 import J3EmptyState from "./J3EmptyState.vue";
 import J3ErrorState from "./J3ErrorState.vue";
@@ -57,7 +59,6 @@ const curView = ref<J3DocumentCardView>(props.view === "list" ? "list" : "grid")
 const query = ref("");
 const typeFilter = ref("All");
 const statusFilter = ref("All");
-const sel = ref<string[]>([...(props.selected ?? [])]);
 const scrollTop = ref(0);
 const focusedIdx = ref(0);
 const scroller = ref<InstanceType<typeof J3ScrollArea> | null>(null);
@@ -67,14 +68,6 @@ watch(
   (next) => {
     if (next === "grid" || next === "list") curView.value = next;
   },
-);
-
-watch(
-  () => props.selected,
-  (next) => {
-    if (Array.isArray(next)) sel.value = [...next];
-  },
-  { deep: true },
 );
 
 const filtered = computed<readonly J3DocumentGalleryItem[]>(() => {
@@ -96,16 +89,41 @@ const filtered = computed<readonly J3DocumentGalleryItem[]>(() => {
   });
 });
 
+const canSelect = computed(() => Boolean(props.multiSelect || props.selected !== undefined));
+const filteredIds = computed<string[]>(() => filtered.value.map((item) => item.id));
+const ms = useMultiSelect<string>({
+  enabled: () => canSelect.value,
+  keys: () => filteredIds.value,
+  modelValue: () => props.selected,
+  pruneWhen: () => Boolean(props.multiSelect) || Boolean(query.value) || typeFilter.value !== "All" || statusFilter.value !== "All",
+  onChange: (next) => emit("update:selected", next),
+});
+const sel = ms.selected;
+let pendingShift = false;
+let lastOpenWasKeyboard = false;
+
 function toggleSelect(id: string | undefined): void {
-  if (!id) return;
-  const next = sel.value.includes(id) ? sel.value.filter((x) => x !== id) : [...sel.value, id];
-  sel.value = next;
-  emit("update:selected", next);
+  if (!id || !canSelect.value) return;
+  const shiftKey = pendingShift;
+  pendingShift = false;
+  ms.toggle(id, { shiftKey });
 }
 
 function clearSelection(): void {
-  sel.value = [];
-  emit("update:selected", []);
+  ms.clear();
+}
+
+function onCardOpen(item: J3DocumentGalleryItem, index: number): void {
+  focusedIdx.value = index;
+  const fromKeyboard = lastOpenWasKeyboard;
+  lastOpenWasKeyboard = false;
+  if (props.multiSelect && ms.selecting.value && !fromKeyboard) {
+    const shiftKey = pendingShift;
+    pendingShift = false;
+    ms.toggle(item.id, { shiftKey });
+    return;
+  }
+  emit("open", item);
 }
 
 function onSearchUpdate(next: string): void {
@@ -209,10 +227,48 @@ const windowStyle = computed(() => ({
   gridAutoRows: `${rowH.value - 8}px`,
 }));
 
-function cardFocusAttrs(index: number): Record<string, unknown> {
+function cardFocusAttrs(item: J3DocumentGalleryItem, index: number): Record<string, unknown> {
   return {
     onFocus: () => {
       focusedIdx.value = index;
+    },
+    onClickCapture: (event: MouseEvent) => {
+      if (event.shiftKey || event.detail !== 0) pendingShift = event.shiftKey;
+      lastOpenWasKeyboard = false;
+      // Consume the synthetic click immediately after a touch long-press so it does not deselect or open the card.
+      if (canSelect.value && ms.consumeLongPressClick(event, item.id)) return;
+    },
+    onKeydownCapture: (event: KeyboardEvent) => {
+      if (canSelect.value && event.key === "Escape" && ms.selecting.value) {
+        event.preventDefault();
+        event.stopPropagation();
+        ms.clear();
+        return;
+      }
+      if (event.key === "Enter") {
+        lastOpenWasKeyboard = true;
+      }
+      if (event.key === " " || event.code === "Space") {
+        pendingShift = event.shiftKey;
+      }
+    },
+    onPointerdown: (event: PointerEvent) => {
+      if (canSelect.value) ms.onRowPointerDown(event, item.id);
+    },
+    onPointermove: (event: PointerEvent) => {
+      if (canSelect.value) ms.onRowPointerMove(event);
+    },
+    onPointerup: () => {
+      if (canSelect.value) ms.cancelHold();
+    },
+    onPointercancel: () => {
+      if (canSelect.value) ms.cancelHold();
+    },
+    onPointerleave: () => {
+      if (canSelect.value) ms.cancelHold();
+    },
+    onContextmenu: (event: Event) => {
+      if (canSelect.value) ms.onRowContextMenu(event);
     },
   };
 }
@@ -271,10 +327,11 @@ function onGridKeydown(event: KeyboardEvent): void {
 
   <J3Card
     v-else
-    class="j3-doc-gallery"
+    :class="['j3-doc-gallery', { 'j3-doc-gallery--multi-select': canSelect, 'j3-doc-gallery--selecting': canSelect && ms.selecting.value }]"
     data-j3-cmp="J3DocumentGallery"
     :data-j3-selectable="String(resolvedSelectable)"
     :selectable="resolvedSelectable"
+    v-bind="ms.containerAttrs()"
   >
     <div class="j3-doc-gallery-toolbar">
       <J3SearchField
@@ -310,15 +367,29 @@ function onGridKeydown(event: KeyboardEvent): void {
       />
     </div>
 
-    <div v-if="sel.length" class="j3-doc-gallery-bulk" role="status">
-      <span>{{ `${numberText(sel.length)} selected` }}</span>
-      <J3Button
-        class="j3-doc-gallery-compare"
-        variant="secondary"
-        :disabled="sel.length < 2"
+    <span v-if="canSelect" class="j3-ms-sr" role="status" aria-live="polite" aria-atomic="true">{{ ms.announcement.value }}</span>
+
+    <div v-if="canSelect && (ms.selecting.value || sel.length)" class="j3-doc-gallery-bulk" role="toolbar" aria-label="Selection actions">
+      <J3Checkbox
+        v-if="multiSelect"
+        class="j3-ms-bar-all"
+        :model-value="ms.allSelected.value"
+        :indeterminate="ms.someSelected.value"
+        :disabled="!ms.selectableKeys.value.length"
+        label="Select all"
         :selectable="scopedSelection"
-        @click="emit('bulk', { action: 'compare', ids: [...sel] })"
-      >Compare selected</J3Button>
+        @update:model-value="ms.toggleAll($event)"
+      />
+      <span>{{ `${numberText(sel.length)} selected` }}</span>
+      <slot name="selectionActions" :selected="sel" :clear="clearSelection">
+        <J3Button
+          class="j3-doc-gallery-compare"
+          variant="secondary"
+          :disabled="sel.length < 2"
+          :selectable="scopedSelection"
+          @click="emit('bulk', { action: 'compare', ids: [...sel] })"
+        >Compare selected</J3Button>
+      </slot>
       <J3Button
         class="j3-doc-gallery-clear"
         variant="tertiary"
@@ -365,9 +436,9 @@ function onGridKeydown(event: KeyboardEvent): void {
             :selected="sel.includes(item.id)"
             :active="focusedIdx === index"
             :selectable="scopedSelection"
-            v-bind="cardFocusAttrs(index)"
+            v-bind="cardFocusAttrs(item, index)"
             @select="toggleSelect"
-            @open="focusedIdx = index; emit('open', item)"
+            @open="onCardOpen(item, index)"
           />
         </div>
       </div>

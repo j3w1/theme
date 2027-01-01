@@ -48,6 +48,9 @@
     text-decoration: none;
     cursor: pointer;
   }
+  .j3-sidebar-nav > .j3-sidebar-nav-item:has(> [data-j3-cmp="J3Icon"]) {
+    column-gap: var(--j3-sidebar-nav-icon-gap, var(--v5-size-control-icon-gap));
+  }
   /* The count pill of a flat row (v1.38 html:1939, A308). */
   .j3-sidebar-nav > .j3-sidebar-nav-item > .j3-sidebar-nav-count {
     display: inline-grid;

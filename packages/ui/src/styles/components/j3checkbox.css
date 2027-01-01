@@ -40,6 +40,21 @@
     outline: var(--v5-size-hair) solid var(--color-v5-focus);
     outline-offset: 1px;
   }
+  /* Label-less checkboxes (for example list row selectors) sit centered in a 24 px tap cell and draw their
+     keyboard focus ring flush on the 16 px box (4 px inset from the 24 px button edge) instead of a 1 px
+     offset outer rectangle that reads as a second concentric box. */
+  .j3-checkbox--bare > .j3-checkbox-control {
+    justify-content: center;
+    width: var(--v5-size-control-height);
+    padding: 0;
+  }
+  .j3-checkbox--bare > .j3-checkbox-control:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: -4px;
+  }
+  .j3-checkbox--bare > .j3-checkbox-control:is([aria-checked="true"], [aria-checked="mixed"]):focus-visible {
+    outline-color: var(--color-v5-heading);
+  }
   /* A247: a one-line row stays 24 px at every text scale; a wrapped label grows it to hold every line, so no text
      touches the next row (WCAG 1.4.4), and a word too long for its line breaks instead of sticking out (A250). The
      margin is the one J3Radio's label has (A69). */

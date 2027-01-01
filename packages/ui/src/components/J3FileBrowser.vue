@@ -14,7 +14,10 @@ import {
 } from "../metadata/file-browser";
 import type { J3TreeItem } from "../metadata/tree";
 import { J3Menu, toExplorerMenuItems, type J3MenuItem } from "../primitives/file-browser-menu";
+import { useMultiSelect } from "../primitives/multi-select";
+import J3SelectionBar from "../primitives/J3SelectionBar.vue";
 import { numberText } from "../primitives/number";
+import J3Checkbox from "./J3Checkbox.vue";
 import J3EmptyState from "./J3EmptyState.vue";
 import J3ScrollArea from "./J3ScrollArea.vue";
 import J3Splitter from "./J3Splitter.vue";
@@ -537,6 +540,22 @@ function colAriaIndex(index: number): number | undefined {
   return isNarrowGrid.value ? 3 : 4;
 }
 
+const visibleRowSelectionKeys = computed<Array<string | number>>(() =>
+  visibleEntries.value.flatMap((entry) => (entry.kind === "item" ? [rowKey(entry.row)] : [])),
+);
+
+const ms = useMultiSelect<string | number>({
+  enabled: () => Boolean(props.multiSelect),
+  keys: () => visibleRowSelectionKeys.value,
+  modelValue: () => props.selectedIds,
+  onChange: (next) => emit("update:selectedIds", next),
+});
+
+function isRowSelected(entryKey: string, row: J3FileBrowserRow): boolean {
+  if (props.multiSelect) return ms.isSelected(rowKey(row));
+  return props.selected !== undefined && typedKey(props.selected) === entryKey;
+}
+
 watch(
   [visibleDataRows, () => props.selected],
   () => {
@@ -573,13 +592,34 @@ function toggleGroup(name: string): void {
   closedGroups.value = next;
 }
 
-function pickRow(row: J3FileBrowserRow): void {
+function pickRow(row: J3FileBrowserRow, event?: MouseEvent): void {
   const key = rowKey(row);
   activeRowKey.value = typedKey(key);
+  if (props.multiSelect) {
+    if (event && ms.onRowClick(event, key)) return;
+    if (event?.shiftKey) {
+      ms.toggle(key, { shiftKey: true });
+    }
+    return;
+  }
   emit("update:selected", key);
 }
 
 function onRowKeydown(event: KeyboardEvent, row: J3FileBrowserRow): void {
+  if (props.multiSelect) {
+    if (event.key === "Escape" && ms.selecting.value) {
+      event.preventDefault();
+      event.stopPropagation();
+      ms.clear();
+      return;
+    }
+    if (event.key === " " || event.code === "Space") {
+      event.preventDefault();
+      event.stopPropagation();
+      if (!event.repeat) ms.toggle(rowKey(row), { shiftKey: event.shiftKey });
+      return;
+    }
+  }
   if (event.key === " ") {
     event.preventDefault();
     pickRow(row);
@@ -1268,15 +1308,34 @@ const NAV_BUTTONS = [
       </nav>
 
       <div
-        ref="listEl"
-        class="j3-ex-list"
-        role="grid"
-        aria-label="Items"
-        :aria-rowcount="totalAriaRowCount"
-        :aria-colcount="visibleColCount"
-        :style="gridColsStyle"
+        class="j3-ex-list-shell"
+        @keydown="multiSelect ? ms.onContainerKeydown($event) : undefined"
       >
-        <div role="rowgroup">
+        <J3SelectionBar
+          v-if="multiSelect"
+          :open="ms.selecting.value"
+          :count-label="ms.countLabel.value"
+          :announcement="ms.announcement.value"
+          :all-selected="ms.allSelected.value"
+          :some-selected="ms.someSelected.value"
+          :empty="!ms.selectableKeys.value.length"
+          :selectable="resolvedSelectable"
+          @toggle-all="ms.toggleAll"
+          @done="ms.clear"
+        >
+          <slot v-if="$slots.selectionActions" name="selectionActions" :selected="ms.selected.value" :clear="ms.clear" />
+        </J3SelectionBar>
+        <div
+          ref="listEl"
+          :class="['j3-ex-list', { 'j3-ex-list--multi-select': multiSelect, 'j3-ex-list--selecting': multiSelect && ms.selecting.value }]"
+          role="grid"
+          aria-label="Items"
+          :aria-rowcount="totalAriaRowCount"
+          :aria-colcount="visibleColCount"
+          :aria-multiselectable="multiSelect ? 'true' : undefined"
+          :style="gridColsStyle"
+        >
+          <div role="rowgroup">
           <div class="j3-ex-head" role="row" aria-rowindex="1">
             <div
               v-for="([colKey, colTitle], i) in COLS"
@@ -1351,13 +1410,27 @@ const NAV_BUTTONS = [
                 role="row"
                 :aria-rowindex="entry.rowIndex"
                 :tabindex="activeRowKey === entry.key ? 0 : -1"
-                :aria-selected="selected !== undefined && typedKey(selected) === entry.key ? 'true' : 'false'"
+                :aria-selected="isRowSelected(entry.key, entry.row) ? 'true' : 'false'"
                 @focus="activeRowKey = entry.key"
-                @click="pickRow(entry.row)"
+                @click="pickRow(entry.row, $event)"
                 @dblclick="emit('open', entry.row)"
                 @keydown="onRowKeydown($event, entry.row)"
+                @pointerdown.passive="multiSelect ? ms.onRowPointerDown($event, rowKey(entry.row)) : undefined"
+                @pointermove.passive="multiSelect ? ms.onRowPointerMove($event) : undefined"
+                @pointerup="multiSelect ? ms.cancelHold() : undefined"
+                @pointercancel="multiSelect ? ms.cancelHold() : undefined"
+                @pointerleave="multiSelect ? ms.cancelHold() : undefined"
+                @contextmenu="multiSelect ? ms.onRowContextMenu($event) : undefined"
               >
                 <span role="gridcell" :aria-colindex="colAriaIndex(0)" class="j3-ex-cell-name">
+                  <J3Checkbox
+                    v-if="multiSelect"
+                    class="j3-ex-ms-check"
+                    :aria-label="`Select ${entry.row.name}`"
+                    :model-value="ms.isSelected(rowKey(entry.row))"
+                    :selectable="resolvedSelectable"
+                    v-bind="ms.checkboxAttrs(rowKey(entry.row))"
+                  />
                   <svg
                     :class="['j3-ex-glyph', 'j3-ex-kind', `j3-ex-kind--${entry.row.kind || 'file'}`]"
                     viewBox="0 0 16 16"
@@ -1376,12 +1449,14 @@ const NAV_BUTTONS = [
             </template>
           </div>
         </J3ScrollArea>
+        </div>
       </div>
     </div>
 
     <footer class="j3-ex-status" role="status">
       <span>{{ countText(total ?? rowsList.length, "item") }}</span>
-      <span v-if="chosenRow">{{ countText(1, "item selected") }}{{ chosenRow.size ? `  ${chosenRow.size}` : "" }}</span>
+      <span v-if="multiSelect && ms.selected.value.length">{{ countText(ms.selected.value.length, "item selected") }}</span>
+      <span v-else-if="chosenRow">{{ countText(1, "item selected") }}{{ chosenRow.size ? `  ${chosenRow.size}` : "" }}</span>
     </footer>
   </div>
 

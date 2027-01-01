@@ -45,7 +45,7 @@ const view = ref<J3DocumentCardView>("grid");
 
 ## Usage
 
-Arrow keys move across cards, Space toggles selection and Enter opens the focused document. Virtual windowing keeps 500+ cards responsive inside J3ScrollArea.
+Arrow keys move across cards, Space toggles selection and Enter opens the focused document. Virtual windowing keeps 500+ cards responsive inside J3ScrollArea. Pass multiSelect (off by default) with v-model:selected for standard multi-select: hidden-until-hover checkboxes, selection mode on first tick or touch long-press, Shift+click and Shift+Space ranges, Escape/Done exit, filtered Select all, and polite count announcements.
 
 ### Do and don't
 
@@ -94,6 +94,7 @@ Import from `@j3w1/ui`.
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `items` | `readonly J3DocumentGalleryItem[]` | No | — | Documents with stable unique ids. |
+| `multiSelect` | `boolean` | No | `false` | Enable standard multi-select (off by default): hidden checkboxes reveal on pointer hover or keyboard focus, first tick or touch long-press starts selection mode, Shift+click and Shift+Space select ranges, Escape or Done exits, and filtered Select all never keeps hidden rows. |
 | `selected` | `readonly string[]` | No | — | Ids of selected records. |
 | `view` | `"grid" \| "list"` | No | `"grid"` | Choose grid or list. |
 | `height` | `number` | No | `420` | Height of the visible area in pixels. |
@@ -101,6 +102,10 @@ Import from `@j3w1/ui`.
 | `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
 | `error` | `string` | No | — | Display the supplied error message. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+
+| Slot | Props | Description |
+| --- | --- | --- |
+| `selectionActions` | `scope: { selected: readonly string[]; clear: () => void }` | Provide bulk actions rendered inside the multi-select selection bar. |
 
 | Event | Payload | Description |
 | --- | --- | --- |

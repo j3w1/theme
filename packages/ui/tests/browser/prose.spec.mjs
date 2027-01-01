@@ -200,6 +200,7 @@ test("J3Prose task items: readonly J3Checkbox renders checked and open states at
   const primaryColor = await colour(root, "--color-v5-primary");
   const canvasColor = await colour(root, "--color-v5-canvas");
   const focusColor = await colour(root, "--color-v5-focus");
+  const headingColor = await colour(root, "--color-v5-heading");
 
   for (const [index, checked, label] of [[0, true, "Done task"], [1, false, "Open task"]]) {
     const item = tasks.nth(index);
@@ -226,7 +227,8 @@ test("J3Prose task items: readonly J3Checkbox renders checked and open states at
     await page.keyboard.press("Enter");
     await expect(control).toHaveAttribute("aria-checked", String(checked));
   }
-  // Keyboard focus reaches the readonly J3Checkbox and draws J3Checkbox's own 1 px focus ring at 1 px offset.
+  // Keyboard focus reaches the readonly bare J3Checkbox and draws a 1 px focus ring flush on the 16 px box (-4 px offset, D-100):
+  // heading white on the checked primary fill, focus red on the unchecked box.
   const firstControl = tasks.first().locator("button.j3-checkbox-control");
   await firstControl.evaluate(el => {
     const start = el.closest("ul").parentElement.insertBefore(document.createElement("span"), el.closest("ul"));
@@ -236,8 +238,14 @@ test("J3Prose task items: readonly J3Checkbox renders checked and open states at
   });
   await page.keyboard.press("Tab");
   await expect(firstControl).toBeFocused();
-  for (const [property, value] of [["outline-style", "solid"], ["outline-width", "1px"], ["outline-offset", "1px"], ["outline-color", focusColor]]) {
+  for (const [property, value] of [["outline-style", "solid"], ["outline-width", "1px"], ["outline-offset", "-4px"], ["outline-color", headingColor]]) {
     await expect(firstControl, property).toHaveCSS(property, value);
+  }
+  const secondControl = tasks.nth(1).locator("button.j3-checkbox-control");
+  await page.keyboard.press("Tab");
+  await expect(secondControl).toBeFocused();
+  for (const [property, value] of [["outline-style", "solid"], ["outline-width", "1px"], ["outline-offset", "-4px"], ["outline-color", focusColor]]) {
+    await expect(secondControl, property).toHaveCSS(property, value);
   }
 });
 

@@ -16,7 +16,7 @@ import J3ErrorState from "./J3ErrorState.vue";
 import J3Money from "./J3Money.vue";
 import J3ScrollArea from "./J3ScrollArea.vue";
 import J3Skeleton from "./J3Skeleton.vue";
-import J3Table from "./J3Table.vue";
+import J3Table from "../primitives/TableCore.vue";
 
 export type {
   J3CashFlowEvents,

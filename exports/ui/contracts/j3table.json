@@ -70,6 +70,12 @@
         "required": false,
         "description": "Current selection."
       },
+      "multiSelect": {
+        "type": "boolean",
+        "required": false,
+        "description": "Enable standard multi-select (off by default): hidden checkboxes reveal on pointer hover or keyboard focus, first tick or touch long-press starts selection mode, Shift+click and Shift+Space select ranges, Escape or Done exits, and filtered Select all never keeps hidden rows.",
+        "default": false
+      },
       "selectable": {
         "type": "boolean | \"all\"",
         "required": false,
@@ -106,12 +112,24 @@
       "empty": {
         "props": [],
         "description": "Message shown when there are no records."
+      },
+      "selectionActions": {
+        "props": [
+          "scope: { selected: readonly J3TableRowKey[]; clear: () => void }"
+        ],
+        "description": "Provide bulk actions rendered inside the multi-select selection bar."
       }
     },
     "events": {
       "retry": {
         "payload": [],
         "description": "Emits the request to retry the operation."
+      },
+      "update:selected": {
+        "payload": [
+          "selected: J3TableRowKey[]"
+        ],
+        "description": "Write the new value to selected."
       }
     },
     "methods": {},
@@ -146,7 +164,7 @@
       "--v5-type-mono"
     ],
     "purpose": "Present compact data in a stable reading order.",
-    "usage": "Keep numbers flush right. Alternate the row fill for tables with six or more records.",
+    "usage": "Keep numbers flush right. Alternate the row fill for tables with six or more records. Pass multiSelect (off by default) with v-model:selected for standard multi-select: hidden-until-hover checkboxes, selection mode on first tick or touch long-press, Shift+click and Shift+Space ranges, Escape/Done exit, filtered Select all, and polite count announcements.",
     "onPhones": "Choose stacked rows for short records or scroll a wide table with the first column pinned.",
     "doAndDont": {
       "do": [
@@ -179,7 +197,16 @@
     ],
     "change": null,
     "a11y": {
-      "keys": [],
+      "keys": [
+        [
+          "Shift+Space / Shift+click",
+          "Select a contiguous range from the last toggled row when multiSelect is enabled."
+        ],
+        [
+          "Escape",
+          "Clear selection and exit multi-select mode."
+        ]
+      ],
       "notes": []
     },
     "keyboard": "Adds no row tab stops of its own. When columns overflow horizontally, its J3ScrollArea viewport is one tab stop scrolled natively with arrow keys, Page Up, Page Down, Home and End (drawing J3ScrollArea's 1 px focus ring 3 px inside its edge). Interactive controls placed inside header, filter or cell slots keep their own keyboard order and draw a 1 px solid v5 focus ring 3 px inside their edge (v5 heading on a red-filled button, a pressed J3TimePicker day, a checked checkbox and a switch that is on). When error is set, the J3ErrorState Retry button is reachable by Tab.",

@@ -82,12 +82,15 @@ export interface J3TableProps {
   showNumbers?: boolean;
   /** Row keys marked with `aria-selected="true"`. */
   selected?: readonly J3TableRowKey[];
+  /** Enables standard multi-select with hidden-until-hover checkboxes, selection mode, Shift ranges, touch long-press and Escape/Done (default false). */
+  multiSelect?: boolean;
   /** Controls text selection (defaults to content selectable). */
   selectable?: J3Selectable;
 }
 
 export interface J3TableEvents {
   retry: [];
+  "update:selected": [selected: J3TableRowKey[]];
 }
 
 export interface J3TableSlots {
@@ -97,6 +100,7 @@ export interface J3TableSlots {
   cell?(scope: { row: J3TableRow; column: J3TableColumn; value: unknown; index: number }): unknown;
   row?(scope: { row: J3TableRow; index: number }): unknown;
   empty?(): unknown;
+  selectionActions?(scope: { selected: readonly J3TableRowKey[]; clear: () => void }): unknown;
 }
 
 export const tableDefaults = {
@@ -111,6 +115,7 @@ export const tableDefaults = {
   error: undefined,
   showNumbers: false,
   selected: undefined,
+  multiSelect: false,
   selectable: undefined,
 } as const satisfies Partial<J3TableProps>;
 
@@ -127,6 +132,7 @@ export const tableMetadata = {
     error: { required: false, type: "string" },
     showNumbers: { required: false, type: "boolean", default: tableDefaults.showNumbers },
     selected: { required: false, type: "readonly J3TableRowKey[]" },
+    multiSelect: { required: false, type: "boolean", default: tableDefaults.multiSelect },
     selectable: { required: false, type: 'boolean | "all"' },
   },
   slots: {
@@ -136,9 +142,11 @@ export const tableMetadata = {
     cell: { props: ["scope: { row: J3TableRow; column: J3TableColumn; value: unknown; index: number }"] },
     row: { props: ["scope: { row: J3TableRow; index: number }"] },
     empty: { props: [] },
+    selectionActions: { props: ["scope: { selected: readonly J3TableRowKey[]; clear: () => void }"] },
   },
   events: {
     retry: { payload: [] },
+    "update:selected": { payload: ["selected: J3TableRowKey[]"] },
   },
   methods: {},
 } satisfies ComponentMetadata<J3TableProps, J3TableSlots, J3TableEvents>;
@@ -151,7 +159,9 @@ export interface J3DataTableProps extends Omit<J3TableProps, "selected"> {
   sort?: J3TableSort;
   /** Controlled selected row keys (`v-model:selected`). */
   selected?: readonly J3TableRowKey[];
-  /** Show row selection checkboxes (select-all in header + per-row checkboxes + bulk action bar). */
+  /** Enables standard multi-select with hidden-until-hover checkboxes, selection mode, Shift ranges, touch long-press and Escape/Done (default false). */
+  multiSelect?: boolean;
+  /** Compatible alias for `multiSelect` (default false). */
   selectRows?: boolean;
   /** Enable toolbar search or inline per-column filter inputs when any column defines `filter`. */
   filterable?: boolean;
@@ -194,6 +204,7 @@ export interface J3DataTableSlots {
     highlight: (value: unknown) => unknown;
   }): unknown;
   bulk?(scope: { selected: readonly J3TableRowKey[] }): unknown;
+  selectionActions?(scope: { selected: readonly J3TableRowKey[]; clear: () => void }): unknown;
   empty?(): unknown;
   actions?(): unknown;
 }
@@ -224,6 +235,7 @@ export const dataTableDefaults = {
   // Left undefined so the table can tell an ID source the application named from the "id" fallback.
   rowKey: undefined,
   sort: undefined,
+  multiSelect: false,
   selectRows: false,
   filterable: false,
   showNumbersToggle: true,
@@ -252,6 +264,7 @@ export const dataTableMetadata = {
     showNumbersToggle: { required: false, type: "boolean", default: dataTableDefaults.showNumbersToggle },
     sort: { required: false, type: "J3TableSort" },
     selected: { required: false, type: "readonly J3TableRowKey[]" },
+    multiSelect: { required: false, type: "boolean", default: dataTableDefaults.multiSelect },
     selectRows: { required: false, type: "boolean", default: dataTableDefaults.selectRows },
     filterable: { required: false, type: "boolean", default: dataTableDefaults.filterable },
     filters: { required: false, type: "Readonly<Record<string, J3ChoiceValue>>" },
@@ -267,6 +280,7 @@ export const dataTableMetadata = {
   slots: {
     cell: { props: ["scope: { row: J3TableRow; column: J3TableColumn; value: unknown; index: number; highlight: (value: unknown) => unknown }"] },
     bulk: { props: ["scope: { selected: readonly J3TableRowKey[] }"] },
+    selectionActions: { props: ["scope: { selected: readonly J3TableRowKey[]; clear: () => void }"] },
     empty: { props: [] },
     actions: { props: [] },
   },
@@ -368,6 +382,17 @@ export interface J3DataTableBridge {
   /** Follows a row without an ID when it moves; never handed to a different row. */
   renderKeys: readonly PropertyKey[];
   windowFor(rows: readonly J3TableRow[]): J3TableRowWindow | undefined;
+  /** Optional multi-select row interaction bridge from J3DataTable to J3Table rows. */
+  multiSelect?: {
+    enabled: boolean;
+    selecting: boolean;
+    onRowClick: (event: MouseEvent, key: J3TableRowKey) => boolean;
+    onRowKeydown: (event: KeyboardEvent, key: J3TableRowKey) => boolean;
+    onRowPointerDown: (event: PointerEvent, key: J3TableRowKey) => void;
+    onRowPointerMove: (event: PointerEvent) => void;
+    cancelHold: () => void;
+    onRowContextMenu: (event: Event) => void;
+  };
 }
 
 /** Module-internal bridge letting J3DataTable supply stable source row keys to J3Table without extra public props. */
