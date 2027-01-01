@@ -1,6 +1,6 @@
-# @j3w1/ui 5.6.0 — J3Status brief
+# @j3w1/ui 5.7.0 — J3Status brief
 
-Theme 5.6.0 · Data display > Labels and status
+Theme 5.7.0 · Data display > Labels and status
 
 Import `J3Status` from `@j3w1/ui`.
 

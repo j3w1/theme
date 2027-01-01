@@ -7,20 +7,20 @@ optional official implementations**. The consumer project's own instructions
 always win over anything in this repository.
 
 <!-- ui-rules:start -->
-## @j3w1/ui 5.6.0 reuse rules
+## @j3w1/ui 5.7.0 reuse rules
 
-**I use the theme** · [Choose a release](https://github.com/j3w1/theme/releases) · [Consumer guide for 5.6.0](https://github.com/j3w1/theme/blob/v5.6.0/agents/consume.md)
+**I use the theme** · [Choose a release](https://github.com/j3w1/theme/releases) · [Consumer guide for 5.7.0](https://github.com/j3w1/theme/blob/v5.7.0/agents/consume.md)
 New app or fresh redesign? Choose the current stable release first. Old locks describe the existing app. Small change? Keep its compatible pin. Read the guide at the chosen commit.
 Start with the person's task. Black page and navigation, rose text, compact controls. Reserve tint for its named role.
 Menu and navigation links use `J3Link` with `variant="navigation"` (no underline; `aria-current="page"` for the current page).
-[Principles](https://github.com/j3w1/theme/blob/v5.6.0/spec/rules/principles.md) · [Page patterns](https://github.com/j3w1/theme/blob/v5.6.0/spec/rules/patterns.md) · [Chat](https://github.com/j3w1/theme/blob/v5.6.0/spec/rules/messaging.md) · [Components](https://github.com/j3w1/theme/blob/v5.6.0/exports/llms.txt)
+[Principles](https://github.com/j3w1/theme/blob/v5.7.0/spec/rules/principles.md) · [Page patterns](https://github.com/j3w1/theme/blob/v5.7.0/spec/rules/patterns.md) · [Chat](https://github.com/j3w1/theme/blob/v5.7.0/spec/rules/messaging.md) · [Components](https://github.com/j3w1/theme/blob/v5.7.0/exports/llms.txt)
 Choose the screen pattern, then read the chosen briefs and contracts. Use the shipped kit. The guide covers Vue, one HTML file and host limits.
 Before showing it, report the pin, check scope, pictures, keyboard path, recovery and deviations.
-**I change the theme** · [Contributor instructions](https://github.com/j3w1/theme/blob/v5.6.0/AGENTS.md) · [Approved rules](https://github.com/j3w1/theme/blob/v5.6.0/spec/rules/README.md)
+**I change the theme** · [Contributor instructions](https://github.com/j3w1/theme/blob/v5.7.0/AGENTS.md) · [Approved rules](https://github.com/j3w1/theme/blob/v5.7.0/spec/rules/README.md)
 
 Reuse shipped components, layouts, sidebars and tokens as they are. Extend only through props, slots, tokens and scoped styles. Do not restyle a core component. Fonts live in `fonts/`. Run `j3w1-ui check` before finishing consumer work.
 
-Read the shipped component briefs in `exports/ui/briefs/` ([pinned release](https://github.com/j3w1/theme/tree/v5.6.0/exports/ui/briefs)) and their matching JSON contracts in `exports/ui/contracts/` ([pinned release](https://github.com/j3w1/theme/tree/v5.6.0/exports/ui/contracts)).
+Read the shipped component briefs in `exports/ui/briefs/` ([pinned release](https://github.com/j3w1/theme/tree/v5.7.0/exports/ui/briefs)) and their matching JSON contracts in `exports/ui/contracts/` ([pinned release](https://github.com/j3w1/theme/tree/v5.7.0/exports/ui/contracts)).
 <!-- ui-rules:end -->
 
 ## 0. Choose and resolve the release first
@@ -78,14 +78,14 @@ Choose the screen pattern for the person's primary task before browsing the 153-
 
 <!-- no-build:start -->
 ```html
-<link rel="stylesheet" href="https://unpkg.com/@j3w1/ui@5.6.0/dist/styles.css">
+<link rel="stylesheet" href="https://unpkg.com/@j3w1/ui@5.7.0/dist/styles.css">
 <script type="importmap">
 { "imports": { "vue": "https://unpkg.com/vue@3.5.48/dist/vue.esm-browser.prod.js" } }
 </script>
 <div id="app"></div>
 <script type="module">
 import { createApp, ref, h } from 'vue'
-import J3w1UI, { J3Button } from 'https://unpkg.com/@j3w1/ui@5.6.0/dist/index.js'
+import J3w1UI, { J3Button } from 'https://unpkg.com/@j3w1/ui@5.7.0/dist/index.js'
 
 createApp({
   setup() {
@@ -305,8 +305,8 @@ Example (the version and tag below are generated from the current release; repla
 {
   "schemaVersion": 1,
   "theme": "j3w1-theme",
-  "version": "5.6.0",
-  "ref": "v5.6.0",
+  "version": "5.7.0",
+  "ref": "v5.7.0",
   "revision": "0123456789abcdef0123456789abcdef01234567",
   "profile": "default",
   "integration": {

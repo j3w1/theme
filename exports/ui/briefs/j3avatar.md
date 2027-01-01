@@ -1,6 +1,6 @@
-# @j3w1/ui 5.6.0 — J3Avatar brief
+# @j3w1/ui 5.7.0 — J3Avatar brief
 
-Theme 5.6.0 · Data display > Labels and status
+Theme 5.7.0 · Data display > Labels and status
 
 Import `J3Avatar` from `@j3w1/ui`.
 

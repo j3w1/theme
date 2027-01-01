@@ -1,6 +1,6 @@
-# @j3w1/ui 5.6.0 — J3PageActions brief
+# @j3w1/ui 5.7.0 — J3PageActions brief
 
-Theme 5.6.0 · Docs kit > Page content
+Theme 5.7.0 · Docs kit > Page content
 
 Import `J3PageActions` from `@j3w1/ui/docs`.
 

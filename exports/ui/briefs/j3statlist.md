@@ -1,6 +1,6 @@
-# @j3w1/ui 5.6.0 — J3StatList brief
+# @j3w1/ui 5.7.0 — J3StatList brief
 
-Theme 5.6.0 · Data display > Values
+Theme 5.7.0 · Data display > Values
 
 Import `J3StatList` from `@j3w1/ui`.
 

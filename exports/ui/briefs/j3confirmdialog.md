@@ -1,6 +1,6 @@
-# @j3w1/ui 5.6.0 — J3ConfirmDialog brief
+# @j3w1/ui 5.7.0 — J3ConfirmDialog brief
 
-Theme 5.6.0 · Overlays > Dialogs
+Theme 5.7.0 · Overlays > Dialogs
 
 Import `J3ConfirmDialog` from `@j3w1/ui`.
 

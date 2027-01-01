@@ -1,6 +1,6 @@
-# @j3w1/ui 5.6.0 — J3ChatRow brief
+# @j3w1/ui 5.7.0 — J3ChatRow brief
 
-Theme 5.6.0 · Messaging > Conversations
+Theme 5.7.0 · Messaging > Conversations
 
 Import `J3ChatRow` from `@j3w1/ui`.
 

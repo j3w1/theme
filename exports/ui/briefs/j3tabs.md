@@ -1,6 +1,6 @@
-# @j3w1/ui 5.6.0 — J3Tabs brief
+# @j3w1/ui 5.7.0 — J3Tabs brief
 
-Theme 5.6.0 · Navigation > In the page
+Theme 5.7.0 · Navigation > In the page
 
 Import `J3Tabs` from `@j3w1/ui`.
 

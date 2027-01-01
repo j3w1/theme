@@ -1,5 +1,20 @@
 # @j3w1/ui
 
+## 5.7.0
+
+### Minor Changes
+
+- 836b4da: Add `J3DateRangePicker` for selecting start and end date ranges, and add a `range` option to `J3DatePicker` backed by the same shared calendar implementation. Single-date picking is unchanged.
+- 502db0d: Add `J3FollowUpPicker` (Forms > Pickers and ranges) for setting a follow-up in one tap with quick choices (Later today, Tomorrow, This weekend, Next week) or an exact date and time in the same popover panel, with date-only mode, configurable choices/times/working days, time-zone and fixed-clock support, `min`/`max`/`disabledDays` enforcement, overdue indicators, and named form submission.
+- a9565a6: Add `J3MonthPicker` for selecting one, several, or a span of whole months (`YYYY-MM`) in a compact 12-month grid with inline year jump, quick picks, Shift-interval selection, form submission support, and responsive bottom-sheet touch layout.
+- 289ebbc: Add `variant="navigation"` to `J3Link` for menu and navigation links without underline, with `aria-current="page"` styling for the current page (#1121).
+- a7aa481: - Wrap stacked table headers on touch screens while keeping sorting and filtering available.
+  - Let chat unread counts, text fields and add-ons, and graph edge-label boxes accommodate larger text. Plain text fields still start at 24 px.
+  - Use the same bright label colour for standalone text fields and textareas.
+  - Use “No observations” for empty charts and operations plots.
+  - Set `showNumbersToggle` to `false` to hide the data table's row-number switch. `showNumbers` still controls the numbered column.
+  - `J3Status` now defaults to “Waiting” instead of “Waiting on j3w1” and supports `state="blocked"` with the word “Blocked” and a cross glyph. Custom labels still take precedence.
+
 ## 5.6.0
 
 ### Minor Changes
