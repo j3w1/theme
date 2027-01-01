@@ -53,6 +53,9 @@
   .j3-timeline > .j3-timeline-item > .j3-timeline-time,
   .j3-timeline > .j3-timeline-item > .j3-timeline-label {
     margin: 0;
+  }
+
+  .j3-timeline > .j3-timeline-item > .j3-timeline-label {
     color: var(--color-v5-item-title);
     font-weight: var(--font-weight-bold);
   }

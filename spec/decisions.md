@@ -1905,7 +1905,7 @@ Rule: [Every component (`component.multi-select`)](rules/components.md#component
 - `color.v5.hint` = `#867d7d` (`neutral-150`, 5.24:1 on `#000000`, was `#b06f73`)
 - `color.v5.money-label` = `#a69d9d` (`neutral-300`, matching `muted`, was `#d4868b`)
 - `color.v5.money-note` = `#867d7d` (`neutral-150`, matching `hint`, was `#b06f73`)
-- `color.v5.item-title` = `#e99499` (`rose-350`, bold `700`, 9.16:1 on `#000000`): item titles (the name in a list row, card, job, product, supplier; first bold line naming the item), kept at full rose strength while page and section headings stay near-white `#f4eeee`.
+- `color.v5.item-title` = `#e99499` (`rose-350`, bold `700`, 9.16:1 on `#000000`): item titles (the name in a list row, card, job, product, supplier; first bold line naming the item), kept at full rose strength while page and section headings stay near-white `#f4eeee`. A table has no item-name column, so its cells stay body text (`color.v5.text`).
 
 `color.v5.bright` (`#ffa2a7`) and `color.v5.rose` (`#e99499`) stay as restrained rose accents; buttons, links, status colours and borders (`color.v5.edge` `#986f72`) do not change. Terminals and agent CLIs keep their rose colours unchanged (D-097): `color.terminal.fg` explicitly aliases `color.v5.rose` (`#e99499`), `color.terminal.muted` aliases `rose-300` (`#d4868b`), `color.terminal.subtle` aliases `rose-200` (`#bd787d`), and all sixteen ANSI slots, `color.v5.terminal-text` (`#f6c1c3`) and `color.v5.peer-name-app` (`#a3676b`, D-094) stay unchanged. Rules: `spec/rules/colour.md` (`colour.hues`, `colour.text-roles`, `colour.white-mass`), `spec/identity.md`, `spec/foundations.md`.
 

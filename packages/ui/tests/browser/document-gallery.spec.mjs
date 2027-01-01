@@ -5,7 +5,7 @@ const V5 = {
   raised: "rgb(7, 3, 3)",
   dataRule: "rgb(36, 20, 20)",
   select: "rgb(66, 15, 12)",
-  heading: "rgb(244, 238, 238)",
+  itemTitle: "rgb(233, 148, 153)",
 };
 
 const fixture = async (page) => {
@@ -28,7 +28,7 @@ test("J3DocumentCard and J3DocumentGallery match v5 roles, press-and-hold redact
   const defaultCard = root.locator('[data-test="card-default"]');
   await expect(defaultCard.locator(".j3-doc-card-thumb")).toHaveCSS("background-color", V5.raised);
   await expect(defaultCard.locator(".j3-doc-card-thumb")).toHaveCSS("border-bottom-color", V5.dataRule);
-  await expect(defaultCard.locator(".j3-doc-card-title")).toHaveCSS("color", V5.heading);
+  await expect(defaultCard.locator(".j3-doc-card-title")).toHaveCSS("color", V5.itemTitle);
 
   const selectedCard = root.locator('[data-test="card-selected"]');
   await expect(selectedCard).toHaveCSS("background-color", V5.select);
