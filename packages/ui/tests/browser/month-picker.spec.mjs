@@ -113,7 +113,7 @@ test(
   "J3MonthPicker responsive 412 px and 768 px layouts, touch sheet, and doubled text",
   verification({
     component: "j3monthpicker",
-    category: "responsive",
+    category: "reflow",
     states: ["empty", "several chosen", "a span", "invalid"],
     variants: ["multiple", "span"],
     note: "Checks 412x915 and 768x900 viewports with coarse touch sheet, zero horizontal overflow, and 200% doubled text scale.",
@@ -147,7 +147,7 @@ test(
   "J3MonthPicker SSR hydration matches server markup without warnings",
   verification({
     component: "j3monthpicker",
-    category: "ssr",
+    category: "rendering",
     states: ["several chosen", "a span"],
     variants: ["multiple", "span", "single"],
     note: "Renders J3MonthPicker via @vue/server-renderer and hydrates cleanly in Chromium without hydration warnings or console errors.",
