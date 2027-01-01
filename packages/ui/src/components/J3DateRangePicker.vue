@@ -9,6 +9,7 @@ import {
   ref,
   useAttrs,
   useId,
+  useModel,
   useTemplateRef,
   watch,
 } from "vue";
@@ -120,12 +121,12 @@ const initialBase = deterministicFallbackToday();
 const viewMonth = ref(civilDate(initialBase.getUTCFullYear(), initialBase.getUTCMonth(), 1));
 const todayIso = ref(formatIso(initialBase));
 
-const localRange = ref<J3DateRangeValue>({
-  start: props.modelValue?.start ?? "",
-  end: props.modelValue?.end ?? "",
-});
+const model = useModel(props, "modelValue");
 
-const effectiveRange = computed<J3DateRangeValue>(() => localRange.value);
+const effectiveRange = computed<J3DateRangeValue>(() => ({
+  start: model.value?.start ?? "",
+  end: model.value?.end ?? "",
+}));
 
 const startDraft = ref<string | undefined>(undefined);
 const endDraft = ref<string | undefined>(undefined);
@@ -362,13 +363,9 @@ function bindFormListeners(): void {
 }
 
 watch(
-  () => [props.modelValue?.start, props.modelValue?.end],
+  () => [model.value?.start, model.value?.end],
   ([nextStart, nextEnd]) => {
     const normalized = { start: nextStart ?? "", end: nextEnd ?? "" };
-    if (localRange.value.start === normalized.start && localRange.value.end === normalized.end) {
-      return;
-    }
-    localRange.value = normalized;
     startDraft.value = undefined;
     endDraft.value = undefined;
     internalError.value = undefined;
@@ -451,14 +448,13 @@ onBeforeUnmount(() => {
 
 function commitRange(next: J3DateRangeValue): void {
   const normalized: J3DateRangeValue = { start: next.start, end: next.end };
-  localRange.value = normalized;
   startDraft.value = undefined;
   endDraft.value = undefined;
   internalError.value = undefined;
   syncHiddenInputs(normalized);
-  syncNativeValidity();
   emit("validity", true);
-  emit("update:modelValue", normalized);
+  model.value = normalized;
+  syncNativeValidity();
 }
 
 function commitTyped(keepEditing = false): boolean {

@@ -15,7 +15,7 @@ const DatePickerTimeFieldBoundary = /* @__PURE__ */ defineComponent({
 </script>
 
 <script setup lang="ts">
-import { computed as vueComputed, inject, nextTick, onBeforeUnmount, onMounted, ref, useAttrs, useId, useTemplateRef, watch } from "vue";
+import { computed as vueComputed, inject, nextTick, onBeforeUnmount, onMounted, ref, useAttrs, useId, useModel, useTemplateRef, watch } from "vue";
 import { useSelectable } from "../config";
 import {
   datePickerDefaults,
@@ -144,8 +144,10 @@ function formatShort(iso: string): string {
   return formatShortDate(iso, mounted.value);
 }
 
-const localIso = ref<string>(typeof props.modelValue === "string" ? props.modelValue : "");
-const singleModelValue = vueComputed(() => localIso.value);
+const model = useModel(props, "modelValue");
+const singleModelValue = vueComputed(() =>
+  typeof model.value === "string" ? model.value : undefined,
+);
 const draft = ref<string | undefined>(undefined);
 const editing = ref(false);
 const bad = ref(false);
@@ -443,17 +445,15 @@ let selfCommitSeq = 0;
 const pendingCommitIso = ref<string | undefined>(undefined);
 
 watch(
-  () => (typeof props.modelValue === "string" ? props.modelValue : undefined),
+  () => singleModelValue.value,
   (next) => {
     if (lastSelfCommit !== undefined && next === lastSelfCommit) {
       lastSelfCommit = undefined;
       pendingCommitIso.value = undefined;
-      localIso.value = next ?? "";
       return;
     }
     lastSelfCommit = undefined;
     pendingCommitIso.value = undefined;
-    localIso.value = next ?? "";
     draft.value = undefined;
     bad.value = false;
   },
@@ -555,9 +555,8 @@ function commit(keepEditing = false): void {
   emit("validity", valid);
   if (valid) {
     draft.value = undefined;
-    localIso.value = normalized;
     if (hiddenInput.value) hiddenInput.value.value = normalized;
-    if (typeof props.modelValue === "string" && props.modelValue === normalized) {
+    if (singleModelValue.value === normalized) {
       selfCommitSeq += 1;
       lastSelfCommit = undefined;
       pendingCommitIso.value = undefined;
@@ -566,7 +565,7 @@ function commit(keepEditing = false): void {
       const seq = ++selfCommitSeq;
       lastSelfCommit = normalized;
       pendingCommitIso.value = normalized;
-      emit("update:modelValue", normalized);
+      model.value = normalized;
       void nextTick(() => {
         if (selfCommitSeq === seq) {
           lastSelfCommit = undefined;
