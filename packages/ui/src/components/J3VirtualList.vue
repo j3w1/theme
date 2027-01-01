@@ -1,23 +1,42 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue";
 import { useSelectable } from "../config";
+import { useMultiSelect } from "../primitives/multi-select";
+import J3SelectionBar from "../primitives/J3SelectionBar.vue";
+import J3Checkbox from "./J3Checkbox.vue";
 import J3ScrollArea from "./J3ScrollArea.vue";
 import {
   VIRTUAL, indexOffset, itemKeyOf, itemText, overscanRows, rowHeight, virtualListDefaults, virtualWindow,
-  type J3VirtualListAlign, type J3VirtualListEvents, type J3VirtualListProps, type J3VirtualListRange, type J3VirtualListSlots,
+  type J3VirtualListAlign, type J3VirtualListEvents, type J3VirtualListKey, type J3VirtualListProps, type J3VirtualListRange, type J3VirtualListSlots,
 } from "../metadata/virtual-list";
 
 export type { J3VirtualListAlign, J3VirtualListKey, J3VirtualListProps, J3VirtualListRange } from "../metadata/virtual-list";
 
-// Load the multi-select engine on demand so J3VirtualList keeps its 10 KB single-import budget when off (default).
-const J3VirtualListMultiSelect = defineAsyncComponent(() => import("../primitives/J3VirtualListMultiSelect.vue"));
-
 const props = withDefaults(defineProps<J3VirtualListProps>(), virtualListDefaults);
 const emit = defineEmits<J3VirtualListEvents>();
-defineSlots<J3VirtualListSlots>();
+const slots = defineSlots<J3VirtualListSlots>();
 const selectable = useSelectable("content", () => props.selectable);
 const area = useTemplateRef<InstanceType<typeof J3ScrollArea>>("area");
-const msRef = useTemplateRef<{ view: HTMLElement | null; measure(): void; scrollToIndex(index: number, align?: J3VirtualListAlign): void }>("msRef");
+
+const allKeys = computed<J3VirtualListKey[]>(() =>
+  props.items.map((item, i) => itemKeyOf(item, i, props.itemKey)),
+);
+const disabledKeys = computed<ReadonlySet<J3VirtualListKey>>(() => {
+  const out = new Set<J3VirtualListKey>();
+  props.items.forEach((item, i) => {
+    if (item !== null && typeof item === "object" && (item as Record<string, unknown>).disabled) {
+      out.add(allKeys.value[i]!);
+    }
+  });
+  return out;
+});
+const ms = useMultiSelect<J3VirtualListKey>({
+  enabled: () => Boolean(props.multiSelect),
+  keys: () => allKeys.value,
+  disabledKeys: () => disabledKeys.value,
+  modelValue: () => props.selected,
+  onChange: (next) => emit("update:selected", next),
+});
 
 const size = computed(() => rowHeight(props.itemHeight));
 const count = computed(() => props.items.length);
@@ -34,34 +53,26 @@ const rows = computed(() => {
   return props.items.slice(start, end).map((item, i) => ({ item, index: start + i, key: itemKeyOf(item, start + i, props.itemKey) }));
 });
 
-const view = computed(() => (props.multiSelect ? msRef.value?.view ?? null : area.value?.view ?? null));
+const view = computed(() => area.value?.view ?? null);
 
 function sync() {
-  const v = area.value?.view ?? null;
+  const v = view.value;
   if (!v) return;
   offset.value = v.scrollTop;
   viewport.value = v.clientHeight;
 }
 
 function measure() {
-  if (props.multiSelect) {
-    msRef.value?.measure();
-    return;
-  }
   area.value?.measure();
   sync();
 }
 
 function onScroll(event: Event) {
-  if (event.target === area.value?.view) sync();
+  if (event.target === view.value) sync();
 }
 
 function scrollToIndex(index: number, align: J3VirtualListAlign = "start") {
-  if (props.multiSelect) {
-    msRef.value?.scrollToIndex(index, align);
-    return;
-  }
-  const v = area.value?.view ?? null;
+  const v = view.value;
   if (!v || !count.value) return;
   sync();
   v.scrollTop = indexOffset(index, align, {
@@ -73,7 +84,6 @@ function scrollToIndex(index: number, align: J3VirtualListAlign = "start") {
 let last: J3VirtualListRange | null = null;
 let mounted = false;
 function report() {
-  if (props.multiSelect) return;
   const { start, end } = range.value;
   if (!mounted || (last && last.start === start && last.end === end)) return;
   last = { start, end };
@@ -86,9 +96,9 @@ watch(count, () => nextTick(sync));
 let observer: ResizeObserver | undefined;
 onMounted(() => {
   mounted = true;
-  if (!props.multiSelect && typeof ResizeObserver === "function" && area.value?.view) {
+  if (typeof ResizeObserver === "function" && view.value) {
     observer = new ResizeObserver(sync);
-    observer.observe(area.value.view);
+    observer.observe(view.value);
   }
   sync();
   report();
@@ -99,25 +109,28 @@ defineExpose({ view, measure, scrollToIndex });
 </script>
 
 <template>
-  <J3VirtualListMultiSelect
-    v-if="multiSelect"
-    ref="msRef"
-    v-bind="props"
-    @range="emit('range', $event)"
-    @update:selected="emit('update:selected', $event)"
-  >
-    <template v-if="$slots.item" #item="scope"><slot name="item" v-bind="scope" /></template>
-    <template v-if="$slots.empty" #empty><slot name="empty" /></template>
-    <template v-if="$slots.selectionActions" #selectionActions="scope"><slot name="selectionActions" v-bind="scope" /></template>
-  </J3VirtualListMultiSelect>
   <div
-    v-else
-    class="j3-virtual-list"
+    :class="['j3-virtual-list', { 'j3-virtual-list--multi-select': multiSelect, 'j3-virtual-list--selecting': multiSelect && ms.selecting.value }]"
     data-j3-cmp="J3VirtualList"
     :data-j3-selectable="String(selectable)"
     :style="fixed !== undefined ? { height: fixed + 'px' } : undefined"
     @scroll.capture.passive="onScroll"
+    @keydown="ms.onContainerKeydown"
   >
+    <J3SelectionBar
+      v-if="multiSelect"
+      :open="ms.selecting.value"
+      :count-label="ms.countLabel.value"
+      :announcement="ms.announcement.value"
+      :all-selected="ms.allSelected.value"
+      :some-selected="ms.someSelected.value"
+      :empty="!ms.selectableKeys.value.length"
+      :selectable="selectable"
+      @toggle-all="ms.toggleAll"
+      @done="ms.clear"
+    >
+      <slot v-if="slots.selectionActions" name="selectionActions" :selected="ms.selected.value" :clear="ms.clear" />
+    </J3SelectionBar>
     <J3ScrollArea ref="area" :label="label" :selectable="selectable">
       <div
         v-if="count"
@@ -128,12 +141,30 @@ defineExpose({ view, measure, scrollToIndex });
         <div
           v-for="row in rows"
           :key="row.key"
-          class="j3-virtual-list-row"
+          :class="['j3-virtual-list-row', { 'j3-virtual-list-row--selected': multiSelect && ms.isSelected(row.key) }]"
           role="listitem"
           :aria-setsize="count"
           :aria-posinset="row.index + 1"
+          :aria-selected="multiSelect ? (ms.isSelected(row.key) ? 'true' : 'false') : undefined"
           :style="{ top: row.index * size + 'px', height: size + 'px' }"
+          @click="multiSelect ? ms.onRowClick($event, row.key) : undefined"
+          @keydown="multiSelect ? ms.onRowKeydown($event, row.key) : undefined"
+          @pointerdown.passive="multiSelect ? ms.onRowPointerDown($event, row.key) : undefined"
+          @pointermove.passive="multiSelect ? ms.onRowPointerMove($event) : undefined"
+          @pointerup="multiSelect ? ms.cancelHold() : undefined"
+          @pointercancel="multiSelect ? ms.cancelHold() : undefined"
+          @pointerleave="multiSelect ? ms.cancelHold() : undefined"
+          @contextmenu="multiSelect ? ms.onRowContextMenu($event) : undefined"
         >
+          <J3Checkbox
+            v-if="multiSelect"
+            class="j3-virtual-list-check"
+            :aria-label="`Select ${itemText(row.item)}`"
+            :model-value="ms.isSelected(row.key)"
+            :disabled="disabledKeys.has(row.key)"
+            :selectable="selectable"
+            v-bind="ms.checkboxAttrs(row.key)"
+          />
           <slot name="item" :item="row.item" :index="row.index">{{ itemText(row.item) }}</slot>
         </div>
       </div>

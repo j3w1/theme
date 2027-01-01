@@ -55,7 +55,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Status: 3 * 1024, // measured 2720 B
   J3Thumbnail: 3 * 1024, // measured 2403 B
   J3Tooltip: 4 * 1024, // measured 3486 B
-  J3VirtualList: 10 * 1024, // measured 9140 B
+  J3VirtualList: 14 * 1024, // measured 13791 B hosted CI 53115583906 (composes J3Checkbox, J3SelectionBar and useMultiSelect for #1133; next KiB only, not +10 %; before: 9140 B)
   // C1 components (C1 coordinator).
   J3Button: 9 * 1024, // measured 7647 B, the row look included
   J3Field: 3 * 1024, // measured 2531 B

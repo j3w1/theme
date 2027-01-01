@@ -49,7 +49,7 @@
     padding: 0;
   }
   .j3-checkbox--bare > .j3-checkbox-control:focus-visible {
-    outline: 2px solid var(--color-v5-focus);
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
     outline-offset: -4px;
   }
   .j3-checkbox--bare > .j3-checkbox-control:is([aria-checked="true"], [aria-checked="mixed"]):focus-visible {

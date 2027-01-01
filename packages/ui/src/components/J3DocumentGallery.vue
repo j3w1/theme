@@ -95,6 +95,7 @@ const ms = useMultiSelect<string>({
   enabled: () => canSelect.value,
   keys: () => filteredIds.value,
   modelValue: () => props.selected,
+  pruneWhen: () => Boolean(props.multiSelect) || Boolean(query.value) || typeFilter.value !== "All" || statusFilter.value !== "All",
   onChange: (next) => emit("update:selected", next),
 });
 const sel = ms.selected;
@@ -370,6 +371,7 @@ function onGridKeydown(event: KeyboardEvent): void {
 
     <div v-if="canSelect && (ms.selecting.value || sel.length)" class="j3-doc-gallery-bulk" role="toolbar" aria-label="Selection actions">
       <J3Checkbox
+        v-if="multiSelect"
         class="j3-ms-bar-all"
         :model-value="ms.allSelected.value"
         :indeterminate="ms.someSelected.value"
