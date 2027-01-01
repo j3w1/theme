@@ -653,6 +653,7 @@ export default defineConfig({
       <J3InlineEdit label="Name" model-value="Release" origin="Agent guess" :max-length="24" required @update:model-value="(value: string) => value.length" @save="(value: string) => value.length" @cancel="() => undefined" />
       <J3Field label="Branch"><J3InlineEdit model-value="main" :editing="false" @update:editing="(editing: boolean) => editing" /></J3Field>
       <J3DatePicker model-value="2026-12-12" label="Release date" min="2026-12-01" max="2026-12-31" time="08:30" @update:model-value="(value: string) => value" @update:time="(value: string) => value" @validity="(valid: boolean) => !valid" />
+      <J3DatePicker range :model-value="{ start: '2026-12-10', end: '2026-12-14' }" label="Release span" @update:model-value="(value: { start: string; end: string }) => value.start" />
       <J3DateRangePicker :model-value="{ start: '2026-12-10', end: '2026-12-14' }" label="Reporting period" min="2026-12-01" max="2026-12-31" :max-span="14" @update:model-value="(value: { start: string; end: string }) => value.start" @validity="(valid: boolean) => !valid" />
       <J3ColorField model-value="#f73f35" label="Series colour" :opacity="false" :swatches-only="false" @update:model-value="(value: string | undefined) => value?.length ?? 0" />
       <J3SplitButton label="Sync now" variant="primary" :options="['From a date', 'Full history']" :open="false" @click="(event: MouseEvent) => event.type" @select="(option) => option" @update:open="(open: boolean) => open" />

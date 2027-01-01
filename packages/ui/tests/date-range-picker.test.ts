@@ -435,4 +435,144 @@ describe("J3DateRangePicker and J3DatePicker (range)", () => {
     expect(document.activeElement?.getAttribute("data-iso")).toBe("2028-02-02");
     wrapper.unmount();
   });
+
+  it("preserves picked range and FormData in uncontrolled <J3DatePicker range /> wrapper (a3.1)", async () => {
+    const Host = defineComponent({
+      components: { J3DatePicker },
+      template: `<form><J3DatePicker range name="period" label="Period" /></form>`,
+    });
+    const wrapper = mount(Host, { attachTo: document.body });
+    await wrapper.find("button.j3-date-range-picker-trigger").trigger("click");
+    await nextTick();
+    await wrapper.find('button.j3-date-picker-day[data-iso="2026-12-10"]').trigger("click");
+    await wrapper.find('button.j3-date-picker-day[data-iso="2026-12-14"]').trigger("click");
+    await nextTick();
+    await nextTick();
+    const fd = new FormData(wrapper.find("form").element as HTMLFormElement);
+    expect(fd.get("period-start")).toBe("2026-12-10");
+    expect(fd.get("period-end")).toBe("2026-12-14");
+    wrapper.unmount();
+  });
+
+  it("keeps pending commit on same-stack Enter + requestSubmit and double requestSubmit (a3.2)", async () => {
+    const submitted: Array<[FormDataEntryValue | null, FormDataEntryValue | null]> = [];
+    const rangeState = { start: "2026-12-10", end: "2026-12-12" };
+    const Host = defineComponent({
+      setup() {
+        return () =>
+          h(
+            "form",
+            {
+              onSubmit: (e: Event) => {
+                e.preventDefault();
+                const fd = new FormData(e.target as HTMLFormElement);
+                submitted.push([fd.get("span-start"), fd.get("span-end")]);
+              },
+            },
+            [
+              h(J3DateRangePicker, {
+                name: "span",
+                label: "Span",
+                modelValue: rangeState,
+                "onUpdate:modelValue": (v: J3DateRangeValue) => {
+                  rangeState.start = v.start;
+                  rangeState.end = v.end;
+                },
+              }),
+            ],
+          );
+      },
+    });
+    const wrapper = mount(Host, { attachTo: document.body });
+    const [, endInput] = wrapper.findAll("input.j3-date-range-picker-input");
+    await endInput.setValue("2026-12-16");
+    // Same-stack Enter then two submits before nextTick flush.
+    endInput.element.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    const form = wrapper.find("form").element as HTMLFormElement;
+    form.dispatchEvent(new Event("submit", { cancelable: true }));
+    form.dispatchEvent(new Event("submit", { cancelable: true }));
+    expect(submitted).toEqual([
+      ["2026-12-10", "2026-12-16"],
+      ["2026-12-10", "2026-12-16"],
+    ]);
+    wrapper.unmount();
+  });
+
+  it("rejects whitespace-only drafts on required J3DateRangePicker (a3.3)", async () => {
+    const submitted: number[] = [];
+    const wrapper = mount(
+      defineComponent({
+        render() {
+          return h(
+            "form",
+            {
+              onSubmit: (e: Event) => {
+                e.preventDefault();
+                submitted.push(1);
+              },
+            },
+            [
+              h(J3DateRangePicker, {
+                name: "req",
+                label: "Required range",
+                required: true,
+                modelValue: { start: "2026-12-10", end: "2026-12-12" },
+              }),
+            ],
+          );
+        },
+      }),
+      { attachTo: document.body },
+    );
+    const [startInput, endInput] = wrapper.findAll("input.j3-date-range-picker-input");
+    await startInput.setValue(" ");
+    await endInput.setValue(" ");
+    expect((startInput.element as HTMLInputElement).checkValidity()).toBe(false);
+    expect((endInput.element as HTMLInputElement).checkValidity()).toBe(false);
+    wrapper.find("form").element.dispatchEvent(new Event("submit", { cancelable: true }));
+    expect(submitted).toHaveLength(0);
+    wrapper.unmount();
+  });
+
+  it("revalidates and cancels submit when reactive disabledDates mutates in place (a3.4)", async () => {
+    const { reactive } = await import("vue");
+    const disabled = reactive<string[]>([]);
+    const submitted: number[] = [];
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          return () =>
+            h(
+              "form",
+              {
+                onSubmit: (e: Event) => {
+                  e.preventDefault();
+                  submitted.push(1);
+                },
+              },
+              [
+                h(J3DateRangePicker, {
+                  name: "lim",
+                  label: "Limited",
+                  modelValue: { start: "2026-12-10", end: "2026-12-12" },
+                  disabledDates: disabled,
+                }),
+              ],
+            );
+        },
+      }),
+      { attachTo: document.body },
+    );
+    const [startInput] = wrapper.findAll("input.j3-date-range-picker-input");
+    expect((startInput.element as HTMLInputElement).checkValidity()).toBe(true);
+
+    // Mutate reactive disabledDates in place to include Dec 11.
+    disabled.push("2026-12-11");
+    await nextTick();
+    await nextTick();
+    expect((startInput.element as HTMLInputElement).checkValidity()).toBe(false);
+    wrapper.find("form").element.dispatchEvent(new Event("submit", { cancelable: true }));
+    expect(submitted).toHaveLength(0);
+    wrapper.unmount();
+  });
 });

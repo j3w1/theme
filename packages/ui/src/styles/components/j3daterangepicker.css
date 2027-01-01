@@ -577,7 +577,10 @@
     .j3-date-range-picker .j3-date-range-picker-trigger:focus-visible,
     .j3-date-range-picker .j3-date-range-picker-clear:focus-visible,
     .j3-date-range-picker .j3-date-range-picker-preset:focus-visible,
-    .j3-date-range-picker .j3-date-picker-day:focus-visible {
+    .j3-date-range-picker .j3-date-picker-day:focus-visible,
+    .j3-date-range-picker .j3-date-picker-day[aria-pressed="true"]:focus-visible,
+    .j3-date-range-picker .j3-date-picker-jump-month:focus-visible,
+    .j3-date-range-picker .j3-date-picker-jump-month[aria-pressed="true"]:focus-visible {
       outline-color: Highlight;
     }
     .j3-date-range-picker .j3-date-picker-day[aria-pressed="true"] {

@@ -54,12 +54,12 @@ defineSlots<Record<never, never>>();
 const isRangeMode = vueComputed(() => props.range === true || (props.range as unknown) === "");
 const rangePicker = useTemplateRef<InstanceType<typeof J3DateRangePicker>>("rangePicker");
 const rangeModelValue = vueComputed<J3DateRangeValue | undefined>(() =>
-  isRangeMode.value && typeof props.modelValue === "object" && props.modelValue !== null
-    ? (props.modelValue as J3DateRangeValue)
+  isRangeMode.value && typeof model.value === "object" && model.value !== null
+    ? (model.value as J3DateRangeValue)
     : undefined,
 );
 function onRangeModelUpdate(value: J3DateRangeValue): void {
-  emit("update:modelValue", value);
+  model.value = value;
 }
 function onRangeValidity(valid: boolean): void {
   emit("validity", valid);

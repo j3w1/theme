@@ -122,11 +122,15 @@ const viewMonth = ref(civilDate(initialBase.getUTCFullYear(), initialBase.getUTC
 const todayIso = ref(formatIso(initialBase));
 
 const model = useModel(props, "modelValue");
+const pendingCommit = ref<J3DateRangeValue | null>(null);
+let commitSeq = 0;
 
-const effectiveRange = computed<J3DateRangeValue>(() => ({
-  start: model.value?.start ?? "",
-  end: model.value?.end ?? "",
-}));
+const effectiveRange = computed<J3DateRangeValue>(() =>
+  pendingCommit.value ?? {
+    start: model.value?.start ?? "",
+    end: model.value?.end ?? "",
+  },
+);
 
 const startDraft = ref<string | undefined>(undefined);
 const endDraft = ref<string | undefined>(undefined);
@@ -295,6 +299,31 @@ function syncHiddenInputs(range: J3DateRangeValue = effectiveRange.value): void 
   if (hiddenEndEl.value) hiddenEndEl.value.value = range.end;
 }
 
+const liveValidation = computed(() => {
+  if (isDisabled.value || props.readonly) return { valid: true as const, error: undefined as string | undefined };
+  if (props.error) return { valid: false as const, error: props.error };
+  const rawStart = startDraft.value ?? effectiveRange.value.start;
+  const rawEnd = endDraft.value ?? effectiveRange.value.end;
+  const normStart = normalizeDateInput(rawStart);
+  const normEnd = normalizeDateInput(rawEnd);
+  if (isRequired.value && !normStart && !normEnd) {
+    const hasWhitespaceDraft =
+      (rawStart.length > 0 && rawStart.trim() === "") ||
+      (rawEnd.length > 0 && rawEnd.trim() === "");
+    if (hasWhitespaceDraft) {
+      return { valid: false as const, error: "Enter both a start and end date." };
+    }
+  }
+  // Touch reactive disabledDates array contents so in-place mutations re-trigger validation.
+  const disabledDates = Array.isArray(props.disabledDates) ? [...props.disabledDates] : props.disabledDates;
+  return validateDateRange(normStart, normEnd, {
+    min: props.min,
+    max: props.max,
+    maxSpan: props.maxSpan,
+    disabledDates,
+  });
+});
+
 function syncNativeValidity(): void {
   const sEl = startInputEl.value;
   const eEl = endInputEl.value;
@@ -304,17 +333,7 @@ function syncNativeValidity(): void {
     eEl.setCustomValidity("");
     return;
   }
-  if (props.error) {
-    sEl.setCustomValidity(props.error);
-    eEl.setCustomValidity(props.error);
-    return;
-  }
-  const rawStart = startDraft.value ?? effectiveRange.value.start;
-  const rawEnd = endDraft.value ?? effectiveRange.value.end;
-  const normStart = normalizeDateInput(rawStart);
-  const normEnd = normalizeDateInput(rawEnd);
-  const check = validateDateRange(normStart, normEnd, limits.value);
-  const msg = check.valid ? "" : (check.error ?? "Invalid date range.");
+  const msg = liveValidation.value.valid ? "" : (liveValidation.value.error ?? "Invalid date range.");
   sEl.setCustomValidity(msg);
   eEl.setCustomValidity(msg);
 }
@@ -329,9 +348,10 @@ function onFormSubmitCapture(event: Event): void {
       event.preventDefault();
     }
   } else {
-    syncHiddenInputs();
+    syncHiddenInputs(effectiveRange.value);
     syncNativeValidity();
-    if (effectiveError.value) {
+    if (!liveValidation.value.valid) {
+      internalError.value = liveValidation.value.error;
       event.preventDefault();
     }
   }
@@ -366,6 +386,15 @@ watch(
   () => [model.value?.start, model.value?.end],
   ([nextStart, nextEnd]) => {
     const normalized = { start: nextStart ?? "", end: nextEnd ?? "" };
+    if (
+      pendingCommit.value &&
+      pendingCommit.value.start === normalized.start &&
+      pendingCommit.value.end === normalized.end
+    ) {
+      pendingCommit.value = null;
+      return;
+    }
+    pendingCommit.value = null;
     startDraft.value = undefined;
     endDraft.value = undefined;
     internalError.value = undefined;
@@ -395,20 +424,7 @@ watch(
 );
 
 watch(
-  [
-    () => props.error,
-    () => props.min,
-    () => props.max,
-    () => props.maxSpan,
-    () => props.disabledDates,
-    () => props.modelValue?.start,
-    () => props.modelValue?.end,
-    isDisabled,
-    isRequired,
-    () => props.readonly,
-    internalError,
-    formAttr,
-  ],
+  [liveValidation, formAttr],
   () => {
     bindFormListeners();
     syncNativeValidity();
@@ -448,6 +464,8 @@ onBeforeUnmount(() => {
 
 function commitRange(next: J3DateRangeValue): void {
   const normalized: J3DateRangeValue = { start: next.start, end: next.end };
+  const seq = ++commitSeq;
+  pendingCommit.value = normalized;
   startDraft.value = undefined;
   endDraft.value = undefined;
   internalError.value = undefined;
@@ -455,6 +473,13 @@ function commitRange(next: J3DateRangeValue): void {
   emit("validity", true);
   model.value = normalized;
   syncNativeValidity();
+  void nextTick(() => {
+    if (commitSeq === seq) {
+      pendingCommit.value = null;
+      syncHiddenInputs(effectiveRange.value);
+      syncNativeValidity();
+    }
+  });
 }
 
 function commitTyped(keepEditing = false): boolean {
@@ -467,7 +492,15 @@ function commitTyped(keepEditing = false): boolean {
   const rawEnd = endDraft.value ?? effectiveRange.value.end;
   const normStart = normalizeDateInput(rawStart);
   const normEnd = normalizeDateInput(rawEnd);
-  const result = validateDateRange(normStart, normEnd, limits.value);
+  const hasWhitespaceRequired =
+    isRequired.value &&
+    !normStart &&
+    !normEnd &&
+    ((rawStart.length > 0 && rawStart.trim() === "") ||
+      (rawEnd.length > 0 && rawEnd.trim() === ""));
+  const result = hasWhitespaceRequired
+    ? { valid: false, error: "Enter both a start and end date." }
+    : validateDateRange(normStart, normEnd, limits.value);
   if (result.valid) {
     commitRange({ start: normStart, end: normEnd });
     liveAnnouncement.value =
@@ -477,8 +510,8 @@ function commitTyped(keepEditing = false): boolean {
     return true;
   }
   internalError.value = result.error;
-  startDraft.value = normStart;
-  endDraft.value = normEnd;
+  startDraft.value = hasWhitespaceRequired ? rawStart : normStart;
+  endDraft.value = hasWhitespaceRequired ? rawEnd : normEnd;
   emit("validity", false);
   liveAnnouncement.value = result.error ?? "Invalid date range.";
   syncNativeValidity();
