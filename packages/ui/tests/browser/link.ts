@@ -1,5 +1,5 @@
 import { createApp, h, reactive } from "vue";
-import UI, { J3Link } from "../../src/index";
+import UI, { J3Cluster, J3Icon, J3Link } from "../../src/index";
 
 // J3Link in v1.38's own contexts (the j3link page): the States card's standalone links (Default, External, Disabled;
 // .state-render is a start-aligned grid, layout only) and the Examples' link inside a paragraph. Destinations stay
@@ -29,4 +29,15 @@ createApp(() => [
   h(J3Link, { id: "labelled", label: "Report", href: "#report", target: "_blank", "aria-label": "Monthly report" }),
   h(J3Link, { id: "referenced", label: "Report", href: "#report", external: true, target: undefined,
     "aria-labelledby": "report-name", "aria-describedby": "report-info" }),
+  h("nav", { id: "nav-links", "aria-label": "Primary", style: "max-width: 100%" }, [
+    h(J3Cluster, { gap: 16 }, () => [
+      h(J3Link, { id: "nav-rest", variant: "navigation", href: "#overview", label: "Overview", onClick: count("nav-rest") }),
+      h(J3Link, { id: "nav-current", variant: "navigation", href: "#tokens", label: "Tokens", "aria-current": "page", onClick: count("nav-current") }),
+      h(J3Link, { id: "nav-icon-count", variant: "navigation", href: "#inbox", onClick: count("nav-icon-count") }, () => [
+        h(J3Icon, { name: "file", size: 12 }), " Inbox ", h("span", { id: "nav-count" }, "3"),
+      ]),
+      h(J3Link, { id: "nav-disabled", variant: "navigation", href: "#archive", label: "Archive", disabled: true, onClick: count("nav-disabled") }),
+    ]),
+  ]),
+  h("button", { id: "nav-after", type: "button" }, "Nav After"),
 ]).use(UI).mount(target);

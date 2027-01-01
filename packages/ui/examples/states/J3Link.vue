@@ -30,6 +30,16 @@ import StateGrid from "../parts/StateGrid.vue";
       <small>Disabled (38%)</small>
       <div class="docs-state-render docs-state-render--hug"><J3Link href="../../tokens/" label="Archived link" disabled /></div>
     </div>
+    <div class="docs-state-unit">
+      <small>Navigation</small>
+      <div class="docs-state-render docs-state-render--hug"><J3Link variant="navigation" href="../../tokens/" label="Tokens" /></div>
+    </div>
+    <div class="docs-state-unit">
+      <small>Navigation (current)</small>
+      <div class="docs-state-render docs-state-render--hug">
+        <J3Link variant="navigation" href="../../introduction/" label="Introduction" aria-current="page" />
+      </div>
+    </div>
   </StateGrid>
   <HeldNote />
 </template>
