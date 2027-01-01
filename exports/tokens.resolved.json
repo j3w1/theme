@@ -2827,16 +2827,16 @@
           "value": {
             "colorSpace": "srgb",
             "components": [
-              0.6902,
-              0.4353,
-              0.451
+              0.7412,
+              0.4706,
+              0.4902
             ],
             "alpha": 1,
-            "hex": "#b06f73"
+            "hex": "#bd787d"
           },
-          "css": "#b06f73",
-          "aliasOf": "color.primitive.ramp.rose-150",
-          "description": "Theme 5.0 colour role subtle aliasing rose ramp step rose-150 (#b06f73, D-102).",
+          "css": "#bd787d",
+          "aliasOf": "color.primitive.ramp.rose-200",
+          "description": "Theme 5.0 colour role subtle aliasing rose ramp step rose-200 (#bd787d, D-102).",
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-102",

@@ -8,7 +8,7 @@ const V138 = {
   hover: "rgb(13, 7, 7)",
   text: "rgb(233, 148, 153)",
   rose: "rgb(233, 148, 153)",
-  subtle: "rgb(176, 111, 115)",
+  subtle: "rgb(189, 120, 125)",
   heading: "rgb(244, 238, 238)",
   moneyIn: "rgb(130, 217, 160)",
   moneyOut: "rgb(240, 113, 120)",

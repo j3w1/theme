@@ -17,7 +17,7 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 | v5 skeleton on canvas (decorative; D-057) | — | ui | `color.v5.skeleton` #160b0b | `color.v5.canvas` #000000 | 1.09 | 3 | waived: color.v5.skeleton is the base of a decorative loading placeholder (skeleton lines and shapes); aria-busy and the accessible name carry the loading state, so the skeleton is never the only boundary or channel (D-057) |
 | v5 title line on canvas (decorative; D-058) | — | ui | `color.v5.title-line` #7d1310 | `color.v5.canvas` #000000 | 1.97 | 3 | waived: color.v5.title-line is a one-device-pixel decorative structural line under section, dialog, drawer, card, panel and level-2 page titles; the title text and its heading level carry the meaning, so the line is never the only boundary or channel (D-058) |
 | v5 time underline on canvas (decorative; D-059) | — | ui | `color.v5.time-rule` #9e231f | `color.v5.canvas` #000000 | 2.71 | 3 | waived: color.v5.time-rule is the 1 px decorative underline under every J3RelativeTime, a cue that the time has a tooltip; the text in color.v5.text, the tooltip and the datetime attribute carry the time, so the underline is never the only channel (D-059) |
-| v5 header strip label: subtle on strip (D-060) | — | text | `color.v5.subtle` #b06f73 | `color.v5.strip` #0d0707 | 5.11 | 4.5 | pass |
+| v5 header strip label: subtle on strip (D-060) | — | text | `color.v5.subtle` #bd787d | `color.v5.strip` #0d0707 | 5.85 | 4.5 | pass |
 | v5 chosen item label: heading on on-hover (D-062) | — | text | `color.v5.heading` #f4eeee | `color.v5.on-hover` #4a1614 | 12.93 | 4.5 | pass |
 | v5 chosen item label: bright on on-hover (D-062) | — | text | `color.v5.bright` #ffa2a7 | `color.v5.on-hover` #4a1614 | 7.75 | 4.5 | pass |
 | v5 chosen item label: text on on-hover (D-062) | — | text | `color.v5.text` #e99499 | `color.v5.on-hover` #4a1614 | 6.47 | 4.5 | pass |
@@ -42,7 +42,7 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 | v5 heading on canvas | — | text | `color.v5.heading` #f4eeee | `color.v5.canvas` #000000 | 18.31 | 4.5 | pass |
 | v5 text on canvas | — | text | `color.v5.text` #e99499 | `color.v5.canvas` #000000 | 9.16 | 7 | pass |
 | v5 muted on canvas | — | text | `color.v5.muted` #bd787d | `color.v5.canvas` #000000 | 6.15 | 4.5 | pass |
-| v5 subtle on canvas | — | text | `color.v5.subtle` #b06f73 | `color.v5.canvas` #000000 | 5.37 | 4.5 | pass |
+| v5 subtle on canvas | — | text | `color.v5.subtle` #bd787d | `color.v5.canvas` #000000 | 6.15 | 4.5 | pass |
 | v5 hint on canvas | — | text | `color.v5.hint` #b06f73 | `color.v5.canvas` #000000 | 5.37 | 4.5 | pass |
 | v5 link on canvas | — | text | `color.v5.link` #f73f35 | `color.v5.canvas` #000000 | 5.72 | 4.5 | pass |
 | v5 danger on canvas | — | text | `color.v5.danger` #f07178 | `color.v5.canvas` #000000 | 7.34 | 4.5 | pass |
@@ -60,7 +60,7 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 | v5 heading on raised | — | text | `color.v5.heading` #f4eeee | `color.v5.raised` #070303 | 17.89 | 4.5 | pass |
 | v5 text on raised | — | text | `color.v5.text` #e99499 | `color.v5.raised` #070303 | 8.95 | 7 | pass |
 | v5 muted on raised | — | text | `color.v5.muted` #bd787d | `color.v5.raised` #070303 | 6.01 | 4.5 | pass |
-| v5 subtle on raised | — | text | `color.v5.subtle` #b06f73 | `color.v5.raised` #070303 | 5.24 | 4.5 | pass |
+| v5 subtle on raised | — | text | `color.v5.subtle` #bd787d | `color.v5.raised` #070303 | 6.01 | 4.5 | pass |
 | v5 hint on raised | — | text | `color.v5.hint` #b06f73 | `color.v5.raised` #070303 | 5.24 | 4.5 | pass |
 | v5 link on raised | — | text | `color.v5.link` #f73f35 | `color.v5.raised` #070303 | 5.59 | 4.5 | pass |
 | v5 danger on raised | — | text | `color.v5.danger` #f07178 | `color.v5.raised` #070303 | 7.17 | 4.5 | pass |
@@ -78,7 +78,7 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 | v5 heading on hover | — | text | `color.v5.heading` #f4eeee | `color.v5.hover` #0d0707 | 17.43 | 4.5 | pass |
 | v5 text on hover | — | text | `color.v5.text` #e99499 | `color.v5.hover` #0d0707 | 8.72 | 7 | pass |
 | v5 muted on hover | — | text | `color.v5.muted` #bd787d | `color.v5.hover` #0d0707 | 5.85 | 4.5 | pass |
-| v5 subtle on hover | — | text | `color.v5.subtle` #b06f73 | `color.v5.hover` #0d0707 | 5.11 | 4.5 | pass |
+| v5 subtle on hover | — | text | `color.v5.subtle` #bd787d | `color.v5.hover` #0d0707 | 5.85 | 4.5 | pass |
 | v5 hint on hover | — | text | `color.v5.hint` #b06f73 | `color.v5.hover` #0d0707 | 5.11 | 4.5 | pass |
 | v5 link on hover | — | text | `color.v5.link` #f73f35 | `color.v5.hover` #0d0707 | 5.44 | 4.5 | pass |
 | v5 danger on hover | — | text | `color.v5.danger` #f07178 | `color.v5.hover` #0d0707 | 6.98 | 4.5 | pass |
@@ -96,7 +96,7 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 | v5 heading on selected | — | text | `color.v5.heading` #f4eeee | `color.v5.selected` #140808 | 17.14 | 4.5 | pass |
 | v5 text on selected | — | text | `color.v5.text` #e99499 | `color.v5.selected` #140808 | 8.58 | 7 | pass |
 | v5 muted on selected | — | text | `color.v5.muted` #bd787d | `color.v5.selected` #140808 | 5.76 | 4.5 | pass |
-| v5 subtle on selected | — | text | `color.v5.subtle` #b06f73 | `color.v5.selected` #140808 | 5.03 | 4.5 | pass |
+| v5 subtle on selected | — | text | `color.v5.subtle` #bd787d | `color.v5.selected` #140808 | 5.76 | 4.5 | pass |
 | v5 hint on selected | — | text | `color.v5.hint` #b06f73 | `color.v5.selected` #140808 | 5.03 | 4.5 | pass |
 | v5 link on selected | — | text | `color.v5.link` #f73f35 | `color.v5.selected` #140808 | 5.35 | 4.5 | pass |
 | v5 danger on selected | — | text | `color.v5.danger` #f07178 | `color.v5.selected` #140808 | 6.87 | 4.5 | pass |
@@ -114,7 +114,7 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 | v5 heading on message-own | — | text | `color.v5.heading` #f4eeee | `color.v5.message-own` #1a0908 | 16.85 | 4.5 | pass |
 | v5 text on message-own | — | text | `color.v5.text` #e99499 | `color.v5.message-own` #1a0908 | 8.43 | 7 | pass |
 | v5 muted on message-own | — | text | `color.v5.muted` #bd787d | `color.v5.message-own` #1a0908 | 5.66 | 4.5 | pass |
-| v5 subtle on message-own | — | text | `color.v5.subtle` #b06f73 | `color.v5.message-own` #1a0908 | 4.94 | 4.5 | pass |
+| v5 subtle on message-own | — | text | `color.v5.subtle` #bd787d | `color.v5.message-own` #1a0908 | 5.66 | 4.5 | pass |
 | v5 hint on message-own | — | text | `color.v5.hint` #b06f73 | `color.v5.message-own` #1a0908 | 4.94 | 4.5 | pass |
 | v5 link on message-own | — | text | `color.v5.link` #f73f35 | `color.v5.message-own` #1a0908 | 5.26 | 4.5 | pass |
 | v5 danger on message-own | — | text | `color.v5.danger` #f07178 | `color.v5.message-own` #1a0908 | 6.75 | 4.5 | pass |

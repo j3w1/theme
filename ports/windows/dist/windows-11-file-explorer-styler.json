@@ -365,7 +365,7 @@
   "themeResourceVariables": [
     "TextFillColorPrimary=#e99499",
     "TextFillColorSecondary=#bd787d",
-    "TextFillColorTertiary=#b06f73",
+    "TextFillColorTertiary=#bd787d",
     "TextFillColorDisabled=#b06f73",
     "SystemControlForegroundBaseHighBrush=#e99499",
     "SystemControlForegroundBaseMediumBrush=#bd787d",

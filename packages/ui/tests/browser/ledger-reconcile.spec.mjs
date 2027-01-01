@@ -14,7 +14,7 @@ const V5 = {
   accent: "rgb(247, 63, 53)",
   heading: "rgb(244, 238, 238)",
   rose: "rgb(233, 148, 153)",
-  subtle: "rgb(176, 111, 115)",
+  subtle: "rgb(189, 120, 125)",
 };
 
 const fixture = async (page) => {

@@ -2,7 +2,7 @@
 
 Theme 5.7.0 · Profile `default`
 
-Source: [resolved tokens](../tokens.resolved.json) (`sha256-dfiUXiI0RaEFmoHzOXqR1iMxVxM5j6IKWIVjgKM7zlY=`).
+Source: [resolved tokens](../tokens.resolved.json) (`sha256-5EGbRzyFa6ga1K+dZhOMzT8WmAu276ZiiLdGAMzxxyE=`).
 
 Use the pinned approved default profile. Pending roles in that profile use-and-report their decision IDs; this does not approve them. Proposed profiles are preview-only and blocked for delivery. Deprecated roles are blocked for new approved-profile mappings. Consume roles within their documented scope, never primitives. Release numbering does not approve profiles or tokens.
 
@@ -20,7 +20,7 @@ Use the pinned approved default profile. Pending roles in that profile use-and-r
 | `color.v5.raised` | `--color-v5-raised` | `#070303` | approved | use |
 | `color.v5.line` | `--color-v5-line` | `#482b2b` | approved | use |
 | `color.v5.muted` | `--color-v5-muted` | `#bd787d` | approved | use |
-| `color.v5.subtle` | `--color-v5-subtle` | `#b06f73` | approved | use |
+| `color.v5.subtle` | `--color-v5-subtle` | `#bd787d` | approved | use |
 | `color.v5.text` | `--color-v5-text` | `#e99499` | approved | use |
 | `color.v5.item-title` | `--color-v5-item-title` | `#e99499` | approved | use |
 | `color.v5.icon` | `--color-v5-icon` | `#f4eeee` | approved | use |

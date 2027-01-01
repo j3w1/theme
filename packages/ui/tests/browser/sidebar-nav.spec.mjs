@@ -12,7 +12,7 @@ const V138 = {
   hover: "rgb(13, 7, 7)", // v5 hover: the #0d0707 lift
   track: "rgb(36, 20, 20)", // v5 track: a flat list's frame
   canvas: "rgb(0, 0, 0)", // v5 canvas: a flat list's fill
-  subtle: "rgb(176, 111, 115)", // v5 subtle: captions and counts
+  subtle: "rgb(189, 120, 125)", // v5 subtle: captions and counts
   muted: "rgb(189, 120, 125)", // v5 muted: a closed group's arrow
   active: "rgb(229, 57, 53)", // v5 active: an open arrow and a group icon; also v5 focus, the ring
   none: "rgba(0, 0, 0, 0)",

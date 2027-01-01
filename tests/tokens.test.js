@@ -33,7 +33,7 @@ test("rose typography and the semantic hues carry the expected values", async ()
     assert.ok(r > b && b >= g, `${role} must remain warm, without a blue cast`);
   }
   for (const [role, hex] of Object.entries({
-    canvas: "#000000", text: "#e99499", subtle: "#b06f73", hint: "#b06f73", "status-warn": "#e5c07b", "status-ok": "#6fd698",
+    canvas: "#000000", text: "#e99499", subtle: "#bd787d", hint: "#b06f73", "status-warn": "#e5c07b", "status-ok": "#6fd698",
     "status-info": "#8ac4ff", focus: "#e53935", selection: "#5a1512",
   })) assert.equal(d.get(`color.v5.${role}`).resolved.hex, hex, role);
   assert.equal(d.get("radius.none").resolved.value, 0);

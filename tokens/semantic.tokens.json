@@ -480,8 +480,8 @@
         }
       },
       "subtle": {
-        "$value": "{color.primitive.ramp.rose-150}",
-        "$description": "Theme 5.0 colour role subtle aliasing rose ramp step rose-150 (#b06f73, D-102).",
+        "$value": "{color.primitive.ramp.rose-200}",
+        "$description": "Theme 5.0 colour role subtle aliasing rose ramp step rose-200 (#bd787d, D-102).",
         "$extensions": {
           "io.github.j3w1.theme": {
             "status": "approved",

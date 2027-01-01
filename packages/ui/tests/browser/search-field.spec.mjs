@@ -11,7 +11,7 @@ const V138 = {
   text: "rgb(233, 148, 153)", // v5 text: the box, the lens, the busy arc and the clear x
   muted: "rgb(189, 120, 125)", // v5 muted: the placeholder; a read-only query
   heading: "rgb(244, 238, 238)", // v5 heading: the query; the clear x glyph; a pressed x
-  subtle: "rgb(176, 111, 115)", // v5 subtle: the result count
+  subtle: "rgb(189, 120, 125)", // v5 subtle: the result count
   edge: "rgb(152, 111, 114)", // v5 edge: the frame at rest
   active: "rgb(229, 57, 53)", // v5 active: the frame on hover, on any focus inside, and while invalid
   disabledBorder: "rgb(42, 26, 26)", // v5 disabled border

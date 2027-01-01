@@ -95,7 +95,7 @@ const ROLE_RGB: Readonly<Record<J3GraphColorRole, RgbTriple>> = {
   text: [233, 148, 153],
   rose: [233, 148, 153],
   muted: [189, 120, 125],
-  subtle: [176, 111, 115],
+  subtle: [189, 120, 125],
   edge: [152, 111, 114],
   line: [72, 43, 43],
   primary: [125, 19, 16],

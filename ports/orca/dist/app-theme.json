@@ -87,7 +87,7 @@
       "name": "comment",
       "scope": "comment",
       "settings": {
-        "foreground": "#b06f73",
+        "foreground": "#bd787d",
         "fontStyle": "italic"
       }
     },

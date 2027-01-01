@@ -20,7 +20,7 @@ const V138 = {
   text: "rgb(233, 148, 153)",
   bright: "rgb(255, 162, 167)",
   heading: "rgb(244, 238, 238)",
-  subtle: "rgb(176, 111, 115)",
+  subtle: "rgb(189, 120, 125)",
   danger: "rgb(240, 113, 120)",
   disabledBorder: "rgb(42, 26, 26)",
   clear: "rgba(0, 0, 0, 0)",

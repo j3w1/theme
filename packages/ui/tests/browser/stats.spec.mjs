@@ -7,7 +7,7 @@ const V138 = {
   text: "rgb(233, 148, 153)",
   heading: "rgb(244, 238, 238)",
   muted: "rgb(189, 120, 125)",
-  subtle: "rgb(176, 111, 115)",
+  subtle: "rgb(189, 120, 125)",
   line: "rgb(72, 43, 43)",
   control: "rgb(200, 26, 26)",
   active: "rgb(229, 57, 53)",

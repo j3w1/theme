@@ -121,7 +121,7 @@
     --color-v5-raised: #070303;
     --color-v5-line: #482b2b;
     --color-v5-muted: #bd787d;
-    --color-v5-subtle: #b06f73;
+    --color-v5-subtle: #bd787d;
     --color-v5-text: #e99499;
     --color-v5-item-title: #e99499;
     --color-v5-icon: #f4eeee;
@@ -414,7 +414,7 @@
     --raised: var(--wine-50);
     --line: var(--wine-500);
     --muted: var(--rose-200);
-    --subtle: var(--rose-150);
+    --subtle: var(--rose-200);
     --text: var(--rose-350);
     --item-title: var(--rose-350);
     --icon: var(--rose-600);

@@ -180,7 +180,7 @@ test("the layered v5 token projection matches the frozen v1.38 bundle", async ()
   const d102 = {
     "--text": "var(--rose-350)",
     "--muted": "var(--rose-200)",
-    "--subtle": "var(--rose-150)",
+    "--subtle": "var(--rose-200)",
     "--hint": "var(--rose-150)",
     "--money-label": "var(--rose-200)",
     "--money-note": "var(--rose-150)",

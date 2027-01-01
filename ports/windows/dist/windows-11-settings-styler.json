@@ -315,9 +315,9 @@
     {
       "target": "TextBox#CommandSearchTextBox > Grid@CommonStates > TextBlock#PlaceholderTextContentPresenter",
       "styles": [
-        "Foreground@Normal=#b06f73",
-        "Foreground@PointerOver=#b06f73",
-        "Foreground@Focused=#b06f73",
+        "Foreground@Normal=#bd787d",
+        "Foreground@PointerOver=#bd787d",
+        "Foreground@Focused=#bd787d",
         "Foreground@Disabled=#b06f73"
       ]
     },
@@ -367,7 +367,7 @@
   "themeResourceVariables": [
     "TextFillColorPrimary=#e99499",
     "TextFillColorSecondary=#bd787d",
-    "TextFillColorTertiary=#b06f73",
+    "TextFillColorTertiary=#bd787d",
     "TextFillColorDisabled=#b06f73",
     "SystemControlForegroundBaseHighBrush=#e99499",
     "SystemControlForegroundBaseMediumBrush=#bd787d",

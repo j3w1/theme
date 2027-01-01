@@ -12,7 +12,7 @@
     },
     {
       "path": "dist/j3w1-powertoys-preview.wh.cpp",
-      "sha256": "bf7774080ba1cd4cf30f186a1edd56ed12e22deedafbca786be7464f1fb80295"
+      "sha256": "8256fd89f72ceb4990c54ebecda32665089eb0049171d86a9c60b6eda53586e9"
     },
     {
       "path": "dist/j3w1-powertoys-preview.json",
@@ -72,7 +72,7 @@
     },
     {
       "path": "dist/windows-settings.json",
-      "sha256": "38832575c319a78ebfb588506a7388363de3d20627fc416fc951f78290e74194"
+      "sha256": "9383795284121b1d26f03a7f8888e42ebee8499f4d90b3c97fb4bccc6c389304"
     },
     {
       "path": "dist/terminal-fragment.json",
@@ -88,23 +88,23 @@
     },
     {
       "path": "dist/windows-11-taskbar-styler.json",
-      "sha256": "ee0748ac99a75de6383aec5578b3c04f25d522f5ec7571598a57865050d77795"
+      "sha256": "100553f2731491f8f5fc59f51ae89fb9c0d6a59d8f2106d1e43151a2a2896937"
     },
     {
       "path": "dist/windows-11-start-menu-styler.json",
-      "sha256": "a19eff8bf923179cabf4cfb23b13a2e408b7811f4126c65c61d1fd78c5244ae5"
+      "sha256": "8a05a54d99251e014f88129f10084f34da941112ef8ddb6a8f7f4391b4e4fbe1"
     },
     {
       "path": "dist/windows-11-file-explorer-styler.json",
-      "sha256": "dca92f915cbd8e24c46eb87b355b6f10a2a5c6d22ee114c0c478690f9d7d9ed6"
+      "sha256": "831da2360db271e8fdec5938a9ca1268b0cdac2cb64550c62fd8e0228bbbf00e"
     },
     {
       "path": "dist/windows-11-notification-center-styler.json",
-      "sha256": "07d4d8ba44f074a03c32086620fff7ef240427bd0d0b43f16b96d63c96f44ea4"
+      "sha256": "889edba751d3dc22e1b51661b9a39cf5483d14fb0f239d0b25a76825196e1dfe"
     },
     {
       "path": "dist/windows-11-settings-styler.json",
-      "sha256": "98f060322e320564784ec166d2a80f0043b0be625ed915c5a8342b7983e84a20"
+      "sha256": "23cbfd57b0e7d14cda98bf250f7c8955e572f17e1da7e7835a7f8b70240ff7fd"
     },
     {
       "path": "dist/j3w1-wallpaper.bmp",

@@ -404,7 +404,7 @@ test("on-fill foregrounds retain contrast, rose reading is explicit and semantic
     "color.v5.raised", "color.v5.strip", "color.v5.line", "color.v5.control", "color.v5.hover",
     "color.v5.thumb-indicator", "color.v5.thumb-expanded",
   ]);
-  const roseText = { "color.v5.text": "#e99499", "color.v5.bright": "#ffa2a7", "color.v5.muted": "#bd787d", "color.v5.subtle": "#b06f73", "color.v5.hint": "#b06f73" };
+  const roseText = { "color.v5.text": "#e99499", "color.v5.bright": "#ffa2a7", "color.v5.muted": "#bd787d", "color.v5.subtle": "#bd787d", "color.v5.hint": "#b06f73" };
   for (const [role, expected] of Object.entries(roseText)) assert.equal(resolved.get(role).resolved.hex, expected, `${role} matches D-102`);
   // Fills a near-white glyph may sit on, plus the dark media scrim behind
   // loader icons over photos.

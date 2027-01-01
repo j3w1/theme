@@ -12,7 +12,7 @@ import { verification } from "../../../../tests/browser/verification.mjs";
 const V138 = {
   text: "rgb(233, 148, 153)", // v5 text: the group and the row labels
   muted: "rgb(189, 120, 125)", // v5 muted: the legend
-  subtle: "rgb(176, 111, 115)", // v5 subtle: the help
+  subtle: "rgb(189, 120, 125)", // v5 subtle: the help
   control: "rgb(200, 26, 26)", // v5 control: the mark frame and the dot
   canvas: "rgb(0, 0, 0)", // v5 canvas: the mark fill
   danger: "rgb(240, 113, 120)", // v5 danger: the invalid legend and error line

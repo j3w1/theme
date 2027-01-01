@@ -2017,7 +2017,6 @@
           "usedByAliases": [
             "color.v5.hint",
             "color.v5.money-note",
-            "color.v5.subtle",
             "color.v5.syntax-comment"
           ],
           "unmappedPorts": [
@@ -2068,7 +2067,8 @@
           "usedByAliases": [
             "color.terminal.subtle",
             "color.v5.money-label",
-            "color.v5.muted"
+            "color.v5.muted",
+            "color.v5.subtle"
           ],
           "unmappedPorts": [
             {"port":"antigravity-cli","reason":"No separate AGY color slot for this role.","source":{"file":"ports/antigravity-cli/mapping.json","pointer":"/unmapped/color.primitive.ramp.rose-200","line":126}},
@@ -13565,9 +13565,9 @@
         "color.v5.subtle": {
           "path": "color.v5.subtle",
           "group": "v5",
-          "css": "#b06f73",
+          "css": "#bd787d",
           "variable": "--color-v5-subtle",
-          "description": "Theme 5.0 colour role subtle aliasing rose ramp step rose-150 (#b06f73, D-102).",
+          "description": "Theme 5.0 colour role subtle aliasing rose ramp step rose-200 (#bd787d, D-102).",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -13587,7 +13587,7 @@
             }
           },
           "aliases": [
-            "color.primitive.ramp.rose-150"
+            "color.primitive.ramp.rose-200"
           ],
           "usedByAliases": [],
           "unmappedPorts": [

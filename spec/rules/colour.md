@@ -76,8 +76,8 @@ card depth. Separation order: space first, then a surface step, then a line only
 
 **Rule:** Text roles: page and section headings, current, selected, hovered or pressed items, and contrast exceptions on filled
 surfaces #f4eeee; item titles (the name in a list row, card, job, product, supplier — the first bold line naming an item) bold rose #e99499 via `color.v5.item-title` (D-102); default for all body text, labels and navigation rose #e99499 (D-102); bold inherits its colour at 700;
-italic in J3Prose #ffa2a7; secondary and second lines #bd787d (`color.v5.muted`); list markers #b06f73 (`color.v5.subtle`); captions, meta and hints #b06f73 or
-#bd787d; code line numbers #b06f73 (`color.v5.hint`); links #f73f35 underlined (terminal output, code and hover cards have
+italic in J3Prose #ffa2a7; secondary and second lines #bd787d (`color.v5.muted`); list markers #bd787d (`color.v5.subtle`); captions, meta and hints #bd787d or
+#b06f73; code line numbers #b06f73 (`color.v5.hint`); links #f73f35 underlined (terminal output, code and hover cards have
 their own link colour); danger #f07178 with its ✕ glyph or a label (J3Status and J3AmountField use their
 own red). Near-white is a signal, not a text colour: item titles and row names use bold rose #e99499
 (`color.v5.item-title`), typed input text, key numbers, parent folders in a path, table cells and body text

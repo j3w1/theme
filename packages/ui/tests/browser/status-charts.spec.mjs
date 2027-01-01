@@ -7,7 +7,7 @@ const V138 = {
   raised: "rgb(7, 3, 3)",
   track: "rgb(36, 20, 20)",
   text: "rgb(233, 148, 153)",
-  subtle: "rgb(176, 111, 115)",
+  subtle: "rgb(189, 120, 125)",
   moneyLabel: "rgb(189, 120, 125)",
   heading: "rgb(244, 238, 238)",
   accent: "rgb(247, 63, 53)",
