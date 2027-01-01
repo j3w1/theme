@@ -204,7 +204,7 @@
     box-shadow: none;
   }
   .j3-date-range-picker .j3-popover > .j3-popover-panel:not([data-sheet]) {
-    max-width: calc(100vw - 12px);
+    max-width: min(680px, calc(100vw - 12px)) !important;
     padding: var(--v5-size-option-inset);
   }
   .j3-date-range-picker .j3-popover > .j3-popover-panel[data-side="below"]:not([data-sheet]) {

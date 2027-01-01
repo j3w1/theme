@@ -51,8 +51,6 @@ export const POPUP_MARGIN = 6;
 export const POPUP_MAX_WIDTH = 320;
 /** A picker's option list may grow further before its rows end in an ellipsis (v1.38, A207). */
 export const PICKER_MAX_WIDTH = 360;
-/** A two-month date range calendar with quick picks needs room for two 224 px grids plus the preset rail (#1111). */
-export const RANGE_POPUP_MAX_WIDTH = 680;
 /** A frameless trigger's panel opens this far clear of it. */
 export const POPUP_CLEAR = 2;
 /** A framed trigger's panel overlaps its border by this much, so the two share one line. */
@@ -259,9 +257,7 @@ export function usePopup(open: Readonly<Ref<boolean>>, trigger: Target, panel: T
     el.style.removeProperty("bottom");
     const r = head.getBoundingClientRect();
     const picker = el.matches(".j3-select-popup > .j3-popover-panel");
-    const rangeCal = el.matches(".j3-date-range-picker-popup > .j3-popover-panel");
-    const limit = picker ? PICKER_MAX_WIDTH : rangeCal ? RANGE_POPUP_MAX_WIDTH : POPUP_MAX_WIDTH;
-    const width = popupWidth(r, view, limit);
+    const width = popupWidth(r, view, picker ? PICKER_MAX_WIDTH : POPUP_MAX_WIDTH);
     // A picker may name a natural width in its styles. It widens the list, but never past the limit.
     el.style.minWidth = picker ? `max(${width.min}px, min(var(--_j3-natural-width, 0px), ${width.max}px))` : width.min + "px";
     el.style.maxWidth = width.max + "px";
