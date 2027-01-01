@@ -46,11 +46,15 @@ import J3RangeSlider, { type J3RangeSliderProps } from "./components/J3RangeSlid
 import Multiselect from "./components/J3Multiselect.vue";
 import J3TagInput, { type J3TagInputEvents, type J3TagInputMethods, type J3TagInputProps } from "./components/J3TagInput.vue";
 import J3InlineEdit, { type J3InlineEditEvents, type J3InlineEditMethods, type J3InlineEditProps } from "./components/J3InlineEdit.vue";
-import J3DatePicker, {
-  type J3DatePickerEvents,
-  type J3DatePickerMethods,
-  type J3DatePickerProps,
-} from "./components/J3DatePicker.vue";
+import DatePicker from "./components/J3DatePicker.vue";
+import J3DateRangePicker, {
+  type J3DateRangeDisabledDates,
+  type J3DateRangePickerEvents,
+  type J3DateRangePickerMethods,
+  type J3DateRangePickerProps,
+  type J3DateRangePreset,
+  type J3DateRangeValue,
+} from "./components/J3DateRangePicker.vue";
 import J3FollowUpPicker, {
   type J3FollowUpChoice,
   type J3FollowUpChoiceContext,
@@ -231,11 +235,39 @@ export const J3Multiselect = Multiselect as typeof Multiselect & Pick<import("vu
 export type { J3MultiselectEvents, J3MultiselectProps, J3MultiselectSlots } from "./metadata/multiselect";
 export { J3TagInput, type J3TagInputEvents, type J3TagInputMethods, type J3TagInputProps };
 export { J3InlineEdit, type J3InlineEditEvents, type J3InlineEditMethods, type J3InlineEditProps };
+import type { J3DatePickerModelValue, J3DatePickerProps } from "./metadata/date-picker";
+
+type J3DatePickerPropsWithEvents<Range extends boolean = false> =
+  J3DatePickerProps<Range> & {
+    "onUpdate:modelValue"?: (value: J3DatePickerModelValue<Range>) => unknown;
+    "onUpdate:time"?: (value: string) => unknown;
+    onValidity?: (valid: boolean) => unknown;
+  };
+
+type J3DatePickerInstance<Range extends boolean = false> =
+  Omit<InstanceType<typeof DatePicker>, "$props"> & {
+    $props: J3DatePickerPropsWithEvents<Range>;
+  };
+
+type J3DatePickerComponent = {
+  new <Range extends boolean = false>(props?: J3DatePickerPropsWithEvents<Range>): J3DatePickerInstance<Range>;
+} & Pick<import("vue").ComponentOptions, "props" | "emits">;
+
+export const J3DatePicker = DatePicker as unknown as J3DatePickerComponent;
+export type {
+  J3DatePickerEvents,
+  J3DatePickerMethods,
+  J3DatePickerModelValue,
+  J3DatePickerProps,
+} from "./metadata/date-picker";
 export {
-  J3DatePicker,
-  type J3DatePickerEvents,
-  type J3DatePickerMethods,
-  type J3DatePickerProps,
+  J3DateRangePicker,
+  type J3DateRangeDisabledDates,
+  type J3DateRangePickerEvents,
+  type J3DateRangePickerMethods,
+  type J3DateRangePickerProps,
+  type J3DateRangePreset,
+  type J3DateRangeValue,
 };
 export {
   J3FollowUpPicker,
@@ -848,6 +880,7 @@ export const components: {
   readonly J3TagInput: typeof J3TagInput;
   readonly J3InlineEdit: typeof J3InlineEdit;
   readonly J3DatePicker: typeof J3DatePicker;
+  readonly J3DateRangePicker: typeof J3DateRangePicker;
   readonly J3FollowUpPicker: typeof J3FollowUpPicker;
   readonly J3ColorField: typeof J3ColorField;
   readonly J3SplitButton: typeof J3SplitButton;
@@ -999,6 +1032,7 @@ export const components: {
   J3TagInput,
   J3InlineEdit,
   J3DatePicker,
+  J3DateRangePicker,
   J3FollowUpPicker,
   J3ColorField,
   J3SplitButton,
@@ -1179,6 +1213,7 @@ declare module "vue" {
     J3TagInput: typeof J3TagInput;
     J3InlineEdit: typeof J3InlineEdit;
     J3DatePicker: typeof J3DatePicker;
+    J3DateRangePicker: typeof J3DateRangePicker;
     J3FollowUpPicker: typeof J3FollowUpPicker;
     J3ColorField: typeof J3ColorField;
     J3SplitButton: typeof J3SplitButton;

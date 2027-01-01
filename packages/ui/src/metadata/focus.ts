@@ -157,6 +157,12 @@ export const focusRings = {
     { part: "The clear ×, while a date is chosen", selector: ".j3-text-field-clear", ring: { offset: -1 } },
     { part: "The calendar trigger button", selector: "button.j3-date-picker-trigger", ring: { offset: -1 } },
   ],
+  J3DateRangePicker: [
+    { part: "The start date input", selector: "input.j3-date-range-picker-input:first-of-type", ring: { frame: ".j3-date-range-picker-box" } },
+    { part: "The end date input", selector: "input.j3-date-range-picker-input:last-of-type", ring: { frame: ".j3-date-range-picker-box" } },
+    { part: "The clear ×, while a range is chosen", selector: "button.j3-date-range-picker-clear", ring: { offset: -1 } },
+    { part: "The calendar trigger button", selector: "button.j3-date-range-picker-trigger", ring: { offset: -1 } },
+  ],
   J3FollowUpPicker: [
     { part: "The follow-up trigger button", selector: "button.j3-follow-up-picker-trigger", ring: { offset: -1 } },
     { part: "The clear ×, while a follow-up is chosen", selector: "button.j3-follow-up-picker-clear", ring: { offset: -1 } },
