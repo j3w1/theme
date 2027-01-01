@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { flushPromises, mount } from "@vue/test-utils";
 import { nextTick, ref } from "vue";
 import UI, {
@@ -148,7 +148,9 @@ describe("useMultiSelect and standard multi-select across listing components (D-
       props: { items, multiSelect: true, height: 200 },
       global: { plugins: [UI] },
     });
+    await vi.dynamicImportSettled();
     await flushPromises();
+    await nextTick();
     const vlBoxes = vlWrap.findAll(".j3-virtual-list-check button[role='checkbox']");
     await vlBoxes[0]!.trigger("click");
     await vlBoxes[2]!.trigger("click", { shiftKey: true });
