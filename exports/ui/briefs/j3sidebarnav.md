@@ -1,6 +1,6 @@
-# @j3w1/ui 5.7.0 — J3SidebarNav brief
+# @j3w1/ui 5.8.0 — J3SidebarNav brief
 
-Theme 5.7.0 · Navigation > App shell
+Theme 5.8.0 · Navigation > App shell
 
 Import `J3SidebarNav` from `@j3w1/ui`.
 

@@ -1,6 +1,6 @@
-# @j3w1/ui 5.7.0 — J3CurrencyCoin
+# @j3w1/ui 5.8.0 — J3CurrencyCoin
 
-Theme 5.7.0 · Finance > Amounts
+Theme 5.8.0 · Finance > Amounts
 
 [Documentation](https://j3w1.github.io/theme/components/j3currencycoin/)
 

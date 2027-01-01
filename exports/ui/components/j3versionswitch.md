@@ -1,6 +1,6 @@
-# @j3w1/ui 5.7.0 — J3VersionSwitch
+# @j3w1/ui 5.8.0 — J3VersionSwitch
 
-Theme 5.7.0 · Docs kit > Navigation
+Theme 5.8.0 · Docs kit > Navigation
 
 [Documentation](https://j3w1.github.io/theme/components/j3versionswitch/)
 

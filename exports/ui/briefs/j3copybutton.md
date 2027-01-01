@@ -1,6 +1,6 @@
-# @j3w1/ui 5.7.0 — J3CopyButton brief
+# @j3w1/ui 5.8.0 — J3CopyButton brief
 
-Theme 5.7.0 · Actions > Buttons
+Theme 5.8.0 · Actions > Buttons
 
 Import `J3CopyButton` from `@j3w1/ui`.
 

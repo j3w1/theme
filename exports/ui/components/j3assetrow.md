@@ -1,6 +1,6 @@
-# @j3w1/ui 5.7.0 — J3AssetRow
+# @j3w1/ui 5.8.0 — J3AssetRow
 
-Theme 5.7.0 · Finance > Markets
+Theme 5.8.0 · Finance > Markets
 
 [Documentation](https://j3w1.github.io/theme/components/j3assetrow/)
 
@@ -93,6 +93,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-heading`
 - `--color-v5-hover`
 - `--color-v5-item-title`
+- `--color-v5-muted`
 - `--color-v5-on-hover`
 - `--color-v5-on-press`
 - `--color-v5-select`

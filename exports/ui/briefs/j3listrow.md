@@ -1,6 +1,6 @@
-# @j3w1/ui 5.7.0 — J3ListRow brief
+# @j3w1/ui 5.8.0 — J3ListRow brief
 
-Theme 5.7.0 · Data display > Lists
+Theme 5.8.0 · Data display > Lists
 
 Import `J3ListRow` from `@j3w1/ui`.
 

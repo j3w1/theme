@@ -1,6 +1,6 @@
-# @j3w1/ui 5.7.0 — J3Card
+# @j3w1/ui 5.8.0 — J3Card
 
-Theme 5.7.0 · Layout > Surface
+Theme 5.8.0 · Layout > Surface
 
 [Documentation](https://j3w1.github.io/theme/components/j3card/)
 
@@ -88,6 +88,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-hover`
 - `--color-v5-item-title`
 - `--color-v5-line`
+- `--color-v5-muted`
 - `--color-v5-select`
 - `--color-v5-subtle`
 - `--color-v5-surface`

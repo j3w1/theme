@@ -1,6 +1,6 @@
-# @j3w1/ui 5.7.0 — J3DescriptionList brief
+# @j3w1/ui 5.8.0 — J3DescriptionList brief
 
-Theme 5.7.0 · Data display > Lists
+Theme 5.8.0 · Data display > Lists
 
 Import `J3DescriptionList` from `@j3w1/ui`.
 

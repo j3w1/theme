@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "package": {
     "name": "@j3w1/ui",
-    "version": "5.7.0"
+    "version": "5.8.0"
   },
-  "version": "5.7.0",
+  "version": "5.8.0",
   "component": {
     "id": "j3allocationsplit",
     "name": "J3AllocationSplit",
@@ -71,6 +71,7 @@
       "--color-v5-hover",
       "--color-v5-money-in",
       "--color-v5-money-label",
+      "--color-v5-muted",
       "--color-v5-rose",
       "--color-v5-select",
       "--color-v5-subtle",

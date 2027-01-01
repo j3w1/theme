@@ -1,6 +1,6 @@
-# @j3w1/ui 5.7.0 — J3Chart
+# @j3w1/ui 5.8.0 — J3Chart
 
-Theme 5.7.0 · Charts > Trends
+Theme 5.8.0 · Charts > Trends
 
 [Documentation](https://j3w1.github.io/theme/components/j3chart/)
 

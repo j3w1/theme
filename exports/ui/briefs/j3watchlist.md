@@ -1,6 +1,6 @@
-# @j3w1/ui 5.7.0 — J3Watchlist brief
+# @j3w1/ui 5.8.0 — J3Watchlist brief
 
-Theme 5.7.0 · Finance > Markets
+Theme 5.8.0 · Finance > Markets
 
 Import `J3Watchlist` from `@j3w1/ui`.
 

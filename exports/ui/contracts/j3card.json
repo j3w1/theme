@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "package": {
     "name": "@j3w1/ui",
-    "version": "5.7.0"
+    "version": "5.8.0"
   },
-  "version": "5.7.0",
+  "version": "5.8.0",
   "component": {
     "id": "j3card",
     "name": "J3Card",
@@ -76,6 +76,7 @@
       "--color-v5-hover",
       "--color-v5-item-title",
       "--color-v5-line",
+      "--color-v5-muted",
       "--color-v5-select",
       "--color-v5-subtle",
       "--color-v5-surface",

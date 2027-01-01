@@ -1,6 +1,6 @@
-# @j3w1/ui 5.7.0 — J3TimePicker
+# @j3w1/ui 5.8.0 — J3TimePicker
 
-Theme 5.7.0 · Forms > Date and time
+Theme 5.8.0 · Forms > Date and time
 
 [Documentation](https://j3w1.github.io/theme/components/j3timepicker/)
 

@@ -1,6 +1,6 @@
-# @j3w1/ui 5.7.0 — J3MilestoneTrack
+# @j3w1/ui 5.8.0 — J3MilestoneTrack
 
-Theme 5.7.0 · Charts > Schedules
+Theme 5.8.0 · Charts > Schedules
 
 [Documentation](https://j3w1.github.io/theme/components/j3milestonetrack/)
 

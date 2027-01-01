@@ -3,8 +3,8 @@
   "id": "telegram",
   "displayName": "Telegram Android and Desktop",
   "status": "experimental",
-  "themeVersion": "5.7.0",
-  "tokenDigest": "sha256-qAYPQ/V0SMqHU03lHOTxCfQgOraXtWEXpvixw/lqGKg=",
+  "themeVersion": "5.8.0",
+  "tokenDigest": "sha256-IECEiPMJ1Ji1Oimm56cVXpzqcrDFknVnolLqSYuf1Wo=",
   "profile": "default",
   "format": "telegram-theme",
   "targetVersions": [

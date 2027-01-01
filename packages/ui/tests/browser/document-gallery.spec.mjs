@@ -6,6 +6,8 @@ const V5 = {
   dataRule: "rgb(36, 20, 20)",
   select: "rgb(66, 15, 12)",
   itemTitle: "rgb(233, 148, 153)",
+  subtle: "rgb(166, 106, 110)",
+  muted: "rgb(189, 120, 125)",
 };
 
 const fixture = async (page) => {
@@ -29,9 +31,11 @@ test("J3DocumentCard and J3DocumentGallery match v5 roles, press-and-hold redact
   await expect(defaultCard.locator(".j3-doc-card-thumb")).toHaveCSS("background-color", V5.raised);
   await expect(defaultCard.locator(".j3-doc-card-thumb")).toHaveCSS("border-bottom-color", V5.dataRule);
   await expect(defaultCard.locator(".j3-doc-card-title")).toHaveCSS("color", V5.itemTitle);
+  await expect(defaultCard.locator(".j3-doc-card-meta")).toHaveCSS("color", V5.subtle);
 
   const selectedCard = root.locator('[data-test="card-selected"]');
   await expect(selectedCard).toHaveCSS("background-color", V5.select);
+  await expect(selectedCard.locator(".j3-doc-card-meta")).toHaveCSS("color", V5.muted);
 
   // Press-and-hold redaction reveal removes blur only while held.
   const img = defaultCard.locator(".j3-doc-card-img");
@@ -53,6 +57,13 @@ test("J3DocumentCard and J3DocumentGallery match v5 roles, press-and-hold redact
   await expect(secondCard).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(root.locator("#doc-open-log")).toHaveText('["doc-w15"]');
+
+  // Selecting superseded doc-st1 lifts its revision text from subtle to muted on the select fill (D-102).
+  const supersededCard = gallery.locator(".j3-doc-card").nth(2);
+  await expect(supersededCard.locator(".j3-doc-card-revision > small")).toHaveCSS("color", V5.subtle);
+  await supersededCard.locator(".j3-doc-card-check .j3-checkbox-control").click();
+  await expect(supersededCard).toHaveCSS("background-color", V5.select);
+  await expect(supersededCard.locator(".j3-doc-card-revision > small")).toHaveCSS("color", V5.muted);
 });
 
 test("J3DocumentCard and J3DocumentGallery have zero horizontal overflow at 1440 px and 412 px and hydrate SSR cleanly", verification({

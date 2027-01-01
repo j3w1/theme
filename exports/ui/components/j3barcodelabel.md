@@ -1,6 +1,6 @@
-# @j3w1/ui 5.7.0 — J3BarcodeLabel
+# @j3w1/ui 5.8.0 — J3BarcodeLabel
 
-Theme 5.7.0 · Documents and media > Media
+Theme 5.8.0 · Documents and media > Media
 
 [Documentation](https://j3w1.github.io/theme/components/j3barcodelabel/)
 

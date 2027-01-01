@@ -1,6 +1,6 @@
-# @j3w1/ui 5.7.0 — J3RangeSlider
+# @j3w1/ui 5.8.0 — J3RangeSlider
 
-Theme 5.7.0 · Forms > Pickers and ranges
+Theme 5.8.0 · Forms > Pickers and ranges
 
 [Documentation](https://j3w1.github.io/theme/components/j3rangeslider/)
 
