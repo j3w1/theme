@@ -71,6 +71,7 @@
     ],
     "color.v5.muted": [
       "--text-muted",
+      "--text-faint",
       "--titlebar-text-color",
       "--status-bar-text-color",
       "--tab-text-color",
@@ -81,7 +82,6 @@
       ".theme-dark:not(.is-focused) .workspace-tab-header-container .workspace-tab-header.is-active | border-bottom-color"
     ],
     "color.v5.subtle": [
-      "--text-faint",
       "--list-marker-color",
       "--input-placeholder-color"
     ],
@@ -400,6 +400,7 @@
     "color.primitive.ramp.red-75": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives.",
     "color.primitive.ramp.rose-0": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives.",
     "color.primitive.ramp.rose-100": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives.",
+    "color.primitive.ramp.rose-125": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives.",
     "color.primitive.ramp.rose-150": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives.",
     "color.primitive.ramp.rose-200": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives.",
     "color.primitive.ramp.rose-250": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives.",
@@ -639,10 +640,6 @@
     "color.v5.structure": "Obsidian has no key for this 5.0 rule colour; the inactive tab indicator takes color.v5.muted, which is visible on its fill.",
     "color.terminal.muted": "color.terminal.fg: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port.",
     "color.terminal.subtle": "color.terminal.fg: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port.",
-    "color.primitive.ramp.neutral-150": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives.",
-    "color.primitive.ramp.neutral-200": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives.",
-    "color.primitive.ramp.neutral-300": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives.",
-    "color.primitive.ramp.neutral-350": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives.",
     "color.v5.item-title": "color.v5.rose: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
   }
 }

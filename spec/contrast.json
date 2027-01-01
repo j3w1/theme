@@ -775,7 +775,7 @@
     },
     {
       "label": "v5 diff line comment on diff-add",
-      "fg": "color.v5.subtle",
+      "fg": "color.v5.muted",
       "bg": "color.v5.diff-add"
     },
     {
@@ -840,7 +840,7 @@
     },
     {
       "label": "v5 diff line comment on diff-remove",
-      "fg": "color.v5.subtle",
+      "fg": "color.v5.muted",
       "bg": "color.v5.diff-remove"
     },
     {
@@ -905,7 +905,7 @@
     },
     {
       "label": "v5 diff line comment on diff-change",
-      "fg": "color.v5.subtle",
+      "fg": "color.v5.muted",
       "bg": "color.v5.diff-change"
     },
     {

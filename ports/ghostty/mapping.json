@@ -111,6 +111,7 @@
     "color.primitive.ramp.red-75": "Primitive; ports consume roles, never primitives.",
     "color.primitive.ramp.rose-0": "Primitive; ports consume roles, never primitives.",
     "color.primitive.ramp.rose-100": "Primitive; ports consume roles, never primitives.",
+    "color.primitive.ramp.rose-125": "Primitive; ports consume roles, never primitives.",
     "color.primitive.ramp.rose-150": "Primitive; ports consume roles, never primitives.",
     "color.primitive.ramp.rose-200": "Primitive; ports consume roles, never primitives.",
     "color.primitive.ramp.rose-250": "Primitive; ports consume roles, never primitives.",
@@ -379,10 +380,6 @@
     "v5.type.mono": "Not a colour; a terminal theme file carries colours only.",
     "color.terminal.muted": "Agent CLI rose secondary/subtle role (D-101); not mapped in this port.",
     "color.terminal.subtle": "Agent CLI rose secondary/subtle role (D-101); not mapped in this port.",
-    "color.primitive.ramp.neutral-150": "Primitive; ports consume roles, never primitives.",
-    "color.primitive.ramp.neutral-200": "Primitive; ports consume roles, never primitives.",
-    "color.primitive.ramp.neutral-300": "Primitive; ports consume roles, never primitives.",
-    "color.primitive.ramp.neutral-350": "Primitive; ports consume roles, never primitives.",
     "color.v5.item-title": "Accepted 5.0 colour role; a Ghostty theme file carries terminal colours only."
   }
 }

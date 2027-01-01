@@ -79,8 +79,8 @@ Import from `@j3w1/ui`.
 - `--color-v5-canvas`
 - `--color-v5-line`
 - `--color-v5-link`
-- `--color-v5-muted`
 - `--color-v5-sky`
+- `--color-v5-subtle`
 - `--color-v5-text`
 - `--color-v5-violet`
 - `--font-weight-bold`

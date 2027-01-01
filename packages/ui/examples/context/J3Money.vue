@@ -203,7 +203,7 @@ const source = movements
 .movements :deep(.j3-row-content > small) {
   font-size: 0.75rem;
   line-height: 1.125rem;
-  color: var(--color-v5-muted);
+  color: var(--color-v5-subtle);
 }
 
 .total {

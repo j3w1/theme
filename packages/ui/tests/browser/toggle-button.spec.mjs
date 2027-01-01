@@ -57,7 +57,7 @@ test("toggle has a stable name, latches on release and keeps its disabled look",
   await expect(locked).toBeDisabled();
   await expect(locked).toHaveCSS("opacity", "0.38");
   await expect(locked).toHaveCSS("cursor", "not-allowed");
-  const disabled = () => face(locked, "rgba(0, 0, 0, 0)", "rgb(166, 157, 157)", "1px solid rgb(42, 26, 26)", "700");
+  const disabled = () => face(locked, "rgba(0, 0, 0, 0)", "rgb(189, 120, 125)", "1px solid rgb(42, 26, 26)", "700");
   await disabled();
   await locked.hover();
   await disabled();

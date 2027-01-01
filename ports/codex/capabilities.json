@@ -234,6 +234,11 @@
       "surface": "outside-codex",
       "reason": "Primitive; ports consume roles, never primitives."
     },
+    "color.primitive.ramp.rose-125": {
+      "state": "out-of-scope",
+      "surface": "outside-codex",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
     "color.primitive.ramp.rose-150": {
       "state": "out-of-scope",
       "surface": "outside-codex",
@@ -1673,26 +1678,6 @@
       "state": "out-of-scope",
       "surface": "outside-codex",
       "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "color.primitive.ramp.neutral-150": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.ramp.neutral-200": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.ramp.neutral-300": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.ramp.neutral-350": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
     },
     "color.terminal.subtle": {
       "state": "mapped",

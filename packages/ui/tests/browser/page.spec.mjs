@@ -5,9 +5,9 @@ import { PNG } from "pngjs";
 // v1.38 values for inventory C2 rows 1 and 2 (J3Page, J3PageHeader), measured by hand in Playwright's Chromium 159 from
 // the pinned docs-site-v1.38.html (84219155…) with its own fonts, at 1440 and 412 px, the specimens placed directly in
 // the page body (A15: no docs-container rule applies). Geometry is in CSS pixels, rounded to 0.01 px.
-const TEXT = "rgb(196, 187, 187)"; // v5 text
+const TEXT = "rgb(233, 148, 153)"; // v5 text
 const HEADING = "rgb(244, 238, 238)"; // v5 heading
-const MUTED = "rgb(166, 157, 157)"; // v5 muted
+const MUTED = "rgb(189, 120, 125)"; // v5 muted
 const LINE = "rgb(72, 43, 43)"; // v5 line
 const CANVAS = "rgb(0, 0, 0)"; // v5 canvas
 const WIDTHS = [1440, 412];

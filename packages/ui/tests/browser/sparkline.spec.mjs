@@ -6,7 +6,7 @@ const V138 = {
   focus: "rgb(229, 57, 53)",
   gold: "rgb(242, 198, 114)",
   raised: "rgb(7, 3, 3)",
-  text: "rgb(196, 187, 187)",
+  text: "rgb(233, 148, 153)",
 };
 
 const fixture = async (page) => {

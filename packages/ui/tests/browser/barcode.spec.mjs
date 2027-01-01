@@ -3,7 +3,7 @@ import { verification } from "../../../../tests/browser/verification.mjs";
 
 const V138 = {
   line: "rgb(72, 43, 43)",
-  rose: "rgb(196, 187, 187)",
+  rose: "rgb(233, 148, 153)",
   danger: "rgb(240, 113, 120)",
   printSurface: "rgb(255, 255, 255)",
 };

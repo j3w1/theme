@@ -14,7 +14,7 @@ const V5 = {
   danger: "rgb(240, 113, 120)",
   green: "rgb(130, 217, 160)",
   heading: "rgb(244, 238, 238)",
-  rose: "rgb(196, 187, 187)",
+  rose: "rgb(233, 148, 153)",
   mediaScrim: "rgba(0, 0, 0, 0.55)",
 };
 

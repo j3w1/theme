@@ -266,6 +266,11 @@
       "surface": "outside-terminal",
       "reason": "Primitive; ports consume roles, never primitives."
     },
+    "color.primitive.ramp.rose-125": {
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
     "color.primitive.ramp.rose-150": {
       "state": "out-of-scope",
       "surface": "outside-terminal",
@@ -1167,9 +1172,9 @@
       "reason": "Accepted 5.0 colour role not mapped to an Orca port key prior to release."
     },
     "color.v5.subtle": {
-      "state": "mapped",
-      "surface": "app-chrome",
-      "reason": "Generated from canonical roles into supported Orca theme or shell prompt keys."
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "Comments take color.v5.muted here so they keep >= 4.5:1 contrast on diff lines; no other Orca slot needs a separate subtle role."
     },
     "color.v5.surface": {
       "state": "out-of-scope",
@@ -1184,7 +1189,7 @@
     "color.v5.syntax-comment": {
       "state": "out-of-scope",
       "surface": "outside-terminal",
-      "reason": "Comments take color.v5.subtle here: the port has one comment colour, and it must also read on diff lines."
+      "reason": "Comments take color.v5.muted here: the port has one comment colour, and it must also read on diff lines."
     },
     "color.v5.syntax-function": {
       "state": "mapped",
@@ -1705,26 +1710,6 @@
       "state": "mapped",
       "surface": "terminal-font",
       "reason": "Written to the file's font-family key."
-    },
-    "color.primitive.ramp.neutral-150": {
-      "state": "out-of-scope",
-      "surface": "outside-terminal",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.ramp.neutral-200": {
-      "state": "out-of-scope",
-      "surface": "outside-terminal",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.ramp.neutral-300": {
-      "state": "out-of-scope",
-      "surface": "outside-terminal",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.ramp.neutral-350": {
-      "state": "out-of-scope",
-      "surface": "outside-terminal",
-      "reason": "Primitive; ports consume roles, never primitives."
     },
     "color.terminal.muted": {
       "state": "mapped",

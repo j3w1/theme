@@ -248,10 +248,11 @@ for (const { version } of audit.versions) {
       const result = cascade(css, node), contrast = pair(result.value("color"), result.value("background-color"));
       assert.equal(contrast.pass, true);
       assert.equal(result.value("background-color"), role("color.v5.on-press"));
-      assert.equal(contrast.display, "8.81");
+      assert.equal(contrast.display, "7.23");
     }
     assert.equal(pair(role("color.v5.text"), role("color.v5.select")).pass, true);
-    for (const fg of ["color.v5.muted", "color.v5.subtle"]) assert.equal(pair(role(fg), role("color.v5.select")).pass, true);
+    assert.equal(pair(role("color.v5.muted"), role("color.v5.select")).pass, true);
+    assert.equal(cascade(css, body()).value("--text-faint"), role("color.v5.muted"), "--text-faint resolves to color.v5.muted so subtle never sits on select");
     assert.ok(pair(role("color.v5.heading"), role("color.v5.select")).pass);
     const preview = element("div", ["markdown-preview-view"], body());
     assert.equal(cascade(css, preview).value("color"), role("color.v5.text"));

@@ -8,7 +8,7 @@ const ACTIVE = "rgb(229, 57, 53)"; // --active, color.v5.active
 const ACCENT = "rgb(247, 63, 53)"; // --accent, color.v5.accent
 const FOCUS = "rgb(229, 57, 53)"; // --focus, color.v5.focus
 const CANVAS = "rgb(0, 0, 0)";
-const TEXT = "rgb(196, 187, 187)";
+const TEXT = "rgb(233, 148, 153)";
 const grip = colour => `${colour} 0px -7px 0px 0px, ${colour} 0px 7px 0px 0px`;
 
 const fixture = async (page, width = 1440, reducedMotion = "reduce") => {

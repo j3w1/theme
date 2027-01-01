@@ -31,11 +31,12 @@ test("the idle, dragging and disabled cards match the v1.38 cascade", verificati
   await expect(card).toHaveCSS("gap", "12px");
   await expect(card).toHaveCSS("height", "94px");
   await expect(icon).toHaveCSS("width", "32px");
-  await expect(icon).toHaveCSS("color", "rgb(196, 187, 187)");
+  await expect(icon).toHaveCSS("color", "rgb(233, 148, 153)");
   await expect(icon.locator("path")).toHaveCSS("stroke-width", "1.5px");
-  await expect(card.locator("strong")).toHaveCSS("color", "rgb(196, 187, 187)");
+  await expect(card.locator("strong")).toHaveCSS("color", "rgb(233, 148, 153)");
   await expect(card.locator("strong")).toHaveCSS("font-size", "13px");
   await expect(card.locator("strong")).toHaveCSS("line-height", "16px");
+  await expect(card.locator("small")).toHaveCSS("color", "rgb(166, 106, 110)");
   await expect(card.locator("small")).toHaveCSS("font-size", "11px");
   await expect(card.locator("small")).toHaveCSS("line-height", "16px");
   await expect(card.locator("small")).toHaveText("PNG SVG JSON · 10 MB max");

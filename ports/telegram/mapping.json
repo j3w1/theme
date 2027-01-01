@@ -1315,6 +1315,7 @@
     "color.primitive.ramp.red-75": "Primitives are blocked inspection values; Telegram consumes semantic roles only.",
     "color.primitive.ramp.rose-0": "Primitives are blocked inspection values; Telegram consumes semantic roles only.",
     "color.primitive.ramp.rose-100": "Primitives are blocked inspection values; Telegram consumes semantic roles only.",
+    "color.primitive.ramp.rose-125": "Primitives are blocked inspection values; Telegram consumes semantic roles only.",
     "color.primitive.ramp.rose-150": "Primitives are blocked inspection values; Telegram consumes semantic roles only.",
     "color.primitive.ramp.rose-200": "Primitives are blocked inspection values; Telegram consumes semantic roles only.",
     "color.primitive.ramp.rose-250": "Primitives are blocked inspection values; Telegram consumes semantic roles only.",
@@ -1564,10 +1565,6 @@
     "color.v5.syntax-comment": "code_comment, the only comment key, takes color.v5.muted: this role is only 4.04:1 on Telegram's outgoing code block (A319).",
     "color.terminal.muted": "No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port.",
     "color.terminal.subtle": "No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port.",
-    "color.primitive.ramp.neutral-150": "Primitives are blocked inspection values; Telegram consumes semantic roles only.",
-    "color.primitive.ramp.neutral-200": "Primitives are blocked inspection values; Telegram consumes semantic roles only.",
-    "color.primitive.ramp.neutral-300": "Primitives are blocked inspection values; Telegram consumes semantic roles only.",
-    "color.primitive.ramp.neutral-350": "Primitives are blocked inspection values; Telegram consumes semantic roles only.",
     "color.v5.item-title": "UI kit item-title role (D-101); not mapped to a native slot in this port."
   }
 }

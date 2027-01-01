@@ -27,7 +27,7 @@
     min-width: 0;
     border: 0;
     background-color: transparent;
-    color: var(--color-v5-muted);
+    color: var(--color-v5-subtle);
     font-size: calc(0.923077rem * 0.8125);
     font-weight: 400;
     line-height: calc(1.384615rem * 0.8125);

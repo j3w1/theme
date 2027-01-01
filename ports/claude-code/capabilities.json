@@ -230,6 +230,11 @@
       "surface": "outside-claude",
       "reason": "Primitive; ports consume roles, never primitives."
     },
+    "color.primitive.ramp.rose-125": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
     "color.primitive.ramp.rose-150": {
       "state": "out-of-scope",
       "surface": "outside-claude",
@@ -1669,26 +1674,6 @@
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Not a colour; a Claude Code theme carries colours only."
-    },
-    "color.primitive.ramp.neutral-150": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.ramp.neutral-200": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.ramp.neutral-300": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.ramp.neutral-350": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Primitive; ports consume roles, never primitives."
     },
     "color.terminal.muted": {
       "state": "mapped",

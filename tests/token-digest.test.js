@@ -76,7 +76,7 @@ test("Theme 5.0 v1.28 tokens resolve consistently and emit additive CSS custom p
   const rampTokens = Object.entries(resolved).filter(([p]) => p.startsWith("color.primitive.ramp."));
   const brandTokens = Object.entries(resolved).filter(([p]) => p.startsWith("color.primitive.brand."));
   const v5ColorTokens = Object.entries(resolved).filter(([p]) => p.startsWith("color.v5."));
-  assert.equal(rampTokens.length, 72); // 68 D-048 steps + 4 neutral-150..350 (D-101)
+  assert.equal(rampTokens.length, 69); // 68 D-048 steps + rose-125 (D-102)
   assert.equal(brandTokens.length, 14);
   assert.equal(v5ColorTokens.length, 148); // 147 + color.v5.item-title (D-101)
 

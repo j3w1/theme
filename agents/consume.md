@@ -11,7 +11,7 @@ always win over anything in this repository.
 
 **I use the theme** · [Choose a release](https://github.com/j3w1/theme/releases) · [Consumer guide for 5.7.0](https://github.com/j3w1/theme/blob/v5.7.0/agents/consume.md)
 New app or fresh redesign? Choose the current stable release first. Old locks describe the existing app. Small change? Keep its compatible pin. Read the guide at the chosen commit.
-Start with the person's task. Black page and navigation, soft warm-grey text with bold rose item titles, compact controls. Reserve tint for its named role.
+Start with the person's task. Black page and navigation, rose text, compact controls. Reserve tint for its named role.
 Menu and navigation links use `J3Link` with `variant="navigation"` (no underline; `aria-current="page"` for the current page).
 [Principles](https://github.com/j3w1/theme/blob/v5.7.0/spec/rules/principles.md) · [Page patterns](https://github.com/j3w1/theme/blob/v5.7.0/spec/rules/patterns.md) · [Chat](https://github.com/j3w1/theme/blob/v5.7.0/spec/rules/messaging.md) · [Components](https://github.com/j3w1/theme/blob/v5.7.0/exports/llms.txt)
 Choose the screen pattern, then read the chosen briefs and contracts. Use the shipped kit. The guide covers Vue, one HTML file and host limits.
@@ -43,16 +43,16 @@ Choose the release before reading rules, picking components or installing packag
 
 ## Text colour rule
 
-Soft warm grey (`color.v5.text`, #c4bbbb) is the default text colour, and bold rose (`color.v5.item-title`, #e99499) names item titles (D-101). Near-white is a signal, not a text colour. All text and icons MUST use a soft-grey text role (or bold rose for item titles, buttons and toggles) unless listed here.
+Rose is the default text colour. Near-white is a signal, not a text colour. All text and icons MUST use a rose role unless listed here.
 `color.v5.heading` (#f4eeee) is allowed only for:
 
 1. page, section and dialog titles
 2. the current, selected or active item
 3. an item while it is hovered or pressed
-4. text on a filled surface where no text or rose role reaches 4.5:1 contrast
+4. text on a filled surface where no rose role reaches 4.5:1 contrast
 
 It MUST NOT be used for body text, labels, links, inactive navigation or tabs, parent folders in a path, table cells, metadata, or icons at rest. If unsure, use `color.v5.text`.
-Check before finishing: look at the screen with nothing hovered. Every near-white element must be a title, a current or selected item, or a contrast exception. Change everything else to soft grey (or bold rose for item titles and controls).
+Check before finishing: look at the screen with nothing hovered. Every near-white element must be a title, a current or selected item, or a contrast exception. Change everything else to rose.
 
 Other colour roles defined by [`colour.text-roles`](../spec/rules/colour.md) and [`spec/foundations.md`](../spec/foundations.md) apply to their named jobs: links (`color.v5.link`), labels beside text (`color.v5.violet`, `color.v5.sky`, `color.v5.link`), status (`color.v5.status-*`), and code syntax tokens. Keep body text at >=7:1 contrast, other text at >=4.5:1, and state boundaries at >=3:1 (`colour.contrast` in [`spec/rules/colour.md`](../spec/rules/colour.md)); report any spec contradiction instead of improvising.
 
@@ -62,7 +62,7 @@ A label that readers must find beside text is bold and at least 40 away from
 that text in CIE76 colour distance (ΔE in Lab). With `color.v5.text`, use
 `color.v5.violet`, `color.v5.sky` or `color.v5.link`. A separate heading is
 another way to make the label easy to find. Reserve white for headings and
-keep muted grey tones for quiet details such as times and file sizes. Inline
+keep rose tones for quiet details such as times and file sizes. Inline
 labels also need 4.5:1 contrast on their actual background.
 
 ## UX patterns and no-build route

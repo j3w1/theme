@@ -203,6 +203,7 @@ for (const dpr of [1, 2]) {
         });
       }
       await expect(root.locator("#panel-titled small.j3-page-header-description")).toHaveText("2 rows");
+      await expect(root.locator("#card-titled small.j3-page-header-description")).toHaveCSS("color", "rgb(166, 106, 110)");
       await expect(root.locator("#panel-titled .j3-page-header-actions > button")).toHaveText("Refresh");
       // A header slot draws no J3PageHeader, so no title line.
       expect(await root.locator("#panel > header").count()).toBe(0);
@@ -296,7 +297,7 @@ test("card text is v1.38's 13 px on 18 px in rem and follows the reader's text s
     await expect(card, `font-size at ${scale}`).toHaveCSS("font-size", size);
     await expect(card, `line-height at ${scale}`).toHaveCSS("line-height", leading);
     await expect(card).toHaveCSS("font-weight", "400");
-    await expect(card).toHaveCSS("color", "rgb(196, 187, 187)");
+    await expect(card).toHaveCSS("color", "rgb(233, 148, 153)");
     await expect(card).toHaveCSS("padding-top", "12px");
     await expect(card).toHaveCSS("border-top-width", "1px");
     const lines = root.locator("#card-skeleton > .j3-skeleton > .j3-skeleton-lines");

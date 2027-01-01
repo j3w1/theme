@@ -84,6 +84,7 @@ Import from `@j3w1/ui`.
 
 - `--color-v5-heading`
 - `--color-v5-item-title`
+- `--color-v5-subtle`
 - `--color-v5-text`
 - `--color-v5-title-line`
 - `--density-row-height`

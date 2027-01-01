@@ -7,8 +7,8 @@ const V5 = {
   line: "rgb(72, 43, 43)",
   control: "rgb(200, 26, 26)",
   hover: "rgb(13, 7, 7)",
-  text: "rgb(196, 187, 187)",
-  subtle: "rgb(148, 139, 139)",
+  text: "rgb(233, 148, 153)",
+  subtle: "rgb(166, 106, 110)",
   explorerSelected: "rgb(74, 16, 16)",
   explorerSelectedBorder: "rgb(178, 58, 50)",
   heading: "rgb(244, 238, 238)",
@@ -212,7 +212,7 @@ test("J3FileBrowser matches D-079/D-080 explorer roles, keyboard navigation, sor
   await dateGroup.click();
   await expect(dateGroup).toHaveAttribute("aria-expanded", "false");
   await expect(triangle).toHaveCSS("transform", "none");
-  await expect(triangle).toHaveCSS("background-color", "rgb(166, 157, 157)");
+  await expect(triangle).toHaveCSS("background-color", "rgb(189, 120, 125)");
   await dateGroup.click();
   await expect(dateGroup).toHaveAttribute("aria-expanded", "true");
   // Every heading starts 8 px in (html:2485), and at normal text the date's label and arrow are whole and clear of Size (A507).

@@ -242,6 +242,11 @@
       "surface": "primitives",
       "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
+    "color.primitive.ramp.rose-125": {
+      "state": "out-of-scope",
+      "surface": "primitives",
+      "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
+    },
     "color.primitive.ramp.rose-150": {
       "state": "out-of-scope",
       "surface": "primitives",
@@ -1681,26 +1686,6 @@
       "state": "mapped",
       "surface": "interface",
       "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "color.primitive.ramp.neutral-150": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
-    },
-    "color.primitive.ramp.neutral-200": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
-    },
-    "color.primitive.ramp.neutral-300": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
-    },
-    "color.primitive.ramp.neutral-350": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
     },
     "color.terminal.muted": {
       "state": "out-of-scope",

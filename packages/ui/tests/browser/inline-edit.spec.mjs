@@ -6,8 +6,8 @@ import { verification } from "../../../../tests/browser/verification.mjs";
 const V138 = {
   bright: "rgb(255, 162, 167)", // --color-v5-bright
   heading: "rgb(244, 238, 238)", // --color-v5-heading
-  text: "rgb(196, 187, 187)", // --color-v5-text
-  muted: "rgb(166, 157, 157)", // --color-v5-muted
+  text: "rgb(233, 148, 153)", // --color-v5-text
+  muted: "rgb(189, 120, 125)", // --color-v5-muted
   line: "rgb(72, 43, 43)", // --color-v5-line
   edge: "rgb(152, 111, 114)", // --color-v5-edge
   active: "rgb(229, 57, 53)", // --color-v5-active / --color-v5-focus

@@ -28,7 +28,7 @@ createApp(() => [
   h(J3Panel, { id: "panel-titled", title: "Packing list", description: "2 rows" }, {
     default: () => h("p", { style: "margin: 0" }, "Labels"), actions: () => h(J3Button, null, () => "Refresh"),
   }),
-  h(J3Card, { id: "card-titled", title: "Build" }, () => "Review completed."),
+  h(J3Card, { id: "card-titled", title: "Build", description: "Green on CI" }, () => "Review completed."),
   h(J3Card, { id: "card-titled-link", title: "Clickable card", href: "#components" }, () => "Open the Components index"),
   // The loading skeleton replaces the content; empty content without loading draws nothing.
   h(J3Card, { id: "card-skeleton", title: "Delivery", loading: true }, {

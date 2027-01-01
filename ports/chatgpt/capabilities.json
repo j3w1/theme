@@ -254,6 +254,11 @@
       "surface": "outside-chatgpt",
       "reason": "Primitive; ports consume roles, never primitives."
     },
+    "color.primitive.ramp.rose-125": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
     "color.primitive.ramp.rose-150": {
       "state": "out-of-scope",
       "surface": "outside-chatgpt",
@@ -1693,26 +1698,6 @@
       "state": "out-of-scope",
       "surface": "outside-chatgpt",
       "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
-    },
-    "color.primitive.ramp.neutral-150": {
-      "state": "out-of-scope",
-      "surface": "outside-chatgpt",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.ramp.neutral-200": {
-      "state": "out-of-scope",
-      "surface": "outside-chatgpt",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.ramp.neutral-300": {
-      "state": "out-of-scope",
-      "surface": "outside-chatgpt",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.ramp.neutral-350": {
-      "state": "out-of-scope",
-      "surface": "outside-chatgpt",
-      "reason": "Primitive; ports consume roles, never primitives."
     },
     "color.terminal.muted": {
       "state": "unsupported",

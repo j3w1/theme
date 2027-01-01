@@ -108,7 +108,7 @@ test("emission is byte-identical across repeats and time zones", () => {
 });
 
 test("every token and upstream key has one classification with direct, non-redundant inheritance", () => {
-  assert.equal(resolved.size, 336); // 329 + 4 neutral-150..350 primitives + 2 color.terminal.{muted,subtle} + color.v5.item-title (D-101)
+  assert.equal(resolved.size, 333); // 329 + rose-125 + 2 color.terminal.{muted,subtle} + color.v5.item-title (D-102)
   assertPortMapping({ ...port, mapping }, resolved.keys());
   assertCapabilities({ ...port, mapping }, capabilities);
   const keys = Object.values(mapping.mappings).flat(); assert.equal(new Set(keys).size, keys.length);
@@ -404,8 +404,8 @@ test("on-fill foregrounds retain contrast, rose reading is explicit and semantic
     "color.v5.raised", "color.v5.strip", "color.v5.line", "color.v5.control", "color.v5.hover",
     "color.v5.thumb-indicator", "color.v5.thumb-expanded",
   ]);
-  const roseText = { "color.v5.text": "#c4bbbb", "color.v5.bright": "#ffa2a7", "color.v5.muted": "#a69d9d", "color.v5.subtle": "#948b8b", "color.v5.hint": "#867d7d" };
-  for (const [role, expected] of Object.entries(roseText)) assert.equal(resolved.get(role).resolved.hex, expected, `${role} matches D-101`);
+  const roseText = { "color.v5.text": "#e99499", "color.v5.bright": "#ffa2a7", "color.v5.muted": "#bd787d", "color.v5.subtle": "#a66a6e", "color.v5.hint": "#a66a6e" };
+  for (const [role, expected] of Object.entries(roseText)) assert.equal(resolved.get(role).resolved.hex, expected, `${role} matches D-102`);
   // Fills a near-white glyph may sit on, plus the dark media scrim behind
   // loader icons over photos.
   const fills = new Set(["color.v5.primary", "color.v5.primary-hover", "color.v5.select", "color.v5.selection", "color.v5.selection-inactive", "color.v5.search-hit", "color.v5.hover", "color.v5.red-solid", "color.v5.control", "color.v5.backdrop"]);
