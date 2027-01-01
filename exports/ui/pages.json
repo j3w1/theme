@@ -6,10 +6,10 @@
   },
   "version": "5.6.0",
   "counts": {
-    "components": 155,
-    "shippedComponents": 155,
+    "components": 156,
+    "shippedComponents": 156,
     "pages": 60,
-    "total": 215
+    "total": 216
   },
   "components": [
     {
@@ -1770,8 +1770,8 @@
     {
       "id": "j3datepicker",
       "name": "J3DatePicker",
-      "group": "Forms > Pickers and ranges",
-      "purpose": "Choose a day or type a date within a permitted window; set range to select a start and end date.",
+      "group": "Forms > Date and time",
+      "purpose": "Choose or type a date, or a date range.",
       "usage": "The model uses YYYY-MM-DD (or { start, end } with range). Check on blur or Enter. Arrow keys move between days in the displayed month.",
       "onPhones": "Use the sheet calendar. The month controls and date grid stay inside the viewport.",
       "doAndDont": {
@@ -1821,8 +1821,8 @@
     {
       "id": "j3daterangepicker",
       "name": "J3DateRangePicker",
-      "group": "Forms > Pickers and ranges",
-      "purpose": "Choose a start and end date from a shared calendar or type both dates within permitted limits.",
+      "group": "Forms > Date and time",
+      "purpose": "Choose or type a start and end date.",
       "usage": "The model uses { start, end } in YYYY-MM-DD; a form submits two named values. First pick sets start, hover or focus previews the span, second pick sets end and closes. Escape or clicking away keeps the previous complete range.",
       "onPhones": "Switches to one month with wrapping quick picks inside a bottom sheet so the calendar stays inside 412 px and narrow Fold viewports.",
       "doAndDont": {
@@ -1853,6 +1853,7 @@
       ],
       "related": [
         "j3datepicker",
+        "j3monthpicker",
         "j3timepicker",
         "j3textfield",
         "j3field",
@@ -2975,7 +2976,7 @@
     {
       "id": "j3followuppicker",
       "name": "J3FollowUpPicker",
-      "group": "Forms > Pickers and ranges",
+      "group": "Forms > Date and time",
       "purpose": "Quick follow-up or exact date and time.",
       "usage": "Model a local date (YYYY-MM-DD) with an optional 24-hour time (HH:mm). Pass now or timeZone when working in another time zone or under a fixed test clock.",
       "onPhones": "Quick choices and the calendar open in a bottom sheet. Rows and values wrap cleanly at 412 px and doubled text.",
@@ -4501,6 +4502,55 @@
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3money/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3money.md"
+    },
+    {
+      "id": "j3monthpicker",
+      "name": "J3MonthPicker",
+      "group": "Forms > Date and time",
+      "purpose": "Pick one, many or a span of months.",
+      "usage": "The model uses sorted YYYY-MM strings in multiple mode (default), a YYYY-MM string in single mode, or { start, end } in span mode. Click toggles a month; Shift-click or Shift+arrows selects an enabled interval from the last anchor while keeping unrelated picks.",
+      "onPhones": "Opens inside a bottom sheet with wrapping quick picks and the 3x4 month grid centred inside 412 px and 768 px viewports.",
+      "doAndDont": {
+        "do": [
+          "Use J3MonthPicker when users filter or report by whole months rather than exact days.",
+          "Disable months with no data via disabledMonths or min and max."
+        ],
+        "dont": [
+          "Imitate multi-month selection with a segmented control.",
+          "Rely on colour alone to show chosen months or spans."
+        ]
+      },
+      "anatomy": {
+        "parts": [
+          "**Trigger field** shows a concise summary (such as Nov, Dec 2026 or Oct–Dec 2026), exposes the full spoken list to assistive technology, and holds the clear × and chevron.",
+          "**Quick picks** offer This month, Last 3 months, This quarter and This year above the grid.",
+          "**Month grid** displays 12 months of one year in 3 columns with previous/next year arrows, an inline 12-year jump, and check marks on chosen months."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Month filter and modes",
+      "states": [
+        "several chosen",
+        "empty",
+        "a span",
+        "invalid",
+        "disabled"
+      ],
+      "related": [
+        "j3daterangepicker",
+        "j3datepicker",
+        "j3filterbar",
+        "j3field",
+        "j3fieldset"
+      ],
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3monthpicker/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3monthpicker.md"
     },
     {
       "id": "j3multiselect",
@@ -7201,8 +7251,8 @@
     {
       "id": "j3timepicker",
       "name": "J3TimePicker",
-      "group": "Forms > Pickers and ranges",
-      "purpose": "Choose a 24-hour time, duration, or quiet-hours range with day chips.",
+      "group": "Forms > Date and time",
+      "purpose": "Choose a 24-hour time, duration or quiet hours.",
       "usage": "The popup opens scrolled to the selected value with type-to-filter and a right-aligned check mark. Ranges crossing midnight add a next day caption.",
       "onPhones": "The time list opens in a sheet at the selected time. Type to filter.",
       "doAndDont": {
@@ -8630,7 +8680,7 @@
     {
       "id": "changelog",
       "title": "Changelog",
-      "description": "Version 5.6.0 includes 155 Vue components and app themes.",
+      "description": "Version 5.6.0 includes 156 Vue components and app themes.",
       "sections": [
         {
           "id": "v5-6-0",
@@ -9280,13 +9330,13 @@
     {
       "id": "components",
       "title": "Components",
-      "description": "155 Vue components in nine general groups and five kits. Pick a card to open its page; every page has the same seven sections.",
+      "description": "156 Vue components in nine general groups and five kits. Pick a card to open its page; every page has the same seven sections.",
       "sections": [
         {
           "id": "overview",
           "title": "Overview",
           "paragraphs": [
-            "155 Vue 3.5 components in nine general groups and five domain kits. Every component page documents examples, usage, states, accessibility, API, and related components."
+            "156 Vue 3.5 components in nine general groups and five domain kits. Every component page documents examples, usage, states, accessibility, API, and related components."
           ],
           "bullets": []
         },
@@ -9318,7 +9368,7 @@
           "id": "cat-forms",
           "title": "Forms",
           "paragraphs": [
-            "23 components across Text entry, Choices, Pickers and ranges, Form structure."
+            "24 components across Text entry, Choices, Date and time, Pickers and ranges, Form structure."
           ],
           "bullets": []
         },
@@ -9414,7 +9464,7 @@
           "id": "all-apis",
           "title": "Component reference",
           "paragraphs": [
-            "Search all 155 Vue components. The props, defaults, events and slots come from the components in this version."
+            "Search all 156 Vue components. The props, defaults, events and slots come from the components in this version."
           ],
           "bullets": []
         },
@@ -11188,6 +11238,12 @@
           "bullets": []
         },
         {
+          "id": "sample-j3monthpicker",
+          "title": "J3MonthPicker",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
           "id": "sample-j3timepicker",
           "title": "J3TimePicker",
           "paragraphs": [],
@@ -11551,10 +11607,10 @@
           "title": "Vue components in 5.0",
           "paragraphs": [],
           "bullets": [
-            "Vue 3.5 components, including J3Button, J3DatePicker and 153 more.",
+            "Vue 3.5 components, including J3Button, J3DatePicker and 154 more.",
             "J3AppBar J3Status J3Stat J3StackBar J3RangeSlider J3MessageList J3Money J3Thumbnail",
             "Controls keep their 24 px height with 11.5 px labels.",
-            "Search by task or name across 215 pages. Explore related states in the gallery."
+            "Search by task or name across 216 pages. Explore related states in the gallery."
           ]
         },
         {

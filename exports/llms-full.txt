@@ -4206,11 +4206,11 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.6.0 — J3DatePicker
 
-Theme 5.6.0 · Forms > Pickers and ranges
+Theme 5.6.0 · Forms > Date and time
 
 [Documentation](https://j3w1.github.io/theme/components/j3datepicker/)
 
-Choose a day or type a date within a permitted window; set range to select a start and end date.
+Choose or type a date, or a date range.
 
 ## Example
 
@@ -4348,11 +4348,11 @@ Import from `@j3w1/ui`.
 
 # @j3w1/ui 5.6.0 — J3DateRangePicker
 
-Theme 5.6.0 · Forms > Pickers and ranges
+Theme 5.6.0 · Forms > Date and time
 
 [Documentation](https://j3w1.github.io/theme/components/j3daterangepicker/)
 
-Choose a start and end date from a shared calendar or type both dates within permitted limits.
+Choose or type a start and end date.
 
 ## Example
 
@@ -4487,69 +4487,78 @@ Import from `@j3w1/ui`.
 ## Related
 
 - [J3DatePicker](https://j3w1.github.io/theme/components/j3datepicker/)
+- [J3MonthPicker](https://j3w1.github.io/theme/components/j3monthpicker/)
 - [J3TimePicker](https://j3w1.github.io/theme/components/j3timepicker/)
 - [J3TextField](https://j3w1.github.io/theme/components/j3textfield/)
 - [J3Field](https://j3w1.github.io/theme/components/j3field/)
 - [J3Fieldset](https://j3w1.github.io/theme/components/j3fieldset/)
 
-# @j3w1/ui 5.6.0 — J3TimePicker
+# @j3w1/ui 5.6.0 — J3MonthPicker
 
-Theme 5.6.0 · Forms > Pickers and ranges
+Theme 5.6.0 · Forms > Date and time
 
-[Documentation](https://j3w1.github.io/theme/components/j3timepicker/)
+[Documentation](https://j3w1.github.io/theme/components/j3monthpicker/)
 
-Choose a 24-hour time, duration, or quiet-hours range with day chips.
+Pick one, many or a span of months.
 
 ## Example
 
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3TimePicker } from "@j3w1/ui";
+import { J3MonthPicker, J3Stack } from "@j3w1/ui";
 
-const startTime = ref("09:30");
+const months = ref<string[]>(["2026-11", "2026-12"]);
 </script>
 
 <template>
-  <J3TimePicker v-model="startTime" label="Start time" :minute-step="30" />
+  <J3Stack>
+    <J3MonthPicker v-model="months" label="Billing months" />
+  </J3Stack>
 </template>
 ```
 
 ## Usage
 
-The popup opens scrolled to the selected value with type-to-filter and a right-aligned check mark. Ranges crossing midnight add a next day caption.
+The model uses sorted YYYY-MM strings in multiple mode (default), a YYYY-MM string in single mode, or { start, end } in span mode. Click toggles a month; Shift-click or Shift+arrows selects an enabled interval from the last anchor while keeping unrelated picks.
 
 ### Do and don't
 
-- Do: Show the selected time when the list opens.
-- Don't: Avoid mixing 12-hour and 24-hour labels in one list.
+- Do: Use J3MonthPicker when users filter or report by whole months rather than exact days.
+- Do: Disable months with no data via disabledMonths or min and max.
+- Don't: Imitate multi-month selection with a segmented control.
+- Don't: Rely on colour alone to show chosen months or spans.
 
 ### On phones
 
-The time list opens in a sheet at the selected time. Type to filter.
+Opens inside a bottom sheet with wrapping quick picks and the 3x4 month grid centred inside 412 px and 768 px viewports.
 
 ### Anatomy
 
-1. **Trigger** displays the selected time.
-2. **List** opens at the current selection. Type to narrow the choices.
+1. **Trigger field** shows a concise summary (such as Nov, Dec 2026 or Oct–Dec 2026), exposes the full spoken list to assistive technology, and holds the clear × and chevron.
+2. **Quick picks** offer This month, Last 3 months, This quarter and This year above the grid.
+3. **Month grid** displays 12 months of one year in 3 columns with previous/next year arrows, an inline 12-year jump, and check marks on chosen months.
 
 ## States
 
-- Default (~128 px)
-- Invalid
-- Disabled (38%)
+- several chosen
+- empty
+- a span
+- invalid
+- disabled
 
 ## Keyboard
 
-Tab reaches the time trigger button (and in range mode, the seven circular day chips before the Start and End triggers). Enter or Space on the trigger opens the attached popover and moves focus into the filter input; type to jump (for example "10p", "22" or "14:30"), ArrowDown and ArrowUp move the highlighted option, Enter selects it and returns focus to the trigger (or cancels without submitting a form when no option matches), and Escape closes without changing the value and returns focus to the trigger. Inside the listbox, one roving option holds tabindex 0 and ArrowDown, ArrowUp, Home and End move focus between options. In range mode, Enter or Space toggles each day chip independently. Disabled controls are skipped; readonly controls keep their tab stops (with aria-disabled on readonly day chips) and ignore edits.
+Tab reaches the month picker trigger button and the clear × button (when months are chosen). Enter, Space or ArrowDown on the trigger opens the month grid dialog and moves focus to the roving month cell. Inside the dialog, Tab moves through quick picks, Previous year, the inline year jump button, Next year, the single roving tabindex 0 enabled month cell, Clear and Done; ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home, End, PageUp and PageDown navigate months and years (crossing year boundaries and clamping at min/max without dropping focus); Space or Enter toggles a month in multiple mode, selects and closes in single mode, or starts and commits a valid span in span mode. In multiple mode, Shift-click and Shift+arrows select an enabled-only interval grown or reversed from a stable anchor while preserving unrelated picks. Escape closes an open year jump grid first, or closes the popover, discards any unfinished span draft, and returns focus to the trigger. Clearing via × empties the selection immediately and focuses the trigger.
 
 ## Accessibility
 
-Renders a 24 px trigger button (at least 104 px wide) showing the formatted value in tabular figures with an 8 x 5 px rose chevron that rotates 180 degrees in v5 active red while open, attached to a 176 px J3Popover with a type-to-filter jump input over a 1 px v5 data-rule divider and a 216 px scrollable J3ScrollArea listbox with soft top and bottom fade edges. The list opens scrolled to the selected option, which fills with v5 selected and a right-aligned check with no reserved left slot. mode="time" (default) generates sorted 24-hour (or 12-hour when use24h is false) slots by minuteStep (default 30, clamped 1..60 with non-finite or < 1 values falling back to 30) and inserts an off-step effective value in sorted order. mode="duration" reuses the same filterable popup for preset or custom duration options. mode="range" renders seven 32 px circular multi-select day chips named in full (Sunday through Saturday) resting on v5 toggle-rest with v5 line border (hover v5 frame-hover and v5 heading), selected on v5 primary with v5 heading (pointer hover/press on v5 on-hover and v5 on-press), followed by "from" [Start] "to" [End] pickers and a "next day" caption whenever end is earlier than or equal to start. Integrates with J3Field (dropping duplicate visible labels and wiring id, description, invalid, required and disabled state without duplicating the outer field id onto nested range triggers) and disabled J3Fieldset. error sets aria-invalid, turns the trigger's frame v5 active (both triggers in range mode) and draws a role alert × line below (with × hidden from assistive technology). disabled fades to 38 % opacity with not-allowed cursor and no hover lift; readonly sets aria-readonly on triggers and aria-disabled on day chips at full strength. Keyboard focus clears the trigger border (even while hovered) and draws the 1 px solid v5 focus ring 2 px outside the trigger and day chips, and 1 px inside the filter input and options, never after a mouse press. Selection follows the provider and defaults to on for content.
+Renders a compact 240 px framed field (at least 34 px tall, black v5 canvas, 1 px v5 edge border turning v5 active on hover, focus, open or invalid) with a trigger button showing a concise summary (such as "Nov, Dec 2026", "Oct–Dec 2026" or "5 months") and an 8 x 5 px rose chevron, a visually hidden full spoken summary wired via aria-describedby, a clear × button, and hidden form inputs (repeated name in multiple mode, single name in single mode, startName/endName or <name>-start/<name>-end in span mode, omitted while disabled). The J3Popover dialog switches to a bottom sheet on touch/narrow viewports and shows wrapping quick picks, year navigation with an inline 12-year jump grid, a 3-column 12-month grid with check marks plus primary fills and active borders on chosen months, span bands and dashed previews, a summary footer, and a polite live region. Pre-mount markup is deterministic across years and timezones, with current-month highlighting and quick picks refreshed after mount. Inside a J3Field, inherits field id, labelId, description, invalid, required and disabled state while dropping its own label. Selection follows the provider and defaults to on for content.
 
 ## Focus ring
 
-- The time trigger button: 1 px solid v5 focus red, 2 px outside its edge.
+- The month picker trigger button: 1 px solid v5 focus red, 1 px inside its edge.
+- The clear ×, while months are chosen: 1 px solid v5 focus red, 1 px inside its edge.
 
 ## API
 
@@ -4557,85 +4566,77 @@ Import from `@j3w1/ui`.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `modelValue` | `string` | No | — | Parent value for modelValue. |
-| `mode` | `"time" \| "duration" \| "range"` | No | `"time"` | Select the interaction or display mode. |
-| `use24h` | `boolean` | No | `true` | Show times on the 24-hour clock. Set it to false for AM and PM. |
-| `minuteStep` | `number` | No | `30` | Interval between times in minutes. |
-| `options` | `readonly (string \| { value?: string; label?: string })[]` | No | — | Selectable choices in display order. |
-| `start` | `string` | No | `"22:00"` | Parent value for start. |
-| `end` | `string` | No | `"07:00"` | Parent value for end. |
-| `days` | `readonly number[]` | No | — | Chosen weekdays in range mode, from 0 for Sunday to 6 for Saturday. |
-| `showDays` | `boolean` | No | `true` | Include weekday controls. |
+| `modelValue` | `J3MonthPickerValue` | No | — | Parent value for modelValue. |
+| `mode` | `"multiple" \| "single" \| "span"` | No | `"multiple"` | Selection mode: multiple (default, sorted YYYY-MM array), single (YYYY-MM string), or span ({ start, end }). |
 | `label` | `string` | No | — | Visible or accessible name of the control. |
+| `placeholder` | `string` | No | — | Hint shown while the input is empty. |
+| `min` | `string` | No | — | Lower bound of the control. |
+| `max` | `string` | No | — | Upper bound of the control. |
+| `disabledMonths` | `readonly string[] \| ((month: string) => boolean)` | No | — | YYYY-MM list or predicate returning true for unavailable months. |
+| `presets` | `readonly J3MonthPreset[] \| false` | No | — | Quick picks above the month grid. Defaults to This month, Last 3 months, This quarter and This year (or This month in single mode); pass false or [] to hide. |
+| `startName` | `string` | No | — | Form field name for the submitted start month in span mode (defaults to <name>-start when name is set). |
+| `endName` | `string` | No | — | Form field name for the submitted end month in span mode (defaults to <name>-end when name is set). |
 | `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
-| `readonly` | `boolean` | No | `false` | Allow reading and selection without edits. |
 | `required` | `boolean` | No | `false` | Identify the field as required. |
 | `error` | `string` | No | — | Display the supplied error message. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Event | Payload | Description |
 | --- | --- | --- |
-| `update:modelValue` | `value: string` | Write the new value to modelValue. |
-| `update:start` | `value: string` | Write the new value to start. |
-| `update:end` | `value: string` | Write the new value to end. |
-| `update:days` | `value: number[]` | Write the new value to days. |
+| `update:modelValue` | `value: J3MonthPickerValue` | Write the new value to modelValue. |
+| `validity` | `valid: boolean` | Emits the validation result. |
+
+| Method | Parameters | Returns | Description |
+| --- | --- | --- | --- |
+| `focus` | — | `void` | Focus the underlying control. |
 
 ## Tokens
 
 - `--color-v5-active`
+- `--color-v5-bright`
 - `--color-v5-canvas`
-- `--color-v5-control`
 - `--color-v5-danger`
-- `--color-v5-data-rule`
 - `--color-v5-disabled-border`
 - `--color-v5-edge`
 - `--color-v5-focus`
-- `--color-v5-frame-hover`
 - `--color-v5-heading`
 - `--color-v5-hover`
 - `--color-v5-line`
 - `--color-v5-muted`
 - `--color-v5-on-hover`
-- `--color-v5-on-press`
 - `--color-v5-primary`
-- `--color-v5-raised`
 - `--color-v5-rose`
-- `--color-v5-selected`
-- `--color-v5-subtle`
+- `--color-v5-select`
 - `--color-v5-text`
-- `--color-v5-toggle-rest`
-- `--density-control-height`
-- `--density-control-padding-x`
 - `--radius-none`
 - `--v5-motion-motion-ease`
 - `--v5-motion-motion-fast`
-- `--v5-size-control-height`
-- `--v5-size-control-padding`
-- `--v5-size-gutter`
+- `--v5-size-gap`
 - `--v5-size-hair`
-- `--v5-size-key-radius`
 - `--v5-size-option-height`
-- `--v5-size-space-10`
+- `--v5-size-option-inset`
+- `--v5-size-space-2`
 - `--v5-size-space-4`
+- `--v5-size-space-6`
 - `--v5-size-space-8`
 - `--v5-state-disabled-opacity`
+- `--v5-type-font-caption`
+- `--v5-type-font-panel`
 - `--v5-type-font-ui`
+- `--v5-type-leading-ui`
 - `--v5-type-mono`
 
 ## Related
 
-- [J3TextField](https://j3w1.github.io/theme/components/j3textfield/)
-- [J3Textarea](https://j3w1.github.io/theme/components/j3textarea/)
-- [J3NumberField](https://j3w1.github.io/theme/components/j3numberfield/)
-- [J3SearchField](https://j3w1.github.io/theme/components/j3searchfield/)
-- [J3TagInput](https://j3w1.github.io/theme/components/j3taginput/)
-- [J3InlineEdit](https://j3w1.github.io/theme/components/j3inlineedit/)
-- [J3Checkbox](https://j3w1.github.io/theme/components/j3checkbox/)
-- [J3RadioGroup](https://j3w1.github.io/theme/components/j3radiogroup/)
+- [J3DateRangePicker](https://j3w1.github.io/theme/components/j3daterangepicker/)
+- [J3DatePicker](https://j3w1.github.io/theme/components/j3datepicker/)
+- [J3FilterBar](https://j3w1.github.io/theme/components/j3filterbar/)
+- [J3Field](https://j3w1.github.io/theme/components/j3field/)
+- [J3Fieldset](https://j3w1.github.io/theme/components/j3fieldset/)
 
 # @j3w1/ui 5.6.0 — J3FollowUpPicker
 
-Theme 5.6.0 · Forms > Pickers and ranges
+Theme 5.6.0 · Forms > Date and time
 
 [Documentation](https://j3w1.github.io/theme/components/j3followuppicker/)
 
@@ -4794,6 +4795,147 @@ Import from `@j3w1/ui`.
 - [J3Select](https://j3w1.github.io/theme/components/j3select/)
 - [J3Popover](https://j3w1.github.io/theme/components/j3popover/)
 - [J3Field](https://j3w1.github.io/theme/components/j3field/)
+
+# @j3w1/ui 5.6.0 — J3TimePicker
+
+Theme 5.6.0 · Forms > Date and time
+
+[Documentation](https://j3w1.github.io/theme/components/j3timepicker/)
+
+Choose a 24-hour time, duration or quiet hours.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3TimePicker } from "@j3w1/ui";
+
+const startTime = ref("09:30");
+</script>
+
+<template>
+  <J3TimePicker v-model="startTime" label="Start time" :minute-step="30" />
+</template>
+```
+
+## Usage
+
+The popup opens scrolled to the selected value with type-to-filter and a right-aligned check mark. Ranges crossing midnight add a next day caption.
+
+### Do and don't
+
+- Do: Show the selected time when the list opens.
+- Don't: Avoid mixing 12-hour and 24-hour labels in one list.
+
+### On phones
+
+The time list opens in a sheet at the selected time. Type to filter.
+
+### Anatomy
+
+1. **Trigger** displays the selected time.
+2. **List** opens at the current selection. Type to narrow the choices.
+
+## States
+
+- Default (~128 px)
+- Invalid
+- Disabled (38%)
+
+## Keyboard
+
+Tab reaches the time trigger button (and in range mode, the seven circular day chips before the Start and End triggers). Enter or Space on the trigger opens the attached popover and moves focus into the filter input; type to jump (for example "10p", "22" or "14:30"), ArrowDown and ArrowUp move the highlighted option, Enter selects it and returns focus to the trigger (or cancels without submitting a form when no option matches), and Escape closes without changing the value and returns focus to the trigger. Inside the listbox, one roving option holds tabindex 0 and ArrowDown, ArrowUp, Home and End move focus between options. In range mode, Enter or Space toggles each day chip independently. Disabled controls are skipped; readonly controls keep their tab stops (with aria-disabled on readonly day chips) and ignore edits.
+
+## Accessibility
+
+Renders a 24 px trigger button (at least 104 px wide) showing the formatted value in tabular figures with an 8 x 5 px rose chevron that rotates 180 degrees in v5 active red while open, attached to a 176 px J3Popover with a type-to-filter jump input over a 1 px v5 data-rule divider and a 216 px scrollable J3ScrollArea listbox with soft top and bottom fade edges. The list opens scrolled to the selected option, which fills with v5 selected and a right-aligned check with no reserved left slot. mode="time" (default) generates sorted 24-hour (or 12-hour when use24h is false) slots by minuteStep (default 30, clamped 1..60 with non-finite or < 1 values falling back to 30) and inserts an off-step effective value in sorted order. mode="duration" reuses the same filterable popup for preset or custom duration options. mode="range" renders seven 32 px circular multi-select day chips named in full (Sunday through Saturday) resting on v5 toggle-rest with v5 line border (hover v5 frame-hover and v5 heading), selected on v5 primary with v5 heading (pointer hover/press on v5 on-hover and v5 on-press), followed by "from" [Start] "to" [End] pickers and a "next day" caption whenever end is earlier than or equal to start. Integrates with J3Field (dropping duplicate visible labels and wiring id, description, invalid, required and disabled state without duplicating the outer field id onto nested range triggers) and disabled J3Fieldset. error sets aria-invalid, turns the trigger's frame v5 active (both triggers in range mode) and draws a role alert × line below (with × hidden from assistive technology). disabled fades to 38 % opacity with not-allowed cursor and no hover lift; readonly sets aria-readonly on triggers and aria-disabled on day chips at full strength. Keyboard focus clears the trigger border (even while hovered) and draws the 1 px solid v5 focus ring 2 px outside the trigger and day chips, and 1 px inside the filter input and options, never after a mouse press. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+- The time trigger button: 1 px solid v5 focus red, 2 px outside its edge.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `modelValue` | `string` | No | — | Parent value for modelValue. |
+| `mode` | `"time" \| "duration" \| "range"` | No | `"time"` | Select the interaction or display mode. |
+| `use24h` | `boolean` | No | `true` | Show times on the 24-hour clock. Set it to false for AM and PM. |
+| `minuteStep` | `number` | No | `30` | Interval between times in minutes. |
+| `options` | `readonly (string \| { value?: string; label?: string })[]` | No | — | Selectable choices in display order. |
+| `start` | `string` | No | `"22:00"` | Parent value for start. |
+| `end` | `string` | No | `"07:00"` | Parent value for end. |
+| `days` | `readonly number[]` | No | — | Chosen weekdays in range mode, from 0 for Sunday to 6 for Saturday. |
+| `showDays` | `boolean` | No | `true` | Include weekday controls. |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `readonly` | `boolean` | No | `false` | Allow reading and selection without edits. |
+| `required` | `boolean` | No | `false` | Identify the field as required. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:modelValue` | `value: string` | Write the new value to modelValue. |
+| `update:start` | `value: string` | Write the new value to start. |
+| `update:end` | `value: string` | Write the new value to end. |
+| `update:days` | `value: number[]` | Write the new value to days. |
+
+## Tokens
+
+- `--color-v5-active`
+- `--color-v5-canvas`
+- `--color-v5-control`
+- `--color-v5-danger`
+- `--color-v5-data-rule`
+- `--color-v5-disabled-border`
+- `--color-v5-edge`
+- `--color-v5-focus`
+- `--color-v5-frame-hover`
+- `--color-v5-heading`
+- `--color-v5-hover`
+- `--color-v5-line`
+- `--color-v5-muted`
+- `--color-v5-on-hover`
+- `--color-v5-on-press`
+- `--color-v5-primary`
+- `--color-v5-raised`
+- `--color-v5-rose`
+- `--color-v5-selected`
+- `--color-v5-subtle`
+- `--color-v5-text`
+- `--color-v5-toggle-rest`
+- `--density-control-height`
+- `--density-control-padding-x`
+- `--radius-none`
+- `--v5-motion-motion-ease`
+- `--v5-motion-motion-fast`
+- `--v5-size-control-height`
+- `--v5-size-control-padding`
+- `--v5-size-gutter`
+- `--v5-size-hair`
+- `--v5-size-key-radius`
+- `--v5-size-option-height`
+- `--v5-size-space-10`
+- `--v5-size-space-4`
+- `--v5-size-space-8`
+- `--v5-state-disabled-opacity`
+- `--v5-type-font-ui`
+- `--v5-type-mono`
+
+## Related
+
+- [J3TextField](https://j3w1.github.io/theme/components/j3textfield/)
+- [J3Textarea](https://j3w1.github.io/theme/components/j3textarea/)
+- [J3NumberField](https://j3w1.github.io/theme/components/j3numberfield/)
+- [J3SearchField](https://j3w1.github.io/theme/components/j3searchfield/)
+- [J3TagInput](https://j3w1.github.io/theme/components/j3taginput/)
+- [J3InlineEdit](https://j3w1.github.io/theme/components/j3inlineedit/)
+- [J3Checkbox](https://j3w1.github.io/theme/components/j3checkbox/)
+- [J3RadioGroup](https://j3w1.github.io/theme/components/j3radiogroup/)
 
 # @j3w1/ui 5.6.0 — J3ColorField
 

@@ -9,7 +9,7 @@
     "id": "j3datepicker",
     "name": "J3DatePicker",
     "import": "@j3w1/ui",
-    "group": "Forms > Pickers and ranges",
+    "group": "Forms > Date and time",
     "props": {
       "modelValue": {
         "type": "string | J3DateRangeValue",
@@ -159,7 +159,7 @@
       "--v5-type-leading-ui",
       "--v5-type-mono"
     ],
-    "purpose": "Choose a day or type a date within a permitted window; set range to select a start and end date.",
+    "purpose": "Choose or type a date, or a date range.",
     "usage": "The model uses YYYY-MM-DD (or { start, end } with range). Check on blur or Enter. Arrow keys move between days in the displayed month.",
     "onPhones": "Use the sheet calendar. The month controls and date grid stay inside the viewport.",
     "doAndDont": {

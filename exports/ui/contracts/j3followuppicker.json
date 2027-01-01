@@ -9,7 +9,7 @@
     "id": "j3followuppicker",
     "name": "J3FollowUpPicker",
     "import": "@j3w1/ui",
-    "group": "Forms > Pickers and ranges",
+    "group": "Forms > Date and time",
     "props": {
       "modelValue": {
         "type": "J3FollowUpValue | null",

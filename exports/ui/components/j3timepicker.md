@@ -1,10 +1,10 @@
 # @j3w1/ui 5.6.0 — J3TimePicker
 
-Theme 5.6.0 · Forms > Pickers and ranges
+Theme 5.6.0 · Forms > Date and time
 
 [Documentation](https://j3w1.github.io/theme/components/j3timepicker/)
 
-Choose a 24-hour time, duration, or quiet-hours range with day chips.
+Choose a 24-hour time, duration or quiet hours.
 
 ## Example
 

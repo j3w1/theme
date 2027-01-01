@@ -65,7 +65,7 @@ export const COMPONENT_TREE = Object.freeze(
     { name: "Layout", kit: false, subgroups: ["Page", "Arrange", "Surface"] },
     { name: "Text and content", kit: false, subgroups: ["Text", "Icons and marks"] },
     { name: "Actions", kit: false, subgroups: ["Buttons", "Links"] },
-    { name: "Forms", kit: false, subgroups: ["Text entry", "Choices", "Pickers and ranges", "Form structure"] },
+    { name: "Forms", kit: false, subgroups: ["Text entry", "Choices", "Date and time", "Pickers and ranges", "Form structure"] },
     { name: "Navigation", kit: false, subgroups: ["App shell", "In the page", "Commands"] },
     { name: "Data display", kit: false, subgroups: ["Labels and status", "Values", "Lists", "Tables"] },
     { name: "Charts", kit: false, subgroups: ["Trends", "Comparisons", "Flows and pipelines", "Schedules", "Status"] },

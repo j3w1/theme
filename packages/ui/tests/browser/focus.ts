@@ -19,7 +19,7 @@ import { J3TimePicker } from "../../src/index";
 import { J3Range, J3RangeSlider } from "../../src/index";
 import { J3Multiselect } from "../../src/index";
 import { J3InlineEdit, J3TagInput } from "../../src/index";
-import { J3DatePicker, J3DateRangePicker, J3FollowUpPicker } from "../../src/index";
+import { J3DatePicker, J3DateRangePicker, J3FollowUpPicker, J3MonthPicker } from "../../src/index";
 import { J3ColorField } from "../../src/index";
 import { J3SplitButton } from "../../src/index";
 import { J3IconButton } from "../../src/index";
@@ -180,6 +180,7 @@ createApp(() => [
   box("J3InlineEdit", h(J3InlineEdit, { label: "Name", modelValue: "Release", editing: false })),
   box("J3DatePicker", h(J3DatePicker, { label: "Release date", modelValue: "2026-12-12", "onUpdate:modelValue": () => undefined })),
   box("J3DateRangePicker", h(J3DateRangePicker, { label: "Reporting period", modelValue: { start: "2026-12-10", end: "2026-12-16" }, "onUpdate:modelValue": () => undefined })),
+  box("J3MonthPicker", h(J3MonthPicker, { label: "Billing months", modelValue: ["2026-11", "2026-12"], "onUpdate:modelValue": () => undefined })),
   box("J3FollowUpPicker", h(J3FollowUpPicker, { label: "Follow-up", now: { date: "2026-01-01", time: "10:30" }, modelValue: { date: "2026-01-02", time: "09:00" }, "onUpdate:modelValue": () => undefined })),
   // Controlled off-swatch hex keeps swatch 0 unchecked on mouse click so mouse-ring absence is verified cleanly.
   box("J3ColorField", h(J3ColorField, { label: "Accent", modelValue: "#123456", "onUpdate:modelValue": () => undefined })),

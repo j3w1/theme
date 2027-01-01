@@ -1,10 +1,10 @@
 # @j3w1/ui 5.6.0 — J3DatePicker
 
-Theme 5.6.0 · Forms > Pickers and ranges
+Theme 5.6.0 · Forms > Date and time
 
 [Documentation](https://j3w1.github.io/theme/components/j3datepicker/)
 
-Choose a day or type a date within a permitted window; set range to select a start and end date.
+Choose or type a date, or a date range.
 
 ## Example
 

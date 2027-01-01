@@ -163,6 +163,10 @@ export const focusRings = {
     { part: "The clear ×, while a range is chosen", selector: "button.j3-date-range-picker-clear", ring: { offset: -1 } },
     { part: "The calendar trigger button", selector: "button.j3-date-range-picker-trigger", ring: { offset: -1 } },
   ],
+  J3MonthPicker: [
+    { part: "The month picker trigger button", selector: "button.j3-month-picker-trigger", ring: { offset: -1 } },
+    { part: "The clear ×, while months are chosen", selector: "button.j3-month-picker-clear", ring: { offset: -1 } },
+  ],
   J3FollowUpPicker: [
     { part: "The follow-up trigger button", selector: "button.j3-follow-up-picker-trigger", ring: { offset: -1 } },
     { part: "The clear ×, while a follow-up is chosen", selector: "button.j3-follow-up-picker-clear", ring: { offset: -1 } },

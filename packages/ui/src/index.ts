@@ -55,6 +55,7 @@ import J3DateRangePicker, {
   type J3DateRangePreset,
   type J3DateRangeValue,
 } from "./components/J3DateRangePicker.vue";
+import MonthPicker from "./components/J3MonthPicker.vue";
 import J3FollowUpPicker, {
   type J3FollowUpChoice,
   type J3FollowUpChoiceContext,
@@ -269,6 +270,38 @@ export {
   type J3DateRangePreset,
   type J3DateRangeValue,
 };
+import type {
+  J3MonthPickerMode,
+  J3MonthPickerModelValue,
+  J3MonthPickerProps,
+} from "./metadata/month-picker";
+
+type J3MonthPickerPropsWithEvents<Mode extends J3MonthPickerMode = "multiple"> =
+  J3MonthPickerProps<Mode> & {
+    "onUpdate:modelValue"?: (value: J3MonthPickerModelValue<Mode>) => unknown;
+    onValidity?: (valid: boolean) => unknown;
+  };
+
+type J3MonthPickerInstance<Mode extends J3MonthPickerMode = "multiple"> =
+  Omit<InstanceType<typeof MonthPicker>, "$props"> & {
+    $props: J3MonthPickerPropsWithEvents<Mode>;
+  };
+
+type J3MonthPickerComponent = {
+  new <Mode extends J3MonthPickerMode = "multiple">(props?: J3MonthPickerPropsWithEvents<Mode>): J3MonthPickerInstance<Mode>;
+} & Pick<import("vue").ComponentOptions, "props" | "emits">;
+
+export const J3MonthPicker = MonthPicker as unknown as J3MonthPickerComponent;
+export type {
+  J3MonthPickerEvents,
+  J3MonthPickerMethods,
+  J3MonthPickerMode,
+  J3MonthPickerModelValue,
+  J3MonthPickerProps,
+  J3MonthPickerValue,
+  J3MonthPreset,
+  J3MonthSpan,
+} from "./metadata/month-picker";
 export {
   J3FollowUpPicker,
   type J3FollowUpChoice,
@@ -881,6 +914,7 @@ export const components: {
   readonly J3InlineEdit: typeof J3InlineEdit;
   readonly J3DatePicker: typeof J3DatePicker;
   readonly J3DateRangePicker: typeof J3DateRangePicker;
+  readonly J3MonthPicker: typeof J3MonthPicker;
   readonly J3FollowUpPicker: typeof J3FollowUpPicker;
   readonly J3ColorField: typeof J3ColorField;
   readonly J3SplitButton: typeof J3SplitButton;
@@ -1033,6 +1067,7 @@ export const components: {
   J3InlineEdit,
   J3DatePicker,
   J3DateRangePicker,
+  J3MonthPicker,
   J3FollowUpPicker,
   J3ColorField,
   J3SplitButton,
@@ -1214,6 +1249,7 @@ declare module "vue" {
     J3InlineEdit: typeof J3InlineEdit;
     J3DatePicker: typeof J3DatePicker;
     J3DateRangePicker: typeof J3DateRangePicker;
+    J3MonthPicker: typeof J3MonthPicker;
     J3FollowUpPicker: typeof J3FollowUpPicker;
     J3ColorField: typeof J3ColorField;
     J3SplitButton: typeof J3SplitButton;

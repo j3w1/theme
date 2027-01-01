@@ -9,7 +9,7 @@
     "id": "j3daterangepicker",
     "name": "J3DateRangePicker",
     "import": "@j3w1/ui",
-    "group": "Forms > Pickers and ranges",
+    "group": "Forms > Date and time",
     "props": {
       "modelValue": {
         "type": "J3DateRangeValue",
@@ -151,7 +151,7 @@
       "--v5-type-leading-ui",
       "--v5-type-mono"
     ],
-    "purpose": "Choose a start and end date from a shared calendar or type both dates within permitted limits.",
+    "purpose": "Choose or type a start and end date.",
     "usage": "The model uses { start, end } in YYYY-MM-DD; a form submits two named values. First pick sets start, hover or focus previews the span, second pick sets end and closes. Escape or clicking away keeps the previous complete range.",
     "onPhones": "Switches to one month with wrapping quick picks inside a bottom sheet so the calendar stays inside 412 px and narrow Fold viewports.",
     "doAndDont": {
@@ -182,6 +182,7 @@
     ],
     "related": [
       "j3datepicker",
+      "j3monthpicker",
       "j3timepicker",
       "j3textfield",
       "j3field",
