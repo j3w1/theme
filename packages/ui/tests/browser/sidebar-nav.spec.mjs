@@ -7,13 +7,13 @@ import { verification } from "../../../../tests/browser/verification.mjs";
 // sidebar for a nested group (227 px), read with getComputedStyle and getBoundingClientRect relative to the nav's own
 // box; hover, focus and press by real pointer and keyboard input. Pinned here, so a changed token or rule fails.
 const V138 = {
-  text: "rgb(196, 187, 187)", // v5 text and v5 rose (same value)
+  text: "rgb(233, 148, 153)", // v5 text and v5 rose (same value)
   heading: "rgb(244, 238, 238)", // v5 heading: the current and hovered row
   hover: "rgb(13, 7, 7)", // v5 hover: the #0d0707 lift
   track: "rgb(36, 20, 20)", // v5 track: a flat list's frame
   canvas: "rgb(0, 0, 0)", // v5 canvas: a flat list's fill
-  subtle: "rgb(148, 139, 139)", // v5 subtle: captions and counts
-  muted: "rgb(166, 157, 157)", // v5 muted: a closed group's arrow
+  subtle: "rgb(176, 111, 115)", // v5 subtle: captions and counts
+  muted: "rgb(189, 120, 125)", // v5 muted: a closed group's arrow
   active: "rgb(229, 57, 53)", // v5 active: an open arrow and a group icon; also v5 focus, the ring
   none: "rgba(0, 0, 0, 0)",
 };

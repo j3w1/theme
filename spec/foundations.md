@@ -35,21 +35,20 @@ photos, video, document content or user-defined data colours. Rule:
 | Role | Use |
 | --- | --- |
 | `color.v5.heading` | page and section headings, and current, selected, hovered or pressed items, or contrast exceptions on filled surfaces; never the default (`#f4eeee`) |
-| `color.v5.item-title` | item titles (the name in a list row, card, job, product, supplier): bold (`700`) rose at full strength (`#e99499`, D-101) |
-| `color.v5.text` | default for all body text, labels and navigation (`#c4bbbb`, D-101) |
+| `color.v5.item-title` | item titles (the name in a list row, card, job, product, supplier): bold (`700`) rose at full strength (`#e99499`, D-102) |
+| `color.v5.text` | default for all body text, labels and navigation (`#e99499`, D-102) |
 | `color.v5.bright` | button labels and italic text in prose (`#ffa2a7`) |
-| `color.v5.rose` | restrained rose accents, row/toggle button labels, and terminal prose (`#e99499`) |
-| `color.v5.muted` | secondary text (`#a69d9d`, D-101) |
-| `color.v5.subtle` | captions, meta text and list markers (`#948b8b`, D-101) |
-| `color.v5.hint` | line numbers and the disabled look of app themes (`#867d7d`, D-101) |
+| `color.v5.rose` | rose accents, row/toggle button labels, and terminal prose (`#e99499`) |
+| `color.v5.muted` | secondary text and second lines (`#bd787d`, D-102) |
+| `color.v5.subtle` | captions, meta text and list markers (`#b06f73`, D-102) |
+| `color.v5.hint` | line numbers and the disabled look of app themes (`#b06f73`, D-102) |
 | `color.v5.link` | links, always with an underline or another cue |
 | `color.v5.danger` | danger text, with its `✕` glyph or a label |
 | `color.v5.peer-name-app` | Telegram Desktop sender names, and the received-message quote bar and 12% quote fill they drive (D-094); nothing else |
 
-Soft warm grey (`color.v5.text`, `#c4bbbb`, D-101) is the default UI text colour; bold inherits its colour.
-Rose (`color.v5.bright` `#ffa2a7` and `color.v5.rose` `#e99499`) stays as an accent for button labels, italic prose emphasis and named markers.
+Rose (`color.v5.text`, `#e99499`, D-102) is the default text colour; bold inherits its colour, and second lines step down to darker rose (`color.v5.muted` `#bd787d` and `color.v5.subtle` `#b06f73`).
 `color.v5.heading` is a signal, never a block of text or default text colour.
-Terminal and agent prose keeps `color.terminal.fg` (`#e99499`, aliasing `color.v5.rose`, D-097/D-101). Prompts
+Terminal and agent prose keeps `color.terminal.fg` (`#e99499`, aliasing `color.v5.rose`, D-097/D-102). Prompts
 use `color.terminal.prompt-text` (`#ffa2a7`). Exact values and ratios per surface
 are in the token and contrast reports. Rule: `colour.text-roles`.
 

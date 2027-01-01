@@ -162,7 +162,7 @@
     white-space: nowrap;
     font-size: calc(0.923077rem * 0.8125);
     line-height: 1.384615;
-    color: var(--color-v5-text);
+    color: var(--color-v5-muted);
   }
 
   .j3-chat-row .j3-chat-row-preview > * {
@@ -194,7 +194,7 @@
   .j3-chat-row[data-j3-selectable="all"] .j3-chat-row-text { user-select: all; }
 
   .j3-chat-row .j3-chat-row-sender {
-    color: var(--color-v5-text);
+    color: var(--color-v5-muted);
     min-width: 0;
     flex-shrink: 1;
     overflow: hidden;
@@ -205,7 +205,7 @@
     display: inline-flex;
     align-items: center;
     gap: var(--v5-size-space-4);
-    color: var(--color-v5-text);
+    color: var(--color-v5-muted);
     min-width: 0;
     flex-shrink: 1;
     overflow: hidden;

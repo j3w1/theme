@@ -16,7 +16,7 @@ const V5 = {
   moneyOut: "rgb(240, 113, 120)",
   gold: "rgb(242, 198, 114)",
   violet: "rgb(217, 166, 255)",
-  text: "rgb(196, 187, 187)",
+  text: "rgb(233, 148, 153)",
   rose: "rgb(233, 148, 153)",
 };
 

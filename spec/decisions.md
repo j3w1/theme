@@ -95,7 +95,8 @@ ordered by topic.
 | D-095 | The 4.x tokens and the heritage and extended profiles are removed | accepted | 2026-12-24 | owner (j3w1, Dec 18 instruction and card oq-72546c8cae6d576d86dae89a, "Delete both") |
 | D-097 | Rose prose in terminals and agent CLIs | accepted | 2026-12-26 | owner (j3w1, explicit palette choice) |
 | D-098 | Make important labels stand apart from nearby text | accepted | 2026-12-27 | owner (j3w1, #1085) |
-| D-101 | Soft warm-grey default UI text with rose as accent | accepted | 2027-01-01 | owner (j3w1, card oq-a186b2e7e2050deb66f6aaf8, "Yes, use the soft grey", #1136) |
+| D-101 | Soft warm-grey default UI text with rose as accent | superseded | 2027-01-01 | owner (j3w1, never released; superseded by D-102, #1146) |
+| D-102 | Rose default UI text with darker rose second lines | accepted | 2027-01-01 | owner (j3w1, "B. Darker rose" with marked picture, Director msg_e56bd65de08a, #1146) |
 
 ### Typography and density
 
@@ -1911,4 +1912,22 @@ Rule: [Every component (`component.multi-select`)](rules/components.md#component
 
 **Why.** In D-041 (2026-11-02), j3w1 rejected glaring white body text (`#ffffff`/`#f4eeee`) on `#000000` and chose rose as ordinary UI text. On Jan 1, j3w1 asked for neutral primary and secondary information with restrained rose accents so semantic status indicators, brand marks and red controls stand out clearly without returning to glaring white. `#c4bbbb` sits well below `#f4eeee` (11.17:1 vs 18.31:1), shares the subtle warm bias of `#f4eeee`, and widens the primary-to-secondary separation from 1.58 to 3.24 contrast points. After comparing side-by-side screens in `/home/j3w1/evidence/theme/neutral-text-proposal/proposal.png`, j3w1 approved it on card `oq-a186b2e7e2050deb66f6aaf8` (Fri Jan 1 18:14 China): "Yes, use the soft grey". On Jan 1 19:34 China, j3w1 refined the hierarchy so item headers stay scannable: "improve the way you show text , not all have to be rose default text color. ... keep the items header in bold and rose color do not dim them".
 
-**Status.** accepted · 2027-01-01 · owner (j3w1, card oq-a186b2e7e2050deb66f6aaf8, "Yes, use the soft grey", and Jan 1 19:34 China item-title rule, #1136). Supersedes the rose ordinary-UI-text default of D-041 (2026-11-02) and the `rose-150..350` text-role aliases of D-048; preserves D-097 for terminals and agent CLIs.
+**Status.** superseded · 2027-01-01 · owner (never released; superseded by D-102 before 5.8.0, #1146).
+
+## D-102 Rose default UI text with darker rose second lines
+
+**Decision.** Keep ordinary UI text at full rose (`#e99499`, `rose-350`, as in 5.7.0) and deepen only the secondary, metadata and hint roles using existing rose ramp steps, removing the unreleased warm-neutral soft-grey ramp (`neutral-150..350`) of D-101:
+
+- `color.v5.text` = `#e99499` (`rose-350`, 9.16:1 on `#000000`) — default for body text, descriptions, navigation and values
+- `color.v5.item-title` = `#e99499` (`rose-350`, bold `700`, 9.16:1 on `#000000`) — item titles in lists, cards, rows and detail items
+- `color.v5.muted` = `#bd787d` (`rose-200`, 6.15:1 on `#000000`, 4.90:1 on `message-own-app`, 4.71:1 on `select`) — second lines, metadata, labels and diff comments (`J3DiffView`)
+- `color.v5.money-label` = `#bd787d` (`rose-200`, matching `muted`)
+- `color.v5.subtle` = `#b06f73` (`rose-150`, 5.37:1 on `#000000`) — captions, table headers, quiet meta and list markers
+- `color.v5.hint` = `#b06f73` (`rose-150`, 5.37:1 on `#000000`) — line numbers and disabled app-theme text
+- `color.v5.money-note` = `#b06f73` (`rose-150`, matching `hint`)
+
+White roles (`color.v5.heading` `#f4eeee`), buttons (`color.v5.bright` `#ffa2a7`, `color.v5.rose` `#e99499`), links, status colours, borders and terminal/CLI colours (`color.terminal.fg` `#e99499`, `color.terminal.muted` `#d4868b`, `color.terminal.subtle` `#bd787d`, D-097) stay unchanged from 5.7.0. Second lines in list rows (`J3ListRow`, `J3ActivityRow`), chat rows (`J3ChatRow`), cards, document cards, tables and description lists use `muted` or `subtle`, never `text`. Rules: `spec/rules/colour.md` (`colour.hues`, `colour.text-roles`, `colour.white-mass`), `spec/identity.md`, `spec/foundations.md`.
+
+**Why.** After reviewing soft grey from D-101 (never released), j3w1 rejected grey text ("about soft grey in text, i dont like soft grey, what aabout a dimmer version of the rose") and chose `"B. Darker rose"` with the marked screenshot (`/home/j3w1/evidence/theme/owner-rose-marks-0102.png`, relayed by OS Director `msg_e56bd65de08a`): keep primary text and bold item titles at `#e99499` and make only second lines visibly darker. `rose-200` (`#bd787d`) is the nearest existing rose step that passes WCAG AA (4.5:1) on every fill a second line or diff comment sits on (`message-own-app` 4.90:1, `select` 4.71:1, `diff-add`/`diff-remove`/`diff-change` 4.51–4.85:1) without lowering any contrast floor, while `rose-150` (`#b06f73`) gives `subtle`, `hint` and `money-note` a deeper quiet tone (5.37:1 on `#000000`).
+
+**Status.** accepted · 2027-01-01 · owner (j3w1, "B. Darker rose" with marked picture `/home/j3w1/evidence/theme/owner-rose-marks-0102.png`, "Put it into 5.8.0", Director `msg_e56bd65de08a`, #1146). Supersedes D-101 (never released); refines the `rose-150..350` text-role aliases of D-048 while preserving D-041 and D-097.

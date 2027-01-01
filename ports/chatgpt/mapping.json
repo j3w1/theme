@@ -356,10 +356,6 @@
     "v5.type.mono": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state).",
     "color.terminal.muted": "Code colours come from the chosen code theme, not from separate settings.",
     "color.terminal.subtle": "Code colours come from the chosen code theme, not from separate settings.",
-    "color.primitive.ramp.neutral-150": "Primitive; ports consume roles, never primitives.",
-    "color.primitive.ramp.neutral-200": "Primitive; ports consume roles, never primitives.",
-    "color.primitive.ramp.neutral-300": "Primitive; ports consume roles, never primitives.",
-    "color.primitive.ramp.neutral-350": "Primitive; ports consume roles, never primitives.",
     "color.v5.item-title": "ChatGPT has no setting for this accepted 5.0 colour role."
   }
 }

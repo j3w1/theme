@@ -1,6 +1,6 @@
 /* J3DiffView: unified and split diff viewer on v5 canvas with 1 px track frame, 3 ch / 1 ch / 1 fr row grid,
    12 / 20 px tabular mono rows (D-061 rem products), word marks on D-067 and D-068 roles, removed text on
-   D-066 role, and lazy syntax colours mapped onto v5 syntax roles. Comments take subtle and brackets ember,
+   D-066 role, and lazy syntax colours mapped onto v5 syntax roles. Comments take muted and brackets ember,
    because the syntax roles for them miss 4.5:1 on the diff fills (D-048). */
 @layer j3.components {
   .j3-diff-view {
@@ -11,7 +11,7 @@
     --j3-code-token-constant: var(--color-v5-syntax-number);
     --j3-code-token-string: var(--color-v5-syntax-string);
     --j3-code-token-string-expression: var(--color-v5-syntax-string);
-    --j3-code-token-comment: var(--color-v5-subtle);
+    --j3-code-token-comment: var(--color-v5-muted);
     --j3-code-token-keyword: var(--color-v5-syntax-keyword);
     --j3-code-token-parameter: var(--color-v5-syntax-property);
     --j3-code-token-property: var(--color-v5-syntax-property);

@@ -147,8 +147,8 @@ test("Orca maps every key in the port’s public app token contract", async () =
   const mix = (fg, bg, alpha) => "#" + fg.slice(1).match(/../g).map((part, i) => Math.round(parseInt(part, 16) * alpha + parseInt(bg.slice(1 + i * 2, 3 + i * 2), 16) * (1 - alpha)).toString(16).padStart(2, "0")).join("");
   const focusedRow = mix(app.tokens["--accent"], app.tokens["--background"], .7);
   assert.ok(ratio(app.tokens["--foreground"], focusedRow) >= 4.5, "focused agent full-opacity labels remain readable");
-  // Host metadata uses foreground/70: with D-101 soft grey (#c4bbbb), it now meets normal text contrast (>= 4.5:1).
-  assert.ok(ratio(mix(app.tokens["--foreground"], focusedRow, .7), focusedRow) >= 4.5, "host-dimmed metadata meets normal text contrast with D-101 soft grey");
+  // Host metadata uses foreground/70: retain the documented limitation, not a false accessibility pass.
+  assert.ok(ratio(mix(app.tokens["--foreground"], focusedRow, .7), focusedRow) < 4.5, "host-dimmed metadata remains below normal text contrast");
   assert.equal(app.tokens["--card"], tokens["color.v5.canvas"].css);
   assert.equal(app.tokens["--border"], tokens["color.v5.line"].css);
   assert.equal(app.tokens["--diff-added"], tokens["color.v5.green"].css);

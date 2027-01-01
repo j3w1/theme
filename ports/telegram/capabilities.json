@@ -1690,26 +1690,6 @@
       "surface": "motion",
       "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or opacity; host settings own these."
     },
-    "color.primitive.ramp.neutral-150": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.ramp.neutral-200": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.ramp.neutral-300": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
-    "color.primitive.ramp.neutral-350": {
-      "state": "out-of-scope",
-      "surface": "primitives",
-      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
-    },
     "color.terminal.muted": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",

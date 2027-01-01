@@ -13,8 +13,8 @@ const V5 = {
   focus: "rgb(229, 57, 53)",
   accent: "rgb(247, 63, 53)",
   heading: "rgb(244, 238, 238)",
-  rose: "rgb(196, 187, 187)",
-  subtle: "rgb(148, 139, 139)",
+  rose: "rgb(233, 148, 153)",
+  subtle: "rgb(176, 111, 115)",
 };
 
 const fixture = async (page) => {

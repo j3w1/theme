@@ -377,10 +377,6 @@
     "color.v5.link": "Links in code take color.v5.sky, as in the kit's code components.",
     "color.v5.subtle": "CLI port keeps rose comment/gutter colour via color.terminal.subtle (D-101).",
     "color.terminal.muted": "Codex tmTheme has no separate muted terminal slot.",
-    "color.primitive.ramp.neutral-150": "Primitive; ports consume roles, never primitives.",
-    "color.primitive.ramp.neutral-200": "Primitive; ports consume roles, never primitives.",
-    "color.primitive.ramp.neutral-300": "Primitive; ports consume roles, never primitives.",
-    "color.primitive.ramp.neutral-350": "Primitive; ports consume roles, never primitives.",
     "color.v5.item-title": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
   }
 }

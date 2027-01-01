@@ -79,6 +79,7 @@ export function seriesMarkerShape(seriesIndex: number): SeriesMarkerShape {
 /** Colour roles that look like another role, mapped to that role. The chart test compares this list with the tokens. */
 const SAME_CHART_COLOR: Readonly<Record<string, string>> = {
   "var(--color-v5-money-in)": "var(--color-v5-green)",
+  "var(--color-v5-rose)": "var(--color-v5-text)",
   "var(--color-v5-money-label)": "var(--color-v5-muted)",
   // Nearly equal, not the same: two reds that readers cannot tell apart (A370). The only such pair.
   "var(--color-v5-money-out-fill)": "var(--color-v5-accent)",

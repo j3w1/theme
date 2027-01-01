@@ -1674,26 +1674,6 @@
       "surface": "powertoys",
       "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
     },
-    "color.primitive.ramp.neutral-150": {
-      "state": "out-of-scope",
-      "surface": "unsupported",
-      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
-    },
-    "color.primitive.ramp.neutral-200": {
-      "state": "out-of-scope",
-      "surface": "unsupported",
-      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
-    },
-    "color.primitive.ramp.neutral-300": {
-      "state": "out-of-scope",
-      "surface": "unsupported",
-      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
-    },
-    "color.primitive.ramp.neutral-350": {
-      "state": "out-of-scope",
-      "surface": "unsupported",
-      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
-    },
     "color.terminal.muted": {
       "state": "out-of-scope",
       "surface": "unsupported",

@@ -2629,10 +2629,6 @@
     "color.v5.syntax-comment": "Not used: comments in the PowerToys code preview take color.v5.subtle, because this role reaches only 4.11:1 on selected text.",
     "color.terminal.muted": "Agent CLI rose secondary/subtle role (D-101); not mapped in this port.",
     "color.terminal.subtle": "Agent CLI rose secondary/subtle role (D-101); not mapped in this port.",
-    "color.primitive.ramp.neutral-150": "Primitive; Windows port consumes semantic roles, never primitives.",
-    "color.primitive.ramp.neutral-200": "Primitive; Windows port consumes semantic roles, never primitives.",
-    "color.primitive.ramp.neutral-300": "Primitive; Windows port consumes semantic roles, never primitives.",
-    "color.primitive.ramp.neutral-350": "Primitive; Windows port consumes semantic roles, never primitives.",
     "color.v5.item-title": "Outside Windows visual adapter scope; preserve host semantics."
   }
 }

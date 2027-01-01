@@ -9,8 +9,8 @@ import { verification } from "../../../../tests/browser/verification.mjs";
 // for it (input readonly, both steppers disabled). No rule scoped to the docs-page containers reaches the number field's
 // parts (A15). Pinned here, so a changed token or rule fails.
 const V138 = {
-  text: "rgb(196, 187, 187)", // v5 text: the root, the box and the stepper glyphs
-  muted: "rgb(166, 157, 157)", // v5 muted: the label
+  text: "rgb(233, 148, 153)", // v5 text: the root, the box and the stepper glyphs
+  muted: "rgb(189, 120, 125)", // v5 muted: the label
   heading: "rgb(244, 238, 238)", // v5 heading: the value; a pressed stepper
   bright: "rgb(255, 162, 167)", // v5 bright: a stepper with keyboard focus
   edge: "rgb(152, 111, 114)", // v5 edge: the frame at rest

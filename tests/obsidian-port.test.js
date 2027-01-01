@@ -140,7 +140,7 @@ test("native semantic families keep surfaces, text, controls, status, focus and 
   for (const key of Object.keys(owner).filter(k => k.startsWith("--code-") && k !== "--code-background" && !k.includes("border") && k !== "--code-radius")) assert.match(owner[key], /^color\.v5\.syntax-/);
 });
 test("rose reading scopes, semantic headings and inherited bold, compact command rows and filled focus match the audited gaps", () => {
-  assert.equal(exported["color.v5.text"].css, "#c4bbbb");
+  assert.equal(exported["color.v5.text"].css, "#e99499");
   assertRole(".theme-dark .markdown-preview-view | color", "color.v5.text");
   assertRole(".theme-dark .markdown-source-view.mod-cm6 .cm-content | color", "color.v5.text");
   assert.deepEqual(Object.keys(owner).filter(k => k.startsWith("--") && owner[k] === "color.v5.heading").sort(), [

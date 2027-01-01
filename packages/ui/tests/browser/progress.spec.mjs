@@ -2,7 +2,7 @@ import { expect, test } from "../../../../tests/browser/evidence-fixture.mjs";
 import { verification } from "../../../../tests/browser/verification.mjs";
 
 const V138 = {
-  rose: "rgb(196, 187, 187)",
+  rose: "rgb(233, 148, 153)",
   accent: "rgb(247, 63, 53)",
   danger: "rgb(240, 113, 120)",
   track: "rgb(36, 20, 20)",

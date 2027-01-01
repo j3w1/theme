@@ -8,7 +8,7 @@ const V5 = {
   bezel: "rgb(90, 23, 20)",
   scrim: "rgba(0, 0, 0, 0.78)",
   heading: "rgb(244, 238, 238)",
-  rose: "rgb(196, 187, 187)",
+  rose: "rgb(233, 148, 153)",
   green: "rgb(130, 217, 160)",
   gold: "rgb(242, 198, 114)",
   danger: "rgb(240, 113, 120)",

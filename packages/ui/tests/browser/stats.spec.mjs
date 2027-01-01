@@ -4,17 +4,17 @@ import { verification } from "../../../../tests/browser/verification.mjs";
 
 const V138 = {
   black: "rgb(0, 0, 0)",
-  text: "rgb(196, 187, 187)",
+  text: "rgb(233, 148, 153)",
   heading: "rgb(244, 238, 238)",
-  muted: "rgb(166, 157, 157)",
-  subtle: "rgb(148, 139, 139)",
+  muted: "rgb(189, 120, 125)",
+  subtle: "rgb(176, 111, 115)",
   line: "rgb(72, 43, 43)",
   control: "rgb(200, 26, 26)",
   active: "rgb(229, 57, 53)",
   dataRule: "rgb(36, 20, 20)",
   moneyIn: "rgb(130, 217, 160)",
   moneyOut: "rgb(240, 113, 120)",
-  moneyLabel: "rgb(166, 157, 157)",
+  moneyLabel: "rgb(189, 120, 125)",
   gold: "rgb(242, 198, 114)",
   statusInfo: "rgb(138, 196, 255)",
 };

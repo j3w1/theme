@@ -1706,26 +1706,6 @@
       "surface": "terminal-font",
       "reason": "Written to the file's font-family key."
     },
-    "color.primitive.ramp.neutral-150": {
-      "state": "out-of-scope",
-      "surface": "outside-terminal",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.ramp.neutral-200": {
-      "state": "out-of-scope",
-      "surface": "outside-terminal",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.ramp.neutral-300": {
-      "state": "out-of-scope",
-      "surface": "outside-terminal",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.ramp.neutral-350": {
-      "state": "out-of-scope",
-      "surface": "outside-terminal",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
     "color.terminal.muted": {
       "state": "mapped",
       "surface": "shell-prompt",

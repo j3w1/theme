@@ -176,22 +176,17 @@ test("the layered v5 token projection matches the frozen v1.38 bundle", async ()
   // line 798), which is not the ramp step the frozen bundle names.
   const d090 = { "--cap": "#050303" };
   assert.ok(Object.hasOwn(root, "--cap"));
-  // D-101 replaces the rose ordinary-UI-text ladder with warm-neutral soft grey
-  // (card oq-a186b2e7e2050deb66f6aaf8, #1136).
-  const d101 = {
-    "--neutral-150": "#867d7d",
-    "--neutral-200": "#948b8b",
-    "--neutral-300": "#a69d9d",
-    "--neutral-350": "#c4bbbb",
-    "--text": "var(--neutral-350)",
-    "--muted": "var(--neutral-300)",
-    "--subtle": "var(--neutral-200)",
-    "--hint": "var(--neutral-150)",
-    "--money-label": "var(--neutral-300)",
-    "--money-note": "var(--neutral-150)",
+  // D-102 keeps rose ordinary UI text (#e99499) and deepens second-line and quiet roles (#bd787d / #b06f73) (#1146).
+  const d102 = {
+    "--text": "var(--rose-350)",
+    "--muted": "var(--rose-200)",
+    "--subtle": "var(--rose-150)",
+    "--hint": "var(--rose-150)",
+    "--money-label": "var(--rose-200)",
+    "--money-note": "var(--rose-150)",
     "--item-title": "var(--rose-350)",
   };
-  const expectedRoot = { ...canonical, ...root, ...d090, ...d051, ...d053, ...d055, ...d061, ...d057, ...d058, ...d059, ...d060, ...d062, ...d064, ...d065, ...d066, ...d067, ...d068, ...d069, ...d070, ...d071, ...d072, ...d073, ...d074, ...d075, ...d077, ...d078, ...d079, ...d080, ...d081, ...d083, ...d084, ...d085, ...d091, ...d093, ...d094, ...d101 };
+  const expectedRoot = { ...canonical, ...root, ...d090, ...d051, ...d053, ...d055, ...d061, ...d057, ...d058, ...d059, ...d060, ...d062, ...d064, ...d065, ...d066, ...d067, ...d068, ...d069, ...d070, ...d071, ...d072, ...d073, ...d074, ...d075, ...d077, ...d078, ...d079, ...d080, ...d081, ...d083, ...d084, ...d085, ...d091, ...d093, ...d094, ...d102 };
   assert.deepEqual(Object.keys(actual).sort(), Object.keys(expectedRoot).sort());
   for (const [name, value] of Object.entries(expectedRoot)) assert.equal(actual[name], value, name);
 

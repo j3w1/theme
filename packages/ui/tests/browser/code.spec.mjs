@@ -5,7 +5,7 @@ const V5 = {
   line: "rgb(72, 43, 43)",
   codeSurface: "rgb(7, 3, 3)",
   strip: "rgb(13, 7, 7)",
-  subtle: "rgb(148, 139, 139)",
+  subtle: "rgb(176, 111, 115)",
   selected: "rgb(20, 8, 8)",
   heading: "rgb(244, 238, 238)",
   focus: "rgb(229, 57, 53)",

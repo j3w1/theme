@@ -3,7 +3,7 @@ import { verification } from "../../../../tests/browser/verification.mjs";
 
 // Values read from the pinned v1.38 page's rules (docs-site-v1.38.html:1777-1780, 1754 and 1483).
 const V138 = {
-  text: "rgb(196, 187, 187)", canvas: "rgb(0, 0, 0)", line: "rgb(72, 43, 43)", control: "rgb(200, 26, 26)", active: "rgb(229, 57, 53)",
+  text: "rgb(233, 148, 153)", canvas: "rgb(0, 0, 0)", line: "rgb(72, 43, 43)", control: "rgb(200, 26, 26)", active: "rgb(229, 57, 53)",
 };
 
 const fixture = async (page) => {

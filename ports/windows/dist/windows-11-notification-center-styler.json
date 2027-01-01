@@ -21,7 +21,7 @@
       "target": "MenuFlyoutItem",
       "styles": [
         "CornerRadius=0",
-        "Foreground=#c4bbbb"
+        "Foreground=#e99499"
       ]
     },
     {
@@ -38,7 +38,7 @@
       "target": "MenuFlyoutSubItem",
       "styles": [
         "CornerRadius=0",
-        "Foreground=#c4bbbb"
+        "Foreground=#e99499"
       ]
     },
     {
@@ -56,7 +56,7 @@
       "target": "ToggleMenuFlyoutItem",
       "styles": [
         "CornerRadius=0",
-        "Foreground=#c4bbbb"
+        "Foreground=#e99499"
       ]
     },
     {
@@ -81,7 +81,7 @@
         "Background=#070303",
         "BorderBrush=#c81a1a",
         "CornerRadius=0",
-        "Foreground=#c4bbbb"
+        "Foreground=#e99499"
       ]
     },
     {
@@ -116,7 +116,7 @@
       "target": "CommandBarOverflowPresenter#SecondaryItemsControl",
       "styles": [
         "Background=#070303",
-        "Foreground=#c4bbbb",
+        "Foreground=#e99499",
         "BorderBrush=#c81a1a",
         "CornerRadius=0"
       ]
@@ -132,7 +132,7 @@
       "target": "FlyoutPresenter",
       "styles": [
         "Background=#070303",
-        "Foreground=#c4bbbb",
+        "Foreground=#e99499",
         "BorderBrush=#c81a1a",
         "CornerRadius=0"
       ]
@@ -159,7 +159,7 @@
       "target": "ListView#SuggestionsList",
       "styles": [
         "Background=#070303",
-        "Foreground=#c4bbbb"
+        "Foreground=#e99499"
       ]
     },
     {
@@ -175,7 +175,7 @@
       "target": "ToolTip",
       "styles": [
         "Background=#000000",
-        "Foreground=#c4bbbb",
+        "Foreground=#e99499",
         "BorderBrush=#c81a1a",
         "BorderThickness=1",
         "CornerRadius=0"
@@ -185,7 +185,7 @@
       "target": "ToolTip > ContentPresenter#LayoutRoot",
       "styles": [
         "Background=#000000",
-        "Foreground=#c4bbbb",
+        "Foreground=#e99499",
         "BorderBrush=#c81a1a",
         "BorderThickness=1",
         "CornerRadius=0"
@@ -194,13 +194,13 @@
     {
       "target": "TextBlock",
       "styles": [
-        "Foreground=#c4bbbb"
+        "Foreground=#e99499"
       ]
     },
     {
       "target": "Control",
       "styles": [
-        "Foreground=#c4bbbb"
+        "Foreground=#e99499"
       ]
     },
     {
@@ -366,9 +366,9 @@
       "styles": [
         "Background=#000000",
         "CalendarItemBackground=#000000",
-        "CalendarItemForeground=#c4bbbb",
-        "OutOfScopeForeground=#a69d9d",
-        "DisabledForeground=#867d7d",
+        "CalendarItemForeground=#e99499",
+        "OutOfScopeForeground=#bd787d",
+        "DisabledForeground=#b06f73",
         "TodayBackground=#7d1310",
         "TodayForeground=#ffa2a7",
         "TodayHoverBackground=#911410",
@@ -403,7 +403,7 @@
         "Foreground@Pressed=#ffa2a7",
         "BorderBrush@Pressed=#e53935",
         "Background@Disabled=#000000",
-        "Foreground@Disabled=#867d7d",
+        "Foreground@Disabled=#b06f73",
         "BorderBrush@Disabled=#2a1a1a"
       ]
     },
@@ -446,7 +446,7 @@
       "target": "ControlCenter.PaginatedToggleButton",
       "styles": [
         "CornerRadius=0",
-        "Foreground=#c4bbbb"
+        "Foreground=#e99499"
       ]
     },
     {
@@ -455,16 +455,16 @@
         "CornerRadius=0",
         "BorderThickness=1",
         "Background@Normal=#000000",
-        "Foreground@Normal=#c4bbbb",
+        "Foreground@Normal=#e99499",
         "BorderBrush@Normal=#c81a1a",
         "Background@PointerOver=#0d0707",
-        "Foreground@PointerOver=#c4bbbb",
+        "Foreground@PointerOver=#e99499",
         "BorderBrush@PointerOver=#c81a1a",
         "Background@Pressed=#420f0c",
-        "Foreground@Pressed=#c4bbbb",
+        "Foreground@Pressed=#e99499",
         "BorderBrush@Pressed=#e53935",
         "Background@Disabled=#000000",
-        "Foreground@Disabled=#867d7d",
+        "Foreground@Disabled=#b06f73",
         "BorderBrush@Disabled=#2a1a1a",
         "Background@Checked=#7d1310",
         "Foreground@Checked=#ffa2a7",
@@ -476,7 +476,7 @@
         "Foreground@CheckedPressed=#ffa2a7",
         "BorderBrush@CheckedPressed=#e53935",
         "Background@CheckedDisabled=#000000",
-        "Foreground@CheckedDisabled=#867d7d",
+        "Foreground@CheckedDisabled=#b06f73",
         "BorderBrush@CheckedDisabled=#2a1a1a"
       ]
     },
@@ -485,16 +485,16 @@
       "styles": [
         "CornerRadius=0",
         "Background@Normal=#000000",
-        "Foreground@Normal=#c4bbbb",
+        "Foreground@Normal=#e99499",
         "BorderBrush@Normal=#c81a1a",
         "Background@PointerOver=#0d0707",
-        "Foreground@PointerOver=#c4bbbb",
+        "Foreground@PointerOver=#e99499",
         "BorderBrush@PointerOver=#c81a1a",
         "Background@Pressed=#420f0c",
         "Foreground@Pressed=#ffa2a7",
         "BorderBrush@Pressed=#e53935",
         "Background@Disabled=#000000",
-        "Foreground@Disabled=#867d7d",
+        "Foreground@Disabled=#b06f73",
         "BorderBrush@Disabled=#2a1a1a"
       ]
     },
@@ -503,16 +503,16 @@
       "styles": [
         "CornerRadius=0",
         "Background@Normal=#000000",
-        "Foreground@Normal=#c4bbbb",
+        "Foreground@Normal=#e99499",
         "BorderBrush@Normal=#c81a1a",
         "Background@PointerOver=#0d0707",
-        "Foreground@PointerOver=#c4bbbb",
+        "Foreground@PointerOver=#e99499",
         "BorderBrush@PointerOver=#c81a1a",
         "Background@Pressed=#420f0c",
         "Foreground@Pressed=#ffa2a7",
         "BorderBrush@Pressed=#e53935",
         "Background@Disabled=#000000",
-        "Foreground@Disabled=#867d7d",
+        "Foreground@Disabled=#b06f73",
         "BorderBrush@Disabled=#2a1a1a"
       ]
     },
@@ -521,16 +521,16 @@
       "styles": [
         "CornerRadius=0",
         "Background@Normal=#000000",
-        "Foreground@Normal=#c4bbbb",
+        "Foreground@Normal=#e99499",
         "BorderBrush@Normal=#c81a1a",
         "Background@PointerOver=#0d0707",
-        "Foreground@PointerOver=#c4bbbb",
+        "Foreground@PointerOver=#e99499",
         "BorderBrush@PointerOver=#c81a1a",
         "Background@Pressed=#420f0c",
         "Foreground@Pressed=#ffa2a7",
         "BorderBrush@Pressed=#e53935",
         "Background@Disabled=#000000",
-        "Foreground@Disabled=#867d7d",
+        "Foreground@Disabled=#b06f73",
         "BorderBrush@Disabled=#2a1a1a"
       ]
     },
@@ -539,16 +539,16 @@
       "styles": [
         "CornerRadius=0",
         "Background@Normal=#000000",
-        "Foreground@Normal=#c4bbbb",
+        "Foreground@Normal=#e99499",
         "BorderBrush@Normal=#c81a1a",
         "Background@PointerOver=#0d0707",
-        "Foreground@PointerOver=#c4bbbb",
+        "Foreground@PointerOver=#e99499",
         "BorderBrush@PointerOver=#c81a1a",
         "Background@Pressed=#420f0c",
         "Foreground@Pressed=#ffa2a7",
         "BorderBrush@Pressed=#e53935",
         "Background@Disabled=#000000",
-        "Foreground@Disabled=#867d7d",
+        "Foreground@Disabled=#b06f73",
         "BorderBrush@Disabled=#2a1a1a"
       ]
     },
@@ -557,16 +557,16 @@
       "styles": [
         "CornerRadius=0",
         "Background@Normal=#000000",
-        "Foreground@Normal=#c4bbbb",
+        "Foreground@Normal=#e99499",
         "BorderBrush@Normal=#c81a1a",
         "Background@PointerOver=#0d0707",
-        "Foreground@PointerOver=#c4bbbb",
+        "Foreground@PointerOver=#e99499",
         "BorderBrush@PointerOver=#c81a1a",
         "Background@Pressed=#420f0c",
         "Foreground@Pressed=#ffa2a7",
         "BorderBrush@Pressed=#e53935",
         "Background@Disabled=#000000",
-        "Foreground@Disabled=#867d7d",
+        "Foreground@Disabled=#b06f73",
         "BorderBrush@Disabled=#2a1a1a"
       ]
     },
@@ -593,7 +593,7 @@
         "Fill@Normal=#c81a1a",
         "Fill@PointerOver=#c81a1a",
         "Fill@Pressed=#c81a1a",
-        "Fill@Disabled=#867d7d"
+        "Fill@Disabled=#b06f73"
       ]
     },
     {
@@ -616,7 +616,7 @@
         "Fill@Normal=#ffa2a7",
         "Fill@PointerOver=#ffa2a7",
         "Fill@Pressed=#ffa2a7",
-        "Fill@Disabled=#867d7d"
+        "Fill@Disabled=#b06f73"
       ]
     },
     {
@@ -642,7 +642,7 @@
         "Fill@Normal=#c81a1a",
         "Fill@PointerOver=#c81a1a",
         "Fill@Pressed=#c81a1a",
-        "Fill@Disabled=#867d7d"
+        "Fill@Disabled=#b06f73"
       ]
     },
     {
@@ -665,7 +665,7 @@
         "Fill@Normal=#ffa2a7",
         "Fill@PointerOver=#ffa2a7",
         "Fill@Pressed=#ffa2a7",
-        "Fill@Disabled=#867d7d"
+        "Fill@Disabled=#b06f73"
       ]
     },
     {
@@ -721,7 +721,7 @@
     {
       "target": "JumpViewUI.JumpListCategoryHeaderControl > Grid > TextBlock#HeadingTextBlock",
       "styles": [
-        "Foreground=#a69d9d"
+        "Foreground=#bd787d"
       ]
     },
     {
@@ -734,7 +734,7 @@
       "target": "JumpViewUI.SystemItemListViewItem",
       "styles": [
         "CornerRadius=0",
-        "Foreground=#c4bbbb",
+        "Foreground=#e99499",
         "FocusVisualPrimaryBrush=#e53935",
         "FocusVisualSecondaryBrush=#000000"
       ]
@@ -756,7 +756,7 @@
       "target": "JumpViewUI.JumpListListViewItem",
       "styles": [
         "CornerRadius=0",
-        "Foreground=#c4bbbb",
+        "Foreground=#e99499",
         "FocusVisualPrimaryBrush=#e53935",
         "FocusVisualSecondaryBrush=#000000"
       ]
@@ -776,13 +776,13 @@
     }
   ],
   "themeResourceVariables": [
-    "TextFillColorPrimary=#c4bbbb",
-    "TextFillColorSecondary=#a69d9d",
-    "TextFillColorTertiary=#948b8b",
-    "TextFillColorDisabled=#867d7d",
-    "SystemControlForegroundBaseHighBrush=#c4bbbb",
-    "SystemControlForegroundBaseMediumBrush=#a69d9d",
-    "SystemControlForegroundBaseLowBrush=#867d7d",
+    "TextFillColorPrimary=#e99499",
+    "TextFillColorSecondary=#bd787d",
+    "TextFillColorTertiary=#b06f73",
+    "TextFillColorDisabled=#b06f73",
+    "SystemControlForegroundBaseHighBrush=#e99499",
+    "SystemControlForegroundBaseMediumBrush=#bd787d",
+    "SystemControlForegroundBaseLowBrush=#b06f73",
     "SolidBackgroundFillColorBase=#000000",
     "SolidBackgroundFillColorSecondary=#0d0707",
     "LayerFillColorDefault=#0d0707",
@@ -812,49 +812,49 @@
     "ScrollBarTrackStroke=#000000",
     "ScrollBarTrackStrokePointerOver=#000000",
     "ScrollBarTrackStrokeDisabled=#000000",
-    "ScrollBarButtonArrowForeground=#c4bbbb",
+    "ScrollBarButtonArrowForeground=#e99499",
     "ScrollBarButtonArrowForegroundPointerOver=#ffa2a7",
     "ScrollBarButtonArrowForegroundPressed=#ffa2a7",
-    "ScrollBarButtonArrowForegroundDisabled=#867d7d",
+    "ScrollBarButtonArrowForegroundDisabled=#b06f73",
     "ButtonBackground=#000000",
     "ButtonBackgroundPointerOver=#0d0707",
     "ButtonBackgroundPressed=#420f0c",
-    "ButtonForeground=#c4bbbb",
+    "ButtonForeground=#e99499",
     "AccentFillColorDefaultBrush=#7d1310",
     "AccentFillColorSecondaryBrush=#911410",
     "AccentFillColorTertiaryBrush=#7d1310",
     "TextOnAccentFillColorPrimaryBrush=#ffa2a7",
-    "ButtonForegroundPointerOver=#c4bbbb",
-    "ButtonForegroundPressed=#c4bbbb",
-    "ButtonForegroundDisabled=#867d7d",
+    "ButtonForegroundPointerOver=#e99499",
+    "ButtonForegroundPressed=#e99499",
+    "ButtonForegroundDisabled=#b06f73",
     "ButtonBorderBrush=#c81a1a",
     "ButtonBorderBrushPointerOver=#e53935",
     "ButtonBorderBrushPressed=#e53935",
     "ButtonBorderBrushDisabled=#2a1a1a",
     "ButtonBackgroundDisabled=#000000",
     "SubtleButtonBackground=#000000",
-    "SubtleButtonForeground=#c4bbbb",
+    "SubtleButtonForeground=#e99499",
     "SubtleButtonBorderBrush=#c81a1a",
     "SubtleButtonBackgroundPointerOver=#0d0707",
-    "SubtleButtonForegroundPointerOver=#c4bbbb",
+    "SubtleButtonForegroundPointerOver=#e99499",
     "SubtleButtonBorderBrushPointerOver=#e53935",
     "SubtleButtonBackgroundPressed=#420f0c",
-    "SubtleButtonForegroundPressed=#c4bbbb",
+    "SubtleButtonForegroundPressed=#e99499",
     "SubtleButtonBorderBrushPressed=#e53935",
     "SubtleButtonBackgroundDisabled=#000000",
-    "SubtleButtonForegroundDisabled=#867d7d",
+    "SubtleButtonForegroundDisabled=#b06f73",
     "SubtleButtonBorderBrushDisabled=#2a1a1a",
     "SplitButtonBackground=#000000",
-    "SplitButtonForeground=#c4bbbb",
+    "SplitButtonForeground=#e99499",
     "SplitButtonBorderBrush=#c81a1a",
     "SplitButtonBackgroundPointerOver=#0d0707",
-    "SplitButtonForegroundPointerOver=#c4bbbb",
+    "SplitButtonForegroundPointerOver=#e99499",
     "SplitButtonBorderBrushPointerOver=#e53935",
     "SplitButtonBackgroundPressed=#420f0c",
-    "SplitButtonForegroundPressed=#c4bbbb",
+    "SplitButtonForegroundPressed=#e99499",
     "SplitButtonBorderBrushPressed=#e53935",
     "SplitButtonBackgroundDisabled=#000000",
-    "SplitButtonForegroundDisabled=#867d7d",
+    "SplitButtonForegroundDisabled=#b06f73",
     "SplitButtonBorderBrushDisabled=#2a1a1a",
     "SplitButtonBackgroundChecked=#420f0c",
     "SplitButtonForegroundChecked=#f4eeee",
@@ -863,19 +863,19 @@
     "SplitButtonForegroundCheckedPointerOver=#f4eeee",
     "SplitButtonBorderBrushCheckedPointerOver=#e53935",
     "SplitButtonBackgroundCheckedPressed=#420f0c",
-    "SplitButtonForegroundCheckedPressed=#c4bbbb",
+    "SplitButtonForegroundCheckedPressed=#e99499",
     "SplitButtonBorderBrushCheckedPressed=#e53935",
     "SplitButtonBackgroundCheckedDisabled=#000000",
-    "SplitButtonForegroundCheckedDisabled=#867d7d",
+    "SplitButtonForegroundCheckedDisabled=#b06f73",
     "SplitButtonBorderBrushCheckedDisabled=#2a1a1a",
-    "SplitButtonForegroundSecondary=#a69d9d",
-    "SplitButtonForegroundSecondaryPressed=#a69d9d",
+    "SplitButtonForegroundSecondary=#bd787d",
+    "SplitButtonForegroundSecondaryPressed=#bd787d",
     "SplitButtonBorderBrushDivider=#482b2b",
     "SplitButtonBorderBrushCheckedDivider=#482b2b",
     "SplitButtonInAppBarUnfocusedPointerOver=#420f0c",
-    "DropDownButtonForegroundSecondary=#a69d9d",
-    "DropDownButtonForegroundSecondaryPointerOver=#a69d9d",
-    "DropDownButtonForegroundSecondaryPressed=#a69d9d",
+    "DropDownButtonForegroundSecondary=#bd787d",
+    "DropDownButtonForegroundSecondaryPointerOver=#bd787d",
+    "DropDownButtonForegroundSecondaryPressed=#bd787d",
     "AccentButtonBackground=#7d1310",
     "AccentButtonForeground=#ffa2a7",
     "AccentButtonBorderBrush=#e53935",
@@ -886,21 +886,21 @@
     "AccentButtonForegroundPressed=#ffa2a7",
     "AccentButtonBorderBrushPressed=#e53935",
     "AccentButtonBackgroundDisabled=#000000",
-    "AccentButtonForegroundDisabled=#867d7d",
+    "AccentButtonForegroundDisabled=#b06f73",
     "AccentButtonBorderBrushDisabled=#2a1a1a",
     "MenuFlyoutItemBackgroundBrush=#070303",
     "MenuFlyoutPresenterBackground=#070303",
     "MenuFlyoutPresenterBorderBrush=#c81a1a",
     "MenuFlyoutSeparatorBackground=#482b2b",
-    "MenuFlyoutItemForeground=#c4bbbb",
-    "MenuFlyoutItemForegroundPointerOver=#c4bbbb",
-    "MenuFlyoutItemForegroundPressed=#c4bbbb",
-    "MenuFlyoutSubItemForeground=#c4bbbb",
-    "MenuFlyoutSubItemForegroundSubMenuOpened=#c4bbbb",
-    "MenuFlyoutItemKeyboardAcceleratorTextForeground=#a69d9d",
-    "MenuFlyoutSubItemChevron=#a69d9d",
-    "MenuFlyoutItemForegroundDisabled=#867d7d",
-    "MenuFlyoutSubItemForegroundDisabled=#867d7d",
+    "MenuFlyoutItemForeground=#e99499",
+    "MenuFlyoutItemForegroundPointerOver=#e99499",
+    "MenuFlyoutItemForegroundPressed=#e99499",
+    "MenuFlyoutSubItemForeground=#e99499",
+    "MenuFlyoutSubItemForegroundSubMenuOpened=#e99499",
+    "MenuFlyoutItemKeyboardAcceleratorTextForeground=#bd787d",
+    "MenuFlyoutSubItemChevron=#bd787d",
+    "MenuFlyoutItemForegroundDisabled=#b06f73",
+    "MenuFlyoutSubItemForegroundDisabled=#b06f73",
     "MenuFlyoutItemBackgroundPointerOver=#0d0707",
     "MenuFlyoutSubItemBackgroundPointerOver=#0d0707",
     "MenuFlyoutSubItemBackgroundSubMenuOpened=#0d0707",
@@ -910,13 +910,13 @@
     "MenuFlyoutItemBackgroundDisabled=#070303",
     "MenuFlyoutSubItemBackground=#070303",
     "MenuFlyoutSubItemBackgroundDisabled=#070303",
-    "MenuFlyoutSubItemForegroundPointerOver=#c4bbbb",
-    "MenuFlyoutSubItemForegroundPressed=#c4bbbb",
-    "MenuFlyoutItemKeyboardAcceleratorTextForegroundDisabled=#867d7d",
-    "MenuFlyoutItemKeyboardAcceleratorTextForegroundPointerOver=#a69d9d",
-    "MenuFlyoutItemKeyboardAcceleratorTextForegroundPressed=#a69d9d",
+    "MenuFlyoutSubItemForegroundPointerOver=#e99499",
+    "MenuFlyoutSubItemForegroundPressed=#e99499",
+    "MenuFlyoutItemKeyboardAcceleratorTextForegroundDisabled=#b06f73",
+    "MenuFlyoutItemKeyboardAcceleratorTextForegroundPointerOver=#bd787d",
+    "MenuFlyoutItemKeyboardAcceleratorTextForegroundPressed=#bd787d",
     "CommandBarFlyoutBackground=#070303",
-    "CommandBarFlyoutForeground=#c4bbbb",
+    "CommandBarFlyoutForeground=#e99499",
     "CommandBarFlyoutBorderBrush=#c81a1a",
     "CommandBarFlyoutButtonBackground=#070303",
     "CommandBarOverflowPresenterBackground=#070303",
@@ -925,37 +925,37 @@
     "CommandBarFlyoutAppBarButtonBackgroundPointerOver=#0d0707",
     "CommandBarFlyoutAppBarButtonBackgroundPressed=#420f0c",
     "CommandBarFlyoutAppBarButtonBackgroundDisabled=#070303",
-    "CommandBarFlyoutAppBarButtonForeground=#c4bbbb",
-    "CommandBarFlyoutAppBarButtonForegroundPointerOver=#c4bbbb",
-    "CommandBarFlyoutAppBarButtonForegroundPressed=#c4bbbb",
-    "CommandBarFlyoutAppBarButtonForegroundDisabled=#867d7d",
-    "CommandBarFlyoutAppBarButtonKeyboardTextLabelForeground=#a69d9d",
-    "CommandBarFlyoutAppBarButtonKeyboardTextLabelForegroundPointerOver=#a69d9d",
-    "CommandBarFlyoutAppBarButtonKeyboardTextLabelForegroundPressed=#a69d9d",
-    "CommandBarFlyoutAppBarButtonSubItemChevronForeground=#a69d9d",
-    "CommandBarFlyoutAppBarButtonSubItemChevronPointerOverForeground=#a69d9d",
-    "CommandBarFlyoutAppBarButtonSubItemChevronPressedForeground=#a69d9d",
-    "CommandBarFlyoutAppBarButtonSubItemChevronSubMenuOpenedForeground=#a69d9d",
-    "CommandBarFlyoutAppBarButtonSubItemChevronDisabledForeground=#867d7d",
+    "CommandBarFlyoutAppBarButtonForeground=#e99499",
+    "CommandBarFlyoutAppBarButtonForegroundPointerOver=#e99499",
+    "CommandBarFlyoutAppBarButtonForegroundPressed=#e99499",
+    "CommandBarFlyoutAppBarButtonForegroundDisabled=#b06f73",
+    "CommandBarFlyoutAppBarButtonKeyboardTextLabelForeground=#bd787d",
+    "CommandBarFlyoutAppBarButtonKeyboardTextLabelForegroundPointerOver=#bd787d",
+    "CommandBarFlyoutAppBarButtonKeyboardTextLabelForegroundPressed=#bd787d",
+    "CommandBarFlyoutAppBarButtonSubItemChevronForeground=#bd787d",
+    "CommandBarFlyoutAppBarButtonSubItemChevronPointerOverForeground=#bd787d",
+    "CommandBarFlyoutAppBarButtonSubItemChevronPressedForeground=#bd787d",
+    "CommandBarFlyoutAppBarButtonSubItemChevronSubMenuOpenedForeground=#bd787d",
+    "CommandBarFlyoutAppBarButtonSubItemChevronDisabledForeground=#b06f73",
     "CommandBarFlyoutAppBarButtonBackgroundChecked=#420f0c",
     "CommandBarFlyoutAppBarButtonBackgroundCheckedPointerOver=#420f0c",
     "CommandBarFlyoutAppBarButtonBackgroundCheckedPressed=#420f0c",
     "CommandBarFlyoutAppBarButtonBackgroundCheckedDisabled=#000000",
     "CommandBarFlyoutAppBarButtonForegroundChecked=#f4eeee",
     "CommandBarFlyoutAppBarButtonForegroundCheckedPointerOver=#f4eeee",
-    "CommandBarFlyoutAppBarButtonForegroundCheckedPressed=#c4bbbb",
-    "CommandBarFlyoutAppBarButtonForegroundCheckedDisabled=#867d7d",
+    "CommandBarFlyoutAppBarButtonForegroundCheckedPressed=#e99499",
+    "CommandBarFlyoutAppBarButtonForegroundCheckedDisabled=#b06f73",
     "CommandBarFlyoutAppBarButtonBorderBrush=#482b2b",
     "FlyoutPresenterBackground=#070303",
-    "FlyoutPresenterForeground=#c4bbbb",
+    "FlyoutPresenterForeground=#e99499",
     "FlyoutPresenterBorderBrush=#c81a1a",
     "AutoSuggestBoxSuggestionsListBackground=#070303",
     "AutoSuggestBoxSuggestionsListBorderBrush=#c81a1a",
     "ToolTipBackground=#000000",
-    "ToolTipForeground=#c4bbbb",
+    "ToolTipForeground=#e99499",
     "ToolTipBorderBrush=#c81a1a",
     "ToolTipBackgroundBrush=#000000",
-    "ToolTipForegroundBrush=#c4bbbb",
+    "ToolTipForegroundBrush=#e99499",
     "ControlFillColorDefaultBrush=#000000",
     "ControlFillColorSecondaryBrush=#0d0707",
     "ControlFillColorTertiaryBrush=#420f0c",
@@ -971,19 +971,19 @@
     "SliderTrackValueFill=#c81a1a",
     "SliderTrackValueFillPointerOver=#c81a1a",
     "SliderTrackValueFillPressed=#c81a1a",
-    "SliderTrackValueFillDisabled=#867d7d",
+    "SliderTrackValueFillDisabled=#b06f73",
     "SliderThumbBackground=#ffa2a7",
     "SliderThumbBackgroundPointerOver=#ffa2a7",
     "SliderThumbBackgroundPressed=#ffa2a7",
-    "SliderThumbBackgroundDisabled=#867d7d",
+    "SliderThumbBackgroundDisabled=#b06f73",
     "SliderThumbBorderBrush=#e53935",
     "SliderOuterThumbBackground=#000000",
-    "SliderHeaderForeground=#c4bbbb",
+    "SliderHeaderForeground=#e99499",
     "SliderTickBarFill=#c81a1a",
     "SliderInlineTickBarFill=#000000",
     "SliderContainerBackground=#000000",
     "SliderContainerBackgroundPointerOver=#000000",
     "SliderContainerBackgroundPressed=#000000",
-    "SliderHeaderForegroundDisabled=#867d7d"
+    "SliderHeaderForegroundDisabled=#b06f73"
   ]
 }

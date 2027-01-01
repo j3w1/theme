@@ -20,7 +20,7 @@ is text, no "/" hint. Trailing buttons (copy, clear, chevron, stepper, remove) s
 
 ## field.pickers
 
-**Rule:** Chevrons inside a field (no end box): 8 × 5 px, 1.5 px stroke, soft grey #c4bbbb at rest, bright rose on
+**Rule:** Chevrons inside a field (no end box): 8 × 5 px, 1.5 px stroke, rose #e99499 at rest, brighter on
 hover (not in J3TimePicker), red and turned 180° only while open. With a mouse, lists attach to their field
 with 0 px gap, at least its width and left-aligned, flipping only to stay on screen; on touch they open as
 bottom sheets. J3Select and J3Multiselect lists are as wide as their content up to 360 px, or the trigger's

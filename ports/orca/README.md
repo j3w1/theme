@@ -156,17 +156,17 @@ plugin.
 ## Host limits in Orca 1.4.253
 
 Application panels, menus, resource manager and browser chrome use black fills;
-soft warm grey (`color.v5.text`) carries ordinary text, a quiet rose-brown (`color.v5.line`) carries
+rose carries ordinary text, a quiet rose-brown (`color.v5.line`) carries
 borders, and red carries the split divider, active markers and focus rings.
 Input backgrounds are black, including the address field. Orca shares its input
 token with idle input borders, so those borders also become black; focus rings
 and the browser address field's separate outer red border remain.
 
 Selected segmented controls and active menu rows use dark wine `color.v5.select`
-with bright rose labels (8.41:1) and muted text (6.08:1). Unselected controls
-and surrounding panels stay black with soft grey text. Orca also forces focused agent
-rows to 70% of this same accent while retaining ordinary soft grey foreground:
-full-opacity labels reach 9.57:1, while host-dimmed metadata reaches 5.19:1.
+with bright rose labels (8.41:1) and muted text (4.71:1). Unselected controls
+and surrounding panels stay black with rose text. Orca also forces focused agent
+rows to 70% of this same accent while retaining ordinary rose foreground:
+full-opacity labels reach 7.85:1, while host-dimmed metadata reaches 4.45:1.
 Separate worktree tokens cannot override that host CSS rule. The owner's
 correction prioritizes readable, restrained rows over a brighter fill.
 Selected-vs-black fill contrast is 1.31:1, below 3:1; the host's font-weight

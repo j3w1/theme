@@ -8,8 +8,8 @@ import { verification } from "../../../../tests/browser/verification.mjs";
 // including the dividers' ::before. getComputedStyle and getBoundingClientRect relative to the group's own box. Pinned
 // here, so a changed token or rule fails.
 const V138 = {
-  text: "rgb(196, 187, 187)", // v5 text: the group
-  muted: "rgb(166, 157, 157)", // v5 muted: an unchosen segment
+  text: "rgb(233, 148, 153)", // v5 text: the group
+  muted: "rgb(189, 120, 125)", // v5 muted: an unchosen segment
   heading: "rgb(244, 238, 238)", // v5 heading: the chosen segment
   bright: "rgb(255, 162, 167)", // v5 bright: a hovered segment
   structure: "rgb(106, 28, 26)", // v5 structure: the frame and the dividers

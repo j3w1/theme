@@ -14,7 +14,8 @@ const V5 = {
   violet: "rgb(217, 166, 255)",
   gold: "rgb(242, 198, 114)",
   heading: "rgb(244, 238, 238)",
-  text: "rgb(196, 187, 187)",
+  text: "rgb(233, 148, 153)",
+  muted: "rgb(189, 120, 125)",
   rose: "rgb(233, 148, 153)",
   bright: "rgb(255, 162, 167)",
   typingPill: "rgb(13, 7, 7)",
@@ -69,6 +70,7 @@ test("J3ChatRow computes v1.38 final cascade styles, hover lift, keyboard ring, 
   const nameFont = await root.locator("#cr-unread .j3-chat-row-name").evaluate(el => getComputedStyle(el).fontFamily);
   expect(previewFont).toContain("Inter");
   expect(nameFont).toContain("Hack Nerd Font");
+  await expect(root.locator("#cr-unread .j3-chat-row-preview")).toHaveCSS("color", V5.muted);
 
   // Read ticks green
   await expect(root.locator("#cr-read .j3-chat-row-ticks")).toHaveCSS("color", V5.green);
