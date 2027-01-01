@@ -380,6 +380,7 @@
     "color.primitive.ramp.neutral-150": "Primitive; ports consume roles, never primitives.",
     "color.primitive.ramp.neutral-200": "Primitive; ports consume roles, never primitives.",
     "color.primitive.ramp.neutral-300": "Primitive; ports consume roles, never primitives.",
-    "color.primitive.ramp.neutral-350": "Primitive; ports consume roles, never primitives."
+    "color.primitive.ramp.neutral-350": "Primitive; ports consume roles, never primitives.",
+    "color.v5.item-title": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
   }
 }

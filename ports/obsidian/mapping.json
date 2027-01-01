@@ -642,6 +642,7 @@
     "color.primitive.ramp.neutral-150": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives.",
     "color.primitive.ramp.neutral-200": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives.",
     "color.primitive.ramp.neutral-300": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives.",
-    "color.primitive.ramp.neutral-350": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
+    "color.primitive.ramp.neutral-350": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives.",
+    "color.v5.item-title": "color.v5.rose: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
   }
 }

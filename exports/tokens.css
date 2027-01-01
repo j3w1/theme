@@ -127,6 +127,7 @@
     --color-v5-muted: #a69d9d;
     --color-v5-subtle: #948b8b;
     --color-v5-text: #c4bbbb;
+    --color-v5-item-title: #e99499;
     --color-v5-icon: #f4eeee;
     --color-v5-control: #c81a1a;
     --color-v5-accent: #f73f35;
@@ -423,6 +424,7 @@
     --muted: var(--neutral-300);
     --subtle: var(--neutral-200);
     --text: var(--neutral-350);
+    --item-title: var(--rose-350);
     --icon: var(--rose-600);
     --control: var(--red-150);
     --accent: var(--red-250);

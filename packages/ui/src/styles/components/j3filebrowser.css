@@ -629,7 +629,8 @@
     display: flex;
     align-items: center;
     gap: var(--v5-size-space-8);
-    color: var(--color-v5-text);
+    color: var(--color-v5-item-title);
+    font-weight: var(--font-weight-bold);
   }
 
   .j3-ex-row > .j3-ex-cell-name > span {

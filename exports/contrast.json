@@ -3392,6 +3392,62 @@
       "ratio": 9.27,
       "pass": true,
       "waiver": null
+    },
+    {
+      "source": "spec/contrast.json",
+      "label": "v5 item-title on canvas",
+      "state": null,
+      "kind": "text",
+      "min": 7,
+      "fg": "color.v5.item-title",
+      "bg": "color.v5.canvas",
+      "fgHex": "#e99499",
+      "bgHex": "#000000",
+      "ratio": 9.16,
+      "pass": true,
+      "waiver": null
+    },
+    {
+      "source": "spec/contrast.json",
+      "label": "v5 item-title on raised",
+      "state": null,
+      "kind": "text",
+      "min": 7,
+      "fg": "color.v5.item-title",
+      "bg": "color.v5.raised",
+      "fgHex": "#e99499",
+      "bgHex": "#070303",
+      "ratio": 8.95,
+      "pass": true,
+      "waiver": null
+    },
+    {
+      "source": "spec/contrast.json",
+      "label": "v5 item-title on hover",
+      "state": null,
+      "kind": "text",
+      "min": 7,
+      "fg": "color.v5.item-title",
+      "bg": "color.v5.hover",
+      "fgHex": "#e99499",
+      "bgHex": "#0d0707",
+      "ratio": 8.72,
+      "pass": true,
+      "waiver": null
+    },
+    {
+      "source": "spec/contrast.json",
+      "label": "v5 item-title on selected",
+      "state": null,
+      "kind": "text",
+      "min": 7,
+      "fg": "color.v5.item-title",
+      "bg": "color.v5.selected",
+      "fgHex": "#e99499",
+      "bgHex": "#140808",
+      "ratio": 8.58,
+      "pass": true,
+      "waiver": null
     }
   ]
 }

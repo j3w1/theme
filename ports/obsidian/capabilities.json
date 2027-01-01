@@ -1711,6 +1711,11 @@
       "state": "out-of-scope",
       "surface": "extended-content",
       "reason": "color.terminal.fg: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
+    },
+    "color.v5.item-title": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.rose: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
     }
   },
   "rollback": "Select the previous theme or Default in Settings → Appearance → Themes; restore both previous files together to roll back a j3w1 update."

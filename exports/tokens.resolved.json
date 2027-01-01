@@ -2966,6 +2966,30 @@
             "decisionIds": []
           }
         },
+        "color.v5.item-title": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9137,
+              0.5804,
+              0.6
+            ],
+            "alpha": 1,
+            "hex": "#e99499"
+          },
+          "css": "#e99499",
+          "aliasOf": "color.primitive.ramp.rose-350",
+          "description": "D-100 item title role aliasing ramp step rose-350 (#e99499): bold rose for item headers in lists, cards, rows and detail items.",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-100",
+          "eligibility": {
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
+          }
+        },
         "color.v5.icon": {
           "type": "color",
           "value": {

@@ -246,3 +246,7 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 | v5 status-ok on green-tint | — | text | `color.v5.status-ok` #6fd698 | `color.v5.green-tint` #07160d | 10.40 | 4.5 | pass |
 | v5 status-info on sky-tint | — | text | `color.v5.status-info` #8ac4ff | `color.v5.sky-tint` #08121e | 10.24 | 4.5 | pass |
 | v5 heading on search-hit | — | text | `color.v5.heading` #f4eeee | `color.v5.search-hit` #503b10 | 9.27 | 4.5 | pass |
+| v5 item-title on canvas | — | text | `color.v5.item-title` #e99499 | `color.v5.canvas` #000000 | 9.16 | 7 | pass |
+| v5 item-title on raised | — | text | `color.v5.item-title` #e99499 | `color.v5.raised` #070303 | 8.95 | 7 | pass |
+| v5 item-title on hover | — | text | `color.v5.item-title` #e99499 | `color.v5.hover` #0d0707 | 8.72 | 7 | pass |
+| v5 item-title on selected | — | text | `color.v5.item-title` #e99499 | `color.v5.selected` #140808 | 8.58 | 7 | pass |

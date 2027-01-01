@@ -47,13 +47,13 @@
     display: block;
     min-width: 0;
     font-weight: 700;
-    color: var(--color-v5-bright);
+    color: var(--color-v5-item-title);
     white-space: normal;
     overflow-wrap: anywhere;
   }
   .j3-activity-row--unread > .j3-row-content > strong {
     font-weight: 700;
-    color: var(--color-v5-text);
+    color: var(--color-v5-item-title);
   }
   .j3-activity-row > .j3-row-content > small,
   .j3-activity-row > .j3-end > small {

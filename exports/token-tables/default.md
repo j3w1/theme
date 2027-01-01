@@ -2,7 +2,7 @@
 
 Theme 5.7.0 · Profile `default`
 
-Source: [resolved tokens](../tokens.resolved.json) (`sha256-5JCMA/nOYedbsEszxH810vjWGsZdwhuCJJZQmVLVD5A=`).
+Source: [resolved tokens](../tokens.resolved.json) (`sha256-wF24DuULfAAr01o6q+tm2YxdTD3T5OyxucSjBRpSt+g=`).
 
 Use the pinned approved default profile. Pending roles in that profile use-and-report their decision IDs; this does not approve them. Proposed profiles are preview-only and blocked for delivery. Deprecated roles are blocked for new approved-profile mappings. Consume roles within their documented scope, never primitives. Release numbering does not approve profiles or tokens.
 
@@ -22,6 +22,7 @@ Use the pinned approved default profile. Pending roles in that profile use-and-r
 | `color.v5.muted` | `--color-v5-muted` | `#a69d9d` | approved | use |
 | `color.v5.subtle` | `--color-v5-subtle` | `#948b8b` | approved | use |
 | `color.v5.text` | `--color-v5-text` | `#c4bbbb` | approved | use |
+| `color.v5.item-title` | `--color-v5-item-title` | `#e99499` | approved | use |
 | `color.v5.icon` | `--color-v5-icon` | `#f4eeee` | approved | use |
 | `color.v5.control` | `--color-v5-control` | `#c81a1a` | approved | use |
 | `color.v5.accent` | `--color-v5-accent` | `#f73f35` | approved | use |

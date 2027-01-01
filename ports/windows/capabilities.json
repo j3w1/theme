@@ -1703,6 +1703,11 @@
       "state": "out-of-scope",
       "surface": "unsupported",
       "reason": "Agent CLI rose secondary/subtle role (D-100); not mapped in this port."
+    },
+    "color.v5.item-title": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
     }
   },
   "rollback": "Run install.ps1 -Action Restore for original settings, or add -Latest for the previous transaction; Uninstall also removes owned theme assets."

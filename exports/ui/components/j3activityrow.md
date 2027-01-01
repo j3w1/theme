@@ -100,11 +100,11 @@ Import from `@j3w1/ui`.
 
 ## Tokens
 
-- `--color-v5-bright`
 - `--color-v5-disabled-border`
 - `--color-v5-focus`
 - `--color-v5-heading`
 - `--color-v5-hover`
+- `--color-v5-item-title`
 - `--color-v5-line`
 - `--color-v5-text`
 - `--v5-motion-motion-ease`

@@ -189,6 +189,7 @@ test("the layered v5 token projection matches the frozen v1.38 bundle", async ()
     "--hint": "var(--neutral-150)",
     "--money-label": "var(--neutral-300)",
     "--money-note": "var(--neutral-150)",
+    "--item-title": "var(--rose-350)",
   };
   const expectedRoot = { ...canonical, ...root, ...d090, ...d051, ...d053, ...d055, ...d061, ...d057, ...d058, ...d059, ...d060, ...d062, ...d064, ...d065, ...d066, ...d067, ...d068, ...d069, ...d070, ...d071, ...d072, ...d073, ...d074, ...d075, ...d077, ...d078, ...d079, ...d080, ...d081, ...d083, ...d084, ...d085, ...d091, ...d093, ...d094, ...d100 };
   assert.deepEqual(Object.keys(actual).sort(), Object.keys(expectedRoot).sort());

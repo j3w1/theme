@@ -1719,6 +1719,11 @@
       "state": "out-of-scope",
       "surface": "developer-surfaces",
       "reason": "No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port."
+    },
+    "color.v5.item-title": {
+      "state": "out-of-scope",
+      "surface": "developer-surfaces",
+      "reason": "UI kit item-title role (D-100); not mapped to a native slot in this port."
     }
   },
   "rollback": "Choose the previous Telegram theme in Settings → Chat Settings/Appearance; restore the previous chat background if it was customised.",

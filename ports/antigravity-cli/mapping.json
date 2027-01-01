@@ -404,6 +404,7 @@
     "color.primitive.ramp.neutral-150": "No separate AGY color slot for this role.",
     "color.primitive.ramp.neutral-200": "No separate AGY color slot for this role.",
     "color.primitive.ramp.neutral-300": "No separate AGY color slot for this role.",
-    "color.primitive.ramp.neutral-350": "No separate AGY color slot for this role."
+    "color.primitive.ramp.neutral-350": "No separate AGY color slot for this role.",
+    "color.v5.item-title": "No separate AGY color slot for this role."
   }
 }

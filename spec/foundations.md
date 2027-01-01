@@ -34,8 +34,9 @@ photos, video, document content or user-defined data colours. Rule:
 
 | Role | Use |
 | --- | --- |
-| `color.v5.heading` | titles and current, selected, hovered or pressed items, or contrast exceptions on filled surfaces; never the default (`#f4eeee`) |
-| `color.v5.text` | default for all text, labels and navigation (`#c4bbbb`, D-100) |
+| `color.v5.heading` | page and section headings, and current, selected, hovered or pressed items, or contrast exceptions on filled surfaces; never the default (`#f4eeee`) |
+| `color.v5.item-title` | item titles (the name in a list row, card, job, product, supplier): bold (`700`) rose at full strength (`#e99499`, D-100) |
+| `color.v5.text` | default for all body text, labels and navigation (`#c4bbbb`, D-100) |
 | `color.v5.bright` | button labels and italic text in prose (`#ffa2a7`) |
 | `color.v5.rose` | restrained rose accents, row/toggle button labels, and terminal prose (`#e99499`) |
 | `color.v5.muted` | secondary text (`#a69d9d`, D-100) |

@@ -583,6 +583,7 @@
     "color.primitive.ramp.neutral-150": "Primitive; ports consume roles, never primitives.",
     "color.primitive.ramp.neutral-200": "Primitive; ports consume roles, never primitives.",
     "color.primitive.ramp.neutral-300": "Primitive; ports consume roles, never primitives.",
-    "color.primitive.ramp.neutral-350": "Primitive; ports consume roles, never primitives."
+    "color.primitive.ramp.neutral-350": "Primitive; ports consume roles, never primitives.",
+    "color.v5.item-title": "UI kit item-title role (D-100); not mapped to a native slot in this port."
   }
 }

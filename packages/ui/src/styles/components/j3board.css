@@ -100,6 +100,8 @@
     min-width: 0;
     max-width: 100%;
     overflow-wrap: anywhere;
+    color: var(--color-v5-item-title);
+    font-weight: var(--font-weight-bold);
   }
 
   .j3-board .j3-board-task-id,

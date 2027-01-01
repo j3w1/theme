@@ -8,7 +8,7 @@ const under = (prefix, roles) => roles.map((role) => `${prefix}.${role}`);
 
 export const REQUIRED_COLOR_ROLES = [
   ...under("color.v5", [
-    "canvas", "surface", "raised", "line", "muted", "subtle", "text", "rose", "bright", "heading", "icon", "active", "control", "accent", "select",
+    "canvas", "surface", "raised", "line", "muted", "subtle", "text", "rose", "item-title", "bright", "heading", "icon", "active", "control", "accent", "select",
     "money-in", "money-out", "money-out-fill", "money-neutral", "money-note", "money-label", "green", "danger", "edge", "hover", "primary",
     "primary-hover", "ghost-hover", "disabled-border", "thumb-expanded", "thumb-indicator", "key-legend-pressed", "backdrop", "skeleton",
     "title-line", "time-rule", "strip", "on-hover", "on-press", "print-surface", "aliwangwang", "diff-remove-text", "diff-word-add", "diff-word-remove",

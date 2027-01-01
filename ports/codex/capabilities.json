@@ -1703,6 +1703,11 @@
       "state": "inherited",
       "surface": "terminal-palette",
       "reason": "Codex tmTheme has no separate muted terminal slot."
+    },
+    "color.v5.item-title": {
+      "state": "out-of-scope",
+      "surface": "outside-codex",
+      "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
     }
   },
   "rollback": "Run node ports/codex/install.mjs restore in the same clone. By hand: set theme under [tui] in ~/.codex/config.toml back to your previous theme (or remove the line) and delete ~/.codex/themes/j3w1.tmTheme."

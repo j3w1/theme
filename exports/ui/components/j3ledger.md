@@ -97,6 +97,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-hairline`
 - `--color-v5-heading`
 - `--color-v5-hover`
+- `--color-v5-item-title`
 - `--color-v5-link`
 - `--color-v5-money-label`
 - `--color-v5-strip`

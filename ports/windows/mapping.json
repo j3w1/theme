@@ -2632,6 +2632,7 @@
     "color.primitive.ramp.neutral-150": "Primitive; Windows port consumes semantic roles, never primitives.",
     "color.primitive.ramp.neutral-200": "Primitive; Windows port consumes semantic roles, never primitives.",
     "color.primitive.ramp.neutral-300": "Primitive; Windows port consumes semantic roles, never primitives.",
-    "color.primitive.ramp.neutral-350": "Primitive; Windows port consumes semantic roles, never primitives."
+    "color.primitive.ramp.neutral-350": "Primitive; Windows port consumes semantic roles, never primitives.",
+    "color.v5.item-title": "Outside Windows visual adapter scope; preserve host semantics."
   }
 }

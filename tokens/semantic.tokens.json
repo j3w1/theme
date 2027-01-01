@@ -515,6 +515,18 @@
           }
         }
       },
+      "item-title": {
+        "$value": "{color.primitive.ramp.rose-350}",
+        "$description": "D-100 item title role aliasing ramp step rose-350 (#e99499): bold rose for item headers in lists, cards, rows and detail items.",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-100"
+            }
+          }
+        }
+      },
       "bright": {
         "$value": "{color.primitive.ramp.rose-500}",
         "$description": "Theme 5.0 colour role bright aliasing ramp step rose-500 (D-048).",

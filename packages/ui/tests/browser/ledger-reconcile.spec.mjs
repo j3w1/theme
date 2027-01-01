@@ -75,7 +75,7 @@ test(
     await expect(row0).toHaveAttribute("role", "listitem");
     expect(await row0.getAttribute("tabindex")).toBeNull();
     await expect(row0).toHaveCSS("border-bottom-color", V5.hairline);
-    await expect(row0.locator(".j3-ledger-title")).toHaveCSS("color", V5.heading);
+    await expect(row0.locator(".j3-ledger-title")).toHaveCSS("color", "rgb(233, 148, 153)");
     await expect(row0.locator(".j3-ledger-ev")).toHaveCSS("color", V5.accent);
 
     // Evidence link hit-target ::after expands to at least 24x24 CSS px

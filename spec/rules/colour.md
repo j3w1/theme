@@ -74,8 +74,8 @@ card depth. Separation order: space first, then a surface step, then a line only
 
 ## colour.text-roles
 
-**Rule:** Text roles: titles, current, selected, hovered or pressed items, and contrast exceptions on filled
-surfaces #f4eeee; default for all text, labels and navigation soft warm grey #c4bbbb (D-100); bold inherits its colour at 700;
+**Rule:** Text roles: page and section headings, current, selected, hovered or pressed items, and contrast exceptions on filled
+surfaces #f4eeee; item titles (the name in a list row, card, job, product, supplier — the first bold line naming an item) bold rose #e99499 via `color.v5.item-title` (D-100); default for all body text, labels and navigation soft warm grey #c4bbbb (D-100); bold inherits its colour at 700;
 italic in J3Prose #ffa2a7; secondary #a69d9d; list markers #948b8b; captions, meta and hints #948b8b or
 #a69d9d; code line numbers #867d7d; links #f73f35 underlined (terminal output, code and hover cards have
 their own link colour); danger #f07178 with its ✕ glyph or a label (J3Status and J3AmountField use their
