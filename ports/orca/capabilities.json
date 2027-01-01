@@ -1727,9 +1727,9 @@
       "reason": "Primitive; ports consume roles, never primitives."
     },
     "color.terminal.muted": {
-      "state": "out-of-scope",
-      "surface": "outside-terminal",
-      "reason": "Agent CLI rose secondary/subtle role (D-101); not mapped in this port."
+      "state": "mapped",
+      "surface": "shell-prompt",
+      "reason": "Generated from canonical terminal muted rose role (D-097/D-101) into shell prompt and GNU ls symlink keys."
     },
     "color.terminal.subtle": {
       "state": "out-of-scope",

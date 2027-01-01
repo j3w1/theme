@@ -153,20 +153,20 @@ const ALLOWED_DYNAMIC_FILES = new Map([
 ]);
 
 const EXACT_RULE = [
-  "Rose is the default text colour. Near-white is a signal, not a text colour. All text and icons MUST use a rose role unless listed here.",
+  "Soft warm grey (`color.v5.text`, #c4bbbb) is the default text colour, and bold rose (`color.v5.item-title`, #e99499) names item titles (D-101). Near-white is a signal, not a text colour. All text and icons MUST use a soft-grey text role (or bold rose for item titles, buttons and toggles) unless listed here.",
   "`color.v5.heading` (#f4eeee) is allowed only for:",
   "",
   "1. page, section and dialog titles",
   "2. the current, selected or active item",
   "3. an item while it is hovered or pressed",
-  "4. text on a filled surface where no rose role reaches 4.5:1 contrast",
+  "4. text on a filled surface where no text or rose role reaches 4.5:1 contrast",
   "",
   "It MUST NOT be used for body text, labels, links, inactive navigation or tabs, parent folders in a path, table cells, metadata, or icons at rest. If unsure, use `color.v5.text`.",
-  "Check before finishing: look at the screen with nothing hovered. Every near-white element must be a title, a current or selected item, or a contrast exception. Change everything else to rose.",
+  "Check before finishing: look at the screen with nothing hovered. Every near-white element must be a title, a current or selected item, or a contrast exception. Change everything else to soft grey (or bold rose for item titles and controls).",
 ].join("\n");
 
 const SHORT_RULE =
-  "Rose (`color.v5.text`) is the default text colour. Near-white (`color.v5.heading`, `#f4eeee`) is a signal only: page/section/dialog titles, current/selected/active items, hovered/pressed items, or contrast exceptions on filled surfaces. Never use it for body text, labels, links, inactive nav/tabs, parent path folders, table cells, metadata or icons at rest.";
+  "Soft warm grey (`color.v5.text`, `#c4bbbb`) is the default text colour, with bold rose (`color.v5.item-title`, `#e99499`) for item titles (D-101). Near-white (`color.v5.heading`, `#f4eeee`) is a signal only: page/section/dialog titles, current/selected/active items, hovered/pressed items, or contrast exceptions on filled surfaces. Never use it for body text, labels, links, inactive nav/tabs, parent path folders, table cells, metadata or icons at rest.";
 
 test("color.v5.heading and color.v5.icon are refused at rest outside the reviewed allowlist (#1051)", async () => {
   const componentFiles = readdirSync("packages/ui/src/styles/components")

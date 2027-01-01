@@ -71,7 +71,7 @@ codex-theme-v1:{"codeThemeId":"chatgpt","theme":{"accent":"#e53935","contrast":4
 
 ### j3w1 Reading
 
-Calmer rose for long reading sessions.
+Soft warm grey for long reading sessions.
 
 | Setting | Value |
 | --- | --- |

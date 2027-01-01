@@ -89,6 +89,9 @@
     font-weight: 700;
     box-shadow: none;
   }
+  .j3-activity-row--active > .j3-row-content > strong {
+    color: inherit;
+  }
 
   .j3-activity-row.j3-row-has-action {
     position: relative;

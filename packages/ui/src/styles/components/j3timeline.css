@@ -104,6 +104,10 @@
     font-weight: var(--font-weight-bold);
   }
 
+  .j3-timeline > .j3-timeline-item[aria-current="step"] > .j3-timeline-label {
+    color: inherit;
+  }
+
   .j3-timeline > .j3-timeline-item::after {
     content: "";
     position: absolute;
@@ -175,6 +179,11 @@
 
   .j3-timeline.j3-timeline--progress-nodes > .j3-timeline-item--pending {
     color: var(--color-v5-muted);
+  }
+
+  .j3-timeline.j3-timeline--progress-nodes > .j3-timeline-item--pending > .j3-timeline-label {
+    color: inherit;
+    font-weight: inherit;
   }
 
   .j3-timeline.j3-timeline--progress-nodes:has(> .j3-timeline-item > .j3-timeline-meta) > .j3-timeline-item::after {

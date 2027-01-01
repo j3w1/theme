@@ -79,15 +79,16 @@ surfaces #f4eeee; item titles (the name in a list row, card, job, product, suppl
 italic in J3Prose #ffa2a7; secondary #a69d9d; list markers #948b8b; captions, meta and hints #948b8b or
 #a69d9d; code line numbers #867d7d; links #f73f35 underlined (terminal output, code and hover cards have
 their own link colour); danger #f07178 with its ✕ glyph or a label (J3Status and J3AmountField use their
-own red). Near-white is a signal, not a text colour: typed input text, key numbers, row names, parent
-folders in a path, table cells, metadata and icons at rest use soft grey (inheriting their holding text); most button labels stay bright rose
+own red). Near-white is a signal, not a text colour: item titles and row names use bold rose #e99499
+(`color.v5.item-title`), while typed input text, key numbers, parent folders in a path, table cells, metadata
+and icons at rest use soft grey (inheriting their holding text); most button labels stay bright rose
 #ffa2a7, or rose #e99499 on toggles and in a row of controls (danger #f07178, light on a filled split or confirm
 button). Icons at rest inherit their holding text or button label; top-level group icons in
 the sidebar and folder icons in the file browser are red.
 
 **Why:** one default soft warm-grey text ladder with restrained rose accents and a clear near-white signal keeps pages calm without glaring white.
 
-**Do / Don't:** Do keep body text, labels, inputs and numbers soft grey (#c4bbbb / #a69d9d / #948b8b / #867d7d) and reserve rose for buttons and named accents. Don't use near-white at rest outside titles, current/selected items or contrast exceptions.
+**Do / Don't:** Do keep body text, labels, inputs, table cells and numbers soft grey (#c4bbbb / #a69d9d / #948b8b / #867d7d) and reserve rose for item titles (bold #e99499), buttons, toggles and named accents. Don't use near-white at rest outside titles, current/selected items or contrast exceptions.
 
 For labels that readers need to find beside text, follow [Labels beside text](../../agents/consume.md#labels-beside-text) (D-098).
 
@@ -109,7 +110,7 @@ pop-ups opened once:
   counts them. A measurement exclusion is not permission to use near-white: at rest, near-white is allowed
   only for the four exceptions (titles, current/selected/active items, hovered/pressed items, and contrast
   exceptions on filled surfaces).
-- In lists, menus, nav, tables, forms and stats, items and values rest in soft grey (#c4bbbb; D-101). Repeated controls side by side
+- In lists, cards and boards, item titles rest in bold rose (#e99499 via `color.v5.item-title`; D-101), while menus, nav, tables, forms, stats, body text and values rest in soft grey (#c4bbbb; D-101). Repeated controls side by side
   rest in rose or soft grey with quiet frames; at most one light item per group at rest. Page-head chips have no exemption.
   Pure white appears only where a brand, a print or a device needs it: brand marks, the barcode label and the
   colour field's own picker.
