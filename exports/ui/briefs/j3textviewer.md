@@ -1,6 +1,6 @@
-# @j3w1/ui 5.7.0 — J3TextViewer brief
+# @j3w1/ui 5.8.0 — J3TextViewer brief
 
-Theme 5.7.0 · Documents and media > Viewers
+Theme 5.8.0 · Documents and media > Viewers
 
 Import `J3TextViewer` from `@j3w1/ui`.
 

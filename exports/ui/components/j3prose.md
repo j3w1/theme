@@ -1,6 +1,6 @@
-# @j3w1/ui 5.7.0 — J3Prose
+# @j3w1/ui 5.8.0 — J3Prose
 
-Theme 5.7.0 · Text and content > Text
+Theme 5.8.0 · Text and content > Text
 
 [Documentation](https://j3w1.github.io/theme/components/j3prose/)
 

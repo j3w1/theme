@@ -1,6 +1,6 @@
-# @j3w1/ui 5.7.0 — J3AllocationSplit
+# @j3w1/ui 5.8.0 — J3AllocationSplit
 
-Theme 5.7.0 · Finance > Ledger
+Theme 5.8.0 · Finance > Ledger
 
 [Documentation](https://j3w1.github.io/theme/components/j3allocationsplit/)
 
@@ -94,6 +94,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-hover`
 - `--color-v5-money-in`
 - `--color-v5-money-label`
+- `--color-v5-muted`
 - `--color-v5-rose`
 - `--color-v5-select`
 - `--color-v5-subtle`

@@ -1,6 +1,6 @@
-# @j3w1/ui 5.7.0 — J3DatePicker brief
+# @j3w1/ui 5.8.0 — J3DatePicker brief
 
-Theme 5.7.0 · Forms > Date and time
+Theme 5.8.0 · Forms > Date and time
 
 Import `J3DatePicker` from `@j3w1/ui`.
 

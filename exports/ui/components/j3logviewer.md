@@ -1,6 +1,6 @@
-# @j3w1/ui 5.7.0 — J3LogViewer
+# @j3w1/ui 5.8.0 — J3LogViewer
 
-Theme 5.7.0 · Developer tools > Runtime
+Theme 5.8.0 · Developer tools > Runtime
 
 [Documentation](https://j3w1.github.io/theme/components/j3logviewer/)
 

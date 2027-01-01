@@ -1,6 +1,6 @@
-# @j3w1/ui 5.7.0 — J3Board
+# @j3w1/ui 5.8.0 — J3Board
 
-Theme 5.7.0 · Data display > Lists
+Theme 5.8.0 · Data display > Lists
 
 [Documentation](https://j3w1.github.io/theme/components/j3board/)
 

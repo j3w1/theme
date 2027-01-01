@@ -1,6 +1,6 @@
-# @j3w1/ui 5.7.0 — J3CommandPalette
+# @j3w1/ui 5.8.0 — J3CommandPalette
 
-Theme 5.7.0 · Navigation > Commands
+Theme 5.8.0 · Navigation > Commands
 
 [Documentation](https://j3w1.github.io/theme/components/j3commandpalette/)
 

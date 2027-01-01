@@ -1,6 +1,6 @@
-# @j3w1/ui 5.7.0 — J3Checkbox brief
+# @j3w1/ui 5.8.0 — J3Checkbox brief
 
-Theme 5.7.0 · Forms > Choices
+Theme 5.8.0 · Forms > Choices
 
 Import `J3Checkbox` from `@j3w1/ui`.
 

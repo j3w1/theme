@@ -1,6 +1,6 @@
-# @j3w1/ui 5.7.0 — J3Wizard brief
+# @j3w1/ui 5.8.0 — J3Wizard brief
 
-Theme 5.7.0 · Forms > Form structure
+Theme 5.8.0 · Forms > Form structure
 
 Import `J3Wizard` from `@j3w1/ui`.
 

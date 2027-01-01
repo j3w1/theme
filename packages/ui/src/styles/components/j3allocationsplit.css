@@ -167,6 +167,10 @@
     background-color: var(--color-v5-select);
   }
 
+  .j3-allocation-split .j3-allocation-split-row:active .j3-allocation-split-pct {
+    color: var(--color-v5-muted);
+  }
+
   @media (hover: hover) {
     .j3-allocation-split .j3-allocation-split-row:hover,
     .j3-allocation-split .j3-allocation-split-row--hot {

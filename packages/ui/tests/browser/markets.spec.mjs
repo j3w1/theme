@@ -327,6 +327,9 @@ test(
     await expect(arSelected).toHaveCSS("line-height", "18px");
     await expect(arSelected).toHaveCSS("color", "rgb(255, 162, 167)");
     await expect(arSelected).toHaveAttribute("aria-pressed", "true");
+    await arSelected.hover();
+    await expect(arSelected.locator(".j3-asset-code")).toHaveCSS("color", "rgb(244, 238, 238)");
+    await page.mouse.move(0, 0);
     await arPositive.click();
     expect(await page.evaluate(() => window.marketsEvents.assetSelections)).toEqual([
       { code: "USD", name: "US Dollar Reserve", amount: 84240.5 },
@@ -379,6 +382,10 @@ test(
     });
     await expect(arSelected).toHaveCSS("background-color", sys.highlight);
     await expect(arSelected.locator(".j3-asset-name")).toHaveCSS("color", sys.highlightText);
+    await arSelected.focus();
+    await page.keyboard.down("Space");
+    await expect(arSelected.locator(".j3-asset-code")).toHaveCSS("color", sys.highlightText);
+    await page.keyboard.up("Space");
     await expect(wlLive).toHaveCSS("border-top-color", sys.canvasText);
     await page.emulateMedia({ forcedColors: "none" });
   },
