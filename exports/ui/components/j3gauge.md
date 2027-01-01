@@ -1,6 +1,6 @@
-# @j3w1/ui 5.7.0 — J3Gauge
+# @j3w1/ui 5.8.0 — J3Gauge
 
-Theme 5.7.0 · Charts > Status
+Theme 5.8.0 · Charts > Status
 
 [Documentation](https://j3w1.github.io/theme/components/j3gauge/)
 

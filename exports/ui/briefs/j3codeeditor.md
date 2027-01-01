@@ -1,6 +1,6 @@
-# @j3w1/ui 5.7.0 — J3CodeEditor brief
+# @j3w1/ui 5.8.0 — J3CodeEditor brief
 
-Theme 5.7.0 · Developer tools > Code
+Theme 5.8.0 · Developer tools > Code
 
 Import `J3CodeEditor` from `@j3w1/ui`.
 

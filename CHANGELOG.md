@@ -2,6 +2,29 @@
 
 ## [Unreleased]
 
+## [5.8.0] - 2027-01-01
+
+### Added
+
+- **Standard multi-select across listing components (`multiSelect`):** added one optional multi-select switch (off by default, backed by `useMultiSelect`) across `J3List`/`J3ListRow`, `J3Table` (including `stack` card mode), `J3DataTable` (`selectRows` kept as alias), `J3VirtualList`, `J3FileBrowser` (`v-model:selectedIds`), `J3MessageList` (`selection` kept as alias), and `J3DocumentGallery`, with hidden-until-hover checkboxes (zero layout shift on reveal), selection mode on first tick or touch long-press, Shift+click and Shift+Space ranges (including off-DOM virtualised rows), Escape/Done exit, polite `aria-live` count announcements, filtered "Select all", and automatic pruning of hidden selected rows (#1133).
+
+### Changed
+
+- **Darker rose second lines with full-rose primary text and item titles:** kept ordinary UI text (`color.v5.text`) at full rose (`#e99499`), added bold rose `color.v5.item-title` (`#e99499`) for item titles in lists, cards, and detail rows, and darkened secondary, metadata, and hint roles — `color.v5.muted` and `color.v5.money-label` to `#bd787d` (`rose-200`), and `color.v5.subtle`, `color.v5.hint`, and `color.v5.money-note` to `#a66a6e` (`rose-125`) — across second lines and small labels in rows, cards, and details while keeping headings, buttons, links, status colours, borders, and terminal/CLI colours unchanged (#1146).
+- **Date range in `J3DatePicker`:** consolidated range picking into `<J3DatePicker range />` as one compact 24 px content-width field with one calendar popover on desktop and a stacked scrollable bottom sheet with a Confirm button on touch/narrow screens, and tightened single-date `J3DatePicker` to 24 px pointer-screen height and content-sized widths (#1131).
+- **Compact 24 px single-line fields:** reduced oversized 34 px single-line field controls and their 32 px inner buttons (`J3TextField` action boxes, `J3SearchField`, `J3AmountField`, `J3ColorField`, `J3FxConverter`, `J3CommandPalette` input, `J3Select` filter, `J3MonthPicker`, and `J3DocsSearch` fallback height) to the standard 24 px compact height across pointer and touch screens while preserving non-field tap targets and growth for multi-line or enlarged text (#1137).
+- **Multi-select resting behaviour:** `J3MessageList` and `J3DataTable` now keep selection checkboxes hidden at rest on both mouse and touch (touch long-press starts selection mode) and prune hidden selected rows when filters narrow the list (#1133).
+
+### Removed
+
+- **`J3DateRangePicker`:** removed the separate two-input `J3DateRangePicker` component and its `startPlaceholder`/`endPlaceholder` props. Replace `<J3DateRangePicker>` with `<J3DatePicker range />`, which keeps the `{ start, end }` model, limits, form field names, presets, and keyboard/screen-reader support in a single field (#1131).
+
+### Fixed
+
+- **Click-to-copy API table names:** `J3ApiTable` name cells now render through `J3Code inline` so clicking or pressing `Enter`/`Space` on an API name copies it and shows the standard "Copied" confirmation popup (#1148).
+- **Label-less `J3Checkbox` focus ring and `J3SidebarNav` icon gap:** drew a label-less `J3Checkbox` keyboard `:focus-visible` ring flush on its 16 px box (no second concentric square, no mouse-press focus frame) and restored the 8 px icon gap (`--v5-size-control-icon-gap`) for flat `J3SidebarNav` items with a leading `J3Icon` (#1133).
+- **`J3Graph` narrow layout stability:** scoped `J3Graph` narrow-width refresh and settled flip animations so narrow viewports (412 px) no longer overflow node boxes or cross edges over nodes (#1139).
+
 ## [5.7.0] - 2027-01-01
 
 ### Added

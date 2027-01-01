@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "package": {
     "name": "@j3w1/ui",
-    "version": "5.7.0"
+    "version": "5.8.0"
   },
-  "version": "5.7.0",
+  "version": "5.8.0",
   "counts": {
     "components": 155,
     "shippedComponents": 155,
@@ -8688,8 +8688,61 @@
     {
       "id": "changelog",
       "title": "Changelog",
-      "description": "Version 5.7.0 includes 155 Vue components and app themes.",
+      "description": "Version 5.8.0 includes 155 Vue components and app themes.",
       "sections": [
+        {
+          "id": "v5-8-0",
+          "title": "5.8.0 · Jan 1, 2027",
+          "paragraphs": [],
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Version 5.8.0",
+              "columns": [
+                "Type",
+                "Version 5.8.0"
+              ],
+              "rows": [
+                [
+                  "Added",
+                  "**Standard multi-select across listing components (multiSelect):** added one optional multi-select switch (off by default, backed by `useMultiSelect`) across `J3List`/`J3ListRow`, `J3Table` (including `stack` card mode), `J3DataTable` (`selectRows` kept as alias), `J3VirtualList`, `J3FileBrowser` (`v-model:selectedIds`), `J3MessageList` (`selection` kept as alias), and `J3DocumentGallery`, with hidden-until-hover checkboxes (zero layout shift on reveal), selection mode on first tick or touch long-press, Shift+click and Shift+Space ranges (including off-DOM virtualised rows), Escape/Done exit, polite `aria-live` count announcements, filtered \"Select all\", and automatic pruning of hidden selected rows (#1133)."
+                ],
+                [
+                  "Changed",
+                  "**Darker rose second lines with full-rose primary text and item titles:** kept ordinary UI text (`color.v5.text`) at full rose (`#e99499`), added bold rose `color.v5.item-title` (`#e99499`) for item titles in lists, cards, and detail rows, and darkened secondary, metadata, and hint roles — `color.v5.muted` and `color.v5.money-label` to `#bd787d` (`rose-200`), and `color.v5.subtle`, `color.v5.hint`, and `color.v5.money-note` to `#a66a6e` (`rose-125`) — across second lines and small labels in rows, cards, and details while keeping headings, buttons, links, status colours, borders, and terminal/CLI colours unchanged (#1146)."
+                ],
+                [
+                  "Changed",
+                  "**Date range in J3DatePicker:** consolidated range picking into `<J3DatePicker range />` as one compact 24 px content-width field with one calendar popover on desktop and a stacked scrollable bottom sheet with a Confirm button on touch/narrow screens, and tightened single-date `J3DatePicker` to 24 px pointer-screen height and content-sized widths (#1131)."
+                ],
+                [
+                  "Changed",
+                  "**Compact 24 px single-line fields:** reduced oversized 34 px single-line field controls and their 32 px inner buttons (`J3TextField` action boxes, `J3SearchField`, `J3AmountField`, `J3ColorField`, `J3FxConverter`, `J3CommandPalette` input, `J3Select` filter, `J3MonthPicker`, and `J3DocsSearch` fallback height) to the standard 24 px compact height across pointer and touch screens while preserving non-field tap targets and growth for multi-line or enlarged text (#1137)."
+                ],
+                [
+                  "Changed",
+                  "**Multi-select resting behaviour:** `J3MessageList` and `J3DataTable` now keep selection checkboxes hidden at rest on both mouse and touch (touch long-press starts selection mode) and prune hidden selected rows when filters narrow the list (#1133)."
+                ],
+                [
+                  "Removed",
+                  "**J3DateRangePicker:** removed the separate two-input `J3DateRangePicker` component and its `startPlaceholder`/`endPlaceholder` props. Replace `<J3DateRangePicker>` with `<J3DatePicker range />`, which keeps the `{ start, end }` model, limits, form field names, presets, and keyboard/screen-reader support in a single field (#1131)."
+                ],
+                [
+                  "Fixed",
+                  "**Click-to-copy API table names:** `J3ApiTable` name cells now render through `J3Code inline` so clicking or pressing `Enter`/`Space` on an API name copies it and shows the standard \"Copied\" confirmation popup (#1148)."
+                ],
+                [
+                  "Fixed",
+                  "**Label-less J3Checkbox focus ring and J3SidebarNav icon gap:** drew a label-less `J3Checkbox` keyboard `:focus-visible` ring flush on its 16 px box (no second concentric square, no mouse-press focus frame) and restored the 8 px icon gap (`--v5-size-control-icon-gap`) for flat `J3SidebarNav` items with a leading `J3Icon` (#1133)."
+                ],
+                [
+                  "Fixed",
+                  "**J3Graph narrow layout stability:** scoped `J3Graph` narrow-width refresh and settled flip animations so narrow viewports (412 px) no longer overflow node boxes or cross edges over nodes (#1139)."
+                ]
+              ]
+            }
+          ]
+        },
         {
           "id": "v5-7-0",
           "title": "5.7.0 · Jan 1, 2027",
@@ -11653,7 +11706,7 @@
           "title": "Overview",
           "paragraphs": [
             "Black canvas, rose text and red for interaction. One size on every screen. Install an exact version of the package.",
-            "`pnpm add -E @j3w1/ui@5.7.0 vue@3.5.48`"
+            "`pnpm add -E @j3w1/ui@5.8.0 vue@3.5.48`"
           ],
           "bullets": []
         },
@@ -11770,23 +11823,23 @@
               "rows": [
                 [
                   "pnpm",
-                  "`pnpm add -E @j3w1/ui@5.7.0 vue@3.5.48`",
-                  "`pnpm add -E @j3w1/ui@5.7.0`"
+                  "`pnpm add -E @j3w1/ui@5.8.0 vue@3.5.48`",
+                  "`pnpm add -E @j3w1/ui@5.8.0`"
                 ],
                 [
                   "npm",
-                  "`npm install -E @j3w1/ui@5.7.0 vue@3.5.48`",
-                  "`npm install -E @j3w1/ui@5.7.0`"
+                  "`npm install -E @j3w1/ui@5.8.0 vue@3.5.48`",
+                  "`npm install -E @j3w1/ui@5.8.0`"
                 ],
                 [
                   "yarn",
-                  "`yarn add -E @j3w1/ui@5.7.0 vue@3.5.48`",
-                  "`yarn add -E @j3w1/ui@5.7.0`"
+                  "`yarn add -E @j3w1/ui@5.8.0 vue@3.5.48`",
+                  "`yarn add -E @j3w1/ui@5.8.0`"
                 ],
                 [
                   "bun",
-                  "`bun add -E @j3w1/ui@5.7.0 vue@3.5.48`",
-                  "`bun add -E @j3w1/ui@5.7.0`"
+                  "`bun add -E @j3w1/ui@5.8.0 vue@3.5.48`",
+                  "`bun add -E @j3w1/ui@5.8.0`"
                 ]
               ]
             }
@@ -11811,7 +11864,7 @@
           "code": {
             "lang": "html",
             "label": "html · index.html",
-            "text": "<link rel=\"stylesheet\" href=\"https://unpkg.com/@j3w1/ui@5.7.0/dist/styles.css\">\n<script type=\"importmap\">\n{ \"imports\": { \"vue\": \"https://unpkg.com/vue@3.5.48/dist/vue.esm-browser.prod.js\" } }\n</script>\n<div id=\"app\"></div>\n<script type=\"module\">\nimport { createApp, ref, h } from 'vue'\nimport J3w1UI, { J3Button } from 'https://unpkg.com/@j3w1/ui@5.7.0/dist/index.js'\n\ncreateApp({\n  setup() {\n    const saved = ref(false)\n    return () => h(J3Button, { variant: 'primary', onClick: () => saved.value = true },\n      () => saved.value ? 'Saved' : 'Save changes')\n  }\n}).use(J3w1UI).mount('#app')\n</script>"
+            "text": "<link rel=\"stylesheet\" href=\"https://unpkg.com/@j3w1/ui@5.8.0/dist/styles.css\">\n<script type=\"importmap\">\n{ \"imports\": { \"vue\": \"https://unpkg.com/vue@3.5.48/dist/vue.esm-browser.prod.js\" } }\n</script>\n<div id=\"app\"></div>\n<script type=\"module\">\nimport { createApp, ref, h } from 'vue'\nimport J3w1UI, { J3Button } from 'https://unpkg.com/@j3w1/ui@5.8.0/dist/index.js'\n\ncreateApp({\n  setup() {\n    const saved = ref(false)\n    return () => h(J3Button, { variant: 'primary', onClick: () => saved.value = true },\n      () => saved.value ? 'Saved' : 'Save changes')\n  }\n}).use(J3w1UI).mount('#app')\n</script>"
           }
         },
         {
@@ -12807,14 +12860,14 @@
           "id": "start",
           "title": "Start",
           "paragraphs": [
-            "**I use the theme** · [Choose a release](https://github.com/j3w1/theme/releases) · [Consumer guide for 5.7.0](https://github.com/j3w1/theme/blob/v5.7.0/agents/consume.md)",
+            "**I use the theme** · [Choose a release](https://github.com/j3w1/theme/releases) · [Consumer guide for 5.8.0](https://github.com/j3w1/theme/blob/v5.8.0/agents/consume.md)",
             "New app or fresh redesign? Choose the current stable release first. Old locks describe the existing app. Small change? Keep its compatible pin. Read the guide at the chosen commit.",
             "Start with the person's task. Black page and navigation, rose text, compact controls. Reserve tint for its named role.",
             "Menu and navigation links use `J3Link` with `variant=\"navigation\"` (no underline; `aria-current=\"page\"` for the current page).",
-            "[Principles](https://github.com/j3w1/theme/blob/v5.7.0/spec/rules/principles.md) · [Page patterns](https://github.com/j3w1/theme/blob/v5.7.0/spec/rules/patterns.md) · [Chat](https://github.com/j3w1/theme/blob/v5.7.0/spec/rules/messaging.md) · [Components](https://github.com/j3w1/theme/blob/v5.7.0/exports/llms.txt)",
+            "[Principles](https://github.com/j3w1/theme/blob/v5.8.0/spec/rules/principles.md) · [Page patterns](https://github.com/j3w1/theme/blob/v5.8.0/spec/rules/patterns.md) · [Chat](https://github.com/j3w1/theme/blob/v5.8.0/spec/rules/messaging.md) · [Components](https://github.com/j3w1/theme/blob/v5.8.0/exports/llms.txt)",
             "Choose the screen pattern, then read the chosen briefs and contracts. Use the shipped kit. The guide covers Vue, one HTML file and host limits.",
             "Before showing it, report the pin, check scope, pictures, keyboard path, recovery and deviations.",
-            "**I change the theme** · [Contributor instructions](https://github.com/j3w1/theme/blob/v5.7.0/AGENTS.md) · [Approved rules](https://github.com/j3w1/theme/blob/v5.7.0/spec/rules/README.md)"
+            "**I change the theme** · [Contributor instructions](https://github.com/j3w1/theme/blob/v5.8.0/AGENTS.md) · [Approved rules](https://github.com/j3w1/theme/blob/v5.8.0/spec/rules/README.md)"
           ],
           "bullets": []
         },
@@ -12879,7 +12932,7 @@
           ],
           "bullets": [
             "Build this screen with j3w1/theme: open GitHub Releases, choose the newest published stable release, resolve its tag to a full commit SHA, and read agents/consume.md at that commit.",
-            "Use the exact @j3w1/ui and Vue versions pinned in that resolved guide (this page documents @j3w1/ui@5.7.0 with Vue 3.5.48). Import @j3w1/ui/styles.css once.",
+            "Use the exact @j3w1/ui and Vue versions pinned in that resolved guide (this page documents @j3w1/ui@5.8.0 with Vue 3.5.48). Import @j3w1/ui/styles.css once.",
             "Start with the person's task: black page and navigation, rose text, compact controls, Hack for controls and Inter for people’s messages. Reserve tint for its named role.",
             "Choose the matching screen pattern (shell, chat, forms, tables, maps), find component ids in components.json, and read each chosen exports/ui/briefs/<id>.md and exports/ui/contracts/<id>.json at the chosen commit before adding props.",
             "Run j3w1-ui check --strict --json (report scope and file count; zero files means uncovered) and inspect desktop, 412 px and 768 px screenshots, normal work with one failure/recovery, keyboard path and deviations before showing the screen."

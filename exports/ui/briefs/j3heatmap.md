@@ -1,6 +1,6 @@
-# @j3w1/ui 5.7.0 — J3Heatmap brief
+# @j3w1/ui 5.8.0 — J3Heatmap brief
 
-Theme 5.7.0 · Charts > Comparisons
+Theme 5.8.0 · Charts > Comparisons
 
 Import `J3Heatmap` from `@j3w1/ui`.
 

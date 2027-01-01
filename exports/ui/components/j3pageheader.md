@@ -1,6 +1,6 @@
-# @j3w1/ui 5.7.0 — J3PageHeader
+# @j3w1/ui 5.8.0 — J3PageHeader
 
-Theme 5.7.0 · Layout > Page
+Theme 5.8.0 · Layout > Page
 
 [Documentation](https://j3w1.github.io/theme/components/j3pageheader/)
 

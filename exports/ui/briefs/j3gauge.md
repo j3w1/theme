@@ -1,6 +1,6 @@
-# @j3w1/ui 5.7.0 — J3Gauge brief
+# @j3w1/ui 5.8.0 — J3Gauge brief
 
-Theme 5.7.0 · Charts > Status
+Theme 5.8.0 · Charts > Status
 
 Import `J3Gauge` from `@j3w1/ui`.
 

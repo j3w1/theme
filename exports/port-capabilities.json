@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "theme": "j3w1-theme",
-  "version": "5.7.0",
+  "version": "5.8.0",
   "sourcePolicy": "Relative paths refer to the same pinned revision as this digest-covered export. Historical references and private runs are not published ports.",
   "ports": [
     {
@@ -10,7 +10,7 @@
       "declaredStatus": "experimental",
       "format": "antigravity-theme-json",
       "integrationKind": null,
-      "themeVersion": "5.7.0",
+      "themeVersion": "5.8.0",
       "themeRevision": null,
       "profile": "default",
       "targetVersions": [
@@ -26,7 +26,7 @@
         "status": "not verified",
         "reason": "No recorded real-import protocol bound to this subject."
       },
-      "subjectDigest": "sha256-3oa98nUOcYAcOsTmS3ml0gslBKQoHIwh0iD4flVkDLk=",
+      "subjectDigest": "sha256-GCxjBERiu9ncb7h7bSggPeDx93KnkrI6teNY81XGcGA=",
       "evidencePath": null,
       "surfaces": {
         "interactive-colors": {
@@ -413,7 +413,7 @@
       "declaredStatus": "experimental",
       "format": "chatgpt-appearance",
       "integrationKind": "other",
-      "themeVersion": "5.7.0",
+      "themeVersion": "5.8.0",
       "themeRevision": "a07d7eea2e2fc2b1a531019c91a3ef46b1597764",
       "profile": "default",
       "targetVersions": [
@@ -428,7 +428,7 @@
         "status": "not verified",
         "reason": "No recorded real-import protocol bound to this subject."
       },
-      "subjectDigest": "sha256-evA3BsZM0wxicTtr8iOqQ8BE+k7ozh2zco4Ri7P6Yjg=",
+      "subjectDigest": "sha256-sNHUMgiWhGLH7/VyPTU/wkk4vgA3jjpBQMxCvAahfsU=",
       "evidencePath": null,
       "surfaces": {
         "appearance-settings": {
@@ -477,7 +477,7 @@
         }
       },
       "files": [
-        {"path":"dist/presets.json","install":"Open ChatGPT > Settings > Appearance > Dark theme > Import and paste a preset's import string, or set the values in the preset's table by hand (see ports/chatgpt/README.md).","source":"ports/chatgpt/dist/presets.json","digest":"sha256-YsM++l3g2TbHMrxJ6LdM4wj+1oEL4UCBioEusX/UvJM="}
+        {"path":"dist/presets.json","install":"Open ChatGPT > Settings > Appearance > Dark theme > Import and paste a preset's import string, or set the values in the preset's table by hand (see ports/chatgpt/README.md).","source":"ports/chatgpt/dist/presets.json","digest":"sha256-igj/dWVkRJFE5PWBBstkbyypYpCZYIdFQnkdp5qXlRw="}
       ],
       "rollback": "In ChatGPT: Settings > Appearance, import the theme copied before, or choose another theme and set back each row of the preset table that was changed. Nothing is installed on disk.",
       "readme": "ports/chatgpt/README.md",
@@ -823,7 +823,7 @@
       "declaredStatus": "experimental",
       "format": "claude-theme-json",
       "integrationKind": "other",
-      "themeVersion": "5.7.0",
+      "themeVersion": "5.8.0",
       "themeRevision": "8dc6f387613411c239811e47ebde53a768c286bc",
       "profile": "default",
       "targetVersions": [
@@ -842,7 +842,7 @@
         "status": "not verified",
         "reason": "No recorded real-import protocol bound to this subject."
       },
-      "subjectDigest": "sha256-pV7ii2hUxS0Fe1LjUcVfL0g6NlJUnAjFFXV01Zb29C0=",
+      "subjectDigest": "sha256-HhnrTxTd/zhlzK/swC6sEHvz8MyXkLMqBjB5S75zUz0=",
       "evidencePath": null,
       "surfaces": {
         "theme-roles": {
@@ -1213,7 +1213,7 @@
       "declaredStatus": "experimental",
       "format": "codex-tmtheme",
       "integrationKind": "other",
-      "themeVersion": "5.7.0",
+      "themeVersion": "5.8.0",
       "themeRevision": "8dc6f387613411c239811e47ebde53a768c286bc",
       "profile": "default",
       "targetVersions": [
@@ -1231,7 +1231,7 @@
         "status": "not verified",
         "reason": "No recorded real-import protocol bound to this subject."
       },
-      "subjectDigest": "sha256-Ar23/7tcaCQ4QI8I1oPmzzVKTyc0JWVyar2TSOe+LRg=",
+      "subjectDigest": "sha256-oSBhLXmqK+CiXsCYj/s1fBs6t4l2XrTTORxpeC5XqDw=",
       "evidencePath": null,
       "surfaces": {
         "theme-scopes": {
@@ -1260,7 +1260,7 @@
         }
       },
       "files": [
-        {"path":"dist/j3w1.tmTheme","install":"Save as ~/.codex/themes/j3w1.tmTheme and set theme = \"j3w1\" under [tui] in ~/.codex/config.toml; or run node ports/codex/install.mjs apply in a clone of this repository (see its README).","source":"ports/codex/dist/j3w1.tmTheme","digest":"sha256-Up/+y24P9sfi1HlsCu7jakLeGri5yC1xqTJRBown6jY="}
+        {"path":"dist/j3w1.tmTheme","install":"Save as ~/.codex/themes/j3w1.tmTheme and set theme = \"j3w1\" under [tui] in ~/.codex/config.toml; or run node ports/codex/install.mjs apply in a clone of this repository (see its README).","source":"ports/codex/dist/j3w1.tmTheme","digest":"sha256-ILEcMRQ8Emiq+EiYzrKR5dQrXHrfpdyr6NCrkkikkx0="}
       ],
       "rollback": "Run node ports/codex/install.mjs restore in the same clone. By hand: set theme under [tui] in ~/.codex/config.toml back to your previous theme (or remove the line) and delete ~/.codex/themes/j3w1.tmTheme.",
       "readme": "ports/codex/README.md",
@@ -1606,7 +1606,7 @@
       "declaredStatus": "experimental",
       "format": "ghostty-config",
       "integrationKind": "terminal-16",
-      "themeVersion": "5.7.0",
+      "themeVersion": "5.8.0",
       "themeRevision": "7b045d1a7bc32fddc7c9946e7084ffe74f62b5b5",
       "profile": "default",
       "targetVersions": [
@@ -1621,7 +1621,7 @@
         "status": "not verified",
         "reason": "No recorded real-import protocol bound to this subject."
       },
-      "subjectDigest": "sha256-q5PkacZVaOWYuYgnFkSnxKBSOXh6RMzYTBdNhZgTQco=",
+      "subjectDigest": "sha256-ZJbRz8VycxIMnr9X53cDLqe6eVmR35aYoytO49F2J0Q=",
       "evidencePath": null,
       "surfaces": {
         "terminal-colours": {
@@ -1650,7 +1650,7 @@
         }
       },
       "files": [
-        {"path":"dist/j3w1","install":"Save as ~/.config/ghostty/themes/j3w1 and add `theme = j3w1` to your Ghostty config.","source":"ports/ghostty/dist/j3w1","digest":"sha256-DptwMDgTYpdQkbjZMoV5DRYRSQvY4L6YXWap2vh+vsc="}
+        {"path":"dist/j3w1","install":"Save as ~/.config/ghostty/themes/j3w1 and add `theme = j3w1` to your Ghostty config.","source":"ports/ghostty/dist/j3w1","digest":"sha256-Dluj34ZX1MmQSdl2cs2uFPrpSzdazz55XudIlUxj08E="}
       ],
       "rollback": "Remove the `theme = j3w1` line (or point it at your previous theme) and delete ~/.config/ghostty/themes/j3w1.",
       "readme": "ports/ghostty/README.md",
@@ -1996,7 +1996,7 @@
       "declaredStatus": "experimental",
       "format": "obsidian-theme",
       "integrationKind": "other",
-      "themeVersion": "5.7.0",
+      "themeVersion": "5.8.0",
       "themeRevision": "7b045d1a7bc32fddc7c9946e7084ffe74f62b5b5",
       "profile": "default",
       "targetVersions": [
@@ -2011,7 +2011,7 @@
         "status": "not verified",
         "reason": "No recorded real-import protocol bound to this subject."
       },
-      "subjectDigest": "sha256-QRHtzp5FqFUgOQIcQ+cR7UI/0jlSYSqzjJhnsNV6nI8=",
+      "subjectDigest": "sha256-Jc+tnFRzI0Ecue70PeZIqAz5TvkgVy5i5Zf7Bdm2UHE=",
       "evidencePath": null,
       "surfaces": {
         "interface": {
@@ -2048,8 +2048,8 @@
         }
       },
       "files": [
-        {"path":"dist/manifest.json","install":"Copy manifest.json and theme.css into <vault>/.obsidian/themes/j3w1/, choose the Dark base scheme, then select j3w1 under Settings → Appearance → Themes.","source":"ports/obsidian/dist/manifest.json","digest":"sha256-uqnnL+XXtBY2Paq82oDhs1thJIv4L6CwKQicO++s42k="},
-        {"path":"dist/theme.css","install":"Copy beside manifest.json in <vault>/.obsidian/themes/j3w1/; restart Obsidian after a manifest update.","source":"ports/obsidian/dist/theme.css","digest":"sha256-KpfSqxsMrXAIcsKWU430M0Cjle522Y7D7+pXKAzo1ao="}
+        {"path":"dist/manifest.json","install":"Copy manifest.json and theme.css into <vault>/.obsidian/themes/j3w1/, choose the Dark base scheme, then select j3w1 under Settings → Appearance → Themes.","source":"ports/obsidian/dist/manifest.json","digest":"sha256-ihZ01KnOeWSpXIpWVNwBfwvA2FxLAfF0udBqevKY1wA="},
+        {"path":"dist/theme.css","install":"Copy beside manifest.json in <vault>/.obsidian/themes/j3w1/; restart Obsidian after a manifest update.","source":"ports/obsidian/dist/theme.css","digest":"sha256-hK0HKKU0S5inUT2DsnHwgf0fLSQUbyU6eCczATg1zkg="}
       ],
       "rollback": "Select the previous theme or Default in Settings → Appearance → Themes; restore both previous files together to roll back a j3w1 update.",
       "readme": "ports/obsidian/README.md",
@@ -2395,7 +2395,7 @@
       "declaredStatus": "experimental",
       "format": "orca-theme",
       "integrationKind": "other",
-      "themeVersion": "5.7.0",
+      "themeVersion": "5.8.0",
       "themeRevision": "7b045d1a7bc32fddc7c9946e7084ffe74f62b5b5",
       "profile": "default",
       "targetVersions": [
@@ -2411,7 +2411,7 @@
         "status": "not verified",
         "reason": "No recorded real-import protocol bound to this subject."
       },
-      "subjectDigest": "sha256-lvT+XaGhDz1DlR9qr03pv3CxtO49mFrc0HSJEIWZHEA=",
+      "subjectDigest": "sha256-Du95ZZT1/B0BBSdWpqgFOCpENdyiDxcDG90WM9vFBv4=",
       "evidencePath": null,
       "surfaces": {
         "terminal-colours": {
@@ -2472,9 +2472,9 @@
         }
       },
       "files": [
-        {"path":"dist/config.ghostty","install":"Save as %APPDATA%\\ghostty\\config.ghostty (Windows) or ~/.config/ghostty/config.ghostty, then Orca > Settings > Terminal > Import from Ghostty > Apply Changes.","source":"ports/orca/dist/config.ghostty","digest":"sha256-aFFJXJVXt4PtFrdqs0LtzmiC1OCMmRZam1XiOYtlWOU="},
+        {"path":"dist/config.ghostty","install":"Save as %APPDATA%\\ghostty\\config.ghostty (Windows) or ~/.config/ghostty/config.ghostty, then Orca > Settings > Terminal > Import from Ghostty > Apply Changes.","source":"ports/orca/dist/config.ghostty","digest":"sha256-UMlvVQSNKKgnzeRCLzl3Uh4YGqcEKtAe+UBrm9TlQJY="},
         {"path":"dist/README.md","install":"Plugin folder README packaged with ports/orca/dist.","source":"ports/orca/dist/README.md","digest":"sha256-5N9hIchjsEseBL3e4bQNuGw5VjMzUScpFenE33m3H9U="},
-        {"path":"dist/orca-plugin.json","install":"Keep the plugin manifest, theme JSONs, icons/, images/ and fonts/ together, then install from the catalog or load this folder with orca plugin dev load and select j3w1 App, j3w1 Icons, j3w1 Terminal and Hack Nerd Font in Appearance. See ports/orca/README.md.","source":"ports/orca/dist/orca-plugin.json","digest":"sha256-wPzwLNFe/ubbdEwmSLDiAw+xR5a1U9qGfHzv3UKubnM="},
+        {"path":"dist/orca-plugin.json","install":"Keep the plugin manifest, theme JSONs, icons/, images/ and fonts/ together, then install from the catalog or load this folder with orca plugin dev load and select j3w1 App, j3w1 Icons, j3w1 Terminal and Hack Nerd Font in Appearance. See ports/orca/README.md.","source":"ports/orca/dist/orca-plugin.json","digest":"sha256-1MsMfl1bv9texS/GYOwyOQ+dUx72/5/++Nf4YFiEFFo="},
         {"path":"dist/app-theme.json","install":"Keep the plugin manifest, theme JSONs, icons/, images/ and fonts/ together, then install from the catalog or load this folder with orca plugin dev load and select j3w1 App, j3w1 Icons, j3w1 Terminal and Hack Nerd Font in Appearance. See ports/orca/README.md.","source":"ports/orca/dist/app-theme.json","digest":"sha256-eA6ZTMVCloS4oanCNMbC3/TuILtCps2aCC0gUfEsa04="},
         {"path":"dist/terminal-theme.json","install":"Keep the plugin manifest, theme JSONs, icons/, images/ and fonts/ together, then install from the catalog or load this folder with orca plugin dev load and select j3w1 App, j3w1 Icons, j3w1 Terminal and Hack Nerd Font in Appearance. See ports/orca/README.md.","source":"ports/orca/dist/terminal-theme.json","digest":"sha256-1OmHvGzlJ+EdnZmVgUFYxhiGGqQjymKiuLBOB3xZxLk="},
         {"path":"dist/icon-theme.json","install":"File and folder icon theme manifest packaged with ports/orca/dist; select j3w1 Icons as the file icon theme in Orca Appearance settings.","source":"ports/orca/dist/icon-theme.json","digest":"sha256-CHCB8v5Ep/kC7JUjD8BvxJPC20amGm58D73Ui/2keR0="},
@@ -2858,7 +2858,7 @@
       "declaredStatus": "experimental",
       "format": "telegram-theme",
       "integrationKind": "other",
-      "themeVersion": "5.7.0",
+      "themeVersion": "5.8.0",
       "themeRevision": "93af9ff0cffb1b4ac6cc1e1d66cc1613d40d948f",
       "profile": "default",
       "targetVersions": [
@@ -2879,7 +2879,7 @@
         "status": "stale",
         "reason": "Target, mapping, capabilities, tokens or artifact bytes changed since the recorded import."
       },
-      "subjectDigest": "sha256-6mnrXEl3N6JFaLXZcVnSxKO6jnIiIXMjft20MCaUG5Y=",
+      "subjectDigest": "sha256-40k52736JtRyXa/h+MbinYy25CHc5xx10Jr3TS9ftJo=",
       "evidencePath": "ports/telegram/evidence/2026-10-06-import.json",
       "surfaces": {
         "interface": {
@@ -2924,8 +2924,8 @@
         }
       },
       "files": [
-        {"path":"dist/j3w1.attheme","install":"File install: open in Telegram for Android (or send to Saved Messages and tap), then Apply. Cloud publication and automatic updates require the separate owner steps in the guide; the current files await a new import check.","source":"ports/telegram/dist/j3w1.attheme","digest":"sha256-XGq0ucJpolr0nTbpwUp2JqtdFdce0HlW4WyzocrjuAI="},
-        {"path":"dist/j3w1.tdesktop-theme","install":"File install: open with Telegram Desktop, then Apply this theme and Keep changes. Cloud publication and automatic updates require the separate owner steps in the guide; the current files await a new import check.","source":"ports/telegram/dist/j3w1.tdesktop-theme","digest":"sha256-mhH31Lu4CBOdhSb3Nl2GvbYwVLZy3LNY47gsfeowhkQ="}
+        {"path":"dist/j3w1.attheme","install":"File install: open in Telegram for Android (or send to Saved Messages and tap), then Apply. Cloud publication and automatic updates require the separate owner steps in the guide; the current files await a new import check.","source":"ports/telegram/dist/j3w1.attheme","digest":"sha256-GmxZXKRO6mwsceKEAFvk65gqyGlo9Iwqiomj5VJa6ow="},
+        {"path":"dist/j3w1.tdesktop-theme","install":"File install: open with Telegram Desktop, then Apply this theme and Keep changes. Cloud publication and automatic updates require the separate owner steps in the guide; the current files await a new import check.","source":"ports/telegram/dist/j3w1.tdesktop-theme","digest":"sha256-F6I2JngiYurylEEsB6MxA4BmZxXA+fQ6eXsnyjQNz8o="}
       ],
       "rollback": "Choose the previous Telegram theme in Settings → Chat Settings/Appearance; restore the previous chat background if it was customised.",
       "readme": "ports/telegram/README.md",
@@ -3271,7 +3271,7 @@
       "declaredStatus": "experimental",
       "format": "warp-yaml",
       "integrationKind": "terminal-16",
-      "themeVersion": "5.7.0",
+      "themeVersion": "5.8.0",
       "themeRevision": "7b045d1a7bc32fddc7c9946e7084ffe74f62b5b5",
       "profile": "default",
       "targetVersions": [
@@ -3287,7 +3287,7 @@
         "status": "not verified",
         "reason": "No recorded real-import protocol bound to this subject."
       },
-      "subjectDigest": "sha256-ks91oaHNRhJrC5qs+FrJKUkpEEFYaGlXC0TNcbCwszk=",
+      "subjectDigest": "sha256-8R5ZN1Gnv4LtFm+dREsu/q1n/nKHRBDR7mYUREubTW8=",
       "evidencePath": null,
       "surfaces": {
         "terminal-colours": {
@@ -3316,7 +3316,7 @@
         }
       },
       "files": [
-        {"path":"dist/j3w1.yaml","install":"Orca → Settings → Terminal Themes → Import from YAML (or save into %APPDATA%\\warp\\Warp\\data\\themes\\ and use Import from Warp), then select \"j3w1 theme\" as the Dark Theme. Warp: save into its themes folder.","source":"ports/warp/dist/j3w1.yaml","digest":"sha256-5ju+scyRHEQZdkEbDzRFgOPg9j4ngWVsBBQE/+1jVHI="}
+        {"path":"dist/j3w1.yaml","install":"Orca → Settings → Terminal Themes → Import from YAML (or save into %APPDATA%\\warp\\Warp\\data\\themes\\ and use Import from Warp), then select \"j3w1 theme\" as the Dark Theme. Warp: save into its themes folder.","source":"ports/warp/dist/j3w1.yaml","digest":"sha256-IX7daNz3eDE3Ewio5J938DSeYqka5X0MKEqvoIYHD08="}
       ],
       "rollback": "Orca: select your previous Dark Theme in Settings → Terminal Themes and remove the imported \"j3w1 theme\". Warp: select another theme and delete j3w1.yaml from its themes folder.",
       "readme": "ports/warp/README.md",
@@ -3662,7 +3662,7 @@
       "declaredStatus": "experimental",
       "format": "windows-theme",
       "integrationKind": "other",
-      "themeVersion": "5.7.0",
+      "themeVersion": "5.8.0",
       "themeRevision": "edf3c50d768f1f8663a2e8e470c4f21a69718b0f",
       "profile": "default",
       "targetVersions": [
@@ -3679,7 +3679,7 @@
         "status": "not verified",
         "reason": "No recorded real-import protocol bound to this subject."
       },
-      "subjectDigest": "sha256-eYl6x0uwBgqcxX4zUOW/js6Gskl8jPcnsaleM7SFz84=",
+      "subjectDigest": "sha256-fykfr93xdZ3W8nVUJQzYFwK3hBlD6LUOIgx2CVfVkVc=",
       "evidencePath": null,
       "surfaces": {
         "desktop": {
@@ -3708,7 +3708,7 @@
         }
       },
       "files": [
-        {"path":"dist/windows-settings.json","install":"Use the pinned ports/windows/install.ps1 lifecycle; do not overwrite whole application settings.","source":"ports/windows/dist/windows-settings.json","digest":"sha256-dtM/OasPSSnAVqgKs/wFNvAglGknLtjJsjN0mAmIsMQ="},
+        {"path":"dist/windows-settings.json","install":"Use the pinned ports/windows/install.ps1 lifecycle; do not overwrite whole application settings.","source":"ports/windows/dist/windows-settings.json","digest":"sha256-9XfiU4HlmcrMQ2smvr7+NI3fD+UOXACrOOrsuB1Wf2o="},
         {"path":"dist/terminal-fragment.json","install":"Use the pinned ports/windows/install.ps1 lifecycle; do not overwrite whole application settings.","source":"ports/windows/dist/terminal-fragment.json","digest":"sha256-VtPyu+OFOcAdgkiHGhLrFTZ862DWQ916TuseHAzDM8Q="},
         {"path":"dist/terminal-theme.json","install":"Use the pinned ports/windows/install.ps1 lifecycle; do not overwrite whole application settings.","source":"ports/windows/dist/terminal-theme.json","digest":"sha256-duddM2Lojjtf96yUFMRVePSIGODdFKL0YpGxXkLhw3g="},
         {"path":"dist/fancyzones-layouts.json","install":"Use the pinned ports/windows/install.ps1 lifecycle; do not overwrite whole application settings.","source":"ports/windows/dist/fancyzones-layouts.json","digest":"sha256-tBt1KjS7Azw5TOrDrDOkysIFDNwU5rnHUtMZHr9CwRI="},
@@ -3718,7 +3718,7 @@
         {"path":"dist/windows-11-notification-center-styler.json","install":"Use the pinned ports/windows/install.ps1 lifecycle; do not overwrite whole application settings.","source":"ports/windows/dist/windows-11-notification-center-styler.json","digest":"sha256-q4vIqRIa6o2YdoviZfoysqzPmUkUpnWoMvf4Pi2zLLY="},
         {"path":"dist/windows-11-settings-styler.json","install":"Use the pinned ports/windows/install.ps1 lifecycle; do not overwrite whole application settings.","source":"ports/windows/dist/windows-11-settings-styler.json","digest":"sha256-+Ob0996IkO0h2n9BAl5oHl9CiRL53RjDNscG5AaBc6I="},
         {"path":"dist/j3w1-wallpaper.bmp","install":"Use the pinned ports/windows/install.ps1 lifecycle; do not overwrite whole application settings.","source":"ports/windows/dist/j3w1-wallpaper.bmp","digest":"sha256-c5SQ5mWssBbEWaR/QqzKmC2HjTCwxFQ+02DyMr+4pT8="},
-        {"path":"dist/j3w1.theme","install":"Use the pinned ports/windows/install.ps1 lifecycle; do not overwrite whole application settings.","source":"ports/windows/dist/j3w1.theme","digest":"sha256-AuY1fiDUBlkik4oXaCkRwrz6jQ94tVuDyWh15VsiReY="},
+        {"path":"dist/j3w1.theme","install":"Use the pinned ports/windows/install.ps1 lifecycle; do not overwrite whole application settings.","source":"ports/windows/dist/j3w1.theme","digest":"sha256-QU2+6ZUPeThS3u4aCD0xvqKmbW6lKbKIW3eZ5C4/mKA="},
         {"path":"dist/j3w1-arrow.cur","install":"Use the pinned ports/windows/install.ps1 lifecycle; do not overwrite whole application settings.","source":"ports/windows/dist/j3w1-arrow.cur","digest":"sha256-o/11E6TowTlShc+B5Ze4mntFuODfh7UAdc8z59PjrBo="},
         {"path":"dist/j3w1-help.cur","install":"Use the pinned ports/windows/install.ps1 lifecycle; do not overwrite whole application settings.","source":"ports/windows/dist/j3w1-help.cur","digest":"sha256-p2mTJbShqvulwth6JQzAAoffrw6X3T158x9GaeEMP8Y="},
         {"path":"dist/j3w1-appstarting.cur","install":"Use the pinned ports/windows/install.ps1 lifecycle; do not overwrite whole application settings.","source":"ports/windows/dist/j3w1-appstarting.cur","digest":"sha256-En9mjYE571xiLU96jH0z2zX+LMabN+I5fZefseUJjaQ="},
@@ -3737,7 +3737,7 @@
         {"path":"dist/j3w1-pin.cur","install":"Use the pinned ports/windows/install.ps1 lifecycle; do not overwrite whole application settings.","source":"ports/windows/dist/j3w1-pin.cur","digest":"sha256-YMoFMCRCo6hoBhSOJlEsciiYnvmGICxtErmdS0SrJeg="},
         {"path":"dist/j3w1-person.cur","install":"Use the pinned ports/windows/install.ps1 lifecycle; do not overwrite whole application settings.","source":"ports/windows/dist/j3w1-person.cur","digest":"sha256-be/7eNvDKI8kadus9JedWvDVjQMqn8h+6hKTq6Q2Sas="},
         {"path":"dist/runtime.cjs","install":"Use the pinned Windows lifecycle installer.","source":"ports/windows/dist/runtime.cjs","digest":"sha256-UhMy9T8ij/dYWEnOUYq+uL6qVHxu0IJJei8cJGkvWH8="},
-        {"path":"dist/install-manifest.json","install":"Use the pinned Windows lifecycle installer.","source":"ports/windows/dist/install-manifest.json","digest":"sha256-mZMhomQ+gjwaL59wqUwlmCZ3X/d5j/0BJtzsgzkWJ9Q="},
+        {"path":"dist/install-manifest.json","install":"Use the pinned Windows lifecycle installer.","source":"ports/windows/dist/install-manifest.json","digest":"sha256-FGwtHx7Gprm5vYd+TaELigdI8yzEKGpddwpy/baKuIY="},
         {"path":"dist/j3w1-explorer-native.wh.cpp","install":"Use the pinned Windows lifecycle installer.","source":"ports/windows/dist/j3w1-explorer-native.wh.cpp","digest":"sha256-gAfwukbTrnMHvUphaIv4v4qf5/a1TFyymaX0oJkm0IA="},
         {"path":"dist/j3w1-explorer-native.json","install":"Use the pinned Windows lifecycle installer.","source":"ports/windows/dist/j3w1-explorer-native.json","digest":"sha256-CSJ8d40JWRfpauKgzBTl9WjHXjMzzlxGsl3cG0RPJ9w="},
         {"path":"dist/j3w1-powertoys-preview.wh.cpp","install":"Use the pinned Windows lifecycle installer.","source":"ports/windows/dist/j3w1-powertoys-preview.wh.cpp","digest":"sha256-245UNp6Mihm5Usgl9f+xtX079UxF+OP/ucYxILs2k7c="},

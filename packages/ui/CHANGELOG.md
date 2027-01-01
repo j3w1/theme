@@ -1,5 +1,25 @@
 # @j3w1/ui
 
+## 5.8.0
+
+### Major Changes
+
+- 3f7d329: Remove `J3DateRangePicker` and its `startPlaceholder`/`endPlaceholder` props. Use `<J3DatePicker range />` instead to pick a date range (`{ start, end }`) in one compact 24 px content-width field with one calendar popover on desktop and a stacked scrollable bottom sheet with a Confirm button on touch/narrow screens. Also tighten `J3DatePicker` (single and range) to 24 px pointer-screen height and content-sized widths (#1131).
+
+### Minor Changes
+
+- c96a929: - Add standard optional multi-select (`multiSelect`, off by default, backed by `useMultiSelect`) across `J3List`/`J3ListRow`, `J3Table` (including `stack` card mode), `J3DataTable` (`selectRows` kept as alias), `J3VirtualList`, `J3FileBrowser` (`v-model:selectedIds`), `J3MessageList` (`selection` kept as alias), and `J3DocumentGallery`, with hidden-until-hover checkboxes, selection mode on first tick or touch long-press, Shift+click and Shift+Space ranges (including off-DOM virtualised rows), Escape/Done exit, polite `aria-live` count announcements, filtered "Select all", and automatic pruning of hidden selected rows (#1133).
+  - Behaviour change: `J3MessageList` (`selection` / `multiSelect`) and `J3DataTable` (`selectRows` / `multiSelect`) now keep checkboxes hidden at rest on both mouse and touch (touch long-press starts selection mode) and prune hidden selected rows when filters narrow the list (emitting `update:selected` and announcing the updated count).
+  - Draw a label-less `J3Checkbox`'s keyboard `:focus-visible` ring flush on its 16 px box (`outline-offset: -4px`; `#e53935` unchecked, `#f4eeee` checked/mixed) so it does not read as a second concentric square, with no focus frame on plain mouse press.
+  - Fix flat `J3SidebarNav` items with a leading `J3Icon` so they use `--v5-size-control-icon-gap` (8 px) column-gap by default (`0px` unchanged for rows without icons).
+- a36ff0f: Keep ordinary UI text (`color.v5.text`) at full rose (`#e99499`), add bold rose `color.v5.item-title` (`#e99499`) for item titles in lists, cards, and detail rows, and darken secondary, metadata, and hint roles (`color.v5.muted` and `color.v5.money-label` to `#bd787d`; `color.v5.subtle`, `color.v5.hint`, and `color.v5.money-note` to `#a66a6e`) across second lines and small labels while keeping headings, buttons, links, status colours, borders, and terminal/CLI colours unchanged (#1146).
+
+### Patch Changes
+
+- fa6292d: Make oversized 34 px single-line field controls and their inner buttons (`J3TextField` action boxes, `J3SearchField`, `J3AmountField`, `J3ColorField`, `J3FxConverter`, `J3CommandPalette` input, `J3Select` filter, `J3MonthPicker`, and `J3DocsSearch` fallback height) compact 24 px high across pointer and touch screens while preserving non-field tap targets and growth for multi-line or enlarged text (#1137).
+- f823e4a: Stabilize `J3Graph` narrow-width layout and settle flip animations so 412 px viewports do not overflow node boxes or cross edges over nodes (#1139).
+- 9a09f90: Make `J3ApiTable` name chips click-to-copy and keyboard (`Enter`/`Space`) copy again via `J3Code inline`, showing the standard "Copied" confirmation popup (#1148).
+
 ## 5.7.0
 
 ### Minor Changes

@@ -1,6 +1,6 @@
-# @j3w1/ui 5.7.0 — J3Tree
+# @j3w1/ui 5.8.0 — J3Tree
 
-Theme 5.7.0 · Navigation > In the page
+Theme 5.8.0 · Navigation > In the page
 
 [Documentation](https://j3w1.github.io/theme/components/j3tree/)
 

@@ -1,6 +1,6 @@
-# @j3w1/ui 5.7.0 — J3FileBrowser brief
+# @j3w1/ui 5.8.0 — J3FileBrowser brief
 
-Theme 5.7.0 · Documents and media > Files
+Theme 5.8.0 · Documents and media > Files
 
 Import `J3FileBrowser` from `@j3w1/ui`.
 

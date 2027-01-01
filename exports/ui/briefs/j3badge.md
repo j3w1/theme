@@ -1,6 +1,6 @@
-# @j3w1/ui 5.7.0 — J3Badge brief
+# @j3w1/ui 5.8.0 — J3Badge brief
 
-Theme 5.7.0 · Data display > Labels and status
+Theme 5.8.0 · Data display > Labels and status
 
 Import `J3Badge` from `@j3w1/ui`.
 

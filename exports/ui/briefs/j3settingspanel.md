@@ -1,6 +1,6 @@
-# @j3w1/ui 5.7.0 — J3SettingsPanel brief
+# @j3w1/ui 5.8.0 — J3SettingsPanel brief
 
-Theme 5.7.0 · Developer tools > Settings
+Theme 5.8.0 · Developer tools > Settings
 
 Import `J3SettingsPanel` from `@j3w1/ui`.
 
