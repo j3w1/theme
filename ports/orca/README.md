@@ -163,7 +163,7 @@ token with idle input borders, so those borders also become black; focus rings
 and the browser address field's separate outer red border remain.
 
 Selected segmented controls and active menu rows use dark wine `color.v5.select`
-with bright rose labels (8.41:1) and muted text (5.81:1). Unselected controls
+with bright rose labels (8.41:1) and muted text (6.08:1). Unselected controls
 and surrounding panels stay black with rose text. Orca also forces focused agent
 rows to 70% of this same accent while retaining ordinary rose foreground:
 full-opacity labels reach 7.85:1, while host-dimmed metadata reaches 4.45:1.

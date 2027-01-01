@@ -10,7 +10,7 @@ async function fixture(page) {
 
 const active = "rgb(229, 57, 53)";
 const line = "1px solid rgb(72, 43, 43)";
-const rose = "rgb(196, 187, 187)";
+const rose = "rgb(233, 148, 153)";
 const heading = "rgb(244, 238, 238)";
 
 // A15: Chromium, #j3wizard States at 1440 x 900, each real section placed in a plain 359 px block outside

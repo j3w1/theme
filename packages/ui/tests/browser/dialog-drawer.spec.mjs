@@ -7,6 +7,7 @@ const V138 = {
   active: "rgb(229, 57, 53)",
   line: "rgb(72, 43, 43)",
   text: "rgb(196, 187, 187)",
+  rose: "rgb(233, 148, 153)",
   heading: "rgb(244, 238, 238)",
   backdrop: "rgba(0, 0, 0, 0.65)",
   titleLine: "rgb(125, 19, 16)",
@@ -952,7 +953,7 @@ test("J3Dialog and J3Drawer close and footer buttons take v1.38's tones through 
 
   expect((await look("#tone-alone .tone-delete"))[1]).toBe(V138.transparent);
   expect((await look("#tone-alone .tone-delete", ["hover"]))[0]).toBe(V138.heading);
-  expect(await look("#tone-alone .tone-close")).toEqual([V138.text, V138.transparent, `1px solid ${V138.transparent}`]);
+  expect(await look("#tone-alone .tone-close")).toEqual([V138.rose, V138.transparent, `1px solid ${V138.transparent}`]);
 
   await page.emulateMedia({ forcedColors: "active" });
   await expect(page.locator("#tone-dialog .j3-dialog-close")).toHaveCSS("border-top-width", "1px");

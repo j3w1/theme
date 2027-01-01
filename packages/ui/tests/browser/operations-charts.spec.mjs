@@ -6,7 +6,7 @@ const V138 = {
   black: "rgb(0, 0, 0)",
   track: "rgb(36, 20, 20)",
   hover: "rgb(13, 7, 7)",
-  rose: "rgb(196, 187, 187)",
+  rose: "rgb(233, 148, 153)",
   subtle: "rgb(148, 139, 139)",
   heading: "rgb(244, 238, 238)",
   moneyIn: "rgb(130, 217, 160)",

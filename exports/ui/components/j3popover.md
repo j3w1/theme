@@ -95,6 +95,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-canvas`
 - `--color-v5-control`
 - `--color-v5-line`
+- `--color-v5-rose`
 - `--color-v5-text`
 - `--v5-motion-motion-ease`
 - `--v5-motion-motion-fast`

@@ -17,6 +17,7 @@ const PRIMARY_HOVER = "rgb(145, 20, 16)";
 const SELECT = "rgb(66, 15, 12)";
 const SELECTED = "rgb(20, 8, 8)";
 const ROSE = "rgb(233, 148, 153)";
+const TEXT = "rgb(196, 187, 187)";
 const BRIGHT = "rgb(255, 162, 167)";
 const HEADING = "rgb(244, 238, 238)";
 const DANGER = "rgb(240, 113, 120)";
@@ -887,7 +888,7 @@ test("A121 R5: menu-open split button frame and J3Menu cascade values match v1.3
     "padding-bottom": "4px",
     "padding-left": "8px",
     "background-color": CLEAR,
-    color: ROSE,
+    color: TEXT,
     "font-size": "11.5px",
     "line-height": "16px",
   });

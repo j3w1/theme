@@ -12,6 +12,7 @@ const V138 = {
   subtle: "rgb(148, 139, 139)",
   muted: "rgb(166, 157, 157)",
   text: "rgb(196, 187, 187)",
+  rose: "rgb(233, 148, 153)",
   bright: "rgb(255, 162, 167)",
   heading: "rgb(244, 238, 238)",
   active: "rgb(229, 57, 53)",
@@ -160,7 +161,7 @@ test("J3EditorSearch matches v1.38 computed styles for Matches found, Replace op
     "font-weight": "700",
     "line-height": "18px",
   });
-  await expect(ab).toHaveCSS("color", V138.text);
+  await expect(ab).toHaveCSS("color", V138.rose);
   await expect(ab).toHaveCSS("line-height", "18px");
   await expect(prevMatch).toHaveCSS("line-height", "18px");
 

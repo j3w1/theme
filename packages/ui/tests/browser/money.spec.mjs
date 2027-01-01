@@ -7,7 +7,7 @@ const V138 = {
   moneyOut: "rgb(240, 113, 120)",
   moneyNeutral: "rgb(244, 238, 238)",
   moneyNote: "rgb(134, 125, 125)",
-  rose: "rgb(196, 187, 187)",
+  rose: "rgb(233, 148, 153)",
   violet: "rgb(217, 166, 255)",
   heading: "rgb(244, 238, 238)",
   line: "rgb(72, 43, 43)",

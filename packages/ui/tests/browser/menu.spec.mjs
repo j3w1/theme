@@ -487,7 +487,7 @@ test("the default trigger is v1.38's picker button, and its structure frame stay
   await settle(page);
   const frame = ["background-color", "border-top-color", "border-top-width", "border-bottom-color", "color", "font-weight"];
   expect(await styleOf(trigger, frame)).toEqual({
-    "background-color": V138.canvas, "border-top-color": structure, "border-top-width": "1px", "border-bottom-color": structure, color: V138.text, "font-weight": "400",
+    "background-color": V138.canvas, "border-top-color": structure, "border-top-width": "1px", "border-bottom-color": structure, color: "rgb(233, 148, 153)", "font-weight": "400",
   });
   await trigger.hover();
   await settle(page);

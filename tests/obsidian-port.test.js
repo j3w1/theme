@@ -259,8 +259,8 @@ test("contrast pairs validate actual native values without rounding a failure in
     for (const text of ["--link-color", "--link-external-color", "--link-unresolved-color", "--code-comment"]) check(text, fill);
   }
   for (const [background, ratios] of Object.entries({
-    "--text-highlight-bg": { "--text-normal": "8.06", "--text-muted": "6.67", "--text-faint": "5.41", "--code-keyword": "6.25", "--link-color": "5.03", "--code-comment": "6.67" },
-    "--text-selection": { "--text-normal": "7.23", "--text-muted": "5.98", "--text-faint": "4.85", "--code-keyword": "5.60", "--link-color": "4.51", "--code-comment": "5.98" },
+    "--text-highlight-bg": { "--text-normal": "9.83", "--text-muted": "6.98", "--text-faint": "5.57", "--code-keyword": "6.25", "--link-color": "5.03", "--code-comment": "6.67" },
+    "--text-selection": { "--text-normal": "8.81", "--text-muted": "6.26", "--text-faint": "4.99", "--code-keyword": "5.60", "--link-color": "4.51", "--code-comment": "5.98" },
   })) for (const [foreground, ratio] of Object.entries(ratios)) {
     const result = evaluatePair({ fg: resolved.get(owner[foreground]).resolved, bg: resolved.get(owner[background]).resolved, min: 4.5 });
     assert.equal(result.display, ratio, `${foreground} on ${background}`);
