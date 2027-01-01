@@ -1,6 +1,6 @@
-# @j3w1/ui 5.6.0 — J3EmptyState brief
+# @j3w1/ui 5.7.0 — J3EmptyState brief
 
-Theme 5.6.0 · Feedback > States
+Theme 5.7.0 · Feedback > States
 
 Import `J3EmptyState` from `@j3w1/ui`.
 

@@ -872,7 +872,7 @@ export {
 } from "./composables";
 export type { J3Config, J3Motion, J3Selectable, ResolvedJ3Config } from "./config";
 
-export const VERSION = "5.6.0";
+export const VERSION = "5.7.0";
 
 export const components: {
   readonly J3Button: typeof J3Button;

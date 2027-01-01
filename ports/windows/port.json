@@ -3,8 +3,8 @@
   "id": "windows",
   "displayName": "Windows 11 native and Windhawk theme",
   "status": "experimental",
-  "themeVersion": "5.6.0",
-  "tokenDigest": "sha256-2SSv7arrmMlxZ7f542tcBdk/c1GG3kgz2A//PCBIhHk=",
+  "themeVersion": "5.7.0",
+  "tokenDigest": "sha256-QdXm4s8mS23Rdkr1qR8qnAvFQN7TccJ0Z/YJit+s3yk=",
   "profile": "default",
   "format": "windows-theme",
   "targetVersions": [

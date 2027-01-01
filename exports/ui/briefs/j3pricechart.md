@@ -1,6 +1,6 @@
-# @j3w1/ui 5.6.0 — J3PriceChart brief
+# @j3w1/ui 5.7.0 — J3PriceChart brief
 
-Theme 5.6.0 · Finance > Markets
+Theme 5.7.0 · Finance > Markets
 
 Import `J3PriceChart` from `@j3w1/ui`.
 

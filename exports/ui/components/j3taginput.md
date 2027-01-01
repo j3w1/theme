@@ -1,6 +1,6 @@
-# @j3w1/ui 5.6.0 — J3TagInput
+# @j3w1/ui 5.7.0 — J3TagInput
 
-Theme 5.6.0 · Forms > Text entry
+Theme 5.7.0 · Forms > Text entry
 
 [Documentation](https://j3w1.github.io/theme/components/j3taginput/)
 

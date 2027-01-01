@@ -1,6 +1,6 @@
-# @j3w1/ui 5.6.0 — J3Page
+# @j3w1/ui 5.7.0 — J3Page
 
-Theme 5.6.0 · Layout > Page
+Theme 5.7.0 · Layout > Page
 
 [Documentation](https://j3w1.github.io/theme/components/j3page/)
 

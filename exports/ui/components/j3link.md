@@ -1,6 +1,6 @@
-# @j3w1/ui 5.6.0 — J3Link
+# @j3w1/ui 5.7.0 — J3Link
 
-Theme 5.6.0 · Actions > Links
+Theme 5.7.0 · Actions > Links
 
 [Documentation](https://j3w1.github.io/theme/components/j3link/)
 

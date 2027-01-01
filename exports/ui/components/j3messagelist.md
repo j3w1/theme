@@ -1,6 +1,6 @@
-# @j3w1/ui 5.6.0 — J3MessageList
+# @j3w1/ui 5.7.0 — J3MessageList
 
-Theme 5.6.0 · Messaging > Conversations
+Theme 5.7.0 · Messaging > Conversations
 
 [Documentation](https://j3w1.github.io/theme/components/j3messagelist/)
 

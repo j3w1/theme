@@ -1,6 +1,6 @@
-# @j3w1/ui 5.6.0 — J3Button
+# @j3w1/ui 5.7.0 — J3Button
 
-Theme 5.6.0 · Actions > Buttons
+Theme 5.7.0 · Actions > Buttons
 
 [Documentation](https://j3w1.github.io/theme/components/j3button/)
 

@@ -1,6 +1,6 @@
-# @j3w1/ui 5.6.0 — J3Multiselect
+# @j3w1/ui 5.7.0 — J3Multiselect
 
-Theme 5.6.0 · Forms > Choices
+Theme 5.7.0 · Forms > Choices
 
 [Documentation](https://j3w1.github.io/theme/components/j3multiselect/)
 

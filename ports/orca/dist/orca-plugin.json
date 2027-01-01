@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "theme",
   "name": "j3w1 Theme",
-  "version": "5.6.0",
+  "version": "5.7.0",
   "description": "Black-and-red dark theme for Orca: app, editor, terminal and file icons, plus Hack Nerd Font. Turn each part on with Use now; pick the font in Settings > Appearance.",
   "repository": "https://github.com/j3w1/theme",
   "homepage": "https://j3w1.github.io/theme/",

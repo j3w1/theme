@@ -2,17 +2,25 @@
 
 ## [Unreleased]
 
+## [5.7.0] - 2027-01-01
+
 ### Added
 
-- Hide the data table's row-number switch with `showNumbersToggle=false`. Add a typed `blocked` status with the word “Blocked” and a cross glyph (#1116).
+- **Date range picker (`J3DateRangePicker` and `J3DatePicker` range mode):** added `J3DateRangePicker` for picking start and end date ranges, plus a `range` option on `J3DatePicker` backed by the same shared calendar implementation; single-date picking is unchanged (#1111).
+- **Month picker (`J3MonthPicker`):** added `J3MonthPicker` for selecting one, several, or a span of whole months (`YYYY-MM`) in a compact 12-month grid with inline year jump, quick picks, Shift-interval selection, named form submission, and a responsive bottom-sheet touch layout, and split the docs catalogue's Forms > Date and time subgroup (#1118).
+- **Follow-up picker (`J3FollowUpPicker`):** added `J3FollowUpPicker` for setting a follow-up in one tap with quick choices (Later today, Tomorrow, This weekend, Next week) or an exact date and time in the same popover panel, with date-only mode, configurable choices/times/working days, time-zone and fixed-clock support, `min`/`max`/`disabledDays` enforcement, overdue indicators, and named form submission (#1120).
+- **Navigation link variant (`J3Link`):** added `variant="navigation"` to `J3Link` for menu and navigation links without underline, with `aria-current="page"` styling for the current page (#1121).
+- **Data table and status controls:** hide the data table's row-number switch with `showNumbersToggle=false` (`showNumbers` still controls the numbered column), and add `state="blocked"` on `J3Status` with the word “Blocked” and a cross glyph (#1116).
 
 ### Changed
 
-- The default status text changes from “Waiting on j3w1” to “Waiting”. Caller-supplied labels keep their wording. Empty charts and operations plots show “No observations”. Standalone text field labels use the same bright colour as textarea labels (#1116).
+- **Wording and field label contrast:** changed the default `J3Status` waiting text from “Waiting on j3w1” to “Waiting” (caller-supplied labels keep their wording), updated empty charts and operations plots to show “No observations”, and aligned standalone text field labels with textarea labels (#1116).
 
 ### Fixed
 
-- Stacked table headers wrap on touch screens. Chat unread counts, text field inputs and add-ons, and graph edge-label boxes grow with larger text. Plain text fields remain 24 px tall at the default text size (#1116).
+- **Responsive growth and touch layout:** stacked table headers now wrap on touch screens while keeping sorting and filtering available; chat unread counts, text field inputs and add-ons, and graph edge-label boxes grow with larger text while plain text fields remain 24 px tall at the default text size (#1116).
+- **Reduced motion in `J3DateRangePicker`:** disabled CSS transitions on `J3DateRangePicker` day buttons under reduced motion so pressed or focused days update immediately (#1126).
+- **Docs site speed and test stability:** deferred syntax highlighting in collapsed `J3ExampleFrame` source panels (#1107), stabilized the edge-label pill browser test (#1119), and recorded the `v5.6.0` release commit in port guides (#1113).
 
 ## [5.6.0] - 2027-01-01
 

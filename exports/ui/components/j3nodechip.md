@@ -1,6 +1,6 @@
-# @j3w1/ui 5.6.0 — J3NodeChip
+# @j3w1/ui 5.7.0 — J3NodeChip
 
-Theme 5.6.0 · Charts > Flows and pipelines
+Theme 5.7.0 · Charts > Flows and pipelines
 
 [Documentation](https://j3w1.github.io/theme/components/j3nodechip/)
 
