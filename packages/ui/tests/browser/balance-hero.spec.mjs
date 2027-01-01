@@ -96,7 +96,7 @@ test("J3AmountField renders all four inventory states, groups live digits, clean
   category: "keyboard",
   states: ["editable", "focus", "invalid", "disabled", "loading"],
   variants: ["multi-currency", "single-currency", "quick-chips"],
-  note: "Chromium verification for all four C3 row 40 J3AmountField states plus single-currency coin mode: 34 px box, edge/focus/accent border transitions, 15/20 px bold tabular input, 82 px J3Select currency switcher, quick-chip aria-pressed highlight, Max shortcut, live comma grouping, and paste clean-up. No manual screen reader claim.",
+  note: "Chromium verification for all four C3 row 40 J3AmountField states plus single-currency coin mode: 24 px box, edge/focus/accent border transitions, 15/20 px bold tabular input, 82 px J3Select currency switcher (framed popup join, -1 px inside focus ring, full-height stretch at 200 % text), quick-chip aria-pressed highlight, Max shortcut, live comma grouping, and paste clean-up. No manual screen reader claim.",
 }), async ({ page }) => {
   const root = await fixture(page);
 
@@ -113,9 +113,22 @@ test("J3AmountField renders all four inventory states, groups live digits, clean
   await expect(input).toHaveCSS("color", V138.text);
   await expect(input).toHaveValue("12,500.00");
 
-  // Compact 82 px currency select.
+  // Compact 82 px currency select: framed popup join, -1 px inside focus ring, and full-height stretch at 200 % text.
+  const curTrigger = editRoot.locator(".j3-amount-field-cur .j3-select-trigger");
   const curBox = await editRoot.locator(".j3-amount-field-cur").boundingBox();
   expect(Math.round(curBox.width)).toBe(82);
+  expect(Math.round((await curTrigger.boundingBox()).height)).toBe(24);
+  await input.focus();
+  await page.keyboard.press("Tab");
+  await expect(curTrigger).toBeFocused();
+  await expect(curTrigger).toHaveCSS("outline-offset", "-1px");
+  await expect(curTrigger).toHaveCSS("border-left-color", V138.edge);
+  await curTrigger.click();
+  await expect(curTrigger).toHaveAttribute("data-attach", /above|below/);
+  await page.keyboard.press("Escape");
+  await page.evaluate(() => { document.documentElement.style.fontSize = "32px"; });
+  expect(Math.round((await curTrigger.boundingBox()).height)).toBe(Math.round((await box.boundingBox()).height));
+  await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
 
   // Focusing the input turns the box border focus-red without drawing an outline on the input.
   await input.focus();

@@ -63,7 +63,20 @@ test(
     // J3FxConverter swap and convert
     const fxc = root.locator("#fxc-ready");
     await expect(fxc).toHaveCSS("border-top-color", V5.control);
-    expect(Math.round((await fxc.locator(".j3-fxc-amt-box").boundingBox()).height)).toBe(24);
+    const fxcAmtBox = fxc.locator(".j3-fxc-amt-box");
+    const fxcCurTrigger = fxc.locator(".j3-fxc-amt-cur .j3-select-trigger");
+    expect(Math.round((await fxcAmtBox.boundingBox()).height)).toBe(24);
+    expect(Math.round((await fxcCurTrigger.boundingBox()).height)).toBe(24);
+    await fxc.locator(".j3-fxc-amt-input").focus();
+    await page.keyboard.press("Tab");
+    await expect(fxcCurTrigger).toBeFocused();
+    await expect(fxcCurTrigger).toHaveCSS("outline-offset", "-1px");
+    await fxcCurTrigger.click();
+    await expect(fxcCurTrigger).toHaveAttribute("data-attach", /above|below/);
+    await page.keyboard.press("Escape");
+    await page.evaluate(() => { document.documentElement.style.fontSize = "32px"; });
+    expect(Math.round((await fxcCurTrigger.boundingBox()).height)).toBe(Math.round((await fxcAmtBox.boundingBox()).height));
+    await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
     await expect(fxc.locator(".j3-fxc-rate-line strong")).toHaveText("1 USD = 7.2485 CNY");
     await fxc.locator("button.j3-fxc-swap").click();
     await expect(fxc.locator(".j3-fxc-rate-line strong")).toHaveText("1 CNY = 0.1380 USD");

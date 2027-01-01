@@ -115,9 +115,17 @@
 
   .j3-amount-field .j3-amount-field-cur {
     flex: none;
+    align-self: stretch;
     width: 82px;
     min-width: 0;
     gap: 0;
+    margin-block: calc(-1 * var(--v5-size-hair));
+    margin-inline-end: calc(-1 * var(--v5-size-hair));
+  }
+
+  .j3-amount-field .j3-amount-field-cur > .j3-select-popup,
+  .j3-amount-field .j3-amount-field-cur > .j3-select-popup > .j3-popover-trigger {
+    height: 100%;
   }
 
   .j3-amount-field .j3-amount-field-cur > .j3-select-label {
@@ -131,10 +139,16 @@
   .j3-amount-field .j3-amount-field-cur .j3-select-trigger {
     width: 100%;
     min-width: 0;
-    height: auto;
-    min-height: calc(var(--v5-size-control-height) - 2 * var(--v5-size-hair));
-    border-block: 0;
-    border-inline-end: 0;
+    height: 100%;
+    min-height: var(--v5-size-control-height);
+  }
+
+  .j3-amount-field .j3-amount-field-cur .j3-select-trigger:focus-visible {
+    outline-offset: -1px;
+  }
+
+  .j3-amount-field .j3-amount-field-cur .j3-select-trigger:focus-visible:not([aria-expanded="true"]) {
+    border-color: var(--color-v5-edge);
   }
 
   .j3-amount-field .j3-amount-field-cur-fixed {
