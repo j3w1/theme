@@ -465,6 +465,8 @@
     cursor: pointer;
     appearance: none;
     outline: none;
+    /* No transition: reduced motion gives every element a 0.01 ms one, which leaves a pressed or focused day at its old colour for one frame. */
+    transition-property: none;
   }
   .j3-date-range-picker .j3-date-picker-day:focus:not(:focus-visible) {
     outline: none;

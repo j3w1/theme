@@ -115,7 +115,11 @@ test(
     }
     const startBtn = dialog.locator('button.j3-date-picker-day[data-iso="2026-12-29"]');
     await expect(startBtn).toBeFocused();
-    const outlineColor = await startBtn.evaluate((el) => getComputedStyle(el).outlineColor);
+    const { outlineColor, transitionProperty } = await startBtn.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return { outlineColor: style.outlineColor, transitionProperty: style.transitionProperty };
+    });
+    expect(transitionProperty).toBe("none");
     expect(outlineColor).toBe("rgb(244, 238, 238)");
 
     // Return to Jan 2 via ArrowRight and commit.
