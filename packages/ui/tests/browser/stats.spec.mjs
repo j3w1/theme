@@ -183,7 +183,7 @@ test(
       "user-select": "all",
     });
 
-    await expect(dl.locator("dt").first()).toHaveCSS("color", V138.muted);
+    await expect(dl.locator("dt").first()).toHaveCSS("color", V138.subtle);
     await expect(dl.locator("dd").first()).toHaveCSS("color", V138.text);
     await expect(dl.locator("dd").first()).toHaveCSS("overflow-wrap", "anywhere");
 
@@ -230,7 +230,7 @@ test(
       ["Why", "rgb(217, 166, 255)", "700"],
       ["How", "rgb(130, 180, 255)", "700"],
       ["Never", "rgb(247, 63, 53)", "700"],
-      ["Updated", V138.muted, "400"],
+      ["Updated", V138.subtle, "400"],
     ];
     for (const [label, color, weight] of terms) {
       const term = list.locator("dt").filter({ hasText: label });
