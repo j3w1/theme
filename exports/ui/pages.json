@@ -8717,7 +8717,7 @@
                 ],
                 [
                   "Changed",
-                  "**Compact 24 px single-line fields:** reduced oversized 34 px single-line field controls and their 32 px inner buttons (`J3TextField` action boxes, `J3SearchField`, `J3AmountField`, `J3ColorField`, `J3FxConverter`, `J3CommandPalette` input, `J3Select` filter, `J3MonthPicker`, and `J3DocsSearch` fallback height) to the standard 24 px compact height across pointer and touch screens while preserving non-field tap targets and growth for multi-line or enlarged text (#1137)."
+                  "**Compact 24 px single-line fields:** reduced oversized 34 px single-line field controls (`J3TextField` action boxes, `J3SearchField`, `J3AmountField`, `J3ColorField`, `J3FxConverter`, `J3CommandPalette` input, `J3Select` filter, `J3MonthPicker`, and `J3DocsSearch` fallback height) to the standard 24 px compact height with inner buttons fitting inside their borders across pointer and touch screens while preserving non-field tap targets and growth for multi-line or enlarged text (#1137)."
                 ],
                 [
                   "Changed",

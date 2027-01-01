@@ -62,8 +62,16 @@
     background-color: var(--color-v5-select);
   }
 
-  .j3-asset-row--interactive:active:not(:disabled) .j3-asset-code {
-    color: var(--color-v5-muted);
+  @media (forced-colors: none) {
+    @media (hover: hover) {
+      .j3-asset-row--interactive.j3-asset-row--selected:hover:not(:disabled) .j3-asset-code {
+        color: var(--color-v5-heading);
+      }
+    }
+
+    .j3-asset-row--interactive:active:not(:disabled) .j3-asset-code {
+      color: var(--color-v5-muted);
+    }
   }
 
   .j3-asset-row--interactive.j3-asset-row--selected:active:not(:disabled) {

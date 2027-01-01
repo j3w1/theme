@@ -21,7 +21,7 @@
     background-color: var(--color-v5-select);
   }
 
-  .j3-card.j3-doc-card.j3-doc-card--selected :is(.j3-doc-card-meta, .j3-doc-card-note) {
+  .j3-card.j3-doc-card.j3-doc-card--selected :is(.j3-doc-card-meta, .j3-doc-card-revision > small) {
     color: var(--color-v5-muted);
   }
 

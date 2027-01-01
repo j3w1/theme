@@ -16,7 +16,7 @@
 
 ### Patch Changes
 
-- fa6292d: Make oversized 34 px single-line field controls and their inner buttons (`J3TextField` action boxes, `J3SearchField`, `J3AmountField`, `J3ColorField`, `J3FxConverter`, `J3CommandPalette` input, `J3Select` filter, `J3MonthPicker`, and `J3DocsSearch` fallback height) compact 24 px high across pointer and touch screens while preserving non-field tap targets and growth for multi-line or enlarged text (#1137).
+- fa6292d: Make oversized 34 px single-line field controls (`J3TextField` action boxes, `J3SearchField`, `J3AmountField`, `J3ColorField`, `J3FxConverter`, `J3CommandPalette` input, `J3Select` filter, `J3MonthPicker`, and `J3DocsSearch` fallback height) compact 24 px high with inner buttons fitting inside their borders across pointer and touch screens while preserving non-field tap targets and growth for multi-line or enlarged text (#1137).
 - f823e4a: Stabilize `J3Graph` narrow-width layout and settle flip animations so 412 px viewports do not overflow node boxes or cross edges over nodes (#1139).
 - 9a09f90: Make `J3ApiTable` name chips click-to-copy and keyboard (`Enter`/`Space`) copy again via `J3Code inline`, showing the standard "Copied" confirmation popup (#1148).
 

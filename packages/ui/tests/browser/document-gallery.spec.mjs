@@ -57,6 +57,13 @@ test("J3DocumentCard and J3DocumentGallery match v5 roles, press-and-hold redact
   await expect(secondCard).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(root.locator("#doc-open-log")).toHaveText('["doc-w15"]');
+
+  // Selecting superseded doc-st1 lifts its revision text from subtle to muted on the select fill (D-102).
+  const supersededCard = gallery.locator(".j3-doc-card").nth(2);
+  await expect(supersededCard.locator(".j3-doc-card-revision > small")).toHaveCSS("color", V5.subtle);
+  await supersededCard.locator(".j3-doc-card-check .j3-checkbox-control").click();
+  await expect(supersededCard).toHaveCSS("background-color", V5.select);
+  await expect(supersededCard.locator(".j3-doc-card-revision > small")).toHaveCSS("color", V5.muted);
 });
 
 test("J3DocumentCard and J3DocumentGallery have zero horizontal overflow at 1440 px and 412 px and hydrate SSR cleanly", verification({
