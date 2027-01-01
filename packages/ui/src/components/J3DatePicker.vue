@@ -56,6 +56,7 @@ import {
 } from "../primitives/date-calendar";
 import { useField, useFieldsetDisabled } from "../primitives/field";
 import J3CalendarGrid from "../primitives/J3CalendarGrid.vue";
+import { vJ3Scroll } from "../scroll";
 import J3Button from "./J3Button.vue";
 import J3Popover from "./J3Popover.vue";
 import J3TextField from "./J3TextField.vue";
@@ -178,7 +179,8 @@ const editing = ref(false);
 const bad = ref(false);
 const rangeInternalError = ref<string | undefined>(undefined);
 // In the docs' specimen mode the calendar starts open; J3Popover draws it in place.
-const popOpen = ref(inject<boolean>("j3-specimen", false));
+const specimen = inject<boolean>("j3-specimen", false);
+const popOpen = ref(specimen);
 const rootEl = useTemplateRef<HTMLDivElement>("rootEl");
 const hiddenInput = useTemplateRef<HTMLInputElement>("hiddenInput");
 const hiddenStartInput = useTemplateRef<HTMLInputElement>("hiddenStartInput");
@@ -581,6 +583,13 @@ watch(popOpen, (shown) => {
   }
   scheduleMidnightRefresh();
   showMonth();
+  // J3Popover focuses the panel's first button (‹) as it shows the panel in this same flush. The calendar starts on
+  // its day instead, so the focus ring and the arrow keys begin in the grid. A specimen takes no focus.
+  if (!specimen) {
+    void nextTick(() => {
+      if (popOpen.value) calendarGrid.value?.focusRovingDay();
+    });
+  }
 });
 
 function showMonth(): void {
@@ -1071,16 +1080,12 @@ function pick(iso: string, close: () => void): void {
     return;
   }
   // Range mode selection: first tap sets start, second tap before start restarts, second tap on/after start completes.
-  if (!pickingStart.value || pendingEnd.value) {
+  if (!pickingStart.value || pendingEnd.value || iso < pickingStart.value) {
     pickingStart.value = iso;
     pendingEnd.value = null;
-    calendarNotice.value = "";
-    liveAnnouncement.value = `Start date set to ${formatWordDate(iso)}. Choose an end date.`;
-    return;
-  }
-  if (iso < pickingStart.value) {
-    pickingStart.value = iso;
-    pendingEnd.value = null;
+    // The preview starts with the next hover or focus move, so the picked day reads Start, never a 1-day range.
+    hoverIso.value = null;
+    focusedCalendarIso.value = null;
     calendarNotice.value = "";
     liveAnnouncement.value = `Start date set to ${formatWordDate(iso)}. Choose an end date.`;
     return;
@@ -1302,7 +1307,7 @@ defineExpose({
                   </div>
 
                   <div class="j3-date-picker-range-main">
-                    <div :class="isSheetMode ? 'j3-date-picker-sheet-scroll' : undefined">
+                    <div v-j3-scroll :class="isSheetMode ? 'j3-date-picker-sheet-scroll' : undefined">
                       <J3CalendarGrid
                         ref="calendarGrid"
                         mode="range"

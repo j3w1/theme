@@ -1658,17 +1658,17 @@
       "id": "j3datepicker",
       "name": "J3DatePicker",
       "group": "Forms > Date and time",
-      "purpose": "Choose or type a date, or a date range.",
-      "usage": "The model uses YYYY-MM-DD (or { start, end } with range in the same single field). Check on blur or Enter. Arrow keys move between days; in range mode the first tap sets the start, hover or focus previews the band, and the second tap completes the range.",
-      "onPhones": "Use the sheet calendar. In range mode, months stack to scroll above the summary and Confirm button, keeping everything inside the viewport.",
+      "purpose": "Choose or type a single date, date with time, or date range in one compact 24 px field.",
+      "usage": "A date range is always ONE J3DatePicker with range, never two separate date fields. Single mode binds a YYYY-MM-DD string (v-model) and optional HH:MM time (v-model:time); range mode binds { start, end } in YYYY-MM-DD (empty strings when cleared) and supports min, max, disabledDates (ISO array or predicate), maxSpan (inclusive day limit), and optional presets (hidden unless passed). In a form, single mode submits one hidden ISO input (name); range mode submits two (startName/endName, defaulting to <name>-start and <name>-end). Typing validates on Enter or blur and emits update:modelValue and validity without committing invalid or half-chosen values. In range mode, first click sets Start (keeping the calendar open), hover or focus previews the band, and second click sets End and applies on desktop (clicking before Start restarts; Escape or closing halfway keeps the previous value).",
+      "onPhones": "Opens as a bottom sheet. In range mode, months stack vertically to scroll above a pinned summary and primary Confirm button, keeping the grid and actions inside the viewport.",
       "doAndDont": {
         "do": [
           "Keep the field compact (24 px high, sized to its date content); let the calendar open at its width.",
-          "Use J3DatePicker with range for start-to-end spans in one field."
+          "Use ONE J3DatePicker with range for start-to-end spans, passing presets only when quick picks help."
         ],
         "dont": [
           "Stretch the field or the calendar across the column.",
-          "Use two separate inputs when one range picker suffices."
+          "Build a date range from two separate J3DatePicker fields (no From/Through pair)."
         ]
       },
       "anatomy": {

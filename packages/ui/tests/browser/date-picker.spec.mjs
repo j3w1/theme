@@ -211,8 +211,13 @@ test(
     await expect(root.locator('#dp-chosen [role="dialog"]')).toHaveAccessibleName("Calendar");
     await expect(root.locator('#dp-chosen .j3-date-picker-day[tabindex="0"]')).toHaveCount(1);
 
-    // Real Tab from Previous month (‹) -> Next month (›) -> roving day (Dec 14).
+    // Opening focuses the roving day (Dec 14) directly; Shift+Tab still reaches Next (›) and Previous (‹).
     const day14 = root.locator('#dp-chosen .j3-date-picker-day[aria-label="2026-12-14"]');
+    await expect(day14).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expect(root.locator('#dp-chosen button[aria-label="Next month"]')).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expect(root.locator('#dp-chosen button[aria-label="Previous month"]')).toBeFocused();
     await page.keyboard.press("Tab");
     await page.keyboard.press("Tab");
     await expect(day14).toBeFocused();
@@ -302,8 +307,6 @@ test(
     await page.keyboard.press("ArrowDown");
     await expect(emptyPanel).toBeVisible();
     await expect(root.locator("#dp-empty .j3-date-picker-month")).toHaveText("March 2026");
-    await page.keyboard.press("Tab");
-    await page.keyboard.press("Tab");
     await expect(root.locator('#dp-empty .j3-date-picker-day[aria-label="2026-03-10"]')).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(emptyPanel).toBeHidden();
@@ -411,9 +414,7 @@ test(
     await expect(box).toHaveCSS("border-top-color", V138.active);
     const panel = root.locator("#dp-focus .j3-popover-panel");
     await expect(panel).toBeVisible();
-    // Popup opens on ‹; Tab -> › -> roving day button.
-    await page.keyboard.press("Tab");
-    await page.keyboard.press("Tab");
+    // Popup opens directly on the roving day button (not ‹), with an inset 1 px solid focus ring.
     const focusedDay = root.locator("#dp-focus button.j3-date-picker-day:focus");
     await expect(focusedDay).toBeVisible();
     await expect(focusedDay).toHaveCSS("outline-width", "1px");

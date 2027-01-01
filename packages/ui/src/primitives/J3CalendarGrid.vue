@@ -143,6 +143,9 @@ const rovingDayIso = computed<string | null>(() => {
   if (preferred && days.some((d) => d.iso === preferred && d.enabled)) {
     return preferred;
   }
+  if (props.todayIso && days.some((d) => d.iso === props.todayIso && d.enabled)) {
+    return props.todayIso;
+  }
   return days.find((d) => d.enabled)?.iso ?? null;
 });
 
@@ -213,6 +216,11 @@ function focusDayButton(iso: string | null): void {
   focusedDayIso.value = iso;
   emit("focus-day", iso);
   btn.focus();
+}
+
+/** Puts focus on the grid's one tab stop: the chosen day, else today, else the first day that can be picked. */
+function focusRovingDay(): void {
+  focusDayButton(rovingDayIso.value);
 }
 
 function onDayFocus(iso: string): void {
@@ -446,7 +454,7 @@ function resetFocus(): void {
   jumpPaneIndex.value = null;
 }
 
-defineExpose({ focusDayButton, resetFocus });
+defineExpose({ focusDayButton, focusRovingDay, resetFocus });
 </script>
 
 <template>
@@ -468,6 +476,7 @@ defineExpose({ focusDayButton, resetFocus });
         <div class="j3-date-picker-nav">
           <J3Button
             v-if="showJump && paneIdx === 0"
+            variant="tertiary"
             aria-label="Previous year"
             :disabled="!canStepPrevYear"
             @click="stepMonth(-12)"
@@ -501,6 +510,7 @@ defineExpose({ focusDayButton, resetFocus });
           >›</J3Button>
           <J3Button
             v-if="showJump && (stacked ? paneIdx === 0 : paneIdx === panes.length - 1)"
+            variant="tertiary"
             aria-label="Next year"
             :disabled="!canStepNextYear"
             @click="stepMonth(12)"

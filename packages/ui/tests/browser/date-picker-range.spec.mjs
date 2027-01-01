@@ -91,6 +91,62 @@ test(
 );
 
 test(
+  "J3DatePicker range natural real-click flow: empty, existing value, reversed, cross-year, halfway close, and focus-on-open",
+  verification({
+    component: "j3datepicker",
+    category: "interaction",
+    states: ["empty", "choosing", "a range chosen"],
+    variants: ["range", "desktop"],
+    note: "Real-click desktop browser test covering: opening focuses chosen day or today (never Previous month); first click sets Start and keeps popover open; second click applies and closes; clicking on an existing range starts a new range; clicking before Start restarts cleanly; cross-month/year picking via Next month button; and Escape halfway preserves previous value.",
+  }),
+  async ({ page }) => {
+    const root = await fixture(page, { width: 1280, height: 800 });
+
+    // 1. Opening an empty range picker focuses today (Dec 12), NOT Previous month (<).
+    const empty = root.locator("#drp-empty");
+    await empty.locator("button.j3-date-picker-trigger").click();
+    const emptyDialog = empty.locator('[role="dialog"]');
+    await expect(emptyDialog).toBeVisible();
+    await expect(emptyDialog.locator('button.j3-date-picker-day[data-iso="2026-12-12"]')).toBeFocused();
+    await expect(emptyDialog.locator('button[aria-label="Previous month"]')).not.toBeFocused();
+
+    // 2. First click = Start (popover stays open, summary asks for end), second click = End (applies & closes).
+    await emptyDialog.locator('button.j3-date-picker-day[data-iso="2026-12-10"]').click();
+    await expect(emptyDialog).toBeVisible();
+    await expect(emptyDialog.locator('button.j3-date-picker-day[data-iso="2026-12-10"] .j3-date-picker-day-tag')).toHaveText("Start");
+    await expect(emptyDialog.locator(".j3-date-picker-summary-text")).toContainText("Choose end");
+    await emptyDialog.locator('button.j3-date-picker-day[data-iso="2026-12-14"]').click();
+    await expect(emptyDialog).toBeHidden();
+    await expect(empty.locator("input.j3-text-field-input")).toHaveValue("Dec 10 – Dec 14");
+
+    // 3. With an existing value: opening focuses Start (Dec 10); first click starts a new range;
+    //    clicking earlier than Start restarts cleanly; cross-year pick via Next month commits.
+    await empty.locator("button.j3-date-picker-trigger").click();
+    await expect(emptyDialog).toBeVisible();
+    await expect(emptyDialog.locator('button.j3-date-picker-day[data-iso="2026-12-10"]')).toBeFocused();
+    await emptyDialog.locator('button.j3-date-picker-day[data-iso="2026-12-28"]').click();
+    await expect(emptyDialog).toBeVisible();
+    // Click earlier date (Dec 26) -> restarts at Dec 26.
+    await emptyDialog.locator('button.j3-date-picker-day[data-iso="2026-12-26"]').click();
+    await expect(emptyDialog).toBeVisible();
+    await expect(emptyDialog.locator('button.j3-date-picker-day[data-iso="2026-12-26"]')).toHaveAttribute("data-range-start", "true");
+    // Step into January 2027 and pick Jan 3 -> commits cross-year range.
+    await emptyDialog.locator('button[aria-label="Next month"]').click();
+    await emptyDialog.locator('button.j3-date-picker-day[data-iso="2027-01-03"]').click();
+    await expect(emptyDialog).toBeHidden();
+    await expect(empty.locator("input.j3-text-field-input")).toHaveValue("Dec 26 – Jan 3 2027");
+
+    // 4. Closing halfway via Escape preserves previous range.
+    await empty.locator("button.j3-date-picker-trigger").click();
+    await expect(emptyDialog).toBeVisible();
+    await emptyDialog.locator('button.j3-date-picker-day[data-iso="2026-12-18"]').click();
+    await page.keyboard.press("Escape");
+    await expect(emptyDialog).toBeHidden();
+    await expect(empty.locator("input.j3-text-field-input")).toHaveValue("Dec 26 – Jan 3 2027");
+  },
+);
+
+test(
   "J3DatePicker range keyboard navigation across months, limits, focus ring, and announcements",
   verification({
     component: "j3datepicker",
