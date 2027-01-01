@@ -17244,7 +17244,7 @@
         },
         "selected": {
           "required": false,
-          "type": "string | number | readonly (string | number)[]",
+          "type": "string | number",
           "description": "Current selection."
         },
         "multiSelect": {
@@ -17252,6 +17252,11 @@
           "type": "boolean",
           "default": false,
           "description": "Enable standard multi-select (off by default): hidden checkboxes reveal on pointer hover or keyboard focus, first tick or touch long-press starts selection mode, Shift+click and Shift+Space select ranges, Escape or Done exits, and filtered Select all never keeps hidden rows."
+        },
+        "selectedIds": {
+          "required": false,
+          "type": "readonly (string | number)[]",
+          "description": "Selected item ids when multiSelect is enabled."
         },
         "pinned": {
           "required": false,
@@ -17348,9 +17353,14 @@
         },
         "update:selected": {
           "payload": [
-            "id: string | number | Array<string | number>"
+            "id: string | number"
           ],
           "description": "Write the new value to selected."
+        },
+        "update:selectedIds": {
+          "payload": [
+            "ids: Array<string | number>"
+          ]
         },
         "command": {
           "payload": [
@@ -17746,14 +17756,7 @@
           "description": "Inherit selection or choose true, false or all."
         }
       },
-      "slots": {
-        "selectionActions": {
-          "props": [
-            "scope: { selected: readonly string[]; clear: () => void }"
-          ],
-          "description": "Provide bulk actions rendered inside the multi-select selection bar."
-        }
-      },
+      "slots": {},
       "events": {
         "open": {
           "payload": [

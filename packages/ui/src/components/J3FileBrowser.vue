@@ -357,25 +357,25 @@ function navDisabled(navName: "Back" | "Forward" | "Up" | "Refresh"): boolean {
 }
 
 const chosenRow = computed(() => {
-  if (props.selected === undefined || Array.isArray(props.selected)) return undefined;
+  if (props.selected === undefined) return undefined;
   const target = typedKey(props.selected);
   return rowsList.value.find((r) => typedKey(rowKey(r)) === target);
 });
 
 const visibleRowSelectionKeys = computed<Array<string | number>>(() =>
-  visibleEntries.value.flatMap((entry) => (entry.kind === "row" ? [rowKey(entry.row)] : [])),
+  visibleEntries.value.flatMap((entry) => (entry.kind === "item" ? [rowKey(entry.row)] : [])),
 );
 
 const ms = useMultiSelect<string | number>({
   enabled: () => Boolean(props.multiSelect),
   keys: () => visibleRowSelectionKeys.value,
-  modelValue: () => (Array.isArray(props.selected) ? props.selected : undefined),
-  onChange: (next) => emit("update:selected", next),
+  modelValue: () => props.selectedIds,
+  onChange: (next) => emit("update:selectedIds", next),
 });
 
 function isRowSelected(entryKey: string, row: J3FileBrowserRow): boolean {
   if (props.multiSelect) return ms.isSelected(rowKey(row));
-  return props.selected !== undefined && !Array.isArray(props.selected) && typedKey(props.selected) === entryKey;
+  return props.selected !== undefined && typedKey(props.selected) === entryKey;
 }
 
 const tabColumnsStyle = computed(() => ({

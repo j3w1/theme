@@ -1138,7 +1138,7 @@ defineExpose<J3DataTableMethods>({ measure, scrollToIndex });
 
     <span v-if="canSelect" class="j3-ms-sr" role="status" aria-live="polite" aria-atomic="true">{{ ms.announcement.value }}</span>
 
-    <div v-if="canSelect && (ms.selecting.value || activeSelectedList.value.length)" class="j3-data-table-bulk">
+    <div v-if="canSelect && (ms.selecting.value || activeSelectedList.length)" class="j3-data-table-bulk">
       <span class="j3-data-table-bulk-count">{{ bulkCountLabel }}</span>
       <slot v-if="slots.selectionActions" name="selectionActions" :selected="activeSelectedList" :clear="clearSelection" />
       <slot v-else name="bulk" :selected="activeSelectedList">

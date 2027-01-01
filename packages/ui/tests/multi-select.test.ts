@@ -161,7 +161,7 @@ describe("useMultiSelect and standard multi-select across listing components (D-
     const fbBoxes = fbWrap.findAll(".j3-ex-ms-check button[role='checkbox']");
     await fbBoxes[0]!.trigger("click");
     await fbBoxes[2]!.trigger("click", { shiftKey: true });
-    expect(fbWrap.emitted("update:selected")?.at(-1)).toEqual([["r1", "r2", "r3"]]);
+    expect(fbWrap.emitted("update:selectedIds")?.at(-1)).toEqual([["r1", "r2", "r3"]]);
 
     // J3MessageList: multiSelect prop + Shift range.
     const mlWrap = mount(J3MessageList, {

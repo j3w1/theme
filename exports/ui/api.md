@@ -2794,8 +2794,9 @@ Import from `@j3w1/ui`.
 | `tabs` | `readonly J3FileBrowserTab[]` | No | — | Destinations shown in the tab strip. |
 | `path` | `readonly J3FileBrowserPathSegment[]` | No | — | Current location in the hierarchy. |
 | `rows` | `readonly J3FileBrowserRow[]` | No | — | Items for the details view: name, date, time (orders Date modified), type, size, bytes, group (Today, Earlier this week, Last week) and kind (file, folder, image, zip). |
-| `selected` | `string \| number \| readonly (string \| number)[]` | No | — | Current selection. |
+| `selected` | `string \| number` | No | — | Current selection. |
 | `multiSelect` | `boolean` | No | `false` | Enable standard multi-select (off by default): hidden checkboxes reveal on pointer hover or keyboard focus, first tick or touch long-press starts selection mode, Shift+click and Shift+Space select ranges, Escape or Done exits, and filtered Select all never keeps hidden rows. |
+| `selectedIds` | `readonly (string \| number)[]` | No | — | Selected item ids when multiSelect is enabled. |
 | `pinned` | `readonly J3FileBrowserPlace[]` | No | — | Pinned folders listed in the Explorer navigation pane. |
 | `total` | `number` | No | — | Total number of items or units. |
 | `clipboard` | `boolean` | No | `false` | Enable the Explorer Paste command. |
@@ -2818,7 +2819,8 @@ Import from `@j3w1/ui`.
 | `update:expanded` | `keys: Array<string \| number>` | Write the new value to expanded. |
 | `open` | `item: J3TreeItem \| J3FileBrowserRow` | Fires when the user requests open. |
 | `place` | `place: J3FileBrowserPlace` | Fires when the user requests place. |
-| `update:selected` | `id: string \| number \| Array<string \| number>` | Write the new value to selected. |
+| `update:selected` | `id: string \| number` | Write the new value to selected. |
+| `update:selectedIds` | `ids: Array<string \| number>` | — |
 | `command` | `name: string` | Fires when the user requests command. |
 | `navigate` | `target: J3FileBrowserPathSegment` | Fires when the user requests navigate. |
 | `tab` | `tab: J3FileBrowserTab` | Fires when the user requests tab. |
@@ -2877,10 +2879,6 @@ Import from `@j3w1/ui`.
 | `query` | `string` | No | — | Text used to filter or highlight matches. |
 | `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
-
-| Slot | Props | Description |
-| --- | --- | --- |
-| `selectionActions` | `scope: { selected: readonly string[]; clear: () => void }` | Provide bulk actions rendered inside the multi-select selection bar. |
 
 | Event | Payload | Description |
 | --- | --- | --- |

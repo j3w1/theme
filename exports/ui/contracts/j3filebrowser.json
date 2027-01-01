@@ -63,7 +63,7 @@
         "description": "Items for the details view: name, date, time (orders Date modified), type, size, bytes, group (Today, Earlier this week, Last week) and kind (file, folder, image, zip)."
       },
       "selected": {
-        "type": "string | number | readonly (string | number)[]",
+        "type": "string | number",
         "required": false,
         "description": "Current selection."
       },
@@ -72,6 +72,11 @@
         "required": false,
         "description": "Enable standard multi-select (off by default): hidden checkboxes reveal on pointer hover or keyboard focus, first tick or touch long-press starts selection mode, Shift+click and Shift+Space select ranges, Escape or Done exits, and filtered Select all never keeps hidden rows.",
         "default": false
+      },
+      "selectedIds": {
+        "type": "readonly (string | number)[]",
+        "required": false,
+        "description": "Selected item ids when multiSelect is enabled."
       },
       "pinned": {
         "type": "readonly J3FileBrowserPlace[]",
@@ -168,9 +173,14 @@
       },
       "update:selected": {
         "payload": [
-          "id: string | number | Array<string | number>"
+          "id: string | number"
         ],
         "description": "Write the new value to selected."
+      },
+      "update:selectedIds": {
+        "payload": [
+          "ids: Array<string | number>"
+        ]
       },
       "command": {
         "payload": [

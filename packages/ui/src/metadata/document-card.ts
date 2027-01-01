@@ -97,9 +97,7 @@ export const documentCardMetadata = {
     loading: { required: false, type: "boolean", default: documentCardDefaults.loading },
     selectable: { required: false, type: 'boolean | "all"' },
   },
-  slots: {
-    selectionActions: { props: ["scope: { selected: readonly string[]; clear: () => void }"] },
-  },
+  slots: {},
   events: {
     open: { payload: ["id: string | undefined"] },
     select: { payload: ["id: string | undefined"] },

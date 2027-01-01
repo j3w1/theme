@@ -102,10 +102,6 @@ Import from `@j3w1/ui`.
 | `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props | Description |
-| --- | --- | --- |
-| `selectionActions` | `scope: { selected: readonly string[]; clear: () => void }` | Provide bulk actions rendered inside the multi-select selection bar. |
-
 | Event | Payload | Description |
 | --- | --- | --- |
 | `open` | `id: string \| undefined` | Fires when the user requests open. |

@@ -114,6 +114,7 @@
     "searchable": "Allow filtering the available choices.",
     "selectable": "Inherit selection or choose true, false or all.",
     "selected": "Current selection.",
+    "selectedIds": "Selected item ids when multiSelect is enabled.",
     "sender": "Name of the person who sent the message.",
     "showNumbers": "Show row numbers.",
     "showNumbersToggle": "Show the toolbar switch that lets readers toggle row numbers. Turn it off to set showNumbers from the application only.",

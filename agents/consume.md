@@ -376,7 +376,7 @@ Copyable examples (one per component):
 <J3VirtualList :items="manyRows" :item-key="(row) => row.id" multi-select v-model:selected="picked" />
 
 <!-- J3FileBrowser (explorer rows) -->
-<J3FileBrowser explorer :rows="files" multi-select v-model:selected="picked" />
+<J3FileBrowser explorer :rows="files" multi-select v-model:selected-ids="picked" />
 
 <!-- J3MessageList (selection also works as a compatible alias) -->
 <J3MessageList :messages="messages" multi-select v-model:selected="picked" />
