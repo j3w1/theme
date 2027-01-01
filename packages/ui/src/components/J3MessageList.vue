@@ -1707,8 +1707,7 @@ function bubblePropsOf(item: J3MessageItem, position: J3MessagePosition) {
                 :aria-label="`Select message ${row.index + 1}`"
                 :model-value="isSelected(row.selectionId)"
                 :selectable="selectable"
-                @click="ms.onCheckboxClick($event, row.selectionId)"
-                @keydown.capture="ms.onCheckboxKeydown($event, row.selectionId)"
+                v-bind="ms.checkboxAttrs(row.selectionId)"
               />
               <slot name="message" :message="row.item" :position="row.position">
                 <J3MessageBubble

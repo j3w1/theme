@@ -60,6 +60,10 @@ export interface UseMultiSelectReturn<K extends J3MultiSelectKey = J3MultiSelect
   onRowKeydown: (event: KeyboardEvent, key: K) => boolean;
   /** Handle container keydown for Escape to exit selection mode. Returns true if handled. */
   onContainerKeydown: (event: KeyboardEvent) => boolean;
+  /** Strict-template-safe event bindings for J3Checkbox (`v-bind="ms.checkboxAttrs(key)"`). */
+  checkboxAttrs: (key: K) => Record<string, unknown>;
+  /** Strict-template-safe container keydown binding (`v-bind="ms.containerAttrs()"`). */
+  containerAttrs: () => Record<string, unknown>;
   /** Start touch/pen long-press gesture on a row. */
   onRowPointerDown: (event: PointerEvent, key: K) => void;
   /** Cancel touch/pen long-press when pointer moves beyond 9 px or another pointer arrives. */
@@ -439,6 +443,19 @@ export function useMultiSelect<K extends J3MultiSelectKey = J3MultiSelectKey>(
     return false;
   }
 
+  function checkboxAttrs(key: K): Record<string, unknown> {
+    return {
+      onClick: (event: MouseEvent) => onCheckboxClick(event, key),
+      onKeydownCapture: (event: KeyboardEvent) => onCheckboxKeydown(event, key),
+    };
+  }
+
+  function containerAttrs(): Record<string, unknown> {
+    return {
+      onKeydown: onContainerKeydown,
+    };
+  }
+
   onBeforeUnmount(cancelHold);
 
   return {
@@ -460,6 +477,8 @@ export function useMultiSelect<K extends J3MultiSelectKey = J3MultiSelectKey>(
     onRowClick,
     onRowKeydown,
     onContainerKeydown,
+    checkboxAttrs,
+    containerAttrs,
     onRowPointerDown,
     onRowPointerMove,
     cancelHold,

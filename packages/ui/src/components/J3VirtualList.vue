@@ -163,8 +163,7 @@ defineExpose({ view, measure, scrollToIndex });
             :model-value="ms.isSelected(row.key)"
             :disabled="disabledKeys.has(row.key)"
             :selectable="selectable"
-            @click="ms.onCheckboxClick($event, row.key)"
-            @keydown.capture="ms.onCheckboxKeydown($event, row.key)"
+            v-bind="ms.checkboxAttrs(row.key)"
           />
           <slot name="item" :item="row.item" :index="row.index">{{ itemText(row.item) }}</slot>
         </div>

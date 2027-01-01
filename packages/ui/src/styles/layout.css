@@ -34,6 +34,30 @@
     align-items: center;
     gap: var(--v5-size-space-8);
   }
+  .j3-ms-bar-done {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-height: var(--v5-size-control-height);
+    padding: 0 var(--v5-size-space-8);
+    border: var(--v5-size-hair) solid transparent;
+    border-radius: 0;
+    background: transparent;
+    color: var(--color-v5-text);
+    font: inherit;
+    cursor: pointer;
+  }
+  @media (hover: hover) {
+    .j3-ms-bar-done:hover {
+      background-color: var(--color-v5-hover);
+      color: var(--color-v5-heading);
+    }
+  }
+  .j3-ms-bar-done:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: 2px;
+  }
   .j3-ms-sr {
     position: absolute;
     width: 1px;

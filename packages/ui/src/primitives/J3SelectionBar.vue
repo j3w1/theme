@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { J3Selectable } from "../config";
-import J3Button from "../components/J3Button.vue";
 import J3Checkbox from "../components/J3Checkbox.vue";
 
 defineOptions({ name: "J3SelectionBar" });
@@ -48,11 +47,10 @@ const emit = defineEmits<{
     <span v-if="$slots.default" class="j3-ms-bar-actions">
       <slot />
     </span>
-    <J3Button
+    <button
+      type="button"
       class="j3-ms-bar-done"
-      variant="tertiary"
-      :selectable="selectable"
       @click="emit('done')"
-    >{{ doneLabel || "Done" }}</J3Button>
+    >{{ doneLabel || "Done" }}</button>
   </div>
 </template>

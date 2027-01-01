@@ -1257,8 +1257,7 @@ defineExpose<J3DataTableMethods>({ measure, scrollToIndex });
           :disabled="Boolean(row.disabled)"
           :label="String(entryKeyAt(row, index))"
           :selectable="resolvedSelectable"
-          @click="ms.onCheckboxClick($event, entryKeyAt(row, index))"
-          @keydown.capture="ms.onCheckboxKeydown($event, entryKeyAt(row, index))"
+          v-bind="ms.checkboxAttrs(entryKeyAt(row, index))"
         >
           <em v-if="inlineFilters" class="j3-table-sr">Select {{ entryKeyAt(row, index) }}</em>
           <J3Match

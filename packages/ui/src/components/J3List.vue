@@ -694,8 +694,7 @@ function onRowActivate(event: MouseEvent, item: unknown, key: J3MultiSelectKey):
             :model-value="ms.isSelected(entrySelectionKeys[index]!)"
             :disabled="isEntryDisabled(entry.item)"
             :selectable="props.selectable"
-            @click="ms.onCheckboxClick($event, entrySelectionKeys[index]!)"
-            @keydown.capture="ms.onCheckboxKeydown($event, entrySelectionKeys[index]!)"
+            v-bind="ms.checkboxAttrs(entrySelectionKeys[index]!)"
           />
           <slot name="item" :item="entry.item" :index="index">
             <J3ListRow
@@ -728,8 +727,7 @@ function onRowActivate(event: MouseEvent, item: unknown, key: J3MultiSelectKey):
             :model-value="ms.isSelected(entrySelectionKeys[index]!)"
             :disabled="isEntryDisabled(entry.item)"
             :selectable="props.selectable"
-            @click="ms.onCheckboxClick($event, entrySelectionKeys[index]!)"
-            @keydown.capture="ms.onCheckboxKeydown($event, entrySelectionKeys[index]!)"
+            v-bind="ms.checkboxAttrs(entrySelectionKeys[index]!)"
           />
           <slot name="item" :item="entry.item" :index="index">
             <J3ListRow

@@ -323,7 +323,7 @@ function onGridKeydown(event: KeyboardEvent): void {
     data-j3-cmp="J3DocumentGallery"
     :data-j3-selectable="String(resolvedSelectable)"
     :selectable="resolvedSelectable"
-    @keydown="ms.onContainerKeydown"
+    v-bind="ms.containerAttrs()"
   >
     <div class="j3-doc-gallery-toolbar">
       <J3SearchField

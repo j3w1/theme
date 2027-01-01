@@ -11,7 +11,7 @@ const fixture = async (page) => {
 
 test("Standard multi-select desktop flow: idle, hover, selecting, Shift+click & Shift+Space range, Escape/Done, and live count", verification({
   component: "j3list",
-  category: "behavior",
+  category: "keyboard",
   states: ["idle", "hover", "selecting", "shift-range", "escape-exit"],
   variants: ["desktop-fine-pointer"],
   note: "Chromium desktop: checkboxes hidden at rest, revealed on row hover/focus, selection mode on first tick, Shift+click and Shift+Space range skipping disabled rows, Escape/Done exit, polite aria-live count.",
@@ -61,7 +61,7 @@ test("Standard multi-select desktop flow: idle, hover, selecting, Shift+click & 
 
 test("Filtered Select all and pruning hidden selected rows in J3DataTable", verification({
   component: "j3datatable",
-  category: "behavior",
+  category: "rendering",
   states: ["filtered-select-all", "prune-hidden-rows"],
   variants: ["default"],
   note: "Chromium: Select all targets only filtered rows, and narrowing the filter removes hidden rows from selection.",
@@ -86,7 +86,7 @@ test("Filtered Select all and pruning hidden selected rows in J3DataTable", veri
 
 test("J3VirtualList preserves ticks and Shift ranges across off-DOM rows", verification({
   component: "j3virtuallist",
-  category: "behavior",
+  category: "rendering",
   states: ["virtual-shift-range", "off-dom-retention"],
   variants: ["default"],
   note: "Chromium: ticking row 1, scrolling to row 50, and Shift+clicking row 50 selects all 50 rows including rows not in the DOM.",
@@ -110,7 +110,7 @@ test("J3VirtualList preserves ticks and Shift ranges across off-DOM rows", verif
 
 test("Touch phone viewport: checkboxes hidden at rest, long press starts selection mode and ticks row", verification({
   component: "j3list",
-  category: "behavior",
+  category: "rendering",
   states: ["touch-idle", "touch-long-press", "touch-selecting"],
   variants: ["phone-412"],
   note: "Chromium touch context (412x915): checkboxes stay hidden at rest on touch, and a 550 ms touch long press enters selection mode and reveals all checkboxes.",
@@ -145,7 +145,7 @@ test("Touch phone viewport: checkboxes hidden at rest, long press starts selecti
 
 test("Label-less J3Checkbox draws no focus frame on plain mouse press and draws a flush box frame (no second outer square) on keyboard Tab", verification({
   component: "j3checkbox",
-  category: "focus",
+  category: "keyboard",
   states: ["bare-mouse-press", "bare-keyboard-focus-visible"],
   variants: ["label-less"],
   note: "Chromium: a plain mouse click on a label-less J3Checkbox draws neither outer outline nor box-shadow focus frame; keyboard Tab draws a flush box-shadow directly on .j3-checkbox-box with outlineStyle none on .j3-checkbox-control.",
@@ -187,4 +187,18 @@ test("Label-less J3Checkbox draws no focus frame on plain mouse press and draws 
   expect(afterKeyboard.focusVisible).toBe(true);
   expect(afterKeyboard.outlineStyle).toBe("none");
   expect(afterKeyboard.boxShadow).not.toBe("none");
+});
+
+test("Flat J3SidebarNav item with icon uses icon gap token while plain item keeps 0px column-gap", verification({
+  component: "j3sidebarnav",
+  category: "rendering",
+  states: ["flat-with-icon", "flat-plain"],
+  variants: ["default"],
+  note: "Chromium: a flat J3SidebarNav item with a leading J3Icon has 8px column-gap (--v5-size-space-8) so the icon never touches its label; a plain flat item without an icon keeps 0px.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const items = root.locator("#ms-sidebar-gap-box .j3-sidebar-nav > .j3-sidebar-nav-item");
+  await expect(items).toHaveCount(2);
+  await expect(items.nth(0)).toHaveCSS("column-gap", "8px");
+  await expect(items.nth(1)).toHaveCSS("column-gap", "0px");
 });

@@ -4,6 +4,7 @@ import UI, {
   J3Checkbox,
   J3DataTable,
   J3List,
+  J3SidebarNav,
   J3Table,
   J3VirtualList,
 } from "../../src/index";
@@ -109,6 +110,15 @@ createApp(() => [
       "onUpdate:modelValue": (v: boolean) => {
         bareChecked.value = v;
       },
+    }),
+  ]),
+  h("div", { id: "ms-sidebar-gap-box" }, [
+    h(J3SidebarNav, {
+      label: "Flat icon gap",
+      items: [
+        { id: "with-icon", label: "Vault", icon: "lock" },
+        { id: "plain", label: "Overview" },
+      ],
     }),
   ]),
 ]).use(UI).mount(target);

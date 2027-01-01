@@ -1426,8 +1426,7 @@ const NAV_BUTTONS = [
                     :aria-label="`Select ${entry.row.name}`"
                     :model-value="ms.isSelected(rowKey(entry.row))"
                     :selectable="resolvedSelectable"
-                    @click="ms.onCheckboxClick($event, rowKey(entry.row))"
-                    @keydown.capture="ms.onCheckboxKeydown($event, rowKey(entry.row))"
+                    v-bind="ms.checkboxAttrs(rowKey(entry.row))"
                   />
                   <svg
                     :class="['j3-ex-glyph', 'j3-ex-kind', `j3-ex-kind--${entry.row.kind || 'file'}`]"

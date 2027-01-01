@@ -260,7 +260,7 @@ function resolveCurrency(col: NormalizedColumn, row: J3TableRow): string {
     :label="label || 'Table'"
     :selectable="resolvedSelectable"
     data-j3-cmp="J3Table"
-    @keydown="ownMultiSelect ? ms.onContainerKeydown($event) : undefined"
+    v-bind="ownMultiSelect ? ms.containerAttrs() : undefined"
   >
     <J3SelectionBar
       v-if="ownMultiSelect"
@@ -369,8 +369,7 @@ function resolveCurrency(col: NormalizedColumn, row: J3TableRow): string {
                     :model-value="ms.isSelected(rowId(row, rowIdx))"
                     :disabled="Boolean(row.disabled)"
                     :selectable="resolvedSelectable"
-                    @click="ms.onCheckboxClick($event, rowId(row, rowIdx))"
-                    @keydown.capture="ms.onCheckboxKeydown($event, rowId(row, rowIdx))"
+                    v-bind="ms.checkboxAttrs(rowId(row, rowIdx))"
                   />
                   <slot
                     v-else-if="slots.cell"
