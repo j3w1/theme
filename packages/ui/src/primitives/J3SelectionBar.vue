@@ -4,7 +4,7 @@ import J3Checkbox from "../components/J3Checkbox.vue";
 
 defineOptions({ name: "J3SelectionBar" });
 
-defineProps<{
+withDefaults(defineProps<{
   /** Whether the selection bar is currently visible (in selection mode). */
   open: boolean;
   /** Human-readable count label, e.g. `"3 selected"`. */
@@ -22,7 +22,9 @@ defineProps<{
   /** Label for the exit button (default `"Done"`). */
   doneLabel?: string;
   selectable?: J3Selectable;
-}>();
+}>(), {
+  showSelectAll: true,
+});
 
 const emit = defineEmits<{
   toggleAll: [checked: boolean];

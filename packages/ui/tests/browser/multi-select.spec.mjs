@@ -31,8 +31,9 @@ test("Standard multi-select desktop flow: idle, hover, selecting, Shift+click & 
   await expect(checks.nth(0)).toHaveCSS("opacity", "1");
   await expect(checks.nth(1)).toHaveCSS("opacity", "0");
 
-  // First tick enters selection mode: all checkboxes show, bar shows count, live region announces.
+  // First tick enters selection mode: all checkboxes show, bar shows Select all + count, live region announces.
   await checks.nth(0).locator("button.j3-checkbox-control").click();
+  await expect(list.locator(".j3-ms-bar-all")).toBeVisible();
   await expect(list.locator(".j3-ms-bar-count")).toHaveText("1 selected");
   await expect(checks.nth(1)).toHaveCSS("opacity", "1");
   await expect(list.locator(".j3-ms-sr")).toHaveText("1 selected");
