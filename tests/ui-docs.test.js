@@ -245,13 +245,13 @@ const requiredTokens = {
   J3MilestoneTrack: [
     "--v5-size-space-4", "--v5-size-space-8", "--v5-size-hair",
     "--color-v5-canvas", "--color-v5-line", "--color-v5-hover",
-    "--color-v5-rose", "--color-v5-heading", "--color-v5-subtle", "--color-v5-focus", "--color-v5-money-out",
+    "--color-v5-text", "--color-v5-heading", "--color-v5-subtle", "--color-v5-focus", "--color-v5-money-out",
     "--v5-type-font-ui", "--v5-type-font-caption", "--v5-type-mono",
   ], // C3 row 23
   J3UptimeBar: [
     "--v5-size-space-2", "--v5-size-space-8", "--v5-size-hair",
     "--color-v5-canvas", "--color-v5-line", "--color-v5-track",
-    "--color-v5-rose", "--color-v5-heading", "--color-v5-subtle", "--color-v5-focus",
+    "--color-v5-text", "--color-v5-heading", "--color-v5-subtle", "--color-v5-focus",
     "--color-v5-money-in", "--color-v5-money-out", "--color-v5-violet",
     "--v5-type-font-ui", "--v5-type-font-caption", "--v5-type-mono",
   ], // C3 row 26
@@ -303,7 +303,7 @@ const requiredTokens = {
     "--v5-type-font-panel", "--v5-type-font-ui", "--v5-type-mono", "--v5-motion-regular", "--v5-motion-motion-ease",
   ], // C3 row 46
   J3PriceChart: [
-    "--color-v5-canvas", "--color-v5-control", "--color-v5-text", "--color-v5-rose", "--color-v5-heading",
+    "--color-v5-canvas", "--color-v5-control", "--color-v5-text", "--color-v5-heading",
     "--color-v5-subtle", "--color-v5-gold", "--color-v5-focus", "--color-v5-data-rule", "--color-v5-structure",
     "--color-v5-edge", "--color-v5-line", "--color-v5-track", "--color-v5-hairline",
     "--color-v5-money-in", "--color-v5-money-out", "--color-v5-money-label",
@@ -343,7 +343,7 @@ const requiredTokens = {
   J3Diagnostics: ["--color-v5-canvas", "--color-v5-line", "--color-v5-track", "--color-v5-text", "--color-v5-heading", "--color-v5-muted", "--color-v5-subtle", "--color-v5-hover", "--color-v5-focus", "--color-v5-sky", "--color-v5-money-out", "--color-v5-gold", "--color-v5-money-in", "--v5-size-hair", "--v5-size-gap", "--v5-size-control-height", "--v5-type-font-panel", "--v5-type-font-ui", "--v5-type-font-caption", "--v5-type-mono"], // C6 row 18
   J3SettingsPanel: [
     "--color-v5-canvas", "--color-v5-line", "--color-v5-data-rule", "--color-v5-title-line", "--color-v5-control", "--color-v5-track",
-    "--color-v5-raised", "--color-v5-hover", "--color-v5-heading", "--color-v5-rose", "--color-v5-text", "--color-v5-subtle", "--color-v5-muted",
+    "--color-v5-raised", "--color-v5-hover", "--color-v5-heading", "--color-v5-text", "--color-v5-subtle", "--color-v5-muted",
     "--color-v5-status-ok", "--color-v5-gold", "--color-v5-active", "--color-v5-focus", "--v5-size-hair", "--v5-type-font-h3", "--v5-type-font-panel",
     "--v5-type-font-ui", "--v5-type-font-caption", "--v5-type-mono", "--v5-motion-quick",
   ], // C6 row 19

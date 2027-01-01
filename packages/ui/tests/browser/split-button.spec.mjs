@@ -906,7 +906,7 @@ test("A121 R5: menu-open split button frame and J3Menu cascade values match v1.3
   await settle(page);
   expect(await styleOf(disabledItem, ["background-color", "color", "opacity", "cursor"])).toEqual({
     "background-color": CLEAR,
-    color: ROSE,
+    color: TEXT,
     opacity: "0.38",
     cursor: "not-allowed",
   });
