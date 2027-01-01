@@ -108,7 +108,7 @@ function isNestedInteractive(target: EventTarget | null): boolean {
   if (!target || typeof (target as HTMLElement).closest !== "function") return false;
   return Boolean(
     (target as HTMLElement).closest(
-      "button:not(.j3-row-action), a:not(.j3-row-action), input, textarea, select, label, [role='checkbox'], [role='button']:not(.j3-row-action), [contenteditable='true']",
+      "button, a, input, textarea, select, label, [role='checkbox'], [role='button'], [contenteditable='true']",
     ),
   );
 }

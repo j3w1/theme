@@ -253,12 +253,12 @@ test("Multi-select regressions: interactive J3List row toggle, J3DocumentGallery
   const gallery = root.locator("#ms-gallery");
   const gBoxes = gallery.locator('.j3-doc-card-check button[role="checkbox"]');
   await gBoxes.nth(0).click();
-  await expect(gallery.locator(".j3-ms-bar-count")).toHaveText("1 selected");
+  await expect(gallery.locator(".j3-doc-gallery-bulk > span")).toHaveText("1 selected");
   await gBoxes.nth(2).focus();
   await page.keyboard.press("Shift+Space");
-  await expect(gallery.locator(".j3-ms-bar-count")).toHaveText("3 selected");
-  await gallery.locator(".j3-ms-bar-done").click();
-  await expect(gallery.locator(".j3-ms-bar")).toHaveCount(0);
+  await expect(gallery.locator(".j3-doc-gallery-bulk > span")).toHaveText("3 selected");
+  await gallery.locator(".j3-doc-gallery-clear").click();
+  await expect(gallery.locator(".j3-doc-gallery-bulk")).toHaveCount(0);
 
   const gCard0 = gallery.locator(".j3-doc-card").first();
   await gCard0.evaluate((el) => {
@@ -269,7 +269,8 @@ test("Multi-select regressions: interactive J3List row toggle, J3DocumentGallery
     el.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, pointerId: 2, pointerType: "touch", isPrimary: true, button: 0, clientX: 30, clientY: 30 }));
     el.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }));
   });
-  await expect(gallery.locator(".j3-ms-bar-count")).toHaveText("1 selected");
+  await expect(gallery.locator(".j3-doc-gallery-bulk > span")).toHaveText("1 selected");
+  await gallery.locator(".j3-doc-gallery-clear").click();
 
   // 3. Standalone J3Table: J3SelectionBar sits outside .j3-table-wrap scroll container and thead has no checkbox at rest.
   const tableShell = root.locator("#ms-table");
@@ -347,7 +348,7 @@ test("0px shift: showing or hiding multi-select checkboxes moves no content hori
       row: root.locator("#ms-gallery .j3-doc-card").nth(0),
       checkbox: root.locator('#ms-gallery .j3-doc-card-check button[role="checkbox"]').nth(0),
       content: root.locator("#ms-gallery .j3-doc-card").nth(0).locator(".j3-doc-card-thumb"),
-      exit: () => root.locator("#ms-gallery .j3-ms-bar-done").click(),
+      exit: () => root.locator("#ms-gallery .j3-doc-gallery-clear").click(),
     },
   ];
 
@@ -409,7 +410,7 @@ test("0px shift on touch (coarse pointer): J3Table stack card mode, J3List, J3Da
         name: "J3DocumentGallery touch thumbnail",
         target: root.locator("#ms-gallery .j3-doc-card").nth(0),
         content: root.locator("#ms-gallery .j3-doc-card").nth(0).locator(".j3-doc-card-thumb"),
-        exit: () => root.locator("#ms-gallery .j3-ms-bar-done").click(),
+        exit: () => root.locator("#ms-gallery .j3-doc-gallery-clear").click(),
       },
     ];
 
