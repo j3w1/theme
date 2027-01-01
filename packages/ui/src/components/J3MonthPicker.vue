@@ -241,7 +241,7 @@ const spanPreview = computed(() => {
 
 const dialogSummaryText = computed(() => {
   if (props.mode === "span" && spanDraftStart.value !== null) {
-    if (spanPreview.value.end >= 0) {
+    if (spanPreview.value.end > spanPreview.value.start) {
       return monthSummary(monthsBetween(spanPreview.value.start, spanPreview.value.end), true);
     }
     return `Start: ${monthLabel(spanDraftStart.value)} — Choose end month`;

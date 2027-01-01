@@ -1,10 +1,10 @@
 # @j3w1/ui 5.6.0 — J3MonthPicker
 
-Theme 5.6.0 · Forms > Pickers and ranges
+Theme 5.6.0 · Forms > Date and time
 
 [Documentation](https://j3w1.github.io/theme/components/j3monthpicker/)
 
-Pick one, several or a span of months.
+Pick one, many or a span of months.
 
 ## Example
 

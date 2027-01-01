@@ -1657,8 +1657,8 @@
     "j3datepicker": {
       "id": "j3datepicker",
       "name": "J3DatePicker",
-      "group": "Forms > Pickers and ranges",
-      "purpose": "Choose a day or type a date within a permitted window; set range to select a start and end date.",
+      "group": "Forms > Date and time",
+      "purpose": "Choose or type a date, or a date range.",
       "usage": "The model uses YYYY-MM-DD (or { start, end } with range). Check on blur or Enter. Arrow keys move between days in the displayed month.",
       "onPhones": "Use the sheet calendar. The month controls and date grid stay inside the viewport.",
       "doAndDont": {
@@ -1705,8 +1705,8 @@
     "j3daterangepicker": {
       "id": "j3daterangepicker",
       "name": "J3DateRangePicker",
-      "group": "Forms > Pickers and ranges",
-      "purpose": "Choose a start and end date from a shared calendar or type both dates within permitted limits.",
+      "group": "Forms > Date and time",
+      "purpose": "Choose or type a start and end date.",
       "usage": "The model uses { start, end } in YYYY-MM-DD; a form submits two named values. First pick sets start, hover or focus previews the span, second pick sets end and closes. Escape or clicking away keeps the previous complete range.",
       "onPhones": "Switches to one month with wrapping quick picks inside a bottom sheet so the calendar stays inside 412 px and narrow Fold viewports.",
       "doAndDont": {
@@ -2791,7 +2791,7 @@
     "j3followuppicker": {
       "id": "j3followuppicker",
       "name": "J3FollowUpPicker",
-      "group": "Forms > Pickers and ranges",
+      "group": "Forms > Date and time",
       "purpose": "Quick follow-up or exact date and time.",
       "usage": "Model a local date (YYYY-MM-DD) with an optional 24-hour time (HH:mm). Pass now or timeZone when working in another time zone or under a fixed test clock.",
       "onPhones": "Quick choices and the calendar open in a bottom sheet. Rows and values wrap cleanly at 412 px and doubled text.",
@@ -4231,8 +4231,8 @@
     "j3monthpicker": {
       "id": "j3monthpicker",
       "name": "J3MonthPicker",
-      "group": "Forms > Pickers and ranges",
-      "purpose": "Pick one, several or a span of months.",
+      "group": "Forms > Date and time",
+      "purpose": "Pick one, many or a span of months.",
       "usage": "The model uses sorted YYYY-MM strings in multiple mode (default), a YYYY-MM string in single mode, or { start, end } in span mode. Click toggles a month; Shift-click or Shift+arrows selects an enabled interval from the last anchor while keeping unrelated picks.",
       "onPhones": "Opens inside a bottom sheet with wrapping quick picks and the 3x4 month grid centred inside 412 px and 768 px viewports.",
       "doAndDont": {
@@ -6814,8 +6814,8 @@
     "j3timepicker": {
       "id": "j3timepicker",
       "name": "J3TimePicker",
-      "group": "Forms > Pickers and ranges",
-      "purpose": "Choose a 24-hour time, duration, or quiet-hours range with day chips.",
+      "group": "Forms > Date and time",
+      "purpose": "Choose a 24-hour time, duration or quiet hours.",
       "usage": "The popup opens scrolled to the selected value with type-to-filter and a right-aligned check mark. Ranges crossing midnight add a next day caption.",
       "onPhones": "The time list opens in a sheet at the selected time. Type to filter.",
       "doAndDont": {
@@ -8651,7 +8651,7 @@
           "id": "cat-forms",
           "title": "Forms",
           "paragraphs": [
-            "24 components across Text entry, Choices, Pickers and ranges, Form structure."
+            "24 components across Text entry, Choices, Date and time, Pickers and ranges, Form structure."
           ],
           "bullets": []
         },
