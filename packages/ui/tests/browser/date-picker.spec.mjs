@@ -45,7 +45,7 @@ test(
     category: "appearance",
     states: ["a date chosen", "empty", "hover", "calendar open", "invalid", "disabled", "readonly"],
     variants: ["default", "with-time"],
-    note: "Chromium computed styles for J3DatePicker across all 6 inventory states plus readonly and companion time picker: 230 px field, 34 px min-height box, 32 x 32 trigger with 8 x 5 rose chevron (bright on hover, active rotated 180 deg while open), invalid active border + × danger alert, readonly disabled trigger at full strength, disabled 38% opacity with no hover lift. No manual screen reader claim.",
+    note: "Chromium computed styles for J3DatePicker across all 6 inventory states plus readonly and companion time picker: compact content-width field (~152 px single), 24 px min-height box, 22 x 22 trigger with 8 x 5 rose chevron (bright on hover, active rotated 180 deg while open), invalid active border + × danger alert, readonly disabled trigger at full strength, disabled 38% opacity with no hover lift. No manual screen reader claim.",
   }),
   async ({ page }) => {
     const root = await fixture(page);
@@ -58,14 +58,15 @@ test(
     const fieldRect = await chosenField.boundingBox();
     const boxRect = await chosenBox.boundingBox();
     const trigRect = await trigger.boundingBox();
-    expect(fieldRect.width).toBe(230);
-    expect(boxRect.height).toBe(34);
-    expect(trigRect.width).toBe(32);
-    expect(trigRect.height).toBe(32);
+    expect(fieldRect.width).toBeGreaterThanOrEqual(140);
+    expect(fieldRect.width).toBeLessThanOrEqual(170);
+    expect(boxRect.height).toBe(24);
+    expect(trigRect.width).toBe(22);
+    expect(trigRect.height).toBe(22);
 
     await expect(chosenInput).toHaveValue("Dec 12");
     await expect(root.locator("#dp-empty input.j3-text-field-input")).toHaveAttribute("placeholder", "All");
-    await expect(root.locator("#dp-empty .j3-text-field-box")).toHaveCSS("min-height", "34px");
+    await expect(root.locator("#dp-empty .j3-text-field-box")).toHaveCSS("min-height", "24px");
 
     expect(await styleOf(chosenBox, ["background-color", "border-top-color", "border-top-width", "border-radius"])).toEqual({
       "background-color": V138.canvas,
@@ -128,7 +129,7 @@ test(
     // Companion J3TimePicker aligns beside date field and its popover keeps standalone time-picker styling (a2.1).
     const timePicker = root.locator("#dp-with-time .j3-time-picker");
     await expect(timePicker).toBeVisible();
-    await expect(timePicker).toHaveCSS("grid-template-rows", "18px 34px");
+    await expect(timePicker).toHaveCSS("grid-template-rows", "18px 24px");
     await expect(root.locator("#dp-with-time .j3-time-val")).toHaveText("08:30");
     await root.locator("#dp-with-time button.j3-time-picker-trigger").click();
     const timePanel = root.locator("#dp-with-time > .j3-date-picker > .j3-time-picker .j3-popover-panel");
@@ -210,8 +211,13 @@ test(
     await expect(root.locator('#dp-chosen [role="dialog"]')).toHaveAccessibleName("Calendar");
     await expect(root.locator('#dp-chosen .j3-date-picker-day[tabindex="0"]')).toHaveCount(1);
 
-    // Real Tab from Previous month (‹) -> Next month (›) -> roving day (Dec 14).
+    // Opening focuses the roving day (Dec 14) directly; Shift+Tab still reaches Next (›) and Previous (‹).
     const day14 = root.locator('#dp-chosen .j3-date-picker-day[aria-label="2026-12-14"]');
+    await expect(day14).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expect(root.locator('#dp-chosen button[aria-label="Next month"]')).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expect(root.locator('#dp-chosen button[aria-label="Previous month"]')).toBeFocused();
     await page.keyboard.press("Tab");
     await page.keyboard.press("Tab");
     await expect(day14).toBeFocused();
@@ -301,8 +307,6 @@ test(
     await page.keyboard.press("ArrowDown");
     await expect(emptyPanel).toBeVisible();
     await expect(root.locator("#dp-empty .j3-date-picker-month")).toHaveText("March 2026");
-    await page.keyboard.press("Tab");
-    await page.keyboard.press("Tab");
     await expect(root.locator('#dp-empty .j3-date-picker-day[aria-label="2026-03-10"]')).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(emptyPanel).toBeHidden();
@@ -410,9 +414,7 @@ test(
     await expect(box).toHaveCSS("border-top-color", V138.active);
     const panel = root.locator("#dp-focus .j3-popover-panel");
     await expect(panel).toBeVisible();
-    // Popup opens on ‹; Tab -> › -> roving day button.
-    await page.keyboard.press("Tab");
-    await page.keyboard.press("Tab");
+    // Popup opens directly on the roving day button (not ‹), with an inset 1 px solid focus ring.
     const focusedDay = root.locator("#dp-focus button.j3-date-picker-day:focus");
     await expect(focusedDay).toBeVisible();
     await expect(focusedDay).toHaveCSS("outline-width", "1px");
@@ -437,7 +439,7 @@ test(
     category: "axe",
     states: ["a date chosen", "empty", "invalid", "disabled", "readonly"],
     variants: ["default", "with-time", "in-field", "in-fieldset", "412px", "text-scale-2x"],
-    note: "Automated Chromium axe-core scan across all J3DatePicker states and modes, J3Field label-click focus wiring with isolated companion J3TimePicker (zero duplicate IDs), 412 px viewport reflow with zero horizontal overflow, and 200% root text scaling verifying fixed 32 px trigger (A16) and scaled rem text (D-061). No manual screen reader claim.",
+    note: "Automated Chromium axe-core scan across all J3DatePicker states and modes, J3Field label-click focus wiring with isolated companion J3TimePicker (zero duplicate IDs), 360 px and 412 px viewport reflow with zero horizontal overflow, and 200% root text scaling verifying fixed 22 px trigger (A16), scaled rem text (D-061), and no date truncation. No manual screen reader claim.",
   }),
   async ({ page }) => {
     const root = await fixture(page);
@@ -462,15 +464,22 @@ test(
       expect(overflow, `viewport ${width}px`).toBeLessThanOrEqual(0);
     }
 
-    // 200% root text scaling: trigger stays 32 x 32 px (A16), text scales via rem (D-061).
+    // 200% root text scaling: trigger stays 22 x 22 px (A16), text scales via rem (D-061), 11-char year date does not truncate (a3.3).
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.evaluate(() => {
       document.documentElement.style.fontSize = "32px";
     });
     const trigBox = await root.locator("#dp-chosen button.j3-date-picker-trigger").boundingBox();
-    expect(trigBox.width).toBe(32);
-    expect(trigBox.height).toBe(32);
+    expect(trigBox.width).toBe(22);
+    expect(trigBox.height).toBe(22);
     await expect(root.locator("#dp-chosen input.j3-text-field-input")).toHaveCSS("font-size", "23px");
+    const emptyInput200 = root.locator("#dp-empty input.j3-text-field-input");
+    await emptyInput200.fill("2025-12-31");
+    await emptyInput200.press("Enter");
+    await emptyInput200.blur();
+    await expect(emptyInput200).toHaveValue("Dec 31 2025");
+    const chosenTruncated = await emptyInput200.evaluate((el) => el.scrollWidth > el.clientWidth + 1);
+    expect(chosenTruncated).toBe(false);
   },
 );
 

@@ -367,15 +367,13 @@
     },
     "J3DatePicker": {
       "@update:time": "Write the new value to time.",
-      "range": "Enables range selection using J3DateRangePicker with a { start, end } model.",
+      "disabledDates": "ISO date list or predicate returning true for unavailable days when range is set.",
+      "endName": "Form field name for the submitted ISO end date when range is set (defaults to <name>-end when name is set).",
+      "maxSpan": "Maximum inclusive span length in days when range is set.",
+      "presets": "Optional quick picks shown when range is set and a non-empty list is passed; hidden when omitted, empty, or false.",
+      "range": "Enables single-field date range selection with a { start, end } model.",
+      "startName": "Form field name for the submitted ISO start date when range is set (defaults to <name>-start when name is set).",
       "v-model:time": "Optional v-model:time in HH:mm opens a companion J3TimePicker."
-    },
-    "J3DateRangePicker": {
-      "disabledDates": "ISO date list or predicate returning true for unavailable days.",
-      "endName": "Form field name for the submitted ISO end date (defaults to <name>-end when name is set).",
-      "maxSpan": "Maximum inclusive span length in days.",
-      "presets": "Quick picks beside the calendar. Defaults to Today, Last 7 days, Last 30 days, This month and Last month; pass false or [] to hide.",
-      "startName": "Form field name for the submitted ISO start date (defaults to <name>-start when name is set)."
     },
     "J3DescriptionList": {
       "#value": "Current value to display."

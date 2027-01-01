@@ -28,7 +28,7 @@ Each handle is a separate keyboard stop. Clicking the track moves the nearer han
 
 ### Do and don't
 
-- Do: Use J3RangeSlider for numeric intervals; use two J3DatePicker inputs for date ranges.
+- Do: Use J3RangeSlider for numeric intervals; use one J3DatePicker with range for date ranges.
 - Don't: Don’t allow the lower thumb to cross above the upper thumb or omit a numeric readout.
 
 ### On phones
