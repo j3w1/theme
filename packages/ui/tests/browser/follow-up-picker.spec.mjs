@@ -56,7 +56,7 @@ test(
     await emptyDialog.locator(".j3-follow-up-picker-time button.j3-time-picker-trigger").click();
     const nestedTimePanel = emptyDialog.locator(".j3-follow-up-picker-time .j3-popover-panel");
     await expect(nestedTimePanel).toBeVisible();
-    await expect(nestedTimePanel).toHaveCSS("min-width", "176px");
+    await expect(nestedTimePanel).toHaveCSS("width", "176px");
     await emptyDialog.locator('.j3-follow-up-picker-time [role="option"]', { hasText: "14:30" }).click();
     await emptyDialog.locator(".j3-follow-up-picker-footer button", { hasText: "Set" }).click();
     await expect(emptyDialog).toBeHidden();
