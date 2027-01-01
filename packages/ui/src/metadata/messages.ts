@@ -5,7 +5,7 @@ import { STATUS_STATES, type J3StatusState, type J3StatusTone } from "./display.
 // J3Alert, J3Banner and J3Toast: notice messages from the frozen v1.38 kit
 // (layout.js feedback() and parts.js tone/glyphs).
 
-const MESSAGE_STATE_TYPE = '"online" | "away" | "busy" | "offline" | "working" | "review" | "ok" | "success" | "failed" | "error" | "waiting" | "idle" | "queued" | "unknown" | "absent" | "warning" | "info" | "warn" | "fail" | "down" | "danger"';
+const MESSAGE_STATE_TYPE = '"online" | "away" | "busy" | "offline" | "working" | "review" | "ok" | "success" | "failed" | "error" | "waiting" | "blocked" | "idle" | "queued" | "unknown" | "absent" | "warning" | "info" | "warn" | "fail" | "down" | "danger"';
 
 export type J3MessageState = J3StatusState | "danger";
 export type J3MessageTone = Exclude<J3StatusTone, "violet" | "bright">;

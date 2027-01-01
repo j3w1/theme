@@ -74,7 +74,7 @@ Import from `@j3w1/ui`.
 | `title` | `string` | No | — | Heading for the content. |
 | `meta` | `string` | No | — | Supporting information for the entry. |
 | `value` | `string \| number` | No | — | Current value to display. |
-| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "warn" \| "fail" \| "down" \| "info"` | No | — | Current interaction or workflow state. |
+| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "blocked" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "warn" \| "fail" \| "down" \| "info"` | No | — | Current interaction or workflow state. |
 | `detail` | `string` | No | — | Secondary text for this record. |
 | `time` | `string` | No | — | Short time displayed with the entry. |
 | `count` | `number` | No | — | Number of associated items. |

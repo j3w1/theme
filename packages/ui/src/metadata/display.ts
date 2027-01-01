@@ -126,7 +126,7 @@ export function matchRuns(value: string | number | null | undefined, query: stri
 
 export type J3StatusState =
   | "online" | "away" | "busy" | "offline"
-  | "working" | "review" | "ok" | "success" | "failed" | "error" | "waiting"
+  | "working" | "review" | "ok" | "success" | "failed" | "error" | "waiting" | "blocked"
   | "idle" | "queued" | "unknown" | "absent" | "warning" | "info"
   | "warn" | "fail" | "down";
 export type J3StatusTone = "ok" | "warn" | "danger" | "info" | "violet" | "quiet" | "bright";
@@ -161,7 +161,7 @@ export const statusMetadata = {
     label: { required: false, type: "string" },
     state: {
       required: false,
-      type: '"online" | "away" | "busy" | "offline" | "working" | "review" | "ok" | "success" | "failed" | "error" | "waiting" | "idle" | "queued" | "unknown" | "absent" | "warning" | "info" | "warn" | "fail" | "down"',
+      type: '"online" | "away" | "busy" | "offline" | "working" | "review" | "ok" | "success" | "failed" | "error" | "waiting" | "blocked" | "idle" | "queued" | "unknown" | "absent" | "warning" | "info" | "warn" | "fail" | "down"',
     },
     tone: { required: false, type: '"ok" | "warn" | "danger" | "info" | "violet" | "quiet" | "bright"' },
     live: { required: false, type: "boolean", default: statusDefaults.live },
@@ -189,7 +189,8 @@ export const STATUS_STATES = /* @__PURE__ */ Object.freeze({
   success: ["✓", "Success", "ok"],
   failed: ["×", "Failed", "danger"],
   error: ["×", "Error", "danger"],
-  waiting: ["!", "Waiting on j3w1", "warn"],
+  waiting: ["!", "Waiting", "warn"],
+  blocked: ["×", "Blocked", "danger"],
   idle: ["○", "Idle", "quiet"],
   queued: ["◷", "Queued", "quiet"],
   unknown: ["?", "Unknown", "quiet"],
@@ -222,7 +223,7 @@ export const STATUS_GLYPHS: Readonly<Record<J3StatusGlyph, { d: string; evenodd?
 const PRESENCE = /^(online|away|busy|offline)$/i;
 const ALIASES: Partial<Record<string, KnownState>> = { warn: "warning", fail: "failed" };
 const MARKS: Partial<Record<KnownState, J3StatusGlyph>> = {
-  failed: "danger", error: "danger", waiting: "warn", warning: "warn", idle: "neutral", success: "ok",
+  failed: "danger", error: "danger", waiting: "warn", blocked: "danger", warning: "warn", idle: "neutral", success: "ok",
   ok: "ok", review: "review", info: "info", working: "working", queued: "queued", unknown: "unknown", absent: "absent",
 };
 

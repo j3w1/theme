@@ -211,6 +211,23 @@ test("J3InlineEdit keyboard journey: Tab ring vs mouse press, Enter saves, Escap
   await expect(root.locator(".j-in-fieldset .j3-inline-edit-trigger")).toBeDisabled();
 });
 
+test("J3InlineEdit keeps the enlarged field between its label and wrapped actions", verification({
+  component: "j3inlineedit", category: "appearance",
+  states: ["editing"], variants: ["narrow", "200-percent-text"],
+  note: "Chromium at 412 px with a 200 px slot, no origin chip and 16 px and 32 px root fonts.",
+}), async ({ page }) => {
+  await page.setViewportSize({ width: 412, height: 915 });
+  const edit = (await fixture(page)).locator(".rf-edit-narrow");
+  for (const size of ["16px", "32px"]) {
+    await page.evaluate(size => { document.documentElement.style.fontSize = size; }, size);
+    const label = await edit.locator(".j3-text-field-label").boundingBox();
+    const field = await edit.locator(".j3-text-field-box").boundingBox();
+    const actions = await edit.locator(".j3-inline-edit-actions").boundingBox();
+    expect(label.y + label.height).toBeLessThanOrEqual(field.y);
+    expect(field.y + field.height).toBeLessThanOrEqual(actions.y);
+  }
+});
+
 test("J3InlineEdit narrow slot and 200% text reflow without horizontal overflow (a2.8)", verification({
   component: "j3inlineedit", category: "appearance",
   states: ["read", "editing"], variants: ["narrow", "origin", "200-percent-text"],

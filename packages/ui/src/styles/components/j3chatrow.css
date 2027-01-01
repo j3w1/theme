@@ -281,7 +281,7 @@
 
   .j3-chat-row .j3-chat-row-count {
     min-width: 20px;
-    height: 20px;
+    min-height: 20px;
     padding: 0 var(--v5-size-space-6);
     border-radius: 999px;
     background-color: var(--color-v5-control);
@@ -294,6 +294,7 @@
 
   .j3-chat-row .j3-chat-row-count--dot {
     min-width: 10px;
+    min-height: 0;
     width: 10px;
     height: 10px;
     padding: 0;

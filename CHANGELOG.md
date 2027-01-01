@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+### Added
+
+- Hide the data table's row-number switch with `showNumbersToggle=false`. Add a typed `blocked` status with the word “Blocked” and a cross glyph (#1116).
+
+### Changed
+
+- The default status text changes from “Waiting on j3w1” to “Waiting”. Caller-supplied labels keep their wording. Empty charts and operations plots show “No observations”. Standalone text field labels use the same bright colour as textarea labels (#1116).
+
+### Fixed
+
+- Stacked table headers wrap on touch screens. Chat unread counts, text field inputs and add-ons, and graph edge-label boxes grow with larger text. Plain text fields remain 24 px tall at the default text size (#1116).
+
 ## [5.6.0] - 2027-01-01
 
 ### Added

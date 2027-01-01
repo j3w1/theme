@@ -60,10 +60,10 @@ export const statDefaults = {
 } as const satisfies Partial<J3StatProps>;
 
 const STAT_TONE_TYPE =
-  '"normal" | "ok" | "warn" | "danger" | "info" | "quiet" | "online" | "away" | "busy" | "offline" | "working" | "review" | "success" | "failed" | "error" | "waiting" | "idle" | "queued" | "unknown" | "absent" | "warning" | "fail" | "down"';
+  '"normal" | "ok" | "warn" | "danger" | "info" | "quiet" | "online" | "away" | "busy" | "offline" | "working" | "review" | "success" | "failed" | "error" | "waiting" | "blocked" | "idle" | "queued" | "unknown" | "absent" | "warning" | "fail" | "down"';
 
 const STAT_STATUS_TYPE =
-  '"online" | "away" | "busy" | "offline" | "working" | "review" | "ok" | "success" | "failed" | "error" | "waiting" | "idle" | "queued" | "unknown" | "absent" | "warning" | "info" | "warn" | "fail" | "down"';
+  '"online" | "away" | "busy" | "offline" | "working" | "review" | "ok" | "success" | "failed" | "error" | "waiting" | "blocked" | "idle" | "queued" | "unknown" | "absent" | "warning" | "info" | "warn" | "fail" | "down"';
 
 const MONEY_KIND_TYPE =
   '"in" | "out" | "neutral" | "balance" | "total" | "own" | "bill" | "credit" | "fee" | "charge" | "loan" | "refund"';

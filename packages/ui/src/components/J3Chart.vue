@@ -1953,7 +1953,6 @@ export default /* @__PURE__ */ defineComponent({
       if (!items.length) {
         return h(J3EmptyState, {
           title: "No observations",
-          message: "Choose another period.",
           selectable: selectable.value,
         });
       }

@@ -174,7 +174,7 @@ test("J3Status inline, tinted, boxed, solid and small chips keep their size, ton
   await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
   // Never truncated or wrapped, even in a narrow container.
   const narrow = root.locator("#status-narrow");
-  await expect(narrow).toHaveText("Waiting on j3w1");
+  await expect(narrow).toHaveText("Waiting");
   expect((await box(narrow)).height).toBe(16);
   expect(await narrow.evaluate(el => el.scrollWidth <= el.clientWidth + 0.5)).toBe(true);
   for (const id of ["#status-inline", "#status-tinted", "#status-boxed", "#status-solid", "#status-sm"]) {

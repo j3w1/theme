@@ -38,7 +38,7 @@
   :where(.j3-provider[data-j3-motion="reduce"]) :is(.j3-text-field > .j3-text-field-box, .j3-textarea > .j3-textarea-box) { transition: none; }
 }
 
-/* J3TextField: a single-line field. The muted label over a 24 px box (34 px with a clear ×), the value vertically
+/* J3TextField: a single-line field. The bright label over a box at least 24 px tall (34 px with a clear ×), the value vertically
    centred at 11.5 px in tabular figures, 8 px before it and 6 px after; hover brightens the frame to control red, never
    a fill, except while read-only, invalid or disabled; read-only shows the value muted; disabled turns the frame to
    the disabled border on no fill. A busy field shows the 12 px arc after the value. The clear × fills the whole
@@ -65,12 +65,12 @@
     overflow: hidden;
     white-space: nowrap;
   }
-  .j3-text-field > .j3-text-field-label { display: block; margin: 0; color: var(--color-v5-muted); }
+  .j3-text-field > .j3-text-field-label { display: block; margin: 0; color: var(--color-v5-bright); }
   .j3-text-field > .j3-text-field-box {
     display: flex;
     align-items: center;
     gap: var(--v5-size-space-8);
-    height: var(--v5-size-control-height);
+    min-height: var(--v5-size-control-height);
     padding: 0 var(--v5-size-space-6) 0 var(--v5-size-space-8);
     color: var(--color-v5-text);
     font-size: calc(0.923077rem * 0.8125);
@@ -84,12 +84,12 @@
     background: none;
     cursor: not-allowed;
   }
-  .j3-text-field > .j3-text-field-box--action { height: auto; min-height: 34px; }
+  .j3-text-field > .j3-text-field-box--action { min-height: 34px; }
   .j3-text-field > .j3-text-field-box:has(> .j3-text-field-clear, > .j3-text-field-addon) { gap: 0; padding-inline: 0; }
   .j3-text-field .j3-text-field-input {
     flex: 1 1 0;
     width: 100%;
-    height: 22px;
+    height: max(22px, 1lh);
     padding: 0;
     background: none;
     font-size: var(--v5-type-font-ui);
@@ -102,7 +102,7 @@
     flex: none;
     align-items: center;
     gap: var(--v5-size-space-4);
-    height: 22px;
+    min-height: max(22px, 1lh);
     padding-inline: var(--v5-size-space-8);
     line-height: calc(1.230769rem * 0.8125);
   }

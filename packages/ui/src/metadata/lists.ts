@@ -6,7 +6,7 @@ import type { J3StatusState } from "./display.ts";
 // from the frozen v1.38 kit (layout.js row / J3ListRow / J3ActivityRow).
 
 const STATUS_STATE_TYPE =
-  '"online" | "away" | "busy" | "offline" | "working" | "review" | "ok" | "success" | "failed" | "error" | "waiting" | "idle" | "queued" | "unknown" | "absent" | "warning" | "warn" | "fail" | "down" | "info"';
+  '"online" | "away" | "busy" | "offline" | "working" | "review" | "ok" | "success" | "failed" | "error" | "waiting" | "blocked" | "idle" | "queued" | "unknown" | "absent" | "warning" | "warn" | "fail" | "down" | "info"';
 
 export interface J3RowProps {
   /** Primary record or activity title. Replaced by the default slot when provided. */

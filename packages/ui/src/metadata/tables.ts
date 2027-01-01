@@ -155,6 +155,8 @@ export interface J3DataTableProps extends Omit<J3TableProps, "selected"> {
   selectRows?: boolean;
   /** Enable toolbar search or inline per-column filter inputs when any column defines `filter`. */
   filterable?: boolean;
+  /** Show the toolbar switch for row numbers. The caller can set showNumbers with or without the switch. */
+  showNumbersToggle?: boolean;
   /** Controlled inline per-column filter values (`v-model:filters`). */
   filters?: Readonly<Record<string, J3ChoiceValue>>;
   /** Controlled toolbar search query (`v-model:query`). */
@@ -224,6 +226,7 @@ export const dataTableDefaults = {
   sort: undefined,
   selectRows: false,
   filterable: false,
+  showNumbersToggle: true,
   filters: undefined,
   query: undefined,
   pageSize: undefined,
@@ -246,6 +249,7 @@ export const dataTableMetadata = {
     loading: { required: false, type: "boolean", default: dataTableDefaults.loading },
     error: { required: false, type: "string" },
     showNumbers: { required: false, type: "boolean", default: dataTableDefaults.showNumbers },
+    showNumbersToggle: { required: false, type: "boolean", default: dataTableDefaults.showNumbersToggle },
     sort: { required: false, type: "J3TableSort" },
     selected: { required: false, type: "readonly J3TableRowKey[]" },
     selectRows: { required: false, type: "boolean", default: dataTableDefaults.selectRows },
