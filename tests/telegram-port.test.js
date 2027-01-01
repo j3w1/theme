@@ -356,7 +356,7 @@ test("wallpaper, solid bubbles, rose messages, chrome emphasis and avatars keep 
   assert.match(palette, /^msgInReplyBarColor: #6e4448;$/m);
   assert.match(palette, /^msgOutReplyBarColor: #6e4448;$/m);
   // The recorded limit of the decorative bars (spec/accessibility.md), pinned so it cannot drift.
-  assert.equal(pairRatio("msgInReplyBarColor", "msgInBg").display, "2.52");
+  assert.equal(pairRatio("msgInReplyBarColor", "msgInBg").display, "2.58");
   assert.equal(pairRatio("msgOutReplyBarColor", "msgOutBg").display, "2.06");
   assert.equal(roleOf("android", "chat_stickerReplyLine"), "color.v5.active");
   assert.equal(roleOf("desktop", "msgImgReplyBarColor"), "color.v5.accent");
@@ -379,7 +379,7 @@ test("wallpaper, solid bubbles, rose messages, chrome emphasis and avatars keep 
   const peerOnIn = pairRatio("historyPeer1NameFg", "msgInBg");
   const peerOnOut = pairRatio("historyPeer1NameFg", "msgOutBg");
   assert.equal(peerOnIn.pass, true, "sender names on msgInBg reach 4.5:1");
-  assert.equal(peerOnIn.display, "4.60");
+  assert.equal(peerOnIn.display, "4.71");
   assert.equal(peerOnOut.pass, false, "sender names on msgOutBg stay below 4.5:1");
   assert.equal(peerOnOut.display, "3.75");
   const peerOnInk30 = evaluatePair({ fg: hexToColor("#a3676b"), bg: hexToColor("#160b0b"), min: 4.5 });

@@ -121,7 +121,7 @@
     top: 0;
     z-index: 3;
     border-bottom: var(--v5-size-hair) solid var(--color-v5-structure);
-    background: var(--color-v5-strip);
+    background: var(--color-v5-canvas);
     color: var(--color-v5-text);
     font-weight: var(--font-weight-bold);
   }
@@ -159,7 +159,8 @@
     min-width: var(--_j3-sheet-first);
     max-width: var(--_j3-sheet-first);
     padding-inline: var(--v5-size-space-4);
-    background: var(--color-v5-strip);
+    border-inline-end: var(--v5-size-hair) solid var(--color-v5-hairline);
+    background: var(--color-v5-canvas);
   }
   .j3-sheet-viewer-table tbody th { color: var(--color-v5-subtle); font-weight: 400; }
   .j3-sheet-viewer-table tr > :nth-child(2) {
@@ -207,6 +208,7 @@
     flex-wrap: wrap;
     gap: var(--v5-size-space-4) var(--v5-size-space-16);
     padding: var(--v5-size-space-6) var(--v5-size-space-10);
+    border-top: var(--v5-size-hair) solid var(--color-v5-data-rule);
     background: var(--color-v5-raised);
     color: var(--color-v5-text);
     font-size: var(--v5-type-font-caption);

@@ -3,7 +3,7 @@ import { verification } from "../../../../tests/browser/verification.mjs";
 
 const V5 = {
   line: "rgb(72, 43, 43)",
-  codeSurface: "rgb(7, 3, 3)",
+  codeSurface: "rgb(0, 0, 0)",
   strip: "rgb(13, 7, 7)",
   subtle: "rgb(166, 106, 110)",
   selected: "rgb(20, 8, 8)",
@@ -37,7 +37,7 @@ test("J3Code matches v5 token styles for block rest, tabs, folding, wrap, fullsc
   await expect(block).toHaveCSS("font-size", "12px");
 
   const bar = block.locator("> .j3-code-bar");
-  await expect(bar).toHaveCSS("background-color", V5.strip);
+  await expect(bar).toHaveCSS("background-color", V5.canvas);
   await expect(bar).toHaveCSS("color", V5.subtle);
 
   const activeTab = block.locator('[role="tab"][aria-selected="true"]');

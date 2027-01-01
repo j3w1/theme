@@ -2,7 +2,7 @@ import { expect, test } from "../../../../tests/browser/evidence-fixture.mjs";
 import { verification } from "../../../../tests/browser/verification.mjs";
 
 const V5 = {
-  raised: "rgb(7, 3, 3)",
+  raised: "rgb(0, 0, 0)",
   dataRule: "rgb(36, 20, 20)",
   select: "rgb(66, 15, 12)",
   itemTitle: "rgb(233, 148, 153)",

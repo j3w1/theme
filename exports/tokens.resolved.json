@@ -2779,19 +2779,19 @@
           "value": {
             "colorSpace": "srgb",
             "components": [
-              0.0275,
-              0.0118,
-              0.0118
+              0,
+              0,
+              0
             ],
             "alpha": 1,
-            "hex": "#070303"
+            "hex": "#000000"
           },
-          "css": "#070303",
-          "aliasOf": "color.primitive.ramp.wine-50",
-          "description": "Theme 5.0 colour role raised aliasing ramp step wine-50 (D-048).",
+          "css": "#000000",
+          "aliasOf": "color.primitive.ramp.wine-0",
+          "description": "Theme 5.0 colour role raised aliasing ramp step wine-0 (#000000, D-103).",
           "status": "approved",
           "deprecated": false,
-          "decisionId": "D-048",
+          "decisionId": "D-103",
           "eligibility": {
             "action": "use",
             "reason": "Use within the role's documented scope and restrictions.",
@@ -4771,19 +4771,19 @@
           "value": {
             "colorSpace": "srgb",
             "components": [
-              0.0275,
-              0.0118,
-              0.0118
+              0,
+              0,
+              0
             ],
             "alpha": 1,
-            "hex": "#070303"
+            "hex": "#000000"
           },
-          "css": "#070303",
-          "aliasOf": "color.primitive.ramp.wine-50",
-          "description": "Theme 5.0 colour role code-surface aliasing ramp step wine-50 (D-048).",
+          "css": "#000000",
+          "aliasOf": "color.primitive.ramp.wine-0",
+          "description": "Theme 5.0 colour role code-surface aliasing ramp step wine-0 (#000000, D-103).",
           "status": "approved",
           "deprecated": false,
-          "decisionId": "D-048",
+          "decisionId": "D-103",
           "eligibility": {
             "action": "use",
             "reason": "Use within the role's documented scope and restrictions.",
@@ -5131,19 +5131,19 @@
           "value": {
             "colorSpace": "srgb",
             "components": [
-              0.0275,
-              0.0118,
-              0.0118
+              0,
+              0,
+              0
             ],
             "alpha": 1,
-            "hex": "#070303"
+            "hex": "#000000"
           },
-          "css": "#070303",
-          "aliasOf": "color.primitive.ramp.wine-50",
-          "description": "Theme 5.0 colour role inline-tint aliasing ramp step wine-50 (D-048).",
+          "css": "#000000",
+          "aliasOf": "color.primitive.ramp.wine-0",
+          "description": "Theme 5.0 colour role inline-tint aliasing ramp step wine-0 (#000000, D-103).",
           "status": "approved",
           "deprecated": false,
-          "decisionId": "D-048",
+          "decisionId": "D-103",
           "eligibility": {
             "action": "use",
             "reason": "Use within the role's documented scope and restrictions.",

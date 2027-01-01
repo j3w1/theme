@@ -3136,6 +3136,9 @@
             "color.terminal.bg",
             "color.terminal.prompt-bg",
             "color.v5.canvas",
+            "color.v5.code-surface",
+            "color.v5.inline-tint",
+            "color.v5.raised",
             "color.v5.surface"
           ],
           "unmappedPorts": [
@@ -3677,11 +3680,7 @@
             }
           },
           "aliases": [],
-          "usedByAliases": [
-            "color.v5.code-surface",
-            "color.v5.inline-tint",
-            "color.v5.raised"
-          ],
+          "usedByAliases": [],
           "unmappedPorts": [
             {"port":"antigravity-cli","reason":"No separate AGY color slot for this role.","source":{"file":"ports/antigravity-cli/mapping.json","pointer":"/unmapped/color.primitive.ramp.wine-50","line":104}},
             {"port":"chatgpt","reason":"Primitive; ports consume roles, never primitives.","source":{"file":"ports/chatgpt/mapping.json","pointer":"/unmapped/color.primitive.ramp.wine-50","line":112}},
@@ -6860,9 +6859,9 @@
         "color.v5.code-surface": {
           "path": "color.v5.code-surface",
           "group": "v5",
-          "css": "#070303",
+          "css": "#000000",
           "variable": "--color-v5-code-surface",
-          "description": "Theme 5.0 colour role code-surface aliasing ramp step wine-50 (D-048).",
+          "description": "Theme 5.0 colour role code-surface aliasing ramp step wine-0 (#000000, D-103).",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -6878,11 +6877,11 @@
           "provenance": {
             "status": "approved",
             "approval": {
-              "decision": "D-048"
+              "decision": "D-103"
             }
           },
           "aliases": [
-            "color.primitive.ramp.wine-50"
+            "color.primitive.ramp.wine-0"
           ],
           "usedByAliases": [],
           "unmappedPorts": [
@@ -9830,9 +9829,9 @@
         "color.v5.inline-tint": {
           "path": "color.v5.inline-tint",
           "group": "v5",
-          "css": "#070303",
+          "css": "#000000",
           "variable": "--color-v5-inline-tint",
-          "description": "Theme 5.0 colour role inline-tint aliasing ramp step wine-50 (D-048).",
+          "description": "Theme 5.0 colour role inline-tint aliasing ramp step wine-0 (#000000, D-103).",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -9848,11 +9847,11 @@
           "provenance": {
             "status": "approved",
             "approval": {
-              "decision": "D-048"
+              "decision": "D-103"
             }
           },
           "aliases": [
-            "color.primitive.ramp.wine-50"
+            "color.primitive.ramp.wine-0"
           ],
           "usedByAliases": [],
           "unmappedPorts": [
@@ -11738,9 +11737,9 @@
         "color.v5.raised": {
           "path": "color.v5.raised",
           "group": "v5",
-          "css": "#070303",
+          "css": "#000000",
           "variable": "--color-v5-raised",
-          "description": "Theme 5.0 colour role raised aliasing ramp step wine-50 (D-048).",
+          "description": "Theme 5.0 colour role raised aliasing ramp step wine-0 (#000000, D-103).",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -11756,11 +11755,11 @@
           "provenance": {
             "status": "approved",
             "approval": {
-              "decision": "D-048"
+              "decision": "D-103"
             }
           },
           "aliases": [
-            "color.primitive.ramp.wine-50"
+            "color.primitive.ramp.wine-0"
           ],
           "usedByAliases": [],
           "unmappedPorts": [

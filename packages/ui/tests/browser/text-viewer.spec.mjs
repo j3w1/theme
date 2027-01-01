@@ -3,7 +3,7 @@ import { verification } from "../../../../tests/browser/verification.mjs";
 
 const V5 = {
   canvas: "rgb(0, 0, 0)",
-  raised: "rgb(7, 3, 3)",
+  raised: "rgb(0, 0, 0)",
   dataRule: "rgb(36, 20, 20)",
   heading: "rgb(244, 238, 238)",
   text: "rgb(233, 148, 153)",

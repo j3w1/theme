@@ -86,7 +86,7 @@
     gap: var(--v5-size-space-8);
     padding: var(--v5-size-space-6) var(--v5-size-space-10);
     border-bottom: var(--v5-size-hair) solid var(--color-v5-data-rule);
-    background-color: var(--color-v5-strip);
+    background-color: var(--color-v5-canvas);
   }
 
   .j3-doc-viewer :is(.j3-doc-viewer-search, .j3-doc-viewer-foot) > small {

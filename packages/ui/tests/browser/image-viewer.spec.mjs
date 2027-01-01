@@ -2,7 +2,7 @@ import { expect, test } from "../../../../tests/browser/evidence-fixture.mjs";
 import { verification } from "../../../../tests/browser/verification.mjs";
 
 const V5 = {
-  canvas: "rgb(0, 0, 0)", raised: "rgb(7, 3, 3)", hover: "rgb(13, 7, 7)", select: "rgb(66, 15, 12)", rule: "rgb(36, 20, 20)",
+  canvas: "rgb(0, 0, 0)", raised: "rgb(0, 0, 0)", hover: "rgb(13, 7, 7)", select: "rgb(66, 15, 12)", rule: "rgb(36, 20, 20)",
   line: "rgb(72, 43, 43)", focus: "rgb(229, 57, 53)", heading: "rgb(244, 238, 238)", rose: "rgb(233, 148, 153)",
 };
 const load = async (page, query = "") => {

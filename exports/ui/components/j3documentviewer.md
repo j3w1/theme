@@ -186,13 +186,13 @@ Import from `@j3w1/ui`.
 ## Tokens
 
 - `--color-v5-bright`
+- `--color-v5-canvas`
 - `--color-v5-data-rule`
 - `--color-v5-document-page`
 - `--color-v5-heading`
 - `--color-v5-line`
 - `--color-v5-raised`
 - `--color-v5-select`
-- `--color-v5-strip`
 - `--color-v5-subtle`
 - `--color-v5-text`
 - `--font-weight-bold`

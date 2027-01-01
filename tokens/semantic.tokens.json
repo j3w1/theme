@@ -444,13 +444,13 @@
         }
       },
       "raised": {
-        "$value": "{color.primitive.ramp.wine-50}",
-        "$description": "Theme 5.0 colour role raised aliasing ramp step wine-50 (D-048).",
+        "$value": "{color.primitive.ramp.wine-0}",
+        "$description": "Theme 5.0 colour role raised aliasing ramp step wine-0 (#000000, D-103).",
         "$extensions": {
           "io.github.j3w1.theme": {
             "status": "approved",
             "approval": {
-              "decision": "D-048"
+              "decision": "D-103"
             }
           }
         }
@@ -1743,13 +1743,13 @@
         }
       },
       "code-surface": {
-        "$value": "{color.primitive.ramp.wine-50}",
-        "$description": "Theme 5.0 colour role code-surface aliasing ramp step wine-50 (D-048).",
+        "$value": "{color.primitive.ramp.wine-0}",
+        "$description": "Theme 5.0 colour role code-surface aliasing ramp step wine-0 (#000000, D-103).",
         "$extensions": {
           "io.github.j3w1.theme": {
             "status": "approved",
             "approval": {
-              "decision": "D-048"
+              "decision": "D-103"
             }
           }
         }
@@ -1923,13 +1923,13 @@
         }
       },
       "inline-tint": {
-        "$value": "{color.primitive.ramp.wine-50}",
-        "$description": "Theme 5.0 colour role inline-tint aliasing ramp step wine-50 (D-048).",
+        "$value": "{color.primitive.ramp.wine-0}",
+        "$description": "Theme 5.0 colour role inline-tint aliasing ramp step wine-0 (#000000, D-103).",
         "$extensions": {
           "io.github.j3w1.theme": {
             "status": "approved",
             "approval": {
-              "decision": "D-048"
+              "decision": "D-103"
             }
           }
         }

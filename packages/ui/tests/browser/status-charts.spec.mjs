@@ -4,7 +4,7 @@ import { verification } from "../../../../tests/browser/verification.mjs";
 
 const V138 = {
   black: "rgb(0, 0, 0)",
-  raised: "rgb(7, 3, 3)",
+  raised: "rgb(0, 0, 0)",
   track: "rgb(36, 20, 20)",
   text: "rgb(233, 148, 153)",
   subtle: "rgb(166, 106, 110)",

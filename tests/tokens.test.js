@@ -28,12 +28,12 @@ test("the token validator accepts the committed sources", async () => {
 test("rose typography and the semantic hues carry the expected values", async () => {
   const { profiles } = await validateTokens();
   const d = profiles.get("default");
-  for (const role of ["raised", "hover", "selected", "line", "control"].map((name) => `color.v5.${name}`)) {
+  for (const role of ["hover", "selected", "line", "control"].map((name) => `color.v5.${name}`)) {
     const [r, g, b] = d.get(role).resolved.components;
     assert.ok(r > b && b >= g, `${role} must remain warm, without a blue cast`);
   }
   for (const [role, hex] of Object.entries({
-    canvas: "#000000", text: "#e99499", subtle: "#a66a6e", hint: "#a66a6e", "status-warn": "#e5c07b", "status-ok": "#6fd698",
+    canvas: "#000000", raised: "#000000", "code-surface": "#000000", "inline-tint": "#000000", text: "#e99499", subtle: "#a66a6e", hint: "#a66a6e", "status-warn": "#e5c07b", "status-ok": "#6fd698",
     "status-info": "#8ac4ff", focus: "#e53935", selection: "#5a1512",
   })) assert.equal(d.get(`color.v5.${role}`).resolved.hex, hex, role);
   assert.equal(d.get("radius.none").resolved.value, 0);

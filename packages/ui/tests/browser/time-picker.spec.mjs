@@ -4,7 +4,7 @@ import { verification } from "../../../../tests/browser/verification.mjs";
 
 const V138 = {
   canvas: "rgb(0, 0, 0)",
-  raised: "rgb(7, 3, 3)",
+  raised: "rgb(0, 0, 0)",
   toggleRest: "rgb(13, 7, 7)",
   hover: "rgb(13, 7, 7)",
   selected: "rgb(20, 8, 8)",

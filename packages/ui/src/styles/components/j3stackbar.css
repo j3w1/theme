@@ -30,7 +30,8 @@
     height: 14px;
     padding: 0;
     gap: var(--v5-size-space-4);
-    border: 0;
+    box-sizing: border-box;
+    border: var(--v5-size-hair) solid var(--color-v5-line);
     border-radius: 3px;
     background-color: var(--color-v5-raised);
     overflow: hidden;

@@ -2,7 +2,7 @@ import { expect, test } from "../../../../tests/browser/evidence-fixture.mjs";
 import { verification } from "../../../../tests/browser/verification.mjs";
 
 const V5 = {
-  canvas: "rgb(0, 0, 0)", raised: "rgb(7, 3, 3)", strip: "rgb(13, 7, 7)", documentPage: "rgb(13, 7, 7)", hover: "rgb(13, 7, 7)", dataRule: "rgb(36, 20, 20)",
+  canvas: "rgb(0, 0, 0)", raised: "rgb(0, 0, 0)", strip: "rgb(13, 7, 7)", documentPage: "rgb(13, 7, 7)", hover: "rgb(13, 7, 7)", dataRule: "rgb(36, 20, 20)",
   line: "rgb(72, 43, 43)", select: "rgb(66, 15, 12)", heading: "rgb(244, 238, 238)", control: "rgb(200, 26, 26)", focus: "rgb(229, 57, 53)",
 };
 const component = "j3documentviewer";
@@ -62,7 +62,7 @@ test("J3DocumentViewer draws v1.38's frame, bars, thumbnails and sheet on v5 rol
     await expect(resting).toHaveCSS("background-color", V5.hover);
   }
   await viewer.locator(".j3-doc-viewer-find").click();
-  await expect(viewer.locator(".j3-doc-viewer-search")).toHaveCSS("background-color", V5.strip);
+  await expect(viewer.locator(".j3-doc-viewer-search")).toHaveCSS("background-color", V5.canvas);
 
   // A35: each state group sits in the middle of the frame the app gives it.
   for (const [id, part] of [["loading", ".j3-skeleton"], ["error", ".j3-error-state"], ["empty", ".j3-empty-state--card"]]) {

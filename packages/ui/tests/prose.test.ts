@@ -263,7 +263,7 @@ it("delegates fenced-code styling to J3Code without interim code-block frame rul
   const from = codeCss.indexOf(".j3-code > .j3-code-bar {");
   expect(from).toBeGreaterThan(-1);
   const rule = codeCss.slice(from, codeCss.indexOf("}", from));
-  expect(rule).toContain("background-color: var(--color-v5-strip);");
+  expect(rule).toContain("background-color: var(--color-v5-canvas);");
   expect(rule).not.toContain("--color-v5-hover");
 });
 

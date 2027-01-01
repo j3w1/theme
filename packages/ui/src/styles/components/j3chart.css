@@ -299,6 +299,7 @@
     position: absolute;
     right: 0;
     top: 100%;
+    border: var(--v5-size-hair) solid var(--color-v5-line);
     background-color: var(--color-v5-raised);
     padding-inline: var(--v5-size-space-4);
     pointer-events: none;

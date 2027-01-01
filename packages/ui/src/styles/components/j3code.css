@@ -49,7 +49,7 @@
     min-height: 28px;
     padding: var(--v5-size-space-4) var(--v5-size-space-4) var(--v5-size-space-4) var(--v5-size-space-12);
     border: 0;
-    background-color: var(--color-v5-strip);
+    background-color: var(--color-v5-canvas);
     color: var(--color-v5-subtle);
     font: 400 calc(0.923077rem * 0.8125) / calc(1.384615rem * 0.8125) var(--v5-type-mono);
     user-select: none;
