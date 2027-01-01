@@ -86,7 +86,7 @@
   .j3-inline-edit.j3-inline-edit--editing {
     display: grid;
     grid-template-columns: minmax(64px, 180px) minmax(min-content, 1fr);
-    grid-template-rows: auto var(--v5-size-control-height) auto;
+    grid-template-rows: auto minmax(var(--v5-size-control-height), auto) auto;
     align-items: center;
     gap: 0 var(--v5-size-space-8);
     width: 100%;

@@ -4,7 +4,7 @@ import UI, {
 } from "../../src/index";
 
 const columns = [
-  { key: "order", label: "Order", filter: "text" as const },
+  { key: "order", label: "Order", width: 40, filter: "text" as const },
   { key: "city", label: "City" },
   { key: "destination", label: "Destination and handling instructions for transfer to the regional warehouse" },
 ];

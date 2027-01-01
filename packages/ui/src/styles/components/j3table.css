@@ -335,7 +335,8 @@
 
     .j3-table.j3-table--stack thead th {
       box-sizing: border-box;
-      width: auto;
+      /* Column widths are inline styles for the horizontal table only. */
+      width: auto !important;
       min-width: 0;
       max-width: 100%;
       position: relative;

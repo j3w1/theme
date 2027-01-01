@@ -28,6 +28,7 @@ test("stacked headers contain long labels, with sorting and inline filtering ava
   const dataRows = example.locator(".j3-data-table tbody:not(.j3-table-column-set) > tr");
   for (const size of textScales) {
     await scaleText(page, size);
+    expect(await sortHeader.evaluate(cell => cell.getBoundingClientRect().width)).toBeGreaterThan(40);
     expect(await headers.evaluateAll(cells => cells.every(cell => {
       const range = document.createRange();
       range.selectNodeContents(cell.querySelector(".j3-button-label") ?? cell);
