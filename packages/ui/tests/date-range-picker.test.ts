@@ -316,4 +316,123 @@ describe("J3DateRangePicker and J3DatePicker (range)", () => {
     expect(html2026).toContain("Jan 3 2027");
     expect(html2026).toBe(html2027);
   });
+
+  it("coerces bare boolean range shorthand in SFC templates (a1.1)", () => {
+    const Host = defineComponent({
+      components: { J3DatePicker },
+      template: `<J3DatePicker range label="Bare range" :model-value="{ start: '2026-12-10', end: '2026-12-14' }" />`,
+    });
+    const wrapper = mount(Host, { attachTo: document.body });
+    expect(wrapper.find('[data-j3-cmp="J3DateRangePicker"]').exists()).toBe(true);
+    expect(wrapper.findAll("input.j3-date-range-picker-input")).toHaveLength(2);
+    wrapper.unmount();
+  });
+
+  it("preserves picked values and FormData in uncontrolled single and range pickers (a1.2)", async () => {
+    const singleHost = mount(
+      defineComponent({
+        render() {
+          return h("form", null, [h(J3DatePicker, { name: "due", label: "Due date" })]);
+        },
+      }),
+      { attachTo: document.body },
+    );
+    await singleHost.find("button.j3-date-picker-trigger").trigger("click");
+    await nextTick();
+    await singleHost.find('button.j3-date-picker-day[aria-label="2026-12-14"]').trigger("click");
+    await nextTick();
+    await nextTick();
+    expect(new FormData(singleHost.find("form").element as HTMLFormElement).get("due")).toBe("2026-12-14");
+    singleHost.unmount();
+
+    const rangeHost = mount(
+      defineComponent({
+        render() {
+          return h("form", null, [h(J3DateRangePicker, { name: "period", label: "Period" })]);
+        },
+      }),
+      { attachTo: document.body },
+    );
+    await rangeHost.find("button.j3-date-range-picker-trigger").trigger("click");
+    await nextTick();
+    await rangeHost.find('button.j3-date-picker-day[data-iso="2026-12-10"]').trigger("click");
+    await rangeHost.find('button.j3-date-picker-day[data-iso="2026-12-14"]').trigger("click");
+    await nextTick();
+    await nextTick();
+    const fd = new FormData(rangeHost.find("form").element as HTMLFormElement);
+    expect(fd.get("period-start")).toBe("2026-12-10");
+    expect(fd.get("period-end")).toBe("2026-12-14");
+    rangeHost.unmount();
+  });
+
+  it("updates native validity on input and syncs hidden form values synchronously on submit (a1.3)", async () => {
+    const submitted: Array<[FormDataEntryValue | null, FormDataEntryValue | null]> = [];
+    const wrapper = mount(
+      defineComponent({
+        render() {
+          return h(
+            "form",
+            {
+              onSubmit: (e: Event) => {
+                e.preventDefault();
+                const fd = new FormData(e.target as HTMLFormElement);
+                submitted.push([fd.get("span-start"), fd.get("span-end")]);
+              },
+            },
+            [
+              h(J3DateRangePicker, {
+                name: "span",
+                label: "Span",
+                modelValue: { start: "2026-12-10", end: "2026-12-12" },
+              }),
+            ],
+          );
+        },
+      }),
+      { attachTo: document.body },
+    );
+
+    const [startInput, endInput] = wrapper.findAll("input.j3-date-range-picker-input");
+    // Invalid draft while focused sets native customValidity immediately.
+    await endInput.setValue("2026-12-05");
+    expect((endInput.element as HTMLInputElement).checkValidity()).toBe(false);
+
+    // Correcting draft clears native validity immediately.
+    await endInput.setValue("2026-12-16");
+    expect((endInput.element as HTMLInputElement).checkValidity()).toBe(true);
+    expect((startInput.element as HTMLInputElement).checkValidity()).toBe(true);
+
+    // Synchronous submit reads the newly committed hidden values immediately.
+    wrapper.find("form").element.dispatchEvent(new Event("submit", { cancelable: true }));
+    expect(submitted).toEqual([["2026-12-10", "2026-12-16"]]);
+    wrapper.unmount();
+  });
+
+  it("pages relative to the focused pane on PageDown/PageUp/Shift+PageDown (a1.6)", async () => {
+    const wrapper = mount(J3DateRangePicker, {
+      attachTo: document.body,
+      props: {
+        label: "Multi-month paging",
+        modelValue: { start: "2026-12-10", end: "2026-12-14" },
+      },
+    });
+    await wrapper.find("button.j3-date-range-picker-trigger").trigger("click");
+    await nextTick();
+
+    // Pane 1 is January 2027. PageDown from Jan 2 should move to Feb 2, 2027.
+    const jan2 = wrapper.find('button.j3-date-picker-day[data-iso="2027-01-02"]');
+    await jan2.trigger("focus");
+    await jan2.trigger("keydown", { key: "PageDown" });
+    await nextTick();
+    expect(wrapper.find('button.j3-date-picker-day[data-iso="2027-02-02"]').exists()).toBe(true);
+    expect(document.activeElement?.getAttribute("data-iso")).toBe("2027-02-02");
+
+    // Shift+PageDown from Feb 2, 2027 moves to Feb 2, 2028.
+    const feb2 = wrapper.find('button.j3-date-picker-day[data-iso="2027-02-02"]');
+    await feb2.trigger("keydown", { key: "PageDown", shiftKey: true });
+    await nextTick();
+    expect(wrapper.find('button.j3-date-picker-day[data-iso="2028-02-02"]').exists()).toBe(true);
+    expect(document.activeElement?.getAttribute("data-iso")).toBe("2028-02-02");
+    wrapper.unmount();
+  });
 });

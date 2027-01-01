@@ -422,6 +422,10 @@
     border-color: var(--color-v5-active);
     color: var(--color-v5-heading);
   }
+  .j3-date-range-picker .j3-date-picker-jump-month[aria-pressed="true"]:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-heading);
+    outline-offset: -2px;
+  }
   .j3-date-range-picker .j3-date-picker-jump-month:disabled {
     opacity: var(--v5-state-disabled-opacity);
     cursor: not-allowed;
@@ -502,6 +506,10 @@
     font-weight: 700;
     border: var(--v5-size-hair) solid var(--color-v5-active);
     box-shadow: none;
+  }
+  .j3-date-range-picker .j3-date-picker-day[aria-pressed="true"]:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-heading);
+    outline-offset: -2px;
   }
   .j3-date-range-picker .j3-date-picker-day[data-range-start="true"]:not([data-range-end="true"]) {
     border-left-width: 2px;

@@ -19,7 +19,8 @@
       "range": {
         "type": "boolean",
         "required": false,
-        "description": "Enables range selection using J3DateRangePicker with a { start, end } model."
+        "description": "Enables range selection using J3DateRangePicker with a { start, end } model.",
+        "default": false
       },
       "label": {
         "type": "string",

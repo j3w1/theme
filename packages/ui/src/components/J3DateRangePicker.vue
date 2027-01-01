@@ -69,6 +69,8 @@ const inField = computed(() => Boolean(outerField?.value));
 const uid = useId();
 const startInputId = computed(() => outerField?.value?.id ?? `${uid}-start`);
 const endInputId = computed(() => `${uid}-end`);
+const startHintLabelId = `${uid}-start-sr`;
+const endHintLabelId = `${uid}-end-sr`;
 const labelId = computed(() => outerField?.value?.labelId ?? `${uid}-label`);
 const errorId = computed(() => `${uid}-error`);
 const dialogId = `${uid}-calendar`;
@@ -91,6 +93,8 @@ const resolvedEndName = computed(() => props.endName || (baseFormName.value ? `$
 const formAttr = computed(() => (typeof attrs.form === "string" ? attrs.form : undefined));
 
 const boxEl = useTemplateRef<HTMLDivElement>("boxEl");
+const hiddenStartEl = useTemplateRef<HTMLInputElement>("hiddenStartEl");
+const hiddenEndEl = useTemplateRef<HTMLInputElement>("hiddenEndEl");
 const startInputEl = useTemplateRef<HTMLInputElement>("startInputEl");
 const endInputEl = useTemplateRef<HTMLInputElement>("endInputEl");
 const calendarRef = useTemplateRef<InstanceType<typeof J3CalendarGrid>>("calendarRef");
@@ -116,13 +120,12 @@ const initialBase = deterministicFallbackToday();
 const viewMonth = ref(civilDate(initialBase.getUTCFullYear(), initialBase.getUTCMonth(), 1));
 const todayIso = ref(formatIso(initialBase));
 
-const committedRange = computed<J3DateRangeValue>(() => ({
+const localRange = ref<J3DateRangeValue>({
   start: props.modelValue?.start ?? "",
   end: props.modelValue?.end ?? "",
-}));
+});
 
-const pendingCommit = ref<J3DateRangeValue | null>(null);
-const effectiveRange = computed<J3DateRangeValue>(() => pendingCommit.value ?? committedRange.value);
+const effectiveRange = computed<J3DateRangeValue>(() => localRange.value);
 
 const startDraft = ref<string | undefined>(undefined);
 const endDraft = ref<string | undefined>(undefined);
@@ -133,6 +136,7 @@ const internalError = ref<string | undefined>(undefined);
 const pickingStart = ref<string | null>(null);
 const hoverIso = ref<string | null>(null);
 const focusedCalendarIso = ref<string | null>(null);
+const previewSource = ref<"hover" | "focus" | null>(null);
 const calendarNotice = ref<string>("");
 const liveAnnouncement = ref<string>("");
 
@@ -180,7 +184,10 @@ const previewState = computed(() => {
       error: undefined as string | undefined,
     };
   }
-  const candidateEnd = hoverIso.value ?? focusedCalendarIso.value;
+  const candidateEnd =
+    previewSource.value === "focus"
+      ? (focusedCalendarIso.value ?? hoverIso.value)
+      : (hoverIso.value ?? focusedCalendarIso.value);
   if (candidateEnd && candidateEnd >= pickingStart.value) {
     const check = validateDateRange(pickingStart.value, candidateEnd, limits.value);
     return {
@@ -282,6 +289,11 @@ function showInitialMonth(): void {
   calendarRef.value?.resetFocus();
 }
 
+function syncHiddenInputs(range: J3DateRangeValue = effectiveRange.value): void {
+  if (hiddenStartEl.value) hiddenStartEl.value.value = range.start;
+  if (hiddenEndEl.value) hiddenEndEl.value.value = range.end;
+}
+
 function syncNativeValidity(): void {
   const sEl = startInputEl.value;
   const eEl = endInputEl.value;
@@ -291,7 +303,17 @@ function syncNativeValidity(): void {
     eEl.setCustomValidity("");
     return;
   }
-  const msg = effectiveError.value ?? "";
+  if (props.error) {
+    sEl.setCustomValidity(props.error);
+    eEl.setCustomValidity(props.error);
+    return;
+  }
+  const rawStart = startDraft.value ?? effectiveRange.value.start;
+  const rawEnd = endDraft.value ?? effectiveRange.value.end;
+  const normStart = normalizeDateInput(rawStart);
+  const normEnd = normalizeDateInput(rawEnd);
+  const check = validateDateRange(normStart, normEnd, limits.value);
+  const msg = check.valid ? "" : (check.error ?? "Invalid date range.");
   sEl.setCustomValidity(msg);
   eEl.setCustomValidity(msg);
 }
@@ -301,7 +323,16 @@ function onFormSubmitCapture(event: Event): void {
   if (!boundForm || event.target !== boundForm) return;
   if (isDisabled.value || props.readonly) return;
   if (startDraft.value !== undefined || endDraft.value !== undefined) {
-    commitTyped(false);
+    const ok = commitTyped(false);
+    if (!ok) {
+      event.preventDefault();
+    }
+  } else {
+    syncHiddenInputs();
+    syncNativeValidity();
+    if (effectiveError.value) {
+      event.preventDefault();
+    }
   }
 }
 
@@ -333,18 +364,15 @@ function bindFormListeners(): void {
 watch(
   () => [props.modelValue?.start, props.modelValue?.end],
   ([nextStart, nextEnd]) => {
-    if (
-      pendingCommit.value &&
-      pendingCommit.value.start === (nextStart ?? "") &&
-      pendingCommit.value.end === (nextEnd ?? "")
-    ) {
-      pendingCommit.value = null;
+    const normalized = { start: nextStart ?? "", end: nextEnd ?? "" };
+    if (localRange.value.start === normalized.start && localRange.value.end === normalized.end) {
       return;
     }
-    pendingCommit.value = null;
+    localRange.value = normalized;
     startDraft.value = undefined;
     endDraft.value = undefined;
     internalError.value = undefined;
+    syncHiddenInputs(normalized);
   },
 );
 
@@ -421,24 +449,20 @@ onBeforeUnmount(() => {
   }
 });
 
-let commitSeq = 0;
 function commitRange(next: J3DateRangeValue): void {
   const normalized: J3DateRangeValue = { start: next.start, end: next.end };
+  localRange.value = normalized;
   startDraft.value = undefined;
   endDraft.value = undefined;
   internalError.value = undefined;
+  syncHiddenInputs(normalized);
+  syncNativeValidity();
   emit("validity", true);
-  const seq = ++commitSeq;
-  pendingCommit.value = normalized;
   emit("update:modelValue", normalized);
-  void nextTick(() => {
-    if (commitSeq === seq) pendingCommit.value = null;
-    syncNativeValidity();
-  });
 }
 
-function commitTyped(keepEditing = false): void {
-  if (isDisabled.value || props.readonly) return;
+function commitTyped(keepEditing = false): boolean {
+  if (isDisabled.value || props.readonly) return true;
   if (!keepEditing) {
     editingStart.value = false;
     editingEnd.value = false;
@@ -454,24 +478,43 @@ function commitTyped(keepEditing = false): void {
       normStart && normEnd
         ? `Selected ${formatRangeSummary(normStart, normEnd)}.`
         : "Date range cleared.";
-  } else {
-    internalError.value = result.error;
-    startDraft.value = normStart;
-    endDraft.value = normEnd;
-    emit("validity", false);
-    liveAnnouncement.value = result.error ?? "Invalid date range.";
-    syncNativeValidity();
+    return true;
   }
+  internalError.value = result.error;
+  startDraft.value = normStart;
+  endDraft.value = normEnd;
+  emit("validity", false);
+  liveAnnouncement.value = result.error ?? "Invalid date range.";
+  syncNativeValidity();
+  return false;
 }
 
 function onStartInput(event: Event): void {
   if (isDisabled.value || props.readonly) return;
   startDraft.value = (event.target as HTMLInputElement).value;
+  syncNativeValidity();
 }
 
 function onEndInput(event: Event): void {
   if (isDisabled.value || props.readonly) return;
   endDraft.value = (event.target as HTMLInputElement).value;
+  syncNativeValidity();
+}
+
+function onCalendarHover(iso: string | null): void {
+  hoverIso.value = iso;
+  if (iso) {
+    previewSource.value = "hover";
+    calendarNotice.value = "";
+  }
+}
+
+function onCalendarFocusDay(iso: string | null): void {
+  focusedCalendarIso.value = iso;
+  if (iso) {
+    previewSource.value = "focus";
+    calendarNotice.value = "";
+  }
 }
 
 function onStartFocus(): void {
@@ -590,6 +633,7 @@ defineExpose({
   >
     <input
       v-if="resolvedStartName"
+      ref="hiddenStartEl"
       type="hidden"
       :name="resolvedStartName"
       :form="formAttr"
@@ -598,12 +642,16 @@ defineExpose({
     />
     <input
       v-if="resolvedEndName"
+      ref="hiddenEndEl"
       type="hidden"
       :name="resolvedEndName"
       :form="formAttr"
       :value="effectiveRange.end"
       :disabled="isDisabled"
     />
+
+    <span v-if="inField && outerField?.labelId" :id="startHintLabelId" class="j3-date-range-picker-sr">start date</span>
+    <span v-if="inField && outerField?.labelId" :id="endHintLabelId" class="j3-date-range-picker-sr">end date</span>
 
     <label v-if="label && !inField" :id="labelId" :for="startInputId" class="j3-date-range-picker-label">
       <span>{{ label }}</span>
@@ -631,7 +679,8 @@ defineExpose({
         :readonly="readonly"
         :required="isRequired"
         :form="formAttr"
-        :aria-label="label ? `${label} start date` : 'Start date'"
+        :aria-label="inField && outerField?.labelId ? undefined : (label ? `${label} start date` : 'Start date')"
+        :aria-labelledby="inField && outerField?.labelId ? `${outerField.labelId} ${startHintLabelId}` : undefined"
         :aria-describedby="describedBy"
         :aria-invalid="isInvalid ? 'true' : undefined"
         autocomplete="off"
@@ -652,7 +701,8 @@ defineExpose({
         :readonly="readonly"
         :required="isRequired"
         :form="formAttr"
-        :aria-label="label ? `${label} end date` : 'End date'"
+        :aria-label="inField && outerField?.labelId ? undefined : (label ? `${label} end date` : 'End date')"
+        :aria-labelledby="inField && outerField?.labelId ? `${outerField.labelId} ${endHintLabelId}` : undefined"
         :aria-describedby="describedBy"
         :aria-invalid="isInvalid ? 'true' : undefined"
         autocomplete="off"
@@ -751,8 +801,8 @@ defineExpose({
                   :show-jump="true"
                   @update:view-month="viewMonth = $event"
                   @select="onCalendarSelect($event, close)"
-                  @hover="hoverIso = $event"
-                  @focus-day="focusedCalendarIso = $event"
+                  @hover="onCalendarHover"
+                  @focus-day="onCalendarFocusDay"
                 />
                 <div class="j3-date-range-picker-footer">
                   <div class="j3-date-range-picker-summary">

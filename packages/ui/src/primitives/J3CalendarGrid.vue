@@ -72,10 +72,21 @@ interface MonthPane {
   days: CalendarDay[];
 }
 
+function clampViewMonth(date: Date, count: 1 | 2): Date {
+  const year = date.getUTCFullYear();
+  const month = date.getUTCMonth();
+  const total = year * 12 + month;
+  const minTotal = MIN_YEAR * 12;
+  const maxTotal = MAX_YEAR * 12 + (count === 2 ? 10 : 11);
+  const clamped = Math.min(Math.max(total, minTotal), maxTotal);
+  return civilDate(Math.floor(clamped / 12), clamped % 12, 1);
+}
+
 const panes = computed<MonthPane[]>(() => {
   const count = props.months === 2 ? 2 : 1;
-  const baseYear = props.viewMonth.getUTCFullYear();
-  const baseMonth = props.viewMonth.getUTCMonth();
+  const base = clampViewMonth(props.viewMonth, count);
+  const baseYear = base.getUTCFullYear();
+  const baseMonth = base.getUTCMonth();
   const out: MonthPane[] = [];
   for (let i = 0; i < count; i += 1) {
     const date = civilDate(baseYear, baseMonth + i, 1);
@@ -127,13 +138,18 @@ const rovingDayIso = computed<string | null>(() => {
 });
 
 function stepMonth(delta: number): void {
-  const cur = props.viewMonth;
+  const cur = clampViewMonth(props.viewMonth, props.months === 2 ? 2 : 1);
   const next = civilDate(cur.getUTCFullYear(), cur.getUTCMonth() + delta, 1);
-  const nextYear = next.getUTCFullYear();
-  if (nextYear < MIN_YEAR || nextYear > MAX_YEAR) return;
+  const clamped = clampViewMonth(next, props.months === 2 ? 2 : 1);
+  if (
+    clamped.getUTCFullYear() === cur.getUTCFullYear() &&
+    clamped.getUTCMonth() === cur.getUTCMonth()
+  ) {
+    return;
+  }
   jumpPaneIndex.value = null;
   focusedDayIso.value = null;
-  emit("update:viewMonth", next);
+  emit("update:viewMonth", clamped);
 }
 
 function openJump(paneIdx: number): void {
@@ -155,29 +171,28 @@ function stepJumpYear(delta: number): void {
 
 async function chooseJumpMonth(monthIndex: number): Promise<void> {
   const paneOffset = jumpPaneIndex.value ?? 0;
-  const target = civilDate(jumpYear.value, monthIndex - paneOffset, 1);
-  const y = target.getUTCFullYear();
-  if (y < MIN_YEAR || y > MAX_YEAR) return;
+  const chosenYear = jumpYear.value;
+  const rawBase = civilDate(chosenYear, monthIndex - paneOffset, 1);
+  const nextBase = clampViewMonth(rawBase, props.months === 2 ? 2 : 1);
   jumpPaneIndex.value = null;
   focusedDayIso.value = null;
-  emit("update:viewMonth", target);
+  emit("update:viewMonth", nextBase);
   await nextTick();
-  focusDayButton(rovingDayIso.value);
+  const targetPane = panes.value.find((p) => p.year === chosenYear && p.month === monthIndex) ?? panes.value[paneOffset] ?? panes.value[0];
+  const targetIso = targetPane?.days.find((d) => d.enabled)?.iso ?? rovingDayIso.value;
+  focusDayButton(targetIso);
 }
 
-function onJumpKeydown(event: KeyboardEvent): void {
-  if (event.key === "Escape") {
+function onCalKeydown(event: KeyboardEvent, paneIdx: number): void {
+  if (event.key === "Escape" && jumpPaneIndex.value === paneIdx) {
     event.preventDefault();
     event.stopPropagation();
-    const paneIdx = jumpPaneIndex.value;
     jumpPaneIndex.value = null;
-    if (paneIdx !== null) {
-      void nextTick(() => {
-        rootEl.value
-          ?.querySelectorAll<HTMLButtonElement>("button.j3-date-picker-month-jump")
-          ?.[paneIdx]?.focus();
-      });
-    }
+    void nextTick(() => {
+      rootEl.value
+        ?.querySelectorAll<HTMLButtonElement>("button.j3-date-picker-month-jump")
+        ?.[paneIdx]?.focus();
+    });
   }
 }
 
@@ -247,10 +262,18 @@ function dayAriaLabel(day: CalendarDay): string {
   return parts.join(", ");
 }
 
-async function moveMonthAndFocus(deltaMonths: number, preferredDayOfMonth: number, fallbackFromEnd: boolean): Promise<void> {
-  const cur = props.viewMonth;
-  const nextMonth = civilDate(cur.getUTCFullYear(), cur.getUTCMonth() + deltaMonths, 1);
-  if (!monthHasEnabledDay(nextMonth.getUTCFullYear(), nextMonth.getUTCMonth(), props.min, props.max, props.disabledDates)) {
+async function moveMonthAndFocus(
+  paneIdx: number,
+  deltaMonths: number,
+  preferredDayOfMonth: number,
+  fallbackFromEnd: boolean,
+): Promise<void> {
+  const pane = panes.value[paneIdx];
+  if (!pane) return;
+  const targetMonth = civilDate(pane.year, pane.month + deltaMonths, 1);
+  const targetYear = targetMonth.getUTCFullYear();
+  const targetMonthIdx = targetMonth.getUTCMonth();
+  if (!monthHasEnabledDay(targetYear, targetMonthIdx, props.min, props.max, props.disabledDates)) {
     const days = allDays.value;
     const boundary = deltaMonths > 0
       ? [...days].reverse().find((d) => d.enabled)
@@ -258,11 +281,16 @@ async function moveMonthAndFocus(deltaMonths: number, preferredDayOfMonth: numbe
     if (boundary) focusDayButton(boundary.iso);
     return;
   }
-  emit("update:viewMonth", nextMonth);
+  const count = props.months === 2 ? 2 : 1;
+  const nextBase = clampViewMonth(civilDate(targetYear, targetMonthIdx - paneIdx, 1), count);
+  emit("update:viewMonth", nextBase);
   focusedDayIso.value = null;
   await nextTick();
-  const pane = panes.value[0];
-  const nextDays = pane?.days ?? allDays.value;
+  const targetPane =
+    panes.value.find((p) => p.year === targetYear && p.month === targetMonthIdx) ??
+    panes.value[paneIdx] ??
+    panes.value[0];
+  const nextDays = targetPane?.days ?? allDays.value;
   const candidate = nextDays[Math.min(Math.max(0, preferredDayOfMonth - 1), nextDays.length - 1)];
   let targetIso: string | null = candidate?.enabled ? candidate.iso : null;
   if (!targetIso) {
@@ -287,7 +315,7 @@ async function onDayKeydown(event: KeyboardEvent, paneIdx: number, dayIndexInPan
     event.preventDefault();
     const step = event.shiftKey && props.mode === "range" ? 12 : 1;
     const delta = event.key === "PageUp" ? -step : step;
-    await moveMonthAndFocus(delta, currentDay.day, delta < 0);
+    await moveMonthAndFocus(paneIdx, delta, currentDay.day, delta < 0);
     return;
   }
 
@@ -409,8 +437,9 @@ defineExpose({ focusDayButton, resetFocus });
   >
     <div
       v-for="(pane, paneIdx) in panes"
-      :key="`${pane.year}-${pane.month}`"
+      :key="paneIdx"
       class="j3-date-picker-cal"
+      @keydown="onCalKeydown($event, paneIdx)"
     >
       <div class="j3-date-picker-head">
         <div class="j3-date-picker-nav">
@@ -461,7 +490,6 @@ defineExpose({ focusDayButton, resetFocus });
         class="j3-date-picker-jump"
         role="group"
         :aria-label="`Choose month in ${jumpYear}`"
-        @keydown="onJumpKeydown"
       >
         <div class="j3-date-picker-jump-year">
           <J3Button aria-label="Previous year" :disabled="jumpYear <= MIN_YEAR" @click="stepJumpYear(-1)">‹</J3Button>

@@ -17,6 +17,9 @@ const frame = useTemplateRef<HTMLElement>("frame");
 watch(state, (name) => {
   if (name === "choosing") {
     frame.value?.querySelector<HTMLElement>(".j3-date-range-picker-trigger")?.click();
+    queueMicrotask(() => {
+      frame.value?.querySelector<HTMLElement>('button.j3-date-picker-day[data-iso="2026-12-10"]')?.click();
+    });
   }
 }, { flush: "post" });
 </script>
@@ -35,7 +38,7 @@ watch(state, (name) => {
     >
       <J3DateRangePicker
         label="Reporting period"
-        :model-value="state === 'empty' ? { start: '', end: '' } : range"
+        :model-value="state === 'empty' ? { start: '', end: '' } : state === 'invalid' ? { start: '2026-12-16', end: '2026-12-10' } : range"
         :error="state === 'invalid' ? 'End date must be on or after start date.' : ''"
         :disabled="state === 'disabled'"
         data-j3-component="J3DateRangePicker"

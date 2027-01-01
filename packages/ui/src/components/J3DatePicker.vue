@@ -14,14 +14,12 @@ const DatePickerTimeFieldBoundary = /* @__PURE__ */ defineComponent({
 });
 </script>
 
-<script setup lang="ts" generic="Range extends boolean = false">
+<script setup lang="ts">
 import { computed as vueComputed, inject, nextTick, onBeforeUnmount, onMounted, ref, useAttrs, useId, useTemplateRef, watch } from "vue";
 import { useSelectable } from "../config";
 import {
   datePickerDefaults,
-  type J3DatePickerEvents,
-  type J3DatePickerModelValue,
-  type J3DatePickerProps,
+  type J3DatePickerRuntimeProps,
 } from "../metadata/date-picker";
 import {
   civilDate,
@@ -45,11 +43,15 @@ import J3TimePicker from "./J3TimePicker.vue";
 
 defineOptions({ name: "J3DatePicker", inheritAttrs: false });
 
-const props = withDefaults(defineProps<J3DatePickerProps<Range>>(), datePickerDefaults);
-const emit = defineEmits<J3DatePickerEvents<Range>>();
+const props = withDefaults(defineProps<J3DatePickerRuntimeProps>(), datePickerDefaults);
+const emit = defineEmits<{
+  "update:modelValue": [value: string | J3DateRangeValue];
+  "update:time": [value: string];
+  validity: [valid: boolean];
+}>();
 defineSlots<Record<never, never>>();
 
-const isRangeMode = vueComputed(() => Boolean(props.range));
+const isRangeMode = vueComputed(() => props.range === true || (props.range as unknown) === "");
 const rangePicker = useTemplateRef<InstanceType<typeof J3DateRangePicker>>("rangePicker");
 const rangeModelValue = vueComputed<J3DateRangeValue | undefined>(() =>
   isRangeMode.value && typeof props.modelValue === "object" && props.modelValue !== null
@@ -57,7 +59,7 @@ const rangeModelValue = vueComputed<J3DateRangeValue | undefined>(() =>
     : undefined,
 );
 function onRangeModelUpdate(value: J3DateRangeValue): void {
-  emit("update:modelValue", value as J3DatePickerModelValue<Range>);
+  emit("update:modelValue", value);
 }
 function onRangeValidity(valid: boolean): void {
   emit("validity", valid);
@@ -142,9 +144,8 @@ function formatShort(iso: string): string {
   return formatShortDate(iso, mounted.value);
 }
 
-const singleModelValue = vueComputed(() =>
-  typeof props.modelValue === "string" ? props.modelValue : undefined,
-);
+const localIso = ref<string>(typeof props.modelValue === "string" ? props.modelValue : "");
+const singleModelValue = vueComputed(() => localIso.value);
 const draft = ref<string | undefined>(undefined);
 const editing = ref(false);
 const bad = ref(false);
@@ -442,15 +443,17 @@ let selfCommitSeq = 0;
 const pendingCommitIso = ref<string | undefined>(undefined);
 
 watch(
-  () => singleModelValue.value,
+  () => (typeof props.modelValue === "string" ? props.modelValue : undefined),
   (next) => {
     if (lastSelfCommit !== undefined && next === lastSelfCommit) {
       lastSelfCommit = undefined;
       pendingCommitIso.value = undefined;
+      localIso.value = next ?? "";
       return;
     }
     lastSelfCommit = undefined;
     pendingCommitIso.value = undefined;
+    localIso.value = next ?? "";
     draft.value = undefined;
     bad.value = false;
   },
@@ -552,17 +555,18 @@ function commit(keepEditing = false): void {
   emit("validity", valid);
   if (valid) {
     draft.value = undefined;
+    localIso.value = normalized;
     if (hiddenInput.value) hiddenInput.value.value = normalized;
-    if (singleModelValue.value === normalized) {
+    if (typeof props.modelValue === "string" && props.modelValue === normalized) {
       selfCommitSeq += 1;
       lastSelfCommit = undefined;
       pendingCommitIso.value = undefined;
-      emit("update:modelValue", normalized as J3DatePickerModelValue<Range>);
+      emit("update:modelValue", normalized);
     } else {
       const seq = ++selfCommitSeq;
       lastSelfCommit = normalized;
       pendingCommitIso.value = normalized;
-      emit("update:modelValue", normalized as J3DatePickerModelValue<Range>);
+      emit("update:modelValue", normalized);
       void nextTick(() => {
         if (selfCommitSeq === seq) {
           lastSelfCommit = undefined;

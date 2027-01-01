@@ -109,6 +109,21 @@ test(
     await expect(jan2).toBeFocused();
     await expect(jan2).toHaveAttribute("data-in-preview", "true");
 
+    // Verify heading-white focus ring contrast on primary-filled endpoint via keyboard navigation (a1.5).
+    for (let i = 0; i < 4; i += 1) {
+      await page.keyboard.press("ArrowLeft");
+    }
+    const startBtn = dialog.locator('button.j3-date-picker-day[data-iso="2026-12-29"]');
+    await expect(startBtn).toBeFocused();
+    const outlineColor = await startBtn.evaluate((el) => getComputedStyle(el).outlineColor);
+    expect(outlineColor).toBe("rgb(244, 238, 238)");
+
+    // Return to Jan 2 via ArrowRight and commit.
+    for (let i = 0; i < 4; i += 1) {
+      await page.keyboard.press("ArrowRight");
+    }
+    await expect(jan2).toBeFocused();
+
     await page.keyboard.press("Enter");
     await expect(dialog).toBeHidden();
     await expect(trigger).toBeFocused();

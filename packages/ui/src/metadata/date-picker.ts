@@ -17,6 +17,29 @@ export type J3DatePickerModelValue<Range extends boolean = false> =
   Range extends true ? J3DateRangeValue :
   string;
 
+/** Runtime prop shape for J3DatePicker.vue so Vue compiles `range` with Boolean runtime coercion. */
+export interface J3DatePickerRuntimeProps {
+  modelValue?: string | J3DateRangeValue;
+  range?: boolean;
+  label?: string;
+  placeholder?: string;
+  startPlaceholder?: string;
+  endPlaceholder?: string;
+  min?: string;
+  max?: string;
+  disabledDates?: J3DateRangeDisabledDates;
+  maxSpan?: number;
+  presets?: readonly J3DateRangePreset[] | false;
+  startName?: string;
+  endName?: string;
+  time?: string;
+  disabled?: boolean;
+  readonly?: boolean;
+  required?: boolean;
+  error?: string;
+  selectable?: J3Selectable;
+}
+
 export interface J3DatePickerProps<Range extends boolean = false> {
   /** Selected date in ISO YYYY-MM-DD format, or { start, end } when range is true (v-model). */
   modelValue?: J3DatePickerModelValue<Range>;
@@ -69,7 +92,7 @@ export interface J3DatePickerMethods {
 
 export const datePickerDefaults = {
   modelValue: undefined,
-  range: undefined,
+  range: false,
   label: undefined,
   placeholder: undefined,
   startPlaceholder: undefined,
@@ -92,7 +115,7 @@ export const datePickerDefaults = {
 export const datePickerMetadata = {
   props: {
     modelValue: { required: false, type: "string | J3DateRangeValue" },
-    range: { required: false, type: "boolean" },
+    range: { required: false, type: "boolean", default: datePickerDefaults.range },
     label: { required: false, type: "string" },
     placeholder: { required: false, type: "string" },
     startPlaceholder: { required: false, type: "string" },

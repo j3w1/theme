@@ -80,8 +80,8 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Multiselect: 26 * 1024, // 25866 B in run 51775951619 with the scroll memory that waits for late content (#1028), 24989 B without; next KiB only, not +10 %. Before, 25 KiB: measured 22599 B including J3Chip and the shared chooser
   J3TagInput: 21 * 1024, // 21000 B in run 51800246986 with explicit refresh scroll memory (#1034), 20409 B without (run 51799530126); next KiB only, not +10 %. Before, 20 KiB: measured 18186 B (+10 % = 20005 B, next KiB; composes J3Chip, J3Match, J3Icon, J3ScrollArea and usePopup)
   J3InlineEdit: 14 * 1024, // measured 12912 B (+10 % = 14204 B, next KiB; composes J3TextField, J3Button, J3Chip and J3Tooltip)
-  J3DatePicker: 36 * 1024, // composes J3TextField, J3Popover, J3Button, optional J3TimePicker, and shared J3DateRangePicker for range mode (#1111)
-  J3DateRangePicker: 28 * 1024, // composes J3Popover, J3Button, and shared J3CalendarGrid (#1111)
+  J3DatePicker: 36 * 1024, // 35746 B in hosted clean-install-proof (run 53060997386; composes J3TextField, J3Popover, J3Button, optional J3TimePicker, and shared J3DateRangePicker for range mode, #1111)
+  J3DateRangePicker: 29 * 1024, // 28072 B in hosted clean-install-proof (run 53060997386; composes J3Popover, J3Button, and shared J3CalendarGrid, #1111)
   J3ColorField: 31 * 1024, // measured 28658 B in hosted clean-install-proof (run 51534281613; #583 keeps scroll places per page entry; +10 % = 31523.8 B, next KiB); before, 28 KiB: measured 25510 B in hosted clean-install-proof (+10 % = 28061 B, next KiB; composes J3TextField, J3Popover, J3Button, J3Range, J3Tooltip and J3Icon)
   J3SplitButton: 27 * 1024, // measured 24934 B in hosted clean-install-proof (run 51534281613; #583 keeps scroll places per page entry; +10 % = 27427.4 B, next KiB); before, 24 KiB: measured 21747 B (+10 % = 23922 B, next KiB; composes J3Button and J3Menu -> J3Popover, J3ScrollArea, J3Icon and J3Kbd; was 10 KiB / 9023 B in part 1 before J3Menu)
   J3IconButton: 8 * 1024, // measured 7228 B in hosted clean-install-proof (CI 51429968689; +10 % = 7951 B, next KiB), a J3Button underneath
@@ -653,6 +653,7 @@ export default defineConfig({
       <J3InlineEdit label="Name" model-value="Release" origin="Agent guess" :max-length="24" required @update:model-value="(value: string) => value.length" @save="(value: string) => value.length" @cancel="() => undefined" />
       <J3Field label="Branch"><J3InlineEdit model-value="main" :editing="false" @update:editing="(editing: boolean) => editing" /></J3Field>
       <J3DatePicker model-value="2026-12-12" label="Release date" min="2026-12-01" max="2026-12-31" time="08:30" @update:model-value="(value: string) => value" @update:time="(value: string) => value" @validity="(valid: boolean) => !valid" />
+      <J3DateRangePicker :model-value="{ start: '2026-12-10', end: '2026-12-14' }" label="Reporting period" min="2026-12-01" max="2026-12-31" :max-span="14" @update:model-value="(value: { start: string; end: string }) => value.start" @validity="(valid: boolean) => !valid" />
       <J3ColorField model-value="#f73f35" label="Series colour" :opacity="false" :swatches-only="false" @update:model-value="(value: string | undefined) => value?.length ?? 0" />
       <J3SplitButton label="Sync now" variant="primary" :options="['From a date', 'Full history']" :open="false" @click="(event: MouseEvent) => event.type" @select="(option) => option" @update:open="(open: boolean) => open" />
       <J3SplitButton label="Rotate" icon="rotate" icon-only variant="outline" :options="[{ label: 'Reload' }]" />
@@ -893,7 +894,7 @@ import type { J3RangeProps, J3RangeSliderProps, J3RangeTuple } from "@j3w1/ui";
 import type { J3MultiselectProps } from "@j3w1/ui";
 import type { J3TagInputEvents, J3TagInputMethods, J3TagInputProps } from "@j3w1/ui";
 import type { J3InlineEditEvents, J3InlineEditMethods, J3InlineEditProps } from "@j3w1/ui";
-import type { J3DatePickerEvents, J3DatePickerMethods, J3DatePickerProps } from "@j3w1/ui";
+import type { J3DatePicker, J3DatePickerEvents, J3DatePickerMethods, J3DatePickerProps, J3DateRangePickerEvents, J3DateRangePickerMethods, J3DateRangePickerProps } from "@j3w1/ui";
 import type { J3ColorFieldEvents, J3ColorFieldMethods, J3ColorFieldProps } from "@j3w1/ui";
 import type { J3SplitButtonEvents, J3SplitButtonOption, J3SplitButtonProps, J3SplitButtonSlots, J3SplitButtonVariant } from "@j3w1/ui";
 import type { J3IconButton, J3IconButtonProps } from "@j3w1/ui";
@@ -1184,6 +1185,15 @@ export const datePickerProps: J3DatePickerProps = {
 };
 export const datePickerFocus: J3DatePickerMethods["focus"] = () => undefined;
 export const datePickerEvents: J3DatePickerEvents["validity"] = [true];
+export type DatePickerInstanceCheck = InstanceType<typeof J3DatePicker>;
+export const dateRangePickerProps: J3DateRangePickerProps = {
+  modelValue: { start: "2026-12-10", end: "2026-12-14" },
+  label: "Reporting period",
+  min: "2026-12-01",
+  max: "2026-12-31",
+  maxSpan: 14,
+};
+export type DateRangePickerCheck = [J3DateRangePickerEvents, J3DateRangePickerMethods];
 // @ts-expect-error J3DatePicker modelValue is an ISO date string.
 export const badDatePickerModel: J3DatePickerProps = { modelValue: 20261212 };
 export const colorFieldProps: J3ColorFieldProps = { modelValue: "#f73f35", label: "Series colour", placeholder: "#rrggbb", colors: ["#f73f35", "#000000"], opacity: true, swatchesOnly: false, names: { "#f73f35": "Red" }, disabled: false, readonly: false, required: false, error: "" };
