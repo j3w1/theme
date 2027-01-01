@@ -1658,8 +1658,8 @@
       "id": "j3datepicker",
       "name": "J3DatePicker",
       "group": "Forms > Pickers and ranges",
-      "purpose": "Choose a day or type a date within a permitted window.",
-      "usage": "The model uses YYYY-MM-DD. Check on blur or Enter. Arrow keys move between days in the displayed month.",
+      "purpose": "Choose a day or type a date within a permitted window; set range to select a start and end date.",
+      "usage": "The model uses YYYY-MM-DD (or { start, end } with range). Check on blur or Enter. Arrow keys move between days in the displayed month.",
       "onPhones": "Use the sheet calendar. The month controls and date grid stay inside the viewport.",
       "doAndDont": {
         "do": [
@@ -1687,14 +1687,60 @@
         "disabled"
       ],
       "related": [
+        "j3daterangepicker",
+        "j3timepicker",
         "j3textfield",
-        "j3textarea",
         "j3numberfield",
         "j3searchfield",
         "j3taginput",
         "j3inlineedit",
-        "j3checkbox",
-        "j3radiogroup"
+        "j3checkbox"
+      ],
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
+    },
+    "j3daterangepicker": {
+      "id": "j3daterangepicker",
+      "name": "J3DateRangePicker",
+      "group": "Forms > Pickers and ranges",
+      "purpose": "Choose a start and end date from a shared calendar or type both dates within permitted limits.",
+      "usage": "The model uses { start, end } in YYYY-MM-DD; a form submits two named values. First pick sets start, hover or focus previews the span, second pick sets end and closes. Escape or clicking away keeps the previous complete range.",
+      "onPhones": "Switches to one month with wrapping quick picks inside a bottom sheet so the calendar stays inside 412 px and narrow Fold viewports.",
+      "doAndDont": {
+        "do": [
+          "Use J3DateRangePicker or J3DatePicker with range for start-to-end spans.",
+          "Configure or remove quick picks through the presets prop."
+        ],
+        "dont": [
+          "Commit a half-selected range when the calendar closes.",
+          "Rely on colour alone to show the selected span."
+        ]
+      },
+      "anatomy": {
+        "parts": [
+          "**Range field** holds start and end inputs, clear × and the calendar trigger in one frame.",
+          "**Quick picks** offer common spans beside the calendar and disable invalid presets.",
+          "**Calendar** shows two months side by side on wide screens, one month on phones, with month and year jump controls and a word summary."
+        ],
+        "note": null
+      },
+      "examplesTitle": "With limits and presets",
+      "states": [
+        "a range chosen",
+        "empty",
+        "choosing",
+        "invalid",
+        "disabled"
+      ],
+      "related": [
+        "j3datepicker",
+        "j3timepicker",
+        "j3textfield",
+        "j3field",
+        "j3fieldset"
       ],
       "change": null,
       "a11y": {
@@ -8512,7 +8558,7 @@
           "id": "cat-forms",
           "title": "Forms",
           "paragraphs": [
-            "21 components across Text entry, Choices, Pickers and ranges, Form structure."
+            "22 components across Text entry, Choices, Pickers and ranges, Form structure."
           ],
           "bullets": []
         },
@@ -10300,6 +10346,12 @@
         {
           "id": "sample-j3datepicker",
           "title": "J3DatePicker",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3daterangepicker",
+          "title": "J3DateRangePicker",
           "paragraphs": [],
           "bullets": []
         },

@@ -770,11 +770,19 @@ Import from `@j3w1/ui`.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `modelValue` | `string` | No | — | Parent value for modelValue. |
+| `modelValue` | `string \| J3DateRangeValue` | No | — | Parent value for modelValue. |
+| `range` | `boolean` | No | `false` | Enables range selection using J3DateRangePicker with a { start, end } model. |
 | `label` | `string` | No | — | Visible or accessible name of the control. |
 | `placeholder` | `string` | No | — | Hint shown while the input is empty. |
+| `startPlaceholder` | `string` | No | — | — |
+| `endPlaceholder` | `string` | No | — | — |
 | `min` | `string` | No | — | Lower bound of the control. |
 | `max` | `string` | No | — | Upper bound of the control. |
+| `disabledDates` | `readonly string[] \| ((iso: string) => boolean)` | No | — | — |
+| `maxSpan` | `number` | No | — | — |
+| `presets` | `readonly J3DateRangePreset[] \| false` | No | — | — |
+| `startName` | `string` | No | — | — |
+| `endName` | `string` | No | — | — |
 | `time` | `string` | No | — | Optional v-model:time in HH:mm opens a companion J3TimePicker. |
 | `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
 | `readonly` | `boolean` | No | `false` | Allow reading and selection without edits. |
@@ -784,8 +792,40 @@ Import from `@j3w1/ui`.
 
 | Event | Payload | Description |
 | --- | --- | --- |
-| `update:modelValue` | `value: string` | Write the new value to modelValue. |
+| `update:modelValue` | `value: string \| J3DateRangeValue` | Write the new value to modelValue. |
 | `update:time` | `value: string` | Write the new value to time. |
+| `validity` | `valid: boolean` | Emits the validation result. |
+
+| Method | Parameters | Returns | Description |
+| --- | --- | --- | --- |
+| `focus` | — | `void` | Focus the underlying control. |
+
+## J3DateRangePicker
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `modelValue` | `J3DateRangeValue` | No | — | Parent value for modelValue. |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `startPlaceholder` | `string` | No | — | — |
+| `endPlaceholder` | `string` | No | — | — |
+| `min` | `string` | No | — | Lower bound of the control. |
+| `max` | `string` | No | — | Upper bound of the control. |
+| `disabledDates` | `readonly string[] \| ((iso: string) => boolean)` | No | — | ISO date list or predicate returning true for unavailable days. |
+| `maxSpan` | `number` | No | — | Maximum inclusive span length in days. |
+| `presets` | `readonly J3DateRangePreset[] \| false` | No | — | Quick picks beside the calendar. Defaults to Today, Last 7 days, Last 30 days, This month and Last month; pass false or [] to hide. |
+| `startName` | `string` | No | — | Form field name for the submitted ISO start date (defaults to <name>-start when name is set). |
+| `endName` | `string` | No | — | Form field name for the submitted ISO end date (defaults to <name>-end when name is set). |
+| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `readonly` | `boolean` | No | `false` | Allow reading and selection without edits. |
+| `required` | `boolean` | No | `false` | Identify the field as required. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:modelValue` | `value: J3DateRangeValue` | Write the new value to modelValue. |
 | `validity` | `valid: boolean` | Emits the validation result. |
 
 | Method | Parameters | Returns | Description |
