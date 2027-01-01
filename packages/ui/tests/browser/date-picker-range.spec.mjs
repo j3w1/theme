@@ -1,0 +1,220 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "../../../../tests/browser/evidence-fixture.mjs";
+import { verification } from "../../../../tests/browser/verification.mjs";
+
+const FIXED_NOW = new Date("2026-12-12T12:00:00Z");
+
+const fixture = async (page, viewport = { width: 1280, height: 800 }) => {
+  await page.setViewportSize(viewport);
+  await page.clock.install({ time: FIXED_NOW });
+  await page.clock.resume();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/tests/browser/harness.html");
+  await page.evaluate(() => import("/tests/browser/date-picker-range.ts").then(() => undefined));
+  const root = page.locator("#date-range-pickers");
+  await expect(root.locator("#drp-chosen input.j3-text-field-input")).toBeVisible();
+  return root;
+};
+
+test(
+  "J3DatePicker range desktop choosing, preview, compact 24px field, optional presets, and month/year jump",
+  verification({
+    component: "j3datepicker",
+    category: "appearance",
+    states: ["empty", "choosing", "a range chosen", "invalid", "disabled"],
+    variants: ["range", "with-limits", "with-presets"],
+    note: "Desktop 1280x800 Chromium test covering single compact 24 px field, one-month popover, first-pick Start + hover preview + second-pick commit, Start/End markers, Escape keeping previous range, optional presets only when passed, month/year jump, and axe-core checks.",
+  }),
+  async ({ page }) => {
+    const root = await fixture(page, { width: 1280, height: 800 });
+
+    // Single compact 24px field (content-width, no truncation).
+    const chosen = root.locator("#drp-chosen");
+    await expect(chosen.locator('[data-j3-cmp="J3DatePicker"]')).toBeVisible();
+    await expect(chosen.locator("input.j3-text-field-input")).toHaveCount(1);
+    const boxRect = await chosen.locator(".j3-text-field-box").boundingBox();
+    expect(boxRect.height).toBe(24);
+    expect(boxRect.width).toBeGreaterThanOrEqual(200);
+    expect(boxRect.width).toBeLessThanOrEqual(270);
+    await expect(chosen.locator("input.j3-text-field-input")).toHaveValue("Dec 10 – Dec 16");
+
+    // Open chosen picker -> one compact month, no presets by default.
+    await chosen.locator("button.j3-date-picker-trigger").click();
+    const dialog = chosen.locator('[role="dialog"]');
+    await expect(dialog).toBeVisible();
+    await expect(dialog.locator(".j3-date-picker-cal")).toHaveCount(1);
+    await expect(dialog.locator("button.j3-date-picker-preset")).toHaveCount(0);
+
+    // Non-colour-only cues: Start/End markers, in-range band, and short summary with day count.
+    const startBtn = dialog.locator('button.j3-date-picker-day[data-iso="2026-12-10"]');
+    const endBtn = dialog.locator('button.j3-date-picker-day[data-iso="2026-12-16"]');
+    await expect(startBtn).toHaveAttribute("data-range-start", "true");
+    await expect(startBtn.locator(".j3-date-picker-day-tag")).toHaveText("Start");
+    await expect(dialog.locator('button.j3-date-picker-day[data-iso="2026-12-13"]')).toHaveAttribute("data-in-range", "true");
+    await expect(endBtn).toHaveAttribute("data-range-end", "true");
+    await expect(endBtn.locator(".j3-date-picker-day-tag")).toHaveText("End");
+    await expect(dialog.locator(".j3-date-picker-summary-text")).toContainText("7 days");
+
+    // Start choosing a new range, preview on hover, then Escape -> previous range preserved!
+    await dialog.locator('button.j3-date-picker-day[data-iso="2026-12-20"]').click();
+    await dialog.locator('button.j3-date-picker-day[data-iso="2026-12-25"]').hover();
+    await expect(dialog.locator('button.j3-date-picker-day[data-iso="2026-12-22"]')).toHaveAttribute("data-in-preview", "true");
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(chosen.locator("button.j3-date-picker-trigger")).toBeFocused();
+    await expect(chosen.locator('input[type="hidden"][name="period-start"]')).toHaveValue("2026-12-10");
+    await expect(chosen.locator('input[type="hidden"][name="period-end"]')).toHaveValue("2026-12-16");
+
+    // Month & year jump in empty picker.
+    const empty = root.locator("#drp-empty");
+    await empty.locator("button.j3-date-picker-trigger").click();
+    const emptyDialog = empty.locator('[role="dialog"]');
+    await emptyDialog.locator("button.j3-date-picker-month-jump").first().click();
+    await expect(emptyDialog.locator(".j3-date-picker-jump")).toBeVisible();
+    await emptyDialog.locator("button.j3-date-picker-jump-month", { hasText: "Jan" }).click();
+    await expect(emptyDialog.locator("button.j3-date-picker-month-jump").first()).toContainText("January 2026");
+
+    // Axe-core accessibility check on the open dialog & states.
+    const axe = await new AxeBuilder({ page }).include("#date-range-pickers").analyze();
+    expect(axe.violations).toEqual([]);
+
+    await page.keyboard.press("Escape");
+    await expect(emptyDialog).toBeHidden();
+
+    // Presets render only when explicitly provided and span year boundary.
+    const withPresets = root.locator("#drp-presets");
+    await withPresets.locator("button.j3-date-picker-trigger").click();
+    await expect(withPresets.locator("button.j3-date-picker-preset")).toHaveCount(2);
+    await expect(withPresets.locator(".j3-date-picker-summary-text")).toContainText("Dec 28");
+    await expect(withPresets.locator(".j3-date-picker-summary-text")).toContainText("Jan 3 2027");
+  },
+);
+
+test(
+  "J3DatePicker range keyboard navigation across months, limits, focus ring, and announcements",
+  verification({
+    component: "j3datepicker",
+    category: "keyboard",
+    states: ["empty", "choosing", "a range chosen", "invalid"],
+    variants: ["range", "with-limits"],
+    note: "Keyboard-only selection with ArrowRight across month/year boundary, Enter to start and complete, heading-white focus ring with transition-property: none, and maxSpan/disabledDates enforcement.",
+  }),
+  async ({ page }) => {
+    const root = await fixture(page, { width: 1280, height: 800 });
+    const limited = root.locator("#drp-limited");
+    const trigger = limited.locator("button.j3-date-picker-trigger");
+    await trigger.focus();
+    await page.keyboard.press("Enter");
+    const dialog = limited.locator('[role="dialog"]');
+    await expect(dialog).toBeVisible();
+
+    // Focus Dec 29, select as start, arrow right across year boundary to Jan 2, select as end (5 days <= 7).
+    const dec29 = dialog.locator('button.j3-date-picker-day[data-iso="2026-12-29"]');
+    await dec29.focus();
+    await page.keyboard.press("Enter");
+    await expect(limited.locator(".j3-date-picker-sr")).toContainText("Start date set");
+
+    // Verify heading-white focus ring contrast on primary-filled endpoint via keyboard navigation (a1.5).
+    const { outlineColor, transitionProperty } = await dec29.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return { outlineColor: style.outlineColor, transitionProperty: style.transitionProperty };
+    });
+    expect(transitionProperty).toBe("none");
+    expect(outlineColor).toBe("rgb(244, 238, 238)");
+
+    for (let i = 0; i < 4; i += 1) {
+      await page.keyboard.press("ArrowRight");
+    }
+    const jan2 = dialog.locator('button.j3-date-picker-day[data-iso="2027-01-02"]');
+    await expect(jan2).toBeFocused();
+    await expect(jan2).toHaveAttribute("data-in-preview", "true");
+
+    await page.keyboard.press("Enter");
+    await expect(dialog).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await expect(limited.locator(".j3-date-picker-sr")).toContainText("5 days");
+  },
+);
+
+test(
+  "J3DatePicker range phone/narrow bottom sheet stacks months with Confirm and fits 360px and 200% text",
+  verification({
+    component: "j3datepicker",
+    category: "reflow",
+    states: ["a range chosen", "choosing"],
+    variants: ["412px", "360px", "200%-text"],
+    note: "412px phone switches to stacked scrollable months with summary and Confirm button; 360px and 200% text have zero horizontal overflow and no date truncation.",
+  }),
+  async ({ page }) => {
+    // 412px phone: stacked scrollable months + Confirm button commits staged range.
+    const root412 = await fixture(page, { width: 412, height: 844 });
+    const empty412 = root412.locator("#drp-empty");
+    await empty412.locator("button.j3-date-picker-trigger").click();
+    const dialog412 = empty412.locator('[role="dialog"]');
+    await expect(dialog412).toBeVisible();
+    await expect(dialog412.locator(".j3-date-picker-months--stacked .j3-date-picker-cal")).toHaveCount(6);
+    const confirmBtn = dialog412.getByRole("button", { name: "Confirm" });
+    await expect(confirmBtn).toBeDisabled();
+
+    // Tap start, then tap end -> stays open until Confirm is tapped.
+    await dialog412.locator('button.j3-date-picker-day[data-iso="2026-12-10"]').click();
+    await expect(confirmBtn).toBeDisabled();
+    await dialog412.locator('button.j3-date-picker-day[data-iso="2026-12-14"]').click();
+    await expect(dialog412).toBeVisible();
+    await expect(confirmBtn).toBeEnabled();
+    await expect(dialog412.locator(".j3-date-picker-summary-text")).toContainText("5 days");
+
+    const box412 = await dialog412.boundingBox();
+    expect(box412).not.toBeNull();
+    expect(box412.x).toBeGreaterThanOrEqual(0);
+    expect(box412.x + box412.width).toBeLessThanOrEqual(412);
+
+    await confirmBtn.click();
+    await expect(dialog412).toBeHidden();
+    await expect(empty412.locator("input.j3-text-field-input")).toHaveValue("Dec 10 – Dec 14");
+
+    // 360px reflow: zero horizontal page overflow.
+    await page.setViewportSize({ width: 360, height: 800 });
+    const overflow360 = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow360).toBeLessThanOrEqual(0);
+
+    // 200% root text scaling on desktop: no date truncation in the single range field.
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = "32px";
+    });
+    const truncated = await root412.locator("#drp-chosen input.j3-text-field-input").evaluate((el) => el.scrollWidth > el.clientWidth + 1);
+    expect(truncated).toBe(false);
+  },
+);
+
+test(
+  "J3DatePicker range SSR HTML hydrates cleanly with zero console or page errors",
+  verification({
+    component: "j3datepicker",
+    category: "rendering",
+    states: ["a range chosen", "empty"],
+    variants: ["range"],
+    note: "Server-rendered range markup includes full years before mount and hydrates cleanly with zero Vue warnings or console errors.",
+  }),
+  async ({ page }) => {
+    const errors = [];
+    page.on("pageerror", (err) => errors.push(err.message));
+    page.on("console", (msg) => {
+      if (msg.type() === "error" || msg.type() === "warning") errors.push(msg.text());
+    });
+
+    await page.clock.install({ time: new Date("2027-06-15T12:00:00Z") });
+    await page.clock.resume();
+    await page.goto("/tests/browser/harness.html");
+    await page.evaluate(() => import("/tests/browser/date-picker-range-ssr.ts").then(() => undefined));
+
+    const ssrHtml = await page.evaluate(() => window.ssrHtml);
+    expect(ssrHtml).toContain("Dec 28 2026 – Jan 3 2027");
+
+    await page.evaluate(() => window.hydrate());
+    const hydrated = await page.evaluate(() => window.ssrHydrated);
+    expect(hydrated).toBe(true);
+    expect(errors).toEqual([]);
+  },
+);

@@ -1,21 +1,36 @@
 <script lang="ts">
-import { computed, defineComponent } from "vue";
+import { computed, defineComponent, provide } from "vue";
 import type { J3FieldControl } from "../metadata/field";
 import { provideField } from "../primitives/field";
+import { popupPlacementAnchorKey } from "../primitives/popup";
 
-// Renderless boundary that isolates the companion J3TimePicker from any enclosing J3Field so
-// J3TextField alone owns field.id / labelId / describedBy in both DOM and SSR, with zero extra DOM nodes.
+// Renderless boundary that isolates the companion J3TimePicker from any enclosing J3Field and
+// J3DatePicker's placement anchor so J3TextField alone owns them in both DOM and SSR, with zero extra DOM nodes.
 const DatePickerTimeFieldBoundary = /* @__PURE__ */ defineComponent({
   name: "J3DatePickerTimeFieldBoundary",
   setup(_, { slots }) {
     provideField(computed(() => undefined as unknown as J3FieldControl));
+    provide(popupPlacementAnchorKey, null);
     return () => slots.default?.();
   },
 });
 </script>
 
 <script setup lang="ts">
-import { computed as vueComputed, inject, nextTick, onBeforeUnmount, onMounted, ref, useAttrs, useId, useModel, useTemplateRef, watch } from "vue";
+import {
+  computed as vueComputed,
+  inject,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  provide as vueProvide,
+  ref,
+  useAttrs,
+  useId,
+  useModel,
+  useTemplateRef,
+  watch,
+} from "vue";
 import { useSelectable } from "../config";
 import {
   datePickerDefaults,
@@ -24,19 +39,24 @@ import {
 import {
   civilDate,
   closestSelectableBase as closestBase,
+  formatDayCount,
   formatIso,
+  formatRangeDisplay,
+  formatRangeSummary,
   formatShortDate,
+  formatWordDate,
   inMinMax,
   normalizeDateInput,
   parseIso as parseCivilIso,
+  parseRangeInput,
   todayDate,
   todayLocalCivil,
+  validateDateRange,
   type J3DateRangeValue,
 } from "../primitives/date-calendar";
 import { useField, useFieldsetDisabled } from "../primitives/field";
 import J3CalendarGrid from "../primitives/J3CalendarGrid.vue";
 import J3Button from "./J3Button.vue";
-import J3DateRangePicker from "./J3DateRangePicker.vue";
 import J3Popover from "./J3Popover.vue";
 import J3TextField from "./J3TextField.vue";
 import J3TimePicker from "./J3TimePicker.vue";
@@ -52,18 +72,6 @@ const emit = defineEmits<{
 defineSlots<Record<never, never>>();
 
 const isRangeMode = vueComputed(() => props.range === true || (props.range as unknown) === "");
-const rangePicker = useTemplateRef<InstanceType<typeof J3DateRangePicker>>("rangePicker");
-const rangeModelValue = vueComputed<J3DateRangeValue | undefined>(() =>
-  isRangeMode.value && typeof model.value === "object" && model.value !== null
-    ? (model.value as J3DateRangeValue)
-    : undefined,
-);
-function onRangeModelUpdate(value: J3DateRangeValue): void {
-  model.value = value;
-}
-function onRangeValidity(valid: boolean): void {
-  emit("validity", valid);
-}
 
 const attrs = useAttrs();
 const selectable = useSelectable("content", () => props.selectable);
@@ -86,6 +94,12 @@ const rootAttrs = vueComputed<Record<string, unknown>>(() => {
 });
 
 const formName = vueComputed(() => (typeof attrs.name === "string" && attrs.name ? attrs.name : undefined));
+const resolvedStartName = vueComputed(() =>
+  props.startName || (formName.value ? `${formName.value}-start` : undefined),
+);
+const resolvedEndName = vueComputed(() =>
+  props.endName || (formName.value ? `${formName.value}-end` : undefined),
+);
 const formAttr = vueComputed(() => (typeof attrs.form === "string" ? attrs.form : undefined));
 const dialogId = `${useId()}-calendar`;
 
@@ -139,6 +153,9 @@ function normalizeInput(raw: string): string {
 }
 
 const mounted = ref(false);
+const isNarrowViewport = ref(false);
+const isCoarsePointer = ref(false);
+const isSheetMode = vueComputed(() => isRangeMode.value && (isNarrowViewport.value || isCoarsePointer.value));
 
 function formatShort(iso: string): string {
   return formatShortDate(iso, mounted.value);
@@ -148,19 +165,61 @@ const model = useModel(props, "modelValue");
 const singleModelValue = vueComputed(() =>
   typeof model.value === "string" ? model.value : undefined,
 );
+const rangeModelValue = vueComputed<J3DateRangeValue>(() => {
+  if (isRangeMode.value && typeof model.value === "object" && model.value !== null) {
+    const val = model.value as Partial<J3DateRangeValue>;
+    return { start: val.start ?? "", end: val.end ?? "" };
+  }
+  return { start: "", end: "" };
+});
+
 const draft = ref<string | undefined>(undefined);
 const editing = ref(false);
 const bad = ref(false);
+const rangeInternalError = ref<string | undefined>(undefined);
 // In the docs' specimen mode the calendar starts open; J3Popover draws it in place.
 const popOpen = ref(inject<boolean>("j3-specimen", false));
 const rootEl = useTemplateRef<HTMLDivElement>("rootEl");
 const hiddenInput = useTemplateRef<HTMLInputElement>("hiddenInput");
+const hiddenStartInput = useTemplateRef<HTMLInputElement>("hiddenStartInput");
+const hiddenEndInput = useTemplateRef<HTMLInputElement>("hiddenEndInput");
 const calendarGrid = useTemplateRef<InstanceType<typeof J3CalendarGrid>>("calendarGrid");
 const textField = useTemplateRef<InstanceType<typeof J3TextField>>("textField");
 
-const initialToday = todayLocalCivil();
+vueProvide(popupPlacementAnchorKey, () => rootEl.value?.querySelector<HTMLElement>(".j3-text-field-box") ?? null);
+
+function deterministicFallbackToday(): Date {
+  const startVal = isRangeMode.value ? rangeModelValue.value.start : singleModelValue.value;
+  const fromModel = startVal ? parseCivilIso(startVal, undefined, undefined, true) : null;
+  if (fromModel) return fromModel;
+  const fromMin = props.min ? parseCivilIso(props.min, undefined, undefined, true) : null;
+  if (fromMin) return fromMin;
+  const fromMax = props.max ? parseCivilIso(props.max, undefined, undefined, true) : null;
+  if (fromMax) return fromMax;
+  return civilDate(2026, 11, 12);
+}
+
+const initialToday = isRangeMode.value ? deterministicFallbackToday() : todayLocalCivil();
 const viewMonth = ref(civilDate(initialToday.getUTCFullYear(), initialToday.getUTCMonth(), 1));
 const todayIso = ref(formatIso(initialToday));
+
+// Range selection state
+const pickingStart = ref<string | null>(null);
+const pendingEnd = ref<string | null>(null);
+const hoverIso = ref<string | null>(null);
+const focusedCalendarIso = ref<string | null>(null);
+const previewSource = ref<"hover" | "focus" | null>(null);
+const calendarNotice = ref<string>("");
+const liveAnnouncement = ref<string>("");
+
+let narrowMql: MediaQueryList | null = null;
+let coarseMql: MediaQueryList | null = null;
+
+function updateViewportFlags(): void {
+  if (typeof window === "undefined") return;
+  isNarrowViewport.value = narrowMql ? narrowMql.matches : window.innerWidth <= 680;
+  isCoarsePointer.value = coarseMql ? coarseMql.matches : false;
+}
 
 let midnightTimer: ReturnType<typeof setTimeout> | null = null;
 function clearMidnightTimer(): void {
@@ -255,8 +314,14 @@ function flushPendingReset(options?: { preserveInputValue?: boolean }): boolean 
   }
   draft.value = undefined;
   bad.value = false;
-  const targetIso = effectiveIso.value;
-  const resetText = editing.value ? targetIso : formatShort(targetIso);
+  rangeInternalError.value = undefined;
+  pickingStart.value = null;
+  pendingEnd.value = null;
+  hoverIso.value = null;
+  calendarNotice.value = "";
+  const resetText = isRangeMode.value
+    ? (editing.value ? rangeIsoText.value : formatRangeDisplay(effectiveRange.value.start, effectiveRange.value.end, mounted.value))
+    : (editing.value ? effectiveIso.value : formatShort(effectiveIso.value));
   if (inputEl) {
     if (options?.preserveInputValue) {
       setInputDefaultValue(inputEl, resetText);
@@ -265,8 +330,13 @@ function flushPendingReset(options?: { preserveInputValue?: boolean }): boolean 
       inputEl.value = resetText;
     }
   }
-  if (hiddenInput.value) hiddenInput.value.value = targetIso;
-  syncNativeValidity(targetIso);
+  if (isRangeMode.value) {
+    syncHiddenRangeInputs(effectiveRange.value);
+    syncNativeValidity();
+  } else {
+    if (hiddenInput.value) hiddenInput.value.value = effectiveIso.value;
+    syncNativeValidity(effectiveIso.value);
+  }
   return true;
 }
 
@@ -296,6 +366,22 @@ function onSubmitCapture(event: Event): void {
   handledSubmitEvents.add(event);
   settleFinishedReset();
   if (isDisabled.value || props.readonly) return;
+  if (isRangeMode.value) {
+    if (draft.value !== undefined) {
+      const ok = commitRangeTyped(false);
+      if (!ok) {
+        event.preventDefault();
+      }
+    } else {
+      syncHiddenRangeInputs(effectiveRange.value);
+      syncNativeValidity();
+      if (!liveRangeValidation.value.valid) {
+        rangeInternalError.value = liveRangeValidation.value.error;
+        event.preventDefault();
+      }
+    }
+    return;
+  }
   if (draft.value !== undefined) {
     commit(editing.value);
   }
@@ -324,14 +410,14 @@ function onFormResetCapture(event: Event): void {
     syncNativeValidity();
     return;
   }
-  const targetIso = effectiveIso.value;
-  const resetText = editing.value ? targetIso : formatShort(targetIso);
+  const resetText = isRangeMode.value
+    ? (editing.value ? rangeIsoText.value : formatRangeDisplay(effectiveRange.value.start, effectiveRange.value.end, mounted.value))
+    : (editing.value ? effectiveIso.value : formatShort(effectiveIso.value));
   const curValue = inputEl.value;
   setInputDefaultValue(inputEl, resetText);
-  // Keep native constraint validity accurate synchronously on both accepted and cancelled resets
-  // (including when stopPropagation/stopImmediatePropagation skips bubble listeners), while
-  // preserving any caller-supplied pattern attribute.
-  const boundValid = targetIso === "" || parseIso(targetIso) !== null;
+  const boundValid = isRangeMode.value
+    ? validateDateRange(effectiveRange.value.start, effectiveRange.value.end, rangeLimits.value).valid
+    : (effectiveIso.value === "" || parseIso(effectiveIso.value) !== null);
   let patternModified = false;
   let savedPattern: string | null = inheritedPattern !== undefined ? inheritedPattern : inputEl.getAttribute("pattern");
   if (!isDisabled.value && !props.readonly && !props.error) {
@@ -355,8 +441,6 @@ function onFormResetCapture(event: Event): void {
   const timer = setTimeout(() => flushPendingResetIfFinished(event), 0);
   const pending: PendingReset = { event, timer, patternModified, savedPattern, bubbleCleanups };
   pendingReset = pending;
-  // Register tail bubble listeners dynamically during capture so they execute after any pre- or
-  // post-mount form/document/window cancellation listeners (including stopPropagation on form/doc).
   const onTailCancelCheck = (ev: Event) => {
     if (pendingReset?.event !== ev) return;
     if (ev.defaultPrevented) {
@@ -434,6 +518,8 @@ onBeforeUnmount(() => {
   unmounted = true;
   clearPendingReset();
   clearMidnightTimer();
+  narrowMql?.removeEventListener("change", updateViewportFlags);
+  coarseMql?.removeEventListener("change", updateViewportFlags);
   unbindTarget(submitTarget);
   if (boundForm && boundForm !== submitTarget) unbindTarget(boundForm);
   submitTarget = null;
@@ -443,10 +529,13 @@ onBeforeUnmount(() => {
 let lastSelfCommit: string | undefined;
 let selfCommitSeq = 0;
 const pendingCommitIso = ref<string | undefined>(undefined);
+const pendingRangeCommit = ref<J3DateRangeValue | null>(null);
+let rangeCommitSeq = 0;
 
 watch(
   () => singleModelValue.value,
   (next) => {
+    if (isRangeMode.value) return;
     if (lastSelfCommit !== undefined && next === lastSelfCommit) {
       lastSelfCommit = undefined;
       pendingCommitIso.value = undefined;
@@ -459,9 +548,34 @@ watch(
   },
 );
 
+watch(
+  () => [rangeModelValue.value.start, rangeModelValue.value.end],
+  ([nextStart, nextEnd]) => {
+    if (!isRangeMode.value) return;
+    const normalized = { start: nextStart ?? "", end: nextEnd ?? "" };
+    if (
+      pendingRangeCommit.value &&
+      pendingRangeCommit.value.start === normalized.start &&
+      pendingRangeCommit.value.end === normalized.end
+    ) {
+      pendingRangeCommit.value = null;
+      return;
+    }
+    pendingRangeCommit.value = null;
+    draft.value = undefined;
+    rangeInternalError.value = undefined;
+    syncHiddenRangeInputs(normalized);
+  },
+);
+
 watch(popOpen, (shown) => {
   if (!shown) {
     clearMidnightTimer();
+    pickingStart.value = null;
+    pendingEnd.value = null;
+    hoverIso.value = null;
+    focusedCalendarIso.value = null;
+    calendarNotice.value = "";
     calendarGrid.value?.resetFocus();
     return;
   }
@@ -470,8 +584,19 @@ watch(popOpen, (shown) => {
 });
 
 function showMonth(): void {
-  const now = todayLocalCivil();
+  const now = mounted.value || !isRangeMode.value ? todayLocalCivil() : deterministicFallbackToday();
   todayIso.value = formatIso(now);
+  if (isRangeMode.value) {
+    const parsedDraft = draft.value !== undefined ? parseRangeInput(draft.value).start : "";
+    const rawBase =
+      parseCivilIso(parsedDraft, undefined, undefined, true) ??
+      parseCivilIso(effectiveRange.value.start, undefined, undefined, true) ??
+      now;
+    const base = closestSelectableBase(rawBase);
+    viewMonth.value = civilDate(base.getUTCFullYear(), base.getUTCMonth(), 1);
+    calendarGrid.value?.resetFocus();
+    return;
+  }
   const normalizedDraft = normalizeInput(currentDraft.value);
   const rawBase = parseIso(normalizedDraft, true) ?? parseIso(effectiveIso.value, true) ?? now;
   const base = closestSelectableBase(rawBase);
@@ -490,12 +615,184 @@ const selectedIso = vueComputed(() => singleModelValue.value ?? "");
 const effectiveIso = vueComputed(() => pendingCommitIso.value ?? selectedIso.value);
 const hiddenIso = vueComputed(() => effectiveIso.value);
 const currentDraft = vueComputed(() => draft.value ?? effectiveIso.value);
-const displayedValue = vueComputed(() => (editing.value || bad.value ? currentDraft.value : formatShort(currentDraft.value)));
-const effectiveError = vueComputed(() => props.error || (bad.value ? INVALID_MESSAGE : undefined));
+
+const effectiveRange = vueComputed<J3DateRangeValue>(() =>
+  pendingRangeCommit.value ?? {
+    start: rangeModelValue.value.start,
+    end: rangeModelValue.value.end,
+  },
+);
+const hasRangeValue = vueComputed(() => Boolean(effectiveRange.value.start || effectiveRange.value.end));
+const rangeIsoText = vueComputed(() => {
+  const { start, end } = effectiveRange.value;
+  if (!start && !end) return "";
+  if (start && end && start === end) return start;
+  if (start && end) return `${start} – ${end}`;
+  return start || end;
+});
+
+const rangeLimits = vueComputed(() => ({
+  min: props.min,
+  max: props.max,
+  maxSpan: props.maxSpan,
+  disabledDates: Array.isArray(props.disabledDates) ? [...props.disabledDates] : props.disabledDates,
+}));
+
+const liveRangeValidation = vueComputed(() => {
+  if (!isRangeMode.value || isDisabled.value || props.readonly) {
+    return { valid: true as const, error: undefined as string | undefined };
+  }
+  if (props.error) return { valid: false as const, error: props.error };
+  if (draft.value === undefined) {
+    return validateDateRange(effectiveRange.value.start, effectiveRange.value.end, rangeLimits.value);
+  }
+  const raw = draft.value;
+  const parsed = parseRangeInput(raw);
+  if (isRequired.value && !parsed.start && !parsed.end && raw.length > 0 && raw.trim() === "") {
+    return { valid: false as const, error: "Enter both a start and end date." };
+  }
+  return validateDateRange(parsed.start, parsed.end, rangeLimits.value);
+});
+
+const displayedValue = vueComputed(() => {
+  if (isRangeMode.value) {
+    if (draft.value !== undefined) return draft.value;
+    if (editing.value || rangeInternalError.value) return rangeIsoText.value;
+    return formatRangeDisplay(effectiveRange.value.start, effectiveRange.value.end, mounted.value);
+  }
+  return editing.value || bad.value ? currentDraft.value : formatShort(currentDraft.value);
+});
+
+const effectiveError = vueComputed(() => {
+  if (props.error) return props.error;
+  if (isRangeMode.value) return rangeInternalError.value;
+  return bad.value ? INVALID_MESSAGE : undefined;
+});
+
+// Range preview & summary state
+const previewState = vueComputed(() => {
+  if (!isRangeMode.value) {
+    return { start: "", end: "", isPreview: false, invalid: false, error: undefined as string | undefined };
+  }
+  if (pickingStart.value && pendingEnd.value) {
+    const check = validateDateRange(pickingStart.value, pendingEnd.value, rangeLimits.value);
+    return {
+      start: pickingStart.value,
+      end: pendingEnd.value,
+      isPreview: false,
+      invalid: !check.valid,
+      error: check.error,
+    };
+  }
+  if (!pickingStart.value) {
+    return {
+      start: effectiveRange.value.start,
+      end: effectiveRange.value.end,
+      isPreview: false,
+      invalid: false,
+      error: undefined as string | undefined,
+    };
+  }
+  const candidateEnd =
+    previewSource.value === "focus"
+      ? (focusedCalendarIso.value ?? hoverIso.value)
+      : (hoverIso.value ?? focusedCalendarIso.value);
+  if (candidateEnd && candidateEnd >= pickingStart.value) {
+    const check = validateDateRange(pickingStart.value, candidateEnd, rangeLimits.value);
+    return {
+      start: pickingStart.value,
+      end: candidateEnd,
+      isPreview: true,
+      invalid: !check.valid,
+      error: check.error,
+    };
+  }
+  return {
+    start: pickingStart.value,
+    end: "",
+    isPreview: true,
+    invalid: false,
+    error: undefined as string | undefined,
+  };
+});
+
+const rangeSummaryText = vueComputed(() => {
+  if (pickingStart.value) {
+    if (pendingEnd.value) {
+      return formatRangeSummary(pickingStart.value, pendingEnd.value, mounted.value);
+    }
+    if (previewState.value.end) {
+      return formatRangeSummary(previewState.value.start, previewState.value.end, mounted.value);
+    }
+    return `Start: ${formatShortDate(pickingStart.value, mounted.value)} — Choose end`;
+  }
+  return formatRangeSummary(effectiveRange.value.start, effectiveRange.value.end, mounted.value);
+});
+
+const calendarHintText = vueComputed(() => {
+  if (calendarNotice.value) return calendarNotice.value;
+  if (previewState.value.invalid && previewState.value.error) return previewState.value.error;
+  if (props.maxSpan !== undefined && Number.isFinite(props.maxSpan) && props.maxSpan > 0) {
+    return `Max ${formatDayCount(Math.floor(props.maxSpan))}`;
+  }
+  return "";
+});
+
+// Range presets appear ONLY when explicitly given as a non-empty array.
+const resolvedPresets = vueComputed(() => {
+  if (!isRangeMode.value || !Array.isArray(props.presets) || props.presets.length === 0) return [];
+  const baseToday = todayIso.value;
+  return props.presets.map((preset) => {
+    const range = typeof preset.value === "function" ? preset.value(baseToday) : preset.value;
+    const check = validateDateRange(range.start, range.end, rangeLimits.value);
+    const active =
+      Boolean(range.start && range.end) &&
+      effectiveRange.value.start === range.start &&
+      effectiveRange.value.end === range.end;
+    return {
+      label: preset.label,
+      range,
+      valid: check.valid,
+      active,
+    };
+  });
+});
+
+const canPickTodayRange = vueComputed(() =>
+  validateDateRange(todayIso.value, todayIso.value, rangeLimits.value).valid,
+);
+
+const canConfirmSheetRange = vueComputed(() => {
+  if (pickingStart.value && pendingEnd.value) {
+    return validateDateRange(pickingStart.value, pendingEnd.value, rangeLimits.value).valid;
+  }
+  if (!pickingStart.value && effectiveRange.value.start && effectiveRange.value.end) {
+    return validateDateRange(effectiveRange.value.start, effectiveRange.value.end, rangeLimits.value).valid;
+  }
+  return false;
+});
+
+function syncHiddenRangeInputs(range: J3DateRangeValue = effectiveRange.value): void {
+  if (hiddenStartInput.value) hiddenStartInput.value.value = range.start;
+  if (hiddenEndInput.value) hiddenEndInput.value.value = range.end;
+}
 
 function syncNativeValidity(rawDraft: string = currentDraft.value): void {
   const inputEl = rootEl.value?.querySelector<HTMLInputElement>("input.j3-text-field-input");
   if (!inputEl) return;
+  if (isRangeMode.value) {
+    const defaultDisplay = editing.value
+      ? rangeIsoText.value
+      : formatRangeDisplay(effectiveRange.value.start, effectiveRange.value.end, mounted.value);
+    setInputDefaultValue(inputEl, defaultDisplay);
+    if (isDisabled.value || props.readonly) {
+      inputEl.setCustomValidity("");
+      return;
+    }
+    const msg = liveRangeValidation.value.valid ? "" : (liveRangeValidation.value.error ?? "Invalid date range.");
+    inputEl.setCustomValidity(msg);
+    return;
+  }
   setInputDefaultValue(inputEl, editing.value ? effectiveIso.value : formatShort(effectiveIso.value));
   if (isDisabled.value || props.readonly) {
     inputEl.setCustomValidity("");
@@ -517,6 +814,14 @@ if (popOpen.value) showMonth();
 
 onMounted(() => {
   mounted.value = true;
+  if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
+    narrowMql = window.matchMedia("(max-width: 680px)");
+    coarseMql = window.matchMedia("(pointer: coarse)");
+    narrowMql.addEventListener("change", updateViewportFlags);
+    coarseMql.addEventListener("change", updateViewportFlags);
+    updateViewportFlags();
+  }
+  todayIso.value = formatIso(todayLocalCivil());
   if (popOpen.value) {
     showMonth();
     scheduleMidnightRefresh();
@@ -526,7 +831,19 @@ onMounted(() => {
 });
 
 watch(
-  [() => props.error, () => props.min, () => props.max, () => singleModelValue.value, isDisabled, isRequired, () => props.readonly, bad, draft, formAttr],
+  [
+    () => props.error,
+    () => props.min,
+    () => props.max,
+    () => singleModelValue.value,
+    liveRangeValidation,
+    isDisabled,
+    isRequired,
+    () => props.readonly,
+    bad,
+    draft,
+    formAttr,
+  ],
   () => {
     bindSubmitTarget();
     syncNativeValidity();
@@ -546,7 +863,56 @@ function onRootClickBubble(): void {
   fromClearButton = false;
 }
 
+function commitRange(next: J3DateRangeValue): void {
+  const normalized: J3DateRangeValue = { start: next.start, end: next.end };
+  const seq = ++rangeCommitSeq;
+  pendingRangeCommit.value = normalized;
+  draft.value = undefined;
+  rangeInternalError.value = undefined;
+  syncHiddenRangeInputs(normalized);
+  emit("validity", true);
+  model.value = normalized;
+  syncNativeValidity();
+  void nextTick(() => {
+    if (rangeCommitSeq === seq) {
+      pendingRangeCommit.value = null;
+      syncHiddenRangeInputs(effectiveRange.value);
+      syncNativeValidity();
+    }
+  });
+}
+
+function commitRangeTyped(keepEditing = false): boolean {
+  if (isDisabled.value || props.readonly) return true;
+  if (!keepEditing) editing.value = false;
+  const raw = draft.value ?? rangeIsoText.value;
+  const parsed = parseRangeInput(raw);
+  const hasWhitespaceRequired =
+    isRequired.value && !parsed.start && !parsed.end && raw.length > 0 && raw.trim() === "";
+  const result = hasWhitespaceRequired
+    ? { valid: false, error: "Enter both a start and end date." }
+    : validateDateRange(parsed.start, parsed.end, rangeLimits.value);
+  if (result.valid) {
+    commitRange({ start: parsed.start, end: parsed.end });
+    liveAnnouncement.value =
+      parsed.start && parsed.end
+        ? `Selected ${formatRangeSummary(parsed.start, parsed.end, mounted.value)}.`
+        : "Date range cleared.";
+    return true;
+  }
+  rangeInternalError.value = result.error;
+  draft.value = raw;
+  emit("validity", false);
+  liveAnnouncement.value = result.error ?? "Invalid date range.";
+  syncNativeValidity();
+  return false;
+}
+
 function commit(keepEditing = false): void {
+  if (isRangeMode.value) {
+    commitRangeTyped(keepEditing);
+    return;
+  }
   if (isDisabled.value || props.readonly) return;
   if (!keepEditing) editing.value = false;
   const normalized = normalizeInput(currentDraft.value);
@@ -599,10 +965,19 @@ function onTextFieldUpdate(next: string): void {
   bindSubmitTarget();
   settleFinishedReset({ preserveInputValue: true });
   draft.value = next;
-  // Clearing via the clear × button commits "" immediately even while focused or unfocused;
+  // Clearing via the clear × button commits immediately even while focused or unfocused;
   // ordinary typing/backspacing keeps the draft uncommitted until Enter or blur.
   if (next === "" && cleared) {
-    commit(editing.value);
+    if (isRangeMode.value) {
+      pickingStart.value = null;
+      pendingEnd.value = null;
+      hoverIso.value = null;
+      calendarNotice.value = "";
+      commitRange({ start: "", end: "" });
+      liveAnnouncement.value = "Date range cleared.";
+    } else {
+      commit(editing.value);
+    }
   } else {
     syncNativeValidity();
   }
@@ -623,11 +998,18 @@ function onInputBlur(): void {
     commit(false);
   } else {
     editing.value = false;
-    const normalized = normalizeInput(effectiveIso.value);
-    const valid = normalized === "" || parseIso(normalized) !== null;
-    bad.value = !valid;
-    emit("validity", valid);
-    syncNativeValidity(normalized);
+    if (isRangeMode.value) {
+      const check = validateDateRange(effectiveRange.value.start, effectiveRange.value.end, rangeLimits.value);
+      rangeInternalError.value = check.valid ? undefined : check.error;
+      emit("validity", check.valid);
+      syncNativeValidity();
+    } else {
+      const normalized = normalizeInput(effectiveIso.value);
+      const valid = normalized === "" || parseIso(normalized) !== null;
+      bad.value = !valid;
+      emit("validity", valid);
+      syncNativeValidity(normalized);
+    }
   }
 }
 
@@ -637,6 +1019,7 @@ function onInputKeydown(event: KeyboardEvent): void {
   const settledAccepted = settleFinishedReset();
   if (event.key === "Enter") {
     if (settledAccepted && draft.value === undefined) return;
+    if (isRangeMode.value) event.preventDefault();
     commit(true);
   } else if (event.key === "ArrowDown") {
     event.preventDefault();
@@ -655,20 +1038,134 @@ function onTriggerClick(toggle: () => void): void {
 }
 
 const activeDraftIso = vueComputed(() => {
+  if (isRangeMode.value) {
+    const start = draft.value !== undefined ? parseRangeInput(draft.value).start : effectiveRange.value.start;
+    return parseCivilIso(start, undefined, undefined, true) ? start : "";
+  }
   const normalized = normalizeInput(currentDraft.value);
   return parseIso(normalized, true) ? normalized : "";
 });
 
+function onCalendarHover(iso: string | null): void {
+  hoverIso.value = iso;
+  if (iso) {
+    previewSource.value = "hover";
+    calendarNotice.value = "";
+  }
+}
+
+function onCalendarFocusDay(iso: string | null): void {
+  focusedCalendarIso.value = iso;
+  if (iso) {
+    previewSource.value = "focus";
+    calendarNotice.value = "";
+  }
+}
+
 function pick(iso: string, close: () => void): void {
   if (isDisabled.value || props.readonly) return;
-  draft.value = iso;
-  commit(false);
+  if (!isRangeMode.value) {
+    draft.value = iso;
+    commit(false);
+    close();
+    return;
+  }
+  // Range mode selection: first tap sets start, second tap before start restarts, second tap on/after start completes.
+  if (!pickingStart.value || pendingEnd.value) {
+    pickingStart.value = iso;
+    pendingEnd.value = null;
+    calendarNotice.value = "";
+    liveAnnouncement.value = `Start date set to ${formatWordDate(iso)}. Choose an end date.`;
+    return;
+  }
+  if (iso < pickingStart.value) {
+    pickingStart.value = iso;
+    pendingEnd.value = null;
+    calendarNotice.value = "";
+    liveAnnouncement.value = `Start date set to ${formatWordDate(iso)}. Choose an end date.`;
+    return;
+  }
+  const check = validateDateRange(pickingStart.value, iso, rangeLimits.value);
+  if (!check.valid) {
+    calendarNotice.value = check.error ?? "Invalid range.";
+    liveAnnouncement.value = calendarNotice.value;
+    return;
+  }
+  if (isSheetMode.value) {
+    pendingEnd.value = iso;
+    hoverIso.value = null;
+    calendarNotice.value = "";
+    liveAnnouncement.value = `Ready to confirm ${formatRangeSummary(pickingStart.value, iso, mounted.value)}.`;
+    return;
+  }
+  const committed: J3DateRangeValue = { start: pickingStart.value, end: iso };
+  pickingStart.value = null;
+  pendingEnd.value = null;
+  hoverIso.value = null;
+  calendarNotice.value = "";
+  commitRange(committed);
+  liveAnnouncement.value = `Selected ${formatRangeSummary(committed.start, committed.end, mounted.value)}.`;
+  close();
+}
+
+function confirmSheetRange(close: () => void): void {
+  if (isDisabled.value || props.readonly) return;
+  const target: J3DateRangeValue =
+    pickingStart.value && pendingEnd.value
+      ? { start: pickingStart.value, end: pendingEnd.value }
+      : { start: effectiveRange.value.start, end: effectiveRange.value.end };
+  const check = validateDateRange(target.start, target.end, rangeLimits.value);
+  if (!check.valid || !target.start || !target.end) {
+    calendarNotice.value = check.error ?? "Choose a start and end date.";
+    liveAnnouncement.value = calendarNotice.value;
+    return;
+  }
+  pickingStart.value = null;
+  pendingEnd.value = null;
+  hoverIso.value = null;
+  calendarNotice.value = "";
+  commitRange(target);
+  liveAnnouncement.value = `Selected ${formatRangeSummary(target.start, target.end, mounted.value)}.`;
+  close();
+}
+
+function clearRangeFromCalendar(close: () => void): void {
+  if (isDisabled.value || props.readonly) return;
+  pickingStart.value = null;
+  pendingEnd.value = null;
+  hoverIso.value = null;
+  calendarNotice.value = "";
+  commitRange({ start: "", end: "" });
+  liveAnnouncement.value = "Date range cleared.";
+  close();
+}
+
+function applyPreset(range: J3DateRangeValue, valid: boolean, close: () => void): void {
+  if (isDisabled.value || props.readonly || !valid) return;
+  pickingStart.value = null;
+  pendingEnd.value = null;
+  hoverIso.value = null;
+  calendarNotice.value = "";
+  commitRange(range);
+  liveAnnouncement.value = `Selected ${formatRangeSummary(range.start, range.end, mounted.value)}.`;
   close();
 }
 
 function pickToday(close: () => void): void {
   const live = formatIso(todayLocalCivil());
   todayIso.value = live;
+  if (isRangeMode.value) {
+    const check = validateDateRange(live, live, rangeLimits.value);
+    if (!check.valid) return;
+    pickingStart.value = null;
+    pendingEnd.value = null;
+    hoverIso.value = null;
+    calendarNotice.value = "";
+    commitRange({ start: live, end: live });
+    liveAnnouncement.value = `Selected ${formatRangeSummary(live, live, mounted.value)}.`;
+    close();
+    return;
+  }
   if (!inRange(live)) return;
   pick(live, close);
 }
@@ -678,38 +1175,15 @@ function onTimeUpdate(value: string): void {
 }
 
 defineExpose({
-  focus: () => (isRangeMode.value ? rangePicker.value?.focus() : textField.value?.focus()),
+  focus: () => textField.value?.focus(),
 });
 </script>
 
 <template>
-  <J3DateRangePicker
-    v-if="isRangeMode"
-    ref="rangePicker"
-    v-bind="attrs"
-    :model-value="rangeModelValue"
-    :label="label"
-    :start-placeholder="startPlaceholder"
-    :end-placeholder="endPlaceholder"
-    :min="min"
-    :max="max"
-    :disabled-dates="disabledDates"
-    :max-span="maxSpan"
-    :presets="presets"
-    :start-name="startName"
-    :end-name="endName"
-    :disabled="disabled"
-    :readonly="readonly"
-    :required="required"
-    :error="error"
-    :selectable="selectable"
-    @update:model-value="onRangeModelUpdate"
-    @validity="onRangeValidity"
-  />
   <div
-    v-else
     ref="rootEl"
     class="j3-date-picker"
+    :class="{ 'j3-date-picker--range': isRangeMode }"
     data-j3-cmp="J3DatePicker"
     :data-j3-selectable="String(selectable)"
     v-bind="rootAttrs"
@@ -718,7 +1192,7 @@ defineExpose({
     @input.capture="onRootInputCapture"
   >
     <input
-      v-if="formName"
+      v-if="!isRangeMode && formName"
       ref="hiddenInput"
       type="hidden"
       :name="formName"
@@ -726,6 +1200,25 @@ defineExpose({
       :value="hiddenIso"
       :disabled="isDisabled"
     />
+    <input
+      v-if="isRangeMode && resolvedStartName"
+      ref="hiddenStartInput"
+      type="hidden"
+      :name="resolvedStartName"
+      :form="formAttr"
+      :value="effectiveRange.start"
+      :disabled="isDisabled"
+    />
+    <input
+      v-if="isRangeMode && resolvedEndName"
+      ref="hiddenEndInput"
+      type="hidden"
+      :name="resolvedEndName"
+      :form="formAttr"
+      :value="effectiveRange.end"
+      :disabled="isDisabled"
+    />
+
     <J3TextField
       ref="textField"
       v-bind="controlAttrs"
@@ -735,14 +1228,14 @@ defineExpose({
       :disabled="disabled"
       :readonly="readonly"
       :required="required"
-      :clearable="Boolean(selectedIso)"
+      :clearable="isRangeMode ? hasRangeValue : Boolean(selectedIso)"
       :error="effectiveError"
       :selectable="selectable"
       @update:model-value="onTextFieldUpdate"
     >
       <template #suffix>
         <J3Popover
-          label="Calendar"
+          :label="isRangeMode ? 'Date range calendar' : 'Calendar'"
           :open="popOpen"
           :disabled="isDisabled || readonly"
           :selectable="selectable"
@@ -752,7 +1245,7 @@ defineExpose({
             <button
               type="button"
               class="j3-date-picker-trigger"
-              aria-label="Choose date"
+              :aria-label="isRangeMode ? 'Choose date range' : 'Choose date'"
               :aria-expanded="isPopOpen ? 'true' : 'false'"
               :aria-controls="isPopOpen ? dialogId : undefined"
               aria-haspopup="dialog"
@@ -779,32 +1272,113 @@ defineExpose({
           </template>
 
           <template #default="{ close }">
-            <div :id="dialogId" role="dialog" aria-label="Calendar" class="j3-date-picker-dialog">
-              <J3CalendarGrid
-                ref="calendarGrid"
-                mode="single"
-                :months="1"
-                :view-month="viewMonth"
-                :min="min"
-                :max="max"
-                :selected-iso="selectedIso"
-                :active-draft-iso="activeDraftIso"
-                :today-iso="todayIso"
-                :show-jump="false"
-                @update:view-month="viewMonth = $event"
-                @select="pick($event, close)"
-              />
-              <div class="j3-date-picker-footer">
-                <J3Button variant="tertiary" @click="pick('', close)">All</J3Button>
-                <J3Button :disabled="!inRange(todayIso)" @click="pickToday(close)">Today</J3Button>
-              </div>
+            <div
+              :id="dialogId"
+              role="dialog"
+              :aria-label="isRangeMode ? 'Date range calendar' : 'Calendar'"
+              class="j3-date-picker-dialog"
+              :class="{
+                'j3-date-picker-dialog--range': isRangeMode,
+                'j3-date-picker-dialog--sheet': isSheetMode,
+              }"
+            >
+              <template v-if="isRangeMode">
+                <div class="j3-date-picker-range-body">
+                  <div
+                    v-if="resolvedPresets.length > 0"
+                    class="j3-date-picker-presets"
+                    role="group"
+                    aria-label="Quick picks"
+                  >
+                    <button
+                      v-for="preset in resolvedPresets"
+                      :key="preset.label"
+                      type="button"
+                      class="j3-date-picker-preset"
+                      :disabled="!preset.valid"
+                      :aria-pressed="preset.active ? 'true' : 'false'"
+                      @click="applyPreset(preset.range, preset.valid, close)"
+                    >{{ preset.label }}</button>
+                  </div>
+
+                  <div class="j3-date-picker-range-main">
+                    <div :class="isSheetMode ? 'j3-date-picker-sheet-scroll' : undefined">
+                      <J3CalendarGrid
+                        ref="calendarGrid"
+                        mode="range"
+                        :months="1"
+                        :stacked="isSheetMode"
+                        :stacked-months="6"
+                        :view-month="viewMonth"
+                        :min="min"
+                        :max="max"
+                        :disabled-dates="disabledDates"
+                        :range-start="previewState.start"
+                        :range-end="previewState.end"
+                        :is-preview="previewState.isPreview"
+                        :preview-invalid="previewState.invalid"
+                        :today-iso="todayIso"
+                        :show-jump="true"
+                        @update:view-month="viewMonth = $event"
+                        @select="pick($event, close)"
+                        @hover="onCalendarHover"
+                        @focus-day="onCalendarFocusDay"
+                      />
+                    </div>
+                    <div class="j3-date-picker-range-footer">
+                      <div class="j3-date-picker-summary">
+                        <span class="j3-date-picker-summary-text">{{ rangeSummaryText }}</span>
+                        <span
+                          v-if="calendarHintText"
+                          class="j3-date-picker-hint"
+                          :class="{ 'j3-date-picker-hint--error': Boolean(calendarNotice || previewState.invalid) }"
+                        >{{ calendarHintText }}</span>
+                      </div>
+                      <div class="j3-date-picker-actions">
+                        <J3Button variant="tertiary" @click="clearRangeFromCalendar(close)">All</J3Button>
+                        <J3Button
+                          v-if="isSheetMode"
+                          variant="primary"
+                          :disabled="!canConfirmSheetRange"
+                          @click="confirmSheetRange(close)"
+                        >Confirm</J3Button>
+                        <J3Button
+                          v-else
+                          :disabled="!canPickTodayRange"
+                          @click="pickToday(close)"
+                        >Today</J3Button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </template>
+              <template v-else>
+                <J3CalendarGrid
+                  ref="calendarGrid"
+                  mode="single"
+                  :months="1"
+                  :view-month="viewMonth"
+                  :min="min"
+                  :max="max"
+                  :selected-iso="selectedIso"
+                  :active-draft-iso="activeDraftIso"
+                  :today-iso="todayIso"
+                  :show-jump="false"
+                  @update:view-month="viewMonth = $event"
+                  @select="pick($event, close)"
+                />
+                <div class="j3-date-picker-footer">
+                  <J3Button variant="tertiary" @click="pick('', close)">All</J3Button>
+                  <J3Button :disabled="!inRange(todayIso)" @click="pickToday(close)">Today</J3Button>
+                </div>
+              </template>
             </div>
           </template>
         </J3Popover>
       </template>
     </J3TextField>
 
-    <DatePickerTimeFieldBoundary v-if="time !== undefined">
+    <DatePickerTimeFieldBoundary v-if="!isRangeMode && time !== undefined">
       <J3TimePicker
         label="Time"
         :model-value="time"
@@ -815,5 +1389,7 @@ defineExpose({
         @update:model-value="onTimeUpdate"
       />
     </DatePickerTimeFieldBoundary>
+
+    <span v-if="isRangeMode" class="j3-date-picker-sr" aria-live="polite" aria-atomic="true">{{ liveAnnouncement }}</span>
   </div>
 </template>

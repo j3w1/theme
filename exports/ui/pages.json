@@ -6,10 +6,10 @@
   },
   "version": "5.7.0",
   "counts": {
-    "components": 156,
-    "shippedComponents": 156,
+    "components": 155,
+    "shippedComponents": 155,
     "pages": 60,
-    "total": 216
+    "total": 215
   },
   "components": [
     {
@@ -1772,21 +1772,23 @@
       "name": "J3DatePicker",
       "group": "Forms > Date and time",
       "purpose": "Choose or type a date, or a date range.",
-      "usage": "The model uses YYYY-MM-DD (or { start, end } with range). Check on blur or Enter. Arrow keys move between days in the displayed month.",
-      "onPhones": "Use the sheet calendar. The month controls and date grid stay inside the viewport.",
+      "usage": "The model uses YYYY-MM-DD (or { start, end } with range in the same single field). Check on blur or Enter. Arrow keys move between days; in range mode the first tap sets the start, hover or focus previews the band, and the second tap completes the range.",
+      "onPhones": "Use the sheet calendar. In range mode, months stack to scroll above the summary and Confirm button, keeping everything inside the viewport.",
       "doAndDont": {
         "do": [
-          "Keep the field compact; let the calendar open at its width."
+          "Keep the field compact (24 px high, sized to its date content); let the calendar open at its width.",
+          "Use J3DatePicker with range for start-to-end spans in one field."
         ],
         "dont": [
-          "Stretch the field or the calendar across the column."
+          "Stretch the field or the calendar across the column.",
+          "Use two separate inputs when one range picker suffices."
         ]
       },
       "anatomy": {
         "parts": [
-          "**Date field** keeps the trigger inside the frame.",
-          "**Calendar** marks the chosen day and disables dates outside the range.",
-          "**Time** can be set separately."
+          "**Date field** keeps the clear × and trigger inside one compact 24 px frame.",
+          "**Calendar** marks the chosen day (or Start/End endpoints and tinted range band) and disables unavailable dates.",
+          "**Time** can be set separately in single-date mode."
         ],
         "note": null
       },
@@ -1800,7 +1802,7 @@
         "disabled"
       ],
       "related": [
-        "j3daterangepicker",
+        "j3monthpicker",
         "j3timepicker",
         "j3textfield",
         "j3numberfield",
@@ -1817,56 +1819,6 @@
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3datepicker/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3datepicker.md"
-    },
-    {
-      "id": "j3daterangepicker",
-      "name": "J3DateRangePicker",
-      "group": "Forms > Date and time",
-      "purpose": "Choose or type a start and end date.",
-      "usage": "The model uses { start, end } in YYYY-MM-DD; a form submits two named values. First pick sets start, hover or focus previews the span, second pick sets end and closes. Escape or clicking away keeps the previous complete range.",
-      "onPhones": "Switches to one month with wrapping quick picks inside a bottom sheet so the calendar stays inside 412 px and narrow Fold viewports.",
-      "doAndDont": {
-        "do": [
-          "Use J3DateRangePicker or J3DatePicker with range for start-to-end spans.",
-          "Configure or remove quick picks through the presets prop."
-        ],
-        "dont": [
-          "Commit a half-selected range when the calendar closes.",
-          "Rely on colour alone to show the selected span."
-        ]
-      },
-      "anatomy": {
-        "parts": [
-          "**Range field** holds start and end inputs, clear × and the calendar trigger in one frame.",
-          "**Quick picks** offer common spans beside the calendar and disable invalid presets.",
-          "**Calendar** shows two months side by side on wide screens, one month on phones, with month and year jump controls and a word summary."
-        ],
-        "note": null
-      },
-      "examplesTitle": "With limits and presets",
-      "states": [
-        "a range chosen",
-        "empty",
-        "choosing",
-        "invalid",
-        "disabled"
-      ],
-      "related": [
-        "j3datepicker",
-        "j3monthpicker",
-        "j3timepicker",
-        "j3textfield",
-        "j3field",
-        "j3fieldset"
-      ],
-      "change": null,
-      "a11y": {
-        "keys": [],
-        "notes": []
-      },
-      "shipped": true,
-      "docsUrl": "https://j3w1.github.io/theme/components/j3daterangepicker/",
-      "markdownUrl": "https://j3w1.github.io/theme/components/j3daterangepicker.md"
     },
     {
       "id": "j3descriptionlist",
@@ -4537,7 +4489,6 @@
         "disabled"
       ],
       "related": [
-        "j3daterangepicker",
         "j3datepicker",
         "j3filterbar",
         "j3field",
@@ -8680,7 +8631,7 @@
     {
       "id": "changelog",
       "title": "Changelog",
-      "description": "Version 5.7.0 includes 156 Vue components and app themes.",
+      "description": "Version 5.7.0 includes 155 Vue components and app themes.",
       "sections": [
         {
           "id": "v5-7-0",
@@ -9383,13 +9334,13 @@
     {
       "id": "components",
       "title": "Components",
-      "description": "156 Vue components in nine general groups and five kits. Pick a card to open its page; every page has the same seven sections.",
+      "description": "155 Vue components in nine general groups and five kits. Pick a card to open its page; every page has the same seven sections.",
       "sections": [
         {
           "id": "overview",
           "title": "Overview",
           "paragraphs": [
-            "156 Vue 3.5 components in nine general groups and five domain kits. Every component page documents examples, usage, states, accessibility, API, and related components."
+            "155 Vue 3.5 components in nine general groups and five domain kits. Every component page documents examples, usage, states, accessibility, API, and related components."
           ],
           "bullets": []
         },
@@ -9517,7 +9468,7 @@
           "id": "all-apis",
           "title": "Component reference",
           "paragraphs": [
-            "Search all 156 Vue components. The props, defaults, events and slots come from the components in this version."
+            "Search all 155 Vue components. The props, defaults, events and slots come from the components in this version."
           ],
           "bullets": []
         },
@@ -11285,12 +11236,6 @@
           "bullets": []
         },
         {
-          "id": "sample-j3daterangepicker",
-          "title": "J3DateRangePicker",
-          "paragraphs": [],
-          "bullets": []
-        },
-        {
           "id": "sample-j3monthpicker",
           "title": "J3MonthPicker",
           "paragraphs": [],
@@ -11660,10 +11605,10 @@
           "title": "Vue components in 5.0",
           "paragraphs": [],
           "bullets": [
-            "Vue 3.5 components, including J3Button, J3DatePicker and 154 more.",
+            "Vue 3.5 components, including J3Button, J3DatePicker and 153 more.",
             "J3AppBar J3Status J3Stat J3StackBar J3RangeSlider J3MessageList J3Money J3Thumbnail",
             "Controls keep their 24 px height with 11.5 px labels.",
-            "Search by task or name across 216 pages. Explore related states in the gallery."
+            "Search by task or name across 215 pages. Explore related states in the gallery."
           ]
         },
         {
