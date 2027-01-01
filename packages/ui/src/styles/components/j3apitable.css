@@ -91,8 +91,7 @@
     background-color: var(--color-v5-canvas);
   }
 
-  .j3-api-table > .j3-api-table-row:nth-of-type(even),
-  .j3-api-table > .j3-api-table-row:nth-of-type(even) > .j3-api-table-name {
+  .j3-api-table > .j3-api-table-row:nth-of-type(even) {
     background-color: var(--color-v5-zebra);
   }
 
@@ -100,20 +99,22 @@
     position: sticky;
     left: 0;
     z-index: 1;
+    display: inline-flex;
+    align-items: center;
     justify-self: start;
     align-self: center;
     width: fit-content;
     min-height: 0;
     margin-inline: var(--v5-size-space-12);
-    padding: 0.1em 0.3em;
-    border: 0;
-    border-radius: 2px;
-    background-color: var(--color-v5-inline-tint);
-    box-shadow: inset 0 0 0 var(--v5-size-hair) var(--color-v5-inline-frame);
-    color: var(--color-v5-bright);
-    font-family: var(--v5-type-mono);
-    font-size: var(--v5-type-font-inline);
-    line-height: inherit;
+    background-color: var(--color-v5-canvas);
+    white-space: nowrap;
+  }
+
+  .j3-api-table > .j3-api-table-row:nth-of-type(even) > .j3-api-table-name {
+    background-color: var(--color-v5-zebra);
+  }
+
+  .j3-api-table > .j3-api-table-row > .j3-api-table-name > .j3-code--inline {
     white-space: nowrap;
   }
 
@@ -141,12 +142,6 @@
 
   .j3-api-table > .j3-api-table-row > .j3-api-table-note:empty {
     display: block;
-  }
-
-  @media (pointer: coarse) {
-    .j3-api-table > .j3-api-table-row > .j3-api-table-name {
-      background-color: var(--color-v5-canvas);
-    }
   }
 
   @media (max-width: 600px) {
@@ -192,6 +187,10 @@
       white-space: normal;
       display: flex;
       align-items: center;
+    }
+
+    .j3-api-table > .j3-api-table-row > .j3-api-table-name > .j3-code--inline {
+      white-space: normal;
     }
 
     .j3-api-table > .j3-api-table-row > .j3-api-table-type {

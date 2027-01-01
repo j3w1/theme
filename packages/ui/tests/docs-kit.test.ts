@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { mount } from "@vue/test-utils";
-import { createSSRApp, h } from "vue";
+import { createSSRApp, h, nextTick } from "vue";
 import { renderToString } from "@vue/server-renderer";
 import UI, { J3Prose, J3Provider } from "../src/index";
 import {
@@ -176,6 +176,49 @@ describe("C6-02 docs-kit base (@j3w1/ui/docs)", () => {
     expect(wrapper.get('[role="table"]').attributes("data-api-interface")).toBe("Shipment");
     expect(wrapper.findAll('[role="columnheader"]')[1].text()).toBe("Type");
     wrapper.unmount();
+  });
+
+  it("J3ApiTable renders each row name as a copyable inline J3Code chip", async () => {
+    const copied: string[] = [];
+    const writeText = vi.fn(async (text: string) => {
+      copied.push(text);
+    });
+    const originalClipboard = Object.getOwnPropertyDescriptor(navigator, "clipboard");
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText },
+    });
+    const wrapper = mount(J3ApiTable, {
+      attachTo: document.body,
+      props: {
+        name: "Shipment",
+        rows: [
+          ["brand", "string", "Carrier brand."],
+          ["truncate", "boolean · false", "Truncate long labels."],
+        ],
+      },
+      global: { plugins: [UI] },
+    });
+    try {
+      const cells = wrapper.findAll('.j3-api-table-name[role="cell"]');
+      expect(cells).toHaveLength(2);
+      const chips = wrapper.findAll('.j3-api-table-name > code.j3-code--inline[data-copy-chip][role="button"][tabindex="0"]');
+      expect(chips).toHaveLength(2);
+      expect(chips.map((el) => el.text())).toEqual(["brand", "truncate"]);
+
+      await chips[0].trigger("click");
+      await nextTick();
+      await chips[1].trigger("keydown", { key: "Enter" });
+      await nextTick();
+      await chips[0].trigger("keydown", { key: " " });
+      await nextTick();
+
+      expect(copied).toEqual(["brand", "truncate", "brand"]);
+    } finally {
+      wrapper.unmount();
+      if (originalClipboard) Object.defineProperty(navigator, "clipboard", originalClipboard);
+      else delete (navigator as unknown as Record<string, unknown>).clipboard;
+    }
   });
 
   it("J3DosAndDonts renders paired Do and Don't guidance cards", () => {

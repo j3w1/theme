@@ -720,6 +720,7 @@ export const focusRings = {
   ],
   J3ApiTable: [
     { part: "Its horizontal scroll area viewport, when the table scrolls (tabindex 0)", selector: '.j3-scroll-area-viewport[tabindex="0"]', ring: "J3ScrollArea" },
+    { part: "Each row's copyable name chip", selector: ".j3-api-table-name > code.j3-code--inline[data-copy-chip]", ring: { offset: 2 } },
   ],
   J3DosAndDonts: [],
   J3Callout: [],
