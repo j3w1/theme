@@ -267,49 +267,6 @@ export function parseRangeInput(raw: string): ParsedRangeInput {
   };
 }
 
-export function defaultRangePresets(): readonly J3DateRangePreset[] {
-  return [
-    {
-      label: "Today",
-      value: (todayIso) => ({ start: todayIso, end: todayIso }),
-    },
-    {
-      label: "Last 7 days",
-      value: (todayIso) => ({ start: addDays(todayIso, -6) ?? todayIso, end: todayIso }),
-    },
-    {
-      label: "Last 30 days",
-      value: (todayIso) => ({ start: addDays(todayIso, -29) ?? todayIso, end: todayIso }),
-    },
-    {
-      label: "This month",
-      value: (todayIso) => {
-        const d = parseIso(todayIso, undefined, undefined, true);
-        if (!d) return { start: todayIso, end: todayIso };
-        const y = d.getUTCFullYear();
-        const m = d.getUTCMonth();
-        return {
-          start: formatIso(civilDate(y, m, 1)),
-          end: formatIso(civilDate(y, m + 1, 0)),
-        };
-      },
-    },
-    {
-      label: "Last month",
-      value: (todayIso) => {
-        const d = parseIso(todayIso, undefined, undefined, true);
-        if (!d) return { start: todayIso, end: todayIso };
-        const y = d.getUTCFullYear();
-        const m = d.getUTCMonth();
-        return {
-          start: formatIso(civilDate(y, m - 1, 1)),
-          end: formatIso(civilDate(y, m, 0)),
-        };
-      },
-    },
-  ];
-}
-
 export interface RangeValidationResult {
   valid: boolean;
   error?: string;

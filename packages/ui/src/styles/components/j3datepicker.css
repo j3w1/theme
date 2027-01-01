@@ -16,11 +16,11 @@
     font: 400 var(--v5-type-font-ui) / var(--v5-type-leading-ui) var(--v5-type-mono);
   }
   .j3-date-picker > .j3-text-field {
-    width: calc(12ch + 58px);
+    width: calc(16ch + 58px);
     max-width: 100%;
   }
   .j3-date-picker.j3-date-picker--range > .j3-text-field {
-    width: calc(24ch + 58px);
+    width: calc(26ch + 58px);
     max-width: 100%;
   }
   .j3-date-picker > .j3-text-field > .j3-text-field-label {
@@ -35,7 +35,7 @@
   .j3-date-picker > .j3-text-field > .j3-text-field-box:not(.j3-text-field-box--disabled):has(.j3-date-picker-trigger[aria-expanded="true"]) {
     border-color: var(--color-v5-active);
   }
-  .j3-date-picker .j3-text-field-input {
+  .j3-date-picker > .j3-text-field > .j3-text-field-box > .j3-text-field-input {
     min-width: 0;
     width: 0;
     height: max(22px, 1lh);
@@ -80,6 +80,12 @@
     outline: none;
   }
   @media (pointer: coarse) {
+    .j3-date-picker > .j3-text-field {
+      width: calc(16ch + 62px);
+    }
+    .j3-date-picker.j3-date-picker--range > .j3-text-field {
+      width: calc(26ch + 62px);
+    }
     .j3-date-picker .j3-text-field-clear {
       width: 24px;
       min-height: 24px;
@@ -383,7 +389,7 @@
   .j3-date-picker .j3-date-picker-day-num {
     line-height: 1;
   }
-  /* Five letters have to fit the fixed 32 px column, so the tag stops growing at 9 px. */
+  /* Five letters have to fit the fixed 32 px column using pure rem token scaling (D-061). */
   .j3-date-picker .j3-date-picker-day-tag {
     position: absolute;
     inset: auto 0 1px;

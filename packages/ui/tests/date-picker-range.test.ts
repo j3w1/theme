@@ -574,4 +574,48 @@ describe("J3DatePicker (range)", () => {
     expect(submitted).toHaveLength(0);
     wrapper.unmount();
   });
+
+  it("keeps a valid 1-day range valid when focused and confirmed with Enter (a3.1)", async () => {
+    const validityEvents: boolean[] = [];
+    const submitted: Array<[FormDataEntryValue | null, FormDataEntryValue | null]> = [];
+    const wrapper = mount(
+      defineComponent({
+        render() {
+          return h(
+            "form",
+            {
+              onSubmit: (e: Event) => {
+                if (e.defaultPrevented) return;
+                e.preventDefault();
+                const fd = new FormData(e.target as HTMLFormElement);
+                submitted.push([fd.get("one-start"), fd.get("one-end")]);
+              },
+            },
+            [
+              h(J3DatePicker<true>, {
+                range: true,
+                name: "one",
+                label: "Single-day range",
+                modelValue: { start: "2026-12-12", end: "2026-12-12" },
+                onValidity: (ok: boolean) => validityEvents.push(ok),
+              }),
+            ],
+          );
+        },
+      }),
+      { attachTo: document.body },
+    );
+
+    const input = wrapper.find("input.j3-text-field-input");
+    await input.trigger("focus");
+    await nextTick();
+    expect((input.element as HTMLInputElement).value).toBe("2026-12-12 – 2026-12-12");
+    await input.trigger("keydown", { key: "Enter" });
+    await nextTick();
+    expect(validityEvents.at(-1)).toBe(true);
+    expect((input.element as HTMLInputElement).checkValidity()).toBe(true);
+    wrapper.find("form").element.dispatchEvent(new Event("submit", { cancelable: true }));
+    expect(submitted).toEqual([["2026-12-12", "2026-12-12"]]);
+    wrapper.unmount();
+  });
 });

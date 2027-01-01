@@ -635,7 +635,6 @@ const hasRangeValue = vueComputed(() => Boolean(effectiveRange.value.start || ef
 const rangeIsoText = vueComputed(() => {
   const { start, end } = effectiveRange.value;
   if (!start && !end) return "";
-  if (start && end && start === end) return start;
   if (start && end) return `${start} – ${end}`;
   return start || end;
 });
@@ -1320,6 +1319,7 @@ defineExpose({
                         :disabled-dates="disabledDates"
                         :range-start="previewState.start"
                         :range-end="previewState.end"
+                        :active-draft-iso="activeDraftIso"
                         :is-preview="previewState.isPreview"
                         :preview-invalid="previewState.invalid"
                         :today-iso="todayIso"

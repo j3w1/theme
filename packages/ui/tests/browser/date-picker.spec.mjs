@@ -58,8 +58,8 @@ test(
     const fieldRect = await chosenField.boundingBox();
     const boxRect = await chosenBox.boundingBox();
     const trigRect = await trigger.boundingBox();
-    expect(fieldRect.width).toBeGreaterThanOrEqual(120);
-    expect(fieldRect.width).toBeLessThanOrEqual(160);
+    expect(fieldRect.width).toBeGreaterThanOrEqual(140);
+    expect(fieldRect.width).toBeLessThanOrEqual(170);
     expect(boxRect.height).toBe(24);
     expect(trigRect.width).toBe(22);
     expect(trigRect.height).toBe(22);
@@ -464,7 +464,7 @@ test(
       expect(overflow, `viewport ${width}px`).toBeLessThanOrEqual(0);
     }
 
-    // 200% root text scaling: trigger stays 22 x 22 px (A16), text scales via rem (D-061), no truncation.
+    // 200% root text scaling: trigger stays 22 x 22 px (A16), text scales via rem (D-061), 11-char year date does not truncate (a3.3).
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.evaluate(() => {
       document.documentElement.style.fontSize = "32px";
@@ -473,7 +473,12 @@ test(
     expect(trigBox.width).toBe(22);
     expect(trigBox.height).toBe(22);
     await expect(root.locator("#dp-chosen input.j3-text-field-input")).toHaveCSS("font-size", "23px");
-    const chosenTruncated = await root.locator("#dp-chosen input.j3-text-field-input").evaluate((el) => el.scrollWidth > el.clientWidth + 1);
+    const emptyInput200 = root.locator("#dp-empty input.j3-text-field-input");
+    await emptyInput200.fill("2025-12-31");
+    await emptyInput200.press("Enter");
+    await emptyInput200.blur();
+    await expect(emptyInput200).toHaveValue("Dec 31 2025");
+    const chosenTruncated = await emptyInput200.evaluate((el) => el.scrollWidth > el.clientWidth + 1);
     expect(chosenTruncated).toBe(false);
   },
 );

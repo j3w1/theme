@@ -5120,7 +5120,7 @@
       "onPhones": "Press near the handle you want, then drag without crossing the other value.",
       "doAndDont": {
         "do": [
-          "Use J3RangeSlider for numeric intervals; use two J3DatePicker inputs for date ranges."
+          "Use J3RangeSlider for numeric intervals; use one J3DatePicker with range for date ranges."
         ],
         "dont": [
           "Don’t allow the lower thumb to cross above the upper thumb or omit a numeric readout."

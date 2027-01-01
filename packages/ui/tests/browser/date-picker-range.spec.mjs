@@ -34,9 +34,12 @@ test(
     await expect(chosen.locator("input.j3-text-field-input")).toHaveCount(1);
     const boxRect = await chosen.locator(".j3-text-field-box").boundingBox();
     expect(boxRect.height).toBe(24);
-    expect(boxRect.width).toBeGreaterThanOrEqual(185);
-    expect(boxRect.width).toBeLessThanOrEqual(240);
+    expect(boxRect.width).toBeGreaterThanOrEqual(195);
+    expect(boxRect.width).toBeLessThanOrEqual(235);
     await expect(chosen.locator("input.j3-text-field-input")).toHaveValue("Dec 10 – Dec 16");
+    // Longest 25-char cross-year range ("Dec 28 2026 – Dec 31 2027") fits without truncation at 100% text.
+    const longTruncated100 = await root.locator("#drp-long input.j3-text-field-input").evaluate((el) => el.scrollWidth > el.clientWidth + 1);
+    expect(longTruncated100).toBe(false);
 
     // Open chosen picker -> one compact month, no presets by default.
     await chosen.locator("button.j3-date-picker-trigger").click();
@@ -234,15 +237,61 @@ test(
     const overflow360 = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow360).toBeLessThanOrEqual(0);
 
-    // 200% root text scaling on desktop: no date truncation in the single range field.
+    // 200% root text scaling on desktop: longest 25-char cross-year range fits without truncation (a3.3).
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.evaluate(() => {
       document.documentElement.style.fontSize = "32px";
     });
-    const truncated = await root412.locator("#drp-chosen input.j3-text-field-input").evaluate((el) => el.scrollWidth > el.clientWidth + 1);
+    const truncated = await root412.locator("#drp-long input.j3-text-field-input").evaluate((el) => el.scrollWidth > el.clientWidth + 1);
     expect(truncated).toBe(false);
   },
 );
+
+test.describe("J3DatePicker range touch bottom sheet (a3.3)", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 412, height: 844 } });
+  test(
+    "opens as a data-sheet bottom sheet with scrim, 24x24 coarse trigger, stacked months, and Confirm",
+    verification({
+      component: "j3datepicker",
+      category: "reflow",
+      states: ["empty", "choosing", "a range chosen"],
+      variants: ["range", "touch-412"],
+      note: "Touch 412x844 (hasTouch + isMobile) Chromium test verifying J3Popover data-sheet bottom sheet, scrim, 24x24 coarse trigger target, stacked scrollable months, tap Start + tap End + Confirm commit, and zero horizontal overflow.",
+    }),
+    async ({ page }) => {
+      const root = await fixture(page, { width: 412, height: 844 });
+      const empty = root.locator("#drp-empty");
+      const trigger = empty.locator("button.j3-date-picker-trigger");
+      const trigBox = await trigger.boundingBox();
+      expect(trigBox.width).toBeGreaterThanOrEqual(24);
+      expect(trigBox.height).toBeGreaterThanOrEqual(24);
+
+      await trigger.tap();
+      const panel = empty.locator(".j3-popover-panel");
+      await expect(panel).toBeVisible();
+      await expect(panel).toHaveAttribute("data-sheet", "");
+      await expect(empty.locator("[data-j3-scrim]")).toBeAttached();
+
+      const dialog = empty.locator('[role="dialog"]');
+      await expect(dialog.locator(".j3-date-picker-months--stacked .j3-date-picker-cal")).toHaveCount(6);
+      const confirmBtn = dialog.getByRole("button", { name: "Confirm" });
+      await expect(confirmBtn).toBeDisabled();
+
+      await dialog.locator('button.j3-date-picker-day[data-iso="2026-12-10"]').tap();
+      await expect(confirmBtn).toBeDisabled();
+      await dialog.locator('button.j3-date-picker-day[data-iso="2026-12-14"]').tap();
+      await expect(confirmBtn).toBeEnabled();
+      await expect(dialog.locator(".j3-date-picker-summary-text")).toContainText("5 days");
+
+      await confirmBtn.tap();
+      await expect(panel).toBeHidden();
+      await expect(empty.locator("input.j3-text-field-input")).toHaveValue("Dec 10 – Dec 14");
+
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(overflow).toBeLessThanOrEqual(0);
+    },
+  );
+});
 
 test(
   "J3DatePicker range SSR HTML hydrates cleanly with zero console or page errors",
