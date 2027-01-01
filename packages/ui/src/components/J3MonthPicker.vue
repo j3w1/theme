@@ -807,9 +807,8 @@ defineExpose({
   <div
     class="j3-month-picker"
     data-j3-cmp="J3MonthPicker"
-    :data-j3-mode="mode"
     :data-j3-selectable="String(selectable)"
-    v-bind="rootAttrs"
+    v-bind="{ ...rootAttrs, 'data-j3-mode': mode }"
   >
     <template v-if="mode === 'multiple' && baseFormName">
       <input
@@ -1025,13 +1024,15 @@ defineExpose({
                 :key="cell.iso"
                 type="button"
                 class="j3-month-picker-cell"
-                :data-month="cell.iso"
-                :data-current="cell.isCurrent ? 'true' : undefined"
-                :data-span-start="cell.isSpanStart ? 'true' : undefined"
-                :data-span-end="cell.isSpanEnd ? 'true' : undefined"
-                :data-in-span="cell.inSpan ? 'true' : undefined"
-                :data-in-preview="cell.inPreview ? 'true' : undefined"
-                :data-span-invalid="cell.invalidPreview ? 'true' : undefined"
+                v-bind="{
+                  'data-month': cell.iso,
+                  'data-current': cell.isCurrent ? 'true' : undefined,
+                  'data-span-start': cell.isSpanStart ? 'true' : undefined,
+                  'data-span-end': cell.isSpanEnd ? 'true' : undefined,
+                  'data-in-span': cell.inSpan ? 'true' : undefined,
+                  'data-in-preview': cell.inPreview ? 'true' : undefined,
+                  'data-span-invalid': cell.invalidPreview ? 'true' : undefined,
+                }"
                 :tabindex="cell.index === rovingIndex ? 0 : -1"
                 :disabled="cell.disabled"
                 :aria-label="cell.fullLabel"

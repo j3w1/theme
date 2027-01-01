@@ -82,7 +82,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3InlineEdit: 14 * 1024, // measured 12912 B (+10 % = 14204 B, next KiB; composes J3TextField, J3Button, J3Chip and J3Tooltip)
   J3DatePicker: 36 * 1024, // 35746 B in hosted clean-install-proof (run 53060997386; composes J3TextField, J3Popover, J3Button, optional J3TimePicker, and shared J3DateRangePicker for range mode, #1111)
   J3DateRangePicker: 29 * 1024, // 28072 B in hosted clean-install-proof (run 53060997386; composes J3Popover, J3Button, and shared J3CalendarGrid, #1111)
-  J3MonthPicker: 24 * 1024, // initial budget for J3MonthPicker (composes J3Popover and J3Button, #1118; tighten to measured gzip + next KiB after hosted clean-install-proof)
+  J3MonthPicker: 28 * 1024, // 27170 B in hosted clean-install-proof (run 53075202870; composes J3Popover and J3Button, #1118)
   J3ColorField: 31 * 1024, // measured 28658 B in hosted clean-install-proof (run 51534281613; #583 keeps scroll places per page entry; +10 % = 31523.8 B, next KiB); before, 28 KiB: measured 25510 B in hosted clean-install-proof (+10 % = 28061 B, next KiB; composes J3TextField, J3Popover, J3Button, J3Range, J3Tooltip and J3Icon)
   J3SplitButton: 27 * 1024, // measured 24934 B in hosted clean-install-proof (run 51534281613; #583 keeps scroll places per page entry; +10 % = 27427.4 B, next KiB); before, 24 KiB: measured 21747 B (+10 % = 23922 B, next KiB; composes J3Button and J3Menu -> J3Popover, J3ScrollArea, J3Icon and J3Kbd; was 10 KiB / 9023 B in part 1 before J3Menu)
   J3IconButton: 8 * 1024, // measured 7228 B in hosted clean-install-proof (CI 51429968689; +10 % = 7951 B, next KiB), a J3Button underneath

@@ -342,7 +342,7 @@
     border: var(--v5-size-hair) solid transparent;
     border-radius: var(--radius-none);
     background: transparent;
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
     font: inherit;
     font-variant-numeric: tabular-nums;
     cursor: pointer;
@@ -360,10 +360,12 @@
     .j3-month-picker .j3-month-picker-year-btn:hover {
       background-color: var(--color-v5-hover);
       border-color: var(--color-v5-line);
+      color: var(--color-v5-heading);
     }
   }
   .j3-month-picker .j3-month-picker-year-btn[aria-expanded="true"] {
     border-color: var(--color-v5-active);
+    color: var(--color-v5-heading);
   }
   .j3-month-picker .j3-month-picker-jump {
     display: flex;

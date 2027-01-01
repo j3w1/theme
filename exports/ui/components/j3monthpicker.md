@@ -4,7 +4,7 @@ Theme 5.6.0 · Forms > Pickers and ranges
 
 [Documentation](https://j3w1.github.io/theme/components/j3monthpicker/)
 
-Pick one, several or a span of whole months from a compact 12-month grid.
+Pick one, several or a span of months.
 
 ## Example
 

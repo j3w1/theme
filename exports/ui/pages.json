@@ -4455,7 +4455,7 @@
       "id": "j3monthpicker",
       "name": "J3MonthPicker",
       "group": "Forms > Pickers and ranges",
-      "purpose": "Pick one, several or a span of whole months from a compact 12-month grid.",
+      "purpose": "Pick one, several or a span of months.",
       "usage": "The model uses sorted YYYY-MM strings in multiple mode (default), a YYYY-MM string in single mode, or { start, end } in span mode. Click toggles a month; Shift-click or Shift+arrows selects an enabled interval from the last anchor while keeping unrelated picks.",
       "onPhones": "Opens inside a bottom sheet with wrapping quick picks and the 3x4 month grid centred inside 412 px and 768 px viewports.",
       "doAndDont": {

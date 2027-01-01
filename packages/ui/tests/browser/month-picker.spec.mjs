@@ -138,8 +138,8 @@ test(
     await expect(dialog).toBeVisible();
     const box = await dialog.boundingBox();
     expect(box).not.toBeNull();
-    expect(box!.x).toBeGreaterThanOrEqual(0);
-    expect(box!.x + box!.width).toBeLessThanOrEqual(1280);
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(1280);
   },
 );
 
@@ -153,7 +153,7 @@ test(
     note: "Renders J3MonthPicker via @vue/server-renderer and hydrates cleanly in Chromium without hydration warnings or console errors.",
   }),
   async ({ page }) => {
-    const warnings: string[] = [];
+    const warnings = [];
     page.on("console", (msg) => {
       if (msg.type() === "warning" || msg.type() === "error") warnings.push(msg.text());
     });
@@ -164,7 +164,7 @@ test(
     await page.goto("/tests/browser/harness.html");
     await page.evaluate(() => import("/tests/browser/month-picker-ssr.ts").then(() => undefined));
     await expect(page.locator("#ssr-month-pickers")).toBeVisible();
-    await page.evaluate(() => (window as unknown as { hydrate: () => void }).hydrate());
+    await page.evaluate(() => window.hydrate());
     await expect(page.locator('[data-ssr="field-mp"] .j3-month-picker-value')).toHaveText("Oct–Dec 2026");
     await expect(page.locator('[data-ssr="span-mp"] .j3-month-picker-value')).toHaveText("Nov 2026–Jan 2027");
     expect(warnings).toEqual([]);
