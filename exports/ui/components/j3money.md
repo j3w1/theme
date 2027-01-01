@@ -1,6 +1,6 @@
-# @j3w1/ui 5.8.0 — J3Money
+# @j3w1/ui 5.8.1 — J3Money
 
-Theme 5.8.0 · Finance > Amounts
+Theme 5.8.1 · Finance > Amounts
 
 [Documentation](https://j3w1.github.io/theme/components/j3money/)
 

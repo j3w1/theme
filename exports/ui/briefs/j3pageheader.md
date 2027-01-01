@@ -1,6 +1,6 @@
-# @j3w1/ui 5.8.0 — J3PageHeader brief
+# @j3w1/ui 5.8.1 — J3PageHeader brief
 
-Theme 5.8.0 · Layout > Page
+Theme 5.8.1 · Layout > Page
 
 Import `J3PageHeader` from `@j3w1/ui`.
 

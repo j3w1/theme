@@ -1,6 +1,6 @@
-# @j3w1/ui 5.8.0 — J3ActivityRow
+# @j3w1/ui 5.8.1 — J3ActivityRow
 
-Theme 5.8.0 · Data display > Lists
+Theme 5.8.1 · Data display > Lists
 
 [Documentation](https://j3w1.github.io/theme/components/j3activityrow/)
 

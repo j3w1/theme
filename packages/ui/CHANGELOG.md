@@ -1,5 +1,11 @@
 # @j3w1/ui
 
+## 5.8.1
+
+### Patch Changes
+
+- 26cec7f: Make every resting container, bar, code block, inline code span, document page sheet, and layout true black (`#000000`): alias `color.v5.raised`, `color.v5.code-surface`, `color.v5.inline-tint`, and `color.v5.document-page` to `wine-0` (`#000000`), move resting `color.v5.strip` fills in `J3Code`, `J3Ledger`, `J3DocumentViewer`, and `J3SheetViewer` to `color.v5.canvas`, add 1 px separation lines where a resting fill was the only separation (`J3Chart` compact readouts, `J3Sparkline` readouts, `J3StackBar` tracks, `J3SheetViewer` sticky row-number columns and summary bars), preserve incoming chat bubbles at `#070303` via `color.v5.message-other`, and document the rose tint rules (#1151).
+
 ## 5.8.0
 
 ### Major Changes

@@ -1,6 +1,6 @@
-# @j3w1/ui 5.8.0 — J3Banner brief
+# @j3w1/ui 5.8.1 — J3Banner brief
 
-Theme 5.8.0 · Feedback > Messages
+Theme 5.8.1 · Feedback > Messages
 
 Import `J3Banner` from `@j3w1/ui`.
 

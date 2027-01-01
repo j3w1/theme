@@ -1,6 +1,6 @@
-# @j3w1/ui 5.8.0 — J3DocumentViewer
+# @j3w1/ui 5.8.1 — J3DocumentViewer
 
-Theme 5.8.0 · Documents and media > Viewers
+Theme 5.8.1 · Documents and media > Viewers
 
 [Documentation](https://j3w1.github.io/theme/components/j3documentviewer/)
 

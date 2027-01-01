@@ -1,6 +1,6 @@
-# @j3w1/ui 5.8.0 — J3MilestoneTrack brief
+# @j3w1/ui 5.8.1 — J3MilestoneTrack brief
 
-Theme 5.8.0 · Charts > Schedules
+Theme 5.8.1 · Charts > Schedules
 
 Import `J3MilestoneTrack` from `@j3w1/ui`.
 

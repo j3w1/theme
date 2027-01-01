@@ -1,6 +1,6 @@
-# @j3w1/ui 5.8.0 — J3AppBar
+# @j3w1/ui 5.8.1 — J3AppBar
 
-Theme 5.8.0 · Navigation > App shell
+Theme 5.8.1 · Navigation > App shell
 
 [Documentation](https://j3w1.github.io/theme/components/j3appbar/)
 

@@ -1,6 +1,6 @@
-# @j3w1/ui 5.8.0 — J3ShortcutsDialog
+# @j3w1/ui 5.8.1 — J3ShortcutsDialog
 
-Theme 5.8.0 · Overlays > Dialogs
+Theme 5.8.1 · Overlays > Dialogs
 
 [Documentation](https://j3w1.github.io/theme/components/j3shortcutsdialog/)
 

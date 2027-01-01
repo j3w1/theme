@@ -1,6 +1,6 @@
-# @j3w1/ui 5.8.0 — J3TimeRange brief
+# @j3w1/ui 5.8.1 — J3TimeRange brief
 
-Theme 5.8.0 · Finance > Markets
+Theme 5.8.1 · Finance > Markets
 
 Import `J3TimeRange` from `@j3w1/ui`.
 

@@ -2,6 +2,20 @@
 
 ## [Unreleased]
 
+## [5.8.1] - 2027-01-02
+
+### Added
+
+- **Incoming chat bubble role (`color.v5.message-other`):** added `color.v5.message-other` (`wine-50`, `#070303`) so other people's chat bubbles in `J3MessageBubble` and Telegram (`android:chat_inBubble`, `desktop:msgInBg`) stay visibly distinct from the true-black wallpaper while `color.v5.raised` becomes `#000000` (#1151).
+
+### Changed
+
+- **True black at rest and rose tint rules:** changed `color.v5.raised`, `color.v5.code-surface`, `color.v5.inline-tint`, and `color.v5.document-page` (previously `#0d0707`) to `wine-0` (`#000000`), moved resting `color.v5.strip` fills in `J3Code`, `J3Ledger`, `J3DocumentViewer`, `J3SheetViewer`, and native app themes (Orca, Obsidian, Telegram, Windows) to `color.v5.canvas` (`#000000`), added thin 1 px lines where a resting fill was the only separation (`J3Chart` compact readouts, `J3Sparkline` readouts, `J3StackBar` tracks, `J3SheetViewer` sticky row-number columns and summary bars), preserved wine tints for hover/press/selection/drop targets and the Desktop PNG transparency checkerboard, and documented the rose tint rules in `spec/rules/colour.md`, `spec/identity.md`, and `spec/decisions.md` (#1151).
+
+### Fixed
+
+- **Spec and metadata alignment:** updated `spec/identity.md` secondary rose hex values (`#a66a6e / #bd787d`) and aligned `J3ListRow` and `J3DescriptionList` metadata prose in `scripts/lib/ui-metadata.mjs` with `color.v5.subtle` (#1151).
+
 ## [5.8.0] - 2027-01-01
 
 ### Added

@@ -1,6 +1,6 @@
-# @j3w1/ui 5.8.0 — J3Provider
+# @j3w1/ui 5.8.1 — J3Provider
 
-Theme 5.8.0 · Layout > Page
+Theme 5.8.1 · Layout > Page
 
 [Documentation](https://j3w1.github.io/theme/components/j3provider/)
 

@@ -1,6 +1,6 @@
-# @j3w1/ui 5.8.0 — J3RemoteFrame brief
+# @j3w1/ui 5.8.1 — J3RemoteFrame brief
 
-Theme 5.8.0 · Documents and media > Media
+Theme 5.8.1 · Documents and media > Media
 
 Import `J3RemoteFrame` from `@j3w1/ui`.
 

@@ -1,6 +1,6 @@
-# @j3w1/ui 5.8.0 — J3DocsLayout brief
+# @j3w1/ui 5.8.1 — J3DocsLayout brief
 
-Theme 5.8.0 · Docs kit > Navigation
+Theme 5.8.1 · Docs kit > Navigation
 
 Import `J3DocsLayout` from `@j3w1/ui/docs`.
 
