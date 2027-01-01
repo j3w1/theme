@@ -1041,12 +1041,12 @@ describe("J3DataTable", () => {
     expect(wrapper.findAll("tbody tr")[1].attributes("aria-selected")).toBe("true");
     expect(wrapper.findAll("tbody tr")[2].attributes("aria-selected")).toBeUndefined();
 
-    // Filtering out Original keyless and clicking Select-All while unsynced must also emit [1, 2, 0] (not [1, 0]).
+    // Filtering out Original keyless and clicking Select-All selects only the visible filtered row [0] (D-100).
     queryRef.value = "New explicit 0";
     await nextTick();
     await wrapper.find("thead button.j3-checkbox-control").trigger("click");
     await nextTick();
-    expect(emitted[emitted.length - 1]).toEqual([1, 2, 0]);
+    expect(emitted[emitted.length - 1]).toEqual([0]);
     queryRef.value = "";
     await nextTick();
 

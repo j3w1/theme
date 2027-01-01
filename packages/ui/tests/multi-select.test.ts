@@ -101,10 +101,10 @@ describe("useMultiSelect and standard multi-select across listing components (D-
 
   it("enables unified multiSelect on J3List, J3Table, J3VirtualList, J3FileBrowser, J3MessageList, J3DataTable, and J3DocumentGallery", async () => {
     const items = [
-      { id: "r1", title: "One", label: "One", name: "One", body: "One" },
-      { id: "r2", title: "Two", label: "Two", name: "Two", body: "Two" },
-      { id: "r3", title: "Three", label: "Three", name: "Three", body: "Three" },
-      { id: "r4", title: "Four", label: "Four", name: "Four", body: "Four" },
+      { id: "r1", title: "Alpha", label: "Alpha", name: "Alpha", body: "Alpha" },
+      { id: "r2", title: "Bravo", label: "Bravo", name: "Bravo", body: "Bravo" },
+      { id: "r3", title: "Charlie", label: "Charlie", name: "Charlie", body: "Charlie" },
+      { id: "r4", title: "Delta", label: "Delta", name: "Delta", body: "Delta" },
     ];
 
     // J3List: click first checkbox, Shift+click fourth -> selects all 4, Escape exits.
@@ -139,7 +139,7 @@ describe("useMultiSelect and standard multi-select across listing components (D-
     await dtBoxes[0]!.trigger("click");
     await dtBoxes[2]!.trigger("click", { shiftKey: true });
     expect(dtWrap.emitted("update:selected")?.at(-1)).toEqual([["r1", "r2", "r3"]]);
-    await dtWrap.find(".j3-search-field input").setValue("Two");
+    await dtWrap.find(".j3-search-field input").setValue("Bravo");
     await nextTick();
     expect(dtWrap.emitted("update:selected")?.at(-1)).toEqual([["r2"]]);
 
@@ -182,7 +182,7 @@ describe("useMultiSelect and standard multi-select across listing components (D-
     await dgBoxes[0]!.trigger("click");
     await dgBoxes[2]!.trigger("click", { shiftKey: true });
     expect(dgWrap.emitted("update:selected")?.at(-1)).toEqual([["r1", "r2", "r3"]]);
-    await dgWrap.find(".j3-search-field input").setValue("Two");
+    await dgWrap.find(".j3-search-field input").setValue("Bravo");
     await nextTick();
     expect(dgWrap.emitted("update:selected")?.at(-1)).toEqual([["r2"]]);
   });
