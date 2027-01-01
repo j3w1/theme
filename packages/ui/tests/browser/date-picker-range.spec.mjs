@@ -37,8 +37,10 @@ test(
     expect(boxRect.width).toBeGreaterThanOrEqual(195);
     expect(boxRect.width).toBeLessThanOrEqual(235);
     await expect(chosen.locator("input.j3-text-field-input")).toHaveValue("Dec 10 – Dec 16");
-    // Longest 25-char cross-year range ("Dec 28 2026 – Dec 31 2027") fits without truncation at 100% text.
-    const longTruncated100 = await root.locator("#drp-long input.j3-text-field-input").evaluate((el) => el.scrollWidth > el.clientWidth + 1);
+    // Longest 25-char cross-year range ("Dec 28 2025 – Dec 31 2027") fits without truncation at 100% text.
+    const longInput100 = root.locator("#drp-long input.j3-text-field-input");
+    await expect(longInput100).toHaveValue("Dec 28 2025 – Dec 31 2027");
+    const longTruncated100 = await longInput100.evaluate((el) => el.scrollWidth > el.clientWidth + 1);
     expect(longTruncated100).toBe(false);
 
     // Open chosen picker -> one compact month, no presets by default.
@@ -237,12 +239,14 @@ test(
     const overflow360 = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow360).toBeLessThanOrEqual(0);
 
-    // 200% root text scaling on desktop: longest 25-char cross-year range fits without truncation (a3.3).
+    // 200% root text scaling on desktop: longest 25-char cross-year range fits without truncation (a3.3, a5.1).
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.evaluate(() => {
       document.documentElement.style.fontSize = "32px";
     });
-    const truncated = await root412.locator("#drp-long input.j3-text-field-input").evaluate((el) => el.scrollWidth > el.clientWidth + 1);
+    const longInput200 = root412.locator("#drp-long input.j3-text-field-input");
+    await expect(longInput200).toHaveValue("Dec 28 2025 – Dec 31 2027");
+    const truncated = await longInput200.evaluate((el) => el.scrollWidth > el.clientWidth + 1);
     expect(truncated).toBe(false);
   },
 );
@@ -270,7 +274,7 @@ test.describe("J3DatePicker range touch bottom sheet (a3.3)", () => {
       const panel = empty.locator(".j3-popover-panel");
       await expect(panel).toBeVisible();
       await expect(panel).toHaveAttribute("data-sheet", "");
-      await expect(empty.locator("[data-j3-scrim]")).toBeAttached();
+      await expect(empty.locator("[data-j3-scrim]")).toBeVisible();
 
       const dialog = empty.locator('[role="dialog"]');
       await expect(dialog.locator(".j3-date-picker-months--stacked .j3-date-picker-cal")).toHaveCount(6);

@@ -18,7 +18,7 @@ const state = reactive({
   invalid: { start: "2026-12-16", end: "2026-12-10" } as J3DateRangeValue,
   limited: { start: "", end: "" } as J3DateRangeValue,
   withPresets: { start: "2026-12-28", end: "2027-01-03" } as J3DateRangeValue,
-  longCrossYear: { start: "2026-12-28", end: "2027-12-31" } as J3DateRangeValue,
+  longCrossYear: { start: "2025-12-28", end: "2027-12-31" } as J3DateRangeValue,
   singleDate: "2026-12-12",
   fieldRange: { start: "2026-12-10", end: "2026-12-14" } as J3DateRangeValue,
 });
