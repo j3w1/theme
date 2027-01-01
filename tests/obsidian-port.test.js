@@ -273,7 +273,7 @@ test("contrast pairs validate actual native values without rounding a failure in
 });
 test("source preparation pins Obsidian downloads to the next version and preserves the latest published release", async () => {
   assert.equal(manifest.version, "5.7.0");
-  assert.deepEqual(manifest.release, { tag: "v5.6.0", commit: "cd9236c0e860f8c6629afbbb7a4ee6127e0f0014" });
+  assert.deepEqual(manifest.release, { tag: "v5.7.0", commit: "4a046ca2abd25a99101ab1b05bcf61bf86347113" });
   const rows = downloadsTable(manifest, [{ ...port, verification: { status: "not verified" } }]).join("\n");
   for (const file of port.files) assert.ok(rows.includes(`/v5.7.0/ports/obsidian/${file.path}`));
   assert.doesNotMatch(rows, /\/v3.0.0\/ports\/obsidian|\/main\//);
