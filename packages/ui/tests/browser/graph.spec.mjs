@@ -413,7 +413,8 @@ test(
       const boxes = [...g.querySelectorAll(".j3-node-chip-body")].map((b) => b.getBoundingClientRect());
       const clipped = boxes.filter((b) => b.left < vr.left - 1 || b.right > vr.right + 1).length;
       const crossings = [];
-      for (const edge of g.querySelectorAll("path.j3-graph-edge")) {
+      const edgeList = [...g.querySelectorAll("path.j3-graph-edge")];
+      for (const edge of edgeList) {
         const len = edge.getTotalLength();
         const ctm = edge.getScreenCTM();
         if (!(len > 0) || !ctm) continue;
@@ -427,12 +428,18 @@ test(
           }
         }
       }
-      return { height: g.clientHeight, nodeCount: boxes.length, clipped, crossings };
+      return { height: g.clientHeight, nodeCount: boxes.length, edgeCount: edgeList.length, clipped, crossings };
     });
 
     expect(result.height).toBeGreaterThanOrEqual(3 * 184 + 76);
     expect(result.nodeCount).toBe(3);
+    expect(result.edgeCount).toBe(3);
     expect(result.clipped).toBe(0);
     expect(result.crossings).toEqual([]);
+
+    // Resizing back to desktop width still re-measures and settles (previousSignature refresh must not swallow resizes).
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect.poll(() => graph.evaluate((g) => g.clientHeight)).toBe(360);
+    await expect(graph).toHaveAttribute("data-j3-ready", "true");
   },
 );
