@@ -334,7 +334,7 @@ defineExpose<J3AmountFieldMethods>({
         @update:model-value="onSelectCurrency"
       />
       <span v-else class="j3-amount-field-cur-fixed">
-        <J3CurrencyCoin :code="normalizedCurrency" :size="24" :selectable="selectable" />
+        <J3CurrencyCoin :code="normalizedCurrency" :size="18" :selectable="selectable" />
         <span>{{ normalizedCurrency }}</span>
       </span>
     </div>

@@ -31,7 +31,7 @@ test("J3DocsSearch, J3VersionSwitch and J3PageActions match v5 styles, keyboard 
 
   // J3DocsSearch trigger styles and keyboard palette open/select/close (Tab+Enter, Ctrl+K, Meta+K).
   const searchTrigger = root.locator("#dn-search > button.j3-docs-search-trigger");
-  await expect(searchTrigger).toHaveCSS("height", "32px");
+  await expect(searchTrigger).toHaveCSS("height", "24px");
   await expect(searchTrigger).toHaveCSS("width", "220px");
   await expect(searchTrigger.locator(".j3-docs-search-kbd")).toHaveText("Ctrl K");
   // Without its variable the icon uses v5 text rose on its own, and the label's colour in a row.

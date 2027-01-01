@@ -251,8 +251,8 @@
     gap: var(--v5-size-space-8);
     min-width: 0;
     max-width: 100%;
-    height: var(--v5-size-control-height);
-    min-height: 34px;
+    height: auto;
+    min-height: var(--v5-size-control-height);
     padding: 0 6px 0 8px;
     border: 1px solid var(--color-v5-edge);
     border-radius: 0;
@@ -282,7 +282,7 @@
     flex: 1 1 0;
     min-width: 0;
     width: 100%;
-    height: 22px;
+    height: max(calc(var(--v5-size-control-height) - 2 * var(--v5-size-hair)), 1lh);
     margin: 0;
     padding: 0;
     border: 0;
@@ -323,10 +323,11 @@
     flex: none;
     align-items: center;
     justify-content: center;
-    width: 32px;
-    min-width: 32px;
-    height: 32px;
-    min-height: 32px;
+    width: var(--v5-size-control-height);
+    min-width: var(--v5-size-control-height);
+    height: auto;
+    min-height: calc(var(--v5-size-control-height) - 2 * var(--v5-size-hair));
+    align-self: stretch;
     padding: 0;
     border: 0;
     border-radius: 0;

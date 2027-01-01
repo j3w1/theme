@@ -3238,7 +3238,6 @@
     "j3-text-field-addon--prefix",
     "j3-text-field-addon--suffix",
     "j3-text-field-box",
-    "j3-text-field-box--action",
     "j3-text-field-box--disabled",
     "j3-text-field-box--invalid",
     "j3-text-field-box--readonly",

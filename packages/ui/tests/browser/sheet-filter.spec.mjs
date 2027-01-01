@@ -26,9 +26,9 @@ for (const component of ["j3menu", "j3select", "j3multiselect"]) {
               await expect(panel).toHaveAttribute("data-sheet", "");
               const bar = panel.locator(".j3-menu-search, .j3-select-search");
               await expect(bar).toHaveCSS("padding-top", "4px");
-              await expect(bar.locator(".j3-text-field-box")).toHaveCSS("height", "34px");
+              await expect(bar.locator(".j3-text-field-box")).toHaveCSS("height", "24px");
               await expect(bar).toHaveCSS("padding-bottom", "4px");
-              await expect(bar).toHaveCSS("height", "42px");
+              await expect(bar).toHaveCSS("height", "32px");
               await expect(panel).toHaveCSS("width", "412px");
             }
           } else {

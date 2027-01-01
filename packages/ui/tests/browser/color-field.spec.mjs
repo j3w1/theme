@@ -41,7 +41,7 @@ test(
     category: "appearance",
     states: ["rest", "hover", "invalid", "disabled", "readonly"],
     variants: ["default", "swatches-only"],
-    note: "Chromium computed styles and geometry for J3ColorField (C1 row 22) matching v1.38 final cascade: 220 px max width, 34 px input box with 16 px preview chip and 32 px open-picker button, 24 px solid swatches with 1 px dark ring and 2 px heading selection ring, invalid active-red border with × danger alert, disabled 38% look unchanged under hover, readonly muted input, and swatchesOnly layout. No manual screen reader claim.",
+    note: "Chromium computed styles and geometry for J3ColorField (C1 row 22, #1137 compact 24 px fields): 220 px max width, 24 px input box with 16 px preview chip and 24 × 22 px open-picker button, 24 px solid swatches with 1 px dark ring and 2 px heading selection ring, invalid active-red border with × danger alert, disabled 38% look unchanged under hover, readonly muted input, and swatchesOnly layout. No manual screen reader claim.",
   }),
   async ({ page }) => {
     const root = await fixture(page);
@@ -52,7 +52,7 @@ test(
     const swatches = cf.locator('[role="radio"]');
 
     expect((await cf.boundingBox()).width).toBe(220);
-    expect((await box.boundingBox()).height).toBe(34);
+    expect((await box.boundingBox()).height).toBe(24);
     expect(await styleOf(box, ["border-top-width", "border-top-color", "background-color", "line-height"])).toEqual({
       "border-top-width": "1px",
       "border-top-color": V138.edge,
@@ -69,8 +69,8 @@ test(
     });
 
     const openRect = await openBtn.boundingBox();
-    expect(openRect.width).toBe(32);
-    expect(openRect.height).toBe(32);
+    expect(openRect.width).toBe(24);
+    expect(openRect.height).toBe(22);
     expect(await styleOf(openBtn, ["color", "border-top-width", "background-color"])).toEqual({
       color: V138.bright,
       "border-top-width": "0px",

@@ -69,7 +69,7 @@ The swap button reverses the pair. The result shows what the recipient gets afte
 
 ## Keyboard
 
-Tab moves in source order across the send amount input (whose 1 px box border turns v5 focus red on any focus with no outline), the source currency J3Select trigger (1 px solid v5 focus red ring, 2 px outside its edge), the tertiary currency swap J3Button (J3Button's 1 px solid v5 focus red ring, 2 px outside its edge), the target currency J3Select trigger (1 px solid v5 focus red ring, 2 px outside its edge), and the primary convert or refresh J3Button (1 px solid v5 focus red ring, 1 px outside its edge), on keyboard focus only. Enter or Space activates the swap button, currency selectors, or conversion action; Escape closes an open currency selector.
+Tab moves in source order across the send amount input (whose 1 px box border turns v5 focus red on any focus with no outline), the source currency J3Select trigger (1 px solid v5 focus red ring, 1 px inside its edge), the tertiary currency swap J3Button (J3Button's 1 px solid v5 focus red ring, 2 px outside its edge), the target currency J3Select trigger (1 px solid v5 focus red ring, 2 px outside its edge), and the primary convert or refresh J3Button (1 px solid v5 focus red ring, 1 px outside its edge), on keyboard focus only. Enter or Space activates the swap button, currency selectors, or conversion action; Escape closes an open currency selector.
 
 ## Accessibility
 
@@ -78,7 +78,7 @@ Interactive currency converter card on v5 canvas with a 1 px v5 control frame, c
 ## Focus ring
 
 - The send amount input: no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer.
-- The source currency selector trigger: 1 px solid v5 focus red, 2 px outside its edge.
+- The source currency selector trigger: 1 px solid v5 focus red, 1 px inside its edge.
 - The currency swap button: J3Button's ring.
 - The target currency selector trigger: 1 px solid v5 focus red, 2 px outside its edge.
 - The primary convert or refresh button: 1 px solid v5 focus red, 1 px outside its edge.
@@ -122,13 +122,13 @@ Import from `@j3w1/ui`.
 - `--color-v5-text`
 - `--v5-motion-motion-ease`
 - `--v5-motion-motion-fast`
+- `--v5-size-control-height`
 - `--v5-size-gap`
 - `--v5-size-hair`
 - `--v5-size-space-10`
 - `--v5-size-space-12`
 - `--v5-size-space-2`
 - `--v5-size-space-4`
-- `--v5-size-space-6`
 - `--v5-size-space-8`
 - `--v5-type-font-caption`
 - `--v5-type-font-lead`
