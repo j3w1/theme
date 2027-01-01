@@ -659,6 +659,7 @@ export default defineConfig({
       <J3IconButton label="Saving" loading><template #icon><J3Icon name="save" :size="18" /></template></J3IconButton>
       <J3Link href="https://github.com/j3w1/theme/releases" label="Releases" @click="(event: MouseEvent) => event.type" />
       <J3Link :to="{ name: 'tokens' }" label="Tokens" />
+      <J3Link variant="navigation" href="/overview" aria-current="page" label="Overview" />
       <J3Link href="/archive" disabled>Archived</J3Link>
       <!-- C2 components (C2 coordinator). -->
       <J3Text kind="h2" tone="bright" text="Shipment 4471" />

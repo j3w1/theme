@@ -7,6 +7,8 @@ import { verification } from "../../../../tests/browser/verification.mjs";
 // (html:3206-3243) is part of that cascade: the colour stays the link colour under the pointer and only the underline
 // turns full (spec link.text). Pinned here so a changed token or rule fails.
 const LINK = "rgb(247, 63, 53)";
+const ROSE = "rgb(233, 148, 153)";
+const HEADING = "rgb(244, 238, 238)";
 const RED = "rgb(229, 57, 53)";
 const FONT = '"Hack Nerd Font", "Hack Nerd Font Mono", "J3 CJK", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "HarmonyOS Sans SC", "Noto Sans CJK SC", "Source Han Sans SC", monospace';
 const inkAt = alpha => alpha
@@ -201,4 +203,89 @@ test("J3Link keeps explicit names and describes new tabs", verification({
   await expect(root.locator("#referenced")).toHaveAttribute("target", "_blank");
   await expect(root.locator("#referenced")).toHaveAccessibleName("Report for May");
   await expect(root.locator("#referenced")).toHaveAccessibleDescription("PDF (opens in a new tab)");
+});
+
+test("J3Link navigation variant: no underline in any state, rose at rest, light on hover/pressed/current, focus ring kept, default unchanged", verification({
+  component: "j3link", category: "appearance",
+  states: ["default", "hover", "pressed", "current", "focus-visible", "disabled"], variants: ["navigation"],
+  note: "Chromium (hover: hover, DPR 1) with real pointer, Tab and held mouse button on variant=\"navigation\" links: plain v5 rose (#e99499) at rest, v5 heading (#f4eeee) when hovered, pressed or aria-current=\"page\", no underline in any state, 80 % opacity while pressed, 38 % and not-allowed disabled, 1 px focus-red ring 2 px out on keyboard focus, and default J3Link retains its underline. Not Firefox or WebKit.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const navLook = (color, more = {}) => ({ color, ink: "none", opacity: "1", ring: null, ...more });
+  const navCases = [
+    ["nav-rest", "rest", navLook(ROSE)],
+    ["nav-rest", "hover", navLook(HEADING)],
+    ["nav-rest", "pressed", navLook(HEADING, { opacity: "0.8" })],
+    ["nav-rest", "focus", navLook(ROSE, { ring })],
+    ["nav-current", "rest", navLook(HEADING)],
+    ["nav-current", "hover", navLook(HEADING)],
+    ["nav-current", "pressed", navLook(HEADING, { opacity: "0.8" })],
+    ["nav-current", "focus", navLook(HEADING, { ring })],
+    ["nav-disabled", "rest", navLook(ROSE, { opacity: "0.38", cursor: "not-allowed" })],
+    ["nav-disabled", "hover", navLook(ROSE, { opacity: "0.38", cursor: "not-allowed" })],
+  ];
+  for (const [id, how, expected] of navCases) {
+    const link = root.locator(`#${id}`);
+    if (how === "hover") await link.hover();
+    if (how === "pressed") { await link.hover(); await page.mouse.down(); }
+    if (how === "focus") { await focusBefore(page, link); await page.keyboard.press("Tab"); }
+    await settled(link);
+    expect(await lookOf(link), `${id} ${how}`).toEqual(expected);
+    await expect(link, `${id} ${how}`).toHaveCSS("text-decoration-line", "none");
+    if (how === "pressed") await page.mouse.up();
+    await page.mouse.move(0, 0);
+    await page.evaluate(() => document.activeElement?.blur());
+  }
+  // Tab skips disabled navigation link and disabled click is ignored.
+  await root.locator("#nav-icon-count").focus();
+  await page.keyboard.press("Tab");
+  expect(await page.evaluate(() => document.activeElement?.id)).toBe("nav-after");
+  await root.locator("#nav-disabled").click({ force: true });
+  expect(await clicks(page, "nav-disabled")).toBe(0);
+  // Default link keeps its hairline underline.
+  expect((await lookOf(root.locator("#default"))).ink).toBe(REST);
+  await root.locator("#default").hover();
+  await settled(root.locator("#default"));
+  expect((await lookOf(root.locator("#default"))).ink).toBe(FULL);
+});
+
+test("J3Link navigation variant fits desktop, 768 and 412 viewports and scales with doubled text", verification({
+  component: "j3link", category: "appearance",
+  states: ["default", "current"], variants: ["navigation", "desktop", "768", "412", "doubled-text"],
+  note: "Chromium across 1280x720, 768x900 and 412x915 viewports at 16 px and 32 px root font sizes: horizontal navigation row has no overflow, links stay un-underlined, font-size doubles at 32 px root, and current link stays light while resting links stay rose. Not Firefox or WebKit.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  for (const [width, height] of [[1280, 720], [768, 900], [412, 915]]) {
+    await page.setViewportSize({ width, height });
+    for (const [rootFont, expectedFont] of [["16px", "12px"], ["32px", "24px"]]) {
+      await page.evaluate(size => { document.documentElement.style.fontSize = size; }, rootFont);
+      const metrics = await root.evaluate(() => {
+        const nav = document.getElementById("nav-links");
+        const rest = document.getElementById("nav-rest");
+        const current = document.getElementById("nav-current");
+        const links = [...nav.querySelectorAll("a.j3-link--navigation")];
+        return {
+          docOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+          navOverflow: nav.scrollWidth > nav.clientWidth + 1,
+          restColor: getComputedStyle(rest).color,
+          currentColor: getComputedStyle(current).color,
+          restFontSize: getComputedStyle(rest).fontSize,
+          allUnunderlined: links.every(el => getComputedStyle(el.querySelector(".j3-link-ink")).backgroundImage === "none"),
+          allInsideViewport: links.every(el => {
+            const box = el.getBoundingClientRect();
+            return box.width > 0 && box.height > 0 && box.right <= window.innerWidth + 1;
+          }),
+        };
+      });
+      expect(metrics, `${width}x${height} root=${rootFont}`).toEqual({
+        docOverflow: false,
+        navOverflow: false,
+        restColor: ROSE,
+        currentColor: HEADING,
+        restFontSize: expectedFont,
+        allUnunderlined: true,
+        allInsideViewport: true,
+      });
+    }
+  }
 });

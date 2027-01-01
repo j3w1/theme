@@ -428,6 +428,7 @@ Import from `@j3w1/ui`.
 | `href` | `string` | No | — | Destination opened on activation. |
 | `to` | `J3RouteLocation` | No | — | Destination of the action. |
 | `label` | `string` | No | — | Visible or accessible name of the control. |
+| `variant` | `"default" \| "navigation"` | No | `"default"` | Visual role: default underlined prose link, or navigation link in rose without an underline. |
 | `external` | `boolean` | No | `false` | Open the destination in a new tab. |
 | `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |

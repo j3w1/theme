@@ -65,7 +65,7 @@ import J3SplitButton, {
   type J3SplitButtonVariant,
 } from "./components/J3SplitButton.vue";
 import J3IconButton, { type J3IconButtonProps } from "./components/J3IconButton.vue";
-import J3Link, { type J3LinkProps } from "./components/J3Link.vue";
+import J3Link, { type J3LinkProps, type J3LinkVariant } from "./components/J3Link.vue";
 // C2 components: imports (C2 coordinator).
 import J3Text from "./components/J3Text.vue";
 import J3RelativeTime from "./components/J3RelativeTime.vue";
@@ -234,7 +234,7 @@ export {
   type J3SplitButtonVariant,
 };
 export { J3IconButton, type J3IconButtonProps };
-export { J3Link, type J3LinkProps };
+export { J3Link, type J3LinkProps, type J3LinkVariant };
 // C2 components: one export statement each, with its types (C2 coordinator).
 export { J3Text };
 export type { J3TextKind, J3TextProps, J3TextTone } from "./components/J3Text.vue";

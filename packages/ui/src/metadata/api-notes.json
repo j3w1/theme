@@ -643,7 +643,8 @@
     "J3Link": {
       "external": "Open the destination in a new tab.",
       "href": "Destination opened on activation.",
-      "to": "Destination of the action."
+      "to": "Destination of the action.",
+      "variant": "Visual role: default underlined prose link, or navigation link in rose without an underline."
     },
     "J3List": {
       "@reorder": "Emits the original index, target index and ordered items.",

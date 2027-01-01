@@ -3626,11 +3626,12 @@
       "name": "J3Link",
       "group": "Actions > Links",
       "purpose": "Take the reader to a destination with a descriptive label.",
-      "usage": "Use Enter to follow the link. Use a button for a change that stays on the current page.",
+      "usage": "Use Enter to follow the link. Use variant=\"navigation\" with aria-current=\"page\" for menu and navigation links without an underline. Use a button for a change that stays on the current page.",
       "onPhones": "Follow links by tapping their labels. Long destinations wrap inside the page.",
       "doAndDont": {
         "do": [
-          "Put the link on descriptive destination words."
+          "Put the link on descriptive destination words.",
+          "Use variant=\"navigation\" with aria-current=\"page\" for horizontal navigation links."
         ],
         "dont": [
           "Don’t link bare verbs like “click here”."
@@ -3639,18 +3640,20 @@
       "anatomy": {
         "parts": [
           "**Label** describes the destination.",
-          "**Underline** gains colour on hover and keyboard focus.",
+          "**Underline** gains colour on hover and keyboard focus (omitted on `variant=\"navigation\"`).",
           "**External arrow** follows the label when another tab opens."
         ],
         "note": null
       },
-      "examplesTitle": "Inline in prose",
+      "examplesTitle": "Inline in prose and horizontal navigation",
       "states": [
         "Default",
         "Hover",
         "Focus-visible",
         "External",
-        "Disabled (38%)"
+        "Disabled (38%)",
+        "Navigation",
+        "Navigation (current)"
       ],
       "related": [
         "j3button",
