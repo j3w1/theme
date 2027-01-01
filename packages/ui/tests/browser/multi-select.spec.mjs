@@ -160,33 +160,25 @@ test("Label-less J3Checkbox draws no focus frame on plain mouse press and draws 
   // Plain mouse click must not draw a focus frame.
   await control.click();
   await expect(control).toHaveAttribute("aria-checked", "true");
-  const afterMouse = await control.evaluate((el) => {
-    const b = el.querySelector(".j3-checkbox-box");
-    return {
-      outlineStyle: getComputedStyle(el).outlineStyle,
-      boxShadow: b ? getComputedStyle(b).boxShadow : "none",
-      focusVisible: el.matches(":focus-visible"),
-    };
-  });
+  const afterMouse = await control.evaluate((el) => ({
+    outlineStyle: getComputedStyle(el).outlineStyle,
+    focusVisible: el.matches(":focus-visible"),
+  }));
   expect(afterMouse.focusVisible).toBe(false);
   expect(afterMouse.outlineStyle).toBe("none");
-  expect(afterMouse.boxShadow).toBe("none");
 
-  // Keyboard Tab triggers :focus-visible with flush box-shadow on .j3-checkbox-box and no outer second-square outline.
-  await page.keyboard.press("Shift+Tab");
+  // Keyboard Tab triggers :focus-visible flush on the 16 px box (outline-offset: -4px, no second outer square).
+  await root.locator("#ms-before-bare").focus();
   await page.keyboard.press("Tab");
   await expect(control).toBeFocused();
-  const afterKeyboard = await control.evaluate((el) => {
-    const b = el.querySelector(".j3-checkbox-box");
-    return {
-      outlineStyle: getComputedStyle(el).outlineStyle,
-      boxShadow: b ? getComputedStyle(b).boxShadow : "none",
-      focusVisible: el.matches(":focus-visible"),
-    };
-  });
+  const afterKeyboard = await control.evaluate((el) => ({
+    outlineStyle: getComputedStyle(el).outlineStyle,
+    outlineOffset: getComputedStyle(el).outlineOffset,
+    focusVisible: el.matches(":focus-visible"),
+  }));
   expect(afterKeyboard.focusVisible).toBe(true);
-  expect(afterKeyboard.outlineStyle).toBe("none");
-  expect(afterKeyboard.boxShadow).not.toBe("none");
+  expect(afterKeyboard.outlineStyle).toBe("solid");
+  expect(afterKeyboard.outlineOffset).toBe("-4px");
 });
 
 test("Flat J3SidebarNav item with icon uses icon gap token while plain item keeps 0px column-gap", verification({

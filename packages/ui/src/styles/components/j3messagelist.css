@@ -79,7 +79,7 @@
   /* Standard multi-select reveal (D-100): unchecked boxes stay hidden at rest on both mouse and touch
      (preserving their place, Tab stop and accessible name), reveal on fine-pointer row hover or keyboard
      focus, and all show once selection mode starts (first tick or touch long-press). */
-  .j3-message-list:not(.j3-message-list--selecting) .j3-message-list-slot--can-select:not(:focus-within) > .j3-checkbox:not(:has([aria-checked="true"])) {
+  .j3-message-list:not(.j3-message-list--selecting) .j3-message-list-slot--can-select:not(:focus-within) > .j3-checkbox:where(:not(:has([aria-checked="true"]))) {
     opacity: 0;
   }
   @media (hover: hover) {

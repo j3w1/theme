@@ -99,6 +99,7 @@ const ms = useMultiSelect<string>({
 });
 const sel = ms.selected;
 let pendingShift = false;
+let lastOpenWasKeyboard = false;
 
 function toggleSelect(id: string | undefined): void {
   if (!id || !canSelect.value) return;
@@ -113,7 +114,9 @@ function clearSelection(): void {
 
 function onCardOpen(item: J3DocumentGalleryItem, index: number): void {
   focusedIdx.value = index;
-  if (canSelect.value && ms.selecting.value) {
+  const fromKeyboard = lastOpenWasKeyboard;
+  lastOpenWasKeyboard = false;
+  if (props.multiSelect && ms.selecting.value && !fromKeyboard) {
     const shiftKey = pendingShift;
     pendingShift = false;
     ms.toggle(item.id, { shiftKey });
@@ -230,6 +233,7 @@ function cardFocusAttrs(item: J3DocumentGalleryItem, index: number): Record<stri
     },
     onClickCapture: (event: MouseEvent) => {
       pendingShift = event.shiftKey;
+      lastOpenWasKeyboard = false;
       // Only consume synthetic click right after a touch long-press; normal clicks in selection mode go through onCardOpen/@select.
       if (canSelect.value && !ms.selecting.value) ms.onRowClick(event, item.id);
     },
@@ -239,6 +243,9 @@ function cardFocusAttrs(item: J3DocumentGalleryItem, index: number): Record<stri
         event.stopPropagation();
         ms.clear();
         return;
+      }
+      if (event.key === "Enter") {
+        lastOpenWasKeyboard = true;
       }
       if (event.key === " " || event.code === "Space") {
         pendingShift = event.shiftKey;

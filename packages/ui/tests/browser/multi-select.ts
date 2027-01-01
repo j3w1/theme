@@ -103,6 +103,7 @@ createApp(() => [
     }),
   ]),
   h("div", { id: "ms-bare-check-box" }, [
+    h("button", { id: "ms-before-bare", type: "button" }, "Before"),
     h(J3Checkbox, {
       id: "ms-bare-check",
       "aria-label": "Bare checkbox",

@@ -698,9 +698,14 @@ function onRowActivate(event: MouseEvent, item: unknown, key: J3MultiSelectKey):
           />
           <slot name="item" :item="entry.item" :index="index">
             <J3ListRow
+              v-if="multiSelect"
               v-bind="rowPropsOf(entry.item, entrySelectionKeys[index])"
               @activate="onRowActivate($event, entry.item, entrySelectionKeys[index]!)"
-              @select="!multiSelect && emit('select', entry.item)"
+            />
+            <J3ListRow
+              v-else
+              v-bind="rowPropsOf(entry.item)"
+              @select="emit('select', entry.item)"
             />
           </slot>
         </div>
