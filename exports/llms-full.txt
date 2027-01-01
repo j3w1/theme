@@ -4611,6 +4611,7 @@ Import from `@j3w1/ui`.
 - `--radius-none`
 - `--v5-motion-motion-ease`
 - `--v5-motion-motion-fast`
+- `--v5-size-control-height`
 - `--v5-size-gap`
 - `--v5-size-hair`
 - `--v5-size-option-height`
@@ -5040,6 +5041,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-muted`
 - `--color-v5-optical-white`
 - `--color-v5-text`
+- `--v5-size-control-height`
 - `--v5-size-hair`
 - `--v5-size-panel-padding`
 - `--v5-size-space-6`
@@ -13571,9 +13573,9 @@ Import from `@j3w1/ui`.
 - `--color-v5-text`
 - `--v5-motion-motion-ease`
 - `--v5-motion-motion-fast`
+- `--v5-size-control-height`
 - `--v5-size-gap`
 - `--v5-size-hair`
-- `--v5-size-space-4`
 - `--v5-size-space-6`
 - `--v5-size-space-8`
 - `--v5-state-disabled-opacity`
@@ -13942,13 +13944,13 @@ Import from `@j3w1/ui`.
 - `--color-v5-text`
 - `--v5-motion-motion-ease`
 - `--v5-motion-motion-fast`
+- `--v5-size-control-height`
 - `--v5-size-gap`
 - `--v5-size-hair`
 - `--v5-size-space-10`
 - `--v5-size-space-12`
 - `--v5-size-space-2`
 - `--v5-size-space-4`
-- `--v5-size-space-6`
 - `--v5-size-space-8`
 - `--v5-type-font-caption`
 - `--v5-type-font-lead`
@@ -18137,6 +18139,7 @@ Import from `@j3w1/ui/docs`.
 - `--j3-docs-search-icon-color`
 - `--j3-docs-search-key-padding-x`
 - `--j3-docs-search-padding-x`
+- `--v5-size-control-height`
 - `--v5-size-control-icon-gap`
 - `--v5-size-control-padding`
 

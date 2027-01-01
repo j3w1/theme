@@ -106,6 +106,7 @@ test("J3AmountField renders all four inventory states, groups live digits, clean
 
   await expect(box).toHaveCSS("background-color", V138.canvas);
   await expect(box).toHaveCSS("border-top-color", V138.edge);
+  expect(Math.round((await box.boundingBox()).height)).toBe(24);
   await expect(input).toHaveCSS("font-size", "15px");
   await expect(input).toHaveCSS("line-height", "20px");
   await expect(input).toHaveCSS("font-weight", "700");

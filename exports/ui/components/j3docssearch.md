@@ -92,6 +92,7 @@ Import from `@j3w1/ui/docs`.
 - `--j3-docs-search-icon-color`
 - `--j3-docs-search-key-padding-x`
 - `--j3-docs-search-padding-x`
+- `--v5-size-control-height`
 - `--v5-size-control-icon-gap`
 - `--v5-size-control-padding`
 

@@ -51,8 +51,8 @@
     display: flex;
     align-items: center;
     gap: 0;
-    padding: 0 var(--v5-size-space-4) 0 var(--v5-size-space-8);
-    min-height: 34px;
+    padding: 0 0 0 var(--v5-size-space-8);
+    min-height: var(--v5-size-control-height);
     min-width: 0;
     background-color: var(--color-v5-canvas);
     border: var(--v5-size-hair) solid var(--color-v5-edge);
@@ -84,7 +84,7 @@
     flex: 1 1 auto;
     width: 0;
     min-width: 0;
-    min-height: 32px;
+    min-height: calc(var(--v5-size-control-height) - 2 * var(--v5-size-hair));
     border: 0;
     background: transparent;
     color: var(--color-v5-text);
@@ -93,7 +93,7 @@
     font-weight: 700;
     line-height: calc(1.538462rem * 0.8125);
     font-variant-numeric: tabular-nums;
-    padding: var(--v5-size-space-6) 0;
+    padding: 0;
     outline: none;
     box-shadow: none;
   }
@@ -130,6 +130,10 @@
   .j3-amount-field .j3-amount-field-cur .j3-select-trigger {
     width: 100%;
     min-width: 0;
+    height: auto;
+    min-height: calc(var(--v5-size-control-height) - 2 * var(--v5-size-hair));
+    border-block: 0;
+    border-inline-end: 0;
   }
 
   .j3-amount-field .j3-amount-field-cur-fixed {

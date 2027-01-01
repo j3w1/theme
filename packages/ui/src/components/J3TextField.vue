@@ -88,7 +88,7 @@ onBeforeUnmount(() => cancelAnimationFrame(frame));
         @pointerdown.prevent
         @click="clear"
       >
-        <J3Icon name="close" :size="18" />
+        <J3Icon name="close" :size="14" />
       </button>
       <span v-if="slots.suffix" class="j3-text-field-addon j3-text-field-addon--suffix"><slot name="suffix" /></span>
     </div>

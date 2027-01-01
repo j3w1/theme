@@ -63,6 +63,7 @@ test(
     // J3FxConverter swap and convert
     const fxc = root.locator("#fxc-ready");
     await expect(fxc).toHaveCSS("border-top-color", V5.control);
+    expect(Math.round((await fxc.locator(".j3-fxc-amt-box").boundingBox()).height)).toBe(24);
     await expect(fxc.locator(".j3-fxc-rate-line strong")).toHaveText("1 USD = 7.2485 CNY");
     await fxc.locator("button.j3-fxc-swap").click();
     await expect(fxc.locator(".j3-fxc-rate-line strong")).toHaveText("1 CNY = 0.1380 USD");

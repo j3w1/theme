@@ -116,6 +116,7 @@ Import from `@j3w1/ui`.
 - `--radius-none`
 - `--v5-motion-motion-ease`
 - `--v5-motion-motion-fast`
+- `--v5-size-control-height`
 - `--v5-size-gap`
 - `--v5-size-hair`
 - `--v5-size-option-height`

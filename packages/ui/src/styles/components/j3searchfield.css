@@ -1,6 +1,6 @@
 /* J3SearchField: a J3TextField (its root also carries .j3-text-field, so that block applies as it is) with what
    v1.38's search field draws differently, measured in Chromium: the label only screen readers read; a box at least
-   34 px tall at rest whose glyphs are v5 text, on a 13 / 18 px box line; the 18 px lens 8 px inside the leading edge, 6 px once the
+   24 px tall at rest whose glyphs are v5 text, on a 13 / 18 px box line; the 14 px lens 8 px inside the leading edge, 6 px once the
    clear × shows; the result count in v5 subtle at 11 / 16 px, 2 px before it and 4 px after, 8 px from the value
    while the × shows; the × a v5 text cell with the v5 icon glyph, v5 heading while pressed. Hover turns the frame
    v5 active unless disabled, read-only and invalid included, and any focus inside the box, the × included, does too. */

@@ -122,13 +122,13 @@ Import from `@j3w1/ui`.
 - `--color-v5-text`
 - `--v5-motion-motion-ease`
 - `--v5-motion-motion-fast`
+- `--v5-size-control-height`
 - `--v5-size-gap`
 - `--v5-size-hair`
 - `--v5-size-space-10`
 - `--v5-size-space-12`
 - `--v5-size-space-2`
 - `--v5-size-space-4`
-- `--v5-size-space-6`
 - `--v5-size-space-8`
 - `--v5-type-font-caption`
 - `--v5-type-font-lead`

@@ -1063,8 +1063,8 @@ defineExpose<J3ColorFieldMethods>({ focus });
                 @click="toggle"
               >
                 <svg
-                  width="18"
-                  height="18"
+                  width="14"
+                  height="14"
                   viewBox="0 0 16 16"
                   stroke="currentColor"
                   fill="none"

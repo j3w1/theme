@@ -86,7 +86,7 @@ test("plain inputs and clearable fields with add-ons accommodate doubled text", 
       const inputHeight = input.getBoundingClientRect().height;
       const boxHeight = box.getBoundingClientRect().height;
       return boxHeight >= inputHeight + 2 &&
-        (size === 16 ? boxHeight === (index === 0 ? 24 : 34) && inputHeight === 22
+        (size === 16 ? boxHeight === 24 && inputHeight === 22
           : inputHeight > parseFloat(getComputedStyle(input).fontSize)) &&
         Array.from(box.querySelectorAll(".j3-text-field-addon")).every(addon =>
           addon.getBoundingClientRect().height >= parseFloat(getComputedStyle(addon).lineHeight),

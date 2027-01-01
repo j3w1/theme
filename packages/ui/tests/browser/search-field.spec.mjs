@@ -80,31 +80,31 @@ test("J3SearchField Empty, With query, Loading, Disabled, Read-only, Invalid and
     expect(V138[name], `${name} is ${value}`).toBe(await colour(root, value));
   }
   const empty = await measure(root.locator(".sf-empty"));
-  expect(empty.root).toMatchObject({ width: 234, height: 34, color: V138.text });
+  expect(empty.root).toMatchObject({ width: 234, height: 24, color: V138.text });
   expect(empty.label).toMatchObject({ position: "absolute", width: 1, height: 1 });
   expect(empty.box).toMatchObject({
-    width: 234, height: 34, display: "flex", gap: "8px", padding: "0px 6px 0px 8px", border: `1px solid ${V138.edge}`,
+    width: 234, height: 24, display: "flex", gap: "8px", padding: "0px 6px 0px 8px", border: `1px solid ${V138.edge}`,
     background: V138.canvas, color: V138.text, fontSize: "13px", lineHeight: "18px", opacity: "1",
   });
-  expect(empty.lens).toMatchObject({ width: 18, height: 18, color: V138.text, stroke: "1.8px" });
+  expect(empty.lens).toMatchObject({ width: 14, height: 14, color: V138.text, stroke: "1.8px" });
   expect(empty.lens.x - empty.box.x).toBe(1 + 8);
-  expect(empty.input).toMatchObject({ width: 192, padding: "0px 0px 0px 0px", color: V138.text, cursor: "text" });
+  expect(empty.input).toMatchObject({ width: 196, padding: "0px 0px 0px 0px", color: V138.text, cursor: "text" });
   expect(empty.placeholder.color).toBe(V138.muted);
   expect([empty.clear, empty.busy, empty.count]).toEqual([null, null, null]);
 
   const query = await measure(root.locator(".sf-query"));
-  expect(query.box).toMatchObject({ width: 234, height: 34, gap: "0px", padding: "0px 0px 0px 6px", border: `1px solid ${V138.edge}` });
+  expect(query.box).toMatchObject({ width: 234, height: 24, gap: "0px", padding: "0px 0px 0px 6px", border: `1px solid ${V138.edge}` });
   expect(query.lens.x - query.box.x).toBe(1 + 6);
-  expect(query.input).toMatchObject({ width: 176, padding: "0px 8px 0px 8px", color: V138.text });
-  expect(query.clear).toMatchObject({ width: 32, height: 32, color: V138.text, background: V138.none, cursor: "pointer", outline: "none" });
-  expect(query.clearSvg).toMatchObject({ width: 18, height: 18, color: V138.text });
+  expect(query.input).toMatchObject({ width: 188, padding: "0px 8px 0px 8px", color: V138.text });
+  expect(query.clear).toMatchObject({ width: 24, height: 22, color: V138.text, background: V138.none, cursor: "pointer", outline: "none" });
+  expect(query.clearSvg).toMatchObject({ width: 14, height: 14, color: V138.text });
 
   const loading = await measure(root.locator(".sf-loading"));
   expect(loading.busy).toMatchObject({ width: 12, height: 12, margin: "0px 4px 0px 0px", color: V138.text });
-  expect(loading.input.width).toBe(160);
+  expect(loading.input.width).toBe(172);
 
   const disabled = await measure(root.locator(".sf-disabled"));
-  expect(disabled.box).toMatchObject({ border: `1px solid ${V138.disabledBorder}`, background: V138.none, opacity: "0.38", cursor: "not-allowed", height: 34 });
+  expect(disabled.box).toMatchObject({ border: `1px solid ${V138.disabledBorder}`, background: V138.none, opacity: "0.38", cursor: "not-allowed", height: 24 });
   expect(disabled.input.cursor).toBe("not-allowed");
   expect(disabled.clear).toBeNull();
 
