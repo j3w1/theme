@@ -887,7 +887,6 @@ defineExpose({
             :aria-labelledby="triggerLabelledBy"
             :aria-describedby="describedBy"
             :aria-invalid="isInvalid ? 'true' : undefined"
-            :aria-required="isRequired ? 'true' : undefined"
             :aria-expanded="isPopOpen ? 'true' : 'false'"
             :aria-controls="isPopOpen ? dialogId : undefined"
             aria-haspopup="dialog"
