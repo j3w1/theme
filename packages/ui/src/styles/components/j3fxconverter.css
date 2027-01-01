@@ -100,6 +100,8 @@
   .j3-fx-converter .j3-fxc-amt-cur.j3-select {
     flex: none;
     align-self: stretch;
+    align-content: stretch;
+    grid-template-rows: 1fr;
     width: 82px;
     min-width: 0;
     gap: 0;

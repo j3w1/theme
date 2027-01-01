@@ -116,6 +116,8 @@
   .j3-amount-field .j3-amount-field-cur {
     flex: none;
     align-self: stretch;
+    align-content: stretch;
+    grid-template-rows: 1fr;
     width: 82px;
     min-width: 0;
     gap: 0;
