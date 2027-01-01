@@ -42,13 +42,13 @@ be older than this checkout's candidate.
 ## Install
 
 <!-- install:start -->
-Release v5.5.0 (commit `93718c019a3eb118b216c6e8117a09c39654ef0f`).
+Release v5.6.0 (commit `cd9236c0e860f8c6629afbbb7a4ee6127e0f0014`).
 
 1. In your clone of this repository (`~/dev/theme` on the CE devbox; if you have none, run `git clone https://github.com/j3w1/theme.git ~/dev/theme` and `cd` into it), paste:
 
    ```sh
    git pull --ff-only --tags && pnpm install --frozen-lockfile
-   node ports/codex/install.mjs apply --revision 93718c019a3eb118b216c6e8117a09c39654ef0f
+   node ports/codex/install.mjs apply --revision cd9236c0e860f8c6629afbbb7a4ee6127e0f0014
    ```
 
    `pnpm install --frozen-lockfile` installs the TOML parser the installer uses to check `config.toml` before it writes anything.
