@@ -3,7 +3,7 @@
 ## table.lines
 
 **Rule:** Applies to J3Table, J3DataTable, API and token tables, the sheet viewer and every Markdown table.
-Header cells use the caption tone (#bd787d) at 11 px, 12 px in J3DataTable; sheet headings are bold rose (#e99499). One
+Header cells use the caption tone (#a66a6e) at 11 px, 12 px in J3DataTable; sheet headings are bold rose (#e99499). One
 even soft-red line (#6a1c1a, 1 px, no gradient) runs under the header with the same start and end as the body
 rows (the table's full width, including any scrolled part). Header separators are hairlines one device pixel
 wide, #3a1110, centred in the gutter, starting a quarter of the header height from the top and meeting the

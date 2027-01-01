@@ -234,6 +234,11 @@
       "surface": "unsupported",
       "reason": "Primitive; Windows port consumes semantic roles, never primitives."
     },
+    "color.primitive.ramp.rose-125": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
     "color.primitive.ramp.rose-150": {
       "state": "out-of-scope",
       "surface": "unsupported",
@@ -1152,7 +1157,7 @@
     "color.v5.syntax-comment": {
       "state": "out-of-scope",
       "surface": "unsupported",
-      "reason": "Not used: comments in the PowerToys code preview take color.v5.subtle, because this role reaches only 4.11:1 on selected text."
+      "reason": "Not used: comments in the PowerToys code preview take color.v5.muted, because this role reaches only 4.11:1 on selected text."
     },
     "color.v5.syntax-function": {
       "state": "mapped",

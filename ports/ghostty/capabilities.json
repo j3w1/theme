@@ -234,6 +234,11 @@
       "surface": "outside-terminal",
       "reason": "Primitive; ports consume roles, never primitives."
     },
+    "color.primitive.ramp.rose-125": {
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
     "color.primitive.ramp.rose-150": {
       "state": "out-of-scope",
       "surface": "outside-terminal",

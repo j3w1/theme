@@ -62,7 +62,7 @@
     line-height: calc(1.230769rem * 0.8125);
     overflow-wrap: anywhere;
   }
-  .j3-file-input .j3-file-input-text small { color: var(--color-v5-text); }
+  .j3-file-input .j3-file-input-text small { color: var(--color-v5-subtle); }
   .j3-file-input-picker {
     grid-column: 2;
     position: relative;

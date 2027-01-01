@@ -2284,7 +2284,7 @@
     },
     "syntax": {
       "": "color.v5.text",
-      "comment": "color.v5.subtle",
+      "comment": "color.v5.muted",
       "string": "color.v5.syntax-string",
       "keyword": "color.v5.syntax-keyword",
       "number": "color.v5.syntax-number",

@@ -26,6 +26,7 @@
     --color-primitive-ramp-rose-0: #210f11;
     --color-primitive-ramp-rose-50: #553035;
     --color-primitive-ramp-rose-100: #986f72;
+    --color-primitive-ramp-rose-125: #a66a6e;
     --color-primitive-ramp-rose-150: #b06f73;
     --color-primitive-ramp-rose-200: #bd787d;
     --color-primitive-ramp-rose-250: #ff5e73;
@@ -121,7 +122,7 @@
     --color-v5-raised: #070303;
     --color-v5-line: #482b2b;
     --color-v5-muted: #bd787d;
-    --color-v5-subtle: #bd787d;
+    --color-v5-subtle: #a66a6e;
     --color-v5-text: #e99499;
     --color-v5-item-title: #e99499;
     --color-v5-icon: #f4eeee;
@@ -131,7 +132,7 @@
     --color-v5-money-out: #f07178;
     --color-v5-money-out-fill: #e53935;
     --color-v5-money-neutral: #f4eeee;
-    --color-v5-money-note: #b06f73;
+    --color-v5-money-note: #a66a6e;
     --color-v5-money-label: #bd787d;
     --color-v5-green: #82d9a0;
     --color-v5-danger: #f07178;
@@ -204,7 +205,7 @@
     --color-v5-code-surface: #070303;
     --color-v5-code-line: #482b2b;
     --color-v5-callout-warning: #f2c672;
-    --color-v5-hint: #b06f73;
+    --color-v5-hint: #a66a6e;
     --color-v5-link: #f73f35;
     --color-v5-selected: #140808;
     --color-v5-panel: #1a0908;
@@ -358,6 +359,7 @@
     --rose-0: #210f11;
     --rose-50: #553035;
     --rose-100: #986f72;
+    --rose-125: #a66a6e;
     --rose-150: #b06f73;
     --rose-200: #bd787d;
     --rose-250: #ff5e73;
@@ -414,7 +416,7 @@
     --raised: var(--wine-50);
     --line: var(--wine-500);
     --muted: var(--rose-200);
-    --subtle: var(--rose-200);
+    --subtle: var(--rose-125);
     --text: var(--rose-350);
     --item-title: var(--rose-350);
     --icon: var(--rose-600);
@@ -424,7 +426,7 @@
     --money-out: var(--red-300);
     --money-out-fill: var(--red-200);
     --money-neutral: var(--rose-600);
-    --money-note: var(--rose-150);
+    --money-note: var(--rose-125);
     --money-label: var(--rose-200);
     --green: var(--green-200);
     --danger: var(--red-300);
@@ -497,7 +499,7 @@
     --code-surface: var(--wine-50);
     --code-line: var(--wine-500);
     --callout-warning: var(--gold-200);
-    --hint: var(--rose-150);
+    --hint: var(--rose-125);
     --link: var(--red-250);
     --selected: var(--wine-150);
     --panel: var(--wine-200);

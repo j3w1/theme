@@ -7,7 +7,7 @@ const V5 = {
   dataRule: "rgb(36, 20, 20)",
   heading: "rgb(244, 238, 238)",
   text: "rgb(233, 148, 153)",
-  subtle: "rgb(189, 120, 125)",
+  subtle: "rgb(166, 106, 110)",
   select: "rgb(66, 15, 12)",
   hover: "rgb(13, 7, 7)",
   focus: "rgb(229, 57, 53)",

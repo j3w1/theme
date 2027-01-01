@@ -176,14 +176,15 @@ test("the layered v5 token projection matches the frozen v1.38 bundle", async ()
   // line 798), which is not the ramp step the frozen bundle names.
   const d090 = { "--cap": "#050303" };
   assert.ok(Object.hasOwn(root, "--cap"));
-  // D-102 keeps rose ordinary UI text (#e99499) and deepens second-line and quiet roles (#bd787d / #b06f73) (#1146).
+  // D-102 keeps rose ordinary UI text (#e99499), keeps muted (#bd787d) for filled surfaces, and adds rose-125 (#a66a6e) for second lines and quiet roles (#1146).
   const d102 = {
+    "--rose-125": "#a66a6e",
     "--text": "var(--rose-350)",
     "--muted": "var(--rose-200)",
-    "--subtle": "var(--rose-200)",
-    "--hint": "var(--rose-150)",
+    "--subtle": "var(--rose-125)",
+    "--hint": "var(--rose-125)",
     "--money-label": "var(--rose-200)",
-    "--money-note": "var(--rose-150)",
+    "--money-note": "var(--rose-125)",
     "--item-title": "var(--rose-350)",
   };
   const expectedRoot = { ...canonical, ...root, ...d090, ...d051, ...d053, ...d055, ...d061, ...d057, ...d058, ...d059, ...d060, ...d062, ...d064, ...d065, ...d066, ...d067, ...d068, ...d069, ...d070, ...d071, ...d072, ...d073, ...d074, ...d075, ...d077, ...d078, ...d079, ...d080, ...d081, ...d083, ...d084, ...d085, ...d091, ...d093, ...d094, ...d102 };

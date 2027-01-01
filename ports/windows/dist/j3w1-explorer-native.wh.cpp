@@ -21,7 +21,7 @@
 - pin: "#e53935"
 - scrollbar: "#c81a1a"
 - scrollbarHover: "#9e231f"
-- disabled: "#b06f73"
+- disabled: "#a66a6e"
 - textSelection: "#5a1512"
 - textSelectionText: "#f4eeee"
 - focusRing: "#e53935"

@@ -250,6 +250,11 @@
       "surface": "primitives",
       "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
     },
+    "color.primitive.ramp.rose-125": {
+      "state": "out-of-scope",
+      "surface": "primitives",
+      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
+    },
     "color.primitive.ramp.rose-150": {
       "state": "out-of-scope",
       "surface": "primitives",

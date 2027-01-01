@@ -480,8 +480,8 @@
         }
       },
       "subtle": {
-        "$value": "{color.primitive.ramp.rose-200}",
-        "$description": "Theme 5.0 colour role subtle aliasing rose ramp step rose-200 (#bd787d, D-102).",
+        "$value": "{color.primitive.ramp.rose-125}",
+        "$description": "Theme 5.0 colour role subtle aliasing rose ramp step rose-125 (#a66a6e, D-102).",
         "$extensions": {
           "io.github.j3w1.theme": {
             "status": "approved",
@@ -660,8 +660,8 @@
         }
       },
       "money-note": {
-        "$value": "{color.primitive.ramp.rose-150}",
-        "$description": "Theme 5.0 colour role money-note aliasing rose ramp step rose-150 (#b06f73, D-102).",
+        "$value": "{color.primitive.ramp.rose-125}",
+        "$description": "Theme 5.0 colour role money-note aliasing rose ramp step rose-125 (#a66a6e, D-102).",
         "$extensions": {
           "io.github.j3w1.theme": {
             "status": "approved",
@@ -1779,8 +1779,8 @@
         }
       },
       "hint": {
-        "$value": "{color.primitive.ramp.rose-150}",
-        "$description": "Theme 5.0 colour role hint aliasing rose ramp step rose-150 (#b06f73, D-102).",
+        "$value": "{color.primitive.ramp.rose-125}",
+        "$description": "Theme 5.0 colour role hint aliasing rose ramp step rose-125 (#a66a6e, D-102).",
         "$extensions": {
           "io.github.j3w1.theme": {
             "status": "approved",

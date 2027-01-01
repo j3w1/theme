@@ -577,6 +577,32 @@
             }
           }
         },
+        "rose-125": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.651,
+              0.4157,
+              0.4314
+            ],
+            "alpha": 1,
+            "hex": "#a66a6e"
+          },
+          "$description": "Theme 5.0 rose ramp step rose-125 (#a66a6e, D-102).",
+          "$extensions": {
+            "io.github.j3w1.theme": {
+              "status": "approved",
+              "origin": {
+                "kind": "derived",
+                "ref": "spec/decisions.md#d-102",
+                "note": "Darker rose second-line and hint ramp step (D-102, #1146)."
+              },
+              "approval": {
+                "decision": "D-102"
+              }
+            }
+          }
+        },
         "rose-150": {
           "$value": {
             "colorSpace": "srgb",

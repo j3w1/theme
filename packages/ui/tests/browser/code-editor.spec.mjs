@@ -9,7 +9,7 @@ const V138 = {
   line: "rgb(72, 43, 43)",
   select: "rgb(66, 15, 12)",
   edge: "rgb(152, 111, 114)",
-  subtle: "rgb(189, 120, 125)",
+  subtle: "rgb(166, 106, 110)",
   muted: "rgb(189, 120, 125)",
   text: "rgb(233, 148, 153)",
   rose: "rgb(233, 148, 153)",

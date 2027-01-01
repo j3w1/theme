@@ -8,7 +8,7 @@ const V5 = {
   control: "rgb(200, 26, 26)",
   hover: "rgb(13, 7, 7)",
   text: "rgb(233, 148, 153)",
-  subtle: "rgb(189, 120, 125)",
+  subtle: "rgb(166, 106, 110)",
   explorerSelected: "rgb(74, 16, 16)",
   explorerSelectedBorder: "rgb(178, 58, 50)",
   heading: "rgb(244, 238, 238)",

@@ -7,6 +7,7 @@ const V138 = {
   disabledBorder: "rgb(42, 26, 26)",
   line: "rgb(72, 43, 43)",
   muted: "rgb(189, 120, 125)",
+  subtle: "rgb(166, 106, 110)",
   text: "rgb(233, 148, 153)",
   itemTitle: "rgb(233, 148, 153)",
   bright: "rgb(255, 162, 167)",
@@ -52,7 +53,7 @@ test(
       "line-height": "17.25px",
     });
     await expect(row.locator(".j3-row-content > strong")).toHaveCSS("color", V138.itemTitle);
-    await expect(row.locator(".j3-row-content > small")).toHaveCSS("color", V138.muted);
+    await expect(row.locator(".j3-row-content > small")).toHaveCSS("color", V138.subtle);
 
     await row.locator(".j3-row-action").hover();
     await expect(row).toHaveCSS("background-color", V138.hover);
@@ -185,7 +186,7 @@ test(
       "line-height": "17.25px",
     });
     await expect(activity.locator(".j3-row-content > strong")).toHaveCSS("color", V138.itemTitle);
-    await expect(activity.locator(".j3-row-content > small")).toHaveCSS("color", V138.muted);
+    await expect(activity.locator(".j3-row-content > small")).toHaveCSS("color", V138.subtle);
     await root.locator("#activity-retry").click();
     await expect(root.locator("#lists-event")).toHaveText("activity-retry");
 

@@ -254,6 +254,11 @@
       "surface": "outside-chatgpt",
       "reason": "Primitive; ports consume roles, never primitives."
     },
+    "color.primitive.ramp.rose-125": {
+      "state": "out-of-scope",
+      "surface": "outside-chatgpt",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
     "color.primitive.ramp.rose-150": {
       "state": "out-of-scope",
       "surface": "outside-chatgpt",

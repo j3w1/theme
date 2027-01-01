@@ -59,7 +59,7 @@
   .j3-activity-row > .j3-end > small {
     display: block;
     min-width: 0;
-    color: var(--color-v5-muted);
+    color: var(--color-v5-subtle);
     font-size: var(--v5-type-font-caption);
     font-weight: 400;
     line-height: calc(1.230769rem * 0.8125);

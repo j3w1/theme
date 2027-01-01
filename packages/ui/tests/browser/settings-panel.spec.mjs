@@ -3,7 +3,7 @@ import { verification } from "../../../../tests/browser/verification.mjs";
 
 const V5 = {
   line: "rgb(72, 43, 43)", dataRule: "rgb(36, 20, 20)", titleLine: "rgb(125, 19, 16)", control: "rgb(200, 26, 26)", hover: "rgb(13, 7, 7)",
-  heading: "rgb(244, 238, 238)", rose: "rgb(233, 148, 153)", subtle: "rgb(189, 120, 125)", active: "rgb(229, 57, 53)", gold: "rgb(242, 198, 114)",
+  heading: "rgb(244, 238, 238)", rose: "rgb(233, 148, 153)", subtle: "rgb(166, 106, 110)", active: "rgb(229, 57, 53)", gold: "rgb(242, 198, 114)",
 };
 const COMPONENT = "j3settingspanel";
 

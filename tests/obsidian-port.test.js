@@ -118,7 +118,7 @@ test("native semantic families keep surfaces, text, controls, status, focus and 
     "--h1-color": "color.v5.heading", "--h2-color": "color.v5.heading", "--h3-color": "color.v5.heading",
     "--h4-color": "color.v5.heading", "--h5-color": "color.v5.heading", "--h6-color": "color.v5.heading",
     "--italic-color": "color.v5.bright", "--setting-group-heading-color": "color.v5.bright",
-    "--text-faint": "color.v5.subtle", "--input-placeholder-color": "color.v5.subtle",
+    "--text-faint": "color.v5.muted", "--input-placeholder-color": "color.v5.subtle",
     "--background-modifier-border": "color.v5.control",
     "--color-accent": "color.v5.accent",
     "--background-modifier-border-focus": "color.v5.focus", "--caret-color": "color.v5.bright",

@@ -14,7 +14,7 @@
     "native.heading": "#f4eeee",
     "native.highlight": "#f4eeee",
     "native.muted": "#bd787d",
-    "native.disabled": "#b06f73",
+    "native.disabled": "#a66a6e",
     "native.selection": "#5a1512",
     "cursor.foreground": "#000000",
     "cursor.outline": "#e53935",
@@ -127,19 +127,19 @@
       "id": "j3w1-explorer-native",
       "version": "1.8.14",
       "path": "dist/j3w1-explorer-native.wh.cpp",
-      "sha256": "ed3bf993707fb282a08ea9c80433e2a82c400cf49ba3ddb5890ba70c2fbc54cd"
+      "sha256": "8007f0ba46d3ae7307bd4a61688bf8bf8a9fe7f6b54c5cb299a5f4a09926d080"
     },
     {
       "id": "j3w1-powertoys-preview",
       "version": "1.2.0",
       "path": "dist/j3w1-powertoys-preview.wh.cpp",
-      "sha256": "8256fd89f72ceb4990c54ebecda32665089eb0049171d86a9c60b6eda53586e9"
+      "sha256": "db8e54369e8c8a19b952c825f5ffb1b57d3bf54c45f8e3ffb9c63120bb3693b7"
     },
     {
       "id": "j3w1-calculator",
       "version": "1.4.14",
       "path": "dist/j3w1-calculator.wh.cpp",
-      "sha256": "2091928a3eb57c6097dfe6a84f0a0caf91bfb9a4e953de5bcc5270b2762b26c9"
+      "sha256": "8ad24db91d833814562ceac722e40c08c3d060fa09039bce8e97c0157f9d1bd2"
     },
     {
       "id": "j3w1-notepad-native",
@@ -151,19 +151,19 @@
       "id": "j3w1-notepad-chrome",
       "version": "1.2.41",
       "path": "dist/j3w1-notepad-chrome.wh.cpp",
-      "sha256": "2f87d224f8ec80c310f83ee28d5a5b1158a23f3ae8b803e1e59649fd54b41de9"
+      "sha256": "c77fa8cca80249af2ef4b787871ab2d5d23373fa3b0b984eb027416c43794257"
     },
     {
       "id": "j3w1-paint-chrome",
       "version": "1.0.38",
       "path": "dist/j3w1-paint-chrome.wh.cpp",
-      "sha256": "e5d86db46824f06968aa887765eebddb982324a56a3f3a3b82c6d15fd84f570b"
+      "sha256": "f77aa17cbb3a0f5a32edbcd3d37eeaaa6724fa821dcaea64f7224bf11424f2d8"
     },
     {
       "id": "j3w1-terminal-chrome",
       "version": "1.0.22",
       "path": "dist/j3w1-terminal-chrome.wh.cpp",
-      "sha256": "e050858872e1ae0ca8b1d0dc2202f52949fd380d3b9af6db1891bc66492ae7fd"
+      "sha256": "2b8ef8ff60ed4935e9fc7064e9d07157a02c8414884517f4f9f96df1ce6c44b2"
     },
     {
       "id": "j3w1-powertoys-markdown",

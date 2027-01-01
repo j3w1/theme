@@ -7,7 +7,7 @@ const V138 = {
   hover: "rgb(13, 7, 7)",
   track: "rgb(36, 20, 20)",
   line: "rgb(72, 43, 43)",
-  subtle: "rgb(189, 120, 125)",
+  subtle: "rgb(166, 106, 110)",
   muted: "rgb(189, 120, 125)",
   text: "rgb(233, 148, 153)",
   heading: "rgb(244, 238, 238)",

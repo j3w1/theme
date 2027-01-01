@@ -78,7 +78,7 @@
     overflow-wrap: anywhere;
   }
   .j3-list-row > .j3-row-content > small,
-  .j3-list-row > .j3-end > small { color: var(--color-v5-muted); }
+  .j3-list-row > .j3-end > small { color: var(--color-v5-subtle); }
   .j3-list-row > .j3-end {
     display: grid;
     flex: 0 1 auto;

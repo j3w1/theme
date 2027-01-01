@@ -12,7 +12,7 @@ const V138 = {
   heading: "rgb(244, 238, 238)",
   bright: "rgb(255, 162, 167)",
   muted: "rgb(189, 120, 125)",
-  subtle: "rgb(189, 120, 125)",
+  subtle: "rgb(166, 106, 110)",
   backdrop: "rgba(0, 0, 0, 0.65)",
   titleLine: "rgb(125, 19, 16)",
 };

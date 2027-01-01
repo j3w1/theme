@@ -706,7 +706,7 @@ test(
       expect(await style(small, "color"), path).toEqual([text]);
     }
     await open("components/j3money/");
-    expect(await style(".movements .j3-row-content > small", "color")).toEqual(["rgb(189, 120, 125)"]);
+    expect(await style(".movements .j3-row-content > small", "color")).toEqual(["rgb(166, 106, 110)"]);
     expect(await style(".sizes > .size", "borderBottomColor")).toEqual(["rgb(26, 16, 16)"]);
     expect(await style(".movements .total .j3-status", "height")).toEqual(["14px"]);
     await open("components/j3chip/");

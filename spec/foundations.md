@@ -39,14 +39,14 @@ photos, video, document content or user-defined data colours. Rule:
 | `color.v5.text` | default for all body text, labels and navigation (`#e99499`, D-102) |
 | `color.v5.bright` | button labels and italic text in prose (`#ffa2a7`) |
 | `color.v5.rose` | rose accents, row/toggle button labels, and terminal prose (`#e99499`) |
-| `color.v5.muted` | secondary text and second lines (`#bd787d`, D-102) |
-| `color.v5.subtle` | captions, meta text and list markers (`#bd787d`, D-102) |
-| `color.v5.hint` | line numbers and the disabled look of app themes (`#b06f73`, D-102) |
+| `color.v5.muted` | secondary text on filled/selected surfaces and diff comments (`#bd787d`, D-102) |
+| `color.v5.subtle` | second lines, small labels in rows/cards/details, captions, meta text and list markers (`#a66a6e`, D-102) |
+| `color.v5.hint` | line numbers and the disabled look of app themes (`#a66a6e`, D-102) |
 | `color.v5.link` | links, always with an underline or another cue |
 | `color.v5.danger` | danger text, with its `✕` glyph or a label |
 | `color.v5.peer-name-app` | Telegram Desktop sender names, and the received-message quote bar and 12% quote fill they drive (D-094); nothing else |
 
-Rose (`color.v5.text`, `#e99499`, D-102) is the default text colour; bold inherits its colour, and second lines step down to darker rose (`color.v5.muted` / `color.v5.subtle` `#bd787d` and `color.v5.hint` `#b06f73`).
+Rose (`color.v5.text`, `#e99499`, D-102) is the default text colour; bold inherits its colour, and second lines step down to darker rose (`color.v5.subtle` / `color.v5.hint` `#a66a6e`, with `color.v5.muted` `#bd787d` on filled surfaces).
 `color.v5.heading` is a signal, never a block of text or default text colour.
 Terminal and agent prose keeps `color.terminal.fg` (`#e99499`, aliasing `color.v5.rose`, D-097/D-102). Prompts
 use `color.terminal.prompt-text` (`#ffa2a7`). Exact values and ratios per surface

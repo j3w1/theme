@@ -76,19 +76,18 @@ card depth. Separation order: space first, then a surface step, then a line only
 
 **Rule:** Text roles: page and section headings, current, selected, hovered or pressed items, and contrast exceptions on filled
 surfaces #f4eeee; item titles (the name in a list row, card, job, product, supplier — the first bold line naming an item) bold rose #e99499 via `color.v5.item-title` (D-102); default for all body text, labels and navigation rose #e99499 (D-102); bold inherits its colour at 700;
-italic in J3Prose #ffa2a7; secondary and second lines #bd787d (`color.v5.muted`); list markers #bd787d (`color.v5.subtle`); captions, meta and hints #bd787d or
-#b06f73; code line numbers #b06f73 (`color.v5.hint`); links #f73f35 underlined (terminal output, code and hover cards have
+italic in J3Prose #ffa2a7; secondary on filled surfaces #bd787d (`color.v5.muted`); second lines, small labels, list markers, captions, meta and hints #a66a6e (`color.v5.subtle` / `color.v5.hint`); code line numbers #a66a6e (`color.v5.hint`); links #f73f35 underlined (terminal output, code and hover cards have
 their own link colour); danger #f07178 with its ✕ glyph or a label (J3Status and J3AmountField use their
 own red). Near-white is a signal, not a text colour: item titles and row names use bold rose #e99499
 (`color.v5.item-title`), typed input text, key numbers, parent folders in a path, table cells and body text
-use rose #e99499, second lines and metadata use darker rose #bd787d / #b06f73, and most button labels stay bright rose
+use rose #e99499, second lines and metadata use darker rose #a66a6e (or #bd787d on filled surfaces), and most button labels stay bright rose
 #ffa2a7, or rose #e99499 on toggles and in a row of controls (danger #f07178, light on a filled split or confirm
 button). Icons at rest inherit their holding text or button label; top-level group icons in
 the sidebar and folder icons in the file browser are red.
 
 **Why:** one default rose text ladder with visibly darker rose second lines and a clear near-white signal keeps pages calm and scannable without glaring white.
 
-**Do / Don't:** Do keep body text, labels, inputs, table cells and numbers rose (#e99499), item titles bold rose (#e99499), and second lines, metadata and captions darker rose (#bd787d / #b06f73). Don't use near-white at rest outside titles, current/selected items or contrast exceptions.
+**Do / Don't:** Do keep body text, labels, inputs, table cells and numbers rose (#e99499), item titles bold rose (#e99499), and second lines, metadata and captions darker rose (#a66a6e, or #bd787d on filled surfaces). Don't use near-white at rest outside titles, current/selected items or contrast exceptions.
 
 For labels that readers need to find beside text, follow [Labels beside text](../../agents/consume.md#labels-beside-text) (D-098).
 
@@ -110,7 +109,7 @@ pop-ups opened once:
   counts them. A measurement exclusion is not permission to use near-white: at rest, near-white is allowed
   only for the four exceptions (titles, current/selected/active items, hovered/pressed items, and contrast
   exceptions on filled surfaces).
-- In lists, cards and boards, item titles rest in bold rose (#e99499 via `color.v5.item-title`; D-102), while menus, nav, tables, forms, stats, body text and values rest in rose (#e99499) with darker rose second lines (#bd787d / #b06f73; D-102). Repeated controls side by side
+- In lists, cards and boards, item titles rest in bold rose (#e99499 via `color.v5.item-title`; D-102), while menus, nav, tables, forms, stats, body text and values rest in rose (#e99499) with darker rose second lines (#a66a6e / #bd787d; D-102). Repeated controls side by side
   rest in rose with quiet frames; at most one light item per group at rest. Page-head chips have no exemption.
   Pure white appears only where a brand, a print or a device needs it: brand marks, the barcode label and the
   colour field's own picker.

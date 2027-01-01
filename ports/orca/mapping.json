@@ -147,7 +147,8 @@
     "color.v5.muted": [
       "app.tokens.--muted-foreground",
       "app.tokens.--chat-muted-foreground",
-      "app.tokens.--git-decoration-ignored"
+      "app.tokens.--git-decoration-ignored",
+      "app.tokenColors.comment.foreground"
     ],
     "color.v5.control": [
       "app.tokens.--split-divider",
@@ -304,9 +305,6 @@
     "color.v5.code-surface": [
       "app.tokens.--chat-code-block"
     ],
-    "color.v5.subtle": [
-      "app.tokenColors.comment.foreground"
-    ],
     "color.v5.ember": [
       "app.tokenColors.bracket.foreground"
     ],
@@ -356,6 +354,7 @@
     "color.primitive.ramp.red-75": "Primitive; ports consume roles, never primitives.",
     "color.primitive.ramp.rose-0": "Primitive; ports consume roles, never primitives.",
     "color.primitive.ramp.rose-100": "Primitive; ports consume roles, never primitives.",
+    "color.primitive.ramp.rose-125": "Primitive; ports consume roles, never primitives.",
     "color.primitive.ramp.rose-150": "Primitive; ports consume roles, never primitives.",
     "color.primitive.ramp.rose-200": "Primitive; ports consume roles, never primitives.",
     "color.primitive.ramp.rose-250": "Primitive; ports consume roles, never primitives.",
@@ -578,7 +577,8 @@
     "v5.type.measure": "Not a mapped Orca key prior to the 5.0 release.",
     "color.v5.diff-word-add": "Orca draws its ordinary text on a changed word and has no key for that text, so changed words keep the line fill.",
     "color.v5.diff-word-remove": "Orca draws its ordinary text on a changed word and has no key for that text, so changed words keep the line fill.",
-    "color.v5.syntax-comment": "Comments take color.v5.subtle here: the port has one comment colour, and it must also read on diff lines.",
+    "color.v5.subtle": "Comments take color.v5.muted here so they keep >= 4.5:1 contrast on diff lines; no other Orca slot needs a separate subtle role.",
+    "color.v5.syntax-comment": "Comments take color.v5.muted here: the port has one comment colour, and it must also read on diff lines.",
     "color.v5.syntax-bracket": "Brackets take color.v5.ember here, which also reads on diff lines.",
     "color.terminal.subtle": "Agent CLI rose secondary/subtle role (D-101); not mapped in this port.",
     "color.v5.item-title": "UI kit item-title role (D-101); not mapped to a native slot in this port."

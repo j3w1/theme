@@ -52,8 +52,8 @@
   --nav-heading-color-collapsed: #bd787d;
   --nav-tag-color: #bd787d;
   --text-faint: #bd787d;
-  --list-marker-color: #bd787d;
-  --input-placeholder-color: #bd787d;
+  --list-marker-color: #a66a6e;
+  --input-placeholder-color: #a66a6e;
   --text-accent: #f73f35;
   --color-accent: #f73f35;
   --nav-item-color-highlighted: #f73f35;
@@ -463,8 +463,8 @@
 
 /* Native disabled button uses opacity; one look for every kind keeps its contrast measurable, with no hover or press change. */
 .theme-dark button:not(.clickable-icon)[disabled] {
-  --text-color: #b06f73;
-  color: #b06f73;
+  --text-color: #a66a6e;
+  color: #a66a6e;
   border-color: #2a1a1a;
   background-color: transparent;
   opacity: 1;
@@ -472,8 +472,8 @@
 
 /* Native disabled button uses opacity; one look for every kind keeps its contrast measurable, with no hover or press change. */
 .theme-dark button:not(.clickable-icon)[aria-disabled="true"] {
-  --text-color: #b06f73;
-  color: #b06f73;
+  --text-color: #a66a6e;
+  color: #a66a6e;
   border-color: #2a1a1a;
   background-color: transparent;
   opacity: 1;

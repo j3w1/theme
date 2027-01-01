@@ -203,6 +203,7 @@ for (const dpr of [1, 2]) {
         });
       }
       await expect(root.locator("#panel-titled small.j3-page-header-description")).toHaveText("2 rows");
+      await expect(root.locator("#card-titled small.j3-page-header-description")).toHaveCSS("color", "rgb(166, 106, 110)");
       await expect(root.locator("#panel-titled .j3-page-header-actions > button")).toHaveText("Refresh");
       // A header slot draws no J3PageHeader, so no title line.
       expect(await root.locator("#panel > header").count()).toBe(0);

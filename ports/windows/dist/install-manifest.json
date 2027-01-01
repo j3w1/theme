@@ -4,15 +4,15 @@
   "files": [
     {
       "path": "dist/j3w1-explorer-native.wh.cpp",
-      "sha256": "ed3bf993707fb282a08ea9c80433e2a82c400cf49ba3ddb5890ba70c2fbc54cd"
+      "sha256": "8007f0ba46d3ae7307bd4a61688bf8bf8a9fe7f6b54c5cb299a5f4a09926d080"
     },
     {
       "path": "dist/j3w1-explorer-native.json",
-      "sha256": "a33d5de6d9f85d03c36f5f3ef08d0e31f65c78f8eb6730a40269d8b0d5196815"
+      "sha256": "09227c778d095917e96ae2a0cc14e5f568c75e3333ce5c46b25ddc1b444f27dc"
     },
     {
       "path": "dist/j3w1-powertoys-preview.wh.cpp",
-      "sha256": "8256fd89f72ceb4990c54ebecda32665089eb0049171d86a9c60b6eda53586e9"
+      "sha256": "db8e54369e8c8a19b952c825f5ffb1b57d3bf54c45f8e3ffb9c63120bb3693b7"
     },
     {
       "path": "dist/j3w1-powertoys-preview.json",
@@ -20,7 +20,7 @@
     },
     {
       "path": "dist/j3w1-calculator.wh.cpp",
-      "sha256": "2091928a3eb57c6097dfe6a84f0a0caf91bfb9a4e953de5bcc5270b2762b26c9"
+      "sha256": "8ad24db91d833814562ceac722e40c08c3d060fa09039bce8e97c0157f9d1bd2"
     },
     {
       "path": "dist/j3w1-calculator.json",
@@ -36,7 +36,7 @@
     },
     {
       "path": "dist/j3w1-notepad-chrome.wh.cpp",
-      "sha256": "2f87d224f8ec80c310f83ee28d5a5b1158a23f3ae8b803e1e59649fd54b41de9"
+      "sha256": "c77fa8cca80249af2ef4b787871ab2d5d23373fa3b0b984eb027416c43794257"
     },
     {
       "path": "dist/j3w1-notepad-chrome.json",
@@ -44,7 +44,7 @@
     },
     {
       "path": "dist/j3w1-paint-chrome.wh.cpp",
-      "sha256": "e5d86db46824f06968aa887765eebddb982324a56a3f3a3b82c6d15fd84f570b"
+      "sha256": "f77aa17cbb3a0f5a32edbcd3d37eeaaa6724fa821dcaea64f7224bf11424f2d8"
     },
     {
       "path": "dist/j3w1-paint-chrome.json",
@@ -52,7 +52,7 @@
     },
     {
       "path": "dist/j3w1-terminal-chrome.wh.cpp",
-      "sha256": "e050858872e1ae0ca8b1d0dc2202f52949fd380d3b9af6db1891bc66492ae7fd"
+      "sha256": "2b8ef8ff60ed4935e9fc7064e9d07157a02c8414884517f4f9f96df1ce6c44b2"
     },
     {
       "path": "dist/j3w1-terminal-chrome.json",
@@ -72,7 +72,7 @@
     },
     {
       "path": "dist/windows-settings.json",
-      "sha256": "9383795284121b1d26f03a7f8888e42ebee8499f4d90b3c97fb4bccc6c389304"
+      "sha256": "76d33f39ab0f4929c056a80ab3fc0536f0209469272ed8c9b23374980988b0c4"
     },
     {
       "path": "dist/terminal-fragment.json",
@@ -88,23 +88,23 @@
     },
     {
       "path": "dist/windows-11-taskbar-styler.json",
-      "sha256": "100553f2731491f8f5fc59f51ae89fb9c0d6a59d8f2106d1e43151a2a2896937"
+      "sha256": "b5c5954a818d416f0372151005874572218c5a09d1a7e92e485bb1aab9e99174"
     },
     {
       "path": "dist/windows-11-start-menu-styler.json",
-      "sha256": "8a05a54d99251e014f88129f10084f34da941112ef8ddb6a8f7f4391b4e4fbe1"
+      "sha256": "45dce65ee2bd24d4550783c04606f0f6bc9a0d5fd0cd34599905c53d0be47b7d"
     },
     {
       "path": "dist/windows-11-file-explorer-styler.json",
-      "sha256": "831da2360db271e8fdec5938a9ca1268b0cdac2cb64550c62fd8e0228bbbf00e"
+      "sha256": "64a3bbeb7d2c8dbb3c573de69ed203c87999f5dcf6111b8928840ee9b6f77137"
     },
     {
       "path": "dist/windows-11-notification-center-styler.json",
-      "sha256": "889edba751d3dc22e1b51661b9a39cf5483d14fb0f239d0b25a76825196e1dfe"
+      "sha256": "ab8bc8a9121aea8d98768be265fa32b2accf994914a675a832f7f83e2db32cb6"
     },
     {
       "path": "dist/windows-11-settings-styler.json",
-      "sha256": "23cbfd57b0e7d14cda98bf250f7c8955e572f17e1da7e7835a7f8b70240ff7fd"
+      "sha256": "f8e6f4f7de8890ed21da7f41025e681e5f428912f9dd18c336c706e4068173a2"
     },
     {
       "path": "dist/j3w1-wallpaper.bmp",
@@ -212,7 +212,7 @@
     },
     {
       "path": "host.json",
-      "sha256": "d8bddce57d56137da54495f21c89ce6f97b153dd6b01ed162bf159a33c0fb476"
+      "sha256": "afeda6665bac2bbed770d927c238763f9de3ddbde259fba029019bfaed733e35"
     }
   ]
 }

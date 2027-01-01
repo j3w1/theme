@@ -2,7 +2,7 @@
 
 Theme 5.7.0 · Profile `default`
 
-Source: [resolved tokens](../tokens.resolved.json) (`sha256-5EGbRzyFa6ga1K+dZhOMzT8WmAu276ZiiLdGAMzxxyE=`).
+Source: [resolved tokens](../tokens.resolved.json) (`sha256-31fJLbB5WPkHZFoe6F+jmy/Zv6E03kdFAy6kYsHZzr4=`).
 
 Use the pinned approved default profile. Pending roles in that profile use-and-report their decision IDs; this does not approve them. Proposed profiles are preview-only and blocked for delivery. Deprecated roles are blocked for new approved-profile mappings. Consume roles within their documented scope, never primitives. Release numbering does not approve profiles or tokens.
 
@@ -20,7 +20,7 @@ Use the pinned approved default profile. Pending roles in that profile use-and-r
 | `color.v5.raised` | `--color-v5-raised` | `#070303` | approved | use |
 | `color.v5.line` | `--color-v5-line` | `#482b2b` | approved | use |
 | `color.v5.muted` | `--color-v5-muted` | `#bd787d` | approved | use |
-| `color.v5.subtle` | `--color-v5-subtle` | `#bd787d` | approved | use |
+| `color.v5.subtle` | `--color-v5-subtle` | `#a66a6e` | approved | use |
 | `color.v5.text` | `--color-v5-text` | `#e99499` | approved | use |
 | `color.v5.item-title` | `--color-v5-item-title` | `#e99499` | approved | use |
 | `color.v5.icon` | `--color-v5-icon` | `#f4eeee` | approved | use |
@@ -30,7 +30,7 @@ Use the pinned approved default profile. Pending roles in that profile use-and-r
 | `color.v5.money-out` | `--color-v5-money-out` | `#f07178` | approved | use |
 | `color.v5.money-out-fill` | `--color-v5-money-out-fill` | `#e53935` | approved | use |
 | `color.v5.money-neutral` | `--color-v5-money-neutral` | `#f4eeee` | approved | use |
-| `color.v5.money-note` | `--color-v5-money-note` | `#b06f73` | approved | use |
+| `color.v5.money-note` | `--color-v5-money-note` | `#a66a6e` | approved | use |
 | `color.v5.money-label` | `--color-v5-money-label` | `#bd787d` | approved | use |
 | `color.v5.green` | `--color-v5-green` | `#82d9a0` | approved | use |
 | `color.v5.danger` | `--color-v5-danger` | `#f07178` | approved | use |
@@ -103,7 +103,7 @@ Use the pinned approved default profile. Pending roles in that profile use-and-r
 | `color.v5.code-surface` | `--color-v5-code-surface` | `#070303` | approved | use |
 | `color.v5.code-line` | `--color-v5-code-line` | `#482b2b` | approved | use |
 | `color.v5.callout-warning` | `--color-v5-callout-warning` | `#f2c672` | approved | use |
-| `color.v5.hint` | `--color-v5-hint` | `#b06f73` | approved | use |
+| `color.v5.hint` | `--color-v5-hint` | `#a66a6e` | approved | use |
 | `color.v5.link` | `--color-v5-link` | `#f73f35` | approved | use |
 | `color.v5.selected` | `--color-v5-selected` | `#140808` | approved | use |
 | `color.v5.panel` | `--color-v5-panel` | `#1a0908` | approved | use |
