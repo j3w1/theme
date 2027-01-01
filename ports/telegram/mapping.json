@@ -23,7 +23,6 @@
       "android:voipgroup_windowBackgroundWhiteInputFieldActivated",
       "android:player_background",
       "android:key_player_progressCachedBackground",
-      "android:iv_navigationBackground",
       "android:glass_targetMainTabs",
       "android:glass_targetMainTopPanel",
       "desktop:titleBg",
@@ -46,7 +45,6 @@
       "desktop:historyComposeAreaBg",
       "desktop:dialogsUnreadFg",
       "android:dialogTopBackground",
-      "android:windowBackgroundUnchecked",
       "android:windowBackgroundGray",
       "android:graySection",
       "android:chat_inArticleCodeBackground",
@@ -70,8 +68,7 @@
       "desktop:groupCallBg",
       "desktop:groupCallMembersBg",
       "desktop:importantTooltipBg",
-      "desktop:walletTitleBg",
-      "desktop:emojiPanCategories"
+      "desktop:walletTitleBg"
     ],
     "color.v5.raised": [
       "android:chat_outTableBackground",
