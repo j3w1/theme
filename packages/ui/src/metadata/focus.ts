@@ -741,7 +741,7 @@ export const focusRings = {
   J3MessageList: [
     { part: "Its scroll area's viewport, when the thread scrolls (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
     { part: "The Load earlier button (when hasMore is set)", selector: "button.j3-message-list-older", ring: "J3Button" },
-    { part: "A message selection checkbox (when selection is enabled)", selector: ".j3-message-list-slot > .j3-checkbox > button.j3-checkbox-control", ring: { offset: 1 } },
+    { part: "A message selection checkbox (when selection is enabled)", selector: ".j3-message-list-slot > .j3-checkbox > button.j3-checkbox-control", ring: { offset: -4 } },
     { part: "The jump-to-latest button", selector: "button.j3-message-list-latest", ring: { offset: 2 } },
   ],
   J3ChatRow: [

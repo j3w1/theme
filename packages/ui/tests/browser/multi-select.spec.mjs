@@ -167,18 +167,54 @@ test("Label-less J3Checkbox draws no focus frame on plain mouse press and draws 
   expect(afterMouse.focusVisible).toBe(false);
   expect(afterMouse.outlineStyle).toBe("none");
 
-  // Keyboard Tab triggers :focus-visible flush on the 16 px box (outline-offset: -4px, no second outer square).
+  // Keyboard Tab on unchecked bare checkbox draws 1 px focus-red ring flush on the 16 px box (not clipped).
   await root.locator("#ms-before-bare").focus();
   await page.keyboard.press("Tab");
   await expect(control).toBeFocused();
-  const afterKeyboard = await control.evaluate((el) => ({
-    outlineStyle: getComputedStyle(el).outlineStyle,
-    outlineOffset: getComputedStyle(el).outlineOffset,
-    focusVisible: el.matches(":focus-visible"),
-  }));
-  expect(afterKeyboard.focusVisible).toBe(true);
-  expect(afterKeyboard.outlineStyle).toBe("solid");
-  expect(afterKeyboard.outlineOffset).toBe("-4px");
+  const focusColors = await control.evaluate((el) => {
+    const probe = (token) => {
+      const i = el.ownerDocument.body.appendChild(document.createElement("i"));
+      i.style.color = `var(${token})`;
+      const c = getComputedStyle(i).color;
+      i.remove();
+      return c;
+    };
+    return { focus: probe("--color-v5-focus"), heading: probe("--color-v5-heading") };
+  });
+
+  // Toggle back to unchecked via Space to verify unchecked bare focus colour (#e53935).
+  await page.keyboard.press("Space");
+  await expect(control).toHaveAttribute("aria-checked", "false");
+  const uncheckedFocus = await control.evaluate((el) => {
+    const s = getComputedStyle(el);
+    const rect = el.getBoundingClientRect();
+    const boxRect = el.querySelector(".j3-checkbox-box").getBoundingClientRect();
+    return {
+      outlineStyle: s.outlineStyle,
+      outlineWidth: s.outlineWidth,
+      outlineOffset: s.outlineOffset,
+      outlineColor: s.outlineColor,
+      focusVisible: el.matches(":focus-visible"),
+      fitsInsideControl: boxRect.left >= rect.left && boxRect.right <= rect.right && boxRect.top >= rect.top && boxRect.bottom <= rect.bottom,
+    };
+  });
+  expect(uncheckedFocus.focusVisible).toBe(true);
+  expect(uncheckedFocus.outlineStyle).toBe("solid");
+  expect(uncheckedFocus.outlineWidth).toBe("1px");
+  expect(uncheckedFocus.outlineOffset).toBe("-4px");
+  expect(uncheckedFocus.outlineColor).toBe(focusColors.focus);
+  expect(uncheckedFocus.fitsInsideControl).toBe(true);
+
+  // Toggle to checked via Space to verify checked bare focus colour (#f4eeee heading white on primary fill).
+  await page.keyboard.press("Space");
+  await expect(control).toHaveAttribute("aria-checked", "true");
+  const checkedFocus = await control.evaluate((el) => {
+    const s = getComputedStyle(el);
+    return { outlineStyle: s.outlineStyle, outlineOffset: s.outlineOffset, outlineColor: s.outlineColor };
+  });
+  expect(checkedFocus.outlineStyle).toBe("solid");
+  expect(checkedFocus.outlineOffset).toBe("-4px");
+  expect(checkedFocus.outlineColor).toBe(focusColors.heading);
 });
 
 test("Flat J3SidebarNav item with icon uses icon gap token while plain item keeps 0px column-gap", verification({

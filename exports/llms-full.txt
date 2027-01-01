@@ -17389,7 +17389,7 @@ Renders a chronological conversation inside a named J3ScrollArea (label, default
 
 - Its scroll area's viewport, when the thread scrolls (tabindex 0): J3ScrollArea's ring.
 - The Load earlier button (when hasMore is set): J3Button's ring.
-- A message selection checkbox (when selection is enabled): 1 px solid v5 focus red, 1 px outside its edge.
+- A message selection checkbox (when selection is enabled): 1 px solid v5 focus red, 4 px inside its edge.
 - The jump-to-latest button: 1 px solid v5 focus red, 2 px outside its edge.
 
 ## API
