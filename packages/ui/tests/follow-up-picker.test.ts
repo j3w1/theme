@@ -225,7 +225,7 @@ describe("J3FollowUpPicker component", () => {
       global: { plugins: [UI] },
     });
 
-    const inputs = wrapper.findAll('input[type="hidden"]');
+    const inputs = wrapper.findAll<HTMLInputElement>('input[type="hidden"]');
     expect(inputs.map((i) => [i.attributes("name"), i.element.value])).toEqual([
       ["followUp", "2026-01-02T09:00"],
       ["followUpDate", "2026-01-02"],
