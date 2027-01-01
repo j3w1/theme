@@ -192,15 +192,21 @@ const placeholderText = computed(
 const displaySummary = computed(() => monthSummary(selectedIndices.value, props.mode === "span"));
 const fullSpokenSummary = computed(() => monthFullSummary(selectedIndices.value, props.mode === "span"));
 
+const callerAriaLabel = computed(() => (typeof attrs["aria-label"] === "string" && attrs["aria-label"] ? attrs["aria-label"] : undefined));
+const callerAriaLabelledBy = computed(() => (typeof attrs["aria-labelledby"] === "string" && attrs["aria-labelledby"] ? attrs["aria-labelledby"] : undefined));
+const callerAriaDescribedBy = computed(() => (typeof attrs["aria-describedby"] === "string" && attrs["aria-describedby"] ? attrs["aria-describedby"] : undefined));
+
 const triggerLabelledBy = computed(() => {
   if (inField.value && outerField?.value?.labelId) return `${outerField.value.labelId} ${valueId}`;
   if (props.label) return `${labelId.value} ${valueId}`;
+  if (callerAriaLabelledBy.value) return `${callerAriaLabelledBy.value} ${valueId}`;
   return undefined;
 });
 
 const describedBy = computed(() => {
   const parts: string[] = [];
   if (outerField?.value?.describedBy) parts.push(outerField.value.describedBy);
+  if (callerAriaDescribedBy.value) parts.push(callerAriaDescribedBy.value);
   if (hasValue.value) parts.push(summarySrId);
   if (showOwnError.value) parts.push(errorId);
   return parts.length ? parts.join(" ") : undefined;
@@ -267,10 +273,6 @@ const monthCells = computed(() => {
     const idx = start + offset;
     const iso = monthIso(idx);
     const disabled = isMonthDisabled(idx, min, max, disabledMonths);
-    const selected =
-      props.mode === "span" && spanDraftStart.value !== null
-        ? idx === spanDraftStart.value
-        : selectedSet.value.has(idx);
     const isSpanStart =
       props.mode === "span"
         ? activeSpan !== null && activeSpan.start === idx && (activeSpan.end >= 0 || activeSpan.isPreview)
@@ -280,9 +282,19 @@ const monthCells = computed(() => {
         ? activeSpan !== null && activeSpan.end === idx && activeSpan.start >= 0
         : contiguousMulti && idx === sel[sel.length - 1];
     const inSpan =
+      props.mode === "span" &&
+      activeSpan !== null &&
+      !activeSpan.isPreview &&
+      activeSpan.start >= 0 &&
+      activeSpan.end >= 0 &&
+      idx > activeSpan.start &&
+      idx < activeSpan.end;
+    const selected =
       props.mode === "span"
-        ? activeSpan !== null && !activeSpan.isPreview && activeSpan.start >= 0 && activeSpan.end >= 0 && idx > activeSpan.start && idx < activeSpan.end
-        : contiguousMulti && idx > sel[0]! && idx < sel[sel.length - 1]!;
+        ? spanDraftStart.value !== null
+          ? idx === spanDraftStart.value
+          : isSpanStart || isSpanEnd
+        : selectedSet.value.has(idx);
     const inPreview =
       props.mode === "span" &&
       activeSpan !== null &&
@@ -433,23 +445,28 @@ function focusMonthCell(idx: number): void {
 
 function findNextEnabled(from: number, step: number): number | null {
   const { min, max, disabledMonths } = limits.value;
-  const minIdx = min ? Math.max(0, monthIndex(min)) : 0;
-  const maxIdx = max ? Math.min(LAST_MONTH, monthIndex(max)) : LAST_MONTH;
+  const parsedMin = min ? monthIndex(min) : -1;
+  const parsedMax = max ? monthIndex(max) : -1;
+  const minIdx = parsedMin >= 0 ? Math.max(0, parsedMin) : 0;
+  const maxIdx = parsedMax >= 0 ? Math.min(LAST_MONTH, parsedMax) : LAST_MONTH;
+  const MAX_PROBE = 240;
   let candidate = from + step;
   if (candidate < minIdx || candidate > maxIdx) {
     // Clamp toward bound and search inward for an enabled month.
     const clamped = Math.max(minIdx, Math.min(maxIdx, candidate));
     if (!isMonthDisabled(clamped, min, max, disabledMonths)) return clamped;
     const dir = step > 0 ? -1 : 1;
-    for (let i = clamped + dir; i >= minIdx && i <= maxIdx; i += dir) {
+    for (let i = clamped + dir, steps = 0; i >= minIdx && i <= maxIdx && steps < MAX_PROBE; i += dir, steps += 1) {
       if (!isMonthDisabled(i, min, max, disabledMonths)) return i;
     }
     return null;
   }
   const dir = step > 0 ? 1 : -1;
-  while (candidate >= minIdx && candidate <= maxIdx) {
+  let steps = 0;
+  while (candidate >= minIdx && candidate <= maxIdx && steps < MAX_PROBE) {
     if (!isMonthDisabled(candidate, min, max, disabledMonths)) return candidate;
     candidate += dir;
+    steps += 1;
   }
   return null;
 }
@@ -885,6 +902,7 @@ defineExpose({
             :disabled="isDisabled"
             :form="formAttr"
             :aria-labelledby="triggerLabelledBy"
+            :aria-label="triggerLabelledBy ? undefined : callerAriaLabel"
             :aria-describedby="describedBy"
             :aria-invalid="isInvalid ? 'true' : undefined"
             :aria-expanded="isPopOpen ? 'true' : 'false'"

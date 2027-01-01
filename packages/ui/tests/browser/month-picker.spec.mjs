@@ -110,24 +110,30 @@ test(
 );
 
 test(
-  "J3MonthPicker responsive 412 px and 768 px layouts, touch sheet, and doubled text",
+  "J3MonthPicker responsive 412 px and 768 px layouts and doubled text",
   verification({
     component: "j3monthpicker",
     category: "reflow",
     states: ["empty", "several chosen", "a span", "invalid"],
     variants: ["multiple", "span"],
-    note: "Checks 412x915 and 768x900 viewports with coarse touch sheet, zero horizontal overflow, and 200% doubled text scale.",
+    note: "Checks 412x915 and 768x900 viewports across empty, several chosen, span, and invalid states with zero horizontal overflow, plus 200% doubled text scale on desktop.",
   }),
   async ({ page }) => {
     for (const viewport of [{ width: 412, height: 915 }, { width: 768, height: 900 }]) {
       const root = await fixture(page, viewport);
-      const chosen = root.locator("#mp-chosen");
-      await chosen.locator("button.j3-month-picker-trigger").click();
-      const dialog = chosen.locator('[role="dialog"]');
-      await expect(dialog).toBeVisible();
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-      expect(overflow).toBeLessThanOrEqual(1);
-      await page.keyboard.press("Escape");
+      await expect(root.locator("#mp-empty button.j3-month-picker-trigger")).toBeVisible();
+      await expect(root.locator("#mp-invalid .j3-month-picker-error")).toBeVisible();
+
+      for (const id of ["#mp-chosen", "#mp-span"]) {
+        const picker = root.locator(id);
+        await picker.locator("button.j3-month-picker-trigger").click();
+        const dialog = picker.locator('[role="dialog"]');
+        await expect(dialog).toBeVisible();
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        expect(overflow).toBeLessThanOrEqual(1);
+        await page.keyboard.press("Escape");
+        await expect(dialog).toBeHidden();
+      }
     }
 
     // Doubled text (200% root font size) without horizontal overflow in the dialog.
@@ -142,6 +148,43 @@ test(
     expect(box.x + box.width).toBeLessThanOrEqual(1280);
   },
 );
+
+test.describe("coarse pointer touch sheet", () => {
+  test.use({ hasTouch: true, viewport: { width: 412, height: 844 } });
+  test(
+    "J3MonthPicker opens in a bottom sheet on coarse touch and toggles months via tap",
+    verification({
+      component: "j3monthpicker",
+      category: "appearance",
+      states: ["several chosen", "a span"],
+      variants: ["multiple", "span", "sheet"],
+      note: "Chromium 412x844 touch/coarse-pointer emulation verifying .j3-popover-panel[data-sheet] opens at bottom on tap, fits without horizontal overflow, and toggles months via tap.",
+    }),
+    async ({ page }) => {
+      const root = await fixture(page, { width: 412, height: 844 });
+      const chosen = root.locator("#mp-chosen");
+      await chosen.locator("button.j3-month-picker-trigger").tap();
+      const sheet = chosen.locator(".j3-popover-panel[data-sheet]");
+      await expect(sheet).toBeVisible();
+      await expect(sheet).toHaveCSS("bottom", "0px");
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(overflow).toBeLessThanOrEqual(1);
+      await sheet.locator('button.j3-month-picker-cell[data-month="2026-09"]').tap();
+      await expect(chosen.locator(".j3-month-picker-value")).toHaveText("Sep–Dec 2026");
+      await sheet.getByRole("button", { name: "Done" }).tap();
+      await expect(sheet).toBeHidden();
+
+      // Span mode also opens in bottom sheet and shows interior band cue.
+      const span = root.locator("#mp-span");
+      await span.locator("button.j3-month-picker-trigger").tap();
+      const spanSheet = span.locator(".j3-popover-panel[data-sheet]");
+      await expect(spanSheet).toBeVisible();
+      await expect(spanSheet.locator('button.j3-month-picker-cell[data-month="2026-11"]')).toHaveAttribute("aria-pressed", "true");
+      await expect(spanSheet.locator('button.j3-month-picker-cell[data-month="2026-12"]')).toHaveAttribute("aria-pressed", "false");
+      await expect(spanSheet.locator('button.j3-month-picker-cell[data-month="2026-12"]')).toHaveAttribute("data-in-span", "true");
+    },
+  );
+});
 
 test(
   "J3MonthPicker SSR hydration matches server markup without warnings",

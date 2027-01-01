@@ -240,4 +240,44 @@ describe("J3MonthPicker component", () => {
     expect(html2026).toBe(html2031);
     expect(html2026).toContain("Nov, Dec 2026");
   });
+
+  it("marks only span endpoints aria-pressed=true and interior months data-in-span=true (a3.2)", async () => {
+    const wrapper = mount(J3MonthPicker<"span">, {
+      attachTo: document.body,
+      props: {
+        mode: "span",
+        label: "Quarter span",
+        modelValue: { start: "2026-10", end: "2026-12" },
+      },
+    });
+    await wrapper.find("button.j3-month-picker-trigger").trigger("click");
+    await nextTick();
+    expect(wrapper.find('button.j3-month-picker-cell[data-month="2026-10"]').attributes("aria-pressed")).toBe("true");
+    expect(wrapper.find('button.j3-month-picker-cell[data-month="2026-10"]').attributes("data-span-start")).toBe("true");
+    expect(wrapper.find('button.j3-month-picker-cell[data-month="2026-11"]').attributes("aria-pressed")).toBe("false");
+    expect(wrapper.find('button.j3-month-picker-cell[data-month="2026-11"]').attributes("data-in-span")).toBe("true");
+    expect(wrapper.find('button.j3-month-picker-cell[data-month="2026-12"]').attributes("aria-pressed")).toBe("true");
+    expect(wrapper.find('button.j3-month-picker-cell[data-month="2026-12"]').attributes("data-span-end")).toBe("true");
+  });
+
+  it("ignores malformed max during keyboard navigation instead of clamping to 0001-01 (a3.3) and forwards aria-describedby (a3.4)", async () => {
+    const wrapper = mount(J3MonthPicker, {
+      attachTo: document.body,
+      props: {
+        label: "Billing months",
+        modelValue: ["2026-06"],
+        max: "2026-12-31",
+      },
+      attrs: {
+        "aria-describedby": "custom-hint",
+      },
+    });
+    expect(wrapper.find("button.j3-month-picker-trigger").attributes("aria-describedby")).toContain("custom-hint");
+    await wrapper.find("button.j3-month-picker-trigger").trigger("click");
+    await nextTick();
+    await wrapper.find('button.j3-month-picker-cell[data-month="2026-06"]').trigger("keydown", { key: "ArrowRight" });
+    await nextTick();
+    expect(wrapper.find("button.j3-month-picker-year-btn").text()).toBe("2026");
+    expect(wrapper.find('button.j3-month-picker-cell[data-month="2026-07"]').attributes("tabindex")).toBe("0");
+  });
 });
