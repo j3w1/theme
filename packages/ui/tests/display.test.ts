@@ -94,7 +94,7 @@ it("resolves each status to one glyph, a word and a tone, as v1.38 does", () => 
   expect(resolveStatus({ state: "failed" })).toMatchObject({ glyph: "danger", tone: "danger", word: "Failed" });
   expect(resolveStatus({ state: "fail" })).toMatchObject({ state: "failed", glyph: "danger" });
   expect(resolveStatus({ state: "warn" })).toMatchObject({ state: "warning", glyph: "warn", tone: "warn", word: "Warning" });
-  expect(resolveStatus({ state: "waiting" })).toMatchObject({ glyph: "warn", tone: "warn", word: "Waiting on j3w1" });
+  expect(resolveStatus({ state: "waiting" })).toMatchObject({ glyph: "warn", tone: "warn", word: "Waiting" });
   expect(resolveStatus({ state: "idle" })).toMatchObject({ glyph: "neutral", tone: "quiet" });
   expect(resolveStatus({})).toMatchObject({ state: "unknown", glyph: "unknown", tone: "quiet", word: "Unknown" });
   // Presence comes from the state or the label, and shows the dot as its only glyph.

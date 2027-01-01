@@ -1088,24 +1088,25 @@ export function labelPoint(
   path: readonly GraphPoint[],
   text: string,
   boxes: readonly GraphRect[],
+  measured?: readonly [width: number, height: number],
 ): [number, number, number, number] {
   const pts = simplify(path);
   const segments = pts
     .slice(1)
     .map((b, i) => ({ a: pts[i], b, len: manhattan(pts[i], b) }))
     .sort((u, v) => v.len - u.len);
-  const w = Math.max(24, String(text).length * 7.2 + 14);
-  const h = 20;
+  const w = Math.max(24, Math.round(text.length * 7.2 + 14), measured?.[0] ?? 0);
+  const h = Math.max(20, measured?.[1] ?? 0);
   for (const { a, b } of segments) {
     const x = (a[0] + b[0]) / 2;
     const y = (a[1] + b[1]) / 2;
     const rect: GraphRect = { x: x - w / 2, y: y - h / 2, w, h };
     if (!boxes.some((r) => rect.x + rect.w > r.x && rect.x < r.x + r.w && rect.y + rect.h > r.y && rect.y < r.y + r.h)) {
-      return [Math.round(x), Math.round(y), Math.round(w), h];
+      return [Math.round(x), Math.round(y), w, h];
     }
   }
   const best = segments[0] ?? { a: pts[0] ?? [0, 0], b: pts[1] ?? pts[0] ?? [0, 0] };
-  return [Math.round((best.a[0] + best.b[0]) / 2), Math.round((best.a[1] + best.b[1]) / 2), Math.round(w), h];
+  return [Math.round((best.a[0] + best.b[0]) / 2), Math.round((best.a[1] + best.b[1]) / 2), w, h];
 }
 
 export function computeGraphCoords(options: {
@@ -1228,6 +1229,7 @@ export function computeGraphEdges(
   links: readonly J3GraphLink[],
   coords: readonly PositionedGraphNode[],
   regions: readonly PositionedGraphRegion[],
+  labelSizes?: ReadonlyMap<string, readonly [width: number, height: number]>,
 ): RoutedGraphEdge[] {
   const regionTitleBoxes: GraphRect[] = regions.map((r) => ({
     x: r.x + 6,
@@ -1458,7 +1460,8 @@ export function computeGraphEdges(
   const placed: GraphRect[] = [];
   const finished = [...validRaw, ...late].map((e) => {
     const pts = simplify(e.path);
-    const [x, y, lw, lh] = labelPoint(pts, e.link.label ?? "", [...allBoxes, ...regionTitleBoxes, ...placed]);
+    const label = e.link.label ?? "";
+    const [x, y, lw, lh] = labelPoint(pts, label, [...allBoxes, ...regionTitleBoxes, ...placed], labelSizes?.get(label));
     if (e.link.label) placed.push({ x: x - lw / 2, y: y - lh / 2, w: lw, h: lh });
     const edge: RoutedGraphEdge = {
       link: e.link,

@@ -78,7 +78,7 @@ describe("C3-11 operations charts: shared plot shell, states, and accessibility"
       expect(empty.attributes("data-j3-cmp")).toBe("J3EmptyState");
       expect(empty.attributes("data-j3-state")).toBe("empty");
       expect(empty.text()).toContain("No observations");
-      expect(empty.text()).toContain("Choose another period.");
+      expect(empty.text()).not.toContain("Choose another period.");
 
       const error = mount(component, { props: { error: "Could not load the report." } });
       expect(error.attributes("data-j3-cmp")).toBe("J3ErrorState");

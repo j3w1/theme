@@ -139,6 +139,8 @@ export default /* @__PURE__ */ defineComponent({
     const narrow = ref(false);
     const coarse = ref(false);
     const dimensions = ref<number[]>([]);
+    const labelSizes = shallowRef<ReadonlyMap<string, readonly [number, number]>>(new Map());
+    const observedLabels = new Set<SVGTextElement>();
     const hoveredEdge = ref<string | null>(null);
     const focusedEdge = ref<string | null>(null);
     const comets = ref<Record<string, GraphCometFrame>>({});
@@ -157,6 +159,7 @@ export default /* @__PURE__ */ defineComponent({
 
     let cometRaf = 0;
     let resizer: ResizeObserver | null = null;
+    let labelResizer: ResizeObserver | null = null;
     let ancestorMotionObserver: MutationObserver | null = null;
     let reducedMql: MediaQueryList | null = null;
     let coarseMql: MediaQueryList | null = null;
@@ -232,7 +235,52 @@ export default /* @__PURE__ */ defineComponent({
       }),
     );
 
-    const edges = computed(() => computeGraphEdges(safeLinks.value, coords.value, regions.value));
+    const edges = computed(() => computeGraphEdges(safeLinks.value, coords.value, regions.value, labelSizes.value));
+
+    function measureLabels(): void {
+      const sizes = new Map<string, readonly [number, number]>();
+      for (const text of observedLabels) {
+        if (!text.textContent || typeof text.getBBox !== "function") continue;
+        try {
+          const { x, y, width, height } = text.getBBox();
+          if (width <= 0 || height <= 0 || ![x, y, width, height].every(Number.isFinite)) continue;
+          const left = x - text.x.baseVal.getItem(0).value;
+          const top = y - (text.y.baseVal.getItem(0).value - 4);
+          // Keep the existing anchor and baseline. Allow padding on both sides of the ink.
+          sizes.set(text.textContent, [
+            Math.ceil(2 * Math.max(-left, left + width) + 14),
+            Math.ceil(2 * Math.max(-top, top + height) + 4),
+          ]);
+        } catch {
+          // Hidden SVG or a non-layout environment can only use the initial estimate.
+        }
+      }
+      const previous = labelSizes.value;
+      if (sizes.size !== previous.size || [...sizes].some(([label, [w, h]]) => {
+        const old = previous.get(label);
+        return old?.[0] !== w || old?.[1] !== h;
+      })) {
+        labelSizes.value = sizes;
+      }
+    }
+
+    function observeLabels(): void {
+      if (!viewport.value) return;
+      const labels = new Set(viewport.value.querySelectorAll<SVGTextElement>(".j3-graph-edge-label text"));
+      for (const text of observedLabels) {
+        if (labels.has(text)) continue;
+        labelResizer?.unobserve(text);
+        observedLabels.delete(text);
+      }
+      for (const text of labels) {
+        if (observedLabels.has(text)) continue;
+        observedLabels.add(text);
+        labelResizer?.observe(text);
+      }
+      measureLabels();
+    }
+
+    watch(edges, observeLabels, { flush: "post" });
 
     const edgeColorCss = (link: J3GraphLink): string | undefined => resolveGraphColor(link.color, viewport.value)?.css;
     const edgeInk = (link: J3GraphLink): string | undefined =>
@@ -882,14 +930,17 @@ export default /* @__PURE__ */ defineComponent({
       syncMotionState();
       if (typeof ResizeObserver === "function") {
         resizer = new ResizeObserver(scheduleMeasure);
+        labelResizer = new ResizeObserver(measureLabels);
         observe();
       } else {
         scheduleMeasure();
       }
+      observeLabels();
       regionInks();
       if (typeof document !== "undefined" && document.fonts?.ready) {
         void document.fonts.ready.then(() => {
           if (unmounted) return;
+          measureLabels();
           previousSignature = "";
           scheduleMeasure();
         });
@@ -905,6 +956,8 @@ export default /* @__PURE__ */ defineComponent({
       unmounted = true;
       resizer?.disconnect();
       resizer = null;
+      labelResizer?.disconnect();
+      observedLabels.clear();
       ancestorMotionObserver?.disconnect();
       ancestorMotionObserver = null;
       reducedMql?.removeEventListener?.("change", syncMotionState);

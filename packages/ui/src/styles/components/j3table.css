@@ -328,6 +328,27 @@
       gap: var(--v5-size-gap);
     }
 
+    .j3-table.j3-table--stack thead > tr {
+      width: 100%;
+      min-width: 0;
+    }
+
+    .j3-table.j3-table--stack thead th {
+      box-sizing: border-box;
+      width: auto;
+      min-width: 0;
+      max-width: 100%;
+      position: relative;
+      inset-inline-start: auto;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    .j3-table.j3-table--stack thead :is(.j3-table-sort-btn, .j3-table-sort-btn > .j3-button-label) {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
     .j3-table.j3-table--stack tbody:not(.j3-table-column-set) > tr {
       display: grid;
       grid-template-columns: minmax(0, 1fr);

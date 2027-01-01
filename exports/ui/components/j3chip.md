@@ -75,7 +75,7 @@ Import from `@j3w1/ui`.
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `label` | `string \| number` | No | — | Visible or accessible name of the control. |
-| `tone` | `"quiet" \| "ok" \| "warn" \| "danger" \| "info" \| "violet" \| "bright" \| "online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "fail" \| "down"` | No | `"quiet"` | Choose violet or bright for emphasis, or use a semantic status tone. |
+| `tone` | `"quiet" \| "ok" \| "warn" \| "danger" \| "info" \| "violet" \| "bright" \| "online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "success" \| "failed" \| "error" \| "waiting" \| "blocked" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "fail" \| "down"` | No | `"quiet"` | Choose violet or bright for emphasis, or use a semantic status tone. |
 | `variant` | `"code" \| "version" \| "unit"` | No | — | Use unit for a non-interactive currency code beside an amount. |
 | `removable` | `boolean` | No | `false` | Show a remove action. |
 | `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |

@@ -177,7 +177,6 @@ export function useOperationsPlot(config: {
       return h(J3EmptyState, {
         ...delegatedAttrs,
         title: "No observations",
-        message: "Choose another period.",
         selectable: selectable.value,
       });
     }

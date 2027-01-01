@@ -5,7 +5,7 @@ import type { J3StatusState } from "./display";
 // J3ChatRow metadata and TypeScript contracts from v1.38 chat-i6.js.
 
 const STATUS_STATE_TYPE =
-  '"online" | "away" | "busy" | "offline" | "working" | "review" | "ok" | "success" | "failed" | "error" | "waiting" | "idle" | "queued" | "unknown" | "absent" | "warning" | "warn" | "fail" | "down" | "info"';
+  '"online" | "away" | "busy" | "offline" | "working" | "review" | "ok" | "success" | "failed" | "error" | "waiting" | "blocked" | "idle" | "queued" | "unknown" | "absent" | "warning" | "warn" | "fail" | "down" | "info"';
 
 export type J3ChatRowMedia = "photo" | "video" | "sticker" | "voice" | "document" | "link";
 

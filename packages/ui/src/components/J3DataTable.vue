@@ -1101,7 +1101,7 @@ defineExpose<J3DataTableMethods>({ measure, scrollToIndex });
     @focusout="onFocusout"
     @keydown="onKeydown"
   >
-    <div class="j3-data-table-toolbar">
+    <div v-if="(filterable && !inlineFilters) || showNumbersToggle || slots.actions" class="j3-data-table-toolbar">
       <J3SearchField
         v-if="filterable && !inlineFilters"
         :model-value="queryState"
@@ -1112,6 +1112,7 @@ defineExpose<J3DataTableMethods>({ measure, scrollToIndex });
         @update:model-value="setQuery"
       />
       <J3Switch
+        v-if="showNumbersToggle"
         :model-value="numbersState"
         label="Show numbers"
         :selectable="resolvedSelectable"
