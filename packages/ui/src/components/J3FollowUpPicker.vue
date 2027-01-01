@@ -846,9 +846,7 @@ defineExpose({
             <div class="j3-follow-up-picker-footer">
               <J3Button v-if="canClear" variant="tertiary" @click="clearValue(close)">Clear</J3Button>
               <span v-else />
-              <J3Button v-if="!dateOnly" variant="primary" :disabled="!canCommitCustom" @click="commitCustom(close)">
-                Set
-              </J3Button>
+              <J3Button v-if="!dateOnly" variant="primary" :disabled="!canCommitCustom" @click="commitCustom(close)">Set</J3Button>
             </div>
           </template>
         </div>
