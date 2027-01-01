@@ -1737,6 +1737,7 @@
       ],
       "related": [
         "j3datepicker",
+        "j3monthpicker",
         "j3timepicker",
         "j3textfield",
         "j3field",
@@ -4176,6 +4177,52 @@
         "notes": [
           "Screen readers announce the direction, full amount and currency. Hidden amounts are announced as masked."
         ]
+      }
+    },
+    "j3monthpicker": {
+      "id": "j3monthpicker",
+      "name": "J3MonthPicker",
+      "group": "Forms > Pickers and ranges",
+      "purpose": "Pick one, several or a span of whole months from a compact 12-month grid.",
+      "usage": "The model uses sorted YYYY-MM strings in multiple mode (default), a YYYY-MM string in single mode, or { start, end } in span mode. Click toggles a month; Shift-click or Shift+arrows selects an enabled interval from the last anchor while keeping unrelated picks.",
+      "onPhones": "Opens inside a bottom sheet with wrapping quick picks and the 3x4 month grid centred inside 412 px and 768 px viewports.",
+      "doAndDont": {
+        "do": [
+          "Use J3MonthPicker when users filter or report by whole months rather than exact days.",
+          "Disable months with no data via disabledMonths or min and max."
+        ],
+        "dont": [
+          "Imitate multi-month selection with a segmented control.",
+          "Rely on colour alone to show chosen months or spans."
+        ]
+      },
+      "anatomy": {
+        "parts": [
+          "**Trigger field** shows a concise summary (such as Nov, Dec 2026 or Oct–Dec 2026), exposes the full spoken list to assistive technology, and holds the clear × and chevron.",
+          "**Quick picks** offer This month, Last 3 months, This quarter and This year above the grid.",
+          "**Month grid** displays 12 months of one year in 3 columns with previous/next year arrows, an inline 12-year jump, and check marks on chosen months."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Month filter and modes",
+      "states": [
+        "several chosen",
+        "empty",
+        "a span",
+        "invalid",
+        "disabled"
+      ],
+      "related": [
+        "j3daterangepicker",
+        "j3datepicker",
+        "j3filterbar",
+        "j3field",
+        "j3fieldset"
+      ],
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
       }
     },
     "j3multiselect": {
@@ -8555,7 +8602,7 @@
           "id": "cat-forms",
           "title": "Forms",
           "paragraphs": [
-            "22 components across Text entry, Choices, Pickers and ranges, Form structure."
+            "23 components across Text entry, Choices, Pickers and ranges, Form structure."
           ],
           "bullets": []
         },
@@ -10349,6 +10396,12 @@
         {
           "id": "sample-j3daterangepicker",
           "title": "J3DateRangePicker",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3monthpicker",
+          "title": "J3MonthPicker",
           "paragraphs": [],
           "bullets": []
         },

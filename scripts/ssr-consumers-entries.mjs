@@ -58,6 +58,7 @@ export const entries = {
   J3Multiselect: { props: { label: "Topics", options: ["Releases", "Guides"], modelValue: ["Guides"] }, opened: openPanel },
   J3DatePicker: { props: { label: "Release date", modelValue: "2026-12-12" } },
   J3DateRangePicker: { props: { label: "Reporting period", modelValue: { start: "2026-12-10", end: "2026-12-14" } } },
+  J3MonthPicker: { props: { label: "Billing months", modelValue: ["2026-11", "2026-12"] } },
   J3TimePicker: { props: { label: "Start time", modelValue: "09:30" } },
   J3ColorField: { props: { label: "Series colour" } },
   J3Range: { props: { label: "Volume", modelValue: 40 } },

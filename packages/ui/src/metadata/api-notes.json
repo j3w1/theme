@@ -716,6 +716,13 @@
       "size": "Choose row, list, card or hero.",
       "tint": "Add side padding for a tinted table cell."
     },
+    "J3MonthPicker": {
+      "disabledMonths": "YYYY-MM list or predicate returning true for unavailable months.",
+      "endName": "Form field name for the submitted end month in span mode (defaults to <name>-end when name is set).",
+      "mode": "Selection mode: multiple (default, sorted YYYY-MM array), single (YYYY-MM string), or span ({ start, end }).",
+      "presets": "Quick picks above the month grid. Defaults to This month, Last 3 months, This quarter and This year (or This month in single mode); pass false or [] to hide.",
+      "startName": "Form field name for the submitted start month in span mode (defaults to <name>-start when name is set)."
+    },
     "J3NodeChip": {
       "@select": "Fires when the chip is pressed.",
       "color": "Colour assigned to this item.",

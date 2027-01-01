@@ -4988,6 +4988,7 @@
       ],
       "related": [
         "j3datepicker",
+        "j3monthpicker",
         "j3timepicker",
         "j3textfield",
         "j3field",
@@ -5039,6 +5040,189 @@
       ],
       "docsUrl": "https://j3w1.github.io/theme/components/j3daterangepicker/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3daterangepicker.md"
+    },
+    {
+      "name": "J3MonthPicker",
+      "props": {
+        "modelValue": {
+          "required": false,
+          "type": "J3MonthPickerValue",
+          "description": "Parent value for modelValue."
+        },
+        "mode": {
+          "required": false,
+          "type": "\"multiple\" | \"single\" | \"span\"",
+          "default": "multiple",
+          "description": "Selection mode: multiple (default, sorted YYYY-MM array), single (YYYY-MM string), or span ({ start, end })."
+        },
+        "label": {
+          "required": false,
+          "type": "string",
+          "description": "Visible or accessible name of the control."
+        },
+        "placeholder": {
+          "required": false,
+          "type": "string",
+          "description": "Hint shown while the input is empty."
+        },
+        "min": {
+          "required": false,
+          "type": "string",
+          "description": "Lower bound of the control."
+        },
+        "max": {
+          "required": false,
+          "type": "string",
+          "description": "Upper bound of the control."
+        },
+        "disabledMonths": {
+          "required": false,
+          "type": "readonly string[] | ((month: string) => boolean)",
+          "description": "YYYY-MM list or predicate returning true for unavailable months."
+        },
+        "presets": {
+          "required": false,
+          "type": "readonly J3MonthPreset[] | false",
+          "description": "Quick picks above the month grid. Defaults to This month, Last 3 months, This quarter and This year (or This month in single mode); pass false or [] to hide."
+        },
+        "startName": {
+          "required": false,
+          "type": "string",
+          "description": "Form field name for the submitted start month in span mode (defaults to <name>-start when name is set)."
+        },
+        "endName": {
+          "required": false,
+          "type": "string",
+          "description": "Form field name for the submitted end month in span mode (defaults to <name>-end when name is set)."
+        },
+        "disabled": {
+          "required": false,
+          "type": "boolean",
+          "default": false,
+          "description": "Keep the control visible and block interaction."
+        },
+        "required": {
+          "required": false,
+          "type": "boolean",
+          "default": false,
+          "description": "Identify the field as required."
+        },
+        "error": {
+          "required": false,
+          "type": "string",
+          "description": "Display the supplied error message."
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\"",
+          "description": "Inherit selection or choose true, false or all."
+        }
+      },
+      "slots": {},
+      "events": {
+        "update:modelValue": {
+          "payload": [
+            "value: J3MonthPickerValue"
+          ],
+          "description": "Write the new value to modelValue."
+        },
+        "validity": {
+          "payload": [
+            "valid: boolean"
+          ],
+          "description": "Emits the validation result."
+        }
+      },
+      "methods": {
+        "focus": {
+          "parameters": [],
+          "returns": "void",
+          "description": "Focus the underlying control."
+        }
+      },
+      "keyboard": "Tab reaches the month picker trigger button and the clear × button (when months are chosen). Enter, Space or ArrowDown on the trigger opens the month grid dialog and moves focus to the roving month cell. Inside the dialog, Tab moves through quick picks, Previous year, the inline year jump button, Next year, the single roving tabindex 0 enabled month cell, Clear and Done; ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home, End, PageUp and PageDown navigate months and years (crossing year boundaries and clamping at min/max without dropping focus); Space or Enter toggles a month in multiple mode, selects and closes in single mode, or starts and commits a valid span in span mode. In multiple mode, Shift-click and Shift+arrows select an enabled-only interval grown or reversed from a stable anchor while preserving unrelated picks. Escape closes an open year jump grid first, or closes the popover, discards any unfinished span draft, and returns focus to the trigger. Clearing via × empties the selection immediately and focuses the trigger.",
+      "accessibility": "Renders a compact 240 px framed field (at least 34 px tall, black v5 canvas, 1 px v5 edge border turning v5 active on hover, focus, open or invalid) with a trigger button showing a concise summary (such as \"Nov, Dec 2026\", \"Oct–Dec 2026\" or \"5 months\") and an 8 x 5 px rose chevron, a visually hidden full spoken summary wired via aria-describedby, a clear × button, and hidden form inputs (repeated name in multiple mode, single name in single mode, startName/endName or <name>-start/<name>-end in span mode, omitted while disabled). The J3Popover dialog switches to a bottom sheet on touch/narrow viewports and shows wrapping quick picks, year navigation with an inline 12-year jump grid, a 3-column 12-month grid with check marks plus primary fills and active borders on chosen months, span bands and dashed previews, a summary footer, and a polite live region. Pre-mount markup is deterministic across years and timezones, with current-month highlighting and quick picks refreshed after mount. Inside a J3Field, inherits field id, labelId, description, invalid, required and disabled state while dropping its own label. Selection follows the provider and defaults to on for content.",
+      "purpose": "Pick one, several or a span of whole months from a compact 12-month grid.",
+      "usage": "The model uses sorted YYYY-MM strings in multiple mode (default), a YYYY-MM string in single mode, or { start, end } in span mode. Click toggles a month; Shift-click or Shift+arrows selects an enabled interval from the last anchor while keeping unrelated picks.",
+      "onPhones": "Opens inside a bottom sheet with wrapping quick picks and the 3x4 month grid centred inside 412 px and 768 px viewports.",
+      "doAndDont": {
+        "do": [
+          "Use J3MonthPicker when users filter or report by whole months rather than exact days.",
+          "Disable months with no data via disabledMonths or min and max."
+        ],
+        "dont": [
+          "Imitate multi-month selection with a segmented control.",
+          "Rely on colour alone to show chosen months or spans."
+        ]
+      },
+      "anatomy": {
+        "parts": [
+          "**Trigger field** shows a concise summary (such as Nov, Dec 2026 or Oct–Dec 2026), exposes the full spoken list to assistive technology, and holds the clear × and chevron.",
+          "**Quick picks** offer This month, Last 3 months, This quarter and This year above the grid.",
+          "**Month grid** displays 12 months of one year in 3 columns with previous/next year arrows, an inline 12-year jump, and check marks on chosen months."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Month filter and modes",
+      "states": [
+        "several chosen",
+        "empty",
+        "a span",
+        "invalid",
+        "disabled"
+      ],
+      "related": [
+        "j3daterangepicker",
+        "j3datepicker",
+        "j3filterbar",
+        "j3field",
+        "j3fieldset"
+      ],
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
+      "id": "j3monthpicker",
+      "group": "Forms > Pickers and ranges",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-active",
+        "--color-v5-bright",
+        "--color-v5-canvas",
+        "--color-v5-danger",
+        "--color-v5-disabled-border",
+        "--color-v5-edge",
+        "--color-v5-focus",
+        "--color-v5-heading",
+        "--color-v5-hover",
+        "--color-v5-line",
+        "--color-v5-muted",
+        "--color-v5-on-hover",
+        "--color-v5-primary",
+        "--color-v5-rose",
+        "--color-v5-select",
+        "--color-v5-text",
+        "--radius-none",
+        "--v5-motion-motion-ease",
+        "--v5-motion-motion-fast",
+        "--v5-size-gap",
+        "--v5-size-hair",
+        "--v5-size-option-height",
+        "--v5-size-option-inset",
+        "--v5-size-space-2",
+        "--v5-size-space-4",
+        "--v5-size-space-6",
+        "--v5-size-space-8",
+        "--v5-state-disabled-opacity",
+        "--v5-type-font-caption",
+        "--v5-type-font-panel",
+        "--v5-type-font-ui",
+        "--v5-type-leading-ui",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3monthpicker/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3monthpicker.md"
     },
     {
       "name": "J3TimePicker",

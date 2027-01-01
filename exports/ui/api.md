@@ -831,6 +831,36 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- |
 | `focus` | — | `void` | Focus the underlying control. |
 
+## J3MonthPicker
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `modelValue` | `J3MonthPickerValue` | No | — | Parent value for modelValue. |
+| `mode` | `"multiple" \| "single" \| "span"` | No | `"multiple"` | Selection mode: multiple (default, sorted YYYY-MM array), single (YYYY-MM string), or span ({ start, end }). |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `placeholder` | `string` | No | — | Hint shown while the input is empty. |
+| `min` | `string` | No | — | Lower bound of the control. |
+| `max` | `string` | No | — | Upper bound of the control. |
+| `disabledMonths` | `readonly string[] \| ((month: string) => boolean)` | No | — | YYYY-MM list or predicate returning true for unavailable months. |
+| `presets` | `readonly J3MonthPreset[] \| false` | No | — | Quick picks above the month grid. Defaults to This month, Last 3 months, This quarter and This year (or This month in single mode); pass false or [] to hide. |
+| `startName` | `string` | No | — | Form field name for the submitted start month in span mode (defaults to <name>-start when name is set). |
+| `endName` | `string` | No | — | Form field name for the submitted end month in span mode (defaults to <name>-end when name is set). |
+| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `required` | `boolean` | No | `false` | Identify the field as required. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:modelValue` | `value: J3MonthPickerValue` | Write the new value to modelValue. |
+| `validity` | `valid: boolean` | Emits the validation result. |
+
+| Method | Parameters | Returns | Description |
+| --- | --- | --- | --- |
+| `focus` | — | `void` | Focus the underlying control. |
+
 ## J3TimePicker
 
 Import from `@j3w1/ui`.

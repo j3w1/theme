@@ -139,6 +139,7 @@ Import from `@j3w1/ui`.
 ## Related
 
 - [J3DatePicker](https://j3w1.github.io/theme/components/j3datepicker/)
+- [J3MonthPicker](https://j3w1.github.io/theme/components/j3monthpicker/)
 - [J3TimePicker](https://j3w1.github.io/theme/components/j3timepicker/)
 - [J3TextField](https://j3w1.github.io/theme/components/j3textfield/)
 - [J3Field](https://j3w1.github.io/theme/components/j3field/)

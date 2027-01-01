@@ -182,6 +182,7 @@
     ],
     "related": [
       "j3datepicker",
+      "j3monthpicker",
       "j3timepicker",
       "j3textfield",
       "j3field",
