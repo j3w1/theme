@@ -4,7 +4,7 @@
   "name": "j3w1-theme",
   "displayName": "j3w1 UI Theme Spec",
   "version": "5.8.0",
-  "description": "Canonical versioned theme specification for the j3w1 identity: true-black canvas, editor and terminal interiors, near-black wine surfaces for depth, rose application text and terminal/agent prose, white document headings and exceptional highlights, semantic syntax and status colours, restrained red focus and selection, 1px square borders, zero radii (with named exceptions such as chat bubbles, composer and avatars) and monospace character (Hack Nerd Font, with Inter for people's messages).",
+  "description": "Canonical versioned theme specification for the j3w1 identity: true-black canvas, containers, bars, code, editor and terminal interiors, wine tints reserved for interactive states, rose application text and terminal/agent prose, white document headings and exceptional highlights, semantic syntax and status colours, restrained red focus and selection, 1px square borders, zero radii (with named exceptions such as chat bubbles, composer and avatars) and monospace character (Hack Nerd Font, with Inter for people's messages).",
   "repository": "https://github.com/j3w1/theme",
   "tokenFormat": {
     "spec": "dtcg-2025.10",

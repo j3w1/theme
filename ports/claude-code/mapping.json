@@ -433,6 +433,7 @@
     "v5.type.measure": "Not a colour; a Claude Code theme carries colours only.",
     "v5.type.mono": "Not a colour; a Claude Code theme carries colours only.",
     "color.v5.hover": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
+    "color.v5.message-other": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.message-own": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.text": "CLI port keeps rose prose and shimmer via color.terminal.fg (D-101).",
     "color.v5.muted": "CLI port keeps rose secondary/inactive colours via color.terminal.muted (D-101).",

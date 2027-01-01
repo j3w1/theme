@@ -11,13 +11,15 @@ rule there beats a general sentence here.
 
 ## Surfaces
 
-`color.v5.canvas` is true black (`#000000`): the page, layout chrome, menus,
-dialogs and drawers. Content may sit on:
+`color.v5.canvas` is true black (`#000000`): the page, layout chrome, containers,
+bars, menus, dialogs and drawers. Roles that name surfaces and state fills:
 
-- `color.v5.raised` (`#070303`): cards, code blocks and other people's chat
-  bubbles;
-- `color.v5.hover` (`#0d0707`): the row or control under the pointer, header
-  strips and zebra rows;
+- `color.v5.raised` (`#000000`, D-103): cards, bars and viewers — true black at
+  rest, separated by space and a 1 px line;
+- `color.v5.message-other` (`#070303`, D-103): other people's chat bubbles in
+  the kit and Telegram;
+- `color.v5.hover` (`#0d0707`): the row or control under the pointer, active
+  lifts and drop targets;
 - `color.v5.selected` (`#140808`): the lift on keyboard-focused options and
   highlighted code lines;
 - `color.v5.message-own` (`#1a0908`): your own chat bubble in the kit. App
@@ -26,8 +28,8 @@ dialogs and drawers. Content may sit on:
   `color.v5.subtle` (D-035, D-093);
 - `color.v5.backdrop`: the scrim behind a modal layer.
 
-The steps differ only slightly, so controls also carry a frame. Never tint
-photos, video, document content or user-defined data colours. Rule:
+Separate resting surfaces with space and a 1 px line, never a resting tint.
+Never tint photos, video, document content or user-defined data colours. Rule:
 `colour.surfaces`.
 
 ## Text ladder

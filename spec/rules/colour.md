@@ -56,19 +56,17 @@ its glyph, gold only for warnings and questions).
 
 ## colour.surfaces
 
-**Rule:** Canvas is #000. Wine steps: #070303 raised surfaces, J3Code blocks and other people's chat bubbles;
-#0d0707 hover, header strips and zebra rows; #140808 the lift on unselected segments and on keyboard-focused
-options in selects and menus, the selected chat row and highlighted code lines; #420f0c selected segments and
-most toggles that are on; #7d1310 checked boxes and switches; #1a0908 own chat bubbles; #241414 progress and
-meter tracks. Other selected rows use a dark fill, most of them with light bold text. Behind overlays: black
-at 65 % for every modal layer, black at 55 % on the "+N" media tile, black at 78 % under the message on a
-remote screen. A colour role names a meaning, so two roles may share a value. Layout chrome (top bars,
-sidebars, drawers and the page itself) is pure black; tints only mark selection, hover, semantic surfaces and
-card depth. Separation order: space first, then a surface step, then a line only where structure needs it.
+**Rule:** Canvas, containers, bars, layouts, `color.v5.raised`, `color.v5.code-surface`, `color.v5.inline-tint` and `color.v5.document-page` are true black `#000` (D-103); separate resting areas with space and a thin 1 px line where a fill would otherwise be the only separation. Wine tints appear only when they mean something: `#070303` (`color.v5.message-other`) for other people's chat bubbles; `#0d0707` for hover/press and current/active row lifts (plus zebra rows); `#140808` for keyboard-focused options in selects and menus, the selected chat row and highlighted code lines; `#420f0c` for selected segments and most toggles that are on; `#7d1310` for checked boxes and switches; `#1a0908` for own chat bubbles; `#241414` for progress and meter tracks. Other selected rows use a dark fill, most of them with light bold text. Behind overlays: black at 65 % for every modal layer, black at 55 % on the "+N" media tile, black at 78 % under the message on a remote screen. A colour role names a meaning, so two roles may share a value.
 
-**Why:** black chrome keeps content in front and depth readable.
+Rose tint rules (D-103):
+- **Allowed:** hover/press, selected or current item, drop target; and small, rare resting distinctions when meaningful (a code block or inline name, chat bubble own vs other, a search box or field).
+- **Never:** page, sidebar, rail, top bar, panel, card, tile, list row or table at rest; tint inside tint; tint only to group or separate (use space and a thin line).
+- **Test:** if removing a tint loses nothing, remove it; keep no more than one or two tinted things at rest on a screen.
+- **Status callouts** keep their status-colour tint.
 
-**Do / Don't:** Do separate with space. Don't tint a whole sidebar or top bar.
+**Why:** true-black chrome and containers keep content in front and OLED surfaces clean; wine tint keeps its meaning only when it signals state or a rare semantic distinction.
+
+**Do / Don't:** Do separate resting areas with space and a thin line. Don't tint a page, sidebar, rail, top bar, panel, card, tile, list row or table at rest, or nest tint inside tint.
 
 **Check:** `browser/surface.spec.mjs`, `tests/v5-token-projection.test.js`.
 

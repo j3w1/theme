@@ -820,6 +820,11 @@
       "surface": "interface",
       "reason": "Canonical color.v5.link; native keys are listed in mapping.json and use no derived colours."
     },
+    "color.v5.message-other": {
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Canonical color.v5.message-other; native incoming bubble keys are listed in mapping.json and use no derived colours."
+    },
     "color.v5.message-own": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",

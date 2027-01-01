@@ -9,7 +9,7 @@ const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.
 
 const V138 = {
   black: "rgb(0, 0, 0)",
-  raised: "rgb(7, 3, 3)",
+  raised: "rgb(0, 0, 0)",
   hover: "rgb(13, 7, 7)",
   selected: "rgb(20, 8, 8)",
   line: "rgb(72, 43, 43)",

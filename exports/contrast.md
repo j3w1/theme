@@ -9,7 +9,7 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 | muted text on the own-message fill of app ports (D-093) | — | text | `color.v5.muted` #bd787d | `color.v5.message-own-app` #3d0c0a | 4.90 | 4.5 | pass |
 | bright text on the own-message fill of app ports (D-093) | — | text | `color.v5.bright` #ffa2a7 | `color.v5.message-own-app` #3d0c0a | 8.74 | 4.5 | pass |
 | link on the own-message fill of app ports (D-093) | — | text | `color.v5.link` #f73f35 | `color.v5.message-own-app` #3d0c0a | 4.55 | 4.5 | pass |
-| Telegram Desktop sender name on the incoming bubble (D-094) | — | text | `color.v5.peer-name-app` #a3676b | `color.v5.raised` #070303 | 4.60 | 4.5 | pass |
+| Telegram Desktop sender name on the incoming bubble (D-094) | — | text | `color.v5.peer-name-app` #a3676b | `color.v5.message-other` #070303 | 4.60 | 4.5 | pass |
 | v5 thumb indicator on canvas (D-052) | — | ui | `color.v5.thumb-indicator` #c81a1a | `color.v5.canvas` #000000 | 3.62 | 3 | pass |
 | v5 thumb expanded on canvas (D-052) | — | ui | `color.v5.thumb-expanded` #9e231f | `color.v5.canvas` #000000 | 2.71 | 3 | waived: color.v5.thumb-expanded only shows while the pointer is on or dragging the thumb, which stays visible at rest as color.v5.thumb-indicator and meets the floor there; the expanded colour is a supplementary pointer cue and is never the only channel (D-047 waiver extended by D-052) |
 | v5 pressed key legend on pressed key face (D-053) | — | text | `color.v5.key-legend-pressed` #ff4a3d | `color.v5.canvas` #000000 | 6.30 | 4.5 | pass |
@@ -57,24 +57,24 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 | v5 status-danger on canvas | — | text | `color.v5.status-danger` #ffacac | `color.v5.canvas` #000000 | 11.75 | 4.5 | pass |
 | v5 status-quiet on canvas | — | text | `color.v5.status-quiet` #d8bbbe | `color.v5.canvas` #000000 | 11.77 | 4.5 | pass |
 | v5 status-violet on canvas | — | text | `color.v5.status-violet` #e2afff | `color.v5.canvas` #000000 | 11.81 | 4.5 | pass |
-| v5 heading on raised | — | text | `color.v5.heading` #f4eeee | `color.v5.raised` #070303 | 17.89 | 4.5 | pass |
-| v5 text on raised | — | text | `color.v5.text` #e99499 | `color.v5.raised` #070303 | 8.95 | 7 | pass |
-| v5 muted on raised | — | text | `color.v5.muted` #bd787d | `color.v5.raised` #070303 | 6.01 | 4.5 | pass |
-| v5 subtle on raised | — | text | `color.v5.subtle` #a66a6e | `color.v5.raised` #070303 | 4.80 | 4.5 | pass |
-| v5 hint on raised | — | text | `color.v5.hint` #a66a6e | `color.v5.raised` #070303 | 4.80 | 4.5 | pass |
-| v5 link on raised | — | text | `color.v5.link` #f73f35 | `color.v5.raised` #070303 | 5.59 | 4.5 | pass |
-| v5 danger on raised | — | text | `color.v5.danger` #f07178 | `color.v5.raised` #070303 | 7.17 | 4.5 | pass |
-| v5 bright on raised | — | text | `color.v5.bright` #ffa2a7 | `color.v5.raised` #070303 | 10.73 | 4.5 | pass |
-| v5 green on raised | — | text | `color.v5.green` #82d9a0 | `color.v5.raised` #070303 | 12.10 | 4.5 | pass |
-| v5 gold on raised | — | text | `color.v5.gold` #f2c672 | `color.v5.raised` #070303 | 12.80 | 4.5 | pass |
-| v5 violet on raised | — | text | `color.v5.violet` #d9a6ff | `color.v5.raised` #070303 | 10.60 | 4.5 | pass |
-| v5 sky on raised | — | text | `color.v5.sky` #82b4ff | `color.v5.raised` #070303 | 9.69 | 4.5 | pass |
-| v5 status-info on raised | — | text | `color.v5.status-info` #8ac4ff | `color.v5.raised` #070303 | 11.16 | 4.5 | pass |
-| v5 status-warn on raised | — | text | `color.v5.status-warn` #e5c07b | `color.v5.raised` #070303 | 11.88 | 4.5 | pass |
-| v5 status-ok on raised | — | text | `color.v5.status-ok` #6fd698 | `color.v5.raised` #070303 | 11.48 | 4.5 | pass |
-| v5 status-danger on raised | — | text | `color.v5.status-danger` #ffacac | `color.v5.raised` #070303 | 11.48 | 4.5 | pass |
-| v5 status-quiet on raised | — | text | `color.v5.status-quiet` #d8bbbe | `color.v5.raised` #070303 | 11.50 | 4.5 | pass |
-| v5 status-violet on raised | — | text | `color.v5.status-violet` #e2afff | `color.v5.raised` #070303 | 11.54 | 4.5 | pass |
+| v5 heading on raised | — | text | `color.v5.heading` #f4eeee | `color.v5.raised` #000000 | 18.31 | 4.5 | pass |
+| v5 text on raised | — | text | `color.v5.text` #e99499 | `color.v5.raised` #000000 | 9.16 | 7 | pass |
+| v5 muted on raised | — | text | `color.v5.muted` #bd787d | `color.v5.raised` #000000 | 6.15 | 4.5 | pass |
+| v5 subtle on raised | — | text | `color.v5.subtle` #a66a6e | `color.v5.raised` #000000 | 4.91 | 4.5 | pass |
+| v5 hint on raised | — | text | `color.v5.hint` #a66a6e | `color.v5.raised` #000000 | 4.91 | 4.5 | pass |
+| v5 link on raised | — | text | `color.v5.link` #f73f35 | `color.v5.raised` #000000 | 5.72 | 4.5 | pass |
+| v5 danger on raised | — | text | `color.v5.danger` #f07178 | `color.v5.raised` #000000 | 7.34 | 4.5 | pass |
+| v5 bright on raised | — | text | `color.v5.bright` #ffa2a7 | `color.v5.raised` #000000 | 10.98 | 4.5 | pass |
+| v5 green on raised | — | text | `color.v5.green` #82d9a0 | `color.v5.raised` #000000 | 12.38 | 4.5 | pass |
+| v5 gold on raised | — | text | `color.v5.gold` #f2c672 | `color.v5.raised` #000000 | 13.10 | 4.5 | pass |
+| v5 violet on raised | — | text | `color.v5.violet` #d9a6ff | `color.v5.raised` #000000 | 10.85 | 4.5 | pass |
+| v5 sky on raised | — | text | `color.v5.sky` #82b4ff | `color.v5.raised` #000000 | 9.92 | 4.5 | pass |
+| v5 status-info on raised | — | text | `color.v5.status-info` #8ac4ff | `color.v5.raised` #000000 | 11.42 | 4.5 | pass |
+| v5 status-warn on raised | — | text | `color.v5.status-warn` #e5c07b | `color.v5.raised` #000000 | 12.16 | 4.5 | pass |
+| v5 status-ok on raised | — | text | `color.v5.status-ok` #6fd698 | `color.v5.raised` #000000 | 11.75 | 4.5 | pass |
+| v5 status-danger on raised | — | text | `color.v5.status-danger` #ffacac | `color.v5.raised` #000000 | 11.75 | 4.5 | pass |
+| v5 status-quiet on raised | — | text | `color.v5.status-quiet` #d8bbbe | `color.v5.raised` #000000 | 11.77 | 4.5 | pass |
+| v5 status-violet on raised | — | text | `color.v5.status-violet` #e2afff | `color.v5.raised` #000000 | 11.81 | 4.5 | pass |
 | v5 heading on hover | — | text | `color.v5.heading` #f4eeee | `color.v5.hover` #0d0707 | 17.43 | 4.5 | pass |
 | v5 text on hover | — | text | `color.v5.text` #e99499 | `color.v5.hover` #0d0707 | 8.72 | 7 | pass |
 | v5 muted on hover | — | text | `color.v5.muted` #bd787d | `color.v5.hover` #0d0707 | 5.85 | 4.5 | pass |
@@ -129,18 +129,18 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 | v5 status-danger on message-own | — | text | `color.v5.status-danger` #ffacac | `color.v5.message-own` #1a0908 | 10.81 | 4.5 | pass |
 | v5 status-quiet on message-own | — | text | `color.v5.status-quiet` #d8bbbe | `color.v5.message-own` #1a0908 | 10.83 | 4.5 | pass |
 | v5 status-violet on message-own | — | text | `color.v5.status-violet` #e2afff | `color.v5.message-own` #1a0908 | 10.87 | 4.5 | pass |
-| v5 syntax-plain on code-surface | — | text | `color.v5.syntax-plain` #d8bbbe | `color.v5.code-surface` #070303 | 11.50 | 4.5 | pass |
-| v5 syntax-keyword on code-surface | — | text | `color.v5.syntax-keyword` #ff5e73 | `color.v5.code-surface` #070303 | 6.94 | 4.5 | pass |
-| v5 syntax-property on code-surface | — | text | `color.v5.syntax-property` #ffa2a7 | `color.v5.code-surface` #070303 | 10.73 | 4.5 | pass |
-| v5 syntax-string on code-surface | — | text | `color.v5.syntax-string` #7ee3a8 | `color.v5.code-surface` #070303 | 13.13 | 4.5 | pass |
-| v5 syntax-function on code-surface | — | text | `color.v5.syntax-function` #82b4ff | `color.v5.code-surface` #070303 | 9.69 | 4.5 | pass |
-| v5 syntax-number on code-surface | — | text | `color.v5.syntax-number` #f2c672 | `color.v5.code-surface` #070303 | 12.80 | 4.5 | pass |
-| v5 syntax-type on code-surface | — | text | `color.v5.syntax-type` #d9a6ff | `color.v5.code-surface` #070303 | 10.60 | 4.5 | pass |
-| v5 syntax-comment on code-surface | — | text | `color.v5.syntax-comment` #b06f73 | `color.v5.code-surface` #070303 | 5.24 | 4.5 | pass |
-| v5 syntax-punctuation on code-surface | — | text | `color.v5.syntax-punctuation` #d4868b | `color.v5.code-surface` #070303 | 7.41 | 4.5 | pass |
-| v5 syntax-bracket on code-surface | — | text | `color.v5.syntax-bracket` #f73f35 | `color.v5.code-surface` #070303 | 5.59 | 4.5 | pass |
-| v5 syntax-operator on code-surface | — | text | `color.v5.syntax-operator` #d4868b | `color.v5.code-surface` #070303 | 7.41 | 4.5 | pass |
-| v5 syntax-tag on code-surface | — | text | `color.v5.syntax-tag` #f07178 | `color.v5.code-surface` #070303 | 7.17 | 4.5 | pass |
+| v5 syntax-plain on code-surface | — | text | `color.v5.syntax-plain` #d8bbbe | `color.v5.code-surface` #000000 | 11.77 | 4.5 | pass |
+| v5 syntax-keyword on code-surface | — | text | `color.v5.syntax-keyword` #ff5e73 | `color.v5.code-surface` #000000 | 7.10 | 4.5 | pass |
+| v5 syntax-property on code-surface | — | text | `color.v5.syntax-property` #ffa2a7 | `color.v5.code-surface` #000000 | 10.98 | 4.5 | pass |
+| v5 syntax-string on code-surface | — | text | `color.v5.syntax-string` #7ee3a8 | `color.v5.code-surface` #000000 | 13.44 | 4.5 | pass |
+| v5 syntax-function on code-surface | — | text | `color.v5.syntax-function` #82b4ff | `color.v5.code-surface` #000000 | 9.92 | 4.5 | pass |
+| v5 syntax-number on code-surface | — | text | `color.v5.syntax-number` #f2c672 | `color.v5.code-surface` #000000 | 13.10 | 4.5 | pass |
+| v5 syntax-type on code-surface | — | text | `color.v5.syntax-type` #d9a6ff | `color.v5.code-surface` #000000 | 10.85 | 4.5 | pass |
+| v5 syntax-comment on code-surface | — | text | `color.v5.syntax-comment` #b06f73 | `color.v5.code-surface` #000000 | 5.37 | 4.5 | pass |
+| v5 syntax-punctuation on code-surface | — | text | `color.v5.syntax-punctuation` #d4868b | `color.v5.code-surface` #000000 | 7.58 | 4.5 | pass |
+| v5 syntax-bracket on code-surface | — | text | `color.v5.syntax-bracket` #f73f35 | `color.v5.code-surface` #000000 | 5.72 | 4.5 | pass |
+| v5 syntax-operator on code-surface | — | text | `color.v5.syntax-operator` #d4868b | `color.v5.code-surface` #000000 | 7.58 | 4.5 | pass |
+| v5 syntax-tag on code-surface | — | text | `color.v5.syntax-tag` #f07178 | `color.v5.code-surface` #000000 | 7.34 | 4.5 | pass |
 | v5 syntax-plain on selected | — | text | `color.v5.syntax-plain` #d8bbbe | `color.v5.selected` #140808 | 11.02 | 4.5 | pass |
 | v5 syntax-keyword on selected | — | text | `color.v5.syntax-keyword` #ff5e73 | `color.v5.selected` #140808 | 6.65 | 4.5 | pass |
 | v5 syntax-property on selected | — | text | `color.v5.syntax-property` #ffa2a7 | `color.v5.selected` #140808 | 10.28 | 4.5 | pass |
@@ -217,18 +217,18 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 | v5 status-danger on red-solid | — | text | `color.v5.status-danger` #ffacac | `color.v5.red-solid` #701713 | 6.45 | 4.5 | pass |
 | v5 status-violet on violet-solid | — | text | `color.v5.status-violet` #e2afff | `color.v5.violet-solid` #57327e | 5.46 | 4.5 | pass |
 | v5 status-quiet on primary | — | text | `color.v5.status-quiet` #d8bbbe | `color.v5.primary` #7d1310 | 5.97 | 4.5 | pass |
-| v5 bright on inline-tint | — | text | `color.v5.bright` #ffa2a7 | `color.v5.inline-tint` #070303 | 10.73 | 7 | pass |
+| v5 bright on inline-tint | — | text | `color.v5.bright` #ffa2a7 | `color.v5.inline-tint` #000000 | 10.98 | 7 | pass |
 | v5 control boundary on canvas | — | ui | `color.v5.control` #c81a1a | `color.v5.canvas` #000000 | 3.62 | 3 | pass |
 | v5 active boundary on canvas | — | ui | `color.v5.active` #e53935 | `color.v5.canvas` #000000 | 4.97 | 3 | pass |
 | v5 focus boundary on canvas | — | ui | `color.v5.focus` #e53935 | `color.v5.canvas` #000000 | 4.97 | 3 | pass |
 | v5 edge boundary on canvas | — | ui | `color.v5.edge` #986f72 | `color.v5.canvas` #000000 | 4.85 | 3 | pass |
 | v5 thumb-indicator boundary on canvas | — | ui | `color.v5.thumb-indicator` #c81a1a | `color.v5.canvas` #000000 | 3.62 | 3 | pass |
-| v5 focus ring on raised | — | ui | `color.v5.focus` #e53935 | `color.v5.raised` #070303 | 4.85 | 3 | pass |
+| v5 focus ring on raised | — | ui | `color.v5.focus` #e53935 | `color.v5.raised` #000000 | 4.97 | 3 | pass |
 | v5 focus ring on hover | — | ui | `color.v5.focus` #e53935 | `color.v5.hover` #0d0707 | 4.73 | 3 | pass |
 | v5 focus ring on selected | — | ui | `color.v5.focus` #e53935 | `color.v5.selected` #140808 | 4.65 | 3 | pass |
 | v5 focus ring on select | — | ui | `color.v5.focus` #e53935 | `color.v5.select` #420f0c | 3.81 | 3 | pass |
 | v5 focus ring on selection | — | ui | `color.v5.focus` #e53935 | `color.v5.selection` #5a1512 | 3.20 | 3 | pass |
-| v5 control boundary on raised | — | ui | `color.v5.control` #c81a1a | `color.v5.raised` #070303 | 3.54 | 3 | pass |
+| v5 control boundary on raised | — | ui | `color.v5.control` #c81a1a | `color.v5.raised` #000000 | 3.62 | 3 | pass |
 | v5 control boundary on hover | — | ui | `color.v5.control` #c81a1a | `color.v5.hover` #0d0707 | 3.44 | 3 | pass |
 | v5 accent graphic on canvas | — | ui | `color.v5.accent` #f73f35 | `color.v5.canvas` #000000 | 5.72 | 3 | pass |
 | v5 heading on primary-hover | — | text | `color.v5.heading` #f4eeee | `color.v5.primary-hover` #911410 | 7.92 | 4.5 | pass |
@@ -237,7 +237,7 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 | v5 bright on primary-hover | — | text | `color.v5.bright` #ffa2a7 | `color.v5.primary-hover` #911410 | 4.75 | 4.5 | pass |
 | v5 text on selection-inactive | — | text | `color.v5.text` #e99499 | `color.v5.selection-inactive` #420f0c | 7.02 | 4.5 | pass |
 | v5 muted on select | — | text | `color.v5.muted` #bd787d | `color.v5.select` #420f0c | 4.71 | 4.5 | pass |
-| v5 line number on code-surface | — | text | `color.v5.hint` #a66a6e | `color.v5.code-surface` #070303 | 4.80 | 4.5 | pass |
+| v5 line number on code-surface | — | text | `color.v5.hint` #a66a6e | `color.v5.code-surface` #000000 | 4.91 | 4.5 | pass |
 | v5 text on diff-add | — | text | `color.v5.text` #e99499 | `color.v5.diff-add` #0f2a17 | 6.72 | 4.5 | pass |
 | v5 text on diff-remove | — | text | `color.v5.text` #e99499 | `color.v5.diff-remove` #3a1110 | 7.23 | 4.5 | pass |
 | v5 text on diff-change | — | text | `color.v5.text` #e99499 | `color.v5.diff-change` #2a2210 | 6.86 | 4.5 | pass |
@@ -247,6 +247,6 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 | v5 status-info on sky-tint | — | text | `color.v5.status-info` #8ac4ff | `color.v5.sky-tint` #08121e | 10.24 | 4.5 | pass |
 | v5 heading on search-hit | — | text | `color.v5.heading` #f4eeee | `color.v5.search-hit` #503b10 | 9.27 | 4.5 | pass |
 | v5 item-title on canvas | — | text | `color.v5.item-title` #e99499 | `color.v5.canvas` #000000 | 9.16 | 7 | pass |
-| v5 item-title on raised | — | text | `color.v5.item-title` #e99499 | `color.v5.raised` #070303 | 8.95 | 7 | pass |
+| v5 item-title on raised | — | text | `color.v5.item-title` #e99499 | `color.v5.raised` #000000 | 9.16 | 7 | pass |
 | v5 item-title on hover | — | text | `color.v5.item-title` #e99499 | `color.v5.hover` #0d0707 | 8.72 | 7 | pass |
 | v5 item-title on selected | — | text | `color.v5.item-title` #e99499 | `color.v5.selected` #140808 | 8.58 | 7 | pass |

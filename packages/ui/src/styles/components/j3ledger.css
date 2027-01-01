@@ -41,7 +41,7 @@
     flex-wrap: wrap;
     gap: var(--v5-size-space-12);
     padding: var(--v5-size-space-6) var(--v5-size-space-12);
-    background-color: var(--color-v5-strip);
+    background-color: var(--color-v5-canvas);
     border-bottom: var(--v5-size-hair) solid var(--color-v5-data-rule);
     font-size: var(--v5-type-font-caption);
     font-weight: 700;

@@ -10012,8 +10012,8 @@
                 ],
                 [
                   "background",
-                  "#070303",
-                  "1.02:1"
+                  "#000000",
+                  "1.00:1"
                 ]
               ]
             }
@@ -10137,7 +10137,7 @@
           "code": {
             "lang": "json",
             "label": "Ember · resolved roles",
-            "text": "{\n  \"plain\": \"#d8bbbe\",\n  \"property\": \"#ffa2a7\",\n  \"tag\": \"#f07178\",\n  \"keyword\": \"#ff5e73\",\n  \"function\": \"#82b4ff\",\n  \"type\": \"#d9a6ff\",\n  \"string\": \"#7ee3a8\",\n  \"number\": \"#f2c672\",\n  \"bracket\": \"#f73f35\",\n  \"operator\": \"#d4868b\",\n  \"punctuation\": \"#d4868b\",\n  \"comment\": \"#b06f73\",\n  \"background\": \"#070303\"\n}"
+            "text": "{\n  \"plain\": \"#d8bbbe\",\n  \"property\": \"#ffa2a7\",\n  \"tag\": \"#f07178\",\n  \"keyword\": \"#ff5e73\",\n  \"function\": \"#82b4ff\",\n  \"type\": \"#d9a6ff\",\n  \"string\": \"#7ee3a8\",\n  \"number\": \"#f2c672\",\n  \"bracket\": \"#f73f35\",\n  \"operator\": \"#d4868b\",\n  \"punctuation\": \"#d4868b\",\n  \"comment\": \"#b06f73\",\n  \"background\": \"#000000\"\n}"
           }
         }
       ],

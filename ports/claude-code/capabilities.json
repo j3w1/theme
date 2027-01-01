@@ -800,6 +800,11 @@
       "surface": "outside-claude",
       "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
     },
+    "color.v5.message-other": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
     "color.v5.message-own": {
       "state": "out-of-scope",
       "surface": "outside-claude",

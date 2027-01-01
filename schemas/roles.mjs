@@ -15,7 +15,7 @@ export const REQUIRED_COLOR_ROLES = [
     "terminal-text", "typing-pill", "latest-count", "media-scrim", "data-rule", "toggle-rest", "tool-frame", "device-bezel", "remote-scrim",
     "explorer-selected", "explorer-selected-border", "optical-white", "danger-fill", "danger-fill-border", "danger-fill-hover", "diff-word-add-shared",
     "diff-word-remove-shared", "message-own-app", "quote-bar-app", "peer-name-app", "document-page", "busy-ring", "sky", "gold", "violet", "ember",
-    "keyword", "string", "cap", "track", "message-own", "wechat", "taobao", "1688-brand", "whatsapp", "tmall", "alipay", "facebook", "instagram",
+    "keyword", "string", "cap", "track", "message-own", "message-other", "wechat", "taobao", "1688-brand", "whatsapp", "tmall", "alipay", "facebook", "instagram",
     "tiktok", "xiaohongshu", "pinduoduo", "jd", "telegram", "yape", "code-surface", "code-line", "callout-warning", "hint", "link", "selected", "panel",
     "divider", "hairline", "structure", "focus", "selection", "zebra", "frame-hover", "selection-inactive", "inline-tint", "status-info", "status-warn",
     "status-ok", "status-danger", "status-quiet", "status-violet", "diff-add", "diff-remove", "search-hit", "syntax-plain", "syntax-keyword",

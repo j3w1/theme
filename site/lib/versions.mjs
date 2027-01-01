@@ -262,7 +262,7 @@ export function renderMissingPageHtml(options) {
   .j3-missing-skip { position: absolute; top: -9999px; left: 0; color: var(--color-v5-heading); }
   .j3-missing-skip:focus, .j3-missing-skip:focus-visible { position: static; display: inline-block; padding: var(--v5-size-space-4) var(--v5-size-space-8); outline: 1px solid var(--color-v5-focus); }
   .j3-missing-main { max-width: 72ch; margin: 0 auto; padding: var(--v5-size-space-16); }
-  .j3-missing-panel { background: var(--color-v5-strip); border: 1px solid var(--color-v5-line); padding: var(--v5-size-space-16); }
+  .j3-missing-panel { background: var(--color-v5-canvas); border: 1px solid var(--color-v5-line); padding: var(--v5-size-space-16); }
   .j3-missing-main h1, .j3-missing-main h2 { color: var(--color-v5-heading); font-weight: var(--font-weight-bold); }
   .j3-missing-meta { color: var(--color-v5-muted); }
   .j3-missing-main a { color: var(--color-v5-accent); }

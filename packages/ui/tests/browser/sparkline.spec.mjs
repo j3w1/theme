@@ -5,7 +5,7 @@ import { verification } from "../../../../tests/browser/verification.mjs";
 const V138 = {
   focus: "rgb(229, 57, 53)",
   gold: "rgb(242, 198, 114)",
-  raised: "rgb(7, 3, 3)",
+  raised: "rgb(0, 0, 0)",
   text: "rgb(233, 148, 153)",
 };
 

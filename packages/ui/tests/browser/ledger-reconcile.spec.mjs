@@ -65,7 +65,7 @@ test(
       await styleOf(dayHead, ["position", "background-color", "border-bottom-color", "color", "font-size"]),
     ).toEqual({
       position: "sticky",
-      "background-color": V5.strip,
+      "background-color": V5.canvas,
       "border-bottom-color": V5.dataRule,
       color: V5.subtle,
       "font-size": "11px",

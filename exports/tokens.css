@@ -119,7 +119,7 @@
     --color-terminal-ansi-14: #a8efe8;
     --color-terminal-ansi-15: #f4eeee;
     --color-v5-surface: #000000;
-    --color-v5-raised: #070303;
+    --color-v5-raised: #000000;
     --color-v5-line: #482b2b;
     --color-v5-muted: #bd787d;
     --color-v5-subtle: #a66a6e;
@@ -177,7 +177,7 @@
     --color-v5-message-own-app: #3d0c0a;
     --color-v5-quote-bar-app: #6e4448;
     --color-v5-peer-name-app: #a3676b;
-    --color-v5-document-page: #0d0707;
+    --color-v5-document-page: #000000;
     --color-v5-busy-ring: #2a1414;
     --color-v5-sky: #82b4ff;
     --color-v5-gold: #f2c672;
@@ -188,6 +188,7 @@
     --color-v5-cap: #050303;
     --color-v5-track: #241414;
     --color-v5-message-own: #1a0908;
+    --color-v5-message-other: #070303;
     --color-v5-wechat: #07c160;
     --color-v5-taobao: #fc6420;
     --color-v5-1688-brand: #ff4000;
@@ -202,7 +203,7 @@
     --color-v5-jd: #e1251b;
     --color-v5-telegram: #26a5e4;
     --color-v5-yape: #742284;
-    --color-v5-code-surface: #070303;
+    --color-v5-code-surface: #000000;
     --color-v5-code-line: #482b2b;
     --color-v5-callout-warning: #f2c672;
     --color-v5-hint: #a66a6e;
@@ -217,7 +218,7 @@
     --color-v5-zebra: #0d0707;
     --color-v5-frame-hover: #6b2a28;
     --color-v5-selection-inactive: #420f0c;
-    --color-v5-inline-tint: #070303;
+    --color-v5-inline-tint: #000000;
     --color-v5-status-info: #8ac4ff;
     --color-v5-status-warn: #e5c07b;
     --color-v5-status-ok: #6fd698;
@@ -413,7 +414,7 @@
     --heading: var(--rose-600);
     --bright: var(--rose-500);
     --surface: var(--wine-0);
-    --raised: var(--wine-50);
+    --raised: var(--wine-0);
     --line: var(--wine-500);
     --muted: var(--rose-200);
     --subtle: var(--rose-125);
@@ -471,7 +472,7 @@
     --message-own-app: #3d0c0a;
     --quote-bar-app: #6e4448;
     --peer-name-app: #a3676b;
-    --document-page: var(--wine-100);
+    --document-page: var(--wine-0);
     --busy-ring: #2a1414;
     --sky: var(--sky-200);
     --gold: var(--gold-200);
@@ -482,6 +483,7 @@
     --cap: #050303;
     --track: var(--wine-300);
     --message-own: var(--wine-200);
+    --message-other: var(--wine-50);
     --wechat: #07c160;
     --taobao: #fc6420;
     --1688-brand: #ff4000;
@@ -496,7 +498,7 @@
     --jd: #e1251b;
     --telegram: #26a5e4;
     --yape: #742284;
-    --code-surface: var(--wine-50);
+    --code-surface: var(--wine-0);
     --code-line: var(--wine-500);
     --callout-warning: var(--gold-200);
     --hint: var(--rose-125);
@@ -511,7 +513,7 @@
     --zebra: var(--wine-100);
     --frame-hover: var(--wine-650);
     --selection-inactive: var(--wine-400);
-    --inline-tint: var(--wine-50);
+    --inline-tint: var(--wine-0);
     --status-info: var(--sky-225);
     --status-warn: var(--gold-175);
     --status-ok: var(--green-150);

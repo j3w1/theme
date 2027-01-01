@@ -4,14 +4,14 @@
     {
       "target": "MenuFlyoutPresenter",
       "styles": [
-        "Background=#070303",
+        "Background=#000000",
         "CornerRadius=0"
       ]
     },
     {
       "target": "MenuFlyoutPresenter > Border",
       "styles": [
-        "Background=#070303",
+        "Background=#000000",
         "CornerRadius=0",
         "BorderBrush=#c81a1a",
         "BorderThickness=1"
@@ -28,10 +28,10 @@
       "target": "MenuFlyoutItem > Grid#LayoutRoot@CommonStates",
       "styles": [
         "CornerRadius=0",
-        "Background@Normal=#070303",
+        "Background@Normal=#000000",
         "Background@PointerOver=#0d0707",
         "Background@Pressed=#420f0c",
-        "Background@Disabled=#070303"
+        "Background@Disabled=#000000"
       ]
     },
     {
@@ -45,10 +45,10 @@
       "target": "MenuFlyoutSubItem > Grid#LayoutRoot@CommonStates",
       "styles": [
         "CornerRadius=0",
-        "Background@Normal=#070303",
+        "Background@Normal=#000000",
         "Background@PointerOver=#0d0707",
         "Background@Pressed=#420f0c",
-        "Background@Disabled=#070303",
+        "Background@Disabled=#000000",
         "Background@SubMenuOpened=#0d0707"
       ]
     },
@@ -63,10 +63,10 @@
       "target": "ToggleMenuFlyoutItem > Grid#LayoutRoot@CommonStates",
       "styles": [
         "CornerRadius=0",
-        "Background@Normal=#070303",
+        "Background@Normal=#000000",
         "Background@PointerOver=#0d0707",
         "Background@Pressed=#420f0c",
-        "Background@Disabled=#070303"
+        "Background@Disabled=#000000"
       ]
     },
     {
@@ -78,7 +78,7 @@
     {
       "target": "Microsoft.UI.Xaml.Controls.Primitives.CommandBarFlyoutCommandBar",
       "styles": [
-        "Background=#070303",
+        "Background=#000000",
         "BorderBrush=#c81a1a",
         "CornerRadius=0",
         "Foreground=#e99499"
@@ -87,7 +87,7 @@
     {
       "target": "Microsoft.UI.Xaml.Controls.Primitives.CommandBarFlyoutCommandBar > Grid#LayoutRoot > Grid#OuterContentRoot > Grid#ContentRoot > Grid#PrimaryItemsRoot",
       "styles": [
-        "Background=#070303",
+        "Background=#000000",
         "BorderBrush=#c81a1a",
         "CornerRadius=0"
       ]
@@ -95,7 +95,7 @@
     {
       "target": "CommandBarOverflowPresenter#SecondaryItemsControl > Grid#LayoutRoot",
       "styles": [
-        "Background=#070303",
+        "Background=#000000",
         "BorderBrush=#c81a1a",
         "CornerRadius=0"
       ]
@@ -115,7 +115,7 @@
     {
       "target": "CommandBarOverflowPresenter#SecondaryItemsControl",
       "styles": [
-        "Background=#070303",
+        "Background=#000000",
         "Foreground=#e99499",
         "BorderBrush=#c81a1a",
         "CornerRadius=0"
@@ -124,14 +124,14 @@
     {
       "target": "Grid#OverflowContentRoot",
       "styles": [
-        "Background=#070303",
+        "Background=#000000",
         "CornerRadius=0"
       ]
     },
     {
       "target": "FlyoutPresenter",
       "styles": [
-        "Background=#070303",
+        "Background=#000000",
         "Foreground=#e99499",
         "BorderBrush=#c81a1a",
         "CornerRadius=0"
@@ -140,7 +140,7 @@
     {
       "target": "FlyoutPresenter > Border",
       "styles": [
-        "Background=#070303",
+        "Background=#000000",
         "BorderBrush=#c81a1a",
         "BorderThickness=1",
         "CornerRadius=0"
@@ -149,7 +149,7 @@
     {
       "target": "Border#SuggestionsContainer",
       "styles": [
-        "Background=#070303",
+        "Background=#000000",
         "BorderBrush=#c81a1a",
         "BorderThickness=1",
         "CornerRadius=0"
@@ -158,14 +158,14 @@
     {
       "target": "ListView#SuggestionsList",
       "styles": [
-        "Background=#070303",
+        "Background=#000000",
         "Foreground=#e99499"
       ]
     },
     {
       "target": "Grid#SuggestionsContainer",
       "styles": [
-        "Background=#070303",
+        "Background=#000000",
         "BorderBrush=#c81a1a",
         "BorderThickness=1",
         "CornerRadius=0"
@@ -371,11 +371,11 @@
     "SystemControlForegroundBaseMediumBrush=#bd787d",
     "SystemControlForegroundBaseLowBrush=#a66a6e",
     "SolidBackgroundFillColorBase=#000000",
-    "SolidBackgroundFillColorSecondary=#0d0707",
-    "LayerFillColorDefault=#0d0707",
-    "LayerFillColorAlt=#070303",
-    "CardBackgroundFillColorDefault=#0d0707",
-    "CardBackgroundFillColorSecondary=#070303",
+    "SolidBackgroundFillColorSecondary=#000000",
+    "LayerFillColorDefault=#000000",
+    "LayerFillColorAlt=#000000",
+    "CardBackgroundFillColorDefault=#000000",
+    "CardBackgroundFillColorSecondary=#000000",
     "ControlFillColorDefault=#000000",
     "ControlFillColorSecondary=#0d0707",
     "ControlFillColorTertiary=#420f0c",
@@ -475,8 +475,8 @@
     "AccentButtonBackgroundDisabled=#000000",
     "AccentButtonForegroundDisabled=#a66a6e",
     "AccentButtonBorderBrushDisabled=#2a1a1a",
-    "MenuFlyoutItemBackgroundBrush=#070303",
-    "MenuFlyoutPresenterBackground=#070303",
+    "MenuFlyoutItemBackgroundBrush=#000000",
+    "MenuFlyoutPresenterBackground=#000000",
     "MenuFlyoutPresenterBorderBrush=#c81a1a",
     "MenuFlyoutSeparatorBackground=#482b2b",
     "MenuFlyoutItemForeground=#e99499",
@@ -493,25 +493,25 @@
     "MenuFlyoutSubItemBackgroundSubMenuOpened=#0d0707",
     "MenuFlyoutItemBackgroundPressed=#420f0c",
     "MenuFlyoutSubItemBackgroundPressed=#420f0c",
-    "MenuFlyoutItemBackground=#070303",
-    "MenuFlyoutItemBackgroundDisabled=#070303",
-    "MenuFlyoutSubItemBackground=#070303",
-    "MenuFlyoutSubItemBackgroundDisabled=#070303",
+    "MenuFlyoutItemBackground=#000000",
+    "MenuFlyoutItemBackgroundDisabled=#000000",
+    "MenuFlyoutSubItemBackground=#000000",
+    "MenuFlyoutSubItemBackgroundDisabled=#000000",
     "MenuFlyoutSubItemForegroundPointerOver=#e99499",
     "MenuFlyoutSubItemForegroundPressed=#e99499",
     "MenuFlyoutItemKeyboardAcceleratorTextForegroundDisabled=#a66a6e",
     "MenuFlyoutItemKeyboardAcceleratorTextForegroundPointerOver=#bd787d",
     "MenuFlyoutItemKeyboardAcceleratorTextForegroundPressed=#bd787d",
-    "CommandBarFlyoutBackground=#070303",
+    "CommandBarFlyoutBackground=#000000",
     "CommandBarFlyoutForeground=#e99499",
     "CommandBarFlyoutBorderBrush=#c81a1a",
-    "CommandBarFlyoutButtonBackground=#070303",
-    "CommandBarOverflowPresenterBackground=#070303",
+    "CommandBarFlyoutButtonBackground=#000000",
+    "CommandBarOverflowPresenterBackground=#000000",
     "CommandBarOverflowPresenterBorderBrush=#c81a1a",
-    "CommandBarFlyoutAppBarButtonBackground=#070303",
+    "CommandBarFlyoutAppBarButtonBackground=#000000",
     "CommandBarFlyoutAppBarButtonBackgroundPointerOver=#0d0707",
     "CommandBarFlyoutAppBarButtonBackgroundPressed=#420f0c",
-    "CommandBarFlyoutAppBarButtonBackgroundDisabled=#070303",
+    "CommandBarFlyoutAppBarButtonBackgroundDisabled=#000000",
     "CommandBarFlyoutAppBarButtonForeground=#e99499",
     "CommandBarFlyoutAppBarButtonForegroundPointerOver=#e99499",
     "CommandBarFlyoutAppBarButtonForegroundPressed=#e99499",
@@ -533,10 +533,10 @@
     "CommandBarFlyoutAppBarButtonForegroundCheckedPressed=#e99499",
     "CommandBarFlyoutAppBarButtonForegroundCheckedDisabled=#a66a6e",
     "CommandBarFlyoutAppBarButtonBorderBrush=#482b2b",
-    "FlyoutPresenterBackground=#070303",
+    "FlyoutPresenterBackground=#000000",
     "FlyoutPresenterForeground=#e99499",
     "FlyoutPresenterBorderBrush=#c81a1a",
-    "AutoSuggestBoxSuggestionsListBackground=#070303",
+    "AutoSuggestBoxSuggestionsListBackground=#000000",
     "AutoSuggestBoxSuggestionsListBorderBrush=#c81a1a",
     "ToolTipBackground=#000000",
     "ToolTipForeground=#e99499",

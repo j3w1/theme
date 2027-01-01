@@ -4,7 +4,7 @@ import { verification } from "../../../../tests/browser/verification.mjs";
 // v1.38's final cascade (A15), measured in Chromium on the pinned docs-site-v1.38.html (sha256 84219155…) at 1440 px.
 const V138 = {
   canvas: "rgb(0, 0, 0)",
-  raised: "rgb(7, 3, 3)",
+  raised: "rgb(0, 0, 0)",
   hover: "rgb(13, 7, 7)",
   selected: "rgb(20, 8, 8)",
   track: "rgb(36, 20, 20)",

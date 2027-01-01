@@ -187,7 +187,15 @@ test("the layered v5 token projection matches the frozen v1.38 bundle", async ()
     "--money-note": "var(--rose-125)",
     "--item-title": "var(--rose-350)",
   };
-  const expectedRoot = { ...canonical, ...root, ...d090, ...d051, ...d053, ...d055, ...d061, ...d057, ...d058, ...d059, ...d060, ...d062, ...d064, ...d065, ...d066, ...d067, ...d068, ...d069, ...d070, ...d071, ...d072, ...d073, ...d074, ...d075, ...d077, ...d078, ...d079, ...d080, ...d081, ...d083, ...d084, ...d085, ...d091, ...d093, ...d094, ...d102 };
+  // D-103 sets raised, code-surface, inline-tint and document-page (replacing D-084's value) to true black wine-0 (#000000) and keeps incoming chat bubbles on message-other wine-50 (#070303) (#1151).
+  const d103 = {
+    "--raised": "var(--wine-0)",
+    "--code-surface": "var(--wine-0)",
+    "--inline-tint": "var(--wine-0)",
+    "--document-page": "var(--wine-0)",
+    "--message-other": "var(--wine-50)",
+  };
+  const expectedRoot = { ...canonical, ...root, ...d090, ...d051, ...d053, ...d055, ...d061, ...d057, ...d058, ...d059, ...d060, ...d062, ...d064, ...d065, ...d066, ...d067, ...d068, ...d069, ...d070, ...d071, ...d072, ...d073, ...d074, ...d075, ...d077, ...d078, ...d079, ...d080, ...d081, ...d083, ...d084, ...d085, ...d091, ...d093, ...d094, ...d102, ...d103 };
   assert.deepEqual(Object.keys(actual).sort(), Object.keys(expectedRoot).sort());
   for (const [name, value] of Object.entries(expectedRoot)) assert.equal(actual[name], value, name);
 

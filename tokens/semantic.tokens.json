@@ -444,13 +444,13 @@
         }
       },
       "raised": {
-        "$value": "{color.primitive.ramp.wine-50}",
-        "$description": "Theme 5.0 colour role raised aliasing ramp step wine-50 (D-048).",
+        "$value": "{color.primitive.ramp.wine-0}",
+        "$description": "Theme 5.0 colour role raised aliasing ramp step wine-0 (#000000, D-103).",
         "$extensions": {
           "io.github.j3w1.theme": {
             "status": "approved",
             "approval": {
-              "decision": "D-048"
+              "decision": "D-103"
             }
           }
         }
@@ -901,7 +901,7 @@
       },
       "strip": {
         "$value": "{color.primitive.ramp.wine-100}",
-        "$description": "Theme 5.0 colour role strip aliasing ramp step wine-100: the fill of a header strip on a block, first the J3Prose fenced-code title bar; its own role, separate from color.v5.hover (the pointer lift) at the same hex, so the two can change separately; label text color.v5.subtle on it is 5.85:1 and passes (D-060).",
+        "$description": "Theme 5.0 colour role strip aliasing ramp step wine-100 (#0d0707): retained as a distinct semantic role separate from color.v5.hover (D-060); resting UI headers, panels and bars use color.v5.canvas (#000000) under D-103.",
         "$extensions": {
           "io.github.j3w1.theme": {
             "status": "approved",
@@ -1393,7 +1393,7 @@
           "alpha": 1,
           "hex": "#6e4448"
         },
-        "$description": "Theme 5.0 colour role quote-bar-app (#6e4448): the decorative quote and reply bar of the Telegram port, nothing else. Below 3:1 on both message bubbles (2.52:1 on color.v5.raised, 2.06:1 on color.v5.message-own-app) so Telegram's 12% derived quote fill stays dark; the quote text carries the meaning (D-094, value of D-043).",
+        "$description": "Theme 5.0 colour role quote-bar-app (#6e4448): the decorative quote and reply bar of the Telegram port, nothing else. Below 3:1 on both message bubbles (2.52:1 on color.v5.message-other, 2.06:1 on color.v5.message-own-app) so Telegram's 12% derived quote fill stays dark; the quote text carries the meaning (D-094, value of D-043).",
         "$extensions": {
           "io.github.j3w1.theme": {
             "status": "approved",
@@ -1414,7 +1414,7 @@
           "alpha": 1,
           "hex": "#a3676b"
         },
-        "$description": "Theme 5.0 colour role peer-name-app (#a3676b): Telegram Desktop sender names (historyPeer1NameFg..historyPeer8NameFg) and the received-message quote bar and 12% derived quote fill they drive, nothing else. 4.60:1 on color.v5.raised; 3.75:1 on color.v5.message-own-app is the accepted limit of D-044 (D-094).",
+        "$description": "Theme 5.0 colour role peer-name-app (#a3676b): Telegram Desktop sender names (historyPeer1NameFg..historyPeer8NameFg) and the received-message quote bar and 12% derived quote fill they drive, nothing else. 4.60:1 on color.v5.message-other; 3.75:1 on color.v5.message-own-app is the accepted limit of D-044 (D-094).",
         "$extensions": {
           "io.github.j3w1.theme": {
             "status": "approved",
@@ -1425,13 +1425,13 @@
         }
       },
       "document-page": {
-        "$value": "{color.primitive.ramp.wine-100}",
-        "$description": "Theme 5.0 colour role document-page aliasing ramp step wine-100: the page sheet in J3DocumentViewer and nothing else, inside a color.v5.line frame; its own role, separate from color.v5.strip (header strips) and color.v5.hover at the same hex, so each can change separately (D-084).",
+        "$value": "{color.primitive.ramp.wine-0}",
+        "$description": "Theme 5.0 colour role document-page aliasing ramp step wine-0 (#000000, D-103 replacing D-084's value): the page sheet in J3DocumentViewer and nothing else, inside a color.v5.line frame.",
         "$extensions": {
           "io.github.j3w1.theme": {
             "status": "approved",
             "approval": {
-              "decision": "D-084"
+              "decision": "D-103"
             }
           }
         }
@@ -1570,6 +1570,18 @@
             "status": "approved",
             "approval": {
               "decision": "D-048"
+            }
+          }
+        }
+      },
+      "message-other": {
+        "$value": "{color.primitive.ramp.wine-50}",
+        "$description": "Theme 5.0 colour role message-other aliasing ramp step wine-50 (#070303, D-103): other people's chat bubbles in J3MessageBubble and Telegram.",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-103"
             }
           }
         }
@@ -1743,13 +1755,13 @@
         }
       },
       "code-surface": {
-        "$value": "{color.primitive.ramp.wine-50}",
-        "$description": "Theme 5.0 colour role code-surface aliasing ramp step wine-50 (D-048).",
+        "$value": "{color.primitive.ramp.wine-0}",
+        "$description": "Theme 5.0 colour role code-surface aliasing ramp step wine-0 (#000000, D-103).",
         "$extensions": {
           "io.github.j3w1.theme": {
             "status": "approved",
             "approval": {
-              "decision": "D-048"
+              "decision": "D-103"
             }
           }
         }
@@ -1923,13 +1935,13 @@
         }
       },
       "inline-tint": {
-        "$value": "{color.primitive.ramp.wine-50}",
-        "$description": "Theme 5.0 colour role inline-tint aliasing ramp step wine-50 (D-048).",
+        "$value": "{color.primitive.ramp.wine-0}",
+        "$description": "Theme 5.0 colour role inline-tint aliasing ramp step wine-0 (#000000, D-103).",
         "$extensions": {
           "io.github.j3w1.theme": {
             "status": "approved",
             "approval": {
-              "decision": "D-048"
+              "decision": "D-103"
             }
           }
         }

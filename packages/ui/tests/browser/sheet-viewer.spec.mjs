@@ -4,7 +4,7 @@ import { verification } from "../../../../tests/browser/verification.mjs";
 
 const V5 = {
   canvas: "rgb(0, 0, 0)",
-  raised: "rgb(7, 3, 3)",
+  raised: "rgb(0, 0, 0)",
   strip: "rgb(13, 7, 7)",
   dataRule: "rgb(36, 20, 20)",
   select: "rgb(66, 15, 12)",
@@ -53,7 +53,7 @@ test("J3SheetViewer draws the v5 frame, frozen cells, hover, selection and focus
   await expect(root.locator(".j3-sheet-viewer-bar")).toHaveCSS("background-color", V5.raised);
   await expect(root.locator(".j3-sheet-viewer-bar")).toHaveCSS("border-bottom-color", V5.dataRule);
   await expect(root.locator(".j3-sheet-viewer-scroll")).toHaveCSS("height", "240px");
-  await expect(head(2)).toHaveCSS("background-color", V5.strip);
+  await expect(head(2)).toHaveCSS("background-color", V5.canvas);
   await expect(cell(1, 0)).toHaveCSS("background-color", V5.raised);
   await expect(cell(1, 3)).toHaveCSS("text-align", "right");
   // A474: numbers take the text colour like the other cells, not the light heading colour.

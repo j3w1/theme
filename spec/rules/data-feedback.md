@@ -11,7 +11,7 @@ header line in a clean ┴; none at the outer edges or in the body; sortable hea
 on hover. Tables with fewer than 6 body rows separate rows with a near-invisible #1a1010 hairline, none after
 the last row; tables with 6 or more body rows use zebra rows (#0d0707 on even rows) instead; API tables always
 use zebra rows. A loaded table has no outer frame and no vertical lines in its body; the sheet viewer sits in
-its card.
+its card and separates its sticky row-number column with a 1 px hairline (D-103).
 
 **Why:** structure from the header alone keeps tables light.
 

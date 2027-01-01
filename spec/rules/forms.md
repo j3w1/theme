@@ -2,7 +2,7 @@
 
 ## field.look
 
-**Rule:** Fields are black with a quiet #986f72 border (≥ 3:1); the time picker's filter (on #070303) and the
+**Rule:** Fields are black with a quiet #986f72 border (≥ 3:1); the time picker's filter (on #000000, D-103) and the
 file drop card use the quieter #482b2b. Red means hover, focus, open, active or invalid; hover changes the
 border of most fields (J3TimePicker's trigger also lifts to #0d0707; J3Textarea, J3TagInput and the amount
 fields don't change). Single-line fields — plain, clearable, search, amount, colour, FX, month picker,

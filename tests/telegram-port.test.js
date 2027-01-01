@@ -108,7 +108,7 @@ test("emission is byte-identical across repeats and time zones", () => {
 });
 
 test("every token and upstream key has one classification with direct, non-redundant inheritance", () => {
-  assert.equal(resolved.size, 333); // 329 + rose-125 + 2 color.terminal.{muted,subtle} + color.v5.item-title (D-102)
+  assert.equal(resolved.size, 334); // 333 + color.v5.message-other (D-103)
   assertPortMapping({ ...port, mapping }, resolved.keys());
   assertCapabilities({ ...port, mapping }, capabilities);
   const keys = Object.values(mapping.mappings).flat(); assert.equal(new Set(keys).size, keys.length);
@@ -320,7 +320,7 @@ test("wallpaper, solid bubbles, rose messages, chrome emphasis and avatars keep 
   assert.equal(roleOf("android", "chat_wallpaper_gradient_to"), "color.v5.canvas");
   const wallpaper = [android.get("chat_wallpaper"), android.get("chat_wallpaper_gradient_to")];
   for (const [target, incoming, outgoing, inSelected, outSelected] of [["android", "chat_inBubble", "chat_outBubble", "chat_inBubbleSelected", "chat_outBubbleSelected"], ["desktop", "msgInBg", "msgOutBg", "msgInBgSelected", "msgOutBgSelected"]]) {
-    assert.equal(roleOf(target, incoming), "color.v5.raised"); assert.equal(roleOf(target, outgoing), "color.v5.message-own-app");
+    assert.equal(roleOf(target, incoming), "color.v5.message-other"); assert.equal(roleOf(target, outgoing), "color.v5.message-own-app");
     // D-035: the owner found own and other people's messages too alike at
     // ΔE 7.4, and still too alike at 12.6; own bubbles stay ΔE ≥ 20 apart (CIE76).
     assert.ok(deltaE(values[target].get(incoming), values[target].get(outgoing)) >= 20, `${target} bubbles are visibly apart`);
@@ -386,7 +386,7 @@ test("wallpaper, solid bubbles, rose messages, chrome emphasis and avatars keep 
   assert.equal(peerOnInk30.pass, false, "sender names on ink.30 stay below 4.5:1");
   assert.equal(peerOnInk30.display, "4.33");
   const contrastReport = await readJson("exports/contrast.json");
-  assert.deepEqual(contrastReport.pairs.filter(p => [p.fg, p.bg].includes("color.v5.peer-name-app") && p.pass).map(p => p.bg), ["color.v5.raised"], "the contrast report shows sender names as a pass on the incoming bubble only");
+  assert.deepEqual(contrastReport.pairs.filter(p => [p.fg, p.bg].includes("color.v5.peer-name-app") && p.pass).map(p => p.bg), ["color.v5.message-other"], "the contrast report shows sender names as a pass on the incoming bubble only");
 });
 
 test("on-fill foregrounds retain contrast, rose reading is explicit and semantic hues stay scoped", () => {
@@ -704,4 +704,12 @@ test("generation, validation and the Theme Editor route never need Telegram cred
     for (const key of Object.keys(process.env)) if (key.startsWith("TELEGRAM_")) delete process.env[key];
     assert.equal(telegramReadmeBlock(manifest, await readCloudConfig()), block(await readText("ports/telegram/README.md"), "install"));
   } finally { Object.assign(process.env, saved); }
+});
+
+test("D-103: both unread bars are true black and the Desktop transparency checkerboard stays distinct", () => {
+  assert.equal(roleOf("android", "chat_unreadMessagesStartBackground"), "color.v5.canvas");
+  assert.equal(roleOf("desktop", "historyUnreadBarBg"), "color.v5.canvas");
+  assert.deepEqual(rgba("android", "chat_unreadMessagesStartBackground"), [0, 0, 0, 255]);
+  assert.deepEqual(rgba("desktop", "historyUnreadBarBg"), [0, 0, 0, 255]);
+  assert.notDeepEqual(rgba("desktop", "mediaviewTransparentBg"), rgba("desktop", "mediaviewTransparentFg"), "transparency checkerboard squares must remain distinct");
 });

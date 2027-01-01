@@ -18,6 +18,7 @@
   }
 
   .j3-sparkline output:not(:empty) {
+    border: var(--v5-size-hair) solid var(--color-v5-line);
     background-color: var(--color-v5-raised);
     padding-inline: var(--v5-size-space-4);
     box-sizing: border-box;

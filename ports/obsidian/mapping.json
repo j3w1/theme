@@ -25,9 +25,7 @@
       "--file-header-background",
       "--code-background",
       "--scrollbar-bg",
-      "--interactive-normal"
-    ],
-    "color.v5.strip": [
+      "--interactive-normal",
       "--background-primary-alt"
     ],
     "color.v5.raised": [
@@ -498,6 +496,7 @@
     "color.v5.jd": "color.v5.jd: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
     "color.v5.key-legend-pressed": "color.v5.key-legend-pressed: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
     "color.v5.keyword": "color.v5.keyword: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
+    "color.v5.message-other": "color.v5.message-other: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
     "color.v5.message-own": "color.v5.message-own: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
     "color.v5.money-in": "color.v5.money-in: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
     "color.v5.money-label": "color.v5.money-label: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
@@ -640,6 +639,7 @@
     "color.v5.structure": "Obsidian has no key for this 5.0 rule colour; the inactive tab indicator takes color.v5.muted, which is visible on its fill.",
     "color.terminal.muted": "color.terminal.fg: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port.",
     "color.terminal.subtle": "color.terminal.fg: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port.",
-    "color.v5.item-title": "color.v5.rose: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    "color.v5.item-title": "color.v5.rose: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
+    "color.v5.strip": "Resting Obsidian surfaces use color.v5.canvas under D-103."
   }
 }

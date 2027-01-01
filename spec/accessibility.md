@@ -139,14 +139,14 @@ In forced colours charts also carry pattern fills.
   at 50%, and its tests cover the composer and both message bubbles. Those
   measurements do not certify every host, selected link or syntax span.
 - `color.v5.quote-bar-app` (`#6e4448`, D-094) sits below the 3:1 non-text
-  guideline on both message bubbles (`color.v5.raised`,
+  guideline on both message bubbles (`color.v5.message-other`,
   `color.v5.message-own-app`). It is Telegram's decorative quote and reply bar,
   never a control boundary or state indicator. Telegram derives its ~12% quote
   background fill from the reply-bar colour with no separate fill key, and the
   quote text carries the meaning. D-094 has the ratios.
 - `color.v5.peer-name-app` (`#a3676b`, D-094), for Desktop sender names
   (`historyPeer1NameFg`..`historyPeer8NameFg`), passes 4.5:1 on the incoming
-  bubble (`color.v5.raised`). On your own bubble (`color.v5.message-own-app`) it
+  bubble (`color.v5.message-other`). On your own bubble (`color.v5.message-own-app`) it
   stays below, the limit accepted in D-044. Telegram Desktop derives the
   received-message quote bar and ~12% quote fill from these keys with no
   separate fill key, and the fill stays dark.

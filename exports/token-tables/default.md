@@ -2,7 +2,7 @@
 
 Theme 5.8.0 · Profile `default`
 
-Source: [resolved tokens](../tokens.resolved.json) (`sha256-ndnZDEwk7IgltbMlavZAnWyofiO5G4/XPpBP39bd3kY=`).
+Source: [resolved tokens](../tokens.resolved.json) (`sha256-gzbvM9xKRxCWjT/MkTyHuWojKSY0FnmlbM3rQXtw+4s=`).
 
 Use the pinned approved default profile. Pending roles in that profile use-and-report their decision IDs; this does not approve them. Proposed profiles are preview-only and blocked for delivery. Deprecated roles are blocked for new approved-profile mappings. Consume roles within their documented scope, never primitives. Release numbering does not approve profiles or tokens.
 
@@ -17,7 +17,7 @@ Use the pinned approved default profile. Pending roles in that profile use-and-r
 | `color.v5.heading` | `--color-v5-heading` | `#f4eeee` | approved | use |
 | `color.v5.bright` | `--color-v5-bright` | `#ffa2a7` | approved | use |
 | `color.v5.surface` | `--color-v5-surface` | `#000000` | approved | use |
-| `color.v5.raised` | `--color-v5-raised` | `#070303` | approved | use |
+| `color.v5.raised` | `--color-v5-raised` | `#000000` | approved | use |
 | `color.v5.line` | `--color-v5-line` | `#482b2b` | approved | use |
 | `color.v5.muted` | `--color-v5-muted` | `#bd787d` | approved | use |
 | `color.v5.subtle` | `--color-v5-subtle` | `#a66a6e` | approved | use |
@@ -75,7 +75,7 @@ Use the pinned approved default profile. Pending roles in that profile use-and-r
 | `color.v5.message-own-app` | `--color-v5-message-own-app` | `#3d0c0a` | approved | use |
 | `color.v5.quote-bar-app` | `--color-v5-quote-bar-app` | `#6e4448` | approved | use |
 | `color.v5.peer-name-app` | `--color-v5-peer-name-app` | `#a3676b` | approved | use |
-| `color.v5.document-page` | `--color-v5-document-page` | `#0d0707` | approved | use |
+| `color.v5.document-page` | `--color-v5-document-page` | `#000000` | approved | use |
 | `color.v5.busy-ring` | `--color-v5-busy-ring` | `#2a1414` | approved | use |
 | `color.v5.sky` | `--color-v5-sky` | `#82b4ff` | approved | use |
 | `color.v5.gold` | `--color-v5-gold` | `#f2c672` | approved | use |
@@ -86,6 +86,7 @@ Use the pinned approved default profile. Pending roles in that profile use-and-r
 | `color.v5.cap` | `--color-v5-cap` | `#050303` | approved | use |
 | `color.v5.track` | `--color-v5-track` | `#241414` | approved | use |
 | `color.v5.message-own` | `--color-v5-message-own` | `#1a0908` | approved | use |
+| `color.v5.message-other` | `--color-v5-message-other` | `#070303` | approved | use |
 | `color.v5.wechat` | `--color-v5-wechat` | `#07c160` | approved | use |
 | `color.v5.taobao` | `--color-v5-taobao` | `#fc6420` | approved | use |
 | `color.v5.1688-brand` | `--color-v5-1688-brand` | `#ff4000` | approved | use |
@@ -100,7 +101,7 @@ Use the pinned approved default profile. Pending roles in that profile use-and-r
 | `color.v5.jd` | `--color-v5-jd` | `#e1251b` | approved | use |
 | `color.v5.telegram` | `--color-v5-telegram` | `#26a5e4` | approved | use |
 | `color.v5.yape` | `--color-v5-yape` | `#742284` | approved | use |
-| `color.v5.code-surface` | `--color-v5-code-surface` | `#070303` | approved | use |
+| `color.v5.code-surface` | `--color-v5-code-surface` | `#000000` | approved | use |
 | `color.v5.code-line` | `--color-v5-code-line` | `#482b2b` | approved | use |
 | `color.v5.callout-warning` | `--color-v5-callout-warning` | `#f2c672` | approved | use |
 | `color.v5.hint` | `--color-v5-hint` | `#a66a6e` | approved | use |
@@ -115,7 +116,7 @@ Use the pinned approved default profile. Pending roles in that profile use-and-r
 | `color.v5.zebra` | `--color-v5-zebra` | `#0d0707` | approved | use |
 | `color.v5.frame-hover` | `--color-v5-frame-hover` | `#6b2a28` | approved | use |
 | `color.v5.selection-inactive` | `--color-v5-selection-inactive` | `#420f0c` | approved | use |
-| `color.v5.inline-tint` | `--color-v5-inline-tint` | `#070303` | approved | use |
+| `color.v5.inline-tint` | `--color-v5-inline-tint` | `#000000` | approved | use |
 | `color.v5.status-info` | `--color-v5-status-info` | `#8ac4ff` | approved | use |
 | `color.v5.status-warn` | `--color-v5-status-warn` | `#e5c07b` | approved | use |
 | `color.v5.status-ok` | `--color-v5-status-ok` | `#6fd698` | approved | use |

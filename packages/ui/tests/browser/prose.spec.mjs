@@ -535,7 +535,7 @@ test("J3Prose code blocks, tables and callouts: the v1.38 frames, lines and tint
     ["font-size", "12px"], ["line-height", "20px"]]) await expect(code, property).toHaveCSS(property, value);
   expect((await box(code)).height).toBe(66);
   const bar = code.locator(".j3-code-bar");
-  for (const [property, value] of [["background-color", await colour(root, "--color-v5-strip")], ["color", await colour(root, "--color-v5-subtle")],
+  for (const [property, value] of [["background-color", await colour(root, "--color-v5-canvas")], ["color", await colour(root, "--color-v5-subtle")],
     ["font-size", "12px"], ["line-height", "18px"], ["padding-top", "4px"], ["padding-right", "4px"], ["padding-left", "12px"]]) await expect(bar, property).toHaveCSS(property, value);
   expect((await box(bar)).height).toBe(28);
   await expect(bar.locator(".j3-code-label")).toHaveText("shell");
