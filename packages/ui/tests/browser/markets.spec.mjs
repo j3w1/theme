@@ -72,7 +72,7 @@ test(
     await expect(fxcCurTrigger).toBeFocused();
     await expect(fxcCurTrigger).toHaveCSS("outline-offset", "-1px");
     await fxcCurTrigger.click();
-    await expect(fxcCurTrigger).toHaveAttribute("data-attach", /above|below/);
+    await expect(fxcCurTrigger).toHaveAttribute("data-j3-join", /above|below/);
     await page.keyboard.press("Escape");
     await page.evaluate(() => { document.documentElement.style.fontSize = "32px"; });
     expect(Math.round((await fxcCurTrigger.boundingBox()).height)).toBe(Math.round((await fxcAmtBox.boundingBox()).height));

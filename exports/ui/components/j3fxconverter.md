@@ -78,7 +78,7 @@ Interactive currency converter card on v5 canvas with a 1 px v5 control frame, c
 ## Focus ring
 
 - The send amount input: no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer.
-- The source currency selector trigger: 1 px solid v5 focus red, 2 px outside its edge.
+- The source currency selector trigger: 1 px solid v5 focus red, 1 px inside its edge.
 - The currency swap button: J3Button's ring.
 - The target currency selector trigger: 1 px solid v5 focus red, 2 px outside its edge.
 - The primary convert or refresh button: 1 px solid v5 focus red, 1 px outside its edge.

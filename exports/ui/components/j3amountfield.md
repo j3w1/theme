@@ -65,7 +65,7 @@ Builds on J3NumberField's live comma grouping (groupDraft with 2-decimal precisi
 
 - The Max shortcut button (when max is set): J3Button's ring.
 - The amount input: no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer.
-- The currency selector trigger (when multiple currencies are configured): 1 px solid v5 focus red, 2 px outside its edge.
+- The currency selector trigger (when multiple currencies are configured): 1 px solid v5 focus red, 1 px inside its edge.
 - Each quick-amount preset button (when quickAmounts is set): J3Button's ring.
 
 ## API

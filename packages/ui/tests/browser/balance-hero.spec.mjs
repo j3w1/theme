@@ -124,7 +124,7 @@ test("J3AmountField renders all four inventory states, groups live digits, clean
   await expect(curTrigger).toHaveCSS("outline-offset", "-1px");
   await expect(curTrigger).toHaveCSS("border-left-color", V138.edge);
   await curTrigger.click();
-  await expect(curTrigger).toHaveAttribute("data-attach", /above|below/);
+  await expect(curTrigger).toHaveAttribute("data-j3-join", /above|below/);
   await page.keyboard.press("Escape");
   await page.evaluate(() => { document.documentElement.style.fontSize = "32px"; });
   expect(Math.round((await curTrigger.boundingBox()).height)).toBe(Math.round((await box.boundingBox()).height));
