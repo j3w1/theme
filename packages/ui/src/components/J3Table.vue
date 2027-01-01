@@ -24,7 +24,10 @@ import {
   type J3TableSlots,
 } from "../metadata/tables";
 import { numberText } from "../primitives/money";
+import { useMultiSelect } from "../primitives/multi-select";
+import J3SelectionBar from "../primitives/J3SelectionBar.vue";
 import { formatTableCellText, vTableRules } from "../primitives/table-rules";
+import J3Checkbox from "./J3Checkbox.vue";
 import J3ErrorState from "./J3ErrorState.vue";
 import J3Money from "./J3Money.vue";
 import J3ScrollArea from "./J3ScrollArea.vue";
@@ -63,10 +66,37 @@ const slots = defineSlots<J3TableSlots>();
 const resolvedSelectable = useSelectable("content", () => props.selectable);
 const dataTableBridge = inject(TABLE_DATATABLE_CONTEXT_KEY, undefined);
 
+const ownMultiSelect = computed(() => Boolean(props.multiSelect && !dataTableBridge?.value));
+const rowEntries = computed<readonly J3TableRow[]>(() => props.rows ?? []);
+const ownRowKeys = computed<J3TableRowKey[]>(() => rowEntries.value.map((row, index) => tableRowId(row, props.rowKey, index)));
+const ownDisabledKeys = computed<ReadonlySet<J3TableRowKey>>(() => {
+  const out = new Set<J3TableRowKey>();
+  rowEntries.value.forEach((row, index) => {
+    if (row.disabled) out.add(ownRowKeys.value[index]!);
+  });
+  return out;
+});
+const ms = useMultiSelect<J3TableRowKey>({
+  enabled: () => ownMultiSelect.value,
+  keys: () => ownRowKeys.value,
+  disabledKeys: () => ownDisabledKeys.value,
+  modelValue: () => props.selected,
+  onChange: (next) => emit("update:selected", next),
+});
+
+const bridgeMs = computed(() => dataTableBridge?.value.multiSelect);
+const effectiveMultiSelect = computed(() => ownMultiSelect.value || Boolean(bridgeMs.value?.enabled));
+const effectiveSelecting = computed(() => (ownMultiSelect.value ? ms.selecting.value : Boolean(bridgeMs.value?.selecting)));
+
+const effectiveColumns = computed<readonly J3TableColumn[]>(() => {
+  const base = props.columns ?? [];
+  return ownMultiSelect.value ? [{ key: SELECT_COLUMN_KEY, label: "" }, ...base] : base;
+});
+
 const trackColumns = tableColumnTracker();
 const colEntries = computed<NormalizedColumn[]>(() => {
-  const renderKeys = trackColumns(props.columns ?? []);
-  return (props.columns ?? []).map((raw, i) => {
+  const renderKeys = trackColumns(effectiveColumns.value);
+  return effectiveColumns.value.map((raw, i) => {
     const obj = tableColumnObject(raw);
     return {
       raw,
@@ -81,20 +111,21 @@ const colEntries = computed<NormalizedColumn[]>(() => {
   });
 });
 
-const rowEntries = computed<readonly J3TableRow[]>(() => props.rows ?? []);
 // J3DataTable supplies a window for a long table; without one every row renders.
 const rowWindow = computed(() => (props.rows ? dataTableBridge?.value.windowFor(props.rows) : undefined));
 const bodyRows = computed(() =>
   rowWindow.value?.rows ?? rowEntries.value.map((row, index) => ({ row, index, pinned: false })),
 );
 const columnSetEntries = computed<readonly J3TableRow[]>(() => props.columnSet ?? []);
-const selectedSet = computed<ReadonlySet<J3TableRowKey>>(() => new Set(props.selected ?? []));
+const selectedSet = computed<ReadonlySet<J3TableRowKey>>(() =>
+  ownMultiSelect.value ? ms.selectedSet.value : new Set(props.selected ?? []),
+);
 
 const totalColumns = computed(() => Math.max(1, colEntries.value.length + (props.showNumbers ? 1 : 0)));
 
 const fillColIndex = computed(() => {
   if (!colEntries.value.length) return -1;
-  const computedIndex = tableFillIndex(props.columns ?? [], props.showNumbers);
+  const computedIndex = tableFillIndex(effectiveColumns.value, props.showNumbers);
   if (computedIndex >= 0) return computedIndex;
   // Fall back to the last non-numeric column, or the final column when all columns are numeric (v1.38 rules.js:66-67).
   const offset = props.showNumbers ? 1 : 0;
@@ -155,6 +186,39 @@ function isSelected(row: J3TableRow, index: number): boolean {
   return selectedSet.value.has(rowId(row, index));
 }
 
+function onRowClick(event: MouseEvent, row: J3TableRow, index: number): void {
+  const key = rowId(row, index);
+  if (ownMultiSelect.value) ms.onRowClick(event, key);
+  else bridgeMs.value?.onRowClick(event, key);
+}
+
+function onRowKeydown(event: KeyboardEvent, row: J3TableRow, index: number): void {
+  const key = rowId(row, index);
+  if (ownMultiSelect.value) ms.onRowKeydown(event, key);
+  else bridgeMs.value?.onRowKeydown(event, key);
+}
+
+function onRowPointerDown(event: PointerEvent, row: J3TableRow, index: number): void {
+  const key = rowId(row, index);
+  if (ownMultiSelect.value) ms.onRowPointerDown(event, key);
+  else bridgeMs.value?.onRowPointerDown(event, key);
+}
+
+function onRowPointerMove(event: PointerEvent): void {
+  if (ownMultiSelect.value) ms.onRowPointerMove(event);
+  else bridgeMs.value?.onRowPointerMove(event);
+}
+
+function cancelHold(): void {
+  if (ownMultiSelect.value) ms.cancelHold();
+  else bridgeMs.value?.cancelHold();
+}
+
+function onRowContextMenu(event: Event): void {
+  if (ownMultiSelect.value) ms.onRowContextMenu(event);
+  else bridgeMs.value?.onRowContextMenu(event);
+}
+
 function resolveCurrency(col: NormalizedColumn, row: J3TableRow): string {
   if (typeof row.currency === "string" && row.currency) return row.currency;
   return col.currency || "USD";
@@ -196,10 +260,33 @@ function resolveCurrency(col: NormalizedColumn, row: J3TableRow): string {
     :label="label || 'Table'"
     :selectable="resolvedSelectable"
     data-j3-cmp="J3Table"
+    @keydown="ownMultiSelect ? ms.onContainerKeydown($event) : undefined"
   >
+    <J3SelectionBar
+      v-if="ownMultiSelect"
+      :open="ms.selecting.value"
+      :count-label="ms.countLabel.value"
+      :announcement="ms.announcement.value"
+      :all-selected="ms.allSelected.value"
+      :some-selected="ms.someSelected.value"
+      :empty="!ms.selectableKeys.value.length"
+      :selectable="resolvedSelectable"
+      @toggle-all="ms.toggleAll"
+      @done="ms.clear"
+    >
+      <slot v-if="slots.selectionActions" name="selectionActions" :selected="ms.selected.value" :clear="ms.clear" />
+    </J3SelectionBar>
     <table
       v-table-rules
-      :class="['j3-table', { 'j3-table--stack': stack, 'j3-data-table-windowed': rowWindow }]"
+      :class="[
+        'j3-table',
+        {
+          'j3-table--stack': stack,
+          'j3-data-table-windowed': rowWindow,
+          'j3-table--multi-select': effectiveMultiSelect,
+          'j3-table--selecting': effectiveSelecting,
+        },
+      ]"
       v-bind="dataAttrs({ 'data-fill': dataFillAttr })"
       :aria-label="label || 'Data'"
       :aria-rowcount="rowWindow && rowWindow.headerRows + rowWindow.rowCount"
@@ -224,7 +311,17 @@ function resolveCurrency(col: NormalizedColumn, row: J3TableRow): string {
               :class="{ 'j3-table-numeric': col.numeric }"
               v-bind="dataAttrs({ 'data-flexible': isFillCell(colCellIndex(colIdx)) ? '' : undefined })"
             >
-              <slot name="header" :column="col.raw">{{ col.label }}</slot>
+              <J3Checkbox
+                v-if="ownMultiSelect && col.key === SELECT_COLUMN_KEY"
+                class="j3-table-ms-all"
+                :model-value="ms.allSelected.value"
+                :indeterminate="ms.someSelected.value"
+                :disabled="!ms.selectableKeys.value.length"
+                aria-label="Select all rows"
+                :selectable="resolvedSelectable"
+                @update:model-value="ms.toggleAll($event)"
+              />
+              <slot v-else name="header" :column="col.raw">{{ col.label }}</slot>
             </th>
           </tr>
           <slot name="filters" />
@@ -240,6 +337,14 @@ function resolveCurrency(col: NormalizedColumn, row: J3TableRow): string {
               v-bind="windowRowAttrs(rowIdx, pinned)"
               :aria-selected="isSelected(row, rowIdx) ? 'true' : undefined"
               :aria-disabled="row.disabled ? 'true' : undefined"
+              @click="effectiveMultiSelect ? onRowClick($event, row, rowIdx) : undefined"
+              @keydown="effectiveMultiSelect ? onRowKeydown($event, row, rowIdx) : undefined"
+              @pointerdown.passive="effectiveMultiSelect ? onRowPointerDown($event, row, rowIdx) : undefined"
+              @pointermove.passive="effectiveMultiSelect ? onRowPointerMove($event) : undefined"
+              @pointerup="effectiveMultiSelect ? cancelHold() : undefined"
+              @pointercancel="effectiveMultiSelect ? cancelHold() : undefined"
+              @pointerleave="effectiveMultiSelect ? cancelHold() : undefined"
+              @contextmenu="effectiveMultiSelect ? onRowContextMenu($event) : undefined"
             >
               <slot v-if="slots.row" name="row" :row="row" :index="rowIdx" />
               <template v-else>
@@ -257,8 +362,18 @@ function resolveCurrency(col: NormalizedColumn, row: J3TableRow): string {
                     'data-flexible': isFillCell(colCellIndex(colIdx)) ? '' : undefined,
                   })"
                 >
+                  <J3Checkbox
+                    v-if="ownMultiSelect && col.key === SELECT_COLUMN_KEY"
+                    class="j3-table-ms-check"
+                    :aria-label="`Select row ${rowId(row, rowIdx)}`"
+                    :model-value="ms.isSelected(rowId(row, rowIdx))"
+                    :disabled="Boolean(row.disabled)"
+                    :selectable="resolvedSelectable"
+                    @click="ms.onCheckboxClick($event, rowId(row, rowIdx))"
+                    @keydown.capture="ms.onCheckboxKeydown($event, rowId(row, rowIdx))"
+                  />
                   <slot
-                    v-if="slots.cell"
+                    v-else-if="slots.cell"
                     name="cell"
                     :row="row"
                     :column="col.raw"

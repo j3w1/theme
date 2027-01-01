@@ -120,7 +120,7 @@ function rename(): void {
 
 ## Usage
 
-Arrow keys expand folders. The parent decides what to show for the selected id. The splitter stacks on narrow screens.
+Arrow keys expand folders. The parent decides what to show for the selected id. The splitter stacks on narrow screens. Pass multiSelect (off by default) with v-model:selected for standard multi-select: hidden-until-hover checkboxes, selection mode on first tick or touch long-press, Shift+click and Shift+Space ranges, Escape/Done exit, filtered Select all, and polite count announcements.
 
 ### Do and don't
 
@@ -172,7 +172,8 @@ Import from `@j3w1/ui`.
 | `tabs` | `readonly J3FileBrowserTab[]` | No | — | Destinations shown in the tab strip. |
 | `path` | `readonly J3FileBrowserPathSegment[]` | No | — | Current location in the hierarchy. |
 | `rows` | `readonly J3FileBrowserRow[]` | No | — | Items for the details view: name, date, time (orders Date modified), type, size, bytes, group (Today, Earlier this week, Last week) and kind (file, folder, image, zip). |
-| `selected` | `string \| number` | No | — | Current selection. |
+| `selected` | `string \| number \| readonly (string \| number)[]` | No | — | Current selection. |
+| `multiSelect` | `boolean` | No | `false` | Enable standard multi-select (off by default): hidden checkboxes reveal on pointer hover or keyboard focus, first tick or touch long-press starts selection mode, Shift+click and Shift+Space select ranges, Escape or Done exits, and filtered Select all never keeps hidden rows. |
 | `pinned` | `readonly J3FileBrowserPlace[]` | No | — | Pinned folders listed in the Explorer navigation pane. |
 | `total` | `number` | No | — | Total number of items or units. |
 | `clipboard` | `boolean` | No | `false` | Enable the Explorer Paste command. |
@@ -187,6 +188,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- |
 | `detail` | `scope: { id: string \| number \| undefined }` | Detail pane beside the classic tree. Receives the selected id. |
 | `bar` | — | Provide custom bar content. |
+| `selectionActions` | `scope: { selected: readonly (string \| number)[]; clear: () => void }` | Provide bulk actions rendered inside the multi-select selection bar. |
 
 | Event | Payload | Description |
 | --- | --- | --- |
@@ -194,7 +196,7 @@ Import from `@j3w1/ui`.
 | `update:expanded` | `keys: Array<string \| number>` | Write the new value to expanded. |
 | `open` | `item: J3TreeItem \| J3FileBrowserRow` | Fires when the user requests open. |
 | `place` | `place: J3FileBrowserPlace` | Fires when the user requests place. |
-| `update:selected` | `id: string \| number` | Write the new value to selected. |
+| `update:selected` | `id: string \| number \| Array<string \| number>` | Write the new value to selected. |
 | `command` | `name: string` | Fires when the user requests command. |
 | `navigate` | `target: J3FileBrowserPathSegment` | Fires when the user requests navigate. |
 | `tab` | `tab: J3FileBrowserTab` | Fires when the user requests tab. |

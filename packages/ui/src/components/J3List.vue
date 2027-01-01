@@ -9,7 +9,10 @@ import type {
   J3ListSlots,
 } from "../metadata/lists";
 import { createListKeyResolver, listItemLabel, useDrag } from "../primitives/drag";
+import { useMultiSelect, type J3MultiSelectKey } from "../primitives/multi-select";
+import J3SelectionBar from "../primitives/J3SelectionBar.vue";
 import J3Button from "./J3Button.vue";
+import J3Checkbox from "./J3Checkbox.vue";
 import J3EmptyState from "./J3EmptyState.vue";
 import J3ListRow from "./J3ListRow.vue";
 
@@ -21,6 +24,9 @@ const props = withDefaults(defineProps<J3ListProps>(), {
   items: undefined,
   empty: undefined,
   sortable: false,
+  multiSelect: false,
+  selected: undefined,
+  itemKey: undefined,
   selectable: undefined,
 });
 const emit = defineEmits<J3ListEvents>();
@@ -565,23 +571,66 @@ function gripAttrs(item: unknown, index: number): Record<string, unknown> {
   };
 }
 
-function rowPropsOf(item: unknown): J3ListRowProps {
+function entrySelectionKey(item: unknown, index: number): J3MultiSelectKey {
+  if (props.itemKey) return props.itemKey(item, index);
+  if (item !== null && typeof item === "object") {
+    const rec = item as Record<string, unknown>;
+    if (typeof rec.id === "string" || typeof rec.id === "number") return rec.id;
+    if (typeof rec.key === "string" || typeof rec.key === "number") return rec.key;
+  }
+  return index;
+}
+
+function isEntryDisabled(item: unknown): boolean {
+  return Boolean(item !== null && typeof item === "object" && (item as Record<string, unknown>).disabled);
+}
+
+const entrySelectionKeys = computed<J3MultiSelectKey[]>(() =>
+  denseEntries.value.map((entry, idx) => entrySelectionKey(entry.item, idx)),
+);
+
+const disabledSelectionKeys = computed<ReadonlySet<J3MultiSelectKey>>(() => {
+  const out = new Set<J3MultiSelectKey>();
+  denseEntries.value.forEach((entry, idx) => {
+    if (isEntryDisabled(entry.item)) out.add(entrySelectionKeys.value[idx]!);
+  });
+  return out;
+});
+
+const ms = useMultiSelect<J3MultiSelectKey>({
+  enabled: () => Boolean(props.multiSelect),
+  keys: () => entrySelectionKeys.value,
+  disabledKeys: () => disabledSelectionKeys.value,
+  modelValue: () => props.selected,
+  onChange: (next) => emit("update:selected", next),
+});
+
+function rowPropsOf(item: unknown, selectionKey?: J3MultiSelectKey): J3ListRowProps {
   const base: J3ListRowProps = { title: listItemLabel(item) };
   if (props.selectable !== undefined) base.selectable = props.selectable;
-  if (item === null || typeof item !== "object") return base;
-  const record = item as Record<string, unknown>;
-  if (typeof record.meta === "string") base.meta = record.meta;
-  if (typeof record.value === "string" || typeof record.value === "number") base.value = record.value;
-  if (typeof record.state === "string") base.state = record.state as J3StatusState;
-  if (typeof record.detail === "string") base.detail = record.detail;
-  if (typeof record.time === "string") base.time = record.time;
-  if (typeof record.count === "number") base.count = record.count;
-  if (typeof record.unread === "boolean") base.unread = record.unread;
-  if (typeof record.active === "boolean") base.active = record.active;
-  if (typeof record.disabled === "boolean") base.disabled = record.disabled;
-  if (typeof record.interactive === "boolean") base.interactive = record.interactive;
-  if (typeof record.href === "string") base.href = record.href;
+  if (item !== null && typeof item === "object") {
+    const record = item as Record<string, unknown>;
+    if (typeof record.meta === "string") base.meta = record.meta;
+    if (typeof record.value === "string" || typeof record.value === "number") base.value = record.value;
+    if (typeof record.state === "string") base.state = record.state as J3StatusState;
+    if (typeof record.detail === "string") base.detail = record.detail;
+    if (typeof record.time === "string") base.time = record.time;
+    if (typeof record.count === "number") base.count = record.count;
+    if (typeof record.unread === "boolean") base.unread = record.unread;
+    if (typeof record.active === "boolean") base.active = record.active;
+    if (typeof record.disabled === "boolean") base.disabled = record.disabled;
+    if (typeof record.interactive === "boolean") base.interactive = record.interactive;
+    if (typeof record.href === "string") base.href = record.href;
+  }
+  if (props.multiSelect && ms.selecting.value && selectionKey !== undefined) {
+    base.active = ms.isSelected(selectionKey);
+  }
   return base;
+}
+
+function onRowActivate(event: MouseEvent, item: unknown, key: J3MultiSelectKey): void {
+  if (props.multiSelect && ms.onRowClick(event, key)) return;
+  emit("select", item);
 }
 </script>
 
@@ -589,24 +638,104 @@ function rowPropsOf(item: unknown): J3ListRowProps {
   <div
     ref="listRef"
     v-bind="getRootAttrs()"
+    :class="[{ 'j3-list--multi-select': multiSelect, 'j3-list--selecting': multiSelect && ms.selecting.value }]"
     data-j3-cmp="J3List"
     :data-j3-selectable="String(selectable)"
+    @keydown="ms.onContainerKeydown"
   >
+    <J3SelectionBar
+      v-if="multiSelect"
+      :open="ms.selecting.value"
+      :count-label="ms.countLabel.value"
+      :announcement="ms.announcement.value"
+      :all-selected="ms.allSelected.value"
+      :some-selected="ms.someSelected.value"
+      :empty="!ms.selectableKeys.value.length"
+      :selectable="props.selectable"
+      @toggle-all="ms.toggleAll"
+      @done="ms.clear"
+    >
+      <slot v-if="slots.selectionActions" name="selectionActions" :selected="ms.selected.value" :clear="ms.clear" />
+    </J3SelectionBar>
     <slot v-if="slots.default" />
     <template v-else-if="denseEntries.length">
       <template v-if="sortable">
         <div
           v-for="(entry, index) in denseEntries"
           :key="entry.renderKey"
-          :class="['j3-sort-row', { 'j3-sort-row--target': index === target, 'j3-sort-row--grabbed': index === grabbedIndex }]"
+          :class="[
+            'j3-sort-row',
+            {
+              'j3-sort-row--target': index === target,
+              'j3-sort-row--grabbed': index === grabbedIndex,
+              'j3-list-ms-row': multiSelect,
+              'j3-list-ms-row--selected': multiSelect && ms.isSelected(entrySelectionKeys[index]!),
+            },
+          ]"
+          :aria-selected="multiSelect ? (ms.isSelected(entrySelectionKeys[index]!) ? 'true' : 'false') : undefined"
+          @click="multiSelect ? ms.onRowClick($event, entrySelectionKeys[index]!) : undefined"
+          @keydown="multiSelect ? ms.onRowKeydown($event, entrySelectionKeys[index]!) : undefined"
+          @pointerdown.passive="multiSelect ? ms.onRowPointerDown($event, entrySelectionKeys[index]!) : undefined"
+          @pointermove.passive="multiSelect ? ms.onRowPointerMove($event) : undefined"
+          @pointerup="multiSelect ? ms.cancelHold() : undefined"
+          @pointercancel="multiSelect ? ms.cancelHold() : undefined"
+          @pointerleave="multiSelect ? ms.cancelHold() : undefined"
+          @contextmenu="multiSelect ? ms.onRowContextMenu($event) : undefined"
         >
           <J3Button
             class="j3-sort-grip"
             variant="tertiary"
             v-bind="gripAttrs(entry.item, index)"
           >↕</J3Button>
+          <J3Checkbox
+            v-if="multiSelect"
+            class="j3-list-ms-check"
+            :aria-label="`Select ${itemDisplayName(entry.item, index)}`"
+            :model-value="ms.isSelected(entrySelectionKeys[index]!)"
+            :disabled="isEntryDisabled(entry.item)"
+            :selectable="props.selectable"
+            @click="ms.onCheckboxClick($event, entrySelectionKeys[index]!)"
+            @keydown.capture="ms.onCheckboxKeydown($event, entrySelectionKeys[index]!)"
+          />
           <slot name="item" :item="entry.item" :index="index">
-            <J3ListRow v-bind="rowPropsOf(entry.item)" @select="emit('select', entry.item)" />
+            <J3ListRow
+              v-bind="rowPropsOf(entry.item, entrySelectionKeys[index])"
+              @activate="onRowActivate($event, entry.item, entrySelectionKeys[index]!)"
+              @select="!multiSelect && emit('select', entry.item)"
+            />
+          </slot>
+        </div>
+      </template>
+      <template v-else-if="multiSelect">
+        <div
+          v-for="(entry, index) in denseEntries"
+          :key="entry.renderKey"
+          :class="['j3-list-ms-row', { 'j3-list-ms-row--selected': ms.isSelected(entrySelectionKeys[index]!) }]"
+          role="listitem"
+          :aria-selected="ms.isSelected(entrySelectionKeys[index]!) ? 'true' : 'false'"
+          @click="ms.onRowClick($event, entrySelectionKeys[index]!)"
+          @keydown="ms.onRowKeydown($event, entrySelectionKeys[index]!)"
+          @pointerdown.passive="ms.onRowPointerDown($event, entrySelectionKeys[index]!)"
+          @pointermove.passive="ms.onRowPointerMove($event)"
+          @pointerup="ms.cancelHold"
+          @pointercancel="ms.cancelHold"
+          @pointerleave="ms.cancelHold"
+          @contextmenu="ms.onRowContextMenu"
+        >
+          <J3Checkbox
+            class="j3-list-ms-check"
+            :aria-label="`Select ${itemDisplayName(entry.item, index)}`"
+            :model-value="ms.isSelected(entrySelectionKeys[index]!)"
+            :disabled="isEntryDisabled(entry.item)"
+            :selectable="props.selectable"
+            @click="ms.onCheckboxClick($event, entrySelectionKeys[index]!)"
+            @keydown.capture="ms.onCheckboxKeydown($event, entrySelectionKeys[index]!)"
+          />
+          <slot name="item" :item="entry.item" :index="index">
+            <J3ListRow
+              v-bind="rowPropsOf(entry.item, entrySelectionKeys[index])"
+              @activate="onRowActivate($event, entry.item, entrySelectionKeys[index]!)"
+            />
           </slot>
         </div>
       </template>

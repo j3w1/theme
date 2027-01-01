@@ -117,3 +117,26 @@ to render.
 `browser/splitter.spec.mjs`, `browser/text.spec.mjs`, `browser/inline-edit.spec.mjs`,
 `browser/runtime-tools.spec.mjs`, `browser/shortcuts-dialog.spec.mjs`,
 `browser/composables.spec.mjs`, `ui/markdown.test.ts`.
+
+
+## component.multi-select
+
+**Rule:** Listing components (`J3List`/`J3ListRow`, `J3Table` including `stack` card mode, `J3DataTable`,
+`J3VirtualList`, `J3FileBrowser` explorer rows, `J3MessageList`, and `J3DocumentGallery`) share one optional
+multi-select behaviour via `multiSelect` (default `false`; `J3DataTable.selectRows` and `J3MessageList.selection`
+remain compatible aliases) backed by `useMultiSelect`. When off, existing behaviour is unchanged. When on:
+checkboxes stay hidden at rest (`opacity: 0`, keeping Tab and screen-reader reachability), reveal on fine-pointer
+row hover or keyboard focus, and all appear once selection mode starts on the first tick or a touch/pen long press
+(~520 ms, cancelled by scroll or >9 px movement); row clicks toggle in selection mode; `Shift+click` and
+`Shift+Space` select the contiguous enabled range from the last anchor (including off-DOM rows in virtualised
+lists); `Escape` or `Done` clears and exits selection mode; a persistent `aria-live="polite"` status announces the
+count; "Select all" targets only the currently visible/filtered enabled rows, and filtering prunes hidden selected
+rows. A label-less `J3Checkbox` draws its `:focus-visible` indicator flush on its 16 px box so keyboard focus
+never reads as a second concentric square, and a plain mouse press never draws it.
+
+**Why:** one predictable multi-select behaviour across every list in the kit, without per-app reimplementation (D-100).
+
+**Do / Don't:** Do pass `multi-select` with `v-model:selected` and `#selection-actions`. Don't show permanent
+checkboxes at rest or keep hidden filtered rows selected.
+
+**Check:** `browser/multi-select.spec.mjs`, `browser/chat-messages.spec.mjs`, `ui/multi-select.test.ts`.

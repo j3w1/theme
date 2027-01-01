@@ -1723,7 +1723,7 @@
       "name": "J3DataTable",
       "group": "Data display > Tables",
       "purpose": "Sort, filter and select multiple records before applying an action.",
-      "usage": "Keep ids stable across sorting. The header checkbox targets the filtered set. Listen for bulk before changing records.",
+      "usage": "Keep ids stable across sorting. The header checkbox targets the filtered set. Listen for bulk before changing records. Pass multiSelect (off by default) with v-model:selected for standard multi-select: hidden-until-hover checkboxes, selection mode on first tick or touch long-press, Shift+click and Shift+Space ranges, Escape/Done exit, filtered Select all, and polite count announcements.",
       "onPhones": "Use stacked rows to compare fields within one record. The table view supports horizontal scrolling.",
       "doAndDont": {
         "do": [
@@ -1760,7 +1760,16 @@
       ],
       "change": null,
       "a11y": {
-        "keys": [],
+        "keys": [
+          [
+            "Shift+Space / Shift+click",
+            "Select a contiguous range from the last toggled row when multiSelect is enabled."
+          ],
+          [
+            "Escape",
+            "Clear selection and exit multi-select mode."
+          ]
+        ],
         "notes": []
       },
       "shipped": true,
@@ -2317,7 +2326,7 @@
       "name": "J3DocumentGallery",
       "group": "Documents and media > Files",
       "purpose": "Browse, filter and multi-select hundreds of documents in grid or list view using virtual scrolling and lazy thumbnails.",
-      "usage": "Arrow keys move across cards, Space toggles selection and Enter opens the focused document. Virtual windowing keeps 500+ cards responsive inside J3ScrollArea.",
+      "usage": "Arrow keys move across cards, Space toggles selection and Enter opens the focused document. Virtual windowing keeps 500+ cards responsive inside J3ScrollArea. Pass multiSelect (off by default) with v-model:selected for standard multi-select: hidden-until-hover checkboxes, selection mode on first tick or touch long-press, Shift+click and Shift+Space ranges, Escape/Done exit, filtered Select all, and polite count announcements.",
       "onPhones": "The virtual grid uses fewer columns. Selection actions wrap as whole controls.",
       "doAndDont": {
         "do": [
@@ -2362,6 +2371,14 @@
           [
             "Space",
             "Toggle selection."
+          ],
+          [
+            "Shift+Space / Shift+click",
+            "Select a contiguous range from the last toggled row when multiSelect is enabled."
+          ],
+          [
+            "Escape",
+            "Clear selection and exit multi-select mode."
           ]
         ],
         "notes": []
@@ -2836,7 +2853,7 @@
       "name": "J3FileBrowser",
       "group": "Documents and media > Files",
       "purpose": "Browse nested files beside a detail pane.",
-      "usage": "Arrow keys expand folders. The parent decides what to show for the selected id. The splitter stacks on narrow screens.",
+      "usage": "Arrow keys expand folders. The parent decides what to show for the selected id. The splitter stacks on narrow screens. Pass multiSelect (off by default) with v-model:selected for standard multi-select: hidden-until-hover checkboxes, selection mode on first tick or touch long-press, Shift+click and Shift+Space ranges, Escape/Done exit, filtered Select all, and polite count announcements.",
       "onPhones": "Folders and pins sit in separate groups. Long names wrap instead of losing the extension.",
       "doAndDont": {
         "do": [
@@ -2872,7 +2889,16 @@
       ],
       "change": null,
       "a11y": {
-        "keys": [],
+        "keys": [
+          [
+            "Shift+Space / Shift+click",
+            "Select a contiguous range from the last toggled row when multiSelect is enabled."
+          ],
+          [
+            "Escape",
+            "Clear selection and exit multi-select mode."
+          ]
+        ],
         "notes": []
       },
       "shipped": true,
@@ -4012,7 +4038,7 @@
       "name": "J3List",
       "group": "Data display > Lists",
       "purpose": "Render a short collection with one empty state.",
-      "usage": "Give items a stable id. Use the item slot for custom rows and a virtual list for large fixed-height collections.",
+      "usage": "Give items a stable id. Use the item slot for custom rows and a virtual list for large fixed-height collections. Pass multiSelect (off by default) with v-model:selected for standard multi-select: hidden-until-hover checkboxes, selection mode on first tick or touch long-press, Shift+click and Shift+Space ranges, Escape/Done exit, filtered Select all, and polite count announcements.",
       "onPhones": "Use the handle to reorder a sortable list. The row itself remains available for scrolling.",
       "doAndDont": {
         "do": [
@@ -4055,6 +4081,10 @@
           [
             "Escape",
             "Cancel a drag."
+          ],
+          [
+            "Shift+Space / Shift+click",
+            "Select a contiguous range from the last toggled row when multiSelect is enabled."
           ]
         ],
         "notes": []
@@ -4357,7 +4387,7 @@
       "name": "J3MessageList",
       "group": "Messaging > Conversations",
       "purpose": "Group a chronological conversation by day and sender.",
-      "usage": "Keep messages in order and identify the first unread one by id. Use the jump button to return to the latest message.",
+      "usage": "Keep messages in order and identify the first unread one by id. Use the jump button to return to the latest message. Pass multiSelect (off by default) with v-model:selected for standard multi-select: hidden-until-hover checkboxes, selection mode on first tick or touch long-press, Shift+click and Shift+Space ranges, Escape/Done exit, filtered Select all, and polite count announcements.",
       "onPhones": "Day labels stick while messages scroll. Tap the latest control to return to the end.",
       "doAndDont": {
         "do": [
@@ -4388,7 +4418,16 @@
       ],
       "change": null,
       "a11y": {
-        "keys": [],
+        "keys": [
+          [
+            "Shift+Space / Shift+click",
+            "Select a contiguous range from the last toggled row when multiSelect is enabled."
+          ],
+          [
+            "Escape",
+            "Clear selection and exit multi-select mode."
+          ]
+        ],
         "notes": []
       },
       "shipped": true,
@@ -6736,7 +6775,7 @@
       "name": "J3Table",
       "group": "Data display > Tables",
       "purpose": "Present compact data in a stable reading order.",
-      "usage": "Keep numbers flush right. Alternate the row fill for tables with six or more records.",
+      "usage": "Keep numbers flush right. Alternate the row fill for tables with six or more records. Pass multiSelect (off by default) with v-model:selected for standard multi-select: hidden-until-hover checkboxes, selection mode on first tick or touch long-press, Shift+click and Shift+Space ranges, Escape/Done exit, filtered Select all, and polite count announcements.",
       "onPhones": "Choose stacked rows for short records or scroll a wide table with the first column pinned.",
       "doAndDont": {
         "do": [
@@ -6769,7 +6808,16 @@
       ],
       "change": null,
       "a11y": {
-        "keys": [],
+        "keys": [
+          [
+            "Shift+Space / Shift+click",
+            "Select a contiguous range from the last toggled row when multiSelect is enabled."
+          ],
+          [
+            "Escape",
+            "Clear selection and exit multi-select mode."
+          ]
+        ],
         "notes": []
       },
       "shipped": true,
@@ -7722,7 +7770,7 @@
       "name": "J3VirtualList",
       "group": "Data display > Lists",
       "purpose": "Render only the visible slice of a large fixed-height list.",
-      "usage": "Choose an item height that fits one row without wrapping. Increase overscan for quick scrolling and inspect the range event. Row content starts at the top of the row. To centre it, give the element in the slot height: 100%; display: flex; align-items: center.",
+      "usage": "Choose an item height that fits one row without wrapping. Increase overscan for quick scrolling and inspect the range event. Row content starts at the top of the row. To centre it, give the element in the slot height: 100%; display: flex; align-items: center. Pass multiSelect (off by default) with v-model:selected for standard multi-select: hidden-until-hover checkboxes, selection mode on first tick or touch long-press, Shift+click and Shift+Space ranges, Escape/Done exit, filtered Select all, and polite count announcements.",
       "onPhones": "Only nearby rows mount as you scroll through a long list.",
       "doAndDont": {
         "do": [
@@ -7756,7 +7804,16 @@
       ],
       "change": null,
       "a11y": {
-        "keys": [],
+        "keys": [
+          [
+            "Shift+Space / Shift+click",
+            "Select a contiguous range from the last toggled row when multiSelect is enabled."
+          ],
+          [
+            "Escape",
+            "Clear selection and exit multi-select mode."
+          ]
+        ],
         "notes": []
       },
       "shipped": true,

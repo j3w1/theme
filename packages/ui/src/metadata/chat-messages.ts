@@ -219,9 +219,11 @@ export interface J3MessageListProps {
   height?: number;
   /** Accessible name for the scroll region and conversation log. */
   label?: string;
-  /** Enables per-message J3Checkbox selection. With a mouse, an unchecked box shows while the pointer or the focus is in its row; touch shows all. */
+  /** Enables standard multi-select with hidden-until-hover checkboxes, selection mode, Shift ranges, touch long-press and Escape/Done (default false). */
+  multiSelect?: boolean;
+  /** Compatible alias for `multiSelect` (default false). */
   selection?: boolean;
-  /** Selected message ids when selection is enabled (v-model:selected). */
+  /** Selected message ids when multiSelect or selection is enabled (v-model:selected). */
   selected?: readonly J3MessageId[];
   /** Unique scroll-memory key forwarded to J3ScrollArea. */
   scrollKey?: string;
@@ -231,6 +233,7 @@ export interface J3MessageListProps {
 export interface J3MessageListSlots {
   message?(scope: { message: J3MessageItem; position: J3MessagePosition }): unknown;
   empty?(): unknown;
+  selectionActions?(scope: { selected: readonly J3MessageId[]; clear: () => void }): unknown;
 }
 
 export interface J3MessageListEvents {
@@ -253,6 +256,7 @@ export const messageListDefaults = {
   hasMore: false,
   height: 360,
   label: undefined,
+  multiSelect: false,
   selection: false,
   selected: undefined,
   scrollKey: undefined,
@@ -269,6 +273,7 @@ export const messageListMetadata = {
     hasMore: { required: false, type: "boolean", default: false },
     height: { required: false, type: "number", default: 360 },
     label: { required: false, type: "string" },
+    multiSelect: { required: false, type: "boolean", default: false },
     selection: { required: false, type: "boolean", default: false },
     selected: { required: false, type: "readonly (string | number)[]" },
     scrollKey: { required: false, type: "string" },
@@ -277,6 +282,7 @@ export const messageListMetadata = {
   slots: {
     message: { props: ["scope: { message: J3MessageItem; position: J3MessagePosition }"] },
     empty: { props: [] },
+    selectionActions: { props: ["scope: { selected: readonly (string | number)[]; clear: () => void }"] },
   },
   events: {
     retry: { payload: ["message: J3MessageItem"] },

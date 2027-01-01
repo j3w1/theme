@@ -1875,3 +1875,21 @@ After seeing the pairs: “A · violet and sky blue” and
 **Why.** In Theme 5.4.0, Orca 1.4.292+ rendered the active tab invisible (`#000000` on `#000000`), ten Orca 1.4.254–1.4.284 app tokens fell back to Orca defaults, black text on bright red `--primary` (`#f73f35`) buttons read poorly on OLED, and muted text on `--accent` (`#7d1310`) dropped to 3.84:1. j3w1 approved this exact scope on card `oq-240f8e3fb546582cf3a91bb7` ("Colours and icons") and provided live screenshots for the button and selected-row contrast fixes.
 
 **Status.** accepted · 2026-12-28 · owner (j3w1, card oq-240f8e3fb546582cf3a91bb7, "Colours and icons", #1091).
+
+## D-100 Standard multi-select for listing components and label-less checkbox focus frame
+
+**Decision.** Every listing component in `@j3w1/ui` — `J3List` (with `J3ListRow`), `J3Table` (including `stack` card mode), `J3DataTable`, `J3VirtualList`, `J3FileBrowser` (explorer rows), `J3MessageList`, and `J3DocumentGallery` — shares one optional multi-select behaviour backed by the shared `useMultiSelect` composable, enabled by one boolean prop `multiSelect` (default `false`; existing behaviour is unchanged when off). Released props `J3DataTable.selectRows` and `J3MessageList.selection` remain as compatible aliases that enable the same behaviour.
+
+- Checkboxes stay hidden at rest (`opacity: 0`, keeping their Tab stop and accessible name). With a fine pointer, hovering or focusing a row reveals its checkbox. The first tick starts selection mode: all rows show checkboxes, clicking a row toggles it, and a selection bar shows the count, filtered "Select all", optional actions (`#selectionActions`), and Done/Clear.
+- On touch or pen pointers, a long press (~520 ms, cancelled on scroll, >9 px drag, or multi-touch, suppressing the synthetic click) starts selection mode and ticks that row.
+- `Shift+click` and `Shift+Space` select the contiguous enabled range from the last toggled anchor, including off-DOM rows in virtualised lists.
+- `Escape` or `Done` clears the selection and exits selection mode; a persistent `aria-live="polite"` status announces count changes and exit.
+- "Select all" applies only to the currently visible/filtered enabled rows, and filtering prunes any selected rows that are no longer visible so a selection never silently holds hidden rows.
+- A label-less `J3Checkbox` (no visible `label` prop or default slot, marked `.j3-checkbox--bare`) draws its keyboard `:focus-visible` indicator flush on the 16 px `.j3-checkbox-box` instead of the 1 px offset outer button outline that read as a second concentric square; a plain mouse press never draws `:focus-visible`.
+
+Rule: [Every component (`component.multi-select`)](rules/components.md#componentmulti-select) and [Consumer guide](../agents/consume.md#standard-multi-select).
+
+**Why.** Multi-selection previously differed across components (always-on checkboxes on `J3DataTable`, touch-always-on on `J3MessageList`, absent on `J3List`, `J3Table`, `J3VirtualList`, and `J3FileBrowser`, and no Shift range selection). On Jan 1, j3w1 typed in the OS Director's tab (relayed via OS Director `msg_629513b1678f`):
+"can you learn from what the modern multi choice selection upgrade added and compare it how it was before and let the j3w1/theme lead to make it a standard and a default behavior for lists or any listing component that may require or add multi choice as a feature that can be enabled or disabled. i just want that j3w1/theme fully supports this and offers it as a theme feature instead of me always requesting it ... and also the multiselect should support shift clicks to select multiple rows instead of clicking them one by one."
+
+**Status.** accepted · 2027-01-01 · owner (j3w1, instruction of Jan 1 via OS Director `msg_629513b1678f`, #1133).

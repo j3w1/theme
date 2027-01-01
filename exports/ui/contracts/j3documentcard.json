@@ -116,7 +116,14 @@
         "description": "Inherit selection or choose true, false or all."
       }
     },
-    "slots": {},
+    "slots": {
+      "selectionActions": {
+        "props": [
+          "scope: { selected: readonly string[]; clear: () => void }"
+        ],
+        "description": "Provide bulk actions rendered inside the multi-select selection bar."
+      }
+    },
     "events": {
       "open": {
         "payload": [

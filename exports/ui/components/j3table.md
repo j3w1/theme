@@ -68,7 +68,7 @@ h4 {
 
 ## Usage
 
-Keep numbers flush right. Alternate the row fill for tables with six or more records.
+Keep numbers flush right. Alternate the row fill for tables with six or more records. Pass multiSelect (off by default) with v-model:selected for standard multi-select: hidden-until-hover checkboxes, selection mode on first tick or touch long-press, Shift+click and Shift+Space ranges, Escape/Done exit, filtered Select all, and polite count announcements.
 
 ### Do and don't
 
@@ -117,6 +117,7 @@ Import from `@j3w1/ui`.
 | `error` | `string` | No | — | Display the supplied error message. |
 | `showNumbers` | `boolean` | No | `false` | Show row numbers. |
 | `selected` | `readonly J3TableRowKey[]` | No | — | Current selection. |
+| `multiSelect` | `boolean` | No | `false` | Enable standard multi-select (off by default): hidden checkboxes reveal on pointer hover or keyboard focus, first tick or touch long-press starts selection mode, Shift+click and Shift+Space select ranges, Escape or Done exits, and filtered Select all never keeps hidden rows. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
@@ -127,10 +128,12 @@ Import from `@j3w1/ui`.
 | `cell` | `scope: { row: J3TableRow; column: J3TableColumn; value: unknown; index: number }` | Provide custom cell content. |
 | `row` | `scope: { row: J3TableRow; index: number }` | Provide custom row content. |
 | `empty` | — | Message shown when there are no records. |
+| `selectionActions` | `scope: { selected: readonly J3TableRowKey[]; clear: () => void }` | Provide bulk actions rendered inside the multi-select selection bar. |
 
 | Event | Payload | Description |
 | --- | --- | --- |
 | `retry` | — | Emits the request to retry the operation. |
+| `update:selected` | `selected: J3TableRowKey[]` | Write the new value to selected. |
 
 ## Tokens
 

@@ -11,7 +11,7 @@ export type { J3CheckboxProps } from "../metadata/choice";
 defineOptions({ inheritAttrs: false });
 const props = withDefaults(defineProps<J3CheckboxProps>(), checkboxDefaults);
 defineEmits<J3CheckboxEvents>();
-defineSlots<J3CheckboxSlots>();
+const slots = defineSlots<J3CheckboxSlots>();
 const attrs = useAttrs();
 const selectable = useSelectable("chrome", () => props.selectable);
 // useId is the same on the server and the client, so the error and label ids hydrate unchanged.
@@ -28,6 +28,7 @@ const required = computed(() => props.required || Boolean(field?.value?.required
 // v-model as defineModel does it: a bound value follows the parent, an unbound box keeps its own.
 const model = useModel(props, "modelValue");
 const on = computed(() => props.indeterminate || model.value);
+const bare = computed(() => !slots.default && !props.label);
 
 /** The attributes the button takes: all but class and style, with id, aria-labelledby and aria-describedby merged below. */
 function buttonAttrs(): Record<string, unknown> {
@@ -44,7 +45,7 @@ function toggle(): void {
 <template>
   <div
     class="j3-checkbox"
-    :class="attrs.class"
+    :class="[{ 'j3-checkbox--bare': bare }, attrs.class]"
     :style="attrs.style as string | undefined"
     data-j3-cmp="J3Checkbox"
     :data-j3-selectable="String(selectable)"

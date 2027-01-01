@@ -32,7 +32,7 @@ const events = Array.from({ length: 10000 }, (_, i) => `#${String(i + 1).padStar
 
 ## Usage
 
-Choose an item height that fits one row without wrapping. Increase overscan for quick scrolling and inspect the range event. Row content starts at the top of the row. To centre it, give the element in the slot height: 100%; display: flex; align-items: center.
+Choose an item height that fits one row without wrapping. Increase overscan for quick scrolling and inspect the range event. Row content starts at the top of the row. To centre it, give the element in the slot height: 100%; display: flex; align-items: center. Pass multiSelect (off by default) with v-model:selected for standard multi-select: hidden-until-hover checkboxes, selection mode on first tick or touch long-press, Shift+click and Shift+Space ranges, Escape/Done exit, filtered Select all, and polite count announcements.
 
 ### Do and don't
 
@@ -77,16 +77,20 @@ Import from `@j3w1/ui`.
 | `height` | `number` | No | — | Height of the visible area in pixels. |
 | `label` | `string` | No | `"Rows"` | Visible or accessible name of the control. |
 | `itemKey` | `(item: unknown, index: number) => string \| number` | No | — | Return a unique key for each item, so a row keeps its state when the list changes. |
+| `multiSelect` | `boolean` | No | `false` | Enable standard multi-select (off by default): hidden checkboxes reveal on pointer hover or keyboard focus, first tick or touch long-press starts selection mode, Shift+click and Shift+Space select ranges, Escape or Done exits, and filtered Select all never keeps hidden rows. |
+| `selected` | `readonly (string \| number)[]` | No | — | Current selection. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
 | --- | --- | --- |
 | `item` | `scope: { item: unknown; index: number }` | Provide custom item content. |
 | `empty` | — | Message shown when there are no records. |
+| `selectionActions` | `scope: { selected: readonly (string \| number)[]; clear: () => void }` | Provide bulk actions rendered inside the multi-select selection bar. |
 
 | Event | Payload | Description |
 | --- | --- | --- |
 | `range` | `range: { start: number; end: number }` | Emits the range of visible rows. |
+| `update:selected` | `selected: (string \| number)[]` | Write the new value to selected. |
 
 | Method | Parameters | Returns | Description |
 | --- | --- | --- | --- |
@@ -96,9 +100,11 @@ Import from `@j3w1/ui`.
 ## Tokens
 
 - `--color-v5-muted`
+- `--color-v5-selected`
 - `--color-v5-track`
 - `--v5-size-gutter`
 - `--v5-size-hair`
+- `--v5-size-space-4`
 - `--v5-size-space-8`
 
 ## Related

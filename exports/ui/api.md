@@ -1469,6 +1469,9 @@ Import from `@j3w1/ui`.
 | `items` | `readonly unknown[]` | No | — | Ordered entries to display. |
 | `empty` | `string` | No | — | Message shown when there are no records. |
 | `sortable` | `boolean` | No | `false` | Show reorder handles. Drag or use the arrow keys to move a row. |
+| `multiSelect` | `boolean` | No | `false` | Enable standard multi-select (off by default): hidden checkboxes reveal on pointer hover or keyboard focus, first tick or touch long-press starts selection mode, Shift+click and Shift+Space select ranges, Escape or Done exits, and filtered Select all never keeps hidden rows. |
+| `selected` | `readonly (string \| number)[]` | No | — | Current selection. |
+| `itemKey` | `(item: unknown, index: number) => string \| number` | No | — | — |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
@@ -1476,11 +1479,13 @@ Import from `@j3w1/ui`.
 | `default` | — | Main content supplied by the caller. |
 | `item` | `scope: { item: unknown; index: number }` | Provide custom item content. |
 | `empty` | — | Message shown when there are no records. |
+| `selectionActions` | `scope: { selected: readonly (string \| number)[]; clear: () => void }` | Provide bulk actions rendered inside the multi-select selection bar. |
 
 | Event | Payload | Description |
 | --- | --- | --- |
 | `select` | `item: unknown` | Emits the chosen entry. |
 | `update:items` | `items: unknown[]` | Write the new value to items. |
+| `update:selected` | `selected: (string \| number)[]` | Write the new value to selected. |
 | `reorder` | `payload: { from: number; to: number; items: unknown[] }` | Emits the original index, target index and ordered items. |
 
 ## J3ListRow
@@ -1561,16 +1566,20 @@ Import from `@j3w1/ui`.
 | `height` | `number` | No | — | Height of the visible area in pixels. |
 | `label` | `string` | No | `"Rows"` | Visible or accessible name of the control. |
 | `itemKey` | `(item: unknown, index: number) => string \| number` | No | — | Return a unique key for each item, so a row keeps its state when the list changes. |
+| `multiSelect` | `boolean` | No | `false` | Enable standard multi-select (off by default): hidden checkboxes reveal on pointer hover or keyboard focus, first tick or touch long-press starts selection mode, Shift+click and Shift+Space select ranges, Escape or Done exits, and filtered Select all never keeps hidden rows. |
+| `selected` | `readonly (string \| number)[]` | No | — | Current selection. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
 | --- | --- | --- |
 | `item` | `scope: { item: unknown; index: number }` | Provide custom item content. |
 | `empty` | — | Message shown when there are no records. |
+| `selectionActions` | `scope: { selected: readonly (string \| number)[]; clear: () => void }` | Provide bulk actions rendered inside the multi-select selection bar. |
 
 | Event | Payload | Description |
 | --- | --- | --- |
 | `range` | `range: { start: number; end: number }` | Emits the range of visible rows. |
+| `update:selected` | `selected: (string \| number)[]` | Write the new value to selected. |
 
 | Method | Parameters | Returns | Description |
 | --- | --- | --- | --- |
@@ -1641,6 +1650,7 @@ Import from `@j3w1/ui`.
 | `error` | `string` | No | — | Display the supplied error message. |
 | `showNumbers` | `boolean` | No | `false` | Show row numbers. |
 | `selected` | `readonly J3TableRowKey[]` | No | — | Current selection. |
+| `multiSelect` | `boolean` | No | `false` | Enable standard multi-select (off by default): hidden checkboxes reveal on pointer hover or keyboard focus, first tick or touch long-press starts selection mode, Shift+click and Shift+Space select ranges, Escape or Done exits, and filtered Select all never keeps hidden rows. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
@@ -1651,10 +1661,12 @@ Import from `@j3w1/ui`.
 | `cell` | `scope: { row: J3TableRow; column: J3TableColumn; value: unknown; index: number }` | Provide custom cell content. |
 | `row` | `scope: { row: J3TableRow; index: number }` | Provide custom row content. |
 | `empty` | — | Message shown when there are no records. |
+| `selectionActions` | `scope: { selected: readonly J3TableRowKey[]; clear: () => void }` | Provide bulk actions rendered inside the multi-select selection bar. |
 
 | Event | Payload | Description |
 | --- | --- | --- |
 | `retry` | — | Emits the request to retry the operation. |
+| `update:selected` | `selected: J3TableRowKey[]` | Write the new value to selected. |
 
 ## J3DataTable
 
@@ -1675,6 +1687,7 @@ Import from `@j3w1/ui`.
 | `showNumbersToggle` | `boolean` | No | `true` | Show the toolbar switch that lets readers toggle row numbers. Turn it off to set showNumbers from the application only. |
 | `sort` | `J3TableSort` | No | — | Parent value for sort. |
 | `selected` | `readonly J3TableRowKey[]` | No | — | Current selection. |
+| `multiSelect` | `boolean` | No | `false` | Enable standard multi-select (off by default): hidden checkboxes reveal on pointer hover or keyboard focus, first tick or touch long-press starts selection mode, Shift+click and Shift+Space select ranges, Escape or Done exits, and filtered Select all never keeps hidden rows. |
 | `selectRows` | `boolean` | No | `false` | Allow the user to select records. |
 | `filterable` | `boolean` | No | `false` | Offer filters above the records. |
 | `filters` | `Readonly<Record<string, J3ChoiceValue>>` | No | — | Available filters or current filter values. |
@@ -1691,6 +1704,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- |
 | `cell` | `scope: { row: J3TableRow; column: J3TableColumn; value: unknown; index: number; highlight: (value: unknown) => unknown }` | Provide custom cell content. |
 | `bulk` | `scope: { selected: readonly J3TableRowKey[] }` | Provide custom bulk content. |
+| `selectionActions` | `scope: { selected: readonly J3TableRowKey[]; clear: () => void }` | Provide bulk actions rendered inside the multi-select selection bar. |
 | `empty` | — | Message shown when there are no records. |
 | `actions` | — | Provide custom actions content. |
 
@@ -2780,7 +2794,8 @@ Import from `@j3w1/ui`.
 | `tabs` | `readonly J3FileBrowserTab[]` | No | — | Destinations shown in the tab strip. |
 | `path` | `readonly J3FileBrowserPathSegment[]` | No | — | Current location in the hierarchy. |
 | `rows` | `readonly J3FileBrowserRow[]` | No | — | Items for the details view: name, date, time (orders Date modified), type, size, bytes, group (Today, Earlier this week, Last week) and kind (file, folder, image, zip). |
-| `selected` | `string \| number` | No | — | Current selection. |
+| `selected` | `string \| number \| readonly (string \| number)[]` | No | — | Current selection. |
+| `multiSelect` | `boolean` | No | `false` | Enable standard multi-select (off by default): hidden checkboxes reveal on pointer hover or keyboard focus, first tick or touch long-press starts selection mode, Shift+click and Shift+Space select ranges, Escape or Done exits, and filtered Select all never keeps hidden rows. |
 | `pinned` | `readonly J3FileBrowserPlace[]` | No | — | Pinned folders listed in the Explorer navigation pane. |
 | `total` | `number` | No | — | Total number of items or units. |
 | `clipboard` | `boolean` | No | `false` | Enable the Explorer Paste command. |
@@ -2795,6 +2810,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- |
 | `detail` | `scope: { id: string \| number \| undefined }` | Detail pane beside the classic tree. Receives the selected id. |
 | `bar` | — | Provide custom bar content. |
+| `selectionActions` | `scope: { selected: readonly (string \| number)[]; clear: () => void }` | Provide bulk actions rendered inside the multi-select selection bar. |
 
 | Event | Payload | Description |
 | --- | --- | --- |
@@ -2802,7 +2818,7 @@ Import from `@j3w1/ui`.
 | `update:expanded` | `keys: Array<string \| number>` | Write the new value to expanded. |
 | `open` | `item: J3TreeItem \| J3FileBrowserRow` | Fires when the user requests open. |
 | `place` | `place: J3FileBrowserPlace` | Fires when the user requests place. |
-| `update:selected` | `id: string \| number` | Write the new value to selected. |
+| `update:selected` | `id: string \| number \| Array<string \| number>` | Write the new value to selected. |
 | `command` | `name: string` | Fires when the user requests command. |
 | `navigate` | `target: J3FileBrowserPathSegment` | Fires when the user requests navigate. |
 | `tab` | `tab: J3FileBrowserTab` | Fires when the user requests tab. |
@@ -2815,6 +2831,7 @@ Import from `@j3w1/ui`.
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `items` | `readonly J3DocumentGalleryItem[]` | No | — | Documents with stable unique ids. |
+| `multiSelect` | `boolean` | No | `false` | Enable standard multi-select (off by default): hidden checkboxes reveal on pointer hover or keyboard focus, first tick or touch long-press starts selection mode, Shift+click and Shift+Space select ranges, Escape or Done exits, and filtered Select all never keeps hidden rows. |
 | `selected` | `readonly string[]` | No | — | Ids of selected records. |
 | `view` | `"grid" \| "list"` | No | `"grid"` | Choose grid or list. |
 | `height` | `number` | No | `420` | Height of the visible area in pixels. |
@@ -2822,6 +2839,10 @@ Import from `@j3w1/ui`.
 | `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
 | `error` | `string` | No | — | Display the supplied error message. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+
+| Slot | Props | Description |
+| --- | --- | --- |
+| `selectionActions` | `scope: { selected: readonly string[]; clear: () => void }` | Provide bulk actions rendered inside the multi-select selection bar. |
 
 | Event | Payload | Description |
 | --- | --- | --- |
@@ -2856,6 +2877,10 @@ Import from `@j3w1/ui`.
 | `query` | `string` | No | — | Text used to filter or highlight matches. |
 | `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+
+| Slot | Props | Description |
+| --- | --- | --- |
+| `selectionActions` | `scope: { selected: readonly string[]; clear: () => void }` | Provide bulk actions rendered inside the multi-select selection bar. |
 
 | Event | Payload | Description |
 | --- | --- | --- |
@@ -3125,6 +3150,7 @@ Import from `@j3w1/ui`.
 | `hasMore` | `boolean` | No | `false` | More records can be requested. |
 | `height` | `number` | No | `360` | Maximum viewport height. The 12 px scrollbar gutter is reserved outside the message width. |
 | `label` | `string` | No | — | Visible or accessible name of the control. |
+| `multiSelect` | `boolean` | No | `false` | Enable standard multi-select (off by default): hidden checkboxes reveal on pointer hover or keyboard focus, first tick or touch long-press starts selection mode, Shift+click and Shift+Space select ranges, Escape or Done exits, and filtered Select all never keeps hidden rows. |
 | `selection` | `boolean` | No | `false` | Show selection controls. With a mouse, an unchecked box shows while the pointer or the focus is in its row; touch shows all. |
 | `selected` | `readonly (string \| number)[]` | No | — | Current selection. |
 | `scrollKey` | `string` | No | — | Unique key for restoring a scroll position. |
@@ -3134,6 +3160,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- |
 | `message` | `scope: { message: J3MessageItem; position: J3MessagePosition }` | Replace the built-in bubble of each message. Receives message and position. |
 | `empty` | — | Message shown when there are no records. |
+| `selectionActions` | `scope: { selected: readonly (string \| number)[]; clear: () => void }` | Provide bulk actions rendered inside the multi-select selection bar. |
 
 | Event | Payload | Description |
 | --- | --- | --- |

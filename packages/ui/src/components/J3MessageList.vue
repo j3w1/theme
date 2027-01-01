@@ -51,6 +51,8 @@ import J3EmptyState from "./J3EmptyState.vue";
 import J3MessageBubble from "./J3MessageBubble.vue";
 import J3ScrollArea from "./J3ScrollArea.vue";
 import J3Skeleton from "./J3Skeleton.vue";
+import { useMultiSelect } from "../primitives/multi-select";
+import J3SelectionBar from "../primitives/J3SelectionBar.vue";
 
 export type {
   J3MessageId,
@@ -1530,16 +1532,17 @@ watch(
   { flush: "sync" },
 );
 
-function isSelected(id: J3MessageId): boolean {
-  return (props.selected ?? []).includes(id);
-}
+const canSelect = computed(() => Boolean(props.multiSelect || props.selection));
+const allSelectionIds = computed<J3MessageId[]>(() => rows.value.map((row) => row.selectionId));
+const ms = useMultiSelect<J3MessageId>({
+  enabled: () => canSelect.value,
+  keys: () => allSelectionIds.value,
+  modelValue: () => props.selected,
+  onChange: (next) => emit("update:selected", next),
+});
 
-function toggleSelect(id: J3MessageId, checked: boolean): void {
-  const current = props.selected ?? [];
-  const next = checked
-    ? [...current.filter(v => v !== id), id]
-    : current.filter(v => v !== id);
-  emit("update:selected", next);
+function isSelected(id: J3MessageId): boolean {
+  return ms.isSelected(id);
 }
 
 function hasZoomListener(): boolean {
@@ -1589,10 +1592,25 @@ function bubblePropsOf(item: J3MessageItem, position: J3MessagePosition) {
 
 <template>
   <div
-    :class="['j3-message-list', { 'j3-message-list--windowed': isWindowed }]"
+    :class="['j3-message-list', { 'j3-message-list--windowed': isWindowed, 'j3-message-list--multi-select': canSelect, 'j3-message-list--selecting': canSelect && ms.selecting.value }]"
     data-j3-cmp="J3MessageList"
     :data-j3-selectable="String(selectable)"
+    @keydown="ms.onContainerKeydown"
   >
+    <J3SelectionBar
+      v-if="canSelect"
+      :open="ms.selecting.value"
+      :count-label="ms.countLabel.value"
+      :announcement="ms.announcement.value"
+      :all-selected="ms.allSelected.value"
+      :some-selected="ms.someSelected.value"
+      :empty="!ms.selectableKeys.value.length"
+      :selectable="selectable"
+      @toggle-all="ms.toggleAll"
+      @done="ms.clear"
+    >
+      <slot v-if="$slots.selectionActions" name="selectionActions" :selected="ms.selected.value" :clear="ms.clear" />
+    </J3SelectionBar>
     <J3ScrollArea
       ref="scrollArea"
       class="j3-message-list-thread"
@@ -1662,7 +1680,8 @@ function bubblePropsOf(item: J3MessageItem, position: J3MessagePosition) {
               :class="[
                 'j3-message-list-slot',
                 {
-                  'j3-message-list-slot--can-select': selection,
+                  'j3-message-list-slot--can-select': canSelect,
+                  'j3-message-list-slot--selected': canSelect && isSelected(row.selectionId),
                   'j3-message-list-slot--grouped': row.grouped,
                   'j3-message-list-slot--pinned': isRowPinned(row),
                 },
@@ -1671,16 +1690,26 @@ function bubblePropsOf(item: J3MessageItem, position: J3MessagePosition) {
               role="listitem"
               :aria-setsize="isWindowed ? rows.length : undefined"
               :aria-posinset="isWindowed ? row.index + 1 : undefined"
+              :aria-selected="canSelect ? (isSelected(row.selectionId) ? 'true' : 'false') : undefined"
               v-bind="isWindowed ? { 'data-j3-row-index': row.index } : undefined"
               @focusin="onRowFocusIn(row.rowKey)"
+              @click="canSelect ? ms.onRowClick($event, row.selectionId) : undefined"
+              @keydown="canSelect ? ms.onRowKeydown($event, row.selectionId) : undefined"
+              @pointerdown.passive="canSelect ? ms.onRowPointerDown($event, row.selectionId) : undefined"
+              @pointermove.passive="canSelect ? ms.onRowPointerMove($event) : undefined"
+              @pointerup="canSelect ? ms.cancelHold() : undefined"
+              @pointercancel="canSelect ? ms.cancelHold() : undefined"
+              @pointerleave="canSelect ? ms.cancelHold() : undefined"
+              @contextmenu="canSelect ? ms.onRowContextMenu($event) : undefined"
             >
               <J3Checkbox
-                v-if="selection"
+                v-if="canSelect"
+                :aria-label="`Select message ${row.index + 1}`"
                 :model-value="isSelected(row.selectionId)"
-                @update:model-value="toggleSelect(row.selectionId, $event)"
-              >
-                <em class="j3-message-list-sr">Select message {{ row.index + 1 }}</em>
-              </J3Checkbox>
+                :selectable="selectable"
+                @click="ms.onCheckboxClick($event, row.selectionId)"
+                @keydown.capture="ms.onCheckboxKeydown($event, row.selectionId)"
+              />
               <slot name="message" :message="row.item" :position="row.position">
                 <J3MessageBubble
                   v-bind="bubblePropsOf(row.item, row.position)"

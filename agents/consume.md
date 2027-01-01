@@ -345,6 +345,46 @@ Example (the version and tag below are generated from the current release; repla
   the `algorithm` that file declares, written as `sha256-<base64>`.
 - `deviations` may be empty, but must be present.
 
+## Standard multi-select
+
+Every listing component in `@j3w1/ui` supports the same optional multi-select behaviour (D-100, `component.multi-select`), off by default. Turn it on with `multi-select` (`multiSelect`) and bind `v-model:selected`:
+
+- Checkboxes stay hidden at rest (`opacity: 0`, still reachable by Tab and screen readers) and appear on fine-pointer row hover or keyboard focus.
+- The first tick (or a touch/pen long press) starts selection mode: all checkboxes show, clicking any row toggles it, and a selection bar shows the count, filtered "Select all", `#selection-actions` (or `#bulk` on `J3DataTable`), and `Done` / `Clear`.
+- `Shift+click` and `Shift+Space` select the contiguous enabled range from the last anchor, including off-DOM rows in virtualised lists.
+- `Escape` or `Done` clears and exits selection mode; a persistent `aria-live="polite"` region announces the count.
+- "Select all" selects only the visible/filtered enabled rows, and filtering prunes hidden selected rows automatically.
+- `J3DataTable`'s `selectRows` and `J3MessageList`'s `selection` remain compatible aliases for `multiSelect`. Custom lists can reuse `useMultiSelect` directly from `@j3w1/ui`.
+
+Copyable examples (one per component):
+
+```vue
+<!-- J3List + J3ListRow -->
+<J3List :items="rows" multi-select v-model:selected="picked">
+  <template #selectionActions="{ selected, clear }">
+    <J3Button variant="secondary" @click="archive(selected); clear()">Archive</J3Button>
+  </template>
+</J3List>
+
+<!-- J3Table (including stack card mode on coarse pointers) -->
+<J3Table :columns="columns" :rows="rows" row-key="id" stack multi-select v-model:selected="picked" />
+
+<!-- J3DataTable (select-rows also works as a compatible alias) -->
+<J3DataTable :columns="columns" :rows="rows" row-key="id" filterable multi-select v-model:selected="picked" @bulk="runBulk" />
+
+<!-- J3VirtualList (keeps ticks and Shift ranges across off-DOM rows) -->
+<J3VirtualList :items="manyRows" :item-key="(row) => row.id" multi-select v-model:selected="picked" />
+
+<!-- J3FileBrowser (explorer rows) -->
+<J3FileBrowser explorer :rows="files" multi-select v-model:selected="picked" />
+
+<!-- J3MessageList (selection also works as a compatible alias) -->
+<J3MessageList :messages="messages" multi-select v-model:selected="picked" />
+
+<!-- J3DocumentGallery -->
+<J3DocumentGallery :items="docs" multi-select v-model:selected="picked" @bulk="onBulk" />
+```
+
 ## The short prompt
 
 Saying **"use j3w1/theme"** is enough to start: resolve the release first (step 0), read this guide at that commit, pick the screen pattern for the person's task, and complete the step 7 checklist before showing the screen. Ask only when the main task itself is genuinely ambiguous ("What must someone be able to do first on this screen?").
