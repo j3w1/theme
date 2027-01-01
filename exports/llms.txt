@@ -66,6 +66,7 @@ Rose (`color.v5.text`) is the default text colour. Near-white (`color.v5.heading
 - [J3Select](https://raw.githubusercontent.com/j3w1/theme/v5.6.0/exports/ui/components/j3select.md)
 - [J3Multiselect](https://raw.githubusercontent.com/j3w1/theme/v5.6.0/exports/ui/components/j3multiselect.md)
 - [J3DatePicker](https://raw.githubusercontent.com/j3w1/theme/v5.6.0/exports/ui/components/j3datepicker.md)
+- [J3DateRangePicker](https://raw.githubusercontent.com/j3w1/theme/v5.6.0/exports/ui/components/j3daterangepicker.md)
 - [J3TimePicker](https://raw.githubusercontent.com/j3w1/theme/v5.6.0/exports/ui/components/j3timepicker.md)
 - [J3ColorField](https://raw.githubusercontent.com/j3w1/theme/v5.6.0/exports/ui/components/j3colorfield.md)
 - [J3Range](https://raw.githubusercontent.com/j3w1/theme/v5.6.0/exports/ui/components/j3range.md)
