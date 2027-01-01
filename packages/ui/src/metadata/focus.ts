@@ -163,6 +163,10 @@ export const focusRings = {
     { part: "The clear ×, while a range is chosen", selector: "button.j3-date-range-picker-clear", ring: { offset: -1 } },
     { part: "The calendar trigger button", selector: "button.j3-date-range-picker-trigger", ring: { offset: -1 } },
   ],
+  J3FollowUpPicker: [
+    { part: "The follow-up trigger button", selector: "button.j3-follow-up-picker-trigger", ring: { offset: -1 } },
+    { part: "The clear ×, while a follow-up is chosen", selector: "button.j3-follow-up-picker-clear", ring: { offset: -1 } },
+  ],
   // v1.38 html:1447 (hex input frame), html:1451 (.j3-open-picker -1 px), html:3437 (.j3-swatch -3 px).
   J3ColorField: [
     { part: "The hex input", selector: ".j3-color-field-field .j3-text-field-input", ring: { frame: ".j3-text-field-box" } },

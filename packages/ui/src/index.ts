@@ -55,6 +55,20 @@ import J3DateRangePicker, {
   type J3DateRangePreset,
   type J3DateRangeValue,
 } from "./components/J3DateRangePicker.vue";
+import J3FollowUpPicker, {
+  type J3FollowUpChoice,
+  type J3FollowUpChoiceContext,
+  type J3FollowUpClock,
+  type J3FollowUpDefaultTimes,
+  type J3FollowUpDisabledDays,
+  type J3FollowUpNow,
+  type J3FollowUpPastChoices,
+  type J3FollowUpPickerEvents,
+  type J3FollowUpPickerMethods,
+  type J3FollowUpPickerProps,
+  type J3FollowUpValue,
+  type J3FollowUpVariant,
+} from "./components/J3FollowUpPicker.vue";
 import J3ColorField, {
   type J3ColorFieldEvents,
   type J3ColorFieldMethods,
@@ -254,6 +268,21 @@ export {
   type J3DateRangePickerProps,
   type J3DateRangePreset,
   type J3DateRangeValue,
+};
+export {
+  J3FollowUpPicker,
+  type J3FollowUpChoice,
+  type J3FollowUpChoiceContext,
+  type J3FollowUpClock,
+  type J3FollowUpDefaultTimes,
+  type J3FollowUpDisabledDays,
+  type J3FollowUpNow,
+  type J3FollowUpPastChoices,
+  type J3FollowUpPickerEvents,
+  type J3FollowUpPickerMethods,
+  type J3FollowUpPickerProps,
+  type J3FollowUpValue,
+  type J3FollowUpVariant,
 };
 export { J3ColorField, type J3ColorFieldEvents, type J3ColorFieldMethods, type J3ColorFieldProps };
 export {
@@ -852,6 +881,7 @@ export const components: {
   readonly J3InlineEdit: typeof J3InlineEdit;
   readonly J3DatePicker: typeof J3DatePicker;
   readonly J3DateRangePicker: typeof J3DateRangePicker;
+  readonly J3FollowUpPicker: typeof J3FollowUpPicker;
   readonly J3ColorField: typeof J3ColorField;
   readonly J3SplitButton: typeof J3SplitButton;
   readonly J3IconButton: typeof J3IconButton;
@@ -1003,6 +1033,7 @@ export const components: {
   J3InlineEdit,
   J3DatePicker,
   J3DateRangePicker,
+  J3FollowUpPicker,
   J3ColorField,
   J3SplitButton,
   J3IconButton,
@@ -1183,6 +1214,7 @@ declare module "vue" {
     J3InlineEdit: typeof J3InlineEdit;
     J3DatePicker: typeof J3DatePicker;
     J3DateRangePicker: typeof J3DateRangePicker;
+    J3FollowUpPicker: typeof J3FollowUpPicker;
     J3ColorField: typeof J3ColorField;
     J3SplitButton: typeof J3SplitButton;
     J3IconButton: typeof J3IconButton;
