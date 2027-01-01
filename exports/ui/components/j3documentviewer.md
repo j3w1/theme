@@ -190,6 +190,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-document-page`
 - `--color-v5-heading`
 - `--color-v5-line`
+- `--color-v5-muted`
 - `--color-v5-raised`
 - `--color-v5-select`
 - `--color-v5-strip`
