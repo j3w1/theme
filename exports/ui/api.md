@@ -891,6 +891,49 @@ Import from `@j3w1/ui`.
 | `update:end` | `value: string` | Write the new value to end. |
 | `update:days` | `value: number[]` | Write the new value to days. |
 
+## J3FollowUpPicker
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `modelValue` | `J3FollowUpValue \| null` | No | — | Chosen follow-up { date, time? } or null when empty. |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `placeholder` | `string` | No | `"Set follow-up"` | Hint shown while the input is empty. |
+| `variant` | `"field" \| "button"` | No | `"field"` | Trigger presentation: field (default) or compact button. |
+| `dateOnly` | `boolean` | No | `false` | Omits time selection and stores only local YYYY-MM-DD dates. |
+| `now` | `Date \| string \| J3FollowUpClock` | No | — | Reference current local time (Date, ISO string or { date, time }) for quick choices, relative wording and overdue detection. |
+| `timeZone` | `string` | No | — | Optional IANA time zone (such as Asia/Shanghai) for interpreting Date or instant now values. |
+| `choices` | `readonly J3FollowUpChoice[]` | No | — | Custom quick choices overriding Later today, Tomorrow, This weekend and Next week. |
+| `defaultTimes` | `Partial<J3FollowUpDefaultTimes>` | No | — | Overrides default HH:mm times for the built-in quick choices. |
+| `defaultTime` | `string` | No | `"09:00"` | Initial HH:mm time when picking an exact date without a prior time. |
+| `workingDays` | `readonly number[]` | No | — | Working weekday numbers (0 = Sunday .. 6 = Saturday); defaults to Monday through Friday. |
+| `pastChoices` | `"hide" \| "disable"` | No | `"hide"` | Hide or disable quick choices that are already in the past. |
+| `min` | `string` | No | — | Lower bound of the control. |
+| `max` | `string` | No | — | Upper bound of the control. |
+| `disabledDays` | `readonly (string \| number)[] \| ((isoDate: string) => boolean)` | No | — | Disabled ISO dates, weekday numbers (0 = Sunday .. 6 = Saturday) or predicate function. |
+| `use24h` | `boolean` | No | `true` | Use 24-hour clock labels when true (default) or 12-hour AM/PM when false. |
+| `minuteStep` | `number` | No | `30` | Minute interval for the exact time list (default 30). |
+| `dateName` | `string` | No | — | Optional hidden form input name for the chosen ISO YYYY-MM-DD date. |
+| `timeName` | `string` | No | — | Optional hidden form input name for the chosen HH:mm time. |
+| `open` | `boolean` | No | — | Controlled open state of the follow-up popover. |
+| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `readonly` | `boolean` | No | `false` | Allow reading and selection without edits. |
+| `required` | `boolean` | No | `false` | Identify the field as required. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:modelValue` | `value: J3FollowUpValue \| null` | Write the new value to modelValue. |
+| `update:open` | `open: boolean` | Write the new value to open. |
+| `change` | `value: J3FollowUpValue \| null` | Emitted when the user picks or clears a follow-up value. |
+
+| Method | Parameters | Returns | Description |
+| --- | --- | --- | --- |
+| `focus` | — | `void` | Focus the underlying control. |
+| `clear` | — | `void` | Clears the chosen follow-up and returns focus to the trigger. |
+
 ## J3ColorField
 
 Import from `@j3w1/ui`.

@@ -83,6 +83,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3DatePicker: 36 * 1024, // 35746 B in hosted clean-install-proof (run 53060997386; composes J3TextField, J3Popover, J3Button, optional J3TimePicker, and shared J3DateRangePicker for range mode, #1111)
   J3DateRangePicker: 29 * 1024, // 28072 B in hosted clean-install-proof (run 53060997386; composes J3Popover, J3Button, and shared J3CalendarGrid, #1111)
   J3MonthPicker: 28 * 1024, // 27170 B in hosted clean-install-proof (run 53075202870; composes J3Popover and J3Button, #1118)
+  J3FollowUpPicker: 32 * 1024, // composes J3Popover, J3Button, and J3TimePicker; tightened from hosted clean-install-proof measurement
   J3ColorField: 31 * 1024, // measured 28658 B in hosted clean-install-proof (run 51534281613; #583 keeps scroll places per page entry; +10 % = 31523.8 B, next KiB); before, 28 KiB: measured 25510 B in hosted clean-install-proof (+10 % = 28061 B, next KiB; composes J3TextField, J3Popover, J3Button, J3Range, J3Tooltip and J3Icon)
   J3SplitButton: 27 * 1024, // measured 24934 B in hosted clean-install-proof (run 51534281613; #583 keeps scroll places per page entry; +10 % = 27427.4 B, next KiB); before, 24 KiB: measured 21747 B (+10 % = 23922 B, next KiB; composes J3Button and J3Menu -> J3Popover, J3ScrollArea, J3Icon and J3Kbd; was 10 KiB / 9023 B in part 1 before J3Menu)
   J3IconButton: 8 * 1024, // measured 7228 B in hosted clean-install-proof (CI 51429968689; +10 % = 7951 B, next KiB), a J3Button underneath
@@ -657,6 +658,7 @@ export default defineConfig({
       <J3DatePicker range :model-value="{ start: '2026-12-10', end: '2026-12-14' }" label="Release span" @update:model-value="(value: { start: string; end: string }) => value.start" />
       <J3DateRangePicker :model-value="{ start: '2026-12-10', end: '2026-12-14' }" label="Reporting period" min="2026-12-01" max="2026-12-31" :max-span="14" @update:model-value="(value: { start: string; end: string }) => value.start" @validity="(valid: boolean) => !valid" />
       <J3MonthPicker :model-value="['2026-11', '2026-12']" label="Billing months" min="2026-01" max="2026-12" @update:model-value="(value) => value" @validity="(valid: boolean) => !valid" />
+      <J3FollowUpPicker :model-value="{ date: '2026-12-14', time: '09:00' }" now="2026-12-13T10:00" label="Follow-up" min="2026-12-13" max="2026-12-31" @update:model-value="(value) => value?.date ?? ''" @change="(value) => value?.time ?? ''" />
       <J3ColorField model-value="#f73f35" label="Series colour" :opacity="false" :swatches-only="false" @update:model-value="(value: string | undefined) => value?.length ?? 0" />
       <J3SplitButton label="Sync now" variant="primary" :options="['From a date', 'Full history']" :open="false" @click="(event: MouseEvent) => event.type" @select="(option) => option" @update:open="(open: boolean) => open" />
       <J3SplitButton label="Rotate" icon="rotate" icon-only variant="outline" :options="[{ label: 'Reload' }]" />
@@ -899,6 +901,7 @@ import type { J3MultiselectProps } from "@j3w1/ui";
 import type { J3TagInputEvents, J3TagInputMethods, J3TagInputProps } from "@j3w1/ui";
 import type { J3InlineEditEvents, J3InlineEditMethods, J3InlineEditProps } from "@j3w1/ui";
 import type { J3DatePicker, J3DatePickerEvents, J3DatePickerMethods, J3DatePickerProps, J3DateRangePickerEvents, J3DateRangePickerMethods, J3DateRangePickerProps, J3MonthPickerEvents, J3MonthPickerMethods, J3MonthPickerProps, J3MonthPickerValue, J3MonthPreset, J3MonthSpan } from "@j3w1/ui";
+import type { J3FollowUpChoice, J3FollowUpPickerEvents, J3FollowUpPickerMethods, J3FollowUpPickerProps, J3FollowUpValue } from "@j3w1/ui";
 import type { J3ColorFieldEvents, J3ColorFieldMethods, J3ColorFieldProps } from "@j3w1/ui";
 import type { J3SplitButtonEvents, J3SplitButtonOption, J3SplitButtonProps, J3SplitButtonSlots, J3SplitButtonVariant } from "@j3w1/ui";
 import type { J3IconButton, J3IconButtonProps } from "@j3w1/ui";
@@ -1208,6 +1211,26 @@ export const monthPickerProps: J3MonthPickerProps = {
 export type MonthPickerCheck = [J3MonthPickerEvents, J3MonthPickerMethods, J3MonthPickerValue, J3MonthPreset, J3MonthSpan];
 // @ts-expect-error J3DatePicker modelValue is an ISO date string.
 export const badDatePickerModel: J3DatePickerProps = { modelValue: 20261212 };
+export const followUpPickerProps: J3FollowUpPickerProps = {
+  modelValue: { date: "2026-12-14", time: "09:00" },
+  label: "Follow-up",
+  placeholder: "Set follow-up",
+  variant: "field",
+  dateOnly: false,
+  now: "2026-12-13T10:00",
+  timeZone: "Asia/Shanghai",
+  workingDays: [1, 2, 3, 4, 5],
+  pastChoices: "hide",
+  min: "2026-12-13",
+  max: "2026-12-31",
+  use24h: true,
+  minuteStep: 30,
+};
+export const followUpChoice: J3FollowUpChoice = { id: "later", label: "Later today", date: "2026-12-13", time: "17:00" };
+export const followUpFocus: J3FollowUpPickerMethods["focus"] = () => undefined;
+export const followUpEvents: J3FollowUpPickerEvents["change"] = [null];
+// @ts-expect-error J3FollowUpPicker modelValue is a J3FollowUpValue object or null.
+export const badFollowUpModel: J3FollowUpPickerProps = { modelValue: "2026-12-14" };
 export const colorFieldProps: J3ColorFieldProps = { modelValue: "#f73f35", label: "Series colour", placeholder: "#rrggbb", colors: ["#f73f35", "#000000"], opacity: true, swatchesOnly: false, names: { "#f73f35": "Red" }, disabled: false, readonly: false, required: false, error: "" };
 export type ColorFieldCheck = [J3ColorFieldEvents, J3ColorFieldMethods];
 export const colorFieldUpdateUnset: J3ColorFieldEvents["update:modelValue"] = [undefined];

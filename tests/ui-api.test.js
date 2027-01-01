@@ -44,6 +44,7 @@ test("UI API tables and catalogue regenerate together and report drift without w
     "J3Multiselect",
     "J3TagInput", "J3InlineEdit",
     "J3DatePicker", "J3DateRangePicker", "J3MonthPicker",
+    "J3FollowUpPicker",
     "J3ColorField",
     "J3SplitButton",
     "J3IconButton", "J3Link",
