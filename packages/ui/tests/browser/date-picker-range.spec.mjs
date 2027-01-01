@@ -94,7 +94,7 @@ test(
   "J3DatePicker range natural real-click flow: empty, existing value, reversed, cross-year, halfway close, and focus-on-open",
   verification({
     component: "j3datepicker",
-    category: "interaction",
+    category: "rendering",
     states: ["empty", "choosing", "a range chosen"],
     variants: ["range", "desktop"],
     note: "Real-click desktop browser test covering: opening focuses chosen day or today (never Previous month); first click sets Start and keeps popover open; second click applies and closes; clicking on an existing range starts a new range; clicking before Start restarts cleanly; cross-month/year picking via Next month button; and Escape halfway preserves previous value.",
