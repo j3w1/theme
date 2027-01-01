@@ -5,6 +5,7 @@ import { verification } from "../../../../tests/browser/verification.mjs";
 const V138 = {
   black: "rgb(0, 0, 0)",
   track: "rgb(36, 20, 20)",
+  text: "rgb(196, 187, 187)",
   rose: "rgb(233, 148, 153)",
   heading: "rgb(244, 238, 238)",
   bright: "rgb(255, 162, 167)",
@@ -43,7 +44,7 @@ test(
       gap: "8px",
       "font-size": "11.5px",
       "line-height": "16px",
-      color: V138.rose,
+      color: V138.text,
     });
     await expect(populated.locator(".j3-plot-title")).toHaveCSS("color", V138.heading);
     await expect(populated.locator(".j3-plot-title")).toHaveCSS("font-weight", "700");

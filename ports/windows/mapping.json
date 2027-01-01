@@ -2626,6 +2626,12 @@
     "v5.type.font-sans": "Outside Windows visual adapter scope; preserve host semantics.",
     "v5.type.font-ui": "Outside Windows visual adapter scope; preserve host semantics.",
     "v5.type.leading-ui": "Outside Windows visual adapter scope; preserve host semantics.",
-    "color.v5.syntax-comment": "Not used: comments in the PowerToys code preview take color.v5.subtle, because this role reaches only 4.11:1 on selected text."
+    "color.v5.syntax-comment": "Not used: comments in the PowerToys code preview take color.v5.subtle, because this role reaches only 4.11:1 on selected text.",
+    "color.terminal.muted": "Agent CLI rose secondary/subtle role (D-100); not mapped in this port.",
+    "color.terminal.subtle": "Agent CLI rose secondary/subtle role (D-100); not mapped in this port.",
+    "color.primitive.ramp.neutral-150": "Primitive; Windows port consumes semantic roles, never primitives.",
+    "color.primitive.ramp.neutral-200": "Primitive; Windows port consumes semantic roles, never primitives.",
+    "color.primitive.ramp.neutral-300": "Primitive; Windows port consumes semantic roles, never primitives.",
+    "color.primitive.ramp.neutral-350": "Primitive; Windows port consumes semantic roles, never primitives."
   }
 }

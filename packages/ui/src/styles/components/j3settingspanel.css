@@ -16,7 +16,7 @@
     min-height: 360px;
     border: var(--v5-size-hair) solid var(--color-v5-line);
     background: var(--color-v5-canvas);
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
     font: 400 calc(0.923077rem * 0.8125) / calc(1.384615rem * 0.8125) var(--v5-type-mono);
   }
   .j3-settings-panel:focus { outline: 0; }
@@ -82,7 +82,7 @@
     border: 0;
     border-radius: 0;
     background: none;
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
     font: 400 var(--v5-type-font-ui) / 1.4 var(--v5-type-mono);
     text-align: start;
     overflow-wrap: anywhere;
@@ -94,7 +94,7 @@
     flex: none;
     width: 16px;
     height: 16px;
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
   }
   .j3-settings-panel-item--current {
     background: var(--color-v5-hover);
@@ -173,7 +173,7 @@
     border: var(--v5-size-hair) solid var(--color-v5-line);
     border-radius: 4px;
     background: none;
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
     font: inherit;
     cursor: pointer;
   }
@@ -314,7 +314,7 @@
     border: var(--v5-size-hair) solid var(--color-v5-line);
     border-radius: 6px;
     background: var(--color-v5-raised);
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
   }
   .j3-settings-panel-entry-info {
     display: flex;
@@ -362,7 +362,7 @@
     align-items: center;
     gap: var(--v5-size-space-8);
     margin-inline-end: auto;
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
   }
   .j3-settings-panel-dot {
     flex: none;

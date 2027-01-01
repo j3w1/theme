@@ -157,7 +157,7 @@
     flex: none;
     width: 8px;
     height: 5px;
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
     transition:
       transform var(--v5-motion-motion-fast) var(--v5-motion-motion-ease),
       color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
@@ -187,7 +187,7 @@
     border-inline-start: var(--v5-size-hair) solid var(--color-v5-line);
     border-radius: var(--radius-none);
     background: transparent;
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
     cursor: pointer;
     appearance: none;
     outline: none;
@@ -344,7 +344,7 @@
     }
   }
   .j3-follow-up-picker .j3-follow-up-picker-arrow {
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
     flex: none;
   }
   .j3-follow-up-picker .j3-follow-up-picker-quick-footer {

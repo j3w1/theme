@@ -474,7 +474,7 @@
 
   .j3-command-palette .j3-command-palette-text--matched,
   .j3-command-palette .j3-command-palette-text--matched > :is(span, small) {
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
     font-weight: 400;
   }
 

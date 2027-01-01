@@ -68,7 +68,7 @@
   }
 
   .j3-error-state .j3-error-state-copy > .j3-error-state-message {
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
   }
 
   .j3-error-state .j3-error-state-actions {

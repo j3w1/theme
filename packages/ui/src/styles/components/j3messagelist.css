@@ -149,7 +149,7 @@
   }
   .j3-message-list .j3-message-list-day--unread > span {
     background-color: var(--color-v5-track);
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
     border-color: var(--color-v5-line);
   }
   .j3-message-list .j3-message-list-typing {

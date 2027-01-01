@@ -107,7 +107,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-hover`
 - `--color-v5-latest-count`
 - `--color-v5-muted`
-- `--color-v5-rose`
 - `--color-v5-subtle`
 - `--color-v5-text`
 - `--color-v5-track`

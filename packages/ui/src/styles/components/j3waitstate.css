@@ -78,7 +78,7 @@
   }
 
   .j3-wait-state .j3-wait-state-message {
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
   }
 
   .j3-wait-state .j3-wait-state-details {
@@ -135,7 +135,7 @@
   .j3-wait-state .j3-wait-state-details-chev {
     display: inline-block;
     flex: none;
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
     font-size: calc(1.230769rem * 0.8125);
     line-height: 1;
     transition: transform var(--v5-motion-motion-regular) ease-out;
@@ -148,7 +148,7 @@
   .j3-wait-state .j3-wait-state-details-body {
     min-width: 0;
     padding: var(--v5-size-space-2) var(--v5-size-space-12) var(--v5-size-space-12) var(--v5-size-space-24);
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
     font-family: var(--v5-type-mono);
     font-size: var(--v5-type-font-ui);
     font-weight: var(--font-weight-regular);

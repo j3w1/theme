@@ -5,7 +5,7 @@ import { verification } from "./verification.mjs";
 import { runCoreSuiteProbes, runInteractionProbes, runTouchProbes, runWholePageProbes } from "../../scripts/ci/rc-site-quality.mjs";
 import { CORE_SUITE_CHECKS, loadApprovedTokenHexes, WHOLE_PAGE_CHECKS } from "../../scripts/ci/rc-site-quality-lib.mjs";
 
-const TEXT = "#e99499";
+const TEXT = "#c4bbbb";
 const LONG = "A paragraph of ordinary body copy that is well over forty characters long.";
 const paletteHexes = loadApprovedTokenHexes();
 const remaining = () => 20_000;

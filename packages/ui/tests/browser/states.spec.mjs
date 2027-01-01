@@ -6,9 +6,9 @@ const V138 = {
   line: "rgb(72, 43, 43)",
   structure: "rgb(106, 28, 26)",
   track: "rgb(36, 20, 20)",
-  rose: "rgb(233, 148, 153)",
+  rose: "rgb(196, 187, 187)",
   heading: "rgb(244, 238, 238)",
-  muted: "rgb(212, 134, 139)",
+  muted: "rgb(166, 157, 157)",
   danger: "rgb(240, 113, 120)",
   focus: "rgb(229, 57, 53)",
 };

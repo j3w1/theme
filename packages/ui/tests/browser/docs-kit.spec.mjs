@@ -6,7 +6,7 @@ const V5 = {
   green: "rgb(130, 217, 160)",
   danger: "rgb(240, 113, 120)",
   heading: "rgb(244, 238, 238)",
-  rose: "rgb(233, 148, 153)",
+  rose: "rgb(196, 187, 187)",
 };
 
 const fixture = async (page) => {

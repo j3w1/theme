@@ -98,9 +98,9 @@ Import from `@j3w1/ui`.
 - `--color-v5-on-press`
 - `--color-v5-primary`
 - `--color-v5-primary-hover`
+- `--color-v5-rose`
 - `--color-v5-select`
 - `--color-v5-selected`
-- `--color-v5-text`
 - `--font-weight-bold`
 - `--font-weight-regular`
 - `--v5-size-hair`

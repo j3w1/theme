@@ -5,7 +5,7 @@ import { verification } from "../../../../tests/browser/verification.mjs";
 const V5 = {
   canvas: "rgb(0, 0, 0)",
   line: "rgb(72, 43, 43)",
-  text: "rgb(233, 148, 153)",
+  text: "rgb(196, 187, 187)",
   bright: "rgb(255, 162, 167)",
   heading: "rgb(244, 238, 238)",
   active: "rgb(229, 57, 53)",

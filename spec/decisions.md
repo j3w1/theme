@@ -95,6 +95,7 @@ ordered by topic.
 | D-095 | The 4.x tokens and the heritage and extended profiles are removed | accepted | 2026-12-24 | owner (j3w1, Dec 18 instruction and card oq-72546c8cae6d576d86dae89a, "Delete both") |
 | D-097 | Rose prose in terminals and agent CLIs | accepted | 2026-12-26 | owner (j3w1, explicit palette choice) |
 | D-098 | Make important labels stand apart from nearby text | accepted | 2026-12-27 | owner (j3w1, #1085) |
+| D-100 | Soft warm-grey default UI text with rose as accent | accepted | 2027-01-01 | owner (j3w1, card oq-a186b2e7e2050deb66f6aaf8, "Yes, use the soft grey", #1136) |
 
 ### Typography and density
 
@@ -1875,3 +1876,20 @@ After seeing the pairs: “A · violet and sky blue” and
 **Why.** In Theme 5.4.0, Orca 1.4.292+ rendered the active tab invisible (`#000000` on `#000000`), ten Orca 1.4.254–1.4.284 app tokens fell back to Orca defaults, black text on bright red `--primary` (`#f73f35`) buttons read poorly on OLED, and muted text on `--accent` (`#7d1310`) dropped to 3.84:1. j3w1 approved this exact scope on card `oq-240f8e3fb546582cf3a91bb7` ("Colours and icons") and provided live screenshots for the button and selected-row contrast fixes.
 
 **Status.** accepted · 2026-12-28 · owner (j3w1, card oq-240f8e3fb546582cf3a91bb7, "Colours and icons", #1091).
+
+## D-100 Soft warm-grey default UI text with rose as accent
+
+**Decision.** Replace the rose ordinary-UI-text ladder of D-041 (2026-11-02) with a warm-neutral soft grey ramp (`color.primitive.ramp.neutral-150..350`):
+
+- `color.v5.text` = `#c4bbbb` (`neutral-350`, 11.17:1 on `#000000`, was `#e99499`)
+- `color.v5.muted` = `#a69d9d` (`neutral-300`, 7.93:1 on `#000000`, was `#d4868b`)
+- `color.v5.subtle` = `#948b8b` (`neutral-200`, 6.33:1 on `#000000`, was `#bd787d`)
+- `color.v5.hint` = `#867d7d` (`neutral-150`, 5.24:1 on `#000000`, was `#b06f73`)
+- `color.v5.money-label` = `#a69d9d` (`neutral-300`, matching `muted`, was `#d4868b`)
+- `color.v5.money-note` = `#867d7d` (`neutral-150`, matching `hint`, was `#b06f73`)
+
+`color.v5.bright` (`#ffa2a7`) and `color.v5.rose` (`#e99499`) stay as restrained rose accents; buttons, links, status colours and borders (`color.v5.edge` `#986f72`) do not change. Terminals and agent CLIs keep their rose colours unchanged (D-097): `color.terminal.fg` explicitly aliases `color.v5.rose` (`#e99499`), `color.terminal.muted` aliases `rose-300` (`#d4868b`), `color.terminal.subtle` aliases `rose-200` (`#bd787d`), and all sixteen ANSI slots, `color.v5.terminal-text` (`#f6c1c3`) and `color.v5.peer-name-app` (`#a3676b`, D-094) stay unchanged. Rules: `spec/rules/colour.md` (`colour.hues`, `colour.text-roles`, `colour.white-mass`), `spec/identity.md`, `spec/foundations.md`.
+
+**Why.** In D-041 (2026-11-02), j3w1 rejected glaring white body text (`#ffffff`/`#f4eeee`) on `#000000` and chose rose as ordinary UI text. On Jan 1, j3w1 asked for neutral primary and secondary information with restrained rose accents so semantic status indicators, brand marks and red controls stand out clearly without returning to glaring white. `#c4bbbb` sits well below `#f4eeee` (11.17:1 vs 18.31:1), shares the subtle warm bias of `#f4eeee`, and widens the primary-to-secondary separation from 1.58 to 3.24 contrast points. After comparing side-by-side screens in `/home/j3w1/evidence/theme/neutral-text-proposal/proposal.png`, j3w1 approved it on card `oq-a186b2e7e2050deb66f6aaf8` (Fri Jan 1 18:14 China): "Yes, use the soft grey".
+
+**Status.** accepted · 2027-01-01 · owner (j3w1, card oq-a186b2e7e2050deb66f6aaf8, "Yes, use the soft grey", #1136). Supersedes the rose ordinary-UI-text default of D-041 (2026-11-02) and the `rose-150..350` text-role aliases of D-048; preserves D-097 for terminals and agent CLIs.

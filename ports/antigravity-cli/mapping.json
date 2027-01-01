@@ -41,15 +41,6 @@
     "color.v5.diff-word-remove": [
       "colors.removeWordBg"
     ],
-    "color.v5.subtle": [
-      "colors.lineNumFg",
-      "colors.dimFg",
-      "code.comment"
-    ],
-    "color.v5.muted": [
-      "colors.toolFg",
-      "colors.mutedFg"
-    ],
     "color.v5.bright": [
       "colors.taskFg"
     ],
@@ -97,6 +88,15 @@
     ],
     "color.v5.syntax-tag": [
       "code.tag"
+    ],
+    "color.terminal.subtle": [
+      "colors.lineNumFg",
+      "colors.dimFg",
+      "code.comment"
+    ],
+    "color.terminal.muted": [
+      "colors.toolFg",
+      "colors.mutedFg"
     ]
   },
   "unmapped": {
@@ -398,6 +398,12 @@
     "v5.motion.motion": "AGY schemes expose colors and cursor only.",
     "v5.motion.motion-ease": "AGY schemes expose colors and cursor only.",
     "v5.motion.copy-hold": "AGY schemes expose colors and cursor only.",
-    "v5.state.disabled-opacity": "AGY schemes expose colors and cursor only."
+    "v5.state.disabled-opacity": "AGY schemes expose colors and cursor only.",
+    "color.v5.muted": "CLI port keeps rose secondary colours via color.terminal.muted (D-100).",
+    "color.v5.subtle": "CLI port keeps rose dim/comment colours via color.terminal.subtle (D-100).",
+    "color.primitive.ramp.neutral-150": "No separate AGY color slot for this role.",
+    "color.primitive.ramp.neutral-200": "No separate AGY color slot for this role.",
+    "color.primitive.ramp.neutral-300": "No separate AGY color slot for this role.",
+    "color.primitive.ramp.neutral-350": "No separate AGY color slot for this role."
   }
 }

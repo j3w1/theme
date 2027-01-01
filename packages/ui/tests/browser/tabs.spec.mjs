@@ -4,8 +4,8 @@ import { verification } from "../../../../tests/browser/verification.mjs";
 // v1.38 final computed values for J3Tabs, measured in Chromium from design/docs-site-v1.38.html#j3tabs
 // (States card: Active & idle, Disabled tab (38%); Usage: icons + counts; mobile.css phone edge fade).
 const V138 = {
-  text: "rgb(233, 148, 153)", // --color-v5-text
-  muted: "rgb(212, 134, 139)", // --color-v5-muted
+  text: "rgb(196, 187, 187)", // --color-v5-text
+  muted: "rgb(166, 157, 157)", // --color-v5-muted
   heading: "rgb(244, 238, 238)", // --color-v5-heading
   canvas: "rgb(0, 0, 0)", // --color-v5-canvas
   hover: "rgb(13, 7, 7)", // --color-v5-hover / --color-v5-ghost-hover

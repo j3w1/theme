@@ -66,7 +66,7 @@
     min-width: 0;
     width: 100%;
     font: 400 var(--v5-type-font-ui) / calc(1.230769rem * 0.8125) var(--v5-type-mono);
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
     font-variant-numeric: tabular-nums;
     container-type: inline-size;
   }

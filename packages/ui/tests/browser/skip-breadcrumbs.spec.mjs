@@ -9,7 +9,7 @@ import { verification } from "../../../../tests/browser/verification.mjs";
 // j3breadcrumbs.mjs) compares the same parts pixel for pixel with v1.38's fonts; this harness loads no fonts, so text
 // widths are not compared here. Pinned here, so a changed token or rule fails.
 const V138 = {
-  muted: "rgb(212, 134, 139)", // v5 muted: the trail, its separators and a plain level
+  muted: "rgb(166, 157, 157)", // v5 muted: the trail, its separators and a plain level
   heading: "rgb(244, 238, 238)", // v5 heading: the skip link's label and the current page
   link: "rgb(247, 63, 53)", // v5 link: a level's link and its underline on hover and focus
   linkInk: "color(srgb 0.968627 0.247059 0.207843 / 0.6)", // v5 link at 60 %: a link's underline at rest

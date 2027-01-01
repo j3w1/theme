@@ -1458,7 +1458,7 @@ Import from `@j3w1/ui`.
 ## Tokens
 
 - `--color-v5-heading`
-- `--color-v5-rose`
+- `--color-v5-text`
 
 ## Related
 
@@ -1632,7 +1632,7 @@ Import from `@j3w1/ui`.
 
 ## Tokens
 
-- `--color-v5-rose`
+- `--color-v5-text`
 - `--density-icon`
 
 ## Related
@@ -2015,7 +2015,7 @@ Import from `@j3w1/ui`.
 
 - `--color-v5-heading`
 - `--color-v5-hover`
-- `--color-v5-text`
+- `--color-v5-rose`
 
 ## Related
 
@@ -2277,9 +2277,9 @@ Import from `@j3w1/ui`.
 - `--color-v5-on-press`
 - `--color-v5-primary`
 - `--color-v5-primary-hover`
+- `--color-v5-rose`
 - `--color-v5-select`
 - `--color-v5-selected`
-- `--color-v5-text`
 - `--font-weight-bold`
 - `--font-weight-regular`
 - `--v5-size-hair`
@@ -2654,7 +2654,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-focus`
 - `--color-v5-heading`
 - `--color-v5-link`
-- `--color-v5-rose`
+- `--color-v5-text`
 - `--hair`
 - `--v5-motion-motion-fast`
 - `--v5-size-hair`
@@ -4043,7 +4043,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-hover`
 - `--color-v5-line`
 - `--color-v5-muted`
-- `--color-v5-rose`
 - `--color-v5-selected`
 - `--color-v5-text`
 - `--j3-select-content-gap`
@@ -4186,7 +4185,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-line`
 - `--color-v5-muted`
 - `--color-v5-primary`
-- `--color-v5-rose`
+- `--color-v5-text`
 - `--v5-size-control-height`
 - `--v5-size-hair`
 - `--v5-size-space-16`
@@ -4322,7 +4321,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-muted`
 - `--color-v5-on-hover`
 - `--color-v5-primary`
-- `--color-v5-rose`
 - `--color-v5-select`
 - `--color-v5-text`
 - `--density-control-height`
@@ -4468,7 +4466,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-muted`
 - `--color-v5-on-hover`
 - `--color-v5-primary`
-- `--color-v5-rose`
 - `--color-v5-select`
 - `--color-v5-text`
 - `--radius-none`
@@ -4624,7 +4621,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-hover`
 - `--color-v5-line`
 - `--color-v5-muted`
-- `--color-v5-rose`
 - `--color-v5-selected`
 - `--color-v5-text`
 - `--density-control-height`
@@ -4765,7 +4761,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-on-press`
 - `--color-v5-primary`
 - `--color-v5-raised`
-- `--color-v5-rose`
 - `--color-v5-selected`
 - `--color-v5-subtle`
 - `--color-v5-text`
@@ -5278,7 +5273,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-green`
 - `--color-v5-line`
 - `--color-v5-muted`
-- `--color-v5-rose`
 - `--color-v5-structure`
 - `--color-v5-text`
 - `--color-v5-track`
@@ -5985,7 +5979,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-hover`
 - `--color-v5-latest-count`
 - `--color-v5-muted`
-- `--color-v5-rose`
 - `--color-v5-subtle`
 - `--color-v5-text`
 - `--color-v5-track`
@@ -6698,7 +6691,6 @@ Import from `@j3w1/ui`.
 
 - `--color-v5-focus`
 - `--color-v5-heading`
-- `--color-v5-rose`
 - `--color-v5-selected`
 - `--color-v5-subtle`
 - `--color-v5-text`
@@ -6833,7 +6825,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-heading`
 - `--color-v5-hover`
 - `--color-v5-muted`
-- `--color-v5-rose`
 - `--color-v5-text`
 - `--radius-none`
 - `--v5-motion-motion-ease`
@@ -7108,7 +7099,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-hover`
 - `--color-v5-line`
 - `--color-v5-muted`
-- `--color-v5-rose`
 - `--color-v5-select`
 - `--color-v5-subtle`
 - `--color-v5-text`
@@ -8955,7 +8945,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-heading`
 - `--color-v5-hover`
 - `--color-v5-line`
-- `--color-v5-rose`
 - `--color-v5-selected`
 - `--color-v5-skeleton`
 - `--color-v5-structure`
@@ -10486,7 +10475,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-line`
 - `--color-v5-money-out`
 - `--color-v5-muted`
-- `--color-v5-rose`
 - `--color-v5-structure`
 - `--color-v5-subtle`
 - `--color-v5-text`
@@ -10818,7 +10806,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-money-in`
 - `--color-v5-money-out`
 - `--color-v5-muted`
-- `--color-v5-rose`
 - `--color-v5-structure`
 - `--color-v5-subtle`
 - `--color-v5-text`
@@ -10969,7 +10956,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-focus`
 - `--color-v5-gold`
 - `--color-v5-green`
-- `--color-v5-rose`
 - `--color-v5-selected`
 - `--color-v5-sky`
 - `--color-v5-text`
@@ -11103,7 +11089,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-focus`
 - `--color-v5-gold`
 - `--color-v5-green`
-- `--color-v5-rose`
 - `--color-v5-selected`
 - `--color-v5-sky`
 - `--color-v5-text`
@@ -11237,7 +11222,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-focus`
 - `--color-v5-gold`
 - `--color-v5-green`
-- `--color-v5-rose`
 - `--color-v5-selected`
 - `--color-v5-sky`
 - `--color-v5-text`
@@ -11779,7 +11763,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-focus`
 - `--color-v5-heading`
 - `--color-v5-line`
-- `--color-v5-rose`
 - `--color-v5-selected`
 - `--color-v5-structure`
 - `--color-v5-text`
@@ -11936,7 +11919,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-heading`
 - `--color-v5-line`
 - `--color-v5-muted`
-- `--color-v5-rose`
 - `--color-v5-text`
 - `--color-v5-track`
 - `--font-weight-bold`
@@ -12056,7 +12038,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-heading`
 - `--color-v5-line`
 - `--color-v5-muted`
-- `--color-v5-rose`
 - `--color-v5-selected`
 - `--color-v5-sky`
 - `--color-v5-text`
@@ -12842,7 +12823,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-canvas`
 - `--color-v5-control`
 - `--color-v5-line`
-- `--color-v5-rose`
 - `--color-v5-text`
 - `--v5-motion-motion-ease`
 - `--v5-motion-motion-fast`
@@ -14317,7 +14297,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-money-in`
 - `--color-v5-money-label`
 - `--color-v5-money-out`
-- `--color-v5-rose`
 - `--color-v5-structure`
 - `--color-v5-subtle`
 - `--color-v5-text`
@@ -14449,7 +14428,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-hover`
 - `--color-v5-link`
 - `--color-v5-money-label`
-- `--color-v5-rose`
 - `--color-v5-strip`
 - `--color-v5-subtle`
 - `--color-v5-text`
@@ -14855,7 +14833,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-money-in`
 - `--color-v5-money-label`
 - `--color-v5-money-out`
-- `--color-v5-rose`
 - `--color-v5-select`
 - `--color-v5-subtle`
 - `--color-v5-text`
@@ -15125,7 +15102,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-money-in`
 - `--color-v5-money-label`
 - `--color-v5-money-out`
-- `--color-v5-rose`
 - `--color-v5-subtle`
 - `--color-v5-text`
 - `--color-v5-track`
@@ -16026,7 +16002,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-heading`
 - `--color-v5-line`
 - `--color-v5-raised`
-- `--color-v5-rose`
 - `--color-v5-select`
 - `--color-v5-strip`
 - `--color-v5-subtle`
@@ -16187,7 +16162,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-heading`
 - `--color-v5-hover`
 - `--color-v5-raised`
-- `--color-v5-rose`
 - `--color-v5-select`
 - `--color-v5-subtle`
 - `--color-v5-text`
@@ -16334,8 +16308,8 @@ Import from `@j3w1/ui`.
 - `--color-v5-hover`
 - `--color-v5-line`
 - `--color-v5-muted`
-- `--color-v5-rose`
 - `--color-v5-subtle`
+- `--color-v5-text`
 - `--font-weight-bold`
 - `--v5-motion-motion-regular`
 - `--v5-size-hair`
@@ -16469,7 +16443,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-header-separator`
 - `--color-v5-heading`
 - `--color-v5-raised`
-- `--color-v5-rose`
 - `--color-v5-select`
 - `--color-v5-strip`
 - `--color-v5-structure`
@@ -16762,7 +16735,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-line`
 - `--color-v5-muted`
 - `--color-v5-remote-scrim`
-- `--color-v5-rose`
 - `--color-v5-text`
 - `--color-v5-track`
 - `--font-weight-bold`
@@ -16906,7 +16878,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-danger`
 - `--color-v5-line`
 - `--color-v5-print-surface`
-- `--color-v5-rose`
+- `--color-v5-text`
 - `--print-h`
 - `--print-w`
 - `--v5-size-hair`
@@ -17275,7 +17247,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-latest-count`
 - `--color-v5-line`
 - `--color-v5-muted`
-- `--color-v5-rose`
 - `--color-v5-text`
 - `--color-v5-track`
 - `--color-v5-typing-pill`
@@ -17673,7 +17644,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-heading`
 - `--color-v5-line`
 - `--color-v5-muted`
-- `--color-v5-rose`
 - `--color-v5-text`
 - `--color-v5-track`
 - `--color-v5-violet`
@@ -17879,7 +17849,7 @@ Import from `@j3w1/ui/docs`.
 - `--color-v5-focus`
 - `--color-v5-heading`
 - `--color-v5-line`
-- `--color-v5-rose`
+- `--color-v5-text`
 - `--v5-motion-motion-ease`
 - `--v5-motion-motion-fast`
 - `--v5-size-hair`
@@ -18438,7 +18408,6 @@ Import from `@j3w1/ui/docs`.
 - `--color-v5-focus`
 - `--color-v5-heading`
 - `--color-v5-line`
-- `--color-v5-rose`
 - `--color-v5-text`
 - `--v5-motion-motion-ease`
 - `--v5-motion-motion-fast`
@@ -18542,7 +18511,6 @@ Import from `@j3w1/ui/docs`.
 - `--color-v5-inline-frame`
 - `--color-v5-inline-tint`
 - `--color-v5-muted`
-- `--color-v5-rose`
 - `--color-v5-structure`
 - `--color-v5-subtle`
 - `--color-v5-text`
@@ -18735,8 +18703,8 @@ Import from `@j3w1/ui/docs`.
 - `--color-v5-danger`
 - `--color-v5-gold`
 - `--color-v5-green`
-- `--color-v5-rose`
 - `--color-v5-sky`
+- `--color-v5-text`
 - `--v5-size-hair`
 - `--v5-size-space-12`
 - `--v5-size-space-4`
@@ -20005,7 +19973,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-money-in`
 - `--color-v5-money-out`
 - `--color-v5-muted`
-- `--color-v5-rose`
 - `--color-v5-sky`
 - `--color-v5-subtle`
 - `--color-v5-text`
@@ -20176,7 +20143,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-line`
 - `--color-v5-muted`
 - `--color-v5-raised`
-- `--color-v5-rose`
 - `--color-v5-status-ok`
 - `--color-v5-subtle`
 - `--color-v5-text`

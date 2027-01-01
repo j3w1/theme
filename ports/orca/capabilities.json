@@ -1705,6 +1705,36 @@
       "state": "mapped",
       "surface": "terminal-font",
       "reason": "Written to the file's font-family key."
+    },
+    "color.primitive.ramp.neutral-150": {
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.neutral-200": {
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.neutral-300": {
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.neutral-350": {
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.terminal.muted": {
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "Agent CLI rose secondary/subtle role (D-100); not mapped in this port."
+    },
+    "color.terminal.subtle": {
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "Agent CLI rose secondary/subtle role (D-100); not mapped in this port."
     }
   },
   "rollback": "Select the previous app, editor, terminal and file icon themes, then orca plugin dev unload the plugin folder. For the legacy Ghostty installer, use its key-scoped Restore script."

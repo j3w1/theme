@@ -7,7 +7,7 @@ import { verification } from "../../../../tests/browser/verification.mjs";
 // (html:3206-3243) is part of that cascade: the colour stays the link colour under the pointer and only the underline
 // turns full (spec link.text). Pinned here so a changed token or rule fails.
 const LINK = "rgb(247, 63, 53)";
-const ROSE = "rgb(233, 148, 153)";
+const ROSE = "rgb(196, 187, 187)";
 const HEADING = "rgb(244, 238, 238)";
 const RED = "rgb(229, 57, 53)";
 const FONT = '"Hack Nerd Font", "Hack Nerd Font Mono", "J3 CJK", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "HarmonyOS Sans SC", "Noto Sans CJK SC", "Source Han Sans SC", monospace';

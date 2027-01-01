@@ -698,7 +698,7 @@ test(
     await page.setViewportSize({ width: 1440, height: 900 });
     const open = (path) => page.goto(origin + path, { waitUntil: "networkidle" });
     const style = (selector, ...names) => page.locator(selector).first().evaluate((el, list) => list.map((name) => getComputedStyle(el)[name]), names);
-    const text = "rgb(233, 148, 153)";
+    const text = "rgb(196, 187, 187)";
     await open("components/j3datepicker/");
     expect(await style(".docs-date-work", "backgroundColor")).toEqual(["rgb(0, 0, 0)"]);
     for (const [path, small] of [["j3shortcutsdialog", "#examples .j3-code ~ small"], ["j3textarea", ".docs-textarea-grow > small"], ["j3skiplink", ".skip-landmarks > small"]]) {
@@ -706,7 +706,7 @@ test(
       expect(await style(small, "color"), path).toEqual([text]);
     }
     await open("components/j3money/");
-    expect(await style(".movements .j3-row-content > small", "color")).toEqual(["rgb(212, 134, 139)"]);
+    expect(await style(".movements .j3-row-content > small", "color")).toEqual(["rgb(166, 157, 157)"]);
     expect(await style(".sizes > .size", "borderBottomColor")).toEqual(["rgb(26, 16, 16)"]);
     expect(await style(".movements .total .j3-status", "height")).toEqual(["14px"]);
     await open("components/j3chip/");
@@ -841,7 +841,7 @@ test(
     const parts = await page.locator("#usage .docs-anatomy-list > li").evaluateAll((items) => items.map((item) => item.getBoundingClientRect()).map(({ top, bottom }) => [top, bottom]));
     expect(parts.length).toBeGreaterThan(1);
     expect(parts[1][0] - parts[0][1]).toBeCloseTo(6, 1);
-    await expect(page.locator("#usage .docs-anatomy-list b").first()).toHaveCSS("color", "rgb(233, 148, 153)");
+    await expect(page.locator("#usage .docs-anatomy-list b").first()).toHaveCSS("color", "rgb(196, 187, 187)");
 
     await page.goto(`${origin}components/j3funnel/`, { waitUntil: "networkidle" });
     const row = page.locator("#accessibility .docs-key-row").first();

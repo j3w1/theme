@@ -10,7 +10,7 @@ async function fixture(page) {
 
 const active = "rgb(229, 57, 53)";
 const line = "1px solid rgb(72, 43, 43)";
-const rose = "rgb(233, 148, 153)";
+const rose = "rgb(196, 187, 187)";
 const heading = "rgb(244, 238, 238)";
 
 // A15: Chromium, #j3wizard States at 1440 x 900, each real section placed in a plain 359 px block outside
@@ -43,7 +43,7 @@ test("the three wizard bands and step states match the measured layout", verific
     for (let i = 0; i < 3; i++) {
       const step = steps.nth(i);
       const mark = step.locator("[aria-hidden]");
-      const muted = "rgb(212, 134, 139)";
+      const muted = "rgb(166, 157, 157)";
       await expect(step).toHaveCSS("color", i < index ? rose : i === index ? heading : muted);
       await expect(step).toHaveCSS("font-weight", i === index ? "700" : "400");
       await expect(mark).toHaveText(i < index ? "✓" : i === index ? "●" : "○");

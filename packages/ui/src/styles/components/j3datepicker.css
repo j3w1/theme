@@ -130,7 +130,7 @@
     flex: none;
     width: 8px;
     height: 5px;
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
     line-height: calc(1.384615rem * 0.8125);
   }
   .j3-date-picker .j3-date-picker-chevron {
@@ -138,7 +138,7 @@
     flex: none;
     width: 8px;
     height: 5px;
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
     transition:
       transform var(--v5-motion-motion-fast) var(--v5-motion-motion-ease),
       color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);

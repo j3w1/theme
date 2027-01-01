@@ -577,6 +577,12 @@
     "color.v5.diff-word-add": "Orca draws its ordinary text on a changed word and has no key for that text, so changed words keep the line fill.",
     "color.v5.diff-word-remove": "Orca draws its ordinary text on a changed word and has no key for that text, so changed words keep the line fill.",
     "color.v5.syntax-comment": "Comments take color.v5.subtle here: the port has one comment colour, and it must also read on diff lines.",
-    "color.v5.syntax-bracket": "Brackets take color.v5.ember here, which also reads on diff lines."
+    "color.v5.syntax-bracket": "Brackets take color.v5.ember here, which also reads on diff lines.",
+    "color.terminal.muted": "Agent CLI rose secondary/subtle role (D-100); not mapped in this port.",
+    "color.terminal.subtle": "Agent CLI rose secondary/subtle role (D-100); not mapped in this port.",
+    "color.primitive.ramp.neutral-150": "Primitive; ports consume roles, never primitives.",
+    "color.primitive.ramp.neutral-200": "Primitive; ports consume roles, never primitives.",
+    "color.primitive.ramp.neutral-300": "Primitive; ports consume roles, never primitives.",
+    "color.primitive.ramp.neutral-350": "Primitive; ports consume roles, never primitives."
   }
 }

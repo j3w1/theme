@@ -1561,6 +1561,12 @@
     "color.v5.diff-word-add-shared": "Accepted 5.0 colour role that no Telegram key in this port takes.",
     "color.v5.diff-word-remove-shared": "Accepted 5.0 colour role that no Telegram key in this port takes.",
     "color.v5.message-own": "Accepted 5.0 colour role that no Telegram key in this port takes.",
-    "color.v5.syntax-comment": "code_comment, the only comment key, takes color.v5.muted: this role is only 4.04:1 on Telegram's outgoing code block (A319)."
+    "color.v5.syntax-comment": "code_comment, the only comment key, takes color.v5.muted: this role is only 4.04:1 on Telegram's outgoing code block (A319).",
+    "color.terminal.muted": "No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port.",
+    "color.terminal.subtle": "No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port.",
+    "color.primitive.ramp.neutral-150": "Primitives are blocked inspection values; Telegram consumes semantic roles only.",
+    "color.primitive.ramp.neutral-200": "Primitives are blocked inspection values; Telegram consumes semantic roles only.",
+    "color.primitive.ramp.neutral-300": "Primitives are blocked inspection values; Telegram consumes semantic roles only.",
+    "color.primitive.ramp.neutral-350": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
   }
 }

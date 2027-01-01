@@ -113,7 +113,7 @@
     box-shadow: none;
   }
   .j3-ledger .j3-ledger-row--muted .j3-ledger-title {
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
   }
 
   .j3-ledger .j3-ledger-body {

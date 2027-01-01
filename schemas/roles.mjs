@@ -24,7 +24,7 @@ export const REQUIRED_COLOR_ROLES = [
     "violet-solid", "red-tint", "red-line", "red-solid", "inline-frame", "divider-start", "divider-accent", "chip-remove", "syntax-bracket",
     "syntax-operator", "syntax-tag", "diff-change", "header-separator",
   ]),
-  ...under("color.terminal", ["bg", "fg", "cursor", "selection-bg", "selection-text", "prompt-bg", "prompt-text"]),
+  ...under("color.terminal", ["bg", "fg", "muted", "subtle", "cursor", "selection-bg", "selection-text", "prompt-bg", "prompt-text"]),
   ...under("color.terminal.ansi", Array.from({ length: 16 }, (_, i) => String(i))),
 ];
 

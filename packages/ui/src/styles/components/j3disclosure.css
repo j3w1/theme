@@ -49,7 +49,7 @@
     border: 0;
     border-radius: 4px;
     background-color: transparent;
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
     font: 400 calc(0.923077rem * 0.8125) / 1.4 var(--v5-type-mono);
     text-align: start;
     cursor: pointer;
@@ -88,7 +88,7 @@
   .j3-disclosure--row > .j3-disclosure-trigger > .j3-disclosure-chevron {
     display: inline-block;
     flex: none;
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
     font-size: calc(1.230769rem * 0.8125);
     line-height: 1;
     transition: transform var(--v5-motion-motion-regular) ease-out;
@@ -97,7 +97,7 @@
   .j3-disclosure--summary > .j3-disclosure-trigger > .j3-disclosure-chevron {
     display: inline-block;
     flex: none;
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
     font-size: 0.874999rem;
     line-height: 1;
     transition: transform var(--v5-motion-motion-regular) ease-out;
@@ -111,7 +111,7 @@
     min-width: 0;
     max-width: var(--measure, var(--v5-type-measure));
     padding: var(--v5-size-space-2) var(--v5-size-space-12) var(--v5-size-space-12) var(--v5-size-space-24);
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
     font: 400 var(--v5-type-font-ui) / var(--v5-type-leading-reading) var(--v5-type-mono);
   }
 

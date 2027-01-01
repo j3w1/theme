@@ -41,7 +41,7 @@
     gap: var(--v5-size-link-icon-gap);
     padding-inline: 0;
     border: 0;
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
     /* v1.38 button line-height 1.384615rem at 13 px root = 18 px at 16 px root (D-061). */
     line-height: calc(1.384615rem * 0.8125);
   }
@@ -52,12 +52,12 @@
 
   .j3-example-frame[data-j3-cmp] > .j3-example-frame-bar > .j3-example-frame-toggle > .j3-button-label {
     gap: var(--v5-size-link-icon-gap);
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
   }
 
   .j3-example-frame[data-j3-cmp] > .j3-example-frame-bar > .j3-example-frame-toggle > .j3-button-label > .j3-example-frame-toggle-label,
   .j3-example-frame[data-j3-cmp] > .j3-example-frame-bar > .j3-example-frame-toggle > .j3-button-label > [data-j3-cmp="J3Icon"]:not(.j3-icon-brand) {
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
   }
 
   @media (hover: hover) {
@@ -81,7 +81,7 @@
     align-items: center;
     gap: var(--v5-size-space-4) var(--v5-size-link-icon-gap);
     max-width: 100%;
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
     font-size: var(--v5-type-font-caption);
     /* v1.38 reading rule: 1.846154rem at 13 px root = 24 px at 16 px root (D-061). */
     line-height: calc(1.846154rem * 0.8125);

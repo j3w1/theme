@@ -43,7 +43,7 @@
     min-width: 0;
   }
 
-  .j3-doc-viewer-name > [data-j3-cmp="J3Icon"] { color: var(--color-v5-rose); }
+  .j3-doc-viewer-name > [data-j3-cmp="J3Icon"] { color: var(--color-v5-text); }
 
   .j3-doc-viewer-title {
     min-width: 0;
@@ -228,7 +228,7 @@
 
   .j3-doc-viewer-block > h4 {
     margin: 0;
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
     font-size: calc(0.846154rem * 0.8125);
     font-weight: var(--font-weight-bold);
     letter-spacing: 0.05em;

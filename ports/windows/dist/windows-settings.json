@@ -9,12 +9,12 @@
     "terminal.cursor": "#e53935",
     "terminal.selection": "#420f0c",
     "terminal.chrome": "#000000",
-    "native.foreground": "#e99499",
+    "native.foreground": "#c4bbbb",
     "native.bright": "#ffa2a7",
     "native.heading": "#f4eeee",
     "native.highlight": "#f4eeee",
-    "native.muted": "#d4868b",
-    "native.disabled": "#b06f73",
+    "native.muted": "#a69d9d",
+    "native.disabled": "#867d7d",
     "native.selection": "#5a1512",
     "cursor.foreground": "#000000",
     "cursor.outline": "#e53935",
@@ -127,49 +127,49 @@
       "id": "j3w1-explorer-native",
       "version": "1.8.14",
       "path": "dist/j3w1-explorer-native.wh.cpp",
-      "sha256": "ed3bf993707fb282a08ea9c80433e2a82c400cf49ba3ddb5890ba70c2fbc54cd"
+      "sha256": "976f0bc7afe3d51ce0b626c16844ce07af123be84461768615d66cd1dbad9855"
     },
     {
       "id": "j3w1-powertoys-preview",
       "version": "1.2.0",
       "path": "dist/j3w1-powertoys-preview.wh.cpp",
-      "sha256": "f0d00fae086bf476d36b05561e1597bb5c8ba5800778ad57261114db061b3611"
+      "sha256": "4d22adae4ee83d32cf8b6858a71a52d446c9c83d0b41bed53edfd5070e569e24"
     },
     {
       "id": "j3w1-calculator",
       "version": "1.4.14",
       "path": "dist/j3w1-calculator.wh.cpp",
-      "sha256": "bd3427bcfeddaa1902c60fd7680ee8c67044a4bfa067c604825dfd28bf2acc46"
+      "sha256": "cce6f02daa4e73892941af7d93c3ffcfa26054dbb167f98076576654e6e5e2db"
     },
     {
       "id": "j3w1-notepad-native",
       "version": "1.1.2",
       "path": "dist/j3w1-notepad-native.wh.cpp",
-      "sha256": "c7b1b63d07f0d797149ba6608dddd238f81b24c769f5f327f1665f6a68a6d1b4"
+      "sha256": "4a10a54cf09ae97b2446c38790119c52c48b7519113ca2221dbaca954a30a668"
     },
     {
       "id": "j3w1-notepad-chrome",
       "version": "1.2.41",
       "path": "dist/j3w1-notepad-chrome.wh.cpp",
-      "sha256": "1b79f3e2cfb3edae8c2c6e14b78fc6e213f692d807911e2b321cc1f0861bb5f5"
+      "sha256": "a08afc2b5e7d8edda2479b9a872528d73b79843f923acec999f388beb03bbcd9"
     },
     {
       "id": "j3w1-paint-chrome",
       "version": "1.0.38",
       "path": "dist/j3w1-paint-chrome.wh.cpp",
-      "sha256": "bc65d3e7501253817c6697d1faedae5191ceb39b19026a9c3246e8c2227647c3"
+      "sha256": "ce62980ee32b8a3f05296f7b07f2ac8adc362bc922af67b06a1574ca3e158642"
     },
     {
       "id": "j3w1-terminal-chrome",
       "version": "1.0.22",
       "path": "dist/j3w1-terminal-chrome.wh.cpp",
-      "sha256": "179d7fdd1cc331b492a57817271cfd87282dbfd1d5a1c93c6f5118e4798b8675"
+      "sha256": "99fb0b2dd973da292082ddabd1b1bdf0404c3348372ebb52312d677635e1961f"
     },
     {
       "id": "j3w1-powertoys-markdown",
       "version": "1.4.6",
       "path": "dist/j3w1-powertoys-markdown.wh.cpp",
-      "sha256": "8940fe12a0ce6bd7f2269d7429f6579987ab2fc46ffa59c8c9cd328d893847f8"
+      "sha256": "f0e510c25c1ff5ae848c85a204f476a0ea39c3811aca85ba7d3bff68ce0c63b8"
     }
   ],
   "adapterExclusions": [],

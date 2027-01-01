@@ -4,7 +4,7 @@ import { verification } from "../../../../tests/browser/verification.mjs";
 const V5 = {
   line: "rgb(72, 43, 43)",
   canvas: "rgb(0, 0, 0)",
-  rose: "rgb(233, 148, 153)",
+  rose: "rgb(196, 187, 187)",
   heading: "rgb(244, 238, 238)",
   focus: "rgb(229, 57, 53)",
 };

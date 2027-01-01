@@ -122,7 +122,7 @@
     z-index: 3;
     border-bottom: var(--v5-size-hair) solid var(--color-v5-structure);
     background: var(--color-v5-strip);
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
     font-weight: var(--font-weight-bold);
   }
   .j3-sheet-viewer-table thead th + th::before {
@@ -208,7 +208,7 @@
     gap: var(--v5-size-space-4) var(--v5-size-space-16);
     padding: var(--v5-size-space-6) var(--v5-size-space-10);
     background: var(--color-v5-raised);
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
     font-size: var(--v5-type-font-caption);
     font-variant-numeric: tabular-nums;
   }

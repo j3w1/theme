@@ -28,7 +28,7 @@ AGNOSTER_STATUS_BG='#000000'
 AGNOSTER_STATUS_FG='#ffa2a7'
 AGNOSTER_STATUS_RETVAL_FG='#f07178'
 AGNOSTER_STATUS_ROOT_FG='#e5c07b'
-AGNOSTER_STATUS_JOB_FG='#d4868b'
+AGNOSTER_STATUS_JOB_FG='#a69d9d'
 
 # GNU ls type colours; preserve executable, permission and extension rules.
 # Filter our owned types so sourcing this file again remains idempotent.
@@ -38,5 +38,5 @@ AGNOSTER_STATUS_JOB_FG='#d4868b'
   for entry in "${(@s.:.)LS_COLORS}"; do
     case "$entry" in no=*|fi=*|di=*|ln=*|or=*|mi=*) ;; *) retained+=("$entry") ;; esac
   done
-  export LS_COLORS="${(j.:.)retained}${retained:+:}no=38;2;233;148;153:fi=38;2;233;148;153:di=38;2;255;162;167:ln=38;2;212;134;139:or=38;2;240;113;120:mi=38;2;240;113;120"
+  export LS_COLORS="${(j.:.)retained}${retained:+:}no=38;2;196;187;187:fi=38;2;196;187;187:di=38;2;255;162;167:ln=38;2;166;157;157:or=38;2;240;113;120:mi=38;2;240;113;120"
 }

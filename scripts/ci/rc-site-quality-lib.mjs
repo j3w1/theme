@@ -111,7 +111,7 @@ export const DROPPED_MOCKUP_ONLY = Object.freeze([
 
 /** v5 inks by role: text, secondary and subtle body copy, headings and the current crumb, links. */
 export const ROLE_INKS = Object.freeze({
-  bodyInks: Object.freeze(["#e99499", "#d4868b", "#bd787d"]),
+  bodyInks: Object.freeze(["#c4bbbb", "#a69d9d", "#948b8b"]),
   headingInk: "#f4eeee",
   linkInk: "#f73f35",
 });

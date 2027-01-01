@@ -52,7 +52,7 @@
     min-width: 0;
   }
 
-  .j3-image-viewer .j3-image-viewer-heading > .j3-icon { color: var(--color-v5-rose); }
+  .j3-image-viewer .j3-image-viewer-heading > .j3-icon { color: var(--color-v5-text); }
   /* v1.38 draws this one glyph with a 1.35 stroke in a 16 unit box. */
   .j3-image-viewer .j3-image-viewer-heading .j3-icon-glyph { stroke-width: 2.025; }
 
@@ -152,7 +152,7 @@
     top: 50%;
     border: 0;
     background-color: transparent;
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
     transform: translateY(-50%);
     transition:
       opacity var(--v5-motion-motion-fast),

@@ -17,7 +17,7 @@
     border-radius: var(--radius-none);
     background-color: color-mix(in srgb, var(--_j3-notice-ink) 8%, var(--color-v5-canvas));
     box-shadow: none;
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
     font-size: calc(0.923077rem * 0.8125);
     font-weight: var(--font-weight-regular);
     line-height: calc(1.384615rem * 0.8125);
@@ -41,7 +41,7 @@
     gap: var(--v5-size-space-4) var(--v5-size-gap);
     min-width: 0;
     max-width: 100%;
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
     overflow-wrap: anywhere;
   }
 
@@ -68,7 +68,7 @@
     flex: 1 1 auto;
     min-width: 0;
     max-width: 100%;
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
     overflow-wrap: anywhere;
   }
 
@@ -127,7 +127,7 @@
   .j3-alert .j3-alert-details-chev {
     display: inline-block;
     flex: none;
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
     font-size: calc(1.230769rem * 0.8125);
     line-height: 1;
     transition: transform var(--v5-motion-motion-regular) ease-out;
@@ -140,7 +140,7 @@
   .j3-alert .j3-alert-details-body {
     min-width: 0;
     padding: var(--v5-size-space-2) var(--v5-size-space-12) var(--v5-size-space-12) var(--v5-size-space-24);
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
     font-family: var(--v5-type-mono);
     font-size: var(--v5-type-font-ui);
     font-weight: var(--font-weight-regular);

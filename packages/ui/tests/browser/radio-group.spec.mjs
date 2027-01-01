@@ -10,9 +10,9 @@ import { verification } from "../../../../tests/browser/verification.mjs";
 // v1.38's group line height (18 px) is the component's own rule, not inherited from the docs prose. Pinned here, so a
 // changed token or rule fails.
 const V138 = {
-  text: "rgb(233, 148, 153)", // v5 text: the group and the row labels
-  muted: "rgb(212, 134, 139)", // v5 muted: the legend
-  subtle: "rgb(189, 120, 125)", // v5 subtle: the help
+  text: "rgb(196, 187, 187)", // v5 text: the group and the row labels
+  muted: "rgb(166, 157, 157)", // v5 muted: the legend
+  subtle: "rgb(148, 139, 139)", // v5 subtle: the help
   control: "rgb(200, 26, 26)", // v5 control: the mark frame and the dot
   canvas: "rgb(0, 0, 0)", // v5 canvas: the mark fill
   danger: "rgb(240, 113, 120)", // v5 danger: the invalid legend and error line

@@ -17,7 +17,7 @@
     },
     "wallpaper": {
       "state": "supported",
-      "reason": "The canvas role fills both ends of a static Android wallpaper and a 1\u00d72 Desktop RGB background."
+      "reason": "The canvas role fills both ends of a static Android wallpaper and a 1×2 Desktop RGB background."
     },
     "typography": {
       "state": "inherited",
@@ -1689,8 +1689,38 @@
       "state": "inherited",
       "surface": "motion",
       "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or opacity; host settings own these."
+    },
+    "color.primitive.ramp.neutral-150": {
+      "state": "out-of-scope",
+      "surface": "primitives",
+      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
+    },
+    "color.primitive.ramp.neutral-200": {
+      "state": "out-of-scope",
+      "surface": "primitives",
+      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
+    },
+    "color.primitive.ramp.neutral-300": {
+      "state": "out-of-scope",
+      "surface": "primitives",
+      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
+    },
+    "color.primitive.ramp.neutral-350": {
+      "state": "out-of-scope",
+      "surface": "primitives",
+      "reason": "Primitives are blocked inspection values; Telegram consumes semantic roles only."
+    },
+    "color.terminal.muted": {
+      "state": "out-of-scope",
+      "surface": "developer-surfaces",
+      "reason": "No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port."
+    },
+    "color.terminal.subtle": {
+      "state": "out-of-scope",
+      "surface": "developer-surfaces",
+      "reason": "No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port."
     }
   },
-  "rollback": "Choose the previous Telegram theme in Settings \u2192 Chat Settings/Appearance; restore the previous chat background if it was customised.",
+  "rollback": "Choose the previous Telegram theme in Settings → Chat Settings/Appearance; restore the previous chat background if it was customised.",
   "verificationPath": "evidence/2026-10-06-import.json"
 }

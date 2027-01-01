@@ -16,13 +16,37 @@
         }
       },
       "fg": {
-        "$value": "{color.v5.text}",
-        "$description": "D-097 terminal and agent prose uses the reading rose, independent of explicit ANSI 7.",
+        "$value": "{color.v5.rose}",
+        "$description": "D-097/D-100 terminal and agent prose stays rose (#e99499), decoupled from ordinary UI text and independent of explicit ANSI 7.",
         "$extensions": {
           "io.github.j3w1.theme": {
             "status": "approved",
             "approval": {
-              "decision": "D-097"
+              "decision": "D-100"
+            }
+          }
+        }
+      },
+      "muted": {
+        "$value": "{color.primitive.ramp.rose-300}",
+        "$description": "D-100 terminal and agent CLI secondary/muted rose (#d4868b), keeping CLI ports unchanged when UI text moves to soft grey.",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-100"
+            }
+          }
+        }
+      },
+      "subtle": {
+        "$value": "{color.primitive.ramp.rose-200}",
+        "$description": "D-100 terminal and agent CLI subtle/dim/comment rose (#bd787d), keeping CLI ports unchanged when UI text moves to soft grey.",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-100"
             }
           }
         }
@@ -444,37 +468,37 @@
         }
       },
       "muted": {
-        "$value": "{color.primitive.ramp.rose-300}",
-        "$description": "Theme 5.0 colour role muted aliasing ramp step rose-300 (D-048).",
+        "$value": "{color.primitive.ramp.neutral-300}",
+        "$description": "Theme 5.0 colour role muted aliasing warm-neutral ramp step neutral-300 (#a69d9d, D-100).",
         "$extensions": {
           "io.github.j3w1.theme": {
             "status": "approved",
             "approval": {
-              "decision": "D-048"
+              "decision": "D-100"
             }
           }
         }
       },
       "subtle": {
-        "$value": "{color.primitive.ramp.rose-200}",
-        "$description": "Theme 5.0 colour role subtle aliasing ramp step rose-200 (D-048).",
+        "$value": "{color.primitive.ramp.neutral-200}",
+        "$description": "Theme 5.0 colour role subtle aliasing warm-neutral ramp step neutral-200 (#948b8b, D-100).",
         "$extensions": {
           "io.github.j3w1.theme": {
             "status": "approved",
             "approval": {
-              "decision": "D-048"
+              "decision": "D-100"
             }
           }
         }
       },
       "text": {
-        "$value": "{color.primitive.ramp.rose-350}",
-        "$description": "Theme 5.0 colour role text aliasing ramp step rose-350 (D-048).",
+        "$value": "{color.primitive.ramp.neutral-350}",
+        "$description": "Theme 5.0 colour role text aliasing warm-neutral ramp step neutral-350 (#c4bbbb, D-100).",
         "$extensions": {
           "io.github.j3w1.theme": {
             "status": "approved",
             "approval": {
-              "decision": "D-048"
+              "decision": "D-100"
             }
           }
         }
@@ -624,25 +648,25 @@
         }
       },
       "money-note": {
-        "$value": "{color.primitive.ramp.rose-150}",
-        "$description": "Theme 5.0 colour role money-note aliasing ramp step rose-150 (D-048).",
+        "$value": "{color.primitive.ramp.neutral-150}",
+        "$description": "Theme 5.0 colour role money-note aliasing warm-neutral ramp step neutral-150 (#867d7d, D-100).",
         "$extensions": {
           "io.github.j3w1.theme": {
             "status": "approved",
             "approval": {
-              "decision": "D-048"
+              "decision": "D-100"
             }
           }
         }
       },
       "money-label": {
-        "$value": "{color.primitive.ramp.rose-300}",
-        "$description": "Theme 5.0 colour role money-label aliasing ramp step rose-300 (D-048).",
+        "$value": "{color.primitive.ramp.neutral-300}",
+        "$description": "Theme 5.0 colour role money-label aliasing warm-neutral ramp step neutral-300 (#a69d9d, D-100).",
         "$extensions": {
           "io.github.j3w1.theme": {
             "status": "approved",
             "approval": {
-              "decision": "D-048"
+              "decision": "D-100"
             }
           }
         }
@@ -1743,13 +1767,13 @@
         }
       },
       "hint": {
-        "$value": "{color.primitive.ramp.rose-150}",
-        "$description": "Theme 5.0 colour role hint aliasing ramp step rose-150 (D-048).",
+        "$value": "{color.primitive.ramp.neutral-150}",
+        "$description": "Theme 5.0 colour role hint aliasing warm-neutral ramp step neutral-150 (#867d7d, D-100).",
         "$extensions": {
           "io.github.j3w1.theme": {
             "status": "approved",
             "approval": {
-              "decision": "D-048"
+              "decision": "D-100"
             }
           }
         }

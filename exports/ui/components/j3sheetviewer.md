@@ -111,7 +111,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-header-separator`
 - `--color-v5-heading`
 - `--color-v5-raised`
-- `--color-v5-rose`
 - `--color-v5-select`
 - `--color-v5-strip`
 - `--color-v5-structure`

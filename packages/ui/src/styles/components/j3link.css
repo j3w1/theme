@@ -118,7 +118,7 @@
   }
 
   .j3-link--navigation {
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
     transition:
       color var(--v5-motion-motion-fast),
       opacity var(--v5-motion-motion-fast);

@@ -83,7 +83,7 @@
     place-items: center;
     flex: none;
     margin-inline-start: auto;
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
   }
   .j3-select .j3-select-trigger--ghost { min-width: var(--j3-select-trigger-min-width, 0); border-color: transparent; background: none; }
   @media (hover: hover) {

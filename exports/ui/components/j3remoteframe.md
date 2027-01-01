@@ -130,7 +130,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-line`
 - `--color-v5-muted`
 - `--color-v5-remote-scrim`
-- `--color-v5-rose`
 - `--color-v5-text`
 - `--color-v5-track`
 - `--font-weight-bold`

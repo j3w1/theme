@@ -6,7 +6,7 @@ const V138 = {
   control: "rgb(200, 26, 26)",
   active: "rgb(229, 57, 53)",
   line: "rgb(72, 43, 43)",
-  text: "rgb(233, 148, 153)",
+  text: "rgb(196, 187, 187)",
   heading: "rgb(244, 238, 238)",
   backdrop: "rgba(0, 0, 0, 0.65)",
   titleLine: "rgb(125, 19, 16)",

@@ -2,7 +2,7 @@
 
 Theme 5.7.0 · Profile `default`
 
-Source: [resolved tokens](../tokens.resolved.json) (`sha256-QdXm4s8mS23Rdkr1qR8qnAvFQN7TccJ0Z/YJit+s3yk=`).
+Source: [resolved tokens](../tokens.resolved.json) (`sha256-5JCMA/nOYedbsEszxH810vjWGsZdwhuCJJZQmVLVD5A=`).
 
 Use the pinned approved default profile. Pending roles in that profile use-and-report their decision IDs; this does not approve them. Proposed profiles are preview-only and blocked for delivery. Deprecated roles are blocked for new approved-profile mappings. Consume roles within their documented scope, never primitives. Release numbering does not approve profiles or tokens.
 
@@ -11,7 +11,7 @@ Use the pinned approved default profile. Pending roles in that profile use-and-r
 | Role | CSS variable | Default value | Status | Eligibility |
 | --- | --- | --- | --- | --- |
 | `color.v5.canvas` | `--color-v5-canvas` | `#000000` | approved | use |
-| `color.v5.text` | `--color-v5-text` | `#e99499` | approved | use |
+| `color.v5.rose` | `--color-v5-rose` | `#e99499` | approved | use |
 | `color.v5.active` | `--color-v5-active` | `#e53935` | approved | use |
 | `color.v5.select` | `--color-v5-select` | `#420f0c` | approved | use |
 | `color.v5.heading` | `--color-v5-heading` | `#f4eeee` | approved | use |
@@ -19,9 +19,9 @@ Use the pinned approved default profile. Pending roles in that profile use-and-r
 | `color.v5.surface` | `--color-v5-surface` | `#000000` | approved | use |
 | `color.v5.raised` | `--color-v5-raised` | `#070303` | approved | use |
 | `color.v5.line` | `--color-v5-line` | `#482b2b` | approved | use |
-| `color.v5.muted` | `--color-v5-muted` | `#d4868b` | approved | use |
-| `color.v5.subtle` | `--color-v5-subtle` | `#bd787d` | approved | use |
-| `color.v5.rose` | `--color-v5-rose` | `#e99499` | approved | use |
+| `color.v5.muted` | `--color-v5-muted` | `#a69d9d` | approved | use |
+| `color.v5.subtle` | `--color-v5-subtle` | `#948b8b` | approved | use |
+| `color.v5.text` | `--color-v5-text` | `#c4bbbb` | approved | use |
 | `color.v5.icon` | `--color-v5-icon` | `#f4eeee` | approved | use |
 | `color.v5.control` | `--color-v5-control` | `#c81a1a` | approved | use |
 | `color.v5.accent` | `--color-v5-accent` | `#f73f35` | approved | use |
@@ -29,8 +29,8 @@ Use the pinned approved default profile. Pending roles in that profile use-and-r
 | `color.v5.money-out` | `--color-v5-money-out` | `#f07178` | approved | use |
 | `color.v5.money-out-fill` | `--color-v5-money-out-fill` | `#e53935` | approved | use |
 | `color.v5.money-neutral` | `--color-v5-money-neutral` | `#f4eeee` | approved | use |
-| `color.v5.money-note` | `--color-v5-money-note` | `#b06f73` | approved | use |
-| `color.v5.money-label` | `--color-v5-money-label` | `#d4868b` | approved | use |
+| `color.v5.money-note` | `--color-v5-money-note` | `#867d7d` | approved | use |
+| `color.v5.money-label` | `--color-v5-money-label` | `#a69d9d` | approved | use |
 | `color.v5.green` | `--color-v5-green` | `#82d9a0` | approved | use |
 | `color.v5.danger` | `--color-v5-danger` | `#f07178` | approved | use |
 | `color.v5.edge` | `--color-v5-edge` | `#986f72` | approved | use |
@@ -102,7 +102,7 @@ Use the pinned approved default profile. Pending roles in that profile use-and-r
 | `color.v5.code-surface` | `--color-v5-code-surface` | `#070303` | approved | use |
 | `color.v5.code-line` | `--color-v5-code-line` | `#482b2b` | approved | use |
 | `color.v5.callout-warning` | `--color-v5-callout-warning` | `#f2c672` | approved | use |
-| `color.v5.hint` | `--color-v5-hint` | `#b06f73` | approved | use |
+| `color.v5.hint` | `--color-v5-hint` | `#867d7d` | approved | use |
 | `color.v5.link` | `--color-v5-link` | `#f73f35` | approved | use |
 | `color.v5.selected` | `--color-v5-selected` | `#140808` | approved | use |
 | `color.v5.panel` | `--color-v5-panel` | `#1a0908` | approved | use |
@@ -164,6 +164,8 @@ Use the pinned approved default profile. Pending roles in that profile use-and-r
 | --- | --- | --- | --- | --- |
 | `color.terminal.bg` | `--color-terminal-bg` | `#000000` | approved | use |
 | `color.terminal.fg` | `--color-terminal-fg` | `#e99499` | approved | use |
+| `color.terminal.muted` | `--color-terminal-muted` | `#d4868b` | approved | use |
+| `color.terminal.subtle` | `--color-terminal-subtle` | `#bd787d` | approved | use |
 | `color.terminal.cursor` | `--color-terminal-cursor` | `#e53935` | approved | use |
 | `color.terminal.selection-bg` | `--color-terminal-selection-bg` | `#420f0c` | observed | use |
 | `color.terminal.selection-text` | `--color-terminal-selection-text` | `#f4eeee` | observed | use |

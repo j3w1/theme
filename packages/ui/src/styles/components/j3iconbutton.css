@@ -18,7 +18,7 @@
     .j3-icon-button.j3-button--tertiary:active:hover:not(:disabled, .j3-button--disabled) { background-color: var(--color-v5-hover); }
 
     .j3-icon-button.j3-button--tertiary[aria-pressed="true"]:not([data-j3-in-row], :disabled, .j3-button--disabled, .j3-button--busy):hover {
-      color: var(--color-v5-text);
+      color: var(--color-v5-rose);
     }
   }
 }

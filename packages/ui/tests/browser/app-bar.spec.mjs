@@ -5,9 +5,9 @@ import { verification } from "../../../../tests/browser/verification.mjs";
 // (html:755, :756, :900, :901, :1084, :1085, :1103-1129, :1226-1228, :1715, :2534).
 const V138 = {
   canvas: "rgb(0, 0, 0)", // --color-v5-canvas
-  text: "rgb(233, 148, 153)", // --color-v5-text
+  text: "rgb(196, 187, 187)", // --color-v5-text
   heading: "rgb(244, 238, 238)", // --color-v5-heading
-  muted: "rgb(212, 134, 139)", // --color-v5-muted
+  muted: "rgb(166, 157, 157)", // --color-v5-muted
   line: "rgb(72, 43, 43)", // --color-v5-line
   focus: "rgb(229, 57, 53)", // --color-v5-focus
   accent: "rgb(247, 63, 53)", // --color-v5-accent (J3RouteProgress)

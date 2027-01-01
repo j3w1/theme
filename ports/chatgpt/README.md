@@ -79,7 +79,7 @@ Calmer rose for long reading sessions.
 | Theme | ChatGPT |
 | Accent | `#e53935` |
 | Background | `#000000` |
-| Foreground | `#e99499` |
+| Foreground | `#c4bbbb` |
 | UI font size | 13 px |
 | Code font size | 13 px |
 | Reduce motion | System |
@@ -91,7 +91,7 @@ Calmer rose for long reading sessions.
 Import string (Settings > Appearance > Dark theme > Import):
 
 ```text
-codex-theme-v1:{"codeThemeId":"chatgpt","theme":{"accent":"#e53935","contrast":52,"fonts":{"code":null,"ui":null},"ink":"#e99499","opaqueWindows":true,"semanticColors":{"diffAdded":"#82d9a0","diffRemoved":"#ff9d99","skill":"#e53935"},"surface":"#000000"},"variant":"dark"}
+codex-theme-v1:{"codeThemeId":"chatgpt","theme":{"accent":"#e53935","contrast":52,"fonts":{"code":null,"ui":null},"ink":"#c4bbbb","opaqueWindows":true,"semanticColors":{"diffAdded":"#82d9a0","diffRemoved":"#ff9d99","skill":"#e53935"},"surface":"#000000"},"variant":"dark"}
 ```
 <!-- presets:end -->
 

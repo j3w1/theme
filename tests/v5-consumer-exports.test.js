@@ -21,11 +21,11 @@ test("a pinned CSS consumer can read the compact role table, verify digests and 
   const textRole = compact.split("\n").find(line => line.startsWith("| `color.v5.text` |"));
   const [role, value, alias, use] = textRole.slice(1, -1).split("|").map(cell => cell.trim());
   assert.equal(role, "`color.v5.text`");
-  assert.equal(alias, "`{color.primitive.ramp.rose-350}`");
-  assert.equal(value, "`#e99499`");
+  assert.equal(alias, "`{color.primitive.ramp.neutral-350}`");
+  assert.equal(value, "`#c4bbbb`");
   assert.match(use, /; use$/);
   assert.match(compact, /^\| Role \| Value \| Alias of \| Use \|$/m);
-  assert.match(css, /--color-v5-text: #e99499;/);
+  assert.match(css, /--color-v5-text: #c4bbbb;/);
   assert.equal(digestIndex.files[paths[0]], sha256(css));
   assert.equal(digestIndex.files[paths[1]], sha256(compact));
 

@@ -636,6 +636,12 @@
     "v5.type.leading-reading": "v5.type.leading-reading: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release.",
     "v5.type.leading-ui": "v5.type.leading-ui: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release.",
     "v5.type.measure": "v5.type.measure: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release.",
-    "color.v5.structure": "Obsidian has no key for this 5.0 rule colour; the inactive tab indicator takes color.v5.muted, which is visible on its fill."
+    "color.v5.structure": "Obsidian has no key for this 5.0 rule colour; the inactive tab indicator takes color.v5.muted, which is visible on its fill.",
+    "color.terminal.muted": "color.terminal.fg: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port.",
+    "color.terminal.subtle": "color.terminal.fg: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port.",
+    "color.primitive.ramp.neutral-150": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives.",
+    "color.primitive.ramp.neutral-200": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives.",
+    "color.primitive.ramp.neutral-300": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives.",
+    "color.primitive.ramp.neutral-350": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives."
   }
 }

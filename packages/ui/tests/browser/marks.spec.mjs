@@ -15,7 +15,7 @@ const V138 = {
   telegram: "rgb(38, 165, 228)",
   wechat: "rgb(7, 193, 96)",
   active: "rgb(229, 57, 53)",
-  text: "rgb(233, 148, 153)",
+  text: "rgb(196, 187, 187)",
   white: "rgb(255, 255, 255)",
 };
 

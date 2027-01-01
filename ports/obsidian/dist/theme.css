@@ -29,11 +29,11 @@
   --titlebar-background-focused: #070303;
   --file-header-background-focused: #070303;
   --background-modifier-cover: rgb(0 0 0 / 65%);
-  --text-normal: #e99499;
-  --nav-item-color: #e99499;
-  --nav-heading-color: #e99499;
-  --titlebar-text-color-focused: #e99499;
-  --metadata-input-text-color: #e99499;
+  --text-normal: #c4bbbb;
+  --nav-item-color: #c4bbbb;
+  --nav-heading-color: #c4bbbb;
+  --titlebar-text-color-focused: #c4bbbb;
+  --metadata-input-text-color: #c4bbbb;
   --italic-color: #ffa2a7;
   --inline-title-color: #f4eeee;
   --setting-group-heading-color: #ffa2a7;
@@ -43,17 +43,17 @@
   --h4-color: #f4eeee;
   --h5-color: #f4eeee;
   --h6-color: #f4eeee;
-  --text-muted: #d4868b;
-  --titlebar-text-color: #d4868b;
-  --status-bar-text-color: #d4868b;
-  --tab-text-color: #d4868b;
-  --tab-text-color-focused: #d4868b;
-  --metadata-label-text-color: #d4868b;
-  --nav-heading-color-collapsed: #d4868b;
-  --nav-tag-color: #d4868b;
-  --text-faint: #bd787d;
-  --list-marker-color: #bd787d;
-  --input-placeholder-color: #bd787d;
+  --text-muted: #a69d9d;
+  --titlebar-text-color: #a69d9d;
+  --status-bar-text-color: #a69d9d;
+  --tab-text-color: #a69d9d;
+  --tab-text-color-focused: #a69d9d;
+  --metadata-label-text-color: #a69d9d;
+  --nav-heading-color-collapsed: #a69d9d;
+  --nav-tag-color: #a69d9d;
+  --text-faint: #948b8b;
+  --list-marker-color: #948b8b;
+  --input-placeholder-color: #948b8b;
   --text-accent: #f73f35;
   --color-accent: #f73f35;
   --nav-item-color-highlighted: #f73f35;
@@ -90,7 +90,7 @@
   --nav-item-color-selected: #f4eeee;
   --tab-text-color-focused-active: #f4eeee;
   --tab-text-color-focused-active-current: #f4eeee;
-  --tab-text-color-active: #e99499;
+  --tab-text-color-active: #c4bbbb;
   --text-selection: #3a1110;
   --background-modifier-hover: #0d0707;
   --nav-item-background-hover: #0d0707;
@@ -108,9 +108,9 @@
   --checkbox-color-hover: #911410;
   --interactive-normal: #000000;
   --interactive-hover: #0d0707;
-  --icon-color: #e99499;
-  --icon-color-hover: #e99499;
-  --icon-color-focused: #e99499;
+  --icon-color: #c4bbbb;
+  --icon-color-hover: #c4bbbb;
+  --icon-color-focused: #c4bbbb;
   --icon-color-active: #f73f35;
   --text-error: #f07178;
   --callout-error: #f07178;
@@ -261,12 +261,12 @@
 
 /* Reading View root uses --text-normal, also used by UI; set only note content color. */
 .theme-dark .markdown-preview-view {
-  color: #e99499;
+  color: #c4bbbb;
 }
 
 /* CM6 content root separates prose from interface widgets. */
 .theme-dark .markdown-source-view.mod-cm6 .cm-content {
-  color: #e99499;
+  color: #c4bbbb;
 }
 
 /* CM6 scroller contains both content and the sibling drawn-selection layer; scope editor selection above both. */
@@ -281,7 +281,7 @@
 
 /* Native tooltip hardcodes white text and has no border variables. */
 .theme-dark .tooltip {
-  color: #e99499;
+  color: #c4bbbb;
   border-color: #c81a1a;
   border-width: 1px;
   border-style: solid;
@@ -463,8 +463,8 @@
 
 /* Native disabled button uses opacity; one look for every kind keeps its contrast measurable, with no hover or press change. */
 .theme-dark button:not(.clickable-icon)[disabled] {
-  --text-color: #b06f73;
-  color: #b06f73;
+  --text-color: #867d7d;
+  color: #867d7d;
   border-color: #2a1a1a;
   background-color: transparent;
   opacity: 1;
@@ -472,8 +472,8 @@
 
 /* Native disabled button uses opacity; one look for every kind keeps its contrast measurable, with no hover or press change. */
 .theme-dark button:not(.clickable-icon)[aria-disabled="true"] {
-  --text-color: #b06f73;
-  color: #b06f73;
+  --text-color: #867d7d;
+  color: #867d7d;
   border-color: #2a1a1a;
   background-color: transparent;
   opacity: 1;
@@ -497,7 +497,7 @@
 /* Native tabs have inactive text but no inactive fill or indicator variables. */
 .theme-dark:not(.is-focused) .workspace-tab-header-container .workspace-tab-header.is-active {
   background-color: #420f0c;
-  border-bottom-color: #d4868b;
+  border-bottom-color: #a69d9d;
 }
 
 /* Native actions use the primary fill as text; use the text accent, whose selected-row scope supplies readable on-selection text. */

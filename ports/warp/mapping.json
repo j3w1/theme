@@ -371,6 +371,12 @@
     "v5.type.leading-reading": "Not a colour; a terminal theme file carries colours only.",
     "v5.type.leading-ui": "Not a colour; a terminal theme file carries colours only.",
     "v5.type.measure": "Not a colour; a terminal theme file carries colours only.",
-    "v5.type.mono": "Not a colour; a terminal theme file carries colours only."
+    "v5.type.mono": "Not a colour; a terminal theme file carries colours only.",
+    "color.terminal.muted": "Agent CLI rose secondary/subtle role (D-100); not mapped in this port.",
+    "color.terminal.subtle": "Agent CLI rose secondary/subtle role (D-100); not mapped in this port.",
+    "color.primitive.ramp.neutral-150": "Primitive; ports consume roles, never primitives.",
+    "color.primitive.ramp.neutral-200": "Primitive; ports consume roles, never primitives.",
+    "color.primitive.ramp.neutral-300": "Primitive; ports consume roles, never primitives.",
+    "color.primitive.ramp.neutral-350": "Primitive; ports consume roles, never primitives."
   }
 }

@@ -114,19 +114,9 @@
       "remember",
       "skill"
     ],
-    "color.v5.text": [
-      "claudeBlueShimmer_FOR_SYSTEM_SPINNER",
-      "inactiveShimmer"
-    ],
-    "color.v5.muted": [
-      "claudeBlue_FOR_SYSTEM_SPINNER",
-      "ide",
-      "inactive"
-    ],
-    "color.v5.subtle": [
-      "subtle"
-    ],
     "color.terminal.fg": [
+      "claudeBlueShimmer_FOR_SYSTEM_SPINNER",
+      "inactiveShimmer",
       "text"
     ],
     "color.v5.diff-word-add-shared": [
@@ -134,6 +124,14 @@
     ],
     "color.v5.diff-word-remove-shared": [
       "diffRemovedWord"
+    ],
+    "color.terminal.muted": [
+      "claudeBlue_FOR_SYSTEM_SPINNER",
+      "ide",
+      "inactive"
+    ],
+    "color.terminal.subtle": [
+      "subtle"
     ]
   },
   "unmapped": {
@@ -434,6 +432,13 @@
     "v5.type.measure": "Not a colour; a Claude Code theme carries colours only.",
     "v5.type.mono": "Not a colour; a Claude Code theme carries colours only.",
     "color.v5.hover": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
-    "color.v5.message-own": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    "color.v5.message-own": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
+    "color.v5.text": "CLI port keeps rose prose and shimmer via color.terminal.fg (D-100).",
+    "color.v5.muted": "CLI port keeps rose secondary/inactive colours via color.terminal.muted (D-100).",
+    "color.v5.subtle": "CLI port keeps rose subtle colour via color.terminal.subtle (D-100).",
+    "color.primitive.ramp.neutral-150": "Primitive; ports consume roles, never primitives.",
+    "color.primitive.ramp.neutral-200": "Primitive; ports consume roles, never primitives.",
+    "color.primitive.ramp.neutral-300": "Primitive; ports consume roles, never primitives.",
+    "color.primitive.ramp.neutral-350": "Primitive; ports consume roles, never primitives."
   }
 }

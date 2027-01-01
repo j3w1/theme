@@ -11,8 +11,8 @@ import { expectBusyStatus } from "./busy-status.mjs";
 // from the J3TextField inside #j3datepicker's "a date chosen" specimen, the only clearable text field the States cards
 // draw. Pinned here, so a changed token or rule fails.
 const V138 = {
-  text: "rgb(233, 148, 153)", // v5 text: the root's own colour
-  muted: "rgb(212, 134, 139)", // v5 muted: a read-only value and the placeholder
+  text: "rgb(196, 187, 187)", // v5 text: the root's own colour
+  muted: "rgb(166, 157, 157)", // v5 muted: a read-only value and the placeholder
   bright: "rgb(255, 162, 167)", // v5 bright: both standalone field labels
   heading: "rgb(244, 238, 238)", // v5 heading: the value, the arc, the clear glyph
   edge: "rgb(152, 111, 114)", // v5 edge: the frame at rest

@@ -36,7 +36,7 @@
     border-radius: 8px;
     background-color: var(--color-v5-track);
     border: var(--v5-size-hair) solid var(--color-v5-line);
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
     font-size: calc(0.923077rem * 0.8125);
     line-height: calc(1.230769rem * 0.8125);
     text-align: center;
@@ -237,7 +237,7 @@
   }
   .j3-message-bubble .j3-message-bubble-quote-text > span {
     overflow-wrap: anywhere;
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
     font-family: var(--v5-type-font-sans);
     font-optical-sizing: none;
     font-variant-numeric: tabular-nums;
@@ -390,7 +390,7 @@
     }
   }
   .j3-message-bubble .j3-message-bubble-link-card small {
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
     font-size: var(--v5-type-font-caption);
     line-height: calc(1.230769rem * 0.8125);
     display: -webkit-box;
@@ -464,7 +464,7 @@
   .j3-message-bubble .j3-message-bubble-translation {
     display: block;
     margin: var(--v5-size-space-4) 0 0;
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
     font-family: var(--v5-type-font-sans);
     font-optical-sizing: none;
     font-variant-numeric: tabular-nums;
@@ -505,7 +505,7 @@
     color: var(--color-v5-muted);
   }
   .j3-message-bubble--own .j3-message-bubble-actions > .j3-message-bubble-meta--in-actions {
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
   }
   .j3-message-bubble .j3-message-bubble-meta,
   .j3-message-bubble .j3-message-bubble-meta-spacer {
@@ -523,7 +523,7 @@
     color: var(--color-v5-muted);
   }
   .j3-message-bubble--own .j3-message-bubble-card > .j3-message-bubble-meta {
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
   }
   .j3-message-bubble .j3-message-bubble-meta > span + time::before,
   .j3-message-bubble .j3-message-bubble-meta-spacer > span + time::before {
@@ -634,7 +634,7 @@
     border-radius: 50%;
     border: var(--v5-size-hair) solid var(--color-v5-line);
     background-color: var(--color-v5-canvas);
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
     cursor: pointer;
     flex: none;
   }
@@ -721,7 +721,7 @@
     padding: 0;
     border: var(--v5-size-hair) solid var(--color-v5-line);
     background-color: var(--color-v5-canvas);
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
     cursor: pointer;
   }
   @media (hover: hover) {

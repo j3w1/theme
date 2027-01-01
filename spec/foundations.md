@@ -35,18 +35,20 @@ photos, video, document content or user-defined data colours. Rule:
 | Role | Use |
 | --- | --- |
 | `color.v5.heading` | titles and current, selected, hovered or pressed items, or contrast exceptions on filled surfaces; never the default (`#f4eeee`) |
-| `color.v5.text` | default for all text, labels and navigation (`#e99499`) |
-| `color.v5.bright` | button labels and italic text in prose |
-| `color.v5.muted` | secondary text |
-| `color.v5.subtle` | captions, meta text and list markers |
-| `color.v5.hint` | line numbers, code comments and the disabled look of app themes |
+| `color.v5.text` | default for all text, labels and navigation (`#c4bbbb`, D-100) |
+| `color.v5.bright` | button labels and italic text in prose (`#ffa2a7`) |
+| `color.v5.rose` | restrained rose accents, row/toggle button labels, and terminal prose (`#e99499`) |
+| `color.v5.muted` | secondary text (`#a69d9d`, D-100) |
+| `color.v5.subtle` | captions, meta text and list markers (`#948b8b`, D-100) |
+| `color.v5.hint` | line numbers and the disabled look of app themes (`#867d7d`, D-100) |
 | `color.v5.link` | links, always with an underline or another cue |
 | `color.v5.danger` | danger text, with its `✕` glyph or a label |
 | `color.v5.peer-name-app` | Telegram Desktop sender names, and the received-message quote bar and 12% quote fill they drive (D-094); nothing else |
 
-Rose (`color.v5.text`) is the default text colour; bold inherits its colour.
+Soft warm grey (`color.v5.text`, `#c4bbbb`, D-100) is the default UI text colour; bold inherits its colour.
+Rose (`color.v5.bright` `#ffa2a7` and `color.v5.rose` `#e99499`) stays as an accent for button labels, italic prose emphasis and named markers.
 `color.v5.heading` is a signal, never a block of text or default text colour.
-Terminal and agent prose uses `color.terminal.fg` (`#e99499`, D-097). Prompts
+Terminal and agent prose keeps `color.terminal.fg` (`#e99499`, aliasing `color.v5.rose`, D-097/D-100). Prompts
 use `color.terminal.prompt-text` (`#ffa2a7`). Exact values and ratios per surface
 are in the token and contrast reports. Rule: `colour.text-roles`.
 

@@ -8,10 +8,10 @@ import { verification } from "../../../../tests/browser/verification.mjs";
 // clear x, a held mouse button on the x, Shift+Tab then Tab, a mouse press on the input); read-only and invalid are
 // v1.38's own markup for them. No rule scoped to the docs-page containers reaches the search field's parts (A15).
 const V138 = {
-  text: "rgb(233, 148, 153)", // v5 text: the box, the lens, the busy arc and the clear x
-  muted: "rgb(212, 134, 139)", // v5 muted: the placeholder; a read-only query
+  text: "rgb(196, 187, 187)", // v5 text: the box, the lens, the busy arc and the clear x
+  muted: "rgb(166, 157, 157)", // v5 muted: the placeholder; a read-only query
   heading: "rgb(244, 238, 238)", // v5 heading: the query; the clear x glyph; a pressed x
-  subtle: "rgb(189, 120, 125)", // v5 subtle: the result count
+  subtle: "rgb(148, 139, 139)", // v5 subtle: the result count
   edge: "rgb(152, 111, 114)", // v5 edge: the frame at rest
   active: "rgb(229, 57, 53)", // v5 active: the frame on hover, on any focus inside, and while invalid
   disabledBorder: "rgb(42, 26, 26)", // v5 disabled border
