@@ -8709,7 +8709,7 @@
                 ],
                 [
                   "Changed",
-                  "**Darker rose second lines with full-rose primary text and item titles:** kept ordinary UI text (`color.v5.text`) at full rose (`#e99499`), added bold rose `color.v5.item-title` (`#e99499`) for item titles in lists, cards, and detail rows, and darkened secondary, metadata, and hint roles — `color.v5.muted` and `color.v5.money-label` to `#bd787d` (`rose-200`), and `color.v5.subtle`, `color.v5.hint`, and `color.v5.money-note` to `#a66a6e` (`rose-125`) — across second lines and small labels in rows, cards, and details while keeping headings, buttons, links, status colours, borders, and terminal/CLI colours unchanged (#1146)."
+                  "**Darker rose second lines with full-rose primary text and item titles:** kept ordinary UI text (`color.v5.text`) at full rose (`#e99499`), added bold rose `color.v5.item-title` (`#e99499`) for item titles in lists, cards, and detail rows, and darkened secondary, metadata, and hint roles — `color.v5.muted` and `color.v5.money-label` to `#bd787d` (`rose-200`), and `color.v5.subtle`, `color.v5.hint`, and `color.v5.money-note` to `#a66a6e` (`rose-125`) — across second lines and small labels in rows, cards, and details (using `color.v5.muted` on filled `--color-v5-select` surfaces in `J3DocumentCard`, `J3DocumentViewer`, `J3AllocationSplit`, and `J3AssetRow` to keep contrast ≥ 4.5:1) while keeping headings, buttons, links, status colours, borders, and terminal/CLI colours unchanged (#1146)."
                 ],
                 [
                   "Changed",

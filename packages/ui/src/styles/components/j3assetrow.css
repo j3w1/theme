@@ -62,6 +62,10 @@
     background-color: var(--color-v5-select);
   }
 
+  .j3-asset-row--interactive:active:not(:disabled) .j3-asset-code {
+    color: var(--color-v5-muted);
+  }
+
   .j3-asset-row--interactive.j3-asset-row--selected:active:not(:disabled) {
     background-color: var(--color-v5-on-press);
     color: var(--color-v5-heading);

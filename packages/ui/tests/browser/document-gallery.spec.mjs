@@ -6,6 +6,8 @@ const V5 = {
   dataRule: "rgb(36, 20, 20)",
   select: "rgb(66, 15, 12)",
   itemTitle: "rgb(233, 148, 153)",
+  subtle: "rgb(166, 106, 110)",
+  muted: "rgb(189, 120, 125)",
 };
 
 const fixture = async (page) => {
@@ -29,9 +31,11 @@ test("J3DocumentCard and J3DocumentGallery match v5 roles, press-and-hold redact
   await expect(defaultCard.locator(".j3-doc-card-thumb")).toHaveCSS("background-color", V5.raised);
   await expect(defaultCard.locator(".j3-doc-card-thumb")).toHaveCSS("border-bottom-color", V5.dataRule);
   await expect(defaultCard.locator(".j3-doc-card-title")).toHaveCSS("color", V5.itemTitle);
+  await expect(defaultCard.locator(".j3-doc-card-meta")).toHaveCSS("color", V5.subtle);
 
   const selectedCard = root.locator('[data-test="card-selected"]');
   await expect(selectedCard).toHaveCSS("background-color", V5.select);
+  await expect(selectedCard.locator(".j3-doc-card-meta")).toHaveCSS("color", V5.muted);
 
   // Press-and-hold redaction reveal removes blur only while held.
   const img = defaultCard.locator(".j3-doc-card-img");

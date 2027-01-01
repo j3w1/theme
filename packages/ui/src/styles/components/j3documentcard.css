@@ -21,6 +21,10 @@
     background-color: var(--color-v5-select);
   }
 
+  .j3-card.j3-doc-card.j3-doc-card--selected :is(.j3-doc-card-meta, .j3-doc-card-note) {
+    color: var(--color-v5-muted);
+  }
+
   .j3-card.j3-doc-card.j3-doc-card--list {
     grid-template-columns: minmax(80px, 22%) minmax(0, 1fr);
   }
