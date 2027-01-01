@@ -81,7 +81,6 @@ const ALLOWED_AT_REST = new Map([
   ["packages/ui/src/styles/components/j3commandpalette.css :: .j3-command-palette .j3-command-palette-title", "title: dialog title"],
   ["packages/ui/src/styles/components/j3dialog.css :: .j3-dialog .j3-dialog-title", "title: dialog title"],
   ["packages/ui/src/styles/components/j3diffview.css :: .j3-diff-view--split > .j3-diff-side > .j3-diff-side-label", "title: split diff pane heading"],
-  ["packages/ui/src/styles/components/j3documentcard.css :: .j3-doc-card-title", "title: document card title"],
   ["packages/ui/src/styles/components/j3documentviewer.css :: .j3-doc-viewer-title", "title: viewer title"],
   ["packages/ui/src/styles/components/j3documentviewer.css :: .j3-doc-viewer-sheet-head > strong", "title: sheet title"],
   ["packages/ui/src/styles/components/j3emptystate.css :: .j3-empty-state--card .j3-empty-state-title", "title: empty state title"],
@@ -93,7 +92,6 @@ const ALLOWED_AT_REST = new Map([
   ["packages/ui/src/styles/components/j3hovercard.css :: .j3-hovercard-sheet-head strong", "title: hovercard sheet title"],
   ["packages/ui/src/styles/components/j3imageviewer.css :: .j3-image-viewer .j3-image-viewer-title", "title: image viewer title"],
   ["packages/ui/src/styles/components/j3imageviewer.css :: .j3-image-viewer .j3-image-viewer-info-title", "title: image info title"],
-  ["packages/ui/src/styles/components/j3ledger.css :: .j3-ledger .j3-ledger-title", "title: ledger section title"],
   ["packages/ui/src/styles/components/j3lightbox.css :: .j3-lightbox .j3-lightbox-name", "title: lightbox dialog title"],
   ["packages/ui/src/styles/components/j3pageheader.css :: .j3-page-header :is(h1, h2, h3, h4).j3-page-header-title", "title: page header"],
   ["packages/ui/src/styles/components/j3pnlcalendar.css :: .j3-pnl-calendar .j3-pnl-cal-head > strong", "title: calendar section title"],
@@ -155,20 +153,20 @@ const ALLOWED_DYNAMIC_FILES = new Map([
 ]);
 
 const EXACT_RULE = [
-  "Rose is the default text colour. Near-white is a signal, not a text colour. All text and icons MUST use a rose role unless listed here.",
+  "Soft warm grey (`color.v5.text`, #c4bbbb) is the default text colour, and bold rose (`color.v5.item-title`, #e99499) names item titles (D-101). Near-white is a signal, not a text colour. All text and icons MUST use a soft-grey text role (or bold rose for item titles, buttons and toggles) unless listed here.",
   "`color.v5.heading` (#f4eeee) is allowed only for:",
   "",
   "1. page, section and dialog titles",
   "2. the current, selected or active item",
   "3. an item while it is hovered or pressed",
-  "4. text on a filled surface where no rose role reaches 4.5:1 contrast",
+  "4. text on a filled surface where no text or rose role reaches 4.5:1 contrast",
   "",
   "It MUST NOT be used for body text, labels, links, inactive navigation or tabs, parent folders in a path, table cells, metadata, or icons at rest. If unsure, use `color.v5.text`.",
-  "Check before finishing: look at the screen with nothing hovered. Every near-white element must be a title, a current or selected item, or a contrast exception. Change everything else to rose.",
+  "Check before finishing: look at the screen with nothing hovered. Every near-white element must be a title, a current or selected item, or a contrast exception. Change everything else to soft grey (or bold rose for item titles and controls).",
 ].join("\n");
 
 const SHORT_RULE =
-  "Rose (`color.v5.text`) is the default text colour. Near-white (`color.v5.heading`, `#f4eeee`) is a signal only: page/section/dialog titles, current/selected/active items, hovered/pressed items, or contrast exceptions on filled surfaces. Never use it for body text, labels, links, inactive nav/tabs, parent path folders, table cells, metadata or icons at rest.";
+  "Soft warm grey (`color.v5.text`, `#c4bbbb`) is the default text colour, with bold rose (`color.v5.item-title`, `#e99499`) for item titles (D-101). Near-white (`color.v5.heading`, `#f4eeee`) is a signal only: page/section/dialog titles, current/selected/active items, hovered/pressed items, or contrast exceptions on filled surfaces. Never use it for body text, labels, links, inactive nav/tabs, parent path folders, table cells, metadata or icons at rest.";
 
 test("color.v5.heading and color.v5.icon are refused at rest outside the reviewed allowlist (#1051)", async () => {
   const componentFiles = readdirSync("packages/ui/src/styles/components")

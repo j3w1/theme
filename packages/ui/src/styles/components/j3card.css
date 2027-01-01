@@ -23,6 +23,7 @@
     line-height: calc(1.384615rem * 0.8125);
   }
   .j3-card.j3-card--compact { padding: var(--v5-size-gap); }
+  .j3-card > .j3-page-header :is(h1, h2, h3, h4).j3-page-header-title { color: var(--color-v5-item-title); }
   .j3-card .j3-card { border-color: transparent; border-width: 0; background: transparent; padding: 0; }
   a.j3-card { text-decoration: none; cursor: pointer; outline: 0; }
   @media (hover: hover) {

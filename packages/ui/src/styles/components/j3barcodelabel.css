@@ -24,7 +24,7 @@
   .j3-barcode-label > .j3-barcode-meta {
     margin: 0;
     font-size: var(--v5-type-font-caption);
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
   }
   .j3-barcode-label > .j3-barcode-error {
     margin: 0;

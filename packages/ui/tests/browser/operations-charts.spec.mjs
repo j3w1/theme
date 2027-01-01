@@ -6,8 +6,9 @@ const V138 = {
   black: "rgb(0, 0, 0)",
   track: "rgb(36, 20, 20)",
   hover: "rgb(13, 7, 7)",
+  text: "rgb(196, 187, 187)",
   rose: "rgb(233, 148, 153)",
-  subtle: "rgb(189, 120, 125)",
+  subtle: "rgb(148, 139, 139)",
   heading: "rgb(244, 238, 238)",
   moneyIn: "rgb(130, 217, 160)",
   moneyOut: "rgb(240, 113, 120)",
@@ -62,7 +63,7 @@ test(
     // Shared .j3-plot shell
     const hm = root.locator("#hm-populated");
     expect(await styleOf(hm, ["color", "font-size", "line-height", "container-type"])).toEqual({
-      color: V138.rose,
+      color: V138.text,
       "font-size": "11.5px",
       "line-height": "16px",
       "container-type": "inline-size",
@@ -76,7 +77,7 @@ test(
     const fn = root.locator("#fn-populated");
     await expect(fn.locator(".j3-funnel-track").first()).toHaveCSS("height", "16px");
     await expect(fn.locator(".j3-funnel-track").first()).toHaveCSS("background-color", V138.track);
-    await expect(fn.locator(".j3-funnel-count").first()).toHaveCSS("color", V138.rose);
+    await expect(fn.locator(".j3-funnel-count").first()).toHaveCSS("color", V138.text);
     await expect(fn.locator(".j3-funnel-pct").first()).toHaveCSS("color", V138.subtle);
 
     // J3Gantt
@@ -90,9 +91,9 @@ test(
 
     // J3MilestoneTrack
     const mt = root.locator("#mt-populated");
-    await expect(mt.locator(".j3-milestone-track-stop > strong").first()).toHaveCSS("color", V138.rose);
+    await expect(mt.locator(".j3-milestone-track-stop > strong").first()).toHaveCSS("color", V138.text);
     // A480: v1.38 draws the dates light; they are values, so they take the text colour and stay bold.
-    await expect(mt.locator(".j3-milestone-track-dates > strong").first()).toHaveCSS("color", V138.rose);
+    await expect(mt.locator(".j3-milestone-track-dates > strong").first()).toHaveCSS("color", V138.text);
     await expect(mt.locator(".j3-milestone-track-dates > strong").first()).toHaveCSS("font-weight", "700");
     await expect(mt.locator(".j3-milestone-track-delay").first()).toHaveCSS("color", V138.moneyOut);
 
@@ -102,7 +103,7 @@ test(
     await expect(ub.locator('.j3-uptime-bar-cell[data-state="up"]').first()).toHaveCSS("background-color", V138.moneyIn);
     await expect(ub.locator('.j3-uptime-bar-cell[data-state="degraded"]').first()).toHaveCSS("background-color", V138.violet);
     await expect(ub.locator('.j3-uptime-bar-cell[data-state="down"]').first()).toHaveCSS("background-color", V138.moneyOut);
-    await expect(ub.locator(".j3-uptime-bar-ends strong")).toHaveCSS("color", V138.rose);
+    await expect(ub.locator(".j3-uptime-bar-ends strong")).toHaveCSS("color", V138.text);
 
     // Delegated states
     await expect(root.locator("#fn-loading .j3-skeleton-line")).toHaveCount(4);

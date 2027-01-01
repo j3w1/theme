@@ -39,7 +39,7 @@
     align-self: start;
     width: 32px;
     height: 32px;
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
     transition: transform var(--v5-motion-motion-fast) ease-out, color var(--v5-motion-motion-fast) ease-out;
   }
 
@@ -83,7 +83,7 @@
   .j3-empty-state--card .j3-empty-state-message {
     margin: 0;
     max-width: 100%;
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
     font-family: var(--v5-type-mono);
     font-size: var(--v5-type-font-caption);
     font-weight: var(--font-weight-regular);
@@ -157,7 +157,7 @@
     text-align: start;
   }
 
-  .j3-empty-state--inline .j3-empty-state-message { color: var(--color-v5-rose); }
+  .j3-empty-state--inline .j3-empty-state-message { color: var(--color-v5-text); }
 
   .j3-empty-state--inline .j3-empty-state-details {
     display: flex;
@@ -213,7 +213,7 @@
   .j3-empty-state--inline .j3-empty-state-details-chev {
     display: inline-block;
     flex: none;
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
     font-size: calc(1.230769rem * 0.8125);
     line-height: 1;
     transition: transform var(--v5-motion-motion-regular) ease-out;
@@ -226,7 +226,7 @@
   .j3-empty-state--inline .j3-empty-state-details-body {
     min-width: 0;
     padding: var(--v5-size-space-2) var(--v5-size-space-12) var(--v5-size-space-12) var(--v5-size-space-24);
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
     font-family: var(--v5-type-mono);
     font-size: var(--v5-type-font-ui);
     font-weight: var(--font-weight-regular);

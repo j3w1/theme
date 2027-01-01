@@ -65,7 +65,7 @@
     border-color: var(--color-v5-line);
     border-radius: 50%;
     background-color: var(--color-v5-canvas);
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
   }
 
   /* v1.38 keeps the round fill under a touch or a held Space (html:1768); J3IconButton's press would clear it. */

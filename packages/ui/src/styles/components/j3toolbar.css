@@ -48,7 +48,7 @@
     border: 0;
     border-radius: var(--radius-none);
     background-color: transparent;
-    color: var(--color-v5-text);
+    color: var(--color-v5-rose);
     font-family: var(--v5-type-mono);
     font-size: calc(0.923077rem * 0.8125);
     font-weight: var(--font-weight-regular);

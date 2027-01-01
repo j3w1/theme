@@ -103,7 +103,7 @@
   }
 
   .j3-tree .j3-tree-option--matched {
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
     font-weight: 400;
   }
 

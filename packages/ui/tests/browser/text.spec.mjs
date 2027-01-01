@@ -9,7 +9,7 @@ test.use({ locale: "en-US", timezoneId: "Asia/Shanghai" });
 // v1.38's final cascade (A15), measured in Chromium on the pinned docs-site-v1.38.html (sha256 84219155…) at 1440 px
 // with the visual settings, outside the docs containers, in the page's 13 / 18 px body.
 const V138 = {
-  rose: "rgb(233, 148, 153)",
+  rose: "rgb(196, 187, 187)",
   heading: "rgb(244, 238, 238)",
   bright: "rgb(255, 162, 167)",
   violet: "rgb(217, 166, 255)",
@@ -17,7 +17,7 @@ const V138 = {
   gold: "rgb(242, 198, 114)",
   danger: "rgb(240, 113, 120)",
   sky: "rgb(130, 180, 255)",
-  muted: "rgb(212, 134, 139)",
+  muted: "rgb(166, 157, 157)",
   rule: "rgb(158, 35, 31)",
   focus: "rgb(229, 57, 53)",
   control: "rgb(200, 26, 26)",

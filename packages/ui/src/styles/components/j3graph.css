@@ -20,7 +20,7 @@
   .j3-graph-zoom-output {
     min-width: 5ch;
     text-align: center;
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
   }
 
   .j3-graph-controls .j3-button,

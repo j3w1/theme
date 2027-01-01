@@ -87,7 +87,7 @@ Import from `@j3w1/ui/docs`.
 
 ## Tokens
 
-- `--color-v5-text`
+- `--color-v5-rose`
 - `--j3-docs-search-height`
 - `--j3-docs-search-icon-color`
 - `--j3-docs-search-key-padding-x`

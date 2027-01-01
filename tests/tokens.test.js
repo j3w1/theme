@@ -33,7 +33,7 @@ test("rose typography and the semantic hues carry the expected values", async ()
     assert.ok(r > b && b >= g, `${role} must remain warm, without a blue cast`);
   }
   for (const [role, hex] of Object.entries({
-    canvas: "#000000", text: "#e99499", subtle: "#bd787d", hint: "#b06f73", "status-warn": "#e5c07b", "status-ok": "#6fd698",
+    canvas: "#000000", text: "#c4bbbb", subtle: "#948b8b", hint: "#867d7d", "status-warn": "#e5c07b", "status-ok": "#6fd698",
     "status-info": "#8ac4ff", focus: "#e53935", selection: "#5a1512",
   })) assert.equal(d.get(`color.v5.${role}`).resolved.hex, hex, role);
   assert.equal(d.get("radius.none").resolved.value, 0);
@@ -89,7 +89,7 @@ test("the structural schema rejects a hex that disagrees with its components and
 
 test("hexToColor round-trips every exported opaque colour", async () => {
   const tokens = Object.values((await loadTokenExports()).profiles.default.tokens).filter((token) => token.type === "color" && (token.value.alpha ?? 1) === 1);
-  assert.equal(tokens.length, 249); // 250 before D-090 removed color.v5.key-lit-edge
+  assert.equal(tokens.length, 256); // 249 + 4 neutral-150..350 primitives + 2 color.terminal.{muted,subtle} + color.v5.item-title (D-101)
   for (const { value: { hex } } of tokens) {
     const value = hexToColor(hex);
     assert.equal(value.hex, hex);

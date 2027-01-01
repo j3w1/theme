@@ -90,7 +90,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-line`
 - `--color-v5-money-out`
 - `--color-v5-muted`
-- `--color-v5-rose`
 - `--color-v5-structure`
 - `--color-v5-subtle`
 - `--color-v5-text`

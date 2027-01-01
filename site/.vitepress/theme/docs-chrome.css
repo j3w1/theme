@@ -133,7 +133,7 @@
 }
 
 .docs-anatomy-list b {
-  color: var(--color-v5-rose);
+  color: var(--color-v5-text);
 }
 
 /* Live content of the Examples and States sections. */

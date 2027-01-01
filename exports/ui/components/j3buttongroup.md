@@ -81,10 +81,10 @@ Import from `@j3w1/ui`.
 - `--color-v5-canvas`
 - `--color-v5-heading`
 - `--color-v5-hover`
+- `--color-v5-rose`
 - `--color-v5-select`
 - `--color-v5-selected`
 - `--color-v5-structure`
-- `--color-v5-text`
 - `--density-control-height`
 - `--font-weight-bold`
 - `--font-weight-regular`

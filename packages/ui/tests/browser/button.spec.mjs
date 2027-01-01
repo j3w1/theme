@@ -7,7 +7,7 @@ import { verification } from "../../../../tests/browser/verification.mjs";
 // v1.38's own markup (button.btn.<level> > span.label) rendered outside the docs-page containers (A15): the same in
 // body and in main. They are pinned here so a changed token or rule fails.
 const C = {
-  bright: "rgb(255, 162, 167)", heading: "rgb(244, 238, 238)", rose: "rgb(233, 148, 153)", hint: "rgb(176, 111, 115)",
+  bright: "rgb(255, 162, 167)", heading: "rgb(244, 238, 238)", rose: "rgb(233, 148, 153)", hint: "rgb(134, 125, 125)",
   danger: "rgb(240, 113, 120)", active: "rgb(229, 57, 53)", primary: "rgb(125, 19, 16)", primaryHover: "rgb(145, 20, 16)",
   line: "rgb(72, 43, 43)", canvas: "rgb(0, 0, 0)", hover: "rgb(13, 7, 7)", select: "rgb(66, 15, 12)",
   disabledBorder: "rgb(42, 26, 26)", none: "rgba(0, 0, 0, 0)",

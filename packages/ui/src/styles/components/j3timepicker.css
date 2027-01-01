@@ -118,7 +118,7 @@
     flex: none;
     width: 8px;
     height: 5px;
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
     transition:
       transform var(--v5-motion-motion-fast) var(--v5-motion-motion-ease),
       color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
@@ -230,7 +230,7 @@
     border: 0;
     border-radius: 0;
     background: transparent;
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
     font: 400 var(--v5-type-font-ui) / calc(1.230769rem * 0.8125) var(--v5-type-mono);
     font-variant-numeric: tabular-nums;
     text-align: start;

@@ -85,7 +85,13 @@
     ],
     "color.terminal.fg": [
       "foreground",
-      "terminal.foreground"
+      "terminal.foreground",
+      "shell.LS_COLORS.no",
+      "shell.LS_COLORS.fi"
+    ],
+    "color.terminal.muted": [
+      "prompt.AGNOSTER_STATUS_JOB_FG",
+      "shell.LS_COLORS.ln"
     ],
     "color.terminal.selection-bg": [
       "selection-background",
@@ -132,9 +138,7 @@
       "app.tokens.--sidebar-foreground",
       "app.tokens.--sidebar-accent-foreground",
       "app.tokens.--host-badge-foreground",
-      "app.tokens.--tab-inactive-foreground",
-      "shell.LS_COLORS.no",
-      "shell.LS_COLORS.fi"
+      "app.tokens.--tab-inactive-foreground"
     ],
     "color.v5.raised": [
       "prompt.AGNOSTER_GIT_CLEAN_BG",
@@ -143,9 +147,7 @@
     "color.v5.muted": [
       "app.tokens.--muted-foreground",
       "app.tokens.--chat-muted-foreground",
-      "app.tokens.--git-decoration-ignored",
-      "prompt.AGNOSTER_STATUS_JOB_FG",
-      "shell.LS_COLORS.ln"
+      "app.tokens.--git-decoration-ignored"
     ],
     "color.v5.control": [
       "app.tokens.--split-divider",
@@ -577,6 +579,12 @@
     "color.v5.diff-word-add": "Orca draws its ordinary text on a changed word and has no key for that text, so changed words keep the line fill.",
     "color.v5.diff-word-remove": "Orca draws its ordinary text on a changed word and has no key for that text, so changed words keep the line fill.",
     "color.v5.syntax-comment": "Comments take color.v5.subtle here: the port has one comment colour, and it must also read on diff lines.",
-    "color.v5.syntax-bracket": "Brackets take color.v5.ember here, which also reads on diff lines."
+    "color.v5.syntax-bracket": "Brackets take color.v5.ember here, which also reads on diff lines.",
+    "color.terminal.subtle": "Agent CLI rose secondary/subtle role (D-101); not mapped in this port.",
+    "color.primitive.ramp.neutral-150": "Primitive; ports consume roles, never primitives.",
+    "color.primitive.ramp.neutral-200": "Primitive; ports consume roles, never primitives.",
+    "color.primitive.ramp.neutral-300": "Primitive; ports consume roles, never primitives.",
+    "color.primitive.ramp.neutral-350": "Primitive; ports consume roles, never primitives.",
+    "color.v5.item-title": "UI kit item-title role (D-101); not mapped to a native slot in this port."
   }
 }

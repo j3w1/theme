@@ -5,7 +5,7 @@
   .j3-button.j3-toggle-button[aria-pressed="false"]:not(:disabled, .j3-button--disabled) {
     background-color: var(--color-v5-canvas);
     border-color: var(--color-v5-line);
-    color: var(--color-v5-text);
+    color: var(--color-v5-rose);
     font-weight: var(--font-weight-regular);
   }
 

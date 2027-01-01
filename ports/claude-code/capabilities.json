@@ -831,9 +831,9 @@
       "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
     },
     "color.v5.muted": {
-      "state": "mapped",
-      "surface": "theme-roles",
-      "reason": "Written to the theme's claudeBlue_FOR_SYSTEM_SPINNER, ide and inactive keys."
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "CLI port keeps rose secondary/inactive colours via color.terminal.muted (D-101)."
     },
     "color.v5.panel": {
       "state": "out-of-scope",
@@ -1131,9 +1131,9 @@
       "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
     },
     "color.v5.subtle": {
-      "state": "mapped",
-      "surface": "theme-roles",
-      "reason": "Written to the theme's subtle key."
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "CLI port keeps rose subtle colour via color.terminal.subtle (D-101)."
     },
     "color.v5.surface": {
       "state": "out-of-scope",
@@ -1211,9 +1211,9 @@
       "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
     },
     "color.v5.text": {
-      "state": "mapped",
-      "surface": "theme-roles",
-      "reason": "Written to the theme's claudeBlueShimmer_FOR_SYSTEM_SPINNER and inactiveShimmer keys."
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "CLI port keeps rose prose and shimmer via color.terminal.fg (D-101)."
     },
     "color.v5.thumb-expanded": {
       "state": "out-of-scope",
@@ -1669,6 +1669,41 @@
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Not a colour; a Claude Code theme carries colours only."
+    },
+    "color.primitive.ramp.neutral-150": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.neutral-200": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.neutral-300": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.neutral-350": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.terminal.muted": {
+      "state": "mapped",
+      "surface": "theme-roles",
+      "reason": "Written to the theme's claudeBlue_FOR_SYSTEM_SPINNER, ide and inactive keys."
+    },
+    "color.terminal.subtle": {
+      "state": "mapped",
+      "surface": "theme-roles",
+      "reason": "Written to the theme's subtle key."
+    },
+    "color.v5.item-title": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
     }
   },
   "rollback": "Run node ports/claude-code/install.mjs restore in the same clone. By hand: set \"theme\" in ~/.claude/settings.json back to your previous theme (or remove the key) and delete ~/.claude/themes/j3w1.json."

@@ -1269,6 +1269,34 @@
       "label": "v5 heading on search-hit",
       "fg": "color.v5.heading",
       "bg": "color.v5.search-hit"
+    },
+    {
+      "label": "v5 item-title on canvas",
+      "fg": "color.v5.item-title",
+      "bg": "color.v5.canvas",
+      "kind": "text",
+      "min": 7
+    },
+    {
+      "label": "v5 item-title on raised",
+      "fg": "color.v5.item-title",
+      "bg": "color.v5.raised",
+      "kind": "text",
+      "min": 7
+    },
+    {
+      "label": "v5 item-title on hover",
+      "fg": "color.v5.item-title",
+      "bg": "color.v5.hover",
+      "kind": "text",
+      "min": 7
+    },
+    {
+      "label": "v5 item-title on selected",
+      "fg": "color.v5.item-title",
+      "bg": "color.v5.selected",
+      "kind": "text",
+      "min": 7
     }
   ]
 }

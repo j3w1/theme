@@ -115,7 +115,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-money-in`
 - `--color-v5-money-label`
 - `--color-v5-money-out`
-- `--color-v5-rose`
 - `--color-v5-subtle`
 - `--color-v5-text`
 - `--color-v5-track`

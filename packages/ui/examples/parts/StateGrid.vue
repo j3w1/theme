@@ -231,7 +231,7 @@ withDefaults(defineProps<{
 }
 
 .docs-state-render--pressed .j3-icon-button.j3-button--tertiary[aria-pressed="true"] {
-  color: var(--color-v5-text);
+  color: var(--color-v5-rose);
 }
 
 .docs-state-render--pressed .j3-button--tertiary:not(.j3-icon-button),

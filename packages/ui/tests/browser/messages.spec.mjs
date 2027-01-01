@@ -30,7 +30,7 @@ test("J3Alert, J3Banner and J3Toast match v1.38 final cascade tokens, typography
   note: "Chromium computed tokens for J3Alert (12/18 px, bold title, 8%/30% tone tint), J3Banner (11.5/17.25 px, bold title, grid copy), and J3Toast (330 px max width, 12/18 px, 400 title, busy 12 px indicator + 2 px edge progress bar); inventory C3 rows 27-29.",
 }), async ({ page }) => {
   const root = await fixture(page);
-  const rose = await resolvedColor(page, "var(--color-v5-rose)");
+  const rose = await resolvedColor(page, "var(--color-v5-text)");
 
   for (const [id, inkToken] of [
     ["#alert-info", "--color-v5-sky"],

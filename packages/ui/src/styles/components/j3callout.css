@@ -9,7 +9,7 @@
     border: var(--v5-size-hair) solid color-mix(in srgb, var(--_j3-callout-ink) 30%, var(--color-v5-canvas));
     border-radius: 0;
     background: color-mix(in srgb, var(--_j3-callout-ink) 8%, var(--color-v5-canvas));
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
     font-family: var(--v5-type-mono);
     font-size: var(--v5-type-font-reading);
     line-height: var(--v5-type-leading-reading);

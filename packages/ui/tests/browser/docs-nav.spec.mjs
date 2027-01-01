@@ -39,7 +39,7 @@ test("J3DocsSearch, J3VersionSwitch and J3PageActions match v5 styles, keyboard 
   const inkOf = (locator) => locator.evaluate((el) => getComputedStyle(el).color);
   const tokenText = await root.evaluate((el) => {
     const probe = el.querySelector("#dn-search").appendChild(document.createElement("i"));
-    probe.style.color = "var(--color-v5-text)";
+    probe.style.color = "var(--color-v5-rose)";
     const { color } = getComputedStyle(probe);
     probe.remove();
     return color;
@@ -124,6 +124,9 @@ test("J3DocsSearch, J3VersionSwitch and J3PageActions match v5 styles, keyboard 
   await expect(wideToggle).toHaveCSS("border-top-color", V5.line);
   await expect(wideToggle).toHaveCSS("background-color", V5.canvas);
   await expect(wideToggle).toHaveCSS("color", V5.text);
+  await expect(wide.locator(".j3-page-actions-copy > .j3-button")).toHaveCSS("color", V5.text);
+  await expect(wideEdit).toHaveCSS("color", V5.text);
+  await expect(widePlay).toHaveCSS("color", V5.text);
   await expect(wideEdit).toBeVisible();
   await expect(widePlay).toBeVisible();
   await expect(wide.locator(".j3-page-actions-more")).toBeHidden();

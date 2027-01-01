@@ -1673,6 +1673,41 @@
       "state": "mapped",
       "surface": "powertoys",
       "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
+    },
+    "color.primitive.ramp.neutral-150": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.neutral-200": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.neutral-300": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.primitive.ramp.neutral-350": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Primitive; Windows port consumes semantic roles, never primitives."
+    },
+    "color.terminal.muted": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Agent CLI rose secondary/subtle role (D-101); not mapped in this port."
+    },
+    "color.terminal.subtle": {
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Agent CLI rose secondary/subtle role (D-101); not mapped in this port."
+    },
+    "color.v5.item-title": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Outside Windows visual adapter scope; preserve host semantics."
     }
   },
   "rollback": "Run install.ps1 -Action Restore for original settings, or add -Latest for the previous transaction; Uninstall also removes owned theme assets."

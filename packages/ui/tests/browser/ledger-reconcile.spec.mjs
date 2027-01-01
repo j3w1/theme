@@ -13,8 +13,8 @@ const V5 = {
   focus: "rgb(229, 57, 53)",
   accent: "rgb(247, 63, 53)",
   heading: "rgb(244, 238, 238)",
-  rose: "rgb(233, 148, 153)",
-  subtle: "rgb(189, 120, 125)",
+  rose: "rgb(196, 187, 187)",
+  subtle: "rgb(148, 139, 139)",
 };
 
 const fixture = async (page) => {
@@ -75,7 +75,7 @@ test(
     await expect(row0).toHaveAttribute("role", "listitem");
     expect(await row0.getAttribute("tabindex")).toBeNull();
     await expect(row0).toHaveCSS("border-bottom-color", V5.hairline);
-    await expect(row0.locator(".j3-ledger-title")).toHaveCSS("color", V5.heading);
+    await expect(row0.locator(".j3-ledger-title")).toHaveCSS("color", "rgb(233, 148, 153)");
     await expect(row0.locator(".j3-ledger-ev")).toHaveCSS("color", V5.accent);
 
     // Evidence link hit-target ::after expands to at least 24x24 CSS px

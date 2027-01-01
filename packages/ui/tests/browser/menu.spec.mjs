@@ -5,7 +5,7 @@ import { verification } from "../../../../tests/browser/verification.mjs";
 const V138 = {
   canvas: "rgb(0, 0, 0)",
   control: "rgb(200, 26, 26)",
-  text: "rgb(233, 148, 153)",
+  text: "rgb(196, 187, 187)",
   heading: "rgb(244, 238, 238)",
   hover: "rgb(13, 7, 7)",
   selected: "rgb(20, 8, 8)",
@@ -487,7 +487,7 @@ test("the default trigger is v1.38's picker button, and its structure frame stay
   await settle(page);
   const frame = ["background-color", "border-top-color", "border-top-width", "border-bottom-color", "color", "font-weight"];
   expect(await styleOf(trigger, frame)).toEqual({
-    "background-color": V138.canvas, "border-top-color": structure, "border-top-width": "1px", "border-bottom-color": structure, color: V138.text, "font-weight": "400",
+    "background-color": V138.canvas, "border-top-color": structure, "border-top-width": "1px", "border-bottom-color": structure, color: "rgb(233, 148, 153)", "font-weight": "400",
   });
   await trigger.hover();
   await settle(page);

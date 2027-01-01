@@ -10,6 +10,7 @@ async function fixture(page) {
 
 const active = "rgb(229, 57, 53)";
 const line = "1px solid rgb(72, 43, 43)";
+const text = "rgb(196, 187, 187)";
 const rose = "rgb(233, 148, 153)";
 const heading = "rgb(244, 238, 238)";
 
@@ -27,7 +28,7 @@ test("the three wizard bands and step states match the measured layout", verific
     await expect(wizard).toHaveCSS("height", "132px");
     await expect(wizard).toHaveCSS("border", line);
     await expect(wizard).toHaveCSS("background-color", "rgb(0, 0, 0)");
-    await expect(wizard).toHaveCSS("color", rose);
+    await expect(wizard).toHaveCSS("color", text);
     await expect(wizard).toHaveCSS("font-size", "13px");
     await expect(wizard).toHaveCSS("line-height", "18px");
     const list = wizard.getByRole("list");
@@ -43,8 +44,8 @@ test("the three wizard bands and step states match the measured layout", verific
     for (let i = 0; i < 3; i++) {
       const step = steps.nth(i);
       const mark = step.locator("[aria-hidden]");
-      const muted = "rgb(212, 134, 139)";
-      await expect(step).toHaveCSS("color", i < index ? rose : i === index ? heading : muted);
+      const muted = "rgb(166, 157, 157)";
+      await expect(step).toHaveCSS("color", i < index ? text : i === index ? heading : muted);
       await expect(step).toHaveCSS("font-weight", i === index ? "700" : "400");
       await expect(mark).toHaveText(i < index ? "✓" : i === index ? "●" : "○");
       await expect(mark).toHaveCSS("color", i < index ? "rgb(130, 217, 160)" : i === index ? active : muted);

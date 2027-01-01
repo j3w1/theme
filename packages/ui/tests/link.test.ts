@@ -451,8 +451,8 @@ describe("J3Link navigation variant", () => {
     host.remove();
   });
 
-  it("styles navigation links in v5 rose without underline and v5 heading when current, hovered or pressed", () => {
-    expect(css).toMatch(/\.j3-link--navigation\s*\{[^}]*color:\s*var\(--color-v5-rose\);/s);
+  it("styles navigation links in v5 text without underline and v5 heading when current, hovered or pressed", () => {
+    expect(css).toMatch(/\.j3-link--navigation\s*\{[^}]*color:\s*var\(--color-v5-text\);/s);
     expect(css).toMatch(/\.j3-link--navigation > \.j3-link-label > \.j3-link-ink\s*\{[^}]*background-image:\s*none;/s);
     expect(css).toMatch(/\.j3-link--navigation\[aria-current="page"\]\s*\{[^}]*color:\s*var\(--color-v5-heading\);/s);
     expect(css).toMatch(/\.j3-link--navigation\[href\]:hover\s*\{[^}]*color:\s*var\(--color-v5-heading\);/s);

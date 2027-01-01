@@ -9,7 +9,7 @@ import { verification } from "../../../../tests/browser/verification.mjs";
 // read the line height its own context gives. getComputedStyle and getBoundingClientRect relative to the component's
 // own box. Pinned here, so a changed token or rule fails.
 const V138 = {
-  text: "rgb(233, 148, 153)", // v5 text: the label
+  text: "rgb(196, 187, 187)", // v5 text: the label
   control: "rgb(200, 26, 26)", // v5 control: the box frame
   canvas: "rgb(0, 0, 0)", // v5 canvas: the empty box
   primary: "rgb(125, 19, 16)", // v5 primary: the checked and mixed box

@@ -1646,6 +1646,102 @@
             "decisionIds": []
           }
         },
+        "color.primitive.ramp.neutral-150": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.5255,
+              0.4902,
+              0.4902
+            ],
+            "alpha": 1,
+            "hex": "#867d7d"
+          },
+          "css": "#867d7d",
+          "aliasOf": null,
+          "description": "Warm-neutral text ramp step neutral-150 (#867d7d, D-101).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-101",
+          "eligibility": {
+            "action": "blocked",
+            "reason": "Inspection only: consume semantic roles, not primitives.",
+            "decisionIds": []
+          }
+        },
+        "color.primitive.ramp.neutral-200": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.5804,
+              0.5451,
+              0.5451
+            ],
+            "alpha": 1,
+            "hex": "#948b8b"
+          },
+          "css": "#948b8b",
+          "aliasOf": null,
+          "description": "Warm-neutral text ramp step neutral-200 (#948b8b, D-101).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-101",
+          "eligibility": {
+            "action": "blocked",
+            "reason": "Inspection only: consume semantic roles, not primitives.",
+            "decisionIds": []
+          }
+        },
+        "color.primitive.ramp.neutral-300": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.651,
+              0.6157,
+              0.6157
+            ],
+            "alpha": 1,
+            "hex": "#a69d9d"
+          },
+          "css": "#a69d9d",
+          "aliasOf": null,
+          "description": "Warm-neutral text ramp step neutral-300 (#a69d9d, D-101).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-101",
+          "eligibility": {
+            "action": "blocked",
+            "reason": "Inspection only: consume semantic roles, not primitives.",
+            "decisionIds": []
+          }
+        },
+        "color.primitive.ramp.neutral-350": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.7686,
+              0.7333,
+              0.7333
+            ],
+            "alpha": 1,
+            "hex": "#c4bbbb"
+          },
+          "css": "#c4bbbb",
+          "aliasOf": null,
+          "description": "Warm-neutral text ramp step neutral-350 (#c4bbbb, D-101).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-101",
+          "eligibility": {
+            "action": "blocked",
+            "reason": "Inspection only: consume semantic roles, not primitives.",
+            "decisionIds": []
+          }
+        },
         "color.primitive.brand.wechat": {
           "type": "color",
           "value": {
@@ -2030,7 +2126,7 @@
             "decisionIds": []
           }
         },
-        "color.v5.text": {
+        "color.v5.rose": {
           "type": "color",
           "value": {
             "colorSpace": "srgb",
@@ -2044,7 +2140,7 @@
           },
           "css": "#e99499",
           "aliasOf": "color.primitive.ramp.rose-350",
-          "description": "Theme 5.0 colour role text aliasing ramp step rose-350 (D-048).",
+          "description": "Theme 5.0 colour role rose aliasing ramp step rose-350 (D-048).",
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-048",
@@ -2067,11 +2163,59 @@
             "hex": "#e99499"
           },
           "css": "#e99499",
-          "aliasOf": "color.v5.text",
-          "description": "D-097 terminal and agent prose uses the reading rose, independent of explicit ANSI 7.",
+          "aliasOf": "color.v5.rose",
+          "description": "D-097/D-101 terminal and agent prose stays rose (#e99499), decoupled from ordinary UI text and independent of explicit ANSI 7.",
           "status": "approved",
           "deprecated": false,
-          "decisionId": "D-097",
+          "decisionId": "D-101",
+          "eligibility": {
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
+          }
+        },
+        "color.terminal.muted": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.8314,
+              0.5255,
+              0.5451
+            ],
+            "alpha": 1,
+            "hex": "#d4868b"
+          },
+          "css": "#d4868b",
+          "aliasOf": "color.primitive.ramp.rose-300",
+          "description": "D-101 terminal and agent CLI secondary/muted rose (#d4868b), keeping CLI ports unchanged when UI text moves to soft grey.",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-101",
+          "eligibility": {
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
+          }
+        },
+        "color.terminal.subtle": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.7412,
+              0.4706,
+              0.4902
+            ],
+            "alpha": 1,
+            "hex": "#bd787d"
+          },
+          "css": "#bd787d",
+          "aliasOf": "color.primitive.ramp.rose-200",
+          "description": "D-101 terminal and agent CLI subtle/dim/comment rose (#bd787d), keeping CLI ports unchanged when UI text moves to soft grey.",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-101",
           "eligibility": {
             "action": "use",
             "reason": "Use within the role's documented scope and restrictions.",
@@ -2755,19 +2899,19 @@
           "value": {
             "colorSpace": "srgb",
             "components": [
-              0.8314,
-              0.5255,
-              0.5451
+              0.651,
+              0.6157,
+              0.6157
             ],
             "alpha": 1,
-            "hex": "#d4868b"
+            "hex": "#a69d9d"
           },
-          "css": "#d4868b",
-          "aliasOf": "color.primitive.ramp.rose-300",
-          "description": "Theme 5.0 colour role muted aliasing ramp step rose-300 (D-048).",
+          "css": "#a69d9d",
+          "aliasOf": "color.primitive.ramp.neutral-300",
+          "description": "Theme 5.0 colour role muted aliasing warm-neutral ramp step neutral-300 (#a69d9d, D-101).",
           "status": "approved",
           "deprecated": false,
-          "decisionId": "D-048",
+          "decisionId": "D-101",
           "eligibility": {
             "action": "use",
             "reason": "Use within the role's documented scope and restrictions.",
@@ -2779,26 +2923,50 @@
           "value": {
             "colorSpace": "srgb",
             "components": [
-              0.7412,
-              0.4706,
-              0.4902
+              0.5804,
+              0.5451,
+              0.5451
             ],
             "alpha": 1,
-            "hex": "#bd787d"
+            "hex": "#948b8b"
           },
-          "css": "#bd787d",
-          "aliasOf": "color.primitive.ramp.rose-200",
-          "description": "Theme 5.0 colour role subtle aliasing ramp step rose-200 (D-048).",
+          "css": "#948b8b",
+          "aliasOf": "color.primitive.ramp.neutral-200",
+          "description": "Theme 5.0 colour role subtle aliasing warm-neutral ramp step neutral-200 (#948b8b, D-101).",
           "status": "approved",
           "deprecated": false,
-          "decisionId": "D-048",
+          "decisionId": "D-101",
           "eligibility": {
             "action": "use",
             "reason": "Use within the role's documented scope and restrictions.",
             "decisionIds": []
           }
         },
-        "color.v5.rose": {
+        "color.v5.text": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.7686,
+              0.7333,
+              0.7333
+            ],
+            "alpha": 1,
+            "hex": "#c4bbbb"
+          },
+          "css": "#c4bbbb",
+          "aliasOf": "color.primitive.ramp.neutral-350",
+          "description": "Theme 5.0 colour role text aliasing warm-neutral ramp step neutral-350 (#c4bbbb, D-101).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-101",
+          "eligibility": {
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.item-title": {
           "type": "color",
           "value": {
             "colorSpace": "srgb",
@@ -2812,10 +2980,10 @@
           },
           "css": "#e99499",
           "aliasOf": "color.primitive.ramp.rose-350",
-          "description": "Theme 5.0 colour role rose aliasing ramp step rose-350 (D-048).",
+          "description": "D-101 item title role aliasing ramp step rose-350 (#e99499): bold rose for item headers in lists, cards, rows and detail items.",
           "status": "approved",
           "deprecated": false,
-          "decisionId": "D-048",
+          "decisionId": "D-101",
           "eligibility": {
             "action": "use",
             "reason": "Use within the role's documented scope and restrictions.",
@@ -2995,19 +3163,19 @@
           "value": {
             "colorSpace": "srgb",
             "components": [
-              0.6902,
-              0.4353,
-              0.451
+              0.5255,
+              0.4902,
+              0.4902
             ],
             "alpha": 1,
-            "hex": "#b06f73"
+            "hex": "#867d7d"
           },
-          "css": "#b06f73",
-          "aliasOf": "color.primitive.ramp.rose-150",
-          "description": "Theme 5.0 colour role money-note aliasing ramp step rose-150 (D-048).",
+          "css": "#867d7d",
+          "aliasOf": "color.primitive.ramp.neutral-150",
+          "description": "Theme 5.0 colour role money-note aliasing warm-neutral ramp step neutral-150 (#867d7d, D-101).",
           "status": "approved",
           "deprecated": false,
-          "decisionId": "D-048",
+          "decisionId": "D-101",
           "eligibility": {
             "action": "use",
             "reason": "Use within the role's documented scope and restrictions.",
@@ -3019,19 +3187,19 @@
           "value": {
             "colorSpace": "srgb",
             "components": [
-              0.8314,
-              0.5255,
-              0.5451
+              0.651,
+              0.6157,
+              0.6157
             ],
             "alpha": 1,
-            "hex": "#d4868b"
+            "hex": "#a69d9d"
           },
-          "css": "#d4868b",
-          "aliasOf": "color.primitive.ramp.rose-300",
-          "description": "Theme 5.0 colour role money-label aliasing ramp step rose-300 (D-048).",
+          "css": "#a69d9d",
+          "aliasOf": "color.primitive.ramp.neutral-300",
+          "description": "Theme 5.0 colour role money-label aliasing warm-neutral ramp step neutral-300 (#a69d9d, D-101).",
           "status": "approved",
           "deprecated": false,
-          "decisionId": "D-048",
+          "decisionId": "D-101",
           "eligibility": {
             "action": "use",
             "reason": "Use within the role's documented scope and restrictions.",
@@ -4747,19 +4915,19 @@
           "value": {
             "colorSpace": "srgb",
             "components": [
-              0.6902,
-              0.4353,
-              0.451
+              0.5255,
+              0.4902,
+              0.4902
             ],
             "alpha": 1,
-            "hex": "#b06f73"
+            "hex": "#867d7d"
           },
-          "css": "#b06f73",
-          "aliasOf": "color.primitive.ramp.rose-150",
-          "description": "Theme 5.0 colour role hint aliasing ramp step rose-150 (D-048).",
+          "css": "#867d7d",
+          "aliasOf": "color.primitive.ramp.neutral-150",
+          "description": "Theme 5.0 colour role hint aliasing warm-neutral ramp step neutral-150 (#867d7d, D-101).",
           "status": "approved",
           "deprecated": false,
-          "decisionId": "D-048",
+          "decisionId": "D-101",
           "eligibility": {
             "action": "use",
             "reason": "Use within the role's documented scope and restrictions.",

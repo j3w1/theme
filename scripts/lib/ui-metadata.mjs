@@ -1148,7 +1148,7 @@ const buildLlms = (manifest, components) => {
   return [
     `# ${ui.name} ${ui.version} — j3w1 UI Theme Spec`,
     "",
-    `> Versioned design tokens and component rules for the j3w1 identity: True Black / Rose, rose foregrounds, dark-red actions, 1px square borders (with named exceptions) and Hack Nerd Font / Inter typography. Version ${manifest.version}. Agents: use pinned canonical contracts and the official @j3w1/ui package (copy mode was removed in 5.0).`,
+    `> Versioned design tokens and component rules for the j3w1 identity: True Black / Rose, soft warm-grey text with bold rose item titles and rose controls, dark-red actions, 1px square borders (with named exceptions) and Hack Nerd Font / Inter typography. Version ${manifest.version}. Agents: use pinned canonical contracts and the official @j3w1/ui package (copy mode was removed in 5.0).`,
     "",
     "Locate a published release first, resolve its tag to a full commit SHA, and use that same revision for every file. Never read `main` as a pinned source.",
     "",
@@ -1156,7 +1156,7 @@ const buildLlms = (manifest, components) => {
     "",
     UI_RULES,
     "",
-    "Rose (`color.v5.text`) is the default text colour. Near-white (`color.v5.heading`, `#f4eeee`) is a signal only: page/section/dialog titles, current/selected/active items, hovered/pressed items, or contrast exceptions on filled surfaces. Never use it for body text, labels, links, inactive nav/tabs, parent path folders, table cells, metadata or icons at rest.",
+    "Soft warm grey (`color.v5.text`, `#c4bbbb`) is the default text colour, with bold rose (`color.v5.item-title`, `#e99499`) for item titles (D-101). Near-white (`color.v5.heading`, `#f4eeee`) is a signal only: page/section/dialog titles, current/selected/active items, hovered/pressed items, or contrast exceptions on filled surfaces. Never use it for body text, labels, links, inactive nav/tabs, parent path folders, table cells, metadata or icons at rest.",
     "",
     "## Start here",
     "",

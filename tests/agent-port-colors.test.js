@@ -25,7 +25,7 @@ test("D-097 CLI prose stays rose while ANSI whites remain explicit", async () =>
   assert.equal(Object.keys(c).length, 23);
   assert.equal(Object.keys(code).length, 13);
   assert.equal(theme.paintScreen, false);
-  assert.equal(c.fg, color("color.v5.text"));
+  assert.equal(c.fg, color("color.v5.rose"));
   assert.equal(c.fg, claudeTheme(ctx).overrides.text);
   assert.equal(c.fg, (await readJson("ports/orca/dist/terminal-theme.json")).terminal.foreground);
   for (const slot of [7, 15]) assert.notEqual(c.fg, color("color.terminal.ansi." + slot));

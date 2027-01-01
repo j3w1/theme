@@ -73,11 +73,11 @@
       "why": "The brand accent and assistant label are emphasis, not links."
     },
     "claudeBlueShimmer_FOR_SYSTEM_SPINNER": {
-      "token": "color.v5.text",
+      "token": "color.terminal.fg",
       "why": "Shimmer step of the system spinner."
     },
     "claudeBlue_FOR_SYSTEM_SPINNER": {
-      "token": "color.v5.muted",
+      "token": "color.terminal.muted",
       "why": "The system spinner is secondary activity."
     },
     "claudeShimmer": {
@@ -145,15 +145,15 @@
       "why": "Preserve the named categorical terminal hue so concurrent agents remain distinguishable (D-089)."
     },
     "ide": {
-      "token": "color.v5.muted",
+      "token": "color.terminal.muted",
       "why": "The IDE connection indicator is secondary status text."
     },
     "inactive": {
-      "token": "color.v5.muted",
+      "token": "color.terminal.muted",
       "why": "Secondary text: hints, timestamps and disabled items take the muted rung of the text ladder."
     },
     "inactiveShimmer": {
-      "token": "color.v5.text",
+      "token": "color.terminal.fg",
       "why": "The lighter step of the inactive shimmer is the next rung up."
     },
     "inverseText": {
@@ -285,7 +285,7 @@
       "why": "Skill labels are a text accent."
     },
     "subtle": {
-      "token": "color.v5.subtle",
+      "token": "color.terminal.subtle",
       "why": "Faint borders and de-emphasised text: metadata, comments and line numbers (D-003)."
     },
     "success": {

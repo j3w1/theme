@@ -369,7 +369,7 @@
           },
           {
             "text": "// comment",
-            "fgToken": "color.v5.subtle"
+            "fgToken": "color.terminal.subtle"
           }
         ],
         [
@@ -452,7 +452,7 @@
           },
           {
             "text": "(esc to interrupt)",
-            "fgToken": "color.v5.muted"
+            "fgToken": "color.terminal.muted"
           }
         ],
         [
@@ -507,7 +507,7 @@
         [
           {
             "text": "  12 ",
-            "fgToken": "color.v5.subtle"
+            "fgToken": "color.terminal.subtle"
           },
           {
             "text": "+ const added = true; ",
@@ -533,7 +533,7 @@
           },
           {
             "text": " 40% used",
-            "fgToken": "color.v5.muted"
+            "fgToken": "color.terminal.muted"
           }
         ],
         [
@@ -549,7 +549,7 @@
           },
           {
             "text": "type here",
-            "fgToken": "color.v5.subtle"
+            "fgToken": "color.terminal.subtle"
           }
         ],
         [

@@ -132,7 +132,7 @@
     flex: 1;
     gap: var(--v5-size-space-8);
     height: var(--v5-size-control-height);
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
   }
   .j3-multiselect .j3-select-sheet-filter {
     min-width: 0;
@@ -149,7 +149,7 @@
     border: var(--v5-size-hair) solid transparent;
     padding: 0 var(--v5-size-space-8);
     background: none;
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
     font: inherit;
     line-height: 1.1249996875rem;
     cursor: pointer;

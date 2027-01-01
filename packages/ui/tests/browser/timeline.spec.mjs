@@ -2,9 +2,9 @@ import { expect, test } from "../../../../tests/browser/evidence-fixture.mjs";
 import { verification } from "../../../../tests/browser/verification.mjs";
 
 const V138 = {
-  text: "rgb(233, 148, 153)",
+  text: "rgb(196, 187, 187)",
   heading: "rgb(244, 238, 238)",
-  muted: "rgb(212, 134, 139)",
+  muted: "rgb(166, 157, 157)",
   edge: "rgb(152, 111, 114)",
   line: "rgb(72, 43, 43)",
   track: "rgb(36, 20, 20)",

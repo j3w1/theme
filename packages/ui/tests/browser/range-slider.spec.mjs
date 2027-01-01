@@ -3,7 +3,7 @@ import { verification } from "../../../../tests/browser/verification.mjs";
 
 // v1.38 final cascade values for J3RangeSlider (C1 row 24, A15 / A14 / A16 / A18 B2).
 const V138 = {
-  text: "rgb(233, 148, 153)", // --color-v5-text
+  text: "rgb(196, 187, 187)", // --color-v5-text
   heading: "rgb(244, 238, 238)", // --color-v5-heading
   bright: "rgb(255, 162, 167)", // --color-v5-bright
   control: "rgb(200, 26, 26)", // --color-v5-control

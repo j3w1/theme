@@ -6,8 +6,8 @@ import { verification } from "../../../../tests/browser/verification.mjs";
 // the docs page's .state-render container into a plain block at the end of the body (A15), then getComputedStyle and
 // getBoundingClientRect relative to the component's own box. Pinned here, so a changed token or rule fails.
 const V138 = {
-  text: "rgb(233, 148, 153)", // v5 text
-  muted: "rgb(212, 134, 139)", // v5 muted: the label, the help and the counter
+  text: "rgb(196, 187, 187)", // v5 text
+  muted: "rgb(166, 157, 157)", // v5 muted: the label, the help and the counter
   active: "rgb(229, 57, 53)", // v5 active: the required *
   danger: "rgb(240, 113, 120)", // v5 danger: the error and a counter above max
   heading: "rgb(244, 238, 238)", // v5 heading: the legend

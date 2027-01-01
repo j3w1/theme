@@ -33,14 +33,14 @@
     "lineHighlight": "color.v5.hover",
     "invisibles": "color.v5.edge",
     "gutter": "color.v5.canvas",
-    "gutterForeground": "color.v5.subtle",
+    "gutterForeground": "color.terminal.subtle",
     "findHighlight": "color.v5.diff-change"
   },
   "scopes": [
     {
       "name": "Comment",
       "scope": "comment, punctuation.definition.comment",
-      "foreground": "color.v5.subtle",
+      "foreground": "color.terminal.subtle",
       "fontStyle": "italic"
     },
     {
@@ -129,7 +129,7 @@
     {
       "name": "Deprecated",
       "scope": "invalid.deprecated",
-      "foreground": "color.v5.subtle"
+      "foreground": "color.terminal.subtle"
     },
     {
       "name": "Link",

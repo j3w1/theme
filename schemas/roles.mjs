@@ -8,7 +8,7 @@ const under = (prefix, roles) => roles.map((role) => `${prefix}.${role}`);
 
 export const REQUIRED_COLOR_ROLES = [
   ...under("color.v5", [
-    "canvas", "surface", "raised", "line", "muted", "subtle", "text", "rose", "bright", "heading", "icon", "active", "control", "accent", "select",
+    "canvas", "surface", "raised", "line", "muted", "subtle", "text", "rose", "item-title", "bright", "heading", "icon", "active", "control", "accent", "select",
     "money-in", "money-out", "money-out-fill", "money-neutral", "money-note", "money-label", "green", "danger", "edge", "hover", "primary",
     "primary-hover", "ghost-hover", "disabled-border", "thumb-expanded", "thumb-indicator", "key-legend-pressed", "backdrop", "skeleton",
     "title-line", "time-rule", "strip", "on-hover", "on-press", "print-surface", "aliwangwang", "diff-remove-text", "diff-word-add", "diff-word-remove",
@@ -24,7 +24,7 @@ export const REQUIRED_COLOR_ROLES = [
     "violet-solid", "red-tint", "red-line", "red-solid", "inline-frame", "divider-start", "divider-accent", "chip-remove", "syntax-bracket",
     "syntax-operator", "syntax-tag", "diff-change", "header-separator",
   ]),
-  ...under("color.terminal", ["bg", "fg", "cursor", "selection-bg", "selection-text", "prompt-bg", "prompt-text"]),
+  ...under("color.terminal", ["bg", "fg", "muted", "subtle", "cursor", "selection-bg", "selection-text", "prompt-bg", "prompt-text"]),
   ...under("color.terminal.ansi", Array.from({ length: 16 }, (_, i) => String(i))),
 ];
 

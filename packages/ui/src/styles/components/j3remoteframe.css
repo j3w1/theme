@@ -342,7 +342,7 @@
 
   .j3-remote-frame-hint {
     max-width: 100%;
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
     font-size: var(--v5-type-font-caption);
   }
 

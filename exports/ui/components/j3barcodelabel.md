@@ -114,7 +114,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-danger`
 - `--color-v5-line`
 - `--color-v5-print-surface`
-- `--color-v5-rose`
+- `--color-v5-text`
 - `--print-h`
 - `--print-w`
 - `--v5-size-hair`

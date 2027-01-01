@@ -155,7 +155,7 @@ body {
 }
 
 .docs-settings-toggle svg {
-  color: var(--color-v5-text);
+  color: var(--color-v5-rose);
 }
 
 .docs-settings-body {
@@ -318,7 +318,7 @@ body {
   font-size: var(--v5-type-font-lead);
   line-height: var(--v5-type-leading-reading);
   margin: var(--v5-size-space-4) 0 var(--v5-size-space-10);
-  color: var(--color-v5-rose);
+  color: var(--color-v5-text);
   max-width: var(--measure);
 }
 

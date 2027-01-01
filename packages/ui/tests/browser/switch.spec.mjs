@@ -9,7 +9,7 @@ import { verification } from "../../../../tests/browser/verification.mjs";
 // getComputedStyle and getBoundingClientRect relative to the component's own box. Pinned here, so a changed token or
 // rule fails.
 const V138 = {
-  text: "rgb(233, 148, 153)", // v5 text: the label and the off thumb
+  text: "rgb(196, 187, 187)", // v5 text: the label and the off thumb
   control: "rgb(200, 26, 26)", // v5 control: the track frame
   canvas: "rgb(0, 0, 0)", // v5 canvas: the off track
   primary: "rgb(125, 19, 16)", // v5 primary: the on track

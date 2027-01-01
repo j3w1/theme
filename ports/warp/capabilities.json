@@ -1673,6 +1673,41 @@
       "state": "out-of-scope",
       "surface": "outside-terminal",
       "reason": "Not a colour; a terminal theme file carries colours only."
+    },
+    "color.primitive.ramp.neutral-150": {
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.neutral-200": {
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.neutral-300": {
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.neutral-350": {
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.terminal.muted": {
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "Agent CLI rose secondary/subtle role (D-101); not mapped in this port."
+    },
+    "color.terminal.subtle": {
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "Agent CLI rose secondary/subtle role (D-101); not mapped in this port."
+    },
+    "color.v5.item-title": {
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "Accepted 5.0 colour role; a Warp theme file carries terminal colours only."
     }
   },
   "rollback": "Orca: select your previous Dark Theme in Settings → Terminal Themes and remove the imported \"j3w1 theme\". Warp: select another theme and delete j3w1.yaml from its themes folder."

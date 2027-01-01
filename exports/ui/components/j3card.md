@@ -86,6 +86,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-edge`
 - `--color-v5-focus`
 - `--color-v5-hover`
+- `--color-v5-item-title`
 - `--color-v5-line`
 - `--color-v5-select`
 - `--color-v5-surface`

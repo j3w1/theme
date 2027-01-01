@@ -102,6 +102,11 @@
     overflow-wrap: anywhere;
   }
 
+  .j3-board .j3-board-task-label {
+    color: var(--color-v5-item-title);
+    font-weight: var(--font-weight-bold);
+  }
+
   .j3-board .j3-board-task-id,
   .j3-board > .j3-board-hint {
     font-size: var(--v5-type-font-caption);
@@ -184,9 +189,17 @@
       color: var(--color-v5-heading);
     }
 
+    .j3-board .j3-board-entry > button.j3-board-task:not(:disabled):focus-visible .j3-board-task-label {
+      color: inherit;
+    }
+
     @media (hover: hover) {
       .j3-board .j3-board-entry > button.j3-board-task:not(:disabled):hover {
         color: var(--color-v5-heading);
+      }
+
+      .j3-board .j3-board-entry > button.j3-board-task:not(:disabled):hover .j3-board-task-label {
+        color: inherit;
       }
     }
   }

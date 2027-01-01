@@ -5,8 +5,8 @@ import { writeFileSync } from "node:fs";
 // v1.38's final computed values for J3TagInput (C1 row 12), measured in Chromium from docs-site-v1.38.html
 // route #j3taginput at 1440 x 900 (#states cells 234 px wide, plus #example suggestions popup).
 const V138 = {
-  text: "rgb(233, 148, 153)", // --color-v5-text
-  muted: "rgb(212, 134, 139)", // --color-v5-muted
+  text: "rgb(196, 187, 187)", // --color-v5-text
+  muted: "rgb(166, 157, 157)", // --color-v5-muted
   heading: "rgb(244, 238, 238)", // --color-v5-heading
   edge: "rgb(152, 111, 114)", // --color-v5-edge
   line: "rgb(72, 43, 43)", // --color-v5-line

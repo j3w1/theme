@@ -1135,9 +1135,9 @@
       "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
     },
     "color.v5.subtle": {
-      "state": "mapped",
-      "surface": "theme-scopes",
-      "reason": "Written to the theme's Comment.foreground and Deprecated.foreground settings. The file also carries it as globals.gutterForeground, which Codex does not paint."
+      "state": "out-of-scope",
+      "surface": "outside-codex",
+      "reason": "CLI port keeps rose comment/gutter colour via color.terminal.subtle (D-101)."
     },
     "color.v5.surface": {
       "state": "out-of-scope",
@@ -1673,6 +1673,41 @@
       "state": "out-of-scope",
       "surface": "outside-codex",
       "reason": "Not a colour; a tmTheme carries colours only."
+    },
+    "color.primitive.ramp.neutral-150": {
+      "state": "out-of-scope",
+      "surface": "outside-codex",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.neutral-200": {
+      "state": "out-of-scope",
+      "surface": "outside-codex",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.neutral-300": {
+      "state": "out-of-scope",
+      "surface": "outside-codex",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.primitive.ramp.neutral-350": {
+      "state": "out-of-scope",
+      "surface": "outside-codex",
+      "reason": "Primitive; ports consume roles, never primitives."
+    },
+    "color.terminal.subtle": {
+      "state": "mapped",
+      "surface": "theme-scopes",
+      "reason": "Written to the theme's Comment.foreground and Deprecated.foreground settings. The file also carries it as globals.gutterForeground, which Codex does not paint."
+    },
+    "color.terminal.muted": {
+      "state": "inherited",
+      "surface": "terminal-palette",
+      "reason": "Codex tmTheme has no separate muted terminal slot."
+    },
+    "color.v5.item-title": {
+      "state": "out-of-scope",
+      "surface": "outside-codex",
+      "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
     }
   },
   "rollback": "Run node ports/codex/install.mjs restore in the same clone. By hand: set theme under [tui] in ~/.codex/config.toml back to your previous theme (or remove the line) and delete ~/.codex/themes/j3w1.tmTheme."

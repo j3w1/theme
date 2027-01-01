@@ -21,11 +21,11 @@ test("a pinned CSS consumer can read the compact role table, verify digests and 
   const textRole = compact.split("\n").find(line => line.startsWith("| `color.v5.text` |"));
   const [role, value, alias, use] = textRole.slice(1, -1).split("|").map(cell => cell.trim());
   assert.equal(role, "`color.v5.text`");
-  assert.equal(alias, "`{color.primitive.ramp.rose-350}`");
-  assert.equal(value, "`#e99499`");
+  assert.equal(alias, "`{color.primitive.ramp.neutral-350}`");
+  assert.equal(value, "`#c4bbbb`");
   assert.match(use, /; use$/);
   assert.match(compact, /^\| Role \| Value \| Alias of \| Use \|$/m);
-  assert.match(css, /--color-v5-text: #e99499;/);
+  assert.match(css, /--color-v5-text: #c4bbbb;/);
   assert.equal(digestIndex.files[paths[0]], sha256(css));
   assert.equal(digestIndex.files[paths[1]], sha256(compact));
 
@@ -132,6 +132,7 @@ test("a native port consumer can resolve aliases, units, the CJK stack and artif
         : /^color\.v5\.danger-fill(-border|-hover)?$/.test(name) ? "D-083"
         : name === "color.v5.document-page" ? "D-084"
         : name === "color.v5.busy-ring" ? "D-085"
+        : /^color\.primitive\.ramp\.neutral-(150|200|300|350)$/.test(name) || ["color.v5.text", "color.v5.muted", "color.v5.subtle", "color.v5.hint", "color.v5.money-label", "color.v5.money-note", "color.v5.item-title"].includes(name) ? "D-101"
         : name.startsWith("color.") ? "D-048" : "D-049";
       assert.equal(token.decisionId, decision, name);
       assert.equal(token.eligibility.action, name.startsWith("color.primitive.") ? "blocked" : "use", name);

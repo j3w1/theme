@@ -14,7 +14,7 @@
 
   .j3-menu.j3-version-switch > .j3-menu-popup > .j3-popover-trigger > .j3-button:not(:disabled):not(:hover):not(:focus-visible):not([aria-expanded="true"]) {
     border-color: var(--color-v5-structure);
-    color: var(--color-v5-text);
+    color: var(--color-v5-rose);
   }
 
   /* In an app bar the button is the only frame, as in the v1.38 docs header. */

@@ -47,19 +47,19 @@
     display: block;
     min-width: 0;
     font-weight: 700;
-    color: var(--color-v5-bright);
+    color: var(--color-v5-item-title);
     white-space: normal;
     overflow-wrap: anywhere;
   }
   .j3-list-row:not(.j3-list-row--unread):not(.j3-list-row--active):not([aria-disabled="true"]) > .j3-row-content > strong {
-    color: var(--color-v5-text);
+    color: var(--color-v5-item-title);
   }
   .j3-list-row:not(.j3-list-row--unread):not(.j3-list-row--active):not([aria-disabled="true"]) > .j3-row-content > strong:only-child {
-    color: var(--color-v5-text);
+    color: var(--color-v5-item-title);
   }
   .j3-list-row--unread:not(.j3-list-row--active) > .j3-row-content > strong {
     font-weight: 700;
-    color: var(--color-v5-text);
+    color: var(--color-v5-item-title);
   }
   .j3-list-row > .j3-row-content > small,
   .j3-list-row > .j3-end > small {

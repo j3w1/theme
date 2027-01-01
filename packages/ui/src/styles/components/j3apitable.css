@@ -130,7 +130,7 @@
     display: block;
     align-self: center;
     padding: var(--v5-size-space-6) var(--v5-size-space-12);
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
     font: inherit;
     max-width: none;
     min-width: 0;

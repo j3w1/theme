@@ -58,12 +58,12 @@
   }
 
   .j3-pagination .j3-button:disabled {
-    color: var(--color-v5-text);
+    color: var(--color-v5-rose);
     background-color: transparent;
   }
 
   .j3-pagination:has(.j3-pagination-pages) .j3-button:not(:disabled) {
-    color: var(--color-v5-text);
+    color: var(--color-v5-rose);
   }
 
   .j3-pagination:has(.j3-pagination-pages) > .j3-button {

@@ -296,7 +296,7 @@ test("card text is v1.38's 13 px on 18 px in rem and follows the reader's text s
     await expect(card, `font-size at ${scale}`).toHaveCSS("font-size", size);
     await expect(card, `line-height at ${scale}`).toHaveCSS("line-height", leading);
     await expect(card).toHaveCSS("font-weight", "400");
-    await expect(card).toHaveCSS("color", "rgb(233, 148, 153)");
+    await expect(card).toHaveCSS("color", "rgb(196, 187, 187)");
     await expect(card).toHaveCSS("padding-top", "12px");
     await expect(card).toHaveCSS("border-top-width", "1px");
     const lines = root.locator("#card-skeleton > .j3-skeleton > .j3-skeleton-lines");

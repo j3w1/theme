@@ -198,7 +198,7 @@
   }
 
   .j3-table td:has(mark.j3-match) {
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
   }
 
   .j3-table :is(th, td):has(.j3-checkbox) {

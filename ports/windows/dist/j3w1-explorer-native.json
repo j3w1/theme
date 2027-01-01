@@ -1,6 +1,6 @@
 {
   "background": "#000000",
-  "foreground": "#e99499",
+  "foreground": "#c4bbbb",
   "hover": "#0d0707",
   "selected": "#420f0c",
   "inactive": "#420f0c",
@@ -8,7 +8,7 @@
   "pin": "#e53935",
   "scrollbar": "#c81a1a",
   "scrollbarHover": "#9e231f",
-  "disabled": "#b06f73",
+  "disabled": "#867d7d",
   "textSelection": "#5a1512",
   "textSelectionText": "#f4eeee",
   "focusRing": "#e53935",

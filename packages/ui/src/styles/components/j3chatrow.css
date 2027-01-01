@@ -95,7 +95,7 @@
     height: 24px;
     font-size: calc(1.153846rem * 0.8125);
     background: none;
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
   }
 
   .j3-chat-row .j3-chat-row-main {
@@ -122,7 +122,7 @@
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
-    color: var(--color-v5-text);
+    color: var(--color-v5-item-title);
     font-size: var(--v5-type-font-reading);
     font-weight: 700;
     line-height: 1.42857;
@@ -135,7 +135,7 @@
 
   .j3-chat-row .j3-chat-row-archived-count {
     flex: none;
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
     font-size: calc(0.923077rem * 0.8125);
     line-height: calc(1.230769rem * 0.8125);
   }
@@ -162,7 +162,7 @@
     white-space: nowrap;
     font-size: calc(0.923077rem * 0.8125);
     line-height: 1.384615;
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
   }
 
   .j3-chat-row .j3-chat-row-preview > * {
@@ -205,7 +205,7 @@
     display: inline-flex;
     align-items: center;
     gap: var(--v5-size-space-4);
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
     min-width: 0;
     flex-shrink: 1;
     overflow: hidden;
@@ -311,12 +311,12 @@
   }
 
   .j3-chat-row :is(.j3-chat-row-name, .j3-chat-row-text):has(mark.j3-match) {
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
     font-weight: 400;
   }
 
   .j3-chat-row .j3-chat-row-sender:has(mark.j3-match) {
-    color: var(--color-v5-rose);
+    color: var(--color-v5-text);
   }
 
   .j3-chat-row:has(> .j3-chat-row-actions) {

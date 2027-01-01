@@ -79,7 +79,7 @@
       "id": "reading",
       "displayName": "j3w1 Reading",
       "recommended": false,
-      "summary": "Calmer rose for long reading sessions.",
+      "summary": "Soft warm grey for long reading sessions.",
       "settings": [
         {
           "setting": "Mode",
@@ -103,7 +103,7 @@
         },
         {
           "setting": "Foreground",
-          "value": "#e99499",
+          "value": "#c4bbbb",
           "source": "color.v5.text"
         },
         {
@@ -142,7 +142,7 @@
           "source": "calibration"
         }
       ],
-      "importString": "codex-theme-v1:{\"codeThemeId\":\"chatgpt\",\"theme\":{\"accent\":\"#e53935\",\"contrast\":52,\"fonts\":{\"code\":null,\"ui\":null},\"ink\":\"#e99499\",\"opaqueWindows\":true,\"semanticColors\":{\"diffAdded\":\"#82d9a0\",\"diffRemoved\":\"#ff9d99\",\"skill\":\"#e53935\"},\"surface\":\"#000000\"},\"variant\":\"dark\"}"
+      "importString": "codex-theme-v1:{\"codeThemeId\":\"chatgpt\",\"theme\":{\"accent\":\"#e53935\",\"contrast\":52,\"fonts\":{\"code\":null,\"ui\":null},\"ink\":\"#c4bbbb\",\"opaqueWindows\":true,\"semanticColors\":{\"diffAdded\":\"#82d9a0\",\"diffRemoved\":\"#ff9d99\",\"skill\":\"#e53935\"},\"surface\":\"#000000\"},\"variant\":\"dark\"}"
     }
   ]
 }

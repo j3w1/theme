@@ -6,7 +6,8 @@ const V138 = {
   moneyIn: "rgb(130, 217, 160)",
   moneyOut: "rgb(240, 113, 120)",
   moneyNeutral: "rgb(244, 238, 238)",
-  moneyNote: "rgb(176, 111, 115)",
+  moneyNote: "rgb(134, 125, 125)",
+  text: "rgb(196, 187, 187)",
   rose: "rgb(233, 148, 153)",
   violet: "rgb(217, 166, 255)",
   heading: "rgb(244, 238, 238)",
@@ -159,7 +160,7 @@ test("J3Money sizes, unit code chip, masked width preservation, hero meta, and 6
   await expect(listChip).toHaveText("USD");
   await expect(listChip).toHaveCSS("border-top-width", "1px");
   await expect(listChip).toHaveCSS("border-top-color", V138.line);
-  await expect(listChip).toHaveCSS("color", V138.rose);
+  await expect(listChip).toHaveCSS("color", V138.text);
   await expect(listChip).toHaveCSS("background-color", V138.black);
 
   // Hero has change pill and sparkline.
