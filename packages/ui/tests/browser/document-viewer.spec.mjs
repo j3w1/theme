@@ -3,7 +3,7 @@ import { verification } from "../../../../tests/browser/verification.mjs";
 
 const V5 = {
   canvas: "rgb(0, 0, 0)", raised: "rgb(0, 0, 0)", strip: "rgb(13, 7, 7)", documentPage: "rgb(13, 7, 7)", hover: "rgb(13, 7, 7)", dataRule: "rgb(36, 20, 20)",
-  line: "rgb(72, 43, 43)", select: "rgb(66, 15, 12)", heading: "rgb(244, 238, 238)", control: "rgb(200, 26, 26)", focus: "rgb(229, 57, 53)",
+  line: "rgb(72, 43, 43)", select: "rgb(66, 15, 12)", heading: "rgb(244, 238, 238)", control: "rgb(200, 26, 26)", focus: "rgb(229, 57, 53)", muted: "rgb(189, 120, 125)",
 };
 const component = "j3documentviewer";
 
@@ -61,6 +61,14 @@ test("J3DocumentViewer draws v1.38's frame, bars, thumbnails and sheet on v5 rol
     await resting.hover();
     await expect(resting).toHaveCSS("background-color", V5.hover);
   }
+  // Holding Space on an unpressed labeled thumbnail paints the select fill and lifts its label to muted (D-102).
+  await page.mouse.move(0, 0);
+  const secondThumb = viewer.locator(".j3-doc-viewer-thumb").nth(1);
+  await secondThumb.focus();
+  await page.keyboard.down("Space");
+  await expect(secondThumb).toHaveCSS("background-color", V5.select);
+  await expect(secondThumb.locator(".j3-doc-viewer-thumb-label")).toHaveCSS("color", V5.muted);
+  await page.keyboard.up("Space");
   await viewer.locator(".j3-doc-viewer-find").click();
   await expect(viewer.locator(".j3-doc-viewer-search")).toHaveCSS("background-color", V5.canvas);
 
@@ -287,6 +295,9 @@ test("J3DocumentViewer fits 1440 px and 412 px, touch, forced colours and server
     for (const part of [".j3-doc-viewer-fit", ".j3-doc-viewer-thumb >> nth=0"]) {
       await expect(viewer.locator(part)).toHaveCSS("background-color", highlight);
     }
+    const currentThumb = viewer.locator(".j3-doc-viewer-thumb").first();
+    const currentThumbText = await currentThumb.evaluate((el) => getComputedStyle(el).color);
+    await expect(currentThumb.locator(".j3-doc-viewer-thumb-label")).toHaveCSS("color", currentThumbText);
     await expect(viewer.locator(".j3-doc-viewer-rotate")).not.toHaveCSS("background-color", highlight);
   });
 
