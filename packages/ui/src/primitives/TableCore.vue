@@ -12,7 +12,6 @@ import {
   tableColumnObject,
   tableColumnTracker,
   tableColumnWidth,
-  tableDefaults,
   tableFillIndex,
   tableRowId,
   type J3TableAriaSort,
@@ -56,7 +55,12 @@ interface NormalizedColumn {
   ariaSort?: J3TableAriaSort;
 }
 
-const props = withDefaults(defineProps<J3TableProps>(), tableDefaults);
+const props = withDefaults(defineProps<J3TableProps>(), {
+  stack: false,
+  rowKey: "id",
+  loading: false,
+  showNumbers: false,
+});
 const emit = defineEmits<J3TableEvents>();
 const slots = defineSlots<J3TableSlots>();
 
