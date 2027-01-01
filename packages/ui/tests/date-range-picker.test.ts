@@ -507,6 +507,7 @@ describe("J3DateRangePicker and J3DatePicker (range)", () => {
             "form",
             {
               onSubmit: (e: Event) => {
+                if (e.defaultPrevented) return;
                 e.preventDefault();
                 submitted.push(1);
               },
@@ -546,6 +547,7 @@ describe("J3DateRangePicker and J3DatePicker (range)", () => {
               "form",
               {
                 onSubmit: (e: Event) => {
+                  if (e.defaultPrevented) return;
                   e.preventDefault();
                   submitted.push(1);
                 },
