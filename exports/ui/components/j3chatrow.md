@@ -100,7 +100,7 @@ Import from `@j3w1/ui`.
 | `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
 | `archived` | `boolean` | No | `false` | Show the archive shortcut and count. |
 | `value` | `string \| number` | No | — | Current value to display. |
-| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "warn" \| "fail" \| "down" \| "info"` | No | — | Current interaction or workflow state. |
+| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "blocked" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "warn" \| "fail" \| "down" \| "info"` | No | — | Current interaction or workflow state. |
 | `interactive` | `boolean` | No | `false` | Enable selection and keyboard interaction. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 

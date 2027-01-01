@@ -208,7 +208,7 @@ describe("J3Chart (C3-05)", () => {
     const empty = mount(J3Chart, { props: { items: [], label: "Daily orders" } });
     expect(empty.find('[data-j3-cmp="J3EmptyState"]').exists()).toBe(true);
     expect(empty.text()).toContain("No observations");
-    expect(empty.text()).toContain("Choose another period.");
+    expect(empty.text()).not.toContain("Choose another period.");
     empty.unmount();
   });
 

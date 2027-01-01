@@ -5,7 +5,7 @@ import { STATUS_STATES, type J3StatusState, type J3StatusTone } from "./display.
 // J3EmptyState, J3ErrorState and J3WaitState: feedback state blocks and inline notices
 // from the frozen v1.38 kit (layout.js feedback() and parts.js actionContent/tone/status).
 
-const STATE_TYPE = '"online" | "away" | "busy" | "offline" | "working" | "review" | "ok" | "success" | "failed" | "error" | "waiting" | "idle" | "queued" | "unknown" | "absent" | "warning" | "info" | "warn" | "fail" | "down"';
+const STATE_TYPE = '"online" | "away" | "busy" | "offline" | "working" | "review" | "ok" | "success" | "failed" | "error" | "waiting" | "blocked" | "idle" | "queued" | "unknown" | "absent" | "warning" | "info" | "warn" | "fail" | "down"';
 
 export interface J3StateBaseProps {
   /** Short heading naming the empty, error or waiting condition. */

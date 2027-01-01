@@ -71,7 +71,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `title` | `string` | No | — | Heading for the content. |
 | `message` | `string` | No | — | Message to show the reader. |
-| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down"` | No | `"idle"` | Current interaction or workflow state. |
+| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "blocked" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down"` | No | `"idle"` | Current interaction or workflow state. |
 | `inline` | `boolean` | No | `false` | Use the compact inline presentation. |
 | `closable` | `boolean` | No | `false` | Provide a dismiss button. |
 | `details` | `string` | No | — | Additional context or error details. |

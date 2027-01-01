@@ -17,7 +17,7 @@
         "description": "Visible or accessible name of the control."
       },
       "tone": {
-        "type": "\"quiet\" | \"ok\" | \"warn\" | \"danger\" | \"info\" | \"action\" | \"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"fail\" | \"down\"",
+        "type": "\"quiet\" | \"ok\" | \"warn\" | \"danger\" | \"info\" | \"action\" | \"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"blocked\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"fail\" | \"down\"",
         "required": false,
         "description": "Semantic colour treatment.",
         "default": "quiet"

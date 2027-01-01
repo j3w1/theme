@@ -23,7 +23,7 @@
         "default": "span"
       },
       "tone": {
-        "type": "\"normal\" | \"bright\" | \"violet\" | \"ok\" | \"warn\" | \"danger\" | \"info\" | \"quiet\" | \"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"fail\" | \"down\"",
+        "type": "\"normal\" | \"bright\" | \"violet\" | \"ok\" | \"warn\" | \"danger\" | \"info\" | \"quiet\" | \"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"blocked\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"fail\" | \"down\"",
         "required": false,
         "description": "Choose violet or bright for emphasis, or use a semantic status tone.",
         "default": "normal"

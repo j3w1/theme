@@ -12,8 +12,8 @@ import { expectBusyStatus } from "./busy-status.mjs";
 // draw. Pinned here, so a changed token or rule fails.
 const V138 = {
   text: "rgb(233, 148, 153)", // v5 text: the root's own colour
-  muted: "rgb(212, 134, 139)", // v5 muted: the text field's label, a read-only value, the placeholder
-  bright: "rgb(255, 162, 167)", // v5 bright: the textarea's label
+  muted: "rgb(212, 134, 139)", // v5 muted: a read-only value and the placeholder
+  bright: "rgb(255, 162, 167)", // v5 bright: both standalone field labels
   heading: "rgb(244, 238, 238)", // v5 heading: the value, the arc, the clear glyph
   edge: "rgb(152, 111, 114)", // v5 edge: the frame at rest
   control: "rgb(200, 26, 26)", // v5 control: the text field's frame under the pointer
@@ -93,7 +93,7 @@ test("J3TextField Default, Read-only, Invalid, Busy and Disabled draw v1.38's fi
   }
   const rest = await measure(root.locator(".tf-rest"));
   expect(rest.root).toMatchObject({ width: 234, height: 46, display: "grid", gap: "4px", color: V138.text, fontSize: "11.5px", lineHeight: "18px", padding: "0px 0px 0px 0px", margin: "0px 0px 0px 0px", background: V138.none });
-  expect(rest.label).toMatchObject({ width: 234, height: 18, display: "block", color: V138.muted, fontSize: "11.5px", lineHeight: "18px", fontWeight: "400", margin: "0px 0px 0px 0px" });
+  expect(rest.label).toMatchObject({ width: 234, height: 18, display: "block", color: V138.bright, fontSize: "11.5px", lineHeight: "18px", fontWeight: "400", margin: "0px 0px 0px 0px" });
   expect(rest.box).toMatchObject({
     width: 234, height: 24, display: "flex", align: "center", gap: "8px", padding: "0px 6px 0px 8px", border: `1px solid ${V138.edge}`,
     radius: "0px", background: V138.canvas, color: V138.text, fontSize: "12px", lineHeight: "22px", opacity: "1", outline: "none", shadow: "none",
@@ -127,7 +127,7 @@ test("J3TextField Default, Read-only, Invalid, Busy and Disabled draw v1.38's fi
   const disabled = await measure(root.locator(".tf-disabled"));
   expect(disabled.box).toMatchObject({ border: `1px solid ${V138.disabledBorder}`, background: V138.none, opacity: "0.38", cursor: "not-allowed", height: 24 });
   expect(disabled.control).toMatchObject({ cursor: "not-allowed", color: V138.text });
-  expect(disabled.label).toMatchObject({ color: V138.muted, opacity: "1" });
+  expect(disabled.label).toMatchObject({ color: V138.bright, opacity: "1" });
 });
 
 test("J3TextField hover brightens the frame only where v1.38 does, and any focus turns it active red with no outline", verification({

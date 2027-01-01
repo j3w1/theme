@@ -48,7 +48,7 @@ export const badgeMetadata = {
     label: { required: false, type: "string | number" },
     tone: {
       required: false,
-      type: '"quiet" | "ok" | "warn" | "danger" | "info" | "action" | "online" | "away" | "busy" | "offline" | "working" | "review" | "success" | "failed" | "error" | "waiting" | "idle" | "queued" | "unknown" | "absent" | "warning" | "fail" | "down"',
+      type: '"quiet" | "ok" | "warn" | "danger" | "info" | "action" | "online" | "away" | "busy" | "offline" | "working" | "review" | "success" | "failed" | "error" | "waiting" | "blocked" | "idle" | "queued" | "unknown" | "absent" | "warning" | "fail" | "down"',
       default: badgeDefaults.tone,
     },
     variant: { required: false, type: '"default" | "count"' },
@@ -108,7 +108,7 @@ export const chipMetadata = {
     label: { required: false, type: "string | number" },
     tone: {
       required: false,
-      type: '"quiet" | "ok" | "warn" | "danger" | "info" | "violet" | "bright" | "online" | "away" | "busy" | "offline" | "working" | "review" | "success" | "failed" | "error" | "waiting" | "idle" | "queued" | "unknown" | "absent" | "warning" | "fail" | "down"',
+      type: '"quiet" | "ok" | "warn" | "danger" | "info" | "violet" | "bright" | "online" | "away" | "busy" | "offline" | "working" | "review" | "success" | "failed" | "error" | "waiting" | "blocked" | "idle" | "queued" | "unknown" | "absent" | "warning" | "fail" | "down"',
       default: chipDefaults.tone,
     },
     variant: { required: false, type: '"code" | "version" | "unit"' },

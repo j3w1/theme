@@ -64,7 +64,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `text` | `string \| number` | No | — | Text to display. |
 | `kind` | `"span" \| "h1" \| "h2" \| "h3" \| "h4" \| "p" \| "strong" \| "small" \| "code" \| "pre" \| "em"` | No | `"span"` | Select the presentation for this content. |
-| `tone` | `"normal" \| "bright" \| "violet" \| "ok" \| "warn" \| "danger" \| "info" \| "quiet" \| "online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "fail" \| "down"` | No | `"normal"` | Choose violet or bright for emphasis, or use a semantic status tone. |
+| `tone` | `"normal" \| "bright" \| "violet" \| "ok" \| "warn" \| "danger" \| "info" \| "quiet" \| "online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "success" \| "failed" \| "error" \| "waiting" \| "blocked" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "fail" \| "down"` | No | `"normal"` | Choose violet or bright for emphasis, or use a semantic status tone. |
 | `truncate` | `boolean` | No | `false` | Shorten long text to one line. |
 | `lang` | `string` | No | — | Language of the supplied content. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |

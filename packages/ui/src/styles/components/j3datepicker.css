@@ -18,6 +18,9 @@
     width: 230px;
     max-width: 100%;
   }
+  .j3-date-picker > .j3-text-field > .j3-text-field-label {
+    color: var(--color-v5-muted);
+  }
   .j3-date-picker > .j3-text-field > .j3-text-field-box {
     height: auto;
     min-height: 34px;

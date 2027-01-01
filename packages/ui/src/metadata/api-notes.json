@@ -114,6 +114,7 @@
     "selected": "Current selection.",
     "sender": "Name of the person who sent the message.",
     "showNumbers": "Show row numbers.",
+    "showNumbersToggle": "Show the toolbar switch that lets readers toggle row numbers. Turn it off to set showNumbers from the application only.",
     "size": "Size variant or display dimension.",
     "source": "Origin of the displayed data.",
     "sparkline": "Ordered values for the small trend line.",

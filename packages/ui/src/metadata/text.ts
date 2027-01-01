@@ -38,7 +38,7 @@ export const textMetadata = {
     kind: { required: false, type: '"span" | "h1" | "h2" | "h3" | "h4" | "p" | "strong" | "small" | "code" | "pre" | "em"', default: textDefaults.kind },
     tone: {
       required: false,
-      type: '"normal" | "bright" | "violet" | "ok" | "warn" | "danger" | "info" | "quiet" | "online" | "away" | "busy" | "offline" | "working" | "review" | "success" | "failed" | "error" | "waiting" | "idle" | "queued" | "unknown" | "absent" | "warning" | "fail" | "down"',
+      type: '"normal" | "bright" | "violet" | "ok" | "warn" | "danger" | "info" | "quiet" | "online" | "away" | "busy" | "offline" | "working" | "review" | "success" | "failed" | "error" | "waiting" | "blocked" | "idle" | "queued" | "unknown" | "absent" | "warning" | "fail" | "down"',
       default: textDefaults.tone,
     },
     truncate: { required: false, type: "boolean", default: textDefaults.truncate },
