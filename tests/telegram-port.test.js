@@ -705,3 +705,11 @@ test("generation, validation and the Theme Editor route never need Telegram cred
     assert.equal(telegramReadmeBlock(manifest, await readCloudConfig()), block(await readText("ports/telegram/README.md"), "install"));
   } finally { Object.assign(process.env, saved); }
 });
+
+test("D-103: both unread bars are true black and the Desktop transparency checkerboard stays distinct", () => {
+  assert.equal(roleOf("android", "chat_unreadMessagesStartBackground"), "color.v5.canvas");
+  assert.equal(roleOf("desktop", "historyUnreadBarBg"), "color.v5.canvas");
+  assert.deepEqual(rgba("android", "chat_unreadMessagesStartBackground"), [0, 0, 0, 255]);
+  assert.deepEqual(rgba("desktop", "historyUnreadBarBg"), [0, 0, 0, 255]);
+  assert.notDeepEqual(rgba("desktop", "mediaviewTransparentBg"), rgba("desktop", "mediaviewTransparentFg"), "transparency checkerboard squares must remain distinct");
+});

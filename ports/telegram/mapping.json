@@ -60,11 +60,11 @@
       "desktop:historyUnreadBarBg",
       "desktop:notificationsBoxScreenBg",
       "desktop:mediaviewSaveMsgBg",
-      "desktop:mediaviewTransparentBg",
       "desktop:groupCallBg",
       "desktop:groupCallMembersBg",
       "desktop:importantTooltipBg",
-      "desktop:walletTitleBg"
+      "desktop:walletTitleBg",
+      "android:chat_unreadMessagesStartBackground"
     ],
     "color.v5.raised": [
       "android:chat_outTableBackground",
@@ -134,7 +134,6 @@
       "android:chats_tabUnreadActiveBackground",
       "android:chat_serviceBackground",
       "android:chat_inLocationBackground",
-      "android:chat_unreadMessagesStartBackground",
       "android:chat_recordedVoiceBackground",
       "android:chat_recordedVoiceDarkerBackground",
       "android:chat_msgIvButtonDefaultIn",
@@ -162,7 +161,8 @@
       "android:avatar_backgroundGroupCreateSpanBlue",
       "android:chat_outLocationBackground",
       "android:chats_tabUnreadUnactiveBackground",
-      "android:picker_disabledButton"
+      "android:picker_disabledButton",
+      "desktop:mediaviewTransparentBg"
     ],
     "color.v5.backdrop": [
       "android:chat_mediaTimeBackground",
