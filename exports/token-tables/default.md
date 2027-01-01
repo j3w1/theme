@@ -2,7 +2,7 @@
 
 Theme 5.8.0 · Profile `default`
 
-Source: [resolved tokens](../tokens.resolved.json) (`sha256-IECEiPMJ1Ji1Oimm56cVXpzqcrDFknVnolLqSYuf1Wo=`).
+Source: [resolved tokens](../tokens.resolved.json) (`sha256-gzbvM9xKRxCWjT/MkTyHuWojKSY0FnmlbM3rQXtw+4s=`).
 
 Use the pinned approved default profile. Pending roles in that profile use-and-report their decision IDs; this does not approve them. Proposed profiles are preview-only and blocked for delivery. Deprecated roles are blocked for new approved-profile mappings. Consume roles within their documented scope, never primitives. Release numbering does not approve profiles or tokens.
 
@@ -75,7 +75,7 @@ Use the pinned approved default profile. Pending roles in that profile use-and-r
 | `color.v5.message-own-app` | `--color-v5-message-own-app` | `#3d0c0a` | approved | use |
 | `color.v5.quote-bar-app` | `--color-v5-quote-bar-app` | `#6e4448` | approved | use |
 | `color.v5.peer-name-app` | `--color-v5-peer-name-app` | `#a3676b` | approved | use |
-| `color.v5.document-page` | `--color-v5-document-page` | `#0d0707` | approved | use |
+| `color.v5.document-page` | `--color-v5-document-page` | `#000000` | approved | use |
 | `color.v5.busy-ring` | `--color-v5-busy-ring` | `#2a1414` | approved | use |
 | `color.v5.sky` | `--color-v5-sky` | `#82b4ff` | approved | use |
 | `color.v5.gold` | `--color-v5-gold` | `#f2c672` | approved | use |

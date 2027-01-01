@@ -4171,19 +4171,19 @@
           "value": {
             "colorSpace": "srgb",
             "components": [
-              0.051,
-              0.0275,
-              0.0275
+              0,
+              0,
+              0
             ],
             "alpha": 1,
-            "hex": "#0d0707"
+            "hex": "#000000"
           },
-          "css": "#0d0707",
-          "aliasOf": "color.primitive.ramp.wine-100",
-          "description": "Theme 5.0 colour role document-page aliasing ramp step wine-100: the page sheet in J3DocumentViewer and nothing else, inside a color.v5.line frame; its own role, separate from color.v5.strip (header strips) and color.v5.hover at the same hex, so each can change separately (D-084).",
+          "css": "#000000",
+          "aliasOf": "color.primitive.ramp.wine-0",
+          "description": "Theme 5.0 colour role document-page aliasing ramp step wine-0 (#000000, D-103 replacing D-084's value): the page sheet in J3DocumentViewer and nothing else, inside a color.v5.line frame.",
           "status": "approved",
           "deprecated": false,
-          "decisionId": "D-084",
+          "decisionId": "D-103",
           "eligibility": {
             "action": "use",
             "reason": "Use within the role's documented scope and restrictions.",

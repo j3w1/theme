@@ -1740,7 +1740,7 @@ The label and the busy arc use `color.v5.heading` (`#f4eeee`: 6.92:1 on the fill
 
 **Decision.** `color.v5.document-page` = `#0d0707` (ramp step wine-100): the fill of the page sheet in J3DocumentViewer, and nothing else. Its frame stays `color.v5.line`. It is not `color.v5.strip` (D-060), which has the same value and fills header strips: a sheet of paper and a strip must be able to change separately, as D-060 already ruled for strip and hover. The viewer's search bar keeps strip. Source: `design/docs-site-v1.38.html:4339`. Census v23 row 118.
 
-**Status.** accepted · 2026-12-21 · owner (j3w1, decision 236 v1.38 final look, Analyst A195).
+**Status.** accepted · 2026-12-21 · owner (j3w1, decision 236 v1.38 final look, Analyst A195). Value replaced with `wine-0` (`#000000`) by D-103; token kept.
 
 ## D-085 color.v5.busy-ring
 
@@ -1940,6 +1940,7 @@ White roles (`color.v5.heading` `#f4eeee`), buttons (`color.v5.bright` `#ffa2a7`
 - `color.v5.raised` = `wine-0` (`#000000`, was `wine-50` `#070303`)
 - `color.v5.code-surface` = `wine-0` (`#000000`, was `wine-50` `#070303`)
 - `color.v5.inline-tint` = `wine-0` (`#000000`, was `wine-50` `#070303`)
+- `color.v5.document-page` = `wine-0` (`#000000`, replacing D-084's `#0d0707`; token stays, keeps its 1 px `color.v5.line` frame)
 - `color.v5.message-other` = `wine-50` (`#070303`): preserves incoming chat bubbles in `J3MessageBubble` and Telegram (`android:chat_inBubble`, `desktop:msgInBg`) so other people's messages remain distinct from the true-black wallpaper while `color.v5.raised` becomes `#000000`.
 - Resting `color.v5.strip` fills in `J3Code`, `J3Ledger`, `J3DocumentViewer` and `J3SheetViewer` move to `color.v5.canvas` (`#000000`); floating readouts (`J3Chart`, `J3Sparkline`), `J3StackBar` tracks, and `J3SheetViewer` frozen row-number columns and summary bars gain a thin 1 px structural line where the fill was the only separation.
 - App themes that consume `color.v5.raised`, `color.v5.code-surface` or `color.v5.inline-tint` (including Orca, Obsidian, Telegram and Windows) follow automatically.
@@ -1947,4 +1948,4 @@ White roles (`color.v5.heading` `#f4eeee`), buttons (`color.v5.bright` `#ffa2a7`
 
 **Why.** `spec/identity.md` and `spec/rules/colour.md` previously permitted near-black wine steps (`#070303` / `#0d0707`) for raised layers and strips at rest, causing containers, bars and layouts to carry a dark rose cast on OLED displays. On Jan 2, j3w1 confirmed no tinted backgrounds for containers, bars or layouts, tapped `"Yes, fix it now"` on card `oq-a4cf97af42a9d072d26d0250`, and agreed (`"yes i agree"`) to writing the rose tint rules into the specification.
 
-**Status.** accepted · 2027-01-02 · owner (j3w1, card `oq-a4cf97af42a9d072d26d0250` "Yes, fix it now", theme lead tab "yes i agree", and Telegram `tg:250262395` "keep the tint. the previous card was responded by mistake" via OS Director `msg_3638ea12d05b`, #1151). Refines `color.v5.raised`, `color.v5.code-surface` and `color.v5.inline-tint` from D-048 and adds `color.v5.message-other`.
+**Status.** accepted · 2027-01-02 · owner (j3w1, card `oq-a4cf97af42a9d072d26d0250` "Yes, fix it now", theme lead tab "yes i agree", and Telegram `tg:250262395` "keep the tint. the previous card was responded by mistake" via OS Director `msg_3638ea12d05b`, #1151). Refines `color.v5.raised`, `color.v5.code-surface` and `color.v5.inline-tint` from D-048, replaces `color.v5.document-page`'s value from D-084, and adds `color.v5.message-other`.

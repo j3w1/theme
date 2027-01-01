@@ -3137,6 +3137,7 @@
             "color.terminal.prompt-bg",
             "color.v5.canvas",
             "color.v5.code-surface",
+            "color.v5.document-page",
             "color.v5.inline-tint",
             "color.v5.raised",
             "color.v5.surface"
@@ -3187,7 +3188,6 @@
           },
           "aliases": [],
           "usedByAliases": [
-            "color.v5.document-page",
             "color.v5.ghost-hover",
             "color.v5.hover",
             "color.v5.strip",
@@ -8189,9 +8189,9 @@
         "color.v5.document-page": {
           "path": "color.v5.document-page",
           "group": "v5",
-          "css": "#0d0707",
+          "css": "#000000",
           "variable": "--color-v5-document-page",
-          "description": "Theme 5.0 colour role document-page aliasing ramp step wine-100: the page sheet in J3DocumentViewer and nothing else, inside a color.v5.line frame; its own role, separate from color.v5.strip (header strips) and color.v5.hover at the same hex, so each can change separately (D-084).",
+          "description": "Theme 5.0 colour role document-page aliasing ramp step wine-0 (#000000, D-103 replacing D-084's value): the page sheet in J3DocumentViewer and nothing else, inside a color.v5.line frame.",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -8207,11 +8207,11 @@
           "provenance": {
             "status": "approved",
             "approval": {
-              "decision": "D-084"
+              "decision": "D-103"
             }
           },
           "aliases": [
-            "color.primitive.ramp.wine-100"
+            "color.primitive.ramp.wine-0"
           ],
           "usedByAliases": [],
           "unmappedPorts": [

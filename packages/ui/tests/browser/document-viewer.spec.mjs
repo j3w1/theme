@@ -2,7 +2,7 @@ import { expect, test } from "../../../../tests/browser/evidence-fixture.mjs";
 import { verification } from "../../../../tests/browser/verification.mjs";
 
 const V5 = {
-  canvas: "rgb(0, 0, 0)", raised: "rgb(0, 0, 0)", strip: "rgb(13, 7, 7)", documentPage: "rgb(13, 7, 7)", hover: "rgb(13, 7, 7)", dataRule: "rgb(36, 20, 20)",
+  canvas: "rgb(0, 0, 0)", raised: "rgb(0, 0, 0)", strip: "rgb(13, 7, 7)", documentPage: "rgb(0, 0, 0)", hover: "rgb(13, 7, 7)", dataRule: "rgb(36, 20, 20)",
   line: "rgb(72, 43, 43)", select: "rgb(66, 15, 12)", heading: "rgb(244, 238, 238)", control: "rgb(200, 26, 26)", focus: "rgb(229, 57, 53)", muted: "rgb(189, 120, 125)",
 };
 const component = "j3documentviewer";

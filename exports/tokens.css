@@ -177,7 +177,7 @@
     --color-v5-message-own-app: #3d0c0a;
     --color-v5-quote-bar-app: #6e4448;
     --color-v5-peer-name-app: #a3676b;
-    --color-v5-document-page: #0d0707;
+    --color-v5-document-page: #000000;
     --color-v5-busy-ring: #2a1414;
     --color-v5-sky: #82b4ff;
     --color-v5-gold: #f2c672;
@@ -472,7 +472,7 @@
     --message-own-app: #3d0c0a;
     --quote-bar-app: #6e4448;
     --peer-name-app: #a3676b;
-    --document-page: var(--wine-100);
+    --document-page: var(--wine-0);
     --busy-ring: #2a1414;
     --sky: var(--sky-200);
     --gold: var(--gold-200);
