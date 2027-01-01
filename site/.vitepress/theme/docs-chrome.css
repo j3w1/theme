@@ -77,7 +77,9 @@
 
 .docs-anatomy {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--v5-size-space-8);
+  min-width: 0;
   margin-top: var(--v5-size-space-12);
 }
 
@@ -89,7 +91,9 @@
 
 .docs-anatomy-list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--v5-size-space-6);
+  min-width: 0;
   max-width: var(--measure);
   margin: 0;
   padding-inline-start: var(--v5-size-space-24);
@@ -123,7 +127,9 @@
 
 /* The article's prose spacing would add to the list's own gap. */
 .docs-anatomy-list > li {
+  min-width: 0;
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
 .docs-anatomy-list b {
