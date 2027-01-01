@@ -30,6 +30,12 @@ Collect small changes into a shared release roughly once a week at most. Ship a
 fault that breaks real use immediately as a patch. The package and app themes
 share one release version. Existing tags stay in place.
 
+**One-off owner exception (`5.8.0`):** `5.8.0` keeps its minor version number
+although it removes `J3DateRangePicker` (replaced by `<J3DatePicker range />`,
+explicitly named in `docs/release-notes/v5.8.0.md`), per owner approval
+(`oq-4de790067a1a62809661964a`, "Yes, release 5.8", and owner confirmation on
+Jan 2). The SemVer rule above stays unchanged for all other releases.
+
 ## Distribution (A37)
 
 - A `v*` tag starts three jobs in `.github/workflows/ci.yml` after `pack`,
