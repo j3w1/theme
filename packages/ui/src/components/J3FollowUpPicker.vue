@@ -91,8 +91,7 @@ const own = useId();
 const ids = {
   label: `${own}-label`,
   trigger: `${own}-trigger`,
-  value: `${own}-value`,
-  overdue: `${own}-overdue`,
+  content: `${own}-content`,
   panel: `${own}-panel`,
   error: `${own}-error`,
 };
@@ -177,8 +176,7 @@ const triggerAriaLabelledBy = vueComputed<string | undefined>(() => {
   if (outerField?.value?.labelId) parts.push(outerField.value.labelId);
   else if (props.label) parts.push(ids.label);
   if (parts.length) {
-    parts.push(ids.value);
-    if (overdue.value) parts.push(ids.overdue);
+    parts.push(ids.content);
     return parts.join(" ");
   }
   return undefined;
@@ -669,15 +667,14 @@ defineExpose({
             :disabled="isDisabled"
             @click="onTriggerClick(toggle)"
           >
-            <span class="j3-follow-up-picker-content">
+            <span :id="ids.content" class="j3-follow-up-picker-content">
               <span
-                :id="ids.value"
                 class="j3-follow-up-picker-value"
                 :class="{ 'j3-follow-up-picker-value--placeholder': !summaryText }"
               >
                 {{ summaryText || placeholder }}
               </span>
-              <span v-if="overdue" :id="ids.overdue" class="j3-follow-up-picker-overdue">
+              <span v-if="overdue" class="j3-follow-up-picker-overdue">
                 <svg
                   class="j3-follow-up-picker-overdue-icon"
                   width="10"
@@ -694,7 +691,7 @@ defineExpose({
                   <path d="M5 4.2v1.8" />
                   <circle cx="5" cy="7.2" r="0.45" fill="currentColor" stroke="none" />
                 </svg>
-                <span>Overdue</span>
+                <span> Overdue</span>
               </span>
             </span>
             <span class="j3-follow-up-picker-end" aria-hidden="true">

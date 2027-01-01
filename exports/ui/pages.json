@@ -2976,7 +2976,7 @@
       "id": "j3followuppicker",
       "name": "J3FollowUpPicker",
       "group": "Forms > Pickers and ranges",
-      "purpose": "Quick follow-up choices or an exact date and time.",
+      "purpose": "Quick follow-up or exact date and time.",
       "usage": "Model a local date (YYYY-MM-DD) with an optional 24-hour time (HH:mm). Pass now or timeZone when working in another time zone or under a fixed test clock.",
       "onPhones": "Quick choices and the calendar open in a bottom sheet. Rows and values wrap cleanly at 412 px and doubled text.",
       "doAndDont": {
