@@ -2741,6 +2741,53 @@
         "notes": []
       }
     },
+    "j3followuppicker": {
+      "id": "j3followuppicker",
+      "name": "J3FollowUpPicker",
+      "group": "Forms > Pickers and ranges",
+      "purpose": "Set a follow-up in one tap with quick choices or an exact date and time.",
+      "usage": "Model a local date (YYYY-MM-DD) with an optional 24-hour time (HH:mm). Pass now or timeZone when working in another time zone or under a fixed test clock.",
+      "onPhones": "Quick choices and the calendar open in a bottom sheet. Rows and values wrap cleanly at 412 px and doubled text.",
+      "doAndDont": {
+        "do": [
+          "Show each quick choice with the exact day and time it resolves to."
+        ],
+        "dont": [
+          "Mark an overdue follow-up by colour alone."
+        ]
+      },
+      "anatomy": {
+        "parts": [
+          "**Trigger** reads the chosen follow-up in plain words, marks overdue values with a badge, and clears with ×.",
+          "**Quick choices** list Later today, Tomorrow, This weekend and Next week with exact target timestamps.",
+          "**Pick date and time** switches the same panel to the Monday-first calendar and time picker."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Follow-up examples",
+      "states": [
+        "chosen",
+        "empty",
+        "overdue",
+        "quick choices open",
+        "exact date and time",
+        "focus-visible",
+        "invalid",
+        "disabled"
+      ],
+      "related": [
+        "j3datepicker",
+        "j3timepicker",
+        "j3select",
+        "j3popover",
+        "j3field"
+      ],
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
+    },
     "j3funnel": {
       "id": "j3funnel",
       "name": "J3Funnel",
@@ -8509,7 +8556,7 @@
           "id": "cat-forms",
           "title": "Forms",
           "paragraphs": [
-            "21 components across Text entry, Choices, Pickers and ranges, Form structure."
+            "22 components across Text entry, Choices, Pickers and ranges, Form structure."
           ],
           "bullets": []
         },

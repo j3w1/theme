@@ -6,10 +6,10 @@
   },
   "version": "5.6.0",
   "counts": {
-    "components": 153,
-    "shippedComponents": 153,
+    "components": 154,
+    "shippedComponents": 154,
     "pages": 60,
-    "total": 213
+    "total": 214
   },
   "components": [
     {
@@ -2922,6 +2922,56 @@
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3filterbar/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3filterbar.md"
+    },
+    {
+      "id": "j3followuppicker",
+      "name": "J3FollowUpPicker",
+      "group": "Forms > Pickers and ranges",
+      "purpose": "Set a follow-up in one tap with quick choices or an exact date and time.",
+      "usage": "Model a local date (YYYY-MM-DD) with an optional 24-hour time (HH:mm). Pass now or timeZone when working in another time zone or under a fixed test clock.",
+      "onPhones": "Quick choices and the calendar open in a bottom sheet. Rows and values wrap cleanly at 412 px and doubled text.",
+      "doAndDont": {
+        "do": [
+          "Show each quick choice with the exact day and time it resolves to."
+        ],
+        "dont": [
+          "Mark an overdue follow-up by colour alone."
+        ]
+      },
+      "anatomy": {
+        "parts": [
+          "**Trigger** reads the chosen follow-up in plain words, marks overdue values with a badge, and clears with ×.",
+          "**Quick choices** list Later today, Tomorrow, This weekend and Next week with exact target timestamps.",
+          "**Pick date and time** switches the same panel to the Monday-first calendar and time picker."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Follow-up examples",
+      "states": [
+        "chosen",
+        "empty",
+        "overdue",
+        "quick choices open",
+        "exact date and time",
+        "focus-visible",
+        "invalid",
+        "disabled"
+      ],
+      "related": [
+        "j3datepicker",
+        "j3timepicker",
+        "j3select",
+        "j3popover",
+        "j3field"
+      ],
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3followuppicker/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3followuppicker.md"
     },
     {
       "id": "j3funnel",
@@ -8529,7 +8579,7 @@
     {
       "id": "changelog",
       "title": "Changelog",
-      "description": "Version 5.6.0 includes 153 Vue components and app themes.",
+      "description": "Version 5.6.0 includes 154 Vue components and app themes.",
       "sections": [
         {
           "id": "v5-6-0",
@@ -9179,13 +9229,13 @@
     {
       "id": "components",
       "title": "Components",
-      "description": "153 Vue components in nine general groups and five kits. Pick a card to open its page; every page has the same seven sections.",
+      "description": "154 Vue components in nine general groups and five kits. Pick a card to open its page; every page has the same seven sections.",
       "sections": [
         {
           "id": "overview",
           "title": "Overview",
           "paragraphs": [
-            "153 Vue 3.5 components in nine general groups and five domain kits. Every component page documents examples, usage, states, accessibility, API, and related components."
+            "154 Vue 3.5 components in nine general groups and five domain kits. Every component page documents examples, usage, states, accessibility, API, and related components."
           ],
           "bullets": []
         },
@@ -9217,7 +9267,7 @@
           "id": "cat-forms",
           "title": "Forms",
           "paragraphs": [
-            "21 components across Text entry, Choices, Pickers and ranges, Form structure."
+            "22 components across Text entry, Choices, Pickers and ranges, Form structure."
           ],
           "bullets": []
         },
@@ -9313,7 +9363,7 @@
           "id": "all-apis",
           "title": "Component reference",
           "paragraphs": [
-            "Search all 153 Vue components. The props, defaults, events and slots come from the components in this version."
+            "Search all 154 Vue components. The props, defaults, events and slots come from the components in this version."
           ],
           "bullets": []
         },
@@ -11438,10 +11488,10 @@
           "title": "Vue components in 5.0",
           "paragraphs": [],
           "bullets": [
-            "Vue 3.5 components, including J3Button, J3DatePicker and 151 more.",
+            "Vue 3.5 components, including J3Button, J3DatePicker and 152 more.",
             "J3AppBar J3Status J3Stat J3StackBar J3RangeSlider J3MessageList J3Money J3Thumbnail",
             "Controls keep their 24 px height with 11.5 px labels.",
-            "Search by task or name across 213 pages. Explore related states in the gallery."
+            "Search by task or name across 214 pages. Explore related states in the gallery."
           ]
         },
         {

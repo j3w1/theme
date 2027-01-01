@@ -524,6 +524,25 @@
       "filters": "Available filters or current filter values.",
       "v-model:active": "Current item or active state."
     },
+    "J3FollowUpPicker": {
+      "@change": "Emitted when the user picks or clears a follow-up value.",
+      "choices": "Custom quick choices overriding Later today, Tomorrow, This weekend and Next week.",
+      "clear()": "Clears the chosen follow-up and returns focus to the trigger.",
+      "dateName": "Optional hidden form input name for the chosen ISO YYYY-MM-DD date.",
+      "dateOnly": "Omits time selection and stores only local YYYY-MM-DD dates.",
+      "defaultTime": "Initial HH:mm time when picking an exact date without a prior time.",
+      "defaultTimes": "Overrides default HH:mm times for the built-in quick choices.",
+      "disabledDays": "Disabled ISO dates, weekday numbers (0 = Sunday .. 6 = Saturday) or predicate function.",
+      "now": "Reference current local time (Date, ISO string or { date, time }) for quick choices, relative wording and overdue detection.",
+      "pastChoices": "Hide or disable quick choices that are already in the past.",
+      "timeName": "Optional hidden form input name for the chosen HH:mm time.",
+      "timeZone": "Optional IANA time zone (such as Asia/Shanghai) for interpreting Date or instant now values.",
+      "use24h": "Use 24-hour clock labels when true (default) or 12-hour AM/PM when false.",
+      "v-model": "Chosen follow-up { date, time? } or null when empty.",
+      "v-model:open": "Controlled open state of the follow-up popover.",
+      "variant": "Trigger presentation: field (default) or compact button.",
+      "workingDays": "Working weekday numbers (0 = Sunday .. 6 = Saturday); defaults to Monday through Friday."
+    },
     "J3Funnel": {
       "items": "Stages in process order, each with a label and a count."
     },
