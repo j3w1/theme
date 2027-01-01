@@ -39,17 +39,17 @@
      baseline, so a wrapped link underlines each line; on a coarse pointer or at 800 px and below its ink drops its
      padding, may break anywhere and draws the underline 7 px below its box (v1.38's mobile script marks such links
      data-j3-inline for html:5339-5346). */
-  :is(p, li) > .j3-link,
-  :is(p, li) :is(strong, em, b, i, small, mark) > .j3-link {
+  :is(p, li) > .j3-link:not(.j3-link--navigation),
+  :is(p, li) :is(strong, em, b, i, small, mark) > .j3-link:not(.j3-link--navigation) {
     display: inline;
     vertical-align: baseline;
   }
 
   @media (pointer: coarse), (max-width: 800px) {
-    :is(p, li) > .j3-link,
-    :is(p, li) :is(strong, em, b, i, small, mark) > .j3-link,
-    :is(p, li) > .j3-link > .j3-link-label > .j3-link-ink,
-    :is(p, li) :is(strong, em, b, i, small, mark) > .j3-link > .j3-link-label > .j3-link-ink {
+    :is(p, li) > .j3-link:not(.j3-link--navigation),
+    :is(p, li) :is(strong, em, b, i, small, mark) > .j3-link:not(.j3-link--navigation),
+    :is(p, li) > .j3-link:not(.j3-link--navigation) > .j3-link-label > .j3-link-ink,
+    :is(p, li) :is(strong, em, b, i, small, mark) > .j3-link:not(.j3-link--navigation) > .j3-link-label > .j3-link-ink {
       display: inline;
       vertical-align: baseline;
       padding: 0;
@@ -117,6 +117,31 @@
     border: 0;
   }
 
+  .j3-link--navigation {
+    color: var(--color-v5-rose);
+    transition:
+      color var(--v5-motion-motion-fast),
+      opacity var(--v5-motion-motion-fast);
+  }
+
+  .j3-link--navigation > .j3-link-label > .j3-link-ink {
+    background-image: none;
+  }
+
+  .j3-link--navigation[aria-current="page"] {
+    color: var(--color-v5-heading);
+  }
+
+  @media (hover: hover) {
+    .j3-link--navigation[href]:hover {
+      color: var(--color-v5-heading);
+    }
+  }
+
+  .j3-link--navigation[href]:active {
+    color: var(--color-v5-heading);
+  }
+
   .j3-link--disabled {
     opacity: var(--v5-state-disabled-opacity);
     cursor: not-allowed;
@@ -147,6 +172,10 @@
       text-decoration: underline;
       text-decoration-thickness: 1px;
       text-underline-offset: 0.24em;
+    }
+
+    .j3-link.j3-link--navigation > .j3-link-label > .j3-link-ink {
+      text-decoration: none;
     }
 
     .j3-link[href]:focus-visible {

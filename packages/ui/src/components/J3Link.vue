@@ -4,7 +4,9 @@ import { useSelectable, type J3Selectable } from "../config";
 import { EXTERNAL_LINK_SUFFIX, externalLinkArrow } from "../primitives/external-link";
 import { routeLink, type J3RouteLocation } from "../primitives/route-link";
 
-export type { J3LinkProps, J3RouteLocation } from "../metadata/link";
+import type { J3LinkVariant } from "../metadata/link";
+
+export type { J3LinkProps, J3LinkVariant, J3RouteLocation } from "../metadata/link";
 
 // The attributes J3Link reads or decides itself.
 const managed = new Set(["href", "download", "tabindex", "target", "rel", "role", "title", "aria-label", "aria-labelledby", "aria-describedby",
@@ -30,6 +32,7 @@ export default /* @__PURE__ */ defineComponent({
     href: { type: String, default: undefined },
     to: { type: [String, Object] as PropType<J3RouteLocation>, default: undefined },
     label: { type: String, default: undefined },
+    variant: { type: String as PropType<J3LinkVariant>, default: "default" },
     external: { type: Boolean, default: false },
     disabled: { type: Boolean, default: false },
     selectable: { type: [Boolean, String] as PropType<J3Selectable>, default: undefined },
@@ -91,9 +94,10 @@ export default /* @__PURE__ */ defineComponent({
         external ? externalLinkArrow("j3-link-out") : null,
         external ? h("span", { class: "j3-link-sr", id: describe ? noteId : undefined, "aria-hidden": describe ? "true" : undefined }, fallback + EXTERNAL_LINK_SUFFIX) : null,
       ].filter(child => child != null);
+      const navigation = props.variant === "navigation";
       // A disabled link keeps its place and look but has no destination, so it takes no focus and does nothing.
       return h("a", mergeProps(forwarded, {
-        class: ["j3-link", { "j3-link--external": external, "j3-link--disabled": props.disabled }],
+        class: ["j3-link", { "j3-link--navigation": navigation, "j3-link--external": external, "j3-link--disabled": props.disabled }],
         "data-j3-selectable": flag,
         href: props.disabled ? undefined : link?.href,
         download: download ? (wanted === true ? "" : wanted) : undefined,
