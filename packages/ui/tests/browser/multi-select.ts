@@ -28,12 +28,12 @@ const listItems = [
 const listSelected = ref<Array<string | number>>([]);
 const interactiveSelected = ref<Array<string | number>>([]);
 const interactiveActivations = ref(0);
-const gallerySelected = ref<Array<string | number>>([]);
+const gallerySelected = ref<string[]>([]);
 const galleryItems = [
-  { id: "g1", title: "Invoice 01", type: "pdf", status: "ready", date: "2026-12-01" },
-  { id: "g2", title: "Invoice 02", type: "pdf", status: "ready", date: "2026-12-02" },
-  { id: "g3", title: "Invoice 03", type: "pdf", status: "ready", date: "2026-12-03" },
-  { id: "g4", title: "Invoice 04", type: "pdf", status: "ready", date: "2026-12-04" },
+  { id: "g1", title: "Invoice 01", type: "pdf", status: "ok" as const, date: "2026-12-01" },
+  { id: "g2", title: "Invoice 02", type: "pdf", status: "ok" as const, date: "2026-12-02" },
+  { id: "g3", title: "Invoice 03", type: "pdf", status: "ok" as const, date: "2026-12-03" },
+  { id: "g4", title: "Invoice 04", type: "pdf", status: "ok" as const, date: "2026-12-04" },
 ];
 const tableSelected = ref<Array<string | number>>([]);
 const dtSelected = ref<Array<string | number>>([]);
@@ -155,7 +155,7 @@ createApp(() => [
       height: 320,
       multiSelect: true,
       selected: gallerySelected.value,
-      "onUpdate:selected": (next: Array<string | number>) => {
+      "onUpdate:selected": (next: string[]) => {
         gallerySelected.value = next;
       },
     }),
