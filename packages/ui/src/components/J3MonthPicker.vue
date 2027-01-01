@@ -77,6 +77,7 @@ const inField = computed(() => Boolean(outerField?.value));
 const uid = useId();
 const triggerId = computed(() => outerField?.value?.id ?? `${uid}-trigger`);
 const labelId = computed(() => outerField?.value?.labelId ?? `${uid}-label`);
+const valueId = `${uid}-value`;
 const summarySrId = `${uid}-summary`;
 const errorId = `${uid}-error`;
 const dialogId = `${uid}-dialog`;
@@ -192,8 +193,8 @@ const displaySummary = computed(() => monthSummary(selectedIndices.value, props.
 const fullSpokenSummary = computed(() => monthFullSummary(selectedIndices.value, props.mode === "span"));
 
 const triggerLabelledBy = computed(() => {
-  if (inField.value && outerField?.value?.labelId) return outerField.value.labelId;
-  if (props.label) return labelId.value;
+  if (inField.value && outerField?.value?.labelId) return `${outerField.value.labelId} ${valueId}`;
+  if (props.label) return `${labelId.value} ${valueId}`;
   return undefined;
 });
 
@@ -883,7 +884,6 @@ defineExpose({
             :disabled="isDisabled"
             :form="formAttr"
             :aria-labelledby="triggerLabelledBy"
-            :aria-label="triggerLabelledBy ? undefined : placeholderText"
             :aria-describedby="describedBy"
             :aria-invalid="isInvalid ? 'true' : undefined"
             :aria-required="isRequired ? 'true' : undefined"
@@ -894,6 +894,7 @@ defineExpose({
             @keydown="onTriggerKeydown"
           >
             <span
+              :id="valueId"
               class="j3-month-picker-value"
               :class="{ 'j3-month-picker-value--placeholder': !hasValue }"
             >

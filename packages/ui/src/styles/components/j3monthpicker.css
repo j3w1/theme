@@ -406,6 +406,7 @@
     cursor: pointer;
     appearance: none;
     outline: none;
+    transition-property: none;
   }
   .j3-month-picker .j3-month-picker-cell:focus:not(:focus-visible),
   .j3-month-picker .j3-month-picker-year-cell:focus:not(:focus-visible) {
