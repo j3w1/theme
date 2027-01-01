@@ -292,7 +292,7 @@
     color: var(--color-v5-heading);
   }
   .j3-follow-up-picker .j3-follow-up-picker-tick {
-    color: var(--color-v5-heading);
+    color: inherit;
     font-size: var(--v5-type-font-caption);
     line-height: 1;
   }
@@ -362,7 +362,7 @@
     border-bottom: var(--v5-size-hair) solid var(--color-v5-line);
   }
   .j3-follow-up-picker .j3-follow-up-picker-custom-title {
-    color: var(--color-v5-heading);
+    color: var(--color-v5-bright);
     font-size: var(--v5-type-font-ui);
     line-height: var(--v5-type-leading-ui);
     overflow-wrap: anywhere;

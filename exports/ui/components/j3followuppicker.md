@@ -4,7 +4,7 @@ Theme 5.6.0 · Forms > Pickers and ranges
 
 [Documentation](https://j3w1.github.io/theme/components/j3followuppicker/)
 
-Set a follow-up in one tap with quick choices or an exact date and time.
+Quick follow-up choices or an exact date and time.
 
 ## Example
 
@@ -21,7 +21,7 @@ const followUp = ref<J3FollowUpValue | null>({ date: "2026-01-02", time: "09:00"
     <J3FollowUpPicker
       v-model="followUp"
       label="Follow up with supplier"
-      now="2026-01-01T10:30"
+      :now="{ date: '2026-01-01', time: '10:30' }"
     />
   </J3Stack>
 </template>
@@ -53,7 +53,6 @@ Quick choices and the calendar open in a bottom sheet. Rows and values wrap clea
 - overdue
 - quick choices open
 - exact date and time
-- focus-visible
 - invalid
 - disabled
 

@@ -602,9 +602,7 @@ defineExpose({
     }"
     data-j3-cmp="J3FollowUpPicker"
     :data-j3-selectable="String(selectable)"
-    :data-variant="variant"
-    :data-overdue="overdue ? 'true' : undefined"
-    v-bind="rootAttrs"
+    v-bind="{ ...rootAttrs, 'data-variant': variant, 'data-overdue': overdue ? 'true' : undefined }"
   >
     <input
       v-if="formName"
@@ -812,8 +810,7 @@ defineExpose({
                   class="j3-follow-up-picker-day"
                   :disabled="!day.enabled"
                   :aria-label="day.iso"
-                  :data-day="day.weekday"
-                  :data-today="day.isToday ? 'true' : undefined"
+                  v-bind="{ 'data-day': day.weekday, 'data-today': day.isToday ? 'true' : undefined }"
                   :aria-pressed="day.iso === draftDate ? 'true' : 'false'"
                   :tabindex="day.iso === rovingDayIso ? 0 : -1"
                   :style="idx === 0 ? { gridColumnStart: firstColumn } : undefined"

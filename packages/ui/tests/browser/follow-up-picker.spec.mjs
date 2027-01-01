@@ -19,7 +19,7 @@ test(
   "J3FollowUpPicker quick choices, exact date and time, overdue, clear, time zones, boundaries and form submission",
   verification({
     component: "j3followuppicker",
-    category: "behavior",
+    category: "rendering",
     states: ["empty", "quick choices open", "exact date and time", "chosen", "overdue"],
     variants: ["field", "button", "date-only"],
     note: "Verifies quick choices (Later today, Tomorrow, This weekend, Next week), exact date and time inside the same popover, overdue non-colour badge, Clear, late evening past choice handling, Friday/weekend, year boundary, Asia/Shanghai time zone, min/max/disabledDays, and named form submission.",
@@ -115,7 +115,7 @@ test(
   "J3FollowUpPicker keyboard navigation, Escape focus return and axe check",
   verification({
     component: "j3followuppicker",
-    category: "accessibility",
+    category: "keyboard",
     states: ["chosen", "quick choices open", "exact date and time"],
     variants: ["field"],
     note: "Verifies keyboard opening, arrow-key navigation in quick choices, Escape closing and returning focus to the trigger, and zero axe violations.",
@@ -146,7 +146,7 @@ test(
   "J3FollowUpPicker stays usable at 412 px, 768 px, desktop, touch sheet and doubled text (32 px root)",
   verification({
     component: "j3followuppicker",
-    category: "responsive",
+    category: "reflow",
     states: ["empty", "quick choices open", "exact date and time", "chosen", "overdue"],
     variants: ["field", "button"],
     note: "Checks zero horizontal overflow and visible controls across desktop, 768 px and 412 px viewports and at 32 px root font size.",
@@ -182,7 +182,7 @@ test(
   "J3FollowUpPicker touch coarse-pointer bottom sheet opens and picks cleanly",
   verification({
     component: "j3followuppicker",
-    category: "touch",
+    category: "enhancements",
     states: ["empty", "quick choices open"],
     variants: ["field"],
     note: "Verifies J3Popover bottom-sheet presentation on a coarse-pointer 412 px viewport.",
@@ -214,7 +214,7 @@ test(
   "J3FollowUpPicker SSR HTML hydrates cleanly without mismatches or console errors",
   verification({
     component: "j3followuppicker",
-    category: "ssr",
+    category: "rendering",
     states: ["chosen", "empty"],
     variants: ["field"],
     note: "Renders J3FollowUpPicker with Vue server renderer (both explicit now and omitted live clock) and hydrates in Chromium with zero Vue warnings or errors.",

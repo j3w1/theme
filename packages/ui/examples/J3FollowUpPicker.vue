@@ -10,7 +10,7 @@ const followUp = ref<J3FollowUpValue | null>({ date: "2026-01-02", time: "09:00"
     <J3FollowUpPicker
       v-model="followUp"
       label="Follow up with supplier"
-      now="2026-01-01T10:30"
+      :now="{ date: '2026-01-01', time: '10:30' }"
     />
   </J3Stack>
 </template>

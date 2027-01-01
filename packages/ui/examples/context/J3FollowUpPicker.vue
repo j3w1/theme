@@ -12,7 +12,7 @@ const toolbarFollowUp = ref<J3FollowUpValue | null>(null);
   <J3FollowUpPicker
     v-model="replyFollowUp"
     label="Check shipment reply"
-    now="2026-01-01T10:30"
+    :now="{ date: '2026-01-01', time: '10:30' }"
     min="2026-01-01"
     max="2026-01-31"
   />
@@ -20,7 +20,7 @@ const toolbarFollowUp = ref<J3FollowUpValue | null>(null);
   <J3FollowUpPicker
     v-model="overdueFollowUp"
     label="Confirm packing list"
-    now="2026-01-01T10:30"
+    :now="{ date: '2026-01-01', time: '10:30' }"
   />
   <h4 class="docs-follow-up-heading">Date-only and button variant</h4>
   <J3Cluster align="start">
@@ -28,13 +28,13 @@ const toolbarFollowUp = ref<J3FollowUpValue | null>(null);
       v-model="dateOnlyFollowUp"
       label="Review day"
       date-only
-      now="2026-01-01T10:30"
+      :now="{ date: '2026-01-01', time: '10:30' }"
     />
     <J3FollowUpPicker
       v-model="toolbarFollowUp"
       variant="button"
       placeholder="Remind me"
-      now="2026-01-01T10:30"
+      :now="{ date: '2026-01-01', time: '10:30' }"
       :default-times="{ laterToday: '18:00', tomorrow: '08:30' }"
     />
   </J3Cluster>

@@ -9,7 +9,6 @@ const states = [
   "overdue",
   "quick choices open",
   "exact date and time",
-  "focus-visible",
   "invalid",
   "disabled",
 ];
@@ -56,12 +55,11 @@ function valueForState(): J3FollowUpValue | null {
       :key="state"
       ref="frame"
       class="docs-state-render docs-state-render--hug docs-follow-up-render"
-      :class="{ 'docs-state-render--focus': state === 'focus-visible' }"
       :style="{ background: backgrounds[surface] }"
     >
       <J3FollowUpPicker
         label="Follow-up"
-        now="2026-01-01T10:30"
+        :now="{ date: '2026-01-01', time: '10:30' }"
         :model-value="valueForState()"
         :error="state === 'invalid' ? 'Choose a follow-up time.' : ''"
         :disabled="state === 'disabled'"
