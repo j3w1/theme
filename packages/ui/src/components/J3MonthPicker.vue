@@ -295,6 +295,7 @@ const monthCells = computed(() => {
       index: idx,
       iso,
       shortLabel,
+      ariaLabel: monthLabel(idx, false),
       fullLabel: monthLabel(idx, true),
       disabled,
       selected,
@@ -1036,7 +1037,7 @@ defineExpose({
                 }"
                 :tabindex="cell.index === rovingIndex ? 0 : -1"
                 :disabled="cell.disabled"
-                :aria-label="cell.fullLabel"
+                :aria-label="cell.ariaLabel"
                 :aria-pressed="cell.selected ? 'true' : 'false'"
                 @click="onMonthSelect(cell.index, $event, close)"
                 @keydown="onCellKeydown(cell.index, $event, close)"
