@@ -156,7 +156,7 @@ plugin.
 ## Host limits in Orca 1.4.253
 
 Application panels, menus, resource manager and browser chrome use black fills;
-soft warm grey (`color.v5.text`, `#c4bbbb`) carries ordinary text, a quiet rose-brown (`color.v5.line`) carries
+soft warm grey (`color.v5.text`) carries ordinary text, a quiet rose-brown (`color.v5.line`) carries
 borders, and red carries the split divider, active markers and focus rings.
 Input backgrounds are black, including the address field. Orca shares its input
 token with idle input borders, so those borders also become black; focus rings
