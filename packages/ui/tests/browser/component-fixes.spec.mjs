@@ -141,8 +141,8 @@ test("edge-label pill contains measured text after the viewport text scale chang
   await expect.poll(containsText).toBe(true);
   const normal = await pillWidth();
   await scaleText(page, textScales[1]);
+  await expect.poll(pillWidth).toBeGreaterThan(normal);
   await expect.poll(containsText).toBe(true);
-  expect(await pillWidth()).toBeGreaterThan(normal);
   await scaleText(page, textScales[0]);
   await expect.poll(pillWidth).toBe(normal);
 });

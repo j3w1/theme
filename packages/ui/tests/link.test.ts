@@ -376,3 +376,86 @@ describe("J3Link binding modifiers", () => {
     }
   });
 });
+
+describe("J3Link navigation variant", () => {
+  it("adds j3-link--navigation while keeping default variant unchanged and preserving aria-current, routing, external, labels and disabled", async () => {
+    const def = mount(J3Link, { props: { href: "#tokens", label: "Tokens" } });
+    expect(def.get("a").classes()).toEqual(["j3-link"]);
+
+    const push = vi.fn();
+    const resolve = vi.fn((to: string) => ({ href: `/app${to}` }));
+    const global = { config: { globalProperties: { $router: { resolve, push } } } };
+
+    const nav = mount(J3Link, {
+      props: { variant: "navigation", to: "/tokens", label: "Tokens" },
+      attrs: { "aria-current": "page" },
+      global,
+    });
+    const anchor = nav.get("a");
+    expect(anchor.classes()).toEqual(["j3-link", "j3-link--navigation"]);
+    expect(anchor.attributes("href")).toBe("/app/tokens");
+    expect(anchor.attributes("aria-current")).toBe("page");
+
+    // Modified clicks stay native; plain left click routes.
+    const modified = new MouseEvent("click", { bubbles: true, cancelable: true, ctrlKey: true });
+    anchor.element.dispatchEvent(modified);
+    expect(modified.defaultPrevented).toBe(false);
+    expect(push).not.toHaveBeenCalled();
+
+    const plain = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 });
+    anchor.element.dispatchEvent(plain);
+    await nextTick();
+    expect(plain.defaultPrevented).toBe(true);
+    expect(push).toHaveBeenCalledWith("/tokens");
+
+    // External arrow, accessible label, and disabled behave as today.
+    const ext = mount(J3Link, {
+      props: { variant: "navigation", href: "https://github.com/j3w1/theme", label: "GitHub" },
+      attrs: { "aria-label": "Theme repository" },
+    });
+    expect(ext.get("a").classes()).toContain("j3-link--navigation");
+    expect(ext.get("a").classes()).toContain("j3-link--external");
+    expect(ext.find(".j3-link-out").exists()).toBe(true);
+    expect(ext.get("a").attributes("aria-label")).toBe("Theme repository");
+
+    const disabled = mount(J3Link, {
+      props: { variant: "navigation", href: "#archive", label: "Archive", disabled: true },
+    });
+    expect(disabled.get("a").classes()).toEqual(["j3-link", "j3-link--navigation", "j3-link--disabled"]);
+    expect(disabled.get("a").attributes("href")).toBeUndefined();
+    expect(disabled.get("a").attributes()).toMatchObject({ role: "link", "aria-disabled": "true" });
+    await disabled.get("a").trigger("click");
+    expect(disabled.emitted("click")).toBeUndefined();
+  });
+
+  it("renders navigation variant on the server without comments and hydrates cleanly", async () => {
+    const tree = () => h("nav", { "aria-label": "Primary" }, [
+      h(J3Link, { variant: "navigation", href: "#overview", label: "Overview", "aria-current": "page" }),
+      h(J3Link, { variant: "navigation", href: "#tokens", label: "Tokens" }),
+      h(J3Link, { variant: "navigation", href: "#archive", label: "Archive", disabled: true }),
+    ]);
+    vi.stubGlobal("window", undefined);
+    vi.stubGlobal("document", undefined);
+    const html = await renderToString(createSSRApp(tree).use(UI));
+    vi.unstubAllGlobals();
+    expect(html).not.toContain("<!--");
+    expect(html).toContain("j3-link--navigation");
+    expect(html).toContain('aria-current="page"');
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const host = document.body.appendChild(document.createElement("div"));
+    host.innerHTML = html;
+    const app = createSSRApp(tree).use(UI);
+    app.mount(host);
+    expect(warn.mock.calls.map(args => String(args[0])).filter(text => /hydration|mismatch/i.test(text))).toEqual([]);
+    app.unmount();
+    host.remove();
+  });
+
+  it("styles navigation links in v5 rose without underline and v5 heading when current, hovered or pressed", () => {
+    expect(css).toMatch(/\.j3-link--navigation\s*\{[^}]*color:\s*var\(--color-v5-rose\);/s);
+    expect(css).toMatch(/\.j3-link--navigation > \.j3-link-label > \.j3-link-ink\s*\{[^}]*background-image:\s*none;/s);
+    expect(css).toMatch(/\.j3-link--navigation\[aria-current="page"\]\s*\{[^}]*color:\s*var\(--color-v5-heading\);/s);
+    expect(css).toMatch(/\.j3-link--navigation\[href\]:hover\s*\{[^}]*color:\s*var\(--color-v5-heading\);/s);
+    expect(css).toMatch(/\.j3-link--navigation\[href\]:active\s*\{[^}]*color:\s*var\(--color-v5-heading\);/s);
+  });
+});

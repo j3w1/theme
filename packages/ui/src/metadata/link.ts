@@ -8,6 +8,8 @@ import type { ComponentMetadata } from "./component";
 
 export type { J3RouteLocation };
 
+export type J3LinkVariant = "default" | "navigation";
+
 export interface J3LinkProps {
   /**
    * The destination. http and https with a host, mailto, #anchor, ?query and relative paths are allowed; anything else
@@ -22,6 +24,11 @@ export interface J3LinkProps {
   to?: J3RouteLocation;
   /** The link text, when the default slot is empty. */
   label?: string;
+  /**
+   * Visual role: "default" draws the prose hairline underline in link red; "navigation" draws a plain rose navigation
+   * link without an underline, turning light when hovered, pressed or marked current with aria-current="page".
+   */
+  variant?: J3LinkVariant;
   /**
    * Opens in a new tab with the ↗ mark even when the destination is not absolute http or https. A link that downloads
    * (a download attribute on a relative or routed destination) stays on the page and ignores it.
@@ -44,6 +51,7 @@ export const linkDefaults = {
   href: undefined,
   to: undefined,
   label: undefined,
+  variant: "default",
   external: false,
   disabled: false,
   selectable: undefined,
@@ -54,6 +62,7 @@ export const linkMetadata = {
     href: { required: false, type: "string" },
     to: { required: false, type: "J3RouteLocation" },
     label: { required: false, type: "string" },
+    variant: { required: false, type: '"default" | "navigation"', default: linkDefaults.variant },
     external: { required: false, type: "boolean", default: linkDefaults.external },
     disabled: { required: false, type: "boolean", default: linkDefaults.disabled },
     selectable: { required: false, type: 'boolean | "all"' },
