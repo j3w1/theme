@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from "vitest";
-import { flushPromises, mount } from "@vue/test-utils";
+import { describe, expect, it } from "vitest";
+import { mount } from "@vue/test-utils";
 import { nextTick, ref } from "vue";
 import UI, {
   J3DataTable,
@@ -143,13 +143,11 @@ describe("useMultiSelect and standard multi-select across listing components (D-
     await nextTick();
     expect(dtWrap.emitted("update:selected")?.at(-1)).toEqual([["r2"]]);
 
-    // J3VirtualList: multiSelect Shift range (loads async multi-select engine on demand).
+    // J3VirtualList: multiSelect Shift range.
     const vlWrap = mount(J3VirtualList, {
       props: { items, multiSelect: true, height: 200 },
       global: { plugins: [UI] },
     });
-    await vi.dynamicImportSettled();
-    await flushPromises();
     await nextTick();
     const vlBoxes = vlWrap.findAll(".j3-virtual-list-check button[role='checkbox']");
     await vlBoxes[0]!.trigger("click");

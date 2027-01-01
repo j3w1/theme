@@ -149,12 +149,11 @@ test("Label-less J3Checkbox draws no focus frame on plain mouse press and draws 
   category: "keyboard",
   states: ["bare-mouse-press", "bare-keyboard-focus-visible"],
   variants: ["label-less"],
-  note: "Chromium: a plain mouse click on a label-less J3Checkbox draws neither outer outline nor box-shadow focus frame; keyboard Tab draws a flush box-shadow directly on .j3-checkbox-box with outlineStyle none on .j3-checkbox-control.",
+  note: "Chromium: a plain mouse click on a label-less J3Checkbox draws no focus outline; keyboard Tab draws a 1px solid outline inset -4px flush on the 16px box (#e53935 unchecked, #f4eeee checked/mixed) with no second outer square.",
 }), async ({ page }) => {
   const root = await fixture(page);
   const bare = root.locator("#ms-bare-check-box .j3-checkbox");
   const control = bare.locator("button.j3-checkbox-control");
-  const box = bare.locator(".j3-checkbox-box");
 
   await expect(bare).toHaveClass(/j3-checkbox--bare/);
 
@@ -223,11 +222,69 @@ test("Flat J3SidebarNav item with icon uses icon gap token while plain item keep
   category: "rendering",
   states: ["flat-with-icon", "flat-plain"],
   variants: ["default"],
-  note: "Chromium: a flat J3SidebarNav item with a leading J3Icon has 8px column-gap (--v5-size-space-8) so the icon never touches its label; a plain flat item without an icon keeps 0px.",
+  note: "Chromium: a flat J3SidebarNav item with a leading J3Icon has 8px column-gap (--v5-size-control-icon-gap) so the icon never touches its label; a plain flat item without an icon keeps 0px.",
 }), async ({ page }) => {
   const root = await fixture(page);
   const items = root.locator("#ms-sidebar-gap-box .j3-sidebar-nav > .j3-sidebar-nav-item");
   await expect(items).toHaveCount(2);
   await expect(items.nth(0)).toHaveCSS("column-gap", "8px");
   await expect(items.nth(1)).toHaveCSS("column-gap", "0px");
+});
+
+test("Multi-select regressions: interactive J3List row toggle, J3DocumentGallery Shift+Space and touch hold, J3Table bar outside scroll, J3DataTable zero-count exit", verification({
+  component: "j3list",
+  category: "keyboard",
+  states: ["selecting", "range", "empty-selection-mode"],
+  variants: ["interactive", "gallery", "table-shell", "data-table"],
+  note: "Chromium: clicking an interactive J3List row body in selection mode toggles selection without firing activate; J3DocumentGallery supports Shift+Space range and touch long-press without immediate deselect; standalone J3Table renders J3SelectionBar outside .j3-table-wrap with no thead checkbox at rest; J3DataTable keeps bulk bar visible when unticking the last row until Clear selection exits.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+
+  // 1. Interactive J3List: clicking row body in selection mode toggles without firing activate; valid list/listitem ARIA.
+  const iList = root.locator("#ms-list-interactive");
+  await expect(iList.locator('[role="list"] > [role="listitem"]').first()).not.toHaveAttribute("aria-selected");
+  await iList.locator('.j3-list-ms-check button[role="checkbox"]').nth(0).click();
+  await expect(iList.locator(".j3-ms-bar-count")).toHaveText("1 selected");
+  await iList.locator(".j3-list-ms-row").nth(1).locator(".j3-row-action").click();
+  await expect(iList.locator(".j3-ms-bar-count")).toHaveText("2 selected");
+  await expect(root.locator("#ms-list-activations")).toHaveText("0");
+
+  // 2. J3DocumentGallery: Shift+Space on card checkbox selects contiguous range; touch long-press + click stays selected.
+  const gallery = root.locator("#ms-gallery");
+  const gBoxes = gallery.locator('.j3-doc-card-select button[role="checkbox"]');
+  await gBoxes.nth(0).click();
+  await expect(gallery.locator(".j3-ms-bar-count")).toHaveText("1 selected");
+  await gBoxes.nth(2).focus();
+  await page.keyboard.press("Shift+Space");
+  await expect(gallery.locator(".j3-ms-bar-count")).toHaveText("3 selected");
+  await gallery.locator(".j3-ms-bar-done").click();
+  await expect(gallery.locator(".j3-ms-bar")).toHaveCount(0);
+
+  const gCard0 = gallery.locator(".j3-doc-card").first();
+  await gCard0.evaluate((el) => {
+    el.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 2, pointerType: "touch", isPrimary: true, button: 0, clientX: 30, clientY: 30 }));
+  });
+  await page.waitForTimeout(580);
+  await gCard0.evaluate((el) => {
+    el.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, pointerId: 2, pointerType: "touch", isPrimary: true, button: 0, clientX: 30, clientY: 30 }));
+    el.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }));
+  });
+  await expect(gallery.locator(".j3-ms-bar-count")).toHaveText("1 selected");
+
+  // 3. Standalone J3Table: J3SelectionBar sits outside .j3-table-wrap scroll container and thead has no checkbox at rest.
+  const tableShell = root.locator("#ms-table");
+  await expect(tableShell.locator("thead button[role='checkbox']")).toHaveCount(0);
+  await tableShell.locator("tbody button[role='checkbox']").nth(0).click();
+  await expect(tableShell.locator(":scope > .j3-ms-bar .j3-ms-bar-count")).toHaveText("1 selected");
+  await expect(tableShell.locator(".j3-table-wrap .j3-ms-bar")).toHaveCount(0);
+
+  // 4. J3DataTable: unticking the last row keeps bulk bar visible until Clear selection exits selection mode.
+  const dt = root.locator("#ms-dt");
+  const dtBox0 = dt.locator("tbody button[role='checkbox']").nth(0);
+  await dtBox0.click();
+  await expect(dt.locator(".j3-data-table-bulk")).toBeVisible();
+  await dtBox0.click();
+  await expect(dt.locator(".j3-data-table-bulk")).toBeVisible();
+  await dt.locator(".j3-data-table-bulk-clear").click();
+  await expect(dt.locator(".j3-data-table-bulk")).toHaveCount(0);
 });

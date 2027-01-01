@@ -5816,7 +5816,7 @@
         ],
         "notes": []
       },
-      "stylingHooks": "In a flat list, `--j3-sidebar-nav-icon-gap` sets the gap between icon and label (none when unset)."
+      "stylingHooks": "In a flat list, `--j3-sidebar-nav-icon-gap` overrides the gap between a leading `J3Icon` and its label (defaults to `--v5-size-control-icon-gap`, 8 px; 0 px without an icon)."
     },
     "j3skeleton": {
       "id": "j3skeleton",

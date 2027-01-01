@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, inject } from "vue";
+import { computed, h, inject, type FunctionalComponent } from "vue";
 import { useSelectable } from "../config";
 import {
   DATA_TABLE_WINDOW,
@@ -32,7 +32,10 @@ import J3ErrorState from "./J3ErrorState.vue";
 import J3Money from "./J3Money.vue";
 import J3ScrollArea from "./J3ScrollArea.vue";
 
-defineOptions({ name: "J3Table" });
+defineOptions({ name: "J3Table", inheritAttrs: false });
+
+const TableShell: FunctionalComponent<{ wrap: boolean }> = (shellProps, { slots, attrs }) =>
+  shellProps.wrap ? h("div", { ...attrs, class: ["j3-table-ms-shell", attrs.class] }, slots.default?.()) : slots.default?.();
 
 export type {
   J3TableAriaSort,
@@ -228,6 +231,7 @@ function resolveCurrency(col: NormalizedColumn, row: J3TableRow): string {
 <template>
   <div
     v-if="loading"
+    v-bind="$attrs"
     class="j3-table--skeleton j3-table-skeleton"
     role="status"
     :aria-label="skeletonLabel"
@@ -245,6 +249,7 @@ function resolveCurrency(col: NormalizedColumn, row: J3TableRow): string {
   </div>
   <J3ErrorState
     v-else-if="error"
+    v-bind="$attrs"
     class="j3-table-error"
     :message="error"
     retry
@@ -252,15 +257,10 @@ function resolveCurrency(col: NormalizedColumn, row: J3TableRow): string {
     data-j3-cmp="J3Table"
     @retry="emit('retry')"
   />
-  <J3ScrollArea
+  <TableShell
     v-else
-    class="j3-table-wrap"
-    :horizontal="!rowWindow"
-    :both="Boolean(rowWindow)"
-    :label="label || 'Table'"
-    :selectable="resolvedSelectable"
-    data-j3-cmp="J3Table"
-    v-bind="ownMultiSelect ? ms.containerAttrs() : undefined"
+    :wrap="ownMultiSelect"
+    v-bind="ownMultiSelect ? { ...$attrs, ...ms.containerAttrs(), 'data-j3-cmp': 'J3Table', 'data-j3-selectable': String(resolvedSelectable) } : undefined"
   >
     <J3SelectionBar
       v-if="ownMultiSelect"
@@ -276,6 +276,14 @@ function resolveCurrency(col: NormalizedColumn, row: J3TableRow): string {
     >
       <slot v-if="slots.selectionActions" name="selectionActions" :selected="ms.selected.value" :clear="ms.clear" />
     </J3SelectionBar>
+    <J3ScrollArea
+      class="j3-table-wrap"
+      :horizontal="!rowWindow"
+      :both="Boolean(rowWindow)"
+      :label="label || 'Table'"
+      :selectable="resolvedSelectable"
+      v-bind="ownMultiSelect ? undefined : { ...$attrs, 'data-j3-cmp': 'J3Table' }"
+    >
     <table
       v-table-rules
       :class="[
@@ -311,16 +319,7 @@ function resolveCurrency(col: NormalizedColumn, row: J3TableRow): string {
               :class="{ 'j3-table-numeric': col.numeric }"
               v-bind="dataAttrs({ 'data-flexible': isFillCell(colCellIndex(colIdx)) ? '' : undefined })"
             >
-              <J3Checkbox
-                v-if="ownMultiSelect && col.key === SELECT_COLUMN_KEY"
-                class="j3-table-ms-all"
-                :model-value="ms.allSelected.value"
-                :indeterminate="ms.someSelected.value"
-                :disabled="!ms.selectableKeys.value.length"
-                aria-label="Select all rows"
-                :selectable="resolvedSelectable"
-                @update:model-value="ms.toggleAll($event)"
-              />
+              <template v-if="ownMultiSelect && col.key === SELECT_COLUMN_KEY" />
               <slot v-else name="header" :column="col.raw">{{ col.label }}</slot>
             </th>
           </tr>
@@ -434,5 +433,6 @@ function resolveCurrency(col: NormalizedColumn, row: J3TableRow): string {
         </tbody>
       </template>
     </table>
-  </J3ScrollArea>
+    </J3ScrollArea>
+  </TableShell>
 </template>

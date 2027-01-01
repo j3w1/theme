@@ -719,7 +719,7 @@
       "height": "Maximum viewport height. The 12 px scrollbar gutter is reserved outside the message width.",
       "messages": "Conversation entries in time order.",
       "scrollKey": "Unique key for restoring a scroll position.",
-      "selection": "Show selection controls. With a mouse, an unchecked box shows while the pointer or the focus is in its row; touch shows all.",
+      "selection": "Alias for multiSelect. Checkboxes stay hidden at rest, reveal on fine-pointer row hover or keyboard focus, and all show once selection mode starts on the first tick or a touch/pen long press.",
       "unreadCount": "Number of unread messages."
     },
     "J3MilestoneTrack": {

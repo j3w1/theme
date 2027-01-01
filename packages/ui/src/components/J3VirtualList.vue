@@ -145,7 +145,6 @@ defineExpose({ view, measure, scrollToIndex });
           role="listitem"
           :aria-setsize="count"
           :aria-posinset="row.index + 1"
-          :aria-selected="multiSelect ? (ms.isSelected(row.key) ? 'true' : 'false') : undefined"
           :style="{ top: row.index * size + 'px', height: size + 'px' }"
           @click="multiSelect ? ms.onRowClick($event, row.key) : undefined"
           @keydown="multiSelect ? ms.onRowKeydown($event, row.key) : undefined"

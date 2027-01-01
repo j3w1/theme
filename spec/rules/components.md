@@ -136,7 +136,7 @@ never reads as a second concentric square, and a plain mouse press never draws i
 
 **Why:** one predictable multi-select behaviour across every list in the kit, without per-app reimplementation (D-100).
 
-**Do / Don't:** Do pass `multi-select` with `v-model:selected` and `#selection-actions`. Don't show permanent
+**Do / Don't:** Do pass `multi-select` with `v-model:selected` and `#selectionActions`. Don't show permanent
 checkboxes at rest or keep hidden filtered rows selected.
 
 **Check:** `browser/multi-select.spec.mjs`, `browser/chat-messages.spec.mjs`, `ui/multi-select.test.ts`.

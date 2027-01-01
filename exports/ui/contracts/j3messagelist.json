@@ -63,7 +63,7 @@
       "selection": {
         "type": "boolean",
         "required": false,
-        "description": "Show selection controls. With a mouse, an unchecked box shows while the pointer or the focus is in its row; touch shows all.",
+        "description": "Alias for multiSelect. Checkboxes stay hidden at rest, reveal on fine-pointer row hover or keyboard focus, and all show once selection mode starts on the first tick or a touch/pen long press.",
         "default": false
       },
       "selected": {

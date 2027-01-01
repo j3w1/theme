@@ -442,27 +442,25 @@
     color: var(--color-v5-active);
   }
 
-  .j3-ex-list {
-    display: grid;
-    grid-template-rows: auto minmax(0, 1fr);
+  .j3-ex-list-shell {
+    display: flex;
+    flex-direction: column;
     min-height: 0;
     min-width: 0;
   }
 
-  .j3-ex-list--multi-select {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .j3-ex-list--multi-select > .j3-ms-bar {
+  .j3-ex-list-shell > .j3-ms-bar {
     border-inline: 0;
     border-top: 0;
     flex: 0 0 auto;
   }
 
-  .j3-ex-list--multi-select > .j3-ex-rows {
+  .j3-ex-list {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
     flex: 1 1 auto;
     min-height: 0;
+    min-width: 0;
   }
 
   .j3-ex-list--multi-select:not(.j3-ex-list--selecting) .j3-ex-row:not(:focus-within) .j3-ex-ms-check {

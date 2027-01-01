@@ -629,7 +629,14 @@ function rowPropsOf(item: unknown, selectionKey?: J3MultiSelectKey): J3ListRowPr
 }
 
 function onRowActivate(event: MouseEvent, item: unknown, key: J3MultiSelectKey): void {
-  if (props.multiSelect && ms.onRowClick(event, key)) return;
+  if (props.multiSelect) {
+    if (ms.consumeLongPressClick(event, key)) return;
+    if (ms.selecting.value) {
+      event.preventDefault();
+      ms.toggle(key, { shiftKey: event.shiftKey });
+      return;
+    }
+  }
   emit("select", item);
 }
 </script>
@@ -672,7 +679,6 @@ function onRowActivate(event: MouseEvent, item: unknown, key: J3MultiSelectKey):
               'j3-list-ms-row--selected': multiSelect && ms.isSelected(entrySelectionKeys[index]!),
             },
           ]"
-          :aria-selected="multiSelect ? (ms.isSelected(entrySelectionKeys[index]!) ? 'true' : 'false') : undefined"
           @click="multiSelect ? ms.onRowClick($event, entrySelectionKeys[index]!) : undefined"
           @keydown="multiSelect ? ms.onRowKeydown($event, entrySelectionKeys[index]!) : undefined"
           @pointerdown.passive="multiSelect ? ms.onRowPointerDown($event, entrySelectionKeys[index]!) : undefined"
@@ -710,13 +716,12 @@ function onRowActivate(event: MouseEvent, item: unknown, key: J3MultiSelectKey):
           </slot>
         </div>
       </template>
-      <template v-else-if="multiSelect">
+      <div v-else-if="multiSelect" class="j3-list-ms-rows" role="list">
         <div
           v-for="(entry, index) in denseEntries"
           :key="entry.renderKey"
           :class="['j3-list-ms-row', { 'j3-list-ms-row--selected': ms.isSelected(entrySelectionKeys[index]!) }]"
           role="listitem"
-          :aria-selected="ms.isSelected(entrySelectionKeys[index]!) ? 'true' : 'false'"
           @click="ms.onRowClick($event, entrySelectionKeys[index]!)"
           @keydown="ms.onRowKeydown($event, entrySelectionKeys[index]!)"
           @pointerdown.passive="ms.onRowPointerDown($event, entrySelectionKeys[index]!)"
@@ -741,7 +746,7 @@ function onRowActivate(event: MouseEvent, item: unknown, key: J3MultiSelectKey):
             />
           </slot>
         </div>
-      </template>
+      </div>
       <template v-else>
         <template v-for="(entry, index) in denseEntries" :key="entry.renderKey">
           <slot name="item" :item="entry.item" :index="index">

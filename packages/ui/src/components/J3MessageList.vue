@@ -1690,7 +1690,6 @@ function bubblePropsOf(item: J3MessageItem, position: J3MessagePosition) {
               role="listitem"
               :aria-setsize="isWindowed ? rows.length : undefined"
               :aria-posinset="isWindowed ? row.index + 1 : undefined"
-              :aria-selected="canSelect ? (isSelected(row.selectionId) ? 'true' : 'false') : undefined"
               v-bind="isWindowed ? { 'data-j3-row-index': row.index } : undefined"
               @focusin="onRowFocusIn(row.rowKey)"
               @click="canSelect ? ms.onRowClick($event, row.selectionId) : undefined"

@@ -5917,7 +5917,7 @@ Use items for a flat list or groups for nested sections. Give groups stable IDs.
 
 ### Styling hooks
 
-In a flat list, `--j3-sidebar-nav-icon-gap` sets the gap between icon and label (none when unset).
+In a flat list, `--j3-sidebar-nav-icon-gap` overrides the gap between a leading `J3Icon` and its label (defaults to `--v5-size-control-icon-gap`, 8 px; 0 px without an icon).
 
 ### Do and don't
 
@@ -5993,6 +5993,7 @@ Import from `@j3w1/ui`.
 - `--v5-motion-motion-ease`
 - `--v5-motion-motion-fast`
 - `--v5-size-control-height`
+- `--v5-size-control-icon-gap`
 - `--v5-size-hair`
 - `--v5-size-link-icon-gap`
 - `--v5-size-space-12`
@@ -17269,7 +17270,7 @@ Import from `@j3w1/ui`.
 | `height` | `number` | No | `360` | Maximum viewport height. The 12 px scrollbar gutter is reserved outside the message width. |
 | `label` | `string` | No | — | Visible or accessible name of the control. |
 | `multiSelect` | `boolean` | No | `false` | Enable standard multi-select (off by default): hidden checkboxes reveal on pointer hover or keyboard focus, first tick or touch long-press starts selection mode, Shift+click and Shift+Space select ranges, Escape or Done exits, and filtered Select all never keeps hidden rows. |
-| `selection` | `boolean` | No | `false` | Show selection controls. With a mouse, an unchecked box shows while the pointer or the focus is in its row; touch shows all. |
+| `selection` | `boolean` | No | `false` | Alias for multiSelect. Checkboxes stay hidden at rest, reveal on fine-pointer row hover or keyboard focus, and all show once selection mode starts on the first tick or a touch/pen long press. |
 | `selected` | `readonly (string \| number)[]` | No | — | Current selection. |
 | `scrollKey` | `string` | No | — | Unique key for restoring a scroll position. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |

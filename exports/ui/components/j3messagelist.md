@@ -157,7 +157,7 @@ Import from `@j3w1/ui`.
 | `height` | `number` | No | `360` | Maximum viewport height. The 12 px scrollbar gutter is reserved outside the message width. |
 | `label` | `string` | No | — | Visible or accessible name of the control. |
 | `multiSelect` | `boolean` | No | `false` | Enable standard multi-select (off by default): hidden checkboxes reveal on pointer hover or keyboard focus, first tick or touch long-press starts selection mode, Shift+click and Shift+Space select ranges, Escape or Done exits, and filtered Select all never keeps hidden rows. |
-| `selection` | `boolean` | No | `false` | Show selection controls. With a mouse, an unchecked box shows while the pointer or the focus is in its row; touch shows all. |
+| `selection` | `boolean` | No | `false` | Alias for multiSelect. Checkboxes stay hidden at rest, reveal on fine-pointer row hover or keyboard focus, and all show once selection mode starts on the first tick or a touch/pen long press. |
 | `selected` | `readonly (string \| number)[]` | No | — | Current selection. |
 | `scrollKey` | `string` | No | — | Unique key for restoring a scroll position. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |

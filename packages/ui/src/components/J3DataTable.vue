@@ -660,13 +660,24 @@ const measured = ref({ viewport: 0, header: 0, row: 0, layout: "" });
 // The measured rows that are not as tall as the estimate, which stands for every other row.
 const rowHeights = shallowRef<ReadonlyMap<J3TableRowKey, number>>(new Map());
 const canSelect = computed(() => Boolean(props.multiSelect || props.selectRows));
+let selfSelectionUpdate = false;
 const ms = useMultiSelect<J3TableRowKey>({
   enabled: () => canSelect.value,
   keys: () => processedRowKeys.value,
   disabledKeys: () => disabledRowKeySet.value,
   modelValue: () => activeSelectedList.value,
   pruneWhen: () => hasActiveFilter.value && Boolean(props.rows?.length),
-  onChange: (next) => reportSelection(next),
+  onChange: (next) => {
+    selfSelectionUpdate = true;
+    reportSelection(next);
+    void nextTick(() => {
+      selfSelectionUpdate = false;
+    });
+  },
+});
+
+watch(activeSelectedList, (next) => {
+  if (!next.length && !selfSelectionUpdate) ms.selecting.value = false;
 });
 
 // D-100: when multiSelect/selectRows is on and a filter hides previously selected rows (including on initial mount),
@@ -1166,12 +1177,13 @@ defineExpose<J3DataTableMethods>({ measure, scrollToIndex });
 
     <span v-if="canSelect" class="j3-ms-sr" role="status" aria-live="polite" aria-atomic="true">{{ ms.announcement.value }}</span>
 
-    <div v-if="canSelect && activeSelectedList.length" class="j3-data-table-bulk">
+    <div v-if="canSelect && (activeSelectedList.length || ms.selecting.value)" class="j3-data-table-bulk">
       <span class="j3-data-table-bulk-count">{{ bulkCountLabel }}</span>
       <slot v-if="slots.selectionActions" name="selectionActions" :selected="activeSelectedList" :clear="clearSelection" />
       <slot v-else name="bulk" :selected="activeSelectedList">
         <J3Button
           class="j3-data-table-bulk-apply"
+          :disabled="!activeSelectedList.length"
           :selectable="resolvedSelectable"
           @click="emit('bulk', [...activeSelectedList])"
         >{{ bulkLabel || "Apply to selection" }}</J3Button>

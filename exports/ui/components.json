@@ -6903,7 +6903,7 @@
         ],
         "notes": []
       },
-      "stylingHooks": "In a flat list, `--j3-sidebar-nav-icon-gap` sets the gap between icon and label (none when unset).",
+      "stylingHooks": "In a flat list, `--j3-sidebar-nav-icon-gap` overrides the gap between a leading `J3Icon` and its label (defaults to `--v5-size-control-icon-gap`, 8 px; 0 px without an icon).",
       "id": "j3sidebarnav",
       "group": "Navigation > App shell",
       "import": "@j3w1/ui",
@@ -6923,6 +6923,7 @@
         "--v5-motion-motion-ease",
         "--v5-motion-motion-fast",
         "--v5-size-control-height",
+        "--v5-size-control-icon-gap",
         "--v5-size-hair",
         "--v5-size-link-icon-gap",
         "--v5-size-space-12",
@@ -19255,7 +19256,7 @@
           "required": false,
           "type": "boolean",
           "default": false,
-          "description": "Show selection controls. With a mouse, an unchecked box shows while the pointer or the focus is in its row; touch shows all."
+          "description": "Alias for multiSelect. Checkboxes stay hidden at rest, reveal on fine-pointer row hover or keyboard focus, and all show once selection mode starts on the first tick or a touch/pen long press."
         },
         "selected": {
           "required": false,

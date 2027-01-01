@@ -350,7 +350,7 @@ Example (the version and tag below are generated from the current release; repla
 Every listing component in `@j3w1/ui` supports the same optional multi-select behaviour (D-100, `component.multi-select`), off by default. Turn it on with `multi-select` (`multiSelect`) and bind `v-model:selected`:
 
 - Checkboxes stay hidden at rest (`opacity: 0`, still reachable by Tab and screen readers) and appear on fine-pointer row hover or keyboard focus.
-- The first tick (or a touch/pen long press) starts selection mode: all checkboxes show, clicking any row toggles it, and a selection bar shows the count, filtered "Select all", `#selection-actions` (or `#bulk` on `J3DataTable`), and `Done` / `Clear`.
+- The first tick (or a touch/pen long press) starts selection mode: all checkboxes show, clicking any row toggles it, and a selection bar shows the count, filtered "Select all", `#selectionActions` (or `#bulk` on `J3DataTable`), and `Done` / `Clear`.
 - `Shift+click` and `Shift+Space` select the contiguous enabled range from the last anchor, including off-DOM rows in virtualised lists.
 - `Escape` or `Done` clears and exits selection mode; a persistent `aria-live="polite"` region announces the count.
 - "Select all" selects only the visible/filtered enabled rows, and filtering prunes hidden selected rows automatically.

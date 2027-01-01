@@ -3,6 +3,7 @@ import UI, {
   J3Button,
   J3Checkbox,
   J3DataTable,
+  J3DocumentGallery,
   J3List,
   J3SidebarNav,
   J3Table,
@@ -25,6 +26,15 @@ const listItems = [
 ];
 
 const listSelected = ref<Array<string | number>>([]);
+const interactiveSelected = ref<Array<string | number>>([]);
+const interactiveActivations = ref(0);
+const gallerySelected = ref<Array<string | number>>([]);
+const galleryItems = [
+  { id: "g1", title: "Invoice 01", type: "pdf", status: "ready", date: "2026-12-01" },
+  { id: "g2", title: "Invoice 02", type: "pdf", status: "ready", date: "2026-12-02" },
+  { id: "g3", title: "Invoice 03", type: "pdf", status: "ready", date: "2026-12-03" },
+  { id: "g4", title: "Invoice 04", type: "pdf", status: "ready", date: "2026-12-04" },
+];
 const tableSelected = ref<Array<string | number>>([]);
 const dtSelected = ref<Array<string | number>>([]);
 const vlSelected = ref<Array<string | number>>([]);
@@ -120,6 +130,34 @@ createApp(() => [
         { id: "with-icon", label: "Vault", icon: "lock" },
         { id: "plain", label: "Overview" },
       ],
+    }),
+  ]),
+  h("div", { id: "ms-list-interactive-box" }, [
+    h("span", { id: "ms-list-activations" }, String(interactiveActivations.value)),
+    h(J3List, {
+      id: "ms-list-interactive",
+      items: listItems,
+      interactive: true,
+      multiSelect: true,
+      selected: interactiveSelected.value,
+      "onUpdate:selected": (next: Array<string | number>) => {
+        interactiveSelected.value = next;
+      },
+      onActivate: () => {
+        interactiveActivations.value += 1;
+      },
+    }),
+  ]),
+  h("div", { id: "ms-gallery-box" }, [
+    h(J3DocumentGallery, {
+      id: "ms-gallery",
+      items: galleryItems,
+      height: 320,
+      multiSelect: true,
+      selected: gallerySelected.value,
+      "onUpdate:selected": (next: Array<string | number>) => {
+        gallerySelected.value = next;
+      },
     }),
   ]),
 ]).use(UI).mount(target);

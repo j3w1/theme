@@ -5,6 +5,13 @@
    column-set width sizing, phone-stack card layout on coarse pointers, and synchronized two-row table skeleton.
    Static J3Table rows never take a pointer hover fill. */
 @layer j3.components {
+  .j3-table-ms-shell {
+    display: grid;
+    gap: var(--v5-size-gap);
+    max-width: 100%;
+    min-width: 0;
+  }
+
   .j3-table-wrap {
     max-width: 100%;
     min-width: 0;
@@ -387,6 +394,10 @@
       font-size: var(--v5-type-font-caption);
       color: var(--color-v5-subtle);
       text-align: start;
+    }
+
+    .j3-table.j3-table--stack.j3-table--multi-select:not(.j3-table--selecting) tbody > tr:not(:focus-within) > td[data-column="Select"]::before {
+      opacity: 0;
     }
 
     .j3-table.j3-table--stack .j3-table-column-set {

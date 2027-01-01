@@ -1308,15 +1308,8 @@ const NAV_BUTTONS = [
       </nav>
 
       <div
-        ref="listEl"
-        :class="['j3-ex-list', { 'j3-ex-list--multi-select': multiSelect, 'j3-ex-list--selecting': multiSelect && ms.selecting.value }]"
-        role="grid"
-        aria-label="Items"
-        :aria-rowcount="totalAriaRowCount"
-        :aria-colcount="visibleColCount"
-        :aria-multiselectable="multiSelect ? 'true' : undefined"
-        :style="gridColsStyle"
-        @keydown="ms.onContainerKeydown"
+        class="j3-ex-list-shell"
+        @keydown="multiSelect ? ms.onContainerKeydown($event) : undefined"
       >
         <J3SelectionBar
           v-if="multiSelect"
@@ -1332,7 +1325,17 @@ const NAV_BUTTONS = [
         >
           <slot v-if="$slots.selectionActions" name="selectionActions" :selected="ms.selected.value" :clear="ms.clear" />
         </J3SelectionBar>
-        <div role="rowgroup">
+        <div
+          ref="listEl"
+          :class="['j3-ex-list', { 'j3-ex-list--multi-select': multiSelect, 'j3-ex-list--selecting': multiSelect && ms.selecting.value }]"
+          role="grid"
+          aria-label="Items"
+          :aria-rowcount="totalAriaRowCount"
+          :aria-colcount="visibleColCount"
+          :aria-multiselectable="multiSelect ? 'true' : undefined"
+          :style="gridColsStyle"
+        >
+          <div role="rowgroup">
           <div class="j3-ex-head" role="row" aria-rowindex="1">
             <div
               v-for="([colKey, colTitle], i) in COLS"
@@ -1446,6 +1449,7 @@ const NAV_BUTTONS = [
             </template>
           </div>
         </J3ScrollArea>
+        </div>
       </div>
     </div>
 

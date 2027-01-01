@@ -72,6 +72,8 @@ export interface UseMultiSelectReturn<K extends J3MultiSelectKey = J3MultiSelect
   cancelHold: () => void;
   /** Suppress native context menu on touch/pen long-press while multi-select is enabled. */
   onRowContextMenu: (event: Event) => void;
+  /** Consume the synthetic click that follows a touch/pen long-press. Returns true if consumed. */
+  consumeLongPressClick: (event: MouseEvent, key: K) => boolean;
 }
 
 const DEFAULT_LONG_PRESS_MS = 520;
@@ -104,7 +106,11 @@ function isInteractiveInput(target: EventTarget | null): boolean {
 
 function isNestedInteractive(target: EventTarget | null): boolean {
   if (!target || typeof (target as HTMLElement).closest !== "function") return false;
-  return Boolean((target as HTMLElement).closest("button, a, input, textarea, select, label, [role='checkbox'], [role='button'], [contenteditable='true']"));
+  return Boolean(
+    (target as HTMLElement).closest(
+      "button:not(.j3-row-action), a:not(.j3-row-action), input, textarea, select, label, [role='checkbox'], [role='button']:not(.j3-row-action), [contenteditable='true']",
+    ),
+  );
 }
 
 /**
@@ -422,7 +428,7 @@ export function useMultiSelect<K extends J3MultiSelectKey = J3MultiSelectKey>(
         return event.shiftKey;
       }
       if (selecting.value || event.shiftKey) {
-        if (target?.closest?.("button, a")) return false;
+        if (target?.closest?.("button:not(.j3-row-action), a:not(.j3-row-action)")) return false;
         event.preventDefault();
         event.stopPropagation();
         if (!event.repeat) toggle(key, { shiftKey: event.shiftKey });
@@ -483,5 +489,6 @@ export function useMultiSelect<K extends J3MultiSelectKey = J3MultiSelectKey>(
     onRowPointerMove,
     cancelHold,
     onRowContextMenu,
+    consumeLongPressClick,
   };
 }

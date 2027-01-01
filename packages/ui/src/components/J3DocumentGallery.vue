@@ -233,10 +233,10 @@ function cardFocusAttrs(item: J3DocumentGalleryItem, index: number): Record<stri
       focusedIdx.value = index;
     },
     onClickCapture: (event: MouseEvent) => {
-      pendingShift = event.shiftKey;
+      if (event.detail !== 0) pendingShift = event.shiftKey;
       lastOpenWasKeyboard = false;
-      // Only consume synthetic click right after a touch long-press; normal clicks in selection mode go through onCardOpen/@select.
-      if (canSelect.value && !ms.selecting.value) ms.onRowClick(event, item.id);
+      // Consume the synthetic click immediately after a touch long-press so it does not deselect or open the card.
+      if (canSelect.value && ms.consumeLongPressClick(event, item.id)) return;
     },
     onKeydownCapture: (event: KeyboardEvent) => {
       if (canSelect.value && event.key === "Escape" && ms.selecting.value) {
