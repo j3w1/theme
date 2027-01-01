@@ -671,6 +671,7 @@ defineExpose({
         <span aria-hidden="true">×</span>
       </button>
       <J3Popover
+        class="j3-date-range-picker-popup"
         label="Date range calendar"
         :open="popOpen"
         :disabled="isDisabled || readonly"
