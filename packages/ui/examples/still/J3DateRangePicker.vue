@@ -4,7 +4,7 @@ import Stage from "../parts/Stage.vue";
 </script>
 
 <template>
-  <Stage class="docs-stage--date docs-stage--flush docs-stage--desktop">
+  <Stage class="docs-stage--panel docs-stage--date-range docs-stage--flush docs-stage--desktop">
     <J3DateRangePicker label="Reporting period" :model-value="{ start: '2026-12-10', end: '2026-12-16' }" />
   </Stage>
 </template>
