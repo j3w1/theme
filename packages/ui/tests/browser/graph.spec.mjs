@@ -386,3 +386,53 @@ test(
     expect(regionFrame).toMatch(/^rgb\(/);
   },
 );
+
+test(
+  "J3Graph settles at 412 px narrow width with data-j3-ready, stacked height, zero clipped overflow, and no edge crossing a node box (R07)",
+  verification({
+    component: "j3graph",
+    category: "rendering",
+    states: ["narrow-412"],
+    variants: ["default"],
+    note: "Verifies J3Graph reaches data-j3-ready='true' at 412 px with narrow vertical stacking, zero running animations, all node cards inside the .j3-graph viewport, and no edge crossing a node box (R07).",
+  }),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 412, height: 900 });
+    const root = await openFixture(page);
+    const graph = root.locator("#graph-main .j3-graph");
+    await expect(graph).toHaveAttribute("data-j3-ready", "true");
+    await page.waitForFunction(() => {
+      const g = document.querySelector("#graph-main .j3-graph");
+      if (!g || g.dataset.j3Ready !== "true") return false;
+      return [...g.querySelectorAll(".j3-graph-plane, .j3-node-chip, .j3-graph-region, .j3-graph-edge, svg text")]
+        .every((el) => !el.getAnimations().some((a) => a.playState === "running"));
+    });
+
+    const result = await graph.evaluate((g) => {
+      const vr = g.getBoundingClientRect();
+      const boxes = [...g.querySelectorAll(".j3-node-chip-body")].map((b) => b.getBoundingClientRect());
+      const clipped = boxes.filter((b) => b.left < vr.left - 1 || b.right > vr.right + 1).length;
+      const crossings = [];
+      for (const edge of g.querySelectorAll("path.j3-graph-edge")) {
+        const len = edge.getTotalLength();
+        const ctm = edge.getScreenCTM();
+        if (!(len > 0) || !ctm) continue;
+        for (let at = 0; at <= len; at += 2) {
+          const pt = edge.getPointAtLength(at);
+          const x = ctm.a * pt.x + ctm.c * pt.y + ctm.e;
+          const y = ctm.b * pt.x + ctm.d * pt.y + ctm.f;
+          if (boxes.some((b) => x > b.left + 1.01 && x < b.right - 1.01 && y > b.top + 1.01 && y < b.bottom - 1.01)) {
+            crossings.push(edge.dataset.link ?? "");
+            break;
+          }
+        }
+      }
+      return { height: g.clientHeight, nodeCount: boxes.length, clipped, crossings };
+    });
+
+    expect(result.height).toBeGreaterThanOrEqual(3 * 184 + 76);
+    expect(result.nodeCount).toBe(3);
+    expect(result.clipped).toBe(0);
+    expect(result.crossings).toEqual([]);
+  },
+);

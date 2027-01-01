@@ -182,6 +182,34 @@ test("overflow: a graph is measured after its map has been fitted, and one that 
   expect((await core(page, late(20), "overflow")).faults.join()).toMatch(/overflows framed/);
 });
 
+test("graph: a J3Graph is measured only after data-j3-ready and running flip animations settle, and a settled fault still fails", verification({
+  component: "rc-site-quality", category: "structure", states: ["pass", "fail"], variants: ["overflow", "graph"], note: "J3Graph wrapper that settles layout and finishes a 160 ms WAAPI flip animation before overflow and R07 edge probes run.",
+}), async ({ page }) => {
+  const settledGraph = (finalLeft, finalPath) => page_(`<div data-j3-cmp="J3Graph"><div class="j3-graph" style="position:relative;width:300px;height:200px;overflow:clip"><div class="j3-graph-plane" style="transform:translate(10px, 10px) scale(1)">
+    <svg width="300" height="200" style="position:absolute;overflow:visible"><path class="j3-graph-edge" data-link="review" fill="none" stroke="${TEXT}" d="M20 40 L20 140"/></svg>
+    <button class="j3-node-chip" style="position:absolute;left:280px;top:20px;width:80px;height:40px;padding:0;border:0"><span class="j3-node-chip-body" style="display:block;width:80px;height:40px">Card</span></button>
+  </div></div></div>
+  <script>setTimeout(()=>{
+    const g=document.querySelector(".j3-graph");
+    const chip=document.querySelector(".j3-node-chip");
+    const edge=document.querySelector(".j3-graph-edge");
+    chip.style.left="${finalLeft}px";
+    edge.setAttribute("d","${finalPath}");
+    chip.animate([{transform:"translate(260px,0px)"},{transform:"translate(0px,0px)"}],{duration:160,easing:"ease-out"});
+    g.setAttribute("data-j3-ready","true");
+  },200)</script>`);
+
+  await page.setContent(settledGraph(20, "M120 20 L240 20"));
+  const good = await runCoreSuiteProbes(page, { id: "j3graph" }, checksOf(["overflow", "graph"]), { themeVersion: "5.0.0", paletteHexes, remaining });
+  expect(good.faults).toEqual([]);
+
+  await page.setContent(settledGraph(280, "M300 10 L300 80"));
+  const bad = await runCoreSuiteProbes(page, { id: "j3graph" }, checksOf(["overflow", "graph"]), { themeVersion: "5.0.0", paletteHexes, remaining });
+  const details = bad.faults.map((f) => f.detail).join("\n");
+  expect(details).toMatch(/overflows framed/);
+  expect(details).toMatch(/Graph edge review crosses a node box \(R07\)/);
+});
+
 test("copy: one press must be announced exactly once by a focusable button", verification({
   component: "rc-site-quality", category: "structure", states: ["pass", "fail"], variants: ["copy"], note: "J3CopyButton-shaped live region.",
 }), async ({ page }) => {
