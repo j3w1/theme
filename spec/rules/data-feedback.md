@@ -85,7 +85,9 @@ narrow) serves table cells and panels.
 compact charts, operations charts and the treemap have none. Every bar, graph, meter, sparkline, progress bar
 and chart type defaults to series-1 red (`#f73f35`, `color.v5.accent`), never rose alone; rose may appear
 only as a further series beside another colour, multi-series charts keep distinct series colours with red
-first, and heatmap and Gantt scales run from dark (`#241414`) to red (`#f73f35`) (D-104). A hatched bar or a
+first, and heatmap and Gantt scales run from dark (`#241414`) to red (`#f73f35`) (D-104). Charts or series
+that mean money in/out or another named meaning keep their meaning colours; only the unnamed default order
+changes. A hatched bar or a
 dashed series line means forecast (the crosshair and reference lines are not data and may be dashed); series
 differ by colour, order and reading, and get patterns only in forced-colours mode. Gridlines are faint, bars
 are rounded by up to 3 px (histograms square), areas fade softly to black, and axis charts have a hover

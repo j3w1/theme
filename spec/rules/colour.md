@@ -35,8 +35,9 @@ colour appears only on that brand's own mark.
 violet and rose (`CHART_SERIES_PALETTE`), with series-1 red (`#f73f35`, `color.v5.accent`) first (D-104).
 Every bar, graph, meter, sparkline, progress bar and chart type defaults to series-1 red; rose is never the
 only colour of a graph and may appear only as a further series beside another colour. Heatmap and Gantt
-scales run from dark (`color.v5.track`) to red (`color.v5.accent`). Light blue stays for information and
-work in progress, never for a series.
+scales run from dark (`color.v5.track`) to red (`color.v5.accent`). Charts or series that carry a named
+meaning (such as money in/out or status) keep their meaning colours; only the unnamed default series order
+is red-first. Light blue stays for information and work in progress, never for a series.
 
 **Why:** red-first series keep the theme's identity; all-rose graphs wash out and blue pulls the eye away.
 

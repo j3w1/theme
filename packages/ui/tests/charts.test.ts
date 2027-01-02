@@ -1713,12 +1713,10 @@ describe("J3Chart (C3-05)", () => {
       w.unmount();
       return seen;
     };
-    // Grouped bars take the six chart colours, stacked bars and lines the five plot colours.
-    expect(chart("grouped", 6)).toEqual({ dots: 6, colours: 6, numbers: 0, badges: false });
-    expect(chart("grouped", 7)).toEqual({ dots: 7, colours: 6, numbers: 7, badges: true });
-    for (const type of ["stacked", "multi-line"] as const) {
-      expect(chart(type, 5)).toEqual({ dots: 5, colours: 5, numbers: 0, badges: false });
-      expect(chart(type, 6)).toEqual({ dots: 6, colours: 5, numbers: 6, badges: true });
+    // Grouped, stacked, and multi-line charts all share the six-colour CHART_SERIES_PALETTE (red first, D-104).
+    for (const type of ["grouped", "stacked", "multi-line"] as const) {
+      expect(chart(type, 6)).toEqual({ dots: 6, colours: 6, numbers: 0, badges: false });
+      expect(chart(type, 7)).toEqual({ dots: 7, colours: 6, numbers: 7, badges: true });
     }
   });
 
