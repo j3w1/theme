@@ -1783,7 +1783,7 @@
       "name": "J3DatePicker",
       "group": "Forms > Date and time",
       "purpose": "Choose or type a single date, date with time, or date range in one compact field.",
-      "usage": "Type a date and press Enter, or pick from the calendar. Invalid entries are not saved.",
+      "usage": "Use J3DatePicker when someone needs to choose or type a single date, date with time, or date range.",
       "onPhones": "Opens as a bottom sheet; range months scroll above a pinned Confirm button.",
       "doAndDont": {
         "do": [
@@ -3037,8 +3037,8 @@
       "name": "J3FollowUpPicker",
       "group": "Forms > Date and time",
       "purpose": "Quick follow-up or exact date and time.",
-      "usage": "Model a local date (YYYY-MM-DD) with an optional 24-hour time (HH:mm). Pass now or timeZone when working in another time zone.",
-      "onPhones": "Quick choices and the calendar open in a bottom sheet. Rows and values wrap cleanly on narrow screens and enlarged text.",
+      "usage": "Use J3FollowUpPicker when scheduling a follow-up date and optional time, with quick choices or a custom calendar pick.",
+      "onPhones": "Opens as a bottom sheet with wrapping rows on narrow screens.",
       "doAndDont": {
         "do": [
           "Show each quick choice with the exact day and time it resolves to."

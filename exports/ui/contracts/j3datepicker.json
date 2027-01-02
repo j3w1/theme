@@ -165,7 +165,7 @@
       "--v5-type-mono"
     ],
     "purpose": "Choose or type a single date, date with time, or date range in one compact field.",
-    "usage": "Type a date and press Enter, or pick from the calendar. Invalid entries are not saved.",
+    "usage": "Use J3DatePicker when someone needs to choose or type a single date, date with time, or date range.",
     "onPhones": "Opens as a bottom sheet; range months scroll above a pinned Confirm button.",
     "doAndDont": {
       "do": [

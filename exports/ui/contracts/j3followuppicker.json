@@ -219,8 +219,8 @@
       "--v5-type-mono"
     ],
     "purpose": "Quick follow-up or exact date and time.",
-    "usage": "Model a local date (YYYY-MM-DD) with an optional 24-hour time (HH:mm). Pass now or timeZone when working in another time zone.",
-    "onPhones": "Quick choices and the calendar open in a bottom sheet. Rows and values wrap cleanly on narrow screens and enlarged text.",
+    "usage": "Use J3FollowUpPicker when scheduling a follow-up date and optional time, with quick choices or a custom calendar pick.",
+    "onPhones": "Opens as a bottom sheet with wrapping rows on narrow screens.",
     "doAndDont": {
       "do": [
         "Show each quick choice with the exact day and time it resolves to."

@@ -25,7 +25,7 @@ const releaseDate = ref("2026-12-12");
 
 ## Usage
 
-Type a date and press Enter, or pick from the calendar. Invalid entries are not saved.
+Use J3DatePicker when someone needs to choose or type a single date, date with time, or date range.
 
 ### Do and don't
 
