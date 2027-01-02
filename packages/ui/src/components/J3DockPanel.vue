@@ -10,7 +10,7 @@ import {
   type J3DockPanelSide,
   type J3DockPanelSlots,
 } from "../metadata/dock-panel";
-import { optionValue } from "../primitives/choice";
+import { optionValue } from "../primitives/options";
 import { trapModalTab } from "../primitives/modal";
 import { readStorage, writeStorage } from "../primitives/storage";
 import J3Button from "./J3Button.vue";
