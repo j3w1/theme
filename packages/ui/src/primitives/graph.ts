@@ -43,6 +43,7 @@ export interface RoutedGraphEdge {
   lh: number;
   pts: GraphPoint[];
   path: string;
+  trunk?: boolean;
 }
 
 export interface GraphCometSegment {
@@ -600,8 +601,10 @@ const cleanCoord = (n: number): number => {
   return Object.is(rounded, -0) ? 0 : rounded;
 };
 
-/** Convert orthogonal polyline into an SVG path with 8 px quadratic rounded bends while preserving exact shared axes. */
-export function roundedPath(pts: readonly GraphPoint[], radius = 8): string {
+export const TRUNK_CURVE_RADIUS = 12;
+
+/** Convert orthogonal polyline into an SVG path with quadratic rounded bends while preserving exact shared axes. */
+export function roundedPath(pts: readonly GraphPoint[], radius = 8, endPad?: number): string {
   const p = simplify(pts).map(([x, y]): GraphPoint => [cleanCoord(x), cleanCoord(y)]);
   if (p.length < 2) return "";
   if (p.length === 2) return `M${p[0][0]} ${p[0][1]} L${p[1][0]} ${p[1][1]}`;
@@ -616,7 +619,9 @@ export function roundedPath(pts: readonly GraphPoint[], radius = 8): string {
     const dx2 = next[0] - cur[0];
     const dy2 = next[1] - cur[1];
     const len2 = Math.hypot(dx2, dy2);
-    const r = Math.min(radius, len1 / 2, len2 / 2);
+    const a1 = endPad !== undefined && i === 1 ? Math.max(0, len1 - endPad) : len1 / 2;
+    const a2 = endPad !== undefined && i === p.length - 2 ? Math.max(0, len2 - endPad) : len2 / 2;
+    const r = Math.min(radius, a1, a2);
     if (r < 0.5 || !len1 || !len2) {
       out += ` L${cur[0]} ${cur[1]}`;
       continue;
@@ -631,6 +636,10 @@ export function roundedPath(pts: readonly GraphPoint[], radius = 8): string {
   out += ` L${last[0]} ${last[1]}`;
   return out;
 }
+
+/** Shared-trunk path with 10–12 px rounded bends and a 2 px straight entry/exit for perpendicular ports and arrowheads. */
+export const curvedTrunkPath = (pts: readonly GraphPoint[], radius = TRUNK_CURVE_RADIUS): string =>
+  roundedPath(pts, radius, 2);
 
 const SVG_CMD_RE = /([MLQ])([^MLQ]*)/g;
 
@@ -1225,6 +1234,35 @@ export function computeGraphRegions(options: {
     });
 }
 
+/** Count orthogonal bends in a polyline. */
+export function countBends(pts: readonly GraphPoint[]): number {
+  const clean = simplify(pts);
+  return Math.max(0, clean.length - 2);
+}
+
+/** True iff two axis-aligned segments properly cross each other (interior T/X crossing, not shared endpoints or collinear overlap). */
+export function orthogonalSegmentsCross(p1: GraphPoint, q1: GraphPoint, p2: GraphPoint, q2: GraphPoint): boolean {
+  const h1 = Math.abs(p1[1] - q1[1]) < 0.5;
+  const v1 = Math.abs(p1[0] - q1[0]) < 0.5;
+  const h2 = Math.abs(p2[1] - q2[1]) < 0.5;
+  const v2 = Math.abs(p2[0] - q2[0]) < 0.5;
+  if (h1 && v2) {
+    const minX = Math.min(p1[0], q1[0]);
+    const maxX = Math.max(p1[0], q1[0]);
+    const minY = Math.min(p2[1], q2[1]);
+    const maxY = Math.max(p2[1], q2[1]);
+    return p2[0] > minX + 0.5 && p2[0] < maxX - 0.5 && p1[1] > minY + 0.5 && p1[1] < maxY - 0.5;
+  }
+  if (v1 && h2) {
+    const minX = Math.min(p2[0], q2[0]);
+    const maxX = Math.max(p2[0], q2[0]);
+    const minY = Math.min(p1[1], q1[1]);
+    const maxY = Math.max(p1[1], q1[1]);
+    return p1[0] > minX + 0.5 && p1[0] < maxX - 0.5 && p2[1] > minY + 0.5 && p2[1] < maxY - 0.5;
+  }
+  return false;
+}
+
 export function computeGraphEdges(
   links: readonly J3GraphLink[],
   coords: readonly PositionedGraphNode[],
@@ -1278,11 +1316,322 @@ export function computeGraphEdges(
     shiftedFrom: GraphPoint | null;
     shiftedTo: GraphPoint | null;
     needsReroute: boolean;
+    trunk?: boolean;
+  }
+
+  // ── Shared trunk routing for parents with >= 2 children (#1163) ───────────
+  const trunkRoutedIndices = new Set<number>();
+  const trunkRaw: RawEdge[] = [];
+  const trunkSegs: [GraphPoint, GraphPoint][] = [];
+
+  interface TrunkCandidate {
+    link: J3GraphLink;
+    i: number;
+    a: PositionedGraphNode;
+    b: PositionedGraphNode;
+  }
+
+  const byParent = new Map<J3GraphNodeId, TrunkCandidate[]>();
+  const seenParentChild = new Set<string>();
+  for (let i = 0; i < links.length; i += 1) {
+    if (!(i in links)) continue;
+    const link = links[i];
+    if (!link) continue;
+    const a = byId.get(link.from);
+    const b = byId.get(link.to);
+    if (!a || !b || a === b) continue;
+    const pairKey = `${typedIdKey(a.id)}->${typedIdKey(b.id)}`;
+    if (seenParentChild.has(pairKey)) continue;
+    seenParentChild.add(pairKey);
+    const list = byParent.get(a.id);
+    const entry: TrunkCandidate = { link, i, a, b };
+    if (list) list.push(entry);
+    else byParent.set(a.id, [entry]);
+  }
+
+  const trunkSegmentClear = (
+    p: GraphPoint,
+    q: GraphPoint,
+    a: GraphRect,
+    b: GraphRect,
+    outerFrames: readonly GraphRect[],
+  ): boolean => {
+    for (const r of allBoxes) {
+      if (beyond(p, q, r, 4)) continue;
+      if (r === a || r === b) {
+        if (crosses(p, q, r) || nearFrame(p, q, r, 2, true)) return false;
+      } else if (crosses(p, q, r, 2) || nearFrame(p, q, r, 2, false)) {
+        return false;
+      }
+    }
+    if (outerFrames.some((f) => crosses(p, q, f))) return false;
+    if (trunkSegs.some(([u, v]) => orthogonalSegmentsCross(p, q, u, v))) return false;
+    return true;
+  };
+
+  const validateTrunkPath = (
+    pts: readonly GraphPoint[],
+    a: GraphRect,
+    b: GraphRect,
+    trunkSiblings?: readonly PositionedGraphNode[],
+  ): GraphPoint[] | null => {
+    const clean = simplify(pts);
+    if (clean.length < 2 || clean.length > 4) return null;
+    if (!isStrictlyOrthogonal(clean) || finalStraightRun(clean, 8) < 8) return null;
+    if (!validateSerializedOrthogonalPath(roundedPath(clean, 8), 8)) return null;
+    const outerFrames = regionFrames.filter(
+      (f) => !containsBox(f, a) && !containsBox(f, b) && !trunkSiblings?.some((s) => containsBox(f, s)),
+    );
+    for (let i = 1; i < clean.length; i += 1) {
+      if (!trunkSegmentClear(clean[i - 1], clean[i], a, b, outerFrames)) return null;
+    }
+    return clean;
+  };
+
+  const busCoords = (parentEdge: number, childEdge: number, forward: boolean): number[] => {
+    const gap = forward ? childEdge - parentEdge : parentEdge - childEdge;
+    if (gap < 12) return [];
+    const mid = cleanCoord((parentEdge + childEdge) / 2);
+    if (gap >= 48) return [mid];
+    if (gap >= 32) {
+      const pref = cleanCoord(forward ? childEdge - 24 : childEdge + 24);
+      return pref === mid ? [mid] : [pref, mid];
+    }
+    const stem = Math.max(4, Math.floor(gap / 3));
+    const pref = cleanCoord(forward ? parentEdge + stem : parentEdge - stem);
+    return pref === mid ? [mid] : [pref, mid];
+  };
+
+  const commitTrunk = (items: readonly { cand: TrunkCandidate; pts: GraphPoint[] }[]): void => {
+    for (const { cand, pts } of items) {
+      trunkRoutedIndices.add(cand.i);
+      for (let j = 1; j < pts.length; j += 1) {
+        const seg: [GraphPoint, GraphPoint] = [pts[j - 1], pts[j]];
+        trunkSegs.push(seg);
+        usedSegs.push(seg);
+      }
+      trunkRaw.push({
+        link: cand.link,
+        i: cand.i,
+        a: cand.a,
+        b: cand.b,
+        path: pts.map((pt) => [pt[0], pt[1]]),
+        plain: pts.map((pt) => [pt[0], pt[1]]),
+        shiftedFrom: null,
+        shiftedTo: null,
+        needsReroute: false,
+        trunk: true,
+      });
+    }
+  };
+
+  for (const candidates of byParent.values()) {
+    if (candidates.length < 2) continue;
+    const parent = candidates[0].a;
+    const px = cleanCoord(parent.x + parent.w / 2);
+    const py = cleanCoord(parent.y + parent.h / 2);
+    let remaining = [...candidates];
+
+    const tryBus = (
+      subset: readonly TrunkCandidate[],
+      buses: readonly number[],
+      buildPath: (bus: number, c: PositionedGraphNode) => GraphPoint[],
+    ): boolean => {
+      if (subset.length < 2) return false;
+      for (const bus of buses) {
+        const valid: { cand: TrunkCandidate; pts: GraphPoint[] }[] = [];
+        for (const cand of subset) {
+          const pts = validateTrunkPath(buildPath(bus, cand.b), parent, cand.b);
+          if (pts) valid.push({ cand, pts });
+        }
+        if (valid.length >= 2) {
+          commitTrunk(valid);
+          const done = new Set(valid.map((v) => v.cand.i));
+          remaining = remaining.filter((c) => !done.has(c.i));
+          return true;
+        }
+      }
+      return false;
+    };
+
+    const groupByRows = (items: readonly TrunkCandidate[]): TrunkCandidate[][] => {
+      const sorted = [...items].sort((u, v) => u.b.y - v.b.y);
+      const rows: TrunkCandidate[][] = [];
+      for (const item of sorted) {
+        const last = rows[rows.length - 1];
+        if (last && last.some((m) => item.b.y < m.b.y + m.b.h && item.b.y + item.b.h > m.b.y)) {
+          last.push(item);
+        } else {
+          rows.push([item]);
+        }
+      }
+      return rows;
+    };
+
+    // 1. Top-down horizontal bus(es) on one shared vertical trunk (supports single and multi-row children)
+    const below = remaining.filter((c) => c.b.y >= parent.y + parent.h + 12);
+    if (below.length >= 2) {
+      const belowNodes = below.map((c) => c.b);
+      const rows = groupByRows(below);
+      const collected: { cand: TrunkCandidate; pts: GraphPoint[] }[] = [];
+      let prevEdge = parent.y + parent.h;
+      for (const row of rows) {
+        const rowTop = Math.min(...row.map((c) => c.b.y));
+        const frameTop = Math.min(
+          rowTop,
+          ...row.flatMap((c) =>
+            regionFrames.filter((f) => containsBox(f, c.b) && !containsBox(f, parent)).map((f) => f.y),
+          ),
+        );
+        const buses = sortUniqueExact([
+          ...(frameTop > prevEdge + 12 ? busCoords(prevEdge, frameTop, true) : []),
+          ...busCoords(prevEdge, rowTop, true),
+        ]);
+        let bestRow: { cand: TrunkCandidate; pts: GraphPoint[] }[] = [];
+        for (const busY of buses) {
+          const valid: { cand: TrunkCandidate; pts: GraphPoint[] }[] = [];
+          for (const cand of row) {
+            const rawCx = cleanCoord(cand.b.x + cand.b.w / 2);
+            const cx = Math.abs(rawCx - px) < 2 && px >= cand.b.x + 4 && px <= cand.b.x + cand.b.w - 4 ? px : rawCx;
+            const pts = validateTrunkPath(
+              [[px, parent.y + parent.h], [px, busY], [cx, busY], [cx, cand.b.y]],
+              parent,
+              cand.b,
+              belowNodes,
+            );
+            if (pts) valid.push({ cand, pts });
+          }
+          if (valid.length > bestRow.length) bestRow = valid;
+          if (bestRow.length === row.length) break;
+        }
+        if (bestRow.length) collected.push(...bestRow);
+        prevEdge = Math.max(...row.map((c) => c.b.y + c.b.h));
+      }
+      if (collected.length >= 2) {
+        commitTrunk(collected);
+        const done = new Set(collected.map((v) => v.cand.i));
+        remaining = remaining.filter((c) => !done.has(c.i));
+      }
+    }
+
+    // 2. Bottom-up horizontal bus(es) on one shared vertical trunk (supports single and multi-row children)
+    const above = remaining.filter((c) => c.b.y + c.b.h <= parent.y - 12);
+    if (above.length >= 2) {
+      const aboveNodes = above.map((c) => c.b);
+      const rows = groupByRows(above).reverse();
+      const collected: { cand: TrunkCandidate; pts: GraphPoint[] }[] = [];
+      let prevEdge = parent.y;
+      for (const row of rows) {
+        const rowBottom = Math.max(...row.map((c) => c.b.y + c.b.h));
+        const frameBottom = Math.max(
+          rowBottom,
+          ...row.flatMap((c) =>
+            regionFrames.filter((f) => containsBox(f, c.b) && !containsBox(f, parent)).map((f) => f.y + f.h),
+          ),
+        );
+        const buses = sortUniqueExact([
+          ...(frameBottom < prevEdge - 12 ? busCoords(prevEdge, frameBottom, false) : []),
+          ...busCoords(prevEdge, rowBottom, false),
+        ]).reverse();
+        let bestRow: { cand: TrunkCandidate; pts: GraphPoint[] }[] = [];
+        for (const busY of buses) {
+          const valid: { cand: TrunkCandidate; pts: GraphPoint[] }[] = [];
+          for (const cand of row) {
+            const rawCx = cleanCoord(cand.b.x + cand.b.w / 2);
+            const cx = Math.abs(rawCx - px) < 2 && px >= cand.b.x + 4 && px <= cand.b.x + cand.b.w - 4 ? px : rawCx;
+            const pts = validateTrunkPath(
+              [[px, parent.y], [px, busY], [cx, busY], [cx, cand.b.y + cand.b.h]],
+              parent,
+              cand.b,
+              aboveNodes,
+            );
+            if (pts) valid.push({ cand, pts });
+          }
+          if (valid.length > bestRow.length) bestRow = valid;
+          if (bestRow.length === row.length) break;
+        }
+        if (bestRow.length) collected.push(...bestRow);
+        prevEdge = Math.min(...row.map((c) => c.b.y));
+      }
+      if (collected.length >= 2) {
+        commitTrunk(collected);
+        const done = new Set(collected.map((v) => v.cand.i));
+        remaining = remaining.filter((c) => !done.has(c.i));
+      }
+    }
+
+    // 3. Left-to-right vertical bus (children to the right of parent)
+    const right = remaining.filter((c) => c.b.x >= parent.x + parent.w + 12);
+    if (right.length >= 2) {
+      const minChildX = Math.min(...right.map((c) => c.b.x));
+      tryBus(right, busCoords(parent.x + parent.w, minChildX, true), (busX, c) => {
+        const rawCy = cleanCoord(c.y + c.h / 2);
+        const cy = Math.abs(rawCy - py) < 2 && py >= c.y + 4 && py <= c.y + c.h - 4 ? py : rawCy;
+        return [[parent.x + parent.w, py], [busX, py], [busX, cy], [c.x, cy]];
+      });
+    }
+
+    // 4. Right-to-left vertical bus (children to the left of parent)
+    const left = remaining.filter((c) => c.b.x + c.b.w <= parent.x - 12);
+    if (left.length >= 2) {
+      const maxChildRight = Math.max(...left.map((c) => c.b.x + c.b.w));
+      tryBus(left, busCoords(parent.x, maxChildRight, false), (busX, c) => {
+        const rawCy = cleanCoord(c.y + c.h / 2);
+        const cy = Math.abs(rawCy - py) < 2 && py >= c.y + 4 && py <= c.y + c.h - 4 ? py : rawCy;
+        return [[parent.x, py], [busX, py], [busX, cy], [c.x + c.w, cy]];
+      });
+    }
+
+    // 5. Stacked-below vertical spine (indented list or narrow single-column stack)
+    const stacked = remaining.filter((c) => c.b.y >= parent.y + parent.h + 4);
+    if (stacked.length >= 2) {
+      const minChildX = Math.min(...stacked.map((c) => c.b.x));
+      const minAllX = Math.min(parent.x, minChildX);
+      let committed = false;
+
+      // 5a. 1-bend bottom-drop spine when children are indented right of parent
+      if (minChildX - parent.x >= 28) {
+        const dropX = cleanCoord(minChildX - 18);
+        if (dropX >= parent.x + 8 && dropX <= parent.x + parent.w - 8) {
+          committed = tryBus(stacked, [dropX], (busX, c) => {
+            const cy = cleanCoord(c.y + c.h / 2);
+            return [[busX, parent.y + parent.h], [busX, cy], [c.x, cy]];
+          });
+        }
+      }
+
+      // 5b. 2-bend left-gutter spine (stays inside shared region frame when present)
+      if (!committed) {
+        const sharedFrames = regionFrames.filter((f) => containsBox(f, parent) && stacked.every((c) => containsBox(f, c.b)));
+        const leftCandidates: number[] = [];
+        if (sharedFrames.length) {
+          const innerLeft = Math.max(...sharedFrames.map((f) => f.x));
+          if (minAllX - innerLeft >= 12) {
+            leftCandidates.push(cleanCoord((innerLeft + minAllX) / 2));
+          }
+        }
+        leftCandidates.push(cleanCoord(minAllX - 24), cleanCoord(minAllX - 16), cleanCoord(minAllX - 12));
+        committed = tryBus(stacked, sortUniqueExact(leftCandidates).reverse(), (busX, c) => {
+          const cy = cleanCoord(c.y + c.h / 2);
+          return [[parent.x, py], [busX, py], [busX, cy], [c.x, cy]];
+        });
+      }
+
+      // 5c. 2-bend right-gutter spine if left gutter is blocked
+      if (!committed) {
+        const maxAllRight = Math.max(parent.x + parent.w, ...stacked.map((c) => c.b.x + c.b.w));
+        const rightCandidates = [cleanCoord(maxAllRight + 24), cleanCoord(maxAllRight + 16), cleanCoord(maxAllRight + 12)];
+        tryBus(stacked, rightCandidates, (busX, c) => {
+          const cy = cleanCoord(c.y + c.h / 2);
+          return [[parent.x + parent.w, py], [busX, py], [busX, cy], [c.x + c.w, cy]];
+        });
+      }
+    }
   }
 
   const raw: RawEdge[] = [];
   for (let i = 0; i < links.length; i += 1) {
-    if (!(i in links)) continue;
+    if (!(i in links) || trunkRoutedIndices.has(i)) continue;
     const link = links[i];
     if (!link) continue;
     const a = byId.get(link.from);
@@ -1426,12 +1775,13 @@ export function computeGraphEdges(
 
   // A link still without a route (A344): a straight line where the cards face each other, else any free place on their
   // sides. It runs last and keeps off every drawn line, so no other route or label moves.
-  const drawn = new Set(validRaw.map((e) => e.i));
-  const drawnSegs = validRaw.flatMap((e) => {
+  const allDrawn = [...trunkRaw, ...validRaw];
+  const drawn = new Set(allDrawn.map((e) => e.i));
+  const drawnSegs = allDrawn.flatMap((e) => {
     const pts = simplify(e.path);
     return pts.slice(1).map((pt, j): [GraphPoint, GraphPoint] => [pts[j], pt]);
   });
-  const late: Pick<RawEdge, "link" | "i" | "path">[] = [];
+  const late: Pick<RawEdge, "link" | "i" | "path" | "trunk">[] = [];
   const undrawn: Pick<RawEdge, "link" | "i" | "a" | "b">[] = [];
   const add = (link: J3GraphLink, index: number, path: GraphPoint[]): void => {
     for (let j = 1; j < path.length; j += 1) drawnSegs.push([path[j - 1], path[j]]);
@@ -1458,7 +1808,7 @@ export function computeGraphEdges(
   }
 
   const placed: GraphRect[] = [];
-  const finished = [...validRaw, ...late].map((e) => {
+  const finished = [...allDrawn, ...late].map((e) => {
     const pts = simplify(e.path);
     const label = e.link.label ?? "";
     const [x, y, lw, lh] = labelPoint(pts, label, [...allBoxes, ...regionTitleBoxes, ...placed], labelSizes?.get(label));
@@ -1471,7 +1821,8 @@ export function computeGraphEdges(
       lw,
       lh,
       pts,
-      path: roundedPath(pts, 8),
+      path: e.trunk ? curvedTrunkPath(pts) : roundedPath(pts, 8),
+      ...(e.trunk ? { trunk: true } : {}),
     };
     return { i: e.i, edge };
   });

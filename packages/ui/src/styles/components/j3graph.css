@@ -67,6 +67,10 @@
     z-index: 2;
   }
 
+  .j3-graph-port {
+    pointer-events: none;
+  }
+
   .j3-graph-region {
     position: absolute;
     box-sizing: border-box;
@@ -117,6 +121,11 @@
 
   .j3-graph-plane .j3-node-chip-body {
     min-height: 60px;
+  }
+
+  .j3-graph-plane .j3-node-chip--compact > .j3-node-chip-tip {
+    flex: none;
+    width: var(--_j3-node-width);
   }
 
   .j3-graph-plane .j3-node-chip--compact .j3-node-chip-body {
@@ -211,6 +220,10 @@
     transition: stroke var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
   }
 
+  .j3-graph-edge-active {
+    pointer-events: none;
+  }
+
   .j3-graph-edge-group:focus-visible .j3-graph-edge-pill {
     stroke: var(--color-v5-focus);
     stroke-width: 1.5;
@@ -220,7 +233,8 @@
     fill: var(--color-v5-hover);
   }
 
-  .j3-graph-edge-label text {
+  .j3-graph-edge-label text,
+  .j3-graph-edge-active-label text {
     font-family: var(--v5-type-mono);
     font-size: calc(0.846154rem * 0.8125);
     font-weight: 700;
@@ -306,12 +320,23 @@
       stroke: CanvasText;
     }
 
+    .j3-graph-port {
+      fill: Canvas;
+      stroke: CanvasText;
+    }
+
+    .j3-graph-port--active {
+      stroke: Highlight;
+    }
+
     .j3-graph-svg marker path {
       fill: CanvasText;
     }
 
     .j3-graph-edge-group--hot .j3-graph-edge,
-    .j3-graph-edge-group:focus-visible .j3-graph-edge {
+    .j3-graph-edge-group--selected .j3-graph-edge,
+    .j3-graph-edge-group:focus-visible .j3-graph-edge,
+    .j3-graph-edge-active-path {
       stroke: Highlight;
     }
 
@@ -328,7 +353,8 @@
       stroke: Highlight;
     }
 
-    .j3-graph-edge-label text {
+    .j3-graph-edge-label text,
+    .j3-graph-edge-active-label text {
       fill: CanvasText;
     }
   }
