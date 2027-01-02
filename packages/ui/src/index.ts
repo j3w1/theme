@@ -356,6 +356,7 @@ export type {
   J3CommandPaletteItem,
   J3CommandPaletteOption,
   J3CommandPaletteProps,
+  J3CommandPaletteScope,
   J3CommandPaletteSlots,
 } from "./components/J3CommandPalette.vue";
 export { J3Tabs };
@@ -501,7 +502,14 @@ export type {
   J3StackBarSlots,
 } from "./components/J3StackBar.vue";
 export { J3Gauge };
-export type { J3GaugeItem, J3GaugeProps, J3GaugeTone } from "./components/J3Gauge.vue";
+export type {
+  J3GaugeEvents,
+  J3GaugeItem,
+  J3GaugeMode,
+  J3GaugeProps,
+  J3GaugeTime,
+  J3GaugeTone,
+} from "./components/J3Gauge.vue";
 export { J3Latency };
 export type { J3LatencyProps } from "./components/J3Latency.vue";
 export { J3Heatmap };
@@ -558,7 +566,13 @@ export type {
 export { J3DataTable };
 export type { J3DataTableEvents, J3DataTableMethods, J3DataTableProps, J3DataTableSlots } from "./components/J3DataTable.vue";
 export { J3FilterBar };
-export type { J3FilterBarEvents, J3FilterBarProps, J3FilterBarSlots } from "./components/J3FilterBar.vue";
+export type {
+  J3FilterBarEvents,
+  J3FilterBarOption,
+  J3FilterBarProps,
+  J3FilterBarSlots,
+  J3FilterBarValues,
+} from "./components/J3FilterBar.vue";
 export { J3Graph };
 export type {
   J3GraphColorRole,

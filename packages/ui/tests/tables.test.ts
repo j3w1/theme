@@ -2168,6 +2168,104 @@ describe("J3FilterBar", () => {
     await wrapper.find("button.j3-filter-bar-clear").trigger("click");
     expect(actives).toEqual([undefined]);
   });
+
+  it("opens one drill-down filter sheet with inline search (>= 5), Reset (only when changed) and Done (#1209)", async () => {
+    const values = ref<Record<string, string | number | boolean>>({
+      group: "status",
+      supplier: "north",
+      needsYou: false,
+    });
+    const resetCalls = vi.fn();
+    const options = [
+      {
+        key: "group",
+        label: "Group by",
+        defaultValue: "status",
+        choices: [
+          { value: "status", label: "Status" },
+          { value: "owner", label: "Owner" },
+          { value: "priority", label: "Priority" },
+        ],
+      },
+      {
+        key: "supplier",
+        label: "Supplier",
+        defaultValue: "north",
+        choices: [
+          { value: "north", label: "North Pier" },
+          { value: "alder", label: "Alder Quay" },
+          { value: "pine", label: "Pine Basin" },
+          { value: "cedar", label: "Cedar Dock" },
+          { value: "maple", label: "Maple Wharf" },
+        ],
+      },
+      {
+        key: "needsYou",
+        label: "Needs you only",
+        kind: "toggle" as const,
+        defaultValue: false,
+      },
+    ];
+
+    const wrapper = withProvider(() =>
+      h(J3FilterBar, {
+        modelValue: "",
+        options,
+        values: values.value,
+        "onUpdate:values": (next: Record<string, string | number | boolean>) => {
+          values.value = next;
+        },
+        onReset: resetCalls,
+      }),
+    );
+
+    const trigger = wrapper.find(".j3-filter-bar-trigger");
+    expect(trigger.exists()).toBe(true);
+    expect(wrapper.find(".j3-filter-bar-count").exists()).toBe(false);
+
+    await trigger.trigger("click");
+    await nextTick();
+    expect(wrapper.find(".j3-filter-sheet-reset").exists()).toBe(false);
+    expect(wrapper.find(".j3-filter-sheet-done").exists()).toBe(true);
+
+    // Drill into Group by (3 choices: no search box).
+    await wrapper.find('[data-j3-option-key="group"]').trigger("click");
+    await nextTick();
+    expect(wrapper.find(".j3-filter-sheet-back").exists()).toBe(true);
+    expect(wrapper.find(".j3-filter-sheet-search").exists()).toBe(false);
+    expect(wrapper.findAll(".j3-filter-sheet-choice")).toHaveLength(3);
+    expect(wrapper.find('.j3-filter-sheet-choice[aria-pressed="true"]').text()).toBe("Status");
+
+    // Pick Owner -> returns to root and shows Reset.
+    await wrapper.findAll(".j3-filter-sheet-choice")[1]!.trigger("click");
+    await nextTick();
+    expect(values.value.group).toBe("owner");
+    expect(wrapper.find(".j3-filter-sheet-back").exists()).toBe(false);
+    expect(wrapper.find(".j3-filter-sheet-reset").exists()).toBe(true);
+    expect(wrapper.find(".j3-filter-bar-count").text()).toBe("1");
+
+    // Drill into Supplier (5 choices: inline search box shown).
+    await wrapper.find('[data-j3-option-key="supplier"]').trigger("click");
+    await nextTick();
+    expect(wrapper.find(".j3-filter-sheet-search").exists()).toBe(true);
+    const searchInput = wrapper.find(".j3-filter-sheet-search input");
+    await searchInput.setValue("maple");
+    await nextTick();
+    expect(wrapper.findAll(".j3-filter-sheet-choice").map((c) => c.text())).toEqual(["Maple Wharf"]);
+
+    // Escape in sub-view goes back to root without closing the sheet.
+    await wrapper.find(".j3-filter-sheet").trigger("keydown", { key: "Escape" });
+    await nextTick();
+    expect(wrapper.find(".j3-filter-sheet-back").exists()).toBe(false);
+    expect(wrapper.find(".j3-filter-sheet-done").exists()).toBe(true);
+
+    // Reset restores defaults and hides Reset button.
+    await wrapper.find(".j3-filter-sheet-reset").trigger("click");
+    await nextTick();
+    expect(resetCalls).toHaveBeenCalledTimes(1);
+    expect(values.value).toEqual({ group: "status", supplier: "north", needsYou: false });
+    expect(wrapper.find(".j3-filter-sheet-reset").exists()).toBe(false);
+  });
 });
 
 describe("SSR renderToString", () => {

@@ -15,12 +15,15 @@ import {
 } from "vue";
 import { useSelectable } from "../config";
 import {
+  buildFrozenCommandOrder,
   commandLabel,
   commandOption,
   commandPaletteDefaults,
+  commandScope,
   countResultsLabel,
   filterCommandItems,
   resolveCommandShortcut,
+  resolveCreateLabel,
   type J3CommandPaletteEvents,
   type J3CommandPaletteProps,
   type J3CommandPaletteSlots,
@@ -38,6 +41,7 @@ export type {
   J3CommandPaletteItem,
   J3CommandPaletteOption,
   J3CommandPaletteProps,
+  J3CommandPaletteScope,
   J3CommandPaletteSlots,
 } from "../metadata/command-palette";
 
@@ -61,6 +65,9 @@ const backdrop = useBackdropPress(surface);
 
 const query = ref("");
 const active = ref(0);
+const activeScopes = ref<string[]>([]);
+const frozenOrder = ref<ReadonlyMap<string, number> | undefined>(undefined);
+const scopeAnnouncement = ref("");
 const coarsePointer = ref(false);
 const bodyUnderflow = ref(false);
 
@@ -72,27 +79,39 @@ let cleanupViewport: (() => void) | null = null;
 let unlockPage: (() => void) | null = null;
 
 const resolvedTitle = computed(() => props.title || "Commands");
+const scopeList = computed(() => props.scopes ?? []);
+const digitShortcutsActive = computed(() => Boolean(props.digitShortcuts));
 const preserveGroups = computed(() => coarsePointer.value && props.title === "Search docs");
 const results = computed(() =>
-  filterCommandItems(props.items ?? [], query.value, { preserveGroups: preserveGroups.value }),
+  filterCommandItems(props.items ?? [], query.value, {
+    preserveGroups: preserveGroups.value,
+    activeScopes: activeScopes.value,
+    scopes: scopeList.value,
+    frozenOrder: frozenOrder.value,
+  }),
 );
+const createText = computed(() => (!results.value.length ? resolveCreateLabel(props.createLabel, query.value) : null));
 const formattedCount = computed(() => textOf(results.value.length));
 const countAriaLabel = computed(() => countResultsLabel(results.value.length, formattedCount.value));
 const activeDescendant = computed(() =>
-  results.value.length ? `${listId}-o${active.value}` : undefined,
+  results.value.length ? `${listId}-o${active.value}` : createText.value ? `${listId}-create` : undefined,
 );
 
 const rows = computed(() => {
   const list = results.value;
   const counts = new Map<string, number>();
+  const resolvedGroup = (item: (typeof list)[number]): string | undefined => {
+    const opt = commandOption(item);
+    return opt?.group ?? (!query.value.trim() && opt?.needsYou ? "Needs you" : undefined);
+  };
   for (const item of list) {
-    const group = commandOption(item)?.group;
+    const group = resolvedGroup(item);
     if (group) counts.set(group, (counts.get(group) ?? 0) + 1);
   }
   return list.map((item, index) => {
     const opt = commandOption(item);
-    const group = opt?.group;
-    const prevGroup = index > 0 ? commandOption(list[index - 1]!)?.group : undefined;
+    const group = resolvedGroup(item);
+    const prevGroup = index > 0 ? resolvedGroup(list[index - 1]!) : undefined;
     const showGroup = Boolean(group && (index === 0 || prevGroup !== group));
     const groupCount = group ? textOf(counts.get(group) ?? 0) : "";
     const labelText = commandLabel(item);
@@ -100,6 +119,9 @@ const rows = computed(() => {
     const labelRuns = matchRuns(labelText, query.value);
     const detailsRuns = detailsText ? matchRuns(detailsText, query.value) : [];
     const hasMatch = labelRuns.some((r) => r.marked) || detailsRuns.some((r) => r.marked);
+    const explicitShortcut = resolveCommandShortcut(item, warnedShortcuts);
+    const shortcuts =
+      explicitShortcut ?? (digitShortcutsActive.value && index < 6 ? ["Ctrl", String(index + 1)] : null);
     return {
       item,
       index,
@@ -113,7 +135,7 @@ const rows = computed(() => {
       detailsText,
       detailsRuns,
       hasMatch,
-      shortcuts: resolveCommandShortcut(item, warnedShortcuts),
+      shortcuts,
     };
   });
 });
@@ -187,6 +209,13 @@ watch(
     if (yes) {
       query.value = "";
       active.value = 0;
+      activeScopes.value = [];
+      scopeAnnouncement.value = "";
+      frozenOrder.value = buildFrozenCommandOrder(props.items ?? []);
+    } else {
+      activeScopes.value = [];
+      frozenOrder.value = undefined;
+      scopeAnnouncement.value = "";
     }
     if (specimen) return;
     if (yes) void showDialog();
@@ -242,6 +271,82 @@ function pick(index: number): void {
   emit("select", chosen);
 }
 
+function triggerCreate(): void {
+  const trimmed = query.value.trim();
+  if (!trimmed || !createText.value) return;
+  emit("update:open", false);
+  emit("create", trimmed);
+}
+
+function scopeLabelFor(id: string): string {
+  return scopeList.value.find((s) => s.id === id)?.label ?? id;
+}
+
+function toggleScope(id: string): void {
+  const idx = activeScopes.value.indexOf(id);
+  if (idx >= 0) {
+    activeScopes.value = activeScopes.value.filter((s) => s !== id);
+    scopeAnnouncement.value = `Scope ${scopeLabelFor(id)} removed`;
+  } else {
+    activeScopes.value = [...activeScopes.value, id];
+    scopeAnnouncement.value = `Scope narrowed to ${scopeLabelFor(id)}`;
+  }
+  active.value = 0;
+  scrollActiveIntoView(0);
+  inputEl.value?.focus();
+}
+
+function applyTabScope(): boolean {
+  const list = scopeList.value;
+  if (!list.length) return false;
+  const trimmed = query.value.trim().toLowerCase();
+  if (trimmed) {
+    const matched = list.find(
+      (s) =>
+        !activeScopes.value.includes(s.id) &&
+        (s.label.toLowerCase().startsWith(trimmed) || s.id.toLowerCase().startsWith(trimmed)),
+    );
+    if (matched) {
+      activeScopes.value = [...activeScopes.value, matched.id];
+      query.value = "";
+      active.value = 0;
+      scopeAnnouncement.value = `Scope narrowed to ${matched.label}`;
+      scrollActiveIntoView(0);
+      return true;
+    }
+    return false;
+  }
+  if (!activeScopes.value.length) {
+    const activeItem = results.value[active.value];
+    const itemScope = activeItem ? commandScope(activeItem)?.toLowerCase() : undefined;
+    const target =
+      list.find((s) => itemScope && (s.id.toLowerCase() === itemScope || s.label.toLowerCase() === itemScope)) ??
+      list[0]!;
+    activeScopes.value = [target.id];
+    active.value = 0;
+    scopeAnnouncement.value = `Scope narrowed to ${target.label}`;
+    scrollActiveIntoView(0);
+    return true;
+  }
+  if (activeScopes.value.length === 1) {
+    const curIdx = list.findIndex((s) => s.id === activeScopes.value[0]);
+    if (curIdx >= 0 && curIdx + 1 < list.length) {
+      const nextScope = list[curIdx + 1]!;
+      activeScopes.value = [nextScope.id];
+      active.value = 0;
+      scopeAnnouncement.value = `Scope narrowed to ${nextScope.label}`;
+      scrollActiveIntoView(0);
+      return true;
+    }
+    activeScopes.value = [];
+    active.value = 0;
+    scopeAnnouncement.value = "All scopes";
+    scrollActiveIntoView(0);
+    return true;
+  }
+  return false;
+}
+
 function onInput(event: Event): void {
   query.value = (event.target as HTMLInputElement).value;
   active.value = 0;
@@ -257,9 +362,40 @@ function clearQuery(): void {
 
 function onInputKeydown(event: KeyboardEvent): void {
   if (event.isComposing) return;
+  if (event.key === "Tab" && !event.shiftKey && scopeList.value.length > 0) {
+    if (applyTabScope()) {
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
+  }
+  if (event.key === "Backspace" && query.value === "" && activeScopes.value.length > 0) {
+    const removed = activeScopes.value[activeScopes.value.length - 1]!;
+    activeScopes.value = activeScopes.value.slice(0, -1);
+    active.value = 0;
+    scopeAnnouncement.value = `Scope ${scopeLabelFor(removed)} removed`;
+    event.preventDefault();
+    return;
+  }
+  if (
+    digitShortcutsActive.value &&
+    event.ctrlKey &&
+    !event.altKey &&
+    !event.metaKey &&
+    !event.shiftKey &&
+    /^[1-6]$/.test(event.key)
+  ) {
+    const idx = Number(event.key) - 1;
+    if (idx < results.value.length) {
+      event.preventDefault();
+      pick(idx);
+      return;
+    }
+  }
   if (event.key === "Enter") {
     event.preventDefault();
-    pick(active.value);
+    if (results.value.length) pick(active.value);
+    else if (createText.value) triggerCreate();
     return;
   }
   if (event.key === "ArrowDown" || event.key === "ArrowUp") {
@@ -388,6 +524,36 @@ function onBodyScroll(event: Event): void {
               <J3Icon name="close" :size="14" />
             </button>
           </div>
+          <div
+            v-if="scopeList.length"
+            class="j3-command-palette-scopes"
+            role="group"
+            aria-label="Search scopes"
+          >
+            <button
+              v-for="scope in scopeList"
+              :key="scope.id"
+              type="button"
+              class="j3-command-palette-scope"
+              :aria-pressed="activeScopes.includes(scope.id) ? 'true' : 'false'"
+              @click="toggleScope(scope.id)"
+            >
+              <J3Icon v-if="scope.icon" :name="scope.icon" :size="12" class="j3-command-palette-scope-icon" />
+              <span>{{ scope.label }}</span>
+              <J3Icon
+                v-if="activeScopes.includes(scope.id)"
+                name="close"
+                :size="12"
+                class="j3-command-palette-scope-remove"
+              />
+            </button>
+          </div>
+          <span
+            v-if="scopeList.length"
+            class="j3-command-palette-sr"
+            aria-live="polite"
+            aria-atomic="true"
+          >{{ scopeAnnouncement }}</span>
         </div>
         <J3ScrollArea class="j3-command-palette-scroll" label="Search results" :selectable="selectable">
           <div
@@ -435,9 +601,25 @@ function onBodyScroll(event: Event): void {
                 </slot>
               </div>
             </template>
+            <div
+              v-if="createText"
+              :id="`${listId}-create`"
+              role="option"
+              :aria-label="createText"
+              aria-selected="true"
+              class="j3-command-palette-option j3-command-palette-option--create"
+              @click="triggerCreate"
+            >
+              <span class="j3-command-palette-tick" aria-hidden="true">
+                <J3Icon name="plus" :size="14" />
+              </span>
+              <span class="j3-command-palette-text">
+                <span class="j3-command-palette-label">{{ createText }}</span>
+              </span>
+            </div>
           </div>
         </J3ScrollArea>
-        <p v-if="!results.length" role="status" class="j3-command-palette-empty">
+        <p v-if="!results.length && !createText" role="status" class="j3-command-palette-empty">
           No matches. Try a shorter search.
         </p>
       </J3ScrollArea>
@@ -446,6 +628,10 @@ function onBodyScroll(event: Event): void {
           <J3Kbd variant="quiet">↑</J3Kbd>
           <J3Kbd variant="quiet">↓</J3Kbd>
           Move
+          <template v-if="scopeList.length">
+            <J3Kbd variant="quiet">Tab</J3Kbd>
+            Scope
+          </template>
           <J3Kbd variant="quiet">Enter</J3Kbd>
           Open
           <J3Kbd variant="quiet">Esc</J3Kbd>

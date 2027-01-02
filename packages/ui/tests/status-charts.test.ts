@@ -655,3 +655,84 @@ describe("SSR and hydration (J3StackBar, J3Gauge, J3Latency)", () => {
     errSpy.mockRestore();
   });
 });
+
+describe("J3Gauge Used/Remaining toggle, countdown, freshness and unavailable copy (#1209)", () => {
+  it("switches Used and Remaining, renders reset countdown and freshness, triggers refresh, and never fakes 0% when unavailable", async () => {
+    const mode = ref<"used" | "remaining">("used");
+    const refreshed = vi.fn();
+    const now = Date.UTC(2027, 0, 2, 12, 0, 0);
+    const resetAt = now + (2 * 60 + 14) * 60_000;
+    const updatedAt = now - 5 * 60_000;
+
+    const wrapper = mount(
+      defineComponent(() => () =>
+        h(J3Provider, null, () =>
+          h(J3Gauge, {
+            mode: mode.value,
+            modeToggle: true,
+            updatedAt,
+            now,
+            refreshable: true,
+            items: [
+              { label: "5-hour window", value: 72, max: 100, resetAt },
+              { label: "Offline provider", value: null, max: 100, unavailable: "Unavailable" },
+            ],
+            "onUpdate:mode": (next: "used" | "remaining") => {
+              mode.value = next;
+            },
+            onRefresh: refreshed,
+          }),
+        ),
+      ),
+    );
+
+    expect(wrapper.find(".j3-gauge-freshness").text()).toBe("Updated 5m ago");
+    expect(wrapper.findAll(".j3-gauge-cap")[0]!.text()).toBe("Resets in 2h 14m");
+    expect(wrapper.findAll(".j3-gauge-val")[0]!.text()).toBe("72%");
+    expect(wrapper.findAll(".j3-gauge-fill")[0]!.attributes("style")).toContain("width: 72%");
+    expect(wrapper.findAll(".j3-gauge-val")[1]!.text()).toBe("Unavailable");
+    expect(wrapper.findAll(".j3-gauge-fill")[1]!.attributes("style")).toContain("width: 0%");
+
+    // Switch to Remaining via segmented toggle.
+    const buttons = wrapper.findAll(".j3-gauge-mode button");
+    expect(buttons.map((b) => b.text())).toEqual(["Used", "Remaining"]);
+    await buttons[1]!.trigger("click");
+    await nextTick();
+    expect(mode.value).toBe("remaining");
+    expect(wrapper.findAll(".j3-gauge-val")[0]!.text()).toBe("28% left");
+    expect(wrapper.findAll(".j3-gauge-fill")[0]!.attributes("style")).toContain("width: 28%");
+    expect(wrapper.findAll('[role="meter"]')[0]!.attributes("aria-valuetext")).toBe("28% remaining of 100%");
+    // Unavailable row never fakes 0% or 100% remaining.
+    expect(wrapper.findAll(".j3-gauge-val")[1]!.text()).toBe("Unavailable");
+    expect(wrapper.findAll(".j3-gauge-fill")[1]!.attributes("style")).toContain("width: 0%");
+
+    // Manual refresh button emits refresh.
+    await wrapper.find(".j3-gauge-refresh").trigger("click");
+    expect(refreshed).toHaveBeenCalledTimes(1);
+  });
+
+  it("renders Used/Remaining gauge cleanly in SSR with deterministic now", async () => {
+    const now = Date.UTC(2027, 0, 2, 12, 0, 0);
+    const html = await renderToString(
+      createSSRApp(() =>
+        h(J3Provider, null, () =>
+          h(J3Gauge, {
+            label: "Weekly quota",
+            value: 65,
+            max: 100,
+            mode: "remaining",
+            modeToggle: true,
+            resetAt: now + 90 * 60_000,
+            updatedAt: now - 2 * 60_000,
+            now,
+            refreshable: true,
+          }),
+        ),
+      ).use(UI),
+    );
+    expect(html).toContain("Updated 2m ago");
+    expect(html).toContain("Resets in 1h 30m");
+    expect(html).toContain("35% left");
+    expect(html).toContain("width:35%");
+  });
+});

@@ -4,7 +4,7 @@ Theme 5.8.1 · Data display > Tables
 
 [Documentation](https://j3w1.github.io/theme/components/j3filterbar/)
 
-Combine a query with a quick filter without losing either.
+Combine search, quick filters and a single drill-down filter sheet.
 
 ## Example
 
@@ -24,7 +24,7 @@ const active = ref<string | number | undefined>("All");
 
 ## Usage
 
-Model the query and the active filter separately. Clear resets both so the parent can show all records again.
+Model query, quick filter and sheet values separately. Reset restores default options; Done closes the sheet.
 
 ### Do and don't
 
@@ -33,7 +33,7 @@ Model the query and the active filter separately. Clear resets both so the paren
 
 ### On phones
 
-The query stays reachable while longer filter choices scroll independently.
+Multi-choice filters open in one bottom sheet with in-sheet drill-down, Reset and Done.
 
 ### Anatomy
 
@@ -69,6 +69,10 @@ Import from `@j3w1/ui`.
 | `active` | `J3ChoiceValue` | No | — | Current item or active state. |
 | `label` | `string` | No | — | Visible or accessible name of the control. |
 | `count` | `number` | No | — | Number of associated items. |
+| `options` | `readonly J3FilterBarOption[]` | No | — | Selectable choices in display order. |
+| `values` | `J3FilterBarValues` | No | — | — |
+| `sheetTitle` | `string` | No | — | — |
+| `sheetTriggerLabel` | `string` | No | — | — |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
@@ -80,11 +84,15 @@ Import from `@j3w1/ui`.
 | --- | --- | --- |
 | `update:modelValue` | `value: string` | Write the new value to modelValue. |
 | `update:active` | `value: J3ChoiceValue \| undefined` | Write the new value to active. |
+| `update:values` | `values: Record<string, J3ChoiceValue \| boolean>` | — |
 | `clear` | — | Fires when the user requests clear. |
+| `reset` | — | — |
 
 ## Tokens
 
+- `--color-v5-heading`
 - `--v5-size-gap`
+- `--v5-size-space-4`
 
 ## Related
 

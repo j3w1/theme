@@ -105,7 +105,9 @@ tiles with Tab), announcing each value. J3Gauge (usage meter): label and caption
 (on its own row when narrow), tabular value right; a 2 × 12 px #f4eeee marker with a 1 px black edge for a
 limit, target or "now" pace, caption under it, which wraps without touching the bar; an empty meter shows its
 #241414 track; ahead of pace = one ⚠ gold line above; at 100 % danger red bar with caption and ✕ value on the dark red state background (`red-solid` / `status-danger`); an optional tone (`ok`, `warn`, `danger`) uses existing status colours (with `danger` sharing the dark red state background on its caption and value) paired with a glyph (`✓`, `⚠`, `✕`) and spoken state while keeping default bars unchanged; stacked meters align their
-columns; `role="meter"` with a spoken value.
+columns; `role="meter"` with a spoken value; optional `mode` (`used` or `remaining`) and `modeToggle` invert the bar
+and reading without browser storage, optional `resetAt` shows a relative countdown, optional `updatedAt` and
+`refreshable` show freshness and a manual refresh button, and missing values show explicit unavailable copy rather than `0%`.
 
 **Why:** charts read best with little chrome and labels on the data.
 

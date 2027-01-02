@@ -4,7 +4,7 @@ Theme 5.8.1 · Charts > Status
 
 [Documentation](https://j3w1.github.io/theme/components/j3gauge/)
 
-Compare current usage against a cap or expected pace with a near-white limit marker.
+Show used or remaining quota against a cap, reset countdown and freshness.
 
 ## Example
 
@@ -29,7 +29,7 @@ import { J3Gauge } from "@j3w1/ui";
 
 ## Usage
 
-Place the label and reset caption on the left, the 6 px bar in the middle, and tabular figures on the right. Stack aligned meters together.
+Place the label and reset countdown on the left, the dark-red bar in the middle and tabular figures on the right. Switch Used and Remaining in the header.
 
 ### Do and don't
 
@@ -38,7 +38,7 @@ Place the label and reset caption on the left, the 6 px bar in the middle, and t
 
 ### On phones
 
-The bar moves below the label on narrow cards to keep the reading legible.
+The bar moves below the label on narrow cards while the header toggle wraps cleanly.
 
 ### Anatomy
 
@@ -78,6 +78,14 @@ Import from `@j3w1/ui`.
 | `max` | `number` | No | `100` | Upper bound of the control. |
 | `label` | `string` | No | — | Visible or accessible name of the control. |
 | `caption` | `string` | No | — | Short supporting text. |
+| `resetAt` | `string \| number \| Date \| null` | No | — | — |
+| `updatedAt` | `string \| number \| Date \| null` | No | — | — |
+| `now` | `string \| number \| Date` | No | — | — |
+| `unavailable` | `string` | No | — | — |
+| `mode` | `"used" \| "remaining"` | No | `"used"` | — |
+| `modeToggle` | `boolean` | No | `false` | — |
+| `refreshable` | `boolean` | No | `false` | — |
+| `refreshing` | `boolean` | No | `false` | — |
 | `unit` | `string` | No | `"%"` | Unit printed beside the value. |
 | `valueText` | `string` | No | — | Text shown instead of the automatic reading. |
 | `forecast` | `number` | No | — | Expected future reading. |
@@ -87,6 +95,11 @@ Import from `@j3w1/ui`.
 | `tone` | `"ok" \| "warn" \| "danger"` | No | — | Optional status tone (ok, warn or danger) for the bar and reading, paired with a glyph and spoken state. |
 | `items` | `readonly J3GaugeItem[]` | No | — | Ordered entries to display. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+
+| Event | Payload |
+| --- | --- |
+| `update:mode` | `mode: J3GaugeMode` |
+| `refresh` | — |
 
 ## Tokens
 
@@ -110,9 +123,11 @@ Import from `@j3w1/ui`.
 - `--v5-size-space-20`
 - `--v5-size-space-4`
 - `--v5-size-space-6`
+- `--v5-size-space-8`
 - `--v5-type-font-caption`
 - `--v5-type-font-panel`
 - `--v5-type-leading-reading`
+- `--v5-type-leading-ui`
 - `--v5-type-mono`
 
 ## Related

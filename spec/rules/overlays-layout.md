@@ -43,6 +43,19 @@ the rail's buttons.
 
 **Check:** `browser/nav-rail-dock-panel.spec.mjs`, `ui/dock-panel.test.ts`.
 
+## overlay.sheet-drilldown
+
+**Rule:** Multi-choice filter and view options on phones open in one flush, true-black bottom sheet with `Reset` (only
+when changed), a title, and `Done`. Tapping an option with sub-choices slides inside the same sheet with a Back button,
+plus a search box when there are five or more choices. Mark the active choice with a soft wine fill (`#420f0c`) and
+white bold text (`#f4eeee`), never a checkmark or bright inner frame.
+
+**Why:** one sheet with in-place drill-down avoids stacked popups and crowded filter rows on narrow screens.
+
+**Do / Don't:** Do keep all filter choices inside one sheet on phones. Don't stack a second sheet over the first or draw trailing checkmarks.
+
+**Check:** `browser/filter-sheet.spec.mjs`, `ui/tables.test.ts`.
+
 ## overlay.hovercard
 
 **Rule:** J3HoverCard opens after 300 ms hover, on focus, or on tap, and stays open while the pointer or the
