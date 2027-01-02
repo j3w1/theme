@@ -30,19 +30,22 @@ import {
   type J3NormalizedHandoffStage,
   type J3NormalizedHandoffStep,
 } from "../primitives/handoff";
-import {
-  handoffDefaults,
-  type J3HandoffEvents,
-  type J3HandoffMethods,
-  type J3HandoffProps,
-  type J3HandoffSelection,
-  type J3HandoffSlots,
-  type J3HandoffViewMode,
+import type {
+  J3HandoffEvents,
+  J3HandoffMethods,
+  J3HandoffProps,
+  J3HandoffSelection,
+  J3HandoffSlots,
+  J3HandoffViewMode,
 } from "../metadata/handoff";
 
 defineOptions({ name: "J3Handoff" });
 
-const props = withDefaults(defineProps<J3HandoffProps>(), handoffDefaults);
+const props = withDefaults(defineProps<J3HandoffProps>(), {
+  label: "Agent handoff",
+  notRecordedLabel: "Not recorded",
+  emptyMessage: "No stages recorded.",
+});
 const emit = defineEmits<J3HandoffEvents>();
 defineSlots<J3HandoffSlots>();
 
@@ -405,57 +408,23 @@ defineExpose<J3HandoffMethods>({
                 @keydown="onRelayKeydown($event, segment.handoff.key)"
               >
                 <svg
-                  class="j3-handoff-svg j3-handoff-svg--horizontal"
-                  :viewBox="segment.hCurve.viewBox"
-                  :width="segment.hCurve.width"
-                  :height="segment.hCurve.height"
+                  v-for="[orient, curve] in ([['horizontal', segment.hCurve], ['vertical', segment.vCurve]] as const)"
+                  :key="orient"
+                  :class="['j3-handoff-svg', `j3-handoff-svg--${orient}`]"
+                  :viewBox="curve.viewBox"
+                  :width="curve.width"
+                  :height="curve.height"
                   aria-hidden="true"
                 >
-                  <path
-                    class="j3-handoff-curve"
-                    :d="segment.hCurve.path"
-                    fill="none"
-                  />
+                  <path class="j3-handoff-curve" :d="curve.path" fill="none" />
                   <path
                     v-if="segment.handoff.live"
                     class="j3-handoff-curve-pulse"
-                    :d="segment.hCurve.path"
+                    :d="curve.path"
                     fill="none"
                   />
-                  <circle
-                    class="j3-handoff-port"
-                    :cx="segment.hCurve.start.x"
-                    :cy="segment.hCurve.start.y"
-                    r="3"
-                  />
-                  <path class="j3-handoff-arrow" :d="segment.hCurve.arrow" />
-                </svg>
-
-                <svg
-                  class="j3-handoff-svg j3-handoff-svg--vertical"
-                  :viewBox="segment.vCurve.viewBox"
-                  :width="segment.vCurve.width"
-                  :height="segment.vCurve.height"
-                  aria-hidden="true"
-                >
-                  <path
-                    class="j3-handoff-curve"
-                    :d="segment.vCurve.path"
-                    fill="none"
-                  />
-                  <path
-                    v-if="segment.handoff.live"
-                    class="j3-handoff-curve-pulse"
-                    :d="segment.vCurve.path"
-                    fill="none"
-                  />
-                  <circle
-                    class="j3-handoff-port"
-                    :cx="segment.vCurve.start.x"
-                    :cy="segment.vCurve.start.y"
-                    r="3"
-                  />
-                  <path class="j3-handoff-arrow" :d="segment.vCurve.arrow" />
+                  <circle class="j3-handoff-port" :cx="curve.start.x" :cy="curve.start.y" r="3" />
+                  <path class="j3-handoff-arrow" :d="curve.arrow" />
                 </svg>
 
                 <span class="j3-handoff-connector-badge">
@@ -485,26 +454,17 @@ defineExpose<J3HandoffMethods>({
 
               <div v-else class="j3-handoff-connector j3-handoff-connector--unrecorded" aria-label="Handoff not recorded">
                 <svg
-                  class="j3-handoff-svg j3-handoff-svg--horizontal"
-                  :viewBox="segment.hCurve.viewBox"
-                  :width="segment.hCurve.width"
-                  :height="segment.hCurve.height"
+                  v-for="[orient, curve] in ([['horizontal', segment.hCurve], ['vertical', segment.vCurve]] as const)"
+                  :key="orient"
+                  :class="['j3-handoff-svg', `j3-handoff-svg--${orient}`]"
+                  :viewBox="curve.viewBox"
+                  :width="curve.width"
+                  :height="curve.height"
                   aria-hidden="true"
                 >
-                  <path class="j3-handoff-curve j3-handoff-curve--unrecorded" :d="segment.hCurve.path" fill="none" />
-                  <circle class="j3-handoff-port" :cx="segment.hCurve.start.x" :cy="segment.hCurve.start.y" r="3" />
-                  <path class="j3-handoff-arrow" :d="segment.hCurve.arrow" />
-                </svg>
-                <svg
-                  class="j3-handoff-svg j3-handoff-svg--vertical"
-                  :viewBox="segment.vCurve.viewBox"
-                  :width="segment.vCurve.width"
-                  :height="segment.vCurve.height"
-                  aria-hidden="true"
-                >
-                  <path class="j3-handoff-curve j3-handoff-curve--unrecorded" :d="segment.vCurve.path" fill="none" />
-                  <circle class="j3-handoff-port" :cx="segment.vCurve.start.x" :cy="segment.vCurve.start.y" r="3" />
-                  <path class="j3-handoff-arrow" :d="segment.vCurve.arrow" />
+                  <path class="j3-handoff-curve j3-handoff-curve--unrecorded" :d="curve.path" fill="none" />
+                  <circle class="j3-handoff-port" :cx="curve.start.x" :cy="curve.start.y" r="3" />
+                  <path class="j3-handoff-arrow" :d="curve.arrow" />
                 </svg>
                 <span class="j3-handoff-connector-badge j3-handoff-unrecorded">{{ notRecorded }}</span>
               </div>
