@@ -152,9 +152,17 @@ test(
     // All 8 destinations (7 primary + 1 utility) exist in the horizontal strip
     await expect(rail.locator(".j3-nav-rail-cell")).toHaveCount(8);
 
-    // Scroll cue appears when strip overflows and scrolls right
+    // Scroll cue appears when strip overflows, never covers any button, and scrolls cleanly
     const endCue = rail.locator('[data-j3-rail-cue="end"]');
     await expect(endCue).toBeVisible();
+    const stripBox = await rail.locator(".j3-nav-rail-strip").boundingBox();
+    const cueBox = await endCue.boundingBox();
+    expect(cueBox.x).toBeGreaterThanOrEqual(stripBox.x + stripBox.width - 1);
+    expect(cueBox.height).toBeGreaterThanOrEqual(44);
+    const firstCellBox = await rail.locator(".j3-nav-rail-cell").first().boundingBox();
+    expect(firstCellBox.width).toBeGreaterThanOrEqual(44);
+    expect(firstCellBox.height).toBeGreaterThanOrEqual(44);
+
     await endCue.click();
     await expect.poll(() => rail.locator(".j3-nav-rail-strip").evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
 
@@ -177,5 +185,64 @@ test(
     await page.keyboard.press("Escape");
     await expect(panel).toHaveCount(0);
     expect(await page.evaluate(() => document.activeElement?.id)).toBe("toggle-dock-panel");
+  },
+);
+
+test(
+  "Fold 7 widths (360, 384, 412) and live fold/unfold (412 <-> 768) keep whole buttons, zero cue overlap, typed text and open panel without reload",
+  verification({
+    component: "j3navrail",
+    category: "layout",
+    states: ["bottom", "fold", "fullscreen", "content-fill"],
+    variants: ["fold7-closed-360-384-412", "fold7-unfold-768"],
+    note: "Verifies Fold 7 closed widths (360, 384, 412) have non-overlapping scroll cues, whole-button visible slots (>= 44 px touch target, nothing half-covered), zero horizontal overflow, and live fold/unfold keeps typed text and open panel state with no reload.",
+  }),
+  async ({ page }) => {
+    const root = await loadFixture(page, 360, 820);
+    const rail = root.locator('[data-j3-cmp="J3NavRail"]');
+
+    for (const width of [360, 384, 412]) {
+      await page.setViewportSize({ width, height: 820 });
+      await expect(rail).toHaveAttribute("data-j3-mode", "bottom");
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(overflow).toBeLessThanOrEqual(0);
+      const stripBox = await rail.locator(".j3-nav-rail-strip").boundingBox();
+      const endCue = rail.locator('[data-j3-rail-cue="end"]');
+      await expect(endCue).toBeVisible();
+      const cueBox = await endCue.boundingBox();
+      expect(cueBox.x).toBeGreaterThanOrEqual(stripBox.x + stripBox.width - 1);
+      // Verify every visible cell inside the strip fits wholly (no half-cut button)
+      const cells = await rail.locator(".j3-nav-rail-cell").evaluateAll((els) =>
+        els.map((el) => {
+          const r = el.getBoundingClientRect();
+          return { x: r.x, right: r.right, width: r.width, height: r.height };
+        }),
+      );
+      const visibleCells = cells.filter((c) => c.right > stripBox.x + 1 && c.x < stripBox.x + stripBox.width - 1);
+      expect(visibleCells.length).toBeGreaterThanOrEqual(4);
+      for (const c of visibleCells) {
+        expect(c.x).toBeGreaterThanOrEqual(stripBox.x - 1);
+        expect(c.right).toBeLessThanOrEqual(stripBox.x + stripBox.width + 1);
+        expect(c.width).toBeGreaterThanOrEqual(44);
+        expect(c.height).toBeGreaterThanOrEqual(44);
+      }
+    }
+
+    // Live unfold 412 -> 768 -> 412 keeps typed text and open panel without reload
+    const draft = root.locator("#fixture-draft-input");
+    await draft.fill("Keep across fold");
+    await root.locator("#toggle-dock-panel").click();
+    const panel = root.locator("#fixture-dock-panel");
+    await expect(panel).toHaveAttribute("data-j3-mode", "fullscreen");
+
+    await page.setViewportSize({ width: 768, height: 820 });
+    await expect(rail).toHaveAttribute("data-j3-mode", "fold");
+    await expect(panel).toHaveAttribute("data-j3-mode", "content-fill");
+    await expect(draft).toHaveValue("Keep across fold");
+
+    await page.setViewportSize({ width: 412, height: 820 });
+    await expect(rail).toHaveAttribute("data-j3-mode", "bottom");
+    await expect(panel).toHaveAttribute("data-j3-mode", "fullscreen");
+    await expect(draft).toHaveValue("Keep across fold");
   },
 );

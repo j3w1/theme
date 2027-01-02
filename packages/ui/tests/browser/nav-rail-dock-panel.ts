@@ -100,6 +100,12 @@ const App = defineComponent({
                   kind: "body",
                   text: "Docked panels sit beside this content without floating over it or adding outer margins.",
                 }),
+                h("input", {
+                  id: "fixture-draft-input",
+                  type: "text",
+                  placeholder: "Draft note",
+                  style: "background: var(--color-v5-canvas); color: var(--color-v5-text); border: var(--v5-size-hair) solid var(--color-v5-line); padding: 6px 8px; max-width: 240px;",
+                }),
                 h(
                   J3Button,
                   {

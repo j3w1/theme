@@ -50,6 +50,7 @@ const current = computed<J3NavRailValue | undefined>(() => {
 });
 
 const viewportWidth = ref(1440);
+const stripWidth = ref(0);
 const canScrollStart = ref(false);
 const canScrollEnd = ref(false);
 const thumbWidthPct = ref(100);
@@ -92,6 +93,14 @@ const utilityList = computed(() => props.utilityItems ?? []);
 const allItems = computed(() => [...primaryItems.value, ...utilityList.value]);
 const hasOverflow = computed(() => canScrollStart.value || canScrollEnd.value);
 
+const visibleBottomSlots = computed(() => {
+  const count = allItems.value.length;
+  if (count <= 0) return 1;
+  const available = stripWidth.value > 0 ? stripWidth.value : viewportWidth.value;
+  const fit = Math.max(4, Math.floor(available / 68));
+  return Math.min(count, fit);
+});
+
 function badgeText(item: J3NavRailItem): string | undefined {
   if (!item.badge || item.badge <= 0) return undefined;
   return item.badgeTooltip || `${item.badge} waiting`;
@@ -132,12 +141,14 @@ function prefersReducedMotion(): boolean {
 function updateScrollMetrics(): void {
   const el = stripEl.value;
   if (!el) {
+    stripWidth.value = 0;
     canScrollStart.value = false;
     canScrollEnd.value = false;
     thumbWidthPct.value = 100;
     thumbOffsetPct.value = 0;
     return;
   }
+  stripWidth.value = el.clientWidth;
   const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
   canScrollStart.value = el.scrollLeft > 2;
   canScrollEnd.value = maxScroll - el.scrollLeft > 2;
@@ -155,7 +166,9 @@ function updateScrollMetrics(): void {
 function scrollStrip(direction: -1 | 1): void {
   const el = stripEl.value;
   if (!el) return;
-  const step = Math.max(144, Math.round(el.clientWidth * 0.6));
+  const slots = Math.max(1, visibleBottomSlots.value);
+  const cellW = el.clientWidth / slots;
+  const step = Math.max(cellW, Math.round(cellW * Math.max(1, slots - 1)));
   el.scrollBy({
     left: direction * step,
     behavior: prefersReducedMotion() ? "auto" : "smooth",
@@ -247,80 +260,83 @@ onBeforeUnmount(() => {
     v-if="resolvedMode === 'bottom'"
     class="j3-nav-rail j3-nav-rail--bottom"
     :class="{ 'j3-nav-rail--overflow': hasOverflow }"
+    :style="{ '--j3-nav-rail-visible': String(visibleBottomSlots) }"
     data-j3-cmp="J3NavRail"
     data-j3-mode="bottom"
     data-j3-nav-height="52"
     :data-j3-selectable="selectable"
     :aria-label="label"
   >
-    <div
-      ref="stripEl"
-      class="j3-nav-rail-strip"
-      @scroll.passive="updateScrollMetrics"
-    >
-      <div
-        v-for="(item, index) in allItems"
-        :key="item.id"
-        class="j3-nav-rail-cell"
-        :class="{
-          'is-active': isActive(item),
-          'is-util-start': utilityList.length > 0 && index === primaryItems.length,
-        }"
+    <div class="j3-nav-rail-bottom-bar">
+      <button
+        v-if="canScrollStart"
+        type="button"
+        class="j3-nav-rail-cue j3-nav-rail-cue--start"
+        data-j3-rail-cue="start"
+        aria-label="Scroll navigation left"
+        @click="scrollStrip(-1)"
       >
-        <component
-          :is="resolveLink(item) ? 'a' : 'button'"
-          :type="resolveLink(item) ? undefined : 'button'"
-          :href="resolveLink(item)?.href"
-          :target="resolveLink(item)?.target"
-          :rel="resolveLink(item)?.rel"
-          :disabled="!resolveLink(item) && item.disabled ? true : undefined"
-          :aria-disabled="item.disabled ? 'true' : undefined"
-          class="j3-nav-rail-btn j3-nav-rail-btn--bottom"
-          :class="{ 'is-active': isActive(item), 'is-disabled': item.disabled }"
-          :data-j3-rail-item="String(item.id)"
-          :aria-current="isActive(item) ? 'page' : undefined"
-          :aria-label="itemAriaLabel(item)"
-          :title="badgeText(item)"
-          @click="activate(item, $event)"
+        <J3Icon name="back" :size="14" class="j3-nav-rail-cue-icon" aria-hidden="true" />
+      </button>
+
+      <div
+        ref="stripEl"
+        class="j3-nav-rail-strip"
+        @scroll.passive="updateScrollMetrics"
+      >
+        <div
+          v-for="(item, index) in allItems"
+          :key="item.id"
+          class="j3-nav-rail-cell"
+          :class="{
+            'is-active': isActive(item),
+            'is-util-start': utilityList.length > 0 && index === primaryItems.length,
+          }"
         >
-          <slot v-if="slots.item" name="item" :item="item" :active="isActive(item)" :mode="resolvedMode" />
-          <span v-else class="j3-nav-rail-inner">
-            <J3Icon :name="item.icon" :size="iconSize" class="j3-nav-rail-icon" aria-hidden="true" />
-            <span class="j3-nav-rail-label">{{ item.label }}</span>
+          <component
+            :is="resolveLink(item) ? 'a' : 'button'"
+            :type="resolveLink(item) ? undefined : 'button'"
+            :href="resolveLink(item)?.href"
+            :target="resolveLink(item)?.target"
+            :rel="resolveLink(item)?.rel"
+            :disabled="!resolveLink(item) && item.disabled ? true : undefined"
+            :aria-disabled="item.disabled ? 'true' : undefined"
+            class="j3-nav-rail-btn j3-nav-rail-btn--bottom"
+            :class="{ 'is-active': isActive(item), 'is-disabled': item.disabled }"
+            :data-j3-rail-item="String(item.id)"
+            :aria-current="isActive(item) ? 'page' : undefined"
+            :aria-label="itemAriaLabel(item)"
+            :title="badgeText(item)"
+            @click="activate(item, $event)"
+          >
+            <slot v-if="slots.item" name="item" :item="item" :active="isActive(item)" :mode="resolvedMode" />
+            <span v-else class="j3-nav-rail-inner">
+              <J3Icon :name="item.icon" :size="iconSize" class="j3-nav-rail-icon" aria-hidden="true" />
+              <span class="j3-nav-rail-label">{{ item.label }}</span>
+            </span>
+          </component>
+          <span
+            v-if="item.badge && item.badge > 0"
+            class="j3-nav-rail-badge"
+            :title="badgeText(item)"
+            aria-hidden="true"
+          >
+            {{ item.badge }}
           </span>
-        </component>
-        <span
-          v-if="item.badge && item.badge > 0"
-          class="j3-nav-rail-badge"
-          :title="badgeText(item)"
-          aria-hidden="true"
-        >
-          {{ item.badge }}
-        </span>
+        </div>
       </div>
+
+      <button
+        v-if="canScrollEnd"
+        type="button"
+        class="j3-nav-rail-cue j3-nav-rail-cue--end"
+        data-j3-rail-cue="end"
+        aria-label="More navigation items to the right"
+        @click="scrollStrip(1)"
+      >
+        <J3Icon name="forward" :size="14" class="j3-nav-rail-cue-icon" aria-hidden="true" />
+      </button>
     </div>
-
-    <button
-      v-if="canScrollStart"
-      type="button"
-      class="j3-nav-rail-cue j3-nav-rail-cue--start"
-      data-j3-rail-cue="start"
-      aria-label="Scroll navigation left"
-      @click="scrollStrip(-1)"
-    >
-      <J3Icon name="back" :size="14" class="j3-nav-rail-cue-icon" aria-hidden="true" />
-    </button>
-
-    <button
-      v-if="canScrollEnd"
-      type="button"
-      class="j3-nav-rail-cue j3-nav-rail-cue--end"
-      data-j3-rail-cue="end"
-      aria-label="More navigation items to the right"
-      @click="scrollStrip(1)"
-    >
-      <J3Icon name="forward" :size="14" class="j3-nav-rail-cue-icon" aria-hidden="true" />
-    </button>
 
     <div v-if="hasOverflow" class="j3-nav-rail-track" aria-hidden="true">
       <span
