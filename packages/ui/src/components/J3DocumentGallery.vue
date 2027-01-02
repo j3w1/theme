@@ -334,10 +334,7 @@ function onGridKeydown(event: KeyboardEvent): void {
     v-bind="ms.containerAttrs()"
   >
     <div class="j3-doc-gallery-head j3-ms-head">
-      <div
-        :class="['j3-doc-gallery-toolbar', { 'j3-ms-toolbar--hidden': canSelect && (ms.selecting.value || sel.length) }]"
-        :inert="(canSelect && (ms.selecting.value || sel.length)) || undefined"
-      >
+      <div class="j3-doc-gallery-toolbar">
       <J3SearchField
         label="Filter documents"
         placeholder="Find documents"
