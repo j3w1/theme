@@ -129,6 +129,7 @@ const App = defineComponent({
   setup() {
     const active = ref<J3NavRailValue>("inbox");
     const panelOpen = ref(false);
+    const reorderOpen = ref(false);
     const activeTab = ref<string | number>("details");
     const itemIndex = ref(1);
     const searchCount = ref(0);
@@ -157,10 +158,14 @@ const App = defineComponent({
                 utilityItems: UTILITIES,
                 searchShortcut: "Ctrl+K",
                 reorderable: true,
+                reorderOpen: reorderOpen.value,
                 storage: fixtureStorage,
                 storageKey: "fixture-rail-order",
                 "onUpdate:modelValue": (value: J3NavRailValue) => {
                   active.value = value;
+                },
+                "onUpdate:reorderOpen": (open: boolean) => {
+                  reorderOpen.value = open;
                 },
                 onSearch: () => {
                   searchCount.value += 1;
@@ -194,6 +199,17 @@ const App = defineComponent({
                                 () => "Search",
                               )
                             : null,
+                          h(
+                            J3Button,
+                            {
+                              id: "open-reorder-btn",
+                              variant: "tertiary",
+                              onClick: () => {
+                                reorderOpen.value = !reorderOpen.value;
+                              },
+                            },
+                            () => "Order",
+                          ),
                           h(
                             J3Button,
                             {

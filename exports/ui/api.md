@@ -1139,17 +1139,20 @@ Import from `@j3w1/ui`.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `items` | `J3NavRailItem[]` | No | — | Primary destinations shown in the vertical rail or horizontal phone strip. Each item can carry failed, needsYou/badge, or working marks; the most urgent wins. |
+| `items` | `J3NavRailItem[]` | No | — | Primary destinations shown in the vertical rail or horizontal phone strip. Each item can carry failed, needsYou/badge, or working marks (most urgent wins) and locked to stay fixed. |
 | `utilityItems` | `J3NavRailItem[]` | No | — | Secondary utility destinations pinned at the bottom of the rail or trailing in the phone strip. |
 | `modelValue` | `string \| number` | No | — | Parent value for modelValue. |
 | `label` | `string` | No | `"Workspace navigation"` | Visible or accessible name of the control. |
 | `mode` | `"auto" \| "wide" \| "tablet" \| "fold" \| "bottom"` | No | `"auto"` | Layout mode: auto switches wide (>= 1280), tablet (>= 900), fold (>= 600), and bottom (< 600). |
 | `searchShortcut` | `string` | No | — | Optional shortcut text (such as Ctrl+K) that shows a top Search button in rail modes; closed phones keep search in the page header. |
 | `searchLabel` | `string` | No | `"Search"` | Label for the top Search button in vertical rail modes. |
-| `reorderable` | `boolean` | No | `false` | Allow pointer drag and keyboard (Alt+Arrow, Alt+Home, Alt+End) reordering of primary items on desktop and phone. |
-| `order` | `(string \| number)[]` | No | — | Controlled order of primary item ids (v-model:order). |
-| `storage` | `J3StorageInput` | No | — | Optional app-supplied storage (or lazy getter) to remember item order per device. |
-| `storageKey` | `string` | No | `"j3-nav-rail-order"` | Storage key used when saving item order. |
+| `reorderable` | `boolean` | No | `false` | Enable Button order sheet/dialog (drag with live preview, Pin/Up/Down, Reset), vertical rail direct drag, right-click menu, and Alt+Arrow keys. |
+| `order` | `(string \| number)[]` | No | — | Controlled order of primary item ids for the vertical rail (v-model:order). |
+| `bottomOrder` | `(string \| number)[]` | No | — | Controlled order of primary item ids for the closed-phone bottom bar (v-model:bottomOrder). |
+| `reorderOpen` | `boolean` | No | `false` | Controls the built-in Button order sheet/dialog (v-model:reorderOpen). |
+| `reorderLabel` | `string` | No | `"Button order"` | Heading for the Button order sheet/dialog. |
+| `storage` | `J3StorageInput` | No | — | Optional app-supplied storage (or lazy getter) to remember item order per device, stored separately for rail and bottom scopes. |
+| `storageKey` | `string` | No | `"j3-nav-rail-order"` | Storage key prefix used when saving item order. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
@@ -1162,7 +1165,16 @@ Import from `@j3w1/ui`.
 | `select` | `item: J3NavRailItem` | Emits the chosen entry. |
 | `search` | — | — |
 | `update:order` | `order: (string \| number)[]` | — |
-| `reorder` | `order: (string \| number)[]` | — |
+| `update:bottomOrder` | `order: (string \| number)[]` | — |
+| `update:reorderOpen` | `open: boolean` | — |
+| `reorder` | `order: (string \| number)[], scope: "rail" \| "bottom"` | — |
+| `reorder-error` | `error: unknown, scope: "rail" \| "bottom"` | — |
+
+| Method | Parameters | Returns | Description |
+| --- | --- | --- | --- |
+| `openReorder` | — | `void` | Open the Button order sheet/dialog. |
+| `closeReorder` | — | `void` | Close the Button order sheet/dialog. |
+| `resetOrder` | `scope?: "rail" \| "bottom"` | `void` | Reset button order to the default item sequence for the active or named scope. |
 
 ## J3SkipLink
 

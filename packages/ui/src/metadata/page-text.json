@@ -4396,8 +4396,8 @@
       "name": "J3NavRail",
       "group": "Navigation > App shell",
       "purpose": "Switch top-level destinations from an icon-and-word rail that resizes with the screen.",
-      "usage": "Place J3NavRail in the first column of the workspace grid. Thin red lines separate buttons; hover brightens ink; active fades in a soft dark tint without moving text. Add searchShortcut for a top Search button in rail modes, and reorderable with optional storage to let people arrange destinations.",
-      "onPhones": "Becomes a 52 px horizontal scrollable bottom strip with non-overlapping scroll cues and optional button reordering, keeping search in the page header.",
+      "usage": "Place J3NavRail in the first column of the workspace grid. Open Button order to drag destinations or move them with Pin, Up, and Down; on desktop and open foldables you can also drag buttons directly on the rail, right-click, or press Alt with arrow keys.",
+      "onPhones": "Becomes a 52 px horizontal scrollable bottom strip with non-overlapping scroll cues and its own Button order sheet above the live bar, keeping search in the page header.",
       "doAndDont": {
         "do": [
           "Keep one icon, one short word and at most one live mark per button, and pass storage when you want button order remembered per device."

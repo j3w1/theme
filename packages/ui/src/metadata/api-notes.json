@@ -496,15 +496,21 @@
       "close()": "Ask the parent to close the panel through v-model:open."
     },
     "J3NavRail": {
-      "items": "Primary destinations shown in the vertical rail or horizontal phone strip. Each item can carry failed, needsYou/badge, or working marks; the most urgent wins.",
+      "items": "Primary destinations shown in the vertical rail or horizontal phone strip. Each item can carry failed, needsYou/badge, or working marks (most urgent wins) and locked to stay fixed.",
       "utilityItems": "Secondary utility destinations pinned at the bottom of the rail or trailing in the phone strip.",
       "mode": "Layout mode: auto switches wide (>= 1280), tablet (>= 900), fold (>= 600), and bottom (< 600).",
       "searchShortcut": "Optional shortcut text (such as Ctrl+K) that shows a top Search button in rail modes; closed phones keep search in the page header.",
       "searchLabel": "Label for the top Search button in vertical rail modes.",
-      "reorderable": "Allow pointer drag and keyboard (Alt+Arrow, Alt+Home, Alt+End) reordering of primary items on desktop and phone.",
-      "order": "Controlled order of primary item ids (v-model:order).",
-      "storage": "Optional app-supplied storage (or lazy getter) to remember item order per device.",
-      "storageKey": "Storage key used when saving item order.",
+      "reorderable": "Enable Button order sheet/dialog (drag with live preview, Pin/Up/Down, Reset), vertical rail direct drag, right-click menu, and Alt+Arrow keys.",
+      "order": "Controlled order of primary item ids for the vertical rail (v-model:order).",
+      "bottomOrder": "Controlled order of primary item ids for the closed-phone bottom bar (v-model:bottomOrder).",
+      "reorderOpen": "Controls the built-in Button order sheet/dialog (v-model:reorderOpen).",
+      "reorderLabel": "Heading for the Button order sheet/dialog.",
+      "storage": "Optional app-supplied storage (or lazy getter) to remember item order per device, stored separately for rail and bottom scopes.",
+      "storageKey": "Storage key prefix used when saving item order.",
+      "openReorder()": "Open the Button order sheet/dialog.",
+      "closeReorder()": "Close the Button order sheet/dialog.",
+      "resetOrder()": "Reset button order to the default item sequence for the active or named scope.",
       "#item": "Replace the icon and word inside a destination button."
     },
     "J3EditorSearch": {

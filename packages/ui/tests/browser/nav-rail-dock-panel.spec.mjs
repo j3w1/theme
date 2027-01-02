@@ -406,19 +406,19 @@ test(
 );
 
 test(
-  "J3NavRail button reorder on desktop (1440) and closed phone (412) via keyboard and pointer drag",
+  "J3NavRail button reorder on desktop (1440) and closed phone (412): sheet with live bar preview, Pin/Up/Down, Reset, right-click menu, Alt+Arrow, and separate scopes",
   verification({
     component: "j3navrail",
     category: "keyboard",
     states: ["reorderable", "wide", "bottom"],
     variants: ["desktop-1440", "phone-412"],
-    note: "Verifies keyboard Alt+Arrow reordering with focus retention and status announcement on desktop and phone, pointer drag reordering on desktop, and order persisted to app-supplied storage.",
+    note: "Verifies desktop Alt+Arrow, right-click context menu, Button order sheet on phone (live bar preview, First N divider, Pin/Up/Down, Reset), separate rail vs bottom app-supplied storage, and zero bar scroll on selection.",
   }),
   async ({ page }) => {
     const root = await loadFixture(page, 1440, 900);
     const rail = root.locator('[data-j3-cmp="J3NavRail"]');
 
-    // Desktop keyboard reorder: Alt+ArrowUp moves Inbox above Home and keeps focus
+    // Desktop keyboard reorder: Alt+ArrowUp moves Inbox above Home and saves under :rail scope
     const inboxBtn = rail.locator('[data-j3-rail-item="inbox"]');
     await inboxBtn.focus();
     await page.keyboard.press("Alt+ArrowUp");
@@ -428,20 +428,55 @@ test(
     expect(desktopOrder.slice(0, 2)).toEqual(["inbox", "home"]);
     expect(await page.evaluate(() => document.activeElement?.getAttribute("data-j3-rail-item"))).toBe("inbox");
     await expect(rail.locator('[role="status"]')).toContainText("Moved Inbox to position 1 of 7");
-    expect(JSON.parse(await page.evaluate(() => window.__j3FixtureStore?.get("fixture-rail-order") || "[]")).slice(0, 2)).toEqual([
+    expect(JSON.parse(await page.evaluate(() => window.__j3FixtureStore?.get("fixture-rail-order:rail") || "[]")).slice(0, 2)).toEqual([
       "inbox",
       "home",
     ]);
 
-    // Phone bottom strip preserves the order and supports Alt+ArrowRight reorder
-    await page.setViewportSize({ width: 412, height: 915 });
-    await expect(rail).toHaveAttribute("data-j3-mode", "bottom");
-    const phoneBtn = rail.locator('[data-j3-rail-item="inbox"]');
-    await phoneBtn.focus();
-    await page.keyboard.press("Alt+ArrowRight");
-    const phoneOrder = await rail.locator("[data-j3-rail-primary-item]").evaluateAll((els) =>
+    // Desktop right-click menu opens and moves item
+    await rail.locator('[data-j3-rail-item="work"]').click({ button: "right" });
+    const menu = rail.locator('[data-j3-rail-context-menu="true"]');
+    await expect(menu).toBeVisible();
+    await menu.locator('[data-j3-rail-menu-action="pin"]').click();
+    const afterPin = await rail.locator("[data-j3-rail-primary-item]").evaluateAll((els) =>
       els.map((el) => el.getAttribute("data-j3-rail-primary-item")),
     );
-    expect(phoneOrder.slice(0, 2)).toEqual(["home", "inbox"]);
+    expect(afterPin[0]).toBe("work");
+
+    // Phone bottom strip keeps its own independent default order (not scrambled by desktop :rail edits)
+    await page.setViewportSize({ width: 412, height: 915 });
+    await expect(rail).toHaveAttribute("data-j3-mode", "bottom");
+    const phoneInitial = await rail.locator("[data-j3-rail-primary-item]").evaluateAll((els) =>
+      els.map((el) => el.getAttribute("data-j3-rail-primary-item")),
+    );
+    expect(phoneInitial.slice(0, 2)).toEqual(["home", "inbox"]);
+
+    // Selecting a button on phone never scrolls the bottom bar
+    const strip = rail.locator(".j3-nav-rail-strip");
+    const scrollBefore = await strip.evaluate((el) => el.scrollLeft);
+    await rail.locator('[data-j3-rail-item="work"]').click();
+    const scrollAfter = await strip.evaluate((el) => el.scrollLeft);
+    expect(scrollAfter).toBe(scrollBefore);
+
+    // Open Button order sheet on phone: live bar stays visible underneath with First N divider, Pin, and Reset
+    await root.locator("#open-reorder-btn").click();
+    const sheet = rail.locator('[data-j3-rail-reorder-dialog="true"]');
+    await expect(sheet).toBeVisible();
+    await expect(sheet.locator('[data-j3-rail-sheet-divider="true"]')).toBeVisible();
+    await sheet.locator('[data-j3-rail-pin="keys"]').click();
+    const afterPhonePin = await rail.locator("[data-j3-rail-primary-item]").evaluateAll((els) =>
+      els.map((el) => el.getAttribute("data-j3-rail-primary-item")),
+    );
+    expect(afterPhonePin[0]).toBe("keys");
+    expect(JSON.parse(await page.evaluate(() => window.__j3FixtureStore?.get("fixture-rail-order:bottom") || "[]"))[0]).toBe("keys");
+
+    // Reset restores default phone order and closes cleanly on Done
+    await sheet.locator('[data-j3-rail-reset="true"]').click();
+    const afterReset = await rail.locator("[data-j3-rail-primary-item]").evaluateAll((els) =>
+      els.map((el) => el.getAttribute("data-j3-rail-primary-item")),
+    );
+    expect(afterReset[0]).toBe("home");
+    await sheet.locator('[data-j3-rail-done="true"]').click();
+    await expect(sheet).toBeHidden();
   },
 );

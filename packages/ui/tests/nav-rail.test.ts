@@ -245,21 +245,81 @@ describe("J3NavRail", () => {
     const orderedIds = wrapper.findAll("[data-j3-rail-primary-item]").map((el) => el.attributes("data-j3-rail-primary-item"));
     expect(orderedIds[0]).toBe("inbox");
     expect(orderedIds[1]).toBe("home");
-    expect(wrapper.emitted("reorder")?.[0]?.[0]).toEqual(["inbox", "home", "work", "chat", "agents"]);
-    expect(JSON.parse(store.get("test-rail-order")!)).toEqual(["inbox", "home", "work", "chat", "agents"]);
+    expect(wrapper.emitted("reorder")?.[0]).toEqual([["inbox", "home", "work", "chat", "agents"], "rail"]);
+    expect(JSON.parse(store.get("test-rail-order:rail")!)).toEqual(["inbox", "home", "work", "chat", "agents"]);
     expect(wrapper.find('[role="status"]').text()).toContain("Moved Inbox to position 1 of 5");
 
-    // Remounting in phone bottom mode restores the remembered order from app-supplied storage
+    // Phone bottom mode keeps its own separate storage scope (does not scramble rail order)
     const phone = mount(J3NavRail, {
+      attachTo: document.body,
       props: { items: ITEMS, utilityItems: UTILITIES, mode: "bottom", reorderable: true, storage: memoryStorage, storageKey: "test-rail-order" },
       global: { plugins: [UI] },
     });
     await nextTick();
-    const phoneIds = phone.findAll("[data-j3-rail-primary-item]").map((el) => el.attributes("data-j3-rail-primary-item"));
-    expect(phoneIds).toEqual(["inbox", "home", "work", "chat", "agents"]);
+    expect(phone.findAll("[data-j3-rail-primary-item]").map((el) => el.attributes("data-j3-rail-primary-item"))).toEqual([
+      "home",
+      "inbox",
+      "work",
+      "chat",
+      "agents",
+    ]);
+
+    // Opening Button order sheet on phone lets Pin/Up/Down and Reset update live and save under :bottom scope
+    phone.vm.openReorder();
+    await nextTick();
+    expect(phone.find('[data-j3-rail-reorder-dialog="true"]').exists()).toBe(true);
+    await phone.find('[data-j3-rail-pin="agents"]').trigger("click");
+    await nextTick();
+    expect(phone.findAll("[data-j3-rail-primary-item]").map((el) => el.attributes("data-j3-rail-primary-item"))[0]).toBe("agents");
+    expect(JSON.parse(store.get("test-rail-order:bottom")!)[0]).toBe("agents");
+    expect(JSON.parse(store.get("test-rail-order:rail")!)[0]).toBe("inbox");
+
+    await phone.find('[data-j3-rail-reset="true"]').trigger("click");
+    await nextTick();
+    expect(phone.findAll("[data-j3-rail-primary-item]").map((el) => el.attributes("data-j3-rail-primary-item"))[0]).toBe("home");
+    expect(store.has("test-rail-order:bottom")).toBe(false);
+
+    // Failed storage write rolls back order and emits reorder-error
+    const failingStorage = {
+      getItem: () => null,
+      setItem: () => { throw new Error("quota exceeded"); },
+    };
+    const rollbackRail = mount(J3NavRail, {
+      props: { items: ITEMS, mode: "wide", reorderable: true, storage: failingStorage, storageKey: "fail-order" },
+      global: { plugins: [UI] },
+    });
+    await rollbackRail.find('[data-j3-rail-item="inbox"]').trigger("keydown", { key: "ArrowUp", altKey: true });
+    await nextTick();
+    expect(rollbackRail.emitted("reorder-error")).toHaveLength(1);
+    expect(rollbackRail.findAll("[data-j3-rail-primary-item]").map((el) => el.attributes("data-j3-rail-primary-item"))[0]).toBe("home");
 
     // Verify no browser storage references exist in J3NavRail source
     const src = readFileSync(path.resolve(__dirname, "../src/components/J3NavRail.vue"), "utf8");
     expect(src).not.toMatch(/\b(?:localStorage|sessionStorage)\b/);
+  });
+
+  it("opens right-click context menu on vertical rail and respects locked items", async () => {
+    const items: J3NavRailItem[] = [
+      { id: "home", label: "Home", icon: "home", locked: true },
+      { id: "inbox", label: "Inbox", icon: "inbox" },
+      { id: "work", label: "Work", icon: "work" },
+    ];
+    const wrapper = mount(J3NavRail, {
+      attachTo: document.body,
+      props: { items, mode: "wide", reorderable: true },
+      global: { plugins: [UI] },
+    });
+
+    await wrapper.find('[data-j3-rail-item="work"]').trigger("contextmenu", { clientX: 40, clientY: 120 });
+    await nextTick();
+    expect(wrapper.find('[data-j3-rail-context-menu="true"]').exists()).toBe(true);
+    await wrapper.find('[data-j3-rail-menu-action="pin"]').trigger("click");
+    await nextTick();
+    // Home is locked at slot 0, so pinning Work places it at slot 1 (first movable slot)
+    expect(wrapper.findAll("[data-j3-rail-primary-item]").map((el) => el.attributes("data-j3-rail-primary-item"))).toEqual([
+      "home",
+      "work",
+      "inbox",
+    ]);
   });
 });

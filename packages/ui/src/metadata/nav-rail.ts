@@ -17,6 +17,9 @@ export type J3NavRailResolvedMode = Exclude<J3NavRailMode, "auto">;
 /** Live mark kind resolved by urgency: failed > needs-you > working. */
 export type J3NavRailMarkKind = "failed" | "needs-you" | "working";
 
+/** Storage scope for per-device button order: vertical rail vs closed-phone bottom bar. */
+export type J3NavRailOrderScope = "rail" | "bottom";
+
 /** One destination in the navigation rail or bottom bar. */
 export interface J3NavRailItem {
   /** Stable identifier emitted via update:modelValue. */
@@ -41,6 +44,8 @@ export interface J3NavRailItem {
   markTooltip?: string;
   /** Optional accessible tooltip describing the badge count (defaults to "<badge> waiting"). */
   badgeTooltip?: string;
+  /** Locks the item in its default slot when reorderable is enabled. */
+  locked?: boolean;
   /** Disables the item and dims it to 38 %. */
   disabled?: boolean;
 }
@@ -60,13 +65,19 @@ export interface J3NavRailProps {
   searchShortcut?: string;
   /** Label shown on the top Search button in vertical rail modes. */
   searchLabel?: string;
-  /** Enables pointer drag and keyboard (Alt+Arrow, Alt+Home, Alt+End) reordering of primary items. */
+  /** Enables button reordering (Button order sheet/dialog, vertical rail direct drag, right-click menu, and Alt+Arrow keys). */
   reorderable?: boolean;
-  /** Controlled order of primary item ids (v-model:order). */
+  /** Controlled order of primary item ids for the vertical rail (v-model:order). */
   order?: readonly J3NavRailValue[];
-  /** Optional app-supplied storage (or lazy getter) to remember item order per device. */
+  /** Controlled order of primary item ids for the closed-phone bottom bar (v-model:bottomOrder). */
+  bottomOrder?: readonly J3NavRailValue[];
+  /** Controls the built-in Button order sheet/dialog (v-model:reorderOpen). */
+  reorderOpen?: boolean;
+  /** Heading shown in the Button order sheet/dialog. */
+  reorderLabel?: string;
+  /** Optional app-supplied storage (or lazy getter) to remember item order per device (rail and bottom stored separately). */
   storage?: J3StorageInput;
-  /** Key used when saving item order to app-supplied storage. */
+  /** Key prefix used when saving item order to app-supplied storage. */
   storageKey?: string;
   selectable?: J3Selectable;
 }
@@ -80,7 +91,16 @@ export interface J3NavRailEvents {
   select: [item: J3NavRailItem];
   search: [];
   "update:order": [order: J3NavRailValue[]];
-  reorder: [order: J3NavRailValue[]];
+  "update:bottomOrder": [order: J3NavRailValue[]];
+  "update:reorderOpen": [open: boolean];
+  reorder: [order: J3NavRailValue[], scope: J3NavRailOrderScope];
+  "reorder-error": [error: unknown, scope: J3NavRailOrderScope];
+}
+
+export interface J3NavRailMethods {
+  openReorder(): void;
+  closeReorder(): void;
+  resetOrder(scope?: J3NavRailOrderScope): void;
 }
 
 export const navRailDefaults = {
@@ -93,6 +113,9 @@ export const navRailDefaults = {
   searchLabel: "Search",
   reorderable: false,
   order: undefined,
+  bottomOrder: undefined,
+  reorderOpen: false,
+  reorderLabel: "Button order",
   storage: undefined,
   storageKey: "j3-nav-rail-order",
   selectable: undefined,
@@ -109,6 +132,9 @@ export const navRailMetadata = {
     searchLabel: { required: false, type: "string", default: navRailDefaults.searchLabel },
     reorderable: { required: false, type: "boolean", default: navRailDefaults.reorderable },
     order: { required: false, type: "(string | number)[]" },
+    bottomOrder: { required: false, type: "(string | number)[]" },
+    reorderOpen: { required: false, type: "boolean", default: navRailDefaults.reorderOpen },
+    reorderLabel: { required: false, type: "string", default: navRailDefaults.reorderLabel },
     storage: { required: false, type: "J3StorageInput" },
     storageKey: { required: false, type: "string", default: navRailDefaults.storageKey },
     selectable: { required: false, type: 'boolean | "all"' },
@@ -121,7 +147,14 @@ export const navRailMetadata = {
     select: { payload: ["item: J3NavRailItem"] },
     search: { payload: [] },
     "update:order": { payload: ["order: (string | number)[]"] },
-    reorder: { payload: ["order: (string | number)[]"] },
+    "update:bottomOrder": { payload: ["order: (string | number)[]"] },
+    "update:reorderOpen": { payload: ["open: boolean"] },
+    reorder: { payload: ["order: (string | number)[]", 'scope: "rail" | "bottom"'] },
+    "reorder-error": { payload: ["error: unknown", 'scope: "rail" | "bottom"'] },
   },
-  methods: {},
-} satisfies ComponentMetadata<J3NavRailProps, J3NavRailSlots, J3NavRailEvents>;
+  methods: {
+    openReorder: { parameters: [], returns: "void" },
+    closeReorder: { parameters: [], returns: "void" },
+    resetOrder: { parameters: ['scope?: "rail" | "bottom"'], returns: "void" },
+  },
+} satisfies ComponentMetadata<J3NavRailProps, J3NavRailSlots, J3NavRailEvents, J3NavRailMethods>;

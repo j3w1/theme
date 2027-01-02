@@ -944,7 +944,7 @@ import type { J3CardProps } from "@j3w1/ui";
 import type { J3DialogMethods, J3DialogProps, J3DialogWidth } from "@j3w1/ui";
 import type { J3DrawerMethods, J3DrawerProps, J3DrawerSide } from "@j3w1/ui";
 import type { J3DockPanelEvents, J3DockPanelMethods, J3DockPanelMode, J3DockPanelProps, J3DockPanelSide } from "@j3w1/ui";
-import type { J3NavRailEvents, J3NavRailItem, J3NavRailMarkKind, J3NavRailMode, J3NavRailProps, J3NavRailValue, J3StorageInput } from "@j3w1/ui";
+import type { J3NavRailEvents, J3NavRailItem, J3NavRailMarkKind, J3NavRailMethods, J3NavRailMode, J3NavRailOrderScope, J3NavRailProps, J3NavRailValue, J3StorageInput } from "@j3w1/ui";
 import type { J3ConfirmDialogEvents, J3ConfirmDialogMethods, J3ConfirmDialogProps } from "@j3w1/ui";
 import type { J3PaginationEvents, J3PaginationProps } from "@j3w1/ui";
 import type { J3ToolbarEvents, J3ToolbarItem, J3ToolbarOption, J3ToolbarProps } from "@j3w1/ui";
@@ -1402,11 +1402,13 @@ export type DockPanelMethodsCheck = J3DockPanelMethods;
 export const navRailMode: J3NavRailMode = "wide";
 export const navRailValue: J3NavRailValue = "home";
 export const navRailMark: J3NavRailMarkKind = "failed";
-export const navRailItem: J3NavRailItem = { id: "home", label: "Home", icon: "home", badge: 2, failed: 1, needsYou: 2, working: true };
-export const navRailProps: J3NavRailProps = { items: [navRailItem], utilityItems: [], modelValue: navRailValue, label: "Workspace", mode: navRailMode, searchShortcut: "Ctrl+K", reorderable: true, order: ["home"], storage: dockPanelStorage, storageKey: "rail-order", selectable: false };
+export const navRailScope: J3NavRailOrderScope = "bottom";
+export const navRailItem: J3NavRailItem = { id: "home", label: "Home", icon: "home", badge: 2, failed: 1, needsYou: 2, working: true, locked: false };
+export const navRailProps: J3NavRailProps = { items: [navRailItem], utilityItems: [], modelValue: navRailValue, label: "Workspace", mode: navRailMode, searchShortcut: "Ctrl+K", reorderable: true, order: ["home"], bottomOrder: ["home"], reorderOpen: false, storage: dockPanelStorage, storageKey: "rail-order", selectable: false };
 // @ts-expect-error J3NavRail mode is a closed list.
 export const badNavRailMode: J3NavRailProps = { mode: "floating" };
-export const navRailEvents: J3NavRailEvents = { "update:modelValue": ["home"], select: [navRailItem], search: [], "update:order": [["home"]], reorder: [["home"]] };
+export const navRailEvents: J3NavRailEvents = { "update:modelValue": ["home"], select: [navRailItem], search: [], "update:order": [["home"]], "update:bottomOrder": [["home"]], "update:reorderOpen": [false], reorder: [["home"], navRailScope], "reorder-error": [new Error("denied"), navRailScope] };
+export type NavRailMethodsCheck = J3NavRailMethods;
 export const confirmDialogProps: J3ConfirmDialogProps = { open: false, title: "Delete draft?", message: "Removes the draft permanently.", confirm: "Delete draft", cancel: "Keep editing", danger: true, loading: false, width: "sm", persistent: false, selectable: true };
 // @ts-expect-error J3ConfirmDialog width is a closed list.
 export const badConfirmDialogWidth: J3ConfirmDialogProps = { width: "xl" };

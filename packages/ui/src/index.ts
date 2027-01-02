@@ -87,8 +87,9 @@ import J3SidebarNav, {
   type J3SidebarNavLink, type J3SidebarNavProps, type J3SidebarNavValue,
 } from "./components/J3SidebarNav.vue";
 import J3NavRail, {
-  type J3NavRailEvents, type J3NavRailItem, type J3NavRailMarkKind, type J3NavRailMode, type J3NavRailProps,
-  type J3NavRailResolvedMode, type J3NavRailSlots, type J3NavRailValue, type J3StorageInput, type J3StorageLike,
+  type J3NavRailEvents, type J3NavRailItem, type J3NavRailMarkKind, type J3NavRailMethods, type J3NavRailMode,
+  type J3NavRailOrderScope, type J3NavRailProps, type J3NavRailResolvedMode, type J3NavRailSlots, type J3NavRailValue,
+  type J3StorageInput, type J3StorageLike,
 } from "./components/J3NavRail.vue";
 import J3Prose from "./components/J3Prose.vue";
 import J3Splitter from "./components/J3Splitter.vue";
@@ -335,8 +336,9 @@ export {
   type J3SidebarNavItem, type J3SidebarNavLink, type J3SidebarNavProps, type J3SidebarNavValue,
 };
 export {
-  J3NavRail, type J3NavRailEvents, type J3NavRailItem, type J3NavRailMarkKind, type J3NavRailMode, type J3NavRailProps,
-  type J3NavRailResolvedMode, type J3NavRailSlots, type J3NavRailValue, type J3StorageInput, type J3StorageLike,
+  J3NavRail, type J3NavRailEvents, type J3NavRailItem, type J3NavRailMarkKind, type J3NavRailMethods, type J3NavRailMode,
+  type J3NavRailOrderScope, type J3NavRailProps, type J3NavRailResolvedMode, type J3NavRailSlots, type J3NavRailValue,
+  type J3StorageInput, type J3StorageLike,
 };
 export {
   J3DockPanel, type J3DockPanelEvents, type J3DockPanelMethods, type J3DockPanelMode, type J3DockPanelProps,

@@ -40,6 +40,16 @@ Keyboard focus draws a 1 px solid focus ring 2 px inside the button.
 
 **Check:** `browser/nav-rail-dock-panel.spec.mjs`, `ui/nav-rail.test.ts`.
 
+## shell.nav-reorder
+
+**Rule:** `J3NavRail` buttons may be reordered on phones, open foldables, and desktops without adding a "More" button. Reorder through a "Button order" sheet or dialog (grip drag plus Pin, Up, and Down buttons, with Reset and live bar preview); on vertical rails also allow direct drag, right-click menu, and `Alt` + arrow keys. Keep `Search` and utility items anchored, freeze live marks while dragging, cancel on `Escape`, mark a dragged row with white text on a soft tint and a quiet frame (no bright frame), and show a 2 px red drop line only while dragging. Selecting a button never scrolls the bottom bar. Remember order per device, separately for the phone bottom strip and the vertical rail, using storage supplied by the app.
+
+**Why:** People put the screens they open most within easy reach on each device without hiding the rest behind a menu.
+
+**Do / Don't:** Do keep live preview and full keyboard and screen-reader moves. Don't add a "More" tab, swipe-drag the horizontal phone strip, or import browser storage inside the kit.
+
+**Check:** `browser/nav-rail-dock-panel.spec.mjs`, `ui/nav-rail.test.ts`.
+
 ## shell.sidebar-tree
 
 **Rule:** Tree lists (sidebars, overviews): rows are 28 px; a flat sidebar without groups uses 24 px rows with

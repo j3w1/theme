@@ -30,16 +30,17 @@ export function readStorage(input: J3StorageInput | undefined, key: string): str
   }
 }
 
-export function writeStorage(input: J3StorageInput | undefined, key: string, value: string | null): void {
+export function writeStorage(input: J3StorageInput | undefined, key: string, value: string | null): { ok: true } | { ok: false; error: unknown } {
   const store = resolveStorage(input);
-  if (!store) return;
+  if (!store) return { ok: true };
   try {
     if (value === null) {
       store.removeItem?.(key);
     } else {
       store.setItem(key, value);
     }
-  } catch {
-    // Ignore storage errors in restricted frames or disabled storage.
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, error };
   }
 }
