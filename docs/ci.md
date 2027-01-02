@@ -8,27 +8,26 @@ also includes the Windows and port jobs.
 
 ## What runs
 
-`select` and `check` start together. Jobs that install dependencies use
+`select`, `check`, `pack` and `ui-browser` start together; `release-gate` still requires `check` to succeed. Jobs that install dependencies use
 Node 24.22.3 and `pnpm install --frozen-lockfile`. The seven Linux shards
-run whole root test files in parallel jobs. Each selected shard needs both
-`select` and `check`. The four Windows jobs have the same prerequisites.
+run whole root test files in parallel jobs. Each selected shard needs `select` (`linux-core` also downloads the built package and site from `pack`). The four Windows jobs need `select`.
 
 | Job | When | What it checks |
 | --- | --- | --- |
 | `select` | Always | Compute port IDs and required jobs from the Git diff using Node alone |
-| `check` | Always | Regenerate ports and all outputs, reject tracked and untracked drift, validate including the private-material scan, run `pnpm run check`, UI typecheck and Vitest |
-| `linux-core` | Always | Two parallel shards of whole files, each with its own 15-minute limit. `release-gate` needs both. Build `@j3w1/ui` and build the site once per shard for read-only site tests, then run the remaining root tests including CI, private material, components, forms, styling and new unassigned files. Shard 1 runs the files named in `CORE_FIRST_SHARD` (`scripts/ci/shards.mjs`), shard 2 all others |
+| `check` | Always | Regenerate ports and all outputs (which validates all sources including private-material rules), reject tracked and untracked drift, and run UI typecheck and Vitest in parallel |
+| `linux-core` | Always (after `select` and `pack`) | Two parallel shards of whole files, each with its own 15-minute limit. `release-gate` needs both. Download the built `@j3w1/ui` and docs site from `pack` for read-only site tests, then run the remaining root tests including CI, private material, components, forms, styling and new unassigned files (excluding `tests/css-prefix.test.js` and `tests/density-default.test.js`, which run once in `pack`). Shard 1 runs the files named in `CORE_FIRST_SHARD` (`scripts/ci/shards.mjs`), shard 2 all others |
 | `linux-exports` | Always | Exports, tokens, token digests, usage, manifest, contrast, eligibility and references |
 | `linux-ports` | Any port | Shared port tests and install guides plus each selected ChatGPT, Obsidian and Telegram suite |
 | `linux-host` | Claude Code, Codex or Orca | Shared host installation and agent colors |
 | `linux-orca` | Orca | Orca installation and theme |
 | `linux-windows` | Windows | Windows files except the long generated port suite |
 | `linux-windows-port` | Windows | All of `tests/windows-port.test.js` on Linux |
-| `pack` | After `check` | Build the UI package, run `tests/density-default.test.js` and `tests/css-prefix.test.js` with `REQUIRE_UI_DIST=1`, run `pnpm run ui:pack` and upload the tarball and `release.json` |
+| `pack` | Always | Build `@j3w1/ui`, run `tests/density-default.test.js` and `tests/css-prefix.test.js` with `REQUIRE_UI_DIST=1`, run `pnpm run ui:pack`, build the docs site once, and upload the tarball, `release.json`, `ui-dist` and `site-dist` |
 | `clean-install-proof` | After `pack` | Install Chromium, download that artifact and run `node scripts/verify-clean-install.mjs` outside the workspace in a fresh Vue/Vite app (installing `@j3w1/ui` through a local registry). Check declarations with `vue-tsc --noEmit` and `skipLibCheck: false`, CSS, production build, a real click, notices, and the optional code entry without Shiki. Then build a two-page VitePress docs site from the same package and open it in Chromium. Then run `node scripts/verify-ssr-consumers.mjs`: build a Nuxt app and a VitePress site from the same tarball with every component in `exports/ui/components.json`, check the served HTML, and hydrate both in Chromium with no mismatch, Vue warning, console error or page error. A new component needs an entry in `scripts/ssr-consumers-entries.mjs` |
-| `release-dry-run` | After `pack` | Read-only dry run (`node scripts/ci/release-dry-run.mjs --dry-run`) verifying one pack, digest, and notices on every push and PR with no publish, environment, or secrets. It also builds the docs site, runs `scripts/site-check.mjs` on it (links and anchors, outside hosts, `data:` links, script paths, ids, `.nojekyll`), packs it with `scripts/ci/site-release.mjs --pack` and assembles it as `deploy` does |
-| `ui-browser` | After `check` | Five parallel Playwright shards, each with its own 15-minute limit. `release-gate` needs all of them. Use the pinned Playwright image and run `pnpm run test:browser:ui` (one shard per job) for the Vue harness and visual self-test |
-| `docs-browser` | After `check` | In the same image and with the same fonts, build `@j3w1/ui` and the docs site, run `pnpm run test:browser:ports` (generated Markdown and Search CSS, the site quality rules, the site speed checks, the A61 per-component docs-CSS leak check across all shipped components, the docs shell and the site links), and run `node scripts/site-lighthouse.mjs` to enforce every `lighthouserc.json` category, timing and size budget on the six sampled routes and upload `.cache/lhci/`. Its own 15-minute limit keeps a slow machine from stopping them behind a `ui-browser` shard |
+| `release-dry-run` | After `pack` | Read-only dry run (`node scripts/ci/release-dry-run.mjs --dry-run`) verifying one pack, digest, and notices on every push and PR with no publish, environment, or secrets. It downloads the built docs site from `pack`, runs `scripts/site-check.mjs` on it (links and anchors, outside hosts, `data:` links, script paths, ids, `.nojekyll`), packs it with `scripts/ci/site-release.mjs --pack` and assembles it as `deploy` does |
+| `ui-browser` | Always | Six duration-balanced parallel Playwright shards (`scripts/ci/ui-shards.mjs`), each with its own 15-minute limit. `release-gate` needs all of them. Use the pinned Playwright image and run the `@j3w1/ui` Vue harness and visual self-test |
+| `docs-browser` | After `pack` | Two parallel suites (`lighthouse` and `browser`) in the same image and with the same fonts, downloading `ui-dist` and `site-dist` from `pack`: `lighthouse` runs `node scripts/site-lighthouse.mjs` to enforce every `lighthouserc.json` category, timing and size budget on the six sampled routes and uploads `.cache/lhci/`; `browser` runs `pnpm run test:browser:ports` (generated Markdown and Search CSS, the site quality rules, the site speed checks, the A61 per-component docs-CSS leak check across all shipped components, the docs shell and the site links) |
 | `windows-port` | Native Windows group selected | Run `tests/windows-port.test.js` serially excluding names matching `lock-screen` |
 | `windows-lockscreen` | Native Windows group selected | Run the complementary `lock-screen` subset serially |
 | `windows-install` | Native Windows group selected | Run Windows install, font, compatibility and setup tests serially |
@@ -49,24 +48,25 @@ docs-site inputs stay on core only when no port suite reads them; a test in
 for schema, tooling and test edges.
 
 Generated documentation in `exports/token-tables/` and `exports/ui/` stays
-on core. Changes to `scripts/generate.mjs`, `scripts/lib/exports.mjs` or
-`scripts/lib/generators.mjs` select every Linux shard. These generator
-changes require the native Windows group when the same diff touches
-`ports/` or Windows-specific inputs, or an input that requires the full
-matrix. Other port selections continue to require all four native Windows
-jobs. Unknown inputs, incomplete history, manual runs and tag pushes select
-all ports and all four native Windows jobs.
+on core, as do root tests owned by `linux-core`, `linux-exports` or `pack`
+(`scripts/ci/shards.mjs`). Changes to `scripts/generate.mjs`, `scripts/lib/exports.mjs` or
+`scripts/lib/generators.mjs` select every Linux shard. Native Windows jobs
+run only when Windows inputs, shared/control inputs, unknown inputs,
+incomplete history, manual runs or tag pushes are selected — non-Windows port
+changes stay on Linux.
 Shared test files run in full, including cross-port cases. The two short
 Windows CSS browser specs run in `docs-browser` on every change.
 
-The docs job builds the site once. Lighthouse and the browser tests use those
-same files. The speed test makes a separate copy for its broken-navigation
-case. After the desktop project finishes its measurements, the docs shell,
-CSS comparison and link checks can run in parallel. The shared site helper
-rejects an incomplete `J3W1_SITE_DIST` and only cleans up builds it created.
+`pack` builds `@j3w1/ui` and the docs site once and shares them via artifacts
+with `linux-core`, `docs-browser` and `release-dry-run`. Lighthouse and the
+browser tests use those same files in parallel. The speed test makes a
+separate copy for its broken-navigation case. After the `site-speed` project
+finishes its measurements, the docs shell, CSS comparison, link, Windows CSS
+and RC quality checks run in parallel. The shared site helper rejects an
+incomplete `J3W1_SITE_DIST` and only cleans up builds it created.
 
-The regeneration step must match the clean checkout before digest checks
-or port suites start. Downstream jobs check out that same revision.
+`check` verifies that regeneration matches the clean checkout before
+`release-gate` can pass. Downstream jobs run in parallel on the same revision.
 
 `release-gate` is the single result to require in repository settings. Only
 the cumulative pull request comparison publishes that check name. Pushes,
@@ -80,7 +80,10 @@ missing results, malformed outputs and unexpected skips fail the gate.
 Runs for the same PR share a concurrency group by PR ref, so a new run
 supersedes the old one. Every other run has a unique concurrency group per
 run and attempt, including every tag run. The pnpm store key includes OS, architecture,
-runner image, Node, pnpm, event, ref type, job and dependency file hashes.
+runner image, Node, pnpm and dependency file hashes, shared across jobs.
+Only jobs that inspect git history (`select`, `linux-ports`, `linux-host`,
+`linux-orca`, `dependabot-refresh`, `release`, `npm`, `telegram-gate`,
+`telegram`) use `fetch-depth: 0`; all other jobs use shallow checkout.
 No fallback keys, generated bytes or browser caches are used. `ui-browser` and
 `docs-browser` also cache Ubuntu's Noto Sans CJK package under a fixed key;
 the mirror is asked only when the copy is missing or its checksum is wrong. The clean

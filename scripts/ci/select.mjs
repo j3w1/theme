@@ -14,7 +14,7 @@ import { appendFileSync, existsSync, readdirSync, readFileSync, statSync } from 
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { sha256Hex } from "../lib/host-install/files.mjs";
-import { HOSTS, PORTS, linuxJobs } from "./shards.mjs";
+import { HOSTS, PORTS, linuxJobs, owner as shardOwner } from "./shards.mjs";
 import { git as queryGit, gitBytes } from "../tooling/git.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -159,6 +159,8 @@ const corePaths = [
   /^scripts\/lib\/ui-(?:cli-metadata|metadata|page-text|skill)\.mjs$/,
   /^scripts\/lib\/retired-values\.json$/,
   /^scripts\/verify-clean-install\.mjs$/,
+  /^scripts\/ssr-consumers-entries\.mjs$/,
+  /^skills\/j3w1-ui\//,
   /^schemas\/(?:doc|release-comparison|ui-contract)\.mjs$/,
   /^schemas\/json\/(?:doc-frontmatter|ui-contract|release-(?:catalogue|comparison|migration))\.schema\.json$/,
   /^scripts\/tooling\/(?:cli|static-server)\.mjs$/,
@@ -166,8 +168,6 @@ const corePaths = [
   /^tests\/browser\/(?:docs-shell|site-(?:css-leak|links|speed))\.spec\.js$/,
   /^tests\/browser\/standalone-leak-harness\.(?:html|ts)$/,
   /^tests\/helpers\/site-dist\.mjs$/,
-  /^tests\/(?:site|ui)-[^/]+\.test\.js$/,
-  /^tests\/(?:chrome-controls|css-prefix|density-default|encoding|evidence-scope|exports|fonts|foundation-selection|manifest|private-material|q6-removal|readable-heritage|references|release-comparison|spec-prose)\.test\.js$/,
 ];
 
 function portsFor(file, controls, reasons) {
@@ -190,15 +190,26 @@ function portsFor(file, controls, reasons) {
   if (file === "schemas/chatgpt.mjs") return ["chatgpt"];
   if (["schemas/lock.mjs", "schemas/json/theme.lock.schema.json"].includes(file)) return HOSTS;
   if (/^scripts\/(?:lib\/windows-(?:port|template|folder-icon|markdown)\.mjs$|windows\/)/.test(file)) return ["windows"];
+  if (/^skills\/windows-theme-update\//.test(file)) return ["windows"];
   if (file === "tests/agent-port-colors.test.js") return ["claude-code", "codex"];
   const fixture = /^tests\/(?:(?:helpers|fixtures|browser)\/)?(windows|chatgpt|obsidian|orca|telegram)-/.exec(file);
   if (fixture) return [fixture[1]];
+  // Route root test files by their shards.mjs owner so core tests never trigger port/Windows jobs.
+  const rootTest = /^tests\/([^/]+)\.test\.js$/.exec(file);
+  if (rootTest) {
+    const job = shardOwner(rootTest[1], PORTS);
+    if (job === "linux-core" || job === "linux-exports" || job === "pack") return [];
+    if (job === "linux-host") return HOSTS;
+    if (job === "linux-orca") return ["orca"];
+    if (job === "linux-windows" || job === "linux-windows-port") return ["windows"];
+    return PORTS;
+  }
   if (corePaths.some(pattern => pattern.test(file))) return [];
   reasons.push(file + ": shared or unclassified input");
   return PORTS;
 }
 
-export function jobsFor(ports, windows = ports.length > 0) {
+export function jobsFor(ports, windows = ports.includes("windows")) {
   return [...CORE, ...linuxJobs(ports), ...(windows ? WINDOWS_JOBS : [])].sort();
 }
 
@@ -220,11 +231,11 @@ export function plan({ registry, event, paths, full = false, ref = null, control
     }
     const ids = portsFor(file, controls, reasons);
     for (const id of ids) selected.add(id);
-    if (ids === PORTS || ids.includes("windows") || file.startsWith("ports/")) needsWindows = true;
+    if (ids.includes("windows")) needsWindows = true;
     if (ids.length && ids.length < PORTS.length) reasons.push(file + ": " + ids.join(", "));
   }
   const ports = hasDocGenerator ? PORTS : PORTS.filter(id => selected.has(id));
-  const windows = hasDocGenerator ? needsWindows : ports.length > 0;
+  const windows = needsWindows;
   const body = {
     schemaVersion: registry.schemaVersion,
     event, floor: true, ports, windows,
@@ -249,8 +260,8 @@ export function verifyGate(needs, event, ref) {
     throw new Error("Invalid port selection");
   }
   if ((windows !== "true" && windows !== "false") ||
-      (windows === "true" && ids.length === 0) ||
-      (windows === "false" && (requireFull || (ids.length > 0 && ids.length < PORTS.length)))) {
+      (windows === "true" && !ids.includes("windows")) ||
+      (windows === "false" && (requireFull || (ids.includes("windows") && ids.length < PORTS.length)))) {
     throw new Error("Invalid native Windows selection");
   }
   const required = jobsFor(ids, windows === "true");
