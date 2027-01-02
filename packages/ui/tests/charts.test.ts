@@ -7,6 +7,7 @@ import { mount } from "@vue/test-utils";
 import UI, {
   J3Chart,
   J3Provider,
+  J3Sparkline,
   type J3ChartItem,
 } from "../src/index";
 import { CHART_COLOR_ROLES, CHART_SERIES_PALETTE, PLOT_SERIES_PALETTE } from "../src/metadata/charts";

@@ -1167,7 +1167,6 @@ export function normalizePlotData(p: {
   const unitSuffix = unit?.trim() || "";
   const fmtVal = (v: number | null): string => (v === null ? "—" : unitSuffix ? withUnit(v, unitSuffix) : numeric(v));
   const colWithUnit = (name: string): string => (unitSuffix ? `${name} (${unitSuffix})` : name);
-  const special = SPECIAL_CHART_TYPES.includes(type);
   const multi = isMultiSeriesChart(type, grouped);
 
   if (type === "gauge") {
