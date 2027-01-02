@@ -36,6 +36,25 @@ const COLOR_BEARING_FN_NAMES = new Set([
   "light-dark",
 ]);
 const DURATION_PROPERTY_RE = /^(?:transition(?:-duration|-delay)?|animation(?:-duration|-delay)?)$/;
+const SIDE_BORDER_PROP_RE = /^border-(?:left|right|inline-start|inline-end)$/;
+const SIDE_BORDER_COLOR_PROP_RE = /^border-(?:left|right|inline-start|inline-end)-color$/;
+const TOP_BORDER_PROP_RE = /^border-(?:top|block-start)$/;
+const QUIET_LINE_TOKENS = new Set([
+  "--color-v5-line",
+  "--color-v5-hairline",
+  "--color-v5-divider",
+  "--color-v5-data-rule",
+  "--color-v5-track",
+  "--color-v5-structure",
+  "--color-v5-header-separator",
+  "--color-v5-canvas",
+  "--line",
+  "--hairline",
+  "--divider",
+  "--track",
+  "--structure",
+]);
+const BORDER_RESET_KEYWORDS = new Set(["0", "0px", "none", "hidden", "transparent", "inherit", "initial", "unset", "revert"]);
 
 const CSS_NAMED_COLORS = new Set([
   "aliceblue", "antiquewhite", "aqua", "aquamarine", "azure", "beige", "bisque", "black",
@@ -872,6 +891,108 @@ function checkDurationDeclaration(prop, rawValue, baseLine, relFile, ctx, findin
   }
 }
 
+function extractVarTokens(value) {
+  const tokens = [];
+  for (const m of value.matchAll(/var\(\s*(--[a-z0-9_-]+)/gi)) {
+    tokens.push(m[1].toLowerCase());
+  }
+  return tokens;
+}
+
+function isQuietBorderColorValue(value) {
+  const cleaned = value.replace(/!\s*important$/i, "").trim().toLowerCase();
+  if (!cleaned || BORDER_RESET_KEYWORDS.has(cleaned)) return true;
+  const vars = extractVarTokens(cleaned);
+  if (vars.length > 0 && vars.every((v) => QUIET_LINE_TOKENS.has(v))) return true;
+  return false;
+}
+
+function hasThickBorderWidth(value) {
+  for (const m of value.matchAll(/(?<![a-z0-9_.-])(\d*\.?\d+)(px|rem|em)\b/gi)) {
+    const num = Number(m[1]);
+    const unit = m[2].toLowerCase();
+    if (unit === "px" && num >= 2) return true;
+    if ((unit === "rem" || unit === "em") && num >= 0.125) return true;
+  }
+  return false;
+}
+
+function checkSideLineDeclaration(prop, rawValue, baseLine, relFile, findings) {
+  const cleaned = maskCssStringsAndUrls(rawValue).replace(/!\s*important$/i, "").trim();
+  if (!cleaned) return;
+  const lower = cleaned.toLowerCase();
+
+  if (SIDE_BORDER_PROP_RE.test(prop)) {
+    if (BORDER_RESET_KEYWORDS.has(lower) || /\b(?:none|hidden|transparent)\b/.test(lower)) return;
+    if (/(?:^|\s)0(?:px|rem|em)?(?:\s|$)/.test(lower)) return;
+    if (hasThickBorderWidth(lower) || !isQuietBorderColorValue(lower)) {
+      findings.push({
+        file: relFile,
+        line: baseLine,
+        rule: "side-line",
+        severity: "warn",
+        message: `Do not draw a one-sided coloured mark with ${prop}; use a soft tint and heading text for selection, or a uniform 1px frame on all four sides (D-104).`,
+      });
+    }
+    return;
+  }
+
+  if (SIDE_BORDER_COLOR_PROP_RE.test(prop)) {
+    if (isQuietBorderColorValue(lower)) return;
+    findings.push({
+      file: relFile,
+      line: baseLine,
+      rule: "side-line",
+      severity: "warn",
+      message: `Do not colour one side with ${prop}; use a soft tint and heading text for selection, or a uniform 1px frame on all four sides (D-104).`,
+    });
+    return;
+  }
+
+  if (TOP_BORDER_PROP_RE.test(prop)) {
+    if (BORDER_RESET_KEYWORDS.has(lower) || /\b(?:none|hidden|transparent)\b/.test(lower)) return;
+    if (/(?:^|\s)0(?:px|rem|em)?(?:\s|$)/.test(lower)) return;
+    if (hasThickBorderWidth(lower) || !isQuietBorderColorValue(lower)) {
+      findings.push({
+        file: relFile,
+        line: baseLine,
+        rule: "side-line",
+        severity: "warn",
+        message: `Do not draw a coloured top mark with ${prop}; use a soft tint and heading text for selection, or a uniform 1px frame on all four sides (D-104).`,
+      });
+    }
+    return;
+  }
+
+  if (prop === "box-shadow") {
+    if (BORDER_RESET_KEYWORDS.has(lower)) return;
+    for (const part of splitUnescaped(cleaned, ",")) {
+      const p = part.trim().toLowerCase();
+      if (!/\binset\b/.test(p)) continue;
+      if (/\btransparent\b/.test(p)) continue;
+      // Match inset X Y [blur [spread]] where one axis is non-zero and the other is 0 (a one-sided bar).
+      const withoutInset = p.replace(/\binset\b/g, " ").trim();
+      const lens = [...withoutInset.matchAll(/(?<![a-z0-9_.-])(-?\d*\.?\d+)(px|rem|em)?(?![a-z0-9_.-])/gi)];
+      if (lens.length >= 2) {
+        const x = Number(lens[0][1]);
+        const y = Number(lens[1][1]);
+        const blur = lens.length >= 3 ? Number(lens[2][1]) : 0;
+        const oneSided = (x !== 0 && y === 0) || (y !== 0 && x === 0);
+        if (oneSided && blur === 0 && !isQuietBorderColorValue(withoutInset)) {
+          findings.push({
+            file: relFile,
+            line: baseLine,
+            rule: "side-line",
+            severity: "warn",
+            message: `Do not draw a one-sided coloured mark with inset box-shadow; use a soft tint and heading text for selection, or a uniform 1px frame on all four sides (D-104).`,
+          });
+          return;
+        }
+      }
+    }
+  }
+}
+
 function checkDeclarationsChunk(chunk, baseLine, relFile, ctx, findings) {
   const lineStarts = buildLineIndex(chunk);
   let parenDepth = 0;
@@ -888,6 +1009,7 @@ function checkDeclarationsChunk(chunk, baseLine, relFile, ctx, findings) {
     const valBaseLine = baseLine + lineAt(lineStarts, valOffset) - 1;
     checkColorDeclaration(prop, rawVal, valBaseLine, relFile, ctx, findings);
     checkDurationDeclaration(prop, rawVal, valBaseLine, relFile, ctx, findings);
+    checkSideLineDeclaration(prop, rawVal, valBaseLine, relFile, findings);
   };
 
   for (let i = 0; i < chunk.length; i += 1) {

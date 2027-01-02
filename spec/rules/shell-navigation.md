@@ -22,7 +22,7 @@ phones the docs site shows it in a drawer.
 12 px text. A group title is rose 700 with an arrow and a count; a subgroup caption is 10 px uppercase,
 tracking 0.1em, #a66a6e, 16 px above and 4 px below, and the first caption in a group gets 4 px above and 4 px
 below; links and nested items in a group are rose 400 at 11.5 px, indented 8 px under their caption; the
-current item is #f4eeee 700 on #0d0707. In a flat sidebar a count is an 18 px #9e1d1a pill with a #f4eeee
+current item is #f4eeee 700 on #0d0707 (no side line; hover brightens text to #f4eeee without a background tint, D-104). In a flat sidebar a count is an 18 px #9e1d1a pill with a #f4eeee
 number. In a grouped one it sits 12 px from the row's end, or 8 px before the arrow in a top-level group
 title; disclosure arrows keep their own fixed 12 px slot. Gaps are measured from visible text.
 

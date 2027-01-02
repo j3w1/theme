@@ -525,9 +525,10 @@ Import from `@j3w1/ui`.
 ## Tokens
 
 - `--color-v5-accent`
-- `--color-v5-active`
 - `--color-v5-canvas`
+- `--color-v5-edge`
 - `--color-v5-focus`
+- `--color-v5-line`
 - `--color-v5-text`
 - `--color-v5-track`
 - `--v5-motion-motion-ease`
@@ -1003,9 +1004,11 @@ Import from `@j3w1/ui`.
 
 ## Tokens
 
+- `--color-v5-active`
 - `--color-v5-control`
 - `--color-v5-edge`
 - `--color-v5-focus`
+- `--color-v5-heading`
 - `--color-v5-hover`
 - `--color-v5-item-title`
 - `--color-v5-line`
@@ -1015,6 +1018,8 @@ Import from `@j3w1/ui`.
 - `--color-v5-surface`
 - `--color-v5-text`
 - `--font-weight-regular`
+- `--v5-motion-motion-ease`
+- `--v5-motion-motion-fast`
 - `--v5-size-gap`
 - `--v5-size-hair`
 - `--v5-size-panel-padding`
@@ -1247,8 +1252,8 @@ Import from `@j3w1/ui`.
 - `--color-v5-heading`
 - `--color-v5-inline-frame`
 - `--color-v5-inline-tint`
+- `--color-v5-line`
 - `--color-v5-link`
-- `--color-v5-primary`
 - `--color-v5-sky`
 - `--color-v5-structure`
 - `--color-v5-subtle`
@@ -1263,7 +1268,6 @@ Import from `@j3w1/ui`.
 - `--v5-size-link-icon-gap`
 - `--v5-size-space-12`
 - `--v5-size-space-16`
-- `--v5-size-space-2`
 - `--v5-size-space-4`
 - `--v5-size-space-6`
 - `--v5-size-space-8`
@@ -17079,7 +17083,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-focus`
 - `--color-v5-green`
 - `--color-v5-heading`
-- `--color-v5-hover`
 - `--color-v5-item-title`
 - `--color-v5-line`
 - `--color-v5-muted`
@@ -17089,6 +17092,8 @@ Import from `@j3w1/ui`.
 - `--color-v5-text`
 - `--color-v5-track`
 - `--color-v5-typing-pill`
+- `--v5-motion-motion-ease`
+- `--v5-motion-motion-fast`
 - `--v5-motion-progress-slide`
 - `--v5-motion-regular`
 - `--v5-size-hair`
@@ -17900,9 +17905,9 @@ Import from `@j3w1/ui/docs`.
 
 ## Tokens
 
-- `--color-v5-active`
 - `--color-v5-focus`
 - `--color-v5-heading`
+- `--color-v5-hover`
 - `--color-v5-line`
 - `--color-v5-text`
 - `--v5-motion-motion-ease`

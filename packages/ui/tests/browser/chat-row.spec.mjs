@@ -83,16 +83,18 @@ test("J3ChatRow computes v1.38 final cascade styles, hover lift, keyboard ring, 
   await expect(root.locator("#cr-typing-reduced .j3-chat-row-typing-dots > i").first()).toHaveCSS("animation-name", "none");
   await expect(root.locator("#cr-typing-reduced .j3-chat-row-typing-dots > i").first()).toHaveCSS("opacity", "0.8");
 
-  // Selected row #140808
+  // Selected row #140808 with white heading title (D-104)
   await expect(root.locator("#cr-selected > .j3-chat-row-hit")).toHaveCSS("background-color", V5.selected);
+  await expect(root.locator("#cr-selected .j3-chat-row-name")).toHaveCSS("color", V5.heading);
 
   // Archived row 48 px min-height
   await expect(root.locator("#cr-archived > .j3-chat-row-hit")).toHaveCSS("min-height", "48px");
 
-  // Hover lift on enabled row; disabled stays transparent at 0.38 opacity
+  // Hover on enabled row brightens title with no background tint (D-104); disabled stays transparent at 0.38 opacity
   const unreadHit = root.locator("#cr-unread > .j3-chat-row-hit");
   await unreadHit.hover();
-  await expect(unreadHit).toHaveCSS("background-color", V5.hover);
+  await expect(unreadHit).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(root.locator("#cr-unread .j3-chat-row-name")).toHaveCSS("color", V5.heading);
 
   await expect(root.locator("#cr-disabled")).toHaveCSS("opacity", "0.38");
   const disabledHit = root.locator("#cr-disabled > .j3-chat-row-hit");

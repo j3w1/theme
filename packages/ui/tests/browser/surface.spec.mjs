@@ -147,7 +147,7 @@ test("card clickable: hover lifts to #0d0707 with the edge border, keyboard focu
   await frame(card, { border: V138.control, background: V138.canvas });
   await expect(card).toHaveCSS("text-decoration-line", "none");
   await card.hover();
-  await expect(card).toHaveCSS("background-color", V138.hover);
+  await expect(card).toHaveCSS("background-color", V138.canvas);
   await expect(card).toHaveCSS("border-top-color", V138.edge);
   await expect(card).toHaveCSS("cursor", "pointer");
   await page.mouse.move(0, 0);
@@ -326,7 +326,7 @@ for (const touch of [false, true]) {
       await expect(card).toHaveCSS("background-color", V138.canvas);
       await expect(card).toHaveCSS("border-top-color", V138.control);
       await card.hover();
-      await expect(card).toHaveCSS("background-color", touch ? V138.canvas : V138.hover);
+      await expect(card).toHaveCSS("background-color", V138.canvas);
       await expect(card).toHaveCSS("border-top-color", touch ? V138.control : V138.edge);
       if (touch) {
         await card.tap();

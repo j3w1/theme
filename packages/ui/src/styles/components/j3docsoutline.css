@@ -30,24 +30,11 @@
     border-inline-start: var(--v5-size-hair) solid var(--color-v5-line);
   }
 
-  .j3-docs-outline .j3-docs-outline-marker {
-    position: absolute;
-    inset-inline-start: -1px;
-    top: 0;
-    width: 2px;
-    background-color: var(--color-v5-active);
-    pointer-events: none;
-    transition:
-      transform var(--v5-motion-motion-fast) var(--v5-motion-motion-ease),
-      height var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
-  }
-
   .j3-docs-outline .j3-docs-outline-link {
     display: flex;
     align-items: center;
     min-height: 24px;
-    padding: var(--v5-size-space-2) 0;
-    padding-inline-start: var(--v5-size-space-10);
+    padding: var(--v5-size-space-2) var(--v5-size-space-8) var(--v5-size-space-2) var(--v5-size-space-10);
     border: 0;
     background: none;
     color: var(--color-v5-text);
@@ -56,9 +43,17 @@
     text-decoration: none;
     overflow-wrap: anywhere;
     outline: 0;
+    transition:
+      background-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease),
+      color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
   }
 
-  .j3-docs-outline .j3-docs-outline-link[aria-current],
+  .j3-docs-outline .j3-docs-outline-link[aria-current] {
+    background-color: var(--color-v5-hover);
+    color: var(--color-v5-heading);
+    font-weight: 700;
+  }
+
   .j3-docs-outline .j3-docs-outline-link:active,
   .j3-docs-outline .j3-docs-outline-extra a:active {
     color: var(--color-v5-heading);
@@ -113,14 +108,23 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .j3-docs-outline .j3-docs-outline-marker {
+    .j3-docs-outline .j3-docs-outline-link {
       transition: none;
     }
   }
 
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-docs-outline .j3-docs-outline-link {
+    transition: none;
+  }
+
   @media (forced-colors: active) {
-    .j3-docs-outline .j3-docs-outline-marker {
+    .j3-docs-outline .j3-docs-outline-link[aria-current] {
+      forced-color-adjust: none;
       background-color: Highlight;
+      color: HighlightText;
+    }
+    .j3-docs-outline .j3-docs-outline-link[aria-current]:focus-visible {
+      outline-color: HighlightText;
     }
   }
 }

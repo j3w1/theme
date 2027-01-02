@@ -47,6 +47,9 @@
     text-align: left;
     text-decoration: none;
     cursor: pointer;
+    transition:
+      background-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease),
+      color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
   }
   .j3-sidebar-nav > .j3-sidebar-nav-item:has(> [data-j3-cmp="J3Icon"]) {
     column-gap: var(--j3-sidebar-nav-icon-gap, var(--v5-size-control-icon-gap));
@@ -74,7 +77,6 @@
   }
   @media (hover: hover) {
     .j3-sidebar-nav > .j3-sidebar-nav-item:hover:not(:disabled) {
-      background: var(--color-v5-hover);
       color: var(--color-v5-heading);
     }
   }
@@ -154,6 +156,9 @@
     text-align: start;
     text-decoration: none;
     cursor: pointer;
+    transition:
+      background-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease),
+      color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
   }
   .j3-sidebar-nav--groups .j3-sidebar-nav-title {
     padding-inline: var(--v5-size-space-12);
@@ -193,8 +198,13 @@
   .j3-sidebar-nav--groups :is(.j3-sidebar-nav-group--open, .j3-sidebar-nav-group--nested) > .j3-sidebar-nav-title > .j3-sidebar-nav-arrow { background: var(--color-v5-active); }
   .j3-sidebar-nav--groups .j3-sidebar-nav-arrow:dir(rtl) { scale: -1 1; }
   @media (prefers-reduced-motion: reduce) {
+    .j3-sidebar-nav > .j3-sidebar-nav-item,
+    .j3-sidebar-nav--groups :is(.j3-sidebar-nav-title, .j3-sidebar-nav-item),
     .j3-sidebar-nav--groups .j3-sidebar-nav-arrow { transition: none; }
   }
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-sidebar-nav > .j3-sidebar-nav-item,
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-sidebar-nav--groups :is(.j3-sidebar-nav-title, .j3-sidebar-nav-item),
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-sidebar-nav--groups .j3-sidebar-nav-arrow { transition: none; }
   .j3-sidebar-nav--groups a.j3-sidebar-nav-item { font-size: var(--v5-type-font-ui); }
   .j3-sidebar-nav--groups .j3-sidebar-nav-group--nested .j3-sidebar-nav-item {
     padding-inline: 48px var(--v5-size-space-12);
@@ -207,7 +217,6 @@
   }
   @media (hover: hover) {
     .j3-sidebar-nav--groups :is(.j3-sidebar-nav-title, .j3-sidebar-nav-item):hover:not(:disabled) {
-      background: var(--color-v5-hover);
       color: var(--color-v5-heading);
     }
   }

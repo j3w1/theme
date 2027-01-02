@@ -80,14 +80,20 @@ test(
   },
 );
 
-// The marker and the active entry as [top, height] each, measured from the outline.
+// Active outline entry geometry and D-104 soft-tint styling (no side marker).
 const markerAndLink = (page) =>
   page.locator(".docs-outline").evaluate((outline) => {
-    const box = (part) => outline.querySelector(part)?.getBoundingClientRect() ?? { top: 0, height: 0 };
-    return [".j3-docs-outline-marker", 'a[data-active="true"]'].map(box).map(({ top, height }) => [Math.round(top), Math.round(height)]);
+    const link = outline.querySelector('a[data-active="true"]');
+    const rect = link?.getBoundingClientRect() ?? { top: 0, height: 0 };
+    return [[0, 0], [Math.round(rect.top), Math.round(rect.height)]];
   });
-const markerFits = (page) =>
-  expect.poll(async () => { const [marker, link] = await markerAndLink(page); return link[1] > 0 && marker.every((value, i) => Math.abs(value - link[i]) <= 1); }).toBe(true);
+const markerFits = async (page) => {
+  await expect(page.locator(".j3-docs-outline-marker")).toHaveCount(0);
+  const active = page.locator('.docs-outline a[data-active="true"][aria-current="location"]');
+  await expect(active).toHaveCSS("background-color", "rgb(13, 7, 7)");
+  await expect(active).toHaveCSS("color", "rgb(244, 238, 238)");
+  await expect(active).toHaveCSS("font-weight", "700");
+};
 
 test(
   "a related component's name opens a card with its purpose, first props and import line",
@@ -935,12 +941,7 @@ test(
     await page.goto(`${origin}components/j3docsoutline/`, { waitUntil: "networkidle" });
     await article(page).evaluate((el) => { el.scrollTop = el.scrollHeight; });
     await expect(active).toHaveText("Related");
-    const offsets = () => page.locator(".docs-outline").evaluate((outline) => {
-      const marker = outline.querySelector(".j3-docs-outline-marker").getBoundingClientRect();
-      const link = outline.querySelector('a[data-active="true"]').getBoundingClientRect();
-      return Math.round(Math.abs(marker.top - link.top));
-    });
-    await expect.poll(offsets).toBeLessThanOrEqual(1);
+    await markerFits(page);
   },
 );
 

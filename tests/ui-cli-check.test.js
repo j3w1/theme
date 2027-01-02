@@ -493,3 +493,37 @@ test("j3w1-ui check regression tests for D3-01 a6.1-a6.3 (mixed-case nested </tE
   assert.ok(report.findings.find((f) => f.file === "src/MixedCase.vue" && f.line === 4 && f.rule === "native-control"));
   assert.ok(report.findings.find((f) => f.file === "src/MixedCase.vue" && f.line === 7 && f.rule === "palette-color"));
 });
+
+test("j3w1-ui check --strict refuses one-sided coloured marks (side-line) while allowing quiet 1px structural dividers and 4-sided frames", (t) => {
+  const dir = makeTmpDir(t, "j3w1-check-sideline-");
+  writeFiles(dir, {
+    "src/SideLines.vue": [
+      "<template><div class=\"item\">Item</div></template>",
+      "<style scoped>",
+      ".bad-left { border-left: 3px solid var(--color-v5-active); }",
+      ".bad-inline { border-inline-start: 2px solid var(--color-v5-primary); }",
+      ".bad-color { border-left-color: var(--color-v5-danger); }",
+      ".bad-top { border-top: 2px solid var(--color-v5-active); }",
+      ".bad-shadow { box-shadow: inset 3px 0 0 var(--color-v5-active); }",
+      ".ok-divider { border-left: 1px solid var(--color-v5-line); border-top: 1px solid var(--color-v5-hairline); }",
+      ".ok-frame { border: 1px solid var(--color-v5-control); }",
+      ".ok-reset { border-left: 0; border-right: none; border-inline-start-color: transparent; }",
+      ".ok-inset-frame { box-shadow: inset 0 0 0 1px var(--color-v5-control); }",
+      "</style>",
+      "",
+    ].join("\n"),
+  });
+
+  const nonStrict = runCli(["check", "--dir", dir, "--json"]);
+  assert.equal(nonStrict.status, 0);
+  const strict = runCli(["check", "--dir", dir, "--strict", "--json"]);
+  assert.equal(strict.status, 1);
+  const report = JSON.parse(strict.stdout);
+  const sideLines = report.findings.filter((f) => f.rule === "side-line");
+  assert.deepEqual(
+    sideLines.map((f) => f.line),
+    [3, 4, 5, 6, 7],
+    `expected side-line findings on lines 3-7 only, got ${JSON.stringify(sideLines)}`,
+  );
+  assert.ok(sideLines.every((f) => f.severity === "warn"));
+});

@@ -17,18 +17,17 @@ colours come from colour roles, never from a literal; the quietest lines use the
 ## line.shape
 
 **Rule:** Title lines in dialogs and drawers are inset; bars, viewers and rows run edge to edge. A vertical
-line always separates or marks something: button-group joins, toolbar and status-bar groups, panes, chart axes
-and gridlines, the code gutter edge, table header separators, the docs outline and the quote bar in reading
-text. No coloured stripe or side bar on cards, callouts or navigation. A frame is one colour and one width on
-all its sides; joins, table header lines, a popup joined to its trigger and lit key caps are the exceptions.
+line is only a quiet structural separator: button-group joins, toolbar and status-bar groups, panes (1 px quiet `#482b2b`, red only while dragged), chart axes
+and gridlines, the code gutter edge, and table header separators. No coloured line on one side of an item as a mark for selected, state or quote (D-104: no side bar on rail buttons, phone bars, lists, cards, quotes, callouts, banners, notices, outlines, or tabs). Quotes (`J3Prose blockquote`) use a uniform 1 px quiet frame on all four sides. A frame is one colour and one width on
+all its sides; joins, table header lines, a popup joined to its trigger, the active tab's bottom line and lit key caps are the exceptions.
 Two parallel lines of different colours never run along one edge. A docs example frame is one 1 px line around
 the demo and its code bar alike.
 
-**Why:** calm, uniform lines look deliberate.
+**Why:** calm, uniform lines look deliberate, and one-sided coloured stripes add visual noise.
 
-**Do / Don't:** Do inset a dialog's title line. Don't add a coloured left bar.
+**Do / Don't:** Do inset a dialog's title line and frame quotes on all four sides. Don't draw a coloured line on one side of an item as a mark for selected, state or quote.
 
-**Check:** `browser/example-frame.spec.mjs`, review.
+**Check:** `browser/example-frame.spec.mjs`, `browser/prose.spec.mjs`, `browser/splitter.spec.mjs`, `j3w1-ui check --strict` (`side-line`), review.
 
 ## line.title
 

@@ -460,14 +460,6 @@
     outline: var(--v5-size-hair) solid var(--color-v5-heading);
     outline-offset: -2px;
   }
-  .j3-month-picker .j3-month-picker-cell[data-span-start="true"]:not([data-span-end="true"]) {
-    border-left-width: 2px;
-    border-left-color: var(--color-v5-bright);
-  }
-  .j3-month-picker .j3-month-picker-cell[data-span-end="true"]:not([data-span-start="true"]) {
-    border-right-width: 2px;
-    border-right-color: var(--color-v5-bright);
-  }
   @media (hover: hover) {
     .j3-month-picker .j3-month-picker-cell:hover:not(:disabled):not([aria-pressed="true"]),
     .j3-month-picker .j3-month-picker-year-cell:hover:not(:disabled):not([aria-pressed="true"]) {

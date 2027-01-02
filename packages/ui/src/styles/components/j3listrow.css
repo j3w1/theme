@@ -153,7 +153,10 @@
 
   @media (hover: hover) and (forced-colors: none) {
     .j3-list-row.j3-row-has-action:not([aria-disabled="true"]):has(> .j3-row-action:hover) {
-      background-color: var(--color-v5-hover);
+      color: var(--color-v5-heading);
+    }
+    .j3-list-row.j3-row-has-action:not([aria-disabled="true"]):has(> .j3-row-action:hover) > .j3-row-content > strong {
+      color: var(--color-v5-heading);
     }
   }
 
