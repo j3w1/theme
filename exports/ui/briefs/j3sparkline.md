@@ -1,6 +1,6 @@
-# @j3w1/ui 5.8.0 — J3Sparkline brief
+# @j3w1/ui 5.8.1 — J3Sparkline brief
 
-Theme 5.8.0 · Charts > Trends
+Theme 5.8.1 · Charts > Trends
 
 Import `J3Sparkline` from `@j3w1/ui`.
 

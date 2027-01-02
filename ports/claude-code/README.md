@@ -35,13 +35,13 @@ be older than this checkout's candidate.
 ## Install
 
 <!-- install:start -->
-Release v5.8.0 (commit `56a394212b91006895c3279eaf6fec31c715f55c`).
+Release v5.8.1 (commit `10069325c68dd07558dbf7162c07940a0fa81aac`).
 
 1. In your clone of this repository (`~/dev/theme` on the CE devbox; if you have none, run `git clone https://github.com/j3w1/theme.git ~/dev/theme` and `cd` into it), paste:
 
    ```sh
    git pull --ff-only --tags
-   node ports/claude-code/install.mjs apply --revision 56a394212b91006895c3279eaf6fec31c715f55c
+   node ports/claude-code/install.mjs apply --revision 10069325c68dd07558dbf7162c07940a0fa81aac
    ```
 
 2. Restart Claude Code sessions that were already running (new sessions pick the theme up by themselves).

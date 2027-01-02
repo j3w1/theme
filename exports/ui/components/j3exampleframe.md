@@ -1,6 +1,6 @@
-# @j3w1/ui 5.8.0 — J3ExampleFrame
+# @j3w1/ui 5.8.1 — J3ExampleFrame
 
-Theme 5.8.0 · Docs kit > Page content
+Theme 5.8.1 · Docs kit > Page content
 
 [Documentation](https://j3w1.github.io/theme/components/j3exampleframe/)
 

@@ -8,20 +8,20 @@ applying the theme somewhere else, read `agents/consume.md` instead of this
 file.
 
 <!-- ui-rules:start -->
-## @j3w1/ui 5.8.0 reuse rules
+## @j3w1/ui 5.8.1 reuse rules
 
-**I use the theme** · [Choose a release](https://github.com/j3w1/theme/releases) · [Consumer guide for 5.8.0](https://github.com/j3w1/theme/blob/v5.8.0/agents/consume.md)
+**I use the theme** · [Choose a release](https://github.com/j3w1/theme/releases) · [Consumer guide for 5.8.1](https://github.com/j3w1/theme/blob/v5.8.1/agents/consume.md)
 New app or fresh redesign? Choose the current stable release first. Old locks describe the existing app. Small change? Keep its compatible pin. Read the guide at the chosen commit.
 Start with the person's task. Black page and navigation, rose text, compact controls. Reserve tint for its named role.
 Menu and navigation links use `J3Link` with `variant="navigation"` (no underline; `aria-current="page"` for the current page).
-[Principles](https://github.com/j3w1/theme/blob/v5.8.0/spec/rules/principles.md) · [Page patterns](https://github.com/j3w1/theme/blob/v5.8.0/spec/rules/patterns.md) · [Chat](https://github.com/j3w1/theme/blob/v5.8.0/spec/rules/messaging.md) · [Components](https://github.com/j3w1/theme/blob/v5.8.0/exports/llms.txt)
+[Principles](https://github.com/j3w1/theme/blob/v5.8.1/spec/rules/principles.md) · [Page patterns](https://github.com/j3w1/theme/blob/v5.8.1/spec/rules/patterns.md) · [Chat](https://github.com/j3w1/theme/blob/v5.8.1/spec/rules/messaging.md) · [Components](https://github.com/j3w1/theme/blob/v5.8.1/exports/llms.txt)
 Choose the screen pattern, then read the chosen briefs and contracts. Use the shipped kit. The guide covers Vue, one HTML file and host limits.
 Before showing it, report the pin, check scope, pictures, keyboard path, recovery and deviations.
-**I change the theme** · [Contributor instructions](https://github.com/j3w1/theme/blob/v5.8.0/AGENTS.md) · [Approved rules](https://github.com/j3w1/theme/blob/v5.8.0/spec/rules/README.md)
+**I change the theme** · [Contributor instructions](https://github.com/j3w1/theme/blob/v5.8.1/AGENTS.md) · [Approved rules](https://github.com/j3w1/theme/blob/v5.8.1/spec/rules/README.md)
 
 Reuse shipped components, layouts, sidebars and tokens as they are. Extend only through props, slots, tokens and scoped styles. Do not restyle a core component. Fonts live in `fonts/`. Run `j3w1-ui check` before finishing consumer work.
 
-Read the shipped component briefs in `exports/ui/briefs/` ([pinned release](https://github.com/j3w1/theme/tree/v5.8.0/exports/ui/briefs)) and their matching JSON contracts in `exports/ui/contracts/` ([pinned release](https://github.com/j3w1/theme/tree/v5.8.0/exports/ui/contracts)).
+Read the shipped component briefs in `exports/ui/briefs/` ([pinned release](https://github.com/j3w1/theme/tree/v5.8.1/exports/ui/briefs)) and their matching JSON contracts in `exports/ui/contracts/` ([pinned release](https://github.com/j3w1/theme/tree/v5.8.1/exports/ui/contracts)).
 <!-- ui-rules:end -->
 
 ## Required reading, in order

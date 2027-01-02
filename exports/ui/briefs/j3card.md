@@ -1,6 +1,6 @@
-# @j3w1/ui 5.8.0 — J3Card brief
+# @j3w1/ui 5.8.1 — J3Card brief
 
-Theme 5.8.0 · Layout > Surface
+Theme 5.8.1 · Layout > Surface
 
 Import `J3Card` from `@j3w1/ui`.
 

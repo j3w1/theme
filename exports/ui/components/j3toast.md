@@ -1,6 +1,6 @@
-# @j3w1/ui 5.8.0 — J3Toast
+# @j3w1/ui 5.8.1 — J3Toast
 
-Theme 5.8.0 · Feedback > Messages
+Theme 5.8.1 · Feedback > Messages
 
 [Documentation](https://j3w1.github.io/theme/components/j3toast/)
 

@@ -1,6 +1,6 @@
-# @j3w1/ui 5.8.0 — J3TextField
+# @j3w1/ui 5.8.1 — J3TextField
 
-Theme 5.8.0 · Forms > Text entry
+Theme 5.8.1 · Forms > Text entry
 
 [Documentation](https://j3w1.github.io/theme/components/j3textfield/)
 

@@ -1,6 +1,6 @@
-# @j3w1/ui 5.8.0 — J3Money brief
+# @j3w1/ui 5.8.1 — J3Money brief
 
-Theme 5.8.0 · Finance > Amounts
+Theme 5.8.1 · Finance > Amounts
 
 Import `J3Money` from `@j3w1/ui`.
 

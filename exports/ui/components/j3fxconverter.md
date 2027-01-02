@@ -1,6 +1,6 @@
-# @j3w1/ui 5.8.0 — J3FxConverter
+# @j3w1/ui 5.8.1 — J3FxConverter
 
-Theme 5.8.0 · Finance > Markets
+Theme 5.8.1 · Finance > Markets
 
 [Documentation](https://j3w1.github.io/theme/components/j3fxconverter/)
 

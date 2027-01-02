@@ -1,6 +1,6 @@
-# @j3w1/ui 5.8.0 — Component API
+# @j3w1/ui 5.8.1 — Component API
 
-Theme 5.8.0
+Theme 5.8.1
 
 ## J3Provider
 

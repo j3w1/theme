@@ -1,6 +1,6 @@
-# @j3w1/ui 5.8.0 — J3Text
+# @j3w1/ui 5.8.1 — J3Text
 
-Theme 5.8.0 · Text and content > Text
+Theme 5.8.1 · Text and content > Text
 
 [Documentation](https://j3w1.github.io/theme/components/j3text/)
 

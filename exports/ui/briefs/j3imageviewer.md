@@ -1,6 +1,6 @@
-# @j3w1/ui 5.8.0 — J3ImageViewer brief
+# @j3w1/ui 5.8.1 — J3ImageViewer brief
 
-Theme 5.8.0 · Documents and media > Viewers
+Theme 5.8.1 · Documents and media > Viewers
 
 Import `J3ImageViewer` from `@j3w1/ui`.
 

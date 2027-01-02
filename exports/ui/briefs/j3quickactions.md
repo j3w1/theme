@@ -1,6 +1,6 @@
-# @j3w1/ui 5.8.0 — J3QuickActions brief
+# @j3w1/ui 5.8.1 — J3QuickActions brief
 
-Theme 5.8.0 · Finance > Amounts
+Theme 5.8.1 · Finance > Amounts
 
 Import `J3QuickActions` from `@j3w1/ui`.
 

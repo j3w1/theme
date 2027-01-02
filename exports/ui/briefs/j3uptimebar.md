@@ -1,6 +1,6 @@
-# @j3w1/ui 5.8.0 — J3UptimeBar brief
+# @j3w1/ui 5.8.1 — J3UptimeBar brief
 
-Theme 5.8.0 · Charts > Status
+Theme 5.8.1 · Charts > Status
 
 Import `J3UptimeBar` from `@j3w1/ui`.
 
