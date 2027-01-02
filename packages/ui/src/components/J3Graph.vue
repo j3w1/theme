@@ -120,6 +120,8 @@ export default /* @__PURE__ */ defineComponent({
     layout: { type: [String, Function] as PropType<J3GraphLayout>, default: "auto" },
     highlight: { type: Array as PropType<readonly J3GraphNodeId[]>, default: undefined },
     controls: { type: [Boolean, String] as PropType<J3GraphControls>, default: true },
+    fleetLimit: { type: Number, default: 3 },
+    phoneList: { type: Boolean as PropType<boolean | undefined>, default: undefined },
     selectable: { type: [Boolean, String] as PropType<J3Selectable>, default: undefined },
   },
   emits: {
@@ -150,6 +152,7 @@ export default /* @__PURE__ */ defineComponent({
     const inks = ref<Record<string, ResolvedRegionColor>>({});
     const mounted = ref(false);
     const settled = ref(false);
+    const expandedFleets = ref<Record<string, boolean>>({});
     const mediaReduced = ref(false);
     const ancestorReduced = ref(false);
     const uid = useId();
@@ -196,6 +199,31 @@ export default /* @__PURE__ */ defineComponent({
     const fixed = computed(() => props.layout === "fixed" || custom.value);
     const interactive = computed(() => props.controls === true || props.controls === "external");
     const zoomed = computed(() => zoom.value > fitZoom.value * 1.001);
+    const safeFleetLimit = computed(() => Math.max(1, Math.floor(clampNumber(props.fleetLimit, 1, 100, 3))));
+    const hasFleet = computed(() => safeNodes.value.some((n) => compactArray(n.children).length > 0));
+    const usePhoneList = computed(() => narrow.value && (props.phoneList === true || (props.phoneList !== false && hasFleet.value)));
+
+    const parentOfChild = computed(() => {
+      const map = new Map<J3GraphNodeId, J3GraphNodeId>();
+      for (const node of safeNodes.value) {
+        if (!Array.isArray(node.children)) continue;
+        const pid = graphKey(node);
+        for (const child of compactArray(node.children)) {
+          map.set(graphKey(child), pid);
+        }
+      }
+      return map;
+    });
+
+    function toggleFleet(nidKey: string): void {
+      expandedFleets.value = {
+        ...expandedFleets.value,
+        [nidKey]: !expandedFleets.value[nidKey],
+      };
+      void nextTick(() => {
+        if (ready && !usePhoneList.value) fitPlane();
+      });
+    }
 
     const placement = shallowRef<{
       nodes: Map<J3GraphNodeId, J3GraphLayoutPlacement>;
@@ -247,9 +275,10 @@ export default /* @__PURE__ */ defineComponent({
     const edges = computed(() => computeGraphEdges(safeLinks.value, coords.value, regions.value, labelSizes.value));
 
     const selectedEdgeKeys = computed(() => {
-      const sel = props.modelValue;
+      const rawSel = props.modelValue;
       const keys = new Set<string>();
-      if (sel === undefined || sel === null) return keys;
+      if (rawSel === undefined || rawSel === null) return keys;
+      const sel = parentOfChild.value.get(rawSel) ?? rawSel;
       const list = edges.value;
       const hasTrunk = list.some((e) => e.trunk);
       const incoming = new Map<J3GraphNodeId, RoutedGraphEdge[]>();
@@ -349,10 +378,16 @@ export default /* @__PURE__ */ defineComponent({
         if (item.state) seen.add(item.state);
       }
       const derived: J3GraphLegendItem[] = [];
-      for (const node of safeNodes.value) {
+      const addNodeState = (node: J3GraphNode): void => {
         if (node.state && !seen.has(node.state)) {
           seen.add(node.state);
           derived.push({ state: node.state, label: node.state[0].toUpperCase() + node.state.slice(1) });
+        }
+      };
+      for (const node of safeNodes.value) {
+        addNodeState(node);
+        if (Array.isArray(node.children)) {
+          for (const child of compactArray(node.children)) addNodeState(child);
         }
       }
       return [...safeLegend.value, ...derived];
@@ -489,7 +524,7 @@ export default /* @__PURE__ */ defineComponent({
     }
 
     function pulse(linkId: string | number, options?: J3GraphPulseOptions): boolean {
-      if (!viewport.value || isReduced() || unmounted) return false;
+      if (!viewport.value || isReduced() || usePhoneList.value || unmounted) return false;
       const edge = edges.value.find((e) => e.id === linkId);
       if (!edge) return false;
       const eidKey = typedIdKey(edge.id);
@@ -572,6 +607,13 @@ export default /* @__PURE__ */ defineComponent({
       const { clientWidth: w, clientHeight: h } = el;
       if (w <= 44 || h <= 44) return;
       const boxes: { x: number; y: number; w: number; h: number }[] = [...coords.value, ...regions.value];
+      for (const fleetEl of el.querySelectorAll<HTMLElement>(".j3-graph-plane > .j3-graph-fleet")) {
+        const fw = fleetEl.offsetWidth;
+        const fh = fleetEl.offsetHeight;
+        if (fw > 0 && fh > 0) {
+          boxes.push({ x: fleetEl.offsetLeft, y: fleetEl.offsetTop, w: fw, h: fh });
+        }
+      }
       for (const t of el.querySelectorAll<SVGGraphicsElement>(".j3-graph-plane svg text, .j3-graph-edge")) {
         if (typeof t.getBBox === "function") {
           try {
@@ -816,7 +858,7 @@ export default /* @__PURE__ */ defineComponent({
       const c = coords.value[i];
       if (!c || !viewport.value) return;
       cursor.value = i;
-      const target = viewport.value.querySelectorAll<HTMLButtonElement>(".j3-node-chip")[i];
+      const target = viewport.value.querySelectorAll<HTMLButtonElement>(".j3-graph-plane > .j3-node-chip")[i];
       if (!target) return;
       revealTarget(target, c.x + c.w / 2, c.y + c.h / 2);
       target.focus({ preventScroll: true });
@@ -876,8 +918,8 @@ export default /* @__PURE__ */ defineComponent({
     function snapshot(): Map<Element, SnapshotEntry> {
       const el = viewport.value;
       const map = new Map<Element, SnapshotEntry>();
-      if (!el) return map;
-      for (const n of el.querySelectorAll(".j3-node-chip, .j3-graph-region, .j3-graph-edge, svg text")) {
+      if (!el || usePhoneList.value) return map;
+      for (const n of el.querySelectorAll(".j3-graph-plane > .j3-node-chip, .j3-graph-region, .j3-graph-edge, svg text")) {
         const htmlEl = n as HTMLElement;
         const sizeEl = n.classList.contains("j3-node-chip")
           ? (n.querySelector<HTMLElement>(".j3-node-chip-body") ?? htmlEl)
@@ -897,7 +939,7 @@ export default /* @__PURE__ */ defineComponent({
 
     function flip(before: Map<Element, SnapshotEntry> | null, prevPlaneTransform: string): void {
       stopMotion();
-      if (!before || isReduced() || !viewport.value) return;
+      if (!before || isReduced() || usePhoneList.value || !viewport.value) return;
       const layer = viewport.value.firstElementChild as HTMLElement | null;
       if (layer && prevPlaneTransform !== layer.style.transform) {
         animateEl(layer, [{ transform: prevPlaneTransform }, { transform: layer.style.transform }]);
@@ -975,7 +1017,7 @@ export default /* @__PURE__ */ defineComponent({
       if (!el) return;
       const width = el.clientWidth;
       const height = el.clientHeight;
-      const bodies = [...el.querySelectorAll<HTMLElement>(".j3-node-chip-body")];
+      const bodies = [...el.querySelectorAll<HTMLElement>(".j3-graph-plane > .j3-node-chip .j3-node-chip-body")];
       const sizes = bodies.map((n) => n.offsetHeight);
       const structure = structureSig();
       const sig = JSON.stringify([width, height, sizes, structure]);
@@ -1037,7 +1079,13 @@ export default /* @__PURE__ */ defineComponent({
       placement.value = nextPlacement;
       await nextTick();
       if (!viewport.value || ticket !== serial || unmounted) return;
-      if (bodies.some((b, i) => b.offsetHeight !== sizes[i]) && corrections++ < 3) {
+      const nextBodies = [...viewport.value.querySelectorAll<HTMLElement>(".j3-graph-plane > .j3-node-chip .j3-node-chip-body")];
+      if (
+        !usePhoneList.value &&
+        (nextBodies.length !== bodies.length || nextBodies.some((b, i) => b.offsetHeight !== sizes[i])) &&
+        corrections++ < 3
+      ) {
+        previousSignature = "";
         scheduleMeasure();
         return;
       }
@@ -1076,7 +1124,7 @@ export default /* @__PURE__ */ defineComponent({
       if (!viewport.value || !resizer || unmounted) return;
       resizer.disconnect();
       resizer.observe(viewport.value);
-      viewport.value.querySelectorAll(".j3-node-chip-body").forEach((n) => resizer?.observe(n));
+      viewport.value.querySelectorAll(".j3-graph-plane > .j3-node-chip .j3-node-chip-body").forEach((n) => resizer?.observe(n));
       scheduleMeasure();
     }
 
@@ -1151,7 +1199,7 @@ export default /* @__PURE__ */ defineComponent({
     });
 
     watch(
-      [structureSig, () => props.layout],
+      [structureSig, () => props.layout, usePhoneList],
       () => {
         if (cursor.value >= safeNodes.value.length) cursor.value = 0;
         observe();
@@ -1229,6 +1277,207 @@ export default /* @__PURE__ */ defineComponent({
       zoomOut,
     } satisfies J3GraphMethods);
 
+    function forwardNodeSlots(node: J3GraphNode): Record<string, () => VNodeChild> {
+      const forwardedSlots: Record<string, () => VNodeChild> = {};
+      for (const slotName of NODE_SLOT_NAMES) {
+        const slotFn = slots[slotName];
+        if (slotFn) forwardedSlots[slotName] = () => slotFn({ node } satisfies J3GraphSlotProps) as VNodeChild;
+      }
+      return forwardedSlots;
+    }
+
+    function renderFleetList(parentNode: J3GraphNode, nid: J3GraphNodeId, style?: Record<string, string>): VNodeChild {
+      const allChildren = compactArray(parentNode.children);
+      if (!allChildren.length) return null;
+      const nidKey = typedIdKey(nid);
+      const expanded = Boolean(expandedFleets.value[nidKey]);
+      const limit = safeFleetLimit.value;
+      const visibleChildren = expanded ? allChildren : allChildren.slice(0, limit);
+      const hiddenCount = allChildren.length - visibleChildren.length;
+      const parentDim = isDim(nid);
+
+      return h(
+        "div",
+        {
+          key: `fleet-${nidKey}`,
+          class: "j3-graph-fleet",
+          "data-fleet-parent": String(nid),
+          role: "list",
+          "aria-label": `${parentNode.title || graphLabel(parentNode)} workers`,
+          style,
+        },
+        [
+          ...visibleChildren.map((child, ci) => {
+            const cid = graphKey(child);
+            const cidKey = typedIdKey(cid);
+            const childDim = parentDim && isDim(cid);
+            return h(
+              "div",
+              { key: `fleet-item-${nidKey}-${cidKey}-${ci}`, class: "j3-graph-fleet-row", role: "listitem" },
+              h(
+                J3NodeChip,
+                {
+                  density: "compact",
+                  label: child.title || graphLabel(child),
+                  title: child.title,
+                  role: child.role,
+                  state: child.state,
+                  time: child.time,
+                  model: child.model,
+                  meta: child.meta,
+                  counts: child.counts,
+                  context: child.context,
+                  tokens: child.tokens,
+                  color: child.color,
+                  selected: cid === props.modelValue,
+                  selectable: props.selectable,
+                  class: [child.class, "j3-graph-fleet-chip", { "j3-node-chip--dim": childDim }],
+                  onMouseenter: () => emit("hover", cid),
+                  onMouseleave: () => emit("hover", null),
+                  onFocus: () => emit("hover", cid),
+                  onBlur: () => emit("hover", null),
+                  onSelect: () => {
+                    emit("update:modelValue", cid);
+                    emit("select", child);
+                  },
+                },
+                forwardNodeSlots(child),
+              ),
+            );
+          }),
+          allChildren.length > limit
+            ? h(
+                "div",
+                { class: "j3-graph-fleet-row j3-graph-fleet-row--more", role: "listitem" },
+                h(
+                  "button",
+                  {
+                    type: "button",
+                    class: "j3-graph-fleet-more",
+                    "aria-expanded": String(expanded),
+                    onClick: () => toggleFleet(nidKey),
+                  },
+                  expanded ? "Show fewer" : `+${hiddenCount} more`,
+                ),
+              )
+            : null,
+        ],
+      );
+    }
+
+    function renderPhoneList(): VNode {
+      const nodesById = new Map<J3GraphNodeId, J3GraphNode>(safeNodes.value.map((n) => [graphKey(n), n]));
+      const childrenByParent = new Map<J3GraphNodeId, J3GraphNodeId[]>();
+      const hasIncoming = new Set<J3GraphNodeId>();
+      for (const link of safeLinks.value) {
+        if (!nodesById.has(link.from) || !nodesById.has(link.to) || link.from === link.to) continue;
+        hasIncoming.add(link.to);
+        const arr = childrenByParent.get(link.from);
+        if (arr) {
+          if (!arr.includes(link.to)) arr.push(link.to);
+        } else {
+          childrenByParent.set(link.from, [link.to]);
+        }
+      }
+      const roots = safeNodes.value.filter((n) => !hasIncoming.has(graphKey(n)));
+      const visited = new Set<J3GraphNodeId>();
+
+      const onPhoneKeydown = (e: KeyboardEvent): void => {
+        const listEl = viewport.value?.querySelector(".j3-graph-phone-list");
+        if (!listEl) return;
+        const activeBtn = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>("button.j3-node-chip, button.j3-graph-fleet-more");
+        if (!activeBtn) return;
+        const buttons = [...listEl.querySelectorAll<HTMLButtonElement>("button.j3-node-chip, button.j3-graph-fleet-more")];
+        const idx = buttons.indexOf(activeBtn);
+        if (idx < 0 || !buttons.length) return;
+        let next = -1;
+        if (e.key === "ArrowDown") next = (idx + 1) % buttons.length;
+        else if (e.key === "ArrowUp") next = (idx - 1 + buttons.length) % buttons.length;
+        else if (e.key === "Home") next = 0;
+        else if (e.key === "End") next = buttons.length - 1;
+        if (next < 0) return;
+        e.preventDefault();
+        buttons[next]?.focus();
+      };
+
+      const renderBranch = (node: J3GraphNode, depth: number): VNodeChild => {
+        const nid = graphKey(node);
+        if (visited.has(nid)) return null;
+        visited.add(nid);
+        const nidKey = typedIdKey(nid);
+        const linkedChildIds = (childrenByParent.get(nid) ?? []).filter((cid) => !visited.has(cid));
+        const hasFleetChildren = Array.isArray(node.children) && node.children.length > 0;
+        return h(
+          "div",
+          {
+            key: `phone-node-${nidKey}`,
+            class: ["j3-graph-phone-branch", { "j3-graph-phone-branch--nested": depth > 0 }],
+            role: "listitem",
+            "data-depth": String(depth),
+          },
+          [
+            h(
+              J3NodeChip,
+              {
+                density: "compact",
+                label: node.title || graphLabel(node),
+                title: node.title,
+                role: node.role,
+                state: node.state,
+                time: node.time,
+                model: node.model,
+                meta: node.meta,
+                counts: node.counts,
+                context: node.context,
+                tokens: node.tokens,
+                color: node.color,
+                selected: nid === props.modelValue,
+                selectable: props.selectable,
+                class: [node.class, "j3-graph-phone-chip", { "j3-node-chip--dim": isDim(nid) }],
+                onMouseenter: () => emit("hover", nid),
+                onMouseleave: () => emit("hover", null),
+                onFocus: () => emit("hover", nid),
+                onBlur: () => emit("hover", null),
+                onSelect: () => {
+                  emit("update:modelValue", nid);
+                  emit("select", node);
+                },
+              },
+              forwardNodeSlots(node),
+            ),
+            hasFleetChildren ? renderFleetList(node, nid) : null,
+            linkedChildIds.length
+              ? h(
+                  "div",
+                  { class: "j3-graph-phone-children", role: "list" },
+                  linkedChildIds.map((cid) => {
+                    const childNode = nodesById.get(cid);
+                    return childNode ? renderBranch(childNode, depth + 1) : null;
+                  }),
+                )
+              : null,
+          ],
+        );
+      };
+
+      const treeBranches: VNodeChild[] = [];
+      for (const root of roots) treeBranches.push(renderBranch(root, 0));
+      for (const node of safeNodes.value) {
+        if (!visited.has(graphKey(node))) treeBranches.push(renderBranch(node, 0));
+      }
+
+      return h(
+        "div",
+        {
+          class: "j3-graph-phone-list",
+          role: "list",
+          "aria-label": props.label || "Graph",
+          onKeydown: onPhoneKeydown,
+        },
+        treeBranches,
+      );
+    }
+
     function renderLegend(): VNodeChild {
       const items = drawnLegend.value;
       if (!items.length) return null;
@@ -1283,6 +1532,8 @@ export default /* @__PURE__ */ defineComponent({
           }
         : {};
 
+      const phoneMode = usePhoneList.value;
+
       return h(
         "div",
         {
@@ -1292,7 +1543,7 @@ export default /* @__PURE__ */ defineComponent({
           onKeydown: onShortcut,
         },
         [
-          interactive.value && props.controls !== "external"
+          interactive.value && props.controls !== "external" && !phoneMode
             ? h("div", { class: "j3-graph-controls" }, [
                 h(J3Button, {
                   class: "j3-graph-zoom-out",
@@ -1331,25 +1582,31 @@ export default /* @__PURE__ */ defineComponent({
                 {
                   "j3-graph--compact": compact.value,
                   "j3-graph--fixed": fixed.value,
-                  "j3-graph--static": !interactive.value,
-                  "j3-graph--zoomed": zoomed.value,
+                  "j3-graph--static": !interactive.value || phoneMode,
+                  "j3-graph--zoomed": !phoneMode && zoomed.value,
+                  "j3-graph--phone-list": phoneMode,
                 },
               ],
               role: "group",
               "aria-label": props.label || "Graph",
               "data-j3-ready": settled.value ? "true" : undefined,
-              style: { height: `${viewportHeight}px` },
-              onPointerdown: startPan,
-              onWheel: (e: WheelEvent) => {
-                if (e.ctrlKey && interactive.value) {
-                  e.preventDefault();
-                  const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-                  scale(e.deltaY < 0 ? 1.1 : 0.9, e.clientX - r.left, e.clientY - r.top);
-                }
-              },
-              ...touchListeners,
+              "data-j3-phone-list": phoneMode ? "true" : undefined,
+              style: phoneMode ? undefined : { height: `${viewportHeight}px` },
+              onPointerdown: phoneMode ? undefined : startPan,
+              onWheel: phoneMode
+                ? undefined
+                : (e: WheelEvent) => {
+                    if (e.ctrlKey && interactive.value) {
+                      e.preventDefault();
+                      const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+                      scale(e.deltaY < 0 ? 1.1 : 0.9, e.clientX - r.left, e.clientY - r.top);
+                    }
+                  },
+              ...(phoneMode ? {} : touchListeners),
             },
-            h(
+            phoneMode
+              ? renderPhoneList()
+              : h(
               "div",
               {
                 class: "j3-graph-plane",
@@ -1620,11 +1877,6 @@ export default /* @__PURE__ */ defineComponent({
                 ...coords.value.map(({ node, id: nid, x, y, w, h: nh }, i) => {
                   const nidKey = typedIdKey(nid);
                   const edgeHot = activeEdges.some((ae) => ae.link.from === nid || ae.link.to === nid);
-                  const forwardedSlots: Record<string, () => VNodeChild> = {};
-                  for (const slotName of NODE_SLOT_NAMES) {
-                    const slotFn = slots[slotName];
-                    if (slotFn) forwardedSlots[slotName] = () => slotFn({ node } satisfies J3GraphSlotProps) as VNodeChild;
-                  }
                   return h(
                     J3NodeChip,
                     {
@@ -1638,6 +1890,8 @@ export default /* @__PURE__ */ defineComponent({
                       model: node.model,
                       meta: node.meta,
                       counts: node.counts,
+                      context: node.context,
+                      tokens: node.tokens,
                       color: node.color,
                       selected: nid === props.modelValue,
                       selectable: props.selectable,
@@ -1669,9 +1923,18 @@ export default /* @__PURE__ */ defineComponent({
                         emit("select", node);
                       },
                     },
-                    forwardedSlots,
+                    forwardNodeSlots(node),
                   );
                 }),
+                ...coords.value.map(({ node, id: nid, x, y, w, h: nh }) =>
+                  Array.isArray(node.children) && node.children.length
+                    ? renderFleetList(node, nid, {
+                        left: `${x + 14}px`,
+                        top: `${y + nh}px`,
+                        width: `${Math.max(120, w - 14)}px`,
+                      })
+                    : null,
+                ),
               ],
             ),
           ),

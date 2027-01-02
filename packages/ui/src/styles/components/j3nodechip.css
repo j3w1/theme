@@ -32,14 +32,14 @@
     box-shadow: none;
   }
 
-  .j3-node-chip--compact:not(.j3-graph-plane > .j3-node-chip) {
+  .j3-node-chip--compact:not(.j3-graph .j3-node-chip) {
     width: min(320px, 100%);
     box-sizing: border-box;
   }
 
   .j3-node-chip-body {
     display: flex;
-    align-items: center;
+    align-items: start;
     justify-content: start;
     gap: var(--v5-size-space-8);
     box-sizing: border-box;
@@ -85,13 +85,22 @@
     background: var(--color-v5-raised);
   }
 
-  /* Identity colour frame (>= 3:1 on black; weaker colours fall back to line frame while dot is lightened). */
-  .j3-node-chip-body.j3-node-chip-body--has-color:not(.j3-node-chip-body--weak-color) {
-    border-color: var(--_j3-node-color);
+  /* Quiet resting border; identity colour paints the role icon (>= 3:1 on black, lightened when weak). */
+  .j3-node-chip-glyph {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    color: var(--color-v5-text);
   }
 
-  .j3-node-chip-body.j3-node-chip-body--has-color.j3-node-chip-body--weak-color {
-    border-color: var(--color-v5-line);
+  .j3-node-chip:not(.j3-node-chip--compact) .j3-node-chip-glyph {
+    margin-top: 2px;
+  }
+
+  .j3-node-chip:not(.j3-node-chip--dim) .j3-node-chip-body--has-color .j3-node-chip-glyph,
+  .j3-node-chip:not(.j3-node-chip--dim) .j3-node-chip-body--has-color .j3-node-chip-glyph [data-j3-cmp="J3Icon"]:not(.j3-icon-brand) {
+    color: var(--_j3-node-icon-color, var(--_j3-node-color));
   }
 
   .j3-node-chip[aria-pressed="true"] .j3-node-chip-body {
@@ -133,7 +142,9 @@
   }
 
   .j3-node-chip-state {
+    align-self: start;
     justify-items: end;
+    margin-inline-start: auto;
     max-width: 45%;
   }
 
@@ -162,21 +173,6 @@
     font-size: calc(0.923077rem * 0.8125);
   }
 
-  .j3-node-chip-dot {
-    display: inline-block;
-    flex: none;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--_j3-node-color);
-    vertical-align: middle;
-    margin-inline-end: 6px;
-  }
-
-  .j3-node-chip--compact .j3-node-chip-dot {
-    margin-inline-end: 0;
-  }
-
   .j3-node-chip--compact .j3-node-chip-line {
     min-width: 0;
     display: block;
@@ -195,6 +191,11 @@
     line-height: calc(1.230769rem * 0.8125);
   }
 
+  .j3-node-chip--compact .j3-node-chip-line--title .j3-node-chip-ink {
+    width: 100%;
+    align-items: start;
+  }
+
   .j3-node-chip--compact .j3-node-chip-ink :is(strong, small, .j3-status, .j3-text, .j3-cluster) {
     font-size: inherit;
     line-height: calc(1.230769rem * 0.8125);
@@ -204,7 +205,7 @@
   }
 
   .j3-node-chip--compact:not(.j3-graph *) .j3-node-chip-ink {
-    width: auto;
+    width: 100%;
     min-width: 0;
     max-width: 100%;
     flex-wrap: wrap;
@@ -225,15 +226,20 @@
   }
 
   .j3-node-chip--compact .j3-node-chip-line--title .j3-status {
-    margin-left: 3px;
+    margin-inline-start: auto;
+    align-self: start;
   }
 
   .j3-node-chip--compact .j3-node-chip-line--meta {
     color: var(--color-v5-muted);
   }
 
+  .j3-node-chip--compact .j3-node-chip-line--meta .j3-node-chip-ink {
+    width: 100%;
+  }
+
   .j3-node-chip--compact .j3-node-chip-line--meta .j3-node-chip-ink small {
-    margin-inline-start: var(--v5-size-space-4);
+    margin-inline-start: auto;
   }
 
   .j3-node-chip--compact .j3-node-chip-line--counts {
@@ -250,7 +256,7 @@
     width: 12px;
   }
 
-  .j3-node-chip:not(.j3-node-chip--dim) .j3-node-chip-line--title .j3-node-chip-ink > [data-j3-cmp="J3Icon"]:not(.j3-icon-brand) {
+  .j3-node-chip:not(.j3-node-chip--dim) .j3-node-chip-body:not(.j3-node-chip-body--has-color) .j3-node-chip-line--title .j3-node-chip-ink > .j3-node-chip-glyph [data-j3-cmp="J3Icon"]:not(.j3-icon-brand) {
     color: var(--color-v5-text);
   }
 
@@ -280,8 +286,19 @@
       color: Highlight;
     }
 
-    .j3-node-chip-dot {
-      border: var(--v5-size-hair) solid CanvasText;
+    .j3-node-chip-glyph,
+    .j3-node-chip:not(.j3-node-chip--dim) .j3-node-chip-body--has-color .j3-node-chip-glyph,
+    .j3-node-chip:not(.j3-node-chip--dim) .j3-node-chip-body--has-color .j3-node-chip-glyph [data-j3-cmp="J3Icon"]:not(.j3-icon-brand) {
+      color: CanvasText;
+    }
+
+    .j3-node-chip[aria-pressed="true"] .j3-node-chip-glyph,
+    .j3-node-chip[aria-pressed="true"] .j3-node-chip-body--has-color .j3-node-chip-glyph,
+    .j3-node-chip[aria-pressed="true"] .j3-node-chip-body--has-color .j3-node-chip-glyph [data-j3-cmp="J3Icon"]:not(.j3-icon-brand),
+    .j3-node-chip.j3-node-chip--edge-hot .j3-node-chip-glyph,
+    .j3-node-chip.j3-node-chip--edge-hot .j3-node-chip-body--has-color .j3-node-chip-glyph,
+    .j3-node-chip.j3-node-chip--edge-hot .j3-node-chip-body--has-color .j3-node-chip-glyph [data-j3-cmp="J3Icon"]:not(.j3-icon-brand) {
+      color: Highlight;
     }
   }
 }

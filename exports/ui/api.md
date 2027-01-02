@@ -1838,7 +1838,7 @@ Import from `@j3w1/ui`.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `nodes` | `readonly J3GraphNode[]` | No | — | Set color for an identity colour: the node gets a 1 px frame in it (when it reaches 3:1 on black) and an 8 px dot before the title. Title text stays in the theme ink. |
+| `nodes` | `readonly J3GraphNode[]` | No | — | Set color for an identity colour: the card keeps a quiet 1 px border and paints its role icon in that colour (lightened to 3:1 on black when weak). Pass children on a node to list its workers indented below it on one thin left line (at most fleetLimit, then +N more). |
 | `links` | `readonly J3GraphLink[]` | No | — | Set id, from, to and label. From two children on, a parent automatically shares one curved trunk with a small round port at the parent edge; other links route around intervening nodes. color reaches the line, its arrow and its signal; signalColor sets the signal alone. |
 | `groups` | `readonly J3GraphGroup[]` | No | — | Use { id, label, nodes } and an optional parent id for one nested level. color draws the region frame and label; a colour under 3:1 (frame) or 4.5:1 (label) on black is lightened to it. |
 | `legend` | `readonly J3GraphLegendItem[]` | No | — | Use { color, label } for a 12 × 3 px line key. All node states appear too. |
@@ -1849,6 +1849,8 @@ Import from `@j3w1/ui`.
 | `layout` | `"auto" \| "fixed" \| J3GraphLayoutFn` | No | `"auto"` | Use fixed for absolute positions or supply a function of { width, height, nodes, groups, measure }. Return { nodes, groups } with id, x, y and width, plus height for groups. measure(id) gives the rendered card height. Resizing repacks the map. |
 | `highlight` | `readonly (string \| number)[]` | No | — | Pass an array of node ids to keep a chain bright. An empty array clears the highlight. |
 | `controls` | `boolean \| "external"` | No | `true` | Use true for built-in controls or external for a custom toolbar. All other values disable interaction, fit and zoom. |
+| `fleetLimit` | `number` | No | `3` | Maximum indented child rows shown under a node before +N more (default 3). |
+| `phoneList` | `boolean` | No | — | Show the whole hierarchy as an indented list on phone widths (automatic when any node has children). |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
@@ -1890,15 +1892,17 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `label` | `string` | No | — | Visible or accessible name of the control. |
 | `title` | `string` | No | — | Heading for the content. |
-| `role` | `string` | No | — | Role shown with this item. |
+| `role` | `string` | No | — | Role icon and fallback label shown with this item. |
 | `state` | `string` | No | — | Current interaction or workflow state. |
 | `time` | `string` | No | — | Short time displayed with the entry. |
 | `model` | `string` | No | — | Model identifier shown in supporting text. |
 | `meta` | `string` | No | — | Supporting information for the entry. |
 | `counts` | `string \| number` | No | — | Summary counts below the title. |
+| `context` | `string \| number` | No | — | Real context usage shown only when provided (never invented). |
+| `tokens` | `string \| number` | No | — | Real token usage shown only when provided (never invented). |
 | `selected` | `boolean` | No | `false` | Current selection. |
-| `density` | `"default" \| "compact"` | No | `"default"` | Compact puts the title and state together, then metadata and a single count line. |
-| `color` | `J3GraphColorRole \| string` | No | — | Colour assigned to this item. |
+| `density` | `"default" \| "compact"` | No | `"default"` | Compact puts the title and top-right status together, then one activity line and optional real usage counts. |
+| `color` | `J3GraphColorRole \| string` | No | — | Identity colour painted on the role icon while the card keeps a quiet border. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
