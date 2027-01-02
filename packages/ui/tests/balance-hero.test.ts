@@ -12,11 +12,12 @@ import UI, {
   J3Provider,
   J3QuickActions,
 } from "../src/index";
-import { formatMoneyParts, J3_PRIVACY_KEY, resetPrivacyMode } from "../src/primitives/money";
+import { formatMoneyParts, J3_PRIVACY_KEY, resetPrivacyMode, setPrivacyStorage } from "../src/primitives/money";
 import { readUiStyles } from "./helpers/styles";
 
 beforeEach(() => {
   try { sessionStorage.removeItem("j3-privacy"); } catch {}
+  setPrivacyStorage(() => window.sessionStorage);
   resetPrivacyMode();
   vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(20, 20, 112, 24));
   vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(800);
@@ -26,6 +27,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.restoreAllMocks();
   try { sessionStorage.removeItem("j3-privacy"); } catch {}
+  setPrivacyStorage(null);
   resetPrivacyMode();
   document.body.innerHTML = "";
 });
