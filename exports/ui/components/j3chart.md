@@ -98,6 +98,7 @@ Import from `@j3w1/ui`.
 | `series` | `readonly J3ChartSeries[]` | No | — | Give each series a readable label in column order. |
 | `values` | `"all" \| "none"` | No | — | On bar and grouped bar charts, all labels every bar and none hides the labels. Omitted, charts that are not compact and have up to 24 bars are labelled unless showValues is false. |
 | `showValues` | `boolean` | No | — | Label measured bars. A forecast above the current value draws a soft cap in the series colour. |
+| `comparison` | `readonly J3ChartItem[]` | No | — | — |
 | `axis` | `boolean` | No | `false` | Draw numeric ticks and the category axis. |
 | `track` | `boolean` | No | `false` | Draw a thin row with the item’s track percentage, from 0 to 100. |
 | `loading` | `boolean` | No | `false` | Show a loading state until content is available. |

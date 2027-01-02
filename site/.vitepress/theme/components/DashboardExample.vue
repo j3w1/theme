@@ -35,6 +35,7 @@ const summaryByPeriod = {
       { label: "Dec 31", value: 44 },
       { label: "Today", value: 38 },
     ],
+    cartonsPrev: [56, 62, 66, 71, 68, 49, 41],
     weight: [
       { label: "Dec 26", value: 410 },
       { label: "Dec 27", value: 520 },
@@ -44,6 +45,7 @@ const summaryByPeriod = {
       { label: "Dec 31", value: 290 },
       { label: "Today", value: 245 },
     ],
+    weightPrev: [380, 440, 425, 490, 470, 315, 270],
     lane: {
       value: "128 cartons",
       change: "▲ 12.0 %",
@@ -71,12 +73,14 @@ const summaryByPeriod = {
       { label: "Dec 21", value: 476 },
       { label: "Today", value: 492 },
     ],
+    cartonsPrev: [384, 418, 442, 456],
     weight: [
       { label: "Dec 3", value: 2740 },
       { label: "Dec 12", value: 3010 },
       { label: "Dec 21", value: 3150 },
       { label: "Today", value: 3290 },
     ],
+    weightPrev: [2560, 2790, 2940, 3080],
     lane: {
       value: "514 cartons",
       change: "▲ 10.5 %",
@@ -90,6 +94,7 @@ const summaryByPeriod = {
 const summary = computed(() => summaryByPeriod[period.value === "30 d" ? "30 d" : "7 d"]);
 
 const chartItems = computed(() => (metric.value === "Weight" ? summary.value.weight : summary.value.cartons));
+const comparisonItems = computed(() => (metric.value === "Weight" ? summary.value.weightPrev : summary.value.cartonsPrev));
 const chartLabel = computed(() =>
   metric.value === "Weight"
     ? `Dispatched weight · kg · ${summary.value.chartPeriod}`
@@ -168,6 +173,8 @@ function inspectDelayed() {
         comparison="vs last period"
       >
         <J3Sparkline
+          type="area"
+          full
           :label="`Orders ready · orders · ${summary.periodLabel}`"
           :items="summary.ordersReady.history"
         />
@@ -187,6 +194,8 @@ function inspectDelayed() {
         comparison="vs last period"
       >
         <J3Sparkline
+          type="area"
+          full
           :label="`Dispatched value · USD · ${summary.periodLabel}`"
           :items="summary.dispatchedValue.history"
         />
@@ -207,6 +216,8 @@ function inspectDelayed() {
         comparison="vs last period"
       >
         <J3Sparkline
+          type="area"
+          full
           :label="`On-time rate · % · ${summary.periodLabel}`"
           :items="summary.onTimeRate.history"
         />
@@ -227,6 +238,8 @@ function inspectDelayed() {
         comparison="vs last period"
       >
         <J3Sparkline
+          type="area"
+          full
           :label="`Delayed orders · orders · ${summary.periodLabel}`"
           :items="summary.delayed.history"
         />
@@ -255,6 +268,7 @@ function inspectDelayed() {
           :label="chartLabel"
           :unit="chartUnit"
           :items="chartItems"
+          :comparison="comparisonItems"
           axis
         />
       </section>
@@ -277,6 +291,8 @@ function inspectDelayed() {
           comparison="vs last period"
         >
           <J3Sparkline
+            type="area"
+            full
             :label="`Priority lane · cartons · ${summary.periodLabel}`"
             :items="summary.lane.history"
           />

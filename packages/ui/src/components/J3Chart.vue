@@ -665,6 +665,7 @@ export default /* @__PURE__ */ defineComponent({
     series: { type: Array as PropType<readonly J3ChartSeries[]>, default: undefined },
     values: { type: String as PropType<J3ChartValuesMode>, default: undefined },
     showValues: { type: Boolean as PropType<boolean | undefined>, default: undefined },
+    comparison: { type: Array as PropType<readonly J3ChartItem[]>, default: undefined },
     axis: { type: Boolean, default: false },
     track: { type: Boolean, default: false },
     loading: { type: Boolean, default: false },
@@ -1057,7 +1058,19 @@ export default /* @__PURE__ */ defineComponent({
         return h(J3EmptyState, { title: "No series values", selectable: selectable.value });
       }
 
-      const { minVal, maxVal, donutScale, donutScaledTotal, maxDigits } = computeCoreExtents(cells);
+      const { minVal: baseMin, maxVal: baseMax, donutScale, donutScaledTotal, maxDigits } = computeCoreExtents(cells);
+      const comparisonData = line && props.comparison?.length ? props.comparison : null;
+      let minVal = baseMin;
+      let maxVal = baseMax;
+      if (comparisonData) {
+        for (const item of comparisonData) {
+          const fv = finiteValue(item);
+          if (fv !== null) {
+            if (!Number.isFinite(minVal) || fv < minVal) minVal = fv;
+            if (!Number.isFinite(maxVal) || fv > maxVal) maxVal = fv;
+          }
+        }
+      }
 
       const validMax = finiteNumber(props.max);
       const hasFinite = Number.isFinite(minVal) && Number.isFinite(maxVal);
@@ -1412,6 +1425,30 @@ export default /* @__PURE__ */ defineComponent({
           }
         }
         flushArea(n - 1);
+      }
+
+      if (comparisonData) {
+        const cn = comparisonData.length;
+        const cx = (i: number) => (cn > 1 ? x0 + ((w - x0) * i) / (cn - 1) : x0 + (w - x0) / 2);
+        for (let i = 1; i < cn; i++) {
+          const prevVal = finiteValue(comparisonData[i - 1]);
+          const curVal = finiteValue(comparisonData[i]);
+          if (prevVal === null || curVal === null) continue;
+          chart.push(
+            h("line", {
+              class: "j3-chart-comparison",
+              x1: cx(i - 1),
+              x2: cx(i),
+              y1: yNum(prevVal),
+              y2: yNum(curVal),
+              stroke: "var(--color-v5-muted)",
+              "stroke-width": 1.5,
+              "stroke-dasharray": "4 4",
+              "stroke-opacity": 0.7,
+              "pointer-events": "none",
+            }),
+          );
+        }
       }
 
       if (line && props.type !== "scatter") {

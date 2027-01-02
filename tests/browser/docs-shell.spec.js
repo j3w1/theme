@@ -2449,11 +2449,13 @@ test(
     const kpiGrid = example.locator('[data-j3-cmp="J3Grid"]');
     await expect(example.locator('[data-j3-cmp="J3SearchField"]')).toHaveCount(1);
     await expect(kpiGrid.locator('[data-j3-cmp="J3Stat"]')).toHaveCount(4);
-    await expect(kpiGrid.locator('[data-j3-cmp="J3Sparkline"]')).toHaveCount(4);
+    await expect(kpiGrid.locator('[data-j3-cmp="J3Sparkline"].j3-sparkline--full')).toHaveCount(4);
+    await expect(kpiGrid.locator('[data-j3-cmp="J3Sparkline"] polygon')).toHaveCount(4);
     await expect(example).toContainText("Dispatched cartons · count · Dec 26–Today");
-    // Overview area chart uses default series-1 red stroke (rgb(247, 63, 53)) with soft gradient fill.
-    await expect(example.locator('[data-j3-cmp="J3Chart"] line').last()).toHaveAttribute("stroke", "var(--color-v5-accent)");
+    // Overview area chart uses default series-1 red stroke with soft gradient fill and dashed previous-period comparison line.
+    await expect(example.locator('[data-j3-cmp="J3Chart"] line:not(.j3-chart-comparison)').last()).toHaveAttribute("stroke", "var(--color-v5-accent)");
     await expect(example.locator('[data-j3-cmp="J3Chart"] polygon')).toHaveCount(1);
+    expect(await example.locator('[data-j3-cmp="J3Chart"] line.j3-chart-comparison').count()).toBeGreaterThan(0);
     // Delayed orders shows green gain badge for downward movement (fewer delayed orders).
     await expect(kpiGrid.locator('[data-j3-cmp="J3Stat"]').nth(3).locator(".j3-stat-change")).toHaveClass(/j3-stat-change--gain/);
 
