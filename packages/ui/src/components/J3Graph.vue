@@ -1319,7 +1319,7 @@ export default /* @__PURE__ */ defineComponent({
       );
     }
 
-    function renderPhoneList(): VNodeChild {
+    function renderPhoneList(): VNode {
       const nodesById = new Map<J3GraphNodeId, J3GraphNode>(safeNodes.value.map((n) => [graphKey(n), n]));
       const childrenByParent = new Map<J3GraphNodeId, J3GraphNodeId[]>();
       const hasIncoming = new Set<J3GraphNodeId>();
