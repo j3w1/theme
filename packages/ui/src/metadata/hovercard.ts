@@ -71,6 +71,8 @@ export const hoverCardMetadata = {
 export const HOVERCARD_DELAY = 300;
 /** Grace period in ms after leaving trigger and card before closing an unpinned card. */
 export const HOVERCARD_GRACE = 150;
+/** Sibling glide window in ms: hovering another card while one is open or just closed opens immediately without re-waiting 300 ms. */
+export const HOVERCARD_GLIDE = 300;
 /** Viewport margin in px on desktop. */
 export const HOVERCARD_MARGIN = 8;
 /** Vertical gap in px between the trigger and the anchored desktop card. */

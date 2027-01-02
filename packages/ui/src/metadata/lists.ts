@@ -127,6 +127,12 @@ export interface J3ListProps {
   selected?: readonly J3MultiSelectKey[];
   /** Optional stable key resolver for items when multiSelect is enabled (defaults to item.id, item.key, or index). */
   itemKey?: (item: unknown, index: number) => J3MultiSelectKey;
+  /** Freezes row order while scrolling, dragging, or pressing a row, refreshing content in place until idle (`shell.order-hold`, default false). */
+  holdOrder?: boolean;
+  /** Caps initially rendered rows and shows a "Show N more" button when more items exist (omit to show all). */
+  initialLimit?: number;
+  /** Optional number of extra rows revealed per "Show N more" press; omit to reveal all remaining rows at once. */
+  limitStep?: number;
   selectable?: J3Selectable;
 }
 
@@ -151,6 +157,9 @@ export const listDefaults = {
   multiSelect: false,
   selected: undefined,
   itemKey: undefined,
+  holdOrder: false,
+  initialLimit: undefined,
+  limitStep: undefined,
   selectable: undefined,
 } as const satisfies Partial<J3ListProps>;
 
@@ -162,6 +171,9 @@ export const listMetadata = {
     multiSelect: { required: false, type: "boolean", default: false },
     selected: { required: false, type: "readonly (string | number)[]" },
     itemKey: { required: false, type: "(item: unknown, index: number) => string | number" },
+    holdOrder: { required: false, type: "boolean", default: false },
+    initialLimit: { required: false, type: "number" },
+    limitStep: { required: false, type: "number" },
     selectable: { required: false, type: 'boolean | "all"' },
   },
   slots: {

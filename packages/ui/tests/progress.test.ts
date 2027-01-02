@@ -1,6 +1,6 @@
 import { readUiStyles } from "./helpers/styles";
 import { mount } from "@vue/test-utils";
-import { createSSRApp, h, nextTick } from "vue";
+import { createSSRApp, defineComponent, h, nextTick, ref } from "vue";
 import { renderToString } from "@vue/server-renderer";
 import { afterEach, expect, it, vi } from "vitest";
 import UI, {
@@ -766,4 +766,29 @@ it("J3RouteProgress preserves finishing phase, fade timer and Loaded status acro
   expect(w2.get(".j3-route-progress-sr").text()).toBe("Loaded");
   w2.unmount();
   main.remove();
+});
+
+it("J3Skeleton with loading and latch shows placeholder only on first load and keeps content visible during refreshes (#1208)", async () => {
+  const loading = ref(true);
+  const wrapper = mount(defineComponent(() => () =>
+    h(J3Skeleton, { loading: loading.value, latch: true, lines: 2 }, {
+      default: ({ refreshing }: { refreshing: boolean }) =>
+        h("div", { class: "loaded-body", "data-refreshing": String(refreshing) }, "Loaded rows"),
+    }),
+  ));
+  expect(wrapper.find(".j3-skeleton").exists()).toBe(true);
+  expect(wrapper.find(".loaded-body").exists()).toBe(false);
+
+  // First load completes: renders slot and engages latch.
+  loading.value = false;
+  await nextTick();
+  expect(wrapper.find(".j3-skeleton").exists()).toBe(false);
+  expect(wrapper.get(".loaded-body").attributes("data-refreshing")).toBe("false");
+
+  // Background refresh: skeleton never flashes again; slot stays mounted with refreshing=true.
+  loading.value = true;
+  await nextTick();
+  expect(wrapper.find(".j3-skeleton").exists()).toBe(false);
+  expect(wrapper.get(".loaded-body").attributes("data-refreshing")).toBe("true");
+  wrapper.unmount();
 });

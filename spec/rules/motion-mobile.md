@@ -10,7 +10,7 @@ and budget fills. The main ease is `cubic-bezier(.2,0,0,1)`. Surfaces fade, slid
 slide to their place; nothing bounces. Loops: indeterminate progress 1.1 s (`--progress-slide`, also live dots
 and typing), skeleton cycle 2 s (a 1.6 s sweep, then 0.4 s still), spinner 0.65 s (`--busy-turn`); scrollbar
 expand 80 ms, collapse 200 ms. Waits are not motion: copy popup hold 1.2 s (`--copy-hold`), money change flash
-600 ms, hover-card delay 300 ms, scrollbar idle 1 s, toast timeouts. Inside J3Provider loops and moving
+600 ms, hover-card delay 300 ms (0 ms sibling glide within 300 ms), deferred button spinner 200 ms, scrollbar idle 1 s, toast timeouts. Inside J3Provider loops and moving
 surfaces have a still state under `prefers-reduced-motion`.
 
 **Why:** short, shared timings feel quick and consistent.
@@ -19,6 +19,16 @@ surfaces have a still state under `prefers-reduced-motion`.
 
 **Check:** `browser/progress.spec.mjs`, `ui/progress.test.ts`; `j3w1-ui check` finds hard-coded durations in
 apps.
+
+## shell.order-hold
+
+**Rule:** Keep row and button order steady while a person is scrolling, dragging, pressing a row or rail button, or searching an open command palette. Refresh status, counts, badges and labels in place, then apply the new sort order once the gesture or overlay ends (`useOrderHold`, `J3List`, `J3CommandPalette`, `J3NavRail`).
+
+**Why:** Live updates that move rows or buttons under a finger or pointer cause wrong taps.
+
+**Do / Don't:** Do update row text and badges in place during a gesture or open palette. Don't re-sort a live list mid-gesture.
+
+**Check:** `ui/composables.test.ts`, `ui/list.test.ts`, `ui/command-palette.test.ts`, `ui/nav-rail.test.ts`, `browser/list.spec.mjs`.
 
 ## mobile.one-rendering
 

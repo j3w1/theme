@@ -4,7 +4,7 @@ import { createSSRApp, defineComponent, h, KeepAlive, nextTick, ref, useTemplate
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import UI, {
   J3ConfirmDialog, J3Popover, J3Provider, J3ShortcutsDialog, J3Toast, J3Tooltip,
-  useBreakpoint, useClipboard, useConfirm, useHotkeys, useScrollArea, useToast, useTokens, vJ3Tooltip,
+  useBreakpoint, useClipboard, useConfirm, useHotkeys, useLoadingLatch, useOrderHold, useScrollArea, useToast, useTokens, vJ3Tooltip,
   type J3Hotkey, type J3TooltipValue,
 } from "../src/index";
 import { TOOLTIP_DELAY } from "../src/metadata/tooltip";
@@ -362,4 +362,103 @@ it("v-j3-tooltip is registered by the plugin and draws nothing on the server", a
   expect(await renderToString(app)).toBe("<button>Reload</button>");
   // The component form keeps its own wrapper and id.
   expect(mount(J3Tooltip, { props: { text: "Hint" } }).classes()).toEqual(["j3-tooltip"]);
+});
+
+it("useOrderHold freezes row order while held, refreshes content in place, appends new rows at the end, and flushes once idle", async () => {
+  vi.useFakeTimers();
+  const rows = ref([
+    { id: "a", label: "Alpha", count: 1 },
+    { id: "b", label: "Beta", count: 2 },
+    { id: "c", label: "Gamma", count: 3 },
+  ]);
+  const external = ref(false);
+  const { value: hold } = use(() => useOrderHold(rows, { held: external, releaseDelay: 100 }));
+
+  expect(hold.items.value.map((r) => r.id)).toEqual(["a", "b", "c"]);
+  expect(hold.held.value).toBe(false);
+  expect(hold.pending.value).toBe(false);
+
+  // Hold externally, then reorder + update count in place + add a new row.
+  external.value = true;
+  rows.value = [
+    { id: "c", label: "Gamma", count: 9 },
+    { id: "a", label: "Alpha", count: 4 },
+    { id: "d", label: "Delta", count: 1 },
+    { id: "b", label: "Beta", count: 2 },
+  ];
+  expect(hold.held.value).toBe(true);
+  expect(hold.pending.value).toBe(true);
+  expect(hold.items.value.map((r) => r.id)).toEqual(["a", "b", "c", "d"]);
+  expect(hold.items.value.find((r) => r.id === "a")?.count).toBe(4);
+  expect(hold.items.value.find((r) => r.id === "c")?.count).toBe(9);
+
+  // Release waits releaseDelay before flushing.
+  external.value = false;
+  expect(hold.held.value).toBe(true);
+  expect(hold.items.value.map((r) => r.id)).toEqual(["a", "b", "c", "d"]);
+  vi.advanceTimersByTime(100);
+  expect(hold.held.value).toBe(false);
+  expect(hold.pending.value).toBe(false);
+  expect(hold.items.value.map((r) => r.id)).toEqual(["c", "a", "d", "b"]);
+
+  // touch() holds temporarily during scroll and flush() releases immediately.
+  hold.touch(250);
+  rows.value = [
+    { id: "b", label: "Beta", count: 5 },
+    { id: "c", label: "Gamma", count: 9 },
+  ];
+  expect(hold.items.value.map((r) => r.id)).toEqual(["c", "b"]);
+  hold.flush();
+  expect(hold.items.value.map((r) => r.id)).toEqual(["b", "c"]);
+
+  // Manual hold() token is idempotent and stays held until released.
+  const release = hold.hold();
+  rows.value = [
+    { id: "c", label: "Gamma", count: 10 },
+    { id: "b", label: "Beta", count: 6 },
+  ];
+  expect(hold.items.value.map((r) => r.id)).toEqual(["b", "c"]);
+  release();
+  release();
+  vi.advanceTimersByTime(100);
+  expect(hold.items.value.map((r) => r.id)).toEqual(["c", "b"]);
+});
+
+it("useLoadingLatch shows skeletons only on first load, latches on background refreshes, and defers spinners by 200 ms", () => {
+  vi.useFakeTimers();
+  const loading = ref(true);
+  const { value: state } = use(() => useLoadingLatch(loading));
+
+  // First load: skeleton shows immediately, spinner waits 200 ms.
+  expect(state.showSkeleton.value).toBe(true);
+  expect(state.refreshing.value).toBe(false);
+  expect(state.latched.value).toBe(false);
+  expect(state.showSpinner.value).toBe(false);
+
+  vi.advanceTimersByTime(199);
+  expect(state.showSpinner.value).toBe(false);
+  vi.advanceTimersByTime(1);
+  expect(state.showSpinner.value).toBe(true);
+
+  // First load finishes: latch engages.
+  loading.value = false;
+  expect(state.showSkeleton.value).toBe(false);
+  expect(state.refreshing.value).toBe(false);
+  expect(state.latched.value).toBe(true);
+  expect(state.showSpinner.value).toBe(false);
+
+  // Short background refresh (< 200 ms): never flashes skeleton or spinner.
+  loading.value = true;
+  expect(state.showSkeleton.value).toBe(false);
+  expect(state.refreshing.value).toBe(true);
+  vi.advanceTimersByTime(120);
+  expect(state.showSpinner.value).toBe(false);
+  loading.value = false;
+  vi.advanceTimersByTime(200);
+  expect(state.showSpinner.value).toBe(false);
+
+  // reset() allows a fresh first-load skeleton.
+  loading.value = true;
+  state.reset();
+  expect(state.showSkeleton.value).toBe(true);
 });

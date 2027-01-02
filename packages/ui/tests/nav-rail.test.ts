@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createSSRApp, h, nextTick } from "vue";
+import { createSSRApp, defineComponent, h, nextTick, ref } from "vue";
 import { renderToString } from "@vue/server-renderer";
 import { enableAutoUnmount, mount } from "@vue/test-utils";
 import UI, { J3NavRail, J3Provider, type J3NavRailItem } from "../src/index";
@@ -170,5 +170,33 @@ describe("J3NavRail", () => {
     expect(html).toContain('data-j3-cmp="J3NavRail"');
     expect(html).toContain('aria-current="page"');
     expect(html).toContain("Inbox");
+  });
+
+  it("holds button order while scrolling the bottom strip and updates badges in place until idle (#1208)", async () => {
+    vi.useFakeTimers();
+    const items = ref([
+      { id: "home", label: "Home", icon: "home", badge: 1 },
+      { id: "inbox", label: "Inbox", icon: "mail", badge: 2 },
+    ]);
+    const wrapper = mount(defineComponent(() => () =>
+      h(J3Provider, null, () => h(J3NavRail, { items: items.value, mode: "bottom" })),
+    ), { attachTo: document.body, global: { plugins: [UI] } });
+    try {
+      wrapper.get(".j3-nav-rail-strip").element.dispatchEvent(new Event("scroll"));
+      items.value = [
+        { id: "inbox", label: "Inbox", icon: "mail", badge: 7 },
+        { id: "home", label: "Home", icon: "home", badge: 1 },
+      ];
+      await nextTick();
+      expect(wrapper.findAll("[data-j3-rail-item]").map((el) => el.attributes("data-j3-rail-item"))).toEqual(["home", "inbox"]);
+      expect(wrapper.findAll(".j3-nav-rail-badge")[1]!.text().trim()).toBe("7");
+
+      vi.advanceTimersByTime(260);
+      await nextTick();
+      expect(wrapper.findAll("[data-j3-rail-item]").map((el) => el.attributes("data-j3-rail-item"))).toEqual(["inbox", "home"]);
+    } finally {
+      wrapper.unmount();
+      vi.useRealTimers();
+    }
   });
 });

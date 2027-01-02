@@ -13,6 +13,7 @@ import {
   useTemplateRef,
   watch,
 } from "vue";
+import { useOrderHold } from "../composables";
 import { useSelectable } from "../config";
 import {
   commandLabel,
@@ -73,8 +74,18 @@ let unlockPage: (() => void) | null = null;
 
 const resolvedTitle = computed(() => props.title || "Commands");
 const preserveGroups = computed(() => coarsePointer.value && props.title === "Search docs");
+const heldItems = useOrderHold(() => props.items ?? [], {
+  key: (item, index) => {
+    const opt = commandOption(item);
+    if (opt?.value !== undefined) return opt.value;
+    if (opt?.id !== undefined) return opt.id;
+    return commandLabel(item) || index;
+  },
+  held: () => Boolean(props.holdOrder && props.open),
+});
+const sourceItems = computed(() => (props.holdOrder ? heldItems.items.value : (props.items ?? [])));
 const results = computed(() =>
-  filterCommandItems(props.items ?? [], query.value, { preserveGroups: preserveGroups.value }),
+  filterCommandItems(sourceItems.value, query.value, { preserveGroups: preserveGroups.value }),
 );
 const formattedCount = computed(() => textOf(results.value.length));
 const countAriaLabel = computed(() => countResultsLabel(results.value.length, formattedCount.value));

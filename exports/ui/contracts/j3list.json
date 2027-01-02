@@ -42,6 +42,19 @@
         "type": "(item: unknown, index: number) => string | number",
         "required": false
       },
+      "holdOrder": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "initialLimit": {
+        "type": "number",
+        "required": false
+      },
+      "limitStep": {
+        "type": "number",
+        "required": false
+      },
       "selectable": {
         "type": "boolean | \"all\"",
         "required": false,
@@ -99,6 +112,9 @@
     "methods": {},
     "tokens": [
       "--color-v5-disabled-border",
+      "--color-v5-divider",
+      "--color-v5-heading",
+      "--color-v5-rose",
       "--color-v5-selected",
       "--color-v5-text",
       "--v5-size-control-height",

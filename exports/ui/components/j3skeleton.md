@@ -69,7 +69,13 @@ Import from `@j3w1/ui`.
 | `lines` | `number` | No | `3` | Lines to display. |
 | `avatar` | `boolean` | No | `false` | Profile image or avatar placeholder. |
 | `label` | `string` | No | `"Loading"` | Visible or accessible name of the control. |
+| `loading` | `boolean` | No | — | Show a loading state until content is available. |
+| `latch` | `boolean` | No | `false` | — |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+
+| Slot | Props | Description |
+| --- | --- | --- |
+| `default` | `scope: { refreshing: boolean }` | Main content supplied by the caller. |
 
 ## Tokens
 

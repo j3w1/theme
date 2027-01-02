@@ -29,13 +29,30 @@
         "description": "Visible or accessible name of the control.",
         "default": "Loading"
       },
+      "loading": {
+        "type": "boolean",
+        "required": false,
+        "description": "Show a loading state until content is available."
+      },
+      "latch": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
       "selectable": {
         "type": "boolean | \"all\"",
         "required": false,
         "description": "Inherit selection or choose true, false or all."
       }
     },
-    "slots": {},
+    "slots": {
+      "default": {
+        "props": [
+          "scope: { refreshing: boolean }"
+        ],
+        "description": "Main content supplied by the caller."
+      }
+    },
     "events": {},
     "methods": {},
     "tokens": [

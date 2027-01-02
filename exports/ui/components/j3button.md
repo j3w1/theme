@@ -78,6 +78,7 @@ Import from `@j3w1/ui`.
 | `type` | `"button" \| "submit" \| "reset"` | No | `"button"` | Use submit inside a form. Reset restores native form defaults. |
 | `disabled` | `boolean` | No | `false` | Remove the action from the tab order. Explain the prerequisite nearby. |
 | `loading` | `boolean` | No | `false` | Keep the label width, set aria-busy and suppress clicks. |
+| `loadingDelay` | `number` | No | `0` | — |
 | `icon` | `string` | No | — | Place a named icon before the label. The #icon slot takes priority. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 

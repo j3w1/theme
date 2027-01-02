@@ -296,6 +296,7 @@ Import from `@j3w1/ui`.
 | `type` | `"button" \| "submit" \| "reset"` | No | `"button"` | Use submit inside a form. Reset restores native form defaults. |
 | `disabled` | `boolean` | No | `false` | Remove the action from the tab order. Explain the prerequisite nearby. |
 | `loading` | `boolean` | No | `false` | Keep the label width, set aria-busy and suppress clicks. |
+| `loadingDelay` | `number` | No | `0` | — |
 | `icon` | `string` | No | — | Place a named icon before the label. The #icon slot takes priority. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
@@ -1144,6 +1145,7 @@ Import from `@j3w1/ui`.
 | `modelValue` | `string \| number` | No | — | Parent value for modelValue. |
 | `label` | `string` | No | `"Workspace navigation"` | Visible or accessible name of the control. |
 | `mode` | `"auto" \| "wide" \| "tablet" \| "fold" \| "bottom"` | No | `"auto"` | Layout mode: auto switches wide (>= 1280), tablet (>= 900), fold (>= 600), and bottom (< 600). |
+| `holdOrder` | `boolean` | No | `true` | — |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
@@ -1279,6 +1281,7 @@ Import from `@j3w1/ui`.
 | `modelValue` | `string \| number` | No | — | Parent value for modelValue. |
 | `expanded` | `readonly (string \| number)[]` | No | — | Parent value for expanded. |
 | `label` | `string` | No | — | Visible or accessible name of the control. |
+| `compactFolders` | `boolean` | No | `false` | — |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
@@ -1325,6 +1328,7 @@ Import from `@j3w1/ui`.
 | `open` | `boolean` | No | `false` | Parent value for open. |
 | `title` | `string` | No | — | Heading for the content. |
 | `items` | `readonly J3CommandPaletteItem[]` | No | — | Commands with a label or title, details, group, icon, tags and an optional shortcut: a list of up to four key names, such as ["Ctrl", "C"]. |
+| `holdOrder` | `boolean` | No | `true` | — |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
@@ -1466,6 +1470,9 @@ Import from `@j3w1/ui`.
 | `multiSelect` | `boolean` | No | `false` | Enable standard multi-select (off by default): hidden checkboxes reveal on pointer hover or keyboard focus, first tick or touch long-press starts selection mode, Shift+click and Shift+Space select ranges, Escape or Done exits, and filtered Select all never keeps hidden rows. |
 | `selected` | `readonly (string \| number)[]` | No | — | Current selection. |
 | `itemKey` | `(item: unknown, index: number) => string \| number` | No | — | — |
+| `holdOrder` | `boolean` | No | `false` | — |
+| `initialLimit` | `number` | No | — | — |
+| `limitStep` | `number` | No | — | — |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
@@ -2158,7 +2165,13 @@ Import from `@j3w1/ui`.
 | `lines` | `number` | No | `3` | Lines to display. |
 | `avatar` | `boolean` | No | `false` | Profile image or avatar placeholder. |
 | `label` | `string` | No | `"Loading"` | Visible or accessible name of the control. |
+| `loading` | `boolean` | No | — | Show a loading state until content is available. |
+| `latch` | `boolean` | No | `false` | — |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+
+| Slot | Props | Description |
+| --- | --- | --- |
+| `default` | `scope: { refreshing: boolean }` | Main content supplied by the caller. |
 
 ## J3EmptyState
 
@@ -2840,6 +2853,7 @@ Import from `@j3w1/ui`.
 | `canUp` | `boolean` | No | — | Enable Up and Backspace to the parent folder. By default this follows the path length. |
 | `currentPlace` | `string` | No | — | Label or id of the place marked as current in the Explorer navigation pane. |
 | `stack` | `boolean` | No | `true` | Stack the classic tree and detail panes on narrow screens. The default is true. |
+| `compactFolders` | `boolean` | No | `false` | — |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |

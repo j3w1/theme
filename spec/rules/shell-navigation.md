@@ -99,7 +99,8 @@ ms, at most 0.55 px per ms, not at all after a 50 ms rest, and settle in 180 ms.
 
 **Rule:** Tree and sidebar arrows are solid triangles: the open arrow red, closed ones secondary (nested
 sidebar arrows stay red). J3Tree: no frame, no selected bar, levels shown by indent, arrows on folders only,
-26 px rows, selected = #0d0707 with light bold text. J3FileBrowser lists its files with J3Tree; with
+26 px rows, selected = #0d0707 with light bold text; with `compactFolders`, single-child folder chains collapse
+onto one `a/b/c` row to save width. J3FileBrowser lists its files with J3Tree (forwarding `compactFolders`); with
 `explorer`, its rows are also 26 px and a selected one is #0d0707 with a #986f72 frame and #f4eeee text (D-106). J3Disclosure is the
 collapsible: a full-width row with the title left and a rose chevron right (› closed, ⌄ open,
 `--motion-regular`), wine hover, the 1 px ring on the whole row, the body indented 12 px past the title, and a

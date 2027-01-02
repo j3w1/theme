@@ -36,6 +36,11 @@
         "required": false,
         "description": "Visible or accessible name of the control."
       },
+      "compactFolders": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
       "selectable": {
         "type": "boolean | \"all\"",
         "required": false,

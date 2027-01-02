@@ -72,6 +72,16 @@ avatars under one shared soft band that sweeps every line of the block at the sa
 
 **Check:** `browser/progress.spec.mjs`.
 
+## feedback.loading-latch
+
+**Rule:** Show skeletons only before a section's first data arrives (`useLoadingLatch`, `J3Skeleton` with `loading` and `latch`). Once loaded, keep visible data during background refreshes and reconnects, using a quiet status or freshness line instead. Wait about 200 ms before showing a spinner on short actions (`J3Button` `loadingDelay`), and never claim a result before it finishes.
+
+**Why:** Flashing skeletons or spinners on every refresh feels broken and hides data people are reading.
+
+**Do / Don't:** Do keep loaded rows visible while refreshing. Don't replace loaded content with skeletons on a reconnect.
+
+**Check:** `ui/composables.test.ts`, `ui/progress.test.ts`, `ui/button.test.ts`, `browser/progress.spec.mjs`.
+
 ## feedback.error
 
 **Rule:** J3ErrorState: a bare 16 px stroke warning triangle in danger red with a soft glow, the title, one

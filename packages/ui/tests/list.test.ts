@@ -1284,3 +1284,65 @@ describe("Review a4 regressions (a4.1 and a4.2)", () => {
     }
   });
 });
+
+describe("J3List order-hold and progressive Show more cap (#1208)", () => {
+  it("caps initial rows with initialLimit, reveals progressively via Show N more, and announces count", async () => {
+    const items = Array.from({ length: 7 }, (_, i) => ({ id: `i${i + 1}`, title: `Row ${i + 1}` }));
+    const wrapper = mount(J3List, {
+      props: { items, initialLimit: 3, limitStep: 2 },
+      attachTo: document.body,
+    });
+    try {
+      expect(wrapper.findAll(".j3-list-row")).toHaveLength(3);
+      const moreBtn = () => wrapper.get("button.j3-list-more");
+      expect(moreBtn().text()).toBe("Show 2 more");
+
+      await moreBtn().trigger("click");
+      expect(wrapper.findAll(".j3-list-row")).toHaveLength(5);
+      expect(moreBtn().text()).toBe("Show 2 more");
+      expect(wrapper.get(".j3-list-live").text()).toBe("Showing 5 of 7 items.");
+
+      await moreBtn().trigger("click");
+      expect(wrapper.findAll(".j3-list-row")).toHaveLength(7);
+      expect(wrapper.find("button.j3-list-more").exists()).toBe(false);
+      expect(wrapper.get(".j3-list-live").text()).toBe("Showing 7 of 7 items.");
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("freezes row order during scroll/press when holdOrder is true while refreshing row text in place, then flushes when idle", async () => {
+    vi.useFakeTimers();
+    const items = ref([
+      { id: "a", title: "Alpha", count: 1 },
+      { id: "b", title: "Beta", count: 2 },
+      { id: "c", title: "Gamma", count: 3 },
+    ]);
+    const wrapper = mount(defineComponent(() => () => h(J3List, { items: items.value, holdOrder: true })), {
+      attachTo: document.body,
+    });
+    try {
+      // Simulate scroll hold.
+      wrapper.get(".j3-list").element.dispatchEvent(new Event("scroll"));
+      items.value = [
+        { id: "c", title: "Gamma", count: 9 },
+        { id: "a", title: "Alpha", count: 4 },
+        { id: "b", title: "Beta", count: 2 },
+      ];
+      await nextTick();
+      const titlesWhileHeld = wrapper.findAll(".j3-list-row strong").map((el) => el.text());
+      expect(titlesWhileHeld).toEqual(["Alpha", "Beta", "Gamma"]);
+      // Count badge updated in place on Gamma without moving it.
+      expect(wrapper.findAll(".j3-list-row")[2]!.text()).toContain("9");
+
+      // After scroll idle (250 ms), order flushes.
+      vi.advanceTimersByTime(260);
+      await nextTick();
+      const titlesAfterFlush = wrapper.findAll(".j3-list-row strong").map((el) => el.text());
+      expect(titlesAfterFlush).toEqual(["Gamma", "Alpha", "Beta"]);
+    } finally {
+      wrapper.unmount();
+      vi.useRealTimers();
+    }
+  });
+});

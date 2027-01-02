@@ -2531,6 +2531,8 @@
     "j3-list--multi-select",
     "j3-list--selecting",
     "j3-list-live",
+    "j3-list-more",
+    "j3-list-more-wrap",
     "j3-list-ms-check",
     "j3-list-ms-row",
     "j3-list-ms-row--selected",

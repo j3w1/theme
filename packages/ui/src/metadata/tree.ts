@@ -24,6 +24,8 @@ export interface J3TreeProps {
   expanded?: readonly J3ChoiceValue[];
   /** Accessible name of the tree; defaults to "Folders". */
   label?: string;
+  /** Collapses single-child folder chains (such as `a/b/c`) into one row to save width on narrow screens (default false). */
+  compactFolders?: boolean;
   selectable?: J3Selectable;
 }
 
@@ -43,6 +45,7 @@ export const treeDefaults = {
   modelValue: undefined,
   expanded: undefined,
   label: undefined,
+  compactFolders: false,
   selectable: undefined,
 } as const satisfies Partial<J3TreeProps>;
 
@@ -53,6 +56,7 @@ export const treeMetadata = {
     modelValue: { required: false, type: "string | number" },
     expanded: { required: false, type: "readonly (string | number)[]" },
     label: { required: false, type: "string" },
+    compactFolders: { required: false, type: "boolean", default: treeDefaults.compactFolders },
     selectable: { required: false, type: 'boolean | "all"' },
   },
   slots: {

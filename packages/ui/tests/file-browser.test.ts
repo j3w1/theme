@@ -759,4 +759,15 @@ describe("J3FileBrowser explorer mode", () => {
     expect(html).toContain("j3-explorer");
     expect(html).toContain("release-notes.md");
   });
+
+  it("forwards compactFolders to J3Tree in classic and explorer modes (#1208)", () => {
+    const nested = [{ id: "a", label: "a", children: [{ id: "b", label: "b", children: [{ id: "c", label: "c", children: ["leaf.md"] }] }] }];
+    const classic = mount(J3FileBrowser, { props: { items: nested, compactFolders: true }, global: { plugins: [UI] } });
+    expect(classic.findAll('[role="treeitem"]').map((el) => el.text())).toEqual(["a/b/c"]);
+    classic.unmount();
+
+    const explorer = mount(J3FileBrowser, { props: { explorer: true, items: nested, compactFolders: true }, global: { plugins: [UI] } });
+    expect(explorer.findAll('[role="treeitem"]').map((el) => el.text())).toEqual(["a/b/c"]);
+    explorer.unmount();
+  });
 });

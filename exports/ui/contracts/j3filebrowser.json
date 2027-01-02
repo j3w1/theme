@@ -122,6 +122,11 @@
         "description": "Stack the classic tree and detail panes on narrow screens. The default is true.",
         "default": true
       },
+      "compactFolders": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
       "selectable": {
         "type": "boolean | \"all\"",
         "required": false,

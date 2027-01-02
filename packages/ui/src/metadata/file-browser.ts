@@ -80,6 +80,8 @@ export interface J3FileBrowserProps {
   currentPlace?: string;
   /** Stacks the classic tree and detail panes vertically on narrow viewports (default true). */
   stack?: boolean;
+  /** Collapses single-child folder chains (such as `a/b/c`) into one tree row (default false). */
+  compactFolders?: boolean;
   /** Controls text selection (content defaults to on). */
   selectable?: J3Selectable;
 }
@@ -138,6 +140,7 @@ export const fileBrowserDefaults = {
   canUp: undefined,
   currentPlace: undefined,
   stack: true,
+  compactFolders: false,
   selectable: undefined,
 } as const satisfies Partial<J3FileBrowserProps>;
 
@@ -164,6 +167,7 @@ export const fileBrowserMetadata = {
     canUp: { required: false, type: "boolean" },
     currentPlace: { required: false, type: "string" },
     stack: { required: false, type: "boolean", default: fileBrowserDefaults.stack },
+    compactFolders: { required: false, type: "boolean", default: fileBrowserDefaults.compactFolders },
     selectable: { required: false, type: 'boolean | "all"' },
   },
   slots: {

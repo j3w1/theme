@@ -16,13 +16,24 @@ export interface J3SkeletonProps {
   avatar?: boolean;
   /** Accessible name for the loading region (default "Loading"). */
   label?: string;
+  /** Optional controlled loading state; when omitted, the skeleton always renders. */
+  loading?: boolean;
+  /** Latches after the first load completes so background refreshes render the default slot instead of flashing skeletons (`feedback.loading-latch`). */
+  latch?: boolean;
   selectable?: J3Selectable;
+}
+
+export interface J3SkeletonSlots {
+  /** Content shown once loaded (and kept visible during background refreshes when `latch` is true). */
+  default?(scope: { refreshing: boolean }): unknown;
 }
 
 export const skeletonDefaults = {
   lines: 3,
   avatar: false,
   label: "Loading",
+  loading: undefined,
+  latch: false,
   selectable: undefined,
 } as const satisfies Partial<J3SkeletonProps>;
 
@@ -31,12 +42,16 @@ export const skeletonMetadata = {
     lines: { required: false, type: "number", default: skeletonDefaults.lines },
     avatar: { required: false, type: "boolean", default: skeletonDefaults.avatar },
     label: { required: false, type: "string", default: skeletonDefaults.label },
+    loading: { required: false, type: "boolean" },
+    latch: { required: false, type: "boolean", default: skeletonDefaults.latch },
     selectable: { required: false, type: 'boolean | "all"' },
   },
-  slots: {},
+  slots: {
+    default: { props: ["scope: { refreshing: boolean }"] },
+  },
   events: {},
   methods: {},
-} satisfies ComponentMetadata<J3SkeletonProps, Record<never, never>, Record<never, never>>;
+} satisfies ComponentMetadata<J3SkeletonProps, J3SkeletonSlots, Record<never, never>>;
 
 /** Clamps skeleton line count to a non-negative integer. */
 export function skeletonLineCount(lines: number | undefined): number {

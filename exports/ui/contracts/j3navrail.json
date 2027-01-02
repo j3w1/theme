@@ -38,6 +38,11 @@
         "description": "Layout mode: auto switches wide (>= 1280), tablet (>= 900), fold (>= 600), and bottom (< 600).",
         "default": "auto"
       },
+      "holdOrder": {
+        "type": "boolean",
+        "required": false,
+        "default": true
+      },
       "selectable": {
         "type": "boolean | \"all\"",
         "required": false,

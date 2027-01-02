@@ -356,3 +356,245 @@ export function useTokens(): J3Tokens {
     },
   };
 }
+
+export interface J3OrderHoldOptions<T> {
+  /** Stable key for each item (defaults to item.id, item.key, item.value, primitive value, or index). */
+  key?: (item: T, index: number) => string | number;
+  /** External hold condition (for example scrolling, dragging, or an open command palette). */
+  held?: MaybeRefOrGetter<boolean>;
+  /** Milliseconds to wait after release before flushing pending order (default 0). */
+  releaseDelay?: number;
+}
+
+export interface J3OrderHold<T> {
+  /** Items in display order: while held, existing keys stay in place with fresh data and new keys append at the end. */
+  readonly items: ComputedRef<readonly T[]>;
+  /** True while row order is frozen. */
+  readonly held: ComputedRef<boolean>;
+  /** True when the live item order differs from the currently displayed held order. */
+  readonly pending: ComputedRef<boolean>;
+  /** Acquires a hold token and returns an idempotent release function. */
+  hold(): () => void;
+  /** Holds order briefly during a scroll or gesture and auto-releases after `ms` (default 250 ms). */
+  touch(ms?: number): void;
+  /** Releases timer holds immediately and flushes to live order when no manual or external hold remains. */
+  flush(): void;
+}
+
+function defaultOrderHoldKey(item: unknown, index: number): string | number {
+  if (item !== null && typeof item === "object") {
+    const rec = item as Record<string, unknown>;
+    if (typeof rec.id === "string" || typeof rec.id === "number") return rec.id;
+    if (typeof rec.key === "string" || typeof rec.key === "number") return rec.key;
+    if (typeof rec.value === "string" || typeof rec.value === "number") return rec.value;
+  }
+  return typeof item === "string" || typeof item === "number" ? item : index;
+}
+
+/**
+ * Freezes live list order while a person is scrolling, dragging, hovering a row action, or searching an open overlay
+ * (`shell.order-hold`). Status, counts and labels still refresh in place; the new order flushes once idle.
+ */
+export function useOrderHold<T>(
+  source: MaybeRefOrGetter<readonly T[]>,
+  options: J3OrderHoldOptions<T> = {},
+): J3OrderHold<T> {
+  const keyFn = options.key ?? defaultOrderHoldKey;
+  const releaseDelay = Math.max(0, Number.isFinite(options.releaseDelay) ? (options.releaseDelay as number) : 0);
+
+  const manualCount = ref(0);
+  const touchHeld = ref(false);
+  const releasePending = ref(false);
+  const frozenOrder = shallowRef<readonly string[] | null>(null);
+
+  let touchTimer: ReturnType<typeof setTimeout> | undefined;
+  let releaseTimer: ReturnType<typeof setTimeout> | undefined;
+
+  const keyedSource = computed(() => {
+    const list = toValue(source) ?? [];
+    const seen = new Map<string, number>();
+    return list.map((item, index) => {
+      const rawKey = keyFn(item, index);
+      const base = `${typeof rawKey}:${String(rawKey)}`;
+      const occ = seen.get(base) ?? 0;
+      seen.set(base, occ + 1);
+      return { item, occKey: `${base}#${occ}` };
+    });
+  });
+
+  const externalHeld = computed(() => Boolean(toValue(options.held)));
+  const rawHeld = computed(() => externalHeld.value || manualCount.value > 0 || touchHeld.value);
+  const held = computed(() => rawHeld.value || releasePending.value);
+
+  watch(
+    rawHeld,
+    (active, wasActive) => {
+      clearTimeout(releaseTimer);
+      releaseTimer = undefined;
+      if (active) {
+        releasePending.value = false;
+        if (frozenOrder.value === null) {
+          frozenOrder.value = keyedSource.value.map((entry) => entry.occKey);
+        }
+        return;
+      }
+      if (wasActive && releaseDelay > 0 && frozenOrder.value !== null && typeof window !== "undefined") {
+        releasePending.value = true;
+        releaseTimer = setTimeout(() => {
+          releaseTimer = undefined;
+          releasePending.value = false;
+          if (!rawHeld.value) frozenOrder.value = null;
+        }, releaseDelay);
+      } else {
+        releasePending.value = false;
+        frozenOrder.value = null;
+      }
+    },
+    { immediate: true, flush: "sync" },
+  );
+
+  const orderedEntries = computed(() => {
+    const live = keyedSource.value;
+    const frozen = frozenOrder.value;
+    if (!held.value || frozen === null) return live;
+    const byKey = new Map<string, (typeof live)[number]>();
+    for (const entry of live) byKey.set(entry.occKey, entry);
+    const out: Array<(typeof live)[number]> = [];
+    const used = new Set<string>();
+    for (const key of frozen) {
+      const match = byKey.get(key);
+      if (match) {
+        out.push(match);
+        used.add(key);
+      }
+    }
+    for (const entry of live) {
+      if (!used.has(entry.occKey)) out.push(entry);
+    }
+    return out;
+  });
+
+  const items = computed<readonly T[]>(() => orderedEntries.value.map((entry) => entry.item));
+  const pending = computed(() => {
+    if (!held.value) return false;
+    const live = keyedSource.value;
+    const shown = orderedEntries.value;
+    if (live.length !== shown.length) return true;
+    for (let i = 0; i < live.length; i += 1) {
+      if (live[i]!.occKey !== shown[i]!.occKey) return true;
+    }
+    return false;
+  });
+
+  function hold(): () => void {
+    let released = false;
+    manualCount.value += 1;
+    return () => {
+      if (released) return;
+      released = true;
+      manualCount.value = Math.max(0, manualCount.value - 1);
+    };
+  }
+
+  function touch(ms = 250): void {
+    const duration = Math.max(0, Number.isFinite(ms) ? ms : 250);
+    clearTimeout(touchTimer);
+    touchTimer = undefined;
+    if (duration === 0 || typeof window === "undefined") {
+      touchHeld.value = false;
+      return;
+    }
+    touchHeld.value = true;
+    touchTimer = setTimeout(() => {
+      touchTimer = undefined;
+      touchHeld.value = false;
+    }, duration);
+  }
+
+  function flush(): void {
+    clearTimeout(touchTimer);
+    touchTimer = undefined;
+    clearTimeout(releaseTimer);
+    releaseTimer = undefined;
+    touchHeld.value = false;
+    releasePending.value = false;
+    if (!rawHeld.value) frozenOrder.value = null;
+  }
+
+  onScopeDispose(() => {
+    clearTimeout(touchTimer);
+    clearTimeout(releaseTimer);
+  });
+
+  return { items, held, pending, hold, touch, flush };
+}
+
+export interface J3LoadingLatchOptions {
+  /** Milliseconds to wait before showing a spinner on short actions (default 200 ms). */
+  delay?: number;
+}
+
+export interface J3LoadingLatch {
+  /** True only while loading before the first load completes (never flashes skeletons on background refreshes). */
+  readonly showSkeleton: ComputedRef<boolean>;
+  /** True when loading again after the first load has completed (show a quiet status or freshness line instead). */
+  readonly refreshing: ComputedRef<boolean>;
+  /** True when loading has remained active for at least `delay` ms (default 200 ms). */
+  readonly showSpinner: Readonly<Ref<boolean>>;
+  /** True once loading has been false at least once (until reset() is called). */
+  readonly latched: Readonly<Ref<boolean>>;
+  /** Clears the latch so the next load behaves like a first load. */
+  reset(): void;
+}
+
+/**
+ * First-load skeleton latch and deferred spinner state (`feedback.loading-latch`).
+ * Shows skeletons only before first data arrives, keeps visible data on reconnects or refreshes,
+ * and waits ~200 ms before showing a spinner on short actions.
+ */
+export function useLoadingLatch(
+  loading: MaybeRefOrGetter<boolean>,
+  options: J3LoadingLatchOptions = {},
+): J3LoadingLatch {
+  const delayMs = Math.max(0, Number.isFinite(options.delay) ? (options.delay as number) : 200);
+  const isLoading = computed(() => Boolean(toValue(loading)));
+  const latched = ref(!isLoading.value);
+  const showSpinner = ref(false);
+  let spinnerTimer: ReturnType<typeof setTimeout> | undefined;
+
+  watch(
+    isLoading,
+    (busy) => {
+      clearTimeout(spinnerTimer);
+      spinnerTimer = undefined;
+      if (!busy) {
+        latched.value = true;
+        showSpinner.value = false;
+        return;
+      }
+      if (delayMs === 0) {
+        showSpinner.value = true;
+      } else if (typeof window !== "undefined") {
+        spinnerTimer = setTimeout(() => {
+          spinnerTimer = undefined;
+          if (isLoading.value) showSpinner.value = true;
+        }, delayMs);
+      }
+    },
+    { immediate: true, flush: "sync" },
+  );
+
+  onScopeDispose(() => {
+    clearTimeout(spinnerTimer);
+  });
+
+  return {
+    showSkeleton: computed(() => isLoading.value && !latched.value),
+    refreshing: computed(() => isLoading.value && latched.value),
+    showSpinner: readonly(showSpinner),
+    latched: readonly(latched),
+    reset() {
+      latched.value = !isLoading.value;
+    },
+  };
+}

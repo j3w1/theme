@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, getCurrentInstance, nextTick, onBeforeUnmount, onBeforeUpdate, onMounted, ref, useTemplateRef, watch } from "vue";
+import { useOrderHold } from "../composables";
 import { useSelectable } from "../config";
 import {
   navRailDefaults,
@@ -85,9 +86,36 @@ const iconSize = computed(() => {
   return 20;
 });
 
-const primaryItems = computed(() => props.items ?? []);
-const utilityList = computed(() => props.utilityItems ?? []);
+const pointerHeld = ref(false);
+const primaryHold = useOrderHold(() => props.items ?? [], {
+  key: (item) => item.id,
+  held: () => Boolean(props.holdOrder && pointerHeld.value),
+});
+const utilityHold = useOrderHold(() => props.utilityItems ?? [], {
+  key: (item) => item.id,
+  held: () => Boolean(props.holdOrder && pointerHeld.value),
+});
+
+const primaryItems = computed(() => (props.holdOrder ? primaryHold.items.value : (props.items ?? [])));
+const utilityList = computed(() => (props.holdOrder ? utilityHold.items.value : (props.utilityItems ?? [])));
 const allItems = computed(() => [...primaryItems.value, ...utilityList.value]);
+
+function onStripScroll(): void {
+  updateScrollMetrics();
+  if (props.holdOrder) {
+    primaryHold.touch(250);
+    utilityHold.touch(250);
+  }
+}
+
+function onRailPointerDown(): void {
+  if (!props.holdOrder) return;
+  pointerHeld.value = true;
+}
+
+function onRailPointerRelease(): void {
+  pointerHeld.value = false;
+}
 const hasOverflow = computed(() => canScrollStart.value || canScrollEnd.value);
 const bottomNavDataAttrs = { "data-j3-mode": "bottom", "data-j3-nav-height": "52" };
 const startCueDataAttrs = { "data-j3-rail-cue": "start" };
@@ -261,6 +289,8 @@ onMounted(() => {
   readViewportWidth();
   if (typeof window !== "undefined") {
     window.addEventListener("resize", readViewportWidth, { passive: true });
+    window.addEventListener("pointerup", onRailPointerRelease, { passive: true });
+    window.addEventListener("pointercancel", onRailPointerRelease, { passive: true });
   }
   if (resolvedMode.value === "bottom") {
     bindStripObserver();
@@ -269,8 +299,11 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
+  pointerHeld.value = false;
   if (typeof window !== "undefined") {
     window.removeEventListener("resize", readViewportWidth);
+    window.removeEventListener("pointerup", onRailPointerRelease);
+    window.removeEventListener("pointercancel", onRailPointerRelease);
   }
   resizeObserver?.disconnect();
   resizeObserver = null;
@@ -287,6 +320,7 @@ onBeforeUnmount(() => {
     v-bind="bottomNavDataAttrs"
     :data-j3-selectable="String(selectable)"
     :aria-label="label"
+    @pointerdown.passive="onRailPointerDown"
   >
     <div class="j3-nav-rail-bottom-bar">
       <button
@@ -303,7 +337,7 @@ onBeforeUnmount(() => {
       <div
         ref="stripEl"
         class="j3-nav-rail-strip"
-        @scroll.passive="updateScrollMetrics"
+        @scroll.passive="onStripScroll"
       >
         <div
           v-for="item in allItems"
@@ -366,6 +400,7 @@ onBeforeUnmount(() => {
     v-bind="railNavDataAttrs"
     :data-j3-selectable="String(selectable)"
     :aria-label="label"
+    @pointerdown.passive="onRailPointerDown"
   >
     <div class="j3-nav-rail-list">
       <div
