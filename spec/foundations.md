@@ -102,7 +102,7 @@ Every interactive component declares which of these apply and shows every applic
 | loading | size unchanged; a turning arc, still under reduced motion | `aria-busy` |
 | checked / mixed | fill `color.v5.primary`, glyph in `color.v5.bright` | glyph |
 | expanded / collapsed | a chevron that turns | `aria-expanded` |
-| scrollbar (D-052) | `color.v5.thumb-indicator` (`#c81a1a`) at rest; `color.v5.thumb-expanded` (`#9e231f`) only while the pointer is on or dragging the thumb, a waived supplementary cue | the thumb's geometry, keyboard scroll and system colours under `forced-colors: active` |
+| scrollbar (D-052, D-105) | kit/page scrollbars are thin and quiet (`2 px` `color.v5.line` `#482b2b` at rest, `4 px` `color.v5.edge` `#986f72` on hover/drag, red not used; D-105); native ports keep `color.v5.thumb-indicator` / `color.v5.thumb-expanded` (D-052) | the thumb's geometry, keyboard scroll and system colours under `forced-colors: active` |
 
 Rules that apply everywhere:
 

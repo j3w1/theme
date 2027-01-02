@@ -115,7 +115,7 @@ const nameOf = new Map(names.map((name) => [name.toLowerCase(), name]));
 const listed = (await readJson("packages/ui/src/metadata/navigation.json")).map(({ id }) => nameOf.get(id) ?? id);
 const requiredTokens = {
   J3Provider: ["--mono", "--selection"], // C0 row 1
-  J3ScrollArea: ["--v5-size-gutter", "--v5-size-indicator", "--v5-size-expanded", "--color-v5-thumb-indicator", "--color-v5-thumb-expanded"], // C0 row 2
+  J3ScrollArea: ["--v5-size-gutter", "--v5-size-space-2", "--v5-size-space-4", "--color-v5-line", "--color-v5-edge"], // C0 row 2
   J3Stack: ["--v5-size-gap"], // C0 row 3
   J3Cluster: ["--v5-size-gap"], // C0 row 4
   J3Grid: ["--v5-size-gap"], // C0 row 5

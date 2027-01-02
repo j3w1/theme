@@ -76,7 +76,7 @@
   @media (forced-colors: none) {
     .j3-money > .j3-money-val {
       scrollbar-width: thin;
-      scrollbar-color: var(--color-v5-thumb-indicator) transparent;
+      scrollbar-color: var(--color-v5-line) transparent;
     }
   }
   /* The scroll box clips the first character's edge too. --j3-money-start-room (0 by default) gives it that much room outside the

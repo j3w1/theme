@@ -1976,6 +1976,7 @@ Rules: `spec/rules/colour.md` (`colour.charts-no-blue`), `spec/rules/data-feedba
 - **Motion:** a short soft transition (`v5.motion.motion-fast`), turned off under `prefers-reduced-motion: reduce`; text does not move.
 - **Quotes (`J3Prose blockquote`):** no 4 px red left bar; use a uniform 1 px quiet `color.v5.line` frame on all four sides with even padding on the true-black canvas.
 - **Pane divider (`J3Splitter`):** one thin quiet 1 px `color.v5.line` line at rest (no red dots), brightening to `color.v5.edge` on hover, and turning 2 px `color.v5.accent` red only while dragged. Keyboard focus ring stays 1 px `color.v5.focus` 2 px outside.
+- **Page & kit scrollbars (`J3ScrollArea`, `v-j3-scroll`, `J3Money`):** thin and quiet, red not used (`2 px` `color.v5.line` `#482b2b` indicator at rest, `4 px` `color.v5.edge` `#986f72` when hovered/expanded, quiet `color.v5.subtle` arrows).
 - **Tabs (`J3Tabs`):** keep their 2 px bottom active-tab underline (not a side line).
 - **Enforcement:** `j3w1-ui check --strict` refuses one-sided coloured borders and one-sided inset box-shadow bars (`side-line` rule) in consumer `.vue` and `.css` files.
 

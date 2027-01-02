@@ -2,18 +2,19 @@
 
 ## scroll.bar
 
-**Rule:** Every scrolling area uses the j3w1 scrollbar (the Windows 11 bar in j3w1 colours) through
-J3ScrollArea or `v-j3-scroll`: 12 px gutter; 4 px #c81a1a indicator at rest; 8 px #9e231f bar with ▲▼ arrows
-when the gutter is used; fades after 1 s idle. The indicator shows while the pointer is inside, while
+**Rule:** Every scrolling area uses the thin quiet j3w1 scrollbar (red not used, D-105) through
+J3ScrollArea or `v-j3-scroll`: 12 px gutter; 2 px quiet `#482b2b` (`color.v5.line`) indicator at rest; 4 px
+`#986f72` (`color.v5.edge`) bar with quiet `#a66a6e` (`color.v5.subtle`) ▲▼ arrows when the gutter is used;
+fades after 1 s idle. The indicator shows while the pointer is inside, while
 scrolling and while keyboard focus is inside. The arrows' space is reserved in both states, so nothing moves
 when they appear. Where the area is under 160 px along the scroll direction: no arrows and a 4 px inset (16 px
-otherwise). Hover and press go darker (#9e231f), never lighter. On touch only the thin indicator shows, while
+otherwise). On touch only the thin indicator shows, while
 scrolling, and it widens while it is dragged; overflowing tabs, J3Gantt and the sheet viewer keep it. A
 vertical bar's drag target on touch is the full 12 px gutter across and at least 44 px along; a tap outside
 the gutter never grabs the bar; native momentum stays. Forced-colours mode uses the system bar. Once mounted,
 `v-j3-scroll` hides the native bar (`scrollbar-width: none`); before that, and without JavaScript, the
 browser's own bar stays, so content is always reachable. `scrollbar-color` never tints it, with one exception:
-J3Money. An amount wider than its place keeps the browser's own bar, thin and in `color.v5.thumb-indicator`,
+J3Money. An amount wider than its place keeps the browser's own bar, thin and in quiet `color.v5.line`,
 visible as long as part of the amount is hidden, because the kit bar would cover the digits. Code blocks, API
 and prose tables, chat lists and the composer's text area scroll inside J3ScrollArea.
 
