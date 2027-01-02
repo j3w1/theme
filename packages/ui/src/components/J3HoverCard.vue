@@ -1,6 +1,7 @@
 <script lang="ts">
-// Single open hover card per document. WeakMap keeps per-document state isolated and tree-shakeable.
+// Single open hover card per document + sibling hover glide window. WeakMap keeps per-document state isolated and tree-shakeable.
 const openCards = new WeakMap<Document, () => void>();
+const recentClose = new WeakMap<Document, { close: () => void; el: HTMLElement; at: number }>();
 
 /** Keeps a press that began on the sheet scrim from reaching underlying controls even after the scrim unmounts. */
 function holdScrimPress(scrim: HTMLElement, id: number) {
@@ -57,6 +58,7 @@ import { lockModalScroll, unlockModalScroll } from "../primitives/modal";
 import J3Button from "./J3Button.vue";
 import J3ScrollArea from "./J3ScrollArea.vue";
 import {
+  HOVERCARD_GLIDE,
   HOVERCARD_GRACE,
   HOVERCARD_MARGIN,
   HOVERCARD_MIN_WIDTH,
@@ -223,11 +225,33 @@ function claimExclusive(doc: Document | null | undefined) {
   openCards.set(doc, closeSelf);
 }
 
-function releaseExclusive(doc: Document | null | undefined) {
-  if (doc && openCards.get(doc) === closeSelf) openCards.delete(doc);
+function releaseExclusive(doc: Document | null | undefined, recordGlide = false) {
+  if (!doc) return;
+  if (openCards.get(doc) === closeSelf) openCards.delete(doc);
+  if (recordGlide && root.value?.isConnected) {
+    recentClose.set(doc, { close: closeSelf, el: root.value, at: Date.now() });
+  }
 }
 
-function setOpen(value: boolean, pin = false) {
+function clearSelfGlide(doc: Document | null | undefined) {
+  if (doc && recentClose.get(doc)?.close === closeSelf) {
+    recentClose.delete(doc);
+  }
+}
+
+function clearDocumentGlide(doc: Document | null | undefined) {
+  if (doc) recentClose.delete(doc);
+}
+
+function canGlideOpen(doc: Document | null | undefined): boolean {
+  if (!doc) return false;
+  const current = openCards.get(doc);
+  if (current && current !== closeSelf) return true;
+  const last = recentClose.get(doc);
+  return Boolean(last && last.close !== closeSelf && last.el.isConnected && Date.now() - last.at <= HOVERCARD_GLIDE);
+}
+
+function setOpen(value: boolean, pin = false, recordGlide = false) {
   if (value && props.disabled) return;
   if (value) {
     if (isOpen.value) {
@@ -245,7 +269,7 @@ function setOpen(value: boolean, pin = false) {
   if (!isOpen.value) return;
   pinned = false;
   own.value = false;
-  releaseExclusive(root.value?.ownerDocument);
+  releaseExclusive(root.value?.ownerDocument, recordGlide);
   emit("update:open", false);
 }
 
@@ -283,18 +307,18 @@ function hide(grace = false, refocus = false) {
   clearTimers();
   // Losing hover or focus never closes a pinned card.
   if (!isOpen.value || (grace && pinned)) return;
-  const run = () => {
-    setOpen(false);
+  const run = (recordGlide: boolean) => {
+    setOpen(false, false, recordGlide);
     if (refocus) restoreFocusToTrigger();
   };
   if (grace) {
     closeTimer = setTimeout(() => {
       closeTimer = undefined;
       // Pointer or focus, whichever is still inside, keeps the card open (D-054); its own exit starts a new grace.
-      if (!overWrap && !overCard && !hasFocusInside()) run();
+      if (!overWrap && !overCard && !hasFocusInside()) run(true);
     }, HOVERCARD_GRACE);
   } else {
-    run();
+    run(false);
   }
 }
 
@@ -355,7 +379,7 @@ function onPointerDown(event: PointerEvent) {
 function onTriggerEnter(event: PointerEvent) {
   if (!canHover(event)) return;
   overWrap = true;
-  show(false, false);
+  show(canGlideOpen(root.value?.ownerDocument), false);
 }
 
 function onTriggerLeave(event: PointerEvent) {
@@ -416,6 +440,7 @@ function onKeydown(event: KeyboardEvent) {
   if (layer && !layer.isTop()) return; // An overlay open above the card, such as a popover in it, takes it first.
   event.preventDefault();
   event.stopPropagation();
+  clearDocumentGlide(root.value?.ownerDocument);
   hide(false, true);
 }
 
@@ -463,6 +488,7 @@ onMounted(() => {
       if (!handle.isTop() || event.key !== "Escape" || event.isComposing || event.defaultPrevented || !isOpen.value) return;
       event.preventDefault();
       event.stopPropagation();
+      clearDocumentGlide(doc);
       hide(false, hasFocusInside());
     };
     const onOutsidePointerDown = (event: PointerEvent) => {
@@ -546,7 +572,9 @@ onDeactivated(() => {
 onBeforeUnmount(() => {
   clearTimers();
   detachDescribedBy();
-  releaseExclusive(root.value?.ownerDocument);
+  const doc = root.value?.ownerDocument;
+  releaseExclusive(doc);
+  clearSelfGlide(doc);
 });
 
 defineExpose<J3HoverCardMethods>({

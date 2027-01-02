@@ -1779,6 +1779,11 @@
           "default": false,
           "description": "Keep the label width, set aria-busy and suppress clicks."
         },
+        "loadingDelay": {
+          "required": false,
+          "type": "number",
+          "default": 0
+        },
         "icon": {
           "required": false,
           "type": "string",
@@ -6985,6 +6990,11 @@
           "default": "auto",
           "description": "Layout mode: auto switches wide (>= 1280), tablet (>= 900), fold (>= 600), and bottom (< 600)."
         },
+        "holdOrder": {
+          "required": false,
+          "type": "boolean",
+          "default": true
+        },
         "selectable": {
           "required": false,
           "type": "boolean | \"all\"",
@@ -7813,6 +7823,11 @@
           "type": "string",
           "description": "Visible or accessible name of the control."
         },
+        "compactFolders": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
         "selectable": {
           "required": false,
           "type": "boolean | \"all\"",
@@ -8112,6 +8127,11 @@
           "required": false,
           "type": "readonly J3CommandPaletteItem[]",
           "description": "Commands with a label or title, details, group, icon, tags and an optional shortcut: a list of up to four key names, such as [\"Ctrl\", \"C\"]."
+        },
+        "holdOrder": {
+          "required": false,
+          "type": "boolean",
+          "default": true
         },
         "selectable": {
           "required": false,
@@ -9031,6 +9051,19 @@
           "required": false,
           "type": "(item: unknown, index: number) => string | number"
         },
+        "holdOrder": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "initialLimit": {
+          "required": false,
+          "type": "number"
+        },
+        "limitStep": {
+          "required": false,
+          "type": "number"
+        },
         "selectable": {
           "required": false,
           "type": "boolean | \"all\"",
@@ -9145,6 +9178,9 @@
       "import": "@j3w1/ui",
       "tokens": [
         "--color-v5-disabled-border",
+        "--color-v5-divider",
+        "--color-v5-heading",
+        "--color-v5-rose",
         "--color-v5-selected",
         "--color-v5-text",
         "--v5-size-control-height",
@@ -13300,13 +13336,30 @@
           "default": "Loading",
           "description": "Visible or accessible name of the control."
         },
+        "loading": {
+          "required": false,
+          "type": "boolean",
+          "description": "Show a loading state until content is available."
+        },
+        "latch": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
         "selectable": {
           "required": false,
           "type": "boolean | \"all\"",
           "description": "Inherit selection or choose true, false or all."
         }
       },
-      "slots": {},
+      "slots": {
+        "default": {
+          "props": [
+            "scope: { refreshing: boolean }"
+          ],
+          "description": "Main content supplied by the caller."
+        }
+      },
       "events": {},
       "methods": {},
       "keyboard": "The placeholder adds no tab stop.",
@@ -17511,6 +17564,11 @@
           "type": "boolean",
           "default": true,
           "description": "Stack the classic tree and detail panes on narrow screens. The default is true."
+        },
+        "compactFolders": {
+          "required": false,
+          "type": "boolean",
+          "default": false
         },
         "selectable": {
           "required": false,

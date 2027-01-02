@@ -631,3 +631,37 @@ it("lists the sheet's Close button and the scrolling viewport in the focus inven
   expect(parts[0]).toEqual([panelOf()!.querySelector(".j3-hovercard-close")]);
   expect(parts[1]).toEqual([panelOf()!.querySelector(".j3-scroll-area-viewport")]);
 });
+
+it("glides to a sibling hover card immediately without re-waiting 300 ms, and resets glide on Escape (#1208)", async () => {
+  vi.useFakeTimers();
+  const first = mountCard({ label: "First" });
+  const second = mountCard({ label: "Second" });
+
+  // Open first after normal 300 ms delay.
+  enter(first.element);
+  vi.advanceTimersByTime(HOVERCARD_DELAY);
+  await nextTick();
+  expect(panelOf()?.getAttribute("aria-label")).toBe("First");
+
+  // Leave first and immediately enter sibling: opens at 0 ms without waiting 300 ms.
+  leave(first.element);
+  enter(second.element);
+  await nextTick();
+  expect(panelOf()?.getAttribute("aria-label")).toBe("Second");
+
+  // Escape dismisses second and resets glide so hovering first again waits the full 300 ms.
+  document.body.dispatchEvent(key("Escape"));
+  await nextTick();
+  expect(panelOf()).toBeNull();
+
+  enter(first.element);
+  vi.advanceTimersByTime(HOVERCARD_DELAY - 1);
+  await nextTick();
+  expect(panelOf()).toBeNull();
+  vi.advanceTimersByTime(1);
+  await nextTick();
+  expect(panelOf()?.getAttribute("aria-label")).toBe("First");
+
+  first.unmount();
+  second.unmount();
+});

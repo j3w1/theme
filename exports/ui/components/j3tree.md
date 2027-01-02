@@ -79,6 +79,7 @@ Import from `@j3w1/ui`.
 | `modelValue` | `string \| number` | No | — | Parent value for modelValue. |
 | `expanded` | `readonly (string \| number)[]` | No | — | Parent value for expanded. |
 | `label` | `string` | No | — | Visible or accessible name of the control. |
+| `compactFolders` | `boolean` | No | `false` | — |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |

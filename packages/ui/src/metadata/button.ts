@@ -10,6 +10,8 @@ export interface J3ButtonProps {
   disabled?: boolean;
   /** Busy: the label is hidden at the same width, one 12 px arc turns in its place, and activation is ignored. */
   loading?: boolean;
+  /** Milliseconds to wait before showing the busy arc on short actions (default 0; set 200 to defer spinner flashes per `feedback.loading-latch`). */
+  loadingDelay?: number;
   /** A J3Icon name drawn before the label. The icon slot takes priority. */
   icon?: string;
   selectable?: J3Selectable;
@@ -35,6 +37,7 @@ export const buttonDefaults = {
   type: "button",
   disabled: false,
   loading: false,
+  loadingDelay: 0,
   icon: undefined,
   selectable: undefined,
 } as const satisfies Partial<J3ButtonProps>;
@@ -45,6 +48,7 @@ export const buttonMetadata = {
     type: { required: false, type: '"button" | "submit" | "reset"', default: buttonDefaults.type },
     disabled: { required: false, type: "boolean", default: buttonDefaults.disabled },
     loading: { required: false, type: "boolean", default: buttonDefaults.loading },
+    loadingDelay: { required: false, type: "number", default: buttonDefaults.loadingDelay },
     icon: { required: false, type: "string" },
     selectable: { required: false, type: 'boolean | "all"' },
   },

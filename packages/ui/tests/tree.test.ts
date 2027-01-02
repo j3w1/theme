@@ -623,3 +623,68 @@ it("ships layered, prefixed, zero-literal tree CSS with red open triangle, logic
   expect(css).toContain("HighlightText");
   expect(css).not.toMatch(/j3-tree[^}]*\.j3-match\b/);
 });
+
+it("collapses single-child folder chains into one a/b/c row when compactFolders is true, keeping keyboard, expand/collapse and search working (#1208)", async () => {
+  const expanded = ref<Array<string | number>>([]);
+  const selected = ref<string | number | undefined>(undefined);
+  const query = ref("");
+  const wrapper = mount(() =>
+    h(J3Tree, {
+      label: "Files",
+      compactFolders: true,
+      query: query.value || undefined,
+      items: [
+        {
+          id: "src",
+          label: "src",
+          children: [
+            {
+              id: "packages",
+              label: "packages",
+              children: [
+                {
+                  id: "ui",
+                  label: "ui",
+                  children: [
+                    { id: "btn", label: "Button.vue" },
+                    { id: "list", label: "List.vue" },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        {
+          id: "disabled-root",
+          label: "locked",
+          children: [{ id: "disabled-child", label: "inner", disabled: true, children: ["secret.txt"] }],
+        },
+      ],
+      expanded: expanded.value,
+      modelValue: selected.value,
+      "onUpdate:expanded": (next: Array<string | number>) => { expanded.value = next; },
+      "onUpdate:modelValue": (next: string | number) => { selected.value = next; },
+    }),
+  );
+
+  // Single-child folder chain collapses onto one level-1 row; disabled child stops compaction.
+  expect(labels(wrapper)).toEqual(["src/packages/ui", "locked"]);
+  const firstRow = wrapper.findAll('[role="treeitem"]')[0]!;
+  expect(firstRow.attributes("aria-level")).toBe("1");
+  expect(firstRow.attributes("aria-expanded")).toBe("false");
+  expect(firstRow.attributes("aria-label")).toBe("src/packages/ui");
+
+  // Keyboard ArrowRight expands the compacted chain directly to its leaf files at level 2.
+  await firstRow.trigger("keydown", { key: "ArrowRight" });
+  expect(labels(wrapper)).toEqual(["src/packages/ui", "Button.vue", "List.vue", "locked"]);
+  expect(wrapper.findAll('[role="treeitem"]')[1]!.attributes("aria-level")).toBe("2");
+
+  // ArrowLeft collapses it cleanly.
+  await wrapper.findAll('[role="treeitem"]')[0]!.trigger("keydown", { key: "ArrowLeft" });
+  expect(labels(wrapper)).toEqual(["src/packages/ui", "locked"]);
+
+  // Query highlights across the compacted path.
+  query.value = "packages";
+  await nextTick();
+  expect(wrapper.findAll(".j3-tree-mark").map((m) => m.text()).join("")).toBe("packages");
+});

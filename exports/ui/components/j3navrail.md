@@ -99,6 +99,7 @@ Import from `@j3w1/ui`.
 | `modelValue` | `string \| number` | No | — | Parent value for modelValue. |
 | `label` | `string` | No | `"Workspace navigation"` | Visible or accessible name of the control. |
 | `mode` | `"auto" \| "wide" \| "tablet" \| "fold" \| "bottom"` | No | `"auto"` | Layout mode: auto switches wide (>= 1280), tablet (>= 900), fold (>= 600), and bottom (< 600). |
+| `holdOrder` | `boolean` | No | `true` | — |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |

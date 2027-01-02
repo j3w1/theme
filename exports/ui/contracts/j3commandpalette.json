@@ -27,6 +27,11 @@
         "required": false,
         "description": "Commands with a label or title, details, group, icon, tags and an optional shortcut: a list of up to four key names, such as [\"Ctrl\", \"C\"]."
       },
+      "holdOrder": {
+        "type": "boolean",
+        "required": false,
+        "default": true
+      },
       "selectable": {
         "type": "boolean | \"all\"",
         "required": false,

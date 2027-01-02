@@ -102,6 +102,9 @@ Import from `@j3w1/ui`.
 | `multiSelect` | `boolean` | No | `false` | Enable standard multi-select (off by default): hidden checkboxes reveal on pointer hover or keyboard focus, first tick or touch long-press starts selection mode, Shift+click and Shift+Space select ranges, Escape or Done exits, and filtered Select all never keeps hidden rows. |
 | `selected` | `readonly (string \| number)[]` | No | — | Current selection. |
 | `itemKey` | `(item: unknown, index: number) => string \| number` | No | — | — |
+| `holdOrder` | `boolean` | No | `false` | — |
+| `initialLimit` | `number` | No | — | — |
+| `limitStep` | `number` | No | — | — |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
@@ -121,6 +124,9 @@ Import from `@j3w1/ui`.
 ## Tokens
 
 - `--color-v5-disabled-border`
+- `--color-v5-divider`
+- `--color-v5-heading`
+- `--color-v5-rose`
 - `--color-v5-selected`
 - `--color-v5-text`
 - `--v5-size-control-height`

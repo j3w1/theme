@@ -875,8 +875,9 @@ export {
 export { vJ3Scroll } from "./scroll";
 export { vJ3Tooltip, type J3TooltipValue } from "./tooltip";
 export {
-  useBreakpoint, useClipboard, useConfirm, useHotkeys, useScrollArea, useToast, useTokens,
+  useBreakpoint, useClipboard, useConfirm, useHotkeys, useLoadingLatch, useOrderHold, useScrollArea, useToast, useTokens,
   type J3Clipboard, type J3ClipboardOptions, type J3Confirm, type J3ConfirmOptions, type J3Hotkey, type J3Hotkeys,
+  type J3LoadingLatch, type J3LoadingLatchOptions, type J3OrderHold, type J3OrderHoldOptions,
   type J3ScrollPosition, type J3ToastItem, type J3ToastOptions, type J3ToastQueue, type J3Tokens,
 } from "./composables";
 export type { J3Config, J3Motion, J3Selectable, ResolvedJ3Config } from "./config";

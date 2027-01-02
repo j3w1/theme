@@ -34,6 +34,8 @@ export interface J3CommandPaletteProps {
   title?: string;
   /** Command items to search and select. Disabled items are omitted from results. */
   items?: readonly J3CommandPaletteItem[];
+  /** Freezes base item order while the palette is open so live updates refresh labels and details in place without jumping (`shell.order-hold`, default true). */
+  holdOrder?: boolean;
   selectable?: J3Selectable;
 }
 
@@ -50,6 +52,7 @@ export const commandPaletteDefaults = {
   open: false,
   title: undefined,
   items: undefined,
+  holdOrder: true,
   selectable: undefined,
 } as const satisfies Partial<J3CommandPaletteProps>;
 
@@ -58,6 +61,7 @@ export const commandPaletteMetadata = {
     open: { required: false, type: "boolean", default: commandPaletteDefaults.open },
     title: { required: false, type: "string" },
     items: { required: false, type: "readonly J3CommandPaletteItem[]" },
+    holdOrder: { required: false, type: "boolean", default: commandPaletteDefaults.holdOrder },
     selectable: { required: false, type: 'boolean | "all"' },
   },
   slots: {

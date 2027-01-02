@@ -591,4 +591,40 @@ describe("J3CommandPalette", () => {
     expect(open.value).toBe(false);
     wrapper.unmount();
   });
+
+  it("holds base item order while open, refreshes labels/details in place, and flushes on close (#1208)", async () => {
+    const open = ref(true);
+    const items = ref([
+      { id: "a", label: "Alpha", details: "1 waiting" },
+      { id: "b", label: "Beta", details: "2 waiting" },
+    ]);
+    const wrapper = mount(defineComponent(() => () => h(J3Provider, null, () =>
+      h(J3CommandPalette, { open: open.value, items: items.value, "onUpdate:open": (v: boolean) => { open.value = v; } }))),
+    { attachTo: document.body, global: { plugins: [UI] } });
+    await settle();
+
+    const optionTexts = () => wrapper.findAll('[role="option"]').map((el) => el.text());
+    expect(optionTexts()[0]).toContain("Alpha");
+    expect(optionTexts()[1]).toContain("Beta");
+
+    // Incoming reorder + updated detail text while palette is open: order stays Alpha, Beta; details refresh in place.
+    items.value = [
+      { id: "b", label: "Beta", details: "9 waiting" },
+      { id: "a", label: "Alpha", details: "0 waiting" },
+    ];
+    await settle();
+    expect(optionTexts()[0]).toContain("Alpha");
+    expect(optionTexts()[0]).toContain("0 waiting");
+    expect(optionTexts()[1]).toContain("Beta");
+    expect(optionTexts()[1]).toContain("9 waiting");
+
+    // Close and reopen: pending order has flushed.
+    open.value = false;
+    await settle();
+    open.value = true;
+    await settle();
+    expect(optionTexts()[0]).toContain("Beta");
+    expect(optionTexts()[1]).toContain("Alpha");
+    wrapper.unmount();
+  });
 });

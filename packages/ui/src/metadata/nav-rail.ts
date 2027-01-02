@@ -44,6 +44,8 @@ export interface J3NavRailProps {
   label?: string;
   /** Layout mode: "auto" switches wide (>= 1280), tablet (>= 900), fold (>= 600), and bottom (< 600). */
   mode?: J3NavRailMode;
+  /** Freezes button order while scrolling the bottom strip or pressing a destination, updating badges in place until idle (`shell.order-hold`, default true). */
+  holdOrder?: boolean;
   selectable?: J3Selectable;
 }
 
@@ -62,6 +64,7 @@ export const navRailDefaults = {
   modelValue: undefined,
   label: "Workspace navigation",
   mode: "auto" as J3NavRailMode,
+  holdOrder: true,
   selectable: undefined,
 } as const;
 
@@ -72,6 +75,7 @@ export const navRailMetadata = {
     modelValue: { required: false, type: "string | number" },
     label: { required: false, type: "string", default: navRailDefaults.label },
     mode: { required: false, type: '"auto" | "wide" | "tablet" | "fold" | "bottom"', default: navRailDefaults.mode },
+    holdOrder: { required: false, type: "boolean", default: navRailDefaults.holdOrder },
     selectable: { required: false, type: 'boolean | "all"' },
   },
   slots: {

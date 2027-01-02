@@ -35,6 +35,11 @@
         "description": "Keep the label width, set aria-busy and suppress clicks.",
         "default": false
       },
+      "loadingDelay": {
+        "type": "number",
+        "required": false,
+        "default": 0
+      },
       "icon": {
         "type": "string",
         "required": false,

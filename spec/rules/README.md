@@ -37,7 +37,7 @@ Each rule has four parts:
 | [Colour](colour.md) | `colour.hues`, `colour.no-orange`, `colour.charts-no-blue`, `colour.identity-exceptions`, `colour.surfaces`, `colour.text-roles`, `colour.white-mass`, `colour.red-jobs`, `colour.selection`, `colour.contrast`, `colour.tone-separation` |
 | [Type](type.md) | `type.families`, `type.files`, `type.font-guard`, `type.sizes`, `type.reading` |
 | [Lines, density, shape and focus](lines-density-focus.md) | `line.where`, `line.shape`, `line.title`, `line.scroll-aware`, `density.compact`, `density.shapes`, `density.states-keep-size`, `focus.ring` |
-| [Motion and phones](motion-mobile.md) | `motion.tokens`, `mobile.one-rendering`, `mobile.reach`, `mobile.layout`, `mobile.text-scaling`, `mobile.alignment` |
+| [Motion and phones](motion-mobile.md) | `motion.tokens`, `shell.order-hold`, `mobile.one-rendering`, `mobile.reach`, `mobile.layout`, `mobile.text-scaling`, `mobile.alignment` |
 | [Scrolling](scrolling.md) | `scroll.bar`, `scroll.behaviour` |
 | [App shell and navigation](shell-navigation.md) | `shell.sidebar`, `shell.sidebar-tree`, `shell.app-bar`, `shell.press-feedback`, `shell.drag-capture`, `nav.disclosure`, `nav.breadcrumbs-menus` |
 | [Page patterns](patterns.md) | `pattern.action-card`, `pattern.action-rows`, `pattern.states`, `pattern.page-integrity`, `pattern.settings`, `pattern.phone`, `pattern.dashboards` |
@@ -45,7 +45,7 @@ Each rule has four parts:
 | [Links, buttons and copy](actions.md) | `link.text`, `link.icons`, `button.levels`, `button.states`, `button.groups`, `button.selected`, `copy.inline`, `copy.button` |
 | [Forms](forms.md) | `field.look`, `field.pickers`, `field.number`, `field.choices`, `field.range`, `field.time-date`, `field.colour-file-tag`, `chip.remove` |
 | [Overlays, keys and splitter](overlays-layout.md) | `overlay.look`, `overlay.hovercard`, `overlay.match-highlight`, `text.keycaps`, `layout.splitter` |
-| [Tables, status, feedback and charts](data-feedback.md) | `table.lines`, `table.columns`, `status.chip`, `feedback.progress`, `feedback.error`, `chart.style`, `chart.graph` |
+| [Tables, status, feedback and charts](data-feedback.md) | `table.lines`, `table.columns`, `status.chip`, `feedback.progress`, `feedback.loading-latch`, `feedback.error`, `chart.style`, `chart.graph` |
 | [Icons and brand marks](icons-brands.md) | `icon.set`, `icon.brand`, `icon.j3w1` |
 | [Finance](finance.md) | `finance.money`, `finance.arrows-coins`, `finance.kit` |
 | [Messaging](messaging.md) | `msg.structure`, `msg.bubble`, `msg.composer` |

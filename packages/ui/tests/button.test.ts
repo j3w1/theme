@@ -126,6 +126,39 @@ describe("J3Button levels, loading and icon (C1 row 1)", () => {
     expect(button.classes()).not.toContain("j3-button--busy");
   });
 
+  it("defers the busy arc by loadingDelay ms while blocking clicks immediately (#1208)", async () => {
+    vi.useFakeTimers();
+    const wrapper = mount(J3Button, { props: { loading: true, loadingDelay: 200 }, slots: { default: "Save" }, attachTo: document.body });
+    try {
+      const button = wrapper.get("button");
+      expect(button.attributes("aria-busy")).toBe("true");
+      expect(button.attributes("aria-disabled")).toBe("true");
+      expect(button.classes()).not.toContain("j3-button--busy");
+      expect(button.find("svg.j3-button-arc").exists()).toBe(false);
+      await button.trigger("click");
+      expect(wrapper.emitted("click")).toBeUndefined();
+
+      // Finish before 200 ms: spinner never flashes.
+      vi.advanceTimersByTime(150);
+      await nextTick();
+      expect(button.find("svg.j3-button-arc").exists()).toBe(false);
+      await wrapper.setProps({ loading: false });
+      vi.advanceTimersByTime(200);
+      await nextTick();
+      expect(button.find("svg.j3-button-arc").exists()).toBe(false);
+
+      // Stay loading past 200 ms: spinner appears.
+      await wrapper.setProps({ loading: true });
+      vi.advanceTimersByTime(200);
+      await nextTick();
+      expect(button.classes()).toContain("j3-button--busy");
+      expect(button.find("svg.j3-button-arc").exists()).toBe(true);
+    } finally {
+      wrapper.unmount();
+      vi.useRealTimers();
+    }
+  });
+
   it.each(["true", true])("aria-disabled %s from the app blocks clicks and submits, takes the disabled look and keeps the button focusable", async value => {
     let submits = 0;
     const form = document.body.appendChild(document.createElement("form"));

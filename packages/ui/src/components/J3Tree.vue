@@ -88,6 +88,7 @@ interface TreeRow {
   disabled: boolean;
   runs: MatchRun[];
   hasMatch: boolean;
+  chain: readonly IndexedNode[];
 }
 
 const indexedTree = computed(() => {
@@ -170,38 +171,56 @@ const rows = computed<TreeRow[]>(() => {
   const openSet = new Set(open.value);
   const keep = (node: IndexedNode): boolean =>
     !query || matches(node.label, query, true) || node.children.some(keep);
+  const isNodeOpen = (node: IndexedNode): boolean => {
+    const ownId = !node.hasExplicitValue && !indexedTree.value.explicitKeys.has(node.id);
+    const ownFlatKey = node.hasExplicitValue || !indexedTree.value.explicitKeys.has(node.key);
+    return openSet.has(node.selectKey)
+      || (ownId && openSet.has(node.id))
+      || (ownFlatKey && openSet.has(node.key));
+  };
 
-  function visit(nodes: readonly IndexedNode[], parent: number): void {
+  function visit(nodes: readonly IndexedNode[], parent: number, visualLevel: number): void {
     for (const node of nodes) {
-      if (!keep(node)) continue;
-      const ownId = !node.hasExplicitValue && !indexedTree.value.explicitKeys.has(node.id);
-      const ownFlatKey = node.hasExplicitValue || !indexedTree.value.explicitKeys.has(node.key);
-      const expanded = Boolean(query)
-        || openSet.has(node.selectKey)
-        || (ownId && openSet.has(node.id))
-        || (ownFlatKey && openSet.has(node.key));
-      const runs = matchRuns(node.label, query || undefined);
+      const chain: IndexedNode[] = [node];
+      let target = node;
+      if (props.compactFolders && !target.disabled) {
+        while (
+          target.group
+          && target.children.length === 1
+          && target.children[0]!.group
+          && !target.children[0]!.disabled
+        ) {
+          target = target.children[0]!;
+          chain.push(target);
+        }
+      }
+      const label = chain.length > 1 ? chain.map(entry => entry.label).join("/") : target.label;
+      const chainMatched = Boolean(query) && matches(label, query, true);
+      if (query && !chainMatched && !target.children.some(keep)) continue;
+      const expanded = Boolean(query) || chain.some(isNodeOpen);
+      const runs = matchRuns(label, query || undefined);
       const hasMatch = Boolean(query) && runs.some(run => run.marked);
       const index = all.push({
-        item: node.item,
-        id: node.id,
-        key: node.key,
-        hasExplicitValue: node.hasExplicitValue,
-        selectKey: node.selectKey,
-        label: node.label,
-        level: node.level,
+        item: target.item,
+        id: target.id,
+        key: target.key,
+        hasExplicitValue: target.hasExplicitValue,
+        selectKey: target.selectKey,
+        label,
+        level: visualLevel,
         parent,
-        group: node.group,
+        group: target.group,
         expanded,
-        disabled: node.disabled,
+        disabled: target.disabled,
         runs,
         hasMatch,
+        chain,
       }) - 1;
-      if (expanded && node.group) visit(node.children, index);
+      if (expanded && target.group) visit(target.children, index, visualLevel + 1);
     }
   }
 
-  visit(indexedTree.value.roots, -1);
+  visit(indexedTree.value.roots, -1, 1);
   return all;
 });
 
@@ -333,18 +352,16 @@ onUpdated(() => {
 });
 
 function toggle(row: TreeRow): void {
-  const targetKey = row.selectKey;
-  const ownId = !row.hasExplicitValue && !indexedTree.value.explicitKeys.has(row.id);
-  const ownFlatKey = row.hasExplicitValue || !indexedTree.value.explicitKeys.has(row.key);
-  const isExpanded =
-    open.value.includes(targetKey)
-    || (ownId && open.value.includes(row.id))
-    || (ownFlatKey && open.value.includes(row.key));
+  const keysToMatch = new Set<J3ChoiceValue>();
+  for (const node of row.chain) {
+    keysToMatch.add(node.selectKey);
+    if (!node.hasExplicitValue && !indexedTree.value.explicitKeys.has(node.id)) keysToMatch.add(node.id);
+    if (node.hasExplicitValue || !indexedTree.value.explicitKeys.has(node.key)) keysToMatch.add(node.key);
+  }
+  const isExpanded = open.value.some(entry => keysToMatch.has(entry));
   open.value = isExpanded
-    ? open.value.filter(
-        entry => entry !== targetKey && (!ownId || entry !== row.id) && (!ownFlatKey || entry !== row.key),
-      )
-    : [...open.value, targetKey];
+    ? open.value.filter(entry => !keysToMatch.has(entry))
+    : [...open.value, row.selectKey];
   emit("update:expanded", open.value);
 }
 

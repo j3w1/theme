@@ -183,6 +183,7 @@ Import from `@j3w1/ui`.
 | `canUp` | `boolean` | No | — | Enable Up and Backspace to the parent folder. By default this follows the path length. |
 | `currentPlace` | `string` | No | — | Label or id of the place marked as current in the Explorer navigation pane. |
 | `stack` | `boolean` | No | `true` | Stack the classic tree and detail panes on narrow screens. The default is true. |
+| `compactFolders` | `boolean` | No | `false` | — |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref, toRaw, useAttrs, useSlots, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, toRaw, useAttrs, useSlots, watch } from "vue";
+import { useOrderHold } from "../composables";
 import { useSelectable } from "../config";
 import type { J3StatusState } from "../metadata/display";
 import type {
@@ -27,6 +28,9 @@ const props = withDefaults(defineProps<J3ListProps>(), {
   multiSelect: false,
   selected: undefined,
   itemKey: undefined,
+  holdOrder: false,
+  initialLimit: undefined,
+  limitStep: undefined,
   selectable: undefined,
 });
 const emit = defineEmits<J3ListEvents>();
@@ -73,9 +77,127 @@ const listRef = ref<HTMLElement | null>(null);
 const capture = useDrag();
 const target = ref(-1);
 const grabbedIndex = ref(-1);
+const pointerDragging = ref(false);
+const pointerHeld = ref(false);
 const announcement = ref("");
 let announceSeq = 0;
 let activePointerId: number | null = null;
+let stopScrollWatch: (() => void) | null = null;
+
+function orderHoldEntryKey(entry: ListEntry): string {
+  return entry.hasExplicitKey ? entry.baseKey : entry.renderKey;
+}
+
+const orderHold = useOrderHold(() => denseEntries.value, {
+  key: orderHoldEntryKey,
+  held: () => Boolean(props.holdOrder && (pointerDragging.value || grabbedIndex.value >= 0 || pointerHeld.value)),
+});
+
+const displayEntries = computed<readonly ListEntry[]>(() =>
+  props.holdOrder ? orderHold.items.value : denseEntries.value,
+);
+
+const extraShown = ref(0);
+watch(
+  () => props.initialLimit,
+  () => {
+    extraShown.value = 0;
+  },
+);
+
+const initialCap = computed<number | null>(() => {
+  const limit = props.initialLimit;
+  if (limit === undefined || !Number.isFinite(limit) || limit <= 0) return null;
+  return Math.floor(limit);
+});
+
+const visibleEntries = computed<readonly ListEntry[]>(() => {
+  const entries = displayEntries.value;
+  if (initialCap.value === null) return entries;
+  return entries.slice(0, initialCap.value + extraShown.value);
+});
+
+const hiddenCount = computed(() => Math.max(0, displayEntries.value.length - visibleEntries.value.length));
+
+const nextRevealCount = computed(() => {
+  if (hiddenCount.value <= 0) return 0;
+  const step = props.limitStep;
+  if (step === undefined || !Number.isFinite(step) || step <= 0) return hiddenCount.value;
+  return Math.min(hiddenCount.value, Math.floor(step));
+});
+
+function revealMore(): void {
+  const step = nextRevealCount.value;
+  if (step <= 0) return;
+  const prevCount = visibleEntries.value.length;
+  const moreBtn = listRef.value?.querySelector<HTMLElement>(":scope > .j3-list-more-wrap > .j3-list-more") ?? null;
+  const wasFocused = Boolean(moreBtn && typeof document !== "undefined" && document.activeElement === moreBtn);
+  extraShown.value += step;
+  const nextCount = Math.min(displayEntries.value.length, prevCount + step);
+  announce(`Showing ${nextCount} of ${displayEntries.value.length} items.`);
+  if (wasFocused && nextCount >= displayEntries.value.length) {
+    void nextTick(() => {
+      const listEl = listRef.value;
+      if (!listEl) return;
+      const rows = listEl.querySelectorAll<HTMLElement>(":scope > .j3-sort-row, :scope > .j3-list-ms-rows > .j3-list-ms-row, :scope > .j3-list-row");
+      const firstNew = rows[prevCount];
+      if (!firstNew) return;
+      const focusTarget = firstNew.matches("button, a[href], [tabindex]")
+        ? firstNew
+        : firstNew.querySelector<HTMLElement>("button:not(:disabled), a[href], input:not(:disabled), [tabindex]:not([tabindex='-1'])");
+      focusTarget?.focus({ preventScroll: true });
+    });
+  }
+}
+
+function findScrollAncestor(el: HTMLElement | null): HTMLElement | null {
+  let cur = el?.parentElement ?? null;
+  while (cur && cur !== document.body && cur !== document.documentElement) {
+    if (cur.classList.contains("j3-scroll-area-viewport")) return cur;
+    const style = typeof getComputedStyle === "function" ? getComputedStyle(cur) : null;
+    if (style && /(auto|scroll)/.test(`${style.overflowY} ${style.overflowX}`)) return cur;
+    cur = cur.parentElement;
+  }
+  return null;
+}
+
+function bindHoldScroll(): void {
+  stopScrollWatch?.();
+  stopScrollWatch = null;
+  if (!props.holdOrder || typeof window === "undefined") return;
+  const el = listRef.value;
+  if (!el) return;
+  const onScroll = () => orderHold.touch(250);
+  const targets: EventTarget[] = [el];
+  const ancestor = findScrollAncestor(el);
+  if (ancestor) targets.push(ancestor);
+  for (const t of targets) t.addEventListener("scroll", onScroll, { passive: true });
+  stopScrollWatch = () => {
+    for (const t of targets) t.removeEventListener("scroll", onScroll);
+  };
+}
+
+function onListPointerDown(): void {
+  if (!props.holdOrder) return;
+  pointerHeld.value = true;
+}
+
+function onListPointerRelease(): void {
+  pointerHeld.value = false;
+}
+
+onMounted(() => {
+  bindHoldScroll();
+  if (typeof window !== "undefined") {
+    window.addEventListener("pointerup", onListPointerRelease, { passive: true });
+    window.addEventListener("pointercancel", onListPointerRelease, { passive: true });
+  }
+});
+
+watch(() => props.holdOrder, () => {
+  bindHoldScroll();
+  if (!props.holdOrder) pointerHeld.value = false;
+});
 
 interface KeyboardGrabState {
   originIndex: number;
@@ -179,6 +301,18 @@ function sameEntrySnapshot(a: readonly ListEntry[], b: readonly ListEntry[]): bo
   return true;
 }
 
+function sameKeyOrderSnapshot(a: readonly ListEntry[], b: readonly ListEntry[]): boolean {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i += 1) {
+    if (orderHoldEntryKey(a[i]!) !== orderHoldEntryKey(b[i]!)) return false;
+  }
+  return true;
+}
+
+function sameDragSnapshot(a: readonly ListEntry[], b: readonly ListEntry[]): boolean {
+  return props.holdOrder ? sameKeyOrderSnapshot(a, b) : sameEntrySnapshot(a, b);
+}
+
 function itemDisplayName(item: unknown, index: number): string {
   const label = listItemLabel(item);
   return label.trim() ? label : `item ${index + 1}`;
@@ -192,7 +326,7 @@ function revealElement(el: HTMLElement | null | undefined): void {
 
 function reorder(fromVisible: number, toVisible: number): boolean {
   const raw = props.items;
-  const current = denseEntries.value;
+  const current = visibleEntries.value;
   if (
     !Array.isArray(raw) ||
     !Number.isInteger(fromVisible) ||
@@ -348,7 +482,7 @@ function restoreFocusAfterMove(
       activeAfter !== document.documentElement &&
       !listEl.contains(activeAfter);
     if (outsideFocused) return;
-    const targetIdx = resolveMovedIndex(prevEntries, denseEntries.value, from, to);
+    const targetIdx = resolveMovedIndex(prevEntries, visibleEntries.value, from, to);
     if (targetIdx < 0) return;
     const grip = listEl.querySelectorAll<HTMLElement>(":scope > .j3-sort-row > .j3-sort-grip")[targetIdx];
     if (!grip) return;
@@ -386,6 +520,14 @@ onBeforeUnmount(() => {
   stopDragWatch = null;
   stopGrabWatch?.();
   stopGrabWatch = null;
+  stopScrollWatch?.();
+  stopScrollWatch = null;
+  pointerHeld.value = false;
+  pointerDragging.value = false;
+  if (typeof window !== "undefined") {
+    window.removeEventListener("pointerup", onListPointerRelease);
+    window.removeEventListener("pointercancel", onListPointerRelease);
+  }
   keyResolver.clear();
 });
 
@@ -395,12 +537,12 @@ function startDrag(event: PointerEvent, index: number): void {
   const grip = event.currentTarget as HTMLElement | null;
   const listEl = grip?.closest(".j3-list");
   if (!listEl) return;
-  const startSnapshot = denseEntries.value.slice();
+  const startSnapshot = visibleEntries.value.slice();
   if (index < 0 || index >= startSnapshot.length) return;
   const label = itemDisplayName(startSnapshot[index].item, index);
   let cancelled = false;
   const checkCancelled = (): boolean => {
-    if (!cancelled && !sameEntrySnapshot(denseEntries.value, startSnapshot)) {
+    if (!cancelled && !sameDragSnapshot(visibleEntries.value, startSnapshot)) {
       cancelled = true;
       target.value = -1;
       capture.cancel();
@@ -433,15 +575,17 @@ function startDrag(event: PointerEvent, index: number): void {
       stopDragWatch?.();
       stopDragWatch = null;
       if (activePointerId === pointerId) activePointerId = null;
+      pointerDragging.value = false;
       target.value = -1;
     },
   });
   if (started) {
     activePointerId = pointerId;
+    pointerDragging.value = true;
     target.value = index;
     stopDragWatch?.();
     stopDragWatch = watch(
-      () => denseEntries.value,
+      () => visibleEntries.value,
       () => {
         checkCancelled();
       },
@@ -471,7 +615,7 @@ function onGripKeydown(event: KeyboardEvent, index: number): void {
     event.preventDefault();
     if (event.repeat || activePointerId !== null) return;
     if (keyboardGrab === null) {
-      const snapshot = denseEntries.value.slice();
+      const snapshot = visibleEntries.value.slice();
       if (index < 0 || index >= snapshot.length) return;
       const label = itemDisplayName(snapshot[index].item, index);
       keyboardGrab = { originIndex: index, targetIndex: index, snapshot, label };
@@ -479,9 +623,9 @@ function onGripKeydown(event: KeyboardEvent, index: number): void {
       target.value = index;
       stopGrabWatch?.();
       stopGrabWatch = watch(
-        () => denseEntries.value,
+        () => visibleEntries.value,
         () => {
-          if (keyboardGrab && !sameEntrySnapshot(denseEntries.value, keyboardGrab.snapshot)) {
+          if (keyboardGrab && !sameDragSnapshot(visibleEntries.value, keyboardGrab.snapshot)) {
             const grabLabel = keyboardGrab.label;
             clearKeyboardGrab(`Cancelled moving ${grabLabel}.`);
           }
@@ -495,7 +639,7 @@ function onGripKeydown(event: KeyboardEvent, index: number): void {
     }
 
     const { originIndex, targetIndex, snapshot, label } = keyboardGrab;
-    const mutated = !sameEntrySnapshot(denseEntries.value, snapshot);
+    const mutated = !sameDragSnapshot(visibleEntries.value, snapshot);
     clearKeyboardGrab();
     if (mutated) {
       announce(`Cancelled moving ${label}.`);
@@ -523,7 +667,7 @@ function onGripKeydown(event: KeyboardEvent, index: number): void {
   const delta = event.key === "ArrowUp" ? -1 : 1;
 
   if (keyboardGrab !== null) {
-    if (!sameEntrySnapshot(denseEntries.value, keyboardGrab.snapshot)) {
+    if (!sameDragSnapshot(visibleEntries.value, keyboardGrab.snapshot)) {
       const grabLabel = keyboardGrab.label;
       clearKeyboardGrab(`Cancelled moving ${grabLabel}.`);
       return;
@@ -543,7 +687,7 @@ function onGripKeydown(event: KeyboardEvent, index: number): void {
     return;
   }
 
-  const prevEntries = denseEntries.value.slice();
+  const prevEntries = visibleEntries.value.slice();
   const to = index + delta;
   if (to < 0 || to >= prevEntries.length) return;
   const label = itemDisplayName(prevEntries[index].item, index);
@@ -586,12 +730,12 @@ function isEntryDisabled(item: unknown): boolean {
 }
 
 const entrySelectionKeys = computed<J3MultiSelectKey[]>(() =>
-  denseEntries.value.map((entry, idx) => entrySelectionKey(entry.item, idx)),
+  visibleEntries.value.map((entry, idx) => entrySelectionKey(entry.item, idx)),
 );
 
 const disabledSelectionKeys = computed<ReadonlySet<J3MultiSelectKey>>(() => {
   const out = new Set<J3MultiSelectKey>();
-  denseEntries.value.forEach((entry, idx) => {
+  visibleEntries.value.forEach((entry, idx) => {
     if (isEntryDisabled(entry.item)) out.add(entrySelectionKeys.value[idx]!);
   });
   return out;
@@ -648,7 +792,9 @@ function onRowActivate(event: MouseEvent, item: unknown, key: J3MultiSelectKey):
     :class="[{ 'j3-list--multi-select': multiSelect, 'j3-list--selecting': multiSelect && ms.selecting.value }]"
     data-j3-cmp="J3List"
     :data-j3-selectable="String(selectable)"
+    :data-j3-order-held="holdOrder && orderHold.held.value ? 'true' : undefined"
     @keydown="ms.onContainerKeydown"
+    @pointerdown.passive="onListPointerDown"
   >
     <J3SelectionBar
       v-if="multiSelect"
@@ -665,10 +811,10 @@ function onRowActivate(event: MouseEvent, item: unknown, key: J3MultiSelectKey):
       <slot v-if="slots.selectionActions" name="selectionActions" :selected="ms.selected.value" :clear="ms.clear" />
     </J3SelectionBar>
     <slot v-if="slots.default" />
-    <template v-else-if="denseEntries.length">
+    <template v-else-if="visibleEntries.length">
       <template v-if="sortable">
         <div
-          v-for="(entry, index) in denseEntries"
+          v-for="(entry, index) in visibleEntries"
           :key="entry.renderKey"
           :class="[
             'j3-sort-row',
@@ -718,7 +864,7 @@ function onRowActivate(event: MouseEvent, item: unknown, key: J3MultiSelectKey):
       </template>
       <div v-else-if="multiSelect" class="j3-list-ms-rows" role="list">
         <div
-          v-for="(entry, index) in denseEntries"
+          v-for="(entry, index) in visibleEntries"
           :key="entry.renderKey"
           :class="['j3-list-ms-row', { 'j3-list-ms-row--selected': ms.isSelected(entrySelectionKeys[index]!) }]"
           role="listitem"
@@ -748,16 +894,24 @@ function onRowActivate(event: MouseEvent, item: unknown, key: J3MultiSelectKey):
         </div>
       </div>
       <template v-else>
-        <template v-for="(entry, index) in denseEntries" :key="entry.renderKey">
+        <template v-for="(entry, index) in visibleEntries" :key="entry.renderKey">
           <slot name="item" :item="entry.item" :index="index">
             <J3ListRow v-bind="rowPropsOf(entry.item)" @select="emit('select', entry.item)" />
           </slot>
         </template>
       </template>
+      <div v-if="hiddenCount > 0" class="j3-list-more-wrap">
+        <J3Button
+          class="j3-list-more"
+          variant="tertiary"
+          :selectable="props.selectable"
+          @click="revealMore"
+        >Show {{ nextRevealCount }} more</J3Button>
+      </div>
     </template>
     <slot v-else name="empty">
       <J3EmptyState :title="empty || 'No items'" :selectable="props.selectable" />
     </slot>
-    <span v-if="sortable" class="j3-list-live" role="status" aria-live="polite" aria-atomic="true">{{ announcement }}</span>
+    <span v-if="sortable || initialCap !== null" class="j3-list-live" role="status" aria-live="polite" aria-atomic="true">{{ announcement }}</span>
   </div>
 </template>

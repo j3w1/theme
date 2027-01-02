@@ -45,7 +45,7 @@ the rail's buttons.
 
 ## overlay.hovercard
 
-**Rule:** J3HoverCard opens after 300 ms hover, on focus, or on tap, and stays open while the pointer or the
+**Rule:** J3HoverCard opens after 300 ms hover, immediately when gliding from another open or recently closed hover card (within 300 ms, reset on Escape), on focus, or on tap, and stays open while the pointer or the
 focus is inside it; on touch it stays open until dismissed (outside tap, Close, Escape, another card, a
 followed link) and becomes a bottom sheet. On the docs site, token, component and icon cards show code values
 as one-line copy fields with one copy each. Long content scrolls inside the card.
