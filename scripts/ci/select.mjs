@@ -274,7 +274,7 @@ export function plan({ registry, event, paths, full = false, ref = null, control
     const ids = portsFor(file, controls, reasons);
     for (const id of ids) selected.add(id);
     if (ids.includes("windows")) needsWindows = true;
-    if (isControl || ids === PORTS) {
+    if (ids === PORTS) {
       uiBrowser = docsBrowser = cleanInstall = releaseDryRun = true;
     } else {
       const imp = importers[file] ?? [];
