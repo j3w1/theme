@@ -271,13 +271,10 @@ onBeforeUnmount(() => {
         @scroll.passive="updateScrollMetrics"
       >
         <div
-          v-for="(item, index) in allItems"
+          v-for="item in allItems"
           :key="item.id"
           class="j3-nav-rail-cell"
-          :class="{
-            'is-active': isActive(item),
-            'is-util-start': utilityList.length > 0 && index === primaryItems.length,
-          }"
+          :class="{ 'j3-nav-rail-cell--active': isActive(item) }"
         >
           <component
             :is="resolveLink(item) ? 'a' : 'button'"
@@ -288,7 +285,7 @@ onBeforeUnmount(() => {
             :disabled="!resolveLink(item) && item.disabled ? true : undefined"
             :aria-disabled="item.disabled ? 'true' : undefined"
             class="j3-nav-rail-btn j3-nav-rail-btn--bottom"
-            :class="{ 'is-active': isActive(item), 'is-disabled': item.disabled }"
+            :class="{ 'j3-nav-rail-btn--active': isActive(item), 'j3-nav-rail-btn--disabled': item.disabled }"
             :data-j3-rail-item="String(item.id)"
             :aria-current="isActive(item) ? 'page' : undefined"
             :aria-label="itemAriaLabel(item)"
@@ -341,7 +338,7 @@ onBeforeUnmount(() => {
         v-for="item in primaryItems"
         :key="item.id"
         class="j3-nav-rail-row"
-        :class="{ 'is-active': isActive(item) }"
+        :class="{ 'j3-nav-rail-row--active': isActive(item) }"
       >
         <component
           :is="resolveLink(item) ? 'a' : 'button'"
@@ -352,7 +349,7 @@ onBeforeUnmount(() => {
           :disabled="!resolveLink(item) && item.disabled ? true : undefined"
           :aria-disabled="item.disabled ? 'true' : undefined"
           class="j3-nav-rail-btn"
-          :class="{ 'is-active': isActive(item), 'is-disabled': item.disabled }"
+          :class="{ 'j3-nav-rail-btn--active': isActive(item), 'j3-nav-rail-btn--disabled': item.disabled }"
           :data-j3-rail-item="String(item.id)"
           :aria-current="isActive(item) ? 'page' : undefined"
           :aria-label="itemAriaLabel(item)"
@@ -381,7 +378,7 @@ onBeforeUnmount(() => {
         v-for="item in utilityList"
         :key="item.id"
         class="j3-nav-rail-row j3-nav-rail-row--util"
-        :class="{ 'is-active': isActive(item) }"
+        :class="{ 'j3-nav-rail-row--active': isActive(item) }"
       >
         <component
           :is="resolveLink(item) ? 'a' : 'button'"
@@ -392,7 +389,7 @@ onBeforeUnmount(() => {
           :disabled="!resolveLink(item) && item.disabled ? true : undefined"
           :aria-disabled="item.disabled ? 'true' : undefined"
           class="j3-nav-rail-btn"
-          :class="{ 'is-active': isActive(item), 'is-disabled': item.disabled }"
+          :class="{ 'j3-nav-rail-btn--active': isActive(item), 'j3-nav-rail-btn--disabled': item.disabled }"
           :data-j3-rail-item="String(item.id)"
           :aria-current="isActive(item) ? 'page' : undefined"
           :aria-label="itemAriaLabel(item)"

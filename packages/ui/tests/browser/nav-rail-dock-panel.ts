@@ -8,6 +8,7 @@ import UI, {
   J3NavRail,
   J3PageHeader,
   J3Provider,
+  J3ScrollArea,
   J3Stack,
   J3StatList,
   J3Text,
@@ -74,9 +75,13 @@ style.textContent = `
   .fixture-main {
     min-width: 0;
     min-height: 0;
-    padding: 16px;
-    overflow: auto;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
     background: var(--color-v5-canvas);
+  }
+  .fixture-main-inner {
+    padding: 16px;
+    min-width: 0;
   }
   @media (max-width: 599px) {
     .fixture-shell {
@@ -127,41 +132,45 @@ const App = defineComponent({
               }),
             ]),
             h("main", { id: "fixture-main", class: "fixture-main" }, [
-              h(J3Stack, { gap: 14 }, () => [
-                h(
-                  J3PageHeader,
-                  {
-                    title: `Workspace: ${String(active.value)}`,
-                    description: "Docked panels sit beside this content without floating over it or adding outer margins.",
-                    count: 5,
-                  },
-                  {
-                    actions: () =>
-                      h(
-                        J3Button,
-                        {
-                          id: "toggle-dock-panel",
-                          onClick: () => {
-                            panelOpen.value = !panelOpen.value;
-                          },
-                        },
-                        () => (panelOpen.value ? "Close inspector" : "Open inspector"),
-                      ),
-                  },
-                ),
-                h(J3StatList, { items: STATS }),
-                h(
-                  J3Card,
-                  { title: "Active items", description: "Page content narrows cleanly beside the docked panel" },
-                  () => h(J3List, { items: QUEUE_ITEMS }),
-                ),
-                h("input", {
-                  id: "fixture-draft-input",
-                  type: "text",
-                  placeholder: "Draft note",
-                  style: "background: var(--color-v5-canvas); color: var(--color-v5-text); border: var(--v5-size-hair) solid var(--color-v5-line); padding: 6px 8px; max-width: 260px;",
-                }),
-              ]),
+              h(J3ScrollArea, { label: "Workspace" }, () =>
+                h("div", { class: "fixture-main-inner" }, [
+                  h(J3Stack, { gap: 14 }, () => [
+                    h(
+                      J3PageHeader,
+                      {
+                        title: `Workspace: ${String(active.value)}`,
+                        description: "Docked panels sit beside this content without floating over it or adding outer margins.",
+                        count: 5,
+                      },
+                      {
+                        actions: () =>
+                          h(
+                            J3Button,
+                            {
+                              id: "toggle-dock-panel",
+                              onClick: () => {
+                                panelOpen.value = !panelOpen.value;
+                              },
+                            },
+                            () => (panelOpen.value ? "Close inspector" : "Open inspector"),
+                          ),
+                      },
+                    ),
+                    h(J3StatList, { items: STATS }),
+                    h(
+                      J3Card,
+                      { title: "Active items", description: "Page content narrows cleanly beside the docked panel" },
+                      () => h(J3List, { items: QUEUE_ITEMS }),
+                    ),
+                    h("input", {
+                      id: "fixture-draft-input",
+                      type: "text",
+                      placeholder: "Draft note",
+                      style: "background: var(--color-v5-canvas); color: var(--color-v5-text); border: var(--v5-size-hair) solid var(--color-v5-line); padding: 6px 8px; max-width: 260px;",
+                    }),
+                  ]),
+                ]),
+              ),
             ]),
             h(
               J3DockPanel,

@@ -34,6 +34,7 @@ describe("J3NavRail", () => {
   it("renders icon and word inside each button, separates utilities, and marks only the active item with aria-current", async () => {
     const wrapper = mount(J3NavRail, {
       props: { items: ITEMS, utilityItems: UTILITIES, modelValue: "inbox", mode: "wide" },
+      global: { plugins: [UI] },
     });
 
     const nav = wrapper.find("nav");

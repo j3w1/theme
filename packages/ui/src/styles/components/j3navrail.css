@@ -175,28 +175,28 @@
   }
 
   @media (hover: hover) {
-    .j3-nav-rail-btn:hover:not(:disabled):not(.is-disabled) {
+    .j3-nav-rail-btn:hover:not(:disabled):not(.j3-nav-rail-btn--disabled) {
       background-color: var(--color-v5-canvas);
       color: var(--color-v5-heading);
     }
 
-    .j3-nav-rail-btn.is-active:hover:not(:disabled):not(.is-disabled) {
+    .j3-nav-rail-btn.j3-nav-rail-btn--active:hover:not(:disabled):not(.j3-nav-rail-btn--disabled) {
       background-color: var(--j3-nav-rail-active-tint);
       color: var(--color-v5-heading);
     }
   }
 
-  .j3-nav-rail-btn.is-active {
+  .j3-nav-rail-btn.j3-nav-rail-btn--active {
     background-color: var(--j3-nav-rail-active-tint);
     color: var(--color-v5-heading);
   }
 
-  .j3-nav-rail-btn.is-active .j3-nav-rail-icon {
+  .j3-nav-rail-btn.j3-nav-rail-btn--active .j3-nav-rail-icon {
     transform: scale(1.05);
   }
 
   .j3-nav-rail-btn:disabled,
-  .j3-nav-rail-btn.is-disabled {
+  .j3-nav-rail-btn.j3-nav-rail-btn--disabled {
     opacity: var(--v5-state-disabled-opacity);
     cursor: not-allowed;
   }
@@ -255,7 +255,7 @@
   }
 
   /* Non-shifting active emphasis: crisp white + subtle stroke weight without shifting centered text (D-106). */
-  .j3-nav-rail-btn.is-active .j3-nav-rail-label {
+  .j3-nav-rail-btn.j3-nav-rail-btn--active .j3-nav-rail-label {
     color: var(--color-v5-heading);
     text-shadow: 0.35px 0 0 currentColor;
   }
@@ -332,7 +332,7 @@
       transition: none;
     }
 
-    .j3-nav-rail-btn.is-active .j3-nav-rail-icon {
+    .j3-nav-rail-btn.j3-nav-rail-btn--active .j3-nav-rail-icon {
       transform: none;
     }
   }
@@ -343,7 +343,7 @@
     transition: none;
   }
 
-  :where(.j3-provider[data-j3-motion="reduce"]) .j3-nav-rail-btn.is-active .j3-nav-rail-icon {
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-nav-rail-btn.j3-nav-rail-btn--active .j3-nav-rail-icon {
     transform: none;
   }
 
@@ -355,12 +355,12 @@
       border-color: CanvasText;
     }
 
-    .j3-nav-rail-btn.is-active {
+    .j3-nav-rail-btn.j3-nav-rail-btn--active {
       background-color: Highlight;
       color: HighlightText;
     }
 
-    .j3-nav-rail-btn.is-active .j3-nav-rail-label {
+    .j3-nav-rail-btn.j3-nav-rail-btn--active .j3-nav-rail-label {
       color: HighlightText;
       text-shadow: none;
     }
@@ -371,7 +371,7 @@
     }
 
     .j3-nav-rail-btn:disabled,
-    .j3-nav-rail-btn.is-disabled {
+    .j3-nav-rail-btn.j3-nav-rail-btn--disabled {
       opacity: 1;
       color: GrayText;
     }
