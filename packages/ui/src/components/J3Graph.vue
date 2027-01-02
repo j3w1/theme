@@ -1225,60 +1225,7 @@ export default /* @__PURE__ */ defineComponent({
           : [];
       const reducedNow = isReduced();
       const palette = markerColours.value;
-
-      interface ParentPort {
-        key: string;
-        from: J3GraphNodeId;
-        x: number;
-        y: number;
-        hot: boolean;
-        selected: boolean;
-        allDim: boolean;
-        stroke: string;
-      }
-      const portMap = new Map<string, ParentPort>();
-      for (const e of edges.value) {
-        if (e.pts.length < 2) continue;
-        const [px, py] = e.pts[0];
-        const eidKey = typedIdKey(e.id);
-        const hot = hoveredEdge.value === eidKey || focusedEdge.value === eidKey;
-        const dimEdge = isDim(e.link.from) || isDim(e.link.to);
-        const selectedEdge = selectedEdgeKeys.value.has(eidKey) && !dimEdge;
-        const resolvedInk = edgeInk(e.link);
-        const stroke = hot
-          ? palette[1]
-          : selectedEdge
-            ? palette[0]
-            : dimEdge
-              ? palette[3]
-              : resolvedInk ?? (e.link.pulse ? palette[2] : palette[3]);
-        const pKey = `${typedIdKey(e.link.from)}|${Math.round(px * 2)}|${Math.round(py * 2)}`;
-        const existing = portMap.get(pKey);
-        if (!existing) {
-          portMap.set(pKey, {
-            key: pKey,
-            from: e.link.from,
-            x: px,
-            y: py,
-            hot,
-            selected: selectedEdge,
-            allDim: dimEdge,
-            stroke,
-          });
-        } else {
-          if (hot) {
-            existing.hot = true;
-            existing.stroke = palette[1];
-          } else if (selectedEdge && !existing.hot) {
-            existing.selected = true;
-            existing.stroke = palette[0];
-          } else if (!dimEdge && existing.allDim && !existing.hot && !existing.selected) {
-            existing.stroke = stroke;
-          }
-          if (!dimEdge) existing.allDim = false;
-        }
-      }
-      const parentPorts = [...portMap.values()];
+      const portMap = new Map<string, { from: J3GraphNodeId; x: number; y: number; rank: number; stroke: string }>();
 
       const touchListeners = interactive.value
         ? {
@@ -1433,6 +1380,13 @@ export default /* @__PURE__ */ defineComponent({
                           ? "var(--color-v5-bright)"
                           : resolvedInk || "var(--color-v5-bright)";
                       const markerIndex = Math.max(0, palette.indexOf(headColor));
+                      if (e.pts.length >= 2) {
+                        const [px, py] = e.pts[0];
+                        const rank = hot ? 3 : selectedEdge ? 2 : dimEdge ? 0 : 1;
+                        const pk = `${typedIdKey(e.link.from)}|${Math.round(px * 2)}|${Math.round(py * 2)}`;
+                        const cur = portMap.get(pk);
+                        if (!cur || rank > cur.rank) portMap.set(pk, { from: e.link.from, x: px, y: py, rank, stroke: baseStroke });
+                      }
 
                       return h(
                         "g",
@@ -1583,17 +1537,17 @@ export default /* @__PURE__ */ defineComponent({
                             : null,
                         ]);
                       }),
-                    ...parentPorts.map((port) =>
+                    ...[...portMap.entries()].map(([pk, port]) =>
                       h("circle", {
-                        key: `port-${port.key}`,
-                        class: ["j3-graph-port", { "j3-graph-port--active": port.hot || port.selected }],
+                        key: `port-${pk}`,
+                        class: ["j3-graph-port", { "j3-graph-port--active": port.rank >= 2 }],
                         "data-node": String(port.from),
                         cx: port.x,
                         cy: port.y,
                         r: 3,
                         fill: "var(--color-v5-canvas)",
                         stroke: port.stroke,
-                        "stroke-width": port.hot || port.selected ? 1.5 : 1,
+                        "stroke-width": port.rank >= 2 ? 1.5 : 1,
                         "aria-hidden": "true",
                       }),
                     ),

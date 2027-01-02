@@ -601,8 +601,10 @@ const cleanCoord = (n: number): number => {
   return Object.is(rounded, -0) ? 0 : rounded;
 };
 
-/** Convert orthogonal polyline into an SVG path with 8 px quadratic rounded bends while preserving exact shared axes. */
-export function roundedPath(pts: readonly GraphPoint[], radius = 8): string {
+export const TRUNK_CURVE_RADIUS = 12;
+
+/** Convert orthogonal polyline into an SVG path with quadratic rounded bends while preserving exact shared axes. */
+export function roundedPath(pts: readonly GraphPoint[], radius = 8, endPad?: number): string {
   const p = simplify(pts).map(([x, y]): GraphPoint => [cleanCoord(x), cleanCoord(y)]);
   if (p.length < 2) return "";
   if (p.length === 2) return `M${p[0][0]} ${p[0][1]} L${p[1][0]} ${p[1][1]}`;
@@ -617,7 +619,9 @@ export function roundedPath(pts: readonly GraphPoint[], radius = 8): string {
     const dx2 = next[0] - cur[0];
     const dy2 = next[1] - cur[1];
     const len2 = Math.hypot(dx2, dy2);
-    const r = Math.min(radius, len1 / 2, len2 / 2);
+    const a1 = endPad !== undefined && i === 1 ? Math.max(0, len1 - endPad) : len1 / 2;
+    const a2 = endPad !== undefined && i === p.length - 2 ? Math.max(0, len2 - endPad) : len2 / 2;
+    const r = Math.min(radius, a1, a2);
     if (r < 0.5 || !len1 || !len2) {
       out += ` L${cur[0]} ${cur[1]}`;
       continue;
@@ -633,58 +637,9 @@ export function roundedPath(pts: readonly GraphPoint[], radius = 8): string {
   return out;
 }
 
-export const TRUNK_CURVE_RADIUS = 12;
-
-/**
- * Convert a shared-trunk orthogonal polyline into a clean rounded-corner SVG path:
- * 10–12 px rounded turns (default 12 px, no wide S-curves) on trunk splits
- * and branch drops, leaving a short straight run at the start port and child
- * entry so arrowheads stay perpendicular and sibling branches stay crisp.
- */
-export function curvedTrunkPath(pts: readonly GraphPoint[], radius = TRUNK_CURVE_RADIUS): string {
-  const p = simplify(pts).map(([x, y]): GraphPoint => [cleanCoord(x), cleanCoord(y)]);
-  if (p.length < 2) return "";
-  if (p.length === 2) return `M${p[0][0]} ${p[0][1]} L${p[1][0]} ${p[1][1]}`;
-  const endPad = 2;
-  let out = `M${p[0][0]} ${p[0][1]}`;
-  let curX = p[0][0];
-  let curY = p[0][1];
-  for (let i = 1; i < p.length - 1; i += 1) {
-    const prev = p[i - 1];
-    const cur = p[i];
-    const next = p[i + 1];
-    const dx1 = cur[0] - prev[0];
-    const dy1 = cur[1] - prev[1];
-    const len1 = Math.hypot(dx1, dy1);
-    const dx2 = next[0] - cur[0];
-    const dy2 = next[1] - cur[1];
-    const len2 = Math.hypot(dx2, dy2);
-    const avail1 = i === 1 ? Math.max(0, len1 - endPad) : len1 / 2;
-    const avail2 = i === p.length - 2 ? Math.max(0, len2 - endPad) : len2 / 2;
-    const r = Math.min(radius, avail1, avail2);
-    if (r < 0.5 || !len1 || !len2) {
-      out += ` L${cur[0]} ${cur[1]}`;
-      curX = cur[0];
-      curY = cur[1];
-      continue;
-    }
-    const bx = dx1 === 0 ? cur[0] : cleanCoord(cur[0] - (dx1 / len1) * r);
-    const by = dy1 === 0 ? cur[1] : cleanCoord(cur[1] - (dy1 / len1) * r);
-    const ax = dx2 === 0 ? cur[0] : cleanCoord(cur[0] + (dx2 / len2) * r);
-    const ay = dy2 === 0 ? cur[1] : cleanCoord(cur[1] + (dy2 / len2) * r);
-    if (bx !== curX || by !== curY) {
-      out += ` L${bx} ${by}`;
-    }
-    out += ` Q${cur[0]} ${cur[1]} ${ax} ${ay}`;
-    curX = ax;
-    curY = ay;
-  }
-  const last = p[p.length - 1];
-  if (last[0] !== curX || last[1] !== curY) {
-    out += ` L${last[0]} ${last[1]}`;
-  }
-  return out;
-}
+/** Shared-trunk path with 10–12 px rounded bends and a 2 px straight entry/exit for perpendicular ports and arrowheads. */
+export const curvedTrunkPath = (pts: readonly GraphPoint[], radius = TRUNK_CURVE_RADIUS): string =>
+  roundedPath(pts, radius, 2);
 
 const SVG_CMD_RE = /([MLQ])([^MLQ]*)/g;
 
