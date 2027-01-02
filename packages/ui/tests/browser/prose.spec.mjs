@@ -157,8 +157,13 @@ test("J3Prose Markdown text: headings, paragraphs, emphasis, lists, inline code 
   await expect(code).toHaveAttribute("role", "button");
   await expect(code).toHaveAttribute("data-copy-chip", "");
   const quote = sample.locator("blockquote");
-  for (const [property, value] of [["border-left-width", "4px"], ["border-left-style", "solid"], ["border-left-color", await colour(root, "--color-v5-primary")],
-    ["padding-top", "2px"], ["padding-bottom", "2px"], ["padding-left", "14px"], ["margin-left", "0px"], ["margin-top", "12px"]]) {
+  const quoteLine = await colour(root, "--color-v5-line");
+  for (const [property, value] of [
+    ["border-top-width", "1px"], ["border-right-width", "1px"], ["border-bottom-width", "1px"], ["border-left-width", "1px"],
+    ["border-left-style", "solid"], ["border-left-color", quoteLine],
+    ["padding-top", "8px"], ["padding-bottom", "8px"], ["padding-left", "12px"], ["padding-right", "12px"],
+    ["margin-left", "0px"], ["margin-top", "12px"],
+  ]) {
     await expect(quote, property).toHaveCSS(property, value);
   }
   await expect(quote.locator("p")).toHaveCSS("margin-top", "0px");

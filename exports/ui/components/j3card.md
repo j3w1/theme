@@ -82,9 +82,11 @@ Import from `@j3w1/ui`.
 
 ## Tokens
 
+- `--color-v5-active`
 - `--color-v5-control`
 - `--color-v5-edge`
 - `--color-v5-focus`
+- `--color-v5-heading`
 - `--color-v5-hover`
 - `--color-v5-item-title`
 - `--color-v5-line`
@@ -94,6 +96,8 @@ Import from `@j3w1/ui`.
 - `--color-v5-surface`
 - `--color-v5-text`
 - `--font-weight-regular`
+- `--v5-motion-motion-ease`
+- `--v5-motion-motion-fast`
 - `--v5-size-gap`
 - `--v5-size-hair`
 - `--v5-size-panel-padding`

@@ -78,18 +78,18 @@ Import from `@j3w1/ui`.
 
 ## Tokens
 
-- `--color-v5-control`
+- `--color-v5-edge`
 - `--color-v5-focus`
-- `--color-v5-thumb-expanded`
-- `--color-v5-thumb-indicator`
+- `--color-v5-line`
+- `--color-v5-subtle`
 - `--v5-motion-collapse-time`
 - `--v5-motion-expand-time`
 - `--v5-motion-quick`
 - `--v5-motion-slow`
-- `--v5-size-expanded`
 - `--v5-size-gutter`
 - `--v5-size-hair`
-- `--v5-size-indicator`
+- `--v5-size-space-2`
+- `--v5-size-space-4`
 
 ## Related
 

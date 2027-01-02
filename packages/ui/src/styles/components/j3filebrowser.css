@@ -156,10 +156,9 @@
   }
 
   .j3-ex-tab-item--active {
-    background-color: var(--color-v5-canvas);
+    background-color: var(--color-v5-hover);
     color: var(--color-v5-heading);
     border-color: var(--color-v5-control);
-    box-shadow: inset 0 2px var(--color-v5-active);
   }
 
   .j3-ex-tab-item--active::after {
@@ -685,8 +684,8 @@
   }
 
   .j3-ex-row[aria-selected="true"] {
-    background-color: var(--color-v5-explorer-selected);
-    border-color: var(--color-v5-explorer-selected-border);
+    background-color: var(--color-v5-hover);
+    border-color: var(--color-v5-edge);
     color: var(--color-v5-heading);
   }
 
