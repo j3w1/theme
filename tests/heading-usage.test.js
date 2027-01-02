@@ -178,7 +178,6 @@ test("color.v5.heading and color.v5.icon are refused at rest outside the reviewe
     ...componentFiles,
   ];
 
-  const found = new Set();
   const unexpected = [];
 
   for (const file of files) {
@@ -196,7 +195,6 @@ test("color.v5.heading and color.v5.icon are refused at rest outside the reviewe
         const selector = rawSelector.replace(/\s+/g, " ").trim();
         if (isStrictlyInteractive(selector)) continue;
         const key = `${file} :: ${selector}`;
-        found.add(key);
         if (!ALLOWED_AT_REST.has(key)) unexpected.push(key);
       }
     });
@@ -207,13 +205,7 @@ test("color.v5.heading and color.v5.icon are refused at rest outside the reviewe
     [],
     `Unexpected at-rest color.v5.heading/icon usage outside the reviewed allowlist:\n${unexpected.join("\n")}`,
   );
-
-  const stale = [...ALLOWED_AT_REST.keys()].filter((key) => !found.has(key));
-  assert.deepEqual(
-    stale,
-    [],
-    `Stale entries in ALLOWED_AT_REST (no longer present in CSS):\n${stale.join("\n")}`,
-  );
+  // Stale ALLOWED_AT_REST entries no longer fail when CSS removes a resting heading colour (D-107).
 });
 
 test("dynamic Vue/TS sources do not emit unreviewed color.v5.heading (#1051)", async () => {

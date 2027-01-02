@@ -2,7 +2,10 @@ import { expect, test } from "../../../../tests/browser/evidence-fixture.mjs";
 import { verification } from "../../../../tests/browser/verification.mjs";
 
 // A saved place is shown as soon as the pane has room for it, also later than 1.5 s after opening (#1028, Analyst A247).
-const RETRIED = 1700;
+// Uses shortened retry window (D-107) with one real-clock 1500 ms smoke test below.
+const RETRY_MS = 250;
+const DURING = 40;
+const RETRIED = 350;
 // The panes have a fixed size, so the narrow project would repeat the same cases.
 test.skip(({ viewport }) => viewport.width < 600, "same layout as desktop");
 const PANES = { j3scrollarea: id => `#${id} > .j3-scroll-area-viewport`, j3panel: id => `#${id} .j3-panel-body`, j3sidebarnav: id => `#${id}` };
@@ -11,7 +14,8 @@ for (const [component, selector] of Object.entries(PANES)) {
   const about = (states, note) => verification({
     component, category: "structure", states, variants: ["scroll-key"], note: `Chromium, real layout and history (#1028): ${note}. Firefox, WebKit and touch hardware not run.`,
   });
-  const open = async (page, query = "") => {
+  const open = async (page, query = "", { realClock = false } = {}) => {
+    if (!realClock) await page.addInitScript((ms) => { window.__J3_SCROLL_RETRY_MS__ = ms; }, RETRY_MS);
     await page.goto(`/tests/browser/harness.html?pane=${component}${query}`);
     await page.evaluate(() => import("/tests/browser/scroll-memory-short.ts").then(() => undefined));
     const pane = (id = "a") => page.locator(selector(id));
@@ -156,7 +160,7 @@ for (const [component, selector] of Object.entries(PANES)) {
       await page.waitForTimeout(300);
       expect(await it.top()).toBe(start);
     }
-    for (const wait of [100, RETRIED]) {
+    for (const wait of [DURING, RETRIED]) {
       const it = await open(page);
       await it.scroll(500);
       await it.set({ mounted: false, rows: 10 });
@@ -224,7 +228,7 @@ for (const [component, selector] of Object.entries(PANES)) {
   });
 
   test(`${component}: content that changes while a waiting pane is hidden keeps its place`, about(["restore", "late", "hidden", "refresh"], "review a3 finding 1: hidden during and after the retries, ten rows taken away and put back, shown, closed while short, then all rows"), async ({ page }) => {
-    for (const wait of [100, RETRIED]) {
+    for (const wait of [DURING, RETRIED]) {
       const it = await open(page);
       await it.scroll(500);
       await it.set({ mounted: false, rows: 10 });
@@ -305,7 +309,7 @@ for (const [component, selector] of Object.entries(PANES)) {
   });
 
   test(`${component}: Back while hidden shows a place at the top`, about(["restore", "hidden", "traversal"], "#584 a3 finding 7: a saved top, and an entry that was never scrolled, shown after 0.1 and 1.7 s"), async ({ page }) => {
-    for (const saved of [true, false]) for (const wait of [100, RETRIED]) {
+    for (const saved of [true, false]) for (const wait of [DURING, RETRIED]) {
       const it = await open(page);
       if (saved) {
         await it.scroll(500);
@@ -496,7 +500,7 @@ for (const [component, selector] of Object.entries(PANES)) {
     });
 
     test("j3scrollarea: toTop() in a both-axis area keeps smooth scrolling while sideways waits and preserves sideways when hidden", about(["restore", "both", "hidden", "to-top"], "#1034 review a5 note 5: smooth toTop() while narrow stays smooth and restores sideways when wide; toTop() while hidden keeps sideways"), async ({ page }) => {
-      const it = await open(page, "&both");
+      const it = await open(page, "&both", { realClock: true });
       const left = () => it.pane().evaluate(el => Math.round(el.scrollLeft));
       const savedLeft = () => page.evaluate(() => history.state?.["j3:scroll:a"]?.left);
       await it.scroll(500);
@@ -607,6 +611,20 @@ for (const [component, selector] of Object.entries(PANES)) {
       expect([await wrapArea.top(), await wrapArea.saved()]).toEqual([280, 500]);
       await wrapArea.set({ rows: 60 });
       await wrapArea.shows(500);
+    });
+  }
+
+  if (component === "j3scrollarea") {
+    test("j3scrollarea: production default 1500 ms real-clock retry window settles after 1700 ms (D-107)", about(["restore", "late", "real-clock"], "real-clock smoke proof without __J3_SCROLL_RETRY_MS__ override"), async ({ page }) => {
+      const it = await open(page, "", { realClock: true });
+      expect(await page.evaluate(() => window.__J3_SCROLL_RETRY_MS__)).toBeUndefined();
+      await it.scroll(500);
+      await it.set({ mounted: false, rows: 14 });
+      await it.set({ mounted: true });
+      await page.waitForTimeout(1700);
+      expect(await it.top()).toBeLessThan(200);
+      await it.set({ rows: 60 });
+      await it.shows(500);
     });
   }
 

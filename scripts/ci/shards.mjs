@@ -14,22 +14,25 @@ export const CORE_FIRST_SHARD = ["site-agent-files.test.js", "site-versions.test
 // Built-package contracts run once in `pack` with REQUIRE_UI_DIST=1 instead of
 // running a second time in `linux-core`.
 export const PACK_TESTS = ["css-prefix.test.js", "density-default.test.js"];
+// Windows-port contracts run in full on native windows-latest (`windows-port` and
+// `windows-lockscreen`), so no duplicate Linux shard runs them (D-107).
+export const WINDOWS_RUNNER_TESTS = ["windows-port.test.js"];
 
 export function linuxJobs(ports) {
   const jobs = ["linux-core", "linux-exports"];
   if (ports.length) jobs.push("linux-ports");
   if (ports.some(id => HOSTS.includes(id))) jobs.push("linux-host");
   if (ports.includes("orca")) jobs.push("linux-orca");
-  if (ports.includes("windows")) jobs.push("linux-windows", "linux-windows-port");
+  if (ports.includes("windows")) jobs.push("linux-windows");
   return jobs;
 }
 
 export function owner(name, ports) {
   if (PACK_TESTS.includes(`${name}.test.js`)) return "pack";
+  if (WINDOWS_RUNNER_TESTS.includes(`${name}.test.js`)) return "windows-runner";
   if (/^(exports|tokens|token-digest|usage|manifest|contrast|eligibility|references)$/.test(name)) return "linux-exports";
   if (/^(host-install|agent-port-colors)$/.test(name)) return "linux-host";
   if (name.startsWith("orca-")) return "linux-orca";
-  if (name === "windows-port") return "linux-windows-port";
   if (name.startsWith("windows-")) return "linux-windows";
   if (name.startsWith("port-") || name === "install-guides") return "linux-ports";
   const port = /^(chatgpt|obsidian|telegram)-/.exec(name)?.[1];

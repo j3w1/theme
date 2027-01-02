@@ -2,7 +2,8 @@ import { expect, test } from "../../../../tests/browser/evidence-fixture.mjs";
 import { verification } from "../../../../tests/browser/verification.mjs";
 
 // Refreshing an open pane keeps the saved place when refreshing is set, without breaking any #1034 finding (c1, c2).
-const RETRIED = 1700;
+const RETRY_MS = 120;
+const RETRIED = 240;
 // The panes have a fixed size, so the narrow project would repeat the same cases.
 test.skip(({ viewport }) => viewport.width < 600, "same layout as desktop");
 const PANES = { j3scrollarea: id => `#${id} > .j3-scroll-area-viewport`, j3panel: id => `#${id} .j3-panel-body`, j3sidebarnav: id => `#${id}` };
@@ -12,6 +13,7 @@ for (const [component, selector] of Object.entries(PANES)) {
     component, category: "structure", states, variants: ["scroll-key"], note: `Chromium, real layout and history (#1034): ${note}. Firefox, WebKit and touch hardware not run.`,
   });
   const open = async (page, query = "") => {
+    await page.addInitScript((ms) => { window.__J3_SCROLL_RETRY_MS__ = ms; }, RETRY_MS);
     await page.goto(`/tests/browser/harness.html?pane=${component}${query}`);
     await page.evaluate(() => import("/tests/browser/scroll-memory-short.ts").then(() => undefined));
     const pane = (id = "a") => page.locator(selector(id));
