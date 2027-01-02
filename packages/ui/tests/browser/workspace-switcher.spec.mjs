@@ -145,7 +145,8 @@ test("forced colours keep the current workspace, focus ring and disabled switche
   const current = page.getByRole("option", { selected: true });
   await ring(current, "-1px");
   await expect(current).toHaveCSS("font-weight", "700");
-  await expect(current.locator("svg")).toBeVisible();
+  await expect(current).toHaveCSS("background-color", system.Highlight);
+  await expect(current.locator("svg")).toHaveCount(0);
   expect(await current.evaluate(el => getComputedStyle(el).color)).not.toBe(system.Canvas);
   await page.keyboard.press("Escape");
   const disabled = page.locator("#disabled");

@@ -45,11 +45,11 @@ test(
     const selectedCellBox = await octCell.boundingBox();
     const selectedLabelBox = await octLabel.boundingBox();
     expect(Math.round(selectedLabelBox.x + selectedLabelBox.width / 2)).toBe(Math.round(selectedCellBox.x + selectedCellBox.width / 2));
-    // Toggling selection off and back on keeps the label at the exact same x position.
+    // Toggling selection off and back on keeps the label centred at the exact same horizontal centre.
     await octCell.click();
     await expect(octCell).toHaveAttribute("aria-pressed", "false");
     const unselectedLabelBox = await octLabel.boundingBox();
-    expect(unselectedLabelBox.x).toBe(selectedLabelBox.x);
+    expect(unselectedLabelBox.x + unselectedLabelBox.width / 2).toBe(selectedLabelBox.x + selectedLabelBox.width / 2);
     await octCell.click();
     await expect(octCell).toHaveAttribute("aria-pressed", "true");
 

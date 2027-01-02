@@ -65,8 +65,9 @@ const uid = useId();
 
 const ACTIONS = ["Configure", "Disable", "Remove"] as const;
 const SAVED_MS = 1600;
-// v1.38's glyphs with no J3Icon name: the sort arrow and the actions dots.
+// Kit-owned inline glyphs (A278): the default settings gear, the sort arrow and the actions dots.
 const GLYPHS = {
+  gear: "M6.98 3.58L7.07 1.8L8.93 1.8L9.02 3.58L10.4 4.16L11.73 2.96L13.04 4.27L11.84 5.6L12.42 6.98L14.2 7.07L14.2 8.93L12.42 9.02L11.84 10.4L13.04 11.73L11.73 13.04L10.4 11.84L9.02 12.42L8.93 14.2L7.07 14.2L6.98 12.42L5.6 11.84L4.27 13.04L2.96 11.73L4.16 10.4L3.58 9.02L1.8 8.93L1.8 7.07L3.58 6.98L4.16 5.6L2.96 4.27L4.27 2.96L5.6 4.16ZM10 8a2 2 0 1 1-4 0 2 2 0 1 1 4 0",
   down: "M4.5 6.2L8 9.8l3.5-3.6",
   up: "M4.5 9.8L8 6.2l3.5 3.6",
   more: "M2.4 8a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0-2.2 0M6.9 8a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0-2.2 0M11.4 8a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0-2.2 0",
@@ -297,7 +298,8 @@ const rootAttrs = computed(() => (simple.value
               @click="open(entry.section.id)"
             >
               <span class="j3-settings-panel-icon">
-                <J3Icon :name="entry.section.icon || 'gear'" :size="16" />
+                <J3Icon v-if="entry.section.icon" :name="entry.section.icon" :size="16" />
+                <Glyph v-else name="gear" :size="16" />
               </span>
               <span>{{ entry.section.label }}</span>
             </button>

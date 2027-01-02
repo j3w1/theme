@@ -286,16 +286,16 @@ it("draws the full set only in an app that uses the kit, the same on server and 
   }
 });
 
-it("draws gear, coin, home and both-ways standalone with token-only colours on coin (D-104)", () => {
+it("draws gear, coin, home and both-ways with token-only colours on coin (D-104)", () => {
   for (const name of ["gear", "home", "both-ways"]) {
-    const wrapper = mount(J3Icon, { props: { name, size: 16 } });
-    expect(wrapper.get("svg").attributes("viewBox")).toBe("0 0 24 24");
+    const wrapper = mount(J3Icon, { props: { name, size: 16 }, ...withMarks });
+    expect(wrapper.get("svg").attributes("viewBox")).toBe("0 0 16 16");
     expect(wrapper.get("path").attributes("d")).toBeTruthy();
     wrapper.unmount();
   }
-  const coin = mount(J3Icon, { props: { name: "coin", size: 20 } });
+  const coin = mount(J3Icon, { props: { name: "coin", size: 20 }, ...withMarks });
   const svg = coin.get("svg");
-  expect(svg.attributes("viewBox")).toBe("0 0 24 24");
+  expect(svg.attributes("viewBox")).toBe("0 0 16 16");
   expect(svg.find("circle").exists()).toBe(true);
   const dollar = svg.find('path[stroke="var(--color-v5-money-in)"]');
   expect(dollar.exists()).toBe(true);

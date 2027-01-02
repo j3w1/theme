@@ -186,6 +186,7 @@
   /* The system's disabled ink already marks the state, so it is not faded a second time. */
   @media (forced-colors: active) {
     .j3-select .j3-select-option[aria-selected="true"] { forced-color-adjust: none; background-color: Highlight; color: HighlightText; }
+    .j3-select .j3-select-option:focus-visible:enabled { outline-color: Highlight; }
     .j3-select :is(.j3-select-trigger, .j3-select-option):disabled { opacity: 1; border-color: GrayText; color: GrayText; }
     .j3-select .j3-select-trigger:disabled .j3-select-content > * { color: GrayText; }
   }
