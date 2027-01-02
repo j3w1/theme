@@ -4,8 +4,8 @@
    or side line), soft dark tint + white text (0 px horizontal shift) + subtle icon scale when active (D-106). */
 @layer j3.components {
   .j3-nav-rail {
-    --j3-nav-rail-sep: color-mix(in srgb, var(--color-v5-accent) 45%, var(--color-v5-canvas));
-    --j3-nav-rail-cue-edge: color-mix(in srgb, var(--color-v5-accent) 72%, var(--color-v5-canvas));
+    --j3-nav-rail-sep: color-mix(in srgb, var(--color-v5-accent) 65%, var(--color-v5-canvas));
+    --j3-nav-rail-cue-edge: color-mix(in srgb, var(--color-v5-accent) 78%, var(--color-v5-canvas));
     --j3-nav-rail-active-tint: color-mix(in srgb, var(--color-v5-accent) 11%, var(--color-v5-canvas));
     display: flex;
     flex-direction: column;
@@ -39,9 +39,9 @@
 
   .j3-nav-rail-row {
     position: relative;
-    flex: 1 1 46px;
-    min-block-size: 46px;
-    max-block-size: 60px;
+    flex: 1 1 50px;
+    min-block-size: 50px;
+    max-block-size: 62px;
     inline-size: 100%;
     min-inline-size: 0;
     box-sizing: border-box;
@@ -50,15 +50,15 @@
   }
 
   .j3-nav-rail--tablet .j3-nav-rail-row {
-    flex: 1 1 44px;
-    min-block-size: 44px;
-    max-block-size: 56px;
+    flex: 1 1 48px;
+    min-block-size: 48px;
+    max-block-size: 58px;
   }
 
   .j3-nav-rail--fold .j3-nav-rail-row {
-    flex: 1 1 42px;
-    min-block-size: 42px;
-    max-block-size: 52px;
+    flex: 1 1 46px;
+    min-block-size: 46px;
+    max-block-size: 54px;
   }
 
   .j3-nav-rail-row:last-child {
@@ -75,15 +75,15 @@
 
   .j3-nav-rail-row--util {
     flex: none;
-    block-size: 50px;
-    min-block-size: 50px;
-    max-block-size: 50px;
+    block-size: 54px;
+    min-block-size: 54px;
+    max-block-size: 54px;
   }
 
   .j3-nav-rail--fold .j3-nav-rail-row--util {
-    block-size: 46px;
-    min-block-size: 46px;
-    max-block-size: 46px;
+    block-size: 50px;
+    min-block-size: 50px;
+    max-block-size: 50px;
   }
 
   .j3-nav-rail--bottom {
@@ -216,16 +216,16 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 4px;
+    gap: 3px;
     inline-size: 100%;
     min-inline-size: 0;
-    line-height: 1.1;
+    line-height: 1.3;
   }
 
   .j3-nav-rail--tablet .j3-nav-rail-inner,
   .j3-nav-rail--fold .j3-nav-rail-inner,
   .j3-nav-rail-btn--bottom .j3-nav-rail-inner {
-    gap: 3px;
+    gap: 2px;
   }
 
   .j3-nav-rail-icon {
@@ -242,6 +242,8 @@
     white-space: nowrap;
     text-align: center;
     font-size: 11px;
+    line-height: 1.35;
+    padding-block-end: 1px;
     font-weight: 400;
     letter-spacing: -0.015em;
     color: inherit;
