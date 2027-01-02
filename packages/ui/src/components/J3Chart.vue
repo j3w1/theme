@@ -665,6 +665,7 @@ export default /* @__PURE__ */ defineComponent({
     series: { type: Array as PropType<readonly J3ChartSeries[]>, default: undefined },
     values: { type: String as PropType<J3ChartValuesMode>, default: undefined },
     showValues: { type: Boolean as PropType<boolean | undefined>, default: undefined },
+    comparison: { type: Array as PropType<readonly J3ChartItem[]>, default: undefined },
     axis: { type: Boolean, default: false },
     track: { type: Boolean, default: false },
     loading: { type: Boolean, default: false },
@@ -1057,15 +1058,34 @@ export default /* @__PURE__ */ defineComponent({
         return h(J3EmptyState, { title: "No series values", selectable: selectable.value });
       }
 
-      const { minVal, maxVal, donutScale, donutScaledTotal, maxDigits } = computeCoreExtents(cells);
+      const { minVal: baseMin, maxVal: baseMax, donutScale, donutScaledTotal, maxDigits } = computeCoreExtents(cells);
+      const comparisonData = line && props.comparison?.length ? props.comparison : null;
+      let minVal = baseMin;
+      let maxVal = baseMax;
+      if (comparisonData) {
+        for (const item of comparisonData) {
+          const fv = finiteValue(item);
+          if (fv !== null) {
+            if (!Number.isFinite(minVal) || fv < minVal) minVal = fv;
+            if (!Number.isFinite(maxVal) || fv > maxVal) maxVal = fv;
+          }
+        }
+      }
 
       const validMax = finiteNumber(props.max);
       const hasFinite = Number.isFinite(minVal) && Number.isFinite(maxVal);
       const hasNegative = hasFinite && minVal < 0;
 
+      const autoTightSparkline = isSparklineHost && line && !hasNegative && hasFinite && validMax === null && maxVal > minVal;
       let domainMin: number;
       let domainMax: number;
-      if (!hasNegative) {
+      if (autoTightSparkline) {
+        const span = maxVal - minVal;
+        const padLo = span * 0.25;
+        const padHi = span * 0.1;
+        domainMin = Number.isFinite(minVal - padLo) ? Math.max(0, minVal - padLo) : minVal;
+        domainMax = Number.isFinite(maxVal + padHi) ? maxVal + padHi : maxVal;
+      } else if (!hasNegative) {
         // Non-negative path: bit-identical to v1.38 single-series parity specimens.
         domainMin = 0;
         const autoMax = hasFinite ? Math.max(1, maxVal) : 1;
@@ -1292,9 +1312,11 @@ export default /* @__PURE__ */ defineComponent({
       const cappedNameEm = axis
         ? Math.min(maxNameEm, Math.max(AXIS_CHAR_WIDTH_RATIO, axisXAvailSpan / axisFontPx))
         : AXIS_CHAR_WIDTH_RATIO;
-      const stride = axis ? Math.max(1, Math.ceil((cappedNameEm * axisFontPx + 12) / Math.max(1, step))) : 1;
+      const baseStride = axis ? Math.max(1, Math.ceil((cappedNameEm * axisFontPx + 12) / Math.max(1, step))) : 1;
+      const stride = axis && n > 12 ? Math.max(baseStride, Math.ceil((n - 1) / 5)) : baseStride;
+      const useDomainBounds = hasNegative || autoTightSparkline;
       const yNum = (num: number) =>
-        hasNegative
+        useDomainBounds
           ? bottom - (bottom - top) * bounded(domainRatio(bounded(num, domainMax, domainMin), domainMin, domainMax), 1, 0)
           : bottom - (bottom - top) * bounded(domainRatio(bounded(num, maximum, 0), 0, maximum), 1, 0);
       const baselineY = hasNegative ? yNum(bounded(0, domainMax, domainMin)) : bottom;
@@ -1414,6 +1436,30 @@ export default /* @__PURE__ */ defineComponent({
         flushArea(n - 1);
       }
 
+      if (comparisonData) {
+        const cn = comparisonData.length;
+        const cx = (i: number) => (cn > 1 ? x0 + ((w - x0) * i) / (cn - 1) : x0 + (w - x0) / 2);
+        for (let i = 1; i < cn; i++) {
+          const prevVal = finiteValue(comparisonData[i - 1]);
+          const curVal = finiteValue(comparisonData[i]);
+          if (prevVal === null || curVal === null) continue;
+          chart.push(
+            h("line", {
+              class: "j3-chart-comparison",
+              x1: cx(i - 1),
+              x2: cx(i),
+              y1: yNum(prevVal),
+              y2: yNum(curVal),
+              stroke: "var(--color-v5-muted)",
+              "stroke-width": 1.5,
+              "stroke-dasharray": "4 4",
+              "stroke-opacity": 0.7,
+              "pointer-events": "none",
+            }),
+          );
+        }
+      }
+
       if (line && props.type !== "scatter") {
         const forecastThreshold = props.forecastFrom ?? (props.type === "forecast" ? Math.ceil(n * 0.7) : n);
         for (let i = 1; i < n; i++) {
@@ -1442,6 +1488,7 @@ export default /* @__PURE__ */ defineComponent({
       }
 
       let acc = 0;
+      let lastAxisRight = -Infinity;
       const showGroupedBadges = group && hasNumberedSeriesKey(normalized.legend);
       if (donut && !drawableDonutIndices.length) {
         chart.push(
@@ -1644,7 +1691,12 @@ export default /* @__PURE__ */ defineComponent({
             }),
           );
         }
-        if (axis && j === 0 && i % stride === 0 && axisXAvailSpan >= axisCharW) {
+        const showAxisLabel =
+          axis &&
+          j === 0 &&
+          axisXAvailSpan >= axisCharW &&
+          (i % stride === 0 || (n > 12 && i === n - 1 && (n - 1) % stride >= Math.ceil(stride * 0.6)));
+        if (showAxisLabel) {
           const anchor = line && n > 1 && i === 0 ? "start" : line && n > 1 && i === n - 1 ? "end" : "middle";
           const slotPx =
             stride >= n ? axisXAvailSpan : Math.min(axisXAvailSpan, Math.max(axisCharW, stride * step - 8));
@@ -1658,7 +1710,12 @@ export default /* @__PURE__ */ defineComponent({
                 : anchor === "end"
                   ? bounded(x(i), w, Math.min(w, x0 + labelW)) // ends under the last point, as v1.38 (A410)
                   : bounded(x(i), Math.max(midX, w - 2 - labelW / 2), Math.min(midX, x0 + labelW / 2));
-            chart.push(svgText(lx, ht - 3, displayName, anchor));
+            const labelLeft = anchor === "start" ? lx : anchor === "end" ? lx - labelW : lx - labelW / 2;
+            const labelRight = labelLeft + labelW;
+            if (labelLeft >= lastAxisRight + 6) {
+              chart.push(svgText(lx, ht - 3, displayName, anchor));
+              lastAxisRight = labelRight;
+            }
           }
         }
       }
@@ -1825,6 +1882,28 @@ export default /* @__PURE__ */ defineComponent({
         chart,
       );
 
+      const activeX = x(cell.i);
+      const activeY = cell.num !== null ? yNum(cell.num) : baselineY;
+      const tipOnLeft = activeX > w * 0.55;
+      const tipTopPx = Math.round(10 + bounded(activeY - 12, Math.max(8, ht - 30), 6));
+      const tipEdgePx = tipOnLeft
+        ? Math.round(12 + Math.max(4, w - activeX + 10))
+        : Math.round(12 + Math.max(4, activeX + 10));
+      const tipMaxW = Math.max(48, Math.round(w + 24 - tipEdgePx - 8));
+      const coreCaption =
+        !compact && !donut && selected
+          ? h(
+              "figcaption",
+              {
+                class: "j3-chart-tip-inline",
+                style: tipOnLeft
+                  ? { top: `${tipTopPx}px`, right: `${tipEdgePx}px`, left: "auto", maxWidth: `${tipMaxW}px` }
+                  : { top: `${tipTopPx}px`, left: `${tipEdgePx}px`, right: "auto", maxWidth: `${tipMaxW}px` },
+              },
+              [h("output", { "aria-live": "polite", role: "tooltip" }, detailContent ?? description(cell))],
+            )
+          : caption;
+
       return h(
         "figure",
         {
@@ -1834,7 +1913,7 @@ export default /* @__PURE__ */ defineComponent({
           "data-j3-selectable": selectableAttr.value,
         },
         [
-          caption,
+          coreCaption,
           compact && showGroupedBadges && normalized.legend.length ? renderPlotKey(normalized.legend, true) : null,
           surface,
           donut

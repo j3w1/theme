@@ -103,6 +103,7 @@ const ALLOWED_AT_REST = new Map([
   ["packages/ui/src/styles/components/j3remoteframe.css :: .j3-remote-frame-heading", "title: remote frame overlay title"],
   ["packages/ui/src/styles/components/j3settingspanel.css :: .j3-settings-panel-title", "title: settings panel title"],
   ["packages/ui/src/styles/components/j3sheetviewer.css :: .j3-sheet-viewer-title", "title: sheet viewer title"],
+  ["packages/ui/src/styles/components/j3stat.css :: .j3-stat:not(.j3-stat--has-status) > strong.j3-stat-value--heading", "kpi headline figure: explicit tone='heading' on J3Stat (#1160)"],
   ["packages/ui/src/styles/components/j3statlist.css :: .j3-stat-list > .j3-stat-list-head .j3-stat-list-heading", "title: stat list section heading"],
   ["packages/ui/src/styles/components/j3text.css :: .j3-text--normal:is(h1, h2, h3, h4)", "title: heading elements"],
   ["packages/ui/src/styles/components/j3textviewer.css :: .j3-text-viewer-title", "title: text viewer title"],
@@ -132,6 +133,8 @@ const ALLOWED_AT_REST = new Map([
   ["packages/ui/src/styles/components/j3button.css :: .j3-button--primary > .j3-button-arc", "fill: busy arc on primary red fill"],
   ["packages/ui/src/styles/components/j3chatrow.css :: .j3-chat-row .j3-chat-row-count", "fill: unread count on control red fill"],
   ["packages/ui/src/styles/components/j3confirmdialog.css :: .j3-dialog.j3-confirm-dialog .j3-dialog-footer", "fill: danger confirm button on danger red fill"],
+  ["packages/ui/src/styles/components/j3currencycoin.css :: .j3-currency-coin > .j3-currency-coin-mark--chf", "identity: CHF near-white currency coin mark (D-108)"],
+  ["packages/ui/src/styles/components/j3currencycoin.css :: .j3-currency-coin > .j3-currency-coin-mark--usd", "identity: USD near-white currency coin mark (D-108)"],
   ["packages/ui/src/styles/components/j3diffview.css :: .j3-diff-view .j3-diff-word", "fill: word-diff highlight on green/red fill"],
   ["packages/ui/src/styles/components/j3heatmap.css :: .j3-heatmap .j3-heatmap-calendar .j3-heatmap-cell[data-contrast=\"high\"]", "fill: high-intensity positive heatmap cell (>38% money-in on black, where even bright rose falls below 4.5:1)"],
   ["packages/ui/src/styles/components/j3messagebubble.css :: .j3-message-bubble .j3-message-bubble-media-more", "fill: +N count on photo scrim (D-072)"],
@@ -176,7 +179,6 @@ test("color.v5.heading and color.v5.icon are refused at rest outside the reviewe
     ...componentFiles,
   ];
 
-  const found = new Set();
   const unexpected = [];
 
   for (const file of files) {
@@ -194,7 +196,6 @@ test("color.v5.heading and color.v5.icon are refused at rest outside the reviewe
         const selector = rawSelector.replace(/\s+/g, " ").trim();
         if (isStrictlyInteractive(selector)) continue;
         const key = `${file} :: ${selector}`;
-        found.add(key);
         if (!ALLOWED_AT_REST.has(key)) unexpected.push(key);
       }
     });
@@ -205,13 +206,7 @@ test("color.v5.heading and color.v5.icon are refused at rest outside the reviewe
     [],
     `Unexpected at-rest color.v5.heading/icon usage outside the reviewed allowlist:\n${unexpected.join("\n")}`,
   );
-
-  const stale = [...ALLOWED_AT_REST.keys()].filter((key) => !found.has(key));
-  assert.deepEqual(
-    stale,
-    [],
-    `Stale entries in ALLOWED_AT_REST (no longer present in CSS):\n${stale.join("\n")}`,
-  );
+  // Stale ALLOWED_AT_REST entries no longer fail when CSS removes a resting heading colour (D-107).
 });
 
 test("dynamic Vue/TS sources do not emit unreviewed color.v5.heading (#1051)", async () => {

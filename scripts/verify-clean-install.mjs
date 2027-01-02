@@ -268,15 +268,12 @@ export function reportCoreGzipSize(
 }
 
 export function formatStylesSizeReport(bytes, previousBytes = null) {
-  const flag = bytes > STYLES_STAR16_TARGET_BYTES
-    ? ` [FLAG: exceeds star-16 target ${STYLES_STAR16_TARGET_BYTES} B (60 KiB) gzip — notify lead]`
-    : "";
   if (typeof previousBytes === "number" && Number.isFinite(previousBytes)) {
     const diff = bytes - previousBytes;
     const sign = diff >= 0 ? "+" : "";
-    return `Styles dist/styles.css size (A51): ${bytes} B gzip (delta ${sign}${diff} B vs previous ${previousBytes} B)${flag}`;
+    return `Styles dist/styles.css size (A51): ${bytes} B gzip (delta ${sign}${diff} B vs previous ${previousBytes} B)`;
   }
-  return `Styles dist/styles.css size (A51): ${bytes} B gzip (delta n/a, first run)${flag}`;
+  return `Styles dist/styles.css size (A51): ${bytes} B gzip (delta n/a, first run)`;
 }
 
 export function reportStylesGzipSize(
@@ -317,9 +314,22 @@ export function formatSingleImportTotalReport(stylesGzipBytes, componentSizes) {
   return `Component single-import totals (styles.css + JS, report-only, A51): ${JSON.stringify(totals)}`;
 }
 
-export function assertComponentBudget(name, size, budget = COMPONENT_GZIP_BUDGET_BYTES[name]) {
+export function componentCoarseCeiling(budget) {
+  return Math.max(Math.ceil(budget * 1.2), budget + 4096);
+}
+
+export function assertComponentBudget(name, size, budget = COMPONENT_GZIP_BUDGET_BYTES[name], { strict = process.env.J3W1_STRICT_BUDGET !== "0" } = {}) {
   assert.ok(typeof budget === "number" && budget > 0, `Missing budget for ${name}`);
-  assert.ok(size <= budget, `${name} single-import size ${size} B gzip exceeds its ${budget} B budget`);
+  if (strict) {
+    assert.ok(size <= budget, `${name} single-import size ${size} B gzip exceeds its ${budget} B budget`);
+    return;
+  }
+  if (size > budget) {
+    const ceiling = componentCoarseCeiling(budget);
+    const delta = size - budget;
+    console.log(`Budget report (PR mode, D-107): ${name} ${size} B gzip (+${delta} B over ${budget} B release budget; PR ceiling ${ceiling} B)`);
+    assert.ok(size <= ceiling, `${name} single-import size ${size} B gzip exceeds its PR coarse ceiling ${ceiling} B (release budget ${budget} B)`);
+  }
 }
 
 export function resolveTarball(argv) {

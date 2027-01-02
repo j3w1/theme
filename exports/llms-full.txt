@@ -7756,7 +7756,7 @@ import { J3Grid, J3Sparkline, J3Stat } from "@j3w1/ui";
   top: 50%;
   right: var(--v5-size-space-12);
   /* Leaves the value its place in a narrow card. */
-  width: min(120px, calc(100% - 104px));
+  width: min(120px, calc(100% - 118px));
   transform: translateY(-50%);
 }
 .trend :deep(> figcaption) {
@@ -7813,7 +7813,11 @@ Import from `@j3w1/ui`.
 | `label` | `string` | No | — | Visible or accessible name of the control. |
 | `value` | `string \| number` | No | — | Current value to display. |
 | `detail` | `string` | No | — | Secondary text for this record. |
-| `tone` | `"normal" \| "ok" \| "warn" \| "danger" \| "info" \| "quiet" \| "online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "success" \| "failed" \| "error" \| "waiting" \| "blocked" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "fail" \| "down"` | No | — | Semantic colour treatment. |
+| `change` | `string` | No | — | — |
+| `changeTone` | `"gain" \| "loss" \| "neutral"` | No | — | — |
+| `comparison` | `string` | No | — | — |
+| `animate` | `boolean` | No | `false` | — |
+| `tone` | `"normal" \| "heading" \| "ok" \| "warn" \| "danger" \| "info" \| "quiet" \| "online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "success" \| "failed" \| "error" \| "waiting" \| "blocked" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "fail" \| "down"` | No | — | Semantic colour treatment. |
 | `status` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "blocked" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down"` | No | — | Use ok, warn, fail or working for a leading glyph and matching label and value. |
 | `currency` | `string` | No | — | Format a numeric value as a neutral currency amount. |
 | `moneyKind` | `"in" \| "out" \| "neutral" \| "balance" \| "total" \| "own" \| "bill" \| "credit" \| "fee" \| "charge" \| "loan" \| "refund"` | No | — | Use in or out to mark a movement. |
@@ -7825,6 +7829,7 @@ Import from `@j3w1/ui`.
 | Slot | Props | Description |
 | --- | --- | --- |
 | `default` | — | Main content supplied by the caller. |
+| `footer` | — | Content below the main body. |
 
 ## Tokens
 
@@ -7833,6 +7838,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-danger`
 - `--color-v5-gold`
 - `--color-v5-green`
+- `--color-v5-heading`
 - `--color-v5-line`
 - `--color-v5-money-in`
 - `--color-v5-money-label`
@@ -9400,6 +9406,7 @@ Import from `@j3w1/ui`.
 | `series` | `readonly J3ChartSeries[]` | No | — | Give each series a readable label in column order. |
 | `values` | `"all" \| "none"` | No | — | On bar and grouped bar charts, all labels every bar and none hides the labels. Omitted, charts that are not compact and have up to 24 bars are labelled unless showValues is false. |
 | `showValues` | `boolean` | No | — | Label measured bars. A forecast above the current value draws a soft cap in the series colour. |
+| `comparison` | `readonly J3ChartItem[]` | No | — | — |
 | `axis` | `boolean` | No | `false` | Draw numeric ticks and the category axis. |
 | `track` | `boolean` | No | `false` | Draw a thin row with the item’s track percentage, from 0 to 100. |
 | `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
@@ -9540,7 +9547,8 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `items` | `readonly J3ChartItem[]` | No | — | Ordered entries to display. |
 | `label` | `string` | No | — | Visible or accessible name of the control. |
-| `type` | `"line" \| "bar"` | No | `"line"` | Choose line or bar. Use the arrows to inspect a dense series. |
+| `type` | `"line" \| "bar" \| "area"` | No | `"line"` | Choose line or bar. Use the arrows to inspect a dense series. |
+| `full` | `boolean` | No | `false` | — |
 | `color` | `J3ChartColorRole` | No | — | Theme colour role of the line or bars. Other CSS colours are ignored. |
 | `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
 | `error` | `string` | No | — | Display the supplied error message. |
@@ -13178,7 +13186,7 @@ The currency mark adds no tab stop.
 
 ## Accessibility
 
-Renders one circular 1:1 currency mark or an overlapping FX pair (base in front with a 2 px canvas cut ring, quote overlapped by −4 px) with role img and a spoken aria-label naming the currency or pair. Size is clamped to 16..48 px (finite negative values clamp to 16 px; omitted, 0 or non-finite values default to 24 px) and stays a fixed-pixel sprite under text scaling so coins keep crisp circular geometry beside scaled text. Known currencies show their symbol on pairs and single coins (CN¥ for yuan and JP¥ for yen so they stay distinct, or their uppercase code on a single coin when showCode is true); empty or omitted codes fall back to USD, while unknown or short non-empty codes are uppercased and sliced up to three characters scaled to fit without clipping (for example XTS renders as XTS and a renders as A). Coins stay neutral using approved v5 rose and border roles (green and red are reserved for money direction only) with zero literal colours. The coin is chrome, so selection defaults to off unless selectable overrides it.
+Renders one circular 1:1 currency mark or an overlapping FX pair (base in front with a 2 px canvas cut ring, quote overlapped by −4 px) with role img and a spoken aria-label naming the currency or pair. Size is clamped to 16..48 px (finite negative values clamp to 16 px; omitted, 0 or non-finite values default to 28 px) and stays a fixed-pixel sprite under text scaling so coins keep crisp circular geometry beside scaled text. Known currencies show their symbol on pairs and single coins (CN¥ for yuan and JP¥ for yen so they stay distinct, or their uppercase code on a single coin when showCode is true); empty or omitted codes fall back to USD, while unknown or short non-empty codes are uppercased and sliced up to three characters scaled to fit without clipping (for example XTS renders as XTS and a renders as A). Each currency uses an approved non-direction v5 colour role (green and red are reserved for money direction only; never green, red, orange or purple) with zero literal colours. The coin is chrome, so selection defaults to off unless selectable overrides it.
 
 ## Focus ring
 
@@ -13192,7 +13200,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `code` | `string` | No | `"USD"` | The front currency. |
 | `quote` | `string` | No | — | Optional second currency behind the first. |
-| `size` | `number` | No | `24` | Circle diameter in pixels. |
+| `size` | `number` | No | `28` | Circle diameter in pixels. |
 | `showCode` | `boolean` | No | `false` | Use the three-letter code on a single coin. Pairs prefer symbols. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
@@ -13201,9 +13209,12 @@ Import from `@j3w1/ui`.
 - `--color-v5-bright`
 - `--color-v5-canvas`
 - `--color-v5-edge`
+- `--color-v5-gold`
+- `--color-v5-heading`
 - `--color-v5-line`
 - `--color-v5-muted`
 - `--color-v5-rose`
+- `--color-v5-sky`
 - `--v5-size-hair`
 
 ## Related

@@ -22,10 +22,15 @@
         "description": "Visible or accessible name of the control."
       },
       "type": {
-        "type": "\"line\" | \"bar\"",
+        "type": "\"line\" | \"bar\" | \"area\"",
         "required": false,
         "description": "Choose line or bar. Use the arrows to inspect a dense series.",
         "default": "line"
+      },
+      "full": {
+        "type": "boolean",
+        "required": false,
+        "default": false
       },
       "color": {
         "type": "J3ChartColorRole",

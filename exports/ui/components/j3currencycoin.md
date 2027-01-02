@@ -47,7 +47,7 @@ The currency mark adds no tab stop.
 
 ## Accessibility
 
-Renders one circular 1:1 currency mark or an overlapping FX pair (base in front with a 2 px canvas cut ring, quote overlapped by −4 px) with role img and a spoken aria-label naming the currency or pair. Size is clamped to 16..48 px (finite negative values clamp to 16 px; omitted, 0 or non-finite values default to 24 px) and stays a fixed-pixel sprite under text scaling so coins keep crisp circular geometry beside scaled text. Known currencies show their symbol on pairs and single coins (CN¥ for yuan and JP¥ for yen so they stay distinct, or their uppercase code on a single coin when showCode is true); empty or omitted codes fall back to USD, while unknown or short non-empty codes are uppercased and sliced up to three characters scaled to fit without clipping (for example XTS renders as XTS and a renders as A). Coins stay neutral using approved v5 rose and border roles (green and red are reserved for money direction only) with zero literal colours. The coin is chrome, so selection defaults to off unless selectable overrides it.
+Renders one circular 1:1 currency mark or an overlapping FX pair (base in front with a 2 px canvas cut ring, quote overlapped by −4 px) with role img and a spoken aria-label naming the currency or pair. Size is clamped to 16..48 px (finite negative values clamp to 16 px; omitted, 0 or non-finite values default to 28 px) and stays a fixed-pixel sprite under text scaling so coins keep crisp circular geometry beside scaled text. Known currencies show their symbol on pairs and single coins (CN¥ for yuan and JP¥ for yen so they stay distinct, or their uppercase code on a single coin when showCode is true); empty or omitted codes fall back to USD, while unknown or short non-empty codes are uppercased and sliced up to three characters scaled to fit without clipping (for example XTS renders as XTS and a renders as A). Each currency uses an approved non-direction v5 colour role (green and red are reserved for money direction only; never green, red, orange or purple) with zero literal colours. The coin is chrome, so selection defaults to off unless selectable overrides it.
 
 ## Focus ring
 
@@ -61,7 +61,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `code` | `string` | No | `"USD"` | The front currency. |
 | `quote` | `string` | No | — | Optional second currency behind the first. |
-| `size` | `number` | No | `24` | Circle diameter in pixels. |
+| `size` | `number` | No | `28` | Circle diameter in pixels. |
 | `showCode` | `boolean` | No | `false` | Use the three-letter code on a single coin. Pairs prefer symbols. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
@@ -70,9 +70,12 @@ Import from `@j3w1/ui`.
 - `--color-v5-bright`
 - `--color-v5-canvas`
 - `--color-v5-edge`
+- `--color-v5-gold`
+- `--color-v5-heading`
 - `--color-v5-line`
 - `--color-v5-muted`
 - `--color-v5-rose`
+- `--color-v5-sky`
 - `--v5-size-hair`
 
 ## Related

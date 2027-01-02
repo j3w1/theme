@@ -1,37 +1,56 @@
 # CI
 
 The [workflow](../.github/workflows/ci.yml) runs on pushes to `main`,
-pushes of `v*` tags, pull requests and manual dispatch.
+pushes of `v*` tags, pull requests, nightly schedule (`0 19 * * *` UTC / 03:00 China time)
+and manual dispatch (D-107).
 The [measurements](ci-measurements.md) explain the 180-second median target
 for docs and component PRs. The [full matrix audit](ci-measurements.md#full-matrix-test-audit)
 also includes the Windows and port jobs.
 
 ## What runs
 
-`select`, `check`, `pack` and `ui-browser` start together; `release-gate` still requires `check` to succeed. Jobs that install dependencies use
-Node 24.22.3 and `pnpm install --frozen-lockfile`. The seven Linux shards
+`select`, `check` and `pack` start together; `release-gate` still requires `check`, `pack` and every selected job to succeed. Jobs that install dependencies use
+Node 24.22.3 and `pnpm install --frozen-lockfile`. The six Linux shards
 run whole root test files in parallel jobs. Each selected shard needs `select` (`linux-core` also downloads the built package and site from `pack`). The four Windows jobs need `select`.
 
 | Job | When | What it checks |
 | --- | --- | --- |
 | `select` | Always | Compute port IDs and required jobs from the Git diff using Node alone |
 | `check` | Always | Regenerate ports and all outputs (which validates all sources including private-material rules), reject tracked and untracked drift, and run UI typecheck and Vitest in parallel |
-| `linux-core` | Always (after `select` and `pack`) | Two parallel shards of whole files, each with its own 15-minute limit. `release-gate` needs both. Download the built `@j3w1/ui` and docs site from `pack` for read-only site tests, then run the remaining root tests including CI, private material, components, forms, styling and new unassigned files (excluding `tests/css-prefix.test.js` and `tests/density-default.test.js`, which run once in `pack`). Shard 1 runs the files named in `CORE_FIRST_SHARD` (`scripts/ci/shards.mjs`), shard 2 all others |
+| `linux-core` | Pull requests, nightly, manual, tags | Two parallel shards of whole files, each with its own 15-minute limit. `release-gate` needs both. Download the built `@j3w1/ui` and docs site from `pack` for read-only site tests, then run the remaining root tests including CI, private material, components, forms, styling and new unassigned files (excluding `tests/css-prefix.test.js` and `tests/density-default.test.js`, which run once in `pack`, and `tests/windows-port.test.js`, which runs on native `windows-latest`). Shard 1 runs the files named in `CORE_FIRST_SHARD` (`scripts/ci/shards.mjs`), shard 2 all others |
 | `linux-exports` | Always | Exports, tokens, token digests, usage, manifest, contrast, eligibility and references |
-| `linux-ports` | Any port | Shared port tests and install guides plus each selected ChatGPT, Obsidian and Telegram suite |
+| `linux-ports` | Any port (not `main` push) | Shared port tests and install guides plus each selected ChatGPT, Obsidian and Telegram suite |
 | `linux-host` | Claude Code, Codex or Orca | Shared host installation and agent colors |
 | `linux-orca` | Orca | Orca installation and theme |
-| `linux-windows` | Windows | Windows files except the long generated port suite |
-| `linux-windows-port` | Windows | All of `tests/windows-port.test.js` on Linux |
+| `linux-windows` | Windows | Windows files except `tests/windows-port.test.js` (which runs on native `windows-latest` in `windows-port` and `windows-lockscreen`) |
 | `pack` | Always | Build `@j3w1/ui`, run `tests/density-default.test.js` and `tests/css-prefix.test.js` with `REQUIRE_UI_DIST=1`, run `pnpm run ui:pack`, build the docs site once, and upload the tarball, `release.json`, `ui-dist` and `site-dist` |
-| `clean-install-proof` | After `pack` | Install Chromium, download that artifact and run `node scripts/verify-clean-install.mjs` outside the workspace in a fresh Vue/Vite app (installing `@j3w1/ui` through a local registry). Check declarations with `vue-tsc --noEmit` and `skipLibCheck: false`, CSS, production build, a real click, notices, and the optional code entry without Shiki. Then build a two-page VitePress docs site from the same package and open it in Chromium. Then run `node scripts/verify-ssr-consumers.mjs`: build a Nuxt app and a VitePress site from the same tarball with every component in `exports/ui/components.json`, check the served HTML, and hydrate both in Chromium with no mismatch, Vue warning, console error or page error. A new component needs an entry in `scripts/ssr-consumers-entries.mjs` |
-| `release-dry-run` | After `pack` | Read-only dry run (`node scripts/ci/release-dry-run.mjs --dry-run`) verifying one pack, digest, and notices on every push and PR with no publish, environment, or secrets. It downloads the built docs site from `pack`, runs `scripts/site-check.mjs` on it (links and anchors, outside hosts, `data:` links, script paths, ids, `.nojekyll`), packs it with `scripts/ci/site-release.mjs --pack` and assembles it as `deploy` does |
-| `ui-browser` | Always | Six duration-balanced parallel Playwright shards (`scripts/ci/ui-shards.mjs`), each with its own 15-minute limit. `release-gate` needs all of them. Use the pinned Playwright image and run the `@j3w1/ui` Vue harness and visual self-test |
-| `docs-browser` | After `pack` | Two parallel suites (`lighthouse` and `browser`) in the same image and with the same fonts, downloading `ui-dist` and `site-dist` from `pack`: `lighthouse` runs `node scripts/site-lighthouse.mjs` to enforce every `lighthouserc.json` category, timing and size budget on the six sampled routes and uploads `.cache/lhci/`; `browser` runs `pnpm run test:browser:ports` (generated Markdown and Search CSS, the site quality rules, the site speed checks, the A61 per-component docs-CSS leak check across all shipped components, the docs shell and the site links) |
+| `clean-install-proof` | Package/packaging PRs, nightly, manual, tags (after `select` and `pack`) | Install Chromium, download `ui-package-tarball` and run `node scripts/verify-clean-install.mjs` outside the workspace in a fresh Vue/Vite app (installing `@j3w1/ui` through a local registry). On pull requests (`J3W1_STRICT_BUDGET=0`), per-component single-import gzip budgets report deltas and fail only above a coarse ceiling (+20 % or +4 KiB); release tags, nightly and manual runs enforce exact budgets (`J3W1_STRICT_BUDGET=1`). Then run `node scripts/verify-ssr-consumers.mjs` (production Nuxt + VitePress SSR and hydration on pull requests with `SSR_PROOF_DEV=0`; production + development on tags, nightly and manual runs with `SSR_PROOF_DEV=1`). A new component needs an entry in `scripts/ssr-consumers-entries.mjs` |
+| `release-dry-run` | Release/CI control PRs, nightly, manual, tags (after `select` and `pack`) | Read-only dry run (`node scripts/ci/release-dry-run.mjs --dry-run`) verifying one pack, digest, and notices with no publish, environment, or secrets. It downloads the built docs site from `pack`, runs `scripts/site-check.mjs` on it (links and anchors, outside hosts, `data:` links, script paths, ids, `.nojekyll`), packs it with `scripts/ci/site-release.mjs --pack` and assembles it as `deploy` does |
+| `ui-browser` | UI/token PRs, nightly, manual, tags (after `select`) | Four duration-balanced parallel Playwright shards (`scripts/ci/ui-shards.mjs`), each with its own 15-minute limit. `release-gate` needs all of them. On pull requests (`PW_NARROW=responsive`), the phone-size `narrow` project runs only responsive/touch specs (`RESPONSIVE_NARROW_SPECS`); release tags, nightly and manual runs (`PW_NARROW=all`) run every spec in both `desktop` and `narrow` |
+| `docs-browser` | Site/UI/docs/token/Windows PRs, nightly, manual, tags (after `select` and `pack`) | Downloads `ui-dist` and `site-dist` from `pack` in the pinned Playwright image: on pull requests runs only the `browser` suite (`pnpm run test:browser:ports`); on release tags, nightly and manual runs executes both `lighthouse` (`node scripts/site-lighthouse.mjs`, uploading `.cache/lhci/`) and `browser` in parallel |
 | `windows-port` | Native Windows group selected | Run `tests/windows-port.test.js` serially excluding names matching `lock-screen` |
 | `windows-lockscreen` | Native Windows group selected | Run the complementary `lock-screen` subset serially |
 | `windows-install` | Native Windows group selected | Run Windows install, font, compatibility and setup tests serially |
 | `windows-native` | Native Windows group selected | Prepare the pinned compiler with `scripts/ci/prepare-windows-compiler.ps1` and run `tests/windows-native.test.js` with `J3W1_WINDHAWK_ROOT` pointing at that toolchain |
+
+## Tiered coverage map (D-107)
+
+Every check still runs in full on every `v*` release tag, nightly schedule (`0 19 * * *` UTC), and `workflow_dispatch`. Nothing ships unchecked.
+
+| Check | Pull request | Push to `main` | Nightly (`schedule`) & `workflow_dispatch` | `v*` release tag |
+| --- | --- | --- | --- | --- |
+| `select`, `check`, `pack`, `linux-exports` | Always | Always | Always | Always |
+| `linux-core` | Always | Skipped (ran on PR) | Always | Always |
+| `ui-browser` (`desktop`) | Only when UI/token/importer paths change | Skipped | Always | Always |
+| `ui-browser` (`narrow` 360 px) | Only `RESPONSIVE_NARROW_SPECS` when `ui-browser` runs | Skipped | All 120 specs | All 120 specs |
+| `scroll-memory-*` timers | Shortened retry window (`__J3_SCROLL_RETRY_MS__=120`–`250`) + 1 real-clock 1500 ms smoke test | Skipped | Same | Same |
+| `docs-browser` (`browser`) | Only when site/UI/docs/token/Windows paths change | Skipped | Always | Always |
+| `docs-browser` (`lighthouse`) | Skipped | Skipped | Always | Always |
+| `clean-install-proof` (prod SSR + clean install) | Only when package/packaging paths change | Skipped | Always | Always |
+| `clean-install-proof` (dev-mode SSR) | Skipped (`SSR_PROOF_DEV=0`) | Skipped | Always (`SSR_PROOF_DEV=1`) | Always (`SSR_PROOF_DEV=1`) |
+| Per-component single-import gzip budgets | Report delta + fail only above coarse ceiling (+20 % / +4 KiB) | Skipped | Strict exact budget | Strict exact budget |
+| `release-dry-run` | Only on CI control / release-script / release-notes changes | Skipped | Always | Always |
+| Port & native Windows jobs (`windows-port`, `windows-lockscreen`, `windows-install`, `windows-native`) | Only when matching port / Windows / shared paths change | Skipped | Always | Always |
 
 ## Selection and gate
 
@@ -55,7 +74,8 @@ run only when Windows inputs, shared/control inputs, unknown inputs,
 incomplete history, manual runs or tag pushes are selected — non-Windows port
 changes stay on Linux.
 Shared test files run in full, including cross-port cases. The two short
-Windows CSS browser specs run in `docs-browser` on every change.
+Windows CSS browser specs run in `docs-browser` whenever `docs-browser` is
+selected (site, UI, docs, token, Windows, nightly, manual and tag runs).
 
 `pack` builds `@j3w1/ui` and the docs site once and shares them via artifacts
 with `linux-core`, `docs-browser` and `release-dry-run`. Lighthouse and the
@@ -70,7 +90,7 @@ incomplete `J3W1_SITE_DIST` and only cleans up builds it created.
 
 `release-gate` is the single result to require in repository settings. Only
 the cumulative pull request comparison publishes that check name. Pushes,
-tags and manual runs use `release-gate (non-PR)` and run the same gate code.
+tags, nightly (`schedule`) and manual runs use `release-gate (non-PR)` and run the same gate code.
 Its `always()` job reconstructs the job list from the selected ports and the
 native Windows flag,
 checks it against the selector output and expects a result for every job.

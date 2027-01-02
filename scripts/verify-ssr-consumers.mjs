@@ -450,7 +450,8 @@ async function verifyApp({ app, version, registryUrl, browser, openNames, failur
     copyFileSync(path.join(repoRoot, "scripts/ssr-consumers-entries.mjs"), path.join(dir, "ssr/ssr-consumers-entries.mjs"));
 
     await timed("install", () => run(pnpmLaunch(["install", "--no-lockfile"]), { cwd: dir }));
-    for (const vue of ["production", "development"]) {
+    const vueModes = process.env.SSR_PROOF_DEV === "0" ? ["production"] : ["production", "development"];
+    for (const vue of vueModes) {
       const fail = (message) => {
         failures.push(`${app.name}, ${vue} Vue: ${message}`);
         console.error(failures.at(-1));

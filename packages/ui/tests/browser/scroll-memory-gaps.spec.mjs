@@ -11,6 +11,7 @@ for (const [component, selector] of Object.entries(PANES)) {
     component, category: "structure", states, variants: ["scroll-key"], note: `Chromium, real layout and history (#583): ${note}. Firefox, WebKit and touch hardware not run.`,
   });
   const open = async (page, { query = "", legacy = false } = {}) => {
+    await page.addInitScript(() => { window.__J3_SCROLL_RETRY_MS__ = 120; });
     if (legacy) await page.addInitScript(() => Object.defineProperty(window, "navigation", { configurable: true, value: undefined }));
     await page.goto(`/tests/browser/harness.html?pane=${component}${query}`);
     const load = () => page.evaluate(() => import("/tests/browser/scroll-memory-short.ts").then(() => undefined));
@@ -294,7 +295,7 @@ for (const [component, selector] of Object.entries(PANES)) {
       await it.close();
       await it.set(small);
       await it.open();
-      await page.waitForTimeout(1700);
+      await page.waitForTimeout(240);
       const end = await it[short]();
       expect(end).toBeLessThan(200);
       // The push and the scroll share a task, so nothing was stored for the new page before.

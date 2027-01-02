@@ -10,6 +10,7 @@ const V138 = {
   text: "rgb(233, 148, 153)",
   rose: "rgb(233, 148, 153)",
   bright: "rgb(255, 162, 167)",
+  gold: "rgb(242, 198, 114)",
   violet: "rgb(217, 166, 255)",
   heading: "rgb(244, 238, 238)",
   line: "rgb(72, 43, 43)",
@@ -195,7 +196,7 @@ test("J3CurrencyCoin renders all three inventory states and stays fixed-pixel un
   const root = await fixture(page);
   const usd = root.locator("#c-usd .j3-currency-coin-mark");
   expect(await styleOf(usd, ["width", "height", "font-size", "border-top-left-radius", "border-top-width", "color"])).toEqual({
-    width: "24px", height: "24px", "font-size": "12px", "border-top-left-radius": "50%", "border-top-width": "1px", color: V138.bright,
+    width: "24px", height: "24px", "font-size": "13px", "border-top-left-radius": "50%", "border-top-width": "1px", color: V138.heading,
   });
 
   // Pair: base coin has z-index 1 and 2px canvas box-shadow; quote overlaps by -4px.
@@ -204,7 +205,7 @@ test("J3CurrencyCoin renders all three inventory states and stays fixed-pixel un
   await expect(pairBase).toHaveCSS("z-index", "1");
   await expect(pairBase).toHaveCSS("box-shadow", "rgb(0, 0, 0) 0px 0px 0px 2px");
   await expect(pairQuote).toHaveCSS("margin-inline-start", "-4px");
-  await expect(pairQuote).toHaveCSS("color", V138.rose);
+  await expect(pairQuote).toHaveCSS("color", V138.gold);
   expect((await box(root.locator("#c-pair"))).width).toBe(44);
 
   // Code fallback XTS / XXX at 32px.
@@ -214,17 +215,17 @@ test("J3CurrencyCoin renders all three inventory states and stays fixed-pixel un
   await expect(fb1).toHaveText("XXX");
   await expect(fb0).toHaveCSS("width", "32px");
   await expect(fb0).toHaveCSS("height", "32px");
-  await expect(fb0).toHaveCSS("font-size", "10px");
+  await expect(fb0).toHaveCSS("font-size", "12px");
   await expect(fb0).toHaveCSS("color", V138.rose);
 
   // Scale root font-size to 200%: coins stay fixed-pixel sprites (A16 / C3-04 slice ruling).
   await page.evaluate(() => { document.documentElement.style.fontSize = "32px"; });
   await expect(usd).toHaveCSS("width", "24px");
   await expect(usd).toHaveCSS("height", "24px");
-  await expect(usd).toHaveCSS("font-size", "12px");
+  await expect(usd).toHaveCSS("font-size", "13px");
   await expect(pairQuote).toHaveCSS("margin-inline-start", "-4px");
   await expect(fb0).toHaveCSS("width", "32px");
-  await expect(fb0).toHaveCSS("font-size", "10px");
+  await expect(fb0).toHaveCSS("font-size", "12px");
 });
 
 test("J3Money and J3CurrencyCoin have zero horizontal overflow at 1440 px and 412 px", verification({

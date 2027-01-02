@@ -338,7 +338,7 @@ it("J3CurrencyCoin renders all inventory states: single USD, pair USD/CNY, code 
   expect(marks1[0]!.attributes("aria-hidden")).toBe("true");
   expect(marks1[0]!.attributes("style")).toContain("width: 24px");
   expect(marks1[0]!.attributes("style")).toContain("height: 24px");
-  expect(marks1[0]!.attributes("style")).toContain("font-size: 12px");
+  expect(marks1[0]!.attributes("style")).toContain("font-size: 13px");
 
   const pair = mount(J3CurrencyCoin, { props: { code: "USD", quote: "CNY", size: 24 } });
   expect(pair.classes()).toContain("j3-currency-coin--pair");
@@ -361,7 +361,7 @@ it("J3CurrencyCoin renders all inventory states: single USD, pair USD/CNY, code 
   expect(marks3.map(m => m.text())).toEqual(["XTS", "XXX"]);
   expect(marks3[0]!.classes()).toContain("j3-currency-coin-mark--default");
   expect(marks3[0]!.attributes("style")).toContain("width: 32px");
-  expect(marks3[0]!.attributes("style")).toContain("font-size: 10px");
+  expect(marks3[0]!.attributes("style")).toContain("font-size: 12px");
 
   // showCode on single coin vs pair.
   const shown = mount(J3CurrencyCoin, { props: { code: "pen", showCode: true, size: 24 } });
@@ -370,10 +370,10 @@ it("J3CurrencyCoin renders all inventory states: single USD, pair USD/CNY, code 
   const pairShown = mount(J3CurrencyCoin, { props: { code: "PEN", quote: "USD", showCode: true } });
   expect(pairShown.findAll(".j3-currency-coin-mark").map(m => m.text())).toEqual(["S/", "$"]);
 
-  // Size clamping 16..48 and invalid fallback to 24.
+  // Size clamping 16..48 and invalid fallback to 28.
   expect(mount(J3CurrencyCoin, { props: { code: "USD", size: 8 } }).find(".j3-currency-coin-mark").attributes("style")).toContain("width: 16px");
   expect(mount(J3CurrencyCoin, { props: { code: "USD", size: 96 } }).find(".j3-currency-coin-mark").attributes("style")).toContain("width: 48px");
-  expect(mount(J3CurrencyCoin, { props: { code: "USD", size: 0 } }).find(".j3-currency-coin-mark").attributes("style")).toContain("width: 24px");
+  expect(mount(J3CurrencyCoin, { props: { code: "USD", size: 0 } }).find(".j3-currency-coin-mark").attributes("style")).toContain("width: 28px");
 });
 
 it("J3Money and J3CurrencyCoin render deterministically on the server and hydrate without mismatch", async () => {
@@ -414,10 +414,10 @@ it("J3Money uses rem for text sizes and line heights (D-061)", () => {
   expect(sizes.filter(s => /\dpx/.test(s))).toEqual([]);
 });
 
-it("J3CurrencyCoin stays neutral: no coin uses money-in, money-out, accent or violet (#1180, D-107)", () => {
+it("J3CurrencyCoin uses no direction or status-collision colours: no money-in, money-out, green, danger, accent or violet (#1180, D-108)", () => {
   const coinCss = readFileSync(path.join(pkgRoot, "src/styles/components/j3currencycoin.css"), "utf8")
     .replace(/\/\*[\s\S]*?\*\//g, "");
-  for (const forbidden of ["--color-v5-money-in", "--color-v5-money-out", "--color-v5-accent", "--color-v5-violet"]) {
+  for (const forbidden of ["--color-v5-money-in", "--color-v5-money-out", "--color-v5-green", "--color-v5-danger", "--color-v5-accent", "--color-v5-violet"]) {
     expect(coinCss, `j3currencycoin.css must not use ${forbidden}`).not.toContain(forbidden);
   }
 });
@@ -627,18 +627,18 @@ it("a2.5: J3Money isolates the formatted numeric run LTR with dir=ltr and unicod
   expect(block).toMatch(/\.j3-money-num\s*\{[^}]*unicode-bidi:\s*isolate;/);
 });
 
-it("a2.8: J3CurrencyCoin clamps negative finite sizes to 16px while 0, undefined, and NaN fall back to 24px (mount + SSR)", async () => {
+it("a2.8: J3CurrencyCoin clamps negative finite sizes to 16px while 0, undefined, and NaN fall back to 28px (mount + SSR)", async () => {
   expect(mount(J3CurrencyCoin, { props: { code: "USD", size: -1 } }).find(".j3-currency-coin-mark").attributes("style")).toContain("width: 16px");
-  expect(mount(J3CurrencyCoin, { props: { code: "USD", size: 0 } }).find(".j3-currency-coin-mark").attributes("style")).toContain("width: 24px");
-  expect(mount(J3CurrencyCoin, { props: { code: "USD", size: undefined } }).find(".j3-currency-coin-mark").attributes("style")).toContain("width: 24px");
-  expect(mount(J3CurrencyCoin, { props: { code: "USD", size: Number.NaN } }).find(".j3-currency-coin-mark").attributes("style")).toContain("width: 24px");
+  expect(mount(J3CurrencyCoin, { props: { code: "USD", size: 0 } }).find(".j3-currency-coin-mark").attributes("style")).toContain("width: 28px");
+  expect(mount(J3CurrencyCoin, { props: { code: "USD", size: undefined } }).find(".j3-currency-coin-mark").attributes("style")).toContain("width: 28px");
+  expect(mount(J3CurrencyCoin, { props: { code: "USD", size: Number.NaN } }).find(".j3-currency-coin-mark").attributes("style")).toContain("width: 28px");
 
   const htmlNeg = await renderToString(createSSRApp(() => h(J3CurrencyCoin, { code: "USD", size: -1 })).use(UI));
   expect(htmlNeg).toContain("width:16px");
   const htmlZero = await renderToString(createSSRApp(() => h(J3CurrencyCoin, { code: "USD", size: 0 })).use(UI));
-  expect(htmlZero).toContain("width:24px");
+  expect(htmlZero).toContain("width:28px");
   const htmlNaN = await renderToString(createSSRApp(() => h(J3CurrencyCoin, { code: "USD", size: Number.NaN })).use(UI));
-  expect(htmlNaN).toContain("width:24px");
+  expect(htmlNaN).toContain("width:28px");
 });
 
 it("a4.1: exports J3_PRIVACY_KEY and usePrivacyMode from package root and keeps SSR/hydration deterministic", async () => {

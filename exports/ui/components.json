@@ -8623,9 +8623,26 @@
           "type": "string",
           "description": "Secondary text for this record."
         },
+        "change": {
+          "required": false,
+          "type": "string"
+        },
+        "changeTone": {
+          "required": false,
+          "type": "\"gain\" | \"loss\" | \"neutral\""
+        },
+        "comparison": {
+          "required": false,
+          "type": "string"
+        },
+        "animate": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
         "tone": {
           "required": false,
-          "type": "\"normal\" | \"ok\" | \"warn\" | \"danger\" | \"info\" | \"quiet\" | \"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"blocked\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"fail\" | \"down\"",
+          "type": "\"normal\" | \"heading\" | \"ok\" | \"warn\" | \"danger\" | \"info\" | \"quiet\" | \"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"blocked\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"fail\" | \"down\"",
           "description": "Semantic colour treatment."
         },
         "status": {
@@ -8670,6 +8687,10 @@
         "default": {
           "props": [],
           "description": "Main content supplied by the caller."
+        },
+        "footer": {
+          "props": [],
+          "description": "Content below the main body."
         }
       },
       "events": {},
@@ -8725,6 +8746,7 @@
         "--color-v5-danger",
         "--color-v5-gold",
         "--color-v5-green",
+        "--color-v5-heading",
         "--color-v5-line",
         "--color-v5-money-in",
         "--color-v5-money-label",
@@ -10532,6 +10554,10 @@
           "type": "boolean",
           "description": "Label measured bars. A forecast above the current value draws a soft cap in the series colour."
         },
+        "comparison": {
+          "required": false,
+          "type": "readonly J3ChartItem[]"
+        },
         "axis": {
           "required": false,
           "type": "boolean",
@@ -10706,9 +10732,14 @@
         },
         "type": {
           "required": false,
-          "type": "\"line\" | \"bar\"",
+          "type": "\"line\" | \"bar\" | \"area\"",
           "default": "line",
           "description": "Choose line or bar. Use the arrows to inspect a dense series."
+        },
+        "full": {
+          "required": false,
+          "type": "boolean",
+          "default": false
         },
         "color": {
           "required": false,
@@ -14704,7 +14735,7 @@
         "size": {
           "required": false,
           "type": "number",
-          "default": 24,
+          "default": 28,
           "description": "Circle diameter in pixels."
         },
         "showCode": {
@@ -14723,7 +14754,7 @@
       "events": {},
       "methods": {},
       "keyboard": "The currency mark adds no tab stop.",
-      "accessibility": "Renders one circular 1:1 currency mark or an overlapping FX pair (base in front with a 2 px canvas cut ring, quote overlapped by −4 px) with role img and a spoken aria-label naming the currency or pair. Size is clamped to 16..48 px (finite negative values clamp to 16 px; omitted, 0 or non-finite values default to 24 px) and stays a fixed-pixel sprite under text scaling so coins keep crisp circular geometry beside scaled text. Known currencies show their symbol on pairs and single coins (CN¥ for yuan and JP¥ for yen so they stay distinct, or their uppercase code on a single coin when showCode is true); empty or omitted codes fall back to USD, while unknown or short non-empty codes are uppercased and sliced up to three characters scaled to fit without clipping (for example XTS renders as XTS and a renders as A). Coins stay neutral using approved v5 rose and border roles (green and red are reserved for money direction only) with zero literal colours. The coin is chrome, so selection defaults to off unless selectable overrides it.",
+      "accessibility": "Renders one circular 1:1 currency mark or an overlapping FX pair (base in front with a 2 px canvas cut ring, quote overlapped by −4 px) with role img and a spoken aria-label naming the currency or pair. Size is clamped to 16..48 px (finite negative values clamp to 16 px; omitted, 0 or non-finite values default to 28 px) and stays a fixed-pixel sprite under text scaling so coins keep crisp circular geometry beside scaled text. Known currencies show their symbol on pairs and single coins (CN¥ for yuan and JP¥ for yen so they stay distinct, or their uppercase code on a single coin when showCode is true); empty or omitted codes fall back to USD, while unknown or short non-empty codes are uppercased and sliced up to three characters scaled to fit without clipping (for example XTS renders as XTS and a renders as A). Each currency uses an approved non-direction v5 colour role (green and red are reserved for money direction only; never green, red, orange or purple) with zero literal colours. The coin is chrome, so selection defaults to off unless selectable overrides it.",
       "purpose": "Mark a currency in a circular badge, or overlap two coins for an FX pair.",
       "usage": "Keep each coin circular with a crisp hairline ring. Pass quote to overlap a pair without stretching either mark.",
       "onPhones": "The front coin keeps its cut ring. Short codes fit inside the circular mark.",
@@ -14769,9 +14800,12 @@
         "--color-v5-bright",
         "--color-v5-canvas",
         "--color-v5-edge",
+        "--color-v5-gold",
+        "--color-v5-heading",
         "--color-v5-line",
         "--color-v5-muted",
         "--color-v5-rose",
+        "--color-v5-sky",
         "--v5-size-hair"
       ],
       "docsUrl": "https://j3w1.github.io/theme/components/j3currencycoin/",

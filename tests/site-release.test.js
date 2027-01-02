@@ -149,7 +149,9 @@ test("a release tag deploys the checked site after the package, and nothing else
   // One build in pack, shared via artifact: checked and packed in release-dry-run, then the same file goes to the release and site.
   const packJob = jobs.pack;
   assert.ok(packJob.steps.some((step) => step.run?.includes("site:build")), "pack builds the docs site once");
-  assert.ok(packJob.steps.some((step) => step.uses?.startsWith("actions/upload-artifact@") && step.with?.name === "site-dist"), "pack uploads site-dist");
+  const siteDistUpload = packJob.steps.find((step) => step.uses?.startsWith("actions/upload-artifact@") && step.with?.name === "site-dist");
+  assert.ok(siteDistUpload, "pack uploads site-dist");
+  assert.equal(siteDistUpload.with["include-hidden-files"], true, "site-dist upload must include .nojekyll");
   assert.ok(dryRun.steps.some((step) => step.uses?.startsWith("actions/download-artifact@") && step.with?.name === "site-dist"), "release-dry-run downloads site-dist");
   const checkAndPack = dryRun.steps.find((step) => step.run?.includes("site-check.mjs")).run;
   assert.ok(checkAndPack.indexOf("--pack") > checkAndPack.indexOf("site-check.mjs"));
