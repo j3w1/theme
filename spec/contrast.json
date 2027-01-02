@@ -1322,6 +1322,31 @@
       "label": "v5 status-attention on orange-solid",
       "fg": "color.v5.status-attention",
       "bg": "color.v5.orange-solid"
+    },
+    {
+      "label": "v5 status-merged on canvas",
+      "fg": "color.v5.status-merged",
+      "bg": "color.v5.canvas"
+    },
+    {
+      "label": "v5 status-merged on raised",
+      "fg": "color.v5.status-merged",
+      "bg": "color.v5.raised"
+    },
+    {
+      "label": "v5 status-merged on hover",
+      "fg": "color.v5.status-merged",
+      "bg": "color.v5.hover"
+    },
+    {
+      "label": "v5 status-merged on selected",
+      "fg": "color.v5.status-merged",
+      "bg": "color.v5.selected"
+    },
+    {
+      "label": "v5 status-merged on merged-solid",
+      "fg": "color.v5.status-merged",
+      "bg": "color.v5.merged-solid"
     }
   ]
 }

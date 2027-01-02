@@ -255,3 +255,8 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 | v5 status-attention on hover | — | text | `color.v5.status-attention` #f75b00 | `color.v5.hover` #0d0707 | 6.14 | 4.5 | pass |
 | v5 status-attention on selected | — | text | `color.v5.status-attention` #f75b00 | `color.v5.selected` #140808 | 6.04 | 4.5 | pass |
 | v5 status-attention on orange-solid | — | text | `color.v5.status-attention` #f75b00 | `color.v5.orange-solid` #3b1500 | 4.99 | 4.5 | pass |
+| v5 status-merged on canvas | — | text | `color.v5.status-merged` #a371f7 | `color.v5.canvas` #000000 | 6.26 | 4.5 | pass |
+| v5 status-merged on raised | — | text | `color.v5.status-merged` #a371f7 | `color.v5.raised` #000000 | 6.26 | 4.5 | pass |
+| v5 status-merged on hover | — | text | `color.v5.status-merged` #a371f7 | `color.v5.hover` #0d0707 | 5.96 | 4.5 | pass |
+| v5 status-merged on selected | — | text | `color.v5.status-merged` #a371f7 | `color.v5.selected` #140808 | 5.86 | 4.5 | pass |
+| v5 status-merged on merged-solid | — | text | `color.v5.status-merged` #a371f7 | `color.v5.merged-solid` #241242 | 5.05 | 4.5 | pass |

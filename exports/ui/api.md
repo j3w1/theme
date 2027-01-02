@@ -1368,7 +1368,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `label` | `string` | No | — | Visible or accessible name of the control. |
 | `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "merged" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "needs-you" \| "blocked" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down"` | No | — | Current interaction or workflow state. |
-| `tone` | `"ok" \| "warn" \| "danger" \| "info" \| "violet" \| "quiet" \| "bright" \| "working" \| "attention" \| "review" \| "queued"` | No | — | Choose violet or bright for emphasis, or use a semantic status tone. |
+| `tone` | `"ok" \| "warn" \| "danger" \| "info" \| "violet" \| "quiet" \| "bright" \| "working" \| "attention" \| "review" \| "merged" \| "queued"` | No | — | Choose violet or bright for emphasis, or use a semantic status tone. |
 | `live` | `boolean` | No | `false` | Pulse the single status symbol. |
 | `boxed` | `boolean` | No | `false` | Use a framed status treatment. |
 | `variant` | `"plain" \| "tinted" \| "boxed" \| "solid"` | No | `"tinted"` | Choose tinted, plain, boxed or solid. |

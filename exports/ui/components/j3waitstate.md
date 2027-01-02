@@ -92,8 +92,8 @@ Import from `@j3w1/ui`.
 - `--color-v5-selected`
 - `--color-v5-sky`
 - `--color-v5-status-attention`
+- `--color-v5-status-merged`
 - `--color-v5-text`
-- `--color-v5-violet`
 - `--font-weight-bold`
 - `--font-weight-regular`
 - `--radius-none`

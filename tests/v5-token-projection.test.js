@@ -195,10 +195,12 @@ test("the layered v5 token projection matches the frozen v1.38 bundle", async ()
     "--document-page": "var(--wine-0)",
     "--message-other": "var(--wine-50)",
   };
-  // D-105 adds attention status orange (#f75b00) and its solid fill (#3b1500) for J3Status needs-you and waiting states (#1167).
+  // D-105 adds attention status orange (#f75b00 / #3b1500) and merged PR purple (#a371f7 / #241242) for J3Status (#1167).
   const d105 = {
     "--status-attention": "#f75b00",
     "--orange-solid": "#3b1500",
+    "--status-merged": "#a371f7",
+    "--merged-solid": "#241242",
   };
   const expectedRoot = { ...canonical, ...root, ...d090, ...d051, ...d053, ...d055, ...d061, ...d057, ...d058, ...d059, ...d060, ...d062, ...d064, ...d065, ...d066, ...d067, ...d068, ...d069, ...d070, ...d071, ...d072, ...d073, ...d074, ...d075, ...d077, ...d078, ...d079, ...d080, ...d081, ...d083, ...d084, ...d085, ...d091, ...d093, ...d094, ...d102, ...d103, ...d105 };
   assert.deepEqual(Object.keys(actual).sort(), Object.keys(expectedRoot).sort());

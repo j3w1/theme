@@ -1708,6 +1708,16 @@
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "UI kit solid attention fill role (D-105); not mapped to a native slot in this port."
+    },
+    "color.v5.status-merged": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "UI kit merged PR status purple role (D-105); not mapped to a native slot in this port."
+    },
+    "color.v5.merged-solid": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "UI kit solid merged fill role (D-105); not mapped to a native slot in this port."
     }
   },
   "rollback": "Run install.ps1 -Action Restore for original settings, or add -Latest for the previous transaction; Uninstall also removes owned theme assets."

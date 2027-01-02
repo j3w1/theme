@@ -5366,6 +5366,54 @@
             "decisionIds": []
           }
         },
+        "color.v5.status-merged": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6392,
+              0.4431,
+              0.9686
+            ],
+            "alpha": 1,
+            "hex": "#a371f7"
+          },
+          "css": "#a371f7",
+          "aliasOf": null,
+          "description": "D-105 merged PR status purple (#a371f7) for J3Status merged state only.",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-105",
+          "eligibility": {
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.merged-solid": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1412,
+              0.0706,
+              0.2588
+            ],
+            "alpha": 1,
+            "hex": "#241242"
+          },
+          "css": "#241242",
+          "aliasOf": null,
+          "description": "D-105 solid merged fill (#241242) behind color.v5.status-merged in J3Status solid chips only.",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-105",
+          "eligibility": {
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
+          }
+        },
         "color.v5.diff-add": {
           "type": "color",
           "value": {

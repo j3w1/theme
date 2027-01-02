@@ -129,7 +129,7 @@ export type J3StatusState =
   | "working" | "review" | "merged" | "ok" | "success" | "failed" | "error" | "waiting" | "needs-you" | "blocked"
   | "idle" | "queued" | "unknown" | "absent" | "warning" | "info"
   | "warn" | "fail" | "down";
-export type J3StatusTone = "ok" | "warn" | "danger" | "info" | "violet" | "quiet" | "bright" | "working" | "attention" | "review" | "queued";
+export type J3StatusTone = "ok" | "warn" | "danger" | "info" | "violet" | "quiet" | "bright" | "working" | "attention" | "review" | "merged" | "queued";
 export type J3StatusVariant = "plain" | "tinted" | "boxed" | "solid";
 
 export interface J3StatusProps {
@@ -163,7 +163,7 @@ export const statusMetadata = {
       required: false,
       type: '"online" | "away" | "busy" | "offline" | "working" | "review" | "merged" | "ok" | "success" | "failed" | "error" | "waiting" | "needs-you" | "blocked" | "idle" | "queued" | "unknown" | "absent" | "warning" | "info" | "warn" | "fail" | "down"',
     },
-    tone: { required: false, type: '"ok" | "warn" | "danger" | "info" | "violet" | "quiet" | "bright" | "working" | "attention" | "review" | "queued"' },
+    tone: { required: false, type: '"ok" | "warn" | "danger" | "info" | "violet" | "quiet" | "bright" | "working" | "attention" | "review" | "merged" | "queued"' },
     live: { required: false, type: "boolean", default: statusDefaults.live },
     boxed: { required: false, type: "boolean", default: statusDefaults.boxed },
     variant: { required: false, type: '"plain" | "tinted" | "boxed" | "solid"', default: statusDefaults.variant },
@@ -176,12 +176,12 @@ export const statusMetadata = {
   methods: {},
 } satisfies ComponentMetadata<J3StatusProps, J3StatusSlots, Record<never, never>>;
 
-type Tone = Exclude<J3StatusTone, "bright">;
+type Tone = Exclude<J3StatusTone, "violet" | "bright">;
 export type J3BaseStatusTone = "ok" | "warn" | "danger" | "info" | "quiet";
 
 /** Maps a J3Status state tone back to one of the five core tones used by badges, chips, text, stats and notices. */
 export const baseStatusTone = (tone: Tone): J3BaseStatusTone =>
-  tone === "attention" ? "warn" : tone === "working" || tone === "review" ? "info" : tone === "queued" ? "quiet" : tone === "violet" ? "ok" : tone;
+  tone === "attention" ? "warn" : tone === "working" || tone === "review" ? "info" : tone === "queued" ? "quiet" : tone === "merged" ? "ok" : tone;
 
 /** Each state's glyph character, default word and tone (v1.38 parts.js glyphs). */
 export const STATUS_STATES = /* @__PURE__ */ Object.freeze({
@@ -190,7 +190,7 @@ export const STATUS_STATES = /* @__PURE__ */ Object.freeze({
   busy: ["⊖", "Busy", "danger"],
   working: ["◉", "Working", "working"],
   review: ["◇", "Review", "review"],
-  merged: ["⑂", "Merged", "violet"],
+  merged: ["⑂", "Merged", "merged"],
   ok: ["✓", "OK", "ok"],
   success: ["✓", "Success", "ok"],
   failed: ["×", "Failed", "danger"],

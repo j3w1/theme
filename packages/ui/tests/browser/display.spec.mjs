@@ -168,7 +168,7 @@ test("J3Status inline, tinted, boxed, solid and small chips keep their size, ton
   await expect(review).toHaveCSS("color", await colour(root, "--color-v5-heading"));
   await expect(review).toHaveText("Review");
   const merged = root.locator("#status-merged");
-  await expect(merged).toHaveCSS("color", await colour(root, "--color-v5-status-violet"));
+  await expect(merged).toHaveCSS("color", await colour(root, "--color-v5-status-merged"));
   await expect(merged).toHaveText("Merged");
   const queued = root.locator("#status-queued");
   await expect(queued).toHaveCSS("color", await colour(root, "--color-v5-muted"));

@@ -3518,6 +3518,76 @@
       "ratio": 4.99,
       "pass": true,
       "waiver": null
+    },
+    {
+      "source": "spec/contrast.json",
+      "label": "v5 status-merged on canvas",
+      "state": null,
+      "kind": "text",
+      "min": 4.5,
+      "fg": "color.v5.status-merged",
+      "bg": "color.v5.canvas",
+      "fgHex": "#a371f7",
+      "bgHex": "#000000",
+      "ratio": 6.26,
+      "pass": true,
+      "waiver": null
+    },
+    {
+      "source": "spec/contrast.json",
+      "label": "v5 status-merged on raised",
+      "state": null,
+      "kind": "text",
+      "min": 4.5,
+      "fg": "color.v5.status-merged",
+      "bg": "color.v5.raised",
+      "fgHex": "#a371f7",
+      "bgHex": "#000000",
+      "ratio": 6.26,
+      "pass": true,
+      "waiver": null
+    },
+    {
+      "source": "spec/contrast.json",
+      "label": "v5 status-merged on hover",
+      "state": null,
+      "kind": "text",
+      "min": 4.5,
+      "fg": "color.v5.status-merged",
+      "bg": "color.v5.hover",
+      "fgHex": "#a371f7",
+      "bgHex": "#0d0707",
+      "ratio": 5.96,
+      "pass": true,
+      "waiver": null
+    },
+    {
+      "source": "spec/contrast.json",
+      "label": "v5 status-merged on selected",
+      "state": null,
+      "kind": "text",
+      "min": 4.5,
+      "fg": "color.v5.status-merged",
+      "bg": "color.v5.selected",
+      "fgHex": "#a371f7",
+      "bgHex": "#140808",
+      "ratio": 5.86,
+      "pass": true,
+      "waiver": null
+    },
+    {
+      "source": "spec/contrast.json",
+      "label": "v5 status-merged on merged-solid",
+      "state": null,
+      "kind": "text",
+      "min": 4.5,
+      "fg": "color.v5.status-merged",
+      "bg": "color.v5.merged-solid",
+      "fgHex": "#a371f7",
+      "bgHex": "#241242",
+      "ratio": 5.05,
+      "pass": true,
+      "waiver": null
     }
   ]
 }

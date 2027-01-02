@@ -2060,6 +2060,48 @@
           }
         }
       },
+      "status-merged": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.6392,
+            0.4431,
+            0.9686
+          ],
+          "alpha": 1,
+          "hex": "#a371f7"
+        },
+        "$description": "D-105 merged PR status purple (#a371f7) for J3Status merged state only.",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-105"
+            }
+          }
+        }
+      },
+      "merged-solid": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1412,
+            0.0706,
+            0.2588
+          ],
+          "alpha": 1,
+          "hex": "#241242"
+        },
+        "$description": "D-105 solid merged fill (#241242) behind color.v5.status-merged in J3Status solid chips only.",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-105"
+            }
+          }
+        }
+      },
       "diff-add": {
         "$value": "{color.primitive.ramp.green-25}",
         "$description": "Theme 5.0 colour role diff-add aliasing ramp step green-25 (D-048).",

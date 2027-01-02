@@ -98,7 +98,7 @@ it("resolves each status to one glyph, a word and a tone, as v1.38 does", () => 
   expect(resolveStatus({ state: "needs-you" })).toMatchObject({ state: "needs-you", glyph: "warn", tone: "attention", word: "Needs you" });
   expect(resolveStatus({ state: "working" })).toMatchObject({ state: "working", glyph: "working", tone: "working", word: "Working" });
   expect(resolveStatus({ state: "review" })).toMatchObject({ state: "review", glyph: "review", tone: "review", word: "Review" });
-  expect(resolveStatus({ state: "merged" })).toMatchObject({ state: "merged", glyph: "merged", tone: "violet", word: "Merged" });
+  expect(resolveStatus({ state: "merged" })).toMatchObject({ state: "merged", glyph: "merged", tone: "merged", word: "Merged" });
   expect(resolveStatus({ state: "queued" })).toMatchObject({ state: "queued", glyph: "queued", tone: "queued", word: "Queued" });
   expect(resolveStatus({ state: "idle" })).toMatchObject({ glyph: "neutral", tone: "quiet" });
   expect(resolveStatus({})).toMatchObject({ state: "unknown", glyph: "unknown", tone: "quiet", word: "Unknown" });

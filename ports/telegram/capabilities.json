@@ -1724,6 +1724,16 @@
       "state": "out-of-scope",
       "surface": "developer-surfaces",
       "reason": "UI kit solid attention fill role (D-105); not mapped to a native slot in this port."
+    },
+    "color.v5.status-merged": {
+      "state": "out-of-scope",
+      "surface": "developer-surfaces",
+      "reason": "UI kit merged PR status purple role (D-105); not mapped to a native slot in this port."
+    },
+    "color.v5.merged-solid": {
+      "state": "out-of-scope",
+      "surface": "developer-surfaces",
+      "reason": "UI kit solid merged fill role (D-105); not mapped to a native slot in this port."
     }
   },
   "rollback": "Choose the previous Telegram theme in Settings \u2192 Chat Settings/Appearance; restore the previous chat background if it was customised.",

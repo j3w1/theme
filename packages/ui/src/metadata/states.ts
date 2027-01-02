@@ -133,7 +133,7 @@ export const errorStateMetadata = {
 } satisfies ComponentMetadata<J3ErrorStateProps, J3StateSlots, J3ErrorStateEvents, J3ErrorStateMethods>;
 export const waitStateMetadata = makeStateMetadata(waitStateDefaults.state);
 
-type StateTone = Exclude<J3StatusTone, "bright">;
+type StateTone = Exclude<J3StatusTone, "violet" | "bright">;
 const ALIASES: Partial<Record<string, keyof typeof STATUS_STATES>> = { warn: "warning", fail: "failed", down: "failed" };
 
 /** Resolves a state name to its v1.38 status tone (parts.js tone). */

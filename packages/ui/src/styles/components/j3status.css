@@ -27,6 +27,7 @@
   .j3-status--working { --_j3-status: var(--color-v5-gold); --_j3-solid: var(--color-v5-gold-solid); }
   .j3-status--attention { --_j3-status: var(--color-v5-status-attention); --_j3-solid: var(--color-v5-orange-solid); }
   .j3-status--review { --_j3-status: var(--color-v5-heading); }
+  .j3-status--merged { --_j3-status: var(--color-v5-status-merged); --_j3-solid: var(--color-v5-merged-solid); }
   .j3-status--queued { --_j3-status: var(--color-v5-muted); }
   .j3-status--danger { --_j3-status: var(--color-v5-status-danger); --_j3-solid: var(--color-v5-red-solid); }
   .j3-status--violet { --_j3-status: var(--color-v5-status-violet); --_j3-solid: var(--color-v5-violet-solid); }
