@@ -63,7 +63,7 @@ test(
     await expect(fg.locator(".j3-flame-graph-bar")).toHaveCount(6);
     await expect(fg.locator(".j3-flame-graph-unrecorded-head")).toHaveText("Timing not recorded (2)");
     await expect(fg.locator(".j3-flame-graph-unrecorded")).toContainText("Hosted CI checks");
-    await expect(fg.locator(".j3-flame-graph-unrecorded")).toContainText("End not recorded");
+    await expect(fg.locator(".j3-flame-graph-unrecorded")).toContainText("End/duration not recorded");
 
     // Delegated states.
     await expect(root.locator("#fg-loading .j3-skeleton-line")).toHaveCount(4);
@@ -143,10 +143,12 @@ test(
     const root = await fixture(page);
     const fg = root.locator("#fg-populated");
 
-    // Reduced motion disables bar transitions (base.css clamps duration to 0.01 ms; component sets transition: none).
+    // Reduced motion disables bar transitions (base.css clamps duration to 0.01 ms; component sets transition: none)
+    // and stills the J3Status working dot spinner (a3.13).
     await expect(fg.locator('[data-span-id="build"]')).toHaveCSS("transition-property", "none");
     const dur = await fg.locator('[data-span-id="build"]').evaluate((el) => parseFloat(getComputedStyle(el).transitionDuration));
     expect(dur).toBeLessThanOrEqual(0.001);
+    await expect(fg.locator(".j3-flame-graph-unrecorded .j3-status-dot").first()).toHaveCSS("animation-name", "none");
 
     for (const width of [1440, 768, 412]) {
       await page.setViewportSize({ width, height: 800 });
@@ -156,6 +158,29 @@ test(
       expect(overflow, `horizontal overflow at ${width}px`).toBeLessThanOrEqual(0);
       await expect(fg.locator("button.j3-plot-toggle")).toBeVisible();
       await expect(fg.locator('[data-span-id="run"]')).toBeVisible();
+      // Full run fits container width by default at 412 px so the trailing Review bar is visible in viewport.
+      const reviewBox = await fg.locator('[data-span-id="review"]').boundingBox();
+      expect(reviewBox, `review bar visible at ${width}px`).not.toBeNull();
+      expect(reviewBox!.x + reviewBox!.width).toBeLessThanOrEqual(width);
     }
+
+    // Forced-colors mode inherits system text colour on bar time and keeps dot/focus distinct (a3.4).
+    await page.emulateMedia({ forcedColors: "active" });
+    const fc = await fg.locator('[data-span-id="build"]').evaluate((el) => {
+      const barColor = getComputedStyle(el).color;
+      const timeColor = getComputedStyle(el.querySelector(".j3-flame-graph-bar-time")).color;
+      return { barColor, timeColor };
+    });
+    expect(fc.timeColor).toBe(fc.barColor);
+    await page.emulateMedia({ forcedColors: "none" });
+
+    // RTL mirrors middle and last axis ticks so the last tick stays inside the canvas (a3.10).
+    await fg.evaluate((el) => el.setAttribute("dir", "rtl"));
+    const rtlLastTransform = await fg
+      .locator(".j3-flame-graph-tick")
+      .last()
+      .evaluate((el) => getComputedStyle(el).transform);
+    expect(rtlLastTransform).not.toContain("-1");
+    await fg.evaluate((el) => el.removeAttribute("dir"));
   },
 );

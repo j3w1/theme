@@ -10494,7 +10494,7 @@ Plot recorded step durations by depth, zoom into any span, and list steps with m
 
 ### On phones
 
-Swipe the flame graph horizontally on touch screens, or switch to the table view for compact scanning.
+The full run fits the screen width by default. Tap a bar to zoom in, or switch to the table view.
 
 ### Anatomy
 
@@ -10517,7 +10517,7 @@ Plots recorded run steps across alternating depth lanes on a true-black canvas w
 ## Focus ring
 
 - The active flame graph bar (roving tabindex button): 1 px solid v5 focus red, 2 px outside its edge.
-- The horizontal flame graph scroll viewport (tabindex 0): 1 px solid v5 focus red, 3 px inside its edge.
+- An unrecorded-timing step button: 1 px solid v5 focus red, 1 px inside its edge.
 - The View as table toggle button: J3Button's ring.
 
 ## API
@@ -10536,7 +10536,7 @@ Import from `@j3w1/ui`.
 | Event | Payload | Description |
 | --- | --- | --- |
 | `select` | `item: J3FlameGraphItem, index: number` | Emits the chosen entry. |
-| `zoom` | `item: J3FlameGraphItem \| null, index: number \| null` | Emits the image or zoom request. |
+| `zoom` | `item: J3FlameGraphItem \| null, index: number \| null` | Emits the zoomed span item and index, or null when zoom is reset. |
 | `retry` | — | Emits the request to retry the operation. |
 
 ## Tokens

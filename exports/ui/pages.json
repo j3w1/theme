@@ -2959,7 +2959,7 @@
       "group": "Charts > Schedules",
       "purpose": "Show which worker or tool call used a run's time.",
       "usage": "Plot recorded step durations by depth, zoom into any span, and list steps with missing timing explicitly as Not recorded.",
-      "onPhones": "Swipe the flame graph horizontally on touch screens, or switch to the table view for compact scanning.",
+      "onPhones": "The full run fits the screen width by default. Tap a bar to zoom in, or switch to the table view.",
       "doAndDont": {
         "do": [
           "Show only recorded timings and mark missing start or end values as Not recorded.",

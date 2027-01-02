@@ -586,6 +586,7 @@
       "source": "Origin of the quote. Without it the card names no source."
     },
     "J3FlameGraph": {
+      "@zoom": "Emits the zoomed span item and index, or null when zoom is reset.",
       "items": "Run steps with optional parentId or depth, start, end or duration, worker, status and detail. Missing timing is shown as Not recorded and never invented.",
       "unit": "Unit for start, end and duration numbers (ms or s)."
     },

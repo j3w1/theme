@@ -172,7 +172,7 @@ A component's own ring is 1 px solid v5 focus red, or v5 heading where it sits o
 | J3Gantt | The horizontal schedule scroll viewport on coarse pointers (tabindex 0) | 1 px solid v5 focus red, 3 px inside its edge |
 | J3Gantt | The View as table toggle button | J3Button's ring |
 | J3FlameGraph | The active flame graph bar (roving tabindex button) | 1 px solid v5 focus red, 2 px outside its edge |
-| J3FlameGraph | The horizontal flame graph scroll viewport (tabindex 0) | 1 px solid v5 focus red, 3 px inside its edge |
+| J3FlameGraph | An unrecorded-timing step button | 1 px solid v5 focus red, 1 px inside its edge |
 | J3FlameGraph | The View as table toggle button | J3Button's ring |
 | J3MilestoneTrack | The interactive milestone track surface (role slider) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3MilestoneTrack | The View as table toggle button | J3Button's ring |

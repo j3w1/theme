@@ -11961,7 +11961,7 @@
             "item: J3FlameGraphItem | null",
             "index: number | null"
           ],
-          "description": "Emits the image or zoom request."
+          "description": "Emits the zoomed span item and index, or null when zoom is reset."
         },
         "retry": {
           "payload": [],
@@ -11973,7 +11973,7 @@
       "accessibility": "Plots recorded run steps across alternating depth lanes on a true-black canvas with approved status tones, uniform quiet frames (no coloured side lines), a time axis ruler, a polite aria-live readout, and a View as table toggle exposing every step in J3Table. Steps whose start, end or duration are missing are listed separately as Not recorded and never invented. Reduced motion disables zoom and hover transitions and stills the working status indicator. Under forced colours, bars, zoomed state and focus rings remain distinct in system colours. Loading delegates to J3Skeleton, error delegates to J3ErrorState with Retry forwarding retry, and empty datasets delegate to J3EmptyState. Selection follows the provider and defaults to on for content.",
       "purpose": "Show which worker or tool call used a run's time.",
       "usage": "Plot recorded step durations by depth, zoom into any span, and list steps with missing timing explicitly as Not recorded.",
-      "onPhones": "Swipe the flame graph horizontally on touch screens, or switch to the table view for compact scanning.",
+      "onPhones": "The full run fits the screen width by default. Tap a bar to zoom in, or switch to the table view.",
       "doAndDont": {
         "do": [
           "Show only recorded timings and mark missing start or end values as Not recorded.",

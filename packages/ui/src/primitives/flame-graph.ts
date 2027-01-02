@@ -20,10 +20,16 @@ export interface NormalizedFlameSpan {
   readonly timingRecorded: boolean;
 }
 
+export interface NormalizedFlameLane {
+  readonly depth: number;
+  readonly laneIndex: number;
+  readonly spans: readonly NormalizedFlameSpan[];
+}
+
 export interface NormalizedFlameGraph {
   readonly entries: readonly NormalizedFlameSpan[];
   readonly byId: ReadonlyMap<string, NormalizedFlameSpan>;
-  readonly timedRows: readonly (readonly NormalizedFlameSpan[])[];
+  readonly timedRows: readonly NormalizedFlameLane[];
   readonly unrecorded: readonly NormalizedFlameSpan[];
   readonly runStart: number | null;
   readonly runEnd: number | null;
@@ -51,16 +57,19 @@ export const NOT_RECORDED = "Not recorded";
 export function formatFlameTime(value: number | null, unit: J3FlameGraphUnit = "ms"): string {
   if (value === null || !Number.isFinite(value)) return NOT_RECORDED;
   const ms = unit === "s" ? value * 1000 : value;
+  if (!Number.isFinite(ms)) return NOT_RECORDED;
   const abs = Math.abs(ms);
   const sign = ms < 0 ? "-" : "";
   if (abs === 0) return unit === "s" ? "0 s" : "0 ms";
-  if (abs < 1000) {
-    const rounded = Math.round(abs * 10) / 10;
-    return `${sign}${numberText(rounded)} ms`;
+  const roundedMs = Math.round(abs * 10) / 10;
+  if (roundedMs < 1000) {
+    return `${sign}${numberText(roundedMs)} ms`;
   }
-  if (abs < 60_000) {
-    const secs = Math.round((abs / 1000) * 100) / 100;
-    const text = Number.isInteger(secs) ? String(secs) : secs.toFixed(secs < 10 ? 2 : 1).replace(/\.?0+$/, "");
+  const roundedSec = Math.round((abs / 1000) * 100) / 100;
+  if (roundedSec < 60) {
+    const text = Number.isInteger(roundedSec)
+      ? String(roundedSec)
+      : roundedSec.toFixed(roundedSec < 10 ? 2 : 1).replace(/\.?0+$/, "");
     return `${sign}${text} s`;
   }
   const totalSec = Math.round(abs / 1000);
@@ -103,6 +112,7 @@ export function flameToneForState(state: J3StatusState | null): string {
     case "warning":
     case "away":
       return "warn";
+    case "fail":
     case "failed":
     case "error":
     case "blocked":
@@ -327,11 +337,30 @@ export function normalizeFlameGraph(
   }
 
   const depths = [...rowMap.keys()].sort((a, b) => a - b);
-  const timedRows: NormalizedFlameSpan[][] = depths.map((d) => {
-    const row = rowMap.get(d)!;
-    row.sort((a, b) => (a.start! - b.start!) || (a.originalIndex - b.originalIndex));
-    return row;
-  });
+  const timedRows: NormalizedFlameLane[] = [];
+  for (const depth of depths) {
+    const row = rowMap.get(depth)!;
+    row.sort((a, b) => (a.start! - b.start!) || (a.end! - b.end!) || (a.originalIndex - b.originalIndex));
+    // Pack overlapping sibling spans at the same depth into separate sub-lanes so none occlude each other.
+    const subLanes: NormalizedFlameSpan[][] = [];
+    for (const span of row) {
+      let placed = false;
+      for (const lane of subLanes) {
+        const last = lane[lane.length - 1]!;
+        const nonOverlapping =
+          last.end! < span.start! || (last.end! === span.start! && (last.duration! > 0 || span.duration! > 0));
+        if (nonOverlapping) {
+          lane.push(span);
+          placed = true;
+          break;
+        }
+      }
+      if (!placed) subLanes.push([span]);
+    }
+    for (let laneIndex = 0; laneIndex < subLanes.length; laneIndex++) {
+      timedRows.push({ depth, laneIndex, spans: subLanes[laneIndex]! });
+    }
+  }
 
   const hasTiming = Number.isFinite(minStart) && Number.isFinite(maxEnd);
   const runStart = hasTiming ? minStart : null;

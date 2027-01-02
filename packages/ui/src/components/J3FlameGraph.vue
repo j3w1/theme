@@ -26,7 +26,6 @@ import J3Table from "../primitives/TableCore.vue";
 import J3Button from "./J3Button.vue";
 import J3EmptyState from "./J3EmptyState.vue";
 import J3ErrorState from "./J3ErrorState.vue";
-import J3ScrollArea from "./J3ScrollArea.vue";
 import J3Skeleton from "./J3Skeleton.vue";
 import J3Status from "./J3Status.vue";
 
@@ -56,6 +55,8 @@ interface VisibleBar {
   readonly widthPct: number;
   readonly isAncestor: boolean;
   readonly isZoomed: boolean;
+  readonly isZero: boolean;
+  readonly narrowTier: "full" | "compact" | "dot";
 }
 
 export default /* @__PURE__ */ defineComponent({
@@ -158,17 +159,17 @@ export default /* @__PURE__ */ defineComponent({
       const ticks =
         graph.timedRows.length > 0 ? flameAxisTicks(zoom.windowStart, zoom.windowEnd, unit) : [];
 
-      const visibleRows: { depth: number; bars: VisibleBar[] }[] = [];
+      const visibleRows: { depth: number; laneIndex: number; bars: VisibleBar[] }[] = [];
       const flatVisible: VisibleBar[] = [];
 
       for (let r = 0; r < graph.timedRows.length; r++) {
-        const row = graph.timedRows[r]!;
-        const depth = row[0]!.depth;
+        const lane = graph.timedRows[r]!;
         const bars: VisibleBar[] = [];
-        for (let i = 0; i < row.length; i++) {
-          const span = row[i]!;
+        for (let i = 0; i < lane.spans.length; i++) {
+          const span = lane.spans[i]!;
           const isAncestor = zoom.ancestorIds.has(span.id);
           const isZoomed = zoom.zoomed?.id === span.id;
+          const isZero = span.duration === 0;
           let leftPct = 0;
           let widthPct = 100;
 
@@ -176,31 +177,46 @@ export default /* @__PURE__ */ defineComponent({
             leftPct = 0;
             widthPct = 100;
           } else if (zoom.windowDuration > 0 && span.start !== null && span.end !== null) {
-            if (span.end <= zoom.windowStart || span.start >= zoom.windowEnd) {
-              if (!isZoomed) continue;
+            if (isZero) {
+              if (span.start < zoom.windowStart || span.start > zoom.windowEnd) {
+                if (!isZoomed) continue;
+              }
+              leftPct = ((span.start - zoom.windowStart) / zoom.windowDuration) * 100;
+              widthPct = 0;
+            } else {
+              if (span.end <= zoom.windowStart || span.start >= zoom.windowEnd) {
+                if (!isZoomed) continue;
+              }
+              const visStart = Math.max(span.start, zoom.windowStart);
+              const visEnd = Math.min(span.end, zoom.windowEnd);
+              leftPct = ((visStart - zoom.windowStart) / zoom.windowDuration) * 100;
+              widthPct = ((visEnd - visStart) / zoom.windowDuration) * 100;
+              if (widthPct <= 0 && !isZoomed) continue;
             }
-            const visStart = Math.max(span.start, zoom.windowStart);
-            const visEnd = Math.min(span.end, zoom.windowEnd);
-            leftPct = ((visStart - zoom.windowStart) / zoom.windowDuration) * 100;
-            widthPct = ((visEnd - visStart) / zoom.windowDuration) * 100;
-            if (widthPct <= 0 && !isZoomed) continue;
           } else if (zoom.zoomed && !isZoomed && span.start !== zoom.windowStart) {
             continue;
           }
 
+          const clampedLeft = Math.max(0, Math.min(100, leftPct));
+          const clampedWidth = Math.max(0, Math.min(100 - clampedLeft, widthPct));
+          const narrowTier: "full" | "compact" | "dot" =
+            isZero || clampedWidth < 14 ? "dot" : clampedWidth < 36 ? "compact" : "full";
+
           const bar: VisibleBar = {
             span,
             rowIndex: visibleRows.length,
-            leftPct,
-            widthPct: Math.max(0, Math.min(100 - leftPct, widthPct)),
+            leftPct: clampedLeft,
+            widthPct: clampedWidth,
             isAncestor,
             isZoomed,
+            isZero,
+            narrowTier,
           };
           bars.push(bar);
           flatVisible.push(bar);
         }
         if (bars.length > 0) {
-          visibleRows.push({ depth, bars });
+          visibleRows.push({ depth: lane.depth, laneIndex: lane.laneIndex, bars });
         }
       }
 
@@ -217,11 +233,16 @@ export default /* @__PURE__ */ defineComponent({
         zoom.zoomed ??
         null;
 
-      function setZoom(span: NormalizedFlameSpan | null): void {
+      function setZoom(span: NormalizedFlameSpan | null, moveFocus = false): void {
         if (span === null) {
+          const prevId = zoomId.value;
           if (zoomId.value !== null) {
             zoomId.value = null;
             emit("zoom", null, null);
+          }
+          if (moveFocus) {
+            const targetId = prevId ?? flatVisible[0]?.span.id ?? null;
+            if (targetId) focusBar(targetId);
           }
           return;
         }
@@ -230,6 +251,7 @@ export default /* @__PURE__ */ defineComponent({
         activeId.value = span.id;
         focusedId.value = span.id;
         emit("zoom", span.item, span.originalIndex);
+        if (moveFocus) focusBar(span.id);
       }
 
       function activateTimedSpan(span: NormalizedFlameSpan): void {
@@ -251,8 +273,7 @@ export default /* @__PURE__ */ defineComponent({
         if (e.key === "Escape") {
           if (zoom.zoomed) {
             e.preventDefault();
-            setZoom(null);
-            focusBar(bar.span.id);
+            setZoom(null, true);
           }
           return;
         }
@@ -338,6 +359,25 @@ export default /* @__PURE__ */ defineComponent({
         return parts.join(", ");
       }
 
+      function formatUnrecordedSummary(span: NormalizedFlameSpan): string {
+        const parts: string[] = [];
+        if (span.start !== null) parts.push(`Start ${formatFlameTime(span.start, unit)}`);
+        if (span.end !== null) parts.push(`End ${formatFlameTime(span.end, unit)}`);
+        if (span.duration !== null) parts.push(`Duration ${formatFlameTime(span.duration, unit)}`);
+        if (span.start === null && span.end === null && span.duration === null) {
+          return NOT_RECORDED;
+        }
+        const missing: string[] = [];
+        if (span.start === null) missing.push("start");
+        if (span.end === null) missing.push("end");
+        if (span.duration === null) missing.push("duration");
+        if (missing.length > 0) {
+          const joined = missing.join("/");
+          parts.push(`${joined.charAt(0).toUpperCase()}${joined.slice(1)} not recorded`);
+        }
+        return parts.join(" · ");
+      }
+
       const tableColumns = [
         { key: "label", label: "Step" },
         { key: "worker", label: "Worker" },
@@ -353,6 +393,9 @@ export default /* @__PURE__ */ defineComponent({
         }
         if (entry.start !== null) {
           return `${formatFlameTime(entry.start, unit)}–${NOT_RECORDED}`;
+        }
+        if (entry.end !== null) {
+          return `${NOT_RECORDED}–${formatFlameTime(entry.end, unit)}`;
         }
         return NOT_RECORDED;
       };
@@ -397,11 +440,7 @@ export default /* @__PURE__ */ defineComponent({
             [
               h("span", { class: "j3-flame-graph-readout-summary" }, summaryParts.join(" · ")),
               graph.timedRows.length > 0
-                ? h(
-                    "span",
-                    { class: "j3-flame-graph-readout-hint" },
-                    "Select a bar to zoom",
-                  )
+                ? h("span", { class: "j3-flame-graph-readout-hint" }, "Select a bar to zoom")
                 : null,
             ],
           );
@@ -424,10 +463,7 @@ export default /* @__PURE__ */ defineComponent({
             if (winShare !== NOT_RECORDED) metrics.push(`${winShare} of view`);
           }
         } else {
-          if (activeSpan.start !== null) {
-            metrics.push(`Start ${formatFlameTime(activeSpan.start, unit)}`);
-          }
-          metrics.push(`Duration: ${NOT_RECORDED}`);
+          metrics.push(formatUnrecordedSummary(activeSpan));
         }
         if (activeSpan.detail) metrics.push(activeSpan.detail);
 
@@ -460,7 +496,7 @@ export default /* @__PURE__ */ defineComponent({
           );
         }
 
-        const chartInner = h(
+        return h(
           "div",
           {
             class: "j3-flame-graph-canvas",
@@ -493,13 +529,18 @@ export default /* @__PURE__ */ defineComponent({
               h(
                 "div",
                 {
-                  key: `depth-${row.depth}`,
+                  key: `depth-${row.depth}-lane-${row.laneIndex}`,
                   class: "j3-flame-graph-row",
                   "data-depth": row.depth,
+                  "data-lane": row.laneIndex,
                   "data-zebra": rIdx % 2 === 1 ? "even" : "odd",
                 },
                 [
-                  h("span", { class: "j3-flame-graph-depth", "aria-hidden": "true" }, `L${row.depth}`),
+                  h(
+                    "span",
+                    { class: "j3-flame-graph-depth", "aria-hidden": "true" },
+                    row.laneIndex === 0 ? `L${row.depth}` : "",
+                  ),
                   h(
                     "div",
                     { class: "j3-flame-graph-lane" },
@@ -518,17 +559,19 @@ export default /* @__PURE__ */ defineComponent({
                               "j3-flame-graph-bar--active": isActive,
                               "j3-flame-graph-bar--zoomed": bar.isZoomed,
                               "j3-flame-graph-bar--ancestor": bar.isAncestor,
+                              "j3-flame-graph-bar--zero": bar.isZero,
                             },
                           ],
                           tabindex: rovingId === bar.span.id ? 0 : -1,
                           "data-span-id": bar.span.id,
                           "data-tone": tone,
                           "data-state": bar.span.state ?? undefined,
+                          "data-narrow": bar.narrowTier,
                           "aria-label": describeBarAria(bar),
                           "aria-pressed": bar.isZoomed ? "true" : undefined,
                           style: {
                             insetInlineStart: `${bar.leftPct}%`,
-                            width: `${bar.widthPct}%`,
+                            width: bar.isZero ? undefined : `${bar.widthPct}%`,
                           },
                           onPointerenter: () => {
                             activeId.value = bar.span.id;
@@ -562,17 +605,6 @@ export default /* @__PURE__ */ defineComponent({
               ),
             ),
           ],
-        );
-
-        return h(
-          J3ScrollArea,
-          {
-            label: title,
-            horizontal: true,
-            class: "j3-flame-graph-scroll",
-            selectable: selectable.value,
-          },
-          () => chartInner,
         );
       };
 
@@ -624,9 +656,7 @@ export default /* @__PURE__ */ defineComponent({
                       h(
                         "span",
                         { class: "j3-flame-graph-unrecorded-value" },
-                        span.start !== null
-                          ? `Started ${formatFlameTime(span.start, unit)} · End ${NOT_RECORDED.toLowerCase()}`
-                          : NOT_RECORDED,
+                        formatUnrecordedSummary(span),
                       ),
                     ],
                   ),
@@ -648,7 +678,7 @@ export default /* @__PURE__ */ defineComponent({
                     variant: "tertiary",
                     class: "j3-flame-graph-reset",
                     selectable: false,
-                    onClick: () => setZoom(null),
+                    onClick: () => setZoom(null, true),
                   },
                   () => "Reset zoom",
                 )
@@ -689,7 +719,7 @@ export default /* @__PURE__ */ defineComponent({
                         {
                           type: "button",
                           class: "j3-flame-graph-crumb",
-                          onClick: () => setZoom(null),
+                          onClick: () => setZoom(null, true),
                         },
                         `All steps (${formatFlameTime(graph.runDuration, unit)})`,
                       ),
@@ -701,7 +731,7 @@ export default /* @__PURE__ */ defineComponent({
                             key: anc.id,
                             type: "button",
                             class: "j3-flame-graph-crumb",
-                            onClick: () => setZoom(anc),
+                            onClick: () => setZoom(anc, true),
                           },
                           anc.label,
                         ),

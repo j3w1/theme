@@ -1954,7 +1954,7 @@ Import from `@j3w1/ui`.
 | Event | Payload | Description |
 | --- | --- | --- |
 | `select` | `item: J3FlameGraphItem, index: number` | Emits the chosen entry. |
-| `zoom` | `item: J3FlameGraphItem \| null, index: number \| null` | Emits the image or zoom request. |
+| `zoom` | `item: J3FlameGraphItem \| null, index: number \| null` | Emits the zoomed span item and index, or null when zoom is reset. |
 | `retry` | — | Emits the request to retry the operation. |
 
 ## J3MilestoneTrack

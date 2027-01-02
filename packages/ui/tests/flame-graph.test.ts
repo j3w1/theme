@@ -28,9 +28,9 @@ describe("flame-graph primitives", () => {
     expect(graph.runEnd).toBe(10000);
     expect(graph.runDuration).toBe(10000);
     expect(graph.timedRows).toHaveLength(3);
-    expect(graph.timedRows[0]?.map((s) => s.id)).toEqual(["run"]);
-    expect(graph.timedRows[1]?.map((s) => s.id)).toEqual(["scout", "build", "review"]);
-    expect(graph.timedRows[2]?.map((s) => s.id)).toEqual(["css"]);
+    expect(graph.timedRows[0]?.spans.map((s) => s.id)).toEqual(["run"]);
+    expect(graph.timedRows[1]?.spans.map((s) => s.id)).toEqual(["scout", "build", "review"]);
+    expect(graph.timedRows[2]?.spans.map((s) => s.id)).toEqual(["css"]);
 
     // Unrecorded spans stay separate and keep null end/duration (never invented).
     expect(graph.unrecorded.map((s) => s.id)).toEqual(["ci", "merge"]);
@@ -74,9 +74,12 @@ describe("flame-graph primitives", () => {
   it("formats durations, shares, axis ticks, and D-109 status tones cleanly", () => {
     expect(formatFlameTime(null, "ms")).toBe(NOT_RECORDED);
     expect(formatFlameTime(420, "ms")).toBe("420 ms");
+    expect(formatFlameTime(999.96, "ms")).toBe("1 s");
     expect(formatFlameTime(2500, "ms")).toBe("2.5 s");
+    expect(formatFlameTime(59999, "ms")).toBe("1m");
     expect(formatFlameTime(125000, "ms")).toBe("2m 5s");
     expect(formatFlameTime(2.5, "s")).toBe("2.5 s");
+    expect(formatFlameTime(Number.MAX_VALUE, "s")).toBe(NOT_RECORDED);
     expect(formatFlameShare(2500, 10000)).toBe("25%");
     expect(formatFlameShare(null, 10000)).toBe(NOT_RECORDED);
     expect(flameAxisTicks(0, 10000, "ms")).toHaveLength(5);
@@ -88,8 +91,22 @@ describe("flame-graph primitives", () => {
     expect(flameToneForState("review")).toBe("review");
     expect(flameToneForState("queued")).toBe("queued");
     expect(flameToneForState("ok")).toBe("ok");
+    expect(flameToneForState("fail")).toBe("danger");
     expect(flameToneForState("failed")).toBe("danger");
     expect(flameToneForState(null)).toBe("default");
+  });
+
+  it("packs overlapping sibling spans at the same depth into separate non-overlapping sub-lanes (a3.1)", () => {
+    const graph = normalizeFlameGraph([
+      { id: "root", label: "Run", start: 0, end: 1000 },
+      { id: "w1", parentId: "root", label: "Worker A", start: 100, end: 700 },
+      { id: "w2", parentId: "root", label: "Worker B", start: 200, end: 800 },
+      { id: "w3", parentId: "root", label: "Worker C", start: 700, end: 950 },
+    ]);
+    const depth1Lanes = graph.timedRows.filter((lane) => lane.depth === 1);
+    expect(depth1Lanes).toHaveLength(2);
+    expect(depth1Lanes[0]?.spans.map((s) => s.id)).toEqual(["w1", "w3"]);
+    expect(depth1Lanes[1]?.spans.map((s) => s.id)).toEqual(["w2"]);
   });
 });
 
@@ -120,8 +137,52 @@ describe("J3FlameGraph", () => {
     expect(wrapper.findAll(".j3-flame-graph-bar")).toHaveLength(5);
     expect(wrapper.find(".j3-flame-graph-unrecorded-head").text()).toBe("Timing not recorded (2)");
     expect(wrapper.findAll(".j3-flame-graph-unrecorded-item")).toHaveLength(2);
-    expect(wrapper.find(".j3-flame-graph-unrecorded").text()).toContain("End not recorded");
+    expect(wrapper.find(".j3-flame-graph-unrecorded").text()).toContain("End/duration not recorded");
     expect(wrapper.find(".j3-flame-graph-unrecorded").text()).toContain("Not recorded");
+  });
+
+  it("renders zero-duration timed spans and preserves partial duration/end without start (a3.6, a3.7)", async () => {
+    const wrapper = mount(J3FlameGraph, {
+      props: {
+        label: "Edge timings",
+        items: [
+          { id: "run", label: "Run", start: 0, end: 1000, state: "ok" },
+          { id: "instant", parentId: "run", label: "Instant check", start: 500, end: 500, state: "ok" },
+          { id: "durOnly", parentId: "run", label: "Duration only", duration: 350, state: "fail" },
+          { id: "endOnly", parentId: "run", label: "End only", end: 900, state: "ok" },
+        ],
+      },
+    });
+    // Zero-duration timed span stays visible in the chart.
+    expect(wrapper.find('[data-span-id="instant"].j3-flame-graph-bar--zero').exists()).toBe(true);
+    // Partial timing preserves recorded duration and end without claiming Duration: Not recorded.
+    const unrecText = wrapper.find(".j3-flame-graph-unrecorded").text();
+    expect(unrecText).toContain("Duration 350 ms");
+    expect(unrecText).toContain("End 900 ms");
+    await wrapper.find('[data-span-id="durOnly"]').trigger("click");
+    expect(wrapper.find(".j3-flame-graph-readout").text()).toContain("Duration 350 ms");
+    // Table preserves recorded end in Window column.
+    await wrapper.find("button.j3-plot-toggle").trigger("click");
+    expect(wrapper.find("table").text()).toContain("Not recorded–900 ms");
+  });
+
+  it("restores keyboard focus to a flame bar when Reset zoom or a breadcrumb is activated (a3.3)", async () => {
+    const wrapper = mount(J3FlameGraph, {
+      attachTo: document.body,
+      props: { label: "Run time", items: SAMPLE_SPANS },
+    });
+    try {
+      await wrapper.find('[data-span-id="css"]').trigger("click");
+      await wrapper.find(".j3-flame-graph-trail button.j3-flame-graph-crumb:nth-of-type(2)").trigger("click");
+      await wrapper.vm.$nextTick();
+      expect((document.activeElement as HTMLElement | null)?.dataset.spanId).toBe("run");
+
+      await wrapper.find("button.j3-flame-graph-reset").trigger("click");
+      await wrapper.vm.$nextTick();
+      expect((document.activeElement as HTMLElement | null)?.dataset.spanId).toBe("run");
+    } finally {
+      wrapper.unmount();
+    }
   });
 
   it("zooms into a clicked span, shows breadcrumb trail and Reset zoom, and resets cleanly", async () => {

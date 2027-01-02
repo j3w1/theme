@@ -305,7 +305,7 @@ export interface J3FlameGraphItem {
   readonly duration?: number | null;
   /** Optional Orca-aligned status state (e.g. "ok", "working", "needs-you", "waiting", "review", "merged", "queued", "failed"). */
   readonly state?: J3StatusState;
-  /** Optional short note (e.g. tool call or route) shown in the readout and accessible table. */
+  /** Optional short note (e.g. tool call or route) shown in the readout. */
   readonly detail?: string;
 }
 

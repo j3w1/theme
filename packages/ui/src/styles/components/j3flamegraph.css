@@ -38,17 +38,18 @@
     transition: color var(--v5-motion-motion-fast);
   }
 
-  .j3-flame-graph .j3-flame-graph-crumb:hover {
-    color: var(--color-v5-heading);
-  }
-
   .j3-flame-graph .j3-flame-graph-crumb:focus-visible {
     outline: var(--v5-size-hair) solid var(--color-v5-focus);
     outline-offset: 2px;
   }
 
   .j3-flame-graph .j3-flame-graph-sep {
+    display: inline-block;
     color: var(--color-v5-subtle);
+  }
+
+  .j3-flame-graph:dir(rtl) .j3-flame-graph-sep {
+    transform: scaleX(-1);
   }
 
   .j3-flame-graph .j3-flame-graph-crumb-current[aria-current="location"] {
@@ -59,12 +60,9 @@
   .j3-flame-graph .j3-flame-graph-canvas {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    min-width: 680px;
+    min-width: 0;
+    padding-inline-end: 3px;
     background-color: var(--color-v5-canvas);
-  }
-
-  .j3-flame-graph .j3-flame-graph-scroll > .j3-scroll-area-viewport {
-    overscroll-behavior-inline: contain;
   }
 
   .j3-flame-graph .j3-flame-graph-axis {
@@ -105,6 +103,18 @@
     transform: translateX(-100%);
   }
 
+  .j3-flame-graph:dir(rtl) .j3-flame-graph-tick {
+    transform: translateX(50%);
+  }
+
+  .j3-flame-graph:dir(rtl) .j3-flame-graph-tick:first-child {
+    transform: none;
+  }
+
+  .j3-flame-graph:dir(rtl) .j3-flame-graph-tick:last-child {
+    transform: translateX(100%);
+  }
+
   .j3-flame-graph .j3-flame-graph-row {
     display: grid;
     grid-template-columns: 5.5ch minmax(0, 1fr);
@@ -142,7 +152,7 @@
     align-items: center;
     gap: var(--v5-size-space-4);
     box-sizing: border-box;
-    min-width: 4px;
+    min-width: 6px;
     padding-inline: 6px;
     margin: 0;
     overflow: hidden;
@@ -161,6 +171,17 @@
       color var(--v5-motion-motion-fast);
   }
 
+  .j3-flame-graph .j3-flame-graph-bar--zero {
+    width: 10px;
+    padding-inline: 2px;
+    justify-content: center;
+  }
+
+  .j3-flame-graph .j3-flame-graph-bar--zero .j3-flame-graph-bar-label,
+  .j3-flame-graph .j3-flame-graph-bar--zero .j3-flame-graph-bar-time {
+    display: none;
+  }
+
   /* D-109 Orca-aligned status tones (no coloured frames, no coloured side lines). */
   .j3-flame-graph .j3-flame-graph-bar[data-tone="working"] { --_j3-flame-tone: var(--color-v5-gold); }
   .j3-flame-graph .j3-flame-graph-bar[data-tone="attention"] { --_j3-flame-tone: var(--color-v5-status-attention); }
@@ -173,7 +194,6 @@
   .j3-flame-graph .j3-flame-graph-bar[data-tone="info"] { --_j3-flame-tone: var(--color-v5-status-info); }
   .j3-flame-graph .j3-flame-graph-bar[data-tone="quiet"] { --_j3-flame-tone: var(--color-v5-status-quiet); }
 
-  .j3-flame-graph .j3-flame-graph-bar:hover,
   .j3-flame-graph .j3-flame-graph-bar--active {
     border-color: var(--color-v5-edge);
     background-color: var(--color-v5-canvas);
@@ -193,7 +213,6 @@
     border-style: dashed;
   }
 
-  .j3-flame-graph .j3-flame-graph-bar--ancestor:hover,
   .j3-flame-graph .j3-flame-graph-bar--ancestor:focus-visible {
     border-style: solid;
   }
@@ -311,7 +330,6 @@
     transition: color var(--v5-motion-motion-fast);
   }
 
-  .j3-flame-graph .j3-flame-graph-unrecorded-btn:hover,
   .j3-flame-graph .j3-flame-graph-unrecorded-btn--active {
     color: var(--color-v5-heading);
   }
@@ -335,7 +353,28 @@
     font-size: var(--v5-type-font-caption);
   }
 
-  @container (max-width: 440px) {
+  @media (hover: hover) {
+    .j3-flame-graph .j3-flame-graph-crumb:hover {
+      color: var(--color-v5-heading);
+    }
+
+    .j3-flame-graph .j3-flame-graph-bar:hover {
+      border-color: var(--color-v5-edge);
+      background-color: var(--color-v5-canvas);
+      color: var(--color-v5-heading);
+      z-index: 1;
+    }
+
+    .j3-flame-graph .j3-flame-graph-bar--ancestor:hover {
+      border-style: solid;
+    }
+
+    .j3-flame-graph .j3-flame-graph-unrecorded-btn:hover {
+      color: var(--color-v5-heading);
+    }
+  }
+
+  @container (max-width: 520px) {
     .j3-flame-graph .j3-flame-graph-axis,
     .j3-flame-graph .j3-flame-graph-row {
       grid-template-columns: 5.5ch minmax(0, 1fr);
@@ -347,24 +386,19 @@
       display: none;
     }
 
-    .j3-flame-graph .j3-flame-graph-readout-hint {
+    .j3-flame-graph .j3-flame-graph-bar[data-narrow="compact"] .j3-flame-graph-bar-time,
+    .j3-flame-graph .j3-flame-graph-bar[data-narrow="dot"] .j3-flame-graph-bar-time,
+    .j3-flame-graph .j3-flame-graph-bar[data-narrow="dot"] .j3-flame-graph-bar-label {
       display: none;
     }
-  }
 
-  @media (pointer: coarse) {
-    .j3-flame-graph .j3-flame-graph-scroll > .j3-scroll-area-gutter.j3-scroll-area-gutter--across {
-      visibility: visible;
-      opacity: 1;
-      pointer-events: none;
+    .j3-flame-graph .j3-flame-graph-bar[data-narrow="compact"],
+    .j3-flame-graph .j3-flame-graph-bar[data-narrow="dot"] {
+      padding-inline: 4px;
     }
 
-    .j3-flame-graph .j3-flame-graph-bar {
-      min-height: 28px;
-    }
-
-    .j3-flame-graph .j3-flame-graph-lane {
-      height: 28px;
+    .j3-flame-graph .j3-flame-graph-readout-hint {
+      display: none;
     }
   }
 
@@ -390,15 +424,38 @@
       color: CanvasText;
     }
 
-    .j3-flame-graph .j3-flame-graph-bar--zoomed,
-    .j3-flame-graph .j3-flame-graph-bar:hover {
+    .j3-flame-graph .j3-flame-graph-bar-time {
+      color: inherit;
+    }
+
+    .j3-flame-graph .j3-flame-graph-bar[aria-pressed="true"] {
       background-color: Highlight !important;
       color: HighlightText;
+    }
+
+    .j3-flame-graph .j3-flame-graph-bar:focus-visible {
+      outline: 2px solid Highlight;
+      outline-offset: 2px;
     }
 
     .j3-flame-graph .j3-flame-graph-dot {
       forced-color-adjust: none;
       background-color: CanvasText !important;
+    }
+
+    .j3-flame-graph .j3-flame-graph-bar[aria-pressed="true"] .j3-flame-graph-dot {
+      background-color: HighlightText !important;
+    }
+  }
+
+  @media (forced-colors: active) and (hover: hover) {
+    .j3-flame-graph .j3-flame-graph-bar:hover {
+      background-color: Highlight !important;
+      color: HighlightText;
+    }
+
+    .j3-flame-graph .j3-flame-graph-bar:hover .j3-flame-graph-dot {
+      background-color: HighlightText !important;
     }
   }
 }

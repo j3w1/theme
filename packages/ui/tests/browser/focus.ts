@@ -361,6 +361,7 @@ createApp(() => [
       { id: "run", label: "Deliver #1182", worker: "coordinator", start: 0, end: 6000, state: "ok" },
       { id: "build", parentId: "run", label: "Implement", worker: "build-fast", start: 500, end: 4200, state: "ok" },
       { id: "review", parentId: "run", label: "Review", worker: "review-fast", start: 4400, end: 5900, state: "review" },
+      { id: "ci", parentId: "run", label: "Hosted CI", worker: "github-ci", start: 5500, end: null, state: "working" },
     ],
   })),
   box("J3MilestoneTrack", h(J3MilestoneTrack, {
