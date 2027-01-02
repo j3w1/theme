@@ -63,8 +63,9 @@ test(
     await expect(compactBody).toHaveCSS("background-color", V138.raised);
     await expect(compactBody).toHaveCSS("border-top-color", V138.line);
 
-    // Strong identity colour colours border; weak colour keeps line border while dot is lightened
-    await expect(root.locator("#chip-default .j3-node-chip-body")).toHaveCSS("border-top-color", V138.green);
+    // Quiet resting border; identity colour paints the role icon (weak colour lightened >= 3:1 on black)
+    await expect(root.locator("#chip-default .j3-node-chip-body")).toHaveCSS("border-top-color", V138.line);
+    await expect(root.locator("#chip-default .j3-node-chip-glyph")).toHaveCSS("color", V138.green);
     await expect(root.locator("#chip-weak .j3-node-chip-body")).toHaveCSS("border-top-color", V138.line);
 
     // A120 edge-hot paint highlights all endpoints with selected fill (#140808, matching v1.38 foundations.css:1304 !important background),
@@ -79,7 +80,8 @@ test(
 
     const staticEdge = root.locator("#graph-static g.j3-graph-edge-group").first();
     const identityBody = root.locator("#graph-static button.j3-node-chip").first().locator(".j3-node-chip-body");
-    await expect(identityBody).toHaveCSS("border-top-color", V138.accent);
+    await expect(identityBody).toHaveCSS("border-top-color", V138.line);
+    await expect(root.locator("#graph-static button.j3-node-chip").first().locator(".j3-node-chip-glyph")).toHaveCSS("color", V138.accent);
     await staticEdge.focus();
     await expect(identityBody).toHaveCSS("background-color", V138.selected);
     await expect(identityBody).toHaveCSS("border-top-color", V138.heading);
@@ -545,5 +547,147 @@ test(
       });
       expect(outOfView, `width=${width} opened parent and all 30 children brought into view`).toBe(0);
     }
+  },
+);
+
+test(
+  "J3Graph 30-agent fleet map: top-down lead, indented worker list (+N more), phone list, shared working clock, handoff pulse, reduced motion and forced colours (#1177)",
+  verification({
+    component: "j3graph",
+    category: "rendering",
+    states: ["desktop-1440", "narrow-412", "expanded-fleet", "handoff-pulse", "reduced-motion", "forced-colors"],
+    variants: ["compact"],
+    note: "Verifies 30-agent top-down fleet map: opened lead on top with nothing above it, orchestrators on shared trunk with zero crossing or line behind any card, indented worker fleets capped at 3 + '+N more', quieter node cards with role icon in its colour and top-right status, shared-clock working marks, one-shot handoff pulse, phone indented list at 412 px, reduced motion, and forced colours (#1177).",
+  }),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.emulateMedia({ reducedMotion: "no-preference", forcedColors: "none" });
+    const root = await openFixture(page);
+    const graph = root.locator("#graph-fleet-30 .j3-graph");
+    await expect(graph).toHaveAttribute("data-j3-ready", "true");
+
+    // 1. Top-down lead: nothing sits above the opened lead; 4 orchestrators in a row below it; zero edge crossing any card
+    const desktopReport = await graph.evaluate((g) => {
+      const topCards = [...g.querySelectorAll(".j3-graph-plane > .j3-node-chip .j3-node-chip-body")].map((b) => b.getBoundingClientRect());
+      const allCards = [...g.querySelectorAll(".j3-node-chip-body")].map((b) => b.getBoundingClientRect());
+      const lead = topCards[0];
+      const aboveLead = allCards.filter((b) => b.top < lead.top - 1).length;
+      const fleets = [...g.querySelectorAll(".j3-graph-fleet")];
+      const visiblePerFleet = fleets.map((f) => f.querySelectorAll(".j3-graph-fleet-chip").length);
+      const moreTexts = fleets.map((f) => f.querySelector(".j3-graph-fleet-more")?.textContent?.trim() ?? "");
+
+      // Check zero edge crossing or running behind any card (including fleet cards)
+      const edges = [...g.querySelectorAll("path.j3-graph-edge")];
+      const crossings = [];
+      for (const edge of edges) {
+        const len = edge.getTotalLength();
+        const ctm = edge.getScreenCTM();
+        if (!(len > 0) || !ctm) continue;
+        for (let at = 2; at <= len - 2; at += 2) {
+          const pt = edge.getPointAtLength(at);
+          const x = ctm.a * pt.x + ctm.c * pt.y + ctm.e;
+          const y = ctm.b * pt.x + ctm.d * pt.y + ctm.f;
+          if (allCards.some((b) => x > b.left + 1.01 && x < b.right - 1.01 && y > b.top + 1.01 && y < b.bottom - 1.01)) {
+            crossings.push(edge.dataset.link ?? "");
+            break;
+          }
+        }
+      }
+
+      // Check quiet resting border on lead card (accent role icon, quiet line border) and status at top right
+      const leadBody = g.querySelector(".j3-graph-plane > .j3-node-chip .j3-node-chip-body");
+      const leadGlyph = leadBody?.querySelector(".j3-node-chip-glyph");
+      const leadStatus = leadBody?.querySelector(".j3-status");
+      const leadTitle = leadBody?.querySelector("strong");
+      const leadBorder = leadBody ? getComputedStyle(leadBody).borderTopColor : "";
+      const leadGlyphColor = leadGlyph ? getComputedStyle(leadGlyph).color : "";
+      const statusAtRight = Boolean(
+        leadBody && leadStatus && leadTitle &&
+        leadStatus.getBoundingClientRect().left >= leadTitle.getBoundingClientRect().right - 1 &&
+        leadStatus.getBoundingClientRect().right >= leadBody.getBoundingClientRect().right - 14,
+      );
+
+      // Shared clock: every working dot animation has startTime === 0
+      const workingStartTimes = [...g.querySelectorAll(".j3-status-dot")]
+        .flatMap((dot) => dot.getAnimations())
+        .filter((a) => a.animationName === "j3-status-working")
+        .map((a) => a.startTime);
+
+      // Nothing else moves at rest: zero comets before handoff
+      const cometsAtRest = g.querySelectorAll(".j3-graph-comet").length;
+
+      return {
+        topCount: topCards.length,
+        aboveLead,
+        visiblePerFleet,
+        moreTexts,
+        crossings,
+        leadBorder,
+        leadGlyphColor,
+        statusAtRight,
+        workingCount: workingStartTimes.length,
+        allSharedClock: workingStartTimes.length > 0 && workingStartTimes.every((t) => t === 0),
+        cometsAtRest,
+      };
+    });
+
+    expect(desktopReport.topCount).toBe(5);
+    expect(desktopReport.aboveLead).toBe(0);
+    expect(desktopReport.visiblePerFleet).toEqual([3, 3, 3, 3]);
+    expect(desktopReport.moreTexts).toEqual(["+5 more", "+3 more", "+3 more", "+2 more"]);
+    expect(desktopReport.crossings).toEqual([]);
+    expect(desktopReport.leadBorder).toBe(V138.line);
+    expect(desktopReport.leadGlyphColor).toBe(V138.accent);
+    expect(desktopReport.statusAtRight).toBe(true);
+    expect(desktopReport.allSharedClock).toBe(true);
+    expect(desktopReport.cometsAtRest).toBe(0);
+
+    // 2. Expanding "+5 more" reveals all 8 workers under the first orchestrator
+    await graph.locator('.j3-graph-fleet[data-fleet-parent="co-1177"] .j3-graph-fleet-more').click();
+    await expect(graph.locator('.j3-graph-fleet[data-fleet-parent="co-1177"] .j3-graph-fleet-chip')).toHaveCount(8);
+
+    // 3. One-shot handoff pulse runs a short light along the line
+    const pulsed = await page.evaluate(() => window.__fleetGraphApi().pulse("handoff-1177", { dist: 32 }));
+    expect(pulsed).toBe(true);
+    await expect(graph.locator('.j3-graph-comet[data-link="handoff-1177"]')).toHaveCount(1);
+
+    // 4. Reduced motion stops comets and stills working marks
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    expect(await page.evaluate(() => window.__fleetGraphApi().pulse("handoff-1177", { dist: 32 }))).toBe(false);
+    await expect(graph.locator(".j3-graph-comet")).toHaveCount(0);
+    const reducedWorkingAnims = await graph.evaluate((g) =>
+      [...g.querySelectorAll(".j3-status-dot")].flatMap((d) => d.getAnimations()).filter((a) => a.playState === "running").length,
+    );
+    expect(reducedWorkingAnims).toBe(0);
+
+    // 5. Forced colours keeps borders, thin left fleet lines, and "+N more" legible
+    await page.emulateMedia({ reducedMotion: "no-preference", forcedColors: "active" });
+    const forcedFleet = await graph.evaluate((g) => {
+      const fleet = g.querySelector(".j3-graph-fleet");
+      const more = g.querySelector(".j3-graph-fleet-more");
+      return {
+        fleetBorderWidth: fleet ? getComputedStyle(fleet).borderLeftWidth : "",
+        moreBorderWidth: more ? getComputedStyle(more).borderTopWidth : "",
+      };
+    });
+    expect(forcedFleet.fleetBorderWidth).toBe("1px");
+    expect(forcedFleet.moreBorderWidth).toBe("1px");
+
+    // 6. Phone 412 px: the whole hierarchy is an indented list with zero horizontal overflow
+    await page.emulateMedia({ forcedColors: "none" });
+    await page.setViewportSize({ width: 412, height: 900 });
+    await expect(graph).toHaveAttribute("data-j3-phone-list", "true");
+    await expect(graph.locator(".j3-graph-phone-list")).toBeVisible();
+    await expect(graph.locator("path.j3-graph-edge")).toHaveCount(0);
+    const phoneReport = await page.evaluate(() => {
+      const overflow = document.documentElement.scrollWidth - document.documentElement.clientWidth;
+      const g = document.querySelector("#graph-fleet-30 .j3-graph");
+      const leadBranch = g?.querySelector('.j3-graph-phone-branch[data-depth="0"]');
+      const orchBranches = g?.querySelectorAll('.j3-graph-phone-branch[data-depth="1"]').length ?? 0;
+      return { overflow, hasLead: Boolean(leadBranch), orchBranches };
+    });
+    expect(phoneReport.overflow).toBeLessThanOrEqual(0);
+    expect(phoneReport.hasLead).toBe(true);
+    expect(phoneReport.orchBranches).toBe(4);
   },
 );

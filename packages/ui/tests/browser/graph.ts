@@ -10,6 +10,8 @@ import UI, {
   type J3GraphNode,
 } from "../../src/index";
 
+import { nodes as fleetMapNodes, links as fleetMapLinks } from "../../examples/gallery/agents-map";
+
 const groupedNodes: J3GraphNode[] = [
   { id: "plan", label: "Planner", role: "Lead", model: "Opus", state: "working", time: "14:15", counts: "2 open", x: 0, y: 20 },
   { id: "review", label: "Verifier", role: "Scout", model: "Neon", state: "review", time: "14:18", counts: "4 checks", x: 330, y: 20 },
@@ -33,6 +35,8 @@ const chipSelected = ref(false);
 const graphApi = ref<J3GraphMethods | null>(null);
 const reducedGraphApi = ref<J3GraphMethods | null>(null);
 const trunkGraphApi = ref<J3GraphMethods | null>(null);
+const fleetGraphApi = ref<J3GraphMethods | null>(null);
+const fleetSelected = ref<string | number>("co-1177");
 const trunkFolded = ref(false);
 const trunkSelected = ref<string | number>("t5");
 
@@ -73,10 +77,12 @@ const trunkChildLinks: J3GraphLink[] = trunkChildren.map((c, i) => ({
   __graphApi?: () => J3GraphMethods | null;
   __reducedGraphApi?: () => J3GraphMethods | null;
   __trunkGraphApi?: () => J3GraphMethods | null;
+  __fleetGraphApi?: () => J3GraphMethods | null;
   __setTrunkFolded?: (folded: boolean) => void;
 }).__graphApi = () => graphApi.value;
 (window as unknown as { __reducedGraphApi?: () => J3GraphMethods | null }).__reducedGraphApi = () => reducedGraphApi.value;
 (window as unknown as { __trunkGraphApi?: () => J3GraphMethods | null }).__trunkGraphApi = () => trunkGraphApi.value;
+(window as unknown as { __fleetGraphApi?: () => J3GraphMethods | null }).__fleetGraphApi = () => fleetGraphApi.value;
 (window as unknown as { __setTrunkFolded?: (folded: boolean) => void }).__setTrunkFolded = (folded: boolean) => {
   trunkFolded.value = folded;
 };
@@ -161,6 +167,21 @@ createApp(() =>
         nodes: trunkFolded.value ? [trunkParentNode, trunkAnchorNode] : [trunkParentNode, trunkAnchorNode, ...trunkChildren],
         links: trunkFolded.value ? [] : trunkChildLinks,
         height: 260,
+      }),
+    ]),
+    h("div", { id: "graph-fleet-30" }, [
+      h(J3Graph, {
+        ref: fleetGraphApi,
+        label: "Agents fleet map",
+        density: "compact",
+        layout: "fixed",
+        modelValue: fleetSelected.value,
+        "onUpdate:modelValue": (v: string | number) => {
+          fleetSelected.value = v;
+        },
+        nodes: fleetMapNodes,
+        links: fleetMapLinks,
+        height: 460,
       }),
     ]),
     h("div", { id: "chip-standalone" }, [

@@ -1,11 +1,16 @@
 <script setup lang="ts">
-import { ref } from "vue";
-import { J3Graph, J3Stack, type J3GraphNodeId } from "@j3w1/ui";
+import { ref, useTemplateRef } from "vue";
+import { J3Button, J3Cluster, J3Graph, J3Stack, type J3GraphMethods, type J3GraphNodeId } from "@j3w1/ui";
 import GraphExample from "../J3Graph.vue";
 import { groups, links, nodes } from "./agents-map";
 import AgentLayout from "./AgentLayout.vue";
 
-const selected = ref<J3GraphNodeId>("co-750");
+const selected = ref<J3GraphNodeId>("co-1177");
+const fleetGraph = useTemplateRef<J3GraphMethods>("fleetGraph");
+
+function triggerHandoff(): void {
+  fleetGraph.value?.pulse("handoff-1177");
+}
 </script>
 
 <template>
@@ -14,9 +19,13 @@ const selected = ref<J3GraphNodeId>("co-750");
     <h3>Agents map · responsive layout</h3>
     <p>Hover or focus an agent to trace the reporting chain. Zoom in, fold or open the team to keep other cards in place, or swap workers to see the new routes. Press F inside the map to fit. Link an offline agent to see which route failed.</p>
     <AgentLayout />
-    <h3>Agents map: fixed layout, shared trunk</h3>
-    <p>One curved shared trunk leaves the Director's round port into each row and group frame. Click any card to highlight its path, or use Zoom and Fit to view on narrow screens.</p>
+    <h3>Agents map: top-down lead, shared trunk and worker fleet</h3>
+    <p>The opened lead sits at the top with nothing above it, its orchestrators stand in one row on a shared trunk, and each orchestrator's workers list below it on one thin left line (at most three, then +N more). On phones the whole map reads as an indented list. Trigger a handoff to run one short light along the line while working marks tick on one shared clock.</p>
+    <J3Cluster>
+      <J3Button @click="triggerHandoff">Trigger handoff</J3Button>
+    </J3Cluster>
     <J3Graph
+      ref="fleetGraph"
       v-model="selected"
       label="Agents map"
       layout="fixed"

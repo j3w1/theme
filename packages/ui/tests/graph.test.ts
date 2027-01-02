@@ -661,16 +661,17 @@ describe("J3NodeChip", () => {
     });
     expect(wrapper.find(".j3-node-chip-body").classes()).toContain("j3-node-chip-body--has-color");
     expect(wrapper.find(".j3-node-chip-body").classes()).not.toContain("j3-node-chip-body--weak-color");
-    expect(wrapper.find(".j3-node-chip-dot").exists()).toBe(true);
+    expect(wrapper.find(".j3-node-chip-glyph").exists()).toBe(true);
+    expect(wrapper.find(".j3-node-chip-body").attributes("style")).toContain("--_j3-node-icon-color: var(--color-v5-accent)");
 
     await wrapper.setProps({ color: "line" });
     expect(wrapper.find(".j3-node-chip-body").classes()).toContain("j3-node-chip-body--weak-color");
-    expect(wrapper.find(".j3-node-chip-dot").attributes("style")).toContain("background-color:");
+    expect(wrapper.find(".j3-node-chip-body").attributes("style")).toContain("--_j3-node-icon-color: rgb(");
 
     // Injection string is ignored completely
     await wrapper.setProps({ color: "red; background-image: url(evil)" });
     expect(wrapper.find(".j3-node-chip-body").classes()).not.toContain("j3-node-chip-body--has-color");
-    expect(wrapper.find(".j3-node-chip-dot").exists()).toBe(false);
+    expect(wrapper.find(".j3-node-chip-body").attributes("style") ?? "").not.toContain("--_j3-node-icon-color");
     wrapper.unmount();
   });
 
@@ -1838,6 +1839,111 @@ describe("J3Graph shared trunk for parent and children (#1163)", () => {
       expect(ports[0].classes()).toContain("j3-graph-port--active");
     } finally {
       wrapper.unmount();
+    }
+  });
+
+  it("renders J3NodeChip context and tokens only from real data and never invents values (#1177)", () => {
+    const withRealData = mount(J3NodeChip, {
+      props: {
+        label: "Fleet builder",
+        role: "builder",
+        color: "green",
+        state: "working",
+        meta: "Checking fleet spine",
+        context: 42,
+        tokens: "12.4k",
+        density: "compact",
+      },
+    });
+    expect(withRealData.find(".j3-node-chip-line--counts").exists()).toBe(true);
+    expect(withRealData.find(".j3-node-chip-line--counts").text()).toContain("42% ctx · 12.4k");
+    expect(withRealData.find(".j3-node-chip-body").attributes("style")).toContain("--_j3-node-icon-color: var(--color-v5-green)");
+    withRealData.unmount();
+
+    const withoutUsage = mount(J3NodeChip, {
+      props: {
+        label: "Idle reviewer",
+        role: "reviewer",
+        state: "idle",
+        meta: "Waiting on push",
+        context: Number.NaN,
+        tokens: "",
+        density: "compact",
+      },
+    });
+    expect(withoutUsage.find(".j3-node-chip-line--counts").exists()).toBe(false);
+    withoutUsage.unmount();
+  });
+
+  it("renders 30-agent top-down fleet with <= 3 workers then +N more, shared-trunk selection, and phone indented list (#1177)", async () => {
+    const makeWorkers = (prefix: string, count: number): J3GraphNode[] =>
+      Array.from({ length: count }, (_, i) => ({
+        id: `${prefix}-w${i + 1}`,
+        label: `Worker ${prefix}-${i + 1}`,
+        role: i % 2 === 0 ? "builder" : "reviewer",
+        color: i % 2 === 0 ? "green" : "violet",
+        state: i === 0 ? "working" : "ok",
+        meta: `Step ${i + 1}`,
+        ...(i === 0 ? { context: 35, tokens: "8.2k" } : {}),
+      }));
+
+    const fleetNodes: J3GraphNode[] = [
+      { id: "lead", label: "theme lead", role: "lead", color: "accent", state: "working", meta: "Leading fleet", x: 492, y: 12, width: 276 },
+      { id: "o1", label: "Orch 1", role: "orchestrator", color: "gold", state: "working", meta: "Fleet map", x: 16, y: 120, width: 292, children: makeWorkers("o1", 8) },
+      { id: "o2", label: "Orch 2", role: "orchestrator", color: "violet", state: "working", meta: "Flame graph", x: 328, y: 120, width: 292, children: makeWorkers("o2", 6) },
+      { id: "o3", label: "Orch 3", role: "orchestrator", color: "green", state: "review", meta: "Handoff view", x: 640, y: 120, width: 292, children: makeWorkers("o3", 6) },
+      { id: "o4", label: "Orch 4", role: "orchestrator", color: "bright", state: "queued", meta: "Mobile zoom", x: 952, y: 120, width: 292, children: makeWorkers("o4", 5) },
+    ];
+    const fleetLinks: J3GraphLink[] = [
+      { id: "h1", from: "lead", to: "o1" },
+      { id: "h2", from: "lead", to: "o2" },
+      { id: "h3", from: "lead", to: "o3" },
+      { id: "h4", from: "lead", to: "o4" },
+    ];
+
+    const wrapper = mount(J3Graph, {
+      props: { nodes: fleetNodes, links: fleetLinks, layout: "fixed", density: "compact", modelValue: "o1-w1" },
+      attachTo: document.body,
+    });
+    try {
+      await nextTick();
+      await nextTick();
+      // 4 orchestrator fleets, each showing at most 3 workers initially plus "+N more"
+      const fleets = wrapper.findAll(".j3-graph-fleet");
+      expect(fleets).toHaveLength(4);
+      expect(fleets[0].findAll(".j3-graph-fleet-chip")).toHaveLength(3);
+      expect(fleets[0].find(".j3-graph-fleet-more").text()).toBe("+5 more");
+      expect(fleets[1].find(".j3-graph-fleet-more").text()).toBe("+3 more");
+      expect(fleets[3].find(".j3-graph-fleet-more").text()).toBe("+2 more");
+
+      // Selecting a worker highlights its parent orchestrator's trunk edge
+      const selectedEdge = wrapper.find('path.j3-graph-edge[data-link="h1"]');
+      expect(selectedEdge.attributes("stroke")).toBe("var(--color-v5-bright)");
+
+      // Clicking "+5 more" expands all 8 workers and switches label to "Show fewer"
+      await fleets[0].find(".j3-graph-fleet-more").trigger("click");
+      await nextTick();
+      expect(fleets[0].findAll(".j3-graph-fleet-chip")).toHaveLength(8);
+      expect(fleets[0].find(".j3-graph-fleet-more").text()).toBe("Show fewer");
+      await fleets[0].find(".j3-graph-fleet-more").trigger("click");
+      await nextTick();
+      expect(fleets[0].findAll(".j3-graph-fleet-chip")).toHaveLength(3);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("syncs J3Status working mark animations to document timeline startTime = 0 (one shared clock, #1177)", async () => {
+    const fakeAnim = { animationName: "j3-status-working", startTime: 420 } as unknown as Animation;
+    const origGetAnimations = SVGElement.prototype.getAnimations;
+    SVGElement.prototype.getAnimations = vi.fn(() => [fakeAnim]);
+    try {
+      const status = mount(J3Status, { props: { state: "working" } });
+      await nextTick();
+      expect(fakeAnim.startTime).toBe(0);
+      status.unmount();
+    } finally {
+      SVGElement.prototype.getAnimations = origGetAnimations;
     }
   });
 });

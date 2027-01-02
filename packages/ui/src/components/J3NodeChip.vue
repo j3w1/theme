@@ -47,6 +47,50 @@ function collectLineText(line: Element, skipStatus: boolean, separator: string):
   return parts.join(separator);
 }
 
+const ROLE_ICONS: Readonly<Record<string, string>> = {
+  director: "shield",
+  lead: "sol",
+  orchestrator: "split",
+  coordinator: "split",
+  worker: "code",
+  builder: "code",
+  reviewer: "eye",
+  scout: "search",
+  designer: "edit",
+  analyst: "compare",
+  concierge: "send",
+  orders: "carton",
+};
+
+function roleIconName(role: string | undefined): string {
+  const key = role?.trim().toLowerCase();
+  return key && Object.hasOwn(ROLE_ICONS, key) ? ROLE_ICONS[key] : "grid";
+}
+
+function formatUsage(
+  counts: string | number | undefined,
+  context: string | number | undefined,
+  tokens: string | number | undefined,
+): string | undefined {
+  const parts: string[] = [];
+  if (counts != null && String(counts).trim() !== "") parts.push(String(counts).trim());
+  if (context != null) {
+    if (typeof context === "number") {
+      if (Number.isFinite(context)) parts.push(`${context}% ctx`);
+    } else if (context.trim() !== "") {
+      parts.push(context.trim());
+    }
+  }
+  if (tokens != null) {
+    if (typeof tokens === "number") {
+      if (Number.isFinite(tokens)) parts.push(`${tokens} tok`);
+    } else if (tokens.trim() !== "") {
+      parts.push(tokens.trim());
+    }
+  }
+  return parts.length ? parts.join(" · ") : undefined;
+}
+
 export default /* @__PURE__ */ defineComponent({
   name: "J3NodeChip",
   props: {
@@ -58,6 +102,8 @@ export default /* @__PURE__ */ defineComponent({
     model: { type: String, default: undefined },
     meta: { type: String, default: undefined },
     counts: { type: [String, Number] as PropType<string | number>, default: undefined },
+    context: { type: [String, Number] as PropType<string | number>, default: undefined },
+    tokens: { type: [String, Number] as PropType<string | number>, default: undefined },
     selected: { type: Boolean, default: false },
     density: { type: String as PropType<J3GraphDensity>, default: "default" },
     color: { type: String, default: undefined },
@@ -177,21 +223,21 @@ export default /* @__PURE__ */ defineComponent({
           "j3-node-chip-body--weak-color": hasColor && weak.value,
         },
       ];
-      const bodyStyle = hasColor ? { "--_j3-node-color": colorCss.value } : undefined;
-      const dot = (): VNodeChild =>
-        hasColor
-          ? h("i", {
-              class: "j3-node-chip-dot",
-              "aria-hidden": "true",
-              style: dotInk.value ? { backgroundColor: dotInk.value } : undefined,
-            })
-          : null;
+      const bodyStyle = hasColor
+        ? {
+            "--_j3-node-color": colorCss.value,
+            "--_j3-node-icon-color": dotInk.value ?? colorCss.value,
+          }
+        : undefined;
 
       const selectableProp = props.selectable !== undefined ? { selectable: props.selectable } : {};
       const metaFallback = [props.role, props.model].filter(Boolean).join(" · ");
       const metaSlot = slots.meta?.(arg) as VNodeChild | undefined;
       const metaContent: VNodeChild = metaSlot ?? (props.meta !== undefined ? props.meta : metaFallback || undefined);
-      const countsContent: VNodeChild = (slots.counts?.(arg) as VNodeChild | undefined) ?? props.counts;
+      const usageFallback = formatUsage(props.counts, props.context, props.tokens);
+      const countsSlot = slots.counts?.(arg) as VNodeChild | undefined;
+      const countsContent: VNodeChild = countsSlot ?? usageFallback;
+      const hasCounts = countsSlot !== undefined || usageFallback !== undefined;
       const timeContent: VNodeChild = (slots.time?.(arg) as VNodeChild | undefined) ?? props.time;
       const titleContent: VNodeChild =
         (slots.title?.(arg) as VNodeChild | undefined) ??
@@ -199,7 +245,12 @@ export default /* @__PURE__ */ defineComponent({
         props.title ??
         props.label;
       const glyphContent = (size: number): VNodeChild =>
-        (slots.glyph?.(arg) as VNodeChild | undefined) ?? h(J3Icon, { name: "grid", size, ...selectableProp });
+        h(
+          "span",
+          { class: "j3-node-chip-glyph", "aria-hidden": "true" },
+          (slots.glyph?.(arg) as VNodeChild | undefined) ??
+            h(J3Icon, { name: roleIconName(props.role), size, ...selectableProp }),
+        );
       const statusContent: VNodeChild =
         (slots.state?.(arg) as VNodeChild | undefined) ??
         h(J3Status, { state: (props.state || "unknown") as J3StatusState, ...selectableProp });
@@ -221,23 +272,22 @@ export default /* @__PURE__ */ defineComponent({
         const body = h("span", { class: bodyClass, style: bodyStyle }, [
           renderLine("j3-node-chip-line--title", [
             glyphContent(10),
-            dot(),
             h("strong", null, [titleContent]),
-            metaContent || !timeContent ? " " : null,
-            metaContent || !timeContent ? statusContent : null,
+            " ",
+            statusContent,
           ]),
           metaContent || timeContent ? " " : null,
           metaContent || timeContent
             ? renderLine("j3-node-chip-line--meta", [
                 typeof metaContent === "string" && metaContent
                   ? h("span", { class: "j3-node-chip-meta-text" }, metaContent)
-                  : metaContent || statusContent,
+                  : metaContent || null,
                 timeContent ? " " : null,
                 timeContent ? h("small", null, [timeContent]) : null,
               ])
             : null,
-          props.counts != null || slots.counts ? " " : null,
-          props.counts != null || slots.counts ? renderLine("j3-node-chip-line--counts", countsContent) : null,
+          hasCounts ? " " : null,
+          hasCounts ? renderLine("j3-node-chip-line--counts", countsContent) : null,
         ]);
 
         const hasCallerLabel = attrs["aria-label"] != null || attrs["aria-labelledby"] != null;
@@ -291,9 +341,9 @@ export default /* @__PURE__ */ defineComponent({
         h("span", { class: bodyClass, style: bodyStyle }, [
           glyphContent(14),
           h("span", { class: "j3-node-chip-copy" }, [
-            h("strong", null, [dot(), titleContent]),
+            h("strong", null, [titleContent]),
             metaContent ? h("small", null, [metaContent]) : null,
-            countsContent != null ? h("small", null, [countsContent]) : null,
+            hasCounts ? h("small", null, [countsContent]) : null,
           ]),
           h("span", { class: "j3-node-chip-state" }, [
             statusContent,
