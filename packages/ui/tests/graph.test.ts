@@ -508,24 +508,23 @@ describe("graph primitives: rectilinear routing and coordinate guards", () => {
     const regions = computeGraphRegions({ groups, coords, groupPlacements: none, compact: true, fixed: true, custom: false });
     const edges = computeGraphEdges(links, coords, regions);
 
-    // ld-meta's frame stands 2 px from the next one, so no line can keep 12 px room there. ld-shn would have to cross
-    // the Analysts frame (A392).
-    expect(links.map((link) => link.id).filter((id) => !edges.some((edge) => edge.id === id))).toEqual(["ld-shn", "ld-meta"]);
+    // ld-meta's frame stands 2 px from the next one, so no line can keep 12 px room there.
+    expect(links.map((link) => link.id).filter((id) => !edges.some((edge) => edge.id === id))).toEqual(["ld-meta"]);
     expect(Object.fromEntries(edges.map((edge) => [edge.id, edge.path]))).toEqual({
       "concierge": "M748 42 L764 42",
       "an-ren": "M496 41 L489 41 Q482 41 482 48 L482 72 Q482 80 474 80 L456 80",
-      "des-ren": "M173 80 L166 80 Q159 80 159 87 L159 140 Q159 148 167 148 L189 148",
-      "sc-prov": "M314.5 102 L314.5 108 Q314.5 114 320.5 114 L474 114 Q482 114 482 122 L482 190 Q482 198 474 198 L456 198",
+      "des-ren": "M173 80 L167.5 80 Q162 80 162 85.5 L162 140 Q162 148 170 148 L189 148",
+      "sc-prov": "M173 80 L167.5 80 Q162 80 162 85.5 L162 190 Q162 198 170 198 L189 198",
       "an-ch": "M574 63 L574 70.5 Q574 78 566.5 78 L487.5 78 Q482 78 482 83.5 L482 84 Q482 89 477 89 L477 89 Q472 89 472 94 L472 229 Q472 234 477 234 L477 234 Q482 234 482 239 L482 242 Q482 250 474 250 L456 250",
       "ch-ord": "M622 63 L622 81 Q622 89 630 89 L757.4 89 Q765.4 89 765.4 97 L765.4 159 Q765.4 167 757.4 167 L738 167",
       "ch-tb": "M518 237 L498 237 Q490 237 490 229 L490 97 Q490 89 498 89 L518 89 Q526 89 526 81 L526 63",
       "sc-orca": "M646 19 L646 12.5 Q646 6 652.5 6 L958 6 Q966 6 966 14 L966 72 Q966 80 974 80 L996 80",
       "sc-edge": "M670 63 L670 70 Q670 77 677 77 L805 77 Q813 77 813 85 L813 142 Q813 150 821 150 L996 150",
       "ld-dev": "M526 19 L526 6 Q526 -2 518 -2 L146 -2 Q138 -2 138 6 L138 308.7 Q138 312 141.3 312 L141.3 312 Q144.6 312 144.6 315.3 L144.6 336",
-      "co-750": "M119.8 358 L112.8 358 Q105.8 358 105.8 365 L105.8 414 Q105.8 422 113.8 422 L131.8 422",
+      "co-750": "M432.6 380 L432.6 384 Q432.6 388 428.6 388 L287.2 388 Q279.2 388 279.2 396 L279.2 412",
       "wk-750b": "M147.8 508 L113.8 508 Q105.8 508 105.8 500 L105.8 454 Q105.8 446 113.8 446 L131.8 446",
       "wk-755r": "M358.4 456 L358.4 486",
-      "co-745": "M598 380 L598 412",
+      "co-745": "M432.6 380 L432.6 384 Q432.6 388 436.6 388 L590 388 Q598 388 598 396 L598 412",
       "wk-745b": "M606 480 L606 456",
       "ld-pod": "M598 19 L598 6 Q598 -2 606 -2 L950 -2 Q958 -2 958 6 L958 304 Q958 312 950 312 L940.8 312 Q932.8 312 932.8 320 L932.8 336",
       "co-669": "M938.8 380 L938.8 412",
