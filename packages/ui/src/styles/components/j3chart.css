@@ -231,6 +231,10 @@
     direction: ltr;
   }
 
+  .j3-chart:not(.j3-chart--compact) > svg.j3-point {
+    overflow: visible;
+  }
+
   .j3-chart .j3-point {
     touch-action: pan-y;
     display: block;

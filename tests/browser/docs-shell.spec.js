@@ -2506,13 +2506,13 @@ test(
     await expect(example).toContainText("Dispatched cartons · count · Dec 3–Today");
     const overviewSvg = example.locator('.db-panel [data-j3-cmp="J3Chart"] svg.j3-point').first();
     await expect(overviewSvg).toHaveAttribute("data-columns", "30");
-    // Last dot sits inside the SVG right edge without clipping.
+    // Last dot renders unclipped inside the chart's right padding.
     const dotInBounds = await overviewSvg.evaluate((svg) => {
-      const vb = svg.viewBox.baseVal;
+      const fig = svg.closest("figure.j3-chart");
       const circles = svg.querySelectorAll("circle");
       const last = circles[circles.length - 1];
-      if (!last) return false;
-      return Number(last.getAttribute("cx")) + Number(last.getAttribute("r")) <= vb.width;
+      if (!fig || !last) return false;
+      return getComputedStyle(svg).overflow === "visible" && last.getBoundingClientRect().right <= fig.getBoundingClientRect().right - 1;
     });
     expect(dotInBounds).toBe(true);
     // Hover readout sits inside the chart and does not cover the View as table button.

@@ -1318,8 +1318,7 @@ export default /* @__PURE__ */ defineComponent({
           ? bottom - (bottom - top) * bounded(domainRatio(bounded(num, domainMax, domainMin), domainMin, domainMax), 1, 0)
           : bottom - (bottom - top) * bounded(domainRatio(bounded(num, maximum, 0), 0, maximum), 1, 0);
       const baselineY = hasNegative ? yNum(bounded(0, domainMax, domainMin)) : bottom;
-      const xEnd = !compact && line ? Math.max(x0 + 1, w - 5) : w;
-      const x = (i: number) => (line && n > 1 ? x0 + ((xEnd - x0) * i) / (n - 1) : x0 + step * (i + 0.5));
+      const x = (i: number) => (line && n > 1 ? x0 + ((w - x0) * i) / (n - 1) : x0 + step * (i + 0.5));
 
       function hit(e: MouseEvent | PointerEvent): number {
         const r = (e.currentTarget as Element).getBoundingClientRect();
@@ -1437,7 +1436,7 @@ export default /* @__PURE__ */ defineComponent({
 
       if (comparisonData) {
         const cn = comparisonData.length;
-        const cx = (i: number) => (cn > 1 ? x0 + ((xEnd - x0) * i) / (cn - 1) : x0 + (xEnd - x0) / 2);
+        const cx = (i: number) => (cn > 1 ? x0 + ((w - x0) * i) / (cn - 1) : x0 + (w - x0) / 2);
         for (let i = 1; i < cn; i++) {
           const prevVal = finiteValue(comparisonData[i - 1]);
           const curVal = finiteValue(comparisonData[i]);
