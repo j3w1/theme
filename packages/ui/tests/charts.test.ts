@@ -4254,7 +4254,12 @@ describe("J3Chart (C3-05)", () => {
       w.unmount();
     }
 
-    // Isolated 1-point sparkline (no line segment) defaults to series-1 red, not rose
+    // Isolated 1-point line, area, forecast, and sparkline charts (no line segments) default to series-1 red, never rose alone
+    for (const type of ["line", "area", "forecast", "sparkline"] as const) {
+      const solo = mount(J3Chart, { props: { items: [{ label: "Only", value: 14 }], type, label: `Solo ${type}` } });
+      expect(solo.find("svg.j3-point circle").attributes("fill"), `solo ${type}`).toBe(red);
+      solo.unmount();
+    }
     const soloSpark = mount(J3Sparkline, { props: { items: [14], label: "Solo sparkline" } });
     expect(soloSpark.find("svg.j3-point circle").attributes("fill")).toBe(red);
     soloSpark.unmount();
@@ -4330,5 +4335,46 @@ describe("J3Chart (C3-05)", () => {
       }
       w.unmount();
     }
+
+    // Explicit rose remains available as a secondary comparison series beside red
+    const comparison = mount(J3Chart, {
+      props: {
+        items: [{ label: "Jan", bars: [20, 18] }, { label: "Feb", bars: [24, 21] }],
+        type: "multi-line",
+        series: [{ label: "Current" }, { label: "Prior", color: "rose" }],
+        label: "Red with rose comparison",
+      },
+    });
+    expect(comparison.find('svg.j3-plot-svg polyline[data-series="0"]').attributes("stroke")).toBe(red);
+    expect(comparison.find('svg.j3-plot-svg polyline[data-series="1"]').attributes("stroke")).toBe("var(--color-v5-rose)");
+    comparison.unmount();
+
+    // Named-meaning financial charts (waterfall, candlestick) keep semantic money-in / money-out colours
+    const wf = mount(J3Chart, {
+      props: {
+        items: [{ label: "In", value: 20 }, { label: "Out", value: -8 }, { label: "Net", value: 12, total: true }],
+        type: "waterfall",
+        label: "Semantic waterfall",
+      },
+    });
+    const wfBars = wf.findAll("svg.j3-plot-svg rect.j3-plot-bar");
+    expect(wfBars[0]!.attributes("fill")).toBe("var(--color-v5-money-in)");
+    expect(wfBars[1]!.attributes("fill")).toBe("var(--color-v5-money-out)");
+    wf.unmount();
+
+    const candle = mount(J3Chart, {
+      props: {
+        items: [
+          { label: "D1", open: 10, high: 15, low: 9, close: 14 },
+          { label: "D2", open: 14, high: 16, low: 11, close: 12 },
+        ],
+        type: "candlestick",
+        label: "Semantic candlestick",
+      },
+    });
+    const candleBars = candle.findAll("svg.j3-plot-svg rect.j3-plot-bar");
+    expect(candleBars[0]!.attributes("fill")).toBe("var(--color-v5-money-in)");
+    expect(candleBars[1]!.attributes("fill")).toBe("var(--color-v5-money-out)");
+    candle.unmount();
   });
 });

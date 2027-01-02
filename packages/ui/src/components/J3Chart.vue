@@ -1527,12 +1527,10 @@ export default /* @__PURE__ */ defineComponent({
                     flow ||
                     (hot
                       ? "var(--color-v5-heading)"
-                      : props.type === "scatter"
+                      : props.type === "scatter" || isolated
                         ? resolveChartColor(dObj?.color) || resolveSeriesColor(seriesList[0]) || "var(--color-v5-accent)"
-                        : isSparklineHost || (props.type === "sparkline" && isolated)
-                          ? resolveChartColor(dObj?.color) ||
-                            resolveSeriesColor(seriesList[0]) ||
-                            (isolated ? "var(--color-v5-accent)" : "var(--color-v5-bright)")
+                        : isSparklineHost
+                          ? resolveChartColor(dObj?.color) || resolveSeriesColor(seriesList[0]) || "var(--color-v5-bright)"
                           : "var(--color-v5-bright)"),
                 }),
               );
