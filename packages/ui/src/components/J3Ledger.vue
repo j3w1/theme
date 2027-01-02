@@ -30,6 +30,7 @@ export type {
   J3LedgerEntry,
   J3LedgerEvents,
   J3LedgerGap,
+  J3LedgerGapTone,
   J3LedgerItem,
   J3LedgerProps,
   J3LedgerStatus,
@@ -186,14 +187,22 @@ function renderRow(row: J3LedgerItem, rowIndex: number): VNode {
 
 function renderGap(gap: J3LedgerGap, index: number): VNode {
   const label = typeof gap.label === "string" ? gap.label.trim() : "";
+  const warn = gap.tone === "warn";
+  const content: VNode[] = [];
+  if (warn) {
+    content.push(h(J3Icon, { name: "warning", size: 13, class: "j3-ledger-gap-icon", selectable: false }));
+  }
+  if (label) {
+    content.push(h("span", { class: "j3-ledger-gap-label" }, label));
+  }
   return h(
     "div",
     {
       key: gap.id ?? `gap-${index}`,
-      class: "j3-ledger-gap",
+      class: ["j3-ledger-gap", { "j3-ledger-gap--warn": warn }],
       role: "listitem",
     },
-    label ? [h("span", { class: "j3-ledger-gap-label" }, label)] : [],
+    content.length ? [h("span", { class: "j3-ledger-gap-content" }, content)] : [],
   );
 }
 

@@ -269,6 +269,8 @@ createApp(() =>
             LEDGER_ITEMS[0]!,
             { id: "gap-1", kind: "gap", label: "Dec 11–13 · 3 days with no movements" },
             { ...LEDGER_ITEMS[3]!, day: "Dec 10" },
+            { id: "gap-2", kind: "gap", tone: "warn", label: "Nov 19 – Dec 9 · 21 days not observed" },
+            { ...LEDGER_ITEMS[1]!, id: "mv-nov18", day: "Nov 18" },
           ] satisfies readonly J3LedgerEntry[],
           currency: "USD",
           grouped: true,

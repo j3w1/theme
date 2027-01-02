@@ -37,12 +37,16 @@ export interface J3LedgerItem {
   [key: string]: unknown;
 }
 
+export type J3LedgerGapTone = "quiet" | "warn";
+
 export interface J3LedgerGap {
   id?: string | number;
   /** Marks the entry as a full-width gap divider instead of a movement row. */
   kind: "gap";
-  /** Text centred inside the break (for example "Dec 11–13 · 3 days with no movements"). */
+  /** Text centred inside the break (for example "Dec 11–13 · 3 days with no movements" or "Nov 19 – Dec 9 · 21 days not observed"). */
   label: string;
+  /** Visual prominence: "quiet" (default) for days with no movements, or "warn" for unobserved/missing data with warning gold and a warning icon. */
+  tone?: J3LedgerGapTone;
   [key: string]: unknown;
 }
 
@@ -196,6 +200,11 @@ function finalizeDayGroup(group: J3LedgerDayGroup): void {
   group.net = group.totals[0]!.net;
 }
 
+interface LedgerGroupEntry {
+  group: J3LedgerDayGroup;
+  byCurrency: Map<string, J3LedgerDayTotal>;
+}
+
 /** Group movement rows by day while keeping gap entries in place between day groups. Rows without a day come first. */
 export function groupLedgerSections(
   items: readonly J3LedgerEntry[],
@@ -203,8 +212,8 @@ export function groupLedgerSections(
 ): J3LedgerSection[] {
   const sections: J3LedgerSection[] = [];
   const allGroups: J3LedgerDayGroup[] = [];
-  let undatedEntry: { group: J3LedgerDayGroup; byCurrency: Map<string, J3LedgerDayTotal> } | null = null;
-  let byDay = new Map<string, { group: J3LedgerDayGroup; byCurrency: Map<string, J3LedgerDayTotal> }>();
+  let undatedEntry: LedgerGroupEntry | null = null;
+  let byDay = new Map<string, LedgerGroupEntry>();
 
   for (const item of items) {
     if (isLedgerGap(item)) {
@@ -214,7 +223,7 @@ export function groupLedgerSections(
     }
     const day = item.day || "";
     const rowCurrency = normalizeCurrency(item.currency, fallbackCurrency);
-    let entry = day ? byDay.get(day) : undatedEntry ?? undefined;
+    let entry: LedgerGroupEntry | undefined = day ? byDay.get(day) : undatedEntry ?? undefined;
     if (!entry) {
       const group: J3LedgerDayGroup = { day, rows: [], totals: [], net: 0, cur: rowCurrency };
       entry = { group, byCurrency: new Map() };
