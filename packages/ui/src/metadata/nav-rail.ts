@@ -57,8 +57,8 @@ export interface J3NavRailEvents {
 }
 
 export const navRailDefaults = {
-  items: () => [] as readonly J3NavRailItem[],
-  utilityItems: () => [] as readonly J3NavRailItem[],
+  items: undefined,
+  utilityItems: undefined,
   modelValue: undefined,
   label: "Workspace navigation",
   mode: "auto" as J3NavRailMode,

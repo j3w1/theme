@@ -5,7 +5,6 @@ import {
   navRailDefaults,
   type J3NavRailEvents,
   type J3NavRailItem,
-  type J3NavRailMode,
   type J3NavRailProps,
   type J3NavRailResolvedMode,
   type J3NavRailSlots,

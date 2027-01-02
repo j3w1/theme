@@ -97,7 +97,7 @@ test(
   "J3NavRail and J3DockPanel fold/tablet (768 px): 60 px fold rail and content-fill panel beside rail",
   verification({
     component: "j3dockpanel",
-    category: "layout",
+    category: "reflow",
     states: ["fold", "content-fill"],
     variants: ["tablet-768"],
     note: "Verifies 60 px fold rail at 768 px, content-fill panel starting at 60 px with zero margin, Back button, Escape close with focus return, and no horizontal overflow.",
@@ -135,7 +135,7 @@ test(
   "J3NavRail and J3DockPanel phone (412 px, Fold 7 closed): horizontal bottom strip with no More button and full-screen zero-margin panel",
   verification({
     component: "j3navrail",
-    category: "layout",
+    category: "reflow",
     states: ["bottom", "fullscreen"],
     variants: ["phone-412"],
     note: "Verifies 52 px bottom strip at 412 px with no More entry, scroll cues reaching all destinations, full-screen zero-margin panel with Back button, Escape focus return, and zero document horizontal overflow.",
@@ -192,7 +192,7 @@ test(
   "Fold 7 widths (360, 384, 412) and live fold/unfold (412 <-> 768) keep whole buttons, zero cue overlap, typed text and open panel without reload",
   verification({
     component: "j3navrail",
-    category: "layout",
+    category: "reflow",
     states: ["bottom", "fold", "fullscreen", "content-fill"],
     variants: ["fold7-closed-360-384-412", "fold7-unfold-768"],
     note: "Verifies Fold 7 closed widths (360, 384, 412) have non-overlapping scroll cues, whole-button visible slots (>= 44 px touch target, nothing half-covered), zero horizontal overflow, and live fold/unfold keeps typed text and open panel state with no reload.",

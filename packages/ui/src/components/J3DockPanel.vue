@@ -1,11 +1,10 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, useSlots, useTemplateRef, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue";
 import { useSelectable } from "../config";
 import {
   dockPanelDefaults,
   type J3DockPanelEvents,
   type J3DockPanelMethods,
-  type J3DockPanelMode,
   type J3DockPanelProps,
   type J3DockPanelResolvedMode,
   type J3DockPanelSide,
@@ -163,9 +162,7 @@ defineExpose<J3DockPanelMethods>({ open: openPanel, close: closePanel });
             icon="back"
             class="j3-dock-panel-back"
             @click="closePanel"
-          >
-            {{ backLabel }}
-          </J3Button>
+          >{{ backLabel }}</J3Button>
           <J3Text kind="h2" class="j3-dock-panel-title">{{ resolvedTitle }}</J3Text>
           <slot name="title-extra" />
         </div>

@@ -47,7 +47,7 @@ describe("J3NavRail", () => {
     expect(buttons[0].attributes("aria-current")).toBeUndefined();
     expect(buttons[1].attributes("aria-label")).toBe("Inbox · 3 waiting");
     expect(buttons[1].find(".j3-nav-rail-label").text()).toBe("Inbox");
-    expect(buttons[1].find('[data-j3-cmp="J3Icon"]').exists()).toBe(true);
+    expect(buttons[1].find(".j3-nav-rail-icon").exists()).toBe(true);
     expect(wrapper.find(".j3-nav-rail-badge").text()).toBe("3");
     expect(wrapper.find(".j3-nav-rail-utilities").exists()).toBe(true);
 
