@@ -1698,6 +1698,8 @@ export async function checkDocsLint(distDir = DEFAULT_DIST_DIR, options = {}) {
   }
 
   return {
+    ok: errors.length === 0,
+    check: "docs-lint",
     errors,
     inheritedD1Warnings,
     inheritedD1WarningsCount: inheritedD1Warnings.length,
