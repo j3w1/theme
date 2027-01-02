@@ -358,22 +358,28 @@ export default /* @__PURE__ */ defineComponent({
       const tableColumns = [
         { key: "label", label: "Step" },
         { key: "worker", label: "Worker" },
-        { key: "depth", label: "Depth", numeric: true },
         { key: "state", label: "Status" },
-        { key: "start", label: "Start", numeric: true },
-        { key: "end", label: "End", numeric: true },
+        { key: "window", label: "Window", numeric: true },
         { key: "duration", label: "Duration", numeric: true },
         { key: "share", label: "Share", numeric: true },
       ];
 
+      const formatWindowCell = (entry: NormalizedFlameSpan): string => {
+        if (entry.start !== null && entry.end !== null) {
+          return `${formatFlameTime(entry.start, unit)}–${formatFlameTime(entry.end, unit)}`;
+        }
+        if (entry.start !== null) {
+          return `${formatFlameTime(entry.start, unit)}–${NOT_RECORDED}`;
+        }
+        return NOT_RECORDED;
+      };
+
       const tableRows = tableView.value
         ? graph.entries.map((entry) => ({
-            label: entry.label,
+            label: entry.depth > 0 ? `L${entry.depth} · ${entry.label}` : entry.label,
             worker: entry.worker ?? "—",
-            depth: entry.depth,
             state: entry.state ?? "—",
-            start: formatFlameTime(entry.start, unit),
-            end: formatFlameTime(entry.end, unit),
+            window: formatWindowCell(entry),
             duration: formatFlameTime(entry.duration, unit),
             share: formatFlameShare(entry.duration, graph.runDuration),
           }))

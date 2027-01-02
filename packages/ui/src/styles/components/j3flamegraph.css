@@ -65,7 +65,7 @@
 
   .j3-flame-graph .j3-flame-graph-axis {
     display: grid;
-    grid-template-columns: 3.5ch minmax(0, 1fr);
+    grid-template-columns: 5.5ch minmax(0, 1fr);
     gap: var(--v5-size-space-8);
     align-items: end;
     padding-bottom: var(--v5-size-space-4);
@@ -77,6 +77,7 @@
 
   .j3-flame-graph .j3-flame-graph-depth-head {
     text-align: end;
+    white-space: nowrap;
   }
 
   .j3-flame-graph .j3-flame-graph-ticks {
@@ -102,7 +103,7 @@
 
   .j3-flame-graph .j3-flame-graph-row {
     display: grid;
-    grid-template-columns: 3.5ch minmax(0, 1fr);
+    grid-template-columns: 5.5ch minmax(0, 1fr);
     gap: var(--v5-size-space-8);
     align-items: center;
     min-height: 30px;
@@ -119,6 +120,7 @@
     color: var(--color-v5-subtle);
     font-size: var(--v5-type-font-caption);
     line-height: 1;
+    white-space: nowrap;
     user-select: none;
   }
 
@@ -331,7 +333,7 @@
   @container (max-width: 440px) {
     .j3-flame-graph .j3-flame-graph-axis,
     .j3-flame-graph .j3-flame-graph-row {
-      grid-template-columns: 2.8ch minmax(0, 1fr);
+      grid-template-columns: 5.5ch minmax(0, 1fr);
       gap: var(--v5-size-space-4);
     }
 
