@@ -2,7 +2,7 @@ import { mount } from "@vue/test-utils";
 import { createSSRApp, defineComponent, h } from "vue";
 import { renderToString } from "@vue/server-renderer";
 import { afterEach, expect, it, vi } from "vitest";
-import UI, { J3Ledger, J3Provider, type J3LedgerItem } from "../src/index";
+import UI, { J3Ledger, J3Provider, type J3LedgerEntry, type J3LedgerItem } from "../src/index";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -445,6 +445,101 @@ it("J3Ledger renders via SSR and hydrates cleanly without warnings", async () =>
   const app = createSSRApp(App).use(UI);
   app.mount(host);
   expect(host.querySelectorAll(".j3-ledger-row")).toHaveLength(3);
+  expect(warnSpy).not.toHaveBeenCalled();
+  app.unmount();
+});
+
+it("J3Ledger renders gap entries between day groups and in flat mode without affecting totals or emitting events (#1178)", async () => {
+  const withGap: readonly J3LedgerEntry[] = [
+    SAMPLE_ITEMS[0]!,
+    SAMPLE_ITEMS[1]!,
+    { id: "gap-1", kind: "gap", label: "Dec 11–13 · 3 days with no movements" },
+    { ...SAMPLE_ITEMS[3]!, day: "Dec 10" },
+  ];
+
+  const grouped = mount(J3Ledger, {
+    props: { items: withGap, currency: "USD", grouped: true },
+  });
+
+  const children = [...grouped.find(".j3-ledger-groups").element.children];
+  expect(children.map((el) => el.className)).toEqual([
+    "j3-ledger-day-group",
+    "j3-ledger-gap",
+    "j3-ledger-day-group",
+  ]);
+
+  const gap = grouped.find(".j3-ledger-gap");
+  expect(gap.attributes("role")).toBe("listitem");
+  expect(gap.attributes("tabindex")).toBeUndefined();
+  expect(gap.find(".j3-ledger-gap-label").text()).toBe("Dec 11–13 · 3 days with no movements");
+  expect(gap.find("button.j3-ledger-select").exists()).toBe(false);
+  expect(gap.find('[data-j3-cmp="J3Money"]').exists()).toBe(false);
+  expect(gap.find('[data-j3-cmp="J3Status"]').exists()).toBe(false);
+  expect(gap.find(".j3-fin-icon").exists()).toBe(false);
+
+  // Day totals exclude gap entries: Day 1 = -18400 + 26500 = +8,100.00; Day 2 = -4,320.50
+  const dayHeads = grouped.findAll(".j3-ledger-day-head");
+  expect(dayHeads).toHaveLength(2);
+  expect(dayHeads[0]!.find(".j3-money-num").text()).toBe("+$8,100.00");
+  expect(dayHeads[1]!.find(".j3-money-num").text()).toBe("−$4,320.50");
+
+  await gap.trigger("click");
+  expect(grouped.emitted("select")).toBeUndefined();
+  expect(grouped.emitted("evidence")).toBeUndefined();
+
+  // Same day on both sides of a gap stays split around the gap
+  const splitSameDay = mount(J3Ledger, {
+    props: {
+      items: [
+        SAMPLE_ITEMS[0]!,
+        { id: "gap-split", kind: "gap", label: "Missing hours" },
+        SAMPLE_ITEMS[1]!,
+      ],
+      grouped: true,
+    },
+  });
+  expect([...splitSameDay.find(".j3-ledger-groups").element.children].map((el) => el.className)).toEqual([
+    "j3-ledger-day-group",
+    "j3-ledger-gap",
+    "j3-ledger-day-group",
+  ]);
+
+  // Flat mode renders the gap in source order and omits the label span when blank
+  const flat = mount(J3Ledger, {
+    props: {
+      items: [
+        SAMPLE_ITEMS[0]!,
+        { id: "gap-flat", kind: "gap", label: "3 days missing" },
+        { id: "gap-blank", kind: "gap", label: "   " },
+        SAMPLE_ITEMS[3]!,
+      ],
+      grouped: false,
+    },
+  });
+  const flatChildren = [...flat.find(".j3-ledger-list").element.children];
+  expect(flatChildren.map((el) => el.classList[0])).toEqual([
+    "j3-ledger-row",
+    "j3-ledger-gap",
+    "j3-ledger-gap",
+    "j3-ledger-row",
+  ]);
+  expect(flat.findAll(".j3-ledger-gap")[0]!.find(".j3-ledger-gap-label").text()).toBe("3 days missing");
+  expect(flat.findAll(".j3-ledger-gap")[1]!.find(".j3-ledger-gap-label").exists()).toBe(false);
+
+  // SSR renders gap divider cleanly and hydrates without warnings
+  const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+  const App = defineComponent({
+    render: () => h(J3Provider, null, () => h(J3Ledger, { items: withGap, currency: "USD", grouped: true })),
+  });
+  const html = await renderToString(createSSRApp(App).use(UI));
+  expect(html).toContain('class="j3-ledger-gap" role="listitem"');
+  expect(html).toContain("Dec 11–13 · 3 days with no movements");
+  const host = document.createElement("div");
+  host.innerHTML = html;
+  document.body.appendChild(host);
+  const app = createSSRApp(App).use(UI);
+  app.mount(host);
+  expect(host.querySelectorAll(".j3-ledger-gap")).toHaveLength(1);
   expect(warnSpy).not.toHaveBeenCalled();
   app.unmount();
 });

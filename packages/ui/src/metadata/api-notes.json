@@ -664,7 +664,8 @@
     },
     "J3Ledger": {
       "@evidence": "With a listener, a plain click on a row's evidence fires this and stays on the page (a link when evidenceHref is an allowed address, else a button); without one, an allowed evidenceHref is an ordinary link and any other evidence is plain text.",
-      "grouped": "Group related entries together."
+      "grouped": "Group related entries together.",
+      "items": "Movement rows and optional gap dividers (`{ kind: \"gap\", label }`) for missing days."
     },
     "J3Lightbox": {
       "@update:zoomed": "Emits true when the image is zoomed in and false when it returns to fit.",

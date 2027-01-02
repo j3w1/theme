@@ -2646,7 +2646,7 @@ Import from `@j3w1/ui`.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `items` | `readonly J3LedgerItem[]` | No | — | Ordered entries to display. |
+| `items` | `readonly J3LedgerEntry[]` | No | — | Movement rows and optional gap dividers (`{ kind: "gap", label }`) for missing days. |
 | `currency` | `string` | No | `"USD"` | Currency code used for monetary values. |
 | `grouped` | `boolean` | No | `true` | Group related entries together. |
 | `label` | `string` | No | `"Ledger movements"` | Visible or accessible name of the control. |

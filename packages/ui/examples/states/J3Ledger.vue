@@ -9,7 +9,7 @@ import { ledgerItems } from "../parts/finance-samples";
     <div class="docs-state-unit">
       <small>Grouped by day</small>
       <div class="docs-state-render">
-        <J3Ledger :items="ledgerItems.slice(0, 4)" currency="USD" grouped data-j3-component="J3Ledger" data-j3-state="grouped" />
+        <J3Ledger :items="ledgerItems.slice(0, 5)" currency="USD" grouped data-j3-component="J3Ledger" data-j3-state="grouped" />
       </div>
     </div>
     <div class="docs-state-unit">
