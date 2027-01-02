@@ -167,6 +167,9 @@ test("J3Status inline, tinted, boxed, solid and small chips keep their size, ton
   const review = root.locator("#status-review");
   await expect(review).toHaveCSS("color", await colour(root, "--color-v5-heading"));
   await expect(review).toHaveText("Review");
+  const merged = root.locator("#status-merged");
+  await expect(merged).toHaveCSS("color", await colour(root, "--color-v5-status-violet"));
+  await expect(merged).toHaveText("Merged");
   const queued = root.locator("#status-queued");
   await expect(queued).toHaveCSS("color", await colour(root, "--color-v5-muted"));
   await expect(queued).toHaveText("Queued");
@@ -174,11 +177,12 @@ test("J3Status inline, tinted, boxed, solid and small chips keep their size, ton
     css(tinted, "color"),
     css(needsYou, "color"),
     css(review, "color"),
+    css(merged, "color"),
     css(queued, "color"),
     css(inline, "color"),
     css(boxed, "color"),
   ]));
-  expect(distinctColours.size).toBe(6);
+  expect(distinctColours.size).toBe(7);
   // The count reads as its number, with no prohibited name on the <b>.
   const read = await solid.ariaSnapshot();
   expect(read).toMatch(/ 3"?$/m);

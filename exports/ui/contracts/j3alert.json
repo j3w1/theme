@@ -22,7 +22,7 @@
         "description": "Message to show the reader."
       },
       "state": {
-        "type": "\"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"ok\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"needs-you\" | \"blocked\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"info\" | \"warn\" | \"fail\" | \"down\" | \"danger\"",
+        "type": "\"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"merged\" | \"ok\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"needs-you\" | \"blocked\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"info\" | \"warn\" | \"fail\" | \"down\" | \"danger\"",
         "required": false,
         "description": "Current interaction or workflow state.",
         "default": "info"

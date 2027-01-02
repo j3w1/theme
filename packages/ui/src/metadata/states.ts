@@ -7,7 +7,7 @@ import { STATUS_STATES, type J3StatusState, type J3StatusTone } from "./display.
 // Auto-dismiss duration is intentionally omitted here: empty, error and wait states represent the current state of a
 // view and stay visible until resolved or dismissed (use J3Toast for transient auto-dismissing notices; WCAG 2.2.1, #1149).
 
-const STATE_TYPE = '"online" | "away" | "busy" | "offline" | "working" | "review" | "ok" | "success" | "failed" | "error" | "waiting" | "needs-you" | "blocked" | "idle" | "queued" | "unknown" | "absent" | "warning" | "info" | "warn" | "fail" | "down"';
+const STATE_TYPE = '"online" | "away" | "busy" | "offline" | "working" | "review" | "merged" | "ok" | "success" | "failed" | "error" | "waiting" | "needs-you" | "blocked" | "idle" | "queued" | "unknown" | "absent" | "warning" | "info" | "warn" | "fail" | "down"';
 
 export interface J3StateBaseProps {
   /** Short heading naming the empty, error or waiting condition. */
@@ -133,7 +133,7 @@ export const errorStateMetadata = {
 } satisfies ComponentMetadata<J3ErrorStateProps, J3StateSlots, J3ErrorStateEvents, J3ErrorStateMethods>;
 export const waitStateMetadata = makeStateMetadata(waitStateDefaults.state);
 
-type StateTone = Exclude<J3StatusTone, "violet" | "bright">;
+type StateTone = Exclude<J3StatusTone, "bright">;
 const ALIASES: Partial<Record<string, keyof typeof STATUS_STATES>> = { warn: "warning", fail: "failed", down: "failed" };
 
 /** Resolves a state name to its v1.38 status tone (parts.js tone). */

@@ -11279,9 +11279,9 @@
         "color.v5.orange-solid": {
           "path": "color.v5.orange-solid",
           "group": "v5",
-          "css": "#5c2a0a",
+          "css": "#3b1500",
           "variable": "--color-v5-orange-solid",
-          "description": "D-105 solid attention fill (#5c2a0a) behind color.v5.status-attention in J3Status solid chips only.",
+          "description": "D-105 solid attention fill (#3b1500) behind color.v5.status-attention in J3Status solid chips only.",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -13164,9 +13164,9 @@
         "color.v5.status-attention": {
           "path": "color.v5.status-attention",
           "group": "v5",
-          "css": "#ff944d",
+          "css": "#f75b00",
           "variable": "--color-v5-status-attention",
-          "description": "D-105 attention status orange (#ff944d) for J3Status needs-you and waiting states only.",
+          "description": "D-105 attention status orange (#f75b00) for J3Status needs-you and waiting states only.",
           "status": "approved",
           "deprecated": false,
           "eligibility": {

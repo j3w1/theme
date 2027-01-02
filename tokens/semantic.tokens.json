@@ -2022,14 +2022,14 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            1,
-            0.5804,
-            0.302
+            0.9686,
+            0.3569,
+            0
           ],
           "alpha": 1,
-          "hex": "#ff944d"
+          "hex": "#f75b00"
         },
-        "$description": "D-105 attention status orange (#ff944d) for J3Status needs-you and waiting states only.",
+        "$description": "D-105 attention status orange (#f75b00) for J3Status needs-you and waiting states only.",
         "$extensions": {
           "io.github.j3w1.theme": {
             "status": "approved",
@@ -2043,14 +2043,14 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.3608,
-            0.1647,
-            0.0392
+            0.2314,
+            0.0824,
+            0
           ],
           "alpha": 1,
-          "hex": "#5c2a0a"
+          "hex": "#3b1500"
         },
-        "$description": "D-105 solid attention fill (#5c2a0a) behind color.v5.status-attention in J3Status solid chips only.",
+        "$description": "D-105 solid attention fill (#3b1500) behind color.v5.status-attention in J3Status solid chips only.",
         "$extensions": {
           "io.github.j3w1.theme": {
             "status": "approved",

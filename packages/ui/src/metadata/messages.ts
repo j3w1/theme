@@ -7,7 +7,7 @@ import { baseStatusTone, STATUS_STATES, type J3BaseStatusTone, type J3StatusStat
 // Auto-dismiss duration is intentionally on J3Toast only: J3Alert and J3Banner are persistent in-flow notices
 // dismissed via closable or when the condition clears (WCAG 2.2.1 Timing Adjustable, #1149).
 
-const MESSAGE_STATE_TYPE = '"online" | "away" | "busy" | "offline" | "working" | "review" | "ok" | "success" | "failed" | "error" | "waiting" | "needs-you" | "blocked" | "idle" | "queued" | "unknown" | "absent" | "warning" | "info" | "warn" | "fail" | "down" | "danger"';
+const MESSAGE_STATE_TYPE = '"online" | "away" | "busy" | "offline" | "working" | "review" | "merged" | "ok" | "success" | "failed" | "error" | "waiting" | "needs-you" | "blocked" | "idle" | "queued" | "unknown" | "absent" | "warning" | "info" | "warn" | "fail" | "down" | "danger"';
 
 export type J3MessageState = J3StatusState | "danger";
 export type J3MessageTone = J3BaseStatusTone;

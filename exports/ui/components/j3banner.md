@@ -76,7 +76,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `title` | `string` | No | — | Heading for the content. |
 | `message` | `string` | No | — | Message to show the reader. |
-| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "needs-you" \| "blocked" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down" \| "danger"` | No | `"info"` | Current interaction or workflow state. |
+| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "merged" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "needs-you" \| "blocked" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down" \| "danger"` | No | `"info"` | Current interaction or workflow state. |
 | `closable` | `boolean` | No | `false` | Provide a dismiss button. |
 | `details` | `string` | No | — | Additional context or error details. |
 | `retry` | `boolean` | No | `false` | Offer another attempt after an error. |

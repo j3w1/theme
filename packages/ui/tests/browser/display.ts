@@ -27,6 +27,7 @@ createApp(() => [
     h(J3Status, { id: "status-solid", state: "waiting", variant: "solid", count: 3 }),
     h(J3Status, { id: "status-needs-you", state: "needs-you" }),
     h(J3Status, { id: "status-review", state: "review" }),
+    h(J3Status, { id: "status-merged", state: "merged" }),
     h(J3Status, { id: "status-queued", state: "queued" }),
     h(J3Status, { id: "status-sm", state: "info", size: "sm" }),
     ...["online", "away", "busy", "offline"].map(label => h(J3Status, { id: "presence-" + label, label })),
