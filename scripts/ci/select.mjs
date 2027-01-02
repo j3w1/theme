@@ -305,8 +305,8 @@ export function verifyGate(needs, event, ref) {
   if (needs.select?.result !== "success") throw new Error("Selection failed or missing");
   const { ports, proofs, windows } = needs.select.outputs;
   const ids = JSON.parse(ports);
-  const requireFull = event === "workflow_dispatch" || event === "schedule" || ref?.startsWith("refs/tags/");
-  const fastMain = event === "push" && ref === "refs/heads/main";
+  const requireFull = Boolean(event === "workflow_dispatch" || event === "schedule" || ref?.startsWith("refs/tags/"));
+  const fastMain = Boolean(event === "push" && ref === "refs/heads/main");
   if (!Array.isArray(ids) || JSON.stringify(PORTS.filter(id => ids.includes(id))) !== ports ||
       (requireFull && ids.length !== PORTS.length) ||
       (fastMain && ids.length !== 0)) {

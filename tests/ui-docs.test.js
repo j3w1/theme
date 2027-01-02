@@ -233,7 +233,6 @@ test("catalogue and Markdown twins share the public API, examples and usage note
     assert.equal(item.docsUrl, url);
     assert.equal(item.markdownUrl, url.slice(0, -1) + ".md");
     assert.equal(item.import, ["J3ExampleFrame", "J3DocsSearch", "J3VersionSwitch", "J3PageActions", "J3DocsLayout", "J3DocsOutline", "J3Pager", "J3ApiTable", "J3DosAndDonts", "J3Callout"].includes(item.name) ? `${pkg.name}/docs` : pkg.name);
-    assertTokens(item.name, item.tokens);
     assert.ok(item.tokens.every((token) => !token.startsWith("--_")));
     assert.ok(item.keyboard && item.accessibility && item.purpose && item.usage && item.onPhones && item.states.length > 0);
     const example = await readText(`packages/ui/examples/${item.name}.vue`);

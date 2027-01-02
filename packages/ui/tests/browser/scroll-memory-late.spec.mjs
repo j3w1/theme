@@ -499,7 +499,7 @@ for (const [component, selector] of Object.entries(PANES)) {
     });
 
     test("j3scrollarea: toTop() in a both-axis area keeps smooth scrolling while sideways waits and preserves sideways when hidden", about(["restore", "both", "hidden", "to-top"], "#1034 review a5 note 5: smooth toTop() while narrow stays smooth and restores sideways when wide; toTop() while hidden keeps sideways"), async ({ page }) => {
-      const it = await open(page, "&both");
+      const it = await open(page, "&both", { realClock: true });
       const left = () => it.pane().evaluate(el => Math.round(el.scrollLeft));
       const savedLeft = () => page.evaluate(() => history.state?.["j3:scroll:a"]?.left);
       await it.scroll(500);

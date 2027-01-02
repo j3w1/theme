@@ -183,18 +183,19 @@ test("a release tag cannot pass while site size budgets are report-only (A173)",
 });
 
 test("the release-gate command reads the real lighthouserc.json on a tag (A173)", () => {
-  const needs = results(run("push", [], { ref: "refs/tags/v5.0.0" }));
-  const gate = (ref) => spawnSync(process.execPath, ["scripts/ci/select.mjs", "--gate"], {
+  const tagNeeds = results(run("push", [], { ref: "refs/tags/v5.0.0" }));
+  const mainNeeds = results(run("push", [], { ref: "refs/heads/main" }));
+  const gate = (ref, needs) => spawnSync(process.execPath, ["scripts/ci/select.mjs", "--gate"], {
     cwd: path.resolve(import.meta.dirname, ".."),
     encoding: "utf8",
     env: { ...process.env, NEEDS: JSON.stringify(needs), GITHUB_EVENT_NAME: "push", GITHUB_REF: ref },
   });
   const { assertions } = JSON.parse(readFileSync(new URL("../lighthouserc.json", import.meta.url), "utf8")).ci.assert;
   const reportOnly = Object.keys(assertions).some((key) => key.startsWith("resource-summary:") && assertions[key][0] !== "error");
-  const tagged = gate("refs/tags/v5.0.0");
+  const tagged = gate("refs/tags/v5.0.0", tagNeeds);
   assert.equal(tagged.status === 0, !reportOnly, tagged.stderr);
   if (reportOnly) assert.match(tagged.stderr, /size budgets are still report-only/);
-  assert.equal(gate("refs/heads/main").status, 0);
+  assert.equal(gate("refs/heads/main", mainNeeds).status, 0);
 });
 
 test("generated doc tables and UI references stay on core", () => {
