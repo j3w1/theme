@@ -610,6 +610,7 @@
       "forecast": "Expected future reading.",
       "markerLabel": "Caption describing the reference mark.",
       "paceWarning": "Warning shown when usage exceeds the expected pace.",
+      "tone": "Optional status tone (ok, warn or danger) for the bar and reading, paired with a glyph and spoken state.",
       "valueText": "Text shown instead of the automatic reading."
     },
     "J3Graph": {
@@ -620,12 +621,14 @@
       "controls": "Use true for built-in controls or external for a custom toolbar. All other values disable interaction, fit and zoom.",
       "density": "Compact uses 8 px insets and a 6 px node gap.",
       "fit()": "Centre all nodes, regions and routes up to 100%.",
+      "fleetLimit": "Maximum indented child rows shown under a node before +N more (default 3).",
       "groups": "Use { id, label, nodes } and an optional parent id for one nested level. color draws the region frame and label; a colour under 3:1 (frame) or 4.5:1 (label) on black is lightened to it.",
       "highlight": "Pass an array of node ids to keep a chain bright. An empty array clears the highlight.",
       "layout": "Use fixed for absolute positions or supply a function of { width, height, nodes, groups, measure }. Return { nodes, groups } with id, x, y and width, plus height for groups. measure(id) gives the rendered card height. Resizing repacks the map.",
       "legend": "Use { color, label } for a 12 × 3 px line key. All node states appear too.",
       "links": "Set id, from, to and label. From two children on, a parent automatically shares one curved trunk with a small round port at the parent edge; other links route around intervening nodes. color reaches the line, its arrow and its signal; signalColor sets the signal alone.",
-      "nodes": "Set color for an identity colour: the node gets a 1 px frame in it (when it reaches 3:1 on black) and an 8 px dot before the title. Title text stays in the theme ink.",
+      "nodes": "Set color for an identity colour: the card keeps a quiet 1 px border and paints its role icon in that colour (lightened to 3:1 on black when weak). Pass children on a node to list its workers indented below it on one thin left line (at most fleetLimit, then +N more).",
+      "phoneList": "Show the whole hierarchy as an indented list on phone widths (automatic when any node has children).",
       "pulse()": "Call pulse(linkId) once per event; pulse(linkId, { kind: 'fail' | 'question' }) or pulse(linkId, { color }) colours that signal. Reduced motion suppresses the signal.",
       "zoom()": "Current zoom ratio. 1 means 100%.",
       "zoomIn()": "Zoom in around the centre.",
@@ -767,11 +770,13 @@
     },
     "J3NodeChip": {
       "@select": "Fires when the chip is pressed.",
-      "color": "Colour assigned to this item.",
+      "color": "Identity colour painted on the role icon while the card keeps a quiet border.",
+      "context": "Real context usage shown only when provided (never invented).",
       "counts": "Summary counts below the title.",
-      "density": "Compact puts the title and state together, then metadata and a single count line.",
+      "density": "Compact puts the title and top-right status together, then one activity line and optional real usage counts.",
       "model": "Model identifier shown in supporting text.",
-      "role": "Role shown with this item."
+      "role": "Role icon and fallback label shown with this item.",
+      "tokens": "Real token usage shown only when provided (never invented)."
     },
     "J3NumberField": {
       "#prefix": "Keep units outside the numeric value.",

@@ -11,8 +11,11 @@ const V138 = {
   moneyLabel: "rgb(189, 120, 125)",
   heading: "rgb(244, 238, 238)",
   accent: "rgb(247, 63, 53)",
+  green: "rgb(130, 217, 160)",
   gold: "rgb(242, 198, 114)",
   danger: "rgb(240, 113, 120)",
+  statusDanger: "rgb(255, 172, 172)",
+  redSolid: "rgb(112, 23, 19)",
   focus: "rgb(229, 57, 53)",
 };
 
@@ -38,7 +41,7 @@ test(
   verification({
     component: "j3stackbar",
     category: "appearance",
-    states: ["populated", "empty", "loading", "under-pace", "at-pace", "ahead-of-pace", "full-danger", "reduced-motion"],
+    states: ["populated", "empty", "loading", "under-pace", "at-pace", "ahead-of-pace", "full-danger", "tone-ok", "tone-warn", "tone-danger", "reduced-motion"],
     variants: ["j3stackbar", "j3gauge", "j3latency"],
     note: "Chromium computed styles on J3StackBar (14 px bar on v5 raised, 4 px gaps, 3 px radius, 7 px legend dots; 1 px v5 data-rule empty hairline, tabular 0 in v5 money-label, 11/15 px subtle caption; 1-line J3Skeleton loading), J3Gauge (6 px v5 track bar, 2x12 px near-white v5 heading limit marker with 1 px canvas shadow, gold ⚠ pace warning, danger ✕ at 100%, reduced-motion transition/animation suppression), and J3Latency (J3Gauge ms + 170x66 compact sparkline). Pixel parity runs via parity/j3{stackbar,gauge,latency}.mjs.",
   }),
@@ -102,8 +105,33 @@ test(
 
     const gaugeFull = root.locator("#gauge-full");
     await expect(gaugeFull.locator(".j3-gauge-fill")).toHaveCSS("background-color", V138.danger);
-    await expect(gaugeFull.locator(".j3-gauge-val")).toHaveCSS("color", V138.danger);
+    await expect(gaugeFull.locator(".j3-gauge-val")).toHaveCSS("color", V138.statusDanger);
+    await expect(gaugeFull.locator(".j3-gauge-val")).toHaveCSS("background-color", V138.redSolid);
+    await expect(gaugeFull.locator(".j3-gauge-cap")).toHaveCSS("color", V138.statusDanger);
+    await expect(gaugeFull.locator(".j3-gauge-cap")).toHaveCSS("background-color", V138.redSolid);
     await expect(gaugeFull.locator(".j3-gauge-val")).toContainText("✕");
+
+    // Optional J3Gauge tones (ok, warn, danger) use status colours with glyphs and spoken state
+    const gaugeToneOk = root.locator("#gauge-tone-ok");
+    await expect(gaugeToneOk.locator(".j3-gauge-fill")).toHaveCSS("background-color", V138.green);
+    await expect(gaugeToneOk.locator(".j3-gauge-val")).toHaveCSS("color", V138.green);
+    await expect(gaugeToneOk.locator(".j3-gauge-val")).toContainText("✓");
+    await expect(gaugeToneOk.locator('[role="meter"]')).toHaveAttribute("aria-valuetext", "38% of 100%, good");
+
+    const gaugeToneWarn = root.locator("#gauge-tone-warn");
+    await expect(gaugeToneWarn.locator(".j3-gauge-fill")).toHaveCSS("background-color", V138.gold);
+    await expect(gaugeToneWarn.locator(".j3-gauge-val")).toHaveCSS("color", V138.gold);
+    await expect(gaugeToneWarn.locator(".j3-gauge-val")).toContainText("⚠");
+    await expect(gaugeToneWarn.locator('[role="meter"]')).toHaveAttribute("aria-valuetext", "76% of 100%, warning");
+
+    const gaugeToneDanger = root.locator("#gauge-tone-danger");
+    await expect(gaugeToneDanger.locator(".j3-gauge-fill")).toHaveCSS("background-color", V138.danger);
+    await expect(gaugeToneDanger.locator(".j3-gauge-val")).toHaveCSS("color", V138.statusDanger);
+    await expect(gaugeToneDanger.locator(".j3-gauge-val")).toHaveCSS("background-color", V138.redSolid);
+    await expect(gaugeToneDanger.locator(".j3-gauge-cap")).toHaveCSS("color", V138.statusDanger);
+    await expect(gaugeToneDanger.locator(".j3-gauge-cap")).toHaveCSS("background-color", V138.redSolid);
+    await expect(gaugeToneDanger.locator(".j3-gauge-val")).toContainText("✕");
+    await expect(gaugeToneDanger.locator('[role="meter"]')).toHaveAttribute("aria-valuetext", "92% of 100%, danger");
 
     // Reduced motion via provider and media query
     const providerReducedFill = root.locator("#gauge-reduced-motion .j3-gauge-fill");
@@ -551,11 +579,20 @@ test(
     const forcedGaugeFills = await root.evaluate(() => {
       const under = getComputedStyle(document.querySelector("#gauge-under .j3-gauge-fill")).backgroundColor;
       const full = getComputedStyle(document.querySelector("#gauge-full .j3-gauge-fill")).backgroundColor;
-      return { under, full };
+      const ok = getComputedStyle(document.querySelector("#gauge-tone-ok .j3-gauge-fill")).backgroundColor;
+      const warn = getComputedStyle(document.querySelector("#gauge-tone-warn .j3-gauge-fill")).backgroundColor;
+      const danger = getComputedStyle(document.querySelector("#gauge-tone-danger .j3-gauge-fill")).backgroundColor;
+      return { under, full, ok, warn, danger };
     });
     expect(forcedGaugeFills.under).not.toBe(V138.accent);
     expect(forcedGaugeFills.full).not.toBe(V138.danger);
     expect(forcedGaugeFills.full).toBe(forcedGaugeFills.under);
+    expect(forcedGaugeFills.ok).not.toBe(V138.green);
+    expect(forcedGaugeFills.ok).toBe(forcedGaugeFills.under);
+    expect(forcedGaugeFills.warn).not.toBe(V138.gold);
+    expect(forcedGaugeFills.warn).toBe(forcedGaugeFills.under);
+    expect(forcedGaugeFills.danger).not.toBe(V138.danger);
+    expect(forcedGaugeFills.danger).toBe(forcedGaugeFills.under);
 
     await page.emulateMedia({ forcedColors: "none" });
 

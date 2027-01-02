@@ -1,48 +1,111 @@
 import type { J3GraphGroup, J3GraphLink, J3GraphNode } from "@j3w1/ui";
 
-/** Row-arranged agents map showing shared trunks per parent across two tiers and group frames. */
+/** Top-down 30-agent fleet map: opened lead on top, orchestrators in a row, each orchestrator's workers indented below on one thin left line. */
 export const nodes: readonly J3GraphNode[] = [
-  // Row 0: top hub
-  { id: "director", label: "Director", role: "director", state: "working", time: "16:18", model: "opus-5-5 · med", x: 460, y: 12, width: 240, meta: "13 agents" },
+  // Row 0: opened lead at the top — nothing sits above it
+  {
+    id: "ld-theme",
+    label: "theme lead",
+    role: "lead",
+    color: "accent",
+    state: "working",
+    meta: "Coordinating UI fleet · #1177",
+    context: 38,
+    tokens: "41.2k",
+    x: 492,
+    y: 12,
+    width: 276,
+  },
 
-  // Row 1: direct reports split around open center stem (x = 540..620)
-  { id: "ch-ord", label: "NP-1124 packing", role: "orders", state: "working", time: "16:05", model: "sonnet-5-5 · med", x: 20, y: 112, width: 245 },
-  { id: "sc-orca", label: "Orca 1.10 notes", role: "scout", state: "working", time: "16:10", model: "gemini-4-neon · low", x: 295, y: 112, width: 245 },
-  { id: "ld-shn", label: "web-portal", role: "lead", state: "idle", time: "11:42", model: "gemini-4-neon · med", x: 620, y: 112, width: 245 },
-  { id: "concierge", label: "Concierge", role: "concierge", state: "idle", time: "09:00", model: "gpt-6-luna · low", x: 895, y: 112, width: 245 },
-
-  // Row 2: team leads inside group frames, fed by the same vertical trunk from Director
-  { id: "ld-dev", label: "platform-core", role: "lead", state: "working", time: "15:00", model: "opus-5-5 · med", x: 20, y: 236, width: 350, meta: "2 coordinators · 2 working", group: "repo-ld-dev" },
-  { id: "ld-pod", label: "pod", role: "lead", state: "idle", time: "13:40", model: "opus-5-5 · med", x: 405, y: 236, width: 350, meta: "2 agents · 1 working · 1 failed", group: "repo-ld-pod" },
-  { id: "an-ren", label: "dev-renovation", role: "analyst", state: "working", time: "15:40", model: "opus-5-5 · high", x: 785, y: 236, width: 355, meta: "2 agents · 1 working · 1 finished", group: "analysts" },
-
-  // Row 3: children under each lead via each lead's own shared trunk
-  { id: "co-750", label: "#750 Top bar", role: "coordinator", state: "working", time: "15:30", model: "gpt-6.2-sol · med", x: 20, y: 340, width: 165, group: "repo-ld-dev" },
-  { id: "co-745", label: "#745 Flicker", role: "coordinator", state: "working", time: "15:45", model: "gpt-6.2-sol · med", x: 205, y: 340, width: 165, group: "repo-ld-dev" },
-  { id: "co-669", label: "#669 Recovery", role: "coordinator", state: "working", time: "15:55", model: "gpt-6.2-sol · med", x: 405, y: 340, width: 165, group: "repo-ld-pod" },
-  { id: "wk-741", label: "Orphan check", role: "reviewer", state: "failed", time: "16:08", model: "gpt-6.2-sol · high", x: 590, y: 340, width: 165, group: "repo-ld-pod" },
-  { id: "des-ren", label: "Design previews", role: "designer", state: "working", time: "16:02", model: "fable-5-2 · high", x: 785, y: 340, width: 168, group: "analysts" },
-  { id: "sc-prov", label: "Provider colours", role: "scout", state: "success", time: "15:56", model: "gemini-4-neon · low", x: 972, y: 340, width: 168, group: "analysts" },
+  // Row 1: orchestrators fed by one shared trunk from the opened lead, each with its worker fleet below
+  {
+    id: "co-1177",
+    label: "#1177 Fleet map",
+    role: "orchestrator",
+    color: "gold",
+    state: "working",
+    meta: "Building top-down fleet view",
+    context: 44,
+    tokens: "18.6k",
+    x: 16,
+    y: 120,
+    width: 292,
+    children: [
+      { id: "wk-1177-1", label: "Node chip card", role: "builder", color: "green", state: "working", meta: "Quiet border and role icon", context: 31, tokens: "9.4k" },
+      { id: "wk-1177-2", label: "Fleet spine", role: "builder", color: "green", state: "working", meta: "Indented worker list and +N more", context: 27, tokens: "7.8k" },
+      { id: "wk-1177-3", label: "Phone list", role: "reviewer", color: "violet", state: "review", meta: "Checking 412 px reflow", tokens: "4.1k" },
+      { id: "wk-1177-4", label: "Shared clock", role: "builder", color: "green", state: "ok", meta: "Synced working dot timeline" },
+      { id: "wk-1177-5", label: "Handoff pulse", role: "scout", color: "bright", state: "ok", meta: "Verified one-shot comet" },
+      { id: "wk-1177-6", label: "Forced colours", role: "reviewer", color: "violet", state: "queued", meta: "Queued for high-contrast pass" },
+      { id: "wk-1177-7", label: "Reduced motion", role: "scout", color: "bright", state: "ok", meta: "Confirmed still spinners" },
+      { id: "wk-1177-8", label: "Docs exports", role: "designer", color: "rose", state: "idle", meta: "Waiting on regenerated briefs" },
+    ],
+  },
+  {
+    id: "co-1182",
+    label: "#1182 Flame graph",
+    role: "orchestrator",
+    color: "violet",
+    state: "working",
+    meta: "Sampling worker span timings",
+    context: 29,
+    tokens: "11.4k",
+    x: 328,
+    y: 120,
+    width: 292,
+    children: [
+      { id: "wk-1182-1", label: "Span parser", role: "builder", color: "green", state: "working", meta: "Grouping parallel tool calls", context: 52, tokens: "14.2k" },
+      { id: "wk-1182-2", label: "Cost rollup", role: "analyst", color: "gold", state: "needs-you", meta: "Confirming currency unit" },
+      { id: "wk-1182-3", label: "Timeline scale", role: "designer", color: "rose", state: "ok", meta: "Aligned tabular ms ticks" },
+      { id: "wk-1182-4", label: "Keyboard focus", role: "reviewer", color: "violet", state: "queued", meta: "Awaiting bar roving tabindex" },
+      { id: "wk-1182-5", label: "Empty spans", role: "scout", color: "bright", state: "ok", meta: "Checked zero-duration edge case" },
+      { id: "wk-1182-6", label: "SSR fixture", role: "builder", color: "green", state: "ok", meta: "Matched server markup" },
+    ],
+  },
+  {
+    id: "co-1183",
+    label: "#1183 Handoff view",
+    role: "orchestrator",
+    color: "green",
+    state: "review",
+    meta: "Reviewing payload diff cards",
+    x: 640,
+    y: 120,
+    width: 292,
+    children: [
+      { id: "wk-1183-1", label: "Payload diff", role: "builder", color: "green", state: "ok", meta: "Trimmed unchanged keys", context: 19, tokens: "6.3k" },
+      { id: "wk-1183-2", label: "Review pass", role: "reviewer", color: "violet", state: "working", meta: "Checking a11y contrast", context: 22, tokens: "5.0k" },
+      { id: "wk-1183-3", label: "Long tokens", role: "scout", color: "bright", state: "failed", meta: "Overflow on narrow drawer" },
+      { id: "wk-1183-4", label: "Retry fixture", role: "builder", color: "green", state: "queued", meta: "Waiting on overflow fix" },
+      { id: "wk-1183-5", label: "Brief copy", role: "designer", color: "rose", state: "ok", meta: "Updated usage notes" },
+      { id: "wk-1183-6", label: "Contract test", role: "reviewer", color: "violet", state: "ok", meta: "Verified emitted payloads" },
+    ],
+  },
+  {
+    id: "co-1185",
+    label: "#1185 Mobile zoom",
+    role: "orchestrator",
+    color: "bright",
+    state: "queued",
+    meta: "Queued behind fleet merge",
+    x: 952,
+    y: 120,
+    width: 292,
+    children: [
+      { id: "wk-1185-1", label: "Initial scale", role: "scout", color: "bright", state: "ok", meta: "Measured 412 px root fit" },
+      { id: "wk-1185-2", label: "Touch pan", role: "builder", color: "green", state: "queued", meta: "Preserving one-finger scroll" },
+      { id: "wk-1185-3", label: "Root anchor", role: "designer", color: "rose", state: "idle", meta: "Keeping lead in first view" },
+      { id: "wk-1185-4", label: "Pinch bounds", role: "reviewer", color: "violet", state: "idle", meta: "Waiting on branch open" },
+      { id: "wk-1185-5", label: "Narrow spec", role: "scout", color: "bright", state: "idle", meta: "Drafted Playwright cases" },
+    ],
+  },
 ];
 
 export const links: readonly J3GraphLink[] = [
-  { id: "event-ch-ord", from: "director", to: "ch-ord" },
-  { id: "event-sc-orca", from: "director", to: "sc-orca" },
-  { id: "event-ld-shn", from: "director", to: "ld-shn" },
-  { id: "event-concierge", from: "director", to: "concierge" },
-  { id: "event-ld-dev", from: "director", to: "ld-dev" },
-  { id: "event-ld-pod", from: "director", to: "ld-pod" },
-  { id: "event-an-ren", from: "director", to: "an-ren" },
-  { id: "event-co-750", from: "ld-dev", to: "co-750" },
-  { id: "event-co-745", from: "ld-dev", to: "co-745" },
-  { id: "event-co-669", from: "ld-pod", to: "co-669" },
-  { id: "event-wk-741", from: "ld-pod", to: "wk-741", pulse: true, signalColor: "danger" },
-  { id: "event-des-ren", from: "an-ren", to: "des-ren" },
-  { id: "event-sc-prov", from: "an-ren", to: "sc-prov" },
+  { id: "handoff-1177", from: "ld-theme", to: "co-1177" },
+  { id: "handoff-1182", from: "ld-theme", to: "co-1182" },
+  { id: "handoff-1183", from: "ld-theme", to: "co-1183" },
+  { id: "handoff-1185", from: "ld-theme", to: "co-1185" },
 ];
 
-export const groups: readonly J3GraphGroup[] = [
-  { id: "repo-ld-dev", label: "platform-core · 3", x: 8, y: 208, width: 374, height: 194 },
-  { id: "repo-ld-pod", label: "pod · 3", x: 393, y: 208, width: 374, height: 194 },
-  { id: "analysts", label: "Analysts · 3", x: 773, y: 208, width: 379, height: 194 },
-];
+export const groups: readonly J3GraphGroup[] = [];

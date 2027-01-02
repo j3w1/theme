@@ -486,7 +486,7 @@ export type {
   J3StackBarSlots,
 } from "./components/J3StackBar.vue";
 export { J3Gauge };
-export type { J3GaugeItem, J3GaugeProps } from "./components/J3Gauge.vue";
+export type { J3GaugeItem, J3GaugeProps, J3GaugeTone } from "./components/J3Gauge.vue";
 export { J3Latency };
 export type { J3LatencyProps } from "./components/J3Latency.vue";
 export { J3Heatmap };
