@@ -1361,12 +1361,19 @@ export function computeGraphEdges(
     return true;
   };
 
-  const validateTrunkPath = (pts: readonly GraphPoint[], a: GraphRect, b: GraphRect): GraphPoint[] | null => {
+  const validateTrunkPath = (
+    pts: readonly GraphPoint[],
+    a: GraphRect,
+    b: GraphRect,
+    trunkSiblings?: readonly PositionedGraphNode[],
+  ): GraphPoint[] | null => {
     const clean = simplify(pts);
     if (clean.length < 2 || clean.length > 4) return null;
     if (!isStrictlyOrthogonal(clean) || finalStraightRun(clean, 8) < 8) return null;
     if (!validateSerializedOrthogonalPath(roundedPath(clean, 8), 8)) return null;
-    const outerFrames = regionFrames.filter((f) => !containsBox(f, a) && !containsBox(f, b));
+    const outerFrames = regionFrames.filter(
+      (f) => !containsBox(f, a) && !containsBox(f, b) && !trunkSiblings?.some((s) => containsBox(f, s)),
+    );
     for (let i = 1; i < clean.length; i += 1) {
       if (!trunkSegmentClear(clean[i - 1], clean[i], a, b, outerFrames)) return null;
     }
@@ -1456,19 +1463,34 @@ export function computeGraphEdges(
     // 1. Top-down horizontal bus(es) on one shared vertical trunk (supports single and multi-row children)
     const below = remaining.filter((c) => c.b.y >= parent.y + parent.h + 12);
     if (below.length >= 2) {
+      const belowNodes = below.map((c) => c.b);
       const rows = groupByRows(below);
       const collected: { cand: TrunkCandidate; pts: GraphPoint[] }[] = [];
       let prevEdge = parent.y + parent.h;
       for (const row of rows) {
         const rowTop = Math.min(...row.map((c) => c.b.y));
-        const buses = busCoords(prevEdge, rowTop, true);
+        const frameTop = Math.min(
+          rowTop,
+          ...row.flatMap((c) =>
+            regionFrames.filter((f) => containsBox(f, c.b) && !containsBox(f, parent)).map((f) => f.y),
+          ),
+        );
+        const buses = sortUniqueExact([
+          ...(frameTop > prevEdge + 12 ? busCoords(prevEdge, frameTop, true) : []),
+          ...busCoords(prevEdge, rowTop, true),
+        ]);
         let bestRow: { cand: TrunkCandidate; pts: GraphPoint[] }[] = [];
         for (const busY of buses) {
           const valid: { cand: TrunkCandidate; pts: GraphPoint[] }[] = [];
           for (const cand of row) {
             const rawCx = cleanCoord(cand.b.x + cand.b.w / 2);
             const cx = Math.abs(rawCx - px) < 2 && px >= cand.b.x + 4 && px <= cand.b.x + cand.b.w - 4 ? px : rawCx;
-            const pts = validateTrunkPath([[px, parent.y + parent.h], [px, busY], [cx, busY], [cx, cand.b.y]], parent, cand.b);
+            const pts = validateTrunkPath(
+              [[px, parent.y + parent.h], [px, busY], [cx, busY], [cx, cand.b.y]],
+              parent,
+              cand.b,
+              belowNodes,
+            );
             if (pts) valid.push({ cand, pts });
           }
           if (valid.length > bestRow.length) bestRow = valid;
@@ -1487,19 +1509,34 @@ export function computeGraphEdges(
     // 2. Bottom-up horizontal bus(es) on one shared vertical trunk (supports single and multi-row children)
     const above = remaining.filter((c) => c.b.y + c.b.h <= parent.y - 12);
     if (above.length >= 2) {
+      const aboveNodes = above.map((c) => c.b);
       const rows = groupByRows(above).reverse();
       const collected: { cand: TrunkCandidate; pts: GraphPoint[] }[] = [];
       let prevEdge = parent.y;
       for (const row of rows) {
         const rowBottom = Math.max(...row.map((c) => c.b.y + c.b.h));
-        const buses = busCoords(prevEdge, rowBottom, false);
+        const frameBottom = Math.max(
+          rowBottom,
+          ...row.flatMap((c) =>
+            regionFrames.filter((f) => containsBox(f, c.b) && !containsBox(f, parent)).map((f) => f.y + f.h),
+          ),
+        );
+        const buses = sortUniqueExact([
+          ...(frameBottom < prevEdge - 12 ? busCoords(prevEdge, frameBottom, false) : []),
+          ...busCoords(prevEdge, rowBottom, false),
+        ]).reverse();
         let bestRow: { cand: TrunkCandidate; pts: GraphPoint[] }[] = [];
         for (const busY of buses) {
           const valid: { cand: TrunkCandidate; pts: GraphPoint[] }[] = [];
           for (const cand of row) {
             const rawCx = cleanCoord(cand.b.x + cand.b.w / 2);
             const cx = Math.abs(rawCx - px) < 2 && px >= cand.b.x + 4 && px <= cand.b.x + cand.b.w - 4 ? px : rawCx;
-            const pts = validateTrunkPath([[px, parent.y], [px, busY], [cx, busY], [cx, cand.b.y + cand.b.h]], parent, cand.b);
+            const pts = validateTrunkPath(
+              [[px, parent.y], [px, busY], [cx, busY], [cx, cand.b.y + cand.b.h]],
+              parent,
+              cand.b,
+              aboveNodes,
+            );
             if (pts) valid.push({ cand, pts });
           }
           if (valid.length > bestRow.length) bestRow = valid;
