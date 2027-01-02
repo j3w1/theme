@@ -133,7 +133,7 @@
   {"name":"purchase-order","set":"work","en":"purchase order trade procurement sourcing","es":"orden de compra comercio abastecimiento","zh":"采购订单 贸易 采购"},
   {"name":"qr","set":"work","en":"qr code scan","es":"código qr escanear","zh":"二维码 扫码"},
   {"name":"reconcile","set":"interface"},
-  {"name":"refresh","set":"interface"},
+  {"name":"refresh","set":"interface","en":"refresh reload sync update","es":"actualizar recargar refrescar","zh":"刷新 重新加载 更新"},
   {"name":"refund","set":"interface"},
   {"name":"reset","set":"interface"},
   {"name":"reviewer","set":"work","en":"reviewer role page lens inspection","es":"revisor rol página lupa revisión","zh":"评审 审查员 角色 文档 放大镜"},

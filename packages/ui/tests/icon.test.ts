@@ -347,11 +347,20 @@ it("draws all seven generic role icons on the 24x24, 1.8 stroke grid and keeps e
   expect(drawnPaths.size).toBe(7);
 
   // Existing icon keys keep working unchanged for other users.
-  for (const key of ["shield", "sol", "split", "compare", "eye", "search", "inspection"] as const) {
+  for (const key of ["shield", "sol", "split", "compare", "eye", "search", "inspection", "reset"] as const) {
     const wrapper = mount(J3Icon, { props: { name: key } });
     expect(wrapper.get("path").attributes("d"), key).toBe(paths[key]);
     expect(wrapper.get("path").attributes("fill"), key).toBeUndefined();
     wrapper.unmount();
   }
   expect(draws("agents")).toBe(true);
+
+  // Generic refresh icon renders standalone on the 24x24, 1.8 stroke grid alongside reset.
+  const refresh = mount(J3Icon, { props: { name: "refresh", size: 16 } });
+  expect(refresh.get("svg").attributes("viewBox")).toBe("0 0 24 24");
+  expect(refresh.get("svg").attributes("stroke-width")).toBe("1.8");
+  expect(refresh.get("path").attributes("d")).toBe(paths.refresh);
+  expect(refresh.get("path").attributes("d")).not.toBe(paths.reset);
+  expect(refresh.get("path").attributes("fill")).toBeUndefined();
+  refresh.unmount();
 });

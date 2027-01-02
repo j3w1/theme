@@ -66,6 +66,7 @@
   "purchase-order": "M5 3h14v18H5zM8 7h8M8 11h4M8 16l2 2 5-5",
   "qr": "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M5.5 5.5h2v2h-2z M16.5 5.5h2v2h-2z M5.5 16.5h2v2h-2z M14 14h3v3h-3z M18 18h3v3h-3z M14 19v2 M19 14h2",
   "reconcile": "M4 7h6v10H4z M14 7h6v10h-6z M10 12h4",
+  "refresh": "M20 4.5V10h-5.5 M4 19.5V14h5.5 M4.9 7.9A8.2 8.2 0 0 1 20 10 M19.1 16.1A8.2 8.2 0 0 1 4 14",
   "refund": "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M11 7l-4 4 4 4 M7 11h6a4 4 0 0 1 4 4",
   "reset": "M4 4v6h6 M4 10a8.4 8.4 0 1 1 .6 6",
   "reviewer": "M5 3h12v7M5 3v18h6M8 7h6M8 11h2M12 16a4 4 0 1 0 8 0a4 4 0 1 0-8 0M19 19l3 3M14.5 16l1 1 2-2",
