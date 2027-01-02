@@ -10,15 +10,7 @@ import paths from "../icons/paths.json";
 export type { J3IconProps } from "../metadata/icon";
 
 const props = withDefaults(defineProps<J3IconProps>(), iconDefaults);
-const PR_LABELS: Record<string, string> = {
-  "pr-draft": "Draft pull request",
-  "pr-running": "Pull request checks running",
-  "pr-failed": "Pull request checks failed",
-  "pr-ready": "Pull request ready",
-  "pr-merged": "Merged pull request",
-  "pr-closed": "Closed pull request",
-};
-const prLabel = computed(() => Object.hasOwn(PR_LABELS, props.name) ? PR_LABELS[props.name] : undefined);
+const isPr = computed(() => props.name.startsWith("pr-"));
 const appContext = getCurrentInstance()?.appContext;
 const selectable = useSelectable("chrome", () => props.selectable);
 const custom = useIcon(() => props.name);
@@ -49,13 +41,11 @@ watchEffect(() => {
 <template>
   <span
     v-if="name === 'j3w1' || custom || path || brandNode || glyph || fallbackGrid"
-    :class="['j3-icon', prLabel && 'j3-icon--' + name, { 'j3-icon-brand': brand, 'j3-icon--mark': name === 'j3w1' }]"
+    :class="['j3-icon', isPr && 'j3-icon--' + name, { 'j3-icon-brand': brand, 'j3-icon--mark': name === 'j3w1' }]"
     data-j3-cmp="J3Icon"
     :data-j3-selectable="String(selectable)"
     :style="{ width: name === 'j3w1' ? undefined : size, height: size }"
-    :role="prLabel ? 'img' : undefined"
-    :aria-label="prLabel"
-    :aria-hidden="prLabel ? undefined : 'true'"
+    :aria-hidden="isPr ? undefined : 'true'"
   >
     <img v-if="name === 'j3w1'" :src="markUrl" alt="" />
     <component v-else-if="custom" :is="custom" />

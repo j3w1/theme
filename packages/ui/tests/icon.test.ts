@@ -44,11 +44,11 @@ it("draws the six pull-request state icons with default colour classes and acces
     ["pr-closed", "Closed pull request"],
   ] as const;
   for (const [name, label] of cases) {
-    const wrapper = mount(J3Icon, { props: { name } });
+    const wrapper = mount(J3Icon, { props: { name }, global: { plugins: [UI] } });
     expect(wrapper.classes()).toEqual(["j3-icon", `j3-icon--${name}`]);
-    expect(wrapper.attributes("role")).toBe("img");
-    expect(wrapper.attributes("aria-label")).toBe(label);
     expect(wrapper.attributes("aria-hidden")).toBeUndefined();
+    expect(wrapper.get("svg").attributes("role")).toBe("img");
+    expect(wrapper.get("svg").attributes("aria-label")).toBe(label);
     expect(wrapper.get("svg path").attributes("d")).toBeTruthy();
     wrapper.unmount();
   }

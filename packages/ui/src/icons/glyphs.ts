@@ -19,10 +19,26 @@ const svg = (viewBox: string, paint: Record<string, string>, shapes: () => VNode
   () => h("svg", { viewBox, ...paint, focusable: "false" }, shapes());
 const filled = { fill: "currentColor", stroke: "none" };
 
+const PR_LABELS: Record<string, string> = {
+  "pr-draft": "Draft pull request",
+  "pr-running": "Pull request checks running",
+  "pr-failed": "Pull request checks failed",
+  "pr-ready": "Pull request ready",
+  "pr-merged": "Merged pull request",
+  "pr-closed": "Closed pull request",
+};
+
 /** The drawing of a v1.38 name outside the kit's own path set, or null for any other name. */
 export function glyphOf(name: string): (() => VNode) | null {
   const line = own(data.line as unknown as Record<string, Shape[]>, name);
   if (line) {
+    const prLabel = own(PR_LABELS, name);
+    if (prLabel) {
+      return svg("0 0 24 24", {
+        fill: "none", stroke: "currentColor", "stroke-width": "1.8", "stroke-linecap": "round", "stroke-linejoin": "round",
+        class: "j3-icon-glyph", role: "img", "aria-label": prLabel,
+      }, () => line.map(draw));
+    }
     return svg("0 0 16 16", {
       fill: "none", stroke: "currentColor", "stroke-width": "1.35", "stroke-linecap": "round", "stroke-linejoin": "round",
     }, () => line.map(draw));

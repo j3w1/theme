@@ -54,7 +54,7 @@ const tags = (icon: IconEntry) => {
           <J3HoverCard :label="`Icon ${icon.name}`" class="docs-icon-link">
             <!-- Without a class: the hover card then gives the link its underline. -->
             <a v-trim-icons :href="`#icon-${icon.name}`" v-bind="cardLink">
-              <J3Icon :name="icon.name" :brand="brand" class="docs-icon-mark" /><code><J3Match :text="icon.name" :query="query" /></code>
+              <J3Icon :name="icon.name" :brand="brand" :class="icon.name.startsWith('pr-') ? undefined : 'docs-icon-mark'" /><code><J3Match :text="icon.name" :query="query" /></code>
             </a>
             <template #card>
               <dl class="docs-icon-card">
@@ -138,9 +138,6 @@ const tags = (icon: IconEntry) => {
 .docs-icon-mark {
   width: 1em;
   height: 1em;
-}
-
-.docs-icon-mark:not([class*="j3-icon--pr-"]) {
   color: var(--color-v5-rose);
 }
 
