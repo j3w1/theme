@@ -347,9 +347,13 @@ it("J3CurrencyCoin renders all inventory states: single USD, pair USD/CNY, code 
   expect(marks2).toHaveLength(2);
   expect(marks2[0]!.text()).toBe("$");
   expect(marks2[0]!.classes()).toContain("j3-currency-coin-mark--usd");
-  expect(marks2[1]!.text()).toBe("¥");
+  expect(marks2[1]!.text()).toBe("CN¥");
   expect(marks2[1]!.classes()).toContain("j3-currency-coin-mark--cny");
   expect(marks2[1]!.classes()).toContain("j3-currency-coin-mark--quote");
+
+  // CNY and JPY stay distinct by symbol even without showCode (#1180).
+  const yenPair = mount(J3CurrencyCoin, { props: { code: "CNY", quote: "JPY", size: 24 } });
+  expect(yenPair.findAll(".j3-currency-coin-mark").map(m => m.text())).toEqual(["CN¥", "JP¥"]);
 
   const fallback = mount(J3CurrencyCoin, { props: { code: "XTS", quote: "XXX", size: 32 } });
   expect(fallback.attributes("aria-label")).toBe("XTS to XXX currency pair");
@@ -408,6 +412,14 @@ it("J3Money uses rem for text sizes and line heights (D-061)", () => {
   const moneySection = clean.slice(0, clean.indexOf(".j3-currency-coin"));
   const sizes = [...moneySection.matchAll(/(font-size|line-height):\s*([^;]+);/g)].map(m => `${m[1]}: ${m[2]}`);
   expect(sizes.filter(s => /\dpx/.test(s))).toEqual([]);
+});
+
+it("J3CurrencyCoin stays neutral: no coin uses money-in, money-out, accent or violet (#1180, D-107)", () => {
+  const coinCss = readFileSync(path.join(pkgRoot, "src/styles/components/j3currencycoin.css"), "utf8")
+    .replace(/\/\*[\s\S]*?\*\//g, "");
+  for (const forbidden of ["--color-v5-money-in", "--color-v5-money-out", "--color-v5-accent", "--color-v5-violet"]) {
+    expect(coinCss, `j3currencycoin.css must not use ${forbidden}`).not.toContain(forbidden);
+  }
 });
 
 it("a2.1: server render with masked or exported J3_PRIVACY_KEY emits zero clear digits or hero change pill", async () => {

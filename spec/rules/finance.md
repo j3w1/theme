@@ -28,7 +28,9 @@ figure.
 
 **Rule:** Change arrows are solid rounded triangles 0.62em, centred on the digits' middle, with a small gap;
 flat = a dash. Currency coins are 16 to 48 px (24 px by default); an FX pair overlaps with the base in front;
-labels never clip (a symbol, or the code shrinks to fit). Coins and movement icons sit in perfect circles,
+labels never clip (a symbol, or the code shrinks to fit). Coins stay neutral — green and red appear on money
+only for direction, never as currency colour — and differ by symbol (`CN¥` for yuan, `JP¥` for yen, matching
+`HK$` and `S$`), code and hairline ring. Coins and movement icons sit in perfect circles,
 never flattened. Amounts in rows and tables are right-aligned; a share column and tables with mixed currencies
 are not. When a live amount changes, J3Money tints its background at 22 % of its money colour, holds it 600 ms
 and fades it over 600 ms; J3FxRate tints its whole card instead; no tint under reduced motion. J3FxRate,

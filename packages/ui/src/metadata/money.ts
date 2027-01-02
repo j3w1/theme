@@ -150,11 +150,11 @@ export interface CurrencyCoinMeta {
 
 export const CURRENCY_COIN_META: Readonly<Record<string, CurrencyCoinMeta>> = {
   USD: { sym: "$", name: "US Dollar", variant: "usd" },
-  CNY: { sym: "¥", name: "Chinese Yuan", variant: "cny" },
+  CNY: { sym: "CN¥", name: "Chinese Yuan", variant: "cny" },
   PEN: { sym: "S/", name: "Peruvian Sol", variant: "pen" },
   EUR: { sym: "€", name: "Euro", variant: "eur" },
   GBP: { sym: "£", name: "British Pound", variant: "gbp" },
-  JPY: { sym: "¥", name: "Japanese Yen", variant: "jpy" },
+  JPY: { sym: "JP¥", name: "Japanese Yen", variant: "jpy" },
   HKD: { sym: "HK$", name: "Hong Kong Dollar", variant: "hkd" },
   SGD: { sym: "S$", name: "Singapore Dollar", variant: "sgd" },
   CHF: { sym: "Fr", name: "Swiss Franc", variant: "chf" },

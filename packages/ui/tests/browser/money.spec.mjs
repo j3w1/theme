@@ -9,6 +9,7 @@ const V138 = {
   moneyNote: "rgb(166, 106, 110)",
   text: "rgb(233, 148, 153)",
   rose: "rgb(233, 148, 153)",
+  bright: "rgb(255, 162, 167)",
   violet: "rgb(217, 166, 255)",
   heading: "rgb(244, 238, 238)",
   line: "rgb(72, 43, 43)",
@@ -194,7 +195,7 @@ test("J3CurrencyCoin renders all three inventory states and stays fixed-pixel un
   const root = await fixture(page);
   const usd = root.locator("#c-usd .j3-currency-coin-mark");
   expect(await styleOf(usd, ["width", "height", "font-size", "border-top-left-radius", "border-top-width", "color"])).toEqual({
-    width: "24px", height: "24px", "font-size": "12px", "border-top-left-radius": "50%", "border-top-width": "1px", color: V138.moneyIn,
+    width: "24px", height: "24px", "font-size": "12px", "border-top-left-radius": "50%", "border-top-width": "1px", color: V138.bright,
   });
 
   // Pair: base coin has z-index 1 and 2px canvas box-shadow; quote overlaps by -4px.
@@ -203,7 +204,7 @@ test("J3CurrencyCoin renders all three inventory states and stays fixed-pixel un
   await expect(pairBase).toHaveCSS("z-index", "1");
   await expect(pairBase).toHaveCSS("box-shadow", "rgb(0, 0, 0) 0px 0px 0px 2px");
   await expect(pairQuote).toHaveCSS("margin-inline-start", "-4px");
-  await expect(pairQuote).toHaveCSS("color", V138.moneyOut);
+  await expect(pairQuote).toHaveCSS("color", V138.rose);
   expect((await box(root.locator("#c-pair"))).width).toBe(44);
 
   // Code fallback XTS / XXX at 32px.
