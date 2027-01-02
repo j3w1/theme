@@ -85,7 +85,6 @@ A full-height docked side panel with zero margin, zero shadow, square corners an
 
 ## Focus ring
 
-- The panel surface, focused programmatically on open (tabindex -1): no ring, as a programmatic focus target.
 - The close button (when open in docked mode): J3Button's ring.
 - The body scroll area viewport, when the content scrolls (tabindex 0): J3ScrollArea's ring.
 

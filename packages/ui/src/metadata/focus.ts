@@ -300,7 +300,6 @@ export const focusRings = {
     { part: "An enabled destination button or link", selector: ".j3-nav-rail-btn:not(:disabled):not(.is-disabled)", ring: { offset: -2 } },
   ],
   J3DockPanel: [
-    { part: "The panel surface, focused programmatically on open (tabindex -1)", selector: "aside.j3-dock-panel", ring: null },
     { part: "The close button (when open in docked mode)", selector: "button.j3-dock-panel-close", ring: "J3Button" },
     { part: "The body scroll area viewport, when the content scrolls (tabindex 0)", selector: ".j3-dock-panel-body .j3-scroll-area-viewport", ring: "J3ScrollArea" },
   ],

@@ -263,6 +263,7 @@ createApp(() => [
     h(J3DockPanel, {
       open: true,
       mode: "docked",
+      persistent: true,
       title: "Inspector",
       width: 260,
     }, () => Array.from({ length: 60 }, (_, index) => h("p", { style: "margin: 0" }, `Dock line ${index + 1}`))),

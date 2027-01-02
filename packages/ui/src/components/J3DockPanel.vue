@@ -88,7 +88,7 @@ function closePanel(): void {
 function onKeydown(event: KeyboardEvent): void {
   if (!props.open || props.persistent || event.key !== "Escape") return;
   if (event.defaultPrevented || event.isComposing) return;
-  if (typeof document !== "undefined" && document.querySelector("dialog[open]")) return;
+  if (typeof document !== "undefined" && (document.querySelector("dialog[open]") || document.querySelector(":popover-open"))) return;
   if (panelRef.value?.querySelector('[aria-expanded="true"][aria-haspopup]')) return;
   event.preventDefault();
   event.stopPropagation();

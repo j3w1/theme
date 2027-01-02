@@ -37,5 +37,23 @@ import StateGrid from "../parts/StateGrid.vue";
         <J3Gauge label="Export cap" caption="Limit reached" :value="100" :max="100" :marker="85" />
       </div>
     </div>
+    <div class="docs-state-unit">
+      <small>Tone · ok ✓</small>
+      <div class="docs-state-render">
+        <J3Gauge label="Disk headroom" caption="Healthy" :value="38" :max="100" tone="ok" />
+      </div>
+    </div>
+    <div class="docs-state-unit">
+      <small>Tone · warn ⚠</small>
+      <div class="docs-state-render">
+        <J3Gauge label="Queue pressure" caption="Watch level" :value="76" :max="100" tone="warn" />
+      </div>
+    </div>
+    <div class="docs-state-unit">
+      <small>Tone · danger ✕</small>
+      <div class="docs-state-render">
+        <J3Gauge label="Error budget" caption="Critical" :value="92" :max="100" tone="danger" />
+      </div>
+    </div>
   </StateGrid>
 </template>
