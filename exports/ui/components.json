@@ -11246,7 +11246,7 @@
         "links": {
           "required": false,
           "type": "readonly J3GraphLink[]",
-          "description": "Set id, from, to and label. From two children on, a parent automatically shares one trunk with short straight branches; other links route around intervening nodes. color reaches the line, its arrow and its signal; signalColor sets the signal alone."
+          "description": "Set id, from, to and label. From two children on, a parent automatically shares one curved trunk with a small round port at the parent edge; other links route around intervening nodes. color reaches the line, its arrow and its signal; signalColor sets the signal alone."
         },
         "groups": {
           "required": false,

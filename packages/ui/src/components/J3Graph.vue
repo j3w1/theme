@@ -1226,6 +1226,60 @@ export default /* @__PURE__ */ defineComponent({
       const reducedNow = isReduced();
       const palette = markerColours.value;
 
+      interface ParentPort {
+        key: string;
+        from: J3GraphNodeId;
+        x: number;
+        y: number;
+        hot: boolean;
+        selected: boolean;
+        allDim: boolean;
+        stroke: string;
+      }
+      const portMap = new Map<string, ParentPort>();
+      for (const e of edges.value) {
+        if (e.pts.length < 2) continue;
+        const [px, py] = e.pts[0];
+        const eidKey = typedIdKey(e.id);
+        const hot = hoveredEdge.value === eidKey || focusedEdge.value === eidKey;
+        const dimEdge = isDim(e.link.from) || isDim(e.link.to);
+        const selectedEdge = selectedEdgeKeys.value.has(eidKey) && !dimEdge;
+        const resolvedInk = edgeInk(e.link);
+        const stroke = hot
+          ? palette[1]
+          : selectedEdge
+            ? palette[0]
+            : dimEdge
+              ? palette[3]
+              : resolvedInk ?? (e.link.pulse ? palette[2] : palette[3]);
+        const pKey = `${typedIdKey(e.link.from)}|${Math.round(px * 2)}|${Math.round(py * 2)}`;
+        const existing = portMap.get(pKey);
+        if (!existing) {
+          portMap.set(pKey, {
+            key: pKey,
+            from: e.link.from,
+            x: px,
+            y: py,
+            hot,
+            selected: selectedEdge,
+            allDim: dimEdge,
+            stroke,
+          });
+        } else {
+          if (hot) {
+            existing.hot = true;
+            existing.stroke = palette[1];
+          } else if (selectedEdge && !existing.hot) {
+            existing.selected = true;
+            existing.stroke = palette[0];
+          } else if (!dimEdge && existing.allDim && !existing.hot && !existing.selected) {
+            existing.stroke = stroke;
+          }
+          if (!dimEdge) existing.allDim = false;
+        }
+      }
+      const parentPorts = [...portMap.values()];
+
       const touchListeners = interactive.value
         ? {
             onTouchstart: touchStart,
@@ -1529,6 +1583,20 @@ export default /* @__PURE__ */ defineComponent({
                             : null,
                         ]);
                       }),
+                    ...parentPorts.map((port) =>
+                      h("circle", {
+                        key: `port-${port.key}`,
+                        class: ["j3-graph-port", { "j3-graph-port--active": port.hot || port.selected }],
+                        "data-node": String(port.from),
+                        cx: port.x,
+                        cy: port.y,
+                        r: 3,
+                        fill: "var(--color-v5-canvas)",
+                        stroke: port.stroke,
+                        "stroke-width": port.hot || port.selected ? 2 : 1.5,
+                        "aria-hidden": "true",
+                      }),
+                    ),
                     ...edges.value.map((e) => {
                       const eidKey = typedIdKey(e.id);
                       const comet = reducedNow ? undefined : comets.value[eidKey];

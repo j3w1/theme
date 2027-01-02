@@ -2311,6 +2311,8 @@
     "j3-graph-key",
     "j3-graph-legend",
     "j3-graph-plane",
+    "j3-graph-port",
+    "j3-graph-port--active",
     "j3-graph-region",
     "j3-graph-region--has-color",
     "j3-graph-root",

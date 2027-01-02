@@ -67,6 +67,10 @@
     z-index: 2;
   }
 
+  .j3-graph-port {
+    pointer-events: none;
+  }
+
   .j3-graph-region {
     position: absolute;
     box-sizing: border-box;
@@ -314,6 +318,15 @@
 
     .j3-graph-edge {
       stroke: CanvasText;
+    }
+
+    .j3-graph-port {
+      fill: Canvas;
+      stroke: CanvasText;
+    }
+
+    .j3-graph-port--active {
+      stroke: Highlight;
     }
 
     .j3-graph-svg marker path {

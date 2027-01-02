@@ -15,7 +15,7 @@ const selected = ref<J3GraphNodeId>("co-750");
     <p>Hover or focus an agent to trace the reporting chain. Zoom in, fold or open the team to keep other cards in place, or swap workers to see the new routes. Press F inside the map to fit. Link an offline agent to see which route failed.</p>
     <AgentLayout />
     <h3>Agents map: fixed layout, shared trunk</h3>
-    <p>One vertical trunk leaves the Director with horizontal buses and short straight drops into each row and group frame. Click any card to highlight its path, or use Zoom and Fit to view on narrow screens.</p>
+    <p>One curved shared trunk leaves the Director's round port into each row and group frame. Click any card to highlight its path, or use Zoom and Fit to view on narrow screens.</p>
     <J3Graph
       v-model="selected"
       label="Agents map"

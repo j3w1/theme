@@ -633,6 +633,59 @@ export function roundedPath(pts: readonly GraphPoint[], radius = 8): string {
   return out;
 }
 
+export const TRUNK_CURVE_RADIUS = 20;
+
+/**
+ * Convert a shared-trunk orthogonal polyline into a smooth curved SVG path:
+ * generous quadratic turns (up to `radius` px, default 20 px) on trunk splits
+ * and branch drops, leaving a short straight run at the start port and child
+ * entry so arrowheads stay perpendicular and sibling branches peel off smoothly.
+ */
+export function curvedTrunkPath(pts: readonly GraphPoint[], radius = TRUNK_CURVE_RADIUS): string {
+  const p = simplify(pts).map(([x, y]): GraphPoint => [cleanCoord(x), cleanCoord(y)]);
+  if (p.length < 2) return "";
+  if (p.length === 2) return `M${p[0][0]} ${p[0][1]} L${p[1][0]} ${p[1][1]}`;
+  const endPad = 2;
+  let out = `M${p[0][0]} ${p[0][1]}`;
+  let curX = p[0][0];
+  let curY = p[0][1];
+  for (let i = 1; i < p.length - 1; i += 1) {
+    const prev = p[i - 1];
+    const cur = p[i];
+    const next = p[i + 1];
+    const dx1 = cur[0] - prev[0];
+    const dy1 = cur[1] - prev[1];
+    const len1 = Math.hypot(dx1, dy1);
+    const dx2 = next[0] - cur[0];
+    const dy2 = next[1] - cur[1];
+    const len2 = Math.hypot(dx2, dy2);
+    const avail1 = i === 1 ? Math.max(0, len1 - endPad) : len1 / 2;
+    const avail2 = i === p.length - 2 ? Math.max(0, len2 - endPad) : len2 / 2;
+    const r = Math.min(radius, avail1, avail2);
+    if (r < 0.5 || !len1 || !len2) {
+      out += ` L${cur[0]} ${cur[1]}`;
+      curX = cur[0];
+      curY = cur[1];
+      continue;
+    }
+    const bx = dx1 === 0 ? cur[0] : cleanCoord(cur[0] - (dx1 / len1) * r);
+    const by = dy1 === 0 ? cur[1] : cleanCoord(cur[1] - (dy1 / len1) * r);
+    const ax = dx2 === 0 ? cur[0] : cleanCoord(cur[0] + (dx2 / len2) * r);
+    const ay = dy2 === 0 ? cur[1] : cleanCoord(cur[1] + (dy2 / len2) * r);
+    if (bx !== curX || by !== curY) {
+      out += ` L${bx} ${by}`;
+    }
+    out += ` Q${cur[0]} ${cur[1]} ${ax} ${ay}`;
+    curX = ax;
+    curY = ay;
+  }
+  const last = p[p.length - 1];
+  if (last[0] !== curX || last[1] !== curY) {
+    out += ` L${last[0]} ${last[1]}`;
+  }
+  return out;
+}
+
 const SVG_CMD_RE = /([MLQ])([^MLQ]*)/g;
 
 /** Validate the exact serialized SVG path string: strict axis-aligned L segments, orthogonal Q tangents, and final run >= minFinalRun. */
@@ -1813,7 +1866,7 @@ export function computeGraphEdges(
       lw,
       lh,
       pts,
-      path: roundedPath(pts, 8),
+      path: e.trunk ? curvedTrunkPath(pts) : roundedPath(pts, 8),
       ...(e.trunk ? { trunk: true } : {}),
     };
     return { i: e.i, edge };

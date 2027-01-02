@@ -18,6 +18,7 @@ import {
   computeGraphRegions,
   contrastOnBlack,
   countBends,
+  curvedTrunkPath,
   finalStraightRun,
   isStrictlyOrthogonal,
   lightenRgbTo,
@@ -31,6 +32,7 @@ import {
   route,
   sampleComet,
   simplify,
+  TRUNK_CURVE_RADIUS,
   validateSerializedOrthogonalPath,
 } from "../src/primitives/graph";
 
@@ -1781,6 +1783,55 @@ describe("J3Graph shared trunk for parent and children (#1163)", () => {
       await nextTick();
       // fitPlane() must have executed on the retry pass, restoring fitted zoom (< zoomedZoom)
       expect(vm.zoom).toBeLessThan(zoomedZoom);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("draws shared-trunk turns with generous curves (up to 20 px) and renders one round port per parent exit (#1163)", async () => {
+    const nodes: J3GraphNode[] = [
+      { id: "p", label: "Director", x: 200, y: 12, width: 200 },
+      { id: "c1", label: "Worker 1", x: 20, y: 112, width: 160 },
+      { id: "c2", label: "Worker 2", x: 220, y: 112, width: 160 },
+      { id: "c3", label: "Worker 3", x: 420, y: 112, width: 160 },
+    ];
+    const links: J3GraphLink[] = [
+      { id: "e1", from: "p", to: "c1" },
+      { id: "e2", from: "p", to: "c2" },
+      { id: "e3", from: "p", to: "c3" },
+    ];
+    const coords = computeGraphCoords(nodes, () => 54, () => 200);
+    const edges = computeGraphEdges(coords, links);
+    expect(edges).toHaveLength(3);
+    for (const edge of edges) {
+      expect(edge.trunk).toBe(true);
+      expect(edge.path).toBe(curvedTrunkPath(edge.pts));
+      expect(validateSerializedOrthogonalPath(edge.path, 2)).toBe(true);
+    }
+    const leftEdge = edges.find((e) => e.id === "e1")!;
+    const rightEdge = edges.find((e) => e.id === "e3")!;
+    // Both outer branches curve smoothly with generous Q bends (> 8 px, up to TRUNK_CURVE_RADIUS)
+    expect(leftEdge.path).toContain(" Q");
+    expect(rightEdge.path).toContain(" Q");
+    const qMatches = [...leftEdge.path.matchAll(/Q([\d.-]+) ([\d.-]+) ([\d.-]+) ([\d.-]+)/g)];
+    expect(qMatches).toHaveLength(2);
+    const firstTurnRadius = Math.hypot(Number(qMatches[0][3]) - Number(qMatches[0][1]), Number(qMatches[0][4]) - Number(qMatches[0][2]));
+    expect(firstTurnRadius).toBeGreaterThan(12);
+    expect(firstTurnRadius).toBeLessThanOrEqual(TRUNK_CURVE_RADIUS);
+
+    // Mounted J3Graph renders one deduplicated small round port where the shared trunk leaves the parent
+    const wrapper = mount(J3Graph, {
+      props: { nodes, links, layout: "fixed", modelValue: "c1" },
+      attachTo: document.body,
+    });
+    try {
+      await nextTick();
+      await nextTick();
+      const ports = wrapper.findAll("circle.j3-graph-port");
+      expect(ports).toHaveLength(1);
+      expect(ports[0].attributes("data-node")).toBe("p");
+      expect(Number(ports[0].attributes("r"))).toBe(3);
+      expect(ports[0].classes()).toContain("j3-graph-port--active");
     } finally {
       wrapper.unmount();
     }
