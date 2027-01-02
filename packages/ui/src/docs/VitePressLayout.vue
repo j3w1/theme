@@ -422,9 +422,7 @@ defineExpose({ updateWide: () => { isWide.value = showsWide(); } });
                 v-for="link in shownPage.agentLinks"
                 :key="link.href"
                 :href="link.href"
-                target="_blank"
-                rel="noopener noreferrer"
-              >{{ link.label }}<span class="docs-link-out" aria-hidden="true" /><span class="docs-link-note"> (opens in a new tab)</span></a>
+              >{{ link.label }}</a>
             </nav>
           </main>
         </div>
