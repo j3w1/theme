@@ -91,16 +91,17 @@ page numbers.
 
 **Rule:** A dashboard (main page) is composed from existing kit parts (`J3Page`, `J3PageHeader`, `J3Grid`,
 `J3Stat`, `J3Sparkline`, `J3Card`, `J3Toolbar`, `J3FilterBar`, `J3Chart`, `J3Table`):
-- One job per page decides the section order: key figures first, primary trend or breakdown second, active work list last. No number is shown twice on the page. At most one search control sits on the page.
-- Sections share one `J3Grid` rhythm and token spacing inside `J3Page` so card, chart and table edges align vertically. Each section has one focal point.
-- Key figures use `J3Stat` (`framed`): label, bold tabular value, at most one comparison (`detail`), and a `J3Sparkline` inside the slot only when real history exists (never a decorative or fabricated trend).
-- A section's title, view switch (`J3Segmented` or `J3Toolbar`) and filter (`J3FilterBar`) sit on one header row (`J3PageHeader` level 2 or `J3Card` title with `#actions`), wrapping cleanly on narrow screens instead of stacking extra search or filter rows.
-- Colour is used only for meaning (status, gain/loss deltas, active selection). Every chart and sparkline states its measure, unit and period in its label.
-- Layouts adapt for desktop, tablet / Fold 7 open (768 px) and Fold 7 closed / phone (412 px): grids collapse cleanly, header actions wrap without clipping, tables scroll or stack (`stack`), edges stay aligned and horizontal overflow stays zero.
+- One job per page decides the section order: state the job first, then order sections by it (key figures, primary trend or breakdown, active work list). No number is shown twice on a screen; keep at most one search control and never repeat a control in both page header and section header.
+- One shared `J3Grid` and token spacing scale inside `J3Page` aligns headings, cards, tables and filters vertically. Each section has one focal point.
+- Key figures use `J3Stat` (`framed`): label, one large tabular value, at most one comparison (`detail`), and a `J3Sparkline` inside the slot only when real history exists (never a decorative or fabricated trend). Same kind of item keeps the same anatomy (label top-left, state top-right, title, value, dates at the foot).
+- A section's title, view switch (`J3Segmented` or `J3Toolbar`) and filter (`J3FilterBar`) sit on one header row (`J3PageHeader` level 2 or `J3Card` title with `#actions`), wrapping cleanly on narrow screens; extra filters open on demand instead of stacking permanent filter rows.
+- One icon set and one icon size per context; show counts only where action is needed.
+- Colour is used only for meaning (status, gain/loss deltas, active selection): no decorative icon boxes, coloured chips, gradients or extra borders. Every chart and sparkline states its measure, unit and period in its label; remove charts that answer no question.
+- Layouts adapt for desktop, tablet, Fold 7 open (768 px) and Fold 7 closed (412 px) rather than shrinking desktop: grids collapse cleanly, header actions wrap without clipping, tables scroll or stack (`stack`), edges stay aligned and horizontal overflow stays zero.
 - The Dashboards pattern page shows one copyable main-page example plus three invented domain dashboards (trade operations, shipping, developer workboard), all built only from existing components.
 
-**Why:** one calm composition keeps main pages readable, aligned and free of repeated numbers or stacked filter rows.
+**Why:** one calm composition keeps main pages readable, aligned and free of repeated numbers, stacked filter rows or decorative clutter.
 
-**Do / Don't:** Do show each figure once and state measure, unit and period on every chart. Don't repeat KPIs across sections, stack multiple search bars, or add a component just for a dashboard.
+**Do / Don't:** Do show each figure once, keep one anatomy per item kind and state measure, unit and period on every chart. Don't repeat KPIs or controls across headers, stack multiple search bars, add decorative icon boxes, or add a component just for a dashboard.
 
 **Check:** `tests/browser/docs-shell.spec.js`, site quality run, review.

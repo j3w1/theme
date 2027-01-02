@@ -143,7 +143,7 @@ const filteredOrders = computed(() => {
       <J3Chart type="bar" :label="chartLabel" :unit="chartUnit" :items="chartItems" axis />
     </J3Card>
 
-    <J3PageHeader :level="2" title="Active queue" :count="filteredOrders.length">
+    <J3PageHeader :level="2" title="Active queue">
       <template #actions>
         <J3FilterBar
           v-model="query"
