@@ -165,7 +165,7 @@
       "--v5-type-mono"
     ],
     "purpose": "Choose a 24-hour time, duration or quiet hours.",
-    "usage": "The popup opens scrolled to the selected value with type-to-filter and a right-aligned check mark. Ranges crossing midnight add a next day caption.",
+    "usage": "The popup opens scrolled to the selected value with type-to-filter and bold highlight without shifting the time label. Ranges crossing midnight add a next day caption.",
     "onPhones": "The time list opens in a sheet at the selected time. Type to filter.",
     "doAndDont": {
       "do": [

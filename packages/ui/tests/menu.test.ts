@@ -134,6 +134,18 @@ describe("J3Menu", () => {
     expect(wrapper.find(".j3-menu-icon").exists()).toBe(false);
     expect(wrapper.findAll('[role="separator"]')).toHaveLength(1);
     wrapper.unmount();
+
+    // Independent on/off items with explicit boolean `checked` reserve the slot in both states so toggling never shifts text (D-104).
+    const toggleMenu = mount(J3Menu, {
+      props: { label: "View", items: [{ label: "Wrap lines", checked: false }, { label: "Minimap", checked: false }], open: true },
+      attachTo: document.body,
+    });
+    expect(toggleMenu.findAll(".j3-menu-icon")).toHaveLength(2);
+    expect(toggleMenu.findAll(".j3-menu-icon [data-j3-cmp='J3Icon']")).toHaveLength(0);
+    await toggleMenu.setProps({ items: [{ label: "Wrap lines", checked: true }, { label: "Minimap", checked: false }] });
+    expect(toggleMenu.findAll(".j3-menu-icon")).toHaveLength(2);
+    expect(toggleMenu.findAll(".j3-menu-icon [data-j3-cmp='J3Icon']")).toHaveLength(1);
+    toggleMenu.unmount();
   });
 
   it("emits select and closes on enabled click, and ignores disabled click", async () => {

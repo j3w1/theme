@@ -23,12 +23,12 @@ test(
     category: "appearance",
     states: ["empty", "several chosen", "a span", "invalid", "disabled"],
     variants: ["multiple", "single", "span", "with-limits"],
-    note: "Desktop 1280x800 Chromium test covering 3x4 month grid, check marks + fills, quick picks, inline 12-year jump, single and span modes, Escape restoring focus and discarding drafts, and axe-core checks.",
+    note: "Desktop 1280x800 Chromium test covering 3x4 month grid, centred unmoved labels without check marks, quick picks, inline 12-year jump, single and span modes, Escape restoring focus and discarding drafts, and axe-core checks.",
   }),
   async ({ page }) => {
     const root = await fixture(page, { width: 1280, height: 800 });
 
-    // Chosen picker opens 3x4 grid with 4 quick picks and check marks on chosen months.
+    // Chosen picker opens 3x4 grid with 4 quick picks and no check marks so month labels stay centred and unmoved.
     const chosen = root.locator("#mp-chosen");
     expect(Math.round((await chosen.locator(".j3-month-picker-box").boundingBox()).height)).toBe(24);
     await expect(chosen.locator(".j3-month-picker-value")).toHaveText("Oct–Dec 2026");
@@ -37,8 +37,21 @@ test(
     await expect(dialog).toBeVisible();
     await expect(dialog.locator("button.j3-month-picker-cell")).toHaveCount(12);
     await expect(dialog.locator("button.j3-month-picker-preset")).toHaveCount(4);
-    await expect(dialog.locator('button.j3-month-picker-cell[data-month="2026-10"]')).toHaveAttribute("aria-pressed", "true");
-    await expect(dialog.locator('button.j3-month-picker-cell[data-month="2026-10"] .j3-month-picker-check')).toHaveText("✓");
+    const octCell = dialog.locator('button.j3-month-picker-cell[data-month="2026-10"]');
+    const octLabel = octCell.locator(".j3-month-picker-cell-label");
+    await expect(octCell).toHaveAttribute("aria-pressed", "true");
+    await expect(octCell).toHaveCSS("font-weight", "700");
+    await expect(dialog.locator(".j3-month-picker-check")).toHaveCount(0);
+    const selectedCellBox = await octCell.boundingBox();
+    const selectedLabelBox = await octLabel.boundingBox();
+    expect(Math.round(selectedLabelBox.x + selectedLabelBox.width / 2)).toBe(Math.round(selectedCellBox.x + selectedCellBox.width / 2));
+    // Toggling selection off and back on keeps the label at the exact same x position.
+    await octCell.click();
+    await expect(octCell).toHaveAttribute("aria-pressed", "false");
+    const unselectedLabelBox = await octLabel.boundingBox();
+    expect(unselectedLabelBox.x).toBe(selectedLabelBox.x);
+    await octCell.click();
+    await expect(octCell).toHaveAttribute("aria-pressed", "true");
 
     // Inline year jump opens 12-year grid and jumps to 2027.
     await dialog.locator("button.j3-month-picker-year-btn").click();
@@ -212,5 +225,41 @@ test(
     await expect(page.locator('[data-ssr="field-mp"] .j3-month-picker-value')).toHaveText("Oct–Dec 2026");
     await expect(page.locator('[data-ssr="span-mp"] .j3-month-picker-value')).toHaveText("Nov 2026–Jan 2027");
     expect(warnings).toEqual([]);
+  },
+);
+
+test(
+  "J3MonthPicker selected cells preserve Highlight and HighlightText under forced-colors without check marks (D-104)",
+  verification({
+    component: "j3monthpicker",
+    category: "appearance",
+    states: ["several chosen"],
+    variants: ["forced-colors-active"],
+    note: "Chromium forced-colors: active: selected month cells paint Highlight background and HighlightText foreground with bold text and no check mark.",
+  }),
+  async ({ page }) => {
+    await page.emulateMedia({ forcedColors: "active" });
+    const root = await fixture(page, { width: 1280, height: 800 });
+    const chosen = root.locator("#mp-chosen");
+    await chosen.locator("button.j3-month-picker-trigger").click();
+    const dialog = chosen.locator('[role="dialog"]');
+    await expect(dialog).toBeVisible();
+
+    const systemColors = await page.evaluate(() => {
+      const probe = document.createElement("div");
+      probe.style.cssText = "forced-color-adjust: none; background: Highlight; color: HighlightText;";
+      document.body.appendChild(probe);
+      const s = getComputedStyle(probe);
+      const result = { highlight: s.backgroundColor, highlightText: s.color };
+      probe.remove();
+      return result;
+    });
+
+    const octCell = dialog.locator('button.j3-month-picker-cell[data-month="2026-10"]');
+    await expect(octCell).toHaveAttribute("aria-pressed", "true");
+    await expect(octCell).toHaveCSS("background-color", systemColors.highlight);
+    await expect(octCell).toHaveCSS("color", systemColors.highlightText);
+    await expect(octCell).toHaveCSS("font-weight", "700");
+    await expect(dialog.locator(".j3-month-picker-check")).toHaveCount(0);
   },
 );

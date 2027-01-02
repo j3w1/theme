@@ -23,7 +23,7 @@ const startTime = ref("09:30");
 
 ## Usage
 
-The popup opens scrolled to the selected value with type-to-filter and a right-aligned check mark. Ranges crossing midnight add a next day caption.
+The popup opens scrolled to the selected value with type-to-filter and bold highlight without shifting the time label. Ranges crossing midnight add a next day caption.
 
 ### Do and don't
 

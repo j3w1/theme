@@ -42,7 +42,7 @@ Opens inside a bottom sheet with wrapping quick picks and the 3x4 month grid cen
 
 1. **Trigger field** shows a concise summary (such as Nov, Dec 2026 or Oct–Dec 2026), exposes the full spoken list to assistive technology, and holds the clear × and chevron.
 2. **Quick picks** offer This month, Last 3 months, This quarter and This year above the grid.
-3. **Month grid** displays 12 months of one year in 3 columns with previous/next year arrows, an inline 12-year jump, and check marks on chosen months.
+3. **Month grid** displays 12 months of one year in 3 columns with previous/next year arrows, an inline 12-year jump, and centred month labels that stay unmoved when selected.
 
 ## States
 

@@ -159,7 +159,7 @@
       "parts": [
         "**Trigger field** shows a concise summary (such as Nov, Dec 2026 or Oct–Dec 2026), exposes the full spoken list to assistive technology, and holds the clear × and chevron.",
         "**Quick picks** offer This month, Last 3 months, This quarter and This year above the grid.",
-        "**Month grid** displays 12 months of one year in 3 columns with previous/next year arrows, an inline 12-year jump, and check marks on chosen months."
+        "**Month grid** displays 12 months of one year in 3 columns with previous/next year arrows, an inline 12-year jump, and centred month labels that stay unmoved when selected."
       ],
       "note": null
     },

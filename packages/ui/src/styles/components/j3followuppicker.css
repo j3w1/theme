@@ -292,11 +292,6 @@
   .j3-follow-up-picker .j3-follow-up-picker-choice[aria-selected="true"] .j3-follow-up-picker-choice-meta {
     color: var(--color-v5-heading);
   }
-  .j3-follow-up-picker .j3-follow-up-picker-tick {
-    color: inherit;
-    font-size: var(--v5-type-font-caption);
-    line-height: 1;
-  }
   .j3-follow-up-picker .j3-follow-up-picker-empty {
     margin: 0;
     padding: var(--v5-size-space-8) var(--v5-size-space-10);
@@ -478,6 +473,7 @@
     }
     .j3-follow-up-picker .j3-follow-up-picker-choice[aria-selected="true"],
     .j3-follow-up-picker .j3-follow-up-picker-day[aria-pressed="true"] {
+      forced-color-adjust: none;
       background-color: Highlight;
       color: HighlightText;
     }

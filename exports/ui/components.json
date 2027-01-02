@@ -3542,7 +3542,6 @@
         "--v5-motion-motion-ease",
         "--v5-motion-motion-fast",
         "--v5-motion-motion-regular",
-        "--v5-size-check-slot",
         "--v5-size-hair",
         "--v5-size-option-height",
         "--v5-size-option-inset",
@@ -4995,7 +4994,7 @@
         "parts": [
           "**Trigger field** shows a concise summary (such as Nov, Dec 2026 or Oct–Dec 2026), exposes the full spoken list to assistive technology, and holds the clear × and chevron.",
           "**Quick picks** offer This month, Last 3 months, This quarter and This year above the grid.",
-          "**Month grid** displays 12 months of one year in 3 columns with previous/next year arrows, an inline 12-year jump, and check marks on chosen months."
+          "**Month grid** displays 12 months of one year in 3 columns with previous/next year arrows, an inline 12-year jump, and centred month labels that stay unmoved when selected."
         ],
         "note": null
       },
@@ -5437,7 +5436,7 @@
       "keyboard": "Tab reaches the time trigger button (and in range mode, the seven circular day chips before the Start and End triggers). Enter or Space on the trigger opens the attached popover and moves focus into the filter input; type to jump (for example \"10p\", \"22\" or \"14:30\"), ArrowDown and ArrowUp move the highlighted option, Enter selects it and returns focus to the trigger (or cancels without submitting a form when no option matches), and Escape closes without changing the value and returns focus to the trigger. Inside the listbox, one roving option holds tabindex 0 and ArrowDown, ArrowUp, Home and End move focus between options. In range mode, Enter or Space toggles each day chip independently. Disabled controls are skipped; readonly controls keep their tab stops (with aria-disabled on readonly day chips) and ignore edits.",
       "accessibility": "Renders a 24 px trigger button (at least 104 px wide) showing the formatted value in tabular figures with an 8 x 5 px rose chevron that rotates 180 degrees in v5 active red while open, attached to a 176 px J3Popover with a type-to-filter jump input over a 1 px v5 data-rule divider and a 216 px scrollable J3ScrollArea listbox with soft top and bottom fade edges. The list opens scrolled to the selected option, which fills with v5 selected and a right-aligned check with no reserved left slot. mode=\"time\" (default) generates sorted 24-hour (or 12-hour when use24h is false) slots by minuteStep (default 30, clamped 1..60 with non-finite or < 1 values falling back to 30) and inserts an off-step effective value in sorted order. mode=\"duration\" reuses the same filterable popup for preset or custom duration options. mode=\"range\" renders seven 32 px circular multi-select day chips named in full (Sunday through Saturday) resting on v5 toggle-rest with v5 line border (hover v5 frame-hover and v5 heading), selected on v5 primary with v5 heading (pointer hover/press on v5 on-hover and v5 on-press), followed by \"from\" [Start] \"to\" [End] pickers and a \"next day\" caption whenever end is earlier than or equal to start. Integrates with J3Field (dropping duplicate visible labels and wiring id, description, invalid, required and disabled state without duplicating the outer field id onto nested range triggers) and disabled J3Fieldset. error sets aria-invalid, turns the trigger's frame v5 active (both triggers in range mode) and draws a role alert × line below (with × hidden from assistive technology). disabled fades to 38 % opacity with not-allowed cursor and no hover lift; readonly sets aria-readonly on triggers and aria-disabled on day chips at full strength. Keyboard focus clears the trigger border (even while hovered) and draws the 1 px solid v5 focus ring 2 px outside the trigger and day chips, and 1 px inside the filter input and options, never after a mouse press. Selection follows the provider and defaults to on for content.",
       "purpose": "Choose a 24-hour time, duration or quiet hours.",
-      "usage": "The popup opens scrolled to the selected value with type-to-filter and a right-aligned check mark. Ranges crossing midnight add a next day caption.",
+      "usage": "The popup opens scrolled to the selected value with type-to-filter and bold highlight without shifting the time label. Ranges crossing midnight add a next day caption.",
       "onPhones": "The time list opens in a sheet at the selected time. Type to filter.",
       "doAndDont": {
         "do": [
@@ -12541,14 +12540,16 @@
       "keyboard": "Adds no tab stop when rendered without actions, retry, closable or details. Optional details toggle, Retry, actions-slot controls and Dismiss buttons follow source order in Tab and activate with Enter or Space; the private inline details toggle updates aria-expanded and aria-controls and draws a 1 px solid v5 focus ring 1 px inside its edge on keyboard focus only (Highlight under forced colours).",
       "accessibility": "Exposes role status by default and role alert when state resolves to a danger tone (error, failed, fail, down, busy or danger). Renders a workspace-wide status banner with an 8 % tinted fill, 1 px 30 % frame, bold hue-tinted title and decorative 14 px leading J3Icon (aria-hidden; note, check, warning or close) from its own hue over v5 canvas (v5 sky, v5 green, v5 gold or v5 danger), with v5 rose supporting copy stacked beneath the title (or inline when inline is true) at 11.5 px / 1.5 UI typography and 6 / 9 px padding (4 / 8 px when inline). Dismissal is controlled by the caller through closable and the close event. Optional technical details render through a private internal inline toggle (not exported). Selection follows the provider, defaults to on for content, and forwards to composed icon and button children.",
       "purpose": "Keep a workspace-wide condition visible above affected controls.",
-      "usage": "Keep the action and the explanation together. Use a toast for short confirmations.",
+      "usage": "Show one banner per active condition. Keep the action and the explanation together. Use a toast for short confirmations.",
       "onPhones": "Actions wrap beneath a long notice to preserve the full message.",
       "doAndDont": {
         "do": [
-          "Offer a concrete action when the reader can resolve the issue."
+          "Offer a concrete action when the reader can resolve the issue.",
+          "Show one banner per condition and update or dismiss it as the condition changes."
         ],
         "dont": [
-          "Do not rely on colour alone to explain a result."
+          "Do not rely on colour alone to explain a result.",
+          "Do not stack multiple banners for the same condition."
         ]
       },
       "anatomy": {

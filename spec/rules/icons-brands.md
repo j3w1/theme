@@ -7,8 +7,11 @@
 contrast-critical filled states); icon drawings may be round (radius 0 is for boxes only). Kit components
 bring the icons they use; every other name comes with `app.use(J3w1UI)`. A name that draws nothing warns once
 in development builds. Domain icons cover carton, shipping, customs, warehouse, supplier, store, invoice, QR,
-yuan, sol, exchange and credit card, plus operations, sourcing platform and trade workflows (container and
-barcode are drawn as marks); search tags in English, Spanish and Chinese. The Peruvian sol symbol is "S/"
+yuan, sol, exchange, coin and credit card, plus operations, sourcing platform and trade workflows (container and
+barcode are drawn as marks); search tags in English, Spanish and Chinese. `gear` is the default icon for settings
+(including `J3SettingsPanel` sections), `coin` is the finance icon (a modern coin with a 3D edge in `currentColor`
+and a green `$` from `color.v5.money-in`, readable at rail and 16 px sizes, D-104), `home` is a simple roof-and-walls
+house, and `both-ways` is the horizontal double-headed arrow for bidirectional choices. The Peruvian sol symbol is "S/"
 (uppercase S plus a slash) everywhere. Icon cards show one preview (a brand swatch only when it differs) and
 the usage as one code line with one copy.
 

@@ -65,9 +65,8 @@ const uid = useId();
 
 const ACTIONS = ["Configure", "Disable", "Remove"] as const;
 const SAVED_MS = 1600;
-// v1.38's glyphs with no J3Icon name: the default section icon, the sort arrow and the actions dots.
+// v1.38's glyphs with no J3Icon name: the sort arrow and the actions dots.
 const GLYPHS = {
-  settings: "M2.5 3h11v4h-11zM2.5 9h11v4h-11zM5 5h1M5 11h1",
   down: "M4.5 6.2L8 9.8l3.5-3.6",
   up: "M4.5 9.8L8 6.2l3.5 3.6",
   more: "M2.4 8a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0-2.2 0M6.9 8a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0-2.2 0M11.4 8a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0-2.2 0",
@@ -298,8 +297,7 @@ const rootAttrs = computed(() => (simple.value
               @click="open(entry.section.id)"
             >
               <span class="j3-settings-panel-icon">
-                <J3Icon v-if="entry.section.icon" :name="entry.section.icon" :size="16" />
-                <Glyph v-else name="settings" :size="16" />
+                <J3Icon :name="entry.section.icon || 'gear'" :size="16" />
               </span>
               <span>{{ entry.section.label }}</span>
             </button>

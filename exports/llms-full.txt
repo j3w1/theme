@@ -3307,7 +3307,6 @@ Import from `@j3w1/ui`.
 - `--v5-motion-motion-ease`
 - `--v5-motion-motion-fast`
 - `--v5-motion-motion-regular`
-- `--v5-size-check-slot`
 - `--v5-size-hair`
 - `--v5-size-option-height`
 - `--v5-size-option-inset`
@@ -4404,7 +4403,7 @@ Opens inside a bottom sheet with wrapping quick picks and the 3x4 month grid cen
 
 1. **Trigger field** shows a concise summary (such as Nov, Dec 2026 or Oct–Dec 2026), exposes the full spoken list to assistive technology, and holds the clear × and chevron.
 2. **Quick picks** offer This month, Last 3 months, This quarter and This year above the grid.
-3. **Month grid** displays 12 months of one year in 3 columns with previous/next year arrows, an inline 12-year jump, and check marks on chosen months.
+3. **Month grid** displays 12 months of one year in 3 columns with previous/next year arrows, an inline 12-year jump, and centred month labels that stay unmoved when selected.
 
 ## States
 
@@ -4686,7 +4685,7 @@ const startTime = ref("09:30");
 
 ## Usage
 
-The popup opens scrolled to the selected value with type-to-filter and a right-aligned check mark. Ranges crossing midnight add a next day caption.
+The popup opens scrolled to the selected value with type-to-filter and bold highlight without shifting the time label. Ranges crossing midnight add a next day caption.
 
 ### Do and don't
 
@@ -11058,12 +11057,14 @@ const items = [
 
 ## Usage
 
-Keep the action and the explanation together. Use a toast for short confirmations.
+Show one banner per active condition. Keep the action and the explanation together. Use a toast for short confirmations.
 
 ### Do and don't
 
 - Do: Offer a concrete action when the reader can resolve the issue.
+- Do: Show one banner per condition and update or dismiss it as the condition changes.
 - Don't: Do not rely on colour alone to explain a result.
+- Don't: Do not stack multiple banners for the same condition.
 
 ### On phones
 

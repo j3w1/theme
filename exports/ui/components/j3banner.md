@@ -34,12 +34,14 @@ const items = [
 
 ## Usage
 
-Keep the action and the explanation together. Use a toast for short confirmations.
+Show one banner per active condition. Keep the action and the explanation together. Use a toast for short confirmations.
 
 ### Do and don't
 
 - Do: Offer a concrete action when the reader can resolve the issue.
+- Do: Show one banner per condition and update or dismiss it as the condition changes.
 - Don't: Do not rely on colour alone to explain a result.
+- Don't: Do not stack multiple banners for the same condition.
 
 ### On phones
 
