@@ -236,7 +236,7 @@ of values; screenshots never override tokens.
   indicator, never lower a contrast ratio the host already met, never set
   `outline: none` without drawing the specified ring.
 - Radii are 0, borders 1px, and the family is monospace (Hack Nerd Font) by default, with named exceptions in the rules (such as Inter and rounded chat bubbles, composer pills, `J3Switch` pills and avatars in `spec/rules/messaging.md`, `spec/rules/forms.md` and `spec/rules/lines-density-focus.md`); a host that forbids a required value gets a deviation, not a redesign.
-- Selection is a soft dark tint (`color.v5.hover` / `color.v5.selected`) and white heading text (`color.v5.heading`), with the normal thin border one step brighter on all four sides for framed lists and cards; mouse-over brightens only the border or text with no tint; transitions stay short and turn off under reduced motion without moving text (D-104). Never draw a coloured line on one side of an item as a mark for selected, state or quote (enforced by `j3w1-ui check --strict`). Focus is a ring: on fills, the ring takes the colour the rule `focus.ring` gives for that fill (D-015). Status roles keep their glyphs.
+- Selection is a soft dark tint (`color.v5.hover` / `color.v5.selected`) and white heading text (`color.v5.heading`), with the normal thin border one step brighter on all four sides for framed lists and cards; mouse-over brightens only the border or text with no tint; transitions stay short and turn off under reduced motion without moving text (D-105). Never draw a coloured line on one side of an item as a mark for selected, state or quote (enforced by `j3w1-ui check --strict`). Focus is a ring: on fills, the ring takes the colour the rule `focus.ring` gives for that fill (D-015). Status roles keep their glyphs.
 
 ## 7. Validate and report (checklist before showing j3w1)
 
@@ -255,7 +255,7 @@ Complete this checklist proportionally to the changed screens before presenting 
   only.
 - Use a blocked value, deliver a proposed profile, or leave out the required
   pending-decision disclosures.
-- Draw a coloured line on one side of an item (left/right/top border or inset shadow bar) as a mark for selected, state or quote (D-104; refused by `j3w1-ui check --strict`).
+- Draw a coloured line on one side of an item (left/right/top border or inset shadow bar) as a mark for selected, state or quote (D-105; refused by `j3w1-ui check --strict`).
 - Take values from the site's HTML, from screenshots or from memory.
 - Touch unrelated components, layouts, copy, dependencies or build
   configuration.

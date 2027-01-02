@@ -88,7 +88,7 @@ describe("C6-02 docs-kit base (@j3w1/ui/docs)", () => {
       expect(hrefs(), prefix).toEqual([undefined, undefined, undefined, undefined, undefined]);
     }
 
-    // Non-finite marker values also omit any side marker cleanly (D-104).
+    // Non-finite marker values also omit any side marker cleanly (D-105).
     await wrapper.setProps({ marker: { top: Number.NaN, height: 24 } });
     expect(wrapper.find(".j3-docs-outline-marker").exists()).toBe(false);
     wrapper.unmount();
