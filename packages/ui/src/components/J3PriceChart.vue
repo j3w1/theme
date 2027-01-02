@@ -11,6 +11,7 @@ import {
 import { changePill, freshnessLine, J3_PRIVACY_KEY, numberText, usePrivacyMode } from "../primitives/money";
 import type { J3ChoiceValue } from "../primitives/options";
 import type { J3SegmentedItem } from "../metadata/segmented";
+import { vJ3Scroll } from "../scroll";
 import J3Button from "./J3Button.vue";
 import J3ErrorState from "./J3ErrorState.vue";
 import J3Money from "./J3Money.vue";
@@ -846,6 +847,7 @@ const RenderNode = (p: { node: VNode | null }) => p.node;
       </div>
       <div
         v-if="showTable"
+        v-j3-scroll
         class="j3-price-chart-table-wrap"
         role="region"
         :aria-label="chartName"
@@ -973,6 +975,7 @@ const RenderNode = (p: { node: VNode | null }) => p.node;
       </div>
       <div
         v-if="showTable"
+        v-j3-scroll
         class="j3-price-chart-table-wrap"
         role="region"
         :aria-label="chartName"
