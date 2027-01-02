@@ -43,7 +43,7 @@ Every check still runs in full on every `v*` release tag, nightly schedule (`0 1
 | `linux-core` | Always | Skipped (ran on PR) | Always | Always |
 | `ui-browser` (`desktop`) | Only when UI/token/importer paths change | Skipped | Always | Always |
 | `ui-browser` (`narrow` 360 px) | Only `RESPONSIVE_NARROW_SPECS` when `ui-browser` runs | Skipped | All 120 specs | All 120 specs |
-| `scroll-memory-*` timers | Shortened retry window (`__J3_SCROLL_RETRY_MS__=120`) + 1 real-clock 1500 ms smoke test | Skipped | Same | Same |
+| `scroll-memory-*` timers | Shortened retry window (`__J3_SCROLL_RETRY_MS__=120`–`250`) + 1 real-clock 1500 ms smoke test | Skipped | Same | Same |
 | `docs-browser` (`browser`) | Only when site/UI/docs/token/Windows paths change | Skipped | Always | Always |
 | `docs-browser` (`lighthouse`) | Skipped | Skipped | Always | Always |
 | `clean-install-proof` (prod SSR + clean install) | Only when package/packaging paths change | Skipped | Always | Always |

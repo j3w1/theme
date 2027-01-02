@@ -309,7 +309,7 @@ for (const [component, selector] of Object.entries(PANES)) {
   });
 
   test(`${component}: Back while hidden shows a place at the top`, about(["restore", "hidden", "traversal"], "#584 a3 finding 7: a saved top, and an entry that was never scrolled, shown after 0.1 and 1.7 s"), async ({ page }) => {
-    for (const saved of [true, false]) for (const wait of [100, RETRIED]) {
+    for (const saved of [true, false]) for (const wait of [DURING, RETRIED]) {
       const it = await open(page);
       if (saved) {
         await it.scroll(500);
