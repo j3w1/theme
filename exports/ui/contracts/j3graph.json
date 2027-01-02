@@ -14,7 +14,7 @@
       "nodes": {
         "type": "readonly J3GraphNode[]",
         "required": false,
-        "description": "Set color for an identity colour: the node gets a 1 px frame in it (when it reaches 3:1 on black) and an 8 px dot before the title. Title text stays in the theme ink."
+        "description": "Set color for an identity colour: the card keeps a quiet 1 px border and paints its role icon in that colour (lightened to 3:1 on black when weak). Pass children on a node to list its workers indented below it on one thin left line (at most fleetLimit, then +N more)."
       },
       "links": {
         "type": "readonly J3GraphLink[]",
@@ -69,6 +69,17 @@
         "required": false,
         "description": "Use true for built-in controls or external for a custom toolbar. All other values disable interaction, fit and zoom.",
         "default": true
+      },
+      "fleetLimit": {
+        "type": "number",
+        "required": false,
+        "description": "Maximum indented child rows shown under a node before +N more (default 3).",
+        "default": 3
+      },
+      "phoneList": {
+        "type": "boolean",
+        "required": false,
+        "description": "Show the whole hierarchy as an indented list on phone widths (automatic when any node has children)."
       },
       "selectable": {
         "type": "boolean | \"all\"",
@@ -227,7 +238,7 @@
     ],
     "purpose": "Inspect relationships between labelled nodes and directed links.",
     "usage": "Set controls to true for the toolbar or external for custom controls. False and other strings leave the map static. Fit and zoom then have no effect.",
-    "onPhones": "Wide maps open at readable zoom on the root card for panning; Fit to view shows the whole map. Pinch to zoom; swipe scrolls at fitted scale.",
+    "onPhones": "Fleet maps read as an indented list. Wide maps open at readable zoom on the root card; Fit to view shows the whole map. Pinch to zoom.",
     "doAndDont": {
       "do": [
         "Fit the whole map on first load and keep labels legible."

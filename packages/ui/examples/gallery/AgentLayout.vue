@@ -4,15 +4,21 @@ import {
   J3Button, J3Cluster, J3Graph, J3Stack,
   type J3GraphLayoutInput, type J3GraphLayoutResult, type J3GraphMethods, type J3GraphNode, type J3GraphNodeId,
 } from "@j3w1/ui";
-import { links as allLinks, nodes as allNodes } from "./agents-map";
 
+const team: readonly J3GraphNode[] = [
+  { id: "director", label: "Director", role: "director", color: "accent", state: "working", meta: "Routing active tracks", context: 34, tokens: "28.1k" },
+  { id: "an-ren", label: "dev-renovation", role: "analyst", color: "gold", state: "working", meta: "Reviewing layout specs", context: 41, tokens: "15.2k" },
+  { id: "des-ren", label: "Design previews", role: "designer", color: "rose", state: "working", meta: "Capturing 1440 and 412 views" },
+  { id: "sc-prov", label: "Provider colours", role: "scout", color: "violet", state: "ok", meta: "Verified contrast ratios" },
+];
 const ids: J3GraphNodeId[] = ["director", "an-ren", "des-ren", "sc-prov"];
-const team = allNodes.filter((node) => ids.includes(node.id!));
 const groups = [{ id: "analysts", label: "Analysts · 3" }];
 const legend = [{ label: "Assignment", color: "bright" }, { label: "Review", color: "violet" }];
-const routes = allLinks
-  .filter((link) => ids.includes(link.from) && ids.includes(link.to))
-  .map((link) => ({ ...link, color: link.to === "sc-prov" ? "violet" : "bright" }));
+const routes = [
+  { id: "event-an-ren", from: "director", to: "an-ren", color: "bright" },
+  { id: "event-des-ren", from: "an-ren", to: "des-ren", color: "bright" },
+  { id: "event-sc-prov", from: "an-ren", to: "sc-prov", color: "violet" },
+];
 
 const graph = useTemplateRef<J3GraphMethods>("graph");
 const swapped = ref(false);

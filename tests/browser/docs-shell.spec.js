@@ -1685,11 +1685,14 @@ test(
         expect(agentsBox.width, `gallery-graph/ ${touch ? "touch" : "mouse"} fits 412`).toBeLessThanOrEqual(412);
         expect(agentsBox.height, `gallery-graph/ ${touch ? "touch" : "mouse"} height`).toBeGreaterThan(0);
         expect(agentsBox.overflow, `gallery-graph/ ${touch ? "touch" : "mouse"} no sideways scroll`).toBeLessThanOrEqual(0);
-        const agentsRoot = agentsMap.locator("xpath=..");
-        await expect(agentsRoot.getByRole("button", { name: "Fit to view" })).toBeVisible();
-        const zoomOutput = agentsRoot.locator(".j3-graph-zoom-output");
+        await expect(agentsMap).toHaveAttribute("data-j3-phone-list", "true");
+        await expect(agentsMap.locator(".j3-graph-phone-list")).toBeVisible();
+        await expect(agentsMap.locator(".j3-graph-fleet-more").first()).toBeVisible();
+        const zoomGraphRoot = page.locator(".j3-graph-root:has(.j3-graph-zoom-output)").first();
+        await expect(zoomGraphRoot.getByRole("button", { name: "Fit to view" })).toBeVisible();
+        const zoomOutput = zoomGraphRoot.locator(".j3-graph-zoom-output");
         const zoomBefore = parseInt((await zoomOutput.textContent()) ?? "0", 10);
-        await agentsRoot.getByRole("button", { name: "Zoom in" }).click();
+        await zoomGraphRoot.getByRole("button", { name: "Zoom in" }).click();
         await expect.poll(async () => parseInt((await zoomOutput.textContent()) ?? "0", 10)).toBeGreaterThan(zoomBefore);
 
         await page.goto(`${origin}gallery-graph/#crown`, { waitUntil: "networkidle" });
