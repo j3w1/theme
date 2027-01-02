@@ -1949,6 +1949,57 @@
         "notes": []
       }
     },
+    "j3dockpanel": {
+      "id": "j3dockpanel",
+      "name": "J3DockPanel",
+      "group": "Overlays > Dialogs",
+      "purpose": "Inspect details beside the page without floating over content.",
+      "usage": "Dock the panel in your layout grid so page content shrinks beside it. On narrower screens it fills the content area or screen with zero margin.",
+      "onPhones": "Takes the full screen with zero margin and a Back button in the header. Escape closes and returns focus.",
+      "doAndDont": {
+        "do": [
+          "Use J3DockPanel for non-modal inspectors and detail panes that sit beside the workspace."
+        ],
+        "dont": [
+          "Don’t repeat the navigation rail's buttons inside a docked panel, and don’t add outer margins or shadows."
+        ]
+      },
+      "anatomy": {
+        "parts": [
+          "**Header** holds the title, optional actions, and Close (or Back on narrow screens).",
+          "**Body** scrolls inside a quiet J3ScrollArea.",
+          "**Footer** anchors optional actions at the bottom."
+        ],
+        "note": null
+      },
+      "exampleTitle": "Docked beside page content",
+      "examplesTitle": "Left vs right docked panels",
+      "states": [
+        "Docked right",
+        "Docked left"
+      ],
+      "related": [
+        "j3navrail",
+        "j3drawer",
+        "j3dialog",
+        "j3panel",
+        "j3splitter"
+      ],
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Tab",
+            "Move through header actions, body controls and footer actions."
+          ],
+          [
+            "Escape",
+            "Close the panel and return focus to the opener."
+          ]
+        ],
+        "notes": []
+      }
+    },
     "j3docslayout": {
       "id": "j3docslayout",
       "name": "J3DocsLayout",
@@ -4397,6 +4448,57 @@
         ]
       },
       "stylingHooks": "It shares J3Select's density hooks and `data-j3-labelled` marker; once it holds chips, its frame keeps its full width."
+    },
+    "j3navrail": {
+      "id": "j3navrail",
+      "name": "J3NavRail",
+      "group": "Navigation > App shell",
+      "purpose": "Switch top-level destinations from an icon-and-word rail that resizes with the screen.",
+      "usage": "Place J3NavRail in the first column of the workspace grid. Thin red lines separate buttons; hover brightens ink; active fades in a soft dark tint without moving text.",
+      "onPhones": "Becomes a 52 px horizontal scrollable bottom strip with non-overlapping scroll cues, keeping every destination reachable with no More entry.",
+      "doAndDont": {
+        "do": [
+          "Keep one icon and one short word inside each rail button, and pin secondary tools in utilityItems."
+        ],
+        "dont": [
+          "Don’t add boxed tiles, a coloured side line, or a More overflow button."
+        ]
+      },
+      "anatomy": {
+        "parts": [
+          "**Primary list** fills the rail height with thin red separators between buttons.",
+          "**Utility group** pins secondary items at the bottom (or trailing end on phones).",
+          "**Attention badge** shows a positive count in the corner without shifting the label."
+        ],
+        "note": null
+      },
+      "exampleTitle": "Wide rail with utilities",
+      "examplesTitle": "Rail paired with a docked panel",
+      "states": [
+        "Wide rail (76 px)",
+        "Fold rail (60 px)",
+        "Phone bottom strip (52 px)"
+      ],
+      "related": [
+        "j3dockpanel",
+        "j3sidebarnav",
+        "j3appbar",
+        "j3tabs"
+      ],
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Tab",
+            "Move through enabled destination buttons and links."
+          ],
+          [
+            "Enter Space",
+            "Activate the focused destination (Enter follows links)."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3nodechip": {
       "id": "j3nodechip",
@@ -8739,7 +8841,7 @@
           "id": "cat-navigation",
           "title": "Navigation",
           "paragraphs": [
-            "12 components across App shell, In the page, Commands."
+            "13 components across App shell, In the page, Commands."
           ],
           "bullets": []
         },
@@ -8771,7 +8873,7 @@
           "id": "cat-overlays",
           "title": "Overlays",
           "paragraphs": [
-            "7 components across Dialogs, Floating."
+            "8 components across Dialogs, Floating."
           ],
           "bullets": []
         },
@@ -10499,6 +10601,12 @@
           "bullets": []
         },
         {
+          "id": "sample-j3dockpanel",
+          "title": "J3DockPanel",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
           "id": "sample-j3commandpalette",
           "title": "J3CommandPalette",
           "paragraphs": [],
@@ -10631,6 +10739,12 @@
         {
           "id": "sample-j3sidebarnav",
           "title": "J3SidebarNav",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3navrail",
+          "title": "J3NavRail",
           "paragraphs": [],
           "bullets": []
         },

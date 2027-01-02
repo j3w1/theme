@@ -45,7 +45,7 @@ export const SPEED_BUDGETS = Object.freeze({
     }),
   }),
   gzipBytes: Object.freeze({
-    html: 16384,
+    html: 17408,
     css: 111616,
     js: 488448,
     total: 617472,

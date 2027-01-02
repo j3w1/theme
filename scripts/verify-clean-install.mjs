@@ -93,6 +93,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3SkipLink: 3 * 1024, // measured 2563 B in hosted clean-install-proof (PR CI 50730312294 on 1d0089c1; +10 % = 2819.3 B, next KiB)
   J3Breadcrumbs: 28 * 1024, // 27771 B in run 51927894864 with explicit refresh scroll memory (#1034) on main (#1048), 27059 B without (run 51799530126); next KiB only, not +10 %. Before, 27 KiB: measured 24985 B in hosted clean-install-proof (CI 51510944177 on 68fc7522; +10 % = 27483.5 B, next KiB; the collapsed levels open in J3Menu, which is most of it)
   J3SidebarNav: 19 * 1024, // 18451 B in run 51775951619 with the scroll memory that waits for late content (#1028), 17652 B without; next KiB only, not +10 %. Before, 18 KiB: measured 16406 B in hosted clean-install-proof (run 51661476162), 22 B over 16 KiB (+10 % = 18047 B, next KiB); J3Icon, v-j3-scroll, scroll memory and route-link included
+  J3NavRail: 14 * 1024, // composes J3Icon and route-link; sized for initial clean-install-proof measurement (#1143)
   J3Prose: 29 * 1024, // 29209 B in run 51800246986 with explicit refresh scroll memory (#1034), 28645 B without (run 51799530126); next KiB only, not +10 %. Before, 28 KiB: measured 25850 B in hosted clean-install-proof (single import, gzip 9; 5bed366d baseline, job 156853932417; #207, +10 % = 28435 B, next KiB; composes J3Code -> J3Button, J3Icon, J3CopyButton, J3ScrollArea and J3Checkbox; +804 B A24.2 J3Checkbox in 485dc577, +100 B v5 shared primitives in 3e65cc32, +942 B a16.1 inline-copy support in d855ca14)
   J3Splitter: 3 * 1024, // measured 2471 B after v5's tree-shaking (+10 % = 2718 B, next KiB)
   J3Page: 18 * 1024, // 17413 B in run 51800246986 with explicit refresh scroll memory (#1034), 16819 B without (run 51799530126); next KiB only, not +10 %. Before, 17 KiB: 16819 B in run 51775951619 with the scroll memory that waits for late content (#1028), 15972 B without; next KiB only, not +10 %. Before, 16 KiB: measured 14554 B (+10 % = 16010 B, next KiB; includes J3ScrollArea for height and J3PageHeader's J3Badge -> J3Button + J3Icon)
@@ -108,6 +109,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Card: 11 * 1024, // measured 9990 B in hosted clean-install-proof (job 156705224896 on fc2da4d4; +10 % = 10989.0 B, next KiB; includes J3PageHeader's J3Badge and J3Skeleton)
   J3Dialog: 20 * 1024, // measured 18466 B in hosted clean-install-proof (single import, gzip 9; exact-head run cited in the PR; +10 % = 20312.6 B, next KiB; composes J3ScrollArea, J3Button/J3Icon and shared modal primitive)
   J3Drawer: 21 * 1024, // measured 18810 B in hosted clean-install-proof (single import, gzip 9; exact-head run cited in the PR; +10 % = 20691 B, next KiB; built on J3Dialog)
+  J3DockPanel: 18 * 1024, // composes J3Button, J3Cluster, J3IconButton, J3ScrollArea and J3Text; sized for initial clean-install-proof measurement (#1143)
   J3ConfirmDialog: 21 * 1024, // 20706 B in run 51800246986 with explicit refresh scroll memory (#1034), 20131 B without (run 51799530126); next KiB only, not +10 %. Before, 20 KiB: measured 17846 B in hosted clean-install-proof (job 158989242742 on 850de828; +10 % = 19630.6 B, next KiB; built on J3Dialog, 17444 B in the same job)
   J3Pagination: 10 * 1024, // measured 9138 B in hosted clean-install-proof (job 156890714701, +10 % = 10051.8 B, next KiB)
   J3Toolbar: 11 * 1024, // measured 9555 B in hosted clean-install-proof (job 156890714701, +10 % = 10510.5 B, next KiB)
@@ -718,6 +720,11 @@ export default defineConfig({
         <p>Navigation links</p>
         <template #footer="{ close }"><J3Button variant="tertiary" @click="close">Reset</J3Button></template>
       </J3Drawer>
+      <J3NavRail model-value="home" mode="wide" :items="[{ id: 'home', label: 'Home', icon: 'home' }, { id: 'inbox', label: 'Inbox', icon: 'inbox', badge: 2 }]" :utility-items="[{ id: 'settings', label: 'Settings', icon: 'gear' }]" @update:model-value="(value: string | number) => value" @select="(item) => item.label" />
+      <J3DockPanel :open="false" title="Inspector" side="right" mode="docked" :width="360" :rail-offset="76" :persistent="false" @update:open="(open: boolean) => open">
+        <p>Docked details</p>
+        <template #footer="{ close }"><J3Button variant="tertiary" @click="close">Done</J3Button></template>
+      </J3DockPanel>
       <J3ConfirmDialog :open="false" title="Delete draft?" message="Removes the draft permanently." confirm="Delete draft" cancel="Keep editing" danger :loading="false" width="sm" :persistent="false" @update:open="(open: boolean) => open" @confirm="() => undefined" @cancel="() => undefined" />
       <J3Pagination :model-value="1" :pages="5" @update:model-value="(page: number) => page" @more="() => undefined" />
       <J3Toolbar label="Layout" model-value="List" :items="['List', { label: 'Save', value: 'save', loading: true }]" @update:model-value="(value: string | number) => value" @select="(item) => item" />
@@ -938,6 +945,8 @@ import type { J3PanelProps } from "@j3w1/ui";
 import type { J3CardProps } from "@j3w1/ui";
 import type { J3DialogMethods, J3DialogProps, J3DialogWidth } from "@j3w1/ui";
 import type { J3DrawerMethods, J3DrawerProps, J3DrawerSide } from "@j3w1/ui";
+import type { J3DockPanelEvents, J3DockPanelMethods, J3DockPanelMode, J3DockPanelProps, J3DockPanelSide } from "@j3w1/ui";
+import type { J3NavRailEvents, J3NavRailItem, J3NavRailMode, J3NavRailProps, J3NavRailValue } from "@j3w1/ui";
 import type { J3ConfirmDialogEvents, J3ConfirmDialogMethods, J3ConfirmDialogProps } from "@j3w1/ui";
 import type { J3PaginationEvents, J3PaginationProps } from "@j3w1/ui";
 import type { J3ToolbarEvents, J3ToolbarItem, J3ToolbarOption, J3ToolbarProps } from "@j3w1/ui";
@@ -1387,6 +1396,20 @@ export const drawerProps: J3DrawerProps = { open: false, title: "Browse docs", s
 export const badDrawerSide: J3DrawerProps = { side: "top" };
 export type DialogMethodsCheck = J3DialogMethods;
 export type DrawerMethodsCheck = J3DrawerMethods;
+export const dockPanelSide: J3DockPanelSide = "right";
+export const dockPanelMode: J3DockPanelMode = "docked";
+export const dockPanelProps: J3DockPanelProps = { open: true, title: "Inspector", side: dockPanelSide, width: 400, mode: dockPanelMode, railOffset: 76, persistent: false, selectable: true };
+// @ts-expect-error J3DockPanel side is left or right only.
+export const badDockPanelSide: J3DockPanelProps = { side: "bottom" };
+export const dockPanelEvents: J3DockPanelEvents = { "update:open": [false] };
+export type DockPanelMethodsCheck = J3DockPanelMethods;
+export const navRailMode: J3NavRailMode = "wide";
+export const navRailValue: J3NavRailValue = "home";
+export const navRailItem: J3NavRailItem = { id: "home", label: "Home", icon: "home", badge: 2 };
+export const navRailProps: J3NavRailProps = { items: [navRailItem], utilityItems: [], modelValue: navRailValue, label: "Workspace", mode: navRailMode, selectable: false };
+// @ts-expect-error J3NavRail mode is a closed list.
+export const badNavRailMode: J3NavRailProps = { mode: "floating" };
+export const navRailEvents: J3NavRailEvents = { "update:modelValue": ["home"], select: [navRailItem] };
 export const confirmDialogProps: J3ConfirmDialogProps = { open: false, title: "Delete draft?", message: "Removes the draft permanently.", confirm: "Delete draft", cancel: "Keep editing", danger: true, loading: false, width: "sm", persistent: false, selectable: true };
 // @ts-expect-error J3ConfirmDialog width is a closed list.
 export const badConfirmDialogWidth: J3ConfirmDialogProps = { width: "xl" };

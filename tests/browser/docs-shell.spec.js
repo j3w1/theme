@@ -7,6 +7,7 @@ import { cleanupSharedSiteDist, getSharedSiteDist } from "../helpers/site-dist.m
 import { test, expect } from "./evidence-fixture.mjs";
 import { verification } from "./verification.mjs";
 import { repoRoot } from "../../scripts/lib/fs.mjs";
+import { buildRouteTable } from "../../site/lib/routes.mjs";
 import { serveTree } from "../../scripts/tooling/static-server.mjs";
 
 function readBreadcrumb(selector) {
@@ -2570,5 +2571,137 @@ test(
     for (let i = 0; i < beforeFilterLefts.length; i += 1) {
       expect(Math.abs(emptyFilterLefts[i] - beforeFilterLefts[i]), `column ${i} left edge on empty search`).toBeLessThanOrEqual(1);
     }
+  },
+);
+
+test(
+  "Scrollbars page drawn states match the live J3ScrollArea component (#1197)",
+  scope(
+    ["rest", "hover"],
+    "Chromium desktop at 1440x900: drawn scrollbar states on /scrollbar/ match live J3ScrollArea thumb and arrow colours (#482b2b indicator, #986f72 expanded thumb and arrows).",
+  ),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(origin + "scrollbar/", { waitUntil: "networkidle" });
+
+    const held = await page.locator(".docs-held").evaluateAll((cards) =>
+      cards.map((card) => {
+        const label = card.getAttribute("aria-label") ?? "";
+        const gutter = card.querySelector(".docs-held-gutter");
+        if (!gutter) return { label, hasGutter: false };
+        const thumb = gutter.querySelector("i");
+        const arrow = gutter.querySelector(".docs-held-arrow");
+        const thumbStyle = getComputedStyle(thumb);
+        const arrowStyle = getComputedStyle(arrow);
+        return {
+          label,
+          hasGutter: true,
+          expanded: gutter.classList.contains("is-expanded"),
+          thumbWidth: thumbStyle.width,
+          thumbBg: thumbStyle.backgroundColor,
+          arrowColor: arrowStyle.color,
+          arrowOpacity: arrowStyle.opacity,
+        };
+      }),
+    );
+
+    expect(held).toEqual([
+      { label: "Scrollbar state: Rest", hasGutter: false },
+      {
+        label: "Scrollbar state: Indicator",
+        hasGutter: true,
+        expanded: false,
+        thumbWidth: "2px",
+        thumbBg: "rgb(72, 43, 43)",
+        arrowColor: "rgb(72, 43, 43)",
+        arrowOpacity: "0",
+      },
+      {
+        label: "Scrollbar state: Expanded",
+        hasGutter: true,
+        expanded: true,
+        thumbWidth: "4px",
+        thumbBg: "rgb(152, 111, 114)",
+        arrowColor: "rgb(152, 111, 114)",
+        arrowOpacity: "1",
+      },
+      {
+        label: "Scrollbar state: Pressed / drag",
+        hasGutter: true,
+        expanded: true,
+        thumbWidth: "4px",
+        thumbBg: "rgb(152, 111, 114)",
+        arrowColor: "rgb(152, 111, 114)",
+        arrowOpacity: "1",
+      },
+    ]);
+
+    // Compare against the real live J3ScrollArea on the same page when expanded (poll past the 80 ms transition).
+    const liveGutter = page.locator(".docs-log > .j3-scroll-area-gutter").first();
+    await liveGutter.hover();
+    await expect(liveGutter).toHaveClass(/j3-scroll-area-gutter--expanded/);
+    await expect
+      .poll(() =>
+        liveGutter.evaluate((el) => {
+          const thumb = el.querySelector(".j3-scroll-area-thumb");
+          const arrow = el.querySelector(".j3-scroll-area-arrow");
+          return {
+            thumbBg: getComputedStyle(thumb, "::before").backgroundColor,
+            arrowColor: getComputedStyle(arrow).color,
+          };
+        }),
+      )
+      .toEqual({
+        thumbBg: "rgb(152, 111, 114)",
+        arrowColor: "rgb(152, 111, 114)",
+      });
+  },
+);
+
+test(
+  "public pages and kit demos have no native light grey scrollbar and no old red thumb text (#1197)",
+  scope(
+    ["default"],
+    "Chromium desktop at 1440x900 across all built public routes: no overflowing scroll container keeps an unstyled native scrollbar (except J3Money's documented thin dark-rose bar), and no page renders old 'red thumb' copy.",
+  ),
+  async ({ page }) => {
+    test.setTimeout(180_000);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const { routes } = await buildRouteTable();
+    const violations = [];
+
+    for (const route of routes) {
+      const rel = route.path.replace(/^\/+/, "");
+      await page.goto(origin + rel, { waitUntil: "domcontentloaded" });
+      await page.locator("main, .docs-page-head h1").first().waitFor({ state: "attached", timeout: 10_000 });
+      const report = await page.evaluate(() => {
+        const text = (document.body?.innerText ?? "").toLowerCase();
+        const hasRedThumb = text.includes("red thumb");
+        const nativeBars = [];
+        for (const el of document.querySelectorAll("*")) {
+          const style = getComputedStyle(el);
+          const ox = style.overflowX;
+          const oy = style.overflowY;
+          const scrollsY = (oy === "auto" || oy === "scroll") && el.scrollHeight > el.clientHeight + 1;
+          const scrollsX = (ox === "auto" || ox === "scroll") && el.scrollWidth > el.clientWidth + 1;
+          if (!scrollsX && !scrollsY) continue;
+          if (style.scrollbarWidth === "none") continue;
+          if (el.classList.contains("j3-money-val") && style.scrollbarWidth === "thin" && style.scrollbarColor.includes("rgb(72, 43, 43)")) {
+            continue;
+          }
+          nativeBars.push({
+            tag: el.tagName.toLowerCase(),
+            cls: typeof el.className === "string" ? el.className : "",
+            scrollbarWidth: style.scrollbarWidth,
+            scrollbarColor: style.scrollbarColor,
+          });
+        }
+        return { hasRedThumb, nativeBars };
+      });
+      if (report.hasRedThumb) violations.push({ path: route.path, issue: "old 'red thumb' text" });
+      if (report.nativeBars.length) violations.push({ path: route.path, issue: "native scrollbar", bars: report.nativeBars });
+    }
+
+    expect(violations).toEqual([]);
   },
 );
