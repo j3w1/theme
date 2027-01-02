@@ -32,9 +32,54 @@ const selected = ref<string | number>("plan");
 const chipSelected = ref(false);
 const graphApi = ref<J3GraphMethods | null>(null);
 const reducedGraphApi = ref<J3GraphMethods | null>(null);
+const trunkGraphApi = ref<J3GraphMethods | null>(null);
+const trunkFolded = ref(false);
+const trunkSelected = ref<string | number>("t5");
 
-(window as unknown as { __graphApi?: () => J3GraphMethods | null; __reducedGraphApi?: () => J3GraphMethods | null }).__graphApi = () => graphApi.value;
+const trunkCardW = 160;
+const trunkGapX = 20;
+const trunkTotalW = 30 * trunkCardW + 29 * trunkGapX;
+const trunkParentNode: J3GraphNode = {
+  id: "trunk-root",
+  label: "Director",
+  state: "working",
+  x: (trunkTotalW - trunkCardW) / 2,
+  y: 12,
+  width: trunkCardW,
+};
+const trunkAnchorNode: J3GraphNode = {
+  id: "trunk-anchor",
+  label: "Concierge",
+  state: "idle",
+  x: (trunkTotalW - trunkCardW) / 2 + trunkCardW + 24,
+  y: 12,
+  width: trunkCardW,
+};
+const trunkChildren: J3GraphNode[] = Array.from({ length: 30 }, (_, i) => ({
+  id: `t${i}`,
+  label: `Card ${i + 1}`,
+  state: i % 3 === 0 ? "working" : "ok",
+  x: i * (trunkCardW + trunkGapX),
+  y: 120,
+  width: trunkCardW,
+}));
+const trunkChildLinks: J3GraphLink[] = trunkChildren.map((c, i) => ({
+  id: `tl${i}`,
+  from: "trunk-root",
+  to: c.id!,
+}));
+
+(window as unknown as {
+  __graphApi?: () => J3GraphMethods | null;
+  __reducedGraphApi?: () => J3GraphMethods | null;
+  __trunkGraphApi?: () => J3GraphMethods | null;
+  __setTrunkFolded?: (folded: boolean) => void;
+}).__graphApi = () => graphApi.value;
 (window as unknown as { __reducedGraphApi?: () => J3GraphMethods | null }).__reducedGraphApi = () => reducedGraphApi.value;
+(window as unknown as { __trunkGraphApi?: () => J3GraphMethods | null }).__trunkGraphApi = () => trunkGraphApi.value;
+(window as unknown as { __setTrunkFolded?: (folded: boolean) => void }).__setTrunkFolded = (folded: boolean) => {
+  trunkFolded.value = folded;
+};
 
 document.getElementById("app")?.setAttribute("hidden", "");
 const host = document.body.appendChild(document.createElement("section"));
@@ -101,6 +146,21 @@ createApp(() =>
         groups: [{ id: "g1", label: "Team", nodes: ["a", "b"], color: "green" }],
         legend: [{ label: "Assignment", color: "bright" }, { label: "Review", color: "violet" }],
         height: 200,
+      }),
+    ]),
+    h("div", { id: "graph-trunk-30" }, [
+      h(J3Graph, {
+        ref: trunkGraphApi,
+        label: "Shared trunk 30 cards",
+        density: "compact",
+        layout: "fixed",
+        modelValue: trunkSelected.value,
+        "onUpdate:modelValue": (v: string | number) => {
+          trunkSelected.value = v;
+        },
+        nodes: trunkFolded.value ? [trunkParentNode, trunkAnchorNode] : [trunkParentNode, trunkAnchorNode, ...trunkChildren],
+        links: trunkFolded.value ? [] : trunkChildLinks,
+        height: 260,
       }),
     ]),
     h("div", { id: "chip-standalone" }, [

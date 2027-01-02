@@ -19,7 +19,7 @@
       "links": {
         "type": "readonly J3GraphLink[]",
         "required": false,
-        "description": "Set id, from, to and label. Links route around intervening nodes. color reaches the line, its arrow and its signal; signalColor sets the signal alone."
+        "description": "Set id, from, to and label. From two children on, a parent automatically shares one curved trunk with a small round port at the parent edge; other links route around intervening nodes. color reaches the line, its arrow and its signal; signalColor sets the signal alone."
       },
       "groups": {
         "type": "readonly J3GraphGroup[]",
@@ -238,7 +238,7 @@
     },
     "anatomy": {
       "parts": [
-        "Labelled regions surround related nodes, links route around intervening nodes, and the legend lists every present state. Pinch or drag to explore."
+        "Labelled regions frame related nodes. Parents with two or more children share one trunk with straight branches; other links route around cards."
       ],
       "note": null
     },

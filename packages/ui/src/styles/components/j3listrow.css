@@ -57,9 +57,19 @@
   .j3-list-row:not(.j3-list-row--unread):not(.j3-list-row--active):not([aria-disabled="true"]) > .j3-row-content > strong:only-child {
     color: var(--color-v5-item-title);
   }
-  .j3-list-row--unread:not(.j3-list-row--active) > .j3-row-content > strong {
+  .j3-list-row--unread:not(.j3-list-row--active):not([aria-disabled="true"]) > .j3-row-content > strong {
     font-weight: 700;
-    color: var(--color-v5-item-title);
+    color: var(--color-v5-bright);
+  }
+  .j3-list-row--unread > .j3-row-content > strong::before {
+    content: "";
+    display: inline-block;
+    width: var(--v5-size-space-6);
+    height: var(--v5-size-space-6);
+    border-radius: 50%;
+    background-color: var(--color-v5-accent);
+    margin-inline-end: var(--v5-size-space-6);
+    vertical-align: 0.12em;
   }
   .j3-list-row > .j3-row-content > small,
   .j3-list-row > .j3-end > small {
@@ -198,6 +208,13 @@
 
   @media (forced-colors: active) {
     .j3-list-row > .j3-row-action:focus-visible { outline-color: Highlight; }
+    .j3-list-row--unread > .j3-row-content > strong::before {
+      forced-color-adjust: none;
+      background-color: CanvasText;
+    }
+    .j3-list-row--unread.j3-list-row--active:not([aria-disabled="true"]) > .j3-row-content > strong::before {
+      background-color: HighlightText;
+    }
     .j3-list-row--active:not([aria-disabled="true"]) {
       forced-color-adjust: none;
       background-color: Highlight;
