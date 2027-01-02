@@ -128,7 +128,7 @@ test("forced colours keep the current workspace, focus ring and disabled switche
   const system = await page.evaluate(() => {
     const probe = document.body.appendChild(document.createElement("i"));
     const read = name => { probe.style.cssText = `forced-color-adjust:none;color:${name}`; return getComputedStyle(probe).color; };
-    const colours = { Highlight: read("Highlight"), GrayText: read("GrayText"), Canvas: read("Canvas") };
+    const colours = { Highlight: read("Highlight"), HighlightText: read("HighlightText"), GrayText: read("GrayText"), Canvas: read("Canvas") };
     probe.remove();
     return colours;
   });
@@ -146,8 +146,9 @@ test("forced colours keep the current workspace, focus ring and disabled switche
   await ring(current, "-1px");
   await expect(current).toHaveCSS("font-weight", "700");
   await expect(current).toHaveCSS("background-color", system.Highlight);
+  await expect(current).toHaveCSS("color", system.HighlightText);
   await expect(current.locator("svg")).toHaveCount(0);
-  expect(await current.evaluate(el => getComputedStyle(el).color)).not.toBe(system.Canvas);
+  expect(await current.evaluate(el => getComputedStyle(el).color)).not.toBe(system.Highlight);
   await page.keyboard.press("Escape");
   const disabled = page.locator("#disabled");
   await expect(disabled).toHaveCSS("opacity", "1");
