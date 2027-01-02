@@ -126,10 +126,13 @@ to render.
 multi-select behaviour via `multiSelect` (default `false`; `J3DataTable.selectRows` and `J3MessageList.selection`
 remain compatible aliases) backed by `useMultiSelect`. When off, existing behaviour is unchanged. When on:
 checkboxes stay hidden at rest (`opacity: 0`, keeping Tab and screen-reader reachability), reveal on fine-pointer
-row hover or keyboard focus with **0 px layout shift** (showing or hiding the checkbox moves nothing in any listing
-component, including `J3Table` `stack` card mode, `J3DataTable`, and rows with thumbnails or ID text, across mouse,
-keyboard, touch long press, and selection mode entry/exit), and all appear once selection mode starts on the first tick or a touch/pen long press
-(~520 ms, cancelled by scroll or >9 px movement); row clicks toggle in selection mode; `Shift+click` and
+row hover or keyboard focus with **0 px layout shift** (showing or hiding checkboxes or the selection bar moves
+nothing horizontally or vertically in any listing component — including `J3Table` `stack` card mode, `J3DataTable`,
+`J3List` with `#toolbar`, and rows with thumbnails or ID text — across mouse, keyboard, touch long press, selection
+mode entry/exit, and narrow 412 px wrapping), and all appear once selection mode starts on the first tick or a touch/pen long press
+(~520 ms, cancelled by scroll or >9 px movement); when a component has a toolbar (`J3List` `#toolbar`,
+`J3DocumentGallery`, `J3FileBrowser`), the selection bar takes the exact place and height of the toolbar it replaces
+and overlays downward if buttons wrap, and otherwise floats out of flow so content moves 0 px; row clicks toggle in selection mode; `Shift+click` and
 `Shift+Space` select the contiguous enabled range from the last anchor (including off-DOM rows in virtualised
 lists); `Escape` or `Done` clears and exits selection mode; a persistent `aria-live="polite"` status announces the
 count; "Select all" targets only the currently visible/filtered enabled rows, and filtering prunes hidden selected

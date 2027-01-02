@@ -448,10 +448,9 @@
     min-width: 0;
   }
 
-  .j3-ex-list-shell > .j3-ms-bar {
+  .j3-ex-cmd-head > .j3-ms-bar {
     border-inline: 0;
     border-top: 0;
-    flex: 0 0 auto;
   }
 
   .j3-ex-list {

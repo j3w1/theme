@@ -1473,6 +1473,7 @@ Import from `@j3w1/ui`.
 | `default` | — | Main content supplied by the caller. |
 | `item` | `scope: { item: unknown; index: number }` | Provide custom item content. |
 | `empty` | — | Message shown when there are no records. |
+| `toolbar` | — | Optional toolbar above the list; in selection mode the selection bar takes its exact place and height. |
 | `selectionActions` | `scope: { selected: readonly (string \| number)[]; clear: () => void }` | Provide bulk actions rendered inside the multi-select selection bar. |
 
 | Event | Payload | Description |
@@ -2065,6 +2066,7 @@ Import from `@j3w1/ui`.
 | `retry` | `boolean` | No | `false` | Offer another attempt after an error. |
 | `inline` | `boolean` | No | `false` | Use the compact inline presentation. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+| `overlay` | `boolean` | No | `false` | Layer the banner over a positioned frame or picture so showing or dismissing it moves nothing. |
 
 | Slot | Props | Description |
 | --- | --- | --- |
@@ -2092,6 +2094,7 @@ Import from `@j3w1/ui`.
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 | `duration` | `number` | No | — | Duration in milliseconds. |
 | `progress` | `number` | No | — | Current completion value. |
+| `floating` | `boolean` | No | `false` | Float above the viewport corner so showing or dismissing the toast moves nothing. |
 
 | Slot | Props | Description |
 | --- | --- | --- |
@@ -3064,6 +3067,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- |
 | `default` | — | Main content supplied by the caller. |
 | `actions` | — | Provide custom actions content. |
+| `notice` | — | Short message layered over the top of the screen without moving the frame. |
 
 | Event | Payload | Description |
 | --- | --- | --- |

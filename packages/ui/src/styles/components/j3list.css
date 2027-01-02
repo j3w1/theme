@@ -18,6 +18,17 @@
     text-decoration-line: none;
   }
 
+  .j3-list > .j3-list-head {
+    margin-block-end: var(--v5-size-gap);
+  }
+  .j3-list > .j3-list-head > .j3-list-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--v5-size-gap);
+    min-width: 0;
+  }
+
   .j3-list > .j3-sort-row {
     display: grid;
     grid-template-columns: var(--v5-size-control-height) minmax(0, 1fr);
@@ -27,6 +38,9 @@
   }
   .j3-list > .j3-sort-row--target {
     background-color: var(--color-v5-selected);
+  }
+  .j3-list--multi-select {
+    position: relative;
   }
   .j3-list--multi-select .j3-list-ms-row {
     display: grid;

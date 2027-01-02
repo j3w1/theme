@@ -333,7 +333,8 @@ function onGridKeydown(event: KeyboardEvent): void {
     :selectable="resolvedSelectable"
     v-bind="ms.containerAttrs()"
   >
-    <div class="j3-doc-gallery-toolbar">
+    <div class="j3-doc-gallery-head j3-ms-head">
+      <div class="j3-doc-gallery-toolbar">
       <J3SearchField
         label="Filter documents"
         placeholder="Find documents"
@@ -365,37 +366,38 @@ function onGridKeydown(event: KeyboardEvent): void {
         :selectable="scopedSelection"
         @update:model-value="onViewUpdate"
       />
-    </div>
+      </div>
 
-    <span v-if="canSelect" class="j3-ms-sr" role="status" aria-live="polite" aria-atomic="true">{{ ms.announcement.value }}</span>
+      <span v-if="canSelect" class="j3-ms-sr" role="status" aria-live="polite" aria-atomic="true">{{ ms.announcement.value }}</span>
 
-    <div v-if="canSelect && (ms.selecting.value || sel.length)" class="j3-doc-gallery-bulk" role="toolbar" aria-label="Selection actions">
-      <J3Checkbox
-        v-if="multiSelect"
-        class="j3-ms-bar-all"
-        :model-value="ms.allSelected.value"
-        :indeterminate="ms.someSelected.value"
-        :disabled="!ms.selectableKeys.value.length"
-        label="Select all"
-        :selectable="scopedSelection"
-        @update:model-value="ms.toggleAll($event)"
-      />
-      <span>{{ `${numberText(sel.length)} selected` }}</span>
-      <slot name="selectionActions" :selected="sel" :clear="clearSelection">
-        <J3Button
-          class="j3-doc-gallery-compare"
-          variant="secondary"
-          :disabled="sel.length < 2"
+      <div v-if="canSelect && (ms.selecting.value || sel.length)" class="j3-doc-gallery-bulk" role="toolbar" aria-label="Selection actions">
+        <J3Checkbox
+          v-if="multiSelect"
+          class="j3-ms-bar-all"
+          :model-value="ms.allSelected.value"
+          :indeterminate="ms.someSelected.value"
+          :disabled="!ms.selectableKeys.value.length"
+          label="Select all"
           :selectable="scopedSelection"
-          @click="emit('bulk', { action: 'compare', ids: [...sel] })"
-        >Compare selected</J3Button>
-      </slot>
-      <J3Button
-        class="j3-doc-gallery-clear"
-        variant="tertiary"
-        :selectable="scopedSelection"
-        @click="clearSelection"
-      >Clear</J3Button>
+          @update:model-value="ms.toggleAll($event)"
+        />
+        <span>{{ `${numberText(sel.length)} selected` }}</span>
+        <slot name="selectionActions" :selected="sel" :clear="clearSelection">
+          <J3Button
+            class="j3-doc-gallery-compare"
+            variant="secondary"
+            :disabled="sel.length < 2"
+            :selectable="scopedSelection"
+            @click="emit('bulk', { action: 'compare', ids: [...sel] })"
+          >Compare selected</J3Button>
+        </slot>
+        <J3Button
+          class="j3-doc-gallery-clear"
+          variant="tertiary"
+          :selectable="scopedSelection"
+          @click="clearSelection"
+        >Clear</J3Button>
+      </div>
     </div>
 
     <J3ScrollArea

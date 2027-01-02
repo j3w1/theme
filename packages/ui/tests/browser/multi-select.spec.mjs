@@ -431,3 +431,107 @@ test("0px shift on touch (coarse pointer): J3Table stack card mode, J3List, J3Da
     await context.close();
   }
 });
+
+test("0px vertical and horizontal movement: entering and exiting selection mode moves no content across all 7 listing components and J3List #toolbar at 1440px and 412px", verification({
+  component: "j3list",
+  category: "rendering",
+  states: ["rest", "selecting", "exit"],
+  variants: ["1440px", "412px", "toolbar-replace", "wrapped-actions"],
+  note: "Chromium 1440x900 and 412x915: exact getBoundingClientRect() x and y equality before, during, and after selection mode across J3List (standalone and #toolbar with wrapping actions), J3Table, J3DataTable, J3VirtualList, J3FileBrowser, J3MessageList, and J3DocumentGallery; also asserts exact toolbar-replacement top and height at 1440px.",
+}), async ({ browser }) => {
+  const measurePos = (loc) => loc.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return { x: r.x + window.scrollX, y: r.y + window.scrollY };
+  });
+  const measureBox = (loc) => loc.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return { top: r.top + window.scrollY, height: r.height };
+  });
+
+  for (const viewport of [{ width: 1440, height: 900 }, { width: 412, height: 915 }]) {
+    const context = await browser.newContext({ viewport });
+    try {
+      const page = await context.newPage();
+      const root = await fixture(page);
+
+      const cases = [
+        {
+          name: "J3List standalone",
+          checkbox: root.locator('#ms-list .j3-list-ms-check button[role="checkbox"]').nth(0),
+          content: root.locator("#ms-list .j3-list-ms-row").nth(0).locator(".j3-row-content"),
+          exit: () => root.locator("#ms-list .j3-ms-bar-done").click(),
+        },
+        {
+          name: "J3List #toolbar",
+          checkbox: root.locator('#ms-list-toolbar .j3-list-ms-check button[role="checkbox"]').nth(0),
+          content: root.locator("#ms-list-toolbar .j3-list-ms-row").nth(0).locator(".j3-row-content"),
+          toolbar: root.locator("#ms-list-toolbar .j3-list-toolbar"),
+          bar: root.locator("#ms-list-toolbar .j3-ms-bar"),
+          exit: () => root.locator("#ms-list-toolbar .j3-ms-bar-done").click(),
+        },
+        {
+          name: "J3Table",
+          checkbox: root.locator('#ms-table tbody button[role="checkbox"]').nth(0),
+          content: root.locator("#ms-table tbody tr").nth(0).locator("td").nth(1),
+          exit: () => root.locator("#ms-table .j3-ms-bar-done").click(),
+        },
+        {
+          name: "J3DataTable",
+          checkbox: root.locator('#ms-dt tbody button[role="checkbox"]').nth(0),
+          content: root.locator("#ms-dt tbody tr").nth(0).locator("td").nth(1),
+          exit: () => root.locator("#ms-dt .j3-data-table-bulk-clear").click(),
+        },
+        {
+          name: "J3VirtualList",
+          checkbox: root.locator('#ms-vl .j3-virtual-list-check button[role="checkbox"]').nth(0),
+          content: root.locator("#ms-vl .j3-virtual-list-row").nth(0).locator(".j3-vl-text"),
+          exit: () => root.locator("#ms-vl .j3-ms-bar-done").click(),
+        },
+        {
+          name: "J3FileBrowser",
+          checkbox: root.locator('#ms-fb .j3-ex-ms-check button[role="checkbox"]').nth(0),
+          content: root.locator("#ms-fb .j3-ex-row").nth(0).locator(".j3-ex-ellipsis").first(),
+          toolbar: root.locator("#ms-fb .j3-ex-strip"),
+          bar: root.locator("#ms-fb .j3-ms-bar"),
+          exit: () => root.locator("#ms-fb .j3-ms-bar-done").click(),
+        },
+        {
+          name: "J3MessageList",
+          checkbox: root.locator('#ms-msg .j3-message-list-slot button[role="checkbox"]').nth(0),
+          content: root.locator("#ms-msg .j3-message-list-slot").nth(0).locator(".j3-message-bubble"),
+          exit: () => root.locator("#ms-msg .j3-ms-bar-done").click(),
+        },
+        {
+          name: "J3DocumentGallery",
+          checkbox: root.locator('#ms-gallery .j3-doc-card-check button[role="checkbox"]').nth(0),
+          content: root.locator("#ms-gallery .j3-doc-card").nth(0).locator(".j3-doc-card-thumb"),
+          toolbar: root.locator("#ms-gallery .j3-doc-gallery-toolbar"),
+          bar: root.locator("#ms-gallery .j3-doc-gallery-bulk"),
+          exit: () => root.locator("#ms-gallery .j3-doc-gallery-clear").click(),
+        },
+      ];
+
+      for (const c of cases) {
+        await c.content.scrollIntoViewIfNeeded();
+        const before = await measurePos(c.content);
+        const toolbarBox = c.toolbar ? await measureBox(c.toolbar) : null;
+
+        await c.checkbox.click();
+        const during = await measurePos(c.content);
+        expect(during, `${c.name} @ ${viewport.width}px: during selection`).toEqual(before);
+
+        if (toolbarBox && c.bar && viewport.width >= 1440) {
+          const barBox = await measureBox(c.bar);
+          expect(barBox.top, `${c.name} @ ${viewport.width}px: bar top matches toolbar`).toBe(toolbarBox.top);
+          expect(barBox.height, `${c.name} @ ${viewport.width}px: bar height matches toolbar`).toBe(toolbarBox.height);
+        }
+
+        await c.exit();
+        const after = await measurePos(c.content);
+        expect(after, `${c.name} @ ${viewport.width}px: after exit`).toEqual(before);
+      }
+    } finally {
+      await context.close();
+    }
+  }
+});

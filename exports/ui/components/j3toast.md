@@ -81,6 +81,7 @@ Import from `@j3w1/ui`.
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 | `duration` | `number` | No | — | Duration in milliseconds. |
 | `progress` | `number` | No | — | Current completion value. |
+| `floating` | `boolean` | No | `false` | Float above the viewport corner so showing or dismissing the toast moves nothing. |
 
 | Slot | Props | Description |
 | --- | --- | --- |

@@ -109,6 +109,7 @@ Import from `@j3w1/ui`.
 | `default` | — | Main content supplied by the caller. |
 | `item` | `scope: { item: unknown; index: number }` | Provide custom item content. |
 | `empty` | — | Message shown when there are no records. |
+| `toolbar` | — | Optional toolbar above the list; in selection mode the selection bar takes its exact place and height. |
 | `selectionActions` | `scope: { selected: readonly (string \| number)[]; clear: () => void }` | Provide bulk actions rendered inside the multi-select selection bar. |
 
 | Event | Payload | Description |

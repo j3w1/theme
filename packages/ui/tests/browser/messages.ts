@@ -1,9 +1,12 @@
 import { createApp, h, ref } from "vue";
-import UI, { J3Alert, J3Banner, J3Button, J3Provider, J3Toast } from "../../src/index";
+import UI, { J3Alert, J3Banner, J3Button, J3Provider, J3RemoteFrame, J3Toast } from "../../src/index";
 
 const retries = ref<string[]>([]);
 const closes = ref<string[]>([]);
 const bannerVisible = ref(true);
+const showFloatingToast = ref(false);
+const showOverlayBanner = ref(false);
+const showFrameNotice = ref(false);
 const state = window as unknown as {
   messageEvents: { retries: string[]; closes: string[] };
   resetBanner: () => void;
@@ -112,4 +115,59 @@ createApp(() => h(J3Provider, null, () => h("div", { id: "messages-canvas", styl
   }, {
     actions: () => h(J3Button, { variant: "tertiary" }, () => "Inspect"),
   }),
+  // Zero-jump message controls: floating toast, overlay banner over a picture frame, and J3RemoteFrame #notice.
+  h("div", { id: "no-jump-messages", style: "display: grid; gap: 12px; min-width: 0;" }, [
+    h("div", { style: "display: flex; flex-wrap: wrap; gap: 8px;" }, [
+      h(J3Button, { id: "toggle-floating-toast", variant: "secondary", onClick: () => { showFloatingToast.value = !showFloatingToast.value; } }, () => "Toggle floating toast"),
+      h(J3Button, { id: "toggle-overlay-banner", variant: "secondary", onClick: () => { showOverlayBanner.value = !showOverlayBanner.value; } }, () => "Toggle overlay banner"),
+      h(J3Button, { id: "toggle-frame-notice", variant: "secondary", onClick: () => { showFrameNotice.value = !showFrameNotice.value; } }, () => "Toggle frame notice"),
+    ]),
+    showFloatingToast.value
+      ? h(J3Toast, {
+          id: "toast-floating",
+          floating: true,
+          state: "ok",
+          title: "Saved",
+          closable: true,
+          onClose: () => { showFloatingToast.value = false; },
+        })
+      : null,
+    h("div", { id: "overlay-banner-stage", style: "position: relative; min-width: 0;" }, [
+      showOverlayBanner.value
+        ? h(J3Banner, {
+            id: "banner-overlay",
+            overlay: true,
+            state: "info",
+            title: "Updated",
+            closable: true,
+            onClose: () => { showOverlayBanner.value = false; },
+          })
+        : null,
+      h("div", { id: "overlay-banner-content", style: "height: 120px; border: 1px solid var(--color-v5-line); padding: 8px;" }, "Picture content"),
+    ]),
+    h(
+      J3RemoteFrame,
+      {
+        id: "remote-frame-no-jump",
+        state: "connected",
+        device: "desktop",
+        label: "Browser session",
+        quality: "good",
+        latency: 36,
+        resolution: "1600x1000",
+      },
+      {
+        default: () => h("div", { id: "remote-frame-screen-content", style: "width: 100%; height: 100%;" }, "Remote screen"),
+        notice: showFrameNotice.value
+          ? () => h(J3Banner, {
+              id: "remote-frame-notice-banner",
+              state: "ok",
+              title: "Session resumed",
+              closable: true,
+              onClose: () => { showFrameNotice.value = false; },
+            })
+          : undefined,
+      },
+    ),
+  ]),
 ]))).use(UI).mount(target);

@@ -50,6 +50,8 @@ export interface J3RemoteFrameSlots {
   default?(): unknown;
   /** Replaces the toolbar buttons in every state. */
   actions?(): unknown;
+  /** Short message layered over the top of the screen without moving the frame. */
+  notice?(): unknown;
 }
 
 export const remoteFrameDefaults = {
@@ -97,6 +99,7 @@ export const remoteFrameMetadata = {
   slots: {
     default: { props: [] },
     actions: { props: [] },
+    notice: { props: [] },
   },
   events: {
     connect: { payload: [] },

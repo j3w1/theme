@@ -108,6 +108,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- |
 | `default` | — | Main content supplied by the caller. |
 | `actions` | — | Provide custom actions content. |
+| `notice` | — | Short message layered over the top of the screen without moving the frame. |
 
 | Event | Payload | Description |
 | --- | --- | --- |
@@ -139,6 +140,7 @@ Import from `@j3w1/ui`.
 - `--v5-size-space-10`
 - `--v5-size-space-12`
 - `--v5-size-space-16`
+- `--v5-size-space-24`
 - `--v5-size-space-4`
 - `--v5-size-space-6`
 - `--v5-size-space-8`

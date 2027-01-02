@@ -17,6 +17,11 @@
     flex-wrap: wrap;
   }
 
+  .j3-doc-gallery-toolbar:focus-within {
+    position: relative;
+    z-index: 5;
+  }
+
   .j3-doc-gallery-toolbar > .j3-search-field {
     flex: 1 1 200px;
     min-width: 0;
@@ -33,6 +38,12 @@
   }
 
   .j3-doc-gallery-bulk {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    z-index: 4;
+    box-sizing: border-box;
+    min-height: 100%;
     display: flex;
     flex-wrap: wrap;
     align-items: center;

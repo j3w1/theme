@@ -7,6 +7,7 @@ import UI, {
   J3FileBrowser,
   J3List,
   J3MessageList,
+  J3SearchField,
   J3SidebarNav,
   J3Table,
   J3VirtualList,
@@ -28,6 +29,8 @@ const listItems = [
 ];
 
 const listSelected = ref<Array<string | number>>([]);
+const toolbarListSelected = ref<Array<string | number>>([]);
+const toolbarQuery = ref("");
 const interactiveSelected = ref<Array<string | number>>([]);
 const interactiveActivations = ref(0);
 const gallerySelected = ref<string[]>([]);
@@ -193,6 +196,38 @@ createApp(() => [
         fbSelected.value = next;
       },
     }),
+  ]),
+  h("div", { id: "ms-list-toolbar-box" }, [
+    h(
+      J3List,
+      {
+        id: "ms-list-toolbar",
+        items: listItems,
+        multiSelect: true,
+        selected: toolbarListSelected.value,
+        "onUpdate:selected": (next: Array<string | number>) => {
+          toolbarListSelected.value = next;
+        },
+      },
+      {
+        toolbar: () => [
+          h(J3SearchField, {
+            modelValue: toolbarQuery.value,
+            label: "Filter items",
+            placeholder: "Search items",
+            "onUpdate:modelValue": (v: string) => {
+              toolbarQuery.value = v;
+            },
+          }),
+          h(J3Button, { variant: "secondary" }, () => "Active"),
+        ],
+        selectionActions: ({ selected, clear }: { selected: readonly (string | number)[]; clear: () => void }) => [
+          h(J3Button, { variant: "secondary", disabled: !selected.length, onClick: clear }, () => "Sync on"),
+          h(J3Button, { variant: "secondary", disabled: !selected.length, onClick: clear }, () => "Sync off"),
+          h(J3Button, { variant: "secondary", disabled: !selected.length, onClick: clear }, () => "Sync now"),
+        ],
+      },
+    ),
   ]),
   h("div", { id: "ms-msg-box" }, [
     h(J3MessageList, {

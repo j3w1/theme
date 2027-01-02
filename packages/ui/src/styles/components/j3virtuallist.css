@@ -20,7 +20,6 @@
   }
   .j3-virtual-list .j3-virtual-list-empty { padding: var(--v5-size-space-8); color: var(--color-v5-muted); }
   .j3-virtual-list--multi-select { display: flex; flex-direction: column; }
-  .j3-virtual-list--multi-select > .j3-ms-bar { border-inline: 0; border-top: 0; flex: 0 0 auto; }
   .j3-virtual-list--multi-select > .j3-scroll-area { flex: 1 1 auto; min-height: 0; height: auto; }
   .j3-virtual-list--multi-select .j3-virtual-list-row { display: flex; align-items: center; gap: var(--v5-size-space-4); }
   .j3-virtual-list--multi-select .j3-virtual-list-row--selected { background-color: var(--color-v5-selected); }

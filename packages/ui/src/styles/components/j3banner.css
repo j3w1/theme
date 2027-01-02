@@ -34,6 +34,13 @@
     padding: var(--v5-size-space-4) var(--v5-size-space-8);
   }
 
+  .j3-banner--overlay {
+    position: absolute;
+    inset-block-start: var(--v5-size-space-8);
+    inset-inline: var(--v5-size-space-8);
+    z-index: 10;
+  }
+
   .j3-banner .j3-banner-copy {
     display: grid;
     grid-template-columns: minmax(0, 1fr);

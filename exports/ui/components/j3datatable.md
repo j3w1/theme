@@ -161,12 +161,15 @@ Import from `@j3w1/ui`.
 - `--color-v5-focus`
 - `--color-v5-heading`
 - `--color-v5-hover`
+- `--color-v5-line`
+- `--color-v5-raised`
 - `--color-v5-text`
 - `--color-v5-zebra`
 - `--v5-size-control-height`
 - `--v5-size-gap`
 - `--v5-size-gutter`
 - `--v5-size-hair`
+- `--v5-size-space-12`
 - `--v5-size-space-4`
 - `--v5-size-space-6`
 - `--v5-size-space-8`

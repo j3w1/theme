@@ -843,6 +843,11 @@
       "kit": "J3Dialog"
     },
     {
+      "tag": "kbd",
+      "type": null,
+      "kit": "J3Kbd"
+    },
+    {
       "tag": "progress",
       "type": null,
       "kit": "J3Progress"
@@ -1589,6 +1594,7 @@
     "j3-banner--info",
     "j3-banner--inline",
     "j3-banner--ok",
+    "j3-banner--overlay",
     "j3-banner--quiet",
     "j3-banner--warn",
     "j3-banner-close",
@@ -2115,6 +2121,7 @@
     "j3-ex-cell-num",
     "j3-ex-close",
     "j3-ex-cmd",
+    "j3-ex-cmd-head",
     "j3-ex-commands",
     "j3-ex-crumb-btn",
     "j3-ex-crumb-sep",
@@ -2530,6 +2537,7 @@
     "j3-list",
     "j3-list--multi-select",
     "j3-list--selecting",
+    "j3-list-head",
     "j3-list-live",
     "j3-list-ms-check",
     "j3-list-ms-row",
@@ -2537,6 +2545,7 @@
     "j3-list-row",
     "j3-list-row--active",
     "j3-list-row--unread",
+    "j3-list-toolbar",
     "j3-live-status",
     "j3-loading-indicator",
     "j3-loading-indicator--lg",
@@ -2718,7 +2727,9 @@
     "j3-ms-bar-actions",
     "j3-ms-bar-count",
     "j3-ms-bar-done",
+    "j3-ms-head",
     "j3-ms-sr",
+    "j3-ms-toolbar--hidden",
     "j3-multiselect",
     "j3-multiselect-box",
     "j3-multiselect-chevron",
@@ -3011,6 +3022,7 @@
     "j3-remote-frame-lag--ok",
     "j3-remote-frame-lag--warn",
     "j3-remote-frame-notch",
+    "j3-remote-frame-notice",
     "j3-remote-frame-overlay",
     "j3-remote-frame-quality",
     "j3-remote-frame-quality--fair",

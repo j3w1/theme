@@ -32,13 +32,18 @@ export interface J3MessageBaseProps {
 }
 
 export type J3AlertProps = J3MessageBaseProps;
-export type J3BannerProps = J3MessageBaseProps;
+export interface J3BannerProps extends J3MessageBaseProps {
+  /** Layers the banner above a positioned container (such as a frame or picture) so showing or hiding it moves nothing (default false). */
+  overlay?: boolean;
+}
 
 export interface J3ToastProps extends J3MessageBaseProps {
   /** Auto-dismiss delay in milliseconds; emits close when elapsed (client-only, positive finite values). */
   duration?: number;
   /** Finite progress percentage (0-100); activates busy toast layout with J3LoadingIndicator and a 2 px J3Progress bar. */
   progress?: number;
+  /** Floats the toast above the viewport corner so showing or hiding it moves no page content (default false). */
+  floating?: boolean;
 }
 
 export interface J3MessageSlots {
@@ -70,6 +75,7 @@ export const bannerDefaults = {
   details: undefined,
   retry: false,
   inline: false,
+  overlay: false,
   selectable: undefined,
 } as const satisfies Partial<J3BannerProps>;
 
@@ -83,6 +89,7 @@ export const toastDefaults = {
   inline: false,
   duration: undefined,
   progress: undefined,
+  floating: false,
   selectable: undefined,
 } as const satisfies Partial<J3ToastProps>;
 
@@ -109,12 +116,27 @@ const makeMessageMetadata = (stateDefault: J3MessageState) => ({
 }) satisfies ComponentMetadata<J3MessageBaseProps, J3MessageSlots, J3MessageEvents>;
 
 export const alertMetadata = makeMessageMetadata(alertDefaults.state);
-export const bannerMetadata = makeMessageMetadata(bannerDefaults.state);
+export const bannerMetadata = {
+  props: {
+    ...makeMessageMetadata(bannerDefaults.state).props,
+    overlay: { required: false, type: "boolean", default: false },
+  },
+  slots: {
+    default: { props: [] },
+    actions: { props: [] },
+  },
+  events: {
+    close: { payload: [] },
+    retry: { payload: [] },
+  },
+  methods: {},
+} satisfies ComponentMetadata<J3BannerProps, J3MessageSlots, J3MessageEvents>;
 export const toastMetadata = {
   props: {
     ...makeMessageMetadata(toastDefaults.state).props,
     duration: { required: false, type: "number" },
     progress: { required: false, type: "number" },
+    floating: { required: false, type: "boolean", default: false },
   },
   slots: {
     default: { props: [] },

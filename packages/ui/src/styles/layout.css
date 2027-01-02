@@ -11,7 +11,22 @@
   .j3-grid > * { min-width: 0; }
 
   /* Shared standard multi-select selection bar and screen-reader status (D-100). */
+  .j3-ms-head,
+  .j3-table-ms-shell {
+    position: relative;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .j3-ms-head > .j3-ms-toolbar--hidden {
+    visibility: hidden;
+    pointer-events: none;
+  }
   .j3-ms-bar {
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline: 0;
+    z-index: 10;
+    box-sizing: border-box;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -22,6 +37,17 @@
     background-color: var(--color-v5-raised);
     color: var(--color-v5-text);
     font-size: var(--v5-type-font-ui);
+  }
+  .j3-ms-head > .j3-ms-bar {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    z-index: 4;
+    min-height: 100%;
+    padding-block: 0;
+    border: 0;
+    outline: var(--v5-size-hair) solid var(--color-v5-line);
+    outline-offset: -1px;
   }
   .j3-ms-bar-count {
     font-weight: var(--font-weight-semibold);

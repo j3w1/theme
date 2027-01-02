@@ -535,3 +535,21 @@ test("j3w1-ui check --strict refuses one-sided coloured marks (side-line) while 
   );
   assert.ok(sideLines.every((f) => f.severity === "warn"));
 });
+
+test("j3w1-ui check flags raw <kbd> and recommends J3Kbd", (t) => {
+  const dir = makeTmpDir(t, "j3w1-check-kbd-");
+  writeFiles(dir, {
+    "src/Keys.vue": [
+      "<template>",
+      "  <p>Press <kbd>Esc</kbd> to cancel, or use <J3Kbd>Esc</J3Kbd>.</p>",
+      "</template>",
+      "",
+    ].join("\n"),
+  });
+
+  const res = runCli(["check", "--dir", dir, "--json"]);
+  assert.equal(res.status, 1);
+  const report = JSON.parse(res.stdout);
+  const kbd = report.findings.find((f) => f.file === "src/Keys.vue" && f.line === 2 && f.rule === "native-control");
+  assert.ok(kbd && kbd.message.includes("J3Kbd"));
+});

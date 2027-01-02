@@ -349,8 +349,8 @@ Example (the version and tag below are generated from the current release; repla
 
 Every listing component in `@j3w1/ui` supports the same optional multi-select behaviour (D-100, `component.multi-select`), off by default. Turn it on with `multi-select` (`multiSelect`) and bind `v-model:selected`:
 
-- Checkboxes stay hidden at rest (`opacity: 0`, still reachable by Tab and screen readers) and appear on fine-pointer row hover or keyboard focus with **0 px layout shift** (showing or hiding them moves no row text, ID, or thumbnail in any listing component, including `J3Table` `stack` mode).
-- The first tick (or a touch/pen long press) starts selection mode: all checkboxes show, clicking any row toggles it, and a selection bar shows the count, filtered "Select all", `#selectionActions` (or `#bulk` on `J3DataTable`), and `Done` / `Clear`.
+- Checkboxes stay hidden at rest (`opacity: 0`, still reachable by Tab and screen readers) and appear on fine-pointer row hover or keyboard focus with **0 px layout shift** in both axes (showing or hiding checkboxes or the selection bar moves no row text, ID, thumbnail, or list position in any listing component, including `J3Table` `stack` mode and narrow 412 px wrapping).
+- The first tick (or a touch/pen long press) starts selection mode: all checkboxes show, clicking any row toggles it, and a selection bar shows the count, filtered "Select all", `#selectionActions` (or `#bulk` on `J3DataTable`), and `Done` / `Clear`. When a component has a toolbar (`J3List` `#toolbar`, `J3DocumentGallery`, `J3FileBrowser`), the selection bar takes the exact place and height of the toolbar it replaces and overlays downward if buttons wrap; standalone lists and `J3DataTable` float the bar out of flow so content moves 0 px.
 - `Shift+click` and `Shift+Space` select the contiguous enabled range from the last anchor, including off-DOM rows in virtualised lists.
 - `Escape` or `Done` clears and exits selection mode; a persistent `aria-live="polite"` region announces the count.
 - "Select all" selects only the visible/filtered enabled rows, and filtering prunes hidden selected rows automatically.
@@ -359,8 +359,11 @@ Every listing component in `@j3w1/ui` supports the same optional multi-select be
 Copyable examples (one per component):
 
 ```vue
-<!-- J3List + J3ListRow -->
+<!-- J3List + J3ListRow (with optional #toolbar replaced in place by the selection bar) -->
 <J3List :items="rows" multi-select v-model:selected="picked">
+  <template #toolbar>
+    <J3SearchField v-model="query" label="Search" placeholder="Search items" />
+  </template>
   <template #selectionActions="{ selected, clear }">
     <J3Button variant="secondary" @click="archive(selected); clear()">Archive</J3Button>
   </template>
@@ -384,6 +387,35 @@ Copyable examples (one per component):
 <!-- J3DocumentGallery -->
 <J3DocumentGallery :items="docs" multi-select v-model:selected="picked" @bulk="onBulk" />
 ```
+
+## Zero layout jump
+
+Nothing on a page may jump when a selection bar or a short message appears or closes:
+
+- **Selection bars:** put your search/filter bar in `J3List`'s `#toolbar` slot (or use `J3DocumentGallery` / `J3FileBrowser`), so the selection bar takes the exact place and height of the toolbar it replaces — and overlays downward without pushing rows if buttons wrap at 412 px. Never swap two differently sized bars in normal flow.
+- **Short messages:** use `J3Toast` with `floating` for transient notices, `J3Banner` with `overlay` inside a positioned container, or `J3RemoteFrame`'s `#notice` slot over a remote screen. Never insert a transient status line in normal flow above a list, picture, or viewport.
+- **Verify on your page:** `j3w1-ui check` catches raw native controls (including `<kbd>`), off-palette colours, and one-sided lines, but static scanning cannot measure rendered box heights or wrapping. Check 0 px movement in a browser at 1440 px and 412 px before shipping:
+
+```js
+// Measure before, during, and after entering select mode or showing a message:
+const rect = (sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return { x: r.x, y: r.y }; };
+const before = rect(".your-content-row-or-frame");
+// trigger selection mode or message -> assert rect(...) equals before -> dismiss -> assert equals before
+```
+
+## You need this, use that
+
+Use shipped `@j3w1/ui` parts instead of hand-making common chrome:
+
+| You need | Use | Don't hand-make |
+| --- | --- | --- |
+| Keycap or shortcut list | `J3Kbd`, `J3ShortcutsDialog` | Raw `<kbd>` (flagged by `j3w1-ui check`) or long help prose |
+| Connection state or latency | `J3Status`, `J3Latency` | Bare coloured dots or unexplained `ms` numbers |
+| Short transient message | `J3Toast` (`floating`), `J3Banner` (`overlay`), `J3RemoteFrame` `#notice` | An in-flow bar that pushes content down |
+| Multi-select & bulk actions | `multi-select` on `J3List` (`#toolbar` + `#selectionActions`), `J3Table`, `J3DataTable`, `J3VirtualList`, `J3FileBrowser`, `J3MessageList`, `J3DocumentGallery` | A custom bar that swaps height with a search bar |
+| Remote browser or phone screen | `J3RemoteFrame` (with `#notice` for transient status) | Custom viewport wrapper + separate status strip |
+| Toolbar or mode switcher | `J3Toolbar`, `J3Segmented` | Unstructured rows of equal-weight buttons |
+| Key-value details, help toggle, hint | `J3DescriptionList`, `J3Disclosure`, `J3Tooltip` | Dense inline paragraphs or unexplained dimmed buttons |
 
 ## The short prompt
 
