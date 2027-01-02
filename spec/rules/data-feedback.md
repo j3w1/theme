@@ -40,7 +40,7 @@ type on one line when they fit, description below, no leftover insets.
 
 **Rule:** J3Status default: glyph + word at 11.5 px on a 12 % tint of its status tone, no frame, 2 px corners,
 16 px tall (14 px and caption size at `sm`), equal lightness across the six core status tones. Operational states
-follow Orca's cues (D-109): `working` uses `color.v5.gold` (`#f2c672`) with a 2 × 4 upright moving dot spinner that stands
+follow Orca's cues (D-109): `working` uses `color.v5.gold` (`#f2c672`) with a 2 × 4 upright moving dot spinner on one shared document clock that stands
 still on a single frame under reduced motion; `needs-you` and `waiting` use `color.v5.status-attention` (`#f75b00`, solid
 `color.v5.orange-solid` `#3b1500`); `merged` uses `color.v5.status-merged` (`#a371f7`, solid `color.v5.merged-solid` `#241242`) with a merge mark; `review` uses `color.v5.heading` (`#f4eeee`); `queued` uses darker secondary
 rose `color.v5.muted` (`#bd787d`) with an empty ring (`status-quiet` stays for `idle`, `unknown`, `absent` and
@@ -104,7 +104,7 @@ structures. Full-size charts offer "View as table" and step through their points
 tiles with Tab), announcing each value. J3Gauge (usage meter): label and caption left, 6 px bar in the middle
 (on its own row when narrow), tabular value right; a 2 × 12 px #f4eeee marker with a 1 px black edge for a
 limit, target or "now" pace, caption under it, which wraps without touching the bar; an empty meter shows its
-#241414 track; ahead of pace = one ⚠ gold line above; at 100 % danger red with ✕; stacked meters align their
+#241414 track; ahead of pace = one ⚠ gold line above; at 100 % danger red bar with caption and ✕ value on the dark red state background (`red-solid` / `status-danger`); an optional tone (`ok`, `warn`, `danger`) uses existing status colours (with `danger` sharing the dark red state background on its caption and value) paired with a glyph (`✓`, `⚠`, `✕`) and spoken state while keeping default bars unchanged; stacked meters align their
 columns; `role="meter"` with a spoken value.
 
 **Why:** charts read best with little chrome and labels on the data.
@@ -127,7 +127,12 @@ groups' frames, cross at right angles, and report an edge they cannot route with
 active or selected); heads are filled 8 px arrows on a straight last segment, tip on the frame; labels sit on a black pill
 on the longest free segment; hover and focus brighten the edge and fill the nodes at its ends with #140808. Live
 pulses are small comets: a 4 px round head with a 24 px fading tail along the real path at constant speed, one per
-live edge; under reduced motion the edge is a steady bright line without a comet. Node chips have one uniform frame.
+live edge (or a one-shot pulse on a handoff); under reduced motion the edge is a steady bright line without a comet.
+Node chips have one quiet uniform border (`#482b2b`), a role icon in the node's identity colour (lightened to 3:1 when
+weak), status at the top right, one line of current activity, and used context/tokens shown only when real data is
+provided. An opened lead sits at the top with nothing above it, its orchestrators stand in a row on a shared trunk, and
+each orchestrator's workers list indented below it on one thin left line (at most three, then `+N more`); on phones the
+whole hierarchy renders as an indented list.
 Arrow keys move through the nodes in the order the app passes them, and J3Graph emits `hover` for the focused node,
 so the app can highlight its edges; reduced motion also stills the layout.
 

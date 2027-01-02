@@ -54,7 +54,7 @@ The node chip is a native button (one tab stop standalone, or roving tabindex 0 
 
 ## Accessibility
 
-Renders a native button with aria-pressed reflecting selected and a 1 px v5 line frame (v5 surface in default density, v5 raised in compact density; v5 accent border and hover/message-own fill with bold heading text when selected) pairing a leading decorative J3Icon (default grid), an optional 8 px circular identity colour dot (aria-hidden), bold heading title, secondary rose metadata/counts, timestamp and a J3Status chip so state never relies on colour alone. In compact density, lines truncate with ellipsis inside J3Graph and wrap cleanly standalone, while J3Tooltip opens on hover and keyboard focus showing truncated lines and full line text stays in the button's accessible name. Identity colours accept approved v5 role keys, strict single var(--color-v5-...) / var(--j3-...) references, or strictly validated app identity literals parsed purely in JavaScript: colours >= 3:1 on black colour both the 1 px frame and 8 px dot, while weaker colours keep the v5 line frame and lighten the 8 px dot to 3:1 on black. Selection follows the provider and defaults to on for content.
+Renders a native button with aria-pressed reflecting selected and a quiet 1 px v5 line border (v5 surface in default density, v5 raised in compact density; v5 accent border and hover/message-own fill with bold heading text when selected) pairing a leading decorative role J3Icon in the node's identity colour, bold heading title, top-right J3Status chip so state never relies on colour alone, one line of current activity/metadata, timestamp, and optional real context/token counts shown only when provided. In compact density, lines truncate with ellipsis inside J3Graph and wrap cleanly standalone, while J3Tooltip opens on hover and keyboard focus showing truncated lines and full line text stays in the button's accessible name. Identity colours accept approved v5 role keys, strict single var(--color-v5-...) / var(--j3-...) references, or strictly validated app identity literals parsed purely in JavaScript, lightening weak colours to 3:1 on black for the role icon while keeping the resting card border quiet. Selection follows the provider and defaults to on for content.
 
 ## Focus ring
 
@@ -68,15 +68,17 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `label` | `string` | No | — | Visible or accessible name of the control. |
 | `title` | `string` | No | — | Heading for the content. |
-| `role` | `string` | No | — | Role shown with this item. |
+| `role` | `string` | No | — | Role icon and fallback label shown with this item. |
 | `state` | `string` | No | — | Current interaction or workflow state. |
 | `time` | `string` | No | — | Short time displayed with the entry. |
 | `model` | `string` | No | — | Model identifier shown in supporting text. |
 | `meta` | `string` | No | — | Supporting information for the entry. |
 | `counts` | `string \| number` | No | — | Summary counts below the title. |
+| `context` | `string \| number` | No | — | Real context usage shown only when provided (never invented). |
+| `tokens` | `string \| number` | No | — | Real token usage shown only when provided (never invented). |
 | `selected` | `boolean` | No | `false` | Current selection. |
-| `density` | `"default" \| "compact"` | No | `"default"` | Compact puts the title and state together, then metadata and a single count line. |
-| `color` | `J3GraphColorRole \| string` | No | — | Colour assigned to this item. |
+| `density` | `"default" \| "compact"` | No | `"default"` | Compact puts the title and top-right status together, then one activity line and optional real usage counts. |
+| `color` | `J3GraphColorRole \| string` | No | — | Identity colour painted on the role icon while the card keeps a quiet border. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |

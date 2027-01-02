@@ -60,6 +60,8 @@ export interface J3StackBarSlots {
   legend?(props: J3StackBarLegendSlotProps): unknown;
 }
 
+export type J3GaugeTone = "ok" | "warn" | "danger";
+
 export interface J3GaugeItem {
   /** Current numeric reading; omit or pass null for "No data". */
   readonly value?: number | null;
@@ -83,6 +85,8 @@ export interface J3GaugeItem {
   readonly markerLabel?: string;
   /** Warning line shown above the meter with a gold ⚠ glyph when ahead of pace. */
   readonly paceWarning?: string;
+  /** Optional status tone ("ok", "warn" or "danger") styling the fill and reading with a matching glyph and spoken state. */
+  readonly tone?: J3GaugeTone;
 }
 
 export interface J3GaugeProps {
@@ -106,6 +110,8 @@ export interface J3GaugeProps {
   markerLabel?: string;
   /** Warning line shown above the meter with a gold ⚠ glyph when ahead of pace. */
   paceWarning?: string;
+  /** Optional status tone ("ok", "warn" or "danger") styling the fill and reading with a matching glyph and spoken state. */
+  tone?: J3GaugeTone;
   /** Optional stacked list of meter rows sharing aligned label, bar and value columns. */
   items?: readonly J3GaugeItem[];
   selectable?: J3Selectable;
@@ -153,6 +159,7 @@ export const gaugeMetadata = {
     marker: { required: false, type: "number" },
     markerLabel: { required: false, type: "string" },
     paceWarning: { required: false, type: "string" },
+    tone: { required: false, type: '"ok" | "warn" | "danger"' },
     items: { required: false, type: "readonly J3GaugeItem[]" },
     selectable: { required: false, type: 'boolean | "all"' },
   },

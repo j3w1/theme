@@ -486,7 +486,7 @@ export type {
   J3StackBarSlots,
 } from "./components/J3StackBar.vue";
 export { J3Gauge };
-export type { J3GaugeItem, J3GaugeProps } from "./components/J3Gauge.vue";
+export type { J3GaugeItem, J3GaugeProps, J3GaugeTone } from "./components/J3Gauge.vue";
 export { J3Latency };
 export type { J3LatencyProps } from "./components/J3Latency.vue";
 export { J3Heatmap };
@@ -636,7 +636,7 @@ export type {
   J3PriceChartSlots,
 } from "./components/J3PriceChart.vue";
 export { J3Ledger };
-export type { J3LedgerEvents, J3LedgerItem, J3LedgerProps, J3LedgerStatus } from "./components/J3Ledger.vue";
+export type { J3LedgerEntry, J3LedgerEvents, J3LedgerGap, J3LedgerGapTone, J3LedgerItem, J3LedgerProps, J3LedgerStatus } from "./components/J3Ledger.vue";
 export { J3Reconcile };
 export type { J3ReconcileEvents, J3ReconcileProps, J3ReconcileRecord, J3ReconcileState } from "./components/J3Reconcile.vue";
 export { J3BalanceHero };

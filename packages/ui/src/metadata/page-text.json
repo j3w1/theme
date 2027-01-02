@@ -3049,7 +3049,10 @@
         "Under pace",
         "At pace",
         "Ahead of pace · gold ⚠",
-        "100% · danger ✕"
+        "100% · danger ✕",
+        "Tone · ok ✓",
+        "Tone · warn ⚠",
+        "Tone · danger ✕"
       ],
       "related": [
         "j3chart",
@@ -3073,7 +3076,7 @@
       "group": "Charts > Flows and pipelines",
       "purpose": "Inspect relationships between labelled nodes and directed links.",
       "usage": "Set controls to true for the toolbar or external for custom controls. False and other strings leave the map static. Fit and zoom then have no effect.",
-      "onPhones": "Pinch to zoom. A vertical swipe scrolls the page at the fitted scale.",
+      "onPhones": "Fleet maps read as an indented list. Wide maps open at readable zoom on the root card; Fit to view shows the whole map. Pinch to zoom.",
       "doAndDont": {
         "do": [
           "Fit the whole map on first load and keep labels legible."
@@ -3643,7 +3646,7 @@
       "name": "J3Ledger",
       "group": "Finance > Ledger",
       "purpose": "Group financial movements by day with sticky day totals, circular kind icons, evidence links and J3Status pills.",
-      "usage": "Pending and declined movements stay neutral with their status glyph. Keep currency codes in the header or only on mixed-currency rows.",
+      "usage": "Pending and declined rows stay neutral with their glyph. Use gap entries for missing days: quiet for no movements, warn for days missing from the records.",
       "onPhones": "Scroll the ledger under its day headers. Amounts move below long party names.",
       "doAndDont": {
         "do": [

@@ -2,12 +2,15 @@
 import { computed, h, onMounted, onUpdated, ref, watch, type VNode } from "vue";
 import { useSelectable } from "../config";
 import {
-  groupLedgerItems,
+  formatLedgerGapLabel,
+  groupLedgerSections,
+  isLedgerGap,
   ledgerInitials,
   normalizeCurrency,
   resolveLedgerStatus,
   type J3LedgerDayTotal,
   type J3LedgerEvents,
+  type J3LedgerGap,
   type J3LedgerItem,
   type J3LedgerProps,
 } from "../metadata/ledger";
@@ -25,7 +28,10 @@ import J3Skeleton from "./J3Skeleton.vue";
 import J3Status from "./J3Status.vue";
 
 export type {
+  J3LedgerEntry,
   J3LedgerEvents,
+  J3LedgerGap,
+  J3LedgerGapTone,
   J3LedgerItem,
   J3LedgerProps,
   J3LedgerStatus,
@@ -49,8 +55,8 @@ const hasEvidence = useHasActivateListener("onEvidence");
 const selectable = useSelectable("content", () => props.selectable);
 
 const rows = computed(() => props.items ?? []);
-const useGroups = computed(() => props.grouped && rows.value.some((row) => Boolean(row.day)));
-const dayGroups = computed(() => (useGroups.value ? groupLedgerItems(rows.value, props.currency) : []));
+const useGroups = computed(() => props.grouped && rows.value.some((row) => !isLedgerGap(row) && Boolean(row.day)));
+const sections = computed(() => (useGroups.value ? groupLedgerSections(rows.value, props.currency) : []));
 const hasHeight = computed(() => typeof props.height === "number" && Number.isFinite(props.height) && props.height > 0);
 const scrollStyle = computed(() => (hasHeight.value ? { height: `${props.height}px` } : undefined));
 const rootEl = ref<HTMLElement | null>(null);
@@ -180,6 +186,27 @@ function renderRow(row: J3LedgerItem, rowIndex: number): VNode {
   );
 }
 
+function renderGap(gap: J3LedgerGap, index: number): VNode {
+  const label = formatLedgerGapLabel(gap);
+  const warn = gap.tone === "warn";
+  const content: VNode[] = [];
+  if (warn) {
+    content.push(h(J3Icon, { name: "warning", size: 13, class: "j3-ledger-gap-icon", selectable: false }));
+  }
+  if (label) {
+    content.push(h("span", { class: "j3-ledger-gap-label" }, label));
+  }
+  return h(
+    "div",
+    {
+      key: gap.id ?? `gap-${index}`,
+      class: ["j3-ledger-gap", { "j3-ledger-gap--warn": warn }],
+      role: "listitem",
+    },
+    content.length ? [h("span", { class: "j3-ledger-gap-content" }, content)] : [],
+  );
+}
+
 function renderDayTotal(total: J3LedgerDayTotal, showCode: boolean): VNode {
   return h(J3Money, {
     key: total.currency,
@@ -198,29 +225,31 @@ const listNode = computed<VNode>(() => {
     return h(
       "div",
       { class: "j3-ledger-groups", role: "list", "aria-label": props.label },
-      dayGroups.value.map((group) =>
-        h("div", { key: group.day, class: "j3-ledger-day-group" }, [
-          group.day
-            ? h("div", { class: "j3-ledger-day-head" }, [
-                h("span", { class: "j3-ledger-day-label" }, group.day),
-                group.totals.length === 1
-                  ? renderDayTotal(group.totals[0]!, false)
-                  : h(
-                      "div",
-                      { class: "j3-ledger-day-totals" },
-                      group.totals.map((total) => renderDayTotal(total, true)),
-                    ),
-              ])
-            : null,
-          ...group.rows.map((row, idx) => renderRow(row, idx)),
-        ]),
+      sections.value.map((section, idx) =>
+        section.type === "gap"
+          ? renderGap(section.gap, idx)
+          : h("div", { key: `${section.group.day}-${idx}`, class: "j3-ledger-day-group" }, [
+              section.group.day
+                ? h("div", { class: "j3-ledger-day-head" }, [
+                    h("span", { class: "j3-ledger-day-label" }, section.group.day),
+                    section.group.totals.length === 1
+                      ? renderDayTotal(section.group.totals[0]!, false)
+                      : h(
+                          "div",
+                          { class: "j3-ledger-day-totals" },
+                          section.group.totals.map((total) => renderDayTotal(total, true)),
+                        ),
+                  ])
+                : null,
+              ...section.group.rows.map((row, rowIdx) => renderRow(row, rowIdx)),
+            ]),
       ),
     );
   }
   return h(
     "div",
     { class: "j3-ledger-list", role: "list", "aria-label": props.label },
-    rows.value.map((row, idx) => renderRow(row, idx)),
+    rows.value.map((entry, idx) => (isLedgerGap(entry) ? renderGap(entry, idx) : renderRow(entry, idx))),
   );
 });
 
