@@ -58,6 +58,10 @@ const resolvedMode = computed<J3DockPanelResolvedMode>(() => {
 });
 
 const isOverlayMode = computed(() => resolvedMode.value !== "docked");
+const panelDataAttrs = computed(() => ({
+  "data-j3-side": resolvedSide.value,
+  "data-j3-mode": resolvedMode.value,
+}));
 
 const panelStyle = computed(() => {
   if (resolvedMode.value === "fullscreen") {
@@ -136,7 +140,8 @@ defineExpose<J3DockPanelMethods>({ open: openPanel, close: closePanel });
 
 <template>
   <aside
-    v-if="open"
+    v-show="open"
+    :hidden="!open || undefined"
     ref="panelRef"
     tabindex="-1"
     class="j3-dock-panel"
@@ -149,8 +154,7 @@ defineExpose<J3DockPanelMethods>({ open: openPanel, close: closePanel });
     :aria-modal="isOverlayMode ? 'true' : undefined"
     :aria-label="resolvedTitle"
     data-j3-cmp="J3DockPanel"
-    :data-j3-side="resolvedSide"
-    :data-j3-mode="resolvedMode"
+    v-bind="panelDataAttrs"
     :data-j3-selectable="selectable"
   >
     <header class="j3-dock-panel-head">

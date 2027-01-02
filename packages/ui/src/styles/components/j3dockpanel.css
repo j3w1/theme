@@ -20,6 +20,10 @@
     min-block-size: 0;
   }
 
+  .j3-dock-panel[hidden] {
+    display: none;
+  }
+
   .j3-dock-panel--docked {
     block-size: 100%;
     min-block-size: 0;

@@ -89,6 +89,13 @@ const primaryItems = computed(() => props.items ?? []);
 const utilityList = computed(() => props.utilityItems ?? []);
 const allItems = computed(() => [...primaryItems.value, ...utilityList.value]);
 const hasOverflow = computed(() => canScrollStart.value || canScrollEnd.value);
+const bottomNavDataAttrs = { "data-j3-mode": "bottom", "data-j3-nav-height": "52" };
+const startCueDataAttrs = { "data-j3-rail-cue": "start" };
+const endCueDataAttrs = { "data-j3-rail-cue": "end" };
+const railNavDataAttrs = computed(() => ({
+  "data-j3-mode": resolvedMode.value,
+  "data-j3-nav-width": String(railWidth.value),
+}));
 
 const visibleBottomSlots = computed(() => {
   const count = allItems.value.length;
@@ -248,8 +255,7 @@ onBeforeUnmount(() => {
     :class="{ 'j3-nav-rail--overflow': hasOverflow }"
     :style="{ '--j3-nav-rail-visible': String(visibleBottomSlots) }"
     data-j3-cmp="J3NavRail"
-    data-j3-mode="bottom"
-    data-j3-nav-height="52"
+    v-bind="bottomNavDataAttrs"
     :data-j3-selectable="selectable"
     :aria-label="label"
   >
@@ -258,7 +264,7 @@ onBeforeUnmount(() => {
         v-if="canScrollStart"
         type="button"
         class="j3-nav-rail-cue j3-nav-rail-cue--start"
-        data-j3-rail-cue="start"
+        v-bind="startCueDataAttrs"
         aria-label="Scroll navigation left"
         @click="scrollStrip(-1)"
       >
@@ -313,7 +319,7 @@ onBeforeUnmount(() => {
         v-if="canScrollEnd"
         type="button"
         class="j3-nav-rail-cue j3-nav-rail-cue--end"
-        data-j3-rail-cue="end"
+        v-bind="endCueDataAttrs"
         aria-label="More navigation items to the right"
         @click="scrollStrip(1)"
       >
@@ -328,8 +334,7 @@ onBeforeUnmount(() => {
     :class="`j3-nav-rail--${resolvedMode}`"
     :style="{ '--j3-nav-rail-w': `${railWidth}px` }"
     data-j3-cmp="J3NavRail"
-    :data-j3-mode="resolvedMode"
-    :data-j3-nav-width="railWidth"
+    v-bind="railNavDataAttrs"
     :data-j3-selectable="selectable"
     :aria-label="label"
   >

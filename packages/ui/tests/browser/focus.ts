@@ -254,11 +254,13 @@ createApp(() => [
     title: "Details",
     "onUpdate:open": (value: boolean) => { drawerOpen.value = value; },
   }, () => Array.from({ length: 80 }, (_, index) => h("p", { style: "margin: 0" }, `Drawer line ${index + 1}`)))),
-  box("J3NavRail", h(J3NavRail, {
-    mode: "wide",
-    modelValue: "home",
-    items: [{ id: "home", label: "Home", icon: "home" }],
-  })),
+  box("J3NavRail", h("div", { style: "display: grid; height: 64px" }, [
+    h(J3NavRail, {
+      mode: "wide",
+      modelValue: "home",
+      items: [{ id: "home", label: "Home", icon: "home" }],
+    }),
+  ])),
   box("J3DockPanel", h("div", { style: "display: grid; height: 180px" }, [
     h(J3DockPanel, {
       open: true,

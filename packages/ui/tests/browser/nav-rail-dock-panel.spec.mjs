@@ -79,16 +79,19 @@ test(
     await expect(panel).toHaveCSS("box-shadow", "none");
 
     const mainDuring = await main.boundingBox();
+    await expect.poll(async () => {
+      const box = await panel.boundingBox();
+      return box ? Math.abs(mainDuring.x + mainDuring.width - box.x) : 999;
+    }).toBeLessThanOrEqual(1);
     const panelBox = await panel.boundingBox();
     expect(Math.round(panelBox.width)).toBe(360);
     expect(Math.round(panelBox.height)).toBe(900);
     expect(mainDuring.width).toBeLessThan(mainBefore.width - 300);
-    expect(Math.abs(mainDuring.x + mainDuring.width - panelBox.x)).toBeLessThanOrEqual(1);
 
     // Focus moved to panel on open; Escape closes and returns focus to opener
     expect(await page.evaluate(() => document.activeElement?.id)).toBe("fixture-dock-panel");
     await page.keyboard.press("Escape");
-    await expect(panel).toHaveCount(0);
+    await expect(panel).toBeHidden();
     expect(await page.evaluate(() => document.activeElement?.id)).toBe("toggle-dock-panel");
   },
 );
@@ -120,13 +123,16 @@ test(
     await expect(panel).toHaveAttribute("data-j3-mode", "content-fill");
     await expect(panel).toHaveAttribute("role", "dialog");
     await expect(panel).toHaveAttribute("aria-modal", "true");
+    await expect.poll(async () => {
+      const b = await panel.boundingBox();
+      return b ? Math.round(b.x) : -1;
+    }).toBe(60);
     const box = await panel.boundingBox();
-    expect(Math.round(box.x)).toBe(60);
     expect(Math.round(box.width)).toBe(708);
     expect(Math.round(box.height)).toBe(1024);
 
     await page.keyboard.press("Escape");
-    await expect(panel).toHaveCount(0);
+    await expect(panel).toBeHidden();
     expect(await page.evaluate(() => document.activeElement?.id)).toBe("toggle-dock-panel");
   },
 );
@@ -176,14 +182,17 @@ test(
     await expect(panel).toHaveAttribute("data-j3-mode", "fullscreen");
     await expect(panel).toHaveAttribute("role", "dialog");
     await expect(panel).toHaveAttribute("aria-modal", "true");
+    await expect.poll(async () => {
+      const b = await panel.boundingBox();
+      return b ? Math.round(b.x) : -1;
+    }).toBe(0);
     const box = await panel.boundingBox();
-    expect(Math.round(box.x)).toBe(0);
     expect(Math.round(box.y)).toBe(0);
     expect(Math.round(box.width)).toBe(412);
     expect(Math.round(box.height)).toBe(915);
 
     await page.keyboard.press("Escape");
-    await expect(panel).toHaveCount(0);
+    await expect(panel).toBeHidden();
     expect(await page.evaluate(() => document.activeElement?.id)).toBe("toggle-dock-panel");
   },
 );

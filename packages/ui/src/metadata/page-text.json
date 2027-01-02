@@ -8777,7 +8777,7 @@
           "id": "cat-navigation",
           "title": "Navigation",
           "paragraphs": [
-            "12 components across App shell, In the page, Commands."
+            "13 components across App shell, In the page, Commands."
           ],
           "bullets": []
         },
@@ -8809,7 +8809,7 @@
           "id": "cat-overlays",
           "title": "Overlays",
           "paragraphs": [
-            "7 components across Dialogs, Floating."
+            "8 components across Dialogs, Floating."
           ],
           "bullets": []
         },
