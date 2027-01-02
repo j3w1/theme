@@ -219,6 +219,7 @@
   .j3-sidebar-nav--groups :is(.j3-sidebar-nav-title, .j3-sidebar-nav-item):active:not(:disabled) {
     background: var(--color-v5-hover);
     color: var(--color-v5-heading);
+    transition: none;
   }
   .j3-sidebar-nav--groups :is(.j3-sidebar-nav-title, .j3-sidebar-nav-item):disabled {
     opacity: var(--v5-state-disabled-opacity);
