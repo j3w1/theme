@@ -497,3 +497,131 @@ test(
     for (const [left] of button.lines) expect(left).toBeCloseTo(button.lines[0][0], 1);
   },
 );
+
+test(
+  "J3Ledger gap divider renders quiet and warn full-width centred dashed breaks with no card or amount column and skips keyboard focus",
+  verification({
+    component: "j3ledger",
+    category: "appearance",
+    states: ["grouped", "flat", "forced-colors"],
+    variants: ["gap-quiet", "gap-warn"],
+    note: "Chromium computed style, geometry and keyboard check (#1178): quiet gap spans full width with centred muted text and dashed color-v5-line rules; warn gap (not observed) uses bold warning gold (color-v5-gold), matching gold dashed rules, and a warning J3Icon; neither has a card frame, amount column, or Tab stop; flat mode suppresses the hairline above a gap; forced-colors keeps visible dashed rules.",
+  }),
+  async ({ page }) => {
+    const root = await fixture(page);
+    await page.evaluate(() => window.__clearLedgerEvents());
+
+    const ledger = root.locator("#lg-gap");
+    const quietGap = ledger.locator(".j3-ledger-gap").nth(0);
+    const warnGap = ledger.locator(".j3-ledger-gap--warn");
+    await expect(quietGap).toBeVisible();
+    await expect(warnGap).toBeVisible();
+    await expect(quietGap).toHaveAttribute("role", "listitem");
+    await expect(warnGap).toHaveAttribute("role", "listitem");
+    expect(await quietGap.getAttribute("tabindex")).toBeNull();
+    expect(await warnGap.getAttribute("tabindex")).toBeNull();
+    await expect(quietGap.locator(".j3-ledger-gap-label")).toHaveText("Dec 11–13 · 3 days with no movements");
+    await expect(warnGap.locator(".j3-ledger-gap-label")).toHaveText("21 days missing from the records");
+    await expect(quietGap.locator(".j3-ledger-gap-icon")).toHaveCount(0);
+    await expect(warnGap.locator(".j3-ledger-gap-icon svg")).toHaveCount(1);
+
+    // No card, no amount column, no interactive controls
+    expect(
+      await styleOf(quietGap, ["background-color", "border-top-width", "border-bottom-width", "color", "font-size", "font-weight"]),
+    ).toEqual({
+      "background-color": "rgba(0, 0, 0, 0)",
+      "border-top-width": "0px",
+      "border-bottom-width": "0px",
+      color: "rgb(189, 120, 125)",
+      "font-size": "11px",
+      "font-weight": "400",
+    });
+    const gold = "rgb(242, 198, 114)";
+    expect(
+      await styleOf(warnGap, ["background-color", "border-top-width", "border-bottom-width", "color", "font-size", "font-weight"]),
+    ).toEqual({
+      "background-color": "rgba(0, 0, 0, 0)",
+      "border-top-width": "0px",
+      "border-bottom-width": "0px",
+      color: gold,
+      "font-size": "11px",
+      "font-weight": "700",
+    });
+    for (const g of [quietGap, warnGap]) {
+      await expect(g.locator("button, a, [data-j3-cmp='J3Money'], [data-j3-cmp='J3Status'], .j3-fin-icon")).toHaveCount(0);
+    }
+
+    // Full width and centred content with flanking dashed rules in the matching colour
+    const geom = await ledger.evaluate((el) => {
+      const head = el.querySelector(".j3-ledger-day-head").getBoundingClientRect();
+      return [...el.querySelectorAll(".j3-ledger-gap")].map((g) => {
+        const gr = g.getBoundingClientRect();
+        const cr = g.querySelector(".j3-ledger-gap-content").getBoundingClientRect();
+        const before = getComputedStyle(g, "::before");
+        const after = getComputedStyle(g, "::after");
+        return {
+          headWidth: head.width,
+          gapWidth: gr.width,
+          gapCenter: gr.left + gr.width / 2,
+          contentCenter: cr.left + cr.width / 2,
+          before: { style: before.borderTopStyle, width: before.borderTopWidth, color: before.borderTopColor, px: parseFloat(before.width) },
+          after: { style: after.borderTopStyle, width: after.borderTopWidth, color: after.borderTopColor, px: parseFloat(after.width) },
+        };
+      });
+    });
+    expect(geom).toHaveLength(2);
+    for (const [idx, expectedColor] of [[0, V5.line], [1, gold]]) {
+      const g = geom[idx];
+      expect(Math.abs(g.gapWidth - g.headWidth)).toBeLessThanOrEqual(1);
+      expect(Math.abs(g.contentCenter - g.gapCenter)).toBeLessThanOrEqual(1);
+      for (const side of [g.before, g.after]) {
+        expect(side.style).toBe("dashed");
+        expect(side.width).toBe("1px");
+        expect(side.color).toBe(expectedColor);
+        expect(side.px).toBeGreaterThanOrEqual(16);
+      }
+    }
+
+    // Clicking either gap emits no events; Tab skips both gaps
+    await quietGap.click();
+    await warnGap.click();
+    expect(await page.evaluate(() => window.__ledgerEvents())).toEqual([]);
+
+    const day1Evidence = ledger.locator(".j3-ledger-row").nth(0).locator(".j3-ledger-ev");
+    await day1Evidence.focus();
+    await page.keyboard.press("Tab");
+    expect(await page.evaluate(() => document.activeElement?.getAttribute("aria-label") ?? "")).toBe(
+      "Carton printing balance — Tallowbox Packaging Co",
+    );
+
+    const day2Evidence = ledger.locator(".j3-ledger-row").nth(1).locator(".j3-ledger-ev");
+    await day2Evidence.focus();
+    await page.keyboard.press("Tab");
+    expect(await page.evaluate(() => document.activeElement?.getAttribute("aria-label") ?? "")).toBe(
+      "Inbound retail sweep — Larkspur Port Clearing",
+    );
+
+    // Flat mode suppresses bottom border on the row immediately before the gap
+    const flatRowAbove = root.locator("#lg-gap-flat .j3-ledger-row").first();
+    await expect(flatRowAbove).toHaveCSS("border-bottom-width", "0px");
+
+    // Forced-colors mode preserves visible dashed rules on both tones
+    await page.emulateMedia({ forcedColors: "active" });
+    for (const g of [quietGap, warnGap]) {
+      const forcedColors = await g.evaluate((el) => {
+        const before = getComputedStyle(el, "::before");
+        const after = getComputedStyle(el, "::after");
+        return {
+          beforeStyle: before.borderTopStyle,
+          afterStyle: after.borderTopStyle,
+          beforeColor: before.borderTopColor,
+          afterColor: after.borderTopColor,
+        };
+      });
+      expect(forcedColors.beforeStyle).toBe("dashed");
+      expect(forcedColors.afterStyle).toBe("dashed");
+      expect(forcedColors.beforeColor).not.toBe("rgba(0, 0, 0, 0)");
+      expect(forcedColors.afterColor).not.toBe("rgba(0, 0, 0, 0)");
+    }
+  },
+);
