@@ -8,7 +8,7 @@ import { links as allLinks, nodes as allNodes } from "./agents-map";
 
 const ids: J3GraphNodeId[] = ["director", "an-ren", "des-ren", "sc-prov"];
 const team = allNodes.filter((node) => ids.includes(node.id!));
-const groups = [{ id: "analysts", label: "Analysts · 3", color: "green" }];
+const groups = [{ id: "analysts", label: "Analysts · 3" }];
 const legend = [{ label: "Assignment", color: "bright" }, { label: "Review", color: "violet" }];
 const routes = allLinks
   .filter((link) => ids.includes(link.from) && ids.includes(link.to))
