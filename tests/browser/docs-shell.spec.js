@@ -1672,12 +1672,29 @@ test(
       const context = await browser.newContext({ viewport: { width: 412, height: 915 }, hasTouch: touch, isMobile: touch });
       try {
         const page = await context.newPage();
-        for (const [path, label] of [["gallery-graph/", "Agents map, scrolls sideways"], ["gallery-graph/#crown", "Crown layout, scrolls sideways"]]) {
-          await page.goto(origin + path, { waitUntil: "networkidle" });
-          const map = page.getByRole("region", { name: label }).locator(".j3-graph");
-          await expect(map).toBeVisible();
-          expect(await map.evaluate((el) => [el.offsetWidth, el.offsetHeight]), `${path} ${touch ? "touch" : "mouse"}`).toEqual(size);
-        }
+        await page.goto(`${origin}gallery-graph/`, { waitUntil: "networkidle" });
+        const agentsMap = page.getByRole("group", { name: "Agents map" });
+        await expect(agentsMap).toBeVisible();
+        const agentsBox = await agentsMap.evaluate((el) => ({
+          width: el.offsetWidth,
+          height: el.offsetHeight,
+          overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        }));
+        expect(agentsBox.width, `gallery-graph/ ${touch ? "touch" : "mouse"} width`).toBeGreaterThan(0);
+        expect(agentsBox.width, `gallery-graph/ ${touch ? "touch" : "mouse"} fits 412`).toBeLessThanOrEqual(412);
+        expect(agentsBox.height, `gallery-graph/ ${touch ? "touch" : "mouse"} height`).toBeGreaterThan(0);
+        expect(agentsBox.overflow, `gallery-graph/ ${touch ? "touch" : "mouse"} no sideways scroll`).toBeLessThanOrEqual(0);
+        const agentsRoot = agentsMap.locator("xpath=..");
+        await expect(agentsRoot.getByRole("button", { name: "Fit to view" })).toBeVisible();
+        const zoomOutput = agentsRoot.locator(".j3-graph-zoom-output");
+        const zoomBefore = parseInt((await zoomOutput.textContent()) ?? "0", 10);
+        await agentsRoot.getByRole("button", { name: "Zoom in" }).click();
+        await expect.poll(async () => parseInt((await zoomOutput.textContent()) ?? "0", 10)).toBeGreaterThan(zoomBefore);
+
+        await page.goto(`${origin}gallery-graph/#crown`, { waitUntil: "networkidle" });
+        const crownMap = page.getByRole("region", { name: "Crown layout, scrolls sideways" }).locator(".j3-graph");
+        await expect(crownMap).toBeVisible();
+        expect(await crownMap.evaluate((el) => [el.offsetWidth, el.offsetHeight]), `gallery-graph/#crown ${touch ? "touch" : "mouse"}`).toEqual(size);
         if (!touch) continue;
         for (const width of [360, 412]) {
           await page.setViewportSize({ width, height: 915 });

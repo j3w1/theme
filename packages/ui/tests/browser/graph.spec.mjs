@@ -528,6 +528,12 @@ test(
       await page.evaluate(() => window.__setTrunkFolded(false));
       await expect(graph.locator("path.j3-graph-edge")).toHaveCount(30);
       await expect(graph).toHaveAttribute("data-j3-ready", "true");
+      await page.waitForFunction(() => {
+        const g = document.querySelector("#graph-trunk-30 .j3-graph");
+        if (!g || g.dataset.j3Ready !== "true") return false;
+        return [...g.querySelectorAll(".j3-graph-plane, .j3-node-chip")]
+          .every((el) => !el.getAnimations().some((a) => a.playState === "running"));
+      });
       const outOfView = await graph.evaluate((g) => {
         const vr = g.getBoundingClientRect();
         const bodies = [...g.querySelectorAll(".j3-node-chip-body")];
