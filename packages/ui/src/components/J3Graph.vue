@@ -1225,7 +1225,8 @@ export default /* @__PURE__ */ defineComponent({
           : [];
       const reducedNow = isReduced();
       const palette = markerColours.value;
-      const portMap = new Map<string, { from: J3GraphNodeId; x: number; y: number; rank: number; stroke: string }>();
+      const isHot = (k: string): boolean => hoveredEdge.value === k || focusedEdge.value === k;
+      const portMap = new Map<string, { pk: string; from: J3GraphNodeId; x: number; y: number; rank: number; stroke: string }>();
 
       const touchListeners = interactive.value
         ? {
@@ -1362,7 +1363,7 @@ export default /* @__PURE__ */ defineComponent({
                     ),
                     ...edges.value.map((e) => {
                       const eidKey = typedIdKey(e.id);
-                      const hot = hoveredEdge.value === eidKey || focusedEdge.value === eidKey;
+                      const hot = isHot(eidKey);
                       const isLive = Boolean(e.link.pulse);
                       const dimEdge = isDim(e.link.from) || isDim(e.link.to);
                       const selectedEdge = selectedEdgeKeys.value.has(eidKey) && !dimEdge;
@@ -1383,9 +1384,9 @@ export default /* @__PURE__ */ defineComponent({
                       if (e.pts.length >= 2) {
                         const [px, py] = e.pts[0];
                         const rank = hot ? 3 : selectedEdge ? 2 : dimEdge ? 0 : 1;
-                        const pk = `${typedIdKey(e.link.from)}|${Math.round(px * 2)}|${Math.round(py * 2)}`;
+                        const pk = `${typedIdKey(e.link.from)}|${px}|${py}`;
                         const cur = portMap.get(pk);
-                        if (!cur || rank > cur.rank) portMap.set(pk, { from: e.link.from, x: px, y: py, rank, stroke: baseStroke });
+                        if (!cur || rank > cur.rank) portMap.set(pk, { pk, from: e.link.from, x: px, y: py, rank, stroke: baseStroke });
                       }
 
                       return h(
@@ -1480,20 +1481,12 @@ export default /* @__PURE__ */ defineComponent({
                       .filter((e) => {
                         if (!e.trunk) return false;
                         const k = typedIdKey(e.id);
-                        const hot = hoveredEdge.value === k || focusedEdge.value === k;
-                        const selectedEdge = selectedEdgeKeys.value.has(k) && !isDim(e.link.from) && !isDim(e.link.to);
-                        return hot || selectedEdge;
+                        return isHot(k) || (selectedEdgeKeys.value.has(k) && !isDim(e.link.from) && !isDim(e.link.to));
                       })
-                      .sort((a, b) => {
-                        const ak = typedIdKey(a.id);
-                        const bk = typedIdKey(b.id);
-                        const aHot = hoveredEdge.value === ak || focusedEdge.value === ak ? 1 : 0;
-                        const bHot = hoveredEdge.value === bk || focusedEdge.value === bk ? 1 : 0;
-                        return aHot - bHot;
-                      })
+                      .sort((a, b) => Number(isHot(typedIdKey(a.id))) - Number(isHot(typedIdKey(b.id))))
                       .map((e) => {
                         const eidKey = typedIdKey(e.id);
-                        const hot = hoveredEdge.value === eidKey || focusedEdge.value === eidKey;
+                        const hot = isHot(eidKey);
                         const markerIndex = hot ? 1 : 0;
                         const stroke = palette[markerIndex];
                         return h("g", { key: `active-${eidKey}`, class: "j3-graph-edge-active", "aria-hidden": "true" }, [
@@ -1523,31 +1516,22 @@ export default /* @__PURE__ */ defineComponent({
                                       : "var(--color-v5-data-rule)",
                                   "stroke-width": 1,
                                 }),
-                                h(
-                                  "text",
-                                  {
-                                    x: e.x,
-                                    y: e.y + 4,
-                                    "text-anchor": "middle",
-                                    fill: stroke,
-                                  },
-                                  e.link.label,
-                                ),
+                                h("text", { x: e.x, y: e.y + 4, "text-anchor": "middle", fill: stroke }, e.link.label),
                               ])
                             : null,
                         ]);
                       }),
-                    ...[...portMap.entries()].map(([pk, port]) =>
+                    ...Array.from(portMap.values(), (p) =>
                       h("circle", {
-                        key: `port-${pk}`,
-                        class: ["j3-graph-port", { "j3-graph-port--active": port.rank >= 2 }],
-                        "data-node": String(port.from),
-                        cx: port.x,
-                        cy: port.y,
+                        key: `port-${p.pk}`,
+                        class: ["j3-graph-port", { "j3-graph-port--active": p.rank >= 2 }],
+                        "data-node": String(p.from),
+                        cx: p.x,
+                        cy: p.y,
                         r: 3,
                         fill: "var(--color-v5-canvas)",
-                        stroke: port.stroke,
-                        "stroke-width": port.rank >= 2 ? 1.5 : 1,
+                        stroke: p.stroke,
+                        "stroke-width": p.rank >= 2 ? 1.5 : 1,
                         "aria-hidden": "true",
                       }),
                     ),

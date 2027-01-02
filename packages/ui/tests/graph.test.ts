@@ -1800,7 +1800,11 @@ describe("J3Graph shared trunk for parent and children (#1163)", () => {
       { id: "e2", from: "p", to: "c2" },
       { id: "e3", from: "p", to: "c3" },
     ];
-    const coords = computeGraphCoords(nodes, () => 54, () => 200);
+    const none = new Map();
+    const coords = computeGraphCoords({
+      nodes, groups: [], nodePlacements: none, groupPlacements: none, dimensions: nodes.map(() => 54),
+      compact: true, fixed: true, custom: false, narrow: false, coarse: false,
+    });
     const edges = computeGraphEdges(links, coords, []);
     expect(edges).toHaveLength(3);
     for (const edge of edges) {
