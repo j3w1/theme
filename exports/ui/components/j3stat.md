@@ -120,17 +120,12 @@ Import from `@j3w1/ui`.
 - `--color-v5-money-label`
 - `--color-v5-money-out`
 - `--color-v5-muted`
-- `--color-v5-raised`
 - `--color-v5-status-info`
-- `--color-v5-subtle`
 - `--color-v5-text`
 - `--v5-size-gap`
 - `--v5-size-hair`
 - `--v5-size-space-12`
 - `--v5-size-space-4`
-- `--v5-size-space-6`
-- `--v5-size-space-8`
-- `--v5-type-font-caption`
 
 ## Related
 
