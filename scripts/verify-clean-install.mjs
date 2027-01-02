@@ -77,7 +77,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3TimePicker: 24 * 1024, // measured 21443 B in hosted clean-install-proof (+10 % = 23588 B, next KiB; composes J3Popover and J3ScrollArea)
   J3Range: 5 * 1024, // measured 3930 B (+10 % = 4323 B, next KiB)
   J3RangeSlider: 5 * 1024, // measured 4442 B (+10 % = 4887 B, next KiB)
-  J3Multiselect: 27 * 1024, // measured 26688 B in hosted CI 53279186836 (+D-108 status/PR icon helpers #1167; next KiB only, lead approved msg_adb1eaabb39c; before: 26 KiB)
+  J3Multiselect: 27 * 1024, // measured 26688 B in hosted CI 53279186836 (+D-109 status/PR icon helpers #1167; next KiB only, lead approved msg_adb1eaabb39c; before: 26 KiB)
   J3TagInput: 21 * 1024, // 21000 B in run 51800246986 with explicit refresh scroll memory (#1034), 20409 B without (run 51799530126); next KiB only, not +10 %. Before, 20 KiB: measured 18186 B (+10 % = 20005 B, next KiB; composes J3Chip, J3Match, J3Icon, J3ScrollArea and usePopup)
   J3InlineEdit: 14 * 1024, // measured 12912 B (+10 % = 14204 B, next KiB; composes J3TextField, J3Button, J3Chip and J3Tooltip)
   J3DatePicker: 37 * 1024, // 37177 B in hosted clean-install-proof (run 53112888142; composes J3TextField, J3Popover, J3Button, J3CalendarGrid, v-j3-scroll, optional J3TimePicker, and single-field range mode, #1131)
@@ -104,7 +104,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Disclosure: 3 * 1024, // measured 2291 B (+10 % = 2521 B, next KiB)
   J3Tree: 10 * 1024, // measured 8616 B (+10 % = 9478 B, next KiB; composes J3Icon and matchRuns)
   J3Menu: 26 * 1024, // measured 24026 B in hosted clean-install-proof (run 51534281613; #583 keeps scroll places per page entry; +10 % = 26428.6 B, next KiB); before, 24 KiB: measured 23373 B in hosted clean-install-proof (batch 13, run 51508086256); +158 B for the v1.38 icon set (#656, run 51496904743) and the modal focus loop (#693) forecast 23567 B, 15 B over 23 KiB; next KiB
-  J3Panel: 19 * 1024, // measured 18501 B in hosted CI 53279186836 (+D-108 status/PR icon helpers #1167; next KiB only, lead approved msg_adb1eaabb39c; before: 18 KiB)
+  J3Panel: 19 * 1024, // measured 18501 B in hosted CI 53279186836 (+D-109 status/PR icon helpers #1167; next KiB only, lead approved msg_adb1eaabb39c; before: 18 KiB)
   J3Card: 11 * 1024, // measured 9990 B in hosted clean-install-proof (job 156705224896 on fc2da4d4; +10 % = 10989.0 B, next KiB; includes J3PageHeader's J3Badge and J3Skeleton)
   J3Dialog: 20 * 1024, // measured 18466 B in hosted clean-install-proof (single import, gzip 9; exact-head run cited in the PR; +10 % = 20312.6 B, next KiB; composes J3ScrollArea, J3Button/J3Icon and shared modal primitive)
   J3Drawer: 21 * 1024, // measured 18810 B in hosted clean-install-proof (single import, gzip 9; exact-head run cited in the PR; +10 % = 20691 B, next KiB; built on J3Dialog)
@@ -123,10 +123,10 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3RouteProgress: 4 * 1024, // measured 3255 B
   J3Money: 6 * 1024, // measured 5330 B
   J3CurrencyCoin: 3 * 1024, // measured 2273 B
-  J3EmptyState: 11 * 1024, // measured 10330 B in hosted CI 53279186836 (+D-108 J3Status spinner/merged glyph #1167; next KiB only, lead approved msg_adb1eaabb39c; before: 10 KiB)
+  J3EmptyState: 11 * 1024, // measured 10330 B in hosted CI 53279186836 (+D-109 J3Status spinner/merged glyph #1167; next KiB only, lead approved msg_adb1eaabb39c; before: 10 KiB)
   J3ErrorState: 10 * 1024, // re-baselined per A64 (#401): measured 9185 B on v5 (9228 B with C1-03 J3Button change, +10 % = 10151 B, next KiB; composes J3Button and J3Icon, includes onErrorCaptured boundary)
   J3WaitState: 10 * 1024, // measured 8684 B (composes J3Button, J3Icon and J3Status)
-  J3Stat: 13 * 1024, // 12662 B in run 53286304700 (PR #1161 + D-108); next KiB only (was 12 * 1024: measured 10343 B)
+  J3Stat: 13 * 1024, // 12662 B in run 53286304700 (PR #1161 + D-109); next KiB only (was 12 * 1024: measured 10343 B)
   J3StatList: 7 * 1024, // measured 6414 B (+10 % = 7056 B, next KiB; composes J3Money and J3Skeleton)
   J3DescriptionList: 3 * 1024, // measured 2392 B (+10 % = 2632 B, next KiB; composes J3Skeleton)
   J3Timeline: 4 * 1024, // measured 3190 B (+10 % = 3510 B, next KiB; composes J3Status)
@@ -136,8 +136,8 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Toast: 13 * 1024, // measured 11210 B (+10 % = 12332 B, next KiB; composes J3Button, J3Icon, J3LoadingIndicator and J3Progress)
   J3Chart: 38 * 1024, // measured 34541 B with the kit scrollbar (#734) (+10 % = 37996 B, next KiB; composes J3Button, J3Skeleton, J3EmptyState, J3ErrorState, plus normalized plot, overflow guards, legend swatches, badge collision avoidance, rotated/multi-pointer/per-pointer click isolation, RTL LTR direction lock, and wide-glyph axis bounds)
   J3List: 25 * 1024, // measured 24796 B hosted CI 53119289543 (+multiSelect J3Checkbox/J3SelectionBar/useMultiSelect #1133; next KiB only, not +10 %; before: 19443 B / 21 KiB)
-  J3ListRow: 17 * 1024, // measured 16615 B in hosted CI 53279186836 (+D-108 J3Status spinner/merged glyph #1167; next KiB only, lead approved msg_adb1eaabb39c; before: 16 KiB)
-  J3ActivityRow: 17 * 1024, // measured 16614 B in hosted CI 53279186836 (+D-108 J3Status spinner/merged glyph #1167; next KiB only, lead approved msg_adb1eaabb39c; before: 16 KiB)
+  J3ListRow: 17 * 1024, // measured 16615 B in hosted CI 53279186836 (+D-109 J3Status spinner/merged glyph #1167; next KiB only, lead approved msg_adb1eaabb39c; before: 16 KiB)
+  J3ActivityRow: 17 * 1024, // measured 16614 B in hosted CI 53279186836 (+D-109 J3Status spinner/merged glyph #1167; next KiB only, lead approved msg_adb1eaabb39c; before: 16 KiB)
   J3Sparkline: 38 * 1024, // measured 35083 B with the kit scrollbar (#734) (+10 % = 38592 B, next KiB; delegates to J3Chart in compact mode with approved v5 colour role filtering and loading/error/empty state delegation)
   J3StackBar: 11 * 1024, // measured 9710 B (+10 % = 10681 B, next KiB; composes J3Button and J3Skeleton)
   J3Gauge: 4 * 1024, // measured 2967 B (+10 % = 3264 B, next KiB)
@@ -155,7 +155,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Watchlist: 27 * 1024, // 27064 B in run 51800246986 with explicit refresh scroll memory (#1034), 26476 B without (run 51799530126); next KiB only, not +10 %. Before, 26 KiB: measured 23930 B (+10 % = 26323 B, next KiB; composes J3Tabs, J3AssetRow, J3Status change pill, J3Skeleton, and J3ErrorState)
   J3TimeRange: 13 * 1024, // 12405 B in run 51800246986 with explicit refresh scroll memory (#1034), 11832 B without (run 51799530126); next KiB only, not +10 %. Before, 12 KiB: measured 10586 B (+10 % = 11645 B, next KiB; delegates to J3Segmented with D-062 chosen hover/press tokens)
   J3PriceChart: 32 * 1024, // 31756 B in run 51800246986 with explicit refresh scroll memory (#1034), 31170 B without (run 51799530126); next KiB only, not +10 %. Before, 31 KiB: 31170 B in run 51775951619 with the scroll memory that waits for late content (#1028), 30330 B without; next KiB only, not +10 %. Before, 30 KiB: measured 27571 B (+10 % = 30329 B, next KiB; composes J3Money, J3Status change pill, J3Button, J3TimeRange, J3Skeleton, and J3ErrorState)
-  J3Ledger: 26 * 1024, // 25602 B in run 53286304700 (D-108); next KiB only (was 25 * 1024: 25119 B in run 51800246986)
+  J3Ledger: 26 * 1024, // 25602 B in run 53286304700 (D-109); next KiB only (was 25 * 1024: 25119 B in run 51800246986)
   J3Reconcile: 18 * 1024, // measured 16023 B (+10 % = 17626 B, next KiB; composes J3Money, J3Status, J3Chip, J3Button, J3Skeleton and J3ErrorState)
   J3BalanceHero: 17 * 1024, // measured 15556 B (+10 % = 17112 B, next KiB; composes J3PageHeader, J3Button, J3Money, J3Skeleton and J3ErrorState)
   J3AmountField: 31 * 1024, // measured 28288 B in hosted clean-install-proof (run 51534281613; #583 keeps scroll places per page entry; +10 % = 31116.8 B, next KiB); before, 28 KiB: measured 27632 B in hosted clean-install-proof (run 51504764852) with the shared paste reader of #705, 27114 B without it (run 51508086256); 27 KiB = 27648 B left 16 B; next KiB only, not +10 % (composes J3Select, J3CurrencyCoin, J3Button, J3Skeleton and J3NumberField groupDraft)
@@ -168,7 +168,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3MessageBubble: 15 * 1024, // measured 13404 B (+10 % = 14745 B, next KiB): includes J3Button, J3Icon, J3LoadingIndicator, J3Status, J3Tooltip, modal focus trap
   J3MessageList: 35 * 1024, // measured 35275 B hosted CI 53119289543 (+multiSelect J3SelectionBar/useMultiSelect #1133; next KiB only, not +10 %; before: 32877 B / 33 KiB)
   J3Table: 29 * 1024, // measured 28520 B hosted CI 53119289543 (+multiSelect J3Checkbox/J3SelectionBar/useMultiSelect #1133; next KiB only, not +10 %; before: 24742 B / 25 KiB)
-  J3DataTable: 48 * 1024, // measured 48454 B in hosted CI 53279186836 (+D-108 J3Status spinner/merged glyph #1167; next KiB only, lead approved msg_adb1eaabb39c; before: 47 KiB / 47899 B #1133)
+  J3DataTable: 48 * 1024, // measured 48454 B in hosted CI 53279186836 (+D-109 J3Status spinner/merged glyph #1167; next KiB only, lead approved msg_adb1eaabb39c; before: 47 KiB / 47899 B #1133)
   J3FilterBar: 20 * 1024, // 19635 B in run 51800246986 with explicit refresh scroll memory (#1034), 19041 B without (run 51799530126); next KiB only, not +10 %. Before, 19 KiB: hosted clean-install-proof (run 50741242414) measured 17639 B (+10 % = 19403 B, next KiB; composes J3SearchField, J3Tabs, J3Button)
   J3ChatRow: 15 * 1024, // measured 13913 B (+10 % = 15305 B, next KiB): composes J3Button, J3Icon, J3Status, J3Tooltip, row-url and useRowActions
   J3Composer: 18 * 1024, // 17504 B in run 51800246986 with explicit refresh scroll memory (#1034), 16918 B without (run 51799530126); next KiB only, not +10 %. Before, 17 KiB: measured 15364 B (+10 % = 16901 B, next KiB): composes J3Button, J3Icon, J3ScrollArea and useTextModel
@@ -178,11 +178,11 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3DocumentCard: 19 * 1024, // measured 16894 B hosted CI 156730322038 (+10 % = 18584 B, next KiB; composes J3Card, J3Checkbox, J3Badge, J3Button, J3Icon, J3Match, J3Money, J3Status, J3Skeleton)
   J3DocumentGallery: 41 * 1024, // measured 41481 B hosted CI 53119289543 (+multiSelect useMultiSelect #1133; next KiB only, not +10 %; before: 39246 B / 39 KiB)
   J3DocumentViewer: 36 * 1024, // measured 33137 B in hosted clean-install-proof (run 51483703339, single import, gzip 9; +10 % = 36450.7 B, next KiB); composes J3ShortcutsDialog, J3Card, J3Button, J3CopyButton, J3SearchField, J3ScrollArea, J3Badge, J3Match, J3EmptyState, J3ErrorState, J3Skeleton and the shared viewer motion
-  J3FileBrowser: 44 * 1024, // measured 44200 B in hosted CI 53279186836 (+D-108 J3Status spinner/merged glyph #1167; next KiB only, lead approved msg_adb1eaabb39c; before: 43 KiB / 43781 B #1133)
+  J3FileBrowser: 44 * 1024, // measured 44200 B in hosted CI 53279186836 (+D-109 J3Status spinner/merged glyph #1167; next KiB only, lead approved msg_adb1eaabb39c; before: 43 KiB / 43781 B #1133)
   J3ImageViewer: 31 * 1024, // 30801 B in run 51927894864 with explicit refresh scroll memory + viewport-shrink clamp (#1034), 30112 B without (run 51799530126); next KiB only, not +10 %. Before, 30 KiB: measured 27770 B hosted on e354f302 (+10 % = 30547 B, next KiB), before J3IconButton (about 176 B more); composes J3Card, J3Button, J3IconButton, J3Icon, J3ScrollArea, J3Skeleton, J3ErrorState, J3EmptyState and J3ShortcutsDialog
   J3Lightbox: 24 * 1024, // 23762 B in run 51775951619 with the scroll memory that waits for late content (#1028), 22917 B without; next KiB only, not +10 %. Before, 23 KiB: measured 21188 B from a local single-import build (gzip 9; +10 % = 23306.8 B, next KiB); 21474 B hosted on e354f302, before J3IconButton (about 176 B more); composes J3Dialog -> J3ScrollArea, J3IconButton -> J3Button and J3Icon
   J3RemoteFrame: 12 * 1024, // measured 10506 B from a local single-import build (gzip 9; +10 % = 11556.6 B, next KiB); composes J3Button, J3Icon, J3LoadingIndicator and J3Status
-  J3SheetViewer: 35 * 1024, // measured 35128 B in hosted CI 53279186836 (+D-108 J3Status spinner/merged glyph #1167; next KiB only, lead approved msg_adb1eaabb39c; before: 34 KiB)
+  J3SheetViewer: 35 * 1024, // measured 35128 B in hosted CI 53279186836 (+D-109 J3Status spinner/merged glyph #1167; next KiB only, lead approved msg_adb1eaabb39c; before: 34 KiB)
   J3TextViewer: 32 * 1024, // 31964 B in run 51800246986 with explicit refresh scroll memory (#1034), 31365 B without (run 51799530126); next KiB only, not +10 %. Before, 31 KiB: measured 28612 B hosted CI 158989406032 (+10 % = 31473.2 B, next KiB); composes J3Card, J3SearchField, J3Match, J3Button, J3CopyButton, J3ScrollArea, J3Icon, J3Skeleton, J3EmptyState, J3ErrorState and J3ShortcutsDialog
   // C6 components (C5/C6 coordinator).
   J3Code: 24 * 1024, // 23633 B in run 51800246986 with explicit refresh scroll memory (#1034), 23084 B without (run 51799530126); next KiB only, not +10 %. Before, 23 KiB: 23084 B in run 51775951619 with the scroll memory that waits for late content (#1028), 22220 B without; next KiB only, not +10 %. Before, 22 KiB: measured 19689 B (+10 % = 21658 B, next KiB; includes J3Button, J3Icon, J3CopyButton and J3ScrollArea)

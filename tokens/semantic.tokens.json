@@ -2029,12 +2029,12 @@
           "alpha": 1,
           "hex": "#f75b00"
         },
-        "$description": "D-108 attention status orange (#f75b00) for J3Status and J3WaitState needs-you and waiting states only.",
+        "$description": "D-109 attention status orange (#f75b00) for J3Status and J3WaitState needs-you and waiting states only.",
         "$extensions": {
           "io.github.j3w1.theme": {
             "status": "approved",
             "approval": {
-              "decision": "D-108"
+              "decision": "D-109"
             }
           }
         }
@@ -2050,12 +2050,12 @@
           "alpha": 1,
           "hex": "#3b1500"
         },
-        "$description": "D-108 solid attention fill (#3b1500) behind color.v5.status-attention in J3Status solid chips only.",
+        "$description": "D-109 solid attention fill (#3b1500) behind color.v5.status-attention in J3Status solid chips only.",
         "$extensions": {
           "io.github.j3w1.theme": {
             "status": "approved",
             "approval": {
-              "decision": "D-108"
+              "decision": "D-109"
             }
           }
         }
@@ -2071,12 +2071,12 @@
           "alpha": 1,
           "hex": "#a371f7"
         },
-        "$description": "D-108 merged PR status purple (#a371f7) for J3Status merged state and J3Icon pr-merged only.",
+        "$description": "D-109 merged PR status purple (#a371f7) for J3Status merged state and J3Icon pr-merged only.",
         "$extensions": {
           "io.github.j3w1.theme": {
             "status": "approved",
             "approval": {
-              "decision": "D-108"
+              "decision": "D-109"
             }
           }
         }
@@ -2092,12 +2092,12 @@
           "alpha": 1,
           "hex": "#241242"
         },
-        "$description": "D-108 solid merged fill (#241242) behind color.v5.status-merged in J3Status solid chips only.",
+        "$description": "D-109 solid merged fill (#241242) behind color.v5.status-merged in J3Status solid chips only.",
         "$extensions": {
           "io.github.j3w1.theme": {
             "status": "approved",
             "approval": {
-              "decision": "D-108"
+              "decision": "D-109"
             }
           }
         }

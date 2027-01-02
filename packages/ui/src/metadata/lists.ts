@@ -24,7 +24,7 @@ export interface J3RowProps {
   time?: string;
   /** Optional numeric count rendered as a J3Badge in the trailing end column. */
   count?: number;
-  /** Marks the row as unread, setting the title in bold v5 heading ink. */
+  /** Marks the row as unread with a leading unread dot and brighter bold title. */
   unread?: boolean;
   /** Marks the row as current or selected. */
   active?: boolean;

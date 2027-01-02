@@ -193,8 +193,20 @@ test(
     await expect(root.locator("#lists-event")).toHaveText("activity-retry");
 
     const activityUnread = root.locator("#activity-unread");
-    await expect(activityUnread.locator(".j3-row-content > strong")).toHaveCSS("color", V138.itemTitle);
+    await expect(activityUnread.locator(".j3-row-content > strong")).toHaveCSS("color", V138.bright);
     await expect(activityUnread.locator(".j3-row-content > strong")).toHaveCSS("font-weight", "700");
+    const unreadDot = await activityUnread.locator(".j3-row-content > strong").evaluate((el) => {
+      const s = getComputedStyle(el, "::before");
+      return { width: s.width, height: s.height, borderRadius: s.borderRadius, display: s.display };
+    });
+    expect(unreadDot).toEqual({ width: "6px", height: "6px", borderRadius: "50%", display: "inline-block" });
+    await page.emulateMedia({ forcedColors: "active" });
+    const unreadDotForced = await activityUnread.locator(".j3-row-content > strong").evaluate((el) => {
+      const s = getComputedStyle(el, "::before");
+      return { forcedColorAdjust: s.forcedColorAdjust, width: s.width, height: s.height };
+    });
+    expect(unreadDotForced).toEqual({ forcedColorAdjust: "none", width: "6px", height: "6px" });
+    await page.emulateMedia({ forcedColors: "none" });
     await activityUnread.locator(".j3-row-action").hover();
     await expect(activityUnread).toHaveCSS("background-color", V138.transparent);
     await expect(activityUnread).toHaveCSS("color", V138.heading);

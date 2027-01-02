@@ -2496,7 +2496,7 @@ test(
     expect(Math.abs(splitBoxes[0].top - splitBoxes[1].top), "2/3 and 1/3 panels align on top").toBeLessThanOrEqual(1);
     expect(splitBoxes[0].width, "overview panel is wider than focus card").toBeGreaterThan(splitBoxes[1].width * 1.5);
 
-    // Regression (a2.1): Q-419 uses valid "working" state (D-108 gold working tone), never falling back to unknown/quiet.
+    // Regression (a2.1): Q-419 uses valid "working" state (D-109 gold working tone), never falling back to unknown/quiet.
     const packingStatus = example.getByRole("row", { name: /Q-419/ }).locator('[data-j3-cmp="J3Status"]');
     await expect(packingStatus).toHaveClass(/j3-status--working/);
 

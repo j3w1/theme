@@ -81,7 +81,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-edge`
 - `--color-v5-focus`
 - `--color-v5-line`
-- `--color-v5-subtle`
 - `--v5-motion-collapse-time`
 - `--v5-motion-expand-time`
 - `--v5-motion-quick`

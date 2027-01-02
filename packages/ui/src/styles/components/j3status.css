@@ -55,7 +55,7 @@
   .j3-status-presence--online, .j3-status-presence--busy { background: currentColor; }
   .j3-status-presence--away { background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
   .j3-status-presence--busy::before { content: ""; position: absolute; inset: 2px 0; background: var(--color-v5-canvas); }
-  /* Working 2x4 upright dot spinner (Orca braille-like orbit, 4 bright dots, 1 turn/s; D-108), still frame under reduced motion. */
+  /* Working 2x4 upright dot spinner (Orca braille-like orbit, 4 bright dots, 1 turn/s; D-109), still frame under reduced motion. */
   .j3-status-dot { animation: j3-status-working 1s steps(8, end) infinite; }
   .j3-status-dot:nth-child(1) { animation-delay: -1s; }
   .j3-status-dot:nth-child(2) { animation-delay: -.875s; }

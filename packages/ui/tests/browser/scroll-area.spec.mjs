@@ -42,6 +42,7 @@ test("the rest indicator shows while the pointer is inside, then fades after idl
   const rest = await indicator(thumb);
   expect(rest.width).toBe(await resolved(root, "--v5-size-space-2", "width"));
   expect(rest.color).toBe(await resolved(root, "--color-v5-line", "background-color"));
+  await expect(gutter.locator(".j3-scroll-area-arrow").first()).toHaveCSS("color", rest.color);
   await view.evaluate(el => el.scrollBy(0, 200));
   await page.mouse.move(600, 600);
   await expect(gutter).toHaveCSS("opacity", "1");
@@ -78,8 +79,11 @@ test("using the gutter expands the bar with arrows, pages and steps", verificati
   await gutter.hover({ position: { x: 6, y: 150 } });
   await expect(gutter).toHaveClass(/j3-scroll-area-gutter--expanded/);
   await expect.poll(async () => (await indicator(thumb)).width).toBe(await resolved(root, "--v5-size-space-4", "width"));
-  expect((await indicator(thumb)).color).toBe(await resolved(root, "--color-v5-edge", "background-color"));
+  const expandedColor = (await indicator(thumb)).color;
+  expect(expandedColor).toBe(await resolved(root, "--color-v5-edge", "background-color"));
   await expect(arrows).toHaveCount(2);
+  await expect(arrows.first()).toHaveCSS("color", expandedColor);
+  await expect(arrows.last()).toHaveCSS("color", expandedColor);
   await expect(arrows.last()).toHaveCSS("opacity", "1");
   await arrows.last().click();
   expect(await scrollTop(view)).toBe(26);

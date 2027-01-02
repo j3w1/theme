@@ -630,7 +630,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-edge`
 - `--color-v5-focus`
 - `--color-v5-line`
-- `--color-v5-subtle`
 - `--v5-motion-collapse-time`
 - `--v5-motion-expand-time`
 - `--v5-motion-quick`
@@ -8189,7 +8188,7 @@ A static row adds no tab stop. When interactive, href (passing URL safety), or a
 
 ## Accessibility
 
-Aligns a record title, optional metadata and detail lines, optional leading slot or J3Status state, trailing value/time/J3Badge count column, and optional independent actions. Standalone rows use 5 / 10 px padding, 8 px gaps, a 1 px v5 line bottom border, and 11.5 px mono UI text (1.5 line height); titles use bold v5 text ink when paired with metadata (resting in v5 text rose when title-only), metadata uses 11 / 16 px v5 subtle darker-rose ink (v5 text rose when active), active rows expose aria-current="true" (with Highlight/HighlightText under forced-colors on enabled rows), and unread rows draw bold v5 text titles. Safe href values (http/https with host, mailto, anchors, queries, relative paths) render an anchor with external target and noopener noreferrer for absolute http(s); unsafe schemes (javascript:, data:, vbscript:, file:, ftp:, tel:, blob:, network-path //, control chars) are refused and fall back to a button when otherwise actionable or a plain row. Clickable rows lift to v5 hover under pointer; disabled rows fade to 38 % with a 1 px v5 disabled border, not-allowed cursor on the hit-testable root, blocked activation, and never lift on hover. On coarse pointers with an actions slot, swipe left/right or use the visible actions toggle button to reveal actions. Selection follows the provider and defaults to on for content.
+Aligns a record title, optional metadata and detail lines, optional leading slot or J3Status state, trailing value/time/J3Badge count column, and optional independent actions. Standalone rows use 5 / 10 px padding, 8 px gaps, a 1 px v5 line bottom border, and 11.5 px mono UI text (1.5 line height); titles use bold v5 text ink when paired with metadata (resting in v5 text rose when title-only), metadata uses 11 / 16 px v5 subtle darker-rose ink (v5 text rose when active), active rows expose aria-current="true" (with Highlight/HighlightText under forced-colors on enabled rows), and unread rows carry a leading 6 px unread dot (non-colour mark, preserved under forced-colors) plus a brighter bold v5 bright rose title. Safe href values (http/https with host, mailto, anchors, queries, relative paths) render an anchor with external target and noopener noreferrer for absolute http(s); unsafe schemes (javascript:, data:, vbscript:, file:, ftp:, tel:, blob:, network-path //, control chars) are refused and fall back to a button when otherwise actionable or a plain row. Clickable rows lift to v5 hover under pointer; disabled rows fade to 38 % with a 1 px v5 disabled border, not-allowed cursor on the hit-testable root, blocked activation, and never lift on hover. On coarse pointers with an actions slot, swipe left/right or use the visible actions toggle button to reveal actions. Selection follows the provider and defaults to on for content.
 
 ## Focus ring
 
@@ -8231,6 +8230,7 @@ Import from `@j3w1/ui`.
 
 ## Tokens
 
+- `--color-v5-accent`
 - `--color-v5-bright`
 - `--color-v5-disabled-border`
 - `--color-v5-focus`
@@ -8250,6 +8250,7 @@ Import from `@j3w1/ui`.
 - `--v5-size-space-16`
 - `--v5-size-space-2`
 - `--v5-size-space-4`
+- `--v5-size-space-6`
 - `--v5-size-space-8`
 - `--v5-state-disabled-opacity`
 - `--v5-type-font-caption`
@@ -8328,7 +8329,7 @@ A static activity row adds no tab stop. When interactive, href (passing URL safe
 
 ## Accessibility
 
-Shares the compact row layout (5 / 10 px padding, 8 px gaps, 1 px v5 line bottom border, 11.5 px mono text at 1.5 line height) tailored for activity and sync history: leading J3Status state (or leading slot), bold v5 item-title at rest and when unread, 11 / 16 px v5 subtle darker-rose metadata and short trailing timestamp, and an actions slot for recovery actions such as Retry. Active rows expose aria-current="true" (with Highlight/HighlightText under forced-colors on enabled rows). Safe href handling, clickable v5 hover lift, disabled guard (38 % opacity, 1 px v5 disabled border, not-allowed cursor on the hit-testable root, never lifts on hover), and coarse-pointer swipe/toggle row actions match J3ListRow. Selection follows the provider and defaults to on for content.
+Shares the compact row layout (5 / 10 px padding, 8 px gaps, 1 px v5 line bottom border, 11.5 px mono text at 1.5 line height) tailored for activity and sync history: leading J3Status state (or leading slot), bold v5 item-title at rest, a leading 6 px unread dot (non-colour mark, preserved under forced-colors) plus brighter bold v5 bright rose title when unread, 11 / 16 px v5 subtle darker-rose metadata and short trailing timestamp, and an actions slot for recovery actions such as Retry. Active rows expose aria-current="true" (with Highlight/HighlightText under forced-colors on enabled rows). Safe href handling, clickable v5 hover lift, disabled guard (38 % opacity, 1 px v5 disabled border, not-allowed cursor on the hit-testable root, never lifts on hover), and coarse-pointer swipe/toggle row actions match J3ListRow. Selection follows the provider and defaults to on for content.
 
 ## Focus ring
 
@@ -8370,6 +8371,8 @@ Import from `@j3w1/ui`.
 
 ## Tokens
 
+- `--color-v5-accent`
+- `--color-v5-bright`
 - `--color-v5-disabled-border`
 - `--color-v5-focus`
 - `--color-v5-heading`
@@ -8385,6 +8388,7 @@ Import from `@j3w1/ui`.
 - `--v5-size-space-10`
 - `--v5-size-space-2`
 - `--v5-size-space-4`
+- `--v5-size-space-6`
 - `--v5-state-disabled-opacity`
 - `--v5-type-font-caption`
 - `--v5-type-font-ui`
@@ -13197,7 +13201,7 @@ The currency mark adds no tab stop.
 
 ## Accessibility
 
-Renders one circular 1:1 currency mark or an overlapping FX pair (base in front with a 2 px canvas cut ring, quote overlapped by −4 px) with role img and a spoken aria-label naming the currency or pair. Size is clamped to 16..48 px (finite negative values clamp to 16 px; omitted, 0 or non-finite values default to 24 px) and stays a fixed-pixel sprite under text scaling so coins keep crisp circular geometry beside scaled text. Known currencies show their symbol on pairs and single coins (or their uppercase code on a single coin when showCode is true); empty or omitted codes fall back to USD, while unknown or short non-empty codes are uppercased and sliced up to three characters scaled to fit without clipping (for example XTS renders as XTS and a renders as A). Every hairline ring and foreground derives from approved v5 colour roles with zero literal colours. The coin is chrome, so selection defaults to off unless selectable overrides it.
+Renders one circular 1:1 currency mark or an overlapping FX pair (base in front with a 2 px canvas cut ring, quote overlapped by −4 px) with role img and a spoken aria-label naming the currency or pair. Size is clamped to 16..48 px (finite negative values clamp to 16 px; omitted, 0 or non-finite values default to 28 px) and stays a fixed-pixel sprite under text scaling so coins keep crisp circular geometry beside scaled text. Known currencies show their symbol on pairs and single coins (CN¥ for yuan and JP¥ for yen so they stay distinct, or their uppercase code on a single coin when showCode is true); empty or omitted codes fall back to USD, while unknown or short non-empty codes are uppercased and sliced up to three characters scaled to fit without clipping (for example XTS renders as XTS and a renders as A). Each currency uses an approved non-direction v5 colour role (green and red are reserved for money direction only; never green, red, orange or purple) with zero literal colours. The coin is chrome, so selection defaults to off unless selectable overrides it.
 
 ## Focus ring
 
@@ -13211,21 +13215,21 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `code` | `string` | No | `"USD"` | The front currency. |
 | `quote` | `string` | No | — | Optional second currency behind the first. |
-| `size` | `number` | No | `24` | Circle diameter in pixels. |
+| `size` | `number` | No | `28` | Circle diameter in pixels. |
 | `showCode` | `boolean` | No | `false` | Use the three-letter code on a single coin. Pairs prefer symbols. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 ## Tokens
 
-- `--color-v5-accent`
 - `--color-v5-bright`
 - `--color-v5-canvas`
+- `--color-v5-edge`
+- `--color-v5-gold`
 - `--color-v5-heading`
 - `--color-v5-line`
-- `--color-v5-money-in`
-- `--color-v5-money-out`
+- `--color-v5-muted`
 - `--color-v5-rose`
-- `--color-v5-violet`
+- `--color-v5-sky`
 - `--v5-size-hair`
 
 ## Related

@@ -104,7 +104,7 @@ test("under reduced motion a pressed J3Kbd changes colour only, and a live J3Sta
   }
   await expect(root.locator("#kbd-lit-still")).toHaveCSS("transform", "none");
   await expect(root.locator("#status-live > .j3-status-presence")).toHaveCSS("animation-name", "j3-status-live");
-  // Working indicator animates by default and stands still under provider reduce and media reduce (D-108).
+  // Working indicator animates by default and stands still under provider reduce and media reduce (D-109).
   await expect(root.locator("#status-tinted .j3-status-dot").first()).toHaveCSS("animation-name", "j3-status-working");
   await expect(root.locator("#status-working-still .j3-status-dot").first()).toHaveCSS("animation-name", "none");
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -160,7 +160,7 @@ test("J3Status inline, tinted, boxed, solid and small chips keep their size, ton
   await expect(solid).toHaveCSS("background-color", await colour(root, "--color-v5-orange-solid"));
   await expect(solid).toHaveCSS("color", await colour(root, "--color-v5-status-attention"));
   await expect(solid.locator("b")).toHaveText("3");
-  // D-108: working (gold), needs-you (orange), review (heading white), queued (muted rose), ok (green), failed (red) stay distinct in colour, shape and word.
+  // D-109: working (gold), needs-you (orange), review (heading white), queued (muted rose), ok (green), failed (red) stay distinct in colour, shape and word.
   const needsYou = root.locator("#status-needs-you");
   await expect(needsYou).toHaveCSS("color", await colour(root, "--color-v5-status-attention"));
   await expect(needsYou).toHaveText("Needs you");

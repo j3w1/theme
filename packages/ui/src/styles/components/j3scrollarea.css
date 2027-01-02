@@ -38,6 +38,7 @@
     .j3-scroll-area:not(.j3-scroll-area--horizontal, .j3-scroll-area--both):has(> .j3-scroll-area-gutter:not(.j3-scroll-area-gutter--across)) > .j3-scroll-area-viewport > .j3-scroll-area-content { padding-inline-end: var(--v5-size-gutter); }
   }
   :is(.j3-scroll-area, .j3-scroll-overlay) > .j3-scroll-area-gutter {
+    --_j3-scroll-thumb: var(--color-v5-line);
     position: absolute;
     z-index: 3;
     top: 0;
@@ -52,6 +53,7 @@
   /* A hidden overlay gutter is inert, so one left behind by a layout shift never takes a press. */
   .j3-scroll-overlay > .j3-scroll-area-gutter--shown { pointer-events: auto; }
   :is(.j3-scroll-area, .j3-scroll-overlay) > .j3-scroll-area-gutter--shown { opacity: 1; transition-duration: var(--v5-motion-expand-time); }
+  :is(.j3-scroll-area, .j3-scroll-overlay) > .j3-scroll-area-gutter--expanded { --_j3-scroll-thumb: var(--color-v5-edge); }
   /* The thumb's length is set by script after a resize. Clipped, an old length never widens the page before that. */
   :is(.j3-scroll-area, .j3-scroll-overlay) > .j3-scroll-area-gutter--across { top: auto; left: 0; width: auto; height: var(--v5-size-gutter); overflow-x: clip; }
   :is(.j3-scroll-area, .j3-scroll-overlay) .j3-scroll-area-thumb,
@@ -60,7 +62,7 @@
     display: grid;
     place-items: center;
     width: var(--v5-size-gutter);
-    color: var(--color-v5-subtle);
+    color: var(--_j3-scroll-thumb, var(--color-v5-line));
   }
   :is(.j3-scroll-area, .j3-scroll-overlay) .j3-scroll-area-thumb::before {
     content: "";
@@ -68,11 +70,11 @@
     width: var(--v5-size-space-2);
     height: 100%;
     border-radius: 999px;
-    background: var(--color-v5-line);
+    background: var(--_j3-scroll-thumb, var(--color-v5-line));
   }
   :is(.j3-scroll-area, .j3-scroll-overlay) .j3-scroll-area-thumb::before,
   :is(.j3-scroll-area, .j3-scroll-overlay) .j3-scroll-area-arrow {
-    transition-property: width, height, background-color, opacity;
+    transition-property: width, height, background-color, color, opacity;
     transition-duration: var(--v5-motion-collapse-time);
     transition-timing-function: ease-out;
   }
@@ -82,7 +84,6 @@
   :is(.j3-scroll-area, .j3-scroll-overlay) .j3-scroll-area-gutter--expanded .j3-scroll-area-arrow { transition-duration: var(--v5-motion-expand-time); }
   :is(.j3-scroll-area, .j3-scroll-overlay) .j3-scroll-area-gutter--expanded .j3-scroll-area-thumb::before {
     width: var(--v5-size-space-4);
-    background: var(--color-v5-edge);
   }
   :is(.j3-scroll-area, .j3-scroll-overlay) .j3-scroll-area-gutter--expanded .j3-scroll-area-arrow { opacity: 1; pointer-events: auto; cursor: pointer; }
   :is(.j3-scroll-area, .j3-scroll-overlay) .j3-scroll-area-gutter--across .j3-scroll-area-thumb { height: var(--v5-size-gutter); }

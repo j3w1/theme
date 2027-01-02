@@ -380,9 +380,9 @@
     "color.v5.subtle": "CLI port keeps rose comment/gutter colour via color.terminal.subtle (D-101).",
     "color.terminal.muted": "Codex tmTheme has no separate muted terminal slot.",
     "color.v5.item-title": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
-    "color.v5.status-attention": "UI kit attention status orange role (D-108); not mapped to a native slot in this port.",
-    "color.v5.orange-solid": "UI kit solid attention fill role (D-108); not mapped to a native slot in this port.",
-    "color.v5.status-merged": "UI kit merged PR status purple role (D-108); not mapped to a native slot in this port.",
-    "color.v5.merged-solid": "UI kit solid merged fill role (D-108); not mapped to a native slot in this port."
+    "color.v5.status-attention": "UI kit attention status orange role (D-109); not mapped to a native slot in this port.",
+    "color.v5.orange-solid": "UI kit solid attention fill role (D-109); not mapped to a native slot in this port.",
+    "color.v5.status-merged": "UI kit merged PR status purple role (D-109); not mapped to a native slot in this port.",
+    "color.v5.merged-solid": "UI kit solid merged fill role (D-109); not mapped to a native slot in this port."
   }
 }

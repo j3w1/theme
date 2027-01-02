@@ -118,8 +118,8 @@ const ALLOWED_AT_REST = new Map([
   ["packages/ui/src/styles/components/j3match.css :: .j3-match-text mark.j3-match", "match: search match highlight"],
   ["packages/ui/src/styles/components/j3terminal.css :: .j3-terminal .j3-terminal-t-hi", "ansi: explicit bright-white ANSI highlight"],
   ["packages/ui/src/styles/components/j3terminal.css :: .j3-terminal .j3-terminal-t-select", "selected: terminal text selection"],
-  ["packages/ui/src/styles/components/j3status.css :: .j3-status--review", "status: Review status uses heading white (D-108)"],
-  ["packages/ui/src/styles/components/j3waitstate.css :: .j3-wait-state--review", "status: Review status uses heading white (D-108)"],
+  ["packages/ui/src/styles/components/j3status.css :: .j3-status--review", "status: Review status uses heading white (D-109)"],
+  ["packages/ui/src/styles/components/j3waitstate.css :: .j3-wait-state--review", "status: Review status uses heading white (D-109)"],
   ["packages/ui/src/styles/components/j3tree.css :: .j3-tree .j3-tree-mark", "match: search match highlight"],
 
   // 3. Transient tooltips, hover readouts, copy feedback and focus-only skip link
@@ -135,7 +135,8 @@ const ALLOWED_AT_REST = new Map([
   ["packages/ui/src/styles/components/j3button.css :: .j3-button--primary > .j3-button-arc", "fill: busy arc on primary red fill"],
   ["packages/ui/src/styles/components/j3chatrow.css :: .j3-chat-row .j3-chat-row-count", "fill: unread count on control red fill"],
   ["packages/ui/src/styles/components/j3confirmdialog.css :: .j3-dialog.j3-confirm-dialog .j3-dialog-footer", "fill: danger confirm button on danger red fill"],
-  ["packages/ui/src/styles/components/j3currencycoin.css :: .j3-currency-coin > .j3-currency-coin-mark--hkd", "identity: HKD silver/white currency coin mark"],
+  ["packages/ui/src/styles/components/j3currencycoin.css :: .j3-currency-coin > .j3-currency-coin-mark--chf", "identity: CHF near-white currency coin mark (D-108)"],
+  ["packages/ui/src/styles/components/j3currencycoin.css :: .j3-currency-coin > .j3-currency-coin-mark--usd", "identity: USD near-white currency coin mark (D-108)"],
   ["packages/ui/src/styles/components/j3diffview.css :: .j3-diff-view .j3-diff-word", "fill: word-diff highlight on green/red fill"],
   ["packages/ui/src/styles/components/j3heatmap.css :: .j3-heatmap .j3-heatmap-calendar .j3-heatmap-cell[data-contrast=\"high\"]", "fill: high-intensity positive heatmap cell (>38% money-in on black, where even bright rose falls below 4.5:1)"],
   ["packages/ui/src/styles/components/j3messagebubble.css :: .j3-message-bubble .j3-message-bubble-media-more", "fill: +N count on photo scrim (D-072)"],
@@ -207,7 +208,7 @@ test("color.v5.heading and color.v5.icon are refused at rest outside the reviewe
     [],
     `Unexpected at-rest color.v5.heading/icon usage outside the reviewed allowlist:\n${unexpected.join("\n")}`,
   );
-  // Stale ALLOWED_AT_REST entries no longer fail when CSS removes a resting heading colour (D-108).
+  // Stale ALLOWED_AT_REST entries no longer fail when CSS removes a resting heading colour (D-107).
 });
 
 test("dynamic Vue/TS sources do not emit unreviewed color.v5.heading (#1051)", async () => {

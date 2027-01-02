@@ -82,7 +82,7 @@ test("a hidden icon is not displayed, alone or in a wrapper inside a grouped but
 test("pull-request state icons carry default status colours, accessible labels and allow caller colour override", verification({
   component: "j3icon", category: "appearance",
   states: ["pr-draft", "pr-running", "pr-failed", "pr-ready", "pr-merged", "pr-closed", "override"], variants: ["default"],
-  note: "Chromium computed colours, stroke width and role=img aria-label for the six D-108 PR state icons.",
+  note: "Chromium computed colours, stroke width and role=img aria-label for the six D-109 PR state icons.",
 }), async ({ page }) => {
   await fixture(page);
   const root = page.locator("#pr-icons");
