@@ -2418,7 +2418,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `code` | `string` | No | `"USD"` | The front currency. |
 | `quote` | `string` | No | — | Optional second currency behind the first. |
-| `size` | `number` | No | `24` | Circle diameter in pixels. |
+| `size` | `number` | No | `28` | Circle diameter in pixels. |
 | `showCode` | `boolean` | No | `false` | Use the three-letter code on a single coin. Pairs prefer symbols. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 

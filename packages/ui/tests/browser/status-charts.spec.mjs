@@ -39,7 +39,7 @@ test(
   verification({
     component: "j3stackbar",
     category: "appearance",
-    states: ["populated", "empty", "loading", "under-pace", "at-pace", "ahead-of-pace", "full-danger", "reduced-motion"],
+    states: ["populated", "empty", "loading", "under-pace", "at-pace", "ahead-of-pace", "full-danger", "tone-ok", "tone-warn", "tone-danger", "reduced-motion"],
     variants: ["j3stackbar", "j3gauge", "j3latency"],
     note: "Chromium computed styles on J3StackBar (14 px bar on v5 raised, 4 px gaps, 3 px radius, 7 px legend dots; 1 px v5 data-rule empty hairline, tabular 0 in v5 money-label, 11/15 px subtle caption; 1-line J3Skeleton loading), J3Gauge (6 px v5 track bar, 2x12 px near-white v5 heading limit marker with 1 px canvas shadow, gold ⚠ pace warning, danger ✕ at 100%, reduced-motion transition/animation suppression), and J3Latency (J3Gauge ms + 170x66 compact sparkline). Pixel parity runs via parity/j3{stackbar,gauge,latency}.mjs.",
   }),
@@ -573,7 +573,8 @@ test(
       const full = getComputedStyle(document.querySelector("#gauge-full .j3-gauge-fill")).backgroundColor;
       const ok = getComputedStyle(document.querySelector("#gauge-tone-ok .j3-gauge-fill")).backgroundColor;
       const warn = getComputedStyle(document.querySelector("#gauge-tone-warn .j3-gauge-fill")).backgroundColor;
-      return { under, full, ok, warn };
+      const danger = getComputedStyle(document.querySelector("#gauge-tone-danger .j3-gauge-fill")).backgroundColor;
+      return { under, full, ok, warn, danger };
     });
     expect(forcedGaugeFills.under).not.toBe(V138.accent);
     expect(forcedGaugeFills.full).not.toBe(V138.danger);
@@ -582,6 +583,8 @@ test(
     expect(forcedGaugeFills.ok).toBe(forcedGaugeFills.under);
     expect(forcedGaugeFills.warn).not.toBe(V138.gold);
     expect(forcedGaugeFills.warn).toBe(forcedGaugeFills.under);
+    expect(forcedGaugeFills.danger).not.toBe(V138.danger);
+    expect(forcedGaugeFills.danger).toBe(forcedGaugeFills.under);
 
     await page.emulateMedia({ forcedColors: "none" });
 

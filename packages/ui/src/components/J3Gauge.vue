@@ -32,7 +32,7 @@ interface ResolvedRow {
   readonly capAlign: "start" | "center" | "end";
   readonly isFull: boolean;
   readonly isAhead: boolean;
-  readonly state: "empty" | "danger" | "ahead" | "at-pace" | "under-pace";
+  readonly state: "empty" | "danger" | "full" | "ahead" | "at-pace" | "under-pace";
   readonly tone?: J3GaugeTone;
   readonly effectiveTone?: J3GaugeTone;
   readonly displayVal: string;
@@ -88,7 +88,17 @@ function resolveRow(row: J3GaugeItem, fallbackTone?: J3GaugeTone): ResolvedRow {
 
   const hasMarkerCap = markPct !== null && Boolean(row.markerLabel);
   const state: ResolvedRow["state"] =
-    val === null ? "empty" : isFull ? "danger" : isAhead ? "ahead" : isAtPace ? "at-pace" : "under-pace";
+    val === null
+      ? "empty"
+      : isFull
+        ? effectiveTone === "danger"
+          ? "danger"
+          : "full"
+        : isAhead
+          ? "ahead"
+          : isAtPace
+            ? "at-pace"
+            : "under-pace";
 
   const ariaMax = safeMax;
   const ariaNow = clampedVal ?? 0;

@@ -454,6 +454,8 @@ describe("J3Gauge", () => {
     const fullOk = mount(J3Gauge, {
       props: { label: "Uptime", value: 100, max: 100, tone: "ok" },
     });
+    expect(fullOk.find(".j3-gauge-row").attributes("data-gauge-state")).toBe("full");
+    expect(fullOk.find(".j3-gauge-row").attributes("data-gauge-tone")).toBe("ok");
     expect(fullOk.find(".j3-gauge-row").classes()).toContain("j3-gauge-row--ok");
     expect(fullOk.find(".j3-gauge-row").classes()).not.toContain("j3-gauge-row--danger");
     expect(fullOk.find(".j3-gauge-val").classes()).toContain("j3-gauge-val--ok");
