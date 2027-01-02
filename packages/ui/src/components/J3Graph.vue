@@ -831,11 +831,14 @@ export default /* @__PURE__ */ defineComponent({
       if (!el) return map;
       for (const n of el.querySelectorAll(".j3-node-chip, .j3-graph-region, .j3-graph-edge, svg text")) {
         const htmlEl = n as HTMLElement;
+        const sizeEl = n.classList.contains("j3-node-chip")
+          ? (n.querySelector<HTMLElement>(".j3-node-chip-body") ?? htmlEl)
+          : htmlEl;
         map.set(n, {
           left: htmlEl.offsetLeft ?? 0,
           top: htmlEl.offsetTop ?? 0,
-          w: htmlEl.offsetWidth ?? 0,
-          h: htmlEl.offsetHeight ?? 0,
+          w: sizeEl.offsetWidth ?? 0,
+          h: sizeEl.offsetHeight ?? 0,
           d: n.getAttribute("d"),
           x: n.getAttribute("x"),
           y: n.getAttribute("y"),
@@ -871,10 +874,13 @@ export default /* @__PURE__ */ defineComponent({
           }
         } else {
           const htmlEl = el as HTMLElement;
+          const sizeEl = el.classList.contains("j3-node-chip")
+            ? (el.querySelector<HTMLElement>(".j3-node-chip-body") ?? htmlEl)
+            : htmlEl;
           const ox = old.left - htmlEl.offsetLeft;
           const oy = old.top - htmlEl.offsetTop;
-          const w = htmlEl.offsetWidth;
-          const h = htmlEl.offsetHeight;
+          const w = sizeEl.offsetWidth;
+          const h = sizeEl.offsetHeight;
           if (!w || !h || (!ox && !oy && old.w === w && old.h === h)) continue;
           const center = el.classList.contains("j3-node-chip") ? "translate(-50%,-50%)" : "";
           animateEl(el, [
@@ -1469,8 +1475,8 @@ export default /* @__PURE__ */ defineComponent({
                       .map((e) => {
                         const eidKey = typedIdKey(e.id);
                         const hot = hoveredEdge.value === eidKey || focusedEdge.value === eidKey;
-                        const stroke = hot ? "var(--color-v5-heading)" : "var(--color-v5-bright)";
-                        const markerIndex = Math.max(0, palette.indexOf(stroke));
+                        const markerIndex = hot ? 1 : 0;
+                        const stroke = palette[markerIndex];
                         return h("g", { key: `active-${eidKey}`, class: "j3-graph-edge-active", "aria-hidden": "true" }, [
                           h("path", {
                             d: e.path,
@@ -1500,7 +1506,7 @@ export default /* @__PURE__ */ defineComponent({
                                     x: e.x,
                                     y: e.y + 4,
                                     "text-anchor": "middle",
-                                    fill: hot ? "var(--color-v5-heading)" : "var(--color-v5-bright)",
+                                    fill: stroke,
                                   },
                                   e.link.label,
                                 ),

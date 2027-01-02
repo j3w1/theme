@@ -39,7 +39,7 @@ const chain = computed(() => {
 });
 
 // The Director on top, then the team. Two workers share a row only when both fit.
-function pack({ width, height, nodes: cards, measure }: J3GraphLayoutInput, swap: boolean): J3GraphLayoutResult {
+function pack({ width, nodes: cards, measure }: J3GraphLayoutInput, swap: boolean): J3GraphLayoutResult {
   const wide = width >= 480;
   const pad = 12;
   const gap = 24;

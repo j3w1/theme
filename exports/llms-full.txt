@@ -10054,7 +10054,7 @@ Pinch to zoom. A vertical swipe scrolls the page at the fitted scale.
 
 ### Anatomy
 
-1. Labelled regions surround related nodes. From two children on, a parent shares one trunk with short straight branches while other links route around intervening nodes, and the legend lists every present state. Pinch or drag to explore.
+1. Labelled regions frame related nodes. Parents with two or more children share one trunk with straight branches; other links route around cards.
 
 ## States
 
