@@ -49,7 +49,7 @@ The layout adds no tab stop. Its children keep their own keyboard behavior and s
 
 ## Accessibility
 
-Arranges children in a wrapping row without adding a role or landmark. Reading and focus order follow the source, never reversed. The gap defaults to v5.size.gap; gap and padding take pixels. Selection follows the provider and defaults to on for content.
+Arranges children in a wrapping row without adding a role or landmark (set wrap=false for flex-wrap: nowrap). Reading and focus order follow the source, never reversed. The gap defaults to v5.size.gap; gap and padding take pixels. Selection follows the provider and defaults to on for content.
 
 ## Focus ring
 
