@@ -2,7 +2,7 @@
 
 ## scroll.bar
 
-**Rule:** Every scrolling area uses the thin quiet j3w1 scrollbar (red not used, D-105) through
+**Rule:** Every scrolling area uses the thin quiet j3w1 scrollbar (red not used, D-106) through
 J3ScrollArea or `v-j3-scroll`: 12 px gutter; 2 px quiet `#482b2b` (`color.v5.line`) indicator at rest; 4 px
 `#986f72` (`color.v5.edge`) bar with quiet `#a66a6e` (`color.v5.subtle`) ▲▼ arrows when the gutter is used;
 fades after 1 s idle. The indicator shows while the pointer is inside, while

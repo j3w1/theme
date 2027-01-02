@@ -71,7 +71,7 @@ a soft red glow under the key.
 
 **Rule:** J3Splitter: one thin quiet 1 px `#482b2b` (`color.v5.line`) vertical line at rest (no red dots),
 brightening to 1 px `#986f72` (`color.v5.edge`) on hover, and turning 2 px accent red (`#f73f35`) only while
-dragged (D-105); keyboard focus ring stays 1 px `#e53935` 2 px outside; a keyboard handle (arrow keys move it,
+dragged (D-106); keyboard focus ring stays 1 px `#e53935` 2 px outside; a keyboard handle (arrow keys move it,
 Home/End to the limits); Escape during a drag restores the start position. With `stack` the panes sit under
 each other on phones, without a divider.
 

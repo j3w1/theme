@@ -3311,7 +3311,6 @@ Import from `@j3w1/ui`.
 - `--v5-motion-motion-ease`
 - `--v5-motion-motion-fast`
 - `--v5-motion-motion-regular`
-- `--v5-size-check-slot`
 - `--v5-size-hair`
 - `--v5-size-option-height`
 - `--v5-size-option-inset`
@@ -3990,7 +3989,7 @@ Choose from a bottom sheet. Longer lists include a search field.
 ### Anatomy
 
 1. **Trigger** displays the selected value and an inset chevron.
-2. **List** opens flush with the trigger and marks the current row with a check.
+2. **List** opens flush with the trigger and highlights the current row in bold without shifting its label.
 3. **Search** filters the options when `searchable` is enabled.
 
 ## States
@@ -4005,7 +4004,7 @@ Tab reaches the trigger. Up, Down, Enter or Space opens the list. Arrow keys wra
 
 ## Accessibility
 
-Use label or place the select in a J3Field. The trigger names the current choice and exposes aria-expanded and aria-controls for the open listbox or empty status. One enabled option takes Tab focus. Every option has a 16 px leading slot. The chosen option has aria-selected and a check. Only divider entries separate groups. Options can be strings, numbers or objects. For objects, supply a unique value, id or key and a label, title or name. You can omit the key when the display text is a valid model value. The model receives the key before select emits the original item. Bind v-model:open to control the popup. A custom trigger gets open and toggle and must provide its own accessible name and expanded state. The option slot gets option, selected, query and highlight. Hover brightens the trigger border and leaves the fill unchanged. The default trigger has a 2 px outside focus offset and options draw the ring 1 px inside. Disabled controls fade to 38%, or in forced colours use GrayText without fading. Errors appear below the trigger and describe it. On phones the popover opens a bottom sheet with search for five or more options. Set searchable to show the filter for any list. The trigger and rows stay 24 px tall.
+Use label or place the select in a J3Field. The trigger names the current choice and exposes aria-expanded and aria-controls for the open listbox or empty status. One enabled option takes Tab focus. A 16 px leading slot is reserved only when an option supplies an icon. The chosen option has aria-selected and bold heading text on a lift fill with no check mark so labels never move, and uses Highlight and HighlightText in forced colours. Only divider entries separate groups. Options can be strings, numbers or objects. For objects, supply a unique value, id or key and a label, title or name. You can omit the key when the display text is a valid model value. The model receives the key before select emits the original item. Bind v-model:open to control the popup. A custom trigger gets open and toggle and must provide its own accessible name and expanded state. The option slot gets option, selected, query and highlight. Hover brightens the trigger border and leaves the fill unchanged. The default trigger has a 2 px outside focus offset and options draw the ring 1 px inside. Disabled controls fade to 38%, or in forced colours use GrayText without fading. Errors appear below the trigger and describe it. On phones the popover opens a bottom sheet with search for five or more options. Set searchable to show the filter for any list. The trigger and rows stay 24 px tall.
 
 ## Focus ring
 
@@ -4408,7 +4407,7 @@ Opens inside a bottom sheet with wrapping quick picks and the 3x4 month grid cen
 
 1. **Trigger field** shows a concise summary (such as Nov, Dec 2026 or Oct–Dec 2026), exposes the full spoken list to assistive technology, and holds the clear × and chevron.
 2. **Quick picks** offer This month, Last 3 months, This quarter and This year above the grid.
-3. **Month grid** displays 12 months of one year in 3 columns with previous/next year arrows, an inline 12-year jump, and check marks on chosen months.
+3. **Month grid** displays 12 months of one year in 3 columns with previous/next year arrows, an inline 12-year jump, and centred month labels that stay unmoved when selected.
 
 ## States
 
@@ -4424,7 +4423,7 @@ Tab reaches the month picker trigger button and the clear × button (when months
 
 ## Accessibility
 
-Renders a compact 240 px framed field (at least 24 px tall, black v5 canvas, 1 px v5 edge border turning v5 active on hover, focus, open or invalid) with a trigger button showing a concise summary (such as "Nov, Dec 2026", "Oct–Dec 2026" or "5 months") and an 8 x 5 px rose chevron, a visually hidden full spoken summary wired via aria-describedby, a clear × button, and hidden form inputs (repeated name in multiple mode, single name in single mode, startName/endName or <name>-start/<name>-end in span mode, omitted while disabled). The J3Popover dialog switches to a bottom sheet on touch/narrow viewports and shows wrapping quick picks, year navigation with an inline 12-year jump grid, a 3-column 12-month grid with check marks plus primary fills and active borders on chosen months, span bands and dashed previews, a summary footer, and a polite live region. Pre-mount markup is deterministic across years and timezones, with current-month highlighting and quick picks refreshed after mount. Inside a J3Field, inherits field id, labelId, description, invalid, required and disabled state while dropping its own label. Model values are sorted YYYY-MM strings in multiple mode (default), a YYYY-MM string in single mode, or { start, end } in span mode. Selection follows the provider and defaults to on for content.
+Renders a compact 240 px framed field (at least 24 px tall, black v5 canvas, 1 px v5 edge border turning v5 active on hover, focus, open or invalid) with a trigger button showing a concise summary (such as "Nov, Dec 2026", "Oct–Dec 2026" or "5 months") and an 8 x 5 px rose chevron, a visually hidden full spoken summary wired via aria-describedby, a clear × button, and hidden form inputs (repeated name in multiple mode, single name in single mode, startName/endName or <name>-start/<name>-end in span mode, omitted while disabled). The J3Popover dialog switches to a bottom sheet on touch/narrow viewports and shows wrapping quick picks, year navigation with an inline 12-year jump grid, a 3-column 12-month grid with centred unmoved labels (bold heading text, primary fills and active borders on chosen months with no check marks, Highlight and HighlightText under forced colours), span bands and dashed previews, a summary footer, and a polite live region. Pre-mount markup is deterministic across years and timezones, with current-month highlighting and quick picks refreshed after mount. Inside a J3Field, inherits field id, labelId, description, invalid, required and disabled state while dropping its own label. Model values are sorted YYYY-MM strings in multiple mode (default), a YYYY-MM string in single mode, or { start, end } in span mode. Selection follows the provider and defaults to on for content.
 
 ## Focus ring
 
@@ -4690,7 +4689,7 @@ const startTime = ref("09:30");
 
 ## Usage
 
-The popup opens scrolled to the selected value with type-to-filter and a right-aligned check mark. Ranges crossing midnight add a next day caption.
+The popup opens scrolled to the selected value with type-to-filter and bold highlight without shifting the time label. Ranges crossing midnight add a next day caption.
 
 ### Do and don't
 
@@ -4718,7 +4717,7 @@ Tab reaches the time trigger button (and in range mode, the seven circular day c
 
 ## Accessibility
 
-Renders a 24 px trigger button (at least 104 px wide) showing the formatted value in tabular figures with an 8 x 5 px rose chevron that rotates 180 degrees in v5 active red while open, attached to a 176 px J3Popover with a type-to-filter jump input over a 1 px v5 data-rule divider and a 216 px scrollable J3ScrollArea listbox with soft top and bottom fade edges. The list opens scrolled to the selected option, which fills with v5 selected and a right-aligned check with no reserved left slot. mode="time" (default) generates sorted 24-hour (or 12-hour when use24h is false) slots by minuteStep (default 30, clamped 1..60 with non-finite or < 1 values falling back to 30) and inserts an off-step effective value in sorted order. mode="duration" reuses the same filterable popup for preset or custom duration options. mode="range" renders seven 32 px circular multi-select day chips named in full (Sunday through Saturday) resting on v5 toggle-rest with v5 line border (hover v5 frame-hover and v5 heading), selected on v5 primary with v5 heading (pointer hover/press on v5 on-hover and v5 on-press), followed by "from" [Start] "to" [End] pickers and a "next day" caption whenever end is earlier than or equal to start. Integrates with J3Field (dropping duplicate visible labels and wiring id, description, invalid, required and disabled state without duplicating the outer field id onto nested range triggers) and disabled J3Fieldset. error sets aria-invalid, turns the trigger's frame v5 active (both triggers in range mode) and draws a role alert × line below (with × hidden from assistive technology). disabled fades to 38 % opacity with not-allowed cursor and no hover lift; readonly sets aria-readonly on triggers and aria-disabled on day chips at full strength. Keyboard focus clears the trigger border (even while hovered) and draws the 1 px solid v5 focus ring 2 px outside the trigger and day chips, and 1 px inside the filter input and options, never after a mouse press. Selection follows the provider and defaults to on for content.
+Renders a 24 px trigger button (at least 104 px wide) showing the formatted value in tabular figures with an 8 x 5 px rose chevron that rotates 180 degrees in v5 active red while open, attached to a 176 px J3Popover with a type-to-filter jump input over a 1 px v5 data-rule divider and a 216 px scrollable J3ScrollArea listbox with soft top and bottom fade edges. The list opens scrolled to the selected option, which fills with v5 selected and bold v5 heading text with no check mark or reserved slot (Highlight and HighlightText under forced colours). mode="time" (default) generates sorted 24-hour (or 12-hour when use24h is false) slots by minuteStep (default 30, clamped 1..60 with non-finite or < 1 values falling back to 30) and inserts an off-step effective value in sorted order. mode="duration" reuses the same filterable popup for preset or custom duration options. mode="range" renders seven 32 px circular multi-select day chips named in full (Sunday through Saturday) resting on v5 toggle-rest with v5 line border (hover v5 frame-hover and v5 heading), selected on v5 primary with v5 heading (pointer hover/press on v5 on-hover and v5 on-press), followed by "from" [Start] "to" [End] pickers and a "next day" caption whenever end is earlier than or equal to start. Integrates with J3Field (dropping duplicate visible labels and wiring id, description, invalid, required and disabled state without duplicating the outer field id onto nested range triggers) and disabled J3Fieldset. error sets aria-invalid, turns the trigger's frame v5 active (both triggers in range mode) and draws a role alert × line below (with × hidden from assistive technology). disabled fades to 38 % opacity with not-allowed cursor and no hover lift; readonly sets aria-readonly on triggers and aria-disabled on day chips at full strength. Keyboard focus clears the trigger border (even while hovered) and draws the 1 px solid v5 focus ring 2 px outside the trigger and day chips, and 1 px inside the filter input and options, never after a mouse press. Selection follows the provider and defaults to on for content.
 
 ## Focus ring
 
@@ -5842,7 +5841,7 @@ Tab reaches the trigger. Up, Down, Enter or Space opens the list on the current 
 
 ## Accessibility
 
-A J3Select whose options are the workspaces, so its roles, look and list are J3Select's: a button with aria-haspopup listbox and aria-expanded, and options with aria-selected and a check on the current one. label ("Workspace" when unset) shows above the trigger, names the list, and names the trigger together with the current workspace, which stays visible while the list is open; an aria-label of your own replaces that whole name. The selected key belongs to the parent: switching emits update:modelValue with the key, then select with the original item for routing, and the trigger changes only when modelValue does. Items are strings, numbers or objects with a unique value, id or key and a label, title or name; an item can be disabled. On coarse pointers the list opens as a bottom sheet, with a filter for five or more items. In forced colours the check and bold weight mark the current workspace, and disabled controls use GrayText without fading. The option slot gets option, selected, query and highlight. Class and style go to the root, J3Select's other props and events act on it, and every other attribute goes to the trigger. Selection follows the provider and defaults to off for chrome.
+A J3Select whose options are the workspaces, so its roles, look and list are J3Select's: a button with aria-haspopup listbox and aria-expanded, and options with aria-selected and bold heading text on the current one with no check mark so labels never move. label ("Workspace" when unset) shows above the trigger, names the list, and names the trigger together with the current workspace, which stays visible while the list is open; an aria-label of your own replaces that whole name. The selected key belongs to the parent: switching emits update:modelValue with the key, then select with the original item for routing, and the trigger changes only when modelValue does. Items are strings, numbers or objects with a unique value, id or key and a label, title or name; an item can be disabled. On coarse pointers the list opens as a bottom sheet, with a filter for five or more items. In forced colours Highlight, HighlightText and bold weight mark the current workspace, and disabled controls use GrayText without fading. The option slot gets option, selected, query and highlight. Class and style go to the root, J3Select's other props and events act on it, and every other attribute goes to the trigger. Selection follows the provider and defaults to off for chrome.
 
 ## Focus ring
 
@@ -7073,7 +7072,7 @@ While closed, the palette adds no tab stop; open it from your own trigger or sho
 
 ## Accessibility
 
-Renders a native modal dialog opened in the top layer via showModal() (aria-modal true, named by its heading, defaulting to "Commands") inside the provider tree so reduced motion and language inherit natively, on v5 canvas with a 1 px v5 control frame over color.v5.backdrop, opening 12 dvh from the top on desktop and taking the full viewport with zero border and a sticky footer on coarse-pointer phones. The search input exposes role combobox with aria-expanded true, aria-autocomplete list, aria-controls pointing to the results listbox and aria-activedescendant pointing to the active option (omitted when empty), plus a formatted match count and an optional Clear button when the query is non-empty. Results scroll inside J3ScrollArea (named "Search results") with role listbox (named "Results"), omitting disabled items, matching across label, tags, details and group with accent-folded direct matches and fuzzy fallback, highlighting matched characters in bold v5 heading ink, grouping adjacent items under uppercase v5 subtle headings with counts, showing leading 14 px icons (or a check on the active option when no icon is set), truncating details with an ellipsis while keeping command names visible, and rendering validated item.shortcut arrays (up to four individual key names, or deprecated item.keys strings) as compact 16 px keycaps. Empty results announce "No matches. Try a shorter search." in a role status paragraph. A footer legend shows quiet J3Kbd hints for Move, Open and Close. Under forced colours, the focused search box border and focus rings use Highlight and the active option uses Highlight and HighlightText. Selection follows the provider and defaults to on for content.
+Renders a native modal dialog opened in the top layer via showModal() (aria-modal true, named by its heading, defaulting to "Commands") inside the provider tree so reduced motion and language inherit natively, on v5 canvas with a 1 px v5 control frame over color.v5.backdrop, opening 12 dvh from the top on desktop and taking the full viewport with zero border and a sticky footer on coarse-pointer phones. The search input exposes role combobox with aria-expanded true, aria-autocomplete list, aria-controls pointing to the results listbox and aria-activedescendant pointing to the active option (omitted when empty), plus a formatted match count and an optional Clear button when the query is non-empty. Results scroll inside J3ScrollArea (named "Search results") with role listbox (named "Results"), omitting disabled items, matching across label, tags, details and group with accent-folded direct matches and fuzzy fallback, highlighting matched characters in bold v5 heading ink, grouping adjacent items under uppercase v5 subtle headings with counts, showing leading 14 px icons only when items supply an icon (with no fallback check mark so labels never move), truncating details with an ellipsis while keeping command names visible, and rendering validated item.shortcut arrays (up to four individual key names, or deprecated item.keys strings) as compact 16 px keycaps. Empty results announce "No matches. Try a shorter search." in a role status paragraph. A footer legend shows quiet J3Kbd hints for Move, Open and Close. Under forced colours, the focused search box border and focus rings use Highlight and the active option uses Highlight and HighlightText. Selection follows the provider and defaults to on for content.
 
 ## Focus ring
 
@@ -11062,12 +11061,14 @@ const items = [
 
 ## Usage
 
-Keep the action and the explanation together. Use a toast for short confirmations.
+Show one banner per active condition. Keep the action and the explanation together. Use a toast for short confirmations.
 
 ### Do and don't
 
 - Do: Offer a concrete action when the reader can resolve the issue.
+- Do: Show one banner per condition and update or dismiss it as the condition changes.
 - Don't: Do not rely on colour alone to explain a result.
+- Don't: Do not stack multiple banners for the same condition.
 
 ### On phones
 
@@ -15386,8 +15387,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-bright`
 - `--color-v5-canvas`
 - `--color-v5-control`
-- `--color-v5-explorer-selected`
-- `--color-v5-explorer-selected-border`
+- `--color-v5-edge`
 - `--color-v5-focus`
 - `--color-v5-heading`
 - `--color-v5-hover`

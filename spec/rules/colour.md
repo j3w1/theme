@@ -130,7 +130,7 @@ checked marks, errors, busy, progress, the open chevron, a pane divider only whi
 overlays and cards, title and header lines, grouped-button frames and dividers, the thin separators between rail buttons, the inline-code frame, the
 bottom line at the active tab); and soft wine fills for
 selected states. On buttons and badges a bright red fill marks a key action or count only: the primary split
-button, a pressed danger toggle, an unread count. No coloured line on one side of an item is ever allowed as a mark for selected, state or quote (D-105: no side bars on rail buttons, phone bars, lists, cards, quotes, callouts, banners, notices, or outlines; no second frame).
+button, a pressed danger toggle, an unread count. No coloured line on one side of an item is ever allowed as a mark for selected, state or quote (D-106: no side bars on rail buttons, phone bars, lists, cards, quotes, callouts, banners, notices, or outlines; no second frame).
 
 **Why:** red keeps its meaning only if it is rare, and one-sided coloured bars clutter lists, navigation and documents.
 

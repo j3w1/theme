@@ -979,7 +979,7 @@ function checkSideLineDeclaration(prop, rawValue, baseLine, relFile, findings) {
         line: baseLine,
         rule: "side-line",
         severity: "warn",
-        message: `Do not draw a one-sided coloured mark with ${prop}; use a soft tint and heading text for selection, or a uniform 1px frame on all four sides (D-105).`,
+        message: `Do not draw a one-sided coloured mark with ${prop}; use a soft tint and heading text for selection, or a uniform 1px frame on all four sides (D-106).`,
       });
     }
     return;
@@ -992,7 +992,7 @@ function checkSideLineDeclaration(prop, rawValue, baseLine, relFile, findings) {
       line: baseLine,
       rule: "side-line",
       severity: "warn",
-      message: `Do not colour one side with ${prop}; use a soft tint and heading text for selection, or a uniform 1px frame on all four sides (D-105).`,
+      message: `Do not colour one side with ${prop}; use a soft tint and heading text for selection, or a uniform 1px frame on all four sides (D-106).`,
     });
     return;
   }
@@ -1007,7 +1007,7 @@ function checkSideLineDeclaration(prop, rawValue, baseLine, relFile, findings) {
         line: baseLine,
         rule: "side-line",
         severity: "warn",
-        message: `Do not thicken one side with ${prop}; use a soft tint and heading text for selection, or a uniform 1px frame on all four sides (D-105).`,
+        message: `Do not thicken one side with ${prop}; use a soft tint and heading text for selection, or a uniform 1px frame on all four sides (D-106).`,
       });
     }
     return;
@@ -1022,7 +1022,7 @@ function checkSideLineDeclaration(prop, rawValue, baseLine, relFile, findings) {
         line: baseLine,
         rule: "side-line",
         severity: "warn",
-        message: `Do not draw a coloured top mark with ${prop}; use a soft tint and heading text for selection, or a uniform 1px frame on all four sides (D-105).`,
+        message: `Do not draw a coloured top mark with ${prop}; use a soft tint and heading text for selection, or a uniform 1px frame on all four sides (D-106).`,
       });
     }
     return;
@@ -1049,7 +1049,7 @@ function checkSideLineDeclaration(prop, rawValue, baseLine, relFile, findings) {
             line: baseLine,
             rule: "side-line",
             severity: "warn",
-            message: `Do not draw a one-sided coloured mark with inset box-shadow; use a soft tint and heading text for selection, or a uniform 1px frame on all four sides (D-105).`,
+            message: `Do not draw a one-sided coloured mark with inset box-shadow; use a soft tint and heading text for selection, or a uniform 1px frame on all four sides (D-106).`,
           });
           return;
         }

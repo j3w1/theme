@@ -684,8 +684,8 @@
   }
 
   .j3-ex-row[aria-selected="true"] {
-    background-color: var(--color-v5-explorer-selected);
-    border-color: var(--color-v5-explorer-selected-border);
+    background-color: var(--color-v5-hover);
+    border-color: var(--color-v5-edge);
     color: var(--color-v5-heading);
   }
 

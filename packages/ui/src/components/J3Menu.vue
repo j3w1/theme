@@ -107,7 +107,7 @@ const rows = computed<MenuRow[]>(() => {
 const controls = computed(() => rows.value.length ? menuId : undefined);
 
 const enabledRows = computed(() => rows.value.filter((row): row is Extract<MenuRow, { kind: "item" }> => row.kind === "item" && row.enabledIndex >= 0));
-const hasLead = computed(() => rows.value.some(row => row.kind === "item" && Boolean(row.item.checked || row.item.icon)));
+const hasLead = computed(() => rows.value.some(row => row.kind === "item" && (typeof row.item.checked === "boolean" || Boolean(row.item.icon))));
 
 function defaultCursor(): number {
   const checked = enabledRows.value.findIndex(row => Boolean(row.item.checked));

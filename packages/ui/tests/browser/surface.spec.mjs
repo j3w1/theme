@@ -345,7 +345,7 @@ for (const touch of [false, true]) {
 test("card selected: soft tint, white title, 4-sided active border preserved on hover, aria-current=false stays at rest, and forced-colors uses Highlight", verification({
   component: "j3card", category: "appearance",
   states: ["selected", "hover", "focus-visible", "forced-colors"], variants: ["link"],
-  note: "Chromium desktop (D-105): selected link card uses --color-v5-hover tint, --color-v5-active border on all four sides, and --color-v5-heading title, kept on hover; aria-current=false stays at rest; forced-colors keeps Highlight/HighlightText and a Highlight focus ring.",
+  note: "Chromium desktop (D-106): selected link card uses --color-v5-hover tint, --color-v5-active border on all four sides, and --color-v5-heading title, kept on hover; aria-current=false stays at rest; forced-colors keeps Highlight/HighlightText and a Highlight focus ring.",
 }), async ({ page }) => {
   const root = await fixture(page);
   const selected = root.locator("#card-selected-link");

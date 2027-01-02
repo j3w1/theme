@@ -18,7 +18,7 @@ colours come from colour roles, never from a literal; the quietest lines use the
 
 **Rule:** Title lines in dialogs and drawers are inset; bars, viewers and rows run edge to edge. A vertical
 line is only a quiet structural separator: button-group joins, toolbar and status-bar groups, panes (1 px quiet `#482b2b`, red only while dragged), chart axes
-and gridlines, the code gutter edge, and table header separators. No coloured line on one side of an item as a mark for selected, state or quote (D-105: no side bar on rail buttons, phone bars, lists, cards, quotes, callouts, banners, notices, outlines, or tabs). Quotes (`J3Prose blockquote`) use a uniform 1 px quiet frame on all four sides. A frame is one colour and one width on
+and gridlines, the code gutter edge, and table header separators. No coloured line on one side of an item as a mark for selected, state or quote (D-106: no side bar on rail buttons, phone bars, lists, cards, quotes, callouts, banners, notices, outlines, or tabs). Quotes (`J3Prose blockquote`) use a uniform 1 px quiet frame on all four sides. A frame is one colour and one width on
 all its sides; joins, table header lines, a popup joined to its trigger, the active tab's bottom line and lit key caps are the exceptions.
 Two parallel lines of different colours never run along one edge. A docs example frame is one 1 px line around
 the demo and its code bar alike.

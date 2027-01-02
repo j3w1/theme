@@ -80,7 +80,7 @@ test(
   },
 );
 
-// Active outline entry geometry and D-105 soft-tint styling (no side marker).
+// Active outline entry geometry and D-106 soft-tint styling (no side marker).
 const markerAndLink = (page) =>
   page.locator(".docs-outline").evaluate((outline) => {
     const link = outline.querySelector('a[data-active="true"]');

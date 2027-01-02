@@ -37,11 +37,15 @@ test("select field states and mouse focus", verification({
   await expect(trigger).toHaveCSS("border-top-color", "rgb(200, 26, 26)");
   await expect(trigger.locator("svg")).toHaveCSS("color", "rgb(229, 57, 53)");
   const row = page.getByRole("option", { selected: true });
+  const unselectedRow = page.getByRole("option", { selected: false }).first();
   await expect(row).toHaveCSS("height", "24px");
-  await expect(row.locator(".j3-select-tick")).toHaveCSS("width", "16px");
+  await expect(row.locator(".j3-select-tick")).toHaveCount(0);
   await expect(row).toHaveCSS("font-weight", "700");
   await expect(row).toHaveCSS("background-color", "rgb(13, 7, 7)");
   await expect(row).toHaveCSS("outline-style", "none");
+  const selectedTextBox = await row.locator(".j3-select-text").boundingBox();
+  const unselectedTextBox = await unselectedRow.locator(".j3-select-text").boundingBox();
+  expect(selectedTextBox.x).toBe(unselectedTextBox.x);
   await row.click();
   await expect(trigger).toBeFocused();
   await expect(trigger).toHaveCSS("outline-style", "none");

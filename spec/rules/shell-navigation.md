@@ -22,7 +22,7 @@ phones the docs site shows it in a drawer.
 12 px text. A group title is rose 700 with an arrow and a count; a subgroup caption is 10 px uppercase,
 tracking 0.1em, #a66a6e, 16 px above and 4 px below, and the first caption in a group gets 4 px above and 4 px
 below; links and nested items in a group are rose 400 at 11.5 px, indented 8 px under their caption; the
-current item is #f4eeee 700 on #0d0707 (no side line; hover brightens text to #f4eeee without a background tint, D-105). In a flat sidebar a count is an 18 px #9e1d1a pill with a #f4eeee
+current item is #f4eeee 700 on #0d0707 (no side line; hover brightens text to #f4eeee without a background tint, D-106). In a flat sidebar a count is an 18 px #9e1d1a pill with a #f4eeee
 number. In a grouped one it sits 12 px from the row's end, or 8 px before the arrow in a top-level group
 title; disclosure arrows keep their own fixed 12 px slot. Gaps are measured from visible text.
 
@@ -82,7 +82,7 @@ ms, at most 0.55 px per ms, not at all after a 50 ms rest, and settle in 180 ms.
 **Rule:** Tree and sidebar arrows are solid triangles: the open arrow red, closed ones secondary (nested
 sidebar arrows stay red). J3Tree: no frame, no selected bar, levels shown by indent, arrows on folders only,
 26 px rows, selected = #0d0707 with light bold text. J3FileBrowser lists its files with J3Tree; with
-`explorer`, its rows are also 26 px and a selected one is #4a1010 with a #b23a32 frame. J3Disclosure is the
+`explorer`, its rows are also 26 px and a selected one is #0d0707 with a #986f72 frame and #f4eeee text (D-106). J3Disclosure is the
 collapsible: a full-width row with the title left and a rose chevron right (› closed, ⌄ open,
 `--motion-regular`), wine hover, the 1 px ring on the whole row, the body indented 12 px past the title, and a
 summary variant ("Included: … and 3 more"). J3Timeline: round nodes, joined by short lines in the steps

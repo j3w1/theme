@@ -86,8 +86,7 @@ it("formats 12-hour times when use24h is false and includes off-step modelValue 
   expect(labels[idx - 1]).toBe("2:00 PM");
   expect(labels[idx + 1]).toBe("2:30 PM");
   expect(options[idx].attributes("aria-selected")).toBe("true");
-  expect(options[idx].get(".j3-time-tick").text()).toBe("✓");
-  expect(options[idx].get(".j3-time-tick").attributes("aria-hidden")).toBe("true");
+  expect(options[idx].find(".j3-time-tick").exists()).toBe(false);
   wrapper.unmount();
 });
 

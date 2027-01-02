@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { provide, type ComponentPublicInstance } from "vue";
+import { computed, provide, type ComponentPublicInstance } from "vue";
 import { provideField } from "./field";
 import { embeddedScroll } from "./scroll-bar";
 import J3SearchField from "../components/J3SearchField.vue";
@@ -32,6 +32,7 @@ provideField(null);
 // The options are the list's Tab stop, so its scroller is not one between the filter and them.
 provide(embeddedScroll, true);
 const { coarse, searchable, query, filter, rows, current, hasOptions, rowKey, chosen, highlight, optionKey, filterKey } = props.chooser;
+const hasOptionIcon = computed(() => !props.multiple && rows.value.some(row => !row.divider && typeof row.item === "object" && Boolean(row.item.icon)));
 
 function bindSheetFilter(el: Element | ComponentPublicInstance | null) {
   filter.value = el instanceof HTMLElement ? el.querySelector("input") : null;
@@ -90,9 +91,8 @@ function onKey(event: KeyboardEvent, row: Row) {
           <span v-if="multiple" class="j3-select-tick j3-multiselect-box" aria-hidden="true">
             <J3Icon v-if="chosen(row)" name="check" :size="14" />
           </span>
-          <span v-else class="j3-select-tick" aria-hidden="true">
-            <J3Icon v-if="chosen(row) || (typeof row.item === 'object' && row.item.checked)" name="check" :size="14" />
-            <J3Icon v-else-if="typeof row.item === 'object' && row.item.icon" :name="row.item.icon" :size="14" />
+          <span v-else-if="hasOptionIcon" class="j3-select-tick" aria-hidden="true">
+            <J3Icon v-if="typeof row.item === 'object' && row.item.icon" :name="row.item.icon" :size="14" />
           </span>
           <slot name="option" :option="row.item" :selected="chosen(row)" :query="query" :highlight="highlight">
             <J3Match class="j3-select-text" :text="row.text" :query="query" :selectable="selectable" />

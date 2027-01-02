@@ -48,7 +48,7 @@ test(
     expect(activeStyle.titleLineHeight).toBeCloseTo(18, 1);
     expect(activeStyle.titleWeight).toBe("700");
 
-    // Clickable hover on second row ("extended"): brightens text to heading white with no background tint (D-105).
+    // Clickable hover on second row ("extended"): brightens text to heading white with no background tint (D-106).
     const secondRow = rows.nth(1);
     expect(await secondRow.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgba(0, 0, 0, 0)");
     await secondRow.locator(".j3-row-action").hover();

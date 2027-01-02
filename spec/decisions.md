@@ -99,7 +99,7 @@ ordered by topic.
 | D-102 | Rose default UI text with darker rose second lines | accepted | 2027-01-01 | owner (j3w1, "B. Darker rose" with marked picture, Director msg_e56bd65de08a, #1146) |
 | D-103 | True black at rest: no tinted container backgrounds | accepted | 2027-01-02 | owner (j3w1, card oq-a4cf97af42a9d072d26d0250 "Yes, fix it now" and theme lead tab "yes i agree", #1151) |
 | D-104 | Red is the default for every chart, never rose alone | accepted | 2027-01-02 | owner (j3w1, Jan 2: "the default for bars and graphs in j3w1/theme must be a slightly dark tintent red color"; "the chosen default should always be the dark red", #1166) |
-| D-105 | No one-sided coloured marks; selection is a soft tint and white text | accepted | 2027-01-02 | owner (j3w1, Jan 2: "i dont like these red vertical lines at all. j3w1 theme should remove them or forbid them. there must be a much subtler approach", #1171) |
+| D-106 | No one-sided coloured marks; selection is a soft tint and white text | accepted | 2027-01-02 | owner (j3w1, Jan 2: "i dont like these red vertical lines at all. j3w1 theme should remove them or forbid them. there must be a much subtler approach", #1171) |
 
 ### Typography and density
 
@@ -1967,11 +1967,27 @@ Rules: `spec/rules/colour.md` (`colour.charts-no-blue`), `spec/rules/data-feedba
 
 **Status.** accepted · 2027-01-02 · owner (j3w1, Jan 2 visual review, #1166).
 
-## D-105 No one-sided coloured marks; selection is a soft tint and white text
+## D-105 Kit icons (gear, coin, home, both-ways), unmoved selection without check marks, and one banner per condition
+
+**Decision.** Four kit icons are added to `@j3w1/ui` (`J3Icon`), single-choice and picker selection drops check marks so labels stay centred and unmoved, and banner guidance requires one banner per condition:
+
+- **Four kit icons (no aliases):**
+  - `gear`: symmetric 8-tooth gear, the documented default icon for settings (also used as `J3SettingsPanel`'s default section icon).
+  - `coin`: modern finance coin with a 3D bottom-right rim in `currentColor` and a green `$` in the middle drawn with the existing `color.v5.money-in` (`#48d178`, `green-200`) role, readable at rail and 16 px sizes.
+  - `home`: simplified house silhouette (pitched roof and walls only).
+  - `both-ways`: horizontal double-headed arrow for bidirectional / "both ways" choices.
+- **Unmoved selection without check marks:** Selected items in pickers and single-choice controls (`J3MonthPicker`, `J3TimePicker`, `J3FollowUpPicker`, `J3Select`, `J3TagInput`, `J3CommandPalette`) keep their labels centred and unmoved — no check mark, tick, checkbox or empty reserved check slot is added to show selection. Selection retains a non-colour cue (`font-weight: 700` with fill and `#f4eeee` text) and works under `@media (forced-colors: active)` via `forced-color-adjust: none` with `Highlight` / `HighlightText`. Form checkboxes, `J3Multiselect`, listing multi-select controls (D-100), `J3ColorField` swatches (no text) and independent on/off `J3Menu` checkbox items keep their marks, and toggling a `J3Menu` checkbox item never shifts label positions.
+- **One banner per condition:** `J3Banner` guidance (`spec/rules/data-feedback.md`, `page-text.json` and generated briefs/contracts) states one banner per active condition rather than stacking duplicate banners.
+
+**Why.** On Jan 2, j3w1 asked for these icons and selection rules: `"the text content should always stay centered and the checkboxes are just unnecessary"` and `"a gear ... must be the default icon for settings"`.
+
+**Status.** accepted · 2027-01-02 · owner (j3w1, #1162). Refines `field.pickers`, `field.time-date`, `icon.set` and `J3Banner` guidance.
+
+## D-106 No one-sided coloured marks; selection is a soft tint and white text
 
 **Decision.** No component or consumer app draws a coloured line on one side of an item as a mark for selected, state, or quote (no vertical side bars on rail buttons, lists, cards, quotes, callouts, banners, notices, or outlines, and no red top bar on a phone bar or explorer tab):
 
-- **Selected:** soft dark tint (`color.v5.hover` or `color.v5.selected`) and white heading text (`color.v5.heading`), nothing at the edge. Rail and phone bar: white icon and word, icon a little stronger, soft dark tint that fades in, no side or top line (the thin red separators between rail buttons stay). Lists and cards: soft tint and white title, with the normal thin border one step brighter on all four sides (`color.v5.active` / `color.v5.control`). People who do not see the tint still get `aria-current` and white, stronger text; `forced-colors: active` keeps a clear `Highlight` / `HighlightText` cue.
+- **Selected:** soft dark tint (`color.v5.hover` or `color.v5.selected`) and white heading text (`color.v5.heading`), nothing at the edge. Rail and phone bar: white icon and word, icon a little stronger, soft dark tint that fades in, no side or top line (the thin red separators between rail buttons stay). Lists, cards, and `J3FileBrowser` explorer rows: soft tint and white title, with the normal thin border one step brighter on all four sides (`color.v5.active` / `color.v5.edge`). People who do not see the tint still get `aria-current` and white, stronger text; `forced-colors: active` keeps a clear `Highlight` / `HighlightText` cue.
 - **Mouse-over:** only the border (`color.v5.edge`) or the text (`color.v5.heading`) a little brighter, with no background tint on lists, cards, chat rows, outlines, or sidebar navigation.
 - **Motion:** a short soft transition (`v5.motion.motion-fast`), turned off under `prefers-reduced-motion: reduce`; text does not move.
 - **Quotes (`J3Prose blockquote`):** no 4 px red left bar; use a uniform 1 px quiet `color.v5.line` frame on all four sides with even padding on the true-black canvas.
@@ -1980,7 +1996,7 @@ Rules: `spec/rules/colour.md` (`colour.charts-no-blue`), `spec/rules/data-feedba
 - **Tabs (`J3Tabs`):** keep their 2 px bottom active-tab underline (not a side line).
 - **Enforcement:** `j3w1-ui check --strict` refuses one-sided coloured borders and one-sided inset box-shadow bars (`side-line` rule) in consumer `.vue` and `.css` files.
 
-Rules: `spec/foundations.md` (Interaction states), `spec/rules/colour.md` (`colour.red-jobs`), `spec/rules/lines-density-focus.md` (`line.shape`), `spec/rules/overlays-layout.md` (`layout.splitter`), `agents/consume.md`.
+Rules: `spec/foundations.md` (Interaction states), `spec/rules/colour.md` (`colour.red-jobs`), `spec/rules/lines-density-focus.md` (`line.shape`), `spec/rules/overlays-layout.md` (`layout.splitter`), `spec/rules/scrolling.md` (`scroll.bar`), `agents/consume.md`.
 
 **Why.** Rail buttons, lists, cards, quotes, outlines, explorer tabs, and pane dividers drew loud red lines on one side. On Jan 2, j3w1 asked to remove and forbid them: `"i dont like these red vertical lines at all. j3w1 theme should remove them or forbid them. there must be a much subtler approach"`. A soft dark tint with white heading text (and uniform four-sided border brightening on framed items) gives a calm, consistent selection cue everywhere without one-sided stripes.
 
