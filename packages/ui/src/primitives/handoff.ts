@@ -292,17 +292,17 @@ export function buildConnectorCurve(
     };
   }
 
-  const width = 88;
-  const height = 56;
+  const width = 56;
+  const height = 44;
   const even = index % 2 === 0;
-  const y1 = even ? 18 : 38;
-  const y2 = even ? 38 : 18;
-  const x1 = 6;
-  const x2 = 81;
-  const c1x = 34;
-  const c2x = 54;
+  const y1 = even ? 12 : 32;
+  const y2 = even ? 32 : 12;
+  const x1 = 5;
+  const x2 = 50;
+  const c1x = 22;
+  const c2x = 34;
   const path = `M ${x1} ${y1} C ${c1x} ${y1}, ${c2x} ${y2}, ${x2} ${y2}`;
-  const arrow = `M ${x2 - 7} ${y2 - 4} L ${x2} ${y2} L ${x2 - 7} ${y2 + 4} L ${x2 - 4.8} ${y2} Z`;
+  const arrow = `M ${x2 - 6} ${y2 - 3.5} L ${x2} ${y2} L ${x2 - 6} ${y2 + 3.5} L ${x2 - 4.2} ${y2} Z`;
   return {
     viewBox: `0 0 ${width} ${height}`,
     width,

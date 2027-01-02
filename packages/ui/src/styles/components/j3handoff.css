@@ -83,15 +83,17 @@
   .j3-handoff-track-wrap {
     min-width: 0;
     max-width: 100%;
-    overflow-x: auto;
     padding-bottom: var(--v5-size-space-4);
   }
 
   .j3-handoff-track {
     display: flex;
     align-items: center;
-    gap: 0;
-    min-width: max-content;
+    flex-wrap: wrap;
+    row-gap: var(--v5-size-space-8);
+    column-gap: 0;
+    min-width: 0;
+    width: 100%;
     padding: var(--v5-size-space-4) 0;
   }
 
@@ -100,11 +102,12 @@
     display: flex;
     flex-direction: column;
     align-items: stretch;
+    flex: 1 1 124px;
     gap: var(--v5-size-space-4);
-    width: 196px;
+    min-width: 120px;
     min-height: 76px;
     padding: var(--v5-size-space-8);
-    background: var(--color-v5-surface);
+    background: var(--color-v5-canvas);
     border: var(--v5-size-hair) solid var(--color-v5-line);
     color: var(--color-v5-text);
     font: inherit;
@@ -117,16 +120,16 @@
   }
 
   .j3-handoff-stage--offset {
-    margin-top: var(--v5-size-space-12);
+    margin-top: var(--v5-size-space-8);
   }
 
   .j3-handoff-stage:hover {
-    background: var(--color-v5-hover);
+    background: var(--color-v5-canvas);
     border-color: var(--color-v5-heading);
   }
 
   .j3-handoff-stage--linked {
-    background: var(--color-v5-selected);
+    background: var(--color-v5-canvas);
     border-color: var(--color-v5-heading);
   }
 
@@ -205,8 +208,8 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    min-width: 88px;
-    min-height: 56px;
+    min-width: 56px;
+    min-height: 44px;
     padding: var(--v5-size-space-2) 0;
     background: transparent;
     border: 0;
@@ -378,24 +381,25 @@
     gap: var(--v5-size-space-8);
     min-width: 0;
     padding: var(--v5-size-space-8);
-    background: var(--color-v5-surface);
+    background: var(--color-v5-canvas);
     border: var(--v5-size-hair) solid var(--color-v5-line);
     cursor: pointer;
     transition:
-      background-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease),
       border-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
   }
 
   .j3-handoff-card:hover {
-    background: var(--color-v5-hover);
+    background: var(--color-v5-canvas);
+    border-color: var(--color-v5-heading);
   }
 
   .j3-handoff-card--linked {
+    background: var(--color-v5-canvas);
     border-color: var(--color-v5-heading);
   }
 
   .j3-handoff-card--selected {
-    background: var(--color-v5-selected);
+    background: var(--color-v5-canvas);
     border-color: var(--color-v5-heading);
   }
 
@@ -490,10 +494,6 @@
     background: var(--color-v5-canvas);
     border: var(--v5-size-hair) solid var(--color-v5-hairline);
     min-width: 0;
-  }
-
-  .j3-handoff-items > .j3-handoff-item:nth-child(even) {
-    background: var(--color-v5-zebra);
   }
 
   .j3-handoff-item--passed {
