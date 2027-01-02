@@ -1,5 +1,5 @@
 import { createApp, h, withDirectives } from "vue";
-import UI, { J3Button, J3ButtonGroup, J3Icon, J3Provider, vJ3Selectable } from "../../src/index";
+import UI, { J3Button, J3ButtonGroup, J3Icon, J3NodeChip, J3Provider, vJ3Selectable } from "../../src/index";
 
 const target = document.body.appendChild(document.createElement("section"));
 target.id = "provider-icons";
@@ -49,3 +49,11 @@ createApp(() => h(J3Provider, () => [
     h(J3Icon, { id: "pr-override", name: "pr-merged", style: "color: var(--color-v5-heading)" }),
   ]),
 ])).use(UI).mount(prTarget);
+
+const roleTarget = document.body.appendChild(document.createElement("section"));
+roleTarget.id = "role-icons";
+const ROLES = ["director", "lead", "orchestrator", "reviewer", "scout", "analyst", "challenger"] as const;
+createApp(() => h(J3Provider, () => [
+  h("p", ROLES.map((role) => h(J3Icon, { id: `role-icon-${role}`, name: role, size: 16 }))),
+  h("div", ROLES.map((role) => h(J3NodeChip, { id: `role-chip-${role}`, label: role, role, state: "working" }))),
+])).use(UI).mount(roleTarget);

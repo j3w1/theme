@@ -1,0 +1,185 @@
+{
+  "schemaVersion": 1,
+  "package": {
+    "name": "@j3w1/ui",
+    "version": "5.8.1"
+  },
+  "version": "5.8.1",
+  "component": {
+    "id": "j3dockpanel",
+    "name": "J3DockPanel",
+    "import": "@j3w1/ui",
+    "group": "Overlays > Dialogs",
+    "props": {
+      "open": {
+        "type": "boolean",
+        "required": false,
+        "description": "Parent value for open.",
+        "default": false
+      },
+      "title": {
+        "type": "string",
+        "required": false,
+        "description": "Heading for the content.",
+        "default": "Details"
+      },
+      "side": {
+        "type": "\"right\" | \"left\"",
+        "required": false,
+        "description": "Edge the panel docks to: right (default) or left.",
+        "default": "right"
+      },
+      "width": {
+        "type": "number | string",
+        "required": false,
+        "description": "Preferred docked width in pixels or a CSS length (capped at 540 px on the right and 320 px on the left).",
+        "default": 400
+      },
+      "mode": {
+        "type": "\"auto\" | \"docked\" | \"content-fill\" | \"fullscreen\"",
+        "required": false,
+        "description": "Layout mode: auto switches docked (>= 1024 px), content-fill (600-1023 px right), and fullscreen (< 600 px).",
+        "default": "auto"
+      },
+      "railOffset": {
+        "type": "number",
+        "required": false,
+        "description": "Inline-start offset in pixels reserved for J3NavRail in content-fill mode.",
+        "default": 0
+      },
+      "persistent": {
+        "type": "boolean",
+        "required": false,
+        "description": "Keep the panel open on Escape. The Close or Back button still works.",
+        "default": false
+      },
+      "backLabel": {
+        "type": "string",
+        "required": false,
+        "description": "Label on the Back button shown in content-fill and fullscreen modes.",
+        "default": "Back"
+      },
+      "closeLabel": {
+        "type": "string",
+        "required": false,
+        "description": "Accessible label for the Close icon button in docked mode.",
+        "default": "Close panel"
+      },
+      "scrollKey": {
+        "type": "string",
+        "required": false,
+        "description": "Remember scroll position per history entry in the panel body."
+      },
+      "selectable": {
+        "type": "boolean | \"all\"",
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
+      }
+    },
+    "slots": {
+      "default": {
+        "props": [],
+        "description": "Main content supplied by the caller."
+      },
+      "title-extra": {
+        "props": [],
+        "description": "Optional badge or tag beside the panel title."
+      },
+      "header-actions": {
+        "props": [
+          "scope: { close: () => void }"
+        ],
+        "description": "Add actions to the header before the Close button."
+      },
+      "footer": {
+        "props": [
+          "scope: { close: () => void }"
+        ],
+        "description": "Optional footer row anchored at the bottom of the panel."
+      }
+    },
+    "events": {
+      "update:open": {
+        "payload": [
+          "open: boolean"
+        ],
+        "description": "Write the new value to open."
+      }
+    },
+    "methods": {
+      "open": {
+        "parameters": [],
+        "returns": "void",
+        "description": "Ask the parent to open the panel through v-model:open."
+      },
+      "close": {
+        "parameters": [],
+        "returns": "void",
+        "description": "Ask the parent to close the panel through v-model:open."
+      }
+    },
+    "tokens": [
+      "--color-v5-canvas",
+      "--color-v5-divider",
+      "--color-v5-text",
+      "--j3-dock-panel-rail-offset",
+      "--radius-none",
+      "--v5-motion-motion-ease",
+      "--v5-motion-motion-regular",
+      "--v5-size-hair",
+      "--v5-size-panel-padding",
+      "--v5-size-space-10",
+      "--v5-size-space-8"
+    ],
+    "purpose": "Inspect details beside the page without floating over content.",
+    "usage": "Dock the panel in your layout grid so page content shrinks beside it. On narrower screens it fills the content area or screen with zero margin.",
+    "onPhones": "Takes the full screen with zero margin and a Back button in the header. Escape closes and returns focus.",
+    "doAndDont": {
+      "do": [
+        "Use J3DockPanel for non-modal inspectors and detail panes that sit beside the workspace."
+      ],
+      "dont": [
+        "Don’t repeat the navigation rail's buttons inside a docked panel, and don’t add outer margins or shadows."
+      ]
+    },
+    "anatomy": {
+      "parts": [
+        "**Header** holds the title, optional actions, and Close (or Back on narrow screens).",
+        "**Body** scrolls inside a quiet J3ScrollArea.",
+        "**Footer** anchors optional actions at the bottom."
+      ],
+      "note": null
+    },
+    "exampleTitle": "Docked beside page content",
+    "examplesTitle": "Left vs right docked panels",
+    "states": [
+      "Docked right",
+      "Docked left"
+    ],
+    "related": [
+      "j3navrail",
+      "j3drawer",
+      "j3dialog",
+      "j3panel",
+      "j3splitter"
+    ],
+    "change": null,
+    "a11y": {
+      "keys": [
+        [
+          "Tab",
+          "Move through header actions, body controls and footer actions."
+        ],
+        [
+          "Escape",
+          "Close the panel and return focus to the opener."
+        ]
+      ],
+      "notes": []
+    },
+    "keyboard": "While closed, the panel adds no tab stop; open it via v-model:open (or the exposed open() and close() methods). Opening moves focus to the panel (tabindex -1) without scrolling. Tab moves through header actions, the Close or Back button, body controls and footer actions in source order. Pressing Escape closes the panel unless persistent, an open modal dialog, or an open popup inside the panel handles it first. Closing returns focus to the element that was focused before opening.",
+    "accessibility": "A full-height docked side panel with zero margin, zero shadow, square corners and true-black v5 canvas. In docked mode (>= 1024 px) it renders in normal document flow as role=\"complementary\" beside the page content so the content shrinks beside it, separated by a quiet 1 px v5 divider hairline on its inner edge, with a header title, optional title-extra and header-actions slots, a tertiary Close J3IconButton, a J3ScrollArea body and an optional footer. When room narrows, right panels switch to content-fill (600-1023 px, filling the content area beside railOffset) and narrow viewports (< 600 px, or < 1024 px on the left) switch to full-screen with zero margin, exposing role=\"dialog\", aria-modal=\"true\" and a tertiary Back J3Button. Reduced motion disables slide-in animations; forced colours draw CanvasText borders. Selection follows the provider and defaults to on for content.",
+    "docsUrl": "https://j3w1.github.io/theme/components/j3dockpanel/",
+    "markdownUrl": "https://j3w1.github.io/theme/components/j3dockpanel.md"
+  }
+}

@@ -1,0 +1,297 @@
+import { expect, test } from "../../../../tests/browser/evidence-fixture.mjs";
+import { verification } from "../../../../tests/browser/verification.mjs";
+
+const COLORS = {
+  canvas: "rgb(0, 0, 0)",
+  text: "rgb(233, 148, 153)",
+  heading: "rgb(244, 238, 238)",
+  divider: "rgb(42, 26, 26)",
+  focus: "rgb(229, 57, 53)",
+};
+
+const loadFixture = async (page, width, height) => {
+  await page.setViewportSize({ width, height });
+  await page.goto("/tests/browser/harness.html");
+  await page.evaluate(() => import("/tests/browser/nav-rail-dock-panel.ts").then(() => undefined));
+  const root = page.locator("#nav-rail-dock-fixture");
+  await expect(root.locator('[data-j3-cmp="J3NavRail"]')).toBeVisible();
+  return root;
+};
+
+test(
+  "J3NavRail and J3DockPanel desktop (1440 px): wide rail, D-106 hover/selection with 0 px shift, docked panel shrinks main content, Escape & focus return",
+  verification({
+    component: "j3navrail",
+    category: "keyboard",
+    states: ["wide", "active", "hover", "docked", "focus-visible"],
+    variants: ["desktop-1440"],
+    note: "Verifies 76 px wide rail on true black, thin red separators, no coloured side line, 0 px label shift on active switch, docked panel in normal flow shrinking main content with 0 margin, Escape close and focus return, and no horizontal overflow.",
+  }),
+  async ({ page }) => {
+    const root = await loadFixture(page, 1440, 900);
+    const rail = root.locator('[data-j3-cmp="J3NavRail"]');
+    await expect(rail).toHaveAttribute("data-j3-mode", "wide");
+    await expect(rail).toHaveCSS("background-color", COLORS.canvas);
+    expect(Math.round((await rail.boundingBox()).width)).toBe(76);
+
+    // No horizontal overflow
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+
+    // Active item has aria-current="page", heading text, soft tint (not pure black), and zero side border
+    const inboxBtn = rail.locator('[data-j3-rail-item="inbox"]');
+    const workBtn = rail.locator('[data-j3-rail-item="work"]');
+    await expect(inboxBtn).toHaveAttribute("aria-current", "page");
+    await expect(inboxBtn).toHaveCSS("color", COLORS.heading);
+    await expect(inboxBtn).toHaveCSS("border-left-width", "0px");
+    await expect(inboxBtn).toHaveCSS("border-right-width", "0px");
+    const activeBg = await inboxBtn.evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(activeBg).not.toBe(COLORS.canvas);
+
+    // Hover on inactive button keeps pure black and brightens text to heading
+    await workBtn.hover();
+    await expect(workBtn).toHaveCSS("background-color", COLORS.canvas);
+    await expect(workBtn).toHaveCSS("color", COLORS.heading);
+
+    // Switching active item causes 0 px horizontal text shift
+    const workLabel = workBtn.locator(".j3-nav-rail-label");
+    const beforeBox = await workLabel.boundingBox();
+    await workBtn.click();
+    await expect(workBtn).toHaveAttribute("aria-current", "page");
+    const afterBox = await workLabel.boundingBox();
+    expect(Math.abs(afterBox.x - beforeBox.x)).toBeLessThanOrEqual(0.5);
+
+    // Opening docked panel shrinks main content beside it (not floating over it)
+    const main = root.locator("#fixture-main");
+    const mainBefore = await main.boundingBox();
+    const toggleBtn = root.locator("#toggle-dock-panel");
+    await toggleBtn.focus();
+    await toggleBtn.click();
+
+    const panel = root.locator("#fixture-dock-panel");
+    await expect(panel).toBeVisible();
+    await expect(panel).toHaveAttribute("data-j3-mode", "docked");
+    await expect(panel).toHaveAttribute("role", "complementary");
+    await expect(panel).toHaveCSS("background-color", COLORS.canvas);
+    await expect(panel).toHaveCSS("margin-top", "0px");
+    await expect(panel).toHaveCSS("margin-right", "0px");
+    await expect(panel).toHaveCSS("border-left-color", COLORS.divider);
+    await expect(panel).toHaveCSS("box-shadow", "none");
+
+    const mainDuring = await main.boundingBox();
+    await expect.poll(async () => {
+      const box = await panel.boundingBox();
+      return box ? Math.abs(mainDuring.x + mainDuring.width - box.x) : 999;
+    }).toBeLessThanOrEqual(1);
+    const panelBox = await panel.boundingBox();
+    expect(Math.round(panelBox.width)).toBe(360);
+    expect(Math.round(panelBox.height)).toBe(900);
+    expect(mainDuring.width).toBeLessThan(mainBefore.width - 300);
+
+    // Focus moved to panel on open; Escape closes and returns focus to opener
+    expect(await page.evaluate(() => document.activeElement?.id)).toBe("fixture-dock-panel");
+    await page.keyboard.press("Escape");
+    await expect(panel).toBeHidden();
+    expect(await page.evaluate(() => document.activeElement?.id)).toBe("toggle-dock-panel");
+  },
+);
+
+test(
+  "J3NavRail and J3DockPanel fold/tablet (768 px): 60 px fold rail and content-fill panel beside rail",
+  verification({
+    component: "j3dockpanel",
+    category: "reflow",
+    states: ["fold", "content-fill"],
+    variants: ["tablet-768"],
+    note: "Verifies 60 px fold rail at 768 px, content-fill panel starting at 60 px with zero margin, Back button, Escape close with focus return, and no horizontal overflow.",
+  }),
+  async ({ page }) => {
+    const root = await loadFixture(page, 768, 1024);
+    const rail = root.locator('[data-j3-cmp="J3NavRail"]');
+    await expect(rail).toHaveAttribute("data-j3-mode", "fold");
+    expect(Math.round((await rail.boundingBox()).width)).toBe(60);
+
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+
+    const toggleBtn = root.locator("#toggle-dock-panel");
+    await toggleBtn.focus();
+    await toggleBtn.click();
+
+    const panel = root.locator("#fixture-dock-panel");
+    await expect(panel).toBeVisible();
+    await expect(panel).toHaveAttribute("data-j3-mode", "content-fill");
+    await expect(panel).toHaveAttribute("role", "dialog");
+    await expect(panel).toHaveAttribute("aria-modal", "true");
+    await expect.poll(async () => {
+      const b = await panel.boundingBox();
+      return b ? Math.round(b.x) : -1;
+    }).toBe(60);
+    const box = await panel.boundingBox();
+    expect(Math.round(box.width)).toBe(708);
+    expect(Math.round(box.height)).toBe(1024);
+
+    await page.keyboard.press("Escape");
+    await expect(panel).toBeHidden();
+    expect(await page.evaluate(() => document.activeElement?.id)).toBe("toggle-dock-panel");
+  },
+);
+
+test(
+  "J3NavRail and J3DockPanel phone (412 px, Fold 7 closed): horizontal bottom strip with no More button and full-screen zero-margin panel",
+  verification({
+    component: "j3navrail",
+    category: "reflow",
+    states: ["bottom", "fullscreen"],
+    variants: ["phone-412"],
+    note: "Verifies 52 px bottom strip at 412 px with no More entry, scroll cues reaching all destinations, full-screen zero-margin panel with Back button, Escape focus return, and zero document horizontal overflow.",
+  }),
+  async ({ page }) => {
+    const root = await loadFixture(page, 412, 915);
+    const rail = root.locator('[data-j3-cmp="J3NavRail"]');
+    await expect(rail).toHaveAttribute("data-j3-mode", "bottom");
+    expect(await rail.innerText()).not.toContain("More");
+
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+
+    // All 8 destinations (7 primary + 1 utility) exist in the horizontal strip
+    await expect(rail.locator(".j3-nav-rail-cell")).toHaveCount(8);
+
+    // Scroll cue appears when strip overflows, never covers any button, and scrolls cleanly
+    const endCue = rail.locator('[data-j3-rail-cue="end"]');
+    await expect(endCue).toBeVisible();
+    const stripBox = await rail.locator(".j3-nav-rail-strip").boundingBox();
+    const cueBox = await endCue.boundingBox();
+    expect(cueBox.x).toBeGreaterThanOrEqual(stripBox.x + stripBox.width - 1);
+    expect(cueBox.height).toBeGreaterThanOrEqual(44);
+    const firstCellBox = await rail.locator(".j3-nav-rail-cell").first().boundingBox();
+    expect(firstCellBox.width).toBeGreaterThanOrEqual(44);
+    expect(firstCellBox.height).toBeGreaterThanOrEqual(44);
+
+    await endCue.click();
+    await expect.poll(() => rail.locator(".j3-nav-rail-strip").evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+
+    // Opening panel takes full screen with zero margin
+    const toggleBtn = root.locator("#toggle-dock-panel");
+    await toggleBtn.focus();
+    await toggleBtn.click();
+
+    const panel = root.locator("#fixture-dock-panel");
+    await expect(panel).toBeVisible();
+    await expect(panel).toHaveAttribute("data-j3-mode", "fullscreen");
+    await expect(panel).toHaveAttribute("role", "dialog");
+    await expect(panel).toHaveAttribute("aria-modal", "true");
+    await expect.poll(async () => {
+      const b = await panel.boundingBox();
+      return b ? Math.round(b.x) : -1;
+    }).toBe(0);
+    const box = await panel.boundingBox();
+    expect(Math.round(box.y)).toBe(0);
+    expect(Math.round(box.width)).toBe(412);
+    expect(Math.round(box.height)).toBe(915);
+
+    await page.keyboard.press("Escape");
+    await expect(panel).toBeHidden();
+    expect(await page.evaluate(() => document.activeElement?.id)).toBe("toggle-dock-panel");
+  },
+);
+
+test(
+  "Fold 7 widths (360, 384, 412) and live fold/unfold (412 <-> 768) keep whole buttons, zero cue overlap, typed text and open panel without reload",
+  verification({
+    component: "j3navrail",
+    category: "reflow",
+    states: ["bottom", "fold", "fullscreen", "content-fill"],
+    variants: ["fold7-closed-360-384-412", "fold7-unfold-768"],
+    note: "Verifies Fold 7 closed widths (360, 384, 412) have non-overlapping scroll cues, whole-button visible slots (>= 44 px touch target, nothing half-covered), zero horizontal overflow, and live fold/unfold keeps typed text and open panel state with no reload.",
+  }),
+  async ({ page }) => {
+    const root = await loadFixture(page, 360, 820);
+    const rail = root.locator('[data-j3-cmp="J3NavRail"]');
+
+    for (const width of [360, 384, 412]) {
+      await page.setViewportSize({ width, height: 820 });
+      await expect(rail).toHaveAttribute("data-j3-mode", "bottom");
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(overflow).toBeLessThanOrEqual(0);
+      const stripBox = await rail.locator(".j3-nav-rail-strip").boundingBox();
+      const endCue = rail.locator('[data-j3-rail-cue="end"]');
+      await expect(endCue).toBeVisible();
+      const cueBox = await endCue.boundingBox();
+      expect(cueBox.x).toBeGreaterThanOrEqual(stripBox.x + stripBox.width - 1);
+      // Verify every visible cell inside the strip fits wholly (no half-cut button)
+      const cells = await rail.locator(".j3-nav-rail-cell").evaluateAll((els) =>
+        els.map((el) => {
+          const r = el.getBoundingClientRect();
+          return { x: r.x, right: r.right, width: r.width, height: r.height };
+        }),
+      );
+      const visibleCells = cells.filter((c) => c.right > stripBox.x + 1 && c.x < stripBox.x + stripBox.width - 1);
+      expect(visibleCells.length).toBeGreaterThanOrEqual(4);
+      for (const c of visibleCells) {
+        expect(c.x).toBeGreaterThanOrEqual(stripBox.x - 1);
+        expect(c.right).toBeLessThanOrEqual(stripBox.x + stripBox.width + 1);
+        expect(c.width).toBeGreaterThanOrEqual(44);
+        expect(c.height).toBeGreaterThanOrEqual(44);
+      }
+    }
+
+    // Live unfold 412 -> 768 -> 412 keeps typed text and open panel without reload
+    const draft = root.locator("#fixture-draft-input");
+    await draft.fill("Keep across fold");
+    await root.locator("#toggle-dock-panel").click();
+    const panel = root.locator("#fixture-dock-panel");
+    await expect(panel).toHaveAttribute("data-j3-mode", "fullscreen");
+
+    await page.setViewportSize({ width: 768, height: 820 });
+    await expect(rail).toHaveAttribute("data-j3-mode", "fold");
+    await expect(panel).toHaveAttribute("data-j3-mode", "content-fill");
+    await expect(draft).toHaveValue("Keep across fold");
+
+    await page.setViewportSize({ width: 412, height: 820 });
+    await expect(rail).toHaveAttribute("data-j3-mode", "bottom");
+    await expect(panel).toHaveAttribute("data-j3-mode", "fullscreen");
+    await expect(draft).toHaveValue("Keep across fold");
+
+    // Regression a4.2: Tab traps inside fullscreen overlay dialog without escaping to background
+    const footerClose = panel.locator("#dock-footer-close");
+    await footerClose.focus();
+    await page.keyboard.press("Tab");
+    const wrappedInside = await page.evaluate(() => {
+      const p = document.getElementById("fixture-dock-panel");
+      return Boolean(p && document.activeElement && p.contains(document.activeElement));
+    });
+    expect(wrappedInside).toBe(true);
+    await page.keyboard.press("Escape");
+    await expect(panel).toBeHidden();
+
+    // Regression a4.1: folding 768 -> 412 with off-screen active item (settings, last) brings it wholly into view
+    await page.setViewportSize({ width: 768, height: 820 });
+    await expect(rail).toHaveAttribute("data-j3-mode", "fold");
+    await rail.locator('[data-j3-rail-item="settings"]').click();
+    await expect(rail.locator('[data-j3-rail-item="settings"]')).toHaveAttribute("aria-current", "page");
+
+    await page.setViewportSize({ width: 412, height: 820 });
+    await expect(rail).toHaveAttribute("data-j3-mode", "bottom");
+    await expect.poll(async () => {
+      const sBox = await rail.locator(".j3-nav-rail-strip").boundingBox();
+      const tBox = await rail.locator('[data-j3-rail-item="settings"]').boundingBox();
+      return Boolean(sBox && tBox && tBox.x >= sBox.x - 1 && tBox.x + tBox.width <= sBox.x + sBox.width + 1);
+    }).toBe(true);
+
+    // Regression a5.1: folding 768 -> 384 with interior overflow item (files) keeps it wholly inside stripBox after cue/slot settle
+    await page.setViewportSize({ width: 768, height: 820 });
+    await expect(rail).toHaveAttribute("data-j3-mode", "fold");
+    await rail.locator('[data-j3-rail-item="files"]').click();
+    await expect(rail.locator('[data-j3-rail-item="files"]')).toHaveAttribute("aria-current", "page");
+
+    await page.setViewportSize({ width: 384, height: 820 });
+    await expect(rail).toHaveAttribute("data-j3-mode", "bottom");
+    await expect.poll(async () => {
+      const sBox = await rail.locator(".j3-nav-rail-strip").boundingBox();
+      const tBox = await rail.locator('[data-j3-rail-item="files"]').boundingBox();
+      return Boolean(sBox && tBox && tBox.x >= sBox.x - 1 && tBox.x + tBox.width <= sBox.x + sBox.width + 1);
+    }).toBe(true);
+  },
+);

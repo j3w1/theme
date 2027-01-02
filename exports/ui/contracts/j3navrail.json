@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "package": {
+    "name": "@j3w1/ui",
+    "version": "5.8.1"
+  },
+  "version": "5.8.1",
+  "component": {
+    "id": "j3navrail",
+    "name": "J3NavRail",
+    "import": "@j3w1/ui",
+    "group": "Navigation > App shell",
+    "props": {
+      "items": {
+        "type": "J3NavRailItem[]",
+        "required": false,
+        "description": "Primary destinations shown in the vertical rail or horizontal phone strip."
+      },
+      "utilityItems": {
+        "type": "J3NavRailItem[]",
+        "required": false,
+        "description": "Secondary utility destinations pinned at the bottom of the rail or trailing in the phone strip."
+      },
+      "modelValue": {
+        "type": "string | number",
+        "required": false,
+        "description": "Parent value for modelValue."
+      },
+      "label": {
+        "type": "string",
+        "required": false,
+        "description": "Visible or accessible name of the control.",
+        "default": "Workspace navigation"
+      },
+      "mode": {
+        "type": "\"auto\" | \"wide\" | \"tablet\" | \"fold\" | \"bottom\"",
+        "required": false,
+        "description": "Layout mode: auto switches wide (>= 1280), tablet (>= 900), fold (>= 600), and bottom (< 600).",
+        "default": "auto"
+      },
+      "selectable": {
+        "type": "boolean | \"all\"",
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
+      }
+    },
+    "slots": {
+      "item": {
+        "props": [
+          "scope: { item: J3NavRailItem; active: boolean; mode: \"wide\" | \"tablet\" | \"fold\" | \"bottom\" }"
+        ],
+        "description": "Replace the icon and word inside a destination button."
+      }
+    },
+    "events": {
+      "update:modelValue": {
+        "payload": [
+          "value: string | number"
+        ],
+        "description": "Write the new value to modelValue."
+      },
+      "select": {
+        "payload": [
+          "item: J3NavRailItem"
+        ],
+        "description": "Emits the chosen entry."
+      }
+    },
+    "methods": {},
+    "tokens": [
+      "--color-v5-accent",
+      "--color-v5-canvas",
+      "--color-v5-text",
+      "--j3-nav-rail-sep",
+      "--j3-nav-rail-w",
+      "--v5-size-hair",
+      "--v5-type-mono"
+    ],
+    "purpose": "Switch top-level destinations from an icon-and-word rail that resizes with the screen.",
+    "usage": "Place J3NavRail in the first column of the workspace grid. Thin red lines separate buttons; hover brightens ink; active fades in a soft dark tint without moving text.",
+    "onPhones": "Becomes a horizontal scrollable bottom strip with non-overlapping scroll cues, keeping every destination reachable with no More entry.",
+    "doAndDont": {
+      "do": [
+        "Keep one icon and one short word inside each rail button, and pin secondary tools in utilityItems."
+      ],
+      "dont": [
+        "Don’t add boxed tiles, a coloured side line, or a More overflow button."
+      ]
+    },
+    "anatomy": {
+      "parts": [
+        "**Primary list** fills the rail height with thin red separators between buttons.",
+        "**Utility group** pins secondary items at the bottom (or trailing end on phones).",
+        "**Attention badge** shows a positive count in the corner without shifting the label."
+      ],
+      "note": null
+    },
+    "exampleTitle": "Wide rail with utilities",
+    "examplesTitle": "Rail paired with a docked panel",
+    "states": [
+      "Wide rail (76 px)",
+      "Fold rail (60 px)",
+      "Phone bottom strip (52 px)"
+    ],
+    "related": [
+      "j3dockpanel",
+      "j3sidebarnav",
+      "j3appbar",
+      "j3tabs"
+    ],
+    "change": null,
+    "a11y": {
+      "keys": [
+        [
+          "Tab",
+          "Move through enabled destination buttons and links."
+        ],
+        [
+          "Enter Space",
+          "Activate the focused destination (Enter follows links)."
+        ]
+      ],
+      "notes": []
+    },
+    "keyboard": "Each enabled destination button or link is a tab stop in source order. Enter and Space activate the focused destination (links follow their href or vue-router destination on plain left click). Disabled destinations are skipped by Tab and ignore activation. On keyboard focus, each button and horizontal scroll cue draws a 1 px solid v5 focus ring 2 px inside its edge, never after a mouse press.",
+    "accessibility": "Renders a nav landmark named by label (\"Workspace navigation\" by default) on true-black v5 canvas with thin red separator lines between buttons and along the outer edge. Each button holds both its J3Icon and word label inside one cell (no boxed tiles). Resizes automatically with viewport width: wide (>= 1280 px, 76 px rail, 22 px icons), tablet (>= 900 px, 68 px rail, 20 px icons), fold (>= 600 px, 60 px rail, 19 px icons), and bottom (< 600 px, 52 px tall horizontal scrollable strip with non-overlapping scroll cues, keeping every destination reachable with no \"More\" entry). Hover keeps pure black and brightens icon and word to v5 heading with no tint and no side line; the active destination sets aria-current=\"page\", fades in a soft dark red tint, brightens to v5 heading with zero horizontal text shift, scales the icon slightly (off under reduced motion), and draws no coloured side line. Optional utilityItems pin to the bottom of the rail or trail in the phone strip; positive badges draw a corner attention counter and fold into the button's aria-label. Under forced colours, separators use CanvasText, focus rings use Highlight, and the active item uses Highlight and HighlightText. Selection follows the provider and defaults to off for chrome.",
+    "docsUrl": "https://j3w1.github.io/theme/components/j3navrail/",
+    "markdownUrl": "https://j3w1.github.io/theme/components/j3navrail.md"
+  }
+}
