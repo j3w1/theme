@@ -21,22 +21,22 @@ const summaryByPeriod = {
     periodLabel: "last 7 days",
     chartPeriod: "Mon–Sun",
     cartons: [
-      { label: "Mon", value: 64 },
-      { label: "Tue", value: 78 },
-      { label: "Wed", value: 71 },
-      { label: "Thu", value: 86 },
-      { label: "Fri", value: 79 },
-      { label: "Sat", value: 44 },
-      { label: "Sun", value: 38 },
+      { label: "Mon", value: 64, color: "rose" as const },
+      { label: "Tue", value: 78, color: "rose" as const },
+      { label: "Wed", value: 71, color: "rose" as const },
+      { label: "Thu", value: 86, color: "rose" as const },
+      { label: "Fri", value: 79, color: "rose" as const },
+      { label: "Sat", value: 44, color: "rose" as const },
+      { label: "Sun", value: 38, color: "rose" as const },
     ],
     weight: [
-      { label: "Mon", value: 410 },
-      { label: "Tue", value: 520 },
-      { label: "Wed", value: 465 },
-      { label: "Thu", value: 580 },
-      { label: "Fri", value: 535 },
-      { label: "Sat", value: 290 },
-      { label: "Sun", value: 245 },
+      { label: "Mon", value: 410, color: "rose" as const },
+      { label: "Tue", value: 520, color: "rose" as const },
+      { label: "Wed", value: 465, color: "rose" as const },
+      { label: "Thu", value: 580, color: "rose" as const },
+      { label: "Fri", value: 535, color: "rose" as const },
+      { label: "Sat", value: 290, color: "rose" as const },
+      { label: "Sun", value: 245, color: "rose" as const },
     ],
   },
   "30 d": {
@@ -47,16 +47,16 @@ const summaryByPeriod = {
     periodLabel: "last 30 days",
     chartPeriod: "Wk 1–Wk 4",
     cartons: [
-      { label: "Wk 1", value: 412 },
-      { label: "Wk 2", value: 458 },
-      { label: "Wk 3", value: 476 },
-      { label: "Wk 4", value: 492 },
+      { label: "Wk 1", value: 412, color: "rose" as const },
+      { label: "Wk 2", value: 458, color: "rose" as const },
+      { label: "Wk 3", value: 476, color: "rose" as const },
+      { label: "Wk 4", value: 492, color: "rose" as const },
     ],
     weight: [
-      { label: "Wk 1", value: 2740 },
-      { label: "Wk 2", value: 3010 },
-      { label: "Wk 3", value: 3150 },
-      { label: "Wk 4", value: 3290 },
+      { label: "Wk 1", value: 2740, color: "rose" as const },
+      { label: "Wk 2", value: 3010, color: "rose" as const },
+      { label: "Wk 3", value: 3150, color: "rose" as const },
+      { label: "Wk 4", value: 3290, color: "rose" as const },
     ],
   },
 } as const;
@@ -70,7 +70,6 @@ const chartLabel = computed(() =>
     : `Dispatched cartons · count · ${summary.value.chartPeriod}`,
 );
 const chartUnit = computed(() => (metric.value === "Weight" ? "kg" : "cartons"));
-const chartSeries = computed(() => [{ label: chartUnit.value, color: "rose" as const }]);
 
 type QueueOrder = {
   id: string;
@@ -134,7 +133,7 @@ const filteredOrders = computed(() => {
 
       <J3Stat
         framed
-        label="Dispatched value · USD"
+        label="Dispatched (USD)"
         :value="summary.dispatchedValue.value"
         :detail="summary.dispatchedValue.detail"
       >
@@ -160,7 +159,6 @@ const filteredOrders = computed(() => {
       type="bar"
       :label="chartLabel"
       :unit="chartUnit"
-      :series="chartSeries"
       :items="chartItems"
       axis
     />

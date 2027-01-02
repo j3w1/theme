@@ -2445,6 +2445,8 @@ test(
     await expect(example.locator('[data-j3-cmp="J3Stat"]')).toHaveCount(4);
     await expect(example.locator('[data-j3-cmp="J3Sparkline"]')).toHaveCount(2);
     await expect(example).toContainText("Dispatched cartons · count · Mon–Sun");
+    // Throughput bars use the calm rose chart role (rgb(233, 148, 153)), not bright red accent.
+    await expect(example.locator('[data-j3-cmp="J3Chart"] rect[data-bar]').first()).toHaveCSS("fill", "rgb(233, 148, 153)");
 
     // Equal height and uniform value font-size across all 4 KPI cards in the desktop row.
     const statMetrics = await example.locator('[data-j3-cmp="J3Stat"]').evaluateAll((els) =>
