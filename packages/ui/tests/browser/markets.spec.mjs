@@ -448,9 +448,13 @@ test(
     await expect(pcLive.locator(".j3-price-chart-hover-time")).toHaveText("Nov 19");
     expect(await page.evaluate(() => window.marketsEvents.chartSelections.length)).toBeGreaterThanOrEqual(2);
 
-    // Table toggle preserves precision and masks under privacy mode
+    // Table toggle preserves precision, uses v-j3-scroll (no native scrollbar, #1197) and masks under privacy mode
     await pcLive.locator("button.j3-price-chart-toggle").click();
     await expect(pcLive.locator("table.j3-price-chart-table")).toBeVisible();
+    const tableWrap = pcLive.locator(".j3-price-chart-table-wrap");
+    await expect(tableWrap).toHaveClass(/j3-scroll/);
+    await expect(tableWrap).toHaveCSS("scrollbar-width", "none");
+    await expect(pcLive.locator(".j3-price-chart-table-wrap + .j3-scroll-overlay")).toHaveCount(1);
     await page.evaluate(() => window.setMarketsPrivacy(true));
     await expect(pcLive.locator("table.j3-price-chart-table tbody td.j3-price-chart-num").first()).toHaveText("••••");
     await expect(root.locator("#pc-candle .j3-price-chart-hidden")).toHaveText("Amounts hidden");

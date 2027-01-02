@@ -86,6 +86,10 @@ import J3SidebarNav, {
   type J3RouteLocation, type J3SidebarNavCaption, type J3SidebarNavEntry, type J3SidebarNavGroup, type J3SidebarNavItem,
   type J3SidebarNavLink, type J3SidebarNavProps, type J3SidebarNavValue,
 } from "./components/J3SidebarNav.vue";
+import J3NavRail, {
+  type J3NavRailEvents, type J3NavRailItem, type J3NavRailMode, type J3NavRailProps,
+  type J3NavRailResolvedMode, type J3NavRailSlots, type J3NavRailValue,
+} from "./components/J3NavRail.vue";
 import J3Prose from "./components/J3Prose.vue";
 import J3Splitter from "./components/J3Splitter.vue";
 import J3Page from "./components/J3Page.vue";
@@ -101,6 +105,10 @@ import J3Panel from "./components/J3Panel.vue";
 import J3Card from "./components/J3Card.vue";
 import J3Dialog from "./components/J3Dialog.vue";
 import J3Drawer from "./components/J3Drawer.vue";
+import J3DockPanel, {
+  type J3DockPanelEvents, type J3DockPanelMethods, type J3DockPanelMode, type J3DockPanelProps,
+  type J3DockPanelResolvedMode, type J3DockPanelSide, type J3DockPanelSlots,
+} from "./components/J3DockPanel.vue";
 import J3ConfirmDialog from "./components/J3ConfirmDialog.vue";
 import J3Pagination from "./components/J3Pagination.vue";
 import J3Toolbar from "./components/J3Toolbar.vue";
@@ -326,6 +334,14 @@ export { J3Breadcrumbs, type J3BreadcrumbItem, type J3BreadcrumbsProps, type J3B
 export {
   J3SidebarNav, type J3RouteLocation, type J3SidebarNavCaption, type J3SidebarNavEntry, type J3SidebarNavGroup,
   type J3SidebarNavItem, type J3SidebarNavLink, type J3SidebarNavProps, type J3SidebarNavValue,
+};
+export {
+  J3NavRail, type J3NavRailEvents, type J3NavRailItem, type J3NavRailMode, type J3NavRailProps,
+  type J3NavRailResolvedMode, type J3NavRailSlots, type J3NavRailValue,
+};
+export {
+  J3DockPanel, type J3DockPanelEvents, type J3DockPanelMethods, type J3DockPanelMode, type J3DockPanelProps,
+  type J3DockPanelResolvedMode, type J3DockPanelSide, type J3DockPanelSlots,
 };
 export { J3Prose };
 export type { J3ProseElement, J3ProseProps } from "./components/J3Prose.vue";
@@ -933,6 +949,7 @@ export const components: {
   readonly J3SkipLink: typeof J3SkipLink;
   readonly J3Breadcrumbs: typeof J3Breadcrumbs;
   readonly J3SidebarNav: typeof J3SidebarNav;
+  readonly J3NavRail: typeof J3NavRail;
   readonly J3Prose: typeof J3Prose;
   readonly J3Splitter: typeof J3Splitter;
   readonly J3Page: typeof J3Page;
@@ -948,6 +965,7 @@ export const components: {
   readonly J3Card: typeof J3Card;
   readonly J3Dialog: typeof J3Dialog;
   readonly J3Drawer: typeof J3Drawer;
+  readonly J3DockPanel: typeof J3DockPanel;
   readonly J3ConfirmDialog: typeof J3ConfirmDialog;
   readonly J3Pagination: typeof J3Pagination;
   readonly J3Toolbar: typeof J3Toolbar;
@@ -1086,6 +1104,7 @@ export const components: {
   J3SkipLink,
   J3Breadcrumbs,
   J3SidebarNav,
+  J3NavRail,
   J3Prose,
   J3Splitter,
   J3Page,
@@ -1101,6 +1120,7 @@ export const components: {
   J3Card,
   J3Dialog,
   J3Drawer,
+  J3DockPanel,
   J3ConfirmDialog,
   J3Pagination,
   J3Toolbar,
@@ -1268,6 +1288,7 @@ declare module "vue" {
     J3SkipLink: typeof J3SkipLink;
     J3Breadcrumbs: typeof J3Breadcrumbs;
     J3SidebarNav: typeof J3SidebarNav;
+    J3NavRail: typeof J3NavRail;
     J3Prose: typeof J3Prose;
     J3Splitter: typeof J3Splitter;
     J3Page: typeof J3Page;
@@ -1283,6 +1304,7 @@ declare module "vue" {
     J3Card: typeof J3Card;
     J3Dialog: typeof J3Dialog;
     J3Drawer: typeof J3Drawer;
+    J3DockPanel: typeof J3DockPanel;
     J3ConfirmDialog: typeof J3ConfirmDialog;
     J3Pagination: typeof J3Pagination;
     J3Toolbar: typeof J3Toolbar;

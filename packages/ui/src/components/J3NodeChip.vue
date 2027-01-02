@@ -48,16 +48,17 @@ function collectLineText(line: Element, skipStatus: boolean, separator: string):
 }
 
 const ROLE_ICONS: Readonly<Record<string, string>> = {
-  director: "shield",
-  lead: "sol",
-  orchestrator: "split",
-  coordinator: "split",
+  director: "director",
+  lead: "lead",
+  orchestrator: "orchestrator",
+  coordinator: "orchestrator",
   worker: "code",
   builder: "code",
-  reviewer: "eye",
-  scout: "search",
+  reviewer: "reviewer",
+  scout: "scout",
   designer: "edit",
-  analyst: "compare",
+  analyst: "analyst",
+  challenger: "challenger",
   concierge: "send",
   orders: "carton",
 };

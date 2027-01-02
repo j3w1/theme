@@ -26,6 +26,23 @@ buttons or links. Toast: a status glyph, or a ring while busy, no stripe.
 **Check:** `browser/dialog-drawer.spec.mjs`, `browser/popover.spec.mjs`, `browser/tooltip.spec.mjs`,
 `browser/overlay-frame.spec.mjs`.
 
+## overlay.dock-panel
+
+**Rule:** J3DockPanel is the non-modal docked side panel on true-black `#000000` canvas with zero margin, zero
+shadow and square corners. In docked mode (`>= 1024` px) it renders in normal document flow (`role="complementary"`)
+beside page content so the content shrinks beside it, separated only by a quiet 1 px `#2a1a1a` (`color.v5.divider`)
+hairline on its inner edge. On narrower viewports it switches to `content-fill` (600-1023 px right, covering the
+content area beside `railOffset`) or `fullscreen` (`< 600` px, or `< 1024` px left) with zero margin,
+`role="dialog"`, `aria-modal="true"` and a Back button. Opening moves focus to the panel; Escape closes (unless
+`persistent` or an inner popup/modal handles it first) and returns focus to the opener. Docked panels never repeat
+the rail's buttons.
+
+**Why:** inspectors and detail panes sit cleanly beside the workspace instead of floating over it with margins.
+
+**Do / Don't:** Do place J3DockPanel in the workspace grid beside main content. Don't repeat rail buttons inside it.
+
+**Check:** `browser/nav-rail-dock-panel.spec.mjs`, `ui/dock-panel.test.ts`.
+
 ## overlay.hovercard
 
 **Rule:** J3HoverCard opens after 300 ms hover, on focus, or on tap, and stays open while the pointer or the

@@ -232,7 +232,7 @@ h3 > small {
   position: absolute;
   inset: 0 0 0 auto;
   width: var(--v5-size-gutter);
-  color: var(--color-v5-subtle);
+  color: var(--color-v5-line);
 }
 
 .docs-held-gutter > i {
@@ -259,6 +259,10 @@ h3 > small {
 .docs-held-arrow + .docs-held-arrow {
   bottom: 0;
   transform: rotate(180deg);
+}
+
+.docs-held-gutter.is-expanded {
+  color: var(--color-v5-edge);
 }
 
 .docs-held-gutter.is-expanded > i {

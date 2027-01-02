@@ -6956,6 +6956,128 @@
       "markdownUrl": "https://j3w1.github.io/theme/components/j3sidebarnav.md"
     },
     {
+      "name": "J3NavRail",
+      "props": {
+        "items": {
+          "required": false,
+          "type": "J3NavRailItem[]",
+          "description": "Primary destinations shown in the vertical rail or horizontal phone strip."
+        },
+        "utilityItems": {
+          "required": false,
+          "type": "J3NavRailItem[]",
+          "description": "Secondary utility destinations pinned at the bottom of the rail or trailing in the phone strip."
+        },
+        "modelValue": {
+          "required": false,
+          "type": "string | number",
+          "description": "Parent value for modelValue."
+        },
+        "label": {
+          "required": false,
+          "type": "string",
+          "default": "Workspace navigation",
+          "description": "Visible or accessible name of the control."
+        },
+        "mode": {
+          "required": false,
+          "type": "\"auto\" | \"wide\" | \"tablet\" | \"fold\" | \"bottom\"",
+          "default": "auto",
+          "description": "Layout mode: auto switches wide (>= 1280), tablet (>= 900), fold (>= 600), and bottom (< 600)."
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\"",
+          "description": "Inherit selection or choose true, false or all."
+        }
+      },
+      "slots": {
+        "item": {
+          "props": [
+            "scope: { item: J3NavRailItem; active: boolean; mode: \"wide\" | \"tablet\" | \"fold\" | \"bottom\" }"
+          ],
+          "description": "Replace the icon and word inside a destination button."
+        }
+      },
+      "events": {
+        "update:modelValue": {
+          "payload": [
+            "value: string | number"
+          ],
+          "description": "Write the new value to modelValue."
+        },
+        "select": {
+          "payload": [
+            "item: J3NavRailItem"
+          ],
+          "description": "Emits the chosen entry."
+        }
+      },
+      "methods": {},
+      "keyboard": "Each enabled destination button or link is a tab stop in source order. Enter and Space activate the focused destination (links follow their href or vue-router destination on plain left click). Disabled destinations are skipped by Tab and ignore activation. On keyboard focus, each button and horizontal scroll cue draws a 1 px solid v5 focus ring 2 px inside its edge, never after a mouse press.",
+      "accessibility": "Renders a nav landmark named by label (\"Workspace navigation\" by default) on true-black v5 canvas with thin red separator lines between buttons and along the outer edge. Each button holds both its J3Icon and word label inside one cell (no boxed tiles). Resizes automatically with viewport width: wide (>= 1280 px, 76 px rail, 22 px icons), tablet (>= 900 px, 68 px rail, 20 px icons), fold (>= 600 px, 60 px rail, 19 px icons), and bottom (< 600 px, 52 px tall horizontal scrollable strip with non-overlapping scroll cues, keeping every destination reachable with no \"More\" entry). Hover keeps pure black and brightens icon and word to v5 heading with no tint and no side line; the active destination sets aria-current=\"page\", fades in a soft dark red tint, brightens to v5 heading with zero horizontal text shift, scales the icon slightly (off under reduced motion), and draws no coloured side line. Optional utilityItems pin to the bottom of the rail or trail in the phone strip; positive badges draw a corner attention counter and fold into the button's aria-label. Under forced colours, separators use CanvasText, focus rings use Highlight, and the active item uses Highlight and HighlightText. Selection follows the provider and defaults to off for chrome.",
+      "purpose": "Switch top-level destinations from an icon-and-word rail that resizes with the screen.",
+      "usage": "Place J3NavRail in the first column of the workspace grid. Thin red lines separate buttons; hover brightens ink; active fades in a soft dark tint without moving text.",
+      "onPhones": "Becomes a 52 px horizontal scrollable bottom strip with non-overlapping scroll cues, keeping every destination reachable with no More entry.",
+      "doAndDont": {
+        "do": [
+          "Keep one icon and one short word inside each rail button, and pin secondary tools in utilityItems."
+        ],
+        "dont": [
+          "Don’t add boxed tiles, a coloured side line, or a More overflow button."
+        ]
+      },
+      "anatomy": {
+        "parts": [
+          "**Primary list** fills the rail height with thin red separators between buttons.",
+          "**Utility group** pins secondary items at the bottom (or trailing end on phones).",
+          "**Attention badge** shows a positive count in the corner without shifting the label."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Rail paired with a docked panel",
+      "states": [
+        "Wide rail (76 px)",
+        "Fold rail (60 px)",
+        "Phone bottom strip (52 px)"
+      ],
+      "related": [
+        "j3dockpanel",
+        "j3sidebarnav",
+        "j3appbar",
+        "j3tabs"
+      ],
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Tab",
+            "Move through enabled destination buttons and links."
+          ],
+          [
+            "Enter Space",
+            "Activate the focused destination (Enter follows links)."
+          ]
+        ],
+        "notes": []
+      },
+      "exampleTitle": "Wide rail with utilities",
+      "id": "j3navrail",
+      "group": "Navigation > App shell",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-accent",
+        "--color-v5-canvas",
+        "--color-v5-text",
+        "--j3-nav-rail-sep",
+        "--j3-nav-rail-w",
+        "--v5-size-hair",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3navrail/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3navrail.md"
+    },
+    {
       "name": "J3SkipLink",
       "props": {
         "href": {
@@ -14322,6 +14444,183 @@
       "markdownUrl": "https://j3w1.github.io/theme/components/j3drawer.md"
     },
     {
+      "name": "J3DockPanel",
+      "props": {
+        "open": {
+          "required": false,
+          "type": "boolean",
+          "default": false,
+          "description": "Parent value for open."
+        },
+        "title": {
+          "required": false,
+          "type": "string",
+          "default": "Details",
+          "description": "Heading for the content."
+        },
+        "side": {
+          "required": false,
+          "type": "\"right\" | \"left\"",
+          "default": "right",
+          "description": "Edge the panel docks to: right (default) or left."
+        },
+        "width": {
+          "required": false,
+          "type": "number | string",
+          "default": 400,
+          "description": "Preferred docked width in pixels or a CSS length (capped at 540 px on the right and 320 px on the left)."
+        },
+        "mode": {
+          "required": false,
+          "type": "\"auto\" | \"docked\" | \"content-fill\" | \"fullscreen\"",
+          "default": "auto",
+          "description": "Layout mode: auto switches docked (>= 1024 px), content-fill (600-1023 px right), and fullscreen (< 600 px)."
+        },
+        "railOffset": {
+          "required": false,
+          "type": "number",
+          "default": 0,
+          "description": "Inline-start offset in pixels reserved for J3NavRail in content-fill mode."
+        },
+        "persistent": {
+          "required": false,
+          "type": "boolean",
+          "default": false,
+          "description": "Keep the panel open on Escape. The Close or Back button still works."
+        },
+        "backLabel": {
+          "required": false,
+          "type": "string",
+          "default": "Back",
+          "description": "Label on the Back button shown in content-fill and fullscreen modes."
+        },
+        "closeLabel": {
+          "required": false,
+          "type": "string",
+          "default": "Close panel",
+          "description": "Accessible label for the Close icon button in docked mode."
+        },
+        "scrollKey": {
+          "required": false,
+          "type": "string",
+          "description": "Remember scroll position per history entry in the panel body."
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\"",
+          "description": "Inherit selection or choose true, false or all."
+        }
+      },
+      "slots": {
+        "default": {
+          "props": [],
+          "description": "Main content supplied by the caller."
+        },
+        "title-extra": {
+          "props": [],
+          "description": "Optional badge or tag beside the panel title."
+        },
+        "header-actions": {
+          "props": [
+            "scope: { close: () => void }"
+          ],
+          "description": "Add actions to the header before the Close button."
+        },
+        "footer": {
+          "props": [
+            "scope: { close: () => void }"
+          ],
+          "description": "Optional footer row anchored at the bottom of the panel."
+        }
+      },
+      "events": {
+        "update:open": {
+          "payload": [
+            "open: boolean"
+          ],
+          "description": "Write the new value to open."
+        }
+      },
+      "methods": {
+        "open": {
+          "parameters": [],
+          "returns": "void",
+          "description": "Ask the parent to open the panel through v-model:open."
+        },
+        "close": {
+          "parameters": [],
+          "returns": "void",
+          "description": "Ask the parent to close the panel through v-model:open."
+        }
+      },
+      "keyboard": "While closed, the panel adds no tab stop; open it via v-model:open (or the exposed open() and close() methods). Opening moves focus to the panel (tabindex -1) without scrolling. Tab moves through header actions, the Close or Back button, body controls and footer actions in source order. Pressing Escape closes the panel unless persistent, an open modal dialog, or an open popup inside the panel handles it first. Closing returns focus to the element that was focused before opening.",
+      "accessibility": "A full-height docked side panel with zero margin, zero shadow, square corners and true-black v5 canvas. In docked mode (>= 1024 px) it renders in normal document flow as role=\"complementary\" beside the page content so the content shrinks beside it, separated by a quiet 1 px v5 divider hairline on its inner edge, with a header title, optional title-extra and header-actions slots, a tertiary Close J3IconButton, a J3ScrollArea body and an optional footer. When room narrows, right panels switch to content-fill (600-1023 px, filling the content area beside railOffset) and narrow viewports (< 600 px, or < 1024 px on the left) switch to full-screen with zero margin, exposing role=\"dialog\", aria-modal=\"true\" and a tertiary Back J3Button. Reduced motion disables slide-in animations; forced colours draw CanvasText borders. Selection follows the provider and defaults to on for content.",
+      "purpose": "Inspect details beside the page without floating over content.",
+      "usage": "Dock the panel in your layout grid so page content shrinks beside it. On narrower screens it fills the content area or screen with zero margin.",
+      "onPhones": "Takes the full screen with zero margin and a Back button in the header. Escape closes and returns focus.",
+      "doAndDont": {
+        "do": [
+          "Use J3DockPanel for non-modal inspectors and detail panes that sit beside the workspace."
+        ],
+        "dont": [
+          "Don’t repeat the navigation rail's buttons inside a docked panel, and don’t add outer margins or shadows."
+        ]
+      },
+      "anatomy": {
+        "parts": [
+          "**Header** holds the title, optional actions, and Close (or Back on narrow screens).",
+          "**Body** scrolls inside a quiet J3ScrollArea.",
+          "**Footer** anchors optional actions at the bottom."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Left vs right docked panels",
+      "states": [
+        "Docked right",
+        "Docked left"
+      ],
+      "related": [
+        "j3navrail",
+        "j3drawer",
+        "j3dialog",
+        "j3panel",
+        "j3splitter"
+      ],
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Tab",
+            "Move through header actions, body controls and footer actions."
+          ],
+          [
+            "Escape",
+            "Close the panel and return focus to the opener."
+          ]
+        ],
+        "notes": []
+      },
+      "exampleTitle": "Docked beside page content",
+      "id": "j3dockpanel",
+      "group": "Overlays > Dialogs",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-canvas",
+        "--color-v5-divider",
+        "--color-v5-text",
+        "--j3-dock-panel-rail-offset",
+        "--radius-none",
+        "--v5-motion-motion-ease",
+        "--v5-motion-motion-regular",
+        "--v5-size-hair",
+        "--v5-size-panel-padding",
+        "--v5-size-space-10",
+        "--v5-size-space-8"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3dockpanel/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3dockpanel.md"
+    },
+    {
       "name": "J3ShortcutsDialog",
       "props": {
         "open": {
@@ -16421,6 +16720,7 @@
         "--color-v5-text",
         "--color-v5-track",
         "--v5-size-gap",
+        "--v5-size-gutter",
         "--v5-size-hair",
         "--v5-size-space-10",
         "--v5-size-space-12",
