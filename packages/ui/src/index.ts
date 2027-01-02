@@ -621,7 +621,7 @@ export type {
   J3PriceChartSlots,
 } from "./components/J3PriceChart.vue";
 export { J3Ledger };
-export type { J3LedgerEvents, J3LedgerItem, J3LedgerProps, J3LedgerStatus } from "./components/J3Ledger.vue";
+export type { J3LedgerEntry, J3LedgerEvents, J3LedgerGap, J3LedgerGapTone, J3LedgerItem, J3LedgerProps, J3LedgerStatus } from "./components/J3Ledger.vue";
 export { J3Reconcile };
 export type { J3ReconcileEvents, J3ReconcileProps, J3ReconcileRecord, J3ReconcileState } from "./components/J3Reconcile.vue";
 export { J3BalanceHero };

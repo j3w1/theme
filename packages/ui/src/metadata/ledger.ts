@@ -37,9 +37,26 @@ export interface J3LedgerItem {
   [key: string]: unknown;
 }
 
+export type J3LedgerGapTone = "quiet" | "warn";
+
+export interface J3LedgerGap {
+  id?: string | number;
+  /** Marks the entry as a full-width gap divider instead of a movement row. */
+  kind: "gap";
+  /** Optional text centred inside the break; overrides the default text generated from `days`. */
+  label?: string;
+  /** Number of missing days; generates `"N days with no movements"` (quiet) or `"N days missing from the records"` (warn), singular for 1 day, when `label` is omitted. */
+  days?: number;
+  /** Visual prominence: "quiet" (default) for days with no movements, or "warn" for records missing with warning gold and a warning icon. */
+  tone?: J3LedgerGapTone;
+  [key: string]: unknown;
+}
+
+export type J3LedgerEntry = J3LedgerItem | J3LedgerGap;
+
 export interface J3LedgerProps {
-  /** Financial movement rows to display. */
-  items?: readonly J3LedgerItem[];
+  /** Financial movement rows and optional gap dividers (`{ kind: "gap", label }`) to display. */
+  items?: readonly J3LedgerEntry[];
   /** Fallback ISO 4217 currency code when a row omits currency. */
   currency?: string;
   /** Group rows under sticky day headers with net day totals when rows carry a day. Rows without a day come first, with no header and no total. */
@@ -77,7 +94,7 @@ export const ledgerDefaults = {
 
 export const ledgerMetadata = {
   props: {
-    items: { required: false, type: "readonly J3LedgerItem[]" },
+    items: { required: false, type: "readonly J3LedgerEntry[]" },
     currency: { required: false, type: "string", default: "USD" },
     grouped: { required: false, type: "boolean", default: true },
     label: { required: false, type: "string", default: "Ledger movements" },
@@ -166,28 +183,78 @@ export interface J3LedgerDayGroup {
   readonly cur: string;
 }
 
-/** Rows without a day come first, so they never read as part of the day above them. */
-export function groupLedgerItems(
-  items: readonly J3LedgerItem[],
+export type J3LedgerSection =
+  | { readonly type: "day"; readonly group: J3LedgerDayGroup }
+  | { readonly type: "gap"; readonly gap: J3LedgerGap };
+
+export function isLedgerGap(entry: J3LedgerEntry): entry is J3LedgerGap {
+  return entry.kind === "gap";
+}
+
+/** Resolves the visible label for a gap divider: explicit `label` first, else default wording from `days`. */
+export function formatLedgerGapLabel(gap: J3LedgerGap): string {
+  const explicit = typeof gap.label === "string" ? gap.label.trim() : "";
+  if (explicit) return explicit;
+  if (typeof gap.days === "number" && Number.isFinite(gap.days) && gap.days >= 1) {
+    const count = Math.trunc(gap.days);
+    const unit = count === 1 ? "day" : "days";
+    const text = String(count).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return gap.tone === "warn" ? `${text} ${unit} missing from the records` : `${text} ${unit} with no movements`;
+  }
+  return "";
+}
+
+function finalizeDayGroup(group: J3LedgerDayGroup): void {
+  if (!group.totals.length) {
+    group.totals.push({ currency: group.cur, net: 0 });
+  } else {
+    for (const total of group.totals) {
+      total.net = roundToCurrency(total.net, total.currency);
+    }
+  }
+  group.net = group.totals[0]!.net;
+}
+
+interface LedgerGroupEntry {
+  group: J3LedgerDayGroup;
+  byCurrency: Map<string, J3LedgerDayTotal>;
+}
+
+/** Group movement rows by day while keeping gap entries in place between day groups. Rows without a day come first. */
+export function groupLedgerSections(
+  items: readonly J3LedgerEntry[],
   fallbackCurrency = "USD",
-): J3LedgerDayGroup[] {
-  const groups: J3LedgerDayGroup[] = [];
-  const byDay = new Map<string, { group: J3LedgerDayGroup; byCurrency: Map<string, J3LedgerDayTotal> }>();
-  for (const row of items) {
-    const day = row.day || "";
-    const rowCurrency = normalizeCurrency(row.currency, fallbackCurrency);
-    let entry = byDay.get(day);
+): J3LedgerSection[] {
+  const sections: J3LedgerSection[] = [];
+  const allGroups: J3LedgerDayGroup[] = [];
+  let undatedEntry: LedgerGroupEntry | null = null;
+  let byDay = new Map<string, LedgerGroupEntry>();
+
+  for (const item of items) {
+    if (isLedgerGap(item)) {
+      sections.push({ type: "gap", gap: item });
+      byDay = new Map();
+      continue;
+    }
+    const day = item.day || "";
+    const rowCurrency = normalizeCurrency(item.currency, fallbackCurrency);
+    let entry: LedgerGroupEntry | undefined = day ? byDay.get(day) : undatedEntry ?? undefined;
     if (!entry) {
       const group: J3LedgerDayGroup = { day, rows: [], totals: [], net: 0, cur: rowCurrency };
       entry = { group, byCurrency: new Map() };
-      byDay.set(day, entry);
-      if (day) groups.push(group);
-      else groups.unshift(group);
+      allGroups.push(group);
+      if (day) {
+        byDay.set(day, entry);
+        sections.push({ type: "day", group });
+      } else {
+        undatedEntry = entry;
+        sections.unshift({ type: "day", group });
+      }
     }
-    entry.group.rows.push(row);
-    if (row.status !== "declined") {
-      const amount = typeof row.amount === "number" && Number.isFinite(row.amount) ? row.amount : 0;
-      const signedVal = row.kind === "out" ? -Math.abs(amount) : row.kind === "in" ? Math.abs(amount) : amount;
+    entry.group.rows.push(item);
+    if (item.status !== "declined") {
+      const amount = typeof item.amount === "number" && Number.isFinite(item.amount) ? item.amount : 0;
+      const signedVal = item.kind === "out" ? -Math.abs(amount) : item.kind === "in" ? Math.abs(amount) : amount;
       let total = entry.byCurrency.get(rowCurrency);
       if (!total) {
         total = { currency: rowCurrency, net: 0 };
@@ -197,17 +264,21 @@ export function groupLedgerItems(
       total.net += signedVal;
     }
   }
-  for (const { group } of byDay.values()) {
-    if (!group.totals.length) {
-      group.totals.push({ currency: group.cur, net: 0 });
-    } else {
-      for (const total of group.totals) {
-        total.net = roundToCurrency(total.net, total.currency);
-      }
-    }
-    group.net = group.totals[0]!.net;
+
+  for (const group of allGroups) {
+    finalizeDayGroup(group);
   }
-  return groups;
+  return sections;
+}
+
+/** Rows without a day come first, so they never read as part of the day above them. */
+export function groupLedgerItems(
+  items: readonly J3LedgerItem[],
+  fallbackCurrency = "USD",
+): J3LedgerDayGroup[] {
+  return groupLedgerSections(items, fallbackCurrency)
+    .filter((section): section is { readonly type: "day"; readonly group: J3LedgerDayGroup } => section.type === "day")
+    .map((section) => section.group);
 }
 
 // --- J3Reconcile ---
