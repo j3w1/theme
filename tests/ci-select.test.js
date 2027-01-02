@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync,
 import test from "node:test";
 import { parse as parseYaml } from "yaml";
 import { scratchDirSync } from "./helpers/scratch.mjs";
-import { CORE_FIRST_SHARD, PACK_TESTS, PORTS, linuxJobs, shardFiles } from "../scripts/ci/shards.mjs";
+import { CORE_FIRST_SHARD, PACK_TESTS, PORTS, WINDOWS_RUNNER_TESTS, linuxJobs, shardFiles } from "../scripts/ci/shards.mjs";
 import { UI_BROWSER_DIR, uiShardSpecs } from "../scripts/ci/ui-shards.mjs";
 import { browserImporters, changedPaths, verifyGate, CONTROLS, globToRegExp, MANDATORY_JOBS, plan, summary, verifySizeBudgets } from "../scripts/ci/select.mjs";
 
@@ -17,14 +17,9 @@ const run = (event, paths, extra = {}) => plan({ registry, event, paths, ...extr
 
 const EXPECTED_MANDATORY = [
   "check",
-  "clean-install-proof",
-  "docs-browser",
-  "linux-core",
   "linux-exports",
   "pack",
-  "release-dry-run",
   "select",
-  "ui-browser",
 ];
 const WINDOWS = [
   "windows-install",
@@ -33,7 +28,18 @@ const WINDOWS = [
   "windows-port",
 ];
 
-const ROUTED = ["linux-host", "linux-orca", "linux-ports", "linux-windows", "linux-windows-port", ...WINDOWS];
+const ROUTED = [
+  "clean-install-proof",
+  "docs-browser",
+  "linux-core",
+  "linux-host",
+  "linux-orca",
+  "linux-ports",
+  "linux-windows",
+  "release-dry-run",
+  "ui-browser",
+  ...WINDOWS,
+];
 const ALL = [...EXPECTED_MANDATORY, ...ROUTED].sort();
 const ALL_PORTS = ["antigravity-cli", "chatgpt", "claude-code", "codex", "ghostty", "obsidian", "orca", "telegram", "warp", "windows"];
 
@@ -102,42 +108,43 @@ function results(p) {
   return needs;
 }
 
-for (const [label, paths, ports, extra = {}, event = "pull_request"] of [
-  ["docs", ["AGENTS.md", "docs/ci.md"], []],
-  ["component and regenerated metadata", ["packages/ui/src/index.ts", "spec/rules/actions.md", "exports/ui/contracts/j3button.json", "exports/digests.json", "exports/theme.full.md"], []],
+for (const [label, paths, ports, extra = {}, event = "pull_request", extraJobs = []] of [
+  ["docs", ["AGENTS.md", "docs/ci.md"], [], {}, "pull_request", ["docs-browser"]],
+  ["component and regenerated metadata", ["packages/ui/src/index.ts", "spec/rules/actions.md", "exports/ui/contracts/j3button.json", "exports/digests.json", "exports/theme.full.md"], [], {}, "pull_request", ["clean-install-proof", "docs-browser", "ui-browser"]],
   ["one port", ["ports/warp/dist/j3w1.yaml"], ["warp"]],
-  ["regenerated contrast report", ["spec/contrast.json", "exports/contrast.json", "exports/contrast.md", "exports/digests.json"], ["telegram"]],
+  ["regenerated contrast report", ["spec/contrast.json", "exports/contrast.json", "exports/contrast.md", "exports/digests.json"], ["telegram"], {}, "pull_request", ["docs-browser"]],
   ["agent host map", ["ports/codex/host.json"], ["codex", "orca"]],
   ["mixed ports", ["ports/telegram/publish.mjs", "ports/orca/install/J3w1Orca.psm1"], ["orca", "telegram"]],
-  ["token source", ["tokens/semantic.tokens.json"], ALL_PORTS],
-  ["resolved tokens", ["exports/tokens.resolved.json"], ALL_PORTS],
-  ["shared generator", ["scripts/lib/port-artifacts.mjs"], ALL_PORTS],
-  ["shared schema", ["schemas/json/port-mapping.schema.json"], ALL_PORTS],
-  ["setup", ["setup.mjs"], ALL_PORTS],
-  ["shared host installer", ["scripts/lib/host-install/files.mjs"], ALL_PORTS],
-  ["test helpers", ["tests/helpers/powershell.mjs"], ALL_PORTS],
+  ["token source", ["tokens/semantic.tokens.json"], ALL_PORTS, {}, "pull_request", ["clean-install-proof", "docs-browser", "release-dry-run", "ui-browser"]],
+  ["resolved tokens", ["exports/tokens.resolved.json"], ALL_PORTS, {}, "pull_request", ["clean-install-proof", "docs-browser", "release-dry-run", "ui-browser"]],
+  ["shared generator", ["scripts/lib/port-artifacts.mjs"], ALL_PORTS, {}, "pull_request", ["clean-install-proof", "docs-browser", "release-dry-run", "ui-browser"]],
+  ["shared schema", ["schemas/json/port-mapping.schema.json"], ALL_PORTS, {}, "pull_request", ["clean-install-proof", "docs-browser", "release-dry-run", "ui-browser"]],
+  ["setup", ["setup.mjs"], ALL_PORTS, {}, "pull_request", ["clean-install-proof", "docs-browser", "release-dry-run", "ui-browser"]],
+  ["shared host installer", ["scripts/lib/host-install/files.mjs"], ALL_PORTS, {}, "pull_request", ["clean-install-proof", "docs-browser", "release-dry-run", "ui-browser"]],
+  ["test helpers", ["tests/helpers/powershell.mjs"], ALL_PORTS, {}, "pull_request", ["clean-install-proof", "docs-browser", "release-dry-run", "ui-browser"]],
   ["dedicated generator", ["scripts/lib/obsidian-port.mjs"], ["obsidian"]],
   ["dedicated schema", ["schemas/chatgpt.mjs"], ["chatgpt"]],
   ["host schema", ["schemas/lock.mjs"], ["claude-code", "codex", "orca"]],
   ["tool", ["scripts/tooling/npm.mjs"], ["telegram"]],
   ["compiler", ["scripts/ci/prepare-windows-compiler.ps1"], ["windows"]],
-  ["unknown mixed input", ["docs/ci.md", "ports/warp/port.json", "scripts/lib/new-input.mjs"], ALL_PORTS],
-  ["unknown port", ["ports/new/host.json"], ALL_PORTS],
-  ["missing history", null, ALL_PORTS],
-  ["tag", [], ALL_PORTS, { ref: "refs/tags/nightly" }, "push"],
-  ["manual", ["docs/ci.md"], ALL_PORTS, {}, "workflow_dispatch"],
-  ["explicit full", [], ALL_PORTS, { full: true }],
+  ["unknown mixed input", ["docs/ci.md", "ports/warp/port.json", "scripts/lib/new-input.mjs"], ALL_PORTS, {}, "pull_request", ["clean-install-proof", "docs-browser", "release-dry-run", "ui-browser"]],
+  ["unknown port", ["ports/new/host.json"], ALL_PORTS, {}, "pull_request", ["clean-install-proof", "docs-browser", "release-dry-run", "ui-browser"]],
+  ["missing history", null, ALL_PORTS, {}, "pull_request", ["clean-install-proof", "docs-browser", "release-dry-run", "ui-browser"]],
+  ["tag", [], ALL_PORTS, { ref: "refs/tags/nightly" }, "push", ["clean-install-proof", "docs-browser", "release-dry-run", "ui-browser"]],
+  ["nightly schedule", ["docs/ci.md"], ALL_PORTS, {}, "schedule", ["clean-install-proof", "docs-browser", "release-dry-run", "ui-browser"]],
+  ["manual", ["docs/ci.md"], ALL_PORTS, {}, "workflow_dispatch", ["clean-install-proof", "docs-browser", "release-dry-run", "ui-browser"]],
+  ["explicit full", [], ALL_PORTS, { full: true }, "pull_request", ["clean-install-proof", "docs-browser", "release-dry-run", "ui-browser"]],
 ]) {
   test(label + " selects the exact jobs and rejects failed or skipped proofs", () => {
     const p = run(event, paths, extra);
     assert.deepEqual(p.ports, ports);
-    const expected = [...EXPECTED_MANDATORY];
+    const expected = [...EXPECTED_MANDATORY, "linux-core", ...extraJobs];
     if (ports.length) expected.push("linux-ports");
     if (ports.some(id => ["claude-code", "codex", "orca"].includes(id))) expected.push("linux-host");
     if (ports.includes("orca")) expected.push("linux-orca");
-    if (ports.includes("windows")) expected.push("linux-windows", "linux-windows-port", ...WINDOWS);
+    if (ports.includes("windows")) expected.push("linux-windows", ...WINDOWS);
     assert.equal(p.floor, true);
-    assert.deepEqual(p.proofs, expected.sort());
+    assert.deepEqual(p.proofs, [...new Set(expected)].sort());
     if (event === "pull_request") assert.deepEqual(p.conditional, ["dependabot-refresh"]);
     const needs = results(p);
     verifyGate(needs, event, extra.ref);
@@ -176,24 +183,26 @@ test("a release tag cannot pass while site size budgets are report-only (A173)",
 });
 
 test("the release-gate command reads the real lighthouserc.json on a tag (A173)", () => {
-  const needs = results(run("push", [], { ref: "refs/tags/v5.0.0" }));
-  const gate = (ref) => spawnSync(process.execPath, ["scripts/ci/select.mjs", "--gate"], {
+  const tagNeeds = results(run("push", [], { ref: "refs/tags/v5.0.0" }));
+  const mainNeeds = results(run("push", [], { ref: "refs/heads/main" }));
+  const gate = (ref, needs) => spawnSync(process.execPath, ["scripts/ci/select.mjs", "--gate"], {
     cwd: path.resolve(import.meta.dirname, ".."),
     encoding: "utf8",
     env: { ...process.env, NEEDS: JSON.stringify(needs), GITHUB_EVENT_NAME: "push", GITHUB_REF: ref },
   });
   const { assertions } = JSON.parse(readFileSync(new URL("../lighthouserc.json", import.meta.url), "utf8")).ci.assert;
   const reportOnly = Object.keys(assertions).some((key) => key.startsWith("resource-summary:") && assertions[key][0] !== "error");
-  const tagged = gate("refs/tags/v5.0.0");
+  const tagged = gate("refs/tags/v5.0.0", tagNeeds);
   assert.equal(tagged.status === 0, !reportOnly, tagged.stderr);
   if (reportOnly) assert.match(tagged.stderr, /size budgets are still report-only/);
-  assert.equal(gate("refs/heads/main").status, 0);
+  assert.equal(gate("refs/heads/main", mainNeeds).status, 0);
 });
 
 test("generated doc tables and UI references stay on core", () => {
   const p = run("pull_request", ["exports/token-tables/semantic.md", "exports/ui/api/button.mdx"]);
   assert.deepEqual(p.ports, []);
-  assert.deepEqual(p.proofs, EXPECTED_MANDATORY);
+  assert.equal(p.windows, false);
+  assert.deepEqual(p.proofs, [...EXPECTED_MANDATORY, "docs-browser", "linux-core"].sort());
   verifyGate(results(p), "pull_request");
 });
 
@@ -219,14 +228,17 @@ const KIT_ONLY = [
 ];
 
 for (const [file, neighbour] of KIT_ONLY) {
-  test(`${file} stays on core, and everything runs with ${neighbour}, on a tag, and on workflow_dispatch`, () => {
+  test(`${file} stays on core, and everything runs with ${neighbour}, on a tag, nightly, and workflow_dispatch`, () => {
     const p = run("pull_request", [file]);
     assert.deepEqual(p.ports, []);
-    assert.deepEqual(p.proofs, EXPECTED_MANDATORY);
+    assert.equal(p.windows, false);
+    assert.ok(p.proofs.includes("linux-core"));
+    for (const w of WINDOWS) assert.ok(!p.proofs.includes(w));
     verifyGate(results(p), "pull_request", "refs/pull/1/merge");
     for (const [event, paths, extra] of [
       ["pull_request", [file, neighbour], {}],
       ["push", [file], { ref: "refs/tags/v5.0.0" }],
+      ["schedule", [file], {}],
       ["workflow_dispatch", [file], {}],
     ]) assert.deepEqual(run(event, paths, extra).proofs, ALL, `${event} ${JSON.stringify(extra)}`);
   });
@@ -235,7 +247,7 @@ for (const [file, neighbour] of KIT_ONLY) {
 test("no port, host, Orca, Telegram or Windows suite imports or names a kit-only input", () => {
   // Every module those suites and the installers they start can load. The generator and validate.mjs are not among
   // them: only the Telegram publisher starts those, and its tests replace that command.
-  const portJobs = linuxJobs(PORTS).filter(job => !EXPECTED_MANDATORY.includes(job));
+  const portJobs = linuxJobs(PORTS).filter(job => !EXPECTED_MANDATORY.includes(job) && job !== "linux-core");
   const todo = [
     ...portJobs.flatMap(job => shardFiles(job, PORTS)),
     ...readdirSync("ports", { recursive: true }).map(f => path.posix.join("ports", f.replaceAll("\\", "/"))).filter(f => /\.[cm]?js$/.test(f)),
@@ -294,36 +306,38 @@ test("documentation generators run every Linux shard and widen to Windows for qu
     const p = run("pull_request", [file, "exports/ui/api/button.mdx"]);
     assert.deepEqual(p.ports, ALL_PORTS, file);
     assert.equal(p.windows, false, file);
-    assert.deepEqual(p.proofs, ALL.filter(job => !WINDOWS.includes(job)), file);
+    assert.deepEqual(p.proofs, ALL.filter(job => !WINDOWS.includes(job) && !["clean-install-proof", "release-dry-run", "ui-browser"].includes(job)), file);
     verifyGate(results(p), "pull_request");
     assert.throws(() => verifyGate(results(p), "push", "refs/tags/v5.0.0"));
+    assert.throws(() => verifyGate(results(p), "schedule"));
     assert.throws(() => verifyGate(results(p), "workflow_dispatch"));
     const incomplete = results(p);
     incomplete.select.outputs.proofs = JSON.stringify([...p.proofs, WINDOWS[0]].sort());
     assert.throws(() => verifyGate(incomplete, "pull_request"));
-    incomplete.select.outputs.proofs = JSON.stringify(p.proofs.filter(job => job !== "linux-windows-port"));
+    incomplete.select.outputs.proofs = JSON.stringify(p.proofs.filter(job => job !== "linux-windows"));
     assert.throws(() => verifyGate(incomplete, "pull_request"));
   }
 
   const warpGen = run("pull_request", [generators[0], "ports/warp/dist/j3w1.yaml"]);
   assert.equal(warpGen.windows, false, "ports/warp/dist/j3w1.yaml does not widen to native Windows");
-  assert.deepEqual(warpGen.proofs, ALL.filter(job => !WINDOWS.includes(job)));
+  assert.deepEqual(warpGen.proofs, ALL.filter(job => !WINDOWS.includes(job) && !["clean-install-proof", "release-dry-run", "ui-browser"].includes(job)));
   verifyGate(results(warpGen), "pull_request");
 
   for (const file of ["ports/windows/port.json", "scripts/windows/compiler.ps1",
     "scripts/ci/prepare-windows-compiler.ps1", "scripts/lib/new-input.mjs", "package.json"]) {
     const p = run("pull_request", [generators[0], file]);
     assert.equal(p.windows, true, file);
-    assert.deepEqual(p.proofs, ALL, file);
+    for (const w of WINDOWS) assert.ok(p.proofs.includes(w), `${file} must select ${w}`);
     verifyGate(results(p), "pull_request");
   }
-  // Standalone Windows-port, shared/control, and unknown paths still select all Windows jobs.
+  // Standalone Windows-port, shared/control, and unknown paths still select all Windows jobs, and unknown paths run ALL.
   for (const file of ["ports/windows/port.json", "tokens/semantic.tokens.json", "package.json", "scripts/lib/new-input.mjs"]) {
     const p = run("pull_request", [file]);
     assert.equal(p.windows, true, file);
     for (const w of WINDOWS) assert.ok(p.proofs.includes(w), `${file} must select ${w}`);
     verifyGate(results(p), "pull_request");
   }
+  assert.deepEqual(run("pull_request", ["scripts/lib/new-input.mjs"]).proofs, ALL);
   assert.deepEqual(run("push", generators, { ref: "refs/tags/v5.0.0" }).proofs, ALL);
 });
 
@@ -339,7 +353,11 @@ test("the gate requires a strict Windows flag and checks it against the selected
 });
 
 test("all root files have one full-run owner and dedicated suites follow the selected ports", () => {
-  const all = [...linuxJobs(PORTS).flatMap(job => shardFiles(job, PORTS)), ...PACK_TESTS.map(f => "tests/" + f)];
+  const all = [
+    ...linuxJobs(PORTS).flatMap(job => shardFiles(job, PORTS)),
+    ...PACK_TESTS.map(f => "tests/" + f),
+    ...WINDOWS_RUNNER_TESTS.map(f => "tests/" + f),
+  ];
   assert.deepEqual(all.sort(), readdirSync("tests").filter(f => f.endsWith(".test.js")).map(f => "tests/" + f).sort());
   const warp = linuxJobs(["warp"]).flatMap(job => shardFiles(job, ["warp"]));
   assert.ok(warp.includes("tests/port-setup.test.js"));
@@ -421,20 +439,22 @@ test("PR merge base and push endpoints retain deletions, both rename sides and u
 
 test("push and workflow_dispatch events report matching mandatory and conditional jobs", () => {
   const pushGeneric = run("push", ["docs/ci.md"]);
-  assert.deepEqual(pushGeneric.proofs, EXPECTED_MANDATORY);
+  assert.deepEqual(pushGeneric.proofs, [...EXPECTED_MANDATORY, "docs-browser", "linux-core"].sort());
   assert.deepEqual(pushGeneric.conditional, ["deploy", "npm", "release", "telegram", "telegram-gate"]);
 
   const pushTag = run("push", ["package.json"], { ref: "refs/tags/v5.0.0" });
   assert.deepEqual(pushTag.proofs, ALL);
   assert.deepEqual(pushTag.conditional, ["deploy", "npm", "release"]);
 
+  // Push to main runs fast checks only (D-107); conditional Telegram publication stays gated on release-gate.
   const pushMain = run("push", ["ports/telegram/dist/j3w1.tdesktop-theme"], { ref: "refs/heads/main" });
-  assert.deepEqual(pushMain.proofs, [...EXPECTED_MANDATORY, "linux-ports"].sort());
+  assert.deepEqual(pushMain.proofs, EXPECTED_MANDATORY);
   assert.equal(pushMain.windows, false);
   assert.deepEqual(pushMain.conditional, ["telegram", "telegram-gate"]);
+  verifyGate(results(pushMain), "push", "refs/heads/main");
 
   const pushBranch = run("push", ["docs/ci.md"], { ref: "refs/heads/feature" });
-  assert.deepEqual(pushBranch.proofs, EXPECTED_MANDATORY);
+  assert.deepEqual(pushBranch.proofs, [...EXPECTED_MANDATORY, "docs-browser", "linux-core"].sort());
   assert.deepEqual(pushBranch.conditional, []);
 
   const manual = run("workflow_dispatch", null, { full: true });
@@ -466,11 +486,16 @@ test("control files are recorded in reasons and browserImporters discovers activ
 });
 
 test("core root tests, ssr-consumers-entries, and ui skills stay on core; windows skill selects windows", () => {
-  for (const file of ["tests/heading-usage.test.js", "tests/handover-entrances.test.js", "scripts/ssr-consumers-entries.mjs", "skills/j3w1-ui/SKILL.md"]) {
+  for (const [file, extra] of [
+    ["tests/heading-usage.test.js", []],
+    ["tests/handover-entrances.test.js", []],
+    ["scripts/ssr-consumers-entries.mjs", ["clean-install-proof"]],
+    ["skills/j3w1-ui/SKILL.md", ["clean-install-proof"]],
+  ]) {
     const p = run("pull_request", [file]);
     assert.deepEqual(p.ports, [], file);
     assert.equal(p.windows, false, file);
-    assert.deepEqual(p.proofs, EXPECTED_MANDATORY, file);
+    assert.deepEqual(p.proofs, [...EXPECTED_MANDATORY, "linux-core", ...extra].sort(), file);
   }
   const winSkill = run("pull_request", ["skills/windows-theme-update/SKILL.md"]);
   assert.deepEqual(winSkill.ports, ["windows"]);

@@ -21,13 +21,14 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 const registryPath = path.join(root, "scripts/ci/proofs.json");
 const SHA = /^[0-9a-f]{40}$/;
 
-const CORE = ["select", "check", "pack", "clean-install-proof", "release-dry-run", "ui-browser", "docs-browser"];
+const MANDATORY_CORE = ["select", "check", "pack", "linux-exports"];
+export const ROUTED_CORE_JOBS = ["linux-core", "ui-browser", "docs-browser", "clean-install-proof", "release-dry-run"];
 const DOC_GENERATORS = new Set([
   "scripts/generate.mjs",
   "scripts/lib/exports.mjs",
   "scripts/lib/generators.mjs",
 ]);
-export const MANDATORY_JOBS = [...CORE, ...linuxJobs([])];
+export const MANDATORY_JOBS = [...MANDATORY_CORE];
 export const WINDOWS_JOBS = [
   "windows-port",
   "windows-lockscreen",
@@ -201,7 +202,7 @@ function portsFor(file, controls, reasons) {
     if (job === "linux-core" || job === "linux-exports" || job === "pack") return [];
     if (job === "linux-host") return HOSTS;
     if (job === "linux-orca") return ["orca"];
-    if (job === "linux-windows" || job === "linux-windows-port") return ["windows"];
+    if (job === "linux-windows" || job === "windows-runner") return ["windows"];
     return PORTS;
   }
   if (corePaths.some(pattern => pattern.test(file))) return [];
@@ -209,37 +210,87 @@ function portsFor(file, controls, reasons) {
   return PORTS;
 }
 
-export function jobsFor(ports, windows = ports.includes("windows")) {
-  return [...CORE, ...linuxJobs(ports), ...(windows ? WINDOWS_JOBS : [])].sort();
+const UI_BROWSER_RE = /^(?:packages\/ui\/|tokens\/|exports\/tokens)/;
+const DOCS_BROWSER_RE = /^(?:(?:site|packages\/ui|docs|spec|tokens|exports|ports\/windows|tests\/browser)\/|(?:README|AGENTS|CLAUDE|CHANGELOG)\.md$|lighthouserc\.json$|scripts\/site-|scripts\/lib\/ui-|tests\/helpers\/site-dist\.mjs$)/;
+const CLEAN_INSTALL_RE = /^(?:packages\/ui\/|tokens\/|skills\/j3w1-ui\/|scripts\/(?:pack-ui|verify-clean-install|verify-ssr-consumers|ssr-consumers-entries|verify-package-modules)\.mjs$)/;
+const RELEASE_DRY_RUN_RE = /^(?:scripts\/ci\/(?:release-dry-run|site-release)\.mjs$|docs\/release-notes\/)/;
+
+export function jobsFor(ports, windows = ports.includes("windows"), {
+  linuxCore = true,
+  uiBrowser = true,
+  docsBrowser = true,
+  cleanInstall = true,
+  releaseDryRun = true,
+} = {}) {
+  const linux = linuxJobs(ports).filter((job) => job !== "linux-exports" && (linuxCore || job !== "linux-core"));
+  return [
+    ...MANDATORY_CORE,
+    ...linux,
+    ...(uiBrowser ? ["ui-browser"] : []),
+    ...(docsBrowser ? ["docs-browser"] : []),
+    ...(cleanInstall ? ["clean-install-proof"] : []),
+    ...(releaseDryRun ? ["release-dry-run"] : []),
+    ...(windows ? WINDOWS_JOBS : []),
+  ].sort();
 }
 
 export function plan({ registry, event, paths, full = false, ref = null, controls = CONTROLS }) {
   const reasons = [];
   const tag = event === "push" && ref?.startsWith("refs/tags/");
+  const nightly = event === "schedule";
+  const fastMain = !full && event === "push" && ref === "refs/heads/main";
+  if (fastMain) {
+    const body = {
+      schemaVersion: registry.schemaVersion,
+      event, floor: true, full: false, ports: [], windows: false,
+      proofs: jobsFor([], false, { linuxCore: false, uiBrowser: false, docsBrowser: false, cleanInstall: false, releaseDryRun: false }),
+      conditional: conditionalJobsFor(registry, event, ref),
+      paths: paths?.length ?? null,
+      reasons: ["main push: fast checks only (D-107)"],
+    };
+    return { ...body, planHash: sha256Hex(JSON.stringify(body)) };
+  }
   if (tag) reasons.push("tag push");
+  if (nightly) reasons.push("nightly schedule");
   if (full || event === "workflow_dispatch") reasons.push("full run requested");
   if (!Array.isArray(paths)) reasons.push("missing or incomplete diff");
   const fullMatrix = reasons.length > 0;
   const selected = new Set(fullMatrix ? PORTS : []);
   let hasDocGenerator = false;
   let needsWindows = fullMatrix;
+  let uiBrowser = fullMatrix;
+  let docsBrowser = fullMatrix;
+  let cleanInstall = fullMatrix;
+  let releaseDryRun = fullMatrix;
+  const importers = fullMatrix ? {} : browserImporters();
   for (const file of paths ?? []) {
-    if (DOC_GENERATORS.has(file) && !controls.some(glob => matches(glob, file))) {
+    const isControl = controls.some(glob => matches(glob, file));
+    if (DOC_GENERATORS.has(file) && !isControl) {
       hasDocGenerator = true;
+      docsBrowser = true;
       reasons.push(file + ": documentation generator (all Linux shards)");
       continue;
     }
     const ids = portsFor(file, controls, reasons);
     for (const id of ids) selected.add(id);
     if (ids.includes("windows")) needsWindows = true;
+    if (ids === PORTS) {
+      uiBrowser = docsBrowser = cleanInstall = releaseDryRun = true;
+    } else {
+      const imp = importers[file] ?? [];
+      if (UI_BROWSER_RE.test(file) || imp.some((spec) => spec.startsWith("packages/ui/"))) uiBrowser = true;
+      if (DOCS_BROWSER_RE.test(file) || imp.some((spec) => spec.startsWith("tests/browser/"))) docsBrowser = true;
+      if (CLEAN_INSTALL_RE.test(file)) cleanInstall = true;
+      if (RELEASE_DRY_RUN_RE.test(file)) releaseDryRun = true;
+    }
     if (ids.length && ids.length < PORTS.length) reasons.push(file + ": " + ids.join(", "));
   }
   const ports = hasDocGenerator ? PORTS : PORTS.filter(id => selected.has(id));
   const windows = needsWindows;
   const body = {
     schemaVersion: registry.schemaVersion,
-    event, floor: true, ports, windows,
-    proofs: jobsFor(ports, windows),
+    event, floor: true, full: fullMatrix, ports, windows,
+    proofs: jobsFor(ports, windows, { linuxCore: true, uiBrowser, docsBrowser, cleanInstall, releaseDryRun }),
     conditional: conditionalJobsFor(registry, event, ref),
     paths: paths?.length ?? null,
     reasons: [...new Set(reasons)].sort().slice(0, 40),
@@ -254,19 +305,40 @@ export function verifyGate(needs, event, ref) {
   if (needs.select?.result !== "success") throw new Error("Selection failed or missing");
   const { ports, proofs, windows } = needs.select.outputs;
   const ids = JSON.parse(ports);
-  const requireFull = event === "workflow_dispatch" || ref?.startsWith("refs/tags/");
+  const requireFull = Boolean(event === "workflow_dispatch" || event === "schedule" || ref?.startsWith("refs/tags/"));
+  const fastMain = Boolean(event === "push" && ref === "refs/heads/main");
   if (!Array.isArray(ids) || JSON.stringify(PORTS.filter(id => ids.includes(id))) !== ports ||
-      (requireFull && ids.length !== PORTS.length)) {
+      (requireFull && ids.length !== PORTS.length) ||
+      (fastMain && ids.length !== 0)) {
     throw new Error("Invalid port selection");
   }
   if ((windows !== "true" && windows !== "false") ||
-      (windows === "true" && !ids.includes("windows")) ||
+      (windows === "true" && (!ids.includes("windows") || fastMain)) ||
       (windows === "false" && (requireFull || (ids.includes("windows") && ids.length < PORTS.length)))) {
     throw new Error("Invalid native Windows selection");
   }
-  const required = jobsFor(ids, windows === "true");
-  const all = jobsFor(PORTS);
-  if (JSON.stringify(required) !== proofs || JSON.stringify(Object.keys(needs).sort()) !== JSON.stringify(all)) {
+  const all = jobsFor(PORTS, true);
+  const required = JSON.parse(proofs);
+  if (!Array.isArray(required) || JSON.stringify([...new Set(required)].sort()) !== proofs ||
+      !required.every((name) => all.includes(name))) {
+    throw new Error("Inconsistent selection or missing job results");
+  }
+  const expectedBase = jobsFor(ids, windows === "true", {
+    linuxCore: !fastMain,
+    uiBrowser: requireFull,
+    docsBrowser: requireFull,
+    cleanInstall: requireFull,
+    releaseDryRun: requireFull,
+  });
+  const optionalCore = new Set(["ui-browser", "docs-browser", "clean-install-proof", "release-dry-run"]);
+  if (fastMain && JSON.stringify(required) !== JSON.stringify(expectedBase)) {
+    throw new Error("Inconsistent selection or missing job results");
+  }
+  if (!expectedBase.every((name) => required.includes(name)) ||
+      required.some((name) => !expectedBase.includes(name) && !optionalCore.has(name))) {
+    throw new Error("Inconsistent selection or missing job results");
+  }
+  if (JSON.stringify(Object.keys(needs).sort()) !== JSON.stringify(all)) {
     throw new Error("Inconsistent selection or missing job results");
   }
   for (const name of all) {
@@ -360,6 +432,7 @@ function main(argv) {
       ports: JSON.stringify(result.ports),
       proofs: JSON.stringify(result.proofs),
       windows: JSON.stringify(result.windows),
+      full: JSON.stringify(result.full),
     };
     appendFileSync(process.env.GITHUB_OUTPUT, Object.entries(lines).map(([k, v]) => `${k}=${v}\n`).join(""));
   }
