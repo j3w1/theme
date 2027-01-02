@@ -149,7 +149,7 @@ it("renders J3Status as glyph and word in one chip, with presence dots, variants
   expect(slotted.find("svg").exists()).toBe(false);
   expect(slotted.get(".custom").text()).toBe("◆");
   expect(slotted.text()).toBe("◆Read the note");
-  // Working renders a 2x4 upright moving dot spinner inside one SVG glyph (D-104).
+  // Working renders a 2x4 upright moving dot spinner inside one SVG glyph (D-105).
   const working = mount(J3Status, { props: { state: "working" } });
   expect(working.classes()).toEqual(["j3-status", "j3-status--working", "j3-status--tinted"]);
   expect(working.get("svg.j3-status-glyph.j3-status-glyph--working").attributes("aria-hidden")).toBe("true");

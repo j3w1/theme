@@ -118,8 +118,8 @@ const ALLOWED_AT_REST = new Map([
   ["packages/ui/src/styles/components/j3taginput.css :: .j3-tag-input .j3-tag-input-tick", "selected: selected option checkmark"],
   ["packages/ui/src/styles/components/j3terminal.css :: .j3-terminal .j3-terminal-t-hi", "ansi: explicit bright-white ANSI highlight"],
   ["packages/ui/src/styles/components/j3terminal.css :: .j3-terminal .j3-terminal-t-select", "selected: terminal text selection"],
-  ["packages/ui/src/styles/components/j3status.css :: .j3-status--review", "status: Review status uses heading white (D-104)"],
-  ["packages/ui/src/styles/components/j3waitstate.css :: .j3-wait-state--review", "status: Review status uses heading white (D-104)"],
+  ["packages/ui/src/styles/components/j3status.css :: .j3-status--review", "status: Review status uses heading white (D-105)"],
+  ["packages/ui/src/styles/components/j3waitstate.css :: .j3-wait-state--review", "status: Review status uses heading white (D-105)"],
   ["packages/ui/src/styles/components/j3timepicker.css :: .j3-time-picker .j3-time-tick", "selected: selected option checkmark"],
   ["packages/ui/src/styles/components/j3tree.css :: .j3-tree .j3-tree-mark", "match: search match highlight"],
 

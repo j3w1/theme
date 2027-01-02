@@ -1722,12 +1722,12 @@
     "color.v5.status-attention": {
       "state": "unsupported",
       "surface": "interface-colours",
-      "reason": "UI kit attention status orange role (D-104); not mapped to a native slot in this port."
+      "reason": "UI kit attention status orange role (D-105); not mapped to a native slot in this port."
     },
     "color.v5.orange-solid": {
       "state": "unsupported",
       "surface": "interface-colours",
-      "reason": "UI kit solid attention fill role (D-104); not mapped to a native slot in this port."
+      "reason": "UI kit solid attention fill role (D-105); not mapped to a native slot in this port."
     }
   },
   "rollback": "In ChatGPT: Settings > Appearance, import the theme copied before, or choose another theme and set back each row of the preset table that was changed. Nothing is installed on disk."

@@ -2029,12 +2029,12 @@
           "alpha": 1,
           "hex": "#ff944d"
         },
-        "$description": "D-104 attention status orange (#ff944d) for J3Status needs-you and waiting states only.",
+        "$description": "D-105 attention status orange (#ff944d) for J3Status needs-you and waiting states only.",
         "$extensions": {
           "io.github.j3w1.theme": {
             "status": "approved",
             "approval": {
-              "decision": "D-104"
+              "decision": "D-105"
             }
           }
         }
@@ -2050,12 +2050,12 @@
           "alpha": 1,
           "hex": "#5c2a0a"
         },
-        "$description": "D-104 solid attention fill (#5c2a0a) behind color.v5.status-attention in J3Status solid chips only.",
+        "$description": "D-105 solid attention fill (#5c2a0a) behind color.v5.status-attention in J3Status solid chips only.",
         "$extensions": {
           "io.github.j3w1.theme": {
             "status": "approved",
             "approval": {
-              "decision": "D-104"
+              "decision": "D-105"
             }
           }
         }

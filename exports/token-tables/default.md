@@ -2,7 +2,7 @@
 
 Theme 5.8.1 · Profile `default`
 
-Source: [resolved tokens](../tokens.resolved.json) (`sha256-ABaWYCLSiwo6Yd6LNvPjx7JDIl+K7FrBPRbFYRlkV0o=`).
+Source: [resolved tokens](../tokens.resolved.json) (`sha256-vpLdoPn1YCsZfEuLyIB5Rt53NpErvs0TEW6KFT57dlM=`).
 
 Use the pinned approved default profile. Pending roles in that profile use-and-report their decision IDs; this does not approve them. Proposed profiles are preview-only and blocked for delivery. Deprecated roles are blocked for new approved-profile mappings. Consume roles within their documented scope, never primitives. Release numbering does not approve profiles or tokens.
 

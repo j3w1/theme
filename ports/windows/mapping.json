@@ -2631,7 +2631,7 @@
     "color.terminal.subtle": "Agent CLI rose secondary/subtle role (D-101); not mapped in this port.",
     "color.v5.item-title": "Outside Windows visual adapter scope; preserve host semantics.",
     "color.v5.strip": "Resting Windows panels, cards and containers use color.v5.canvas under D-103.",
-    "color.v5.status-attention": "UI kit attention status orange role (D-104); not mapped to a native slot in this port.",
-    "color.v5.orange-solid": "UI kit solid attention fill role (D-104); not mapped to a native slot in this port."
+    "color.v5.status-attention": "UI kit attention status orange role (D-105); not mapped to a native slot in this port.",
+    "color.v5.orange-solid": "UI kit solid attention fill role (D-105); not mapped to a native slot in this port."
   }
 }

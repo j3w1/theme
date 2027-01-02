@@ -11281,7 +11281,7 @@
           "group": "v5",
           "css": "#5c2a0a",
           "variable": "--color-v5-orange-solid",
-          "description": "D-104 solid attention fill (#5c2a0a) behind color.v5.status-attention in J3Status solid chips only.",
+          "description": "D-105 solid attention fill (#5c2a0a) behind color.v5.status-attention in J3Status solid chips only.",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -11297,22 +11297,22 @@
           "provenance": {
             "status": "approved",
             "approval": {
-              "decision": "D-104"
+              "decision": "D-105"
             }
           },
           "aliases": [],
           "usedByAliases": [],
           "unmappedPorts": [
-            {"port":"antigravity-cli","reason":"UI kit solid attention fill role (D-104); not mapped to a native slot in this port.","source":{"file":"ports/antigravity-cli/mapping.json","pointer":"/unmapped/color.v5.orange-solid","line":408}},
-            {"port":"chatgpt","reason":"UI kit solid attention fill role (D-104); not mapped to a native slot in this port.","source":{"file":"ports/chatgpt/mapping.json","pointer":"/unmapped/color.v5.orange-solid","line":363}},
-            {"port":"claude-code","reason":"UI kit solid attention fill role (D-104); not mapped to a native slot in this port.","source":{"file":"ports/claude-code/mapping.json","pointer":"/unmapped/color.v5.orange-solid","line":443}},
-            {"port":"codex","reason":"UI kit solid attention fill role (D-104); not mapped to a native slot in this port.","source":{"file":"ports/codex/mapping.json","pointer":"/unmapped/color.v5.orange-solid","line":384}},
-            {"port":"ghostty","reason":"UI kit solid attention fill role (D-104); not mapped to a native slot in this port.","source":{"file":"ports/ghostty/mapping.json","pointer":"/unmapped/color.v5.orange-solid","line":386}},
-            {"port":"obsidian","reason":"UI kit solid attention fill role (D-104); not mapped to a native slot in this port.","source":{"file":"ports/obsidian/mapping.json","pointer":"/unmapped/color.v5.orange-solid","line":645}},
-            {"port":"orca","reason":"UI kit solid attention fill role (D-104); not mapped to a native slot in this port.","source":{"file":"ports/orca/mapping.json","pointer":"/unmapped/color.v5.orange-solid","line":587}},
-            {"port":"telegram","reason":"UI kit solid attention fill role (D-104); not mapped to a native slot in this port.","source":{"file":"ports/telegram/mapping.json","pointer":"/unmapped/color.v5.orange-solid","line":1565}},
-            {"port":"warp","reason":"UI kit solid attention fill role (D-104); not mapped to a native slot in this port.","source":{"file":"ports/warp/mapping.json","pointer":"/unmapped/color.v5.orange-solid","line":381}},
-            {"port":"windows","reason":"UI kit solid attention fill role (D-104); not mapped to a native slot in this port.","source":{"file":"ports/windows/mapping.json","pointer":"/unmapped/color.v5.orange-solid","line":2635}}
+            {"port":"antigravity-cli","reason":"UI kit solid attention fill role (D-105); not mapped to a native slot in this port.","source":{"file":"ports/antigravity-cli/mapping.json","pointer":"/unmapped/color.v5.orange-solid","line":408}},
+            {"port":"chatgpt","reason":"UI kit solid attention fill role (D-105); not mapped to a native slot in this port.","source":{"file":"ports/chatgpt/mapping.json","pointer":"/unmapped/color.v5.orange-solid","line":363}},
+            {"port":"claude-code","reason":"UI kit solid attention fill role (D-105); not mapped to a native slot in this port.","source":{"file":"ports/claude-code/mapping.json","pointer":"/unmapped/color.v5.orange-solid","line":443}},
+            {"port":"codex","reason":"UI kit solid attention fill role (D-105); not mapped to a native slot in this port.","source":{"file":"ports/codex/mapping.json","pointer":"/unmapped/color.v5.orange-solid","line":384}},
+            {"port":"ghostty","reason":"UI kit solid attention fill role (D-105); not mapped to a native slot in this port.","source":{"file":"ports/ghostty/mapping.json","pointer":"/unmapped/color.v5.orange-solid","line":386}},
+            {"port":"obsidian","reason":"UI kit solid attention fill role (D-105); not mapped to a native slot in this port.","source":{"file":"ports/obsidian/mapping.json","pointer":"/unmapped/color.v5.orange-solid","line":645}},
+            {"port":"orca","reason":"UI kit solid attention fill role (D-105); not mapped to a native slot in this port.","source":{"file":"ports/orca/mapping.json","pointer":"/unmapped/color.v5.orange-solid","line":587}},
+            {"port":"telegram","reason":"UI kit solid attention fill role (D-105); not mapped to a native slot in this port.","source":{"file":"ports/telegram/mapping.json","pointer":"/unmapped/color.v5.orange-solid","line":1565}},
+            {"port":"warp","reason":"UI kit solid attention fill role (D-105); not mapped to a native slot in this port.","source":{"file":"ports/warp/mapping.json","pointer":"/unmapped/color.v5.orange-solid","line":381}},
+            {"port":"windows","reason":"UI kit solid attention fill role (D-105); not mapped to a native slot in this port.","source":{"file":"ports/windows/mapping.json","pointer":"/unmapped/color.v5.orange-solid","line":2635}}
           ],
           "uses": [
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.orange-solid","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/250","line":1321}}
@@ -13166,7 +13166,7 @@
           "group": "v5",
           "css": "#ff944d",
           "variable": "--color-v5-status-attention",
-          "description": "D-104 attention status orange (#ff944d) for J3Status needs-you and waiting states only.",
+          "description": "D-105 attention status orange (#ff944d) for J3Status needs-you and waiting states only.",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -13182,22 +13182,22 @@
           "provenance": {
             "status": "approved",
             "approval": {
-              "decision": "D-104"
+              "decision": "D-105"
             }
           },
           "aliases": [],
           "usedByAliases": [],
           "unmappedPorts": [
-            {"port":"antigravity-cli","reason":"UI kit attention status orange role (D-104); not mapped to a native slot in this port.","source":{"file":"ports/antigravity-cli/mapping.json","pointer":"/unmapped/color.v5.status-attention","line":407}},
-            {"port":"chatgpt","reason":"UI kit attention status orange role (D-104); not mapped to a native slot in this port.","source":{"file":"ports/chatgpt/mapping.json","pointer":"/unmapped/color.v5.status-attention","line":362}},
-            {"port":"claude-code","reason":"UI kit attention status orange role (D-104); not mapped to a native slot in this port.","source":{"file":"ports/claude-code/mapping.json","pointer":"/unmapped/color.v5.status-attention","line":442}},
-            {"port":"codex","reason":"UI kit attention status orange role (D-104); not mapped to a native slot in this port.","source":{"file":"ports/codex/mapping.json","pointer":"/unmapped/color.v5.status-attention","line":383}},
-            {"port":"ghostty","reason":"UI kit attention status orange role (D-104); not mapped to a native slot in this port.","source":{"file":"ports/ghostty/mapping.json","pointer":"/unmapped/color.v5.status-attention","line":385}},
-            {"port":"obsidian","reason":"UI kit attention status orange role (D-104); not mapped to a native slot in this port.","source":{"file":"ports/obsidian/mapping.json","pointer":"/unmapped/color.v5.status-attention","line":644}},
-            {"port":"orca","reason":"UI kit attention status orange role (D-104); not mapped to a native slot in this port.","source":{"file":"ports/orca/mapping.json","pointer":"/unmapped/color.v5.status-attention","line":586}},
-            {"port":"telegram","reason":"UI kit attention status orange role (D-104); not mapped to a native slot in this port.","source":{"file":"ports/telegram/mapping.json","pointer":"/unmapped/color.v5.status-attention","line":1564}},
-            {"port":"warp","reason":"UI kit attention status orange role (D-104); not mapped to a native slot in this port.","source":{"file":"ports/warp/mapping.json","pointer":"/unmapped/color.v5.status-attention","line":380}},
-            {"port":"windows","reason":"UI kit attention status orange role (D-104); not mapped to a native slot in this port.","source":{"file":"ports/windows/mapping.json","pointer":"/unmapped/color.v5.status-attention","line":2634}}
+            {"port":"antigravity-cli","reason":"UI kit attention status orange role (D-105); not mapped to a native slot in this port.","source":{"file":"ports/antigravity-cli/mapping.json","pointer":"/unmapped/color.v5.status-attention","line":407}},
+            {"port":"chatgpt","reason":"UI kit attention status orange role (D-105); not mapped to a native slot in this port.","source":{"file":"ports/chatgpt/mapping.json","pointer":"/unmapped/color.v5.status-attention","line":362}},
+            {"port":"claude-code","reason":"UI kit attention status orange role (D-105); not mapped to a native slot in this port.","source":{"file":"ports/claude-code/mapping.json","pointer":"/unmapped/color.v5.status-attention","line":442}},
+            {"port":"codex","reason":"UI kit attention status orange role (D-105); not mapped to a native slot in this port.","source":{"file":"ports/codex/mapping.json","pointer":"/unmapped/color.v5.status-attention","line":383}},
+            {"port":"ghostty","reason":"UI kit attention status orange role (D-105); not mapped to a native slot in this port.","source":{"file":"ports/ghostty/mapping.json","pointer":"/unmapped/color.v5.status-attention","line":385}},
+            {"port":"obsidian","reason":"UI kit attention status orange role (D-105); not mapped to a native slot in this port.","source":{"file":"ports/obsidian/mapping.json","pointer":"/unmapped/color.v5.status-attention","line":644}},
+            {"port":"orca","reason":"UI kit attention status orange role (D-105); not mapped to a native slot in this port.","source":{"file":"ports/orca/mapping.json","pointer":"/unmapped/color.v5.status-attention","line":586}},
+            {"port":"telegram","reason":"UI kit attention status orange role (D-105); not mapped to a native slot in this port.","source":{"file":"ports/telegram/mapping.json","pointer":"/unmapped/color.v5.status-attention","line":1564}},
+            {"port":"warp","reason":"UI kit attention status orange role (D-105); not mapped to a native slot in this port.","source":{"file":"ports/warp/mapping.json","pointer":"/unmapped/color.v5.status-attention","line":380}},
+            {"port":"windows","reason":"UI kit attention status orange role (D-105); not mapped to a native slot in this port.","source":{"file":"ports/windows/mapping.json","pointer":"/unmapped/color.v5.status-attention","line":2634}}
           ],
           "uses": [
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.canvas","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/246","line":1301}},

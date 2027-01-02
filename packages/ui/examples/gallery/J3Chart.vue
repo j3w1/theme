@@ -58,7 +58,7 @@ function pick(item: J3ChartItem): void {
     <J3Chart label="Quota used per day" type="grouped" :items="quota" :series="['A', 'B', 'C']" :max="24" values="all" axis track :height="180" @select="pick" />
     <J3Chart label="Daily throughput" type="grouped" :items="throughput" :series="['Built', 'Reviewed']" show-values axis track :height="208" @select="pick" />
     <J3Chart label="Weekly orders" type="line" :items="[8, 13, 12, 24, 15, 17, 22]" axis />
-    <J3Text kind="small" text="Red · Built. Rose · Reviewed. Hatched caps · Forecast. Lower track · Cache use." />
+    <J3Text kind="small" text="Red · Built. Gold · Reviewed. Hatched caps · Forecast. Lower track · Cache use." />
     <J3Chart label="Orders per day" type="bar" :items="orders" @select="pick" />
     <J3Grid :min="250">
       <J3Chart label="Storage" type="treemap" :items="storage" @select="pick" />

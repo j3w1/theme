@@ -3,7 +3,7 @@
 ## colour.hues
 
 **Rule:** The 5.0 roles use only the j3w1 hues: black/wine, red, rose, and the status hues green, gold, violet,
-sky and the D-104 attention orange (`color.v5.status-attention` `#ff944d`, `color.v5.orange-solid` `#5c2a0a`, for
+sky and the D-105 attention orange (`color.v5.status-attention` `#ff944d`, `color.v5.orange-solid` `#5c2a0a`, for
 `J3Status` `needs-you` / `waiting` only). "More tones" means more steps of these hues; a new step stays within 8° of its hue. Black, red and
 rose are anchored at #000, #e53935, #c81a1a, #e99499 and #f4eeee. A role usually takes a ramp step where one
 fits; a role with a value of its own is recorded in `spec/decisions.md`. Token names stay stable. Brand marks,
@@ -19,7 +19,7 @@ graph identities and the terminal's ANSI slots have their own rules (`colour.ide
 ## colour.no-orange
 
 **Rule:** No text, link, label, underline or interface glyph is ever orange, peach, coral or salmon (hue
-5°–50°), in any state; the j3w1 golds and the D-104 attention status roles (`color.v5.status-attention` `#ff944d`
+5°–50°), in any state; the j3w1 golds and the D-105 attention status roles (`color.v5.status-attention` `#ff944d`
 and `color.v5.orange-solid` `#5c2a0a`, for `J3Status` `needs-you` and `waiting` only) are the only exceptions. Red-family text is true red or rose only (hue ≥
 340°, or about 4° at most). #ff6f61 is never text. Gold (#f2c672, #e5c07b) marks working, warnings and
 in-between states, code constants and one chart series; it is not a general text colour. An orange brand
@@ -33,15 +33,20 @@ colour appears only on that brand's own mark.
 
 ## colour.charts-no-blue
 
-**Rule:** Charts and data visualisation use no blue (hue 190°–250°); series use the kit's red, rose, gold,
-green and violet. Light blue stays for information and work in progress, never for a series.
+**Rule:** Charts and data visualisation use no blue (hue 190°–250°); series use the kit's red, gold, green,
+violet and rose (`CHART_SERIES_PALETTE`), with series-1 red (`#f73f35`, `color.v5.accent`) first (D-104).
+Every bar, graph, meter, sparkline, progress bar and chart type defaults to series-1 red; rose is never the
+only colour of a graph and may appear only as a further series beside another colour. Heatmap and Gantt
+scales run from dark (`color.v5.track`) to red (`color.v5.accent`). Charts or series that carry a named
+meaning (such as money in/out or status) keep their meaning colours; only the unnamed default series order
+is red-first. Light blue stays for information and work in progress, never for a series.
 
-**Why:** blue series pull the eye away from the red identity.
+**Why:** red-first series keep the theme's identity; all-rose graphs wash out and blue pulls the eye away.
 
-**Do / Don't:** Do take the series colours from the kit's palette for that chart, in its order. Don't add a
-blue series.
+**Do / Don't:** Do default single-series charts to series-1 red and take multi-series colours from the kit's
+palette in order, red first. Don't paint a graph in rose alone or add a blue series.
 
-**Check:** `ui/charts.test.ts`, review.
+**Check:** `ui/charts.test.ts`, `ui/operations-charts.test.ts`, review.
 
 ## colour.identity-exceptions
 
