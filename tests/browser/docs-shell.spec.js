@@ -2422,9 +2422,9 @@ test(
       if (viewport.width === 412) {
         // Phone figure values remain readable (>= 19 px) and Status column stays visible without horizontal table scroll.
         const phoneCheck = await example.evaluate((el) => {
-          const statSizes = [...el.querySelectorAll('[data-j3-cmp="J3Grid"] [data-j3-cmp="J3Stat"] > strong')].map((s) =>
-            parseFloat(getComputedStyle(s).fontSize),
-          );
+          const statCards = [...el.querySelectorAll('.db-kpi-grid [data-j3-cmp="J3Stat"]')];
+          const statSizes = statCards.map((c) => parseFloat(getComputedStyle(c.querySelector("strong")).fontSize));
+          const row1SameTop = statCards.length >= 2 && Math.abs(statCards[0].getBoundingClientRect().top - statCards[1].getBoundingClientRect().top) <= 1;
           const table = el.querySelector('[data-j3-cmp="J3Table"]');
           const viewportEl = table?.querySelector(".j3-scroll-area-viewport") ?? table;
           const statusHeader = [...el.querySelectorAll('[data-j3-cmp="J3Table"] thead th')].find((th) =>
@@ -2434,11 +2434,13 @@ test(
           const statusRect = statusHeader?.getBoundingClientRect();
           return {
             minStatPx: Math.min(...statSizes),
+            row1SameTop,
             tableOverflow: viewportEl ? viewportEl.scrollWidth - viewportEl.clientWidth : 999,
             statusVisible: Boolean(statusRect && tableRect && statusRect.right <= tableRect.right + 1),
           };
         });
         expect(phoneCheck.minStatPx, "phone KPI figure font-size >= 19px").toBeGreaterThanOrEqual(19);
+        expect(phoneCheck.row1SameTop, "phone KPI boxes sit two per row").toBe(true);
         expect(phoneCheck.tableOverflow, "412px queue table has no hidden columns").toBeLessThanOrEqual(1);
         expect(phoneCheck.statusVisible, "412px Status column is visible").toBe(true);
       }
@@ -2446,7 +2448,7 @@ test(
 
     // Desktop composition, alignment, uniform figure anatomy, status tones, stable columns and interaction checks (already at 1440x900).
     const example = page.locator('#main-page [data-j3-cmp="J3Page"]');
-    const kpiGrid = example.locator('[data-j3-cmp="J3Grid"]');
+    const kpiGrid = example.locator(".db-kpi-grid");
     await expect(example.locator('[data-j3-cmp="J3SearchField"]')).toHaveCount(1);
     await expect(kpiGrid.locator('[data-j3-cmp="J3Stat"]')).toHaveCount(4);
     await expect(kpiGrid.locator('[data-j3-cmp="J3Sparkline"].j3-sparkline--full')).toHaveCount(4);

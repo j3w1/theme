@@ -337,7 +337,6 @@
     padding: 2px 6px;
     border: var(--v5-size-hair) solid var(--color-v5-line);
     background-color: var(--color-v5-canvas);
-    color: var(--color-v5-heading);
     white-space: nowrap;
     pointer-events: none;
   }
