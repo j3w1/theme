@@ -110,7 +110,7 @@
     color: var(--_j3-region-ink);
   }
 
-  .j3-graph-plane .j3-node-chip {
+  .j3-graph-plane > .j3-node-chip {
     position: absolute;
     transform: translate(-50%, -50%);
     width: max(var(--_j3-node-width), var(--_j3-node-hit));
@@ -119,24 +119,26 @@
     max-width: none;
   }
 
-  .j3-graph-plane .j3-node-chip-body {
+  .j3-graph-plane > .j3-node-chip .j3-node-chip-body {
     min-height: 60px;
   }
 
-  .j3-graph-plane .j3-node-chip--compact > .j3-node-chip-tip {
+  .j3-graph-plane > .j3-node-chip--compact > .j3-node-chip-tip {
     flex: none;
     width: var(--_j3-node-width);
   }
 
-  .j3-graph-plane .j3-node-chip--compact .j3-node-chip-body {
+  .j3-graph-plane > .j3-node-chip--compact .j3-node-chip-body {
     min-height: 44px;
   }
 
-  .j3-graph-plane .j3-node-chip .j3-status {
+  .j3-graph-plane .j3-node-chip .j3-status,
+  .j3-graph-phone-list .j3-node-chip .j3-status {
     white-space: nowrap;
   }
 
-  .j3-graph-plane .j3-node-chip:focus-visible {
+  .j3-graph-plane .j3-node-chip:focus-visible,
+  .j3-graph-phone-list .j3-node-chip:focus-visible {
     outline: var(--v5-size-hair) solid var(--color-v5-focus);
     outline-offset: -1px;
   }
@@ -146,9 +148,139 @@
   }
 
   .j3-graph .j3-node-chip--compact .j3-node-chip-ink {
-    width: auto;
+    width: 100%;
     max-width: 100%;
     overflow: hidden;
+  }
+
+  .j3-graph-fleet {
+    position: relative;
+    display: grid;
+    gap: 4px;
+    box-sizing: border-box;
+    padding: 6px 0 0 10px;
+    border-left: var(--v5-size-hair) solid var(--color-v5-line);
+    min-width: 0;
+  }
+
+  .j3-graph-plane > .j3-graph-fleet {
+    position: absolute;
+    z-index: 1;
+  }
+
+  .j3-graph-fleet-row {
+    position: relative;
+    min-width: 0;
+  }
+
+  .j3-graph-fleet-row::before {
+    content: "";
+    position: absolute;
+    left: -10px;
+    top: 50%;
+    width: 10px;
+    height: var(--v5-size-hair);
+    background: var(--color-v5-line);
+    pointer-events: none;
+  }
+
+  .j3-graph-fleet .j3-node-chip,
+  .j3-graph-fleet .j3-node-chip--compact > .j3-node-chip-tip,
+  .j3-graph-fleet .j3-node-chip-body {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .j3-graph .j3-graph-fleet .j3-node-chip-body {
+    min-height: 36px;
+    padding: 4px 8px;
+  }
+
+  .j3-graph-fleet-more {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
+    box-sizing: border-box;
+    min-height: 26px;
+    padding: 2px 8px;
+    border: var(--v5-size-hair) solid var(--color-v5-line);
+    border-radius: 0;
+    background: var(--color-v5-canvas);
+    color: var(--color-v5-muted);
+    font-family: var(--v5-type-mono);
+    font-size: calc(0.923077rem * 0.8125);
+    line-height: var(--v5-type-leading-ui);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+  }
+
+  .j3-graph-fleet-more:hover {
+    color: var(--color-v5-heading);
+    background: var(--color-v5-hover);
+  }
+
+  .j3-graph-fleet-more:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: -1px;
+  }
+
+  .j3-graph--phone-list {
+    overflow: visible;
+    height: auto;
+    cursor: default;
+  }
+
+  .j3-graph-phone-list {
+    display: grid;
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 4px 0;
+  }
+
+  .j3-graph-phone-branch {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .j3-graph-phone-children {
+    display: grid;
+    gap: 6px;
+    margin-left: 14px;
+    padding: 6px 0 0 10px;
+    border-left: var(--v5-size-hair) solid var(--color-v5-line);
+    min-width: 0;
+  }
+
+  .j3-graph-phone-branch--nested {
+    position: relative;
+  }
+
+  .j3-graph-phone-branch--nested::before {
+    content: "";
+    position: absolute;
+    left: -10px;
+    top: 22px;
+    width: 10px;
+    height: var(--v5-size-hair);
+    background: var(--color-v5-line);
+    pointer-events: none;
+  }
+
+  .j3-graph-phone-list .j3-graph-fleet {
+    margin-left: 14px;
+    width: auto;
+  }
+
+  .j3-graph-phone-list .j3-node-chip,
+  .j3-graph-phone-list .j3-node-chip--compact > .j3-node-chip-tip,
+  .j3-graph-phone-list .j3-node-chip-body {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
   }
 
   .j3-graph .j3-node-chip--compact .j3-node-chip-ink > :is(.j3-node-chip-meta-text, strong) {
@@ -178,8 +310,8 @@
     border-color: var(--color-v5-edge);
   }
 
-  .j3-graph .j3-node-chip--dim .j3-node-chip-dot {
-    background: var(--color-v5-edge);
+  .j3-graph .j3-node-chip--dim .j3-node-chip-glyph {
+    color: var(--color-v5-edge);
   }
 
   .j3-graph .j3-node-chip.j3-node-chip--edge-hot .j3-node-chip-body,
@@ -356,6 +488,28 @@
     .j3-graph-edge-label text,
     .j3-graph-edge-active-label text {
       fill: CanvasText;
+    }
+
+    .j3-graph-fleet,
+    .j3-graph-phone-children {
+      border-left-color: CanvasText;
+    }
+
+    .j3-graph-fleet-row::before,
+    .j3-graph-phone-branch--nested::before {
+      background: CanvasText;
+    }
+
+    .j3-graph-fleet-more {
+      border-color: CanvasText;
+      background: Canvas;
+      color: CanvasText;
+    }
+
+    .j3-graph-fleet-more:focus-visible {
+      outline-color: Highlight;
+      border-color: Highlight;
+      color: Highlight;
     }
   }
 }

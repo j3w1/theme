@@ -90,6 +90,9 @@ export interface J3GraphNode {
   readonly model?: string;
   readonly meta?: string;
   readonly counts?: string | number;
+  readonly context?: string | number;
+  readonly tokens?: string | number;
+  readonly children?: readonly J3GraphNode[];
   readonly group?: J3GraphNodeId;
   readonly x?: number;
   readonly y?: number;
@@ -180,6 +183,10 @@ export interface J3NodeChipProps {
   meta?: string;
   /** Optional count summary formatted with tabular figures. */
   counts?: string | number;
+  /** Real context usage shown only when provided (never invented). */
+  context?: string | number;
+  /** Real token usage shown only when provided (never invented). */
+  tokens?: string | number;
   /** Marks the chip selected (aria-pressed="true"). */
   selected?: boolean;
   /** Layout density: "default" card or "compact" stacked lines with tooltip on truncation. */
@@ -238,6 +245,10 @@ export interface J3GraphProps {
   highlight?: readonly J3GraphNodeId[];
   /** True shows built-in zoom/fit toolbar, "external" keeps pan/zoom interactive without toolbar, false leaves the map static. */
   controls?: J3GraphControls;
+  /** Maximum indented child rows shown per node before "+N more" (default 3). */
+  fleetLimit?: number;
+  /** Render the whole graph as an indented list on narrow phone viewports (defaults to automatic when nodes have children). */
+  phoneList?: boolean;
   selectable?: J3Selectable;
 }
 
@@ -280,6 +291,8 @@ export const nodeChipMetadata = {
     model: { required: false, type: "string" },
     meta: { required: false, type: "string" },
     counts: { required: false, type: "string | number" },
+    context: { required: false, type: "string | number" },
+    tokens: { required: false, type: "string | number" },
     selected: { required: false, type: "boolean", default: false },
     density: { required: false, type: '"default" | "compact"', default: "default" },
     color: { required: false, type: "J3GraphColorRole | string" },
@@ -313,6 +326,8 @@ export const graphMetadata = {
     layout: { required: false, type: '"auto" | "fixed" | J3GraphLayoutFn', default: "auto" },
     highlight: { required: false, type: "readonly (string | number)[]" },
     controls: { required: false, type: 'boolean | "external"', default: true },
+    fleetLimit: { required: false, type: "number", default: 3 },
+    phoneList: { required: false, type: "boolean" },
     selectable: { required: false, type: 'boolean | "all"' },
   },
   slots: {

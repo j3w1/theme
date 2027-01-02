@@ -10,6 +10,32 @@ import UI, {
   type J3GraphNode,
 } from "../../src/index";
 
+const makeFleetWorkers = (prefix: string, count: number): J3GraphNode[] =>
+  Array.from({ length: count }, (_, i) => ({
+    id: `${prefix}-w${i + 1}`,
+    label: `Worker ${prefix}-${i + 1}`,
+    role: i % 2 === 0 ? "builder" : "reviewer",
+    color: i % 2 === 0 ? "green" : "violet",
+    state: i === 0 ? "working" : "ok",
+    meta: `Task ${i + 1}`,
+    ...(i === 0 ? { context: 31, tokens: "9.4k" } : {}),
+  }));
+
+const fleetMapNodes: readonly J3GraphNode[] = [
+  { id: "ld-theme", label: "theme lead", role: "lead", color: "accent", state: "working", meta: "Coordinating UI fleet · #1177", context: 38, tokens: "41.2k", x: 492, y: 12, width: 276 },
+  { id: "co-1177", label: "#1177 Fleet map", role: "orchestrator", color: "gold", state: "working", meta: "Building top-down fleet view", context: 44, tokens: "18.6k", x: 16, y: 120, width: 292, children: makeFleetWorkers("co-1177", 8) },
+  { id: "co-1182", label: "#1182 Flame graph", role: "orchestrator", color: "violet", state: "working", meta: "Sampling worker span timings", context: 29, tokens: "11.4k", x: 328, y: 120, width: 292, children: makeFleetWorkers("co-1182", 6) },
+  { id: "co-1183", label: "#1183 Handoff view", role: "orchestrator", color: "green", state: "review", meta: "Reviewing payload diff cards", x: 640, y: 120, width: 292, children: makeFleetWorkers("co-1183", 6) },
+  { id: "co-1185", label: "#1185 Mobile zoom", role: "orchestrator", color: "bright", state: "queued", meta: "Queued behind fleet merge", x: 952, y: 120, width: 292, children: makeFleetWorkers("co-1185", 5) },
+];
+
+const fleetMapLinks: readonly J3GraphLink[] = [
+  { id: "handoff-1177", from: "ld-theme", to: "co-1177" },
+  { id: "handoff-1182", from: "ld-theme", to: "co-1182" },
+  { id: "handoff-1183", from: "ld-theme", to: "co-1183" },
+  { id: "handoff-1185", from: "ld-theme", to: "co-1185" },
+];
+
 const groupedNodes: J3GraphNode[] = [
   { id: "plan", label: "Planner", role: "Lead", model: "Opus", state: "working", time: "14:15", counts: "2 open", x: 0, y: 20 },
   { id: "review", label: "Verifier", role: "Scout", model: "Neon", state: "review", time: "14:18", counts: "4 checks", x: 330, y: 20 },
@@ -33,6 +59,8 @@ const chipSelected = ref(false);
 const graphApi = ref<J3GraphMethods | null>(null);
 const reducedGraphApi = ref<J3GraphMethods | null>(null);
 const trunkGraphApi = ref<J3GraphMethods | null>(null);
+const fleetGraphApi = ref<J3GraphMethods | null>(null);
+const fleetSelected = ref<string | number>("co-1177");
 const trunkFolded = ref(false);
 const trunkSelected = ref<string | number>("t5");
 
@@ -73,10 +101,12 @@ const trunkChildLinks: J3GraphLink[] = trunkChildren.map((c, i) => ({
   __graphApi?: () => J3GraphMethods | null;
   __reducedGraphApi?: () => J3GraphMethods | null;
   __trunkGraphApi?: () => J3GraphMethods | null;
+  __fleetGraphApi?: () => J3GraphMethods | null;
   __setTrunkFolded?: (folded: boolean) => void;
 }).__graphApi = () => graphApi.value;
 (window as unknown as { __reducedGraphApi?: () => J3GraphMethods | null }).__reducedGraphApi = () => reducedGraphApi.value;
 (window as unknown as { __trunkGraphApi?: () => J3GraphMethods | null }).__trunkGraphApi = () => trunkGraphApi.value;
+(window as unknown as { __fleetGraphApi?: () => J3GraphMethods | null }).__fleetGraphApi = () => fleetGraphApi.value;
 (window as unknown as { __setTrunkFolded?: (folded: boolean) => void }).__setTrunkFolded = (folded: boolean) => {
   trunkFolded.value = folded;
 };
@@ -161,6 +191,21 @@ createApp(() =>
         nodes: trunkFolded.value ? [trunkParentNode, trunkAnchorNode] : [trunkParentNode, trunkAnchorNode, ...trunkChildren],
         links: trunkFolded.value ? [] : trunkChildLinks,
         height: 260,
+      }),
+    ]),
+    h("div", { id: "graph-fleet-30" }, [
+      h(J3Graph, {
+        ref: fleetGraphApi,
+        label: "Agents fleet map",
+        density: "compact",
+        layout: "fixed",
+        modelValue: fleetSelected.value,
+        "onUpdate:modelValue": (v: string | number) => {
+          fleetSelected.value = v;
+        },
+        nodes: fleetMapNodes,
+        links: fleetMapLinks,
+        height: 460,
       }),
     ]),
     h("div", { id: "chip-standalone" }, [
