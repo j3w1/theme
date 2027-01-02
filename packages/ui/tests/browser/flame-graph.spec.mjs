@@ -143,8 +143,10 @@ test(
     const root = await fixture(page);
     const fg = root.locator("#fg-populated");
 
-    // Reduced motion disables bar transitions.
-    await expect(fg.locator('[data-span-id="build"]')).toHaveCSS("transition-duration", "0s");
+    // Reduced motion disables bar transitions (base.css clamps duration to 0.01 ms; component sets transition: none).
+    await expect(fg.locator('[data-span-id="build"]')).toHaveCSS("transition-property", "none");
+    const dur = await fg.locator('[data-span-id="build"]').evaluate((el) => parseFloat(getComputedStyle(el).transitionDuration));
+    expect(dur).toBeLessThanOrEqual(0.001);
 
     for (const width of [1440, 768, 412]) {
       await page.setViewportSize({ width, height: 800 });

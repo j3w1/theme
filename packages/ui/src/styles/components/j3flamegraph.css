@@ -1,4 +1,4 @@
-/* J3FlameGraph (#1182): zoomable run-time flame graph on true-black canvas with D-109 status tones, zebra depth lanes, no coloured frames or side lines, and reduced-motion support. */
+/* J3FlameGraph (issue 1182): zoomable run-time flame graph on true-black canvas with D-109 status tones, zebra depth lanes, no coloured frames or side lines, and reduced-motion support. */
 @layer j3.components {
   .j3-flame-graph {
     background-color: var(--color-v5-canvas);

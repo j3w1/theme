@@ -345,10 +345,9 @@ export default /* @__PURE__ */ defineComponent({
 
       function describeBarAria(bar: VisibleBar): string {
         const s = bar.span;
-        const parts: string[] = [s.label];
+        const parts: string[] = [`${s.label} ${formatFlameTime(s.duration, unit)}`];
         if (s.worker) parts.push(`worker ${s.worker}`);
         if (s.state) parts.push(`status ${s.state}`);
-        parts.push(formatFlameTime(s.duration, unit));
         const share = formatFlameShare(s.duration, graph.runDuration);
         if (share !== NOT_RECORDED) parts.push(`${share} of run`);
         if (bar.isZoomed) parts.push("zoomed");
