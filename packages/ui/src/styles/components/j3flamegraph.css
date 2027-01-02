@@ -142,7 +142,7 @@
     overflow: hidden;
     border: var(--v5-size-hair) solid var(--color-v5-line);
     border-radius: 2px;
-    background-color: color-mix(in srgb, var(--_j3-flame-tone) 14%, var(--color-v5-canvas));
+    background-color: color-mix(in srgb, var(--_j3-flame-tone) 10%, var(--color-v5-canvas));
     color: var(--color-v5-text);
     font: var(--font-weight-regular) var(--v5-type-font-ui) / 1 var(--v5-type-mono);
     text-align: start;
@@ -170,7 +170,7 @@
   .j3-flame-graph .j3-flame-graph-bar:hover,
   .j3-flame-graph .j3-flame-graph-bar--active {
     border-color: var(--color-v5-edge);
-    background-color: color-mix(in srgb, var(--_j3-flame-tone) 22%, var(--color-v5-canvas));
+    background-color: color-mix(in srgb, var(--_j3-flame-tone) 16%, var(--color-v5-canvas));
     color: var(--color-v5-heading);
     z-index: 1;
   }
@@ -182,12 +182,13 @@
   }
 
   .j3-flame-graph .j3-flame-graph-bar--ancestor {
-    opacity: 0.72;
+    background-color: color-mix(in srgb, var(--_j3-flame-tone) 6%, var(--color-v5-canvas));
+    border-style: dashed;
   }
 
   .j3-flame-graph .j3-flame-graph-bar--ancestor:hover,
   .j3-flame-graph .j3-flame-graph-bar--ancestor:focus-visible {
-    opacity: 1;
+    border-style: solid;
   }
 
   .j3-flame-graph .j3-flame-graph-bar:focus-visible {
@@ -215,7 +216,7 @@
   .j3-flame-graph .j3-flame-graph-bar-time {
     flex: none;
     margin-inline-start: auto;
-    color: var(--color-v5-muted);
+    color: var(--color-v5-text);
     font-size: var(--v5-type-font-caption);
     white-space: nowrap;
   }
