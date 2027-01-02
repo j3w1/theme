@@ -322,8 +322,8 @@ defineExpose<J3HandoffMethods>({
         <J3Button
           ref="toggleBtnEl"
           class="j3-handoff-toggle"
-          variant="ghost"
-          size="sm"
+          variant="tertiary"
+          :selectable="false"
           :aria-pressed="activeView === 'table'"
           @click="toggleView"
         >{{ activeView === "table" ? "View as relay" : "View as table" }}</J3Button>

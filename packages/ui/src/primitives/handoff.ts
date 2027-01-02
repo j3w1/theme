@@ -1,3 +1,4 @@
+import type { J3StatusState } from "../metadata/display";
 import type {
   J3HandoffItem,
   J3HandoffItemStatus,
@@ -17,7 +18,7 @@ export interface J3NormalizedHandoffStage {
   readonly index: number;
   readonly label: string;
   readonly role: J3HandoffField;
-  readonly state: string | null;
+  readonly state: J3StatusState | null;
   readonly time: J3HandoffField;
   readonly summary: string | null;
   readonly raw: J3HandoffStage;
@@ -43,7 +44,7 @@ export interface J3NormalizedHandoffStep {
   readonly fromLabel: string;
   readonly toLabel: string;
   readonly label: string;
-  readonly state: string | null;
+  readonly state: J3StatusState | null;
   readonly time: J3HandoffField;
   readonly live: boolean;
   readonly items: readonly J3NormalizedHandoffItem[];
@@ -132,7 +133,7 @@ export function normalizeHandoffStages(
       index,
       label,
       role: formatRecorded(stage.role, notRecordedLabel),
-      state: cleanText(stage.state),
+      state: (cleanText(stage.state) as J3StatusState | null),
       time: formatRecorded(stage.time, notRecordedLabel),
       summary: cleanText(stage.summary),
       raw: stage,
@@ -167,8 +168,8 @@ export function normalizeHandoffSteps(
     const stepCode = formatStepCode(index);
     const label = cleanText(handoff.label) ?? `${fromLabel} → ${toLabel}`;
 
-    const rawItems = Array.isArray(handoff.items) ? handoff.items : [];
-    const items: J3NormalizedHandoffItem[] = rawItems.map((item, itemIndex) => ({
+    const rawItems: readonly J3HandoffItem[] = Array.isArray(handoff.items) ? handoff.items : [];
+    const items: J3NormalizedHandoffItem[] = rawItems.map((item: J3HandoffItem, itemIndex: number) => ({
       id: String(item.id ?? `${String(id)}-item-${itemIndex + 1}`),
       label: cleanText(item.label) ?? notRecordedLabel,
       status: normalizeItemStatus(item.status),
@@ -188,7 +189,7 @@ export function normalizeHandoffSteps(
       fromLabel,
       toLabel,
       label,
-      state: cleanText(handoff.state),
+      state: (cleanText(handoff.state) as J3StatusState | null),
       time: formatRecorded(handoff.time, notRecordedLabel),
       live: Boolean(handoff.live),
       items,

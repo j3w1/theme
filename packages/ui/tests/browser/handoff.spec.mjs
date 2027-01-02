@@ -68,7 +68,7 @@ test(
   "J3Handoff works at 1440, 768 and 412 px with zero horizontal page overflow and responsive curved connectors",
   verification({
     component: "j3handoff",
-    category: "layout",
+    category: "reflow",
     states: ["relay", "table"],
     variants: ["1440px", "768px", "412px"],
     note: "Checks responsive reflow and zero page-level horizontal overflow at 1440, 768 and 412 px, switching from horizontal to vertical curved SVG connectors at narrow widths.",
@@ -155,7 +155,7 @@ test(
   "J3Handoff passes axe-core WCAG 2.x A and AA checks in both relay and table views",
   verification({
     component: "j3handoff",
-    category: "accessibility",
+    category: "axe",
     states: ["relay", "table", "empty"],
     variants: ["relay", "table"],
     note: "Automated axe-core WCAG 2.x A/AA scan on J3Handoff in relay and table views.",
@@ -185,7 +185,7 @@ test(
   "J3Handoff server-rendered HTML hydrates cleanly",
   verification({
     component: "j3handoff",
-    category: "ssr",
+    category: "rendering",
     states: ["relay"],
     variants: ["relay"],
     note: "Verifies SSR HTML matches client hydration with zero Vue hydration warnings.",

@@ -1,5 +1,6 @@
 import type { J3Selectable } from "../config";
 import type { ComponentMetadata } from "./component";
+import type { J3StatusState } from "./display";
 
 export type J3HandoffStageId = string | number;
 export type J3HandoffItemStatus = "passed" | "dropped" | "flagged";
@@ -13,7 +14,7 @@ export interface J3HandoffStage {
   /** Optional role or model subtitle. Omitted or empty renders as "Not recorded". */
   readonly role?: string | null;
   /** Optional J3Status state key (e.g. "ok", "working", "needs-you", "error"). */
-  readonly state?: string | null;
+  readonly state?: J3StatusState | null;
   /** Optional timestamp or duration. Omitted or empty renders as "Not recorded". */
   readonly time?: string | null;
   /** Optional one-line summary of the stage's work. */
@@ -45,7 +46,7 @@ export interface J3HandoffStep {
   /** Optional short title for the handoff. Defaults to "From → To". */
   readonly label?: string | null;
   /** Optional J3Status state key for the handoff itself. */
-  readonly state?: string | null;
+  readonly state?: J3StatusState | null;
   /** Optional timestamp or transfer duration. Omitted or empty renders as "Not recorded". */
   readonly time?: string | null;
   /** Shows a subtle moving signal along the curved connector (static under reduced motion). */
@@ -134,7 +135,7 @@ export const handoffDefaults = {
   stages: undefined,
   handoffs: undefined,
   modelValue: undefined,
-  view: "relay" as J3HandoffViewMode,
+  view: undefined,
   notRecordedLabel: "Not recorded",
   emptyMessage: "No stages recorded.",
   selectable: undefined,
@@ -146,7 +147,7 @@ export const handoffMetadata = {
     stages: { required: false, type: "readonly J3HandoffStage[]" },
     handoffs: { required: false, type: "readonly J3HandoffStep[]" },
     modelValue: { required: false, type: "string | number | null" },
-    view: { required: false, type: '"relay" | "table"', default: handoffDefaults.view },
+    view: { required: false, type: '"relay" | "table"', default: "relay" as J3HandoffViewMode },
     notRecordedLabel: { required: false, type: "string", default: handoffDefaults.notRecordedLabel },
     emptyMessage: { required: false, type: "string", default: handoffDefaults.emptyMessage },
     selectable: { required: false, type: 'boolean | "all"' },
