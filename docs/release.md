@@ -26,9 +26,16 @@ to proceed if `theme.json`, the packed `package.json`, `release.json`, and the
 | **CLI** (`j3w1-ui` init / kit / check) | Bug fixes, improved diagnostics, non-breaking output clarifications | New subcommands, new optional flags, new check rules that are opt-in | Removing/renaming subcommands or flags; breaking exit-code or output-schema changes |
 | **App themes** (`ports/`) | Colours, pictures, text, fonts and fixes for an existing app theme | A new app theme | Removing or renaming an app theme |
 
-Collect small changes into a shared release roughly once a week at most. Ship a
-fault that breaks real use immediately as a patch. The package and app themes
-share one release version. Existing tags stay in place.
+**Release cadence and version rules (agreed Jan 2):**
+
+- **At most one release a week**, except for a fault that breaks real use (which
+  ships immediately as a patch). Send **one release card a week** listing
+  everything waiting to go out.
+- **Patch (`x.y.Z`):** fixes and small look changes.
+- **Minor (`x.Y.0`):** a new component or ability.
+- **Major (`X.0.0`):** a planned redesign, or removals/renames that break apps.
+- The package and app themes share one release version. Existing tags stay in
+  place.
 
 **One-off owner exception (`5.8.0`):** `5.8.0` keeps its minor version number
 although it removes `J3DateRangePicker` (replaced by `<J3DatePicker range />`,
