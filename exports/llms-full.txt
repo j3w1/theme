@@ -10065,7 +10065,7 @@ Keep Working light blue beside its glyph. Reserve gold for warnings and question
 
 ### On phones
 
-Pinch to zoom. A vertical swipe scrolls the page at the fitted scale.
+Wide maps open at readable zoom with the root card in view so you can pan; use Fit to view to see the whole map. Pinch to zoom. A vertical swipe scrolls the page at the fitted scale.
 
 ### Anatomy
 

@@ -103,6 +103,8 @@ interface SnapshotEntry {
 }
 
 const MOTION_REGULAR_MS = 140;
+const READABLE_ZOOM_THRESHOLD = 0.65;
+const READABLE_ZOOM_TARGET = 0.8;
 
 export default /* @__PURE__ */ defineComponent({
   name: "J3Graph",
@@ -540,7 +542,30 @@ export default /* @__PURE__ */ defineComponent({
       zoom.value = z;
     }
 
-    function fitPlane(): void {
+    function pickInitialFocus(): (typeof coords.value)[number] | undefined {
+      const list = coords.value;
+      if (!list.length) return undefined;
+      const incoming = new Set<J3GraphNodeId>();
+      const outgoing = new Set<J3GraphNodeId>();
+      for (const e of edges.value) {
+        if (e.link.from !== e.link.to) {
+          outgoing.add(e.link.from);
+          incoming.add(e.link.to);
+        }
+      }
+      const topmost = (items: readonly (typeof list)[number][]) =>
+        items.reduce((best, cur) => (cur.y < best.y || (cur.y === best.y && cur.x < best.x) ? cur : best));
+      const roots = list.filter((c) => !incoming.has(c.id));
+      const linkedRoots = roots.filter((c) => outgoing.has(c.id));
+      if (linkedRoots.length) return topmost(linkedRoots);
+      if (props.modelValue !== undefined) {
+        const selected = list.find((c) => c.id === props.modelValue);
+        if (selected) return selected;
+      }
+      return topmost(roots.length ? roots : list);
+    }
+
+    function fitPlane(initial = false): void {
       stopMotion();
       const el = viewport.value;
       if (!el || !coords.value.length) return;
@@ -567,8 +592,29 @@ export default /* @__PURE__ */ defineComponent({
       const inset = custom.value ? 0 : fixed.value && compact.value ? 20 : coarse.value ? 4 : 46;
       const z = Math.min(1, (w - inset) / ww, (h - inset) / hh);
       if (!Number.isFinite(z) || z <= 0) return;
-      zoom.value = z;
       fitZoom.value = z;
+      if (initial && narrow.value && interactive.value && z < READABLE_ZOOM_THRESHOLD) {
+        const focus = pickInitialFocus();
+        if (focus && focus.w > 0 && focus.h > 0) {
+          const pad = 16;
+          const tz = Math.max(z, Math.min(READABLE_ZOOM_TARGET, (w - 2 * pad) / focus.w, (h - 2 * pad) / focus.h));
+          if (tz > z * 1.001) {
+            zoom.value = tz;
+            const spanW = ww * tz;
+            const spanH = hh * tz;
+            dx.value =
+              spanW <= w - 2 * pad
+                ? (w - spanW) / 2 - x * tz
+                : clampNumber(w / 2 - (focus.x + focus.w / 2) * tz, w - pad - (x + ww) * tz, pad - x * tz, 0);
+            dy.value =
+              spanH <= h - 2 * pad
+                ? (h - spanH) / 2 - y * tz
+                : clampNumber(h / 2 - (focus.y + focus.h / 2) * tz, h - pad - (y + hh) * tz, pad - y * tz, 0);
+            return;
+          }
+        }
+      }
+      zoom.value = z;
       dx.value = (w - ww * z) / 2 - x * z;
       dy.value = (h - hh * z) / 2 - y * z;
     }
@@ -1000,7 +1046,7 @@ export default /* @__PURE__ */ defineComponent({
       const currentIds = safeNodes.value.map(graphKey);
       const addedIds = ready ? currentIds.filter((id) => !previousNodeIds.has(id)) : [];
       if (forceFit) {
-        fitPlane();
+        fitPlane(true);
         forceFit = false;
       } else if (addedIds.length) {
         bringNodesIntoView(addedIds);
