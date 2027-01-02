@@ -65,7 +65,7 @@ test(
   "J3AgentGraph respects reduced motion and passes axe accessibility checks",
   verification({
     component: "j3agentgraph",
-    category: "accessibility",
+    category: "axe",
     states: ["reduced-motion", "graph", "list"],
     variants: ["default", "compact"],
     note: "Verifies reduced motion suppresses live comets and pulseCall(), and runs AxeBuilder with zero violations.",
@@ -89,7 +89,7 @@ for (const width of [1440, 768, 412]) {
     `J3AgentGraph has zero horizontal page overflow at ${width} px`,
     verification({
       component: "j3agentgraph",
-      category: "responsive",
+      category: "reflow",
       states: ["graph", "list"],
       variants: [`viewport-${width}`],
       note: `Verifies J3AgentGraph (including 30-agent fleet and Table fallback) fits within ${width} px with zero document horizontal overflow.`,
@@ -107,7 +107,7 @@ test(
   "J3AgentGraph SSR renders server markup and hydrates cleanly",
   verification({
     component: "j3agentgraph",
-    category: "ssr",
+    category: "rendering",
     states: ["ssr", "hydrated"],
     variants: ["default"],
     note: "Verifies renderToString output contains J3AgentGraph, Flagged now items, and hydrates without console errors.",

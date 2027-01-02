@@ -327,7 +327,7 @@ defineExpose<J3AgentGraphMethods>({
             'j3-agent-graph-flag--failed': item.failed,
             'j3-agent-graph-flag--selected': selectedId === item.id,
           }"
-          :aria-pressed="String(selectedId === item.id)"
+          :aria-pressed="selectedId === item.id"
           @click="jumpToAttention(item.id)"
         >
           <J3Status :state="item.state as J3StatusState" size="sm" :selectable="selectable" />
@@ -348,9 +348,7 @@ defineExpose<J3AgentGraphMethods>({
       </p>
       <template v-else>
         <p>No agents or tools match the current filter.</p>
-        <J3Button size="sm" :selectable="selectable" @click="setFilter('all')">
-          Show all
-        </J3Button>
+        <J3Button size="sm" :selectable="selectable" @click="setFilter('all')">Show all</J3Button>
       </template>
     </div>
 
@@ -415,7 +413,7 @@ defineExpose<J3AgentGraphMethods>({
                 <button
                   type="button"
                   class="j3-agent-graph-row-btn"
-                  :aria-pressed="String(selectedId === row.id)"
+                  :aria-pressed="selectedId === row.id"
                   @click="selectById(row.id)"
                 >
                   {{ row.name }}
@@ -472,7 +470,7 @@ defineExpose<J3AgentGraphMethods>({
                 <button
                   type="button"
                   class="j3-agent-graph-row-btn"
-                  :aria-pressed="String(selectedId === tool.id)"
+                  :aria-pressed="selectedId === tool.id"
                   @click="selectById(tool.id)"
                 >
                   {{ tool.name }}
@@ -519,12 +517,8 @@ defineExpose<J3AgentGraphMethods>({
             size="sm"
             :selectable="selectable"
             @click="showSelectedInGraph"
-          >
-            Show in graph
-          </J3Button>
-          <J3Button size="sm" :selectable="selectable" @click="clearSelection">
-            Clear
-          </J3Button>
+          >Show in graph</J3Button>
+          <J3Button size="sm" :selectable="selectable" @click="clearSelection">Clear</J3Button>
         </div>
       </div>
 
