@@ -13,7 +13,6 @@ const props = withDefaults(defineProps<J3IconProps>(), iconDefaults);
 const appContext = getCurrentInstance()?.appContext;
 const selectable = useSelectable("chrome", () => props.selectable);
 const custom = useIcon(() => props.name);
-const isPr = computed(() => !custom.value && /^pr-(?:draft|running|failed|ready|merged|closed)$/.test(props.name));
 const uid = useId();
 const path = computed(() => Object.hasOwn(paths, props.name) ? paths[props.name as keyof typeof paths] : undefined);
 const validSize = computed(() => (props.size && props.size > 0 && Number.isFinite(props.size) ? props.size : 0));
@@ -28,6 +27,7 @@ const brandNode = computed(() => {
     : null;
 });
 const glyph = computed(() => props.name === "j3w1" || custom.value || path.value || brandNode.value ? null : getAppGlyphs(appContext)?.(props.name) ?? null);
+const isPr = computed(() => Boolean(glyph.value && props.name.startsWith("pr-")));
 const fallbackGrid = computed(() => {
   if (props.name === "j3w1" || custom.value || path.value || brandNode.value || glyph.value) return false;
   return isKnownBrandName(props.name);
