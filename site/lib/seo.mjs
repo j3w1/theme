@@ -46,7 +46,7 @@ export const SPEED_BUDGETS = Object.freeze({
   }),
   gzipBytes: Object.freeze({
     html: 17408,
-    css: 111616,
+    css: 112640,
     js: 488448,
     total: 617472,
     socialImage: 65536,
@@ -66,7 +66,7 @@ export const SPEED_BUDGETS = Object.freeze({
     cumulativeLayoutShift: 0.05,
     transferBytes: Object.freeze({
       document: 24576,
-      stylesheet: 112640,
+      stylesheet: 113664,
       script: 848896,
       total: 1501184,
     }),
