@@ -9509,7 +9509,7 @@
           "id": "overview",
           "title": "Overview",
           "paragraphs": [
-            "155 Vue 3.5 components in nine general groups and five domain kits. Every component page documents examples, usage, states, accessibility, API, and related components."
+            "155 Vue components in nine general groups and five kits."
           ],
           "bullets": []
         },
@@ -9629,7 +9629,7 @@
           "id": "live-specimens",
           "title": "Live specimens",
           "paragraphs": [
-            "Every component running side by side in task groups, as the gallery showed them."
+            "Every component running side by side by task group."
           ],
           "bullets": []
         },
@@ -9678,7 +9678,7 @@
                 ],
                 [
                   "Scroll",
-                  "Expand at the gutter, keep both arrow spaces reserved and collapse on leave. The indicator shows while the pointer or the keyboard focus is inside and while scrolling, and fades after 1 s idle. On touch only the thin indicator shows."
+                  "Expand at the gutter with reserved arrow space; fade after 1 s idle. Touch shows the thin indicator while scrolling."
                 ],
                 [
                   "Motion",
