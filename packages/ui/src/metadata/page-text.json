@@ -8762,7 +8762,7 @@
           "id": "overview",
           "title": "Overview",
           "paragraphs": [
-            "{n} Vue components in nine general groups and five kits."
+            "{n} Vue 3.5 components in nine general groups and five kits."
           ],
           "bullets": []
         },
