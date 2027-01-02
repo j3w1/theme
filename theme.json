@@ -122,7 +122,7 @@
     "file": "LICENSE.md"
   },
   "release": {
-    "tag": "v5.8.0",
-    "commit": "56a394212b91006895c3279eaf6fec31c715f55c"
+    "tag": "v5.8.1",
+    "commit": "10069325c68dd07558dbf7162c07940a0fa81aac"
   }
 }
