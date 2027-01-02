@@ -1,14 +1,13 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from "vue";
 import { useSelectable } from "../config";
-import {
-  agentGraphDefaults,
-  type J3AgentGraphEvents,
-  type J3AgentGraphFilter,
-  type J3AgentGraphMethods,
-  type J3AgentGraphProps,
-  type J3AgentGraphPulseOptions,
-  type J3AgentGraphView,
+import type {
+  J3AgentGraphEvents,
+  J3AgentGraphFilter,
+  J3AgentGraphMethods,
+  J3AgentGraphProps,
+  J3AgentGraphPulseOptions,
+  J3AgentGraphView,
 } from "../metadata/agent-graph";
 import type { J3GraphMethods, J3GraphNode, J3GraphNodeId } from "../metadata/graph";
 import {
@@ -43,7 +42,16 @@ export type {
   J3AgentGraphView,
 } from "../metadata/agent-graph";
 
-const props = withDefaults(defineProps<J3AgentGraphProps>(), agentGraphDefaults);
+const props = withDefaults(defineProps<J3AgentGraphProps>(), {
+  view: "graph",
+  filter: "all",
+  height: 480,
+  label: "Live agent graph",
+  density: "auto",
+  notRecordedLabel: "Not recorded",
+  controls: true,
+  selectable: undefined,
+});
 const emit = defineEmits<J3AgentGraphEvents>();
 
 const selectable = useSelectable("content", () => props.selectable);
