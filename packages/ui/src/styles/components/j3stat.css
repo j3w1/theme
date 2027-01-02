@@ -98,51 +98,14 @@
   .j3-stat:not(.j3-stat--has-status) > strong.j3-stat-value--info { color: var(--color-v5-status-info); }
   .j3-stat--has-status.j3-stat--tone-quiet,
   .j3-stat:not(.j3-stat--has-status) > strong.j3-stat-value--quiet { color: var(--color-v5-muted); }
-  .j3-stat > .j3-stat-change-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--v5-size-space-6);
-    min-width: 0;
-  }
-  .j3-stat > .j3-stat-change-row > .j3-stat-change {
-    display: inline-flex;
-    align-items: center;
-    padding: 1px 5px;
-    border-radius: 2px;
-    font-size: var(--v5-type-font-caption);
-    font-weight: 600;
-    line-height: 1.4;
-    font-variant-numeric: tabular-nums;
-  }
-  .j3-stat > .j3-stat-change-row > .j3-stat-change--gain {
-    color: var(--color-v5-money-in);
-    background-color: color-mix(in srgb, var(--color-v5-money-in) 12%, transparent);
-  }
-  .j3-stat > .j3-stat-change-row > .j3-stat-change--loss {
-    color: var(--color-v5-money-out);
-    background-color: color-mix(in srgb, var(--color-v5-money-out) 12%, transparent);
-  }
-  .j3-stat > .j3-stat-change-row > .j3-stat-change--neutral {
-    color: var(--color-v5-muted);
-    background-color: var(--color-v5-raised);
-  }
-  .j3-stat > .j3-stat-change-row > .j3-stat-comparison {
-    color: var(--color-v5-muted);
-    font-size: var(--v5-type-font-caption);
-    line-height: calc(1.230769rem * 0.8125);
-  }
+  .j3-stat-change-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--v5-size-space-6); min-width: 0; }
+  .j3-stat-change { display: inline-flex; align-items: center; padding: 1px 5px; border-radius: 2px; font-size: var(--v5-type-font-caption); font-weight: 600; line-height: 1.4; }
+  .j3-stat-change--gain { color: var(--color-v5-money-in); background: color-mix(in srgb, var(--color-v5-money-in) 12%, transparent); }
+  .j3-stat-change--loss { color: var(--color-v5-money-out); background: color-mix(in srgb, var(--color-v5-money-out) 12%, transparent); }
+  .j3-stat-change--neutral { color: var(--color-v5-muted); background: var(--color-v5-raised); }
+  .j3-stat-comparison { color: var(--color-v5-muted); font-size: var(--v5-type-font-caption); line-height: calc(1.230769rem * 0.8125); }
   .j3-stat > strong + small:not(.j3-stat-gain, .j3-stat-loss) { color: var(--color-v5-muted); }
   .j3-stat > small.j3-stat-gain { color: var(--color-v5-money-in); }
   .j3-stat > small.j3-stat-loss { color: var(--color-v5-money-out); }
-  .j3-stat > .j3-stat-footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--v5-size-space-8);
-    min-width: 0;
-    color: var(--color-v5-subtle);
-    font-size: var(--v5-type-font-caption);
-    line-height: calc(1.230769rem * 0.8125);
-  }
+  .j3-stat-footer { display: flex; align-items: center; justify-content: space-between; gap: var(--v5-size-space-8); min-width: 0; color: var(--color-v5-subtle); font-size: var(--v5-type-font-caption); line-height: calc(1.230769rem * 0.8125); }
 }

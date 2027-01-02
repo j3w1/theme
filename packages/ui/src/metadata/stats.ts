@@ -141,58 +141,6 @@ export function resolveStatDetailKind(detail: string | undefined): "gain" | "los
   return null;
 }
 
-/** Resolves the semantic tone of a J3Stat change badge (explicit tone overrides sign/arrow inference). */
-export function resolveStatChangeTone(
-  change: string | undefined,
-  changeTone: J3StatChangeTone | undefined,
-): J3StatChangeTone {
-  if (changeTone === "gain" || changeTone === "loss" || changeTone === "neutral") return changeTone;
-  return resolveStatDetailKind(change) ?? "neutral";
-}
-
-export interface ParsedStatNumeric {
-  prefix: string;
-  num: number;
-  decimals: number;
-  grouped: boolean;
-  suffix: string;
-}
-
-/** Parses a plain number or formatted numeric string (such as "$48,250" or "96.4 %") for smooth rolling updates. */
-export function parseStatNumeric(value: string | number | undefined): ParsedStatNumeric | null {
-  if (typeof value === "number") {
-    if (!Number.isFinite(value)) return null;
-    const text = String(value);
-    const dot = text.indexOf(".");
-    return { prefix: "", num: value, decimals: dot >= 0 ? text.length - dot - 1 : 0, grouped: true, suffix: "" };
-  }
-  if (typeof value !== "string") return null;
-  const match = value.match(/^([^0-9−-]*)([−-]?\d{1,3}(?:,\d{3})*(?:\.\d+)?|[−-]?\d+(?:\.\d+)?)(.*)$/);
-  if (!match) return null;
-  const [, prefix, rawNum, suffix] = match;
-  const normalized = rawNum.replace(/,/g, "").replace("−", "-");
-  const num = Number(normalized);
-  if (!Number.isFinite(num)) return null;
-  const dot = normalized.indexOf(".");
-  return {
-    prefix,
-    num,
-    decimals: dot >= 0 ? normalized.length - dot - 1 : 0,
-    grouped: rawNum.includes(",") || Math.abs(num) >= 1000,
-    suffix,
-  };
-}
-
-/** Formats an interpolated rolling value preserving prefix, grouping, decimal places and suffix. */
-export function formatStatNumeric(parsed: ParsedStatNumeric, current: number): string {
-  const neg = current < 0;
-  const fixed = Math.abs(current).toFixed(parsed.decimals);
-  const [intPart, fracPart] = fixed.split(".");
-  const groupedInt = parsed.grouped ? intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ",") : intPart;
-  const body = fracPart !== undefined ? `${groupedInt}.${fracPart}` : groupedInt;
-  return `${parsed.prefix}${neg ? "−" : ""}${body}${parsed.suffix}`;
-}
-
 // --- J3StatList ---
 
 export type J3StatListTone = "in" | "out" | "warn";

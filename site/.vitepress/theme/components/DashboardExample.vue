@@ -146,7 +146,6 @@ function inspectDelayed() {
   <J3Page
     :role="props.embedded ? 'region' : undefined"
     :aria-label="props.embedded ? 'Dispatch overview' : undefined"
-    class="db-board"
   >
     <template #header>
       <div class="db-row-head">
@@ -325,10 +324,6 @@ function inspectDelayed() {
 </template>
 
 <style scoped>
-.db-board {
-  gap: var(--v5-size-space-16);
-}
-
 .db-row-head,
 .db-panel-head {
   display: flex;

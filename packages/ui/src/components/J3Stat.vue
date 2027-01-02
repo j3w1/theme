@@ -2,9 +2,6 @@
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { useSelectable } from "../config";
 import {
-  formatStatNumeric,
-  parseStatNumeric,
-  resolveStatChangeTone,
   resolveStatDetailKind,
   resolveStatStatus,
   resolveStatTone,
@@ -26,8 +23,6 @@ export type {
   J3StatTone,
 } from "../metadata/stats";
 
-const ROLL_MS = 240;
-
 const props = withDefaults(defineProps<J3StatProps>(), statDefaults);
 defineSlots<J3StatSlots>();
 
@@ -40,59 +35,50 @@ const valueTone = computed(() => resolveStatTone(props.tone, "normal"));
 const isMoneyValue = computed(() => Boolean(props.currency) && typeof props.value === "number" && Number.isFinite(props.value));
 const formattedValue = computed(() => numberText(props.value));
 const detailKind = computed(() => resolveStatDetailKind(props.detail));
-const resolvedChangeTone = computed(() => resolveStatChangeTone(props.change, props.changeTone));
+const resolvedChangeTone = computed(() => props.changeTone ?? resolveStatDetailKind(props.change) ?? "neutral");
 const loadingLabel = computed(() => (props.label ? `Loading ${props.label}` : "Loading"));
 
 const rollingText = ref<string | null>(null);
-let rafId: number | null = null;
+let rafId = 0;
+const stopRoll = () => { if (rafId) { cancelAnimationFrame(rafId); rafId = 0; } };
 
-function stopRoll() {
-  if (rafId !== null && typeof cancelAnimationFrame === "function") {
-    cancelAnimationFrame(rafId);
+const parseNum = (v: string | number | undefined) => {
+  const s = typeof v === "number" ? (Number.isFinite(v) ? String(v) : "") : typeof v === "string" ? v : "";
+  const m = s.match(/^([^0-9−-]*)([−-]?\d[\d,]*(?:\.\d+)?)(.*)$/);
+  if (!m) return null;
+  const raw = m[2].replace(/,/g, "").replace("−", "-");
+  const n = Number(raw);
+  if (!Number.isFinite(n)) return null;
+  const dot = raw.indexOf(".");
+  return { pre: m[1], n, dec: dot >= 0 ? raw.length - dot - 1 : 0, suf: m[3] };
+};
+
+watch(() => props.value, (next, prev) => {
+  stopRoll();
+  if (
+    !props.animate || isMoneyValue.value || prev === undefined || next === prev ||
+    typeof window === "undefined" || typeof requestAnimationFrame !== "function" ||
+    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ||
+    rootEl.value?.closest('.j3-provider[data-j3-motion="reduce"]')
+  ) {
+    rollingText.value = null;
+    return;
   }
-  rafId = null;
-}
-
-function reducedMotionActive(): boolean {
-  if (typeof window === "undefined" || typeof requestAnimationFrame !== "function") return true;
-  if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return true;
-  return Boolean(rootEl.value?.closest('.j3-provider[data-j3-motion="reduce"]'));
-}
-
-watch(
-  () => props.value,
-  (next, prev) => {
-    stopRoll();
-    if (!props.animate || isMoneyValue.value || prev === undefined || next === prev || reducedMotionActive()) {
-      rollingText.value = null;
-      return;
-    }
-    const from = parseStatNumeric(prev);
-    const to = parseStatNumeric(next);
-    if (!from || !to || from.prefix !== to.prefix || from.suffix !== to.suffix || from.num === to.num) {
-      rollingText.value = null;
-      return;
-    }
-    const start = performance.now();
-    const step = (now: number) => {
-      const progress = Math.min(1, (now - start) / ROLL_MS);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      if (progress >= 1) {
-        rollingText.value = null;
-        rafId = null;
-        return;
-      }
-      rollingText.value = formatStatNumeric(to, from.num + (to.num - from.num) * eased);
-      rafId = requestAnimationFrame(step);
-    };
-    rollingText.value = formatStatNumeric(to, from.num);
+  const a = parseNum(prev), b = parseNum(next);
+  if (!a || !b || a.pre !== b.pre || a.suf !== b.suf || a.n === b.n) { rollingText.value = null; return; }
+  const t0 = performance.now();
+  const fmt = (v: number) => `${b.pre}${numberText(Number(v.toFixed(b.dec)))}${b.suf}`;
+  const step = (now: number) => {
+    const p = Math.min(1, (now - t0) / 240);
+    if (p >= 1) { rollingText.value = null; rafId = 0; return; }
+    rollingText.value = fmt(a.n + (b.n - a.n) * (1 - (1 - p) ** 3));
     rafId = requestAnimationFrame(step);
-  },
-);
+  };
+  rollingText.value = fmt(a.n);
+  rafId = requestAnimationFrame(step);
+});
 
 onBeforeUnmount(stopRoll);
-
-const displayValue = computed(() => rollingText.value ?? formattedValue.value);
 </script>
 
 <template>
@@ -145,7 +131,7 @@ const displayValue = computed(() => rollingText.value ?? formattedValue.value);
         :kind="moneyKind || 'neutral'"
         :selectable="selectable"
       />
-      <template v-else>{{ displayValue }}</template>
+      <template v-else>{{ rollingText ?? formattedValue }}</template>
     </strong>
     <div v-if="change || comparison" class="j3-stat-change-row">
       <span v-if="change" :class="['j3-stat-change', `j3-stat-change--${resolvedChangeTone}`]">{{ change }}</span>
