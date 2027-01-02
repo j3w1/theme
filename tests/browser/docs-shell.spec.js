@@ -2636,22 +2636,25 @@ test(
       },
     ]);
 
-    // Compare against the real live J3ScrollArea on the same page when expanded.
+    // Compare against the real live J3ScrollArea on the same page when expanded (poll past the 80 ms transition).
     const liveGutter = page.locator(".docs-log > .j3-scroll-area-gutter").first();
     await liveGutter.hover();
     await expect(liveGutter).toHaveClass(/j3-scroll-area-gutter--expanded/);
-    const live = await liveGutter.evaluate((el) => {
-      const thumb = el.querySelector(".j3-scroll-area-thumb");
-      const arrow = el.querySelector(".j3-scroll-area-arrow");
-      return {
-        thumbBg: getComputedStyle(thumb, "::before").backgroundColor,
-        arrowColor: getComputedStyle(arrow).color,
-      };
-    });
-    expect(live).toEqual({
-      thumbBg: "rgb(152, 111, 114)",
-      arrowColor: "rgb(152, 111, 114)",
-    });
+    await expect
+      .poll(() =>
+        liveGutter.evaluate((el) => {
+          const thumb = el.querySelector(".j3-scroll-area-thumb");
+          const arrow = el.querySelector(".j3-scroll-area-arrow");
+          return {
+            thumbBg: getComputedStyle(thumb, "::before").backgroundColor,
+            arrowColor: getComputedStyle(arrow).color,
+          };
+        }),
+      )
+      .toEqual({
+        thumbBg: "rgb(152, 111, 114)",
+        arrowColor: "rgb(152, 111, 114)",
+      });
   },
 );
 
@@ -2664,7 +2667,7 @@ test(
   async ({ page }) => {
     test.setTimeout(180_000);
     await page.setViewportSize({ width: 1440, height: 900 });
-    const routes = await buildRouteTable();
+    const { routes } = await buildRouteTable();
     const violations = [];
 
     for (const route of routes) {
