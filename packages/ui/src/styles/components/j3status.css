@@ -55,15 +55,15 @@
   .j3-status-presence--away { background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
   .j3-status-presence--busy::before { content: ""; position: absolute; inset: 2px 0; background: var(--color-v5-canvas); }
   /* Working 2x4 upright dot spinner (Orca braille-like orbit, 4 bright dots, 1 turn/s; D-104), still frame under reduced motion. */
-  .j3-status-glyph--working .j3-status-dot { animation: j3-status-working 1s steps(8, end) infinite; }
-  .j3-status-glyph--working .j3-status-dot:nth-child(1) { animation-delay: -1000ms; }
-  .j3-status-glyph--working .j3-status-dot:nth-child(2) { animation-delay: -875ms; }
-  .j3-status-glyph--working .j3-status-dot:nth-child(3) { animation-delay: -750ms; }
-  .j3-status-glyph--working .j3-status-dot:nth-child(4) { animation-delay: -625ms; }
-  .j3-status-glyph--working .j3-status-dot:nth-child(5) { animation-delay: -500ms; }
-  .j3-status-glyph--working .j3-status-dot:nth-child(6) { animation-delay: -375ms; }
-  .j3-status-glyph--working .j3-status-dot:nth-child(7) { animation-delay: -250ms; }
-  .j3-status-glyph--working .j3-status-dot:nth-child(8) { animation-delay: -125ms; }
+  .j3-status-dot { animation: j3-status-working 1s steps(8, end) infinite; }
+  .j3-status-dot:nth-child(1) { animation-delay: -1s; }
+  .j3-status-dot:nth-child(2) { animation-delay: -.875s; }
+  .j3-status-dot:nth-child(3) { animation-delay: -.75s; }
+  .j3-status-dot:nth-child(4) { animation-delay: -.625s; }
+  .j3-status-dot:nth-child(5) { animation-delay: -.5s; }
+  .j3-status-dot:nth-child(6) { animation-delay: -.375s; }
+  .j3-status-dot:nth-child(7) { animation-delay: -.25s; }
+  .j3-status-dot:nth-child(8) { animation-delay: -.125s; }
   @keyframes j3-status-working {
     0%, 50% { opacity: 1; }
     50.01%, 100% { opacity: 0; }
@@ -73,10 +73,10 @@
   @keyframes j3-status-live { 50% { opacity: 0.35; } }
   @media (prefers-reduced-motion: reduce) {
     .j3-status--live > :is(.j3-status-presence, .j3-status-glyph) { animation: none; }
-    .j3-status-glyph--working .j3-status-dot { animation: none; opacity: 0; }
-    .j3-status-glyph--working .j3-status-dot:nth-child(-n+4) { opacity: 1; }
+    .j3-status-dot { animation: none; opacity: 0; }
+    .j3-status-dot:nth-child(-n+4) { opacity: 1; }
   }
   :where(.j3-provider[data-j3-motion="reduce"]) .j3-status--live > :is(.j3-status-presence, .j3-status-glyph) { animation: none; }
-  :where(.j3-provider[data-j3-motion="reduce"]) .j3-status-glyph--working .j3-status-dot { animation: none; opacity: 0; }
-  :where(.j3-provider[data-j3-motion="reduce"]) .j3-status-glyph--working .j3-status-dot:nth-child(-n+4) { opacity: 1; }
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-status-dot { animation: none; opacity: 0; }
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-status-dot:nth-child(-n+4) { opacity: 1; }
 }
