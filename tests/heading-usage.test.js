@@ -103,6 +103,7 @@ const ALLOWED_AT_REST = new Map([
   ["packages/ui/src/styles/components/j3remoteframe.css :: .j3-remote-frame-heading", "title: remote frame overlay title"],
   ["packages/ui/src/styles/components/j3settingspanel.css :: .j3-settings-panel-title", "title: settings panel title"],
   ["packages/ui/src/styles/components/j3sheetviewer.css :: .j3-sheet-viewer-title", "title: sheet viewer title"],
+  ["packages/ui/src/styles/components/j3stat.css :: .j3-stat:not(.j3-stat--has-status) > strong.j3-stat-value--heading", "kpi headline figure: explicit tone='heading' on J3Stat (#1160)"],
   ["packages/ui/src/styles/components/j3statlist.css :: .j3-stat-list > .j3-stat-list-head .j3-stat-list-heading", "title: stat list section heading"],
   ["packages/ui/src/styles/components/j3text.css :: .j3-text--normal:is(h1, h2, h3, h4)", "title: heading elements"],
   ["packages/ui/src/styles/components/j3textviewer.css :: .j3-text-viewer-title", "title: text viewer title"],
