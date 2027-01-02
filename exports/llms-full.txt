@@ -10078,7 +10078,7 @@ Keep Working light blue beside its glyph. Reserve gold for warnings and question
 
 ### On phones
 
-Fleet hierarchies read as one indented list; other maps pinch to zoom while a vertical swipe scrolls the page at the fitted scale.
+Fleet maps read as an indented list. Wide maps open at readable zoom on the root card; Fit to view shows the whole map. Pinch to zoom.
 
 ### Anatomy
 

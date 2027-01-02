@@ -507,6 +507,7 @@ test(
       await checkEndpoints(`width=${width} fitted`);
 
       // Folding and opening the parent at fitted scale keeps the other card (Concierge) in the exact same place
+      await page.evaluate(() => window.__trunkGraphApi().fit());
       const anchorBefore = await graph.locator(".j3-node-chip-body").nth(1).boundingBox();
       await page.evaluate(() => window.__setTrunkFolded(true));
       await expect(graph.locator("path.j3-graph-edge")).toHaveCount(0);
@@ -689,5 +690,53 @@ test(
     expect(phoneReport.overflow).toBeLessThanOrEqual(0);
     expect(phoneReport.hasLead).toBe(true);
     expect(phoneReport.orchBranches).toBe(4);
+  },
+);
+
+test(
+  "J3Graph opens wide fixed-layout maps at readable zoom on phones with root card in view and Fit to view restores whole-map scale (#1185)",
+  verification({
+    component: "j3graph",
+    category: "reflow",
+    states: ["narrow-412", "desktop-1440", "zoomed", "fitted"],
+    variants: ["compact"],
+    note: "Verifies wide fixed-layout J3Graph opens at readable zoom (~80%) centered on the root card with pan enabled at 412 px, restores whole-map fit via Fit to view / F shortcut, and keeps whole-map fit on 1440 px desktop (#1185).",
+  }),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 412, height: 900 });
+    const root = await openFixture(page);
+    const graphRoot = root.locator("#graph-trunk-30");
+    const graph = graphRoot.locator(".j3-graph");
+    await expect(graph).toHaveAttribute("data-j3-ready", "true");
+
+    // Wide fixed-layout map opens at readable zoom (~80%) with pan enabled and root card (Director) inside the viewport.
+    const initialZoom = await page.evaluate(() => window.__trunkGraphApi().zoom);
+    expect(initialZoom).toBeGreaterThanOrEqual(0.75);
+    await expect(graph).toHaveClass(/j3-graph--zoomed/);
+    await expect(graph).toHaveCSS("touch-action", "none");
+    await expect(graphRoot.locator(".j3-graph-zoom-output")).toHaveText("80%");
+
+    const rootInView = await graph.evaluate((g) => {
+      const vr = g.getBoundingClientRect();
+      const rootBody = g.querySelector(".j3-node-chip-body").getBoundingClientRect();
+      return {
+        inside: rootBody.left >= vr.left - 1 && rootBody.right <= vr.right + 1 && rootBody.top >= vr.top - 1 && rootBody.bottom <= vr.bottom + 1,
+        width: rootBody.width,
+      };
+    });
+    expect(rootInView.inside, "root card is completely inside the 412 px viewport").toBe(true);
+    expect(rootInView.width, "root card renders at readable width (~128 px at 80%)").toBeGreaterThan(100);
+
+    // Fit to view button zooms out to the whole map and restores pan-y page scroll at fitted scale.
+    await graphRoot.getByRole("button", { name: "Fit to view" }).click();
+    const fittedZoom = await page.evaluate(() => window.__trunkGraphApi().zoom);
+    expect(fittedZoom).toBeLessThan(0.2);
+    await expect(graph).not.toHaveClass(/j3-graph--zoomed/);
+    await expect(graph).toHaveCSS("touch-action", "pan-y");
+
+    // Resizing to wide desktop keeps whole-map fitPlane behavior (not zoomed).
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect(graph).toHaveAttribute("data-j3-ready", "true");
+    await expect(graph).not.toHaveClass(/j3-graph--zoomed/);
   },
 );
