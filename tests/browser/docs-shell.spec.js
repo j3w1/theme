@@ -2502,8 +2502,27 @@ test(
     const beforeFilterLefts = await headerLefts();
 
     await example.getByRole("button", { name: "30 d", exact: true }).click();
-    await expect(example).toContainText("584");
+    await expect(example).toContainText("566");
     await expect(example).toContainText("Dispatched cartons · count · Dec 3–Today");
+    const overviewSvg = example.locator('.db-panel [data-j3-cmp="J3Chart"] svg.j3-point').first();
+    await expect(overviewSvg).toHaveAttribute("data-columns", "30");
+    // Last dot sits inside the SVG right edge without clipping.
+    const dotInBounds = await overviewSvg.evaluate((svg) => {
+      const vb = svg.viewBox.baseVal;
+      const circles = svg.querySelectorAll("circle");
+      const last = circles[circles.length - 1];
+      if (!last) return false;
+      return Number(last.getAttribute("cx")) + Number(last.getAttribute("r")) <= vb.width;
+    });
+    expect(dotInBounds).toBe(true);
+    // Hover readout sits inside the chart and does not cover the View as table button.
+    const box = await overviewSvg.boundingBox();
+    await page.mouse.move(box.x + box.width * 0.7, box.y + box.height * 0.4);
+    const tip = example.locator(".db-panel figcaption.j3-chart-tip-inline").first();
+    await expect(tip).toBeVisible();
+    const toggleBox = await example.getByRole("button", { name: "View as table" }).boundingBox();
+    const tipBox = await tip.boundingBox();
+    expect(tipBox.y).toBeGreaterThanOrEqual(toggleBox.y + toggleBox.height - 1);
     await example.getByRole("radio", { name: "Weight", exact: true }).click();
     await expect(example).toContainText("Dispatched weight · kg · Dec 3–Today");
     await example.getByRole("tab", { name: "Delayed", exact: true }).click();

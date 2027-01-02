@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import {
-  J3Button, J3Chart, J3FilterBar, J3Grid, J3Page, J3Segmented, J3Sparkline, J3Stat, J3Status, J3Table, J3Toolbar,
+  J3Button, J3Chart, J3FilterBar, J3Page, J3Segmented, J3Sparkline, J3Stat, J3Status, J3Table, J3Toolbar,
   type J3ChoiceValue, type J3StatusState, type J3TableColumn,
 } from "@j3w1/ui";
 
@@ -11,6 +11,10 @@ const period = ref<J3ChoiceValue>("7 d");
 const metric = ref<J3ChoiceValue>("Cartons");
 const query = ref("");
 const statusFilter = ref<J3ChoiceValue | undefined>("All");
+
+const days30 = Array.from({ length: 30 }, (_, i) => (i === 29 ? "Today" : `Dec ${i + 3}`));
+const cartons30 = [52, 64, 71, 66, 58, 42, 39, 61, 74, 68, 79, 72, 46, 41, 63, 77, 69, 82, 75, 48, 43, 66, 80, 64, 78, 71, 86, 79, 44, 38];
+const weight30 = [340, 420, 470, 435, 385, 280, 255, 405, 490, 450, 525, 475, 305, 270, 415, 510, 455, 545, 495, 315, 285, 435, 530, 410, 520, 465, 580, 535, 290, 245];
 
 const summaryByPeriod = {
   "7 d": {
@@ -59,34 +63,42 @@ const summaryByPeriod = {
     endDate: "Today",
     periodLabel: "last 30 days",
     chartPeriod: "Dec 3–Today",
-    ordersReady: { value: 584, change: "▲ 9.8 %", history: [128, 146, 152, 158] },
-    dispatchedValue: { value: "$196,400", change: "▲ 4.9 %", history: [44200, 48900, 51100, 52200] },
-    onTimeRate: { value: "97.1 %", change: "▲ 0.3 pp", changeTone: "gain" as const, history: [96.8, 97.0, 97.2, 97.1] },
-    delayed: { value: 6, change: "▼ 14.3 %", changeTone: "gain" as const, history: [8, 7, 6, 6] },
-    overviewCartonsTotal: "1,838 cartons",
+    ordersReady: {
+      value: 566,
+      change: "▲ 9.8 %",
+      history: [15, 19, 21, 18, 17, 13, 12, 18, 22, 20, 24, 21, 14, 13, 19, 23, 20, 25, 22, 15, 14, 20, 24, 18, 22, 19, 25, 21, 17, 20],
+    },
+    dispatchedValue: {
+      value: "$191,250",
+      change: "▲ 4.9 %",
+      history: [5200, 6400, 7100, 6500, 5900, 4300, 4000, 6000, 7300, 6700, 7800, 7100, 4700, 4200, 6200, 7600, 6800, 8100, 7400, 4900, 4400, 6500, 7900, 6100, 7400, 6850, 7920, 6980, 6200, 6800],
+    },
+    onTimeRate: {
+      value: "97.1 %",
+      change: "▲ 0.3 pp",
+      changeTone: "gain" as const,
+      history: [96.6, 97.1, 97.4, 96.9, 96.5, 97.2, 97.6, 96.8, 97.3, 97.0, 96.4, 97.5, 97.8, 97.2, 96.7, 97.4, 97.1, 96.9, 97.6, 97.3, 96.8, 97.2, 97.5, 97.0, 96.8, 97.4, 96.2, 96.6, 96.1, 96.4],
+    },
+    delayed: {
+      value: 6,
+      change: "▼ 14.3 %",
+      changeTone: "gain" as const,
+      history: [6, 5, 4, 5, 6, 4, 3, 5, 4, 5, 6, 4, 3, 4, 5, 3, 4, 5, 4, 3, 4, 5, 4, 5, 4, 4, 3, 4, 3, 3],
+    },
+    overviewCartonsTotal: "1,896 cartons",
     overviewCartonsChange: "▲ 8.1 %",
-    overviewWeightTotal: "12,190 kg",
+    overviewWeightTotal: "12,535 kg",
     overviewWeightChange: "▲ 6.5 %",
-    cartons: [
-      { label: "Dec 3", value: 412 },
-      { label: "Dec 12", value: 458 },
-      { label: "Dec 21", value: 476 },
-      { label: "Today", value: 492 },
-    ],
-    cartonsPrev: [384, 418, 442, 456],
-    weight: [
-      { label: "Dec 3", value: 2740 },
-      { label: "Dec 12", value: 3010 },
-      { label: "Dec 21", value: 3150 },
-      { label: "Today", value: 3290 },
-    ],
-    weightPrev: [2560, 2790, 2940, 3080],
+    cartons: days30.map((label, i) => ({ label, value: cartons30[i]! })),
+    cartonsPrev: [48, 56, 62, 60, 54, 40, 36, 55, 66, 61, 70, 65, 43, 39, 57, 68, 63, 74, 67, 45, 40, 59, 71, 56, 62, 66, 71, 68, 49, 41],
+    weight: days30.map((label, i) => ({ label, value: weight30[i]! })),
+    weightPrev: [315, 370, 410, 395, 355, 265, 240, 365, 435, 405, 465, 430, 285, 255, 375, 450, 415, 490, 445, 295, 265, 390, 470, 380, 440, 425, 490, 470, 315, 270],
     lane: {
-      value: "514 cartons",
+      value: "508 cartons",
       change: "▲ 10.5 %",
-      lastPeriod: "465",
-      share: "28.0 %",
-      history: [118, 126, 134, 136],
+      lastPeriod: "460",
+      share: "26.8 %",
+      history: [13, 17, 19, 16, 15, 11, 10, 16, 20, 18, 21, 19, 12, 11, 17, 21, 18, 22, 20, 13, 12, 18, 21, 15, 19, 17, 22, 18, 19, 18],
     },
   },
 } as const;
@@ -162,7 +174,7 @@ function inspectDelayed() {
       </div>
     </template>
 
-    <J3Grid :min="240" :gap="12" align="stretch">
+    <div class="db-kpi-grid">
       <J3Stat
         framed
         tone="heading"
@@ -248,7 +260,7 @@ function inspectDelayed() {
           <span>{{ summary.endDate }}</span>
         </template>
       </J3Stat>
-    </J3Grid>
+    </div>
 
     <div class="db-main-split">
       <section class="db-panel" aria-label="Throughput overview">
@@ -371,6 +383,14 @@ function inspectDelayed() {
   line-height: calc(1.230769rem * 0.8125);
 }
 
+.db-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--v5-size-space-12);
+  align-items: stretch;
+  min-width: 0;
+}
+
 .db-main-split {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
@@ -421,8 +441,18 @@ function inspectDelayed() {
 }
 
 @media (max-width: 899px) {
+  .db-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .db-main-split {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .db-kpi-grid {
+    gap: var(--v5-size-space-8);
   }
 }
 </style>

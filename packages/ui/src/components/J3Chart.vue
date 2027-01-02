@@ -1076,9 +1076,14 @@ export default /* @__PURE__ */ defineComponent({
       const hasFinite = Number.isFinite(minVal) && Number.isFinite(maxVal);
       const hasNegative = hasFinite && minVal < 0;
 
+      const autoTightSparkline = isSparklineHost && line && !hasNegative && hasFinite && validMax === null && maxVal > minVal;
       let domainMin: number;
       let domainMax: number;
-      if (!hasNegative) {
+      if (autoTightSparkline) {
+        const span = maxVal - minVal;
+        domainMin = Math.max(0, minVal - span * 0.25);
+        domainMax = maxVal + span * 0.1;
+      } else if (!hasNegative) {
         // Non-negative path: bit-identical to v1.38 single-series parity specimens.
         domainMin = 0;
         const autoMax = hasFinite ? Math.max(1, maxVal) : 1;
@@ -1305,13 +1310,16 @@ export default /* @__PURE__ */ defineComponent({
       const cappedNameEm = axis
         ? Math.min(maxNameEm, Math.max(AXIS_CHAR_WIDTH_RATIO, axisXAvailSpan / axisFontPx))
         : AXIS_CHAR_WIDTH_RATIO;
-      const stride = axis ? Math.max(1, Math.ceil((cappedNameEm * axisFontPx + 12) / Math.max(1, step))) : 1;
+      const baseStride = axis ? Math.max(1, Math.ceil((cappedNameEm * axisFontPx + 12) / Math.max(1, step))) : 1;
+      const stride = axis && n > 12 ? Math.max(baseStride, Math.ceil((n - 1) / 5)) : baseStride;
+      const useDomainBounds = hasNegative || autoTightSparkline;
       const yNum = (num: number) =>
-        hasNegative
+        useDomainBounds
           ? bottom - (bottom - top) * bounded(domainRatio(bounded(num, domainMax, domainMin), domainMin, domainMax), 1, 0)
           : bottom - (bottom - top) * bounded(domainRatio(bounded(num, maximum, 0), 0, maximum), 1, 0);
       const baselineY = hasNegative ? yNum(bounded(0, domainMax, domainMin)) : bottom;
-      const x = (i: number) => (line && n > 1 ? x0 + ((w - x0) * i) / (n - 1) : x0 + step * (i + 0.5));
+      const xEnd = !compact && line ? Math.max(x0 + 1, w - 5) : w;
+      const x = (i: number) => (line && n > 1 ? x0 + ((xEnd - x0) * i) / (n - 1) : x0 + step * (i + 0.5));
 
       function hit(e: MouseEvent | PointerEvent): number {
         const r = (e.currentTarget as Element).getBoundingClientRect();
@@ -1429,7 +1437,7 @@ export default /* @__PURE__ */ defineComponent({
 
       if (comparisonData) {
         const cn = comparisonData.length;
-        const cx = (i: number) => (cn > 1 ? x0 + ((w - x0) * i) / (cn - 1) : x0 + (w - x0) / 2);
+        const cx = (i: number) => (cn > 1 ? x0 + ((xEnd - x0) * i) / (cn - 1) : x0 + (xEnd - x0) / 2);
         for (let i = 1; i < cn; i++) {
           const prevVal = finiteValue(comparisonData[i - 1]);
           const curVal = finiteValue(comparisonData[i]);
@@ -1681,7 +1689,12 @@ export default /* @__PURE__ */ defineComponent({
             }),
           );
         }
-        if (axis && j === 0 && i % stride === 0 && axisXAvailSpan >= axisCharW) {
+        const showAxisLabel =
+          axis &&
+          j === 0 &&
+          axisXAvailSpan >= axisCharW &&
+          (i % stride === 0 || (n > 12 && i === n - 1 && (n - 1) % stride >= Math.ceil(stride * 0.6)));
+        if (showAxisLabel) {
           const anchor = line && n > 1 && i === 0 ? "start" : line && n > 1 && i === n - 1 ? "end" : "middle";
           const slotPx =
             stride >= n ? axisXAvailSpan : Math.min(axisXAvailSpan, Math.max(axisCharW, stride * step - 8));
@@ -1862,6 +1875,24 @@ export default /* @__PURE__ */ defineComponent({
         chart,
       );
 
+      const activeX = x(cell.i);
+      const activeY = cell.num !== null ? yNum(cell.num) : baselineY;
+      const tipOnLeft = activeX > w * 0.55;
+      const tipTopPx = Math.round(10 + bounded(activeY - 12, Math.max(8, ht - 30), 6));
+      const coreCaption =
+        !compact && !donut && selected
+          ? h(
+              "figcaption",
+              {
+                class: "j3-chart-tip-inline",
+                style: tipOnLeft
+                  ? { top: `${tipTopPx}px`, right: `${Math.round(12 + Math.max(4, w - activeX + 10))}px`, left: "auto" }
+                  : { top: `${tipTopPx}px`, left: `${Math.round(12 + Math.max(4, activeX + 10))}px`, right: "auto" },
+              },
+              [h("output", { "aria-live": "polite", role: "tooltip" }, detailContent ?? description(cell))],
+            )
+          : caption;
+
       return h(
         "figure",
         {
@@ -1871,7 +1902,7 @@ export default /* @__PURE__ */ defineComponent({
           "data-j3-selectable": selectableAttr.value,
         },
         [
-          caption,
+          coreCaption,
           compact && showGroupedBadges && normalized.legend.length ? renderPlotKey(normalized.legend, true) : null,
           surface,
           donut

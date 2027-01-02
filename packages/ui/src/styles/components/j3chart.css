@@ -192,6 +192,7 @@
   }
 
   .j3-chart:not(.j3-chart--compact) {
+    position: relative;
     display: grid;
     align-content: start;
     min-width: 0;
@@ -321,6 +322,19 @@
     right: 0;
     z-index: 2;
     background-color: var(--color-v5-canvas);
+    pointer-events: none;
+  }
+
+  .j3-plot-body > .j3-chart > figcaption.j3-chart-tip-inline:has(output:not(:empty)) {
+    position: absolute;
+    bottom: auto;
+    z-index: 3;
+    min-height: 0;
+    padding: 2px 6px;
+    border: var(--v5-size-hair) solid var(--color-v5-line);
+    background-color: var(--color-v5-canvas);
+    color: var(--color-v5-heading);
+    white-space: nowrap;
     pointer-events: none;
   }
 
