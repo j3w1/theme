@@ -27,7 +27,7 @@ import { J3Link } from "../../src/index";
 // C2 components: one import statement each (C2 coordinator).
 import { J3RelativeTime, J3Text } from "../../src/index";
 import { J3Breadcrumbs, J3SkipLink } from "../../src/index";
-import { J3SidebarNav } from "../../src/index";
+import { J3SidebarNav, J3NavRail } from "../../src/index";
 import { J3Splitter } from "../../src/index";
 import { J3Page, J3PageHeader } from "../../src/index";
 import { J3CommandPalette } from "../../src/index";
@@ -37,7 +37,7 @@ import { J3WorkspaceSwitcher } from "../../src/index";
 import { J3Disclosure, J3Tree } from "../../src/index";
 import { J3Menu } from "../../src/index";
 import { J3Card, J3Panel } from "../../src/index";
-import { J3ConfirmDialog, J3Dialog, J3Drawer } from "../../src/index";
+import { J3ConfirmDialog, J3Dialog, J3DockPanel, J3Drawer } from "../../src/index";
 import { J3Prose } from "../../src/index";
 import { J3Pagination, J3Toolbar } from "../../src/index";
 import { J3HoverCard } from "../../src/index";
@@ -254,6 +254,19 @@ createApp(() => [
     title: "Details",
     "onUpdate:open": (value: boolean) => { drawerOpen.value = value; },
   }, () => Array.from({ length: 80 }, (_, index) => h("p", { style: "margin: 0" }, `Drawer line ${index + 1}`)))),
+  box("J3NavRail", h(J3NavRail, {
+    mode: "wide",
+    modelValue: "home",
+    items: [{ id: "home", label: "Home", icon: "home" }],
+  })),
+  box("J3DockPanel", h("div", { style: "display: grid; height: 180px" }, [
+    h(J3DockPanel, {
+      open: true,
+      mode: "docked",
+      title: "Inspector",
+      width: 260,
+    }, () => Array.from({ length: 60 }, (_, index) => h("p", { style: "margin: 0" }, `Dock line ${index + 1}`))),
+  ])),
   box("J3ConfirmDialog", h(J3ConfirmDialog, {
     open: confirmDialogOpen.value,
     title: "Delete drafts?",

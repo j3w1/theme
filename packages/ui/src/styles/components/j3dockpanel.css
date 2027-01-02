@@ -1,0 +1,163 @@
+/* J3DockPanel: docked full-height side panel with zero margin, zero shadow, true black surface,
+   and quiet hairline edge divider. Sits beside page content in docked mode (>= 1024 px) so the
+   content shrinks beside it; switches to content-fill (600-1023 px right) or full-screen (< 600 px)
+   with zero margin when space is tight. */
+@layer j3.components {
+  .j3-dock-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    background: var(--color-v5-canvas);
+    color: var(--color-v5-text);
+    border: 0;
+    border-radius: var(--radius-none);
+    box-shadow: none;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    outline: none;
+    min-inline-size: 0;
+    min-block-size: 0;
+  }
+
+  .j3-dock-panel--docked {
+    block-size: 100%;
+    min-block-size: 0;
+    flex: none;
+  }
+
+  .j3-dock-panel--docked.j3-dock-panel--right {
+    border-inline-start: var(--v5-size-hair) solid var(--color-v5-divider);
+    animation: j3-dock-slide-right var(--v5-motion-motion-regular) var(--v5-motion-motion-ease) both;
+  }
+
+  .j3-dock-panel--docked.j3-dock-panel--left {
+    border-inline-end: var(--v5-size-hair) solid var(--color-v5-divider);
+    animation: j3-dock-slide-left var(--v5-motion-motion-regular) var(--v5-motion-motion-ease) both;
+  }
+
+  .j3-dock-panel--content-fill {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: var(--j3-dock-panel-rail-offset, 0px);
+    inset-inline-end: 0;
+    inline-size: auto;
+    block-size: 100dvh;
+    z-index: 50;
+    border-inline-start: var(--v5-size-hair) solid var(--color-v5-divider);
+    animation: j3-dock-slide-right var(--v5-motion-motion-regular) var(--v5-motion-motion-ease) both;
+  }
+
+  .j3-dock-panel--fullscreen {
+    position: fixed;
+    inset: 0;
+    inline-size: 100vw;
+    block-size: 100dvh;
+    z-index: 50;
+    animation: j3-dock-slide-right var(--v5-motion-motion-regular) var(--v5-motion-motion-ease) both;
+  }
+
+  @keyframes j3-dock-slide-right {
+    from {
+      opacity: 0;
+      transform: translateX(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes j3-dock-slide-left {
+    from {
+      opacity: 0;
+      transform: translateX(-12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  .j3-dock-panel-head {
+    padding: var(--v5-size-space-10) var(--v5-size-panel-padding);
+    border-block-end: var(--v5-size-hair) solid var(--color-v5-divider);
+    background: var(--color-v5-canvas);
+  }
+
+  .j3-dock-panel-head-row {
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  .j3-dock-panel-head-lead {
+    display: flex;
+    align-items: center;
+    gap: var(--v5-size-space-6);
+    min-inline-size: 0;
+    flex: 1 1 0;
+  }
+
+  .j3-dock-panel-head-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--v5-size-space-4);
+    flex: none;
+  }
+
+  .j3-dock-panel-title {
+    margin: 0;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .j3-dock-panel-body {
+    min-block-size: 0;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    background: var(--color-v5-canvas);
+  }
+
+  .j3-dock-panel-content {
+    padding: var(--v5-size-panel-padding);
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    background: var(--color-v5-canvas);
+  }
+
+  .j3-dock-panel-foot {
+    padding: var(--v5-size-space-8) var(--v5-size-panel-padding);
+    border-block-start: var(--v5-size-hair) solid var(--color-v5-divider);
+    background: var(--color-v5-canvas);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .j3-dock-panel,
+    .j3-dock-panel--docked.j3-dock-panel--right,
+    .j3-dock-panel--docked.j3-dock-panel--left,
+    .j3-dock-panel--content-fill,
+    .j3-dock-panel--fullscreen {
+      animation: none;
+    }
+  }
+
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-dock-panel,
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-dock-panel--docked.j3-dock-panel--right,
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-dock-panel--docked.j3-dock-panel--left,
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-dock-panel--content-fill,
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-dock-panel--fullscreen {
+    animation: none;
+  }
+
+  @media (forced-colors: active) {
+    .j3-dock-panel--docked.j3-dock-panel--right,
+    .j3-dock-panel--docked.j3-dock-panel--left,
+    .j3-dock-panel--content-fill,
+    .j3-dock-panel-head,
+    .j3-dock-panel-foot {
+      border-color: CanvasText;
+    }
+  }
+}

@@ -102,6 +102,10 @@ A component's own ring is 1 px solid v5 focus red, or v5 heading where it sits o
 | J3Dialog | The body scroll area viewport, when the content scrolls (tabindex 0) | J3ScrollArea's ring |
 | J3Drawer | The close button (when open) | J3Button's ring |
 | J3Drawer | The body scroll area viewport, when the content scrolls (tabindex 0) | J3ScrollArea's ring |
+| J3NavRail | An enabled destination button or link | 1 px solid v5 focus red, 2 px inside its edge |
+| J3DockPanel | The panel surface, focused programmatically on open (tabindex -1) | no ring, as a programmatic focus target |
+| J3DockPanel | The close button (when open in docked mode) | J3Button's ring |
+| J3DockPanel | The body scroll area viewport, when the content scrolls (tabindex 0) | J3ScrollArea's ring |
 | J3ConfirmDialog | The close button (when open) | J3Button's ring |
 | J3ConfirmDialog | The body scroll area viewport, when the content scrolls (tabindex 0) | J3ScrollArea's ring |
 | J3ConfirmDialog | The safe action (when open) | J3Button's ring |

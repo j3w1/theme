@@ -124,6 +124,8 @@ export const entries = {
   J3Dialog: { props: { title: "Publish release?" }, slots: { default: "Creates a release." }, opened: openDialog },
   J3ConfirmDialog: { props: { title: "Delete draft?", message: "Removes the draft." }, opened: openDialog },
   J3Drawer: { props: { title: "Filters" }, slots: { default: "Show finished" }, opened: openDialog },
+  J3DockPanel: { props: { open: true, title: "Inspector", mode: "docked" }, slots: { default: "Docked details" } },
+  J3NavRail: { props: { modelValue: "home", mode: "wide", items: [{ id: "home", label: "Home", icon: "home" }, { id: "inbox", label: "Inbox", icon: "inbox", badge: 2 }] } },
   J3ShortcutsDialog: { props: { items: [{ label: "Find", keys: ["Ctrl", "F"] }] }, opened: openDialog },
   J3Tooltip: { props: { text: "Reload keeps the layout" }, slots: { default: { is: "J3Button", slots: { default: "Reload" } } }, opened: ".j3-tooltip-tip:popover-open" },
   J3Popover: { props: { label: "Filter options" }, slots: { default: "Only breaking changes" }, opened: openPanel },

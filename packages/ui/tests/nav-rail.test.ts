@@ -1,0 +1,131 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { createSSRApp, h, nextTick } from "vue";
+import { renderToString } from "@vue/server-renderer";
+import { enableAutoUnmount, mount } from "@vue/test-utils";
+import UI, { J3NavRail, J3Provider, type J3NavRailItem } from "../src/index";
+
+enableAutoUnmount(afterEach);
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+const ITEMS: J3NavRailItem[] = [
+  { id: "home", label: "Home", icon: "home" },
+  { id: "inbox", label: "Inbox", icon: "inbox", badge: 3, badgeTooltip: "3 waiting" },
+  { id: "work", label: "Work", icon: "work" },
+  { id: "chat", label: "Chat", icon: "chat" },
+  { id: "agents", label: "Agents", icon: "agents" },
+];
+
+const UTILITIES: J3NavRailItem[] = [
+  { id: "settings", label: "Settings", icon: "gear" },
+];
+
+describe("J3NavRail", () => {
+  it("exports J3NavRail and registers it globally via the UI plugin", () => {
+    const wrapper = mount(
+      { template: '<J3Provider><J3NavRail :items="items" mode="wide" /></J3Provider>', data: () => ({ items: ITEMS }) },
+      { global: { plugins: [UI] } },
+    );
+    expect(wrapper.find('[data-j3-cmp="J3NavRail"]').exists()).toBe(true);
+  });
+
+  it("renders icon and word inside each button, separates utilities, and marks only the active item with aria-current", async () => {
+    const wrapper = mount(J3NavRail, {
+      props: { items: ITEMS, utilityItems: UTILITIES, modelValue: "inbox", mode: "wide" },
+    });
+
+    const nav = wrapper.find("nav");
+    expect(nav.attributes("aria-label")).toBe("Workspace navigation");
+    expect(nav.attributes("data-j3-mode")).toBe("wide");
+    expect(nav.attributes("data-j3-nav-width")).toBe("76");
+
+    const buttons = wrapper.findAll(".j3-nav-rail-btn");
+    expect(buttons).toHaveLength(6);
+    expect(buttons[1].attributes("aria-current")).toBe("page");
+    expect(buttons[0].attributes("aria-current")).toBeUndefined();
+    expect(buttons[1].attributes("aria-label")).toBe("Inbox · 3 waiting");
+    expect(buttons[1].find(".j3-nav-rail-label").text()).toBe("Inbox");
+    expect(buttons[1].find('[data-j3-cmp="J3Icon"]').exists()).toBe(true);
+    expect(wrapper.find(".j3-nav-rail-badge").text()).toBe("3");
+    expect(wrapper.find(".j3-nav-rail-utilities").exists()).toBe(true);
+
+    await buttons[2].trigger("click");
+    expect(wrapper.emitted("update:modelValue")).toEqual([["work"]]);
+    expect(wrapper.emitted("select")?.[0]?.[0]).toEqual(ITEMS[2]);
+  });
+
+  it("supports uncontrolled selection and ignores clicks on disabled items", async () => {
+    const items: J3NavRailItem[] = [
+      { id: "home", label: "Home", icon: "home" },
+      { id: "locked", label: "Locked", icon: "key", disabled: true },
+    ];
+    const wrapper = mount(J3NavRail, { props: { items, mode: "wide" } });
+    const buttons = wrapper.findAll(".j3-nav-rail-btn");
+
+    await buttons[1].trigger("click");
+    expect(wrapper.emitted("update:modelValue")).toBeUndefined();
+    expect(buttons[1].attributes("aria-disabled")).toBe("true");
+
+    await buttons[0].trigger("click");
+    expect(wrapper.emitted("update:modelValue")).toEqual([["home"]]);
+    expect(buttons[0].attributes("aria-current")).toBe("page");
+  });
+
+  it("switches responsive widths automatically and renders a horizontal bottom strip with no More button below 600 px", async () => {
+    const setWidth = async (width: number) => {
+      Object.defineProperty(window, "innerWidth", { value: width, configurable: true, writable: true });
+      window.dispatchEvent(new Event("resize"));
+      await nextTick();
+    };
+
+    Object.defineProperty(window, "innerWidth", { value: 1440, configurable: true, writable: true });
+    const wrapper = mount(J3NavRail, { props: { items: ITEMS, utilityItems: UTILITIES, modelValue: "home" } });
+    await nextTick();
+    expect(wrapper.find("nav").attributes("data-j3-mode")).toBe("wide");
+    expect(wrapper.find("nav").attributes("data-j3-nav-width")).toBe("76");
+
+    await setWidth(960);
+    expect(wrapper.find("nav").attributes("data-j3-mode")).toBe("tablet");
+    expect(wrapper.find("nav").attributes("data-j3-nav-width")).toBe("68");
+
+    await setWidth(768);
+    expect(wrapper.find("nav").attributes("data-j3-mode")).toBe("fold");
+    expect(wrapper.find("nav").attributes("data-j3-nav-width")).toBe("60");
+
+    await setWidth(412);
+    expect(wrapper.find("nav").attributes("data-j3-mode")).toBe("bottom");
+    expect(wrapper.find(".j3-nav-rail-strip").exists()).toBe(true);
+    const cells = wrapper.findAll(".j3-nav-rail-cell");
+    expect(cells).toHaveLength(6);
+    expect(wrapper.text()).not.toContain("More");
+  });
+
+  it("renders safe href links as anchors and refuses javascript: URLs", () => {
+    const wrapper = mount(J3NavRail, {
+      props: {
+        mode: "wide",
+        items: [
+          { id: "docs", label: "Docs", icon: "layers", href: "/docs" },
+          { id: "bad", label: "Bad", icon: "key", href: "javascript:alert(1)" },
+        ],
+      },
+    });
+    const btns = wrapper.findAll(".j3-nav-rail-btn");
+    expect(btns[0].element.tagName).toBe("A");
+    expect(btns[0].attributes("href")).toBe("/docs");
+    expect(btns[1].element.tagName).toBe("BUTTON");
+    expect(btns[1].attributes("href")).toBeUndefined();
+  });
+
+  it("renders cleanly on the server (SSR)", async () => {
+    const app = createSSRApp({
+      render: () => h(J3Provider, null, () => h(J3NavRail, { items: ITEMS, utilityItems: UTILITIES, modelValue: "inbox" })),
+    }).use(UI);
+    const html = await renderToString(app);
+    expect(html).toContain('data-j3-cmp="J3NavRail"');
+    expect(html).toContain('aria-current="page"');
+    expect(html).toContain("Inbox");
+  });
+});

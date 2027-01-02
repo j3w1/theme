@@ -1133,6 +1133,28 @@ Import from `@j3w1/ui`.
 | `update:modelValue` | `value: string \| number` | Write the new value to modelValue. |
 | `select` | `item: J3SidebarNavItem` | Returns the original item after updating the model. Modified link clicks stay native. |
 
+## J3NavRail
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `items` | `J3NavRailItem[]` | No | — | Primary destinations shown in the vertical rail or horizontal phone strip. |
+| `utilityItems` | `J3NavRailItem[]` | No | — | Secondary utility destinations pinned at the bottom of the rail or trailing in the phone strip. |
+| `modelValue` | `string \| number` | No | — | Parent value for modelValue. |
+| `label` | `string` | No | `"Workspace navigation"` | Visible or accessible name of the control. |
+| `mode` | `"auto" \| "wide" \| "tablet" \| "fold" \| "bottom"` | No | `"auto"` | Layout mode: auto switches wide (>= 1280), tablet (>= 900), fold (>= 600), and bottom (< 600). |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+
+| Slot | Props | Description |
+| --- | --- | --- |
+| `item` | `scope: { item: J3NavRailItem; active: boolean; mode: "wide" \| "tablet" \| "fold" \| "bottom" }` | Replace the icon and word inside a destination button. |
+
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:modelValue` | `value: string \| number` | Write the new value to modelValue. |
+| `select` | `item: J3NavRailItem` | Emits the chosen entry. |
+
 ## J3SkipLink
 
 Import from `@j3w1/ui`.
@@ -2304,6 +2326,40 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- |
 | `open` | — | `void` | Ask the parent to open the drawer through v-model:open. |
 | `close` | — | `void` | Ask the parent to close the drawer through v-model:open. It works while busy too. |
+
+## J3DockPanel
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `open` | `boolean` | No | `false` | Parent value for open. |
+| `title` | `string` | No | `"Details"` | Heading for the content. |
+| `side` | `"right" \| "left"` | No | `"right"` | Edge the panel docks to: right (default) or left. |
+| `width` | `number \| string` | No | `400` | Preferred docked width in pixels or a CSS length (capped at 540 px on the right and 320 px on the left). |
+| `mode` | `"auto" \| "docked" \| "content-fill" \| "fullscreen"` | No | `"auto"` | Layout mode: auto switches docked (>= 1024 px), content-fill (600-1023 px right), and fullscreen (< 600 px). |
+| `railOffset` | `number` | No | `0` | Inline-start offset in pixels reserved for J3NavRail in content-fill mode. |
+| `persistent` | `boolean` | No | `false` | Keep the panel open on Escape. The Close or Back button still works. |
+| `backLabel` | `string` | No | `"Back"` | Label on the Back button shown in content-fill and fullscreen modes. |
+| `closeLabel` | `string` | No | `"Close panel"` | Accessible label for the Close icon button in docked mode. |
+| `scrollKey` | `string` | No | — | Remember scroll position per history entry in the panel body. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+
+| Slot | Props | Description |
+| --- | --- | --- |
+| `default` | — | Main content supplied by the caller. |
+| `title-extra` | — | Optional badge or tag beside the panel title. |
+| `header-actions` | `scope: { close: () => void }` | Add actions to the header before the Close button. |
+| `footer` | `scope: { close: () => void }` | Optional footer row anchored at the bottom of the panel. |
+
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:open` | `open: boolean` | Write the new value to open. |
+
+| Method | Parameters | Returns | Description |
+| --- | --- | --- | --- |
+| `open` | — | `void` | Ask the parent to open the panel through v-model:open. |
+| `close` | — | `void` | Ask the parent to close the panel through v-model:open. |
 
 ## J3ShortcutsDialog
 
