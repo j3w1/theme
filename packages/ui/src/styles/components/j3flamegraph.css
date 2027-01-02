@@ -123,10 +123,11 @@
     min-height: 30px;
     padding-block: 3px;
     background-color: var(--color-v5-canvas);
+    border-bottom: var(--v5-size-hair) solid var(--color-v5-hairline);
   }
 
-  .j3-flame-graph .j3-flame-graph-row[data-zebra="even"] {
-    background-color: var(--color-v5-hover);
+  .j3-flame-graph .j3-flame-graph-row:last-child {
+    border-bottom: 0;
   }
 
   .j3-flame-graph .j3-flame-graph-depth {
@@ -156,7 +157,7 @@
     padding-inline: 6px;
     margin: 0;
     overflow: hidden;
-    border: var(--v5-size-hair) solid var(--color-v5-line);
+    border: var(--v5-size-hair) solid var(--color-v5-divider);
     border-radius: 2px;
     background-color: var(--color-v5-canvas);
     color: var(--color-v5-text);
@@ -195,20 +196,21 @@
   .j3-flame-graph .j3-flame-graph-bar[data-tone="quiet"] { --_j3-flame-tone: var(--color-v5-status-quiet); }
 
   .j3-flame-graph .j3-flame-graph-bar--active {
-    border-color: var(--color-v5-edge);
+    border-color: var(--color-v5-divider);
     background-color: var(--color-v5-canvas);
     color: var(--color-v5-heading);
     z-index: 1;
   }
 
   .j3-flame-graph .j3-flame-graph-bar[aria-pressed="true"] {
-    border-color: var(--color-v5-edge);
-    background-color: color-mix(in srgb, var(--_j3-flame-tone) 14%, var(--color-v5-canvas));
+    border-color: var(--color-v5-divider);
+    background-color: color-mix(in srgb, var(--_j3-flame-tone) 12%, var(--color-v5-canvas));
     color: var(--color-v5-heading);
     font-weight: var(--font-weight-bold);
   }
 
   .j3-flame-graph .j3-flame-graph-bar--ancestor {
+    border-color: var(--color-v5-divider);
     background-color: var(--color-v5-canvas);
     border-style: dashed;
   }
@@ -305,10 +307,11 @@
 
   .j3-flame-graph .j3-flame-graph-unrecorded-item {
     background-color: var(--color-v5-canvas);
+    border-bottom: var(--v5-size-hair) solid var(--color-v5-hairline);
   }
 
-  .j3-flame-graph .j3-flame-graph-unrecorded-item[data-zebra="even"] {
-    background-color: var(--color-v5-hover);
+  .j3-flame-graph .j3-flame-graph-unrecorded-item:last-child {
+    border-bottom: 0;
   }
 
   .j3-flame-graph .j3-flame-graph-unrecorded-btn {
@@ -358,8 +361,8 @@
       color: var(--color-v5-heading);
     }
 
-    .j3-flame-graph .j3-flame-graph-bar:hover {
-      border-color: var(--color-v5-edge);
+    .j3-flame-graph .j3-flame-graph-bar:not([aria-pressed="true"]):hover {
+      border-color: var(--color-v5-divider);
       background-color: var(--color-v5-canvas);
       color: var(--color-v5-heading);
       z-index: 1;
@@ -419,7 +422,7 @@
   @media (forced-colors: active) {
     .j3-flame-graph .j3-flame-graph-bar {
       forced-color-adjust: none;
-      border: 1px solid CanvasText;
+      border-color: CanvasText;
       background-color: Canvas !important;
       color: CanvasText;
     }

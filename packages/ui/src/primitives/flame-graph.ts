@@ -65,11 +65,12 @@ export function formatFlameTime(value: number | null, unit: J3FlameGraphUnit = "
   if (roundedMs < 1000) {
     return `${sign}${numberText(roundedMs)} ms`;
   }
-  const roundedSec = Math.round((abs / 1000) * 100) / 100;
-  if (roundedSec < 60) {
-    const text = Number.isInteger(roundedSec)
-      ? String(roundedSec)
-      : roundedSec.toFixed(roundedSec < 10 ? 2 : 1).replace(/\.?0+$/, "");
+  const rawSec = abs / 1000;
+  const displaySec = rawSec < 10 ? Math.round(rawSec * 100) / 100 : Math.round(rawSec * 10) / 10;
+  if (displaySec < 60) {
+    const text = Number.isInteger(displaySec)
+      ? String(displaySec)
+      : displaySec.toFixed(displaySec < 10 ? 2 : 1).replace(/\.?0+$/, "");
     return `${sign}${text} s`;
   }
   const totalSec = Math.round(abs / 1000);
@@ -348,7 +349,7 @@ export function normalizeFlameGraph(
       for (const lane of subLanes) {
         const last = lane[lane.length - 1]!;
         const nonOverlapping =
-          last.end! < span.start! || (last.end! === span.start! && (last.duration! > 0 || span.duration! > 0));
+          last.end! < span.start! || (last.end! === span.start! && last.duration! > 0);
         if (nonOverlapping) {
           lane.push(span);
           placed = true;

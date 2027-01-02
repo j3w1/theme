@@ -10543,7 +10543,7 @@ Import from `@j3w1/ui`.
 
 - `--color-v5-accent`
 - `--color-v5-canvas`
-- `--color-v5-edge`
+- `--color-v5-divider`
 - `--color-v5-focus`
 - `--color-v5-gold`
 - `--color-v5-hairline`

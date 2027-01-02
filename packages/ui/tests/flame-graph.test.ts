@@ -76,6 +76,7 @@ describe("flame-graph primitives", () => {
     expect(formatFlameTime(420, "ms")).toBe("420 ms");
     expect(formatFlameTime(999.96, "ms")).toBe("1 s");
     expect(formatFlameTime(2500, "ms")).toBe("2.5 s");
+    expect(formatFlameTime(59950, "ms")).toBe("1m");
     expect(formatFlameTime(59999, "ms")).toBe("1m");
     expect(formatFlameTime(125000, "ms")).toBe("2m 5s");
     expect(formatFlameTime(2.5, "s")).toBe("2.5 s");
@@ -107,6 +108,18 @@ describe("flame-graph primitives", () => {
     expect(depth1Lanes).toHaveLength(2);
     expect(depth1Lanes[0]?.spans.map((s) => s.id)).toEqual(["w1", "w3"]);
     expect(depth1Lanes[1]?.spans.map((s) => s.id)).toEqual(["w2"]);
+  });
+
+  it("places a zero-duration span and a co-starting positive sibling in separate sub-lanes (a5.2)", () => {
+    const graph = normalizeFlameGraph([
+      { id: "root", label: "Run", start: 0, end: 1000 },
+      { id: "zero", parentId: "root", label: "Mark", start: 200, end: 200 },
+      { id: "work", parentId: "root", label: "Work", start: 200, end: 600 },
+    ]);
+    const depth1Lanes = graph.timedRows.filter((lane) => lane.depth === 1);
+    expect(depth1Lanes).toHaveLength(2);
+    expect(depth1Lanes[0]?.spans.map((s) => s.id)).toEqual(["zero"]);
+    expect(depth1Lanes[1]?.spans.map((s) => s.id)).toEqual(["work"]);
   });
 });
 
@@ -149,13 +162,16 @@ describe("J3FlameGraph", () => {
         items: [
           { id: "run", label: "Run", start: 0, end: 1000, state: "ok" },
           { id: "instant", parentId: "run", label: "Instant check", start: 500, end: 500, state: "ok" },
+          { id: "endMark", parentId: "run", label: "End mark", start: 1000, end: 1000, state: "ok" },
           { id: "durOnly", parentId: "run", label: "Duration only", duration: 350, state: "fail" },
           { id: "endOnly", parentId: "run", label: "End only", end: 900, state: "ok" },
         ],
       },
     });
-    // Zero-duration timed span stays visible in the chart.
+    // Zero-duration timed span stays visible and clamps at windowEnd (a3.7, a5.3).
     expect(wrapper.find('[data-span-id="instant"].j3-flame-graph-bar--zero').exists()).toBe(true);
+    const endMarkStyle = wrapper.find('[data-span-id="endMark"]').attributes("style") ?? "";
+    expect(endMarkStyle).toContain("calc(100% - 10px)");
     // Partial timing preserves recorded duration and end without claiming Duration: Not recorded.
     const unrecText = wrapper.find(".j3-flame-graph-unrecorded").text();
     expect(unrecText).toContain("Duration 350 ms");

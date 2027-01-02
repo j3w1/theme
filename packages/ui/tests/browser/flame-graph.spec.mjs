@@ -4,8 +4,8 @@ import { verification } from "../../../../tests/browser/verification.mjs";
 
 const TOKENS = {
   black: "rgb(0, 0, 0)",
-  hover: "rgb(13, 7, 7)",
-  line: "rgb(72, 43, 43)",
+  divider: "rgb(42, 26, 26)",
+  hairline: "rgb(26, 16, 16)",
   statusOk: "rgb(111, 214, 152)",
   gold: "rgb(242, 198, 114)",
   statusAttention: "rgb(247, 91, 0)",
@@ -39,15 +39,16 @@ test(
     const fg = root.locator("#fg-populated");
 
     await expect(fg).toHaveCSS("background-color", TOKENS.black);
-    await expect(fg.locator('.j3-flame-graph-row[data-zebra="odd"]').first()).toHaveCSS("background-color", TOKENS.black);
-    await expect(fg.locator('.j3-flame-graph-row[data-zebra="even"]').first()).toHaveCSS("background-color", TOKENS.hover);
+    await expect(fg.locator(".j3-flame-graph-row").first()).toHaveCSS("background-color", TOKENS.black);
+    await expect(fg.locator(".j3-flame-graph-row").first()).toHaveCSS("border-bottom-color", TOKENS.hairline);
+    await expect(fg.locator(".j3-flame-graph-row").nth(1)).toHaveCSS("background-color", TOKENS.black);
 
-    // Uniform quiet 1 px line border on all four sides (no coloured frames or side lines).
+    // Uniform quiet 1 px divider border rgb(42,26,26) on all four sides (no coloured frames or side lines).
     const bar = fg.locator('[data-span-id="build"]');
-    await expect(bar).toHaveCSS("border-top-color", TOKENS.line);
-    await expect(bar).toHaveCSS("border-right-color", TOKENS.line);
-    await expect(bar).toHaveCSS("border-bottom-color", TOKENS.line);
-    await expect(bar).toHaveCSS("border-left-color", TOKENS.line);
+    await expect(bar).toHaveCSS("border-top-color", TOKENS.divider);
+    await expect(bar).toHaveCSS("border-right-color", TOKENS.divider);
+    await expect(bar).toHaveCSS("border-bottom-color", TOKENS.divider);
+    await expect(bar).toHaveCSS("border-left-color", TOKENS.divider);
     await expect(bar).toHaveCSS("border-left-width", "1px");
 
     // D-109 status tones on status dots.
@@ -174,13 +175,22 @@ test(
     expect(fc.timeColor).toBe(fc.barColor);
     await page.emulateMedia({ forcedColors: "none" });
 
-    // RTL mirrors middle and last axis ticks so the last tick stays inside the canvas (a3.10).
+    // RTL mirrors last axis tick (m41 > 0, staying inside ticks bounds) and mirrors breadcrumb separator (a3.10, a5.1).
+    await fg.locator('[data-span-id="build"]').click();
     await fg.evaluate((el) => el.setAttribute("dir", "rtl"));
-    const rtlLastTransform = await fg
-      .locator(".j3-flame-graph-tick")
-      .last()
-      .evaluate((el) => getComputedStyle(el).transform);
-    expect(rtlLastTransform).not.toContain("-1");
+    const rtlMetrics = await fg.evaluate((el) => {
+      const ticks = el.querySelector(".j3-flame-graph-ticks").getBoundingClientRect();
+      const lastTickEl = el.querySelector(".j3-flame-graph-tick:last-child");
+      const lastRect = lastTickEl.getBoundingClientRect();
+      const m41 = new DOMMatrix(getComputedStyle(lastTickEl).transform).m41;
+      const sepEl = el.querySelector(".j3-flame-graph-sep");
+      const sepM11 = new DOMMatrix(getComputedStyle(sepEl).transform).m11;
+      return { m41, sepM11, lastLeft: lastRect.left, ticksLeft: ticks.left };
+    });
+    expect(rtlMetrics.m41).toBeGreaterThan(0);
+    expect(rtlMetrics.lastLeft).toBeGreaterThanOrEqual(rtlMetrics.ticksLeft - 1);
+    expect(rtlMetrics.sepM11).toBe(-1);
     await fg.evaluate((el) => el.removeAttribute("dir"));
+    await fg.locator("button.j3-flame-graph-reset").click();
   },
 );

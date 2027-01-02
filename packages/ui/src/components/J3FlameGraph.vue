@@ -529,85 +529,91 @@ export default /* @__PURE__ */ defineComponent({
                 ),
               ),
             ]),
-            ...visibleRows.map((row, rIdx) =>
-              h(
-                "div",
-                {
-                  key: `depth-${row.depth}-lane-${row.laneIndex}`,
-                  class: "j3-flame-graph-row",
-                  "data-depth": row.depth,
-                  "data-lane": row.laneIndex,
-                  "data-zebra": rIdx % 2 === 1 ? "even" : "odd",
-                },
-                [
-                  h(
-                    "span",
-                    { class: "j3-flame-graph-depth", "aria-hidden": "true" },
-                    row.laneIndex === 0 ? `L${row.depth}` : "",
-                  ),
-                  h(
-                    "div",
-                    { class: "j3-flame-graph-lane" },
-                    row.bars.map((bar) => {
-                      const tone = flameToneForState(bar.span.state);
-                      const isActive = activeId.value === bar.span.id;
-                      return h(
-                        "button",
-                        {
-                          key: bar.span.id,
-                          ref: (el: unknown) => setBarRef(bar.span.id, el),
-                          type: "button",
-                          class: [
-                            "j3-flame-graph-bar",
-                            {
-                              "j3-flame-graph-bar--active": isActive,
-                              "j3-flame-graph-bar--zoomed": bar.isZoomed,
-                              "j3-flame-graph-bar--ancestor": bar.isAncestor,
-                              "j3-flame-graph-bar--zero": bar.isZero,
+            ...(() => {
+              const seenDepths = new Set<number>();
+              return visibleRows.map((row, rIdx) => {
+                const showDepth = !seenDepths.has(row.depth);
+                seenDepths.add(row.depth);
+                return h(
+                  "div",
+                  {
+                    key: `depth-${row.depth}-lane-${row.laneIndex}`,
+                    class: "j3-flame-graph-row",
+                    "data-depth": row.depth,
+                    "data-lane": row.laneIndex,
+                  },
+                  [
+                    h(
+                      "span",
+                      { class: "j3-flame-graph-depth", "aria-hidden": "true" },
+                      showDepth ? `L${row.depth}` : "",
+                    ),
+                    h(
+                      "div",
+                      { class: "j3-flame-graph-lane" },
+                      row.bars.map((bar) => {
+                        const tone = flameToneForState(bar.span.state);
+                        const isActive = activeId.value === bar.span.id;
+                        return h(
+                          "button",
+                          {
+                            key: bar.span.id,
+                            ref: (el: unknown) => setBarRef(bar.span.id, el),
+                            type: "button",
+                            class: [
+                              "j3-flame-graph-bar",
+                              {
+                                "j3-flame-graph-bar--active": isActive,
+                                "j3-flame-graph-bar--zoomed": bar.isZoomed,
+                                "j3-flame-graph-bar--ancestor": bar.isAncestor,
+                                "j3-flame-graph-bar--zero": bar.isZero,
+                              },
+                            ],
+                            tabindex: rovingId === bar.span.id ? 0 : -1,
+                            "data-span-id": bar.span.id,
+                            "data-tone": tone,
+                            "data-state": bar.span.state ?? undefined,
+                            "data-narrow": bar.narrowTier,
+                            "aria-label": describeBarAria(bar),
+                            "aria-pressed": bar.isZoomed ? "true" : undefined,
+                            style: {
+                              insetInlineStart: bar.isZero
+                                ? `min(${bar.leftPct}%, calc(100% - 10px))`
+                                : `${bar.leftPct}%`,
+                              width: bar.isZero ? undefined : `${bar.widthPct}%`,
                             },
+                            onPointerenter: () => {
+                              activeId.value = bar.span.id;
+                            },
+                            onFocus: () => {
+                              focusedId.value = bar.span.id;
+                              activeId.value = bar.span.id;
+                            },
+                            onBlur: () => {
+                              if (focusedId.value === bar.span.id) {
+                                focusedId.value = null;
+                              }
+                            },
+                            onKeydown: (e: KeyboardEvent) => onBarKeydown(e, bar),
+                            onClick: () => activateTimedSpan(bar.span),
+                          },
+                          [
+                            h("span", { class: "j3-flame-graph-dot", "aria-hidden": "true" }),
+                            h("span", { class: "j3-flame-graph-bar-label" }, bar.span.label),
+                            " ",
+                            h(
+                              "span",
+                              { class: "j3-flame-graph-bar-time" },
+                              formatFlameTime(bar.span.duration, unit),
+                            ),
                           ],
-                          tabindex: rovingId === bar.span.id ? 0 : -1,
-                          "data-span-id": bar.span.id,
-                          "data-tone": tone,
-                          "data-state": bar.span.state ?? undefined,
-                          "data-narrow": bar.narrowTier,
-                          "aria-label": describeBarAria(bar),
-                          "aria-pressed": bar.isZoomed ? "true" : undefined,
-                          style: {
-                            insetInlineStart: `${bar.leftPct}%`,
-                            width: bar.isZero ? undefined : `${bar.widthPct}%`,
-                          },
-                          onPointerenter: () => {
-                            activeId.value = bar.span.id;
-                          },
-                          onFocus: () => {
-                            focusedId.value = bar.span.id;
-                            activeId.value = bar.span.id;
-                          },
-                          onBlur: () => {
-                            if (focusedId.value === bar.span.id) {
-                              focusedId.value = null;
-                            }
-                          },
-                          onKeydown: (e: KeyboardEvent) => onBarKeydown(e, bar),
-                          onClick: () => activateTimedSpan(bar.span),
-                        },
-                        [
-                          h("span", { class: "j3-flame-graph-dot", "aria-hidden": "true" }),
-                          h("span", { class: "j3-flame-graph-bar-label" }, bar.span.label),
-                          " ",
-                          h(
-                            "span",
-                            { class: "j3-flame-graph-bar-time" },
-                            formatFlameTime(bar.span.duration, unit),
-                          ),
-                        ],
-                      );
-                    }),
-                  ),
-                ],
-              ),
-            ),
+                        );
+                      }),
+                    ),
+                  ],
+                );
+              });
+            })(),
           ],
         );
       };
@@ -623,13 +629,12 @@ export default /* @__PURE__ */ defineComponent({
           h(
             "ul",
             { class: "j3-flame-graph-unrecorded-list" },
-            graph.unrecorded.map((span, idx) =>
+            graph.unrecorded.map((span) =>
               h(
                 "li",
                 {
                   key: span.id,
                   class: "j3-flame-graph-unrecorded-item",
-                  "data-zebra": idx % 2 === 1 ? "even" : "odd",
                 },
                 [
                   h(
