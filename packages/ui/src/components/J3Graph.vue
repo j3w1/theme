@@ -53,6 +53,7 @@ import {
   useGraphDrag,
   type GraphCometFrame,
   type ResolvedRegionColor,
+  type RoutedGraphEdge,
 } from "../primitives/graph";
 import J3Button from "./J3Button.vue";
 import J3NodeChip from "./J3NodeChip.vue";
@@ -168,6 +169,11 @@ export default /* @__PURE__ */ defineComponent({
     let unmounted = false;
     let previousSignature = "";
     let lastLayout: J3GraphLayout | undefined;
+    let lastDensity: J3GraphDensity | undefined;
+    let lastViewportWidth = 0;
+    let lastViewportHeight = 0;
+    let forceFit = true;
+    let previousNodeIds = new Set<J3GraphNodeId>();
     let scheduled = false;
     let serial = 0;
     let layoutEpoch = 0;
@@ -237,6 +243,38 @@ export default /* @__PURE__ */ defineComponent({
     );
 
     const edges = computed(() => computeGraphEdges(safeLinks.value, coords.value, regions.value, labelSizes.value));
+
+    const selectedEdgeKeys = computed(() => {
+      const sel = props.modelValue;
+      const keys = new Set<string>();
+      if (sel === undefined || sel === null) return keys;
+      const list = edges.value;
+      const hasTrunk = list.some((e) => e.trunk);
+      const incoming = new Map<J3GraphNodeId, RoutedGraphEdge[]>();
+      for (const e of list) {
+        const arr = incoming.get(e.link.to);
+        if (arr) arr.push(e);
+        else incoming.set(e.link.to, [e]);
+      }
+      const visited = new Set<J3GraphNodeId>([sel]);
+      const queue: J3GraphNodeId[] = [sel];
+      while (queue.length) {
+        const cur = queue.shift()!;
+        for (const e of incoming.get(cur) ?? []) {
+          keys.add(typedIdKey(e.id));
+          if (!visited.has(e.link.from)) {
+            visited.add(e.link.from);
+            queue.push(e.link.from);
+          }
+        }
+      }
+      if (hasTrunk) {
+        for (const e of list) {
+          if (e.trunk && e.link.from === sel) keys.add(typedIdKey(e.id));
+        }
+      }
+      return keys;
+    });
 
     function measureLabels(): void {
       const sizes = new Map<string, readonly [number, number]>();
@@ -535,6 +573,68 @@ export default /* @__PURE__ */ defineComponent({
       dy.value = (h - hh * z) / 2 - y * z;
     }
 
+    function bringNodesIntoView(addedIds: readonly J3GraphNodeId[]): void {
+      const el = viewport.value;
+      if (!el || !addedIds.length) return;
+      const vw = el.clientWidth;
+      const vh = el.clientHeight;
+      if (vw <= 44 || vh <= 44) return;
+      const addedSet = new Set<J3GraphNodeId>(addedIds);
+      const focusIds = new Set<J3GraphNodeId>(addedIds);
+      const openedParents = new Set<J3GraphNodeId>();
+      for (const link of safeLinks.value) {
+        if (addedSet.has(link.to)) {
+          focusIds.add(link.from);
+          openedParents.add(link.from);
+        }
+      }
+      for (const link of safeLinks.value) {
+        if (openedParents.has(link.from)) focusIds.add(link.to);
+      }
+      const boxes = coords.value.filter((c) => focusIds.has(c.id));
+      if (!boxes.length) return;
+      const minX = Math.min(...boxes.map((b) => b.x));
+      const minY = Math.min(...boxes.map((b) => b.y));
+      const maxX = Math.max(...boxes.map((b) => b.x + b.w));
+      const maxY = Math.max(...boxes.map((b) => b.y + b.h));
+      const boxW = maxX - minX;
+      const boxH = maxY - minY;
+      if (![minX, minY, boxW, boxH].every(Number.isFinite) || boxW <= 0 || boxH <= 0) return;
+      const curZ = zoom.value;
+      const left = dx.value + minX * curZ;
+      const right = dx.value + maxX * curZ;
+      const top = dy.value + minY * curZ;
+      const bottom = dy.value + maxY * curZ;
+      if (left >= 0 && right <= vw && top >= 0 && bottom <= vh) return;
+
+      const pad = 16;
+      const availW = Math.max(1, vw - 2 * pad);
+      const availH = Math.max(1, vh - 2 * pad);
+      const nextZ = Math.min(curZ, availW / boxW, availH / boxH);
+      if (!Number.isFinite(nextZ) || nextZ <= 0) return;
+
+      let nextDx = dx.value;
+      let nextDy = dy.value;
+      if (nextZ < curZ || boxW * nextZ > availW) {
+        nextDx = (vw - boxW * nextZ) / 2 - minX * nextZ;
+      } else if (nextDx + minX * nextZ < pad) {
+        nextDx = pad - minX * nextZ;
+      } else if (nextDx + maxX * nextZ > vw - pad) {
+        nextDx = vw - pad - maxX * nextZ;
+      }
+      if (nextZ < curZ || boxH * nextZ > availH) {
+        nextDy = (vh - boxH * nextZ) / 2 - minY * nextZ;
+      } else if (nextDy + minY * nextZ < pad) {
+        nextDy = pad - minY * nextZ;
+      } else if (nextDy + maxY * nextZ > vh - pad) {
+        nextDy = vh - pad - maxY * nextZ;
+      }
+      zoom.value = nextZ;
+      if (nextZ < fitZoom.value) fitZoom.value = nextZ;
+      dx.value = nextDx;
+      dy.value = nextDy;
+    }
+
     function fit(): void {
       if (interactive.value) fitPlane();
     }
@@ -733,11 +833,14 @@ export default /* @__PURE__ */ defineComponent({
       if (!el) return map;
       for (const n of el.querySelectorAll(".j3-node-chip, .j3-graph-region, .j3-graph-edge, svg text")) {
         const htmlEl = n as HTMLElement;
+        const sizeEl = n.classList.contains("j3-node-chip")
+          ? (n.querySelector<HTMLElement>(".j3-node-chip-body") ?? htmlEl)
+          : htmlEl;
         map.set(n, {
           left: htmlEl.offsetLeft ?? 0,
           top: htmlEl.offsetTop ?? 0,
-          w: htmlEl.offsetWidth ?? 0,
-          h: htmlEl.offsetHeight ?? 0,
+          w: sizeEl.offsetWidth ?? 0,
+          h: sizeEl.offsetHeight ?? 0,
           d: n.getAttribute("d"),
           x: n.getAttribute("x"),
           y: n.getAttribute("y"),
@@ -773,10 +876,13 @@ export default /* @__PURE__ */ defineComponent({
           }
         } else {
           const htmlEl = el as HTMLElement;
+          const sizeEl = el.classList.contains("j3-node-chip")
+            ? (el.querySelector<HTMLElement>(".j3-node-chip-body") ?? htmlEl)
+            : htmlEl;
           const ox = old.left - htmlEl.offsetLeft;
           const oy = old.top - htmlEl.offsetTop;
-          const w = htmlEl.offsetWidth;
-          const h = htmlEl.offsetHeight;
+          const w = sizeEl.offsetWidth;
+          const h = sizeEl.offsetHeight;
           if (!w || !h || (!ox && !oy && old.w === w && old.h === h)) continue;
           const center = el.classList.contains("j3-node-chip") ? "translate(-50%,-50%)" : "";
           animateEl(el, [
@@ -828,8 +934,20 @@ export default /* @__PURE__ */ defineComponent({
       const structure = structureSig();
       const sig = JSON.stringify([width, height, sizes, structure]);
       if (sig === previousSignature && lastLayout === props.layout) return;
+      if (
+        !ready ||
+        width !== lastViewportWidth ||
+        height !== lastViewportHeight ||
+        props.density !== lastDensity ||
+        lastLayout !== props.layout
+      ) {
+        forceFit = true;
+      }
       previousSignature = sig;
       lastLayout = props.layout;
+      lastDensity = props.density;
+      lastViewportWidth = width;
+      lastViewportHeight = height;
       if (!width || !height) {
         settled.value = false;
         return;
@@ -879,7 +997,15 @@ export default /* @__PURE__ */ defineComponent({
       }
       corrections = 0;
       const fittedHeight = viewport.value.clientHeight;
-      fitPlane();
+      const currentIds = safeNodes.value.map(graphKey);
+      const addedIds = ready ? currentIds.filter((id) => !previousNodeIds.has(id)) : [];
+      if (forceFit) {
+        fitPlane();
+        forceFit = false;
+      } else if (addedIds.length) {
+        bringNodesIntoView(addedIds);
+      }
+      previousNodeIds = new Set(currentIds);
       await nextTick();
       if (!viewport.value || ticket !== serial || unmounted) return;
       if (!fixed.value && previousSignature === sig && fittedHeight !== height) {
@@ -952,6 +1078,7 @@ export default /* @__PURE__ */ defineComponent({
         void document.fonts.ready.then(() => {
           if (unmounted) return;
           measureLabels();
+          forceFit = true;
           previousSignature = "";
           scheduleMeasure();
         });
@@ -1098,6 +1225,8 @@ export default /* @__PURE__ */ defineComponent({
           : [];
       const reducedNow = isReduced();
       const palette = markerColours.value;
+      const isHot = (k: string): boolean => hoveredEdge.value === k || focusedEdge.value === k;
+      const portMap = new Map<string, { pk: string; from: J3GraphNodeId; x: number; y: number; rank: number; stroke: string }>();
 
       const touchListeners = interactive.value
         ? {
@@ -1234,18 +1363,31 @@ export default /* @__PURE__ */ defineComponent({
                     ),
                     ...edges.value.map((e) => {
                       const eidKey = typedIdKey(e.id);
-                      const hot = hoveredEdge.value === eidKey || focusedEdge.value === eidKey;
+                      const hot = isHot(eidKey);
                       const isLive = Boolean(e.link.pulse);
                       const dimEdge = isDim(e.link.from) || isDim(e.link.to);
+                      const selectedEdge = selectedEdgeKeys.value.has(eidKey) && !dimEdge;
                       const resolvedInk = edgeInk(e.link);
                       const baseStroke = hot
                         ? "var(--color-v5-heading)"
-                        : isLive && reducedNow
+                        : selectedEdge
                           ? "var(--color-v5-bright)"
-                          : resolvedInk || "var(--color-v5-edge)";
-                      const headColor = hot ? "var(--color-v5-heading)" : resolvedInk || "var(--color-v5-bright)";
+                          : isLive && reducedNow
+                            ? "var(--color-v5-bright)"
+                            : resolvedInk || "var(--color-v5-edge)";
+                      const headColor = hot
+                        ? "var(--color-v5-heading)"
+                        : selectedEdge
+                          ? "var(--color-v5-bright)"
+                          : resolvedInk || "var(--color-v5-bright)";
                       const markerIndex = Math.max(0, palette.indexOf(headColor));
-                      const comet = reducedNow ? undefined : comets.value[eidKey];
+                      if (e.pts.length >= 2) {
+                        const [px, py] = e.pts[0];
+                        const rank = hot ? 3 : selectedEdge ? 2 : dimEdge ? 0 : 1;
+                        const pk = `${typedIdKey(e.link.from)}|${px}|${py}`;
+                        const cur = portMap.get(pk);
+                        if (!cur || rank > cur.rank) portMap.set(pk, { pk, from: e.link.from, x: px, y: py, rank, stroke: baseStroke });
+                      }
 
                       return h(
                         "g",
@@ -1255,6 +1397,8 @@ export default /* @__PURE__ */ defineComponent({
                             "j3-graph-edge-group",
                             {
                               "j3-graph-edge-group--hot": hot,
+                              "j3-graph-edge-group--selected": selectedEdge,
+                              "j3-graph-edge-group--trunk": Boolean(e.trunk),
                               "j3-graph-edge-group--live": isLive,
                             },
                           ],
@@ -1288,45 +1432,15 @@ export default /* @__PURE__ */ defineComponent({
                             class: "j3-graph-edge",
                             "data-link": String(e.id),
                             "data-link-key": eidKey,
+                            "data-trunk": e.trunk ? "true" : undefined,
                             "data-pts": JSON.stringify(e.pts),
                             fill: "none",
                             stroke: baseStroke,
-                            "stroke-width": hot ? 2 : 1.5,
+                            "stroke-width": hot || selectedEdge ? 1.5 : 1,
                             "stroke-linecap": "round",
                             "stroke-linejoin": "round",
                             "marker-end": `url(#${uid}-m${markerIndex})`,
                           }),
-                          comet
-                            ? h("g", { class: "j3-graph-comet", "data-link": String(e.id), "data-link-key": eidKey, "aria-hidden": "true" }, [
-                                ...comet.segs.map((s, si) =>
-                                  h("line", {
-                                    key: si,
-                                    x1: s.x1,
-                                    y1: s.y1,
-                                    x2: s.x2,
-                                    y2: s.y2,
-                                    stroke: comet.color,
-                                    "stroke-width": s.w,
-                                    "stroke-opacity": s.o,
-                                    "stroke-linecap": "round",
-                                  }),
-                                ),
-                                h("circle", {
-                                  cx: comet.hx,
-                                  cy: comet.hy,
-                                  r: comet.hr,
-                                  fill: comet.color,
-                                  "fill-opacity": +(comet.o * 0.42).toFixed(2),
-                                }),
-                                h("circle", {
-                                  cx: comet.hx,
-                                  cy: comet.hy,
-                                  r: comet.r,
-                                  fill: "var(--color-v5-heading)",
-                                  "fill-opacity": comet.o,
-                                }),
-                              ])
-                            : null,
                           e.link.label
                             ? h("g", { class: "j3-graph-edge-label" }, [
                                 h("rect", {
@@ -1337,7 +1451,11 @@ export default /* @__PURE__ */ defineComponent({
                                   height: e.lh,
                                   rx: 3,
                                   fill: "var(--color-v5-canvas)",
-                                  stroke: hot ? "var(--color-v5-accent)" : "var(--color-v5-data-rule)",
+                                  stroke: focusedEdge.value === eidKey
+                                    ? "var(--color-v5-focus)"
+                                    : hot
+                                      ? "var(--color-v5-accent)"
+                                      : "var(--color-v5-data-rule)",
                                   "stroke-width": 1,
                                 }),
                                 h(
@@ -1358,6 +1476,98 @@ export default /* @__PURE__ */ defineComponent({
                             : null,
                         ],
                       );
+                    }),
+                    ...edges.value
+                      .filter((e) => {
+                        if (!e.trunk) return false;
+                        const k = typedIdKey(e.id);
+                        return isHot(k) || (selectedEdgeKeys.value.has(k) && !isDim(e.link.from) && !isDim(e.link.to));
+                      })
+                      .sort((a, b) => Number(isHot(typedIdKey(a.id))) - Number(isHot(typedIdKey(b.id))))
+                      .map((e) => {
+                        const eidKey = typedIdKey(e.id);
+                        const hot = isHot(eidKey);
+                        const markerIndex = hot ? 1 : 0;
+                        const stroke = palette[markerIndex];
+                        return h("g", { key: `active-${eidKey}`, class: "j3-graph-edge-active", "aria-hidden": "true" }, [
+                          h("path", {
+                            d: e.path,
+                            class: "j3-graph-edge-active-path",
+                            fill: "none",
+                            stroke,
+                            "stroke-width": 1.5,
+                            "stroke-linecap": "round",
+                            "stroke-linejoin": "round",
+                            "marker-end": `url(#${uid}-m${markerIndex})`,
+                          }),
+                          e.link.label
+                            ? h("g", { class: "j3-graph-edge-active-label" }, [
+                                h("rect", {
+                                  x: e.x - e.lw / 2,
+                                  y: e.y - e.lh / 2,
+                                  width: e.lw,
+                                  height: e.lh,
+                                  rx: 3,
+                                  fill: hot ? "var(--color-v5-hover)" : "var(--color-v5-canvas)",
+                                  stroke: focusedEdge.value === eidKey
+                                    ? "var(--color-v5-focus)"
+                                    : hot
+                                      ? "var(--color-v5-accent)"
+                                      : "var(--color-v5-data-rule)",
+                                  "stroke-width": 1,
+                                }),
+                                h("text", { x: e.x, y: e.y + 4, "text-anchor": "middle", fill: stroke }, e.link.label),
+                              ])
+                            : null,
+                        ]);
+                      }),
+                    ...Array.from(portMap.values(), (p) =>
+                      h("circle", {
+                        key: `port-${p.pk}`,
+                        class: ["j3-graph-port", { "j3-graph-port--active": p.rank >= 2 }],
+                        "data-node": String(p.from),
+                        cx: p.x,
+                        cy: p.y,
+                        r: 3,
+                        fill: "var(--color-v5-canvas)",
+                        stroke: p.stroke,
+                        "stroke-width": p.rank >= 2 ? 1.5 : 1,
+                        "aria-hidden": "true",
+                      }),
+                    ),
+                    ...edges.value.map((e) => {
+                      const eidKey = typedIdKey(e.id);
+                      const comet = reducedNow ? undefined : comets.value[eidKey];
+                      if (!comet) return null;
+                      return h("g", { key: `comet-${eidKey}`, class: "j3-graph-comet", "data-link": String(e.id), "data-link-key": eidKey, "aria-hidden": "true" }, [
+                        ...comet.segs.map((s, si) =>
+                          h("line", {
+                            key: si,
+                            x1: s.x1,
+                            y1: s.y1,
+                            x2: s.x2,
+                            y2: s.y2,
+                            stroke: comet.color,
+                            "stroke-width": s.w,
+                            "stroke-opacity": s.o,
+                            "stroke-linecap": "round",
+                          }),
+                        ),
+                        h("circle", {
+                          cx: comet.hx,
+                          cy: comet.hy,
+                          r: comet.hr,
+                          fill: comet.color,
+                          "fill-opacity": +(comet.o * 0.42).toFixed(2),
+                        }),
+                        h("circle", {
+                          cx: comet.hx,
+                          cy: comet.hy,
+                          r: comet.r,
+                          fill: "var(--color-v5-heading)",
+                          "fill-opacity": comet.o,
+                        }),
+                      ]);
                     }),
                   ],
                 ),
