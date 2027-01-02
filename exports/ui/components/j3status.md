@@ -202,6 +202,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-orange-solid`
 - `--color-v5-primary`
 - `--color-v5-red-solid`
+- `--color-v5-select`
 - `--color-v5-sky-solid`
 - `--color-v5-status-attention`
 - `--color-v5-status-danger`

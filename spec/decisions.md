@@ -99,7 +99,8 @@ ordered by topic.
 | D-102 | Rose default UI text with darker rose second lines | accepted | 2027-01-01 | owner (j3w1, "B. Darker rose" with marked picture, Director msg_e56bd65de08a, #1146) |
 | D-103 | True black at rest: no tinted container backgrounds | accepted | 2027-01-02 | owner (j3w1, card oq-a4cf97af42a9d072d26d0250 "Yes, fix it now" and theme lead tab "yes i agree", #1151) |
 | D-104 | Red is the default for every chart, never rose alone | accepted | 2027-01-02 | owner (j3w1, Jan 2: "the default for bars and graphs in j3w1/theme must be a slightly dark tintent red color"; "the chosen default should always be the dark red", #1166) |
-| D-106 | Orca-aligned status colours, working indicator and PR state icons | accepted | 2027-01-02 | owner (j3w1, Jan 2 requests, #1167) |
+| D-106 | No one-sided coloured marks; selection is a soft tint and white text | accepted | 2027-01-02 | owner (j3w1, Jan 2: "i dont like these red vertical lines at all. j3w1 theme should remove them or forbid them. there must be a much subtler approach", #1171) |
+| D-107 | Orca-aligned status colours, working indicator and PR state icons | accepted | 2027-01-02 | owner (j3w1, Jan 2 requests, #1167) |
 
 ### Typography and density
 
@@ -1983,7 +1984,26 @@ Rules: `spec/rules/colour.md` (`colour.charts-no-blue`), `spec/rules/data-feedba
 
 **Status.** accepted · 2027-01-02 · owner (j3w1, #1162). Refines `field.pickers`, `field.time-date`, `icon.set` and `J3Banner` guidance.
 
-## D-106 Orca-aligned status colours, working indicator and PR state icons
+## D-106 No one-sided coloured marks; selection is a soft tint and white text
+
+**Decision.** No component or consumer app draws a coloured line on one side of an item as a mark for selected, state, or quote (no vertical side bars on rail buttons, lists, cards, quotes, callouts, banners, notices, or outlines, and no red top bar on a phone bar or explorer tab):
+
+- **Selected:** soft dark tint (`color.v5.hover` or `color.v5.selected`) and white heading text (`color.v5.heading`), nothing at the edge. Rail and phone bar: white icon and word, icon a little stronger, soft dark tint that fades in, no side or top line (the thin red separators between rail buttons stay). Lists, cards, and `J3FileBrowser` explorer rows: soft tint and white title, with the normal thin border one step brighter on all four sides (`color.v5.active` / `color.v5.edge`). People who do not see the tint still get `aria-current` and white, stronger text; `forced-colors: active` keeps a clear `Highlight` / `HighlightText` cue.
+- **Mouse-over:** only the border (`color.v5.edge`) or the text (`color.v5.heading`) a little brighter, with no background tint on lists, cards, chat rows, outlines, or sidebar navigation.
+- **Motion:** a short soft transition (`v5.motion.motion-fast`), turned off under `prefers-reduced-motion: reduce`; text does not move.
+- **Quotes (`J3Prose blockquote`):** no 4 px red left bar; use a uniform 1 px quiet `color.v5.line` frame on all four sides with even padding on the true-black canvas.
+- **Pane divider (`J3Splitter`):** one thin quiet 1 px `color.v5.line` line at rest (no red dots), brightening to `color.v5.edge` on hover, and turning 2 px `color.v5.accent` red only while dragged. Keyboard focus ring stays 1 px `color.v5.focus` 2 px outside.
+- **Page & kit scrollbars (`J3ScrollArea`, `v-j3-scroll`, `J3Money`):** thin and quiet, red not used (`2 px` `color.v5.line` `#482b2b` indicator at rest, `4 px` `color.v5.edge` `#986f72` when hovered/expanded, quiet `color.v5.subtle` arrows).
+- **Tabs (`J3Tabs`):** keep their 2 px bottom active-tab underline (not a side line).
+- **Enforcement:** `j3w1-ui check --strict` refuses one-sided coloured borders and one-sided inset box-shadow bars (`side-line` rule) in consumer `.vue` and `.css` files.
+
+Rules: `spec/foundations.md` (Interaction states), `spec/rules/colour.md` (`colour.red-jobs`), `spec/rules/lines-density-focus.md` (`line.shape`), `spec/rules/overlays-layout.md` (`layout.splitter`), `spec/rules/scrolling.md` (`scroll.bar`), `agents/consume.md`.
+
+**Why.** Rail buttons, lists, cards, quotes, outlines, explorer tabs, and pane dividers drew loud red lines on one side. On Jan 2, j3w1 asked to remove and forbid them: `"i dont like these red vertical lines at all. j3w1 theme should remove them or forbid them. there must be a much subtler approach"`. A soft dark tint with white heading text (and uniform four-sided border brightening on framed items) gives a calm, consistent selection cue everywhere without one-sided stripes.
+
+**Status.** accepted · 2027-01-02 · owner (j3w1, Jan 2: `"i dont like these red vertical lines at all. j3w1 theme should remove them or forbid them. there must be a much subtler approach"`, #1171).
+
+## D-107 Orca-aligned status colours, working indicator and PR state icons
 
 **Decision.** Align `J3Status` operational states with Orca's status cues while keeping every state distinct in colour, shape and word:
 
@@ -1991,8 +2011,8 @@ Rules: `spec/rules/colour.md` (`colour.charts-no-blue`), `spec/rules/data-feedba
 - **Needs you / Waiting (`state="needs-you"`, `state="waiting"`):** adds `color.v5.status-attention` (`#f75b00`, 6.45:1 on `#000000`, 5.85:1 on 12 % tint, 6.04:1 on `selected`, 4.94:1 on `select`) and `color.v5.orange-solid` (`#3b1500`, 4.99:1 behind `#f75b00` for `variant="solid"`). These two roles are the only targeted exception to `colour.no-orange` and `colour.hues`, scoped strictly to `J3Status` `needs-you` and `waiting` attention states.
 - **Merged (`state="merged"`):** adds `color.v5.status-merged` (`#a371f7`, 6.26:1 on `#000000`, 5.64:1 on 12 % tint, 5.86:1 on `selected`, 4.80:1 on `select`) and `color.v5.merged-solid` (`#241242`, 5.05:1 behind `#a371f7` for `variant="solid"`) with a dedicated merge mark glyph (`merged`), matching GitHub and Orca; purple means merged only.
 - **Review (`state="review"`):** uses existing `color.v5.heading` (`#f4eeee`, 18.31:1 on `#000000`).
-- **Queued (`state="queued"`):** uses existing darker secondary rose `color.v5.muted` (`#bd787d`, 6.15:1 on `#000000`, 5.56:1 on 12 % tint) with an empty ring (`queued` glyph), scoped to `queued` only; `color.v5.status-quiet` (`#d8bbbe`) stays unchanged for `idle`, `unknown`, `absent` and `offline`.
-- **Pull-request state icons (`J3Icon`):** adds six named icons to the theme icon set and Icons page (`pr-draft` muted `#bd787d`, `pr-running` gold `#f2c672`, `pr-failed` danger `#f07178`, `pr-ready` status-ok `#6fd698`, `pr-merged` status-merged `#a371f7`, `pr-closed` danger `#f07178`), each with its own shape, default colour (overridable by callers) and screen-reader label.
+- **Queued (`state="queued"`):** uses existing darker secondary rose `color.v5.muted` (`#bd787d`, 6.15:1 on `#000000`, 5.56:1 on 12 % tint, 4.71:1 on `color.v5.select` `#420f0c` for `variant="solid"`) with an empty ring (`queued` glyph), scoped to `queued` only; `color.v5.status-quiet` (`#d8bbbe`) stays unchanged for `idle`, `unknown`, `absent` and `offline`.
+- **Pull-request state icons (`J3Icon`):** adds six named icons to the theme icon set and Icons page (`pr-draft` muted `#bd787d`, `pr-running` gold `#f2c672`, `pr-failed` danger `#f07178`, `pr-ready` status-ok `#6fd698`, `pr-merged` status-merged `#a371f7`, `pr-closed` danger `#f07178`), each with a default colour (overridable by callers) and screen-reader label (`role="img"` + `aria-label`). Matching Orca, `pr-draft` (dotted branch), `pr-merged` (joining branch) and `pr-closed` (crossed pull request) have distinct shapes, while `pr-running`, `pr-failed` and `pr-ready` share the open pull-request glyph distinguished by default colour and `aria-label` (pair them with visible text or `J3Status` where colour cannot be the sole cue).
 - **Done and Error:** `ok`/`success` (`color.v5.status-ok` `#6fd698`) and `failed`/`error`/`blocked`/`down` (`color.v5.status-danger` `#ffacac`) stay unchanged.
 
 Rules: `spec/rules/colour.md` (`colour.hues`, `colour.no-orange`), `spec/rules/data-feedback.md` (`status.chip`), `spec/foundations.md`.

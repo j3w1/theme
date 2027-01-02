@@ -117,8 +117,8 @@ const ALLOWED_AT_REST = new Map([
   ["packages/ui/src/styles/components/j3match.css :: .j3-match-text mark.j3-match", "match: search match highlight"],
   ["packages/ui/src/styles/components/j3terminal.css :: .j3-terminal .j3-terminal-t-hi", "ansi: explicit bright-white ANSI highlight"],
   ["packages/ui/src/styles/components/j3terminal.css :: .j3-terminal .j3-terminal-t-select", "selected: terminal text selection"],
-  ["packages/ui/src/styles/components/j3status.css :: .j3-status--review", "status: Review status uses heading white (D-106)"],
-  ["packages/ui/src/styles/components/j3waitstate.css :: .j3-wait-state--review", "status: Review status uses heading white (D-106)"],
+  ["packages/ui/src/styles/components/j3status.css :: .j3-status--review", "status: Review status uses heading white (D-107)"],
+  ["packages/ui/src/styles/components/j3waitstate.css :: .j3-wait-state--review", "status: Review status uses heading white (D-107)"],
   ["packages/ui/src/styles/components/j3tree.css :: .j3-tree .j3-tree-mark", "match: search match highlight"],
 
   // 3. Transient tooltips, hover readouts, copy feedback and focus-only skip link

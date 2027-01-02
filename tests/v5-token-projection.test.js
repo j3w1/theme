@@ -195,7 +195,7 @@ test("the layered v5 token projection matches the frozen v1.38 bundle", async ()
     "--document-page": "var(--wine-0)",
     "--message-other": "var(--wine-50)",
   };
-  // D-106 adds attention status orange (#f75b00 / #3b1500) and merged PR purple (#a371f7 / #241242) for J3Status (#1167).
+  // D-107 adds attention status orange (#f75b00 / #3b1500) and merged PR purple (#a371f7 / #241242) for J3Status (#1167).
   const d106 = {
     "--status-attention": "#f75b00",
     "--orange-solid": "#3b1500",

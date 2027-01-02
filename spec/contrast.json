@@ -1347,6 +1347,31 @@
       "label": "v5 status-merged on merged-solid",
       "fg": "color.v5.status-merged",
       "bg": "color.v5.merged-solid"
+    },
+    {
+      "label": "v5 gold on gold-solid",
+      "fg": "color.v5.gold",
+      "bg": "color.v5.gold-solid"
+    },
+    {
+      "label": "v5 status-attention on select",
+      "fg": "color.v5.status-attention",
+      "bg": "color.v5.select"
+    },
+    {
+      "label": "v5 status-attention on message-own",
+      "fg": "color.v5.status-attention",
+      "bg": "color.v5.message-own"
+    },
+    {
+      "label": "v5 status-merged on select",
+      "fg": "color.v5.status-merged",
+      "bg": "color.v5.select"
+    },
+    {
+      "label": "v5 status-merged on message-own",
+      "fg": "color.v5.status-merged",
+      "bg": "color.v5.message-own"
     }
   ]
 }

@@ -48,13 +48,14 @@ test(
     expect(activeStyle.titleLineHeight).toBeCloseTo(18, 1);
     expect(activeStyle.titleWeight).toBe("700");
 
-    // Clickable hover lift on second row ("extended").
+    // Clickable hover on second row ("extended"): brightens text to heading white with no background tint (D-106).
     const secondRow = rows.nth(1);
     expect(await secondRow.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgba(0, 0, 0, 0)");
     await secondRow.locator(".j3-row-action").hover();
     await expect
-      .poll(() => secondRow.evaluate((el) => getComputedStyle(el).backgroundColor))
-      .toBe("rgb(13, 7, 7)");
+      .poll(() => secondRow.evaluate((el) => getComputedStyle(el).color))
+      .toBe("rgb(244, 238, 238)");
+    expect(await secondRow.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgba(0, 0, 0, 0)");
 
     // Disabled row ("print"): A31 0.38 opacity, 1 px disabled border, not-allowed cursor, never lifts on hover.
     const disabledRow = rows.nth(3);

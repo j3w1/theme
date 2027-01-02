@@ -1561,9 +1561,9 @@
     "color.terminal.muted": "No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port.",
     "color.terminal.subtle": "No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port.",
     "color.v5.item-title": "UI kit item-title role (D-101); not mapped to a native slot in this port.",
-    "color.v5.status-attention": "UI kit attention status orange role (D-106); not mapped to a native slot in this port.",
-    "color.v5.orange-solid": "UI kit solid attention fill role (D-106); not mapped to a native slot in this port.",
-    "color.v5.status-merged": "UI kit merged PR status purple role (D-106); not mapped to a native slot in this port.",
-    "color.v5.merged-solid": "UI kit solid merged fill role (D-106); not mapped to a native slot in this port."
+    "color.v5.status-attention": "UI kit attention status orange role (D-107); not mapped to a native slot in this port.",
+    "color.v5.orange-solid": "UI kit solid attention fill role (D-107); not mapped to a native slot in this port.",
+    "color.v5.status-merged": "UI kit merged PR status purple role (D-107); not mapped to a native slot in this port.",
+    "color.v5.merged-solid": "UI kit solid merged fill role (D-107); not mapped to a native slot in this port."
   }
 }

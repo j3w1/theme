@@ -78,7 +78,7 @@ test("Theme 5.0 v1.28 tokens resolve consistently and emit additive CSS custom p
   const v5ColorTokens = Object.entries(resolved).filter(([p]) => p.startsWith("color.v5."));
   assert.equal(rampTokens.length, 69); // 68 D-048 steps + rose-125 (D-102)
   assert.equal(brandTokens.length, 14);
-  assert.equal(v5ColorTokens.length, 153); // 149 + status-attention, orange-solid, status-merged, merged-solid (D-106)
+  assert.equal(v5ColorTokens.length, 153); // 149 + status-attention, orange-solid, status-merged, merged-solid (D-107)
 
   for (const [tokenPath, token] of rampTokens) {
     const shortName = `--${tokenPath.slice("color.primitive.ramp.".length)}`;

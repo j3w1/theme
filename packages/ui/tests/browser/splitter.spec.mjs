@@ -4,12 +4,12 @@ import { verification } from "../../../../tests/browser/verification.mjs";
 // v1.38's computed values for J3Splitter, measured in Chromium on docs-site-v1.38.html (#j3splitter, the splitter in
 // its own context, final cascade including the pin block). Colours are pinned so a changed token fails.
 const TRACK = "rgb(36, 20, 20)"; // --track, color.v5.track
-const ACTIVE = "rgb(229, 57, 53)"; // --active, color.v5.active
+const LINE = "rgb(72, 43, 43)"; // --line, color.v5.line
+const EDGE = "rgb(152, 111, 114)"; // --edge, color.v5.edge
 const ACCENT = "rgb(247, 63, 53)"; // --accent, color.v5.accent
 const FOCUS = "rgb(229, 57, 53)"; // --focus, color.v5.focus
 const CANVAS = "rgb(0, 0, 0)";
 const TEXT = "rgb(233, 148, 153)";
-const grip = colour => `${colour} 0px -7px 0px 0px, ${colour} 0px 7px 0px 0px`;
 
 const fixture = async (page, width = 1440, reducedMotion = "reduce") => {
   await page.setViewportSize({ width, height: 900 });
@@ -72,11 +72,8 @@ test("J3Splitter at rest matches the v1.38 frame, panes, divider line and grip",
   await expect(handle).toHaveCSS("user-select", "none");
   await expect(handle).toHaveCSS("outline-style", "none");
   for (const side of ["top", "right", "bottom", "left"]) await expect(handle).toHaveCSS(`border-${side}-width`, "0px");
-  expect(await line(handle)).toEqual({ image: `linear-gradient(${ACTIVE}, ${ACTIVE})`, size: "1px 100%", position: "50% 50%", repeat: "no-repeat", color: "rgba(0, 0, 0, 0)" });
-  expect(await before(handle)).toEqual({ content: '""', width: "4px", height: "4px", radius: "50%", background: ACTIVE, shadow: grip(ACTIVE), align: "center" });
-  // The dots sit in the middle of the divider, centred both ways.
-  const dot = await handle.evaluate(el => { const r = el.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
-  expect(dot.x).toBe(box.x + 5);
+  expect(await line(handle)).toEqual({ image: `linear-gradient(${LINE}, ${LINE})`, size: "1px 100%", position: "50% 50%", repeat: "no-repeat", color: "rgba(0, 0, 0, 0)" });
+  expect((await before(handle)).content).toBe("none");
   await expect(handle).toHaveAttribute("aria-valuenow", "38");
   await expect(handle).toHaveAttribute("aria-valuemin", "10");
   await expect(handle).toHaveAttribute("aria-valuemax", "80");
@@ -95,8 +92,7 @@ test("J3Splitter hover and drag turn the line and grip accent red at 2 px; Escap
   const box = await handle.boundingBox();
   const frame = await split.boundingBox();
   await handle.hover();
-  expect(await line(handle)).toMatchObject({ image: `linear-gradient(${ACCENT}, ${ACCENT})`, size: "2px 100%" });
-  expect(await before(handle)).toMatchObject({ background: ACCENT, shadow: grip(ACCENT) });
+  expect(await line(handle)).toMatchObject({ image: `linear-gradient(${EDGE}, ${EDGE})`, size: "1px 100%" });
   await page.mouse.down();
   await expect(handle).toHaveClass(/j3-splitter-handle--dragging/);
   // A pointer press focuses the divider but never shows the keyboard ring.
@@ -113,7 +109,7 @@ test("J3Splitter hover and drag turn the line and grip accent red at 2 px; Escap
   await expect(handle).not.toHaveClass(/j3-splitter-handle--dragging/);
   await page.mouse.up();
   await page.mouse.move(frame.x + 4, frame.y + 4);
-  expect(await line(handle)).toMatchObject({ image: `linear-gradient(${ACTIVE}, ${ACTIVE})`, size: "1px 100%" });
+  expect(await line(handle)).toMatchObject({ image: `linear-gradient(${LINE}, ${LINE})`, size: "1px 100%" });
   // A drag commits on release.
   await page.mouse.move(box.x + 5, box.y + box.height / 2);
   await page.mouse.down();

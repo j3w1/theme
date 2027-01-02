@@ -382,9 +382,9 @@
     "color.terminal.muted": "Agent CLI rose secondary/subtle role (D-101); not mapped in this port.",
     "color.terminal.subtle": "Agent CLI rose secondary/subtle role (D-101); not mapped in this port.",
     "color.v5.item-title": "Accepted 5.0 colour role; a Ghostty theme file carries terminal colours only.",
-    "color.v5.status-attention": "UI kit attention status orange role (D-106); not mapped to a native slot in this port.",
-    "color.v5.orange-solid": "UI kit solid attention fill role (D-106); not mapped to a native slot in this port.",
-    "color.v5.status-merged": "UI kit merged PR status purple role (D-106); not mapped to a native slot in this port.",
-    "color.v5.merged-solid": "UI kit solid merged fill role (D-106); not mapped to a native slot in this port."
+    "color.v5.status-attention": "UI kit attention status orange role (D-107); not mapped to a native slot in this port.",
+    "color.v5.orange-solid": "UI kit solid attention fill role (D-107); not mapped to a native slot in this port.",
+    "color.v5.status-merged": "UI kit merged PR status purple role (D-107); not mapped to a native slot in this port.",
+    "color.v5.merged-solid": "UI kit solid merged fill role (D-107); not mapped to a native slot in this port."
   }
 }

@@ -3,7 +3,7 @@
 ## colour.hues
 
 **Rule:** The 5.0 roles use only the j3w1 hues: black/wine, red, rose, and the status hues green, gold, violet,
-sky and the D-106 attention orange (`color.v5.status-attention` `#f75b00`, `color.v5.orange-solid` `#3b1500`, for
+sky and the D-107 attention orange (`color.v5.status-attention` `#f75b00`, `color.v5.orange-solid` `#3b1500`, for
 `J3Status` `needs-you` / `waiting` only). "More tones" means more steps of these hues; a new step stays within 8° of its hue. Black, red and
 rose are anchored at #000, #e53935, #c81a1a, #e99499 and #f4eeee. A role usually takes a ramp step where one
 fits; a role with a value of its own is recorded in `spec/decisions.md`. Token names stay stable. Brand marks,
@@ -19,7 +19,7 @@ graph identities and the terminal's ANSI slots have their own rules (`colour.ide
 ## colour.no-orange
 
 **Rule:** No text, link, label, underline or interface glyph is ever orange, peach, coral or salmon (hue
-5°–50°), in any state; the j3w1 golds and the D-106 attention status roles (`color.v5.status-attention` `#f75b00`
+5°–50°), in any state; the j3w1 golds and the D-107 attention status roles (`color.v5.status-attention` `#f75b00`
 and `color.v5.orange-solid` `#3b1500`, for `J3Status` `needs-you` and `waiting` only) are the only exceptions. Red-family text is true red or rose only (hue ≥
 340°, or about 4° at most). #ff6f61 is never text. Gold (#f2c672, #e5c07b) marks working, warnings and
 in-between states, code constants and one chart series; it is not a general text colour. An orange brand
@@ -128,19 +128,17 @@ pop-ups opened once:
 ## colour.red-jobs
 
 **Rule:** Outside links, charts and money, red has three jobs: action and state (primary buttons, focus,
-checked marks, errors, busy, progress, scrollbar, the open chevron); thin structural lines (the 1 px frame on
-overlays and cards, title and header lines, grouped-button frames and dividers, the inline-code frame, the
-line at the active tab and beside the current outline item, the quote bar in reading text); and wine fills for
+checked marks, errors, busy, progress, the open chevron, a pane divider only while dragged); thin structural lines (the 1 px frame on
+overlays and cards, title and header lines, grouped-button frames and dividers, the thin separators between rail buttons, the inline-code frame, the
+bottom line at the active tab); and soft wine fills for
 selected states. On buttons and badges a bright red fill marks a key action or count only: the primary split
-button, a pressed danger toggle, an unread count. Red is never decoration (stripes, side bars on cards, a
-second frame).
+button, a pressed danger toggle, an unread count. No coloured line on one side of an item is ever allowed as a mark for selected, state or quote (D-106: no side bars on rail buttons, phone bars, lists, cards, quotes, callouts, banners, notices, or outlines; no second frame).
 
-**Why:** red keeps its meaning only if it is rare.
+**Why:** red keeps its meaning only if it is rare, and one-sided coloured bars clutter lists, navigation and documents.
 
-**Do / Don't:** Do frame a card or an open popup with the one thin red line. Don't add a red side bar or a
-second frame.
+**Do / Don't:** Do frame a card or an open popup with the one thin red line, and mark selection with a soft tint and white heading text. Don't draw a coloured line on one side of an item for selected, state or quote.
 
-**Check:** review.
+**Check:** `j3w1-ui check --strict` (`side-line`), `tests/ui-cli-check.test.js`, review.
 
 ## colour.selection
 

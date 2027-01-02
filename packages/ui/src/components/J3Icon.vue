@@ -10,10 +10,10 @@ import paths from "../icons/paths.json";
 export type { J3IconProps } from "../metadata/icon";
 
 const props = withDefaults(defineProps<J3IconProps>(), iconDefaults);
-const isPr = computed(() => props.name.startsWith("pr-"));
 const appContext = getCurrentInstance()?.appContext;
 const selectable = useSelectable("chrome", () => props.selectable);
 const custom = useIcon(() => props.name);
+const isPr = computed(() => !custom.value && /^pr-(?:draft|running|failed|ready|merged|closed)$/.test(props.name));
 const uid = useId();
 const path = computed(() => Object.hasOwn(paths, props.name) ? paths[props.name as keyof typeof paths] : undefined);
 const validSize = computed(() => (props.size && props.size > 0 && Number.isFinite(props.size) ? props.size : 0));

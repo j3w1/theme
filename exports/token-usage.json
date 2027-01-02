@@ -8681,6 +8681,7 @@
           ],
           "uses": [
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.canvas","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/44","line":247}},
+            {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.gold-solid","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/256","line":1351}},
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.hover","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/80","line":429}},
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.message-own","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/116","line":611}},
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.raised","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/62","line":338}},
@@ -8688,6 +8689,7 @@
           ],
           "contrast": [
             {"fg":"color.v5.gold","bg":"color.v5.canvas","label":"v5 gold on canvas","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/44","line":247}},
+            {"fg":"color.v5.gold","bg":"color.v5.gold-solid","label":"v5 gold on gold-solid","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/256","line":1351}},
             {"fg":"color.v5.gold","bg":"color.v5.hover","label":"v5 gold on hover","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/80","line":429}},
             {"fg":"color.v5.gold","bg":"color.v5.message-own","label":"v5 gold on message-own","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/116","line":611}},
             {"fg":"color.v5.gold","bg":"color.v5.raised","label":"v5 gold on raised","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/62","line":338}},
@@ -8779,9 +8781,11 @@
           ],
           "uses": [
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.gold-solid","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/196","line":1016}},
-            {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.gold-solid","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/209","line":1081}}
+            {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.gold-solid","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/209","line":1081}},
+            {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.gold-solid","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/256","line":1351}}
           ],
           "contrast": [
+            {"fg":"color.v5.gold","bg":"color.v5.gold-solid","label":"v5 gold on gold-solid","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/256","line":1351}},
             {"fg":"color.v5.heading","bg":"color.v5.gold-solid","label":"v5 heading on gold-solid","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/196","line":1016}},
             {"fg":"color.v5.status-warn","bg":"color.v5.gold-solid","label":"v5 status-warn on gold-solid","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/209","line":1081}}
           ]
@@ -10480,7 +10484,7 @@
           "group": "v5",
           "css": "#241242",
           "variable": "--color-v5-merged-solid",
-          "description": "D-106 solid merged fill (#241242) behind color.v5.status-merged in J3Status solid chips only.",
+          "description": "D-107 solid merged fill (#241242) behind color.v5.status-merged in J3Status solid chips only.",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -10496,22 +10500,22 @@
           "provenance": {
             "status": "approved",
             "approval": {
-              "decision": "D-106"
+              "decision": "D-107"
             }
           },
           "aliases": [],
           "usedByAliases": [],
           "unmappedPorts": [
-            {"port":"antigravity-cli","reason":"UI kit solid merged fill role (D-106); not mapped to a native slot in this port.","source":{"file":"ports/antigravity-cli/mapping.json","pointer":"/unmapped/color.v5.merged-solid","line":410}},
-            {"port":"chatgpt","reason":"UI kit solid merged fill role (D-106); not mapped to a native slot in this port.","source":{"file":"ports/chatgpt/mapping.json","pointer":"/unmapped/color.v5.merged-solid","line":365}},
-            {"port":"claude-code","reason":"UI kit solid merged fill role (D-106); not mapped to a native slot in this port.","source":{"file":"ports/claude-code/mapping.json","pointer":"/unmapped/color.v5.merged-solid","line":445}},
-            {"port":"codex","reason":"UI kit solid merged fill role (D-106); not mapped to a native slot in this port.","source":{"file":"ports/codex/mapping.json","pointer":"/unmapped/color.v5.merged-solid","line":386}},
-            {"port":"ghostty","reason":"UI kit solid merged fill role (D-106); not mapped to a native slot in this port.","source":{"file":"ports/ghostty/mapping.json","pointer":"/unmapped/color.v5.merged-solid","line":388}},
-            {"port":"obsidian","reason":"UI kit solid merged fill role (D-106); not mapped to a native slot in this port.","source":{"file":"ports/obsidian/mapping.json","pointer":"/unmapped/color.v5.merged-solid","line":647}},
-            {"port":"orca","reason":"UI kit solid merged fill role (D-106); not mapped to a native slot in this port.","source":{"file":"ports/orca/mapping.json","pointer":"/unmapped/color.v5.merged-solid","line":589}},
-            {"port":"telegram","reason":"UI kit solid merged fill role (D-106); not mapped to a native slot in this port.","source":{"file":"ports/telegram/mapping.json","pointer":"/unmapped/color.v5.merged-solid","line":1567}},
-            {"port":"warp","reason":"UI kit solid merged fill role (D-106); not mapped to a native slot in this port.","source":{"file":"ports/warp/mapping.json","pointer":"/unmapped/color.v5.merged-solid","line":383}},
-            {"port":"windows","reason":"UI kit solid merged fill role (D-106); not mapped to a native slot in this port.","source":{"file":"ports/windows/mapping.json","pointer":"/unmapped/color.v5.merged-solid","line":2637}}
+            {"port":"antigravity-cli","reason":"UI kit solid merged fill role (D-107); not mapped to a native slot in this port.","source":{"file":"ports/antigravity-cli/mapping.json","pointer":"/unmapped/color.v5.merged-solid","line":410}},
+            {"port":"chatgpt","reason":"UI kit solid merged fill role (D-107); not mapped to a native slot in this port.","source":{"file":"ports/chatgpt/mapping.json","pointer":"/unmapped/color.v5.merged-solid","line":365}},
+            {"port":"claude-code","reason":"UI kit solid merged fill role (D-107); not mapped to a native slot in this port.","source":{"file":"ports/claude-code/mapping.json","pointer":"/unmapped/color.v5.merged-solid","line":445}},
+            {"port":"codex","reason":"UI kit solid merged fill role (D-107); not mapped to a native slot in this port.","source":{"file":"ports/codex/mapping.json","pointer":"/unmapped/color.v5.merged-solid","line":386}},
+            {"port":"ghostty","reason":"UI kit solid merged fill role (D-107); not mapped to a native slot in this port.","source":{"file":"ports/ghostty/mapping.json","pointer":"/unmapped/color.v5.merged-solid","line":388}},
+            {"port":"obsidian","reason":"UI kit solid merged fill role (D-107); not mapped to a native slot in this port.","source":{"file":"ports/obsidian/mapping.json","pointer":"/unmapped/color.v5.merged-solid","line":647}},
+            {"port":"orca","reason":"UI kit solid merged fill role (D-107); not mapped to a native slot in this port.","source":{"file":"ports/orca/mapping.json","pointer":"/unmapped/color.v5.merged-solid","line":589}},
+            {"port":"telegram","reason":"UI kit solid merged fill role (D-107); not mapped to a native slot in this port.","source":{"file":"ports/telegram/mapping.json","pointer":"/unmapped/color.v5.merged-solid","line":1567}},
+            {"port":"warp","reason":"UI kit solid merged fill role (D-107); not mapped to a native slot in this port.","source":{"file":"ports/warp/mapping.json","pointer":"/unmapped/color.v5.merged-solid","line":383}},
+            {"port":"windows","reason":"UI kit solid merged fill role (D-107); not mapped to a native slot in this port.","source":{"file":"ports/windows/mapping.json","pointer":"/unmapped/color.v5.merged-solid","line":2637}}
           ],
           "uses": [
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.merged-solid","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/255","line":1346}}
@@ -10626,7 +10630,9 @@
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.message-own","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/121","line":636}},
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.message-own","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/122","line":641}},
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.message-own","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/123","line":646}},
-            {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.message-own","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/124","line":651}}
+            {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.message-own","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/124","line":651}},
+            {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.message-own","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/258","line":1361}},
+            {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.message-own","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/260","line":1371}}
           ],
           "contrast": [
             {"fg":"color.v5.bright","bg":"color.v5.message-own","label":"v5 bright on message-own","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/114","line":601}},
@@ -10638,8 +10644,10 @@
             {"fg":"color.v5.link","bg":"color.v5.message-own","label":"v5 link on message-own","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/112","line":591}},
             {"fg":"color.v5.muted","bg":"color.v5.message-own","label":"v5 muted on message-own","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/109","line":576}},
             {"fg":"color.v5.sky","bg":"color.v5.message-own","label":"v5 sky on message-own","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/118","line":621}},
+            {"fg":"color.v5.status-attention","bg":"color.v5.message-own","label":"v5 status-attention on message-own","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/258","line":1361}},
             {"fg":"color.v5.status-danger","bg":"color.v5.message-own","label":"v5 status-danger on message-own","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/122","line":641}},
             {"fg":"color.v5.status-info","bg":"color.v5.message-own","label":"v5 status-info on message-own","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/119","line":626}},
+            {"fg":"color.v5.status-merged","bg":"color.v5.message-own","label":"v5 status-merged on message-own","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/260","line":1371}},
             {"fg":"color.v5.status-ok","bg":"color.v5.message-own","label":"v5 status-ok on message-own","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/121","line":636}},
             {"fg":"color.v5.status-quiet","bg":"color.v5.message-own","label":"v5 status-quiet on message-own","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/123","line":646}},
             {"fg":"color.v5.status-violet","bg":"color.v5.message-own","label":"v5 status-violet on message-own","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/124","line":651}},
@@ -11330,7 +11338,7 @@
           "group": "v5",
           "css": "#3b1500",
           "variable": "--color-v5-orange-solid",
-          "description": "D-106 solid attention fill (#3b1500) behind color.v5.status-attention in J3Status solid chips only.",
+          "description": "D-107 solid attention fill (#3b1500) behind color.v5.status-attention in J3Status solid chips only.",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -11346,22 +11354,22 @@
           "provenance": {
             "status": "approved",
             "approval": {
-              "decision": "D-106"
+              "decision": "D-107"
             }
           },
           "aliases": [],
           "usedByAliases": [],
           "unmappedPorts": [
-            {"port":"antigravity-cli","reason":"UI kit solid attention fill role (D-106); not mapped to a native slot in this port.","source":{"file":"ports/antigravity-cli/mapping.json","pointer":"/unmapped/color.v5.orange-solid","line":408}},
-            {"port":"chatgpt","reason":"UI kit solid attention fill role (D-106); not mapped to a native slot in this port.","source":{"file":"ports/chatgpt/mapping.json","pointer":"/unmapped/color.v5.orange-solid","line":363}},
-            {"port":"claude-code","reason":"UI kit solid attention fill role (D-106); not mapped to a native slot in this port.","source":{"file":"ports/claude-code/mapping.json","pointer":"/unmapped/color.v5.orange-solid","line":443}},
-            {"port":"codex","reason":"UI kit solid attention fill role (D-106); not mapped to a native slot in this port.","source":{"file":"ports/codex/mapping.json","pointer":"/unmapped/color.v5.orange-solid","line":384}},
-            {"port":"ghostty","reason":"UI kit solid attention fill role (D-106); not mapped to a native slot in this port.","source":{"file":"ports/ghostty/mapping.json","pointer":"/unmapped/color.v5.orange-solid","line":386}},
-            {"port":"obsidian","reason":"UI kit solid attention fill role (D-106); not mapped to a native slot in this port.","source":{"file":"ports/obsidian/mapping.json","pointer":"/unmapped/color.v5.orange-solid","line":645}},
-            {"port":"orca","reason":"UI kit solid attention fill role (D-106); not mapped to a native slot in this port.","source":{"file":"ports/orca/mapping.json","pointer":"/unmapped/color.v5.orange-solid","line":587}},
-            {"port":"telegram","reason":"UI kit solid attention fill role (D-106); not mapped to a native slot in this port.","source":{"file":"ports/telegram/mapping.json","pointer":"/unmapped/color.v5.orange-solid","line":1565}},
-            {"port":"warp","reason":"UI kit solid attention fill role (D-106); not mapped to a native slot in this port.","source":{"file":"ports/warp/mapping.json","pointer":"/unmapped/color.v5.orange-solid","line":381}},
-            {"port":"windows","reason":"UI kit solid attention fill role (D-106); not mapped to a native slot in this port.","source":{"file":"ports/windows/mapping.json","pointer":"/unmapped/color.v5.orange-solid","line":2635}}
+            {"port":"antigravity-cli","reason":"UI kit solid attention fill role (D-107); not mapped to a native slot in this port.","source":{"file":"ports/antigravity-cli/mapping.json","pointer":"/unmapped/color.v5.orange-solid","line":408}},
+            {"port":"chatgpt","reason":"UI kit solid attention fill role (D-107); not mapped to a native slot in this port.","source":{"file":"ports/chatgpt/mapping.json","pointer":"/unmapped/color.v5.orange-solid","line":363}},
+            {"port":"claude-code","reason":"UI kit solid attention fill role (D-107); not mapped to a native slot in this port.","source":{"file":"ports/claude-code/mapping.json","pointer":"/unmapped/color.v5.orange-solid","line":443}},
+            {"port":"codex","reason":"UI kit solid attention fill role (D-107); not mapped to a native slot in this port.","source":{"file":"ports/codex/mapping.json","pointer":"/unmapped/color.v5.orange-solid","line":384}},
+            {"port":"ghostty","reason":"UI kit solid attention fill role (D-107); not mapped to a native slot in this port.","source":{"file":"ports/ghostty/mapping.json","pointer":"/unmapped/color.v5.orange-solid","line":386}},
+            {"port":"obsidian","reason":"UI kit solid attention fill role (D-107); not mapped to a native slot in this port.","source":{"file":"ports/obsidian/mapping.json","pointer":"/unmapped/color.v5.orange-solid","line":645}},
+            {"port":"orca","reason":"UI kit solid attention fill role (D-107); not mapped to a native slot in this port.","source":{"file":"ports/orca/mapping.json","pointer":"/unmapped/color.v5.orange-solid","line":587}},
+            {"port":"telegram","reason":"UI kit solid attention fill role (D-107); not mapped to a native slot in this port.","source":{"file":"ports/telegram/mapping.json","pointer":"/unmapped/color.v5.orange-solid","line":1565}},
+            {"port":"warp","reason":"UI kit solid attention fill role (D-107); not mapped to a native slot in this port.","source":{"file":"ports/warp/mapping.json","pointer":"/unmapped/color.v5.orange-solid","line":381}},
+            {"port":"windows","reason":"UI kit solid attention fill role (D-107); not mapped to a native slot in this port.","source":{"file":"ports/windows/mapping.json","pointer":"/unmapped/color.v5.orange-solid","line":2635}}
           ],
           "uses": [
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.orange-solid","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/250","line":1321}}
@@ -12487,6 +12495,8 @@
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.select","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/222","line":1163}},
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.select","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/228","line":1203}},
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.select","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/232","line":1223}},
+            {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.select","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/257","line":1356}},
+            {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.select","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/259","line":1366}},
             {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"--background-modifier-active-hover","port":"obsidian","source":{"file":"ports/obsidian/mapping.json","pointer":"/mappings/color.v5.select/7","line":149}},
             {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"--nav-item-background-active","port":"obsidian","source":{"file":"ports/obsidian/mapping.json","pointer":"/mappings/color.v5.select/0","line":142}},
             {"kind":"port","component":null,"part":null,"state":null,"variant":null,"surface":null,"nativeKey":"--nav-item-background-selected","port":"obsidian","source":{"file":"ports/obsidian/mapping.json","pointer":"/mappings/color.v5.select/1","line":143}},
@@ -12733,7 +12743,9 @@
           "contrast": [
             {"fg":"color.v5.focus","bg":"color.v5.select","label":"v5 focus ring on select","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/222","line":1163}},
             {"fg":"color.v5.heading","bg":"color.v5.select","label":"v5 heading on select","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/228","line":1203}},
-            {"fg":"color.v5.muted","bg":"color.v5.select","label":"v5 muted on select","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/232","line":1223}}
+            {"fg":"color.v5.muted","bg":"color.v5.select","label":"v5 muted on select","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/232","line":1223}},
+            {"fg":"color.v5.status-attention","bg":"color.v5.select","label":"v5 status-attention on select","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/257","line":1356}},
+            {"fg":"color.v5.status-merged","bg":"color.v5.select","label":"v5 status-merged on select","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/259","line":1366}}
           ]
         },
         "color.v5.selected": {
@@ -13219,7 +13231,7 @@
           "group": "v5",
           "css": "#f75b00",
           "variable": "--color-v5-status-attention",
-          "description": "D-106 attention status orange (#f75b00) for J3Status needs-you and waiting states only.",
+          "description": "D-107 attention status orange (#f75b00) for J3Status and J3WaitState needs-you and waiting states only.",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -13235,35 +13247,39 @@
           "provenance": {
             "status": "approved",
             "approval": {
-              "decision": "D-106"
+              "decision": "D-107"
             }
           },
           "aliases": [],
           "usedByAliases": [],
           "unmappedPorts": [
-            {"port":"antigravity-cli","reason":"UI kit attention status orange role (D-106); not mapped to a native slot in this port.","source":{"file":"ports/antigravity-cli/mapping.json","pointer":"/unmapped/color.v5.status-attention","line":407}},
-            {"port":"chatgpt","reason":"UI kit attention status orange role (D-106); not mapped to a native slot in this port.","source":{"file":"ports/chatgpt/mapping.json","pointer":"/unmapped/color.v5.status-attention","line":362}},
-            {"port":"claude-code","reason":"UI kit attention status orange role (D-106); not mapped to a native slot in this port.","source":{"file":"ports/claude-code/mapping.json","pointer":"/unmapped/color.v5.status-attention","line":442}},
-            {"port":"codex","reason":"UI kit attention status orange role (D-106); not mapped to a native slot in this port.","source":{"file":"ports/codex/mapping.json","pointer":"/unmapped/color.v5.status-attention","line":383}},
-            {"port":"ghostty","reason":"UI kit attention status orange role (D-106); not mapped to a native slot in this port.","source":{"file":"ports/ghostty/mapping.json","pointer":"/unmapped/color.v5.status-attention","line":385}},
-            {"port":"obsidian","reason":"UI kit attention status orange role (D-106); not mapped to a native slot in this port.","source":{"file":"ports/obsidian/mapping.json","pointer":"/unmapped/color.v5.status-attention","line":644}},
-            {"port":"orca","reason":"UI kit attention status orange role (D-106); not mapped to a native slot in this port.","source":{"file":"ports/orca/mapping.json","pointer":"/unmapped/color.v5.status-attention","line":586}},
-            {"port":"telegram","reason":"UI kit attention status orange role (D-106); not mapped to a native slot in this port.","source":{"file":"ports/telegram/mapping.json","pointer":"/unmapped/color.v5.status-attention","line":1564}},
-            {"port":"warp","reason":"UI kit attention status orange role (D-106); not mapped to a native slot in this port.","source":{"file":"ports/warp/mapping.json","pointer":"/unmapped/color.v5.status-attention","line":380}},
-            {"port":"windows","reason":"UI kit attention status orange role (D-106); not mapped to a native slot in this port.","source":{"file":"ports/windows/mapping.json","pointer":"/unmapped/color.v5.status-attention","line":2634}}
+            {"port":"antigravity-cli","reason":"UI kit attention status orange role (D-107); not mapped to a native slot in this port.","source":{"file":"ports/antigravity-cli/mapping.json","pointer":"/unmapped/color.v5.status-attention","line":407}},
+            {"port":"chatgpt","reason":"UI kit attention status orange role (D-107); not mapped to a native slot in this port.","source":{"file":"ports/chatgpt/mapping.json","pointer":"/unmapped/color.v5.status-attention","line":362}},
+            {"port":"claude-code","reason":"UI kit attention status orange role (D-107); not mapped to a native slot in this port.","source":{"file":"ports/claude-code/mapping.json","pointer":"/unmapped/color.v5.status-attention","line":442}},
+            {"port":"codex","reason":"UI kit attention status orange role (D-107); not mapped to a native slot in this port.","source":{"file":"ports/codex/mapping.json","pointer":"/unmapped/color.v5.status-attention","line":383}},
+            {"port":"ghostty","reason":"UI kit attention status orange role (D-107); not mapped to a native slot in this port.","source":{"file":"ports/ghostty/mapping.json","pointer":"/unmapped/color.v5.status-attention","line":385}},
+            {"port":"obsidian","reason":"UI kit attention status orange role (D-107); not mapped to a native slot in this port.","source":{"file":"ports/obsidian/mapping.json","pointer":"/unmapped/color.v5.status-attention","line":644}},
+            {"port":"orca","reason":"UI kit attention status orange role (D-107); not mapped to a native slot in this port.","source":{"file":"ports/orca/mapping.json","pointer":"/unmapped/color.v5.status-attention","line":586}},
+            {"port":"telegram","reason":"UI kit attention status orange role (D-107); not mapped to a native slot in this port.","source":{"file":"ports/telegram/mapping.json","pointer":"/unmapped/color.v5.status-attention","line":1564}},
+            {"port":"warp","reason":"UI kit attention status orange role (D-107); not mapped to a native slot in this port.","source":{"file":"ports/warp/mapping.json","pointer":"/unmapped/color.v5.status-attention","line":380}},
+            {"port":"windows","reason":"UI kit attention status orange role (D-107); not mapped to a native slot in this port.","source":{"file":"ports/windows/mapping.json","pointer":"/unmapped/color.v5.status-attention","line":2634}}
           ],
           "uses": [
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.canvas","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/246","line":1301}},
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.hover","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/248","line":1311}},
+            {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.message-own","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/258","line":1361}},
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.orange-solid","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/250","line":1321}},
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.raised","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/247","line":1306}},
+            {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.select","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/257","line":1356}},
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.selected","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/249","line":1316}}
           ],
           "contrast": [
             {"fg":"color.v5.status-attention","bg":"color.v5.canvas","label":"v5 status-attention on canvas","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/246","line":1301}},
             {"fg":"color.v5.status-attention","bg":"color.v5.hover","label":"v5 status-attention on hover","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/248","line":1311}},
+            {"fg":"color.v5.status-attention","bg":"color.v5.message-own","label":"v5 status-attention on message-own","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/258","line":1361}},
             {"fg":"color.v5.status-attention","bg":"color.v5.orange-solid","label":"v5 status-attention on orange-solid","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/250","line":1321}},
             {"fg":"color.v5.status-attention","bg":"color.v5.raised","label":"v5 status-attention on raised","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/247","line":1306}},
+            {"fg":"color.v5.status-attention","bg":"color.v5.select","label":"v5 status-attention on select","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/257","line":1356}},
             {"fg":"color.v5.status-attention","bg":"color.v5.selected","label":"v5 status-attention on selected","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/249","line":1316}}
           ]
         },
@@ -13392,7 +13408,7 @@
           "group": "v5",
           "css": "#a371f7",
           "variable": "--color-v5-status-merged",
-          "description": "D-106 merged PR status purple (#a371f7) for J3Status merged state only.",
+          "description": "D-107 merged PR status purple (#a371f7) for J3Status merged state and J3Icon pr-merged only.",
           "status": "approved",
           "deprecated": false,
           "eligibility": {
@@ -13408,35 +13424,39 @@
           "provenance": {
             "status": "approved",
             "approval": {
-              "decision": "D-106"
+              "decision": "D-107"
             }
           },
           "aliases": [],
           "usedByAliases": [],
           "unmappedPorts": [
-            {"port":"antigravity-cli","reason":"UI kit merged PR status purple role (D-106); not mapped to a native slot in this port.","source":{"file":"ports/antigravity-cli/mapping.json","pointer":"/unmapped/color.v5.status-merged","line":409}},
-            {"port":"chatgpt","reason":"UI kit merged PR status purple role (D-106); not mapped to a native slot in this port.","source":{"file":"ports/chatgpt/mapping.json","pointer":"/unmapped/color.v5.status-merged","line":364}},
-            {"port":"claude-code","reason":"UI kit merged PR status purple role (D-106); not mapped to a native slot in this port.","source":{"file":"ports/claude-code/mapping.json","pointer":"/unmapped/color.v5.status-merged","line":444}},
-            {"port":"codex","reason":"UI kit merged PR status purple role (D-106); not mapped to a native slot in this port.","source":{"file":"ports/codex/mapping.json","pointer":"/unmapped/color.v5.status-merged","line":385}},
-            {"port":"ghostty","reason":"UI kit merged PR status purple role (D-106); not mapped to a native slot in this port.","source":{"file":"ports/ghostty/mapping.json","pointer":"/unmapped/color.v5.status-merged","line":387}},
-            {"port":"obsidian","reason":"UI kit merged PR status purple role (D-106); not mapped to a native slot in this port.","source":{"file":"ports/obsidian/mapping.json","pointer":"/unmapped/color.v5.status-merged","line":646}},
-            {"port":"orca","reason":"UI kit merged PR status purple role (D-106); not mapped to a native slot in this port.","source":{"file":"ports/orca/mapping.json","pointer":"/unmapped/color.v5.status-merged","line":588}},
-            {"port":"telegram","reason":"UI kit merged PR status purple role (D-106); not mapped to a native slot in this port.","source":{"file":"ports/telegram/mapping.json","pointer":"/unmapped/color.v5.status-merged","line":1566}},
-            {"port":"warp","reason":"UI kit merged PR status purple role (D-106); not mapped to a native slot in this port.","source":{"file":"ports/warp/mapping.json","pointer":"/unmapped/color.v5.status-merged","line":382}},
-            {"port":"windows","reason":"UI kit merged PR status purple role (D-106); not mapped to a native slot in this port.","source":{"file":"ports/windows/mapping.json","pointer":"/unmapped/color.v5.status-merged","line":2636}}
+            {"port":"antigravity-cli","reason":"UI kit merged PR status purple role (D-107); not mapped to a native slot in this port.","source":{"file":"ports/antigravity-cli/mapping.json","pointer":"/unmapped/color.v5.status-merged","line":409}},
+            {"port":"chatgpt","reason":"UI kit merged PR status purple role (D-107); not mapped to a native slot in this port.","source":{"file":"ports/chatgpt/mapping.json","pointer":"/unmapped/color.v5.status-merged","line":364}},
+            {"port":"claude-code","reason":"UI kit merged PR status purple role (D-107); not mapped to a native slot in this port.","source":{"file":"ports/claude-code/mapping.json","pointer":"/unmapped/color.v5.status-merged","line":444}},
+            {"port":"codex","reason":"UI kit merged PR status purple role (D-107); not mapped to a native slot in this port.","source":{"file":"ports/codex/mapping.json","pointer":"/unmapped/color.v5.status-merged","line":385}},
+            {"port":"ghostty","reason":"UI kit merged PR status purple role (D-107); not mapped to a native slot in this port.","source":{"file":"ports/ghostty/mapping.json","pointer":"/unmapped/color.v5.status-merged","line":387}},
+            {"port":"obsidian","reason":"UI kit merged PR status purple role (D-107); not mapped to a native slot in this port.","source":{"file":"ports/obsidian/mapping.json","pointer":"/unmapped/color.v5.status-merged","line":646}},
+            {"port":"orca","reason":"UI kit merged PR status purple role (D-107); not mapped to a native slot in this port.","source":{"file":"ports/orca/mapping.json","pointer":"/unmapped/color.v5.status-merged","line":588}},
+            {"port":"telegram","reason":"UI kit merged PR status purple role (D-107); not mapped to a native slot in this port.","source":{"file":"ports/telegram/mapping.json","pointer":"/unmapped/color.v5.status-merged","line":1566}},
+            {"port":"warp","reason":"UI kit merged PR status purple role (D-107); not mapped to a native slot in this port.","source":{"file":"ports/warp/mapping.json","pointer":"/unmapped/color.v5.status-merged","line":382}},
+            {"port":"windows","reason":"UI kit merged PR status purple role (D-107); not mapped to a native slot in this port.","source":{"file":"ports/windows/mapping.json","pointer":"/unmapped/color.v5.status-merged","line":2636}}
           ],
           "uses": [
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.canvas","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/251","line":1326}},
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.hover","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/253","line":1336}},
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.merged-solid","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/255","line":1346}},
+            {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.message-own","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/260","line":1371}},
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.raised","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/252","line":1331}},
+            {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.select","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/259","line":1366}},
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.selected","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/254","line":1341}}
           ],
           "contrast": [
             {"fg":"color.v5.status-merged","bg":"color.v5.canvas","label":"v5 status-merged on canvas","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/251","line":1326}},
             {"fg":"color.v5.status-merged","bg":"color.v5.hover","label":"v5 status-merged on hover","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/253","line":1336}},
             {"fg":"color.v5.status-merged","bg":"color.v5.merged-solid","label":"v5 status-merged on merged-solid","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/255","line":1346}},
+            {"fg":"color.v5.status-merged","bg":"color.v5.message-own","label":"v5 status-merged on message-own","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/260","line":1371}},
             {"fg":"color.v5.status-merged","bg":"color.v5.raised","label":"v5 status-merged on raised","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/252","line":1331}},
+            {"fg":"color.v5.status-merged","bg":"color.v5.select","label":"v5 status-merged on select","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/259","line":1366}},
             {"fg":"color.v5.status-merged","bg":"color.v5.selected","label":"v5 status-merged on selected","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/254","line":1341}}
           ]
         },

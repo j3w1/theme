@@ -5,6 +5,10 @@ import { createSSRApp, h } from "vue";
 import { afterEach, expect, it, vi } from "vitest";
 import UI, { J3Kbd, J3Match, J3Provider, J3Status } from "../src/index";
 import { matches, matchRuns, resolveStatus, STATUS_GLYPHS, STATUS_STATES } from "../src/metadata/display";
+import { resolveBadgeTone, resolveChipTone } from "../src/metadata/labels";
+import { messageTone } from "../src/metadata/messages";
+import { resolveStatTone } from "../src/metadata/stats";
+import { textTone } from "../src/metadata/text";
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -150,7 +154,7 @@ it("renders J3Status as glyph and word in one chip, with presence dots, variants
   expect(slotted.find("svg").exists()).toBe(false);
   expect(slotted.get(".custom").text()).toBe("◆");
   expect(slotted.text()).toBe("◆Read the note");
-  // Working renders a 2x4 upright moving dot spinner inside one SVG glyph (D-106).
+  // Working renders a 2x4 upright moving dot spinner inside one SVG glyph (D-107).
   const working = mount(J3Status, { props: { state: "working" } });
   expect(working.classes()).toEqual(["j3-status", "j3-status--working", "j3-status--tinted"]);
   expect(working.get("svg.j3-status-glyph.j3-status-glyph--working").attributes("aria-hidden")).toBe("true");
@@ -192,4 +196,17 @@ it("sizes .j3-status-glyph width from the SVG aspect ratio without aspect-ratio:
   const body = match![1];
   expect(body).toMatch(/\bwidth\s*:\s*auto\b/);
   expect(body).not.toMatch(/\baspect-ratio\s*:/);
+});
+
+it("maps needs-you and merged back to core tones in badge, chip, stat, text and message helpers", () => {
+  expect(resolveBadgeTone("needs-you")).toBe("warn");
+  expect(resolveBadgeTone("merged")).toBe("ok");
+  expect(resolveChipTone("needs-you")).toBe("warn");
+  expect(resolveChipTone("merged")).toBe("ok");
+  expect(resolveStatTone("needs-you")).toBe("warn");
+  expect(resolveStatTone("merged")).toBe("ok");
+  expect(textTone("needs-you")).toBe("warn");
+  expect(textTone("merged")).toBe("ok");
+  expect(messageTone("needs-you")).toBe("warn");
+  expect(messageTone("merged")).toBe("ok");
 });

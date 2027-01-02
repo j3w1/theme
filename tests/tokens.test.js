@@ -89,7 +89,7 @@ test("the structural schema rejects a hex that disagrees with its components and
 
 test("hexToColor round-trips every exported opaque colour", async () => {
   const tokens = Object.values((await loadTokenExports()).profiles.default.tokens).filter((token) => token.type === "color" && (token.value.alpha ?? 1) === 1);
-  assert.equal(tokens.length, 258); // 254 + status-attention, orange-solid, status-merged, merged-solid (D-106)
+  assert.equal(tokens.length, 258); // 254 + status-attention, orange-solid, status-merged, merged-solid (D-107)
   for (const { value: { hex } } of tokens) {
     const value = hexToColor(hex);
     assert.equal(value.hex, hex);

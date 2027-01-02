@@ -525,9 +525,10 @@ Import from `@j3w1/ui`.
 ## Tokens
 
 - `--color-v5-accent`
-- `--color-v5-active`
 - `--color-v5-canvas`
+- `--color-v5-edge`
 - `--color-v5-focus`
+- `--color-v5-line`
 - `--color-v5-text`
 - `--color-v5-track`
 - `--v5-motion-motion-ease`
@@ -626,18 +627,18 @@ Import from `@j3w1/ui`.
 
 ## Tokens
 
-- `--color-v5-control`
+- `--color-v5-edge`
 - `--color-v5-focus`
-- `--color-v5-thumb-expanded`
-- `--color-v5-thumb-indicator`
+- `--color-v5-line`
+- `--color-v5-subtle`
 - `--v5-motion-collapse-time`
 - `--v5-motion-expand-time`
 - `--v5-motion-quick`
 - `--v5-motion-slow`
-- `--v5-size-expanded`
 - `--v5-size-gutter`
 - `--v5-size-hair`
-- `--v5-size-indicator`
+- `--v5-size-space-2`
+- `--v5-size-space-4`
 
 ## Related
 
@@ -1003,9 +1004,11 @@ Import from `@j3w1/ui`.
 
 ## Tokens
 
+- `--color-v5-active`
 - `--color-v5-control`
 - `--color-v5-edge`
 - `--color-v5-focus`
+- `--color-v5-heading`
 - `--color-v5-hover`
 - `--color-v5-item-title`
 - `--color-v5-line`
@@ -1015,6 +1018,8 @@ Import from `@j3w1/ui`.
 - `--color-v5-surface`
 - `--color-v5-text`
 - `--font-weight-regular`
+- `--v5-motion-motion-ease`
+- `--v5-motion-motion-fast`
 - `--v5-size-gap`
 - `--v5-size-hair`
 - `--v5-size-panel-padding`
@@ -1247,8 +1252,8 @@ Import from `@j3w1/ui`.
 - `--color-v5-heading`
 - `--color-v5-inline-frame`
 - `--color-v5-inline-tint`
+- `--color-v5-line`
 - `--color-v5-link`
-- `--color-v5-primary`
 - `--color-v5-sky`
 - `--color-v5-structure`
 - `--color-v5-subtle`
@@ -1263,7 +1268,6 @@ Import from `@j3w1/ui`.
 - `--v5-size-link-icon-gap`
 - `--v5-size-space-12`
 - `--v5-size-space-16`
-- `--v5-size-space-2`
 - `--v5-size-space-4`
 - `--v5-size-space-6`
 - `--v5-size-space-8`
@@ -1619,7 +1623,7 @@ The decorative icon adds no tab stop. Put the accessible name on the control.
 
 ## Accessibility
 
-Pair symbols with visible text. Decorative icons are hidden from assistive technology; the six pull-request state icons (pr-draft, pr-running, pr-failed, pr-ready, pr-merged, pr-closed) expose role img with a descriptive screen-reader label and carry default status colours (muted, gold, danger, status-ok, status-merged, danger) that callers can override with color. Size follows density unless specified in pixels. Other icons draw in currentColor: the element that holds it supplies the colour role, and brand adds only the j3-icon-brand class. The 16-unit icons (inbox, globe, more) keep their own 1.35 stroke, and the role marks (rm-) and status glyphs (sg-) are filled; this full set needs app.use(UI). A name with nothing to draw stays empty and warns once in development. Selection follows the provider and defaults to off for chrome.
+Pair symbols with visible text. Decorative icons are hidden from assistive technology; the six pull-request state icons (pr-draft, pr-running, pr-failed, pr-ready, pr-merged, pr-closed) live in the full icon set (app.use(UI)), expose role img with a descriptive screen-reader label and carry default status colours (muted, gold, danger, status-ok, status-merged, danger) that callers can override with color; pr-running, pr-failed and pr-ready share the open pull-request glyph, so pair them with visible text or J3Status where colour cannot be the sole cue. Size follows density unless specified in pixels. Other icons draw in currentColor: the element that holds it supplies the colour role, and brand adds only the j3-icon-brand class. The 16-unit icons (inbox, globe, more) keep their own 1.35 stroke, and the role marks (rm-) and status glyphs (sg-) are filled; this full set needs app.use(UI). A name with nothing to draw stays empty and warns once in development. Selection follows the provider and defaults to off for chrome.
 
 ## Focus ring
 
@@ -7609,6 +7613,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-orange-solid`
 - `--color-v5-primary`
 - `--color-v5-red-solid`
+- `--color-v5-select`
 - `--color-v5-sky-solid`
 - `--color-v5-status-attention`
 - `--color-v5-status-danger`
@@ -13113,7 +13118,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-money-out`
 - `--color-v5-surface`
 - `--color-v5-text`
-- `--color-v5-thumb-indicator`
 - `--j3-money-end-room`
 - `--j3-money-out-dec-mix`
 - `--j3-money-start-room`
@@ -15398,8 +15402,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-bright`
 - `--color-v5-canvas`
 - `--color-v5-control`
-- `--color-v5-explorer-selected`
-- `--color-v5-explorer-selected-border`
+- `--color-v5-edge`
 - `--color-v5-focus`
 - `--color-v5-heading`
 - `--color-v5-hover`
@@ -17094,7 +17097,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-focus`
 - `--color-v5-green`
 - `--color-v5-heading`
-- `--color-v5-hover`
 - `--color-v5-item-title`
 - `--color-v5-line`
 - `--color-v5-muted`
@@ -17104,6 +17106,8 @@ Import from `@j3w1/ui`.
 - `--color-v5-text`
 - `--color-v5-track`
 - `--color-v5-typing-pill`
+- `--v5-motion-motion-ease`
+- `--v5-motion-motion-fast`
 - `--v5-motion-progress-slide`
 - `--v5-motion-regular`
 - `--v5-size-hair`
@@ -17915,9 +17919,9 @@ Import from `@j3w1/ui/docs`.
 
 ## Tokens
 
-- `--color-v5-active`
 - `--color-v5-focus`
 - `--color-v5-heading`
+- `--color-v5-hover`
 - `--color-v5-line`
 - `--color-v5-text`
 - `--v5-motion-motion-ease`

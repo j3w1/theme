@@ -35,3 +35,17 @@ createApp(() => h(J3Provider, () => [
     }),
   ]),
 ])).use(UI).mount(hiddenTarget);
+
+const prTarget = document.body.appendChild(document.createElement("section"));
+prTarget.id = "pr-icons";
+createApp(() => h(J3Provider, () => [
+  h("p", [
+    h(J3Icon, { id: "pr-draft", name: "pr-draft" }),
+    h(J3Icon, { id: "pr-running", name: "pr-running" }),
+    h(J3Icon, { id: "pr-failed", name: "pr-failed" }),
+    h(J3Icon, { id: "pr-ready", name: "pr-ready" }),
+    h(J3Icon, { id: "pr-merged", name: "pr-merged" }),
+    h(J3Icon, { id: "pr-closed", name: "pr-closed" }),
+    h(J3Icon, { id: "pr-override", name: "pr-merged", style: "color: var(--color-v5-heading)" }),
+  ]),
+])).use(UI).mount(prTarget);

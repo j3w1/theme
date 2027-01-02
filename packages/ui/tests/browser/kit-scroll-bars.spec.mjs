@@ -165,7 +165,7 @@ test("an amount wider than its place scrolls under a thin browser bar in the bar
   expect(width).toBe("thin");
   expect(color).toBe(await view.evaluate(el => {
     const probe = el.ownerDocument.createElement("i");
-    probe.style.scrollbarColor = "var(--color-v5-thumb-indicator) transparent";
+    probe.style.scrollbarColor = "var(--color-v5-line) transparent";
     el.parentElement.append(probe);
     const value = getComputedStyle(probe).scrollbarColor;
     probe.remove();

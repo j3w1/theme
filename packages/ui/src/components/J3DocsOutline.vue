@@ -41,15 +41,6 @@ const resolvedSelectable = useSelectable("content", () => props.selectable);
 
 const safeItems = computed<readonly J3DocsOutlineItem[]>(() => (Array.isArray(props.items) ? props.items : []));
 
-const markerStyle = computed<Record<string, string> | null>(() => {
-  const m = props.marker;
-  if (!m || !Number.isFinite(m.top) || !Number.isFinite(m.height)) return null;
-  return {
-    transform: `translateY(${m.top}px)`,
-    height: `${Math.max(0, m.height)}px`,
-  };
-});
-
 // A script-like prefix gives no link at all. Other colons are ordinary id text ("update:open").
 const UNSAFE_PREFIX = /^[\s#]*(?:javascript|data|vbscript):/i;
 
@@ -79,7 +70,6 @@ function linkDataAttrs(item: J3DocsOutlineItem): Record<string, unknown> {
     <nav class="j3-docs-outline-nav" aria-label="On this page">
       <h4 class="j3-docs-outline-heading">On this page</h4>
       <div v-if="safeItems.length" class="j3-docs-outline-toc">
-        <i v-if="markerStyle" class="j3-docs-outline-marker" aria-hidden="true" :style="markerStyle" />
         <a
           v-for="(item, idx) in safeItems"
           :key="`${idx}:${item.id}`"
