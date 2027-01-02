@@ -8,7 +8,7 @@ import type { ComponentMetadata } from "./component";
 /** Direct runtime v5 token dependencies referenced in inline styles (consumed by machine-export generation). */
 export const FUNNEL_RUNTIME_TOKENS = [
   "--color-v5-money-in",
-  "--color-v5-rose",
+  "--color-v5-accent",
 ] as const;
 
 export const UPTIME_BAR_RUNTIME_TOKENS = [
@@ -20,13 +20,13 @@ export const UPTIME_BAR_RUNTIME_TOKENS = [
 
 export const GANTT_RUNTIME_TOKENS = [
   "--color-v5-money-in",
-  "--color-v5-rose",
+  "--color-v5-accent",
 ] as const;
 
 export const HEATMAP_RUNTIME_TOKENS = [
   "--color-v5-money-in",
   "--color-v5-money-out",
-  "--color-v5-rose",
+  "--color-v5-accent",
   "--color-v5-canvas",
   "--color-v5-track",
 ] as const;

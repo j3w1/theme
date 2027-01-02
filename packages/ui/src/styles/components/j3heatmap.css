@@ -65,7 +65,7 @@
     flex: 1;
     max-width: 120px;
     height: 6px;
-    background: linear-gradient(to right, var(--color-v5-track), var(--color-v5-rose));
+    background: linear-gradient(to right, var(--color-v5-track), var(--color-v5-accent));
   }
 
   .j3-heatmap .j3-heatmap-grid small,

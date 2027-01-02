@@ -115,7 +115,7 @@ export default /* @__PURE__ */ defineComponent({
               ? n < 0
                 ? PLOT_SERIES_PALETTE[1]
                 : PLOT_SERIES_PALETTE[0]
-              : PLOT_SERIES_PALETTE[3];
+              : "var(--color-v5-accent)";
             const ratio = peak > 0 ? Math.abs(n) / peak : 0;
             const level = Math.round((props.calendar ? 34 : 90) * ratio) + 8;
             const intensity = n ? String(Math.min(4, Math.max(1, Math.ceil(ratio * 4)))) : "0";

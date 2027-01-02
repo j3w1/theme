@@ -7,6 +7,7 @@ import { mount } from "@vue/test-utils";
 import UI, {
   J3Chart,
   J3Provider,
+  J3Sparkline,
   type J3ChartItem,
 } from "../src/index";
 import { CHART_COLOR_ROLES, CHART_SERIES_PALETTE, PLOT_SERIES_PALETTE } from "../src/metadata/charts";
@@ -1712,12 +1713,10 @@ describe("J3Chart (C3-05)", () => {
       w.unmount();
       return seen;
     };
-    // Grouped bars take the six chart colours, stacked bars and lines the five plot colours.
-    expect(chart("grouped", 6)).toEqual({ dots: 6, colours: 6, numbers: 0, badges: false });
-    expect(chart("grouped", 7)).toEqual({ dots: 7, colours: 6, numbers: 7, badges: true });
-    for (const type of ["stacked", "multi-line"] as const) {
-      expect(chart(type, 5)).toEqual({ dots: 5, colours: 5, numbers: 0, badges: false });
-      expect(chart(type, 6)).toEqual({ dots: 6, colours: 5, numbers: 6, badges: true });
+    // Grouped, stacked, and multi-line charts all share the six-colour CHART_SERIES_PALETTE (red first, D-104).
+    for (const type of ["grouped", "stacked", "multi-line"] as const) {
+      expect(chart(type, 6)).toEqual({ dots: 6, colours: 6, numbers: 0, badges: false });
+      expect(chart(type, 7)).toEqual({ dots: 7, colours: 6, numbers: 7, badges: true });
     }
   });
 
@@ -4232,5 +4231,150 @@ describe("J3Chart (C3-05)", () => {
       expect(width - estimateTextEmWidth(last) * 11).toBeGreaterThanOrEqual(points[0]!);
       chart.unmount();
     }
+  });
+
+  it("#1166 / D-104: every chart type defaults to series-1 red (--color-v5-accent), never rose alone", () => {
+    const red = "var(--color-v5-accent)";
+    const singleItems: J3ChartItem[] = [
+      { label: "A", value: 12 },
+      { label: "B", value: 24 },
+      { label: "C", value: 18 },
+    ];
+    const multiItems: J3ChartItem[] = [
+      { label: "Jan", bars: [20, 14, 10] },
+      { label: "Feb", bars: [26, 18, 12] },
+    ];
+
+    // Line, area, forecast, and sparkline default to series-1 red
+    for (const type of ["line", "area", "forecast", "sparkline"] as const) {
+      const w = mount(J3Chart, { props: { items: singleItems, type, label: `Default ${type}` } });
+      const lines = w.findAll("svg.j3-point line");
+      expect(lines.length, type).toBeGreaterThan(0);
+      for (const l of lines) expect(l.attributes("stroke"), type).toBe(red);
+      w.unmount();
+    }
+
+    // Isolated 1-point line, area, forecast, and sparkline charts (no line segments) default to series-1 red, never rose alone
+    for (const type of ["line", "area", "forecast", "sparkline"] as const) {
+      const solo = mount(J3Chart, { props: { items: [{ label: "Only", value: 14 }], type, label: `Solo ${type}` } });
+      expect(solo.find("svg.j3-point circle").attributes("fill"), `solo ${type}`).toBe(red);
+      solo.unmount();
+    }
+    const soloSpark = mount(J3Sparkline, { props: { items: [14], label: "Solo sparkline" } });
+    expect(soloSpark.find("svg.j3-point circle").attributes("fill")).toBe(red);
+    soloSpark.unmount();
+
+    // Bar sparkline defaults to series-1 red
+    const barSpark = mount(J3Sparkline, { props: { items: [4, 8, 6], type: "bar", label: "Bar sparkline" } });
+    for (const rect of barSpark.findAll("svg.j3-point rect[data-bar]")) {
+      expect(rect.attributes("fill")).toBe(red);
+    }
+    barSpark.unmount();
+
+    // Scatter defaults to series-1 red circles, never rose alone
+    const scatter = mount(J3Chart, { props: { items: singleItems, type: "scatter", label: "Default scatter" } });
+    const scatterCircles = scatter.findAll("svg.j3-point circle");
+    expect(scatterCircles).toHaveLength(3);
+    for (const c of scatterCircles) expect(c.attributes("fill")).toBe(red);
+    scatter.unmount();
+
+    // Bar and histogram default to series-1 red bars
+    const bar = mount(J3Chart, { props: { items: singleItems, type: "bar", label: "Default bar" } });
+    for (const rect of bar.findAll("svg.j3-point rect[data-bar]")) {
+      expect(rect.attributes("fill")).toBe(red);
+    }
+    bar.unmount();
+
+    const hist = mount(J3Chart, { props: { items: singleItems, type: "histogram", label: "Default histogram" } });
+    const histBars = hist.findAll("svg.j3-plot-svg rect.j3-plot-bar");
+    expect(histBars).toHaveLength(3);
+    for (const rect of histBars) expect(rect.attributes("fill")).toBe(red);
+    hist.unmount();
+
+    // Horizontal bar stylesheet defaults to series-1 red, never rose
+    const chartCss = readFileSync(path.resolve(__dirname, "../src/styles/components/j3chart.css"), "utf8");
+    const hbarFillRule = chartCss.match(/\.j3-hbar-track\s*>\s*i\s*\{[^}]*\}/)?.[0] ?? "";
+    expect(hbarFillRule).toContain(`background-color: ${red}`);
+    expect(hbarFillRule).not.toContain("var(--color-v5-rose)");
+
+    // Gauge arc defaults to series-1 red
+    const gauge = mount(J3Chart, { props: { items: [{ value: 41.2 }], max: 60, type: "gauge", label: "Default gauge" } });
+    const paths = gauge.findAll("svg path");
+    expect(paths).toHaveLength(2);
+    expect(paths[1]!.attributes("stroke")).toBe(red);
+    gauge.unmount();
+
+    // Donut and treemap start with series-1 red, followed by distinct series colours
+    const donut = mount(J3Chart, { props: { items: singleItems, type: "donut", label: "Default donut" } });
+    const slices = donut.findAll("svg.j3-point circle");
+    expect(slices[0]!.attributes("stroke")).toBe(red);
+    expect(new Set(slices.map((s) => s.attributes("stroke"))).size).toBe(3);
+    donut.unmount();
+
+    const treemap = mount(J3Chart, { props: { items: singleItems, type: "treemap", label: "Default treemap" } });
+    const tiles = treemap.findAll(".j3-treemap button");
+    expect(tiles[0]!.attributes("style")).toContain(`--_j3-series: ${red}`);
+    expect(tiles[1]!.attributes("style")).not.toContain(`--_j3-series: ${red}`);
+    treemap.unmount();
+
+    // Multi-series types (grouped, grouped-bar, stacked, multi-line, combo) put series-1 red first with distinct series colours
+    for (const type of ["grouped", "grouped-bar", "stacked", "multi-line", "combo"] as const) {
+      const w = mount(J3Chart, {
+        props: { items: multiItems, type, series: ["First", "Second", "Third"], label: `Default ${type}` },
+      });
+      const dots = w.findAll(".j3-plot-key .j3-plot-key-dot");
+      expect(dots.length, type).toBeGreaterThanOrEqual(2);
+      expect(dots[0]!.attributes("style"), type).toContain(red);
+      expect(dots[1]!.attributes("style"), type).not.toContain(red);
+      if (type === "multi-line") {
+        expect(w.find('svg.j3-plot-svg polyline[data-series="0"]').attributes("stroke")).toBe(red);
+      } else if (type === "stacked" || type === "combo") {
+        expect(w.find('svg.j3-plot-svg rect.j3-plot-bar[data-series="0"]').attributes("fill")).toBe(red);
+      } else {
+        expect(w.find('svg.j3-point rect.j3-chart-bar[data-series="0"]').attributes("fill")).toBe(red);
+      }
+      w.unmount();
+    }
+
+    // Explicit rose remains available as a secondary comparison series beside red
+    const comparison = mount(J3Chart, {
+      props: {
+        items: [{ label: "Jan", bars: [20, 18] }, { label: "Feb", bars: [24, 21] }],
+        type: "multi-line",
+        series: [{ label: "Current" }, { label: "Prior", color: "rose" }],
+        label: "Red with rose comparison",
+      },
+    });
+    expect(comparison.find('svg.j3-plot-svg polyline[data-series="0"]').attributes("stroke")).toBe(red);
+    expect(comparison.find('svg.j3-plot-svg polyline[data-series="1"]').attributes("stroke")).toBe("var(--color-v5-rose)");
+    comparison.unmount();
+
+    // Named-meaning financial charts (waterfall, candlestick) keep semantic money-in / money-out colours
+    const wf = mount(J3Chart, {
+      props: {
+        items: [{ label: "In", value: 20 }, { label: "Out", value: -8 }, { label: "Net", value: 12, total: true }],
+        type: "waterfall",
+        label: "Semantic waterfall",
+      },
+    });
+    const wfBars = wf.findAll("svg.j3-plot-svg rect.j3-plot-bar");
+    expect(wfBars[0]!.attributes("fill")).toBe("var(--color-v5-money-in)");
+    expect(wfBars[1]!.attributes("fill")).toBe("var(--color-v5-money-out)");
+    wf.unmount();
+
+    const candle = mount(J3Chart, {
+      props: {
+        items: [
+          { label: "D1", open: 10, high: 15, low: 9, close: 14 },
+          { label: "D2", open: 14, high: 16, low: 11, close: 12 },
+        ],
+        type: "candlestick",
+        label: "Semantic candlestick",
+      },
+    });
+    const candleBars = candle.findAll("svg.j3-plot-svg rect.j3-plot-bar");
+    expect(candleBars[0]!.attributes("fill")).toBe("var(--color-v5-money-in)");
+    expect(candleBars[1]!.attributes("fill")).toBe("var(--color-v5-money-out)");
+    candle.unmount();
   });
 });
