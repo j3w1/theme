@@ -54,10 +54,12 @@ export default /* @__PURE__ */ defineComponent({
           showArc.value = true;
         } else {
           showArc.value = false;
-          delayTimer = setTimeout(() => {
-            delayTimer = undefined;
-            if (props.loading) showArc.value = true;
-          }, delay);
+          if (typeof window !== "undefined") {
+            delayTimer = setTimeout(() => {
+              delayTimer = undefined;
+              if (props.loading) showArc.value = true;
+            }, delay);
+          }
         }
       },
       { immediate: true, flush: "sync" },

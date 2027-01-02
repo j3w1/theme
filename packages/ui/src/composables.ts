@@ -438,7 +438,7 @@ export function useOrderHold<T>(
         }
         return;
       }
-      if (wasActive && releaseDelay > 0 && frozenOrder.value !== null) {
+      if (wasActive && releaseDelay > 0 && frozenOrder.value !== null && typeof window !== "undefined") {
         releasePending.value = true;
         releaseTimer = setTimeout(() => {
           releaseTimer = undefined;
@@ -500,7 +500,7 @@ export function useOrderHold<T>(
     const duration = Math.max(0, Number.isFinite(ms) ? ms : 250);
     clearTimeout(touchTimer);
     touchTimer = undefined;
-    if (duration === 0) {
+    if (duration === 0 || typeof window === "undefined") {
       touchHeld.value = false;
       return;
     }
@@ -574,7 +574,7 @@ export function useLoadingLatch(
       }
       if (delayMs === 0) {
         showSpinner.value = true;
-      } else {
+      } else if (typeof window !== "undefined") {
         spinnerTimer = setTimeout(() => {
           spinnerTimer = undefined;
           if (isLoading.value) showSpinner.value = true;

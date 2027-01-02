@@ -17,7 +17,10 @@ defineSlots<J3SkeletonSlots>();
 const selectable = useSelectable("content", () => props.selectable);
 const lineCount = computed(() => skeletonLineCount(props.lines));
 const accessibleLabel = computed(() => props.label || "Loading");
-const latchState = useLoadingLatch(() => (props.loading === undefined ? true : props.loading));
+const latchState = useLoadingLatch(
+  () => (props.latch && props.loading !== undefined ? props.loading : false),
+  { delay: 0 },
+);
 const showPlaceholder = computed(() => {
   if (props.loading === undefined) return true;
   return props.latch ? latchState.showSkeleton.value : props.loading;
