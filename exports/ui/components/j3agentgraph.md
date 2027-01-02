@@ -25,7 +25,7 @@ import {
 
 const graph = useTemplateRef<J3AgentGraphMethods>("graph");
 const selected = ref<string | undefined>("lead");
-const note = ref("Click Pulse call or Pulse answer to trace live tool traffic.");
+const note = ref("");
 
 const agents: J3AgentGraphAgent[] = [
   { id: "director", name: "Director", role: "Director", model: "Planner", state: "working", updatedAt: "16:18" },
@@ -69,7 +69,7 @@ function sendPulse(direction: "call" | "answer"): void {
     <J3Cluster>
       <J3Button @click="sendPulse('call')">Pulse call</J3Button>
       <J3Button @click="sendPulse('answer')">Pulse answer</J3Button>
-      <J3Text :text="note" />
+      <J3Text v-if="note" :text="note" />
     </J3Cluster>
   </J3Stack>
 </template>
@@ -151,6 +151,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-bright`
 - `--color-v5-canvas`
 - `--color-v5-danger`
+- `--color-v5-divider`
 - `--color-v5-edge`
 - `--color-v5-focus`
 - `--color-v5-gold`

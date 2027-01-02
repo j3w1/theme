@@ -99,6 +99,8 @@ Import from `@j3w1/ui`.
 
 - `--color-v5-accent`
 - `--color-v5-active`
+- `--color-v5-bright`
+- `--color-v5-divider`
 - `--color-v5-edge`
 - `--color-v5-focus`
 - `--color-v5-heading`
@@ -108,6 +110,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-muted`
 - `--color-v5-raised`
 - `--color-v5-selected`
+- `--color-v5-subtle`
 - `--color-v5-surface`
 - `--color-v5-text`
 - `--v5-size-hair`

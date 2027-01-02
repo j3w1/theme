@@ -172,6 +172,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-canvas`
 - `--color-v5-danger`
 - `--color-v5-data-rule`
+- `--color-v5-divider`
 - `--color-v5-edge`
 - `--color-v5-focus`
 - `--color-v5-gold`
@@ -182,6 +183,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-muted`
 - `--color-v5-rose`
 - `--color-v5-selected`
+- `--color-v5-subtle`
 - `--color-v5-surface`
 - `--color-v5-text`
 - `--color-v5-violet`

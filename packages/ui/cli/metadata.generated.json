@@ -1507,6 +1507,7 @@
     "j3-agent-graph-empty",
     "j3-agent-graph-flag",
     "j3-agent-graph-flag--selected",
+    "j3-agent-graph-flag-head",
     "j3-agent-graph-flag-name",
     "j3-agent-graph-flag-reason",
     "j3-agent-graph-num",

@@ -176,10 +176,11 @@ const ROLE_ICONS: Record<string, string> = {
   director: "director", lead: "lead", orchestrator: "orchestrator", coordinator: "orchestrator",
   worker: "code", builder: "code", reviewer: "reviewer", scout: "scout", analyst: "analyst", challenger: "challenger", designer: "edit",
 };
-const nodeIcon = (node: J3GraphNode) =>
-  model.value.nodeKindById.get(String(node.id ?? "")) === "tool"
-    ? "terminal"
-    : ROLE_ICONS[(node.role ?? "").toLowerCase()] ?? "orchestrator";
+const nodeIcon = (node: J3GraphNode) => {
+  if (model.value.nodeKindById.get(String(node.id ?? "")) === "tool") return "terminal";
+  const key = (node.role ?? "").toLowerCase();
+  return Object.hasOwn(ROLE_ICONS, key) ? ROLE_ICONS[key] : "orchestrator";
+};
 
 defineExpose<J3AgentGraphMethods>({ fit: () => graphRef.value?.fit(), focusNode, pulseCall });
 </script>
@@ -218,9 +219,11 @@ defineExpose<J3AgentGraphMethods>({ fit: () => graphRef.value?.fit(), focusNode,
           :aria-pressed="selectedId === item.id"
           @click="jumpToAttention(item.id)"
         >
-          <J3Status :state="item.state as J3StatusState" size="sm" :selectable="selectable" />
-          <span class="j3-agent-graph-flag-name">{{ item.name }}</span>
-          <span v-if="item.attentionReason !== nr" class="j3-agent-graph-flag-reason">· {{ item.attentionReason }}</span>
+          <span class="j3-agent-graph-flag-head">
+            <J3Status :state="item.state as J3StatusState" size="sm" :selectable="selectable" />
+            <span class="j3-agent-graph-flag-name">{{ item.name }}</span>
+          </span>
+          <span v-if="item.attentionReason !== nr" class="j3-agent-graph-flag-reason">{{ item.attentionReason }}</span>
         </button>
       </div>
     </div>
