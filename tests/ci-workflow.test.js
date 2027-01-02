@@ -27,7 +27,8 @@ test("ci.yml runs check -> pack -> clean-install-proof plus ui-browser on eligib
     workflow.jobs.pack.steps.some((s) => s.run?.includes("tests/css-prefix.test.js")),
     "pack verifies the CSS prefix and layer contract against freshly built @j3w1/ui CSS",
   );
-  assert.deepEqual(workflow.jobs["clean-install-proof"].needs, ["pack"]);
+  assert.deepEqual(workflow.jobs["clean-install-proof"].needs, ["select", "pack"]);
+  assert.equal(workflow.jobs["clean-install-proof"].if, "contains(fromJSON(needs.select.outputs.proofs), 'clean-install-proof')");
   assert.ok(
     workflow.jobs["clean-install-proof"].steps.some((s) => s.run?.includes("scripts/verify-clean-install.mjs")),
     "clean-install-proof runs verify-clean-install.mjs",
@@ -38,7 +39,8 @@ test("ci.yml runs check -> pack -> clean-install-proof plus ui-browser on eligib
   );
 
   assert.ok(workflow.jobs["ui-browser"], "ui-browser job present");
-  assert.equal(workflow.jobs["ui-browser"].needs, undefined, "ui-browser starts in parallel with check");
+  assert.deepEqual(workflow.jobs["ui-browser"].needs, ["select"]);
+  assert.equal(workflow.jobs["ui-browser"].if, "contains(fromJSON(needs.select.outputs.proofs), 'ui-browser')");
   assert.ok(
     workflow.jobs["ui-browser"].steps.some((s) => s.uses === "./.github/actions/playwright"),
     "ui-browser installs Playwright Chromium",
@@ -47,7 +49,8 @@ test("ci.yml runs check -> pack -> clean-install-proof plus ui-browser on eligib
     workflow.jobs["ui-browser"].steps.some((s) => s.run?.includes("scripts/ci/ui-shards.mjs")),
     "ui-browser runs the @j3w1/ui Vue axe/Playwright suite via duration-balanced shards",
   );
-  assert.deepEqual(workflow.jobs["docs-browser"].needs, ["pack"]);
+  assert.deepEqual(workflow.jobs["docs-browser"].needs, ["select", "pack"]);
+  assert.equal(workflow.jobs["docs-browser"].if, "contains(fromJSON(needs.select.outputs.proofs), 'docs-browser')");
   assert.ok(
     workflow.jobs["docs-browser"].steps.some((s) => s.run?.includes("test:browser:ports")),
     "docs-browser runs the docs site's and the Windows port's browser specs",
@@ -99,10 +102,8 @@ test("ci.yml keeps all required port and ops jobs listed and wired into release-
   assert.ok(!gateNeeds.includes("dependabot-refresh"), "dependabot-refresh must never gate release-gate");
 });
 
-test("only linux-windows-port puts its scratch directories in memory; the Windows port jobs stay on the runner's disk", () => {
-  const withTmpdir = Object.entries(workflow.jobs).filter(([, job]) => job.env?.TMPDIR || job.steps?.some((s) => s.env?.TMPDIR));
-  assert.deepEqual(withTmpdir.map(([name]) => name), ["linux-windows-port"]);
-  assert.deepEqual(workflow.jobs["linux-windows-port"].env, { TMPDIR: "/dev/shm" });
+test("the Windows port jobs stay on the runner's disk and linux-windows-port is removed (D-105)", () => {
+  assert.equal(workflow.jobs["linux-windows-port"], undefined, "duplicate linux-windows-port job is removed");
   for (const name of ["windows-port", "windows-lockscreen"]) {
     const step = workflow.jobs[name].steps.find((s) => s.run?.includes("tests/windows-port.test.js"));
     assert.deepEqual(step.env, { TEMP: "${{ runner.temp }}", TMP: "${{ runner.temp }}" });
@@ -138,7 +139,8 @@ test("release runs only on v* tag pushes after proof and gate pass, with no draf
 
   const dryRunJob = workflow.jobs["release-dry-run"];
   assert.ok(dryRunJob, "release-dry-run job present");
-  assert.deepEqual(dryRunJob.needs, ["pack"]);
+  assert.deepEqual(dryRunJob.needs, ["select", "pack"]);
+  assert.equal(dryRunJob.if, "contains(fromJSON(needs.select.outputs.proofs), 'release-dry-run')");
   assert.deepEqual(dryRunJob.permissions, { contents: "read" });
   assert.equal(dryRunJob.environment, undefined, "release-dry-run must not use an environment");
   const dryRunText = JSON.stringify(dryRunJob);
@@ -227,6 +229,7 @@ test("the workflow routes each optional job through select and reports one uncon
     ports: "${{ steps.plan.outputs.ports }}",
     proofs: "${{ steps.plan.outputs.proofs }}",
     windows: "${{ steps.plan.outputs.windows }}",
+    full: "${{ steps.plan.outputs.full }}",
   });
   assert.equal(jobs.select.steps[0].with["fetch-depth"], 0);
   assert.deepEqual(jobs.select.steps.at(-1).env, {
@@ -236,6 +239,7 @@ test("the workflow routes each optional job through select and reports one uncon
   assert.deepEqual(workflow.on, {
     push: { branches: ["main"], tags: ["v*"] },
     pull_request: null,
+    schedule: [{ cron: "0 19 * * *" }],
     workflow_dispatch: {
       inputs: { npm: { description: "Publish the release of this tag to npm (run it on the tag)", type: "boolean", default: false } },
     },
@@ -244,14 +248,22 @@ test("the workflow routes each optional job through select and reports one uncon
   assert.match(workflow.concurrency.group, /github.event_name == 'pull_request' && github.ref .*github.run_id, github.run_attempt/);
   const registry = JSON.parse(readFileSync("scripts/ci/proofs.json", "utf8"));
   for (const name of registry.mandatory) assert.equal(jobs[name].if, undefined, name);
+  const needsPack = new Set(["linux-core", "clean-install-proof", "release-dry-run", "docs-browser"]);
   for (const name of registry.routed) {
-    assert.deepEqual(jobs[name].needs, ["select"]);
+    assert.deepEqual(jobs[name].needs, needsPack.has(name) ? ["select", "pack"] : ["select"], name);
     assert.equal(jobs[name].if, `contains(fromJSON(needs.select.outputs.proofs), '${name}')`);
   }
   for (const name of gate.needs.filter(job => job.startsWith("linux-"))) {
     assert.deepEqual(jobs[name].needs, name === "linux-core" ? ["select", "pack"] : ["select"]);
     assert.equal(jobs[name].steps.at(-1).env.PORTS, "${{ needs.select.outputs.ports }}");
   }
+  // Nothing deploys or releases from a fast main push: release, npm, and deploy all require a v* tag.
+  for (const name of ["release", "npm", "deploy"]) {
+    assert.match(jobs[name].if, /startsWith\(github\.ref, 'refs\/tags\/v'\)/, `${name} must only run on v* tags`);
+  }
+  // Scroll-memory retry override stays internal with 1500 ms production default (D-105).
+  assert.match(readFileSync("packages/ui/src/primitives/memory.ts", "utf8"), /const RETRY = 1500;/);
+  assert.doesNotMatch(readFileSync("packages/ui/src/index.ts", "utf8"), /__J3_SCROLL_RETRY_MS__/);
 });
 
 test("regeneration must match the checkout in check", () => {
@@ -300,11 +312,14 @@ test("ui-browser runs every Playwright shard as its own job and the gate needs t
   assert.ok(upload.with.name.includes("${{ matrix.shard }}"), "each shard uploads its own failure artifact");
 });
 
-test("docs-browser runs lighthouse and browser suites in parallel, in ui-browser's environment, and the gate needs it", () => {
+test("docs-browser runs browser on PRs and lighthouse+browser in parallel on tags/nightly/manual, in ui-browser's environment, and the gate needs it", () => {
   const [job, ui] = [workflow.jobs["docs-browser"], workflow.jobs["ui-browser"]];
   assert.equal(job["timeout-minutes"], 15);
-  assert.equal(job.if, undefined);
-  assert.deepEqual(job.strategy, { "fail-fast": false, matrix: { suite: ["lighthouse", "browser"] } });
+  assert.equal(job.if, "contains(fromJSON(needs.select.outputs.proofs), 'docs-browser')");
+  assert.deepEqual(job.strategy, {
+    "fail-fast": false,
+    matrix: { suite: "${{ fromJSON(github.event_name == 'pull_request' && '[\"browser\"]' || '[\"lighthouse\",\"browser\"]') }}" },
+  });
   assert.deepEqual([job["runs-on"], job.container, job.env], [ui["runs-on"], ui.container, ui.env]);
   const runs = Object.entries(workflow.jobs).flatMap(([name, { steps }]) =>
     steps.filter((s) => s.run?.includes("test:browser:ports")).map((s) => [name, s.run, s.if]));
@@ -333,7 +348,7 @@ test("linux-core runs both halves as their own jobs and the gate needs them", ()
 
 for (const job of ["check", "pack", "linux-core", "ui-browser", "docs-browser"]) for (const result of ["failure", "cancelled", "skipped", undefined]) {
   test(`release-gate refuses ${job} when it reports ${result ?? "no result"}`, () => {
-    const p = plan({ registry: JSON.parse(readFileSync("scripts/ci/proofs.json", "utf8")), event: "pull_request", paths: ["docs/ci.md"] });
+    const p = plan({ registry: JSON.parse(readFileSync("scripts/ci/proofs.json", "utf8")), event: "pull_request", paths: ["packages/ui/src/index.ts"] });
     const needs = Object.fromEntries(workflow.jobs["release-gate"].needs.map((name) => [name, { result: p.proofs.includes(name) ? "success" : "skipped" }]));
     needs.select.outputs = { ports: JSON.stringify(p.ports), proofs: JSON.stringify(p.proofs), windows: JSON.stringify(p.windows) };
     verifyGate(needs, "pull_request");
@@ -344,11 +359,11 @@ for (const job of ["check", "pack", "linux-core", "ui-browser", "docs-browser"])
 }
 
 test("release-gate fails when pack fails and its downstream jobs are skipped", () => {
-  const p = plan({ registry: JSON.parse(readFileSync("scripts/ci/proofs.json", "utf8")), event: "pull_request", paths: ["docs/ci.md"] });
+  const p = plan({ registry: JSON.parse(readFileSync("scripts/ci/proofs.json", "utf8")), event: "pull_request", paths: ["packages/ui/src/index.ts"] });
   const needs = Object.fromEntries(workflow.jobs["release-gate"].needs.map((name) => [name, { result: p.proofs.includes(name) ? "success" : "skipped" }]));
   needs.select.outputs = { ports: JSON.stringify(p.ports), proofs: JSON.stringify(p.proofs), windows: JSON.stringify(p.windows) };
   needs.pack.result = "failure";
-  for (const downstream of ["clean-install-proof", "release-dry-run", "linux-core", "docs-browser"]) {
+  for (const downstream of ["clean-install-proof", "linux-core", "docs-browser"]) {
     needs[downstream].result = "skipped";
   }
   assert.throws(() => verifyGate(needs, "pull_request"), /expected success/);

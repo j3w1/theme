@@ -8,6 +8,7 @@ import {
   BASELINE_CORE_GZIP_BYTES,
   BASELINE_STYLES_GZIP_BYTES,
   COMPONENT_GZIP_BUDGET_BYTES,
+  componentCoarseCeiling,
   formatCoreSizeReport,
   formatSingleImportTotalReport,
   formatStylesSizeReport,
@@ -58,17 +59,26 @@ test("reporting-state persistence is best-effort and never aborts the proof on u
   }
 });
 
-test("per-component single-import budgets still fail when exceeded (A46)", () => {
+test("per-component single-import budgets are strict on releases and report deltas with a coarse ceiling on PRs (A46, D-105)", () => {
   const statusBudget = COMPONENT_GZIP_BUDGET_BYTES.J3Status;
   assert.equal(statusBudget, 3072);
-  assert.doesNotThrow(() => assertComponentBudget("J3Status", statusBudget));
+  assert.doesNotThrow(() => assertComponentBudget("J3Status", statusBudget, statusBudget, { strict: true }));
   assert.throws(
-    () => assertComponentBudget("J3Status", statusBudget + 1),
+    () => assertComponentBudget("J3Status", statusBudget + 1, statusBudget, { strict: true }),
     /J3Status single-import size 3073 B gzip exceeds its 3072 B budget/,
+  );
+  // PR mode (strict: false) reports deltas over budget and fails only above the coarse ceiling (+20 % or +4 KiB).
+  const ceiling = componentCoarseCeiling(statusBudget);
+  assert.equal(ceiling, statusBudget + 4096);
+  assert.doesNotThrow(() => assertComponentBudget("J3Status", statusBudget + 100, statusBudget, { strict: false }));
+  assert.doesNotThrow(() => assertComponentBudget("J3Status", ceiling, statusBudget, { strict: false }));
+  assert.throws(
+    () => assertComponentBudget("J3Status", ceiling + 1, statusBudget, { strict: false }),
+    /exceeds its PR coarse ceiling/,
   );
 });
 
-test("whole-file styles.css size report prints bytes, delta, and star-16 flag without gating even above 20 KiB or 60 KiB (A51)", () => {
+test("whole-file styles.css size report prints bytes and delta without gating or dead star-16 flag (A51, D-105)", () => {
   const tmpDir = mkdtempSync(path.join(os.tmpdir(), "j3w1-styles-report-"));
   try {
     const stateFile = path.join(tmpDir, "styles-size-last.json");
@@ -79,7 +89,7 @@ test("whole-file styles.css size report prints bytes, delta, and star-16 flag wi
     assert.deepEqual(printed, [
       `Styles dist/styles.css size (A51): 22000 B gzip (delta +${22_000 - BASELINE_STYLES_GZIP_BYTES} B vs previous ${BASELINE_STYLES_GZIP_BYTES} B)`,
       "Styles dist/styles.css size (A51): 24500 B gzip (delta +2500 B vs previous 22000 B)",
-      `Styles dist/styles.css size (A51): ${STYLES_STAR16_TARGET_BYTES + 100} B gzip (delta +${STYLES_STAR16_TARGET_BYTES + 100 - 24_500} B vs previous 24500 B) [FLAG: exceeds star-16 target ${STYLES_STAR16_TARGET_BYTES} B (60 KiB) gzip — notify lead]`,
+      `Styles dist/styles.css size (A51): ${STYLES_STAR16_TARGET_BYTES + 100} B gzip (delta +${STYLES_STAR16_TARGET_BYTES + 100 - 24_500} B vs previous 24500 B)`,
     ]);
     assert.equal(
       formatStylesSizeReport(20_500, 20_500),

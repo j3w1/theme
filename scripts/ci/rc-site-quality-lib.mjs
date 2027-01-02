@@ -109,12 +109,24 @@ export const DROPPED_MOCKUP_ONLY = Object.freeze([
   },
 ]);
 
-/** v5 inks by role: text, secondary and subtle body copy, headings and the current crumb, links. */
-export const ROLE_INKS = Object.freeze({
-  bodyInks: Object.freeze(["#e99499", "#bd787d", "#a66a6e"]),
-  headingInk: "#f4eeee",
-  linkInk: "#f73f35",
-});
+/** v5 inks by role derived from exports/tokens.resolved.json (D-105): text, muted and subtle body copy, headings, links. */
+function loadRoleInks(repoDir = REPO_ROOT) {
+  const tokens = JSON.parse(readFileSync(path.join(repoDir, "exports/tokens.resolved.json"), "utf8")).profiles.default.tokens;
+  const hex = (key) => {
+    const value = tokens[key]?.value?.hex ?? tokens[key]?.css;
+    if (typeof value !== "string" || !/^#[0-9a-f]{6}$/i.test(value)) {
+      throw new Error(`Missing hex token ${key} in exports/tokens.resolved.json`);
+    }
+    return value.toLowerCase();
+  };
+  return Object.freeze({
+    bodyInks: Object.freeze([hex("color.v5.text"), hex("color.v5.muted"), hex("color.v5.subtle")]),
+    headingInk: hex("color.v5.heading"),
+    linkInk: hex("color.v5.accent"),
+  });
+}
+
+export const ROLE_INKS = loadRoleInks();
 
 /** Load approved token hex colours from tokens/primitives.tokens.json and tokens/semantic.tokens.json. */
 export function loadApprovedTokenHexes(repoDir = REPO_ROOT) {

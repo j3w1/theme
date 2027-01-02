@@ -8,6 +8,8 @@ on:
     branches: [main]
     tags: ['v*']
   pull_request:
+  schedule:
+    - cron: '0 19 * * *'
   workflow_dispatch:
     inputs:
       npm:
@@ -30,6 +32,7 @@ jobs:
       ports: ${{ steps.plan.outputs.ports }}
       proofs: ${{ steps.plan.outputs.proofs }}
       windows: ${{ steps.plan.outputs.windows }}
+      full: ${{ steps.plan.outputs.full }}
     steps:
       - &checkout-full
         uses: actions/checkout@v7
@@ -95,6 +98,7 @@ jobs:
   # Two jobs, each with its own 15-minute limit (#804); release-gate needs both.
   linux-core:
     needs: [select, pack]
+    if: contains(fromJSON(needs.select.outputs.proofs), 'linux-core')
     strategy:
       fail-fast: false
       matrix:
@@ -174,15 +178,6 @@ jobs:
     timeout-minutes: 15
     steps: *shard
 
-  linux-windows-port:
-    needs: [select]
-    if: contains(fromJSON(needs.select.outputs.proofs), 'linux-windows-port')
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    # Many small synced writes can outlast the 30-second child limit on a slow hosted disk (#546).
-    env: { TMPDIR: /dev/shm }
-    steps: *shard
-
   pack:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -209,18 +204,19 @@ jobs:
         with:
           name: ui-dist
           path: packages/ui/dist/
-          retention-days: 1
+          retention-days: 7
           if-no-files-found: error
       - uses: actions/upload-artifact@v7
         with:
           name: site-dist
           path: dist/
           include-hidden-files: true
-          retention-days: 1
+          retention-days: 7
           if-no-files-found: error
 
   clean-install-proof:
-    needs: [pack]
+    needs: [select, pack]
+    if: contains(fromJSON(needs.select.outputs.proofs), 'clean-install-proof')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -238,13 +234,18 @@ jobs:
           name: ui-package-tarball
           path: .cache/packages
       - name: Verify clean install outside the workspace
+        env:
+          J3W1_STRICT_BUDGET: ${{ github.event_name == 'pull_request' && '0' || '1' }}
         run: node scripts/verify-clean-install.mjs
       - name: Verify server rendering in a Nuxt app and a VitePress site
+        env:
+          SSR_PROOF_DEV: ${{ github.event_name == 'pull_request' && '0' || '1' }}
         run: node scripts/verify-ssr-consumers.mjs
 
-  # Also builds, checks and packs the site once; a release publishes exactly that file (#731).
+  # Downloads the built site from pack, checks it, packs it and assembles it as deploy does (#731).
   release-dry-run:
-    needs: [pack]
+    needs: [select, pack]
+    if: contains(fromJSON(needs.select.outputs.proofs), 'release-dry-run')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -283,10 +284,12 @@ jobs:
   # Playwright shards in parallel, each with its own 15-minute limit (#624).
   # release-gate sees one ui-browser result: success only when every shard passes.
   ui-browser:
+    needs: [select]
+    if: contains(fromJSON(needs.select.outputs.proofs), 'ui-browser')
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6]
+        shard: [1, 2, 3, 4]
     runs-on: ubuntu-24.04
     container:
       image: &visual-image mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
@@ -325,6 +328,8 @@ jobs:
           sha256sum -c --status <<< '7d64b985f6fe128c99eae5610d5c047338e572bdcfb2bb09736be01b824a7f6c  .cache/fonts-noto-cjk.deb' || { mkdir -p .cache; fetch_font || { echo "::warning::The font download failed or took over 3 minutes; trying once more from archive.ubuntu.com."; { grep -rl 'azure\.archive\.ubuntu\.com' /etc/apt || true; } | xargs -r sed -i 's/azure\.archive\.ubuntu\.com/archive.ubuntu.com/g'; fetch_font; }; cp /var/cache/apt/archives/fonts-noto-cjk_*.deb .cache/fonts-noto-cjk.deb; }
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ./.cache/fonts-noto-cjk.deb
       - name: Run @j3w1/ui Vue axe and Playwright browser checks
+        env:
+          PW_NARROW: ${{ github.event_name == 'pull_request' && 'responsive' || 'all' }}
         run: node scripts/ci/ui-shards.mjs ${{ matrix.shard }}/${{ strategy.job-total }}
       # #475: keep the failure traces, screenshots and attachments of the @j3w1/ui browser checks.
       - uses: actions/upload-artifact@v7
@@ -335,13 +340,14 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
-  # Docs and Windows CSS checks share the built site from pack; Lighthouse and browser specs run in parallel.
+  # Docs and Windows CSS checks share the built site from pack; Lighthouse runs on release tags, nightly, and manual runs (D-105).
   docs-browser:
-    needs: [pack]
+    needs: [select, pack]
+    if: contains(fromJSON(needs.select.outputs.proofs), 'docs-browser')
     strategy:
       fail-fast: false
       matrix:
-        suite: [lighthouse, browser]
+        suite: ${{ fromJSON(github.event_name == 'pull_request' && '["browser"]' || '["lighthouse","browser"]') }}
     runs-on: ubuntu-24.04
     container:
       image: *visual-image
@@ -523,7 +529,7 @@ jobs:
 
   release-gate:
     name: ${{ github.event_name == 'pull_request' && 'release-gate' || 'release-gate (non-PR)' }}
-    needs: [select, check, pack, clean-install-proof, release-dry-run, ui-browser, docs-browser, linux-core, linux-exports, linux-ports, linux-host, linux-orca, linux-windows, linux-windows-port, windows-port, windows-lockscreen, windows-install, windows-native]
+    needs: [select, check, pack, clean-install-proof, release-dry-run, ui-browser, docs-browser, linux-core, linux-exports, linux-ports, linux-host, linux-orca, linux-windows, windows-port, windows-lockscreen, windows-install, windows-native]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5

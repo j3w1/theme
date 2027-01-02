@@ -2,7 +2,9 @@ import { expect, test } from "../../../../tests/browser/evidence-fixture.mjs";
 import { verification } from "../../../../tests/browser/verification.mjs";
 
 // A saved place is shown as soon as the pane has room for it, also later than 1.5 s after opening (#1028, Analyst A247).
-const RETRIED = 1700;
+// Uses shortened retry window (D-105) with one real-clock 1500 ms smoke test below.
+const RETRY_MS = 120;
+const RETRIED = 240;
 // The panes have a fixed size, so the narrow project would repeat the same cases.
 test.skip(({ viewport }) => viewport.width < 600, "same layout as desktop");
 const PANES = { j3scrollarea: id => `#${id} > .j3-scroll-area-viewport`, j3panel: id => `#${id} .j3-panel-body`, j3sidebarnav: id => `#${id}` };
@@ -11,7 +13,8 @@ for (const [component, selector] of Object.entries(PANES)) {
   const about = (states, note) => verification({
     component, category: "structure", states, variants: ["scroll-key"], note: `Chromium, real layout and history (#1028): ${note}. Firefox, WebKit and touch hardware not run.`,
   });
-  const open = async (page, query = "") => {
+  const open = async (page, query = "", { realClock = false } = {}) => {
+    if (!realClock) await page.addInitScript((ms) => { window.__J3_SCROLL_RETRY_MS__ = ms; }, RETRY_MS);
     await page.goto(`/tests/browser/harness.html?pane=${component}${query}`);
     await page.evaluate(() => import("/tests/browser/scroll-memory-short.ts").then(() => undefined));
     const pane = (id = "a") => page.locator(selector(id));
@@ -607,6 +610,20 @@ for (const [component, selector] of Object.entries(PANES)) {
       expect([await wrapArea.top(), await wrapArea.saved()]).toEqual([280, 500]);
       await wrapArea.set({ rows: 60 });
       await wrapArea.shows(500);
+    });
+  }
+
+  if (component === "j3scrollarea") {
+    test("j3scrollarea: production default 1500 ms real-clock retry window settles after 1700 ms (D-105)", about(["restore", "late", "real-clock"], "real-clock smoke proof without __J3_SCROLL_RETRY_MS__ override"), async ({ page }) => {
+      const it = await open(page, "", { realClock: true });
+      expect(await page.evaluate(() => window.__J3_SCROLL_RETRY_MS__)).toBeUndefined();
+      await it.scroll(500);
+      await it.set({ mounted: false, rows: 14 });
+      await it.set({ mounted: true });
+      await page.waitForTimeout(1700);
+      expect(await it.top()).toBeLessThan(200);
+      await it.set({ rows: 60 });
+      await it.shows(500);
     });
   }
 
