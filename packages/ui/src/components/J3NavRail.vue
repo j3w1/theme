@@ -165,10 +165,16 @@ function updateScrollMetrics(): void {
     return;
   }
   stripWidth.value = el.clientWidth;
-  savedScrollLeft.value = el.scrollLeft;
   const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
   canScrollStart.value = el.scrollLeft > 2;
   canScrollEnd.value = maxScroll - el.scrollLeft > 2;
+}
+
+function onStripScroll(): void {
+  if (stripEl.value) {
+    savedScrollLeft.value = stripEl.value.scrollLeft;
+  }
+  updateScrollMetrics();
 }
 
 function scrollStrip(direction: -1 | 1): void {
@@ -215,6 +221,7 @@ async function ensureActiveVisible(instant = false): Promise<void> {
   if (Math.abs(target - el.scrollLeft) < 0.5) return;
   if (instant || prefersReducedMotion()) {
     el.scrollLeft = target;
+    savedScrollLeft.value = target;
     updateScrollMetrics();
   } else {
     el.scrollTo({ left: target, behavior: "smooth" });
@@ -325,7 +332,7 @@ onBeforeUnmount(() => {
       <div
         ref="stripEl"
         class="j3-nav-rail-strip"
-        @scroll.passive="updateScrollMetrics"
+        @scroll.passive="onStripScroll"
       >
         <div
           v-for="item in allItems"
