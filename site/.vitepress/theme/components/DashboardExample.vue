@@ -19,6 +19,25 @@ const summaryByPeriod = {
     onTimeRate: { value: "96.4 %", detail: "−0.8 pp vs target" },
     delayed: { value: 3, detail: "2 awaiting carrier" },
     periodLabel: "last 7 days",
+    chartPeriod: "Mon–Sun",
+    cartons: [
+      { label: "Mon", value: 64 },
+      { label: "Tue", value: 78 },
+      { label: "Wed", value: 71 },
+      { label: "Thu", value: 86 },
+      { label: "Fri", value: 79 },
+      { label: "Sat", value: 44 },
+      { label: "Sun", value: 38 },
+    ],
+    weight: [
+      { label: "Mon", value: 410 },
+      { label: "Tue", value: 520 },
+      { label: "Wed", value: 465 },
+      { label: "Thu", value: 580 },
+      { label: "Fri", value: 535 },
+      { label: "Sat", value: 290 },
+      { label: "Sun", value: 245 },
+    ],
   },
   "30 d": {
     ordersReady: { value: 584, detail: "+52 vs prior 30 d", history: [128, 146, 152, 158] },
@@ -26,34 +45,29 @@ const summaryByPeriod = {
     onTimeRate: { value: "97.1 %", detail: "+0.3 pp vs target" },
     delayed: { value: 6, detail: "4 awaiting customs" },
     periodLabel: "last 30 days",
+    chartPeriod: "Wk 1–Wk 4",
+    cartons: [
+      { label: "Wk 1", value: 412 },
+      { label: "Wk 2", value: 458 },
+      { label: "Wk 3", value: 476 },
+      { label: "Wk 4", value: 492 },
+    ],
+    weight: [
+      { label: "Wk 1", value: 2740 },
+      { label: "Wk 2", value: 3010 },
+      { label: "Wk 3", value: 3150 },
+      { label: "Wk 4", value: 3290 },
+    ],
   },
 } as const;
 
 const summary = computed(() => summaryByPeriod[period.value === "30 d" ? "30 d" : "7 d"]);
 
-const cartonsByDay = [
-  { label: "Mon", value: 64 },
-  { label: "Tue", value: 78 },
-  { label: "Wed", value: 71 },
-  { label: "Thu", value: 86 },
-  { label: "Fri", value: 79 },
-  { label: "Sat", value: 44 },
-  { label: "Sun", value: 38 },
-];
-
-const weightByDay = [
-  { label: "Mon", value: 410 },
-  { label: "Tue", value: 520 },
-  { label: "Wed", value: 465 },
-  { label: "Thu", value: 580 },
-  { label: "Fri", value: 535 },
-  { label: "Sat", value: 290 },
-  { label: "Sun", value: 245 },
-];
-
-const chartItems = computed(() => (metric.value === "Weight" ? weightByDay : cartonsByDay));
+const chartItems = computed(() => (metric.value === "Weight" ? summary.value.weight : summary.value.cartons));
 const chartLabel = computed(() =>
-  metric.value === "Weight" ? "Dispatched weight · kg · Mon–Sun" : "Dispatched cartons · count · Mon–Sun",
+  metric.value === "Weight"
+    ? `Dispatched weight · kg · ${summary.value.chartPeriod}`
+    : `Dispatched cartons · count · ${summary.value.chartPeriod}`,
 );
 const chartUnit = computed(() => (metric.value === "Weight" ? "kg" : "cartons"));
 
@@ -62,13 +76,13 @@ interface QueueOrder {
   destination: string;
   cartons: number;
   carrier: string;
-  status: "warning" | "running" | "ok";
+  status: J3StatusState;
   statusLabel: string;
 }
 
 const orders: QueueOrder[] = [
   { id: "Q-418", destination: "Arequipa", cartons: 14, carrier: "Andes Air", status: "warning", statusLabel: "Delayed" },
-  { id: "Q-419", destination: "Cusco", cartons: 9, carrier: "Sierra Cargo", status: "running", statusLabel: "Packing" },
+  { id: "Q-419", destination: "Cusco", cartons: 9, carrier: "Sierra Cargo", status: "working", statusLabel: "Packing" },
   { id: "Q-420", destination: "Lima North", cartons: 22, carrier: "Pacific Express", status: "ok", statusLabel: "Ready" },
   { id: "Q-421", destination: "Trujillo", cartons: 11, carrier: "Andes Air", status: "warning", statusLabel: "Delayed" },
   { id: "Q-422", destination: "Piura", cartons: 16, carrier: "Coastal Line", status: "ok", statusLabel: "Ready" },
@@ -110,7 +124,7 @@ const filteredOrders = computed(() => {
       </J3PageHeader>
     </template>
 
-    <J3Grid :min="152" :gap="12">
+    <J3Grid :min="152" :gap="12" align="stretch">
       <J3Stat framed label="Orders ready" :value="summary.ordersReady.value" :detail="summary.ordersReady.detail">
         <J3Sparkline
           :label="`Orders ready · orders · ${summary.periodLabel}`"
@@ -157,6 +171,7 @@ const filteredOrders = computed(() => {
     <J3Table
       label="Active queue"
       :columns="columns"
+      :column-set="orders"
       :rows="filteredOrders"
       row-key="id"
       stack
@@ -165,7 +180,7 @@ const filteredOrders = computed(() => {
       <template #cell="{ column, row, value }">
         <J3Status
           v-if="column.key === 'statusLabel'"
-          :state="(row as QueueOrder).status as J3StatusState"
+          :state="(row as QueueOrder).status"
           :label="String(value)"
         />
         <template v-else>{{ value }}</template>

@@ -2416,19 +2416,44 @@ test(
       }
     }
 
-    // Desktop composition and interaction checks (already at 1440x900 from the last iteration).
+    // Desktop composition, alignment, status tones, stable columns and interaction checks (already at 1440x900).
     const example = page.locator('#main-page [data-j3-cmp="J3Page"]');
     await expect(example.locator('[data-j3-cmp="J3SearchField"]')).toHaveCount(1);
     await expect(example.locator('[data-j3-cmp="J3Stat"]')).toHaveCount(4);
     await expect(example.locator('[data-j3-cmp="J3Sparkline"]')).toHaveCount(2);
     await expect(example).toContainText("Dispatched cartons · count · Mon–Sun");
 
+    // Equal height across all 4 KPI cards in the desktop row.
+    const statHeights = await example.locator('[data-j3-cmp="J3Stat"]').evaluateAll((els) =>
+      els.map((el) => Math.round(el.getBoundingClientRect().height * 10) / 10),
+    );
+    for (const h of statHeights.slice(1)) {
+      expect(Math.abs(h - statHeights[0]), "KPI card heights in desktop row").toBeLessThanOrEqual(1);
+    }
+
+    // Regression (a2.1): Q-419 uses valid "working" state (info tone), never falling back to unknown/quiet.
+    const packingStatus = example.getByRole("row", { name: /Q-419/ }).locator('[data-j3-cmp="J3Status"]');
+    await expect(packingStatus).toHaveClass(/j3-status--info/);
+
+    // Regression (a2.2): filtering preserves shared column positions via :column-set="orders".
+    const headerLefts = () =>
+      example.locator('[data-j3-cmp="J3Table"] thead th').evaluateAll((els) =>
+        els.map((el) => Math.round(el.getBoundingClientRect().left * 10) / 10),
+      );
+    const beforeFilterLefts = await headerLefts();
+
     await example.getByRole("button", { name: "30 d", exact: true }).click();
     await expect(example).toContainText("584");
+    await expect(example).toContainText("Dispatched cartons · count · Wk 1–Wk 4");
     await example.getByRole("radio", { name: "Weight", exact: true }).click();
-    await expect(example).toContainText("Dispatched weight · kg · Mon–Sun");
+    await expect(example).toContainText("Dispatched weight · kg · Wk 1–Wk 4");
     await example.getByRole("tab", { name: "Delayed", exact: true }).click();
     await expect(example.getByRole("row", { name: /Q-418/ })).toBeVisible();
     await expect(example.getByRole("row", { name: /Q-420/ })).toHaveCount(0);
+    const afterFilterLefts = await headerLefts();
+    expect(afterFilterLefts).toHaveLength(beforeFilterLefts.length);
+    for (let i = 0; i < beforeFilterLefts.length; i += 1) {
+      expect(Math.abs(afterFilterLefts[i] - beforeFilterLefts[i]), `column ${i} left edge after filter`).toBeLessThanOrEqual(1);
+    }
   },
 );
