@@ -64,6 +64,12 @@
         "type": "number",
         "required": false,
         "description": "Current completion value."
+      },
+      "floating": {
+        "type": "boolean",
+        "required": false,
+        "description": "Float above the viewport corner so showing or dismissing the toast moves nothing.",
+        "default": false
       }
     },
     "slots": {

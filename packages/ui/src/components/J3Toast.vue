@@ -86,6 +86,7 @@ onUnmounted(clearDismissTimer);
     :class="['j3-toast', `j3-toast--${tone}`, { 'j3-toast--busy': isBusy, 'j3-toast--inline': inline }]"
     :role="role"
     :aria-label="busyAriaLabel"
+    :data-floating="floating ? '' : undefined"
     data-j3-cmp="J3Toast"
     :data-j3-selectable="String(selectable)"
   >

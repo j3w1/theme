@@ -217,3 +217,62 @@ test("J3Alert, J3Banner and J3Toast have zero horizontal overflow at 1440 px, 41
     }
   }
 });
+
+test("0px movement: floating J3Toast, overlay J3Banner, and J3RemoteFrame #notice move no content before, during, or after dismissal at 1440px and 412px", verification({
+  component: "j3toast",
+  category: "rendering",
+  states: ["hidden", "shown", "dismissed"],
+  variants: ["1440px", "412px", "floating-toast", "overlay-banner", "remote-frame-notice"],
+  note: "Chromium 1440x900 and 412x915: exact getBoundingClientRect() x and y equality of picture/frame content before, while showing, and after dismissing J3Toast(floating), J3Banner(overlay), and J3RemoteFrame #notice.",
+}), async ({ browser }) => {
+  const measurePos = (loc) => loc.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return { x: r.x, y: r.y };
+  });
+
+  for (const viewport of [{ width: 1440, height: 900 }, { width: 412, height: 915 }]) {
+    const context = await browser.newContext({ viewport });
+    try {
+      const page = await context.newPage();
+      const root = await fixture(page);
+      const picture = root.locator("#overlay-banner-content");
+      const screen = root.locator("#remote-frame-screen-content");
+      await screen.scrollIntoViewIfNeeded();
+
+      const beforePicture = await measurePos(picture);
+      const beforeScreen = await measurePos(screen);
+
+      // 1. Floating J3Toast: moves neither picture nor remote screen.
+      await root.locator("#toggle-floating-toast").click();
+      await expect(root.locator("#toast-floating")).toBeVisible();
+      expect(await measurePos(picture), `floating toast @ ${viewport.width}px picture`).toEqual(beforePicture);
+      expect(await measurePos(screen), `floating toast @ ${viewport.width}px screen`).toEqual(beforeScreen);
+      await root.locator("#toast-floating button.j3-toast-close").click();
+      await expect(root.locator("#toast-floating")).toHaveCount(0);
+      expect(await measurePos(picture), `floating toast dismissed @ ${viewport.width}px picture`).toEqual(beforePicture);
+      expect(await measurePos(screen), `floating toast dismissed @ ${viewport.width}px screen`).toEqual(beforeScreen);
+
+      // 2. Overlay J3Banner over a picture/frame: moves neither picture nor remote screen.
+      await root.locator("#toggle-overlay-banner").click();
+      await expect(root.locator("#banner-overlay")).toBeVisible();
+      expect(await measurePos(picture), `overlay banner @ ${viewport.width}px picture`).toEqual(beforePicture);
+      expect(await measurePos(screen), `overlay banner @ ${viewport.width}px screen`).toEqual(beforeScreen);
+      await root.locator("#banner-overlay button.j3-banner-close").click();
+      await expect(root.locator("#banner-overlay")).toHaveCount(0);
+      expect(await measurePos(picture), `overlay banner dismissed @ ${viewport.width}px picture`).toEqual(beforePicture);
+      expect(await measurePos(screen), `overlay banner dismissed @ ${viewport.width}px screen`).toEqual(beforeScreen);
+
+      // 3. J3RemoteFrame #notice: moves neither picture nor remote screen.
+      await root.locator("#toggle-frame-notice").click();
+      await expect(root.locator("#remote-frame-notice-banner")).toBeVisible();
+      expect(await measurePos(picture), `frame notice @ ${viewport.width}px picture`).toEqual(beforePicture);
+      expect(await measurePos(screen), `frame notice @ ${viewport.width}px screen`).toEqual(beforeScreen);
+      await root.locator("#remote-frame-notice-banner button.j3-banner-close").click();
+      await expect(root.locator("#remote-frame-notice-banner")).toHaveCount(0);
+      expect(await measurePos(picture), `frame notice dismissed @ ${viewport.width}px picture`).toEqual(beforePicture);
+      expect(await measurePos(screen), `frame notice dismissed @ ${viewport.width}px screen`).toEqual(beforeScreen);
+    } finally {
+      await context.close();
+    }
+  }
+});

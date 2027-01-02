@@ -9052,6 +9052,10 @@
           "props": [],
           "description": "Message shown when there are no records."
         },
+        "toolbar": {
+          "props": [],
+          "description": "Optional toolbar above the list; in selection mode the selection bar takes its exact place and height."
+        },
         "selectionActions": {
           "props": [
             "scope: { selected: readonly (string | number)[]; clear: () => void }"
@@ -10497,12 +10501,15 @@
         "--color-v5-focus",
         "--color-v5-heading",
         "--color-v5-hover",
+        "--color-v5-line",
+        "--color-v5-raised",
         "--color-v5-text",
         "--color-v5-zebra",
         "--v5-size-control-height",
         "--v5-size-gap",
         "--v5-size-gutter",
         "--v5-size-hair",
+        "--v5-size-space-12",
         "--v5-size-space-4",
         "--v5-size-space-6",
         "--v5-size-space-8",
@@ -12721,6 +12728,12 @@
           "required": false,
           "type": "boolean | \"all\"",
           "description": "Inherit selection or choose true, false or all."
+        },
+        "overlay": {
+          "required": false,
+          "type": "boolean",
+          "default": false,
+          "description": "Layer the banner over a positioned frame or picture so showing or dismissing it moves nothing."
         }
       },
       "slots": {
@@ -12874,6 +12887,12 @@
           "required": false,
           "type": "number",
           "description": "Current completion value."
+        },
+        "floating": {
+          "required": false,
+          "type": "boolean",
+          "default": false,
+          "description": "Float above the viewport corner so showing or dismissing the toast moves nothing."
         }
       },
       "slots": {
@@ -18999,6 +19018,10 @@
         "actions": {
           "props": [],
           "description": "Provide custom actions content."
+        },
+        "notice": {
+          "props": [],
+          "description": "Short message layered over the top of the screen without moving the frame."
         }
       },
       "events": {
@@ -19093,6 +19116,7 @@
         "--v5-size-space-10",
         "--v5-size-space-12",
         "--v5-size-space-16",
+        "--v5-size-space-24",
         "--v5-size-space-4",
         "--v5-size-space-6",
         "--v5-size-space-8",

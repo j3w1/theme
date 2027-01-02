@@ -63,6 +63,10 @@
         "props": [],
         "description": "Message shown when there are no records."
       },
+      "toolbar": {
+        "props": [],
+        "description": "Optional toolbar above the list; in selection mode the selection bar takes its exact place and height."
+      },
       "selectionActions": {
         "props": [
           "scope: { selected: readonly (string | number)[]; clear: () => void }"

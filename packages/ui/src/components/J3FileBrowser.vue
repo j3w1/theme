@@ -1185,7 +1185,17 @@ const NAV_BUTTONS = [
       </nav>
     </div>
 
-    <J3ScrollArea horizontal label="Commands" class="j3-ex-strip" :selectable="resolvedSelectable">
+    <div
+      class="j3-ex-cmd-head j3-ms-head"
+      @keydown="multiSelect ? ms.onContainerKeydown($event) : undefined"
+    >
+      <J3ScrollArea
+        horizontal
+        label="Commands"
+        :class="['j3-ex-strip', { 'j3-ms-toolbar--hidden': multiSelect && ms.selecting.value }]"
+        :inert="(multiSelect && ms.selecting.value) || undefined"
+        :selectable="resolvedSelectable"
+      >
       <div
         ref="commandsEl"
         class="j3-ex-commands"
@@ -1250,7 +1260,22 @@ const NAV_BUTTONS = [
           </button>
         </J3Tooltip>
       </div>
-    </J3ScrollArea>
+      </J3ScrollArea>
+      <J3SelectionBar
+        v-if="multiSelect"
+        :open="ms.selecting.value"
+        :count-label="ms.countLabel.value"
+        :announcement="ms.announcement.value"
+        :all-selected="ms.allSelected.value"
+        :some-selected="ms.someSelected.value"
+        :empty="!ms.selectableKeys.value.length"
+        :selectable="resolvedSelectable"
+        @toggle-all="ms.toggleAll"
+        @done="ms.clear"
+      >
+        <slot v-if="$slots.selectionActions" name="selectionActions" :selected="ms.selected.value" :clear="ms.clear" />
+      </J3SelectionBar>
+    </div>
 
     <div
       :id="panelId"
@@ -1311,20 +1336,6 @@ const NAV_BUTTONS = [
         class="j3-ex-list-shell"
         @keydown="multiSelect ? ms.onContainerKeydown($event) : undefined"
       >
-        <J3SelectionBar
-          v-if="multiSelect"
-          :open="ms.selecting.value"
-          :count-label="ms.countLabel.value"
-          :announcement="ms.announcement.value"
-          :all-selected="ms.allSelected.value"
-          :some-selected="ms.someSelected.value"
-          :empty="!ms.selectableKeys.value.length"
-          :selectable="resolvedSelectable"
-          @toggle-all="ms.toggleAll"
-          @done="ms.clear"
-        >
-          <slot v-if="$slots.selectionActions" name="selectionActions" :selected="ms.selected.value" :clear="ms.clear" />
-        </J3SelectionBar>
         <div
           ref="listEl"
           :class="['j3-ex-list', { 'j3-ex-list--multi-select': multiSelect, 'j3-ex-list--selecting': multiSelect && ms.selecting.value }]"

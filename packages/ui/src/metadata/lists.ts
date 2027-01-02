@@ -134,6 +134,7 @@ export interface J3ListSlots {
   default?(): unknown;
   item?(scope: { item: unknown; index: number }): unknown;
   empty?(): unknown;
+  toolbar?(): unknown;
   selectionActions?(scope: { selected: readonly J3MultiSelectKey[]; clear: () => void }): unknown;
 }
 
@@ -168,6 +169,7 @@ export const listMetadata = {
     default: { props: [] },
     item: { props: ["scope: { item: unknown; index: number }"] },
     empty: { props: [] },
+    toolbar: { props: [] },
     selectionActions: { props: ["scope: { selected: readonly (string | number)[]; clear: () => void }"] },
   },
   events: {

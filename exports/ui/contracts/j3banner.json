@@ -54,6 +54,12 @@
         "type": "boolean | \"all\"",
         "required": false,
         "description": "Inherit selection or choose true, false or all."
+      },
+      "overlay": {
+        "type": "boolean",
+        "required": false,
+        "description": "Layer the banner over a positioned frame or picture so showing or dismissing it moves nothing.",
+        "default": false
       }
     },
     "slots": {

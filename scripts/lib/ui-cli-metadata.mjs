@@ -15,6 +15,7 @@ const NATIVE_CONTROL_SPECS = [
   { tag: "select", type: null, component: "J3Select" },
   { tag: "textarea", type: null, component: "J3Textarea" },
   { tag: "dialog", type: null, component: "J3Dialog" },
+  { tag: "kbd", type: null, component: "J3Kbd" },
   { tag: "progress", type: null, component: "J3Progress" },
 ];
 

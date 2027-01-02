@@ -84,6 +84,7 @@ Import from `@j3w1/ui`.
 | `retry` | `boolean` | No | `false` | Offer another attempt after an error. |
 | `inline` | `boolean` | No | `false` | Use the compact inline presentation. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+| `overlay` | `boolean` | No | `false` | Layer the banner over a positioned frame or picture so showing or dismissing it moves nothing. |
 
 | Slot | Props | Description |
 | --- | --- | --- |

@@ -225,6 +225,13 @@
   .j3-toast .j3-toast-retry,
   .j3-toast .j3-toast-close { flex: none; }
 
+  .j3-toast[data-floating] {
+    position: fixed;
+    bottom: max(var(--v5-size-space-12), env(safe-area-inset-bottom, 0px));
+    inset-inline-end: var(--v5-size-space-12);
+    z-index: 40;
+  }
+
   @media (pointer: coarse) {
     .j3-toast[data-floating] {
       bottom: calc(var(--_j3-bottom-room, env(safe-area-inset-bottom, 0px)) + 68px);

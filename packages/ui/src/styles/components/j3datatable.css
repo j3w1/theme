@@ -39,11 +39,20 @@
   }
 
   .j3-data-table > .j3-data-table-bulk {
+    position: fixed;
+    inset-block-end: max(var(--v5-size-space-12), env(safe-area-inset-bottom, 0px));
+    inset-inline: var(--v5-size-space-12);
+    z-index: 30;
+    box-sizing: border-box;
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: var(--v5-size-gap);
-    width: 100%;
+    width: min(720px, calc(100% - 2 * var(--v5-size-space-12)));
+    margin-inline: auto;
+    padding: var(--v5-size-space-6) var(--v5-size-space-12);
+    border: var(--v5-size-hair) solid var(--color-v5-line);
+    background-color: var(--color-v5-raised);
     container-type: inline-size;
     font-size: var(--v5-type-font-ui);
     line-height: var(--v5-type-leading-ui);
@@ -52,6 +61,10 @@
 
   /* Touch only, as in v1.38 (html:5355-5356): with a mouse the count shares the line with the first button. */
   @media (pointer: coarse) {
+    .j3-data-table > .j3-data-table-bulk {
+      inset-block-end: calc(var(--_j3-bottom-room, env(safe-area-inset-bottom, 0px)) + 68px);
+    }
+
     @container (max-width: 390px) {
       .j3-data-table .j3-data-table-bulk-count {
         flex: 1 0 100%;

@@ -136,6 +136,9 @@ watch(state, () => {
             <img v-else-if="image" class="j3-remote-frame-image" :src="image" :alt="label || 'Remote screen'" />
             <span v-else-if="label" class="j3-remote-frame-empty">{{ label }}</span>
           </template>
+          <div v-if="$slots.notice" class="j3-remote-frame-notice">
+            <slot name="notice" />
+          </div>
           <div v-if="state === 'connecting'" class="j3-remote-frame-overlay">
             <J3LoadingIndicator class="j3-remote-frame-wait" :label="step || 'Opening the session'" :selectable="selectable" />
           </div>

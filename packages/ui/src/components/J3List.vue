@@ -650,8 +650,30 @@ function onRowActivate(event: MouseEvent, item: unknown, key: J3MultiSelectKey):
     :data-j3-selectable="String(selectable)"
     @keydown="ms.onContainerKeydown"
   >
+    <div v-if="slots.toolbar" class="j3-list-head j3-ms-head">
+      <div
+        :class="['j3-list-toolbar', { 'j3-ms-toolbar--hidden': multiSelect && ms.selecting.value }]"
+        :inert="(multiSelect && ms.selecting.value) || undefined"
+      >
+        <slot name="toolbar" />
+      </div>
+      <J3SelectionBar
+        v-if="multiSelect"
+        :open="ms.selecting.value"
+        :count-label="ms.countLabel.value"
+        :announcement="ms.announcement.value"
+        :all-selected="ms.allSelected.value"
+        :some-selected="ms.someSelected.value"
+        :empty="!ms.selectableKeys.value.length"
+        :selectable="props.selectable"
+        @toggle-all="ms.toggleAll"
+        @done="ms.clear"
+      >
+        <slot v-if="slots.selectionActions" name="selectionActions" :selected="ms.selected.value" :clear="ms.clear" />
+      </J3SelectionBar>
+    </div>
     <J3SelectionBar
-      v-if="multiSelect"
+      v-else-if="multiSelect"
       :open="ms.selecting.value"
       :count-label="ms.countLabel.value"
       :announcement="ms.announcement.value"

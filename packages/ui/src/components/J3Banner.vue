@@ -30,7 +30,7 @@ const detailsId = useId();
 
 <template>
   <div
-    :class="['j3-banner', `j3-banner--${tone}`, { 'j3-banner--inline': inline }]"
+    :class="['j3-banner', `j3-banner--${tone}`, { 'j3-banner--inline': inline, 'j3-banner--overlay': overlay }]"
     :role="role"
     data-j3-cmp="J3Banner"
     :data-j3-selectable="String(selectable)"

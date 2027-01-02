@@ -193,6 +193,9 @@
       "change": "Today’s amount and percentage change.",
       "empty": "Show the “No balance yet” block instead of the amount."
     },
+    "J3Banner": {
+      "overlay": "Layer the banner over a positioned frame or picture so showing or dismissing it moves nothing."
+    },
     "J3BarcodeLabel": {
       "@error": "Emitted with the exporter’s message when the label cannot be drawn.",
       "@render": "Emitted after each draw with { width, height, geometry, model }.",
@@ -704,6 +707,7 @@
       "variant": "Visual role: default underlined prose link, or navigation link in rose without an underline."
     },
     "J3List": {
+      "#toolbar": "Optional toolbar above the list; in selection mode the selection bar takes its exact place and height.",
       "@reorder": "Emits the original index, target index and ordered items.",
       "@update:items": "Write the new value to items.",
       "sortable": "Show reorder handles. Drag or use the arrow keys to move a row.",
@@ -880,6 +884,7 @@
       "time": "The moment to show, as a date, a timestamp or a date string."
     },
     "J3RemoteFrame": {
+      "#notice": "Short message layered over the top of the screen without moving the frame.",
       "@connect": "Fires when the user requests connect.",
       "@fullscreen": "Fires when the user requests fullscreen.",
       "@keyboard": "Fires when the user requests keyboard.",
@@ -1035,7 +1040,8 @@
       "stepper": "Lay the steps out in a compact horizontal row with connecting lines."
     },
     "J3Toast": {
-      "@close": "Fires when Dismiss is pressed or the duration ends."
+      "@close": "Fires when Dismiss is pressed or the duration ends.",
+      "floating": "Float above the viewport corner so showing or dismissing the toast moves nothing."
     },
     "J3Tooltip": {
       "#default": "The control that the tooltip describes.",

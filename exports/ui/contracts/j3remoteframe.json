@@ -77,6 +77,10 @@
       "actions": {
         "props": [],
         "description": "Provide custom actions content."
+      },
+      "notice": {
+        "props": [],
+        "description": "Short message layered over the top of the screen without moving the frame."
       }
     },
     "events": {
@@ -126,6 +130,7 @@
       "--v5-size-space-10",
       "--v5-size-space-12",
       "--v5-size-space-16",
+      "--v5-size-space-24",
       "--v5-size-space-4",
       "--v5-size-space-6",
       "--v5-size-space-8",
