@@ -52,8 +52,6 @@ const viewportWidth = ref(1440);
 const stripWidth = ref(0);
 const canScrollStart = ref(false);
 const canScrollEnd = ref(false);
-const thumbWidthPct = ref(100);
-const thumbOffsetPct = ref(0);
 
 let resizeObserver: ResizeObserver | null = null;
 
@@ -143,23 +141,12 @@ function updateScrollMetrics(): void {
     stripWidth.value = 0;
     canScrollStart.value = false;
     canScrollEnd.value = false;
-    thumbWidthPct.value = 100;
-    thumbOffsetPct.value = 0;
     return;
   }
   stripWidth.value = el.clientWidth;
   const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
   canScrollStart.value = el.scrollLeft > 2;
   canScrollEnd.value = maxScroll - el.scrollLeft > 2;
-  if (maxScroll > 2 && el.scrollWidth > 0) {
-    const pct = Math.max(14, Math.min(100, (el.clientWidth / el.scrollWidth) * 100));
-    const ratio = Math.max(0, Math.min(1, el.scrollLeft / maxScroll));
-    thumbWidthPct.value = pct;
-    thumbOffsetPct.value = ratio * (100 - pct);
-  } else {
-    thumbWidthPct.value = 100;
-    thumbOffsetPct.value = 0;
-  }
 }
 
 function scrollStrip(direction: -1 | 1): void {
@@ -335,13 +322,6 @@ onBeforeUnmount(() => {
       >
         <J3Icon name="forward" :size="14" class="j3-nav-rail-cue-icon" aria-hidden="true" />
       </button>
-    </div>
-
-    <div v-if="hasOverflow" class="j3-nav-rail-track" aria-hidden="true">
-      <span
-        class="j3-nav-rail-thumb"
-        :style="{ inlineSize: `${thumbWidthPct}%`, marginInlineStart: `${thumbOffsetPct}%` }"
-      />
     </div>
   </nav>
 

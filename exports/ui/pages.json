@@ -4672,7 +4672,7 @@
       "group": "Navigation > App shell",
       "purpose": "Switch top-level destinations from an icon-and-word rail that resizes with the screen.",
       "usage": "Place J3NavRail in the first column of the workspace grid. Thin red lines separate buttons; hover brightens ink on pure black; active fades in a soft dark tint with white text that never shifts.",
-      "onPhones": "Becomes a 52 px horizontal scrollable bottom strip with scroll cues and a slim thumb, keeping every destination reachable with no More entry.",
+      "onPhones": "Becomes a 52 px horizontal scrollable bottom strip with non-overlapping scroll cues, keeping every destination reachable with no More entry.",
       "doAndDont": {
         "do": [
           "Keep one icon and one short word inside each rail button, and pin secondary tools in utilityItems."

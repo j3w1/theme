@@ -21,8 +21,8 @@ phones the docs site shows it in a drawer.
 **Rule:** J3NavRail is the icon-and-word workspace rail on true-black `#000000` canvas. Buttons are separated by
 thin red hairlines (not boxed tiles) and each holds both its icon and word inside one button. The rail resizes
 with the viewport: 76 px wide (`>= 1280` px), 68 px tablet (`>= 900` px), 60 px fold (`>= 600` px), and a 52 px
-horizontal scrollable bottom strip on narrow phones (`< 600` px, including Fold 7 closed at 412 px) with scroll
-cues and a slim 2 px thumb so every destination stays reachable with no "More" entry. Hover keeps pure black and
+horizontal scrollable bottom strip on narrow phones (`< 600` px, including Fold 7 closed at 412 px) with non-overlapping scroll
+cues so every destination stays reachable with no "More" entry. Hover keeps pure black and
 brightens icon and word to `#f4eeee` with no tint and no side line; the active destination sets
 `aria-current="page"`, fades in a soft dark red tint, brightens to `#f4eeee` with 0 px horizontal text shift,
 scales its icon slightly (off under reduced motion), and draws no coloured side line (D-106). Keyboard focus
