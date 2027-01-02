@@ -157,8 +157,8 @@ it("J3WaitState defaults to queued status, supports waiting/message/retry/closab
   expect(initial.attributes("role")).toBe("status");
   expect(initial.attributes("data-j3-cmp")).toBe("J3WaitState");
   expect(initial.attributes("data-j3-selectable")).toBe("true");
-  expect(initial.classes()).toContain("j3-wait-state--quiet");
-  expect(initial.find("[data-j3-cmp='J3Status']").classes()).toContain("j3-status--quiet");
+  expect(initial.classes()).toContain("j3-wait-state--queued");
+  expect(initial.find("[data-j3-cmp='J3Status']").classes()).toContain("j3-status--queued");
   expect(initial.find("[data-j3-cmp='J3Status']").text()).toBe("Awaiting confirmation");
   expect(initial.find(".j3-wait-state-message").text()).toBe("Lin is reviewing the shipment.");
   expect(initial.find(".j3-wait-state-details").exists()).toBe(false);
@@ -173,8 +173,8 @@ it("J3WaitState defaults to queued status, supports waiting/message/retry/closab
       closable: true,
     },
   });
-  expect(full.classes()).toContain("j3-wait-state--warn");
-  expect(full.find("[data-j3-cmp='J3Status']").classes()).toContain("j3-status--warn");
+  expect(full.classes()).toContain("j3-wait-state--attention");
+  expect(full.find("[data-j3-cmp='J3Status']").classes()).toContain("j3-status--attention");
 
   const toggle = full.get("button.j3-wait-state-details-toggle");
   const body = full.get(".j3-wait-state-details-body");
