@@ -53,6 +53,7 @@ import {
   useGraphDrag,
   type GraphCometFrame,
   type ResolvedRegionColor,
+  type RoutedGraphEdge,
 } from "../primitives/graph";
 import J3Button from "./J3Button.vue";
 import J3NodeChip from "./J3NodeChip.vue";
@@ -168,6 +169,10 @@ export default /* @__PURE__ */ defineComponent({
     let unmounted = false;
     let previousSignature = "";
     let lastLayout: J3GraphLayout | undefined;
+    let lastDensity: J3GraphDensity | undefined;
+    let lastViewportWidth = 0;
+    let lastViewportHeight = 0;
+    let forceFit = true;
     let scheduled = false;
     let serial = 0;
     let layoutEpoch = 0;
@@ -237,6 +242,38 @@ export default /* @__PURE__ */ defineComponent({
     );
 
     const edges = computed(() => computeGraphEdges(safeLinks.value, coords.value, regions.value, labelSizes.value));
+
+    const selectedEdgeKeys = computed(() => {
+      const sel = props.modelValue;
+      const keys = new Set<string>();
+      if (sel === undefined || sel === null) return keys;
+      const list = edges.value;
+      const hasTrunk = list.some((e) => e.trunk);
+      const incoming = new Map<J3GraphNodeId, RoutedGraphEdge[]>();
+      for (const e of list) {
+        const arr = incoming.get(e.link.to);
+        if (arr) arr.push(e);
+        else incoming.set(e.link.to, [e]);
+      }
+      const visited = new Set<J3GraphNodeId>([sel]);
+      const queue: J3GraphNodeId[] = [sel];
+      while (queue.length) {
+        const cur = queue.shift()!;
+        for (const e of incoming.get(cur) ?? []) {
+          keys.add(typedIdKey(e.id));
+          if (!visited.has(e.link.from)) {
+            visited.add(e.link.from);
+            queue.push(e.link.from);
+          }
+        }
+      }
+      if (hasTrunk) {
+        for (const e of list) {
+          if (e.trunk && e.link.from === sel) keys.add(typedIdKey(e.id));
+        }
+      }
+      return keys;
+    });
 
     function measureLabels(): void {
       const sizes = new Map<string, readonly [number, number]>();
@@ -828,8 +865,19 @@ export default /* @__PURE__ */ defineComponent({
       const structure = structureSig();
       const sig = JSON.stringify([width, height, sizes, structure]);
       if (sig === previousSignature && lastLayout === props.layout) return;
+      const shouldFit =
+        forceFit ||
+        !ready ||
+        width !== lastViewportWidth ||
+        height !== lastViewportHeight ||
+        props.density !== lastDensity ||
+        lastLayout !== props.layout;
       previousSignature = sig;
       lastLayout = props.layout;
+      lastDensity = props.density;
+      lastViewportWidth = width;
+      lastViewportHeight = height;
+      forceFit = false;
       if (!width || !height) {
         settled.value = false;
         return;
@@ -879,7 +927,7 @@ export default /* @__PURE__ */ defineComponent({
       }
       corrections = 0;
       const fittedHeight = viewport.value.clientHeight;
-      fitPlane();
+      if (shouldFit) fitPlane();
       await nextTick();
       if (!viewport.value || ticket !== serial || unmounted) return;
       if (!fixed.value && previousSignature === sig && fittedHeight !== height) {
@@ -952,6 +1000,7 @@ export default /* @__PURE__ */ defineComponent({
         void document.fonts.ready.then(() => {
           if (unmounted) return;
           measureLabels();
+          forceFit = true;
           previousSignature = "";
           scheduleMeasure();
         });
@@ -1237,15 +1286,21 @@ export default /* @__PURE__ */ defineComponent({
                       const hot = hoveredEdge.value === eidKey || focusedEdge.value === eidKey;
                       const isLive = Boolean(e.link.pulse);
                       const dimEdge = isDim(e.link.from) || isDim(e.link.to);
+                      const selectedEdge = selectedEdgeKeys.value.has(eidKey) && !dimEdge;
                       const resolvedInk = edgeInk(e.link);
                       const baseStroke = hot
                         ? "var(--color-v5-heading)"
-                        : isLive && reducedNow
+                        : selectedEdge
                           ? "var(--color-v5-bright)"
-                          : resolvedInk || "var(--color-v5-edge)";
-                      const headColor = hot ? "var(--color-v5-heading)" : resolvedInk || "var(--color-v5-bright)";
+                          : isLive && reducedNow
+                            ? "var(--color-v5-bright)"
+                            : resolvedInk || "var(--color-v5-edge)";
+                      const headColor = hot
+                        ? "var(--color-v5-heading)"
+                        : selectedEdge
+                          ? "var(--color-v5-bright)"
+                          : resolvedInk || "var(--color-v5-bright)";
                       const markerIndex = Math.max(0, palette.indexOf(headColor));
-                      const comet = reducedNow ? undefined : comets.value[eidKey];
 
                       return h(
                         "g",
@@ -1255,6 +1310,8 @@ export default /* @__PURE__ */ defineComponent({
                             "j3-graph-edge-group",
                             {
                               "j3-graph-edge-group--hot": hot,
+                              "j3-graph-edge-group--selected": selectedEdge,
+                              "j3-graph-edge-group--trunk": Boolean(e.trunk),
                               "j3-graph-edge-group--live": isLive,
                             },
                           ],
@@ -1288,45 +1345,15 @@ export default /* @__PURE__ */ defineComponent({
                             class: "j3-graph-edge",
                             "data-link": String(e.id),
                             "data-link-key": eidKey,
+                            "data-trunk": e.trunk ? "true" : undefined,
                             "data-pts": JSON.stringify(e.pts),
                             fill: "none",
                             stroke: baseStroke,
-                            "stroke-width": hot ? 2 : 1.5,
+                            "stroke-width": hot || selectedEdge ? 2 : 1.5,
                             "stroke-linecap": "round",
                             "stroke-linejoin": "round",
                             "marker-end": `url(#${uid}-m${markerIndex})`,
                           }),
-                          comet
-                            ? h("g", { class: "j3-graph-comet", "data-link": String(e.id), "data-link-key": eidKey, "aria-hidden": "true" }, [
-                                ...comet.segs.map((s, si) =>
-                                  h("line", {
-                                    key: si,
-                                    x1: s.x1,
-                                    y1: s.y1,
-                                    x2: s.x2,
-                                    y2: s.y2,
-                                    stroke: comet.color,
-                                    "stroke-width": s.w,
-                                    "stroke-opacity": s.o,
-                                    "stroke-linecap": "round",
-                                  }),
-                                ),
-                                h("circle", {
-                                  cx: comet.hx,
-                                  cy: comet.hy,
-                                  r: comet.hr,
-                                  fill: comet.color,
-                                  "fill-opacity": +(comet.o * 0.42).toFixed(2),
-                                }),
-                                h("circle", {
-                                  cx: comet.hx,
-                                  cy: comet.hy,
-                                  r: comet.r,
-                                  fill: "var(--color-v5-heading)",
-                                  "fill-opacity": comet.o,
-                                }),
-                              ])
-                            : null,
                           e.link.label
                             ? h("g", { class: "j3-graph-edge-label" }, [
                                 h("rect", {
@@ -1358,6 +1385,97 @@ export default /* @__PURE__ */ defineComponent({
                             : null,
                         ],
                       );
+                    }),
+                    ...edges.value
+                      .filter((e) => {
+                        if (!e.trunk) return false;
+                        const k = typedIdKey(e.id);
+                        const hot = hoveredEdge.value === k || focusedEdge.value === k;
+                        const selectedEdge = selectedEdgeKeys.value.has(k) && !isDim(e.link.from) && !isDim(e.link.to);
+                        return hot || selectedEdge;
+                      })
+                      .sort((a, b) => {
+                        const ak = typedIdKey(a.id);
+                        const bk = typedIdKey(b.id);
+                        const aHot = hoveredEdge.value === ak || focusedEdge.value === ak ? 1 : 0;
+                        const bHot = hoveredEdge.value === bk || focusedEdge.value === bk ? 1 : 0;
+                        return aHot - bHot;
+                      })
+                      .map((e) => {
+                        const eidKey = typedIdKey(e.id);
+                        const hot = hoveredEdge.value === eidKey || focusedEdge.value === eidKey;
+                        const stroke = hot ? "var(--color-v5-heading)" : "var(--color-v5-bright)";
+                        const markerIndex = Math.max(0, palette.indexOf(stroke));
+                        return h("g", { key: `active-${eidKey}`, class: "j3-graph-edge-active", "aria-hidden": "true" }, [
+                          h("path", {
+                            d: e.path,
+                            class: "j3-graph-edge-active-path",
+                            fill: "none",
+                            stroke,
+                            "stroke-width": 2,
+                            "stroke-linecap": "round",
+                            "stroke-linejoin": "round",
+                            "marker-end": `url(#${uid}-m${markerIndex})`,
+                          }),
+                          e.link.label
+                            ? h("g", { class: "j3-graph-edge-active-label" }, [
+                                h("rect", {
+                                  x: e.x - e.lw / 2,
+                                  y: e.y - e.lh / 2,
+                                  width: e.lw,
+                                  height: e.lh,
+                                  rx: 3,
+                                  fill: hot ? "var(--color-v5-hover)" : "var(--color-v5-canvas)",
+                                  stroke: hot ? "var(--color-v5-accent)" : "var(--color-v5-data-rule)",
+                                  "stroke-width": 1,
+                                }),
+                                h(
+                                  "text",
+                                  {
+                                    x: e.x,
+                                    y: e.y + 4,
+                                    "text-anchor": "middle",
+                                    fill: hot ? "var(--color-v5-heading)" : "var(--color-v5-bright)",
+                                  },
+                                  e.link.label,
+                                ),
+                              ])
+                            : null,
+                        ]);
+                      }),
+                    ...edges.value.map((e) => {
+                      const eidKey = typedIdKey(e.id);
+                      const comet = reducedNow ? undefined : comets.value[eidKey];
+                      if (!comet) return null;
+                      return h("g", { key: `comet-${eidKey}`, class: "j3-graph-comet", "data-link": String(e.id), "data-link-key": eidKey, "aria-hidden": "true" }, [
+                        ...comet.segs.map((s, si) =>
+                          h("line", {
+                            key: si,
+                            x1: s.x1,
+                            y1: s.y1,
+                            x2: s.x2,
+                            y2: s.y2,
+                            stroke: comet.color,
+                            "stroke-width": s.w,
+                            "stroke-opacity": s.o,
+                            "stroke-linecap": "round",
+                          }),
+                        ),
+                        h("circle", {
+                          cx: comet.hx,
+                          cy: comet.hy,
+                          r: comet.hr,
+                          fill: comet.color,
+                          "fill-opacity": +(comet.o * 0.42).toFixed(2),
+                        }),
+                        h("circle", {
+                          cx: comet.hx,
+                          cy: comet.hy,
+                          r: comet.r,
+                          fill: "var(--color-v5-heading)",
+                          "fill-opacity": comet.o,
+                        }),
+                      ]);
                     }),
                   ],
                 ),

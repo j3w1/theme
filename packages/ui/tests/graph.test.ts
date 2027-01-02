@@ -17,9 +17,11 @@ import {
   computeGraphEdges,
   computeGraphRegions,
   contrastOnBlack,
+  countBends,
   finalStraightRun,
   isStrictlyOrthogonal,
   lightenRgbTo,
+  orthogonalSegmentsCross,
   parseSafeColorLiteral,
   resolveGraphColor,
   resolveNodeColor,
@@ -1286,6 +1288,271 @@ describe("J3Graph", () => {
       wrapper.unmount();
       if (origFonts) Object.defineProperty(document, "fonts", origFonts);
       else delete (document as unknown as { fonts?: unknown }).fonts;
+    }
+  });
+});
+
+describe("J3Graph shared trunk for parent and children (#1163)", () => {
+  const onCardEdge = (pt: readonly [number, number], box: { x: number; y: number; w: number; h: number }): boolean => {
+    const [x, y] = pt;
+    const onH = (Math.abs(y - box.y) < 0.5 || Math.abs(y - (box.y + box.h)) < 0.5) && x >= box.x - 0.5 && x <= box.x + box.w + 0.5;
+    const onV = (Math.abs(x - box.x) < 0.5 || Math.abs(x - (box.x + box.w)) < 0.5) && y >= box.y - 0.5 && y <= box.y + box.h + 0.5;
+    return onH || onV;
+  };
+
+  const segmentOverlapsBoxInterior = (
+    p: readonly [number, number],
+    q: readonly [number, number],
+    box: { x: number; y: number; w: number; h: number },
+  ): boolean => {
+    const minX = Math.min(p[0], q[0]);
+    const maxX = Math.max(p[0], q[0]);
+    const minY = Math.min(p[1], q[1]);
+    const maxY = Math.max(p[1], q[1]);
+    if (Math.abs(p[1] - q[1]) < 0.5) {
+      return p[1] > box.y + 0.5 && p[1] < box.y + box.h - 0.5 && maxX > box.x + 0.5 && minX < box.x + box.w - 0.5;
+    }
+    return p[0] > box.x + 0.5 && p[0] < box.x + box.w - 0.5 && maxY > box.y + 0.5 && minY < box.y + box.h - 0.5;
+  };
+
+  it("draws one shared trunk with <= 2 bends, zero crossings, zero card overlap, and exact card-edge endpoints for 2 and 30 top-level cards", () => {
+    for (const childCount of [2, 30]) {
+      const cardW = 180;
+      const gapX = 24;
+      const totalW = childCount * cardW + (childCount - 1) * gapX;
+      const nodes: J3GraphNode[] = [
+        { id: "root", label: "Director", x: (totalW - cardW) / 2, y: 0, width: cardW },
+        ...Array.from({ length: childCount }, (_, i) => ({
+          id: `c${i}`,
+          label: `Card ${i + 1}`,
+          x: i * (cardW + gapX),
+          y: 120,
+          width: cardW,
+        })),
+      ];
+      const links: J3GraphLink[] = Array.from({ length: childCount }, (_, i) => ({
+        id: `l${i}`,
+        from: "root",
+        to: `c${i}`,
+      }));
+      const coords = computeGraphCoords({
+        nodes,
+        groups: [],
+        nodePlacements: new Map(),
+        groupPlacements: new Map(),
+        dimensions: nodes.map(() => 48),
+        compact: true,
+        fixed: true,
+        custom: false,
+        narrow: false,
+        coarse: false,
+      });
+      const edges = computeGraphEdges(links, coords, []);
+      expect(edges).toHaveLength(childCount);
+
+      const byId = new Map(coords.map((c) => [c.id, c]));
+      const rootStart = edges[0].pts[0];
+      const busY = edges[0].pts[1][1];
+
+      const allSegs: [readonly [number, number], readonly [number, number]][] = [];
+      for (const edge of edges) {
+        expect(edge.trunk, `edge ${edge.id} uses shared trunk`).toBe(true);
+        expect(isStrictlyOrthogonal(edge.pts), `edge ${edge.id} orthogonal`).toBe(true);
+        expect(countBends(edge.pts), `edge ${edge.id} <= 2 bends`).toBeLessThanOrEqual(2);
+        expect(edge.pts[0], `edge ${edge.id} shares parent port`).toEqual(rootStart);
+        if (edge.pts.length >= 3) {
+          expect(edge.pts[1][1], `edge ${edge.id} shares horizontal bus`).toBe(busY);
+        }
+        const a = byId.get(edge.link.from)!;
+        const b = byId.get(edge.link.to)!;
+        expect(onCardEdge(edge.pts[0], a), `edge ${edge.id} start on parent edge`).toBe(true);
+        expect(onCardEdge(edge.pts[edge.pts.length - 1], b), `edge ${edge.id} end on child edge`).toBe(true);
+
+        for (let i = 1; i < edge.pts.length; i += 1) {
+          const p = edge.pts[i - 1];
+          const q = edge.pts[i];
+          for (const box of coords) {
+            expect(segmentOverlapsBoxInterior(p, q, box), `edge ${edge.id} does not overlap ${box.id}`).toBe(false);
+          }
+          allSegs.push([p, q]);
+        }
+      }
+
+      for (let i = 0; i < allSegs.length; i += 1) {
+        for (let j = i + 1; j < allSegs.length; j += 1) {
+          expect(
+            orthogonalSegmentsCross(
+              [allSegs[i][0][0], allSegs[i][0][1]],
+              [allSegs[i][1][0], allSegs[i][1][1]],
+              [allSegs[j][0][0], allSegs[j][0][1]],
+              [allSegs[j][1][0], allSegs[j][1][1]],
+            ),
+            "no sibling branches cross",
+          ).toBe(false);
+        }
+      }
+    }
+  });
+
+  it("draws a shared vertical spine with <= 2 bends for stacked children below a parent and keeps non-trunk links independent", () => {
+    const nodes: J3GraphNode[] = [
+      { id: "p", label: "Parent", x: 100, y: 0, width: 220 },
+      { id: "c1", label: "Child 1", x: 100, y: 90, width: 220 },
+      { id: "c2", label: "Child 2", x: 100, y: 180, width: 220 },
+      { id: "c3", label: "Child 3", x: 100, y: 270, width: 220 },
+      { id: "solo", label: "Solo", x: 460, y: 0, width: 180 },
+      { id: "soloTarget", label: "Solo Target", x: 460, y: 140, width: 180 },
+    ];
+    const links: J3GraphLink[] = [
+      { id: "pc1", from: "p", to: "c1" },
+      { id: "pc2", from: "p", to: "c2" },
+      { id: "pc3", from: "p", to: "c3" },
+      { id: "s1", from: "solo", to: "soloTarget" },
+    ];
+    const coords = computeGraphCoords({
+      nodes,
+      groups: [],
+      nodePlacements: new Map(),
+      groupPlacements: new Map(),
+      dimensions: nodes.map(() => 50),
+      compact: false,
+      fixed: true,
+      custom: false,
+      narrow: false,
+      coarse: false,
+    });
+    const edges = computeGraphEdges(links, coords, []);
+    expect(edges).toHaveLength(4);
+    const trunkEdges = edges.filter((e) => e.link.from === "p");
+    expect(trunkEdges).toHaveLength(3);
+    const sharedStart = trunkEdges[0].pts[0];
+    const sharedSpineX = trunkEdges[0].pts[1][0];
+    const byId = new Map(coords.map((c) => [c.id, c]));
+    for (const e of trunkEdges) {
+      expect(e.trunk).toBe(true);
+      expect(countBends(e.pts)).toBeLessThanOrEqual(2);
+      expect(e.pts[0]).toEqual(sharedStart);
+      expect(e.pts[1][0]).toBe(sharedSpineX);
+      expect(onCardEdge(e.pts[0], byId.get("p")!)).toBe(true);
+      expect(onCardEdge(e.pts[e.pts.length - 1], byId.get(e.link.to)!)).toBe(true);
+      for (let i = 1; i < e.pts.length; i += 1) {
+        for (const box of coords) {
+          expect(segmentOverlapsBoxInterior(e.pts[i - 1], e.pts[i], box)).toBe(false);
+        }
+      }
+    }
+    const soloEdge = edges.find((e) => e.id === "s1")!;
+    expect(soloEdge.trunk).toBeUndefined();
+    expect(soloEdge.pts).toEqual([[550, 50], [550, 140]]);
+  });
+
+  it("brightens the selected path, keeps resting lines visible, and routes moving signals along trunk and branch", async () => {
+    const graphRef = ref<J3GraphMethods | null>(null);
+    const selected = ref<string | number>("c2");
+    const Host = defineComponent({
+      render() {
+        return h(J3Graph, {
+          ref: graphRef,
+          modelValue: selected.value,
+          layout: "fixed",
+          controls: false,
+          nodes: [
+            { id: "root", label: "Root", x: 180, y: 0, width: 180 },
+            { id: "c1", label: "One", x: 0, y: 120, width: 160 },
+            { id: "c2", label: "Two", x: 190, y: 120, width: 160 },
+            { id: "c3", label: "Three", x: 380, y: 120, width: 160 },
+          ],
+          links: [
+            { id: "e1", from: "root", to: "c1" },
+            { id: "e2", from: "root", to: "c2" },
+            { id: "e3", from: "root", to: "c3" },
+          ],
+        });
+      },
+    });
+    const wrapper = mount(Host);
+    await nextTick();
+    await nextTick();
+
+    const edge1 = wrapper.find('path.j3-graph-edge[data-link="e1"]');
+    const edge2 = wrapper.find('path.j3-graph-edge[data-link="e2"]');
+    const edge3 = wrapper.find('path.j3-graph-edge[data-link="e3"]');
+    expect(edge1.attributes("data-trunk")).toBe("true");
+    expect(edge1.attributes("stroke")).toBe("var(--color-v5-edge)");
+    expect(edge1.attributes("stroke-width")).toBe("1.5");
+    expect(edge2.attributes("stroke")).toBe("var(--color-v5-bright)");
+    expect(edge2.attributes("stroke-width")).toBe("2");
+    expect(edge3.attributes("stroke")).toBe("var(--color-v5-edge)");
+    expect(wrapper.findAll(".j3-graph-edge-active-path")).toHaveLength(1);
+
+    // Moving signal follows trunk and branch path
+    const edge2El = edge2.element as unknown as {
+      getTotalLength?: () => number;
+      getPointAtLength?: (d: number) => { x: number; y: number };
+    };
+    edge2El.getTotalLength = () => 120;
+    edge2El.getPointAtLength = (d: number) => ({ x: 270, y: 60 + d / 2 });
+    expect(graphRef.value?.pulse("e2", { dist: 48 })).toBe(true);
+    await nextTick();
+    expect(wrapper.find('.j3-graph-comet[data-link="e2"]').exists()).toBe(true);
+    wrapper.unmount();
+  });
+
+  it("keeps other cards in place when folding and opening a parent", async () => {
+    const folded = ref(false);
+    const Host = defineComponent({
+      render() {
+        const nodes: J3GraphNode[] = [
+          { id: "p1", label: "Parent 1", x: 0, y: 0, width: 180 },
+          { id: "p2", label: "Parent 2", x: 420, y: 0, width: 180 },
+          ...(folded.value
+            ? []
+            : [
+                { id: "c1", label: "Child 1", x: 0, y: 120, width: 180 },
+                { id: "c2", label: "Child 2", x: 210, y: 120, width: 180 },
+              ]),
+        ];
+        const links: J3GraphLink[] = folded.value
+          ? []
+          : [
+              { id: "l1", from: "p1", to: "c1" },
+              { id: "l2", from: "p1", to: "c2" },
+            ];
+        return h(J3Graph, { nodes, links, layout: "fixed", height: 360 });
+      },
+    });
+    const wrapper = mount(Host, { attachTo: document.body });
+    try {
+      const vp = wrapper.find(".j3-graph").element as HTMLElement;
+      Object.defineProperty(vp, "clientWidth", { value: 800, configurable: true });
+      Object.defineProperty(vp, "clientHeight", { value: 360, configurable: true });
+      for (const body of wrapper.findAll(".j3-node-chip-body")) {
+        Object.defineProperty(body.element, "offsetHeight", { value: 60, configurable: true });
+      }
+      await nextTick();
+      await nextTick();
+      await nextTick();
+
+      const planeBefore = wrapper.find(".j3-graph-plane").attributes("style");
+      const p2Before = (wrapper.findAll(".j3-node-chip")[1].element as HTMLElement).style.cssText;
+
+      // Fold parent 1
+      folded.value = true;
+      await nextTick();
+      await nextTick();
+      await nextTick();
+      expect(wrapper.find(".j3-graph-plane").attributes("style")).toBe(planeBefore);
+      expect((wrapper.findAll(".j3-node-chip")[1].element as HTMLElement).style.cssText).toBe(p2Before);
+
+      // Open parent 1 again
+      folded.value = false;
+      await nextTick();
+      await nextTick();
+      await nextTick();
+      expect(wrapper.find(".j3-graph-plane").attributes("style")).toBe(planeBefore);
+      expect((wrapper.findAll(".j3-node-chip")[1].element as HTMLElement).style.cssText).toBe(p2Before);
+    } finally {
+      wrapper.unmount();
     }
   });
 });

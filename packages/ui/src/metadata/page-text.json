@@ -3082,7 +3082,7 @@
       },
       "anatomy": {
         "parts": [
-          "Labelled regions surround related nodes, links route around intervening nodes, and the legend lists every present state. Pinch or drag to explore."
+          "Labelled regions surround related nodes. From two children on, a parent shares one trunk with short straight branches while other links route around intervening nodes, and the legend lists every present state. Pinch or drag to explore."
         ],
         "note": null
       },

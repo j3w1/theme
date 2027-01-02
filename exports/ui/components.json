@@ -11247,7 +11247,7 @@
         "links": {
           "required": false,
           "type": "readonly J3GraphLink[]",
-          "description": "Set id, from, to and label. Links route around intervening nodes. color reaches the line, its arrow and its signal; signalColor sets the signal alone."
+          "description": "Set id, from, to and label. From two children on, a parent automatically shares one trunk with short straight branches; other links route around intervening nodes. color reaches the line, its arrow and its signal; signalColor sets the signal alone."
         },
         "groups": {
           "required": false,
@@ -11440,7 +11440,7 @@
       },
       "anatomy": {
         "parts": [
-          "Labelled regions surround related nodes, links route around intervening nodes, and the legend lists every present state. Pinch or drag to explore."
+          "Labelled regions surround related nodes. From two children on, a parent shares one trunk with short straight branches while other links route around intervening nodes, and the legend lists every present state. Pinch or drag to explore."
         ],
         "note": null
       },

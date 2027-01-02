@@ -443,3 +443,83 @@ test(
     await expect(graph).toHaveAttribute("data-j3-ready", "true");
   },
 );
+
+test(
+  "J3Graph shared trunk holds for 30 top-level cards with card-edge endpoints at 1440, 768 and 412 px and fold/open stability (#1163)",
+  verification({
+    component: "j3graph",
+    category: "rendering",
+    states: ["desktop-1440", "tablet-768", "narrow-412", "zoomed", "folded"],
+    variants: ["compact"],
+    note: "Verifies shared trunk routing for 30 top-level cards under one parent: <= 2 bends, zero card interior overlap, exact card-edge endpoints at 1440/768/412 px and after zoom, bright selected path, and other cards staying in place on fold/open (#1163).",
+  }),
+  async ({ page }) => {
+    for (const width of [1440, 768, 412]) {
+      await page.setViewportSize({ width, height: 900 });
+      const root = await openFixture(page);
+      const graph = root.locator("#graph-trunk-30 .j3-graph");
+      await expect(graph).toHaveAttribute("data-j3-ready", "true");
+
+      const checkEndpoints = async (label) => {
+        const report = await graph.evaluate((g) => {
+          const bodies = [...g.querySelectorAll(".j3-node-chip-body")].map((b) => b.getBoundingClientRect());
+          const rootBody = bodies[0];
+          const childBodies = bodies.slice(2);
+          const edges = [...g.querySelectorAll("path.j3-graph-edge")];
+          const badEndpoints = [];
+          const badBends = [];
+          for (let i = 0; i < edges.length; i += 1) {
+            const edge = edges[i];
+            const pts = JSON.parse(edge.dataset.pts || "[]");
+            if (Math.max(0, pts.length - 2) > 2) badBends.push(edge.dataset.link);
+            const len = edge.getTotalLength();
+            const ctm = edge.getScreenCTM();
+            if (!(len > 0) || !ctm) {
+              badEndpoints.push(edge.dataset.link);
+              continue;
+            }
+            const toScreen = (pt) => ({ x: ctm.a * pt.x + ctm.c * pt.y + ctm.e, y: ctm.b * pt.x + ctm.d * pt.y + ctm.f });
+            const start = toScreen(edge.getPointAtLength(0));
+            const end = toScreen(edge.getPointAtLength(len));
+            const onEdge = (p, b) => {
+              const onH = (Math.abs(p.y - b.top) <= 1.01 || Math.abs(p.y - b.bottom) <= 1.01) && p.x >= b.left - 1.01 && p.x <= b.right + 1.01;
+              const onV = (Math.abs(p.x - b.left) <= 1.01 || Math.abs(p.x - b.right) <= 1.01) && p.y >= b.top - 1.01 && p.y <= b.bottom + 1.01;
+              return onH || onV;
+            };
+            const targetBody = childBodies[i];
+            if (!rootBody || !targetBody || !onEdge(start, rootBody) || !onEdge(end, targetBody)) {
+              badEndpoints.push(edge.dataset.link);
+            }
+          }
+          const selectedStroke = g.querySelector('path.j3-graph-edge[data-link="tl5"]')?.getAttribute("stroke");
+          const restingStroke = g.querySelector('path.j3-graph-edge[data-link="tl0"]')?.getAttribute("stroke");
+          return { count: edges.length, badEndpoints, badBends, selectedStroke, restingStroke };
+        });
+        expect(report.count, `${label} has 30 trunk edges`).toBe(30);
+        expect(report.badBends, `${label} <= 2 bends`).toEqual([]);
+        expect(report.badEndpoints, `${label} endpoints sit on card edges`).toEqual([]);
+        expect(report.selectedStroke, `${label} selected path is bright`).toBe("var(--color-v5-bright)");
+        expect(report.restingStroke, `${label} resting line is visible`).toBe("var(--color-v5-edge)");
+      };
+
+      await checkEndpoints(`width=${width} fitted`);
+      await page.evaluate(() => {
+        window.__trunkGraphApi().zoomIn();
+        window.__trunkGraphApi().zoomIn();
+      });
+      await checkEndpoints(`width=${width} zoomed-in`);
+
+      // Folding and opening the parent keeps the other card (Concierge) in the exact same place
+      const anchorBefore = await graph.locator(".j3-node-chip-body").nth(1).boundingBox();
+      await page.evaluate(() => window.__setTrunkFolded(true));
+      await expect(graph.locator("path.j3-graph-edge")).toHaveCount(0);
+      const anchorFolded = await graph.locator(".j3-node-chip-body").nth(1).boundingBox();
+      expect(anchorFolded).toEqual(anchorBefore);
+
+      await page.evaluate(() => window.__setTrunkFolded(false));
+      await expect(graph.locator("path.j3-graph-edge")).toHaveCount(30);
+      const anchorOpened = await graph.locator(".j3-node-chip-body").nth(1).boundingBox();
+      expect(anchorOpened).toEqual(anchorBefore);
+    }
+  },
+);

@@ -90,7 +90,7 @@ Pinch to zoom. A vertical swipe scrolls the page at the fitted scale.
 
 ### Anatomy
 
-1. Labelled regions surround related nodes, links route around intervening nodes, and the legend lists every present state. Pinch or drag to explore.
+1. Labelled regions surround related nodes. From two children on, a parent shares one trunk with short straight branches while other links route around intervening nodes, and the legend lists every present state. Pinch or drag to explore.
 
 ## States
 
@@ -119,7 +119,7 @@ Import from `@j3w1/ui`.
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `nodes` | `readonly J3GraphNode[]` | No | — | Set color for an identity colour: the node gets a 1 px frame in it (when it reaches 3:1 on black) and an 8 px dot before the title. Title text stays in the theme ink. |
-| `links` | `readonly J3GraphLink[]` | No | — | Set id, from, to and label. Links route around intervening nodes. color reaches the line, its arrow and its signal; signalColor sets the signal alone. |
+| `links` | `readonly J3GraphLink[]` | No | — | Set id, from, to and label. From two children on, a parent automatically shares one trunk with short straight branches; other links route around intervening nodes. color reaches the line, its arrow and its signal; signalColor sets the signal alone. |
 | `groups` | `readonly J3GraphGroup[]` | No | — | Use { id, label, nodes } and an optional parent id for one nested level. color draws the region frame and label; a colour under 3:1 (frame) or 4.5:1 (label) on black is lightened to it. |
 | `legend` | `readonly J3GraphLegendItem[]` | No | — | Use { color, label } for a 12 × 3 px line key. All node states appear too. |
 | `modelValue` | `string \| number` | No | — | Parent value for modelValue. |

@@ -608,7 +608,7 @@
       "highlight": "Pass an array of node ids to keep a chain bright. An empty array clears the highlight.",
       "layout": "Use fixed for absolute positions or supply a function of { width, height, nodes, groups, measure }. Return { nodes, groups } with id, x, y and width, plus height for groups. measure(id) gives the rendered card height. Resizing repacks the map.",
       "legend": "Use { color, label } for a 12 × 3 px line key. All node states appear too.",
-      "links": "Set id, from, to and label. Links route around intervening nodes. color reaches the line, its arrow and its signal; signalColor sets the signal alone.",
+      "links": "Set id, from, to and label. From two children on, a parent automatically shares one trunk with short straight branches; other links route around intervening nodes. color reaches the line, its arrow and its signal; signalColor sets the signal alone.",
       "nodes": "Set color for an identity colour: the node gets a 1 px frame in it (when it reaches 3:1 on black) and an 8 px dot before the title. Title text stays in the theme ink.",
       "pulse()": "Call pulse(linkId) once per event; pulse(linkId, { kind: 'fail' | 'question' }) or pulse(linkId, { color }) colours that signal. Reduced motion suppresses the signal.",
       "zoom()": "Current zoom ratio. 1 means 100%.",

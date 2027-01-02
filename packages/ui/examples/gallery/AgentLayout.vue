@@ -16,14 +16,22 @@ const routes = allLinks
 
 const graph = useTemplateRef<J3GraphMethods>("graph");
 const swapped = ref(false);
+const folded = ref(false);
 const paused = ref(false);
 const offline = ref(false);
 const failed = ref<readonly (string | number)[]>([]);
 const hovered = ref<J3GraphNodeId | null>(null);
 
 const zoom = computed(() => Math.round((graph.value?.zoom ?? 1) * 100));
-const nodes = computed(() => team.map((node) => (node.id === "director" && paused.value ? { ...node, state: "idle" } : node)));
-const links = computed(() => (offline.value ? [...routes, { id: "event-offline", from: "director", to: "offline" }] : routes));
+const nodes = computed(() =>
+  team
+    .filter((node) => !folded.value || (node.id !== "des-ren" && node.id !== "sc-prov"))
+    .map((node) => (node.id === "director" && paused.value ? { ...node, state: "idle" } : node)),
+);
+const links = computed(() => {
+  const active = folded.value ? routes.filter((link) => link.from !== "an-ren") : routes;
+  return offline.value ? [...active, { id: "event-offline", from: "director", to: "offline" }] : active;
+});
 const chain = computed(() => {
   const at = hovered.value;
   if (at === null) return [];
@@ -56,11 +64,11 @@ function pack({ width, height, nodes: cards, measure }: J3GraphLayoutInput, swap
     placed.push({ id: node.id, x: left + pad + (wide ? index * (cardWidth + gap) : 0), y, width: cardWidth });
     if (!wide) y += tall(node) + (index ? 0 : gap);
   });
-  if (wide) y += Math.max(...workers.map(tall));
-  const offset = Math.max(0, Math.floor((height - y - 2 * pad) / 2));
+  if (wide) y += Math.max(44, ...workers.map(tall));
+  const offset = 0;
   return {
     nodes: placed.map((node) => ({ ...node, y: node.y + offset })),
-    groups: [{ id: "analysts", x: left, y: top + offset, width: span, height: y + pad - top }],
+    groups: [{ id: "analysts", x: left, y: top + offset, width: span, height: Math.max(y, top + 28 + tall(lead)) + pad - top }],
   };
 }
 const layout = computed(() => {
@@ -82,6 +90,7 @@ function toggleOffline(): void {
       <J3Button icon="plus" aria-label="Zoom in" @click="graph?.zoomIn()" />
       <J3Button @click="graph?.fit()">Fit</J3Button>
       <J3Button @click="swapped = !swapped">Swap workers</J3Button>
+      <J3Button @click="folded = !folded">{{ folded ? "Open team" : "Fold team" }}</J3Button>
     </J3Cluster>
     <J3Graph
       ref="graph"
