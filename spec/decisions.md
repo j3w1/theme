@@ -33,6 +33,7 @@ ordered by topic.
 | D-028 | Merge gates and the deployment gate are different suites | accepted | 2026-09-11 | owner (explicit verification-split instruction) |
 | D-031 | Select the checks a change needs; shard the deployment matrix | accepted | 2026-09-26 | owner (explicit CI renovation request, plan approval) |
 | D-076 | Parity: delta-1 raster-only at integer DPR | accepted | 2026-12-20 | owner (j3w1, card theme-parity-delta1 "Allow delta 1 with those limits", Analyst A74) |
+| D-107 | Tiered CI checks: fast pull requests and main pushes, full matrix on nightly and release tags | accepted | 2027-01-02 | owner (j3w1, card `oq-752b8b8c1bf9b335deba5145` "All cuts, including phone-size tests only at release", #1174) |
 
 ### Colour foundation
 
@@ -100,7 +101,7 @@ ordered by topic.
 | D-103 | True black at rest: no tinted container backgrounds | accepted | 2027-01-02 | owner (j3w1, card oq-a4cf97af42a9d072d26d0250 "Yes, fix it now" and theme lead tab "yes i agree", #1151) |
 | D-104 | Red is the default for every chart, never rose alone | accepted | 2027-01-02 | owner (j3w1, Jan 2: "the default for bars and graphs in j3w1/theme must be a slightly dark tintent red color"; "the chosen default should always be the dark red", #1166) |
 | D-106 | No one-sided coloured marks; selection is a soft tint and white text | accepted | 2027-01-02 | owner (j3w1, Jan 2: "i dont like these red vertical lines at all. j3w1 theme should remove them or forbid them. there must be a much subtler approach", #1171) |
-| D-107 | Orca-aligned status colours, working indicator and PR state icons | accepted | 2027-01-02 | owner (j3w1, Jan 2 requests, #1167) |
+| D-108 | Orca-aligned status colours, working indicator and PR state icons | accepted | 2027-01-02 | owner (j3w1, Jan 2 requests, #1167) |
 
 ### Typography and density
 
@@ -2003,7 +2004,22 @@ Rules: `spec/foundations.md` (Interaction states), `spec/rules/colour.md` (`colo
 
 **Status.** accepted · 2027-01-02 · owner (j3w1, Jan 2: `"i dont like these red vertical lines at all. j3w1 theme should remove them or forbid them. there must be a much subtler approach"`, #1171).
 
-## D-107 Orca-aligned status colours, working indicator and PR state icons
+## D-107 Tiered CI checks: fast pull requests and main pushes, full matrix on nightly and release tags
+
+**Decision.** Hosted CI tiers verification across pull requests, `main` pushes, nightly runs and `v*` release tags while keeping every release tag fully checked and local host checks forbidden (`docs/ci.md`):
+
+- **Phone-size (`narrow`) browser tests**: on pull requests, run `narrow` only for specs marked responsive or touch (`PW_NARROW=responsive`); run all `narrow` specs on `v*` release tags, nightly (`schedule`) and `workflow_dispatch`.
+- **Scroll-memory timers**: use a test-configurable retry window (`__J3_SCROLL_RETRY_MS__`) in `scroll-memory-*` browser specs, keeping one real-clock 1500 ms case.
+- **Path-routed browser and packaging jobs on pull requests**: run `ui-browser`, `docs-browser` and `clean-install-proof` on pull requests only when changed paths can affect them; move `docs-browser` Lighthouse runs, `release-dry-run` and dev-mode SSR builds in `clean-install-proof` off pull requests to `v*` tags, nightly and `workflow_dispatch`.
+- **Drop duplicate Linux Windows-port run & slim `main` pushes**: remove `linux-windows-port` (the same `tests/windows-port.test.js` suite runs on `windows-latest` via `windows-port` and `windows-lockscreen`); on pushes to `main`, run only fast checks (`select`, `check`, `pack`, `linux-exports`, plus conditional `telegram-gate`/`telegram`) while pull requests, nightly and release tags run the full applicable matrix.
+- **Reduced bookkeeping churn**: per-component single-import gzip budgets report deltas on pull requests and fail only above a coarse ceiling (+20 % or +4 KiB), while remaining strict at release tags; `tests/heading-usage.test.js` no longer fails on stale `ALLOWED_AT_REST` entries; token counts, component token checks and `ROLE_INKS` derive from token sources; `docs-lint` narrows decision-ID detection to `D-0xx`–`D-2xx` so sample order IDs like `D-401` do not false-positive.
+- **Local host rule unchanged**: no test, build, lint or check runs on the shared development host.
+
+**Why.** Measured on 62 hosted runs, median passing pull requests took 12.4 min (4.1× the 3-minute target) and burned 57–91 runner-minutes per push, while `main` pushes burned ~91 runner-minutes each and starved open pull requests under GitHub's 20-runner concurrency limit. On Jan 2 (16:52 China time), j3w1 approved all cuts on card `oq-752b8b8c1bf9b335deba5145`: "All cuts, including phone-size tests only at release".
+
+**Status.** accepted · 2027-01-02 · owner (j3w1, card `oq-752b8b8c1bf9b335deba5145` "All cuts, including phone-size tests only at release", #1174). Refines D-031.
+
+## D-108 Orca-aligned status colours, working indicator and PR state icons
 
 **Decision.** Align `J3Status` operational states with Orca's status cues while keeping every state distinct in colour, shape and word:
 

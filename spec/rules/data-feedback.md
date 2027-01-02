@@ -40,7 +40,7 @@ type on one line when they fit, description below, no leftover insets.
 
 **Rule:** J3Status default: glyph + word at 11.5 px on a 12 % tint of its status tone, no frame, 2 px corners,
 16 px tall (14 px and caption size at `sm`), equal lightness across the six core status tones. Operational states
-follow Orca's cues (D-107): `working` uses `color.v5.gold` (`#f2c672`) with a 2 × 4 upright moving dot spinner that stands
+follow Orca's cues (D-108): `working` uses `color.v5.gold` (`#f2c672`) with a 2 × 4 upright moving dot spinner that stands
 still on a single frame under reduced motion; `needs-you` and `waiting` use `color.v5.status-attention` (`#f75b00`, solid
 `color.v5.orange-solid` `#3b1500`); `merged` uses `color.v5.status-merged` (`#a371f7`, solid `color.v5.merged-solid` `#241242`) with a merge mark; `review` uses `color.v5.heading` (`#f4eeee`); `queued` uses darker secondary
 rose `color.v5.muted` (`#bd787d`) with an empty ring (`status-quiet` stays for `idle`, `unknown`, `absent` and

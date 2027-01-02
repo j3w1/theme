@@ -372,6 +372,10 @@ export function holdAnchor(el: HTMLElement, tell?: () => void) {
 // to call before the area gives up its key, and jumped, to call right after a
 // scroll by script: a pane that waits may already be there, so no event tells.
 const RETRY = 1500;
+const retryMs = () => {
+  const override = (globalThis as { __J3_SCROLL_RETRY_MS__?: unknown }).__J3_SCROLL_RETRY_MS__;
+  return typeof override === "number" && Number.isFinite(override) && override > 0 ? override : RETRY;
+};
 export function useScrollMemory(
   id: string | (() => string),
   target: Readonly<Ref<HTMLElement | null | undefined>>,
@@ -611,7 +615,7 @@ export function useScrollMemory(
     let started = 0;
     const apply = (finishing = false) => {
       const { top, left } = entry.state.value;
-      const late = performance.now() - started >= RETRY;
+      const late = performance.now() - started >= retryMs();
       const ok = same();
       if (hold && !ok) {
         hold = 0;

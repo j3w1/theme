@@ -134,7 +134,7 @@ not the safeguard.
 
 Six core status tones: `color.v5.status-danger`, `status-warn`, `status-ok`,
 `status-info`, `status-quiet` and `status-violet`, of equal lightness, plus the
-D-107 attention orange `color.v5.status-attention` (`#f75b00`, solid
+D-108 attention orange `color.v5.status-attention` (`#f75b00`, solid
 `color.v5.orange-solid` `#3b1500`) reserved for `J3Status` `needs-you` and
 `waiting` states, and `color.v5.status-merged` (`#a371f7`, solid
 `color.v5.merged-solid` `#241242`) reserved for `J3Status` `merged` state. Each pairs with one glyph. The hues red, gold, green, sky and

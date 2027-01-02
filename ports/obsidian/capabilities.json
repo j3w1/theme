@@ -1710,22 +1710,22 @@
     "color.v5.status-attention": {
       "state": "out-of-scope",
       "surface": "extended-content",
-      "reason": "UI kit attention status orange role (D-107); not mapped to a native slot in this port."
+      "reason": "UI kit attention status orange role (D-108); not mapped to a native slot in this port."
     },
     "color.v5.orange-solid": {
       "state": "out-of-scope",
       "surface": "extended-content",
-      "reason": "UI kit solid attention fill role (D-107); not mapped to a native slot in this port."
+      "reason": "UI kit solid attention fill role (D-108); not mapped to a native slot in this port."
     },
     "color.v5.status-merged": {
       "state": "out-of-scope",
       "surface": "extended-content",
-      "reason": "UI kit merged PR status purple role (D-107); not mapped to a native slot in this port."
+      "reason": "UI kit merged PR status purple role (D-108); not mapped to a native slot in this port."
     },
     "color.v5.merged-solid": {
       "state": "out-of-scope",
       "surface": "extended-content",
-      "reason": "UI kit solid merged fill role (D-107); not mapped to a native slot in this port."
+      "reason": "UI kit solid merged fill role (D-108); not mapped to a native slot in this port."
     }
   },
   "rollback": "Select the previous theme or Default in Settings \u2192 Appearance \u2192 Themes; restore both previous files together to roll back a j3w1 update."

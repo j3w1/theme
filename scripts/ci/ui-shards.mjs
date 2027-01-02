@@ -6,9 +6,11 @@ import { spawnSync } from "node:child_process";
 import { readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { RESPONSIVE_NARROW_SPECS } from "../../packages/ui/playwright.config.mjs";
 
 export const UI_BROWSER_DIR = "packages/ui/tests/browser";
 export const DEFAULT_SPEC_WEIGHT = 15;
+const RESPONSIVE_SET = new Set(RESPONSIVE_NARROW_SPECS);
 
 // Measured summed test-seconds (desktop + narrow) from hosted CI run 53272348988.
 export const SPEC_WEIGHTS = {
@@ -91,11 +93,11 @@ export const SPEC_WEIGHTS = {
   "runtime-tools.spec.mjs": 11,
   "scroll-area.spec.mjs": 41,
   "scroll-directive.spec.mjs": 23,
-  "scroll-memory-gaps.spec.mjs": 63,
-  "scroll-memory-late.spec.mjs": 245,
-  "scroll-memory-limit.spec.mjs": 53,
-  "scroll-memory-refresh.spec.mjs": 99,
-  "scroll-memory-short.spec.mjs": 47,
+  "scroll-memory-gaps.spec.mjs": 18,
+  "scroll-memory-late.spec.mjs": 35,
+  "scroll-memory-limit.spec.mjs": 12,
+  "scroll-memory-refresh.spec.mjs": 22,
+  "scroll-memory-short.spec.mjs": 14,
   "scroll-memory.spec.mjs": 26,
   "search-field.spec.mjs": 9,
   "segmented.spec.mjs": 35,
@@ -134,7 +136,15 @@ export const SPEC_WEIGHTS = {
   "workspace-switcher.spec.mjs": 13,
 };
 
-export function uiShardSpecs(part, files = readdirSync(UI_BROWSER_DIR)) {
+export function effectiveWeight(spec, narrowMode = process.env.PW_NARROW) {
+  const base = SPEC_WEIGHTS[spec] ?? DEFAULT_SPEC_WEIGHT;
+  if (narrowMode === "responsive" && !RESPONSIVE_SET.has(spec)) {
+    return Math.max(1, Math.round(base * 0.58));
+  }
+  return base;
+}
+
+export function uiShardSpecs(part, files = readdirSync(UI_BROWSER_DIR), narrowMode = process.env.PW_NARROW) {
   const match = /^([1-9]\d*)\/([1-9]\d*)$/.exec(part ?? "");
   if (!match) throw new Error(`Invalid UI browser shard: ${part}`);
   const index = Number(match[1]);
@@ -143,7 +153,7 @@ export function uiShardSpecs(part, files = readdirSync(UI_BROWSER_DIR)) {
 
   const specs = files.filter((file) => file.endsWith(".spec.mjs"));
   const ordered = [...specs].sort((a, b) => {
-    const diff = (SPEC_WEIGHTS[b] ?? DEFAULT_SPEC_WEIGHT) - (SPEC_WEIGHTS[a] ?? DEFAULT_SPEC_WEIGHT);
+    const diff = effectiveWeight(b, narrowMode) - effectiveWeight(a, narrowMode);
     return diff !== 0 ? diff : a.localeCompare(b);
   });
 
@@ -155,7 +165,7 @@ export function uiShardSpecs(part, files = readdirSync(UI_BROWSER_DIR)) {
       if (loads[i] < loads[best]) best = i;
     }
     buckets[best].push(spec);
-    loads[best] += SPEC_WEIGHTS[spec] ?? DEFAULT_SPEC_WEIGHT;
+    loads[best] += effectiveWeight(spec, narrowMode);
   }
 
   const chosen = buckets[index - 1].sort();
