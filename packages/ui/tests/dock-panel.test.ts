@@ -138,6 +138,12 @@ describe("J3DockPanel", () => {
     expect(baseCss).toContain(".j3-dock-panel");
   });
 
+  it("declares its own monospace font and box-sizing rules for standalone rendering (#1205)", () => {
+    const css = readFileSync(path.resolve(__dirname, "../src/styles/components/j3dockpanel.css"), "utf8");
+    expect(css).toContain("font-family: var(--v5-type-mono);");
+    expect(css).toContain(".j3-dock-panel *");
+  });
+
   it("renders cleanly on the server (SSR)", async () => {
     const app = createSSRApp({
       render: () => h(J3Provider, null, () => h(J3DockPanel, { open: true, title: "Inspector", mode: "docked" }, () => "Body")),

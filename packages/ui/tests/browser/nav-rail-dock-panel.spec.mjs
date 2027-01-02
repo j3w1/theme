@@ -295,3 +295,116 @@ test(
     }).toBe(true);
   },
 );
+
+test(
+  "J3NavRail and J3DockPanel render cleanly on their own without J3Provider or app reset (#1205)",
+  verification({
+    component: "j3navrail",
+    category: "reflow",
+    states: ["wide", "bottom", "docked", "fullscreen"],
+    variants: ["standalone-1440", "standalone-384"],
+    note: "Verifies J3NavRail and J3DockPanel outside J3Provider with no app CSS reset: no list bullets or left indent, full unclipped labels stacked below icons, and theme monospace font on both components.",
+  }),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/tests/browser/harness.html");
+    await page.evaluate(() => import("/tests/browser/nav-rail-standalone.ts").then(() => undefined));
+
+    const root = page.locator("#nav-rail-standalone-fixture");
+    const rail = root.locator('[data-j3-cmp="J3NavRail"]');
+    const panel = root.locator("#standalone-dock-panel");
+    await expect(rail).toBeVisible();
+    await expect(panel).toBeVisible();
+
+    // Confirm no J3Provider wraps either component
+    const providerCount = await page.locator(".j3-provider").count();
+    expect(providerCount).toBe(0);
+
+    // Both components resolve theme monospace font on their own (never browser default serif)
+    const railFont = await rail.evaluate((el) => getComputedStyle(el).fontFamily);
+    const panelFont = await panel.evaluate((el) => getComputedStyle(el).fontFamily);
+    expect(railFont).toMatch(/Hack Nerd Font|monospace/i);
+    expect(panelFont).toMatch(/Hack Nerd Font|monospace/i);
+    await expect(rail).toHaveCSS("background-color", COLORS.canvas);
+    await expect(panel).toHaveCSS("background-color", COLORS.canvas);
+    await expect(panel).toHaveCSS("color", COLORS.text);
+
+    // Wide rail (1440 px): 76 px width, no list bullets/indent, full labels stacked below icons
+    await expect(rail).toHaveAttribute("data-j3-mode", "wide");
+    const railBox = await rail.boundingBox();
+    expect(Math.round(railBox.width)).toBe(76);
+
+    const wideMetrics = await rail.evaluate((nav) => {
+      const list = nav.querySelector(".j3-nav-rail-list");
+      const listStyle = list ? getComputedStyle(list) : null;
+      const items = [...nav.querySelectorAll(".j3-nav-rail-btn")].map((btn) => {
+        const icon = btn.querySelector(".j3-nav-rail-icon")?.getBoundingClientRect();
+        const labelEl = btn.querySelector(".j3-nav-rail-label");
+        const label = labelEl?.getBoundingClientRect();
+        return {
+          text: labelEl?.textContent?.trim() ?? "",
+          iconBottom: icon ? icon.bottom : 0,
+          labelTop: label ? label.top : 0,
+          labelWidth: label ? label.width : 0,
+          labelCenterX: label ? label.left + label.width / 2 : 0,
+          clipped: labelEl ? labelEl.scrollWidth > labelEl.clientWidth + 1 : true,
+        };
+      });
+      return {
+        listStyleType: listStyle?.listStyleType ?? "",
+        listPaddingLeft: parseFloat(listStyle?.paddingLeft ?? "99"),
+        items,
+      };
+    });
+    expect(wideMetrics.listStyleType).toBe("none");
+    expect(wideMetrics.listPaddingLeft).toBe(0);
+    expect(wideMetrics.items.length).toBe(8);
+    for (const item of wideMetrics.items) {
+      expect(item.labelTop).toBeGreaterThanOrEqual(item.iconBottom - 1);
+      expect(item.clipped).toBe(false);
+      expect(item.labelWidth).toBeGreaterThanOrEqual(18);
+      expect(Math.abs(item.labelCenterX - (railBox.x + railBox.width / 2))).toBeLessThanOrEqual(2);
+    }
+
+    // Bottom strip (384 px): no bullets/indent, visible icons stacked above full unclipped labels
+    await page.setViewportSize({ width: 384, height: 820 });
+    await expect(rail).toHaveAttribute("data-j3-mode", "bottom");
+    // Close fullscreen overlay panel so we inspect the bottom strip directly
+    await page.keyboard.press("Escape");
+    await expect(panel).toBeHidden();
+
+    const bottomMetrics = await rail.evaluate((nav) => {
+      const strip = nav.querySelector(".j3-nav-rail-strip");
+      const stripStyle = strip ? getComputedStyle(strip) : null;
+      const stripRect = strip?.getBoundingClientRect();
+      const items = [...nav.querySelectorAll(".j3-nav-rail-btn")]
+        .map((btn) => {
+          const btnRect = btn.getBoundingClientRect();
+          const icon = btn.querySelector(".j3-nav-rail-icon")?.getBoundingClientRect();
+          const labelEl = btn.querySelector(".j3-nav-rail-label");
+          const label = labelEl?.getBoundingClientRect();
+          return {
+            inView: Boolean(stripRect && btnRect.right > stripRect.left + 1 && btnRect.left < stripRect.right - 1),
+            iconBottom: icon ? icon.bottom : 0,
+            labelTop: label ? label.top : 0,
+            labelWidth: label ? label.width : 0,
+            clipped: labelEl ? labelEl.scrollWidth > labelEl.clientWidth + 1 : true,
+          };
+        })
+        .filter((entry) => entry.inView);
+      return {
+        listStyleType: stripStyle?.listStyleType ?? "",
+        paddingLeft: parseFloat(stripStyle?.paddingLeft ?? "99"),
+        items,
+      };
+    });
+    expect(bottomMetrics.listStyleType).toBe("none");
+    expect(bottomMetrics.paddingLeft).toBe(0);
+    expect(bottomMetrics.items.length).toBeGreaterThanOrEqual(4);
+    for (const item of bottomMetrics.items) {
+      expect(item.labelTop).toBeGreaterThanOrEqual(item.iconBottom - 1);
+      expect(item.clipped).toBe(false);
+      expect(item.labelWidth).toBeGreaterThanOrEqual(18);
+    }
+  },
+);
