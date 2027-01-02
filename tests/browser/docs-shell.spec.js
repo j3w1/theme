@@ -2408,27 +2408,54 @@ test(
 
       expect(layout.docOverflow, `document horizontal overflow at ${viewport.width}px`).toBeLessThanOrEqual(0);
       expect(layout.exampleOverflow, `example horizontal overflow at ${viewport.width}px`).toBeLessThanOrEqual(1);
-      expect(layout.children.length, `expected 5 top-level sections at ${viewport.width}px`).toBe(5);
+      expect(layout.children.length, `expected 6 top-level sections at ${viewport.width}px`).toBe(6);
       const [first, ...rest] = layout.children;
       for (const part of rest) {
         expect(Math.abs(part.left - first.left), `${part.cmp} left edge at ${viewport.width}px`).toBeLessThanOrEqual(1.5);
         expect(Math.abs(part.right - first.right), `${part.cmp} right edge at ${viewport.width}px`).toBeLessThanOrEqual(1.5);
       }
+
+      if (viewport.width === 412) {
+        // Phone figure values remain readable (>= 20 px) and Status column stays visible without horizontal table scroll.
+        const phoneCheck = await example.evaluate((el) => {
+          const statSizes = [...el.querySelectorAll('[data-j3-cmp="J3Stat"] > strong')].map((s) =>
+            parseFloat(getComputedStyle(s).fontSize),
+          );
+          const table = el.querySelector('[data-j3-cmp="J3Table"]');
+          const statusHeader = [...el.querySelectorAll('[data-j3-cmp="J3Table"] thead th')].find((th) =>
+            th.textContent?.trim() === "Status",
+          );
+          const tableRect = table?.getBoundingClientRect();
+          const statusRect = statusHeader?.getBoundingClientRect();
+          return {
+            minStatPx: Math.min(...statSizes),
+            tableOverflow: table ? table.scrollWidth - table.clientWidth : 999,
+            statusVisible: Boolean(statusRect && tableRect && statusRect.right <= tableRect.right + 1),
+          };
+        });
+        expect(phoneCheck.minStatPx, "phone KPI figure font-size >= 20px").toBeGreaterThanOrEqual(20);
+        expect(phoneCheck.tableOverflow, "412px queue table has no hidden columns").toBeLessThanOrEqual(1);
+        expect(phoneCheck.statusVisible, "412px Status column is visible").toBe(true);
+      }
     }
 
-    // Desktop composition, alignment, status tones, stable columns and interaction checks (already at 1440x900).
+    // Desktop composition, alignment, uniform figure anatomy, status tones, stable columns and interaction checks (already at 1440x900).
     const example = page.locator('#main-page [data-j3-cmp="J3Page"]');
     await expect(example.locator('[data-j3-cmp="J3SearchField"]')).toHaveCount(1);
     await expect(example.locator('[data-j3-cmp="J3Stat"]')).toHaveCount(4);
     await expect(example.locator('[data-j3-cmp="J3Sparkline"]')).toHaveCount(2);
     await expect(example).toContainText("Dispatched cartons · count · Mon–Sun");
 
-    // Equal height across all 4 KPI cards in the desktop row.
-    const statHeights = await example.locator('[data-j3-cmp="J3Stat"]').evaluateAll((els) =>
-      els.map((el) => Math.round(el.getBoundingClientRect().height * 10) / 10),
+    // Equal height and uniform value font-size across all 4 KPI cards in the desktop row.
+    const statMetrics = await example.locator('[data-j3-cmp="J3Stat"]').evaluateAll((els) =>
+      els.map((el) => ({
+        height: Math.round(el.getBoundingClientRect().height * 10) / 10,
+        fontSize: parseFloat(getComputedStyle(el.querySelector("strong")).fontSize),
+      })),
     );
-    for (const h of statHeights.slice(1)) {
-      expect(Math.abs(h - statHeights[0]), "KPI card heights in desktop row").toBeLessThanOrEqual(1);
+    for (const m of statMetrics.slice(1)) {
+      expect(Math.abs(m.height - statMetrics[0].height), "KPI card heights in desktop row").toBeLessThanOrEqual(1);
+      expect(Math.abs(m.fontSize - statMetrics[0].fontSize), "KPI value font-size uniformity").toBeLessThanOrEqual(0.5);
     }
 
     // Regression (a2.1): Q-419 uses valid "working" state (info tone), never falling back to unknown/quiet.

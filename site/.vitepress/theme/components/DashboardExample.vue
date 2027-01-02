@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import {
-  J3Card, J3Chart, J3FilterBar, J3Grid, J3Page, J3PageHeader, J3Segmented, J3Sparkline, J3Stat, J3Status, J3Table, J3Toolbar,
+  J3Chart, J3FilterBar, J3Grid, J3Page, J3PageHeader, J3Segmented, J3Sparkline, J3Stat, J3Status, J3Table, J3Toolbar,
   type J3ChoiceValue, type J3StatusState, type J3TableColumn,
 } from "@j3w1/ui";
 
@@ -15,7 +15,7 @@ const statusFilter = ref<J3ChoiceValue | undefined>("All");
 const summaryByPeriod = {
   "7 d": {
     ordersReady: { value: 142, detail: "+14 vs prior 7 d", history: [18, 22, 19, 25, 21, 17, 20] },
-    dispatchedValue: { value: 48250, detail: "+6.2 % vs prior 7 d", history: [6100, 7400, 6850, 7920, 6980, 6200, 6800] },
+    dispatchedValue: { value: "$48,250", detail: "+6.2 % vs prior 7 d", history: [6100, 7400, 6850, 7920, 6980, 6200, 6800] },
     onTimeRate: { value: "96.4 %", detail: "−0.8 pp vs target" },
     delayed: { value: 3, detail: "2 awaiting carrier" },
     periodLabel: "last 7 days",
@@ -41,7 +41,7 @@ const summaryByPeriod = {
   },
   "30 d": {
     ordersReady: { value: 584, detail: "+52 vs prior 30 d", history: [128, 146, 152, 158] },
-    dispatchedValue: { value: 196400, detail: "+4.9 % vs prior 30 d", history: [44200, 48900, 51100, 52200] },
+    dispatchedValue: { value: "$196,400", detail: "+4.9 % vs prior 30 d", history: [44200, 48900, 51100, 52200] },
     onTimeRate: { value: "97.1 %", detail: "+0.3 pp vs target" },
     delayed: { value: 6, detail: "4 awaiting customs" },
     periodLabel: "last 30 days",
@@ -70,30 +70,29 @@ const chartLabel = computed(() =>
     : `Dispatched cartons · count · ${summary.value.chartPeriod}`,
 );
 const chartUnit = computed(() => (metric.value === "Weight" ? "kg" : "cartons"));
+const chartSeries = computed(() => [{ label: chartUnit.value, color: "rose" as const }]);
 
 type QueueOrder = {
   id: string;
   destination: string;
   cartons: number;
-  carrier: string;
   status: J3StatusState;
   statusLabel: string;
 };
 
 const orders: QueueOrder[] = [
-  { id: "Q-418", destination: "Arequipa", cartons: 14, carrier: "Andes Air", status: "warning", statusLabel: "Delayed" },
-  { id: "Q-419", destination: "Cusco", cartons: 9, carrier: "Sierra Cargo", status: "working", statusLabel: "Packing" },
-  { id: "Q-420", destination: "Lima North", cartons: 22, carrier: "Pacific Express", status: "ok", statusLabel: "Ready" },
-  { id: "Q-421", destination: "Trujillo", cartons: 11, carrier: "Andes Air", status: "warning", statusLabel: "Delayed" },
-  { id: "Q-422", destination: "Piura", cartons: 16, carrier: "Coastal Line", status: "ok", statusLabel: "Ready" },
+  { id: "Q-418", destination: "Arequipa", cartons: 14, status: "warning", statusLabel: "Delayed" },
+  { id: "Q-419", destination: "Cusco", cartons: 9, status: "working", statusLabel: "Packing" },
+  { id: "Q-420", destination: "Lima North", cartons: 22, status: "ok", statusLabel: "Ready" },
+  { id: "Q-421", destination: "Trujillo", cartons: 11, status: "warning", statusLabel: "Delayed" },
+  { id: "Q-422", destination: "Piura", cartons: 16, status: "ok", statusLabel: "Ready" },
 ];
 
 const columns: J3TableColumn[] = [
   { key: "id", label: "Order" },
+  { key: "statusLabel", label: "Status" },
   { key: "destination", label: "Destination" },
   { key: "cartons", label: "Cartons", numeric: true },
-  { key: "carrier", label: "Carrier" },
-  { key: "statusLabel", label: "Status" },
 ];
 
 const filteredOrders = computed(() => {
@@ -101,7 +100,7 @@ const filteredOrders = computed(() => {
   const chosen = String(statusFilter.value ?? "All");
   return orders.filter((row) => {
     const matchesStatus = chosen === "All" || row.statusLabel === chosen;
-    const text = `${row.id} ${row.destination} ${row.carrier} ${row.statusLabel}`.toLowerCase();
+    const text = `${row.id} ${row.destination} ${row.statusLabel}`.toLowerCase();
     return matchesStatus && words.every((word) => text.includes(word));
   });
 });
@@ -127,6 +126,7 @@ const filteredOrders = computed(() => {
     <J3Grid :min="152" :gap="12" align="stretch">
       <J3Stat framed label="Orders ready" :value="summary.ordersReady.value" :detail="summary.ordersReady.detail">
         <J3Sparkline
+          color="rose"
           :label="`Orders ready · orders · ${summary.periodLabel}`"
           :items="summary.ordersReady.history"
         />
@@ -134,12 +134,12 @@ const filteredOrders = computed(() => {
 
       <J3Stat
         framed
-        label="Dispatched value"
+        label="Dispatched value · USD"
         :value="summary.dispatchedValue.value"
-        currency="USD"
         :detail="summary.dispatchedValue.detail"
       >
         <J3Sparkline
+          color="rose"
           :label="`Dispatched value · USD · ${summary.periodLabel}`"
           :items="summary.dispatchedValue.history"
         />
@@ -150,12 +150,20 @@ const filteredOrders = computed(() => {
       <J3Stat framed label="Delayed orders" status="warn" :value="summary.delayed.value" :detail="summary.delayed.detail" />
     </J3Grid>
 
-    <J3Card title="Outbound throughput">
+    <J3PageHeader :level="2" title="Outbound throughput">
       <template #actions>
         <J3Segmented v-model="metric" label="Throughput measure" :items="['Cartons', 'Weight']" />
       </template>
-      <J3Chart type="bar" :label="chartLabel" :unit="chartUnit" :items="chartItems" axis />
-    </J3Card>
+    </J3PageHeader>
+
+    <J3Chart
+      type="bar"
+      :label="chartLabel"
+      :unit="chartUnit"
+      :series="chartSeries"
+      :items="chartItems"
+      axis
+    />
 
     <J3PageHeader :level="2" title="Active queue">
       <template #actions>
