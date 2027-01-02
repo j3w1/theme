@@ -1,6 +1,6 @@
-# @j3w1/ui 5.8.0 — J3Range brief
+# @j3w1/ui 5.8.1 — J3Range brief
 
-Theme 5.8.0 · Forms > Pickers and ranges
+Theme 5.8.1 · Forms > Pickers and ranges
 
 Import `J3Range` from `@j3w1/ui`.
 

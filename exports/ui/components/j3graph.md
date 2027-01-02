@@ -1,6 +1,6 @@
-# @j3w1/ui 5.8.0 — J3Graph
+# @j3w1/ui 5.8.1 — J3Graph
 
-Theme 5.8.0 · Charts > Flows and pipelines
+Theme 5.8.1 · Charts > Flows and pipelines
 
 [Documentation](https://j3w1.github.io/theme/components/j3graph/)
 

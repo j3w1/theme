@@ -1,6 +1,6 @@
-# @j3w1/ui 5.8.0 — J3DiffView brief
+# @j3w1/ui 5.8.1 — J3DiffView brief
 
-Theme 5.8.0 · Developer tools > Code
+Theme 5.8.1 · Developer tools > Code
 
 Import `J3DiffView` from `@j3w1/ui`.
 

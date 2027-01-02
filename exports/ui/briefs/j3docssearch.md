@@ -1,6 +1,6 @@
-# @j3w1/ui 5.8.0 — J3DocsSearch brief
+# @j3w1/ui 5.8.1 — J3DocsSearch brief
 
-Theme 5.8.0 · Docs kit > Navigation
+Theme 5.8.1 · Docs kit > Navigation
 
 Import `J3DocsSearch` from `@j3w1/ui/docs`.
 

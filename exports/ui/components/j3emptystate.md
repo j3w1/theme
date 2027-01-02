@@ -1,6 +1,6 @@
-# @j3w1/ui 5.8.0 — J3EmptyState
+# @j3w1/ui 5.8.1 — J3EmptyState
 
-Theme 5.8.0 · Feedback > States
+Theme 5.8.1 · Feedback > States
 
 [Documentation](https://j3w1.github.io/theme/components/j3emptystate/)
 

@@ -1,6 +1,6 @@
-# @j3w1/ui 5.8.0 — J3Chip brief
+# @j3w1/ui 5.8.1 — J3Chip brief
 
-Theme 5.8.0 · Data display > Labels and status
+Theme 5.8.1 · Data display > Labels and status
 
 Import `J3Chip` from `@j3w1/ui`.
 

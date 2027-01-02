@@ -1,6 +1,6 @@
-# @j3w1/ui 5.8.0 — J3NumberField brief
+# @j3w1/ui 5.8.1 — J3NumberField brief
 
-Theme 5.8.0 · Forms > Text entry
+Theme 5.8.1 · Forms > Text entry
 
 Import `J3NumberField` from `@j3w1/ui`.
 

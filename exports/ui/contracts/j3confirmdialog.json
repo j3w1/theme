@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "package": {
     "name": "@j3w1/ui",
-    "version": "5.8.0"
+    "version": "5.8.1"
   },
-  "version": "5.8.0",
+  "version": "5.8.1",
   "component": {
     "id": "j3confirmdialog",
     "name": "J3ConfirmDialog",

@@ -1,6 +1,6 @@
-# @j3w1/ui 5.8.0 — J3HoverCard brief
+# @j3w1/ui 5.8.1 — J3HoverCard brief
 
-Theme 5.8.0 · Overlays > Floating
+Theme 5.8.1 · Overlays > Floating
 
 Import `J3HoverCard` from `@j3w1/ui`.
 

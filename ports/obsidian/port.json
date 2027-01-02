@@ -3,8 +3,8 @@
   "id": "obsidian",
   "displayName": "Obsidian theme",
   "status": "experimental",
-  "themeVersion": "5.8.0",
-  "tokenDigest": "sha256-gzbvM9xKRxCWjT/MkTyHuWojKSY0FnmlbM3rQXtw+4s=",
+  "themeVersion": "5.8.1",
+  "tokenDigest": "sha256-klY6/PH+EbaPs5jZssmofQHsRl4zx+VqF12L7PtBiT0=",
   "profile": "default",
   "format": "obsidian-theme",
   "targetVersions": [

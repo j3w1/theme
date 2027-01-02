@@ -1,6 +1,6 @@
-# @j3w1/ui 5.8.0 — J3Popover
+# @j3w1/ui 5.8.1 — J3Popover
 
-Theme 5.8.0 · Overlays > Floating
+Theme 5.8.1 · Overlays > Floating
 
 [Documentation](https://j3w1.github.io/theme/components/j3popover/)
 

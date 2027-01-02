@@ -1,6 +1,6 @@
-# @j3w1/ui 5.8.0 — J3CopyButton
+# @j3w1/ui 5.8.1 — J3CopyButton
 
-Theme 5.8.0 · Actions > Buttons
+Theme 5.8.1 · Actions > Buttons
 
 [Documentation](https://j3w1.github.io/theme/components/j3copybutton/)
 

@@ -1,6 +1,6 @@
-# @j3w1/ui 5.8.0 — J3RemoteFrame
+# @j3w1/ui 5.8.1 — J3RemoteFrame
 
-Theme 5.8.0 · Documents and media > Media
+Theme 5.8.1 · Documents and media > Media
 
 [Documentation](https://j3w1.github.io/theme/components/j3remoteframe/)
 

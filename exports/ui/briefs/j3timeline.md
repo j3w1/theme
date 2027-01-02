@@ -1,6 +1,6 @@
-# @j3w1/ui 5.8.0 — J3Timeline brief
+# @j3w1/ui 5.8.1 — J3Timeline brief
 
-Theme 5.8.0 · Data display > Lists
+Theme 5.8.1 · Data display > Lists
 
 Import `J3Timeline` from `@j3w1/ui`.
 

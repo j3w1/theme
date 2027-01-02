@@ -1,6 +1,6 @@
-# @j3w1/ui 5.8.0 — J3NodeChip brief
+# @j3w1/ui 5.8.1 — J3NodeChip brief
 
-Theme 5.8.0 · Charts > Flows and pipelines
+Theme 5.8.1 · Charts > Flows and pipelines
 
 Import `J3NodeChip` from `@j3w1/ui`.
 

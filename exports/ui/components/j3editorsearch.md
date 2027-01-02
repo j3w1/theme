@@ -1,6 +1,6 @@
-# @j3w1/ui 5.8.0 — J3EditorSearch
+# @j3w1/ui 5.8.1 — J3EditorSearch
 
-Theme 5.8.0 · Developer tools > Code
+Theme 5.8.1 · Developer tools > Code
 
 [Documentation](https://j3w1.github.io/theme/components/j3editorsearch/)
 

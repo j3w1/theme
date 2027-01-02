@@ -1,6 +1,6 @@
-# @j3w1/ui 5.8.0 — J3Button brief
+# @j3w1/ui 5.8.1 — J3Button brief
 
-Theme 5.8.0 · Actions > Buttons
+Theme 5.8.1 · Actions > Buttons
 
 Import `J3Button` from `@j3w1/ui`.
 
