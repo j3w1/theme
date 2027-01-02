@@ -43,6 +43,56 @@
         "notes": []
       }
     },
+    "j3agentgraph": {
+      "id": "j3agentgraph",
+      "name": "J3AgentGraph",
+      "group": "Charts > Flows and pipelines",
+      "purpose": "Show agents and the tools they call, with who needs you flagged at the top.",
+      "usage": "Leave missing fields blank so they read Not recorded. Auto density stays readable at 30 agents.",
+      "onPhones": "Flagged items wrap above the map. Switch to Table for full-width reading.",
+      "doAndDont": {
+        "do": [
+          "Flag Needs you and Failed agents at the top."
+        ],
+        "dont": [
+          "Do not invent missing times, models or durations."
+        ]
+      },
+      "anatomy": {
+        "parts": [
+          "A summary bar with filters, a Flagged now strip, the curved-connector map with a Tools group, and a Table view."
+        ],
+        "note": null
+      },
+      "examplesTitle": "In context",
+      "states": [
+        "Live calls pulse along connectors; Needs you and Failed are flagged at once; Table view shows all fields."
+      ],
+      "related": [
+        "j3graph",
+        "j3nodechip",
+        "j3status",
+        "j3table"
+      ],
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Tab",
+            "Move through filters, view switch, flagged buttons and map or table items."
+          ],
+          [
+            "← → ↑ ↓",
+            "Move between map nodes or view options."
+          ],
+          [
+            "Enter Space",
+            "Select the focused agent or tool."
+          ]
+        ],
+        "notes": []
+      }
+    },
     "j3alert": {
       "id": "j3alert",
       "name": "J3Alert",
@@ -8793,7 +8843,7 @@
           "id": "cat-charts",
           "title": "Charts",
           "paragraphs": [
-            "12 components across Trends, Comparisons, Flows and pipelines, Schedules, Status."
+            "13 components across Trends, Comparisons, Flows and pipelines, Schedules, Status."
           ],
           "bullets": []
         },
@@ -10321,6 +10371,12 @@
         {
           "id": "sample-j3graph",
           "title": "J3Graph",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3agentgraph",
+          "title": "J3AgentGraph",
           "paragraphs": [],
           "bullets": []
         },

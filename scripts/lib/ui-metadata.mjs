@@ -100,6 +100,10 @@ import {
 } from "../../packages/ui/src/metadata/operations-charts.ts";
 import { dataTableMetadata, filterBarMetadata, tableMetadata } from "../../packages/ui/src/metadata/tables.ts";
 import {
+  AGENT_GRAPH_RUNTIME_TOKENS,
+  agentGraphMetadata,
+} from "../../packages/ui/src/metadata/agent-graph.ts";
+import {
   GRAPH_RUNTIME_TOKENS,
   NODE_CHIP_RUNTIME_TOKENS,
   graphMetadata,
@@ -705,6 +709,11 @@ const records = [
     accessibility: "Exposes the viewport as a named group (default \"Graph\") containing labelled region frames (supporting one level of parent nesting), an orthogonal visibility-grid SVG edge layer with measured text inside edge labels (estimated on the server), 12 px frame clearance, 8 px rounded bends, distinct per-edge ports (>= 24 px apart on shared sides), 8 x 8 swept arrowheads at the end of a >= 16 px post-rounding straight final segment, black label pills on the longest straight segment, and J3NodeChip cards. External toolbars can read the exposed readonly zoom scale alongside fit(), zoomIn(), zoomOut(), focus() and pulse(). Each edge group carries role img and an accessible label naming its endpoints and label; missing-endpoint or unroutable links are skipped safely and reported via route-failed, while cyclic and self-loop links route safely without zero-length or NaN paths. Live edges and one-shot pulse(id, options) animate a slow, small comet along the exact SVG path (110 px/s with an 850 ms pause); prefers-reduced-motion: reduce, a provider with motion reduce, or [data-j3-motion=\"reduce\"] stops all comet and layout animation immediately, returns false from pulse(), and leaves live edges in v5 bright. Identity colours on nodes, regions, links and legend keys accept approved v5 role keys, strict single custom properties (var(--color-v5-...) or var(--j3-...)), or strictly validated app identity literals parsed in JavaScript with zero CSS injection; region frames meet 3:1 and labels 4.5:1 on black (lightening dark inputs and redirecting banned 5–50 degree orange/peach/salmon and 190–250 degree blue identity hues to v5 rose, while semantic Working blue on J3Status and semantic gold warning/question paint stay untouched). On touch, one finger scrolls the page at the fitted scale; two fingers pan and pinch to zoom, and once zoomed in one finger pans. Selection follows the provider and defaults to on for content.",
   },
   {
+    name: "J3AgentGraph", ...agentGraphMetadata,
+    keyboard: "Tab moves in source order through the filter segmented control (All, Attention, Live), the View mode segmented control (Graph, Table), any Flagged now jump buttons for Needs you and Failed agents, the J3Graph controls and nodes (or the scrollable Table fallback and its selectable agent and tool buttons), and the Clear / Show in graph buttons in the selection details bar. Arrow keys navigate inside segmented controls and across J3Graph nodes; Enter and Space select nodes and activate jump buttons. Every interactive control draws a 1 px solid v5 focus ring on keyboard focus only.",
+    accessibility: "Composes J3Graph (reusing shared curved trunks, live call/answer pulses and reduced-motion stillness), J3Status, J3Segmented and J3Button with a complete semantic HTML table fallback (Agents and tool calls, plus Tools). Needs you and Failed agents are counted in the header and listed in a named Flagged now region for immediate focus. Missing fields (role, model, state, updatedAt, duration, direction, kind, endpoint) render explicitly as Not recorded (customisable via notRecordedLabel) and are never invented. Density defaults to auto, switching to compact from 12 agents so 30 agents remain readable. Selection updates a polite aria-live details region. Under prefers-reduced-motion: reduce or [data-j3-motion=\"reduce\"], live pulses stop and active edges remain steady bright lines. Selection follows the provider and defaults to on for content.",
+  },
+  {
     name: "J3NodeChip", ...nodeChipMetadata,
     keyboard: "The node chip is a native button (one tab stop standalone, or roving tabindex 0 inside J3Graph). Enter and Space select the node and emit select. Standalone chips draw a 1 px solid v5 focus ring 2 px outside their edge on keyboard focus only (1 px inside inside J3Graph), never after a mouse press.",
     accessibility: "Renders a native button with aria-pressed reflecting selected and a quiet 1 px v5 line border (v5 surface in default density, v5 raised in compact density; v5 accent border and hover/message-own fill with bold heading text when selected) pairing a leading decorative role J3Icon in the node's identity colour, bold heading title, top-right J3Status chip so state never relies on colour alone, one line of current activity/metadata, timestamp, and optional real context/token counts shown only when provided. In compact density, lines truncate with ellipsis inside J3Graph and wrap cleanly standalone, while J3Tooltip opens on hover and keyboard focus showing truncated lines and full line text stays in the button's accessible name. Identity colours accept approved v5 role keys, strict single var(--color-v5-...) / var(--j3-...) references, or strictly validated app identity literals parsed purely in JavaScript, lightening weak colours to 3:1 on black for the role icon while keeping the resting card border quiet. Selection follows the provider and defaults to on for content.",
@@ -980,6 +989,7 @@ const EXTRA_CSS_SELECTORS = {
   J3MilestoneTrack: /\.(?:j3-plot(?:-[\w-]+)?)(?=--|[^\w-]|$)/,
   J3UptimeBar: /\.(?:j3-plot(?:-[\w-]+)?)(?=--|[^\w-]|$)/,
   J3Graph: /\.j3-graph(?:-[\w-]+)?(?=--|[^\w-]|$)/,
+  J3AgentGraph: /\.j3-agent-graph(?:-[\w-]+)?(?=--|[^\w-]|$)/,
   J3NodeChip: /\.j3-node-chip(?:-[\w-]+)?(?=--|[^\w-]|$)/,
   J3DocumentCard: /\.j3-doc-card(?:-[\w-]+)?(?=--|[^\w-]|$)/,
   J3DocumentGallery: /\.j3-doc-gallery(?:-[\w-]+)?(?=--|[^\w-]|$)/,
@@ -1004,6 +1014,7 @@ const RUNTIME_TOKENS = {
   J3Gantt: GANTT_RUNTIME_TOKENS,
   J3UptimeBar: UPTIME_BAR_RUNTIME_TOKENS,
   J3Graph: GRAPH_RUNTIME_TOKENS,
+  J3AgentGraph: AGENT_GRAPH_RUNTIME_TOKENS,
   J3NodeChip: NODE_CHIP_RUNTIME_TOKENS,
 };
 

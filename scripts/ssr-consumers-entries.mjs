@@ -104,6 +104,7 @@ export const entries = {
   J3Heatmap: { props: { label: "Deploys", items: shares, columns: 2 } },
   J3Funnel: { props: { label: "Pipeline", items: shares } },
   J3Graph: { props: { nodes: [{ id: "plan", label: "Planner", x: 0, y: 20 }, { id: "docs", label: "Docs", x: 330, y: 20 }], links: [{ id: "draft", from: "plan", to: "docs" }] } },
+  J3AgentGraph: { props: { agents: [{ id: "lead", name: "Lead", state: "working" }], tools: [{ id: "shell", name: "Shell", kind: "cli" }], calls: [{ id: "c1", agentId: "lead", toolId: "shell", direction: "call", state: "calling" }] } },
   J3NodeChip: { props: { title: "Documentation reviewer", state: "working" } },
   J3Gantt: { props: { label: "April schedule", items: [{ label: "Production", start: 0, end: 8 }], max: 30 } },
   J3MilestoneTrack: { props: { label: "Container route", items: [{ label: "Pickup", planned: "Apr 2", state: "ok" }] } },

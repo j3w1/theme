@@ -147,6 +147,22 @@
       "@activate": "Fires with the click event when the row is pressed, just before select.",
       "@select": "Fires when an interactive, linked or @activate row is pressed. Listening to select alone does not make the row pressable. A disabled row does not fire."
     },
+    "J3AgentGraph": {
+      "@select": "Emits the selected agent or tool record.",
+      "agents": "Agents shown in the graph and table fallback. Missing fields render as Not recorded.",
+      "calls": "Directed tool calls from agents to tools. Active calls pulse along the curved connector.",
+      "controls": "Pan and zoom controls forwarded to J3Graph.",
+      "density": "Card density: auto switches to compact from 12 agents so 30 agents stay readable.",
+      "fit()": "Fits the full agent graph into the viewport.",
+      "focusNode()": "Selects and focuses a node by id in the graph or table.",
+      "groups": "Optional agent team groups.",
+      "notRecordedLabel": "Text shown whenever a value is not recorded (default Not recorded).",
+      "pulseCall()": "Triggers a one-shot call or answer pulse along a recorded call connector.",
+      "tools": "Tools called by agents, grouped in the Tools tier.",
+      "v-model": "Currently selected agent or tool id.",
+      "v-model:filter": "Active filter: all, attention (Needs you and Failed), or active calls.",
+      "v-model:view": "Active view: graph or list (table fallback)."
+    },
     "J3AmountField": {
       "@update:currency": "Write the new value to currency.",
       "currencies": "Codes available in the selector.",

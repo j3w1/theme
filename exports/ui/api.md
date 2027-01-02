@@ -1906,6 +1906,39 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- |
 | `zoom` | `readonly property (not callable)` | `number` | Current zoom ratio. 1 means 100%. |
 
+## J3AgentGraph
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `agents` | `readonly J3AgentGraphAgent[]` | No | — | Agents shown in the graph and table fallback. Missing fields render as Not recorded. |
+| `tools` | `readonly J3AgentGraphTool[]` | No | — | Tools called by agents, grouped in the Tools tier. |
+| `calls` | `readonly J3AgentGraphCall[]` | No | — | Directed tool calls from agents to tools. Active calls pulse along the curved connector. |
+| `groups` | `readonly J3AgentGraphGroup[]` | No | — | Optional agent team groups. |
+| `modelValue` | `string` | No | — | Currently selected agent or tool id. |
+| `view` | `"graph" \| "list"` | No | `"graph"` | Active view: graph or list (table fallback). |
+| `filter` | `"all" \| "attention" \| "active"` | No | `"all"` | Active filter: all, attention (Needs you and Failed), or active calls. |
+| `height` | `number` | No | `480` | Height of the visible area in pixels. |
+| `label` | `string` | No | `"Live agent graph"` | Visible or accessible name of the control. |
+| `density` | `"auto" \| "default" \| "compact"` | No | `"auto"` | Card density: auto switches to compact from 12 agents so 30 agents stay readable. |
+| `notRecordedLabel` | `string` | No | `"Not recorded"` | Text shown whenever a value is not recorded (default Not recorded). |
+| `controls` | `boolean \| "external"` | No | `true` | Pan and zoom controls forwarded to J3Graph. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:modelValue` | `value: string \| undefined` | Write the new value to modelValue. |
+| `update:view` | `value: J3AgentGraphView` | — |
+| `update:filter` | `value: J3AgentGraphFilter` | — |
+| `select` | `selection: J3AgentGraphSelection` | Emits the selected agent or tool record. |
+
+| Method | Parameters | Returns | Description |
+| --- | --- | --- | --- |
+| `fit` | — | `void` | Fits the full agent graph into the viewport. |
+| `focusNode` | `id: string` | `boolean` | Selects and focuses a node by id in the graph or table. |
+| `pulseCall` | `callId: string, options?: J3AgentGraphPulseOptions` | `boolean` | Triggers a one-shot call or answer pulse along a recorded call connector. |
+
 ## J3NodeChip
 
 Import from `@j3w1/ui`.

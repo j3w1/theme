@@ -1,0 +1,218 @@
+{
+  "schemaVersion": 1,
+  "package": {
+    "name": "@j3w1/ui",
+    "version": "5.8.1"
+  },
+  "version": "5.8.1",
+  "component": {
+    "id": "j3agentgraph",
+    "name": "J3AgentGraph",
+    "import": "@j3w1/ui",
+    "group": "Charts > Flows and pipelines",
+    "props": {
+      "agents": {
+        "type": "readonly J3AgentGraphAgent[]",
+        "required": false,
+        "description": "Agents shown in the graph and table fallback. Missing fields render as Not recorded."
+      },
+      "tools": {
+        "type": "readonly J3AgentGraphTool[]",
+        "required": false,
+        "description": "Tools called by agents, grouped in the Tools tier."
+      },
+      "calls": {
+        "type": "readonly J3AgentGraphCall[]",
+        "required": false,
+        "description": "Directed tool calls from agents to tools. Active calls pulse along the curved connector."
+      },
+      "groups": {
+        "type": "readonly J3AgentGraphGroup[]",
+        "required": false,
+        "description": "Optional agent team groups."
+      },
+      "modelValue": {
+        "type": "string",
+        "required": false,
+        "description": "Currently selected agent or tool id."
+      },
+      "view": {
+        "type": "\"graph\" | \"list\"",
+        "required": false,
+        "description": "Active view: graph or list (table fallback).",
+        "default": "graph"
+      },
+      "filter": {
+        "type": "\"all\" | \"attention\" | \"active\"",
+        "required": false,
+        "description": "Active filter: all, attention (Needs you and Failed), or active calls.",
+        "default": "all"
+      },
+      "height": {
+        "type": "number",
+        "required": false,
+        "description": "Height of the visible area in pixels.",
+        "default": 480
+      },
+      "label": {
+        "type": "string",
+        "required": false,
+        "description": "Visible or accessible name of the control.",
+        "default": "Live agent graph"
+      },
+      "density": {
+        "type": "\"auto\" | \"default\" | \"compact\"",
+        "required": false,
+        "description": "Card density: auto switches to compact from 12 agents so 30 agents stay readable.",
+        "default": "auto"
+      },
+      "notRecordedLabel": {
+        "type": "string",
+        "required": false,
+        "description": "Text shown whenever a value is not recorded (default Not recorded).",
+        "default": "Not recorded"
+      },
+      "controls": {
+        "type": "boolean | \"external\"",
+        "required": false,
+        "description": "Pan and zoom controls forwarded to J3Graph.",
+        "default": true
+      },
+      "selectable": {
+        "type": "boolean | \"all\"",
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
+      }
+    },
+    "slots": {},
+    "events": {
+      "update:modelValue": {
+        "payload": [
+          "value: string | undefined"
+        ],
+        "description": "Write the new value to modelValue."
+      },
+      "update:view": {
+        "payload": [
+          "value: J3AgentGraphView"
+        ]
+      },
+      "update:filter": {
+        "payload": [
+          "value: J3AgentGraphFilter"
+        ]
+      },
+      "select": {
+        "payload": [
+          "selection: J3AgentGraphSelection"
+        ],
+        "description": "Emits the selected agent or tool record."
+      }
+    },
+    "methods": {
+      "fit": {
+        "parameters": [],
+        "returns": "void",
+        "description": "Fits the full agent graph into the viewport."
+      },
+      "focusNode": {
+        "parameters": [
+          "id: string"
+        ],
+        "returns": "boolean",
+        "description": "Selects and focuses a node by id in the graph or table."
+      },
+      "pulseCall": {
+        "parameters": [
+          "callId: string",
+          "options?: J3AgentGraphPulseOptions"
+        ],
+        "returns": "boolean",
+        "description": "Triggers a one-shot call or answer pulse along a recorded call connector."
+      }
+    },
+    "tokens": [
+      "--color-v5-accent",
+      "--color-v5-bright",
+      "--color-v5-canvas",
+      "--color-v5-danger",
+      "--color-v5-divider",
+      "--color-v5-edge",
+      "--color-v5-focus",
+      "--color-v5-gold",
+      "--color-v5-green",
+      "--color-v5-hover",
+      "--color-v5-line",
+      "--color-v5-muted",
+      "--color-v5-rose",
+      "--color-v5-selected",
+      "--color-v5-status-attention",
+      "--color-v5-status-danger",
+      "--color-v5-status-info",
+      "--color-v5-status-ok",
+      "--color-v5-structure",
+      "--color-v5-subtle",
+      "--color-v5-text",
+      "--v5-size-gap",
+      "--v5-size-hair",
+      "--v5-size-space-12",
+      "--v5-size-space-2",
+      "--v5-size-space-4",
+      "--v5-size-space-6",
+      "--v5-size-space-8",
+      "--v5-type-font-caption",
+      "--v5-type-font-ui",
+      "--v5-type-leading-ui",
+      "--v5-type-mono"
+    ],
+    "purpose": "Show agents and the tools they call, with who needs you flagged at the top.",
+    "usage": "Leave missing fields blank so they read Not recorded. Auto density stays readable at 30 agents.",
+    "onPhones": "Flagged items wrap above the map. Switch to Table for full-width reading.",
+    "doAndDont": {
+      "do": [
+        "Flag Needs you and Failed agents at the top."
+      ],
+      "dont": [
+        "Do not invent missing times, models or durations."
+      ]
+    },
+    "anatomy": {
+      "parts": [
+        "A summary bar with filters, a Flagged now strip, the curved-connector map with a Tools group, and a Table view."
+      ],
+      "note": null
+    },
+    "examplesTitle": "In context",
+    "states": [
+      "Live calls pulse along connectors; Needs you and Failed are flagged at once; Table view shows all fields."
+    ],
+    "related": [
+      "j3graph",
+      "j3nodechip",
+      "j3status",
+      "j3table"
+    ],
+    "change": null,
+    "a11y": {
+      "keys": [
+        [
+          "Tab",
+          "Move through filters, view switch, flagged buttons and map or table items."
+        ],
+        [
+          "← → ↑ ↓",
+          "Move between map nodes or view options."
+        ],
+        [
+          "Enter Space",
+          "Select the focused agent or tool."
+        ]
+      ],
+      "notes": []
+    },
+    "keyboard": "Tab moves in source order through the filter segmented control (All, Attention, Live), the View mode segmented control (Graph, Table), any Flagged now jump buttons for Needs you and Failed agents, the J3Graph controls and nodes (or the scrollable Table fallback and its selectable agent and tool buttons), and the Clear / Show in graph buttons in the selection details bar. Arrow keys navigate inside segmented controls and across J3Graph nodes; Enter and Space select nodes and activate jump buttons. Every interactive control draws a 1 px solid v5 focus ring on keyboard focus only.",
+    "accessibility": "Composes J3Graph (reusing shared curved trunks, live call/answer pulses and reduced-motion stillness), J3Status, J3Segmented and J3Button with a complete semantic HTML table fallback (Agents and tool calls, plus Tools). Needs you and Failed agents are counted in the header and listed in a named Flagged now region for immediate focus. Missing fields (role, model, state, updatedAt, duration, direction, kind, endpoint) render explicitly as Not recorded (customisable via notRecordedLabel) and are never invented. Density defaults to auto, switching to compact from 12 agents so 30 agents remain readable. Selection updates a polite aria-live details region. Under prefers-reduced-motion: reduce or [data-j3-motion=\"reduce\"], live pulses stop and active edges remain steady bright lines. Selection follows the provider and defaults to on for content.",
+    "docsUrl": "https://j3w1.github.io/theme/components/j3agentgraph/",
+    "markdownUrl": "https://j3w1.github.io/theme/components/j3agentgraph.md"
+  }
+}

@@ -466,6 +466,13 @@ export const focusRings = {
     { part: "The active quick-filter tab stop (when filters are provided)", selector: '.j3-tabs button.j3-tabs-tab[tabindex="0"]', ring: { offset: -3 } },
     { part: "The Clear button", selector: "button.j3-filter-bar-clear", ring: "J3Button" },
   ],
+  J3AgentGraph: [
+    { part: "Filter agents segmented control", selector: '[aria-label="Filter agents"] button.j3-segmented-option[tabindex="0"]', ring: { offset: -1 } },
+    { part: "View mode segmented control", selector: '[aria-label="View mode"] button.j3-segmented-option[tabindex="0"]', ring: { offset: -1 } },
+    { part: "Flagged attention jump button", selector: "button.j3-agent-graph-flag", ring: { offset: -1 } },
+    { part: "Table fallback scroll container", selector: ".j3-agent-graph-table-wrap", ring: { offset: -1 } },
+    { part: "Table fallback agent or tool button", selector: "button.j3-agent-graph-row-btn", ring: { offset: -1 } },
+  ],
   J3Graph: [
     { part: "The Zoom out toolbar button (when controls is true)", selector: "button.j3-graph-zoom-out", ring: "J3Button" },
     { part: "The Zoom in toolbar button (when controls is true)", selector: "button.j3-graph-zoom-in", ring: "J3Button" },
