@@ -1954,7 +1954,7 @@
       "name": "J3DockPanel",
       "group": "Overlays > Dialogs",
       "purpose": "Inspect details beside the page without floating over content.",
-      "usage": "Dock the panel in your layout grid so page content shrinks beside it. On narrower screens it fills the content area beside the rail or takes the full screen with zero margin.",
+      "usage": "Dock the panel in your layout grid so page content shrinks beside it. On narrower screens it fills the content area or screen with zero margin.",
       "onPhones": "Takes the full screen with zero margin and a Back button in the header. Escape closes and returns focus.",
       "doAndDont": {
         "do": [
@@ -4390,7 +4390,7 @@
       "name": "J3NavRail",
       "group": "Navigation > App shell",
       "purpose": "Switch top-level destinations from an icon-and-word rail that resizes with the screen.",
-      "usage": "Place J3NavRail in the first column of the workspace grid. Thin red lines separate buttons; hover brightens ink on pure black; active fades in a soft dark tint with white text that never shifts.",
+      "usage": "Place J3NavRail in the first column of the workspace grid. Thin red lines separate buttons; hover brightens ink; active fades in a soft dark tint without moving text.",
       "onPhones": "Becomes a 52 px horizontal scrollable bottom strip with non-overlapping scroll cues, keeping every destination reachable with no More entry.",
       "doAndDont": {
         "do": [

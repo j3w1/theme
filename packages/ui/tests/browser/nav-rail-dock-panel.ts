@@ -188,7 +188,7 @@ const App = defineComponent({
               {
                 default: () =>
                   h(J3Stack, { gap: 12 }, () => [
-                    h(J3Text, { kind: "body", text: "Full-height docked details on true black." }),
+                    h(J3Text, { kind: "p", text: "Full-height docked details on true black." }),
                     h(J3DescriptionList, { items: PANEL_META }),
                     h(J3List, { items: PANEL_EVENTS }),
                     h(J3Button, { id: "dock-inner-btn", variant: "secondary" }, () => "Inspect log"),

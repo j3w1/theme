@@ -53,7 +53,7 @@ const open = ref(true);
 
 ## Usage
 
-Dock the panel in your layout grid so page content shrinks beside it. On narrower screens it fills the content area beside the rail or takes the full screen with zero margin.
+Dock the panel in your layout grid so page content shrinks beside it. On narrower screens it fills the content area or screen with zero margin.
 
 ### Do and don't
 
