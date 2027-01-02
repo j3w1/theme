@@ -431,7 +431,7 @@ export const focusRings = {
   ],
   J3FlameGraph: [
     { part: "The active flame graph bar (roving tabindex button)", selector: 'button.j3-flame-graph-bar[tabindex="0"]', ring: { offset: 2 } },
-    { part: "The horizontal flame graph scroll viewport on coarse pointers (tabindex 0)", selector: ".j3-flame-graph-scroll > .j3-scroll-area-viewport", ring: { offset: -3 }, coarse: true },
+    { part: "The horizontal flame graph scroll viewport (tabindex 0)", selector: ".j3-flame-graph-scroll > .j3-scroll-area-viewport", ring: { offset: -3 } },
     { part: "The View as table toggle button", selector: "button.j3-plot-toggle", ring: "J3Button" },
   ],
   J3MilestoneTrack: [

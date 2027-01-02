@@ -5,7 +5,6 @@ import {
   h,
   nextTick,
   onBeforeUnmount,
-  onMounted,
   ref,
   type PropType,
   type VNode,
@@ -82,25 +81,9 @@ export default /* @__PURE__ */ defineComponent({
     const zoomId = ref<string | null>(null);
     const activeId = ref<string | null>(null);
     const focusedId = ref<string | null>(null);
-    const isCoarse = ref(false);
     const barRefs = new Map<string, HTMLButtonElement>();
-    let pointerMedia: MediaQueryList | null = null;
-
-    function syncCoarse(): void {
-      isCoarse.value = Boolean(pointerMedia?.matches);
-    }
-
-    onMounted(() => {
-      pointerMedia =
-        typeof window !== "undefined" && typeof window.matchMedia === "function"
-          ? window.matchMedia("(pointer: coarse)")
-          : null;
-      syncCoarse();
-      pointerMedia?.addEventListener?.("change", syncCoarse);
-    });
 
     onBeforeUnmount(() => {
-      pointerMedia?.removeEventListener?.("change", syncCoarse);
       barRefs.clear();
     });
 
@@ -581,18 +564,16 @@ export default /* @__PURE__ */ defineComponent({
           ],
         );
 
-        return isCoarse.value
-          ? h(
-              J3ScrollArea,
-              {
-                label: title,
-                horizontal: true,
-                class: "j3-flame-graph-scroll",
-                selectable: selectable.value,
-              },
-              () => chartInner,
-            )
-          : chartInner;
+        return h(
+          J3ScrollArea,
+          {
+            label: title,
+            horizontal: true,
+            class: "j3-flame-graph-scroll",
+            selectable: selectable.value,
+          },
+          () => chartInner,
+        );
       };
 
       const renderUnrecorded = (): VNode | null => {

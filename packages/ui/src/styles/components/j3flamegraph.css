@@ -59,8 +59,12 @@
   .j3-flame-graph .j3-flame-graph-canvas {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    min-width: 0;
+    min-width: 680px;
     background-color: var(--color-v5-canvas);
+  }
+
+  .j3-flame-graph .j3-flame-graph-scroll > .j3-scroll-area-viewport {
+    overscroll-behavior-inline: contain;
   }
 
   .j3-flame-graph .j3-flame-graph-axis {
@@ -144,7 +148,7 @@
     overflow: hidden;
     border: var(--v5-size-hair) solid var(--color-v5-line);
     border-radius: 2px;
-    background-color: color-mix(in srgb, var(--_j3-flame-tone) 10%, var(--color-v5-canvas));
+    background-color: var(--color-v5-canvas);
     color: var(--color-v5-text);
     font: var(--font-weight-regular) var(--v5-type-font-ui) / 1 var(--v5-type-mono);
     text-align: start;
@@ -172,19 +176,20 @@
   .j3-flame-graph .j3-flame-graph-bar:hover,
   .j3-flame-graph .j3-flame-graph-bar--active {
     border-color: var(--color-v5-edge);
-    background-color: color-mix(in srgb, var(--_j3-flame-tone) 16%, var(--color-v5-canvas));
+    background-color: var(--color-v5-canvas);
     color: var(--color-v5-heading);
     z-index: 1;
   }
 
   .j3-flame-graph .j3-flame-graph-bar[aria-pressed="true"] {
     border-color: var(--color-v5-edge);
+    background-color: color-mix(in srgb, var(--_j3-flame-tone) 14%, var(--color-v5-canvas));
     color: var(--color-v5-heading);
     font-weight: var(--font-weight-bold);
   }
 
   .j3-flame-graph .j3-flame-graph-bar--ancestor {
-    background-color: color-mix(in srgb, var(--_j3-flame-tone) 6%, var(--color-v5-canvas));
+    background-color: var(--color-v5-canvas);
     border-style: dashed;
   }
 
@@ -348,18 +353,10 @@
   }
 
   @media (pointer: coarse) {
-    .j3-flame-graph .j3-flame-graph-scroll > .j3-scroll-area-viewport {
-      overscroll-behavior-inline: contain;
-    }
-
     .j3-flame-graph .j3-flame-graph-scroll > .j3-scroll-area-gutter.j3-scroll-area-gutter--across {
       visibility: visible;
       opacity: 1;
       pointer-events: none;
-    }
-
-    .j3-flame-graph .j3-flame-graph-canvas {
-      min-width: 480px;
     }
 
     .j3-flame-graph .j3-flame-graph-bar {
