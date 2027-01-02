@@ -1,6 +1,6 @@
 /* J3MonthPicker: compact multi-month, single-month and month-span picker in a 3x4 grid inside J3Popover
-   with inline year jump, quick picks, Shift-interval selection, and non-colour-only chosen cues (check mark,
-   primary fill, active frame, and span rails). */
+   with inline year jump, quick picks, Shift-interval selection, and non-colour-only chosen cues (bold heading text,
+   primary fill, active frame, and span rails; no check mark, D-104). */
 @layer j3.components {
   .j3-month-picker {
     display: grid;
@@ -526,10 +526,12 @@
     .j3-month-picker .j3-month-picker-nav:focus-visible,
     .j3-month-picker .j3-month-picker-year-btn:focus-visible,
     .j3-month-picker .j3-month-picker-cell:focus-visible,
-    .j3-month-picker .j3-month-picker-cell[aria-pressed="true"]:focus-visible,
-    .j3-month-picker .j3-month-picker-year-cell:focus-visible,
-    .j3-month-picker .j3-month-picker-year-cell[aria-pressed="true"]:focus-visible {
+    .j3-month-picker .j3-month-picker-year-cell:focus-visible {
       outline-color: Highlight;
+    }
+    .j3-month-picker .j3-month-picker-cell[aria-pressed="true"]:focus-visible,
+    .j3-month-picker .j3-month-picker-year-cell[aria-pressed="true"]:focus-visible {
+      outline-color: HighlightText;
     }
     .j3-month-picker .j3-month-picker-cell[aria-pressed="true"],
     .j3-month-picker .j3-month-picker-year-cell[aria-pressed="true"] {

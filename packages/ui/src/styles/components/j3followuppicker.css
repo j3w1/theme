@@ -477,5 +477,11 @@
       background-color: Highlight;
       color: HighlightText;
     }
+    .j3-follow-up-picker .j3-follow-up-picker-choice[aria-selected="true"] .j3-follow-up-picker-choice-meta {
+      color: HighlightText;
+    }
+    .j3-follow-up-picker .j3-follow-up-picker-choice[aria-selected="true"]:focus-visible {
+      outline-color: HighlightText;
+    }
   }
 }

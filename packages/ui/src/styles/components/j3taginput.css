@@ -257,5 +257,6 @@
   :where(.j3-provider[data-j3-motion="reduce"]) .j3-tag-input > .j3-tag-input-suggestions:popover-open { animation: none; }
   @media (forced-colors: active) {
     .j3-tag-input .j3-tag-input-option[aria-selected="true"] { forced-color-adjust: none; background-color: Highlight; color: HighlightText; }
+    .j3-tag-input .j3-tag-input-option[aria-selected="true"] mark.j3-match { color: HighlightText; }
   }
 }

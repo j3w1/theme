@@ -384,6 +384,7 @@
     .j3-time-picker .j3-time-filter:focus-visible,
     .j3-time-picker .j3-time-opt:focus-visible { outline-color: Highlight; }
     .j3-time-picker .j3-time-opt[aria-selected="true"] { forced-color-adjust: none; background-color: Highlight; color: HighlightText; }
+    .j3-time-picker .j3-time-opt[aria-selected="true"]:focus-visible { outline-color: HighlightText; }
     .j3-time-picker .j3-day-chip { forced-color-adjust: none; border-color: CanvasText; background-color: Canvas; color: CanvasText; }
     .j3-time-picker .j3-day-chip[aria-pressed="true"] { border-color: Highlight; background-color: Highlight; color: HighlightText; }
     .j3-time-picker .j3-day-chip:disabled { opacity: 1; border-color: GrayText; color: GrayText; }

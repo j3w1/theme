@@ -5902,7 +5902,7 @@
       "anatomy": {
         "parts": [
           "**Trigger** displays the selected value and an inset chevron.",
-          "**List** opens flush with the trigger and marks the current row with a check.",
+          "**List** opens flush with the trigger and highlights the current row in bold without shifting its label.",
           "**Search** filters the options when `searchable` is enabled."
         ],
         "note": null
