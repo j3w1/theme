@@ -78,7 +78,7 @@ test(
   "J3FlameGraph supports zoom, keyboard navigation, Escape reset, table fallback, and passes axe accessibility",
   verification({
     component: "j3flamegraph",
-    category: "accessibility",
+    category: "axe",
     states: ["populated", "zoomed", "table"],
     variants: ["default"],
     note: "Keyboard roving tabindex (ArrowRight, ArrowDown, ArrowUp, Enter to zoom, Escape to reset), View as table J3Table fallback with Not recorded cells, and axe-core zero-violation audit across chart, zoomed, and table states.",
@@ -133,7 +133,7 @@ test(
   "J3FlameGraph fits 1440, 768 and 412 px viewports without overflow and respects reduced motion",
   verification({
     component: "j3flamegraph",
-    category: "responsive",
+    category: "reflow",
     states: ["populated", "reduced-motion"],
     variants: ["1440px", "768px", "412px"],
     note: "Verifies J3FlameGraph layout integrity without horizontal page overflow at 1440, 768 and 412 px viewports, and confirms prefers-reduced-motion disables transitions and stills working status dots.",

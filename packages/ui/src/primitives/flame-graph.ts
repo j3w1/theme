@@ -110,7 +110,6 @@ export function flameToneForState(state: J3StatusState | null): string {
     case "busy":
       return "danger";
     case "info":
-    case "running":
       return "info";
     case "idle":
     case "unknown":
