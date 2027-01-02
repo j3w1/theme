@@ -34,6 +34,7 @@ const CLOSING_LINKS = { checklist: "Accessibility checklist", forms: "Save a rel
 
 /** Per-doc-page matching repository export or rule file, always linked at tag `v<version>` (never `main`). */
 const DOC_PAGE_AGENT_EXPORTS = Object.freeze({
+  introduction: { label: "Identity spec", path: "spec/identity.md" },
   principles: { label: "Principles rules", path: "spec/rules/principles.md" },
   install: { label: "Package rules", path: "spec/rules/package.md" },
   "use-in-vue": { label: "Component rules", path: "spec/rules/components.md" },
@@ -44,7 +45,7 @@ const DOC_PAGE_AGENT_EXPORTS = Object.freeze({
   motion: { label: "Motion & mobile rules", path: "spec/rules/motion-mobile.md" },
   icons: { label: "Icon rules", path: "spec/rules/icons-brands.md" },
   scrollbar: { label: "Scrolling rules", path: "spec/rules/scrolling.md" },
-  checklist: { label: "Docs rules", path: "spec/rules/docs-content.md" },
+  checklist: { label: "Accessibility spec", path: "spec/accessibility.md" },
   contrast: { label: "Contrast report", path: "exports/contrast.md" },
   "focus-and-selection": { label: "Focus rules", path: "spec/rules/lines-density-focus.md" },
   tokens: { label: "Resolved tokens", path: "exports/tokens.resolved.json" },
@@ -61,6 +62,7 @@ const DOC_PAGE_AGENT_EXPORTS = Object.freeze({
   "editor-terminal": { label: "Code & editor rules", path: "spec/rules/code.md" },
   "editor-exports": { label: "Code & editor rules", path: "spec/rules/code.md" },
   "app-themes": { label: "Platform rules", path: "spec/rules/platforms.md" },
+  changelog: { label: "Changelog", path: "CHANGELOG.md" },
   playground: { label: "Component catalogue", path: "exports/ui/components.json" },
 });
 

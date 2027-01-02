@@ -473,5 +473,14 @@ test("every canonical route exposes tag-pinned agent export links (never main) p
       assert.ok(links.some((link) => link.href === `${tagPrefix}exports/ui/briefs/${route.id}.md`), `${route.id} brief link`);
       assert.ok(links.some((link) => link.href === `${tagPrefix}exports/ui/contracts/${route.id}.json`), `${route.id} contract link`);
     }
+    if (route.id === "checklist") {
+      assert.ok(links.some((link) => link.href === `${tagPrefix}spec/accessibility.md`), "checklist must link to spec/accessibility.md");
+    }
+    if (route.id === "introduction") {
+      assert.ok(links.some((link) => link.href === `${tagPrefix}spec/identity.md`), "introduction must link to spec/identity.md");
+    }
+    if (route.id === "changelog") {
+      assert.ok(links.some((link) => link.href === `${tagPrefix}CHANGELOG.md`), "changelog must link to CHANGELOG.md");
+    }
   }
 });

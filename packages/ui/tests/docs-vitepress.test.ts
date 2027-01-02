@@ -183,3 +183,10 @@ it("renders optional agentLinks in static nav without altering footer pager link
   ]);
   expect(wrapper.findAll(".docs-footer a").map((link) => link.attributes("href"))).toEqual(["/docs/usage/"]);
 });
+
+it("keeps .docs-agent-links touch targets at least 24 px tall with 8 px row gap", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const css = await readFile(new URL("../src/docs/vitepress.css", import.meta.url), "utf8");
+  expect(css).toMatch(/\.docs-agent-links\s*\{[^}]*gap:\s*var\(--v5-size-space-8\)/);
+  expect(css).toMatch(/\.docs-agent-links a\s*\{[^}]*min-height:\s*24px/);
+});

@@ -1783,8 +1783,8 @@
       "name": "J3DatePicker",
       "group": "Forms > Date and time",
       "purpose": "Choose or type a single date, date with time, or date range in one compact field.",
-      "usage": "Typing validates on Enter or blur without committing invalid or half-chosen dates.",
-      "onPhones": "Opens as a bottom sheet. In range mode, months stack vertically to scroll above a pinned summary and primary Confirm button, keeping the grid and actions inside the viewport.",
+      "usage": "Type a date and press Enter, or pick from the calendar. Invalid entries are not saved.",
+      "onPhones": "Opens as a bottom sheet; range months scroll above a pinned Confirm button.",
       "doAndDont": {
         "do": [
           "Keep the field compact and sized to its date content; let the calendar open at its width.",

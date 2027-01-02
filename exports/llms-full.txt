@@ -4244,7 +4244,7 @@ const releaseDate = ref("2026-12-12");
 
 ## Usage
 
-Typing validates on Enter or blur without committing invalid or half-chosen dates.
+Type a date and press Enter, or pick from the calendar. Invalid entries are not saved.
 
 ### Do and don't
 
@@ -4255,7 +4255,7 @@ Typing validates on Enter or blur without committing invalid or half-chosen date
 
 ### On phones
 
-Opens as a bottom sheet. In range mode, months stack vertically to scroll above a pinned summary and primary Confirm button, keeping the grid and actions inside the viewport.
+Opens as a bottom sheet; range months scroll above a pinned Confirm button.
 
 ### Anatomy
 

@@ -36,6 +36,15 @@
   scroll-margin-top: var(--v5-size-space-12);
 }
 
+.docs-section:focus {
+  outline: none;
+}
+
+.docs-section:focus-visible {
+  outline: 1px solid var(--color-v5-focus);
+  outline-offset: 4px;
+}
+
 /* A section styles the page's own text only; a kit component standing directly in it keeps its look. */
 .docs-section > :is(h2, p, ul):where(:not([data-j3-cmp])) {
   margin: 0;
