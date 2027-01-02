@@ -1367,8 +1367,8 @@ Import from `@j3w1/ui`.
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `label` | `string` | No | — | Visible or accessible name of the control. |
-| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "blocked" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down"` | No | — | Current interaction or workflow state. |
-| `tone` | `"ok" \| "warn" \| "danger" \| "info" \| "violet" \| "quiet" \| "bright"` | No | — | Choose violet or bright for emphasis, or use a semantic status tone. |
+| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "merged" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "needs-you" \| "blocked" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down"` | No | — | Current interaction or workflow state. |
+| `tone` | `"ok" \| "warn" \| "danger" \| "info" \| "violet" \| "quiet" \| "bright" \| "working" \| "attention" \| "review" \| "merged" \| "queued"` | No | — | Choose violet or bright for emphasis, or use a semantic status tone. |
 | `live` | `boolean` | No | `false` | Pulse the single status symbol. |
 | `boxed` | `boolean` | No | `false` | Use a framed status treatment. |
 | `variant` | `"plain" \| "tinted" \| "boxed" \| "solid"` | No | `"tinted"` | Choose tinted, plain, boxed or solid. |
@@ -2007,7 +2007,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `title` | `string` | No | — | Heading for the content. |
 | `message` | `string` | No | — | Message to show the reader. |
-| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "blocked" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down" \| "danger"` | No | `"info"` | Current interaction or workflow state. |
+| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "merged" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "needs-you" \| "blocked" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down" \| "danger"` | No | `"info"` | Current interaction or workflow state. |
 | `closable` | `boolean` | No | `false` | Provide a dismiss button. |
 | `details` | `string` | No | — | Additional context or error details. |
 | `retry` | `boolean` | No | `false` | Offer another attempt after an error. |
@@ -2032,7 +2032,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `title` | `string` | No | — | Heading for the content. |
 | `message` | `string` | No | — | Message to show the reader. |
-| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "blocked" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down" \| "danger"` | No | `"info"` | Current interaction or workflow state. |
+| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "merged" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "needs-you" \| "blocked" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down" \| "danger"` | No | `"info"` | Current interaction or workflow state. |
 | `closable` | `boolean` | No | `false` | Provide a dismiss button. |
 | `details` | `string` | No | — | Additional context or error details. |
 | `retry` | `boolean` | No | `false` | Offer another attempt after an error. |
@@ -2057,7 +2057,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `title` | `string` | No | — | Heading for the content. |
 | `message` | `string` | No | — | Message to show the reader. |
-| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "blocked" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down" \| "danger"` | No | `"info"` | Current interaction or workflow state. |
+| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "merged" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "needs-you" \| "blocked" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down" \| "danger"` | No | `"info"` | Current interaction or workflow state. |
 | `closable` | `boolean` | No | `false` | Provide a dismiss button. |
 | `details` | `string` | No | — | Additional context or error details. |
 | `retry` | `boolean` | No | `false` | Offer another attempt after an error. |
@@ -2141,7 +2141,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `title` | `string` | No | — | Heading for the content. |
 | `message` | `string` | No | — | Message to show the reader. |
-| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "blocked" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down"` | No | `"idle"` | Current interaction or workflow state. |
+| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "merged" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "needs-you" \| "blocked" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down"` | No | `"idle"` | Current interaction or workflow state. |
 | `inline` | `boolean` | No | `false` | Use the compact inline presentation. |
 | `closable` | `boolean` | No | `false` | Provide a dismiss button. |
 | `details` | `string` | No | — | Additional context or error details. |
@@ -2166,7 +2166,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `title` | `string` | No | — | Heading for the content. |
 | `message` | `string` | No | — | Message to show the reader. |
-| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "blocked" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down"` | No | `"error"` | Current interaction or workflow state. |
+| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "merged" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "needs-you" \| "blocked" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down"` | No | `"error"` | Current interaction or workflow state. |
 | `inline` | `boolean` | No | `false` | Use the compact inline presentation. |
 | `closable` | `boolean` | No | `false` | Provide a dismiss button. |
 | `details` | `string` | No | — | Additional context or error details. |
@@ -2197,7 +2197,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `title` | `string` | No | — | Heading for the content. |
 | `message` | `string` | No | — | Message to show the reader. |
-| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "blocked" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down"` | No | `"queued"` | Current interaction or workflow state. |
+| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "merged" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "needs-you" \| "blocked" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down"` | No | `"queued"` | Current interaction or workflow state. |
 | `inline` | `boolean` | No | `false` | Use the compact inline presentation. |
 | `closable` | `boolean` | No | `false` | Provide a dismiss button. |
 | `details` | `string` | No | — | Additional context or error details. |
@@ -2646,7 +2646,7 @@ Import from `@j3w1/ui`.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `items` | `readonly J3LedgerItem[]` | No | — | Ordered entries to display. |
+| `items` | `readonly J3LedgerEntry[]` | No | — | Movement rows and optional gap dividers (`{ kind: "gap", label?, days?, tone?: "quiet" \| "warn" }`). With `days`, defaults to "N days with no movements" (`quiet`) or "N days missing from the records" (`warn`), singular for 1 day. |
 | `currency` | `string` | No | `"USD"` | Currency code used for monetary values. |
 | `grouped` | `boolean` | No | `true` | Group related entries together. |
 | `label` | `string` | No | `"Ledger movements"` | Visible or accessible name of the control. |

@@ -1,7 +1,7 @@
 import type { J3Selectable } from "../config";
 import type { ComponentMetadata } from "./component";
 import { numberText } from "../primitives/number.ts";
-import { STATUS_STATES, type J3StatusState } from "./display.ts";
+import { baseStatusTone, STATUS_STATES, type J3StatusState } from "./display.ts";
 
 // J3Text and J3RelativeTime: short text and an elapsed time from the frozen v1.38 kit (layout.js J3Text and
 // J3RelativeTime, numbers.js numberText, parts.js tone).
@@ -62,7 +62,7 @@ export function textTone(tone: string | undefined): J3TextTone {
   if (!tone) return "normal";
   if (TONES.has(tone)) return tone as J3TextTone;
   const state = STATE_ALIASES[tone] ?? tone;
-  return Object.hasOwn(STATUS_STATES, state) ? STATUS_STATES[state as keyof typeof STATUS_STATES][2] : "normal";
+  return Object.hasOwn(STATUS_STATES, state) ? baseStatusTone(STATUS_STATES[state as keyof typeof STATUS_STATES][2]) : "normal";
 }
 
 const locales = new Map<string, boolean>();

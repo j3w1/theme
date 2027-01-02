@@ -6,10 +6,10 @@ import { mount } from "@vue/test-utils";
 import { createSSRApp, defineComponent, h, inject, nextTick, onMounted, provide, ref, watch } from "vue";
 import { renderToString } from "@vue/server-renderer";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import UI, { J3CurrencyCoin, J3Money, J3Provider } from "../src/index";
+import UI, { J3CurrencyCoin, J3Money, J3Provider, setPrivacyStorage as rootSetPrivacyStorage } from "../src/index";
 import {
   changeArrow, changePill, finIcon, formatMoneyParts, J3_PRIVACY_KEY, miniSparkline, moneyFill, movement, numberText,
-  resetPrivacyMode, solSymbol, syncPrivacyFromStorage, usePrivacyMode,
+  resetPrivacyMode, setPrivacyStorage, solSymbol, syncPrivacyFromStorage, usePrivacyMode, type J3PrivacyStorage,
 } from "../src/primitives/money";
 
 const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -17,6 +17,7 @@ const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 
 beforeEach(() => {
   try { sessionStorage.removeItem("j3-privacy"); } catch {}
+  setPrivacyStorage(() => window.sessionStorage);
   resetPrivacyMode();
 });
 
@@ -24,6 +25,7 @@ afterEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
   try { sessionStorage.removeItem("j3-privacy"); } catch {}
+  setPrivacyStorage(null);
   resetPrivacyMode();
   document.body.innerHTML = "";
 });
@@ -1470,4 +1472,101 @@ it("A125 (#501): J3Money keeps integer and numeric figure unbroken and moves wra
   expect(moneyCss).toMatch(/\.j3-money-num\s*\{[^}]*white-space:\s*nowrap;/);
   expect(moneyCss).toMatch(/\.j3-money\s*>\s*\.j3-money-val\s*\{[^}]*max-width:\s*100%;[^}]*overflow-x:\s*auto;[^}]*overflow-y:\s*hidden;/);
   expect(moneyCss).not.toMatch(/\.j3-money:has\(>\s*\.j3-money-code\)\s*\{[^}]*flex-wrap:\s*nowrap/);
+});
+
+it("#1188: privacy mode without setPrivacyStorage stays in memory and never touches sessionStorage or localStorage", async () => {
+  expect(rootSetPrivacyStorage).toBe(setPrivacyStorage);
+  const moneySource = readFileSync(path.join(pkgRoot, "src/primitives/money.ts"), "utf8");
+  expect(moneySource).not.toMatch(/\b(?:sessionStorage|localStorage)\b/);
+
+  sessionStorage.setItem("j3-privacy", "1");
+  setPrivacyStorage(null);
+  resetPrivacyMode();
+
+  const sessionSpy = vi.spyOn(window, "sessionStorage", "get").mockImplementation(() => {
+    throw new Error("sessionStorage must not be accessed when storage is not configured");
+  });
+  const localSpy = vi.spyOn(window, "localStorage", "get").mockImplementation(() => {
+    throw new Error("localStorage must not be accessed when storage is not configured");
+  });
+
+  try {
+    const mode = usePrivacyMode();
+    expect(mode.masked.value).toBe(false);
+    expect(document.documentElement.dataset.j3Privacy).toBeUndefined();
+
+    const w = mount(J3Money, { props: { amount: 500 } });
+    await nextTick();
+    expect(w.attributes("data-money")).toBe("in");
+
+    mode.set(true);
+    await nextTick();
+    expect(mode.masked.value).toBe(true);
+    expect(document.documentElement.dataset.j3Privacy).toBe("1");
+    expect(w.attributes("data-money")).toBe("neutral");
+    expect(w.find(".j3-money-sr").text()).toBe("masked amount");
+
+    // Subsequent standalone calls and new mounts preserve the in-memory choice without touching storage.
+    expect(usePrivacyMode().masked.value).toBe(true);
+    const w2 = mount(J3Money, { props: { amount: 250 } });
+    await nextTick();
+    expect(w2.attributes("data-money")).toBe("neutral");
+
+    mode.toggle();
+    await nextTick();
+    expect(mode.masked.value).toBe(false);
+    expect(document.documentElement.dataset.j3Privacy).toBeUndefined();
+    expect(w.attributes("data-money")).toBe("in");
+    expect(w2.attributes("data-money")).toBe("in");
+
+    syncPrivacyFromStorage();
+    expect(mode.masked.value).toBe(false);
+    expect(sessionSpy).not.toHaveBeenCalled();
+    expect(localSpy).not.toHaveBeenCalled();
+
+    w.unmount();
+    w2.unmount();
+  } finally {
+    sessionSpy.mockRestore();
+    localSpy.mockRestore();
+  }
+});
+
+it("#1188: setPrivacyStorage persists across reloads, syncs already-mounted J3Money on late opt-in, and detaches on null", async () => {
+  const backing = new Map<string, string>();
+  const customStorage: J3PrivacyStorage = {
+    getItem: (key) => backing.get(key) ?? null,
+    setItem: (key, value) => { backing.set(key, value); },
+  };
+
+  setPrivacyStorage(null);
+  resetPrivacyMode();
+
+  // Direct storage object persists across simulated reload (resetPrivacyMode).
+  setPrivacyStorage(customStorage);
+  const mode = usePrivacyMode();
+  mode.set(true);
+  expect(backing.get("j3-privacy")).toBe("1");
+
+  resetPrivacyMode();
+  const reloaded = usePrivacyMode();
+  expect(reloaded.masked.value).toBe(true);
+  expect(document.documentElement.dataset.j3Privacy).toBe("1");
+
+  // Detaching storage with null keeps in-memory toggles working without writing to previous storage.
+  setPrivacyStorage(null);
+  reloaded.set(false);
+  expect(reloaded.masked.value).toBe(false);
+  expect(backing.get("j3-privacy")).toBe("1");
+
+  // Late opt-in while J3Money is already mounted immediately syncs the mounted component.
+  const w = mount(J3Money, { props: { amount: 500 } });
+  await nextTick();
+  expect(w.attributes("data-money")).toBe("in");
+
+  setPrivacyStorage(customStorage);
+  await nextTick();
+  expect(w.attributes("data-money")).toBe("neutral");
+  expect(w.find(".j3-money-sr").text()).toBe("masked amount");
+  w.unmount();
 });

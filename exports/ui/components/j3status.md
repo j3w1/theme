@@ -14,8 +14,8 @@ import { J3Status, J3Table, type J3StatusState } from "@j3w1/ui";
 
 const presence: J3StatusState[] = ["online", "away", "busy", "offline"];
 const states: J3StatusState[] = [
-  "online", "away", "busy", "working", "review", "ok", "success", "failed", "error", "waiting",
-  "idle", "queued", "unknown", "absent", "warning", "info", "offline",
+  "online", "away", "busy", "working", "needs-you", "waiting", "review", "merged", "queued", "ok", "success", "failed", "error",
+  "idle", "unknown", "absent", "warning", "info", "offline",
 ];
 const variants = [
   { name: "tinted", title: "Tinted" },
@@ -163,7 +163,7 @@ The status adds no tab stop.
 
 ## Accessibility
 
-Shows one glyph and a word, never colour alone: the word is the default slot, else the label, else the state's word (Waiting for waiting, Blocked with a danger cross for blocked, Down for down); a failed, fail, error or absent state labelled offline keeps that label but takes the failed glyph and tone. Each state has one glyph (a check only for ok and success); presence states (online, away, busy, offline, also set by those labels) show an 8 px presence dot told apart by shape (filled, half, bar, hollow ring) as their only glyph. The glyph is hidden from assistive technology. The glyph is 9 px at the chip's 11.5 px text (8 px at sm) and scales with the text. The chip is 16 px tall (14 px at size sm) on a 12 % tint of its tone, never truncated or wrapped; variants plain, tinted (default), boxed (a 1 px frame) and solid. live pulses the same glyph or dot with v5.motion-progress-slide and stops under reduced motion. A count is shown in the chip and read as its number only, written as 1,200 in every locale. Selection follows the provider and defaults to on for content.
+Shows one glyph and a word, never colour alone: the word is the default slot, else the label, else the state's word (Needs you for needs-you, Waiting for waiting, Blocked with a danger cross for blocked, Down for down); a failed, fail, error or absent state labelled offline keeps that label but takes the failed glyph and tone. Operational states follow Orca's cues: working uses v5 gold with a 2 x 4 upright moving dot spinner that stands still under reduced motion, needs-you and waiting use v5 status-attention orange (v5 orange-solid in solid variant), merged uses v5 status-merged purple (v5 merged-solid in solid variant) with a merge mark, review uses v5 heading white, queued uses darker secondary rose v5 muted with an empty ring, and ok/success and failed/error keep status-ok green and status-danger red. Each state has one glyph (a check only for ok and success); presence states (online, away, busy, offline, also set by those labels) show an 8 px presence dot told apart by shape (filled, half, bar, hollow ring) as their only glyph. The glyph is hidden from assistive technology. The glyph is 9 px at the chip's 11.5 px text (8 px at sm) and scales with the text. The chip is 16 px tall (14 px at size sm) on a 12 % tint of its tone, never truncated or wrapped; variants plain, tinted (default), boxed (a 1 px frame) and solid. live pulses the same glyph or dot with v5.motion-progress-slide and stops under reduced motion. A count is shown in the chip and read as its number only, written as 1,200 in every locale. Selection follows the provider and defaults to on for content.
 
 ## Focus ring
 
@@ -176,8 +176,8 @@ Import from `@j3w1/ui`.
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `label` | `string` | No | — | Visible or accessible name of the control. |
-| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "blocked" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down"` | No | — | Current interaction or workflow state. |
-| `tone` | `"ok" \| "warn" \| "danger" \| "info" \| "violet" \| "quiet" \| "bright"` | No | — | Choose violet or bright for emphasis, or use a semantic status tone. |
+| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "merged" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "needs-you" \| "blocked" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down"` | No | — | Current interaction or workflow state. |
+| `tone` | `"ok" \| "warn" \| "danger" \| "info" \| "violet" \| "quiet" \| "bright" \| "working" \| "attention" \| "review" \| "merged" \| "queued"` | No | — | Choose violet or bright for emphasis, or use a semantic status tone. |
 | `live` | `boolean` | No | `false` | Pulse the single status symbol. |
 | `boxed` | `boolean` | No | `false` | Use a framed status treatment. |
 | `variant` | `"plain" \| "tinted" \| "boxed" \| "solid"` | No | `"tinted"` | Choose tinted, plain, boxed or solid. |
@@ -193,13 +193,21 @@ Import from `@j3w1/ui`.
 ## Tokens
 
 - `--color-v5-bright`
+- `--color-v5-gold`
 - `--color-v5-gold-solid`
 - `--color-v5-green-solid`
+- `--color-v5-heading`
+- `--color-v5-merged-solid`
+- `--color-v5-muted`
+- `--color-v5-orange-solid`
 - `--color-v5-primary`
 - `--color-v5-red-solid`
+- `--color-v5-select`
 - `--color-v5-sky-solid`
+- `--color-v5-status-attention`
 - `--color-v5-status-danger`
 - `--color-v5-status-info`
+- `--color-v5-status-merged`
 - `--color-v5-status-ok`
 - `--color-v5-status-quiet`
 - `--color-v5-status-violet`

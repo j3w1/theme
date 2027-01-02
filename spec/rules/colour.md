@@ -2,8 +2,9 @@
 
 ## colour.hues
 
-**Rule:** The 5.0 roles use only the j3w1 hues: black/wine, red, rose, and the status hues green, gold, violet
-and sky. "More tones" means more steps of these hues; a new step stays within 8° of its hue. Black, red and
+**Rule:** The 5.0 roles use only the j3w1 hues: black/wine, red, rose, and the status hues green, gold, violet,
+sky and the D-109 attention orange (`color.v5.status-attention` `#f75b00`, `color.v5.orange-solid` `#3b1500`, for
+`J3Status` `needs-you` / `waiting` only). "More tones" means more steps of these hues; a new step stays within 8° of its hue. Black, red and
 rose are anchored at #000, #e53935, #c81a1a, #e99499 and #f4eeee. A role usually takes a ramp step where one
 fits; a role with a value of its own is recorded in `spec/decisions.md`. Token names stay stable. Brand marks,
 graph identities and the terminal's ANSI slots have their own rules (`colour.identity-exceptions`,
@@ -18,8 +19,9 @@ graph identities and the terminal's ANSI slots have their own rules (`colour.ide
 ## colour.no-orange
 
 **Rule:** No text, link, label, underline or interface glyph is ever orange, peach, coral or salmon (hue
-5°–50°), in any state; the j3w1 golds are the one exception. Red-family text is true red or rose only (hue ≥
-340°, or about 4° at most). #ff6f61 is never text. Gold (#f2c672, #e5c07b) marks warnings, waiting and
+5°–50°), in any state; the j3w1 golds and the D-109 attention status roles (`color.v5.status-attention` `#f75b00`
+and `color.v5.orange-solid` `#3b1500`, for `J3Status` `needs-you` and `waiting` only) are the only exceptions. Red-family text is true red or rose only (hue ≥
+340°, or about 4° at most). #ff6f61 is never text. Gold (#f2c672, #e5c07b) marks working, warnings and
 in-between states, code constants and one chart series; it is not a general text colour. An orange brand
 colour appears only on that brand's own mark.
 

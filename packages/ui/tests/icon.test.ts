@@ -34,6 +34,26 @@ it("renders decorative icons in currentColor with density sizing, brand class an
   wrapper.unmount();
 });
 
+it("draws the six pull-request state icons with default colour classes and accessible labels", () => {
+  const cases = [
+    ["pr-draft", "Draft pull request"],
+    ["pr-running", "Pull request checks running"],
+    ["pr-failed", "Pull request checks failed"],
+    ["pr-ready", "Pull request ready"],
+    ["pr-merged", "Merged pull request"],
+    ["pr-closed", "Closed pull request"],
+  ] as const;
+  for (const [name, label] of cases) {
+    const wrapper = mount(J3Icon, { props: { name }, global: { plugins: [UI] } });
+    expect(wrapper.classes()).toEqual(["j3-icon", `j3-icon--${name}`]);
+    expect(wrapper.attributes("aria-hidden")).toBeUndefined();
+    expect(wrapper.get("svg").attributes("role")).toBe("img");
+    expect(wrapper.get("svg").attributes("aria-label")).toBe(label);
+    expect(wrapper.get("svg path").attributes("d")).toBeTruthy();
+    wrapper.unmount();
+  }
+});
+
 it("loads the frozen unmodified mark and ignores unknown or inherited property names", async () => {
   const wrapper = mount(J3Icon, { props: { name: "j3w1" } });
   const data = wrapper.get("img").attributes("src")!;

@@ -403,6 +403,10 @@
     "v5.state.disabled-opacity": "AGY schemes expose colors and cursor only.",
     "color.v5.muted": "CLI port keeps rose secondary colours via color.terminal.muted (D-101).",
     "color.v5.subtle": "CLI port keeps rose dim/comment colours via color.terminal.subtle (D-101).",
-    "color.v5.item-title": "No separate AGY color slot for this role."
+    "color.v5.item-title": "No separate AGY color slot for this role.",
+    "color.v5.status-attention": "UI kit attention status orange role (D-109); not mapped to a native slot in this port.",
+    "color.v5.orange-solid": "UI kit solid attention fill role (D-109); not mapped to a native slot in this port.",
+    "color.v5.status-merged": "UI kit merged PR status purple role (D-109); not mapped to a native slot in this port.",
+    "color.v5.merged-solid": "UI kit solid merged fill role (D-109); not mapped to a native slot in this port."
   }
 }

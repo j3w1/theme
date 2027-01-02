@@ -1297,6 +1297,81 @@
       "bg": "color.v5.selected",
       "kind": "text",
       "min": 7
+    },
+    {
+      "label": "v5 status-attention on canvas",
+      "fg": "color.v5.status-attention",
+      "bg": "color.v5.canvas"
+    },
+    {
+      "label": "v5 status-attention on raised",
+      "fg": "color.v5.status-attention",
+      "bg": "color.v5.raised"
+    },
+    {
+      "label": "v5 status-attention on hover",
+      "fg": "color.v5.status-attention",
+      "bg": "color.v5.hover"
+    },
+    {
+      "label": "v5 status-attention on selected",
+      "fg": "color.v5.status-attention",
+      "bg": "color.v5.selected"
+    },
+    {
+      "label": "v5 status-attention on orange-solid",
+      "fg": "color.v5.status-attention",
+      "bg": "color.v5.orange-solid"
+    },
+    {
+      "label": "v5 status-merged on canvas",
+      "fg": "color.v5.status-merged",
+      "bg": "color.v5.canvas"
+    },
+    {
+      "label": "v5 status-merged on raised",
+      "fg": "color.v5.status-merged",
+      "bg": "color.v5.raised"
+    },
+    {
+      "label": "v5 status-merged on hover",
+      "fg": "color.v5.status-merged",
+      "bg": "color.v5.hover"
+    },
+    {
+      "label": "v5 status-merged on selected",
+      "fg": "color.v5.status-merged",
+      "bg": "color.v5.selected"
+    },
+    {
+      "label": "v5 status-merged on merged-solid",
+      "fg": "color.v5.status-merged",
+      "bg": "color.v5.merged-solid"
+    },
+    {
+      "label": "v5 gold on gold-solid",
+      "fg": "color.v5.gold",
+      "bg": "color.v5.gold-solid"
+    },
+    {
+      "label": "v5 status-attention on select",
+      "fg": "color.v5.status-attention",
+      "bg": "color.v5.select"
+    },
+    {
+      "label": "v5 status-attention on message-own",
+      "fg": "color.v5.status-attention",
+      "bg": "color.v5.message-own"
+    },
+    {
+      "label": "v5 status-merged on select",
+      "fg": "color.v5.status-merged",
+      "bg": "color.v5.select"
+    },
+    {
+      "label": "v5 status-merged on message-own",
+      "fg": "color.v5.status-merged",
+      "bg": "color.v5.message-own"
     }
   ]
 }

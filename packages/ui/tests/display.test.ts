@@ -5,6 +5,10 @@ import { createSSRApp, h } from "vue";
 import { afterEach, expect, it, vi } from "vitest";
 import UI, { J3Kbd, J3Match, J3Provider, J3Status } from "../src/index";
 import { matches, matchRuns, resolveStatus, STATUS_GLYPHS, STATUS_STATES } from "../src/metadata/display";
+import { resolveBadgeTone, resolveChipTone } from "../src/metadata/labels";
+import { messageTone } from "../src/metadata/messages";
+import { resolveStatTone } from "../src/metadata/stats";
+import { textTone } from "../src/metadata/text";
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -94,7 +98,12 @@ it("resolves each status to one glyph, a word and a tone, as v1.38 does", () => 
   expect(resolveStatus({ state: "failed" })).toMatchObject({ glyph: "danger", tone: "danger", word: "Failed" });
   expect(resolveStatus({ state: "fail" })).toMatchObject({ state: "failed", glyph: "danger" });
   expect(resolveStatus({ state: "warn" })).toMatchObject({ state: "warning", glyph: "warn", tone: "warn", word: "Warning" });
-  expect(resolveStatus({ state: "waiting" })).toMatchObject({ glyph: "warn", tone: "warn", word: "Waiting" });
+  expect(resolveStatus({ state: "waiting" })).toMatchObject({ glyph: "warn", tone: "attention", word: "Waiting" });
+  expect(resolveStatus({ state: "needs-you" })).toMatchObject({ state: "needs-you", glyph: "warn", tone: "attention", word: "Needs you" });
+  expect(resolveStatus({ state: "working" })).toMatchObject({ state: "working", glyph: "working", tone: "working", word: "Working" });
+  expect(resolveStatus({ state: "review" })).toMatchObject({ state: "review", glyph: "review", tone: "review", word: "Review" });
+  expect(resolveStatus({ state: "merged" })).toMatchObject({ state: "merged", glyph: "merged", tone: "merged", word: "Merged" });
+  expect(resolveStatus({ state: "queued" })).toMatchObject({ state: "queued", glyph: "queued", tone: "queued", word: "Queued" });
   expect(resolveStatus({ state: "idle" })).toMatchObject({ glyph: "neutral", tone: "quiet" });
   expect(resolveStatus({})).toMatchObject({ state: "unknown", glyph: "unknown", tone: "quiet", word: "Unknown" });
   // Presence comes from the state or the label, and shows the dot as its only glyph.
@@ -145,6 +154,12 @@ it("renders J3Status as glyph and word in one chip, with presence dots, variants
   expect(slotted.find("svg").exists()).toBe(false);
   expect(slotted.get(".custom").text()).toBe("◆");
   expect(slotted.text()).toBe("◆Read the note");
+  // Working renders a 2x4 upright moving dot spinner inside one SVG glyph (D-109).
+  const working = mount(J3Status, { props: { state: "working" } });
+  expect(working.classes()).toEqual(["j3-status", "j3-status--working", "j3-status--tinted"]);
+  expect(working.get("svg.j3-status-glyph.j3-status-glyph--working").attributes("aria-hidden")).toBe("true");
+  expect(working.findAll("svg circle.j3-status-dot")).toHaveLength(8);
+  expect(working.text()).toBe("Working");
 });
 
 it("writes the status count as 1,200 in every provider locale, with a real minus", () => {
@@ -181,4 +196,17 @@ it("sizes .j3-status-glyph width from the SVG aspect ratio without aspect-ratio:
   const body = match![1];
   expect(body).toMatch(/\bwidth\s*:\s*auto\b/);
   expect(body).not.toMatch(/\baspect-ratio\s*:/);
+});
+
+it("maps needs-you and merged back to core tones in badge, chip, stat, text and message helpers", () => {
+  expect(resolveBadgeTone("needs-you")).toBe("warn");
+  expect(resolveBadgeTone("merged")).toBe("ok");
+  expect(resolveChipTone("needs-you")).toBe("warn");
+  expect(resolveChipTone("merged")).toBe("ok");
+  expect(resolveStatTone("needs-you")).toBe("warn");
+  expect(resolveStatTone("merged")).toBe("ok");
+  expect(textTone("needs-you")).toBe("warn");
+  expect(textTone("merged")).toBe("ok");
+  expect(messageTone("needs-you")).toBe("warn");
+  expect(messageTone("merged")).toBe("ok");
 });

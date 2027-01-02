@@ -331,10 +331,30 @@ export const J3_PRIVACY_KEY: InjectionKey<Ref<boolean>> = Symbol("j3-privacy");
 
 const PRIVACY_STORAGE_KEY = "j3-privacy";
 
+/** Minimal storage interface accepted by setPrivacyStorage. */
+export interface J3PrivacyStorage {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+}
+
+/** Storage object, lazy getter (safe in SSR and restricted frames), or null to disable storage. */
+export type J3PrivacyStorageInput =
+  | J3PrivacyStorage
+  | (() => J3PrivacyStorage | null | undefined)
+  | null;
+
+let privacyStorage: J3PrivacyStorage | (() => J3PrivacyStorage | null | undefined) | null = null;
+
+function resolvePrivacyStorage(): J3PrivacyStorage | null {
+  if (!privacyStorage) return null;
+  const storage = typeof privacyStorage === "function" ? privacyStorage() : privacyStorage;
+  return storage ?? null;
+}
+
 function readStoredPrivacy(): { ok: true; raw: string | null } | { ok: false } {
-  if (typeof window === "undefined") return { ok: false };
+  if (typeof window === "undefined" || !privacyStorage) return { ok: false };
   try {
-    const storage = window.sessionStorage;
+    const storage = resolvePrivacyStorage();
     if (!storage) return { ok: false };
     const raw = storage.getItem(PRIVACY_STORAGE_KEY);
     lastObservedRaw = raw;
@@ -346,9 +366,9 @@ function readStoredPrivacy(): { ok: true; raw: string | null } | { ok: false } {
 }
 
 function writeStoredPrivacy(masked: boolean): boolean {
-  if (typeof window === "undefined") return false;
+  if (typeof window === "undefined" || !privacyStorage) return false;
   try {
-    const storage = window.sessionStorage;
+    const storage = resolvePrivacyStorage();
     if (!storage) return false;
     const raw = masked ? "1" : "0";
     storage.setItem(PRIVACY_STORAGE_KEY, raw);
@@ -415,6 +435,15 @@ export function syncPrivacyFromStorage(): void {
   }
 }
 
+export function setPrivacyStorage(storage: J3PrivacyStorageInput): void {
+  privacyStorage = storage ?? null;
+  lastObservedRaw = undefined;
+  clearStorageWriteFallback();
+  if (privacyStorage && sessionPrivacyRef !== null) {
+    syncPrivacyFromStorage();
+  }
+}
+
 export function resetPrivacyMode(): void {
   lastObservedRaw = undefined;
   hasExplicitChoice = false;
@@ -454,7 +483,7 @@ export function usePrivacyMode(): J3PrivacyMode {
     hasExplicitChoice = true;
     if (writeStoredPrivacy(next)) {
       clearStorageWriteFallback();
-    } else {
+    } else if (privacyStorage) {
       storageWriteFallback = true;
       const observed = readStoredPrivacy();
       fallbackBaselineRaw = observed.ok ? observed.raw : lastObservedRaw;

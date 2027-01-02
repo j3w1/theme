@@ -1583,7 +1583,7 @@ Use a familiar symbol at a consistent optical size.
 <script setup lang="ts">
 import { J3Cluster, J3Icon, J3Text } from "@j3w1/ui";
 
-const names = ["incoming", "outgoing", "credit", "refund", "transfer"];
+const names = ["incoming", "outgoing", "credit", "refund", "transfer", "pr-draft", "pr-running", "pr-failed", "pr-ready", "pr-merged", "pr-closed"];
 </script>
 
 <template>
@@ -1622,7 +1622,7 @@ The decorative icon adds no tab stop. Put the accessible name on the control.
 
 ## Accessibility
 
-Pair symbols with visible text. The icon is hidden from assistive technology. Size follows density unless specified in pixels. The icon draws in currentColor: the element that holds it supplies the colour role, and brand adds only the j3-icon-brand class. The 16-unit icons (inbox, globe, more) keep their own 1.35 stroke, and the role marks (rm-) and status glyphs (sg-) are filled; this full set needs app.use(UI). A name with nothing to draw stays empty and warns once in development. Selection follows the provider and defaults to off for chrome.
+Pair symbols with visible text. Decorative icons are hidden from assistive technology; the six pull-request state icons (pr-draft, pr-running, pr-failed, pr-ready, pr-merged, pr-closed) live in the full icon set (app.use(UI)), expose role img with a descriptive screen-reader label and carry default status colours (muted, gold, danger, status-ok, status-merged, danger) that callers can override with color; pr-running, pr-failed and pr-ready share the open pull-request glyph, so pair them with visible text or J3Status where colour cannot be the sole cue. Size follows density unless specified in pixels. Other icons draw in currentColor: the element that holds it supplies the colour role, and brand adds only the j3-icon-brand class. The 16-unit icons (inbox, globe, more) keep their own 1.35 stroke, and the role marks (rm-) and status glyphs (sg-) are filled; this full set needs app.use(UI). A name with nothing to draw stays empty and warns once in development. Selection follows the provider and defaults to off for chrome.
 
 ## Focus ring
 
@@ -1641,6 +1641,11 @@ Import from `@j3w1/ui`.
 
 ## Tokens
 
+- `--color-v5-danger`
+- `--color-v5-gold`
+- `--color-v5-muted`
+- `--color-v5-status-merged`
+- `--color-v5-status-ok`
 - `--color-v5-text`
 - `--density-icon`
 
@@ -7419,8 +7424,8 @@ import { J3Status, J3Table, type J3StatusState } from "@j3w1/ui";
 
 const presence: J3StatusState[] = ["online", "away", "busy", "offline"];
 const states: J3StatusState[] = [
-  "online", "away", "busy", "working", "review", "ok", "success", "failed", "error", "waiting",
-  "idle", "queued", "unknown", "absent", "warning", "info", "offline",
+  "online", "away", "busy", "working", "needs-you", "waiting", "review", "merged", "queued", "ok", "success", "failed", "error",
+  "idle", "unknown", "absent", "warning", "info", "offline",
 ];
 const variants = [
   { name: "tinted", title: "Tinted" },
@@ -7568,7 +7573,7 @@ The status adds no tab stop.
 
 ## Accessibility
 
-Shows one glyph and a word, never colour alone: the word is the default slot, else the label, else the state's word (Waiting for waiting, Blocked with a danger cross for blocked, Down for down); a failed, fail, error or absent state labelled offline keeps that label but takes the failed glyph and tone. Each state has one glyph (a check only for ok and success); presence states (online, away, busy, offline, also set by those labels) show an 8 px presence dot told apart by shape (filled, half, bar, hollow ring) as their only glyph. The glyph is hidden from assistive technology. The glyph is 9 px at the chip's 11.5 px text (8 px at sm) and scales with the text. The chip is 16 px tall (14 px at size sm) on a 12 % tint of its tone, never truncated or wrapped; variants plain, tinted (default), boxed (a 1 px frame) and solid. live pulses the same glyph or dot with v5.motion-progress-slide and stops under reduced motion. A count is shown in the chip and read as its number only, written as 1,200 in every locale. Selection follows the provider and defaults to on for content.
+Shows one glyph and a word, never colour alone: the word is the default slot, else the label, else the state's word (Needs you for needs-you, Waiting for waiting, Blocked with a danger cross for blocked, Down for down); a failed, fail, error or absent state labelled offline keeps that label but takes the failed glyph and tone. Operational states follow Orca's cues: working uses v5 gold with a 2 x 4 upright moving dot spinner that stands still under reduced motion, needs-you and waiting use v5 status-attention orange (v5 orange-solid in solid variant), merged uses v5 status-merged purple (v5 merged-solid in solid variant) with a merge mark, review uses v5 heading white, queued uses darker secondary rose v5 muted with an empty ring, and ok/success and failed/error keep status-ok green and status-danger red. Each state has one glyph (a check only for ok and success); presence states (online, away, busy, offline, also set by those labels) show an 8 px presence dot told apart by shape (filled, half, bar, hollow ring) as their only glyph. The glyph is hidden from assistive technology. The glyph is 9 px at the chip's 11.5 px text (8 px at sm) and scales with the text. The chip is 16 px tall (14 px at size sm) on a 12 % tint of its tone, never truncated or wrapped; variants plain, tinted (default), boxed (a 1 px frame) and solid. live pulses the same glyph or dot with v5.motion-progress-slide and stops under reduced motion. A count is shown in the chip and read as its number only, written as 1,200 in every locale. Selection follows the provider and defaults to on for content.
 
 ## Focus ring
 
@@ -7581,8 +7586,8 @@ Import from `@j3w1/ui`.
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `label` | `string` | No | — | Visible or accessible name of the control. |
-| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "blocked" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down"` | No | — | Current interaction or workflow state. |
-| `tone` | `"ok" \| "warn" \| "danger" \| "info" \| "violet" \| "quiet" \| "bright"` | No | — | Choose violet or bright for emphasis, or use a semantic status tone. |
+| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "merged" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "needs-you" \| "blocked" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down"` | No | — | Current interaction or workflow state. |
+| `tone` | `"ok" \| "warn" \| "danger" \| "info" \| "violet" \| "quiet" \| "bright" \| "working" \| "attention" \| "review" \| "merged" \| "queued"` | No | — | Choose violet or bright for emphasis, or use a semantic status tone. |
 | `live` | `boolean` | No | `false` | Pulse the single status symbol. |
 | `boxed` | `boolean` | No | `false` | Use a framed status treatment. |
 | `variant` | `"plain" \| "tinted" \| "boxed" \| "solid"` | No | `"tinted"` | Choose tinted, plain, boxed or solid. |
@@ -7598,13 +7603,21 @@ Import from `@j3w1/ui`.
 ## Tokens
 
 - `--color-v5-bright`
+- `--color-v5-gold`
 - `--color-v5-gold-solid`
 - `--color-v5-green-solid`
+- `--color-v5-heading`
+- `--color-v5-merged-solid`
+- `--color-v5-muted`
+- `--color-v5-orange-solid`
 - `--color-v5-primary`
 - `--color-v5-red-solid`
+- `--color-v5-select`
 - `--color-v5-sky-solid`
+- `--color-v5-status-attention`
 - `--color-v5-status-danger`
 - `--color-v5-status-info`
+- `--color-v5-status-merged`
 - `--color-v5-status-ok`
 - `--color-v5-status-quiet`
 - `--color-v5-status-violet`
@@ -10982,7 +10995,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `title` | `string` | No | — | Heading for the content. |
 | `message` | `string` | No | — | Message to show the reader. |
-| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "blocked" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down" \| "danger"` | No | `"info"` | Current interaction or workflow state. |
+| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "merged" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "needs-you" \| "blocked" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down" \| "danger"` | No | `"info"` | Current interaction or workflow state. |
 | `closable` | `boolean` | No | `false` | Provide a dismiss button. |
 | `details` | `string` | No | — | Additional context or error details. |
 | `retry` | `boolean` | No | `false` | Offer another attempt after an error. |
@@ -11117,7 +11130,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `title` | `string` | No | — | Heading for the content. |
 | `message` | `string` | No | — | Message to show the reader. |
-| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "blocked" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down" \| "danger"` | No | `"info"` | Current interaction or workflow state. |
+| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "merged" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "needs-you" \| "blocked" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down" \| "danger"` | No | `"info"` | Current interaction or workflow state. |
 | `closable` | `boolean` | No | `false` | Provide a dismiss button. |
 | `details` | `string` | No | — | Additional context or error details. |
 | `retry` | `boolean` | No | `false` | Offer another attempt after an error. |
@@ -11248,7 +11261,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `title` | `string` | No | — | Heading for the content. |
 | `message` | `string` | No | — | Message to show the reader. |
-| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "blocked" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down" \| "danger"` | No | `"info"` | Current interaction or workflow state. |
+| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "merged" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "needs-you" \| "blocked" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down" \| "danger"` | No | `"info"` | Current interaction or workflow state. |
 | `closable` | `boolean` | No | `false` | Provide a dismiss button. |
 | `details` | `string` | No | — | Additional context or error details. |
 | `retry` | `boolean` | No | `false` | Offer another attempt after an error. |
@@ -11791,7 +11804,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `title` | `string` | No | — | Heading for the content. |
 | `message` | `string` | No | — | Message to show the reader. |
-| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "blocked" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down"` | No | `"idle"` | Current interaction or workflow state. |
+| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "merged" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "needs-you" \| "blocked" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down"` | No | `"idle"` | Current interaction or workflow state. |
 | `inline` | `boolean` | No | `false` | Use the compact inline presentation. |
 | `closable` | `boolean` | No | `false` | Provide a dismiss button. |
 | `details` | `string` | No | — | Additional context or error details. |
@@ -11939,7 +11952,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `title` | `string` | No | — | Heading for the content. |
 | `message` | `string` | No | — | Message to show the reader. |
-| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "blocked" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down"` | No | `"error"` | Current interaction or workflow state. |
+| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "merged" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "needs-you" \| "blocked" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down"` | No | `"error"` | Current interaction or workflow state. |
 | `inline` | `boolean` | No | `false` | Use the compact inline presentation. |
 | `closable` | `boolean` | No | `false` | Provide a dismiss button. |
 | `details` | `string` | No | — | Additional context or error details. |
@@ -12063,7 +12076,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `title` | `string` | No | — | Heading for the content. |
 | `message` | `string` | No | — | Message to show the reader. |
-| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "blocked" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down"` | No | `"queued"` | Current interaction or workflow state. |
+| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "merged" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "needs-you" \| "blocked" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down"` | No | `"queued"` | Current interaction or workflow state. |
 | `inline` | `boolean` | No | `false` | Use the compact inline presentation. |
 | `closable` | `boolean` | No | `false` | Provide a dismiss button. |
 | `details` | `string` | No | — | Additional context or error details. |
@@ -12092,6 +12105,8 @@ Import from `@j3w1/ui`.
 - `--color-v5-muted`
 - `--color-v5-selected`
 - `--color-v5-sky`
+- `--color-v5-status-attention`
+- `--color-v5-status-merged`
 - `--color-v5-text`
 - `--font-weight-bold`
 - `--font-weight-regular`
@@ -13075,7 +13090,7 @@ The amount adds no tab stop.
 
 ## Accessibility
 
-Formats a monetary balance or movement in one consistent convention across every locale: comma thousands with no spaces, dot decimals, S/ for Peruvian soles (PEN), a true minus sign (−) and the sign before the currency symbol, with the numeric run isolated left-to-right so RTL containers keep host direction on the unit code or note. Movements never rely on colour alone: inflows carry a + sign in v5 money-in green, outflows a − sign in v5 money-out red, and zero, neutral, balance, category and masked amounts stay neutral in v5 money-neutral without a plus sign; directly disabled amounts render in v5 money-note at 38 % opacity with aria-disabled, while figures inside an aria-disabled ancestor shift to v5 money-note without adding a local opacity or aria-disabled attribute. Every figure exposes its spoken wording (or "masked amount" when masked) through visually hidden screen-reader text with aria-hidden on the visual digits and mask, never through a prohibited aria-label on a bare span. Four sizes on rem scales with weight 700 and tabular figures: row 12 / 16 px, list 14 / 18 px (default), card 20 / 24 px and hero 32 / 36 px (−0.02em tracking); decimals sit at 0.72em in 75 % of the amount's colour mixed with canvas (77 % on outflow to meet 4.5:1 contrast), aligned to the top on card and hero. code adds a non-interactive unit chip sized with clamp(caption, 0.70em, 15 px) and centred on the digits (hovering takes v5 hover); privacy masking hides the digits behind width-preserving dots (••••) sized via CSS grid so short figures never overflow, resolving in strict precedence order: explicit :masked="true" wins, a provided J3_PRIVACY_KEY Ref<boolean> scope supplies the next decision, explicit :masked="false" opts out of session privacy when no scope is provided, and otherwise J3Money adopts usePrivacyMode() (backed by sessionStorage j3-privacy=1) on mount. To omit clear amounts and change pills from the initial HTTP markup itself, server and client must agree via the exported J3_PRIVACY_KEY or the masked prop. Separately, when privacy state lives only in browser sessionStorage (j3-privacy=1), setting data-j3-privacy="1" on html before first paint hides clear digits, spoken text and change pills from both display and assistive technology until each figure mounts and stamps data-j3-hydrated="1" to apply its resolved privacy state. Amount changes hold a 22 % money tint for 600 ms and then ease out over 600 ms once the flash class clears, suppressing both tint and transition immediately when masked or disabled, and skipping under non-finite values, prefers-reduced-motion or provider motion reduce. At hero size, change renders a wrapping J3Status change pill with one decorative arrow, visually hidden direction text (Up, Down or Unchanged) and unsigned magnitudes (hidden while masked or non-finite), and sparkline renders a compact SVG trend line from finite points. A long amount scrolls inside its own box, which can cut a sliver off the characters at its edges at fractional positions; a container with at least 1 px of space there and no reversed direction can show them again with --j3-money-start-room: 1px at the start edge and, for an amount with no unit code or note, --j3-money-end-room: 1px at the end edge (both off by default). The amount must not be able to grow past its container, every J3Money inside the container inherits the setting, and at 125 % and 150 % zoom the text can move by one device pixel. Selection follows the provider and defaults to on for content.
+Formats a monetary balance or movement in one consistent convention across every locale: comma thousands with no spaces, dot decimals, S/ for Peruvian soles (PEN), a true minus sign (−) and the sign before the currency symbol, with the numeric run isolated left-to-right so RTL containers keep host direction on the unit code or note. Movements never rely on colour alone: inflows carry a + sign in v5 money-in green, outflows a − sign in v5 money-out red, and zero, neutral, balance, category and masked amounts stay neutral in v5 money-neutral without a plus sign; directly disabled amounts render in v5 money-note at 38 % opacity with aria-disabled, while figures inside an aria-disabled ancestor shift to v5 money-note without adding a local opacity or aria-disabled attribute. Every figure exposes its spoken wording (or "masked amount" when masked) through visually hidden screen-reader text with aria-hidden on the visual digits and mask, never through a prohibited aria-label on a bare span. Four sizes on rem scales with weight 700 and tabular figures: row 12 / 16 px, list 14 / 18 px (default), card 20 / 24 px and hero 32 / 36 px (−0.02em tracking); decimals sit at 0.72em in 75 % of the amount's colour mixed with canvas (77 % on outflow to meet 4.5:1 contrast), aligned to the top on card and hero. code adds a non-interactive unit chip sized with clamp(caption, 0.70em, 15 px) and centred on the digits (hovering takes v5 hover); privacy masking hides the digits behind width-preserving dots (••••) sized via CSS grid so short figures never overflow, resolving in strict precedence order: explicit :masked="true" wins, a provided J3_PRIVACY_KEY Ref<boolean> scope supplies the next decision, explicit :masked="false" opts out of session privacy when no scope is provided, and otherwise J3Money adopts usePrivacyMode() (in memory by default, or persisted under j3-privacy=1 when the app opts in with setPrivacyStorage) on mount. To omit clear amounts and change pills from the initial HTTP markup itself, server and client must agree via the exported J3_PRIVACY_KEY or the masked prop. Separately, when privacy state is persisted in browser storage via setPrivacyStorage (j3-privacy=1), setting data-j3-privacy="1" on html before first paint hides clear digits, spoken text and change pills from both display and assistive technology until each figure mounts and stamps data-j3-hydrated="1" to apply its resolved privacy state. Amount changes hold a 22 % money tint for 600 ms and then ease out over 600 ms once the flash class clears, suppressing both tint and transition immediately when masked or disabled, and skipping under non-finite values, prefers-reduced-motion or provider motion reduce. At hero size, change renders a wrapping J3Status change pill with one decorative arrow, visually hidden direction text (Up, Down or Unchanged) and unsigned magnitudes (hidden while masked or non-finite), and sparkline renders a compact SVG trend line from finite points. A long amount scrolls inside its own box, which can cut a sliver off the characters at its edges at fractional positions; a container with at least 1 px of space there and no reversed direction can show them again with --j3-money-start-room: 1px at the start edge and, for an amount with no unit code or note, --j3-money-end-room: 1px at the end edge (both off by default). The amount must not be able to grow past its container, every J3Money inside the container inherits the setting, and at 125 % and 150 % zoom the text can move by one device pixel. Selection follows the provider and defaults to on for content.
 
 ## Focus ring
 
@@ -13288,7 +13303,7 @@ In the live state, unless the provided privacy ref is readonly, Tab reaches the 
 
 ## Accessibility
 
-Renders a framed section on v5 canvas with a 1 px v5 control border, 12 px padding, 8 px gaps, container-type inline-size, and a level-2 J3PageHeader underlined by a one-device-pixel v5 title line. The header pairs the optional tabular freshness stamp (v5 subtle, or v5 gold with a warning glyph when stale) with a tertiary icon-only eye toggle button backed by usePrivacyMode() (exposing aria-pressed and switching its accessible name between "Hide amounts" and "Show amounts" with the same privacy scope as J3Money. A provided privacy ref takes precedence over sessionStorage and a readonly ref disables the toggle). The primary figure delegates to J3Money at size hero (32 / 36 px on rem scales, kind balance, code true, optional change pill and mini sparkline), followed by an optional approximate conversion line (decorative ≈ plus row-size neutral J3Money when approxAmount is finite and approxCurrency is set) and an optional footer bordered by 1 px v5 line for the actions slot. loading sets aria-busy true with a two-line J3Skeleton, empty renders the centred finance empty block with a 1 px v5 data-rule hairline and neutral 0 figure, and error delegates to J3ErrorState ("Balance unavailable") forwarding retry. At 480 px and narrower, the header actions wrap below the heading with space-between alignment and zero horizontal overflow. Selection follows the provider and defaults to on for content.
+Renders a framed section on v5 canvas with a 1 px v5 control border, 12 px padding, 8 px gaps, container-type inline-size, and a level-2 J3PageHeader underlined by a one-device-pixel v5 title line. The header pairs the optional tabular freshness stamp (v5 subtle, or v5 gold with a warning glyph when stale) with a tertiary icon-only eye toggle button backed by usePrivacyMode() (exposing aria-pressed and switching its accessible name between "Hide amounts" and "Show amounts" with the same privacy scope as J3Money. A provided privacy ref takes precedence over usePrivacyMode() (which stays in memory unless the app opts in with setPrivacyStorage) and a readonly ref disables the toggle). The primary figure delegates to J3Money at size hero (32 / 36 px on rem scales, kind balance, code true, optional change pill and mini sparkline), followed by an optional approximate conversion line (decorative ≈ plus row-size neutral J3Money when approxAmount is finite and approxCurrency is set) and an optional footer bordered by 1 px v5 line for the actions slot. loading sets aria-busy true with a two-line J3Skeleton, empty renders the centred finance empty block with a 1 px v5 data-rule hairline and neutral 0 figure, and error delegates to J3ErrorState ("Balance unavailable") forwarding retry. At 480 px and narrower, the header actions wrap below the heading with space-between alignment and zero horizontal overflow. Selection follows the provider and defaults to on for content.
 
 ## Focus ring
 
@@ -14394,15 +14409,17 @@ Group financial movements by day with sticky day totals, circular kind icons, ev
 
 ```vue
 <script setup lang="ts">
-import { J3Ledger, type J3LedgerItem } from "@j3w1/ui";
+import { J3Ledger, type J3LedgerEntry } from "@j3w1/ui";
 
-const movements: readonly J3LedgerItem[] = [
+const movements: readonly J3LedgerEntry[] = [
   { id: "mv-1", day: "Today · Dec 14", title: "Container deposit settlement", counterparty: "Bramblequay Freight Ltd", time: "14:08", kind: "out", amount: 18400, currency: "USD", status: "matched", statusLabel: "Matched · R12", evidence: "Wire #W12", evidenceHref: "#main", showCode: false },
   { id: "mv-2", day: "Today · Dec 14", title: "Inbound retail sweep", counterparty: "Larkspur Port Clearing", time: "11:42", kind: "in", amount: 26500, currency: "USD", status: "settled", statusLabel: "Settled", evidence: "Receipt #R09", evidenceHref: "#main", showCode: false },
   { id: "mv-3", day: "Today · Dec 14", title: "FX conversion USD → CNY", counterparty: "Alderstone Treasury Desk", time: "09:15", kind: "exchange", amount: 10000, currency: "USD", status: "pending", statusLabel: "Pending", initials: "MT", showCode: true },
-  { id: "mv-4", day: "Yesterday · Dec 13", title: "Carton printing balance", counterparty: "Tallowbox Packaging Co", time: "17:20", kind: "out", amount: 4320.5, currency: "USD", status: "matched", statusLabel: "Matched", evidence: "Inv #SP-441", evidenceHref: "#main", showCode: false },
-  { id: "mv-5", day: "Yesterday · Dec 13", title: "Customs brokerage hold", counterparty: "Pacific Basin Agency", time: "15:05", kind: "fee", amount: 640, currency: "USD", status: "declined", statusLabel: "Declined", initials: "PB", showCode: false },
-  { id: "mv-6", day: "Yesterday · Dec 13", title: "Distributor invoice settle", counterparty: "L. Morales · West Coast", time: "10:30", kind: "in", amount: 12950, currency: "USD", status: "settled", statusLabel: "Settled", initials: "LM", showCode: false },
+  { id: "gap-1", kind: "gap", label: "Dec 11–13 · 3 days with no movements" },
+  { id: "mv-4", day: "Dec 10", title: "Carton printing balance", counterparty: "Tallowbox Packaging Co", time: "17:20", kind: "out", amount: 4320.5, currency: "USD", status: "matched", statusLabel: "Matched", evidence: "Inv #SP-441", evidenceHref: "#main", showCode: false },
+  { id: "mv-5", day: "Dec 10", title: "Customs brokerage hold", counterparty: "Pacific Basin Agency", time: "15:05", kind: "fee", amount: 640, currency: "USD", status: "declined", statusLabel: "Declined", initials: "PB", showCode: false },
+  { id: "gap-2", kind: "gap", tone: "warn", days: 21 },
+  { id: "mv-6", day: "Nov 18", title: "Distributor invoice settle", counterparty: "L. Morales · West Coast", time: "10:30", kind: "in", amount: 12950, currency: "USD", status: "settled", statusLabel: "Settled", initials: "LM", showCode: false },
 ];
 </script>
 
@@ -14413,7 +14430,7 @@ const movements: readonly J3LedgerItem[] = [
 
 ## Usage
 
-Pending and declined movements stay neutral with their status glyph. Keep currency codes in the header or only on mixed-currency rows.
+Pending and declined rows stay neutral with their glyph. Use gap entries for missing days: quiet for no movements, warn for days missing from the records.
 
 ### Do and don't
 
@@ -14437,11 +14454,11 @@ Each day starts with a net amount. Rows show the party, evidence, signed value a
 
 ## Keyboard
 
-Each movement row wrapper is a non-focusable listitem; interactive rows expose a named native select button (button.j3-ledger-select) with a 1 px solid v5 focus ring 2 px inside its edge that emits select on Enter or Space. Evidence links and buttons sit independently in Tab order (never nested inside the select button) with a 24 x 24 px hit area and a 1 px solid v5 focus ring 2 px outside their edge, and never trigger select: with an evidence listener Enter (or Space on a button) emits evidence, without one Enter opens the link; evidence with neither a listener nor an allowed address is no tab stop. When height is set and the list overflows, the J3ScrollArea viewport is a tab stop with J3ScrollArea's 3 px inset focus ring and scroll-padding-top so sticky day headers never cover focused controls on Tab or Shift+Tab.
+Each movement row wrapper is a non-focusable listitem; interactive rows expose a named native select button (button.j3-ledger-select) with a 1 px solid v5 focus ring 2 px inside its edge that emits select on Enter or Space. Gap entries (kind: "gap") are non-focusable listitems and add no tab stop. Evidence links and buttons sit independently in Tab order (never nested inside the select button) with a 24 x 24 px hit area and a 1 px solid v5 focus ring 2 px outside their edge, and never trigger select: with an evidence listener Enter (or Space on a button) emits evidence, without one Enter opens the link; evidence with neither a listener nor an allowed address is no tab stop. When height is set and the list overflows, the J3ScrollArea viewport is a tab stop with J3ScrollArea's 3 px inset focus ring and scroll-padding-top so sticky day headers never cover focused controls on Tab or Shift+Tab.
 
 ## Accessibility
 
-Renders a framed financial movement ledger with role list named by label (default "Ledger movements") and role listitem per movement. Grouped mode renders sticky day headers on color.v5.canvas with color.v5.data-rule dividers and net day totals excluding declined rows; flat mode renders a single list. Pending and declined rows stay muted in color.v5.rose with neutral or disabled J3Money figures and explicit J3Status glyphs, never colour alone. Evidence is a link when evidenceHref passes row-url.ts, a button when only the evidence event is listened to, and plain text with no focus stop when there is neither; a refused URL counts as no address, and a link that opens a new tab says so. Loading renders three avatar J3Skeleton blocks with aria-busy; error delegates to J3ErrorState with Retry; empty renders the centred finance zero-state with a color.v5.data-rule hairline. Below 550 px container width, amounts and status pills reflow cleanly under the body column. Selection follows the provider and defaults to on for content.
+Renders a framed financial movement ledger with role list named by label (default "Ledger movements") and role listitem per movement or gap. Grouped mode renders sticky day headers on color.v5.canvas with color.v5.data-rule dividers and net day totals excluding declined rows; flat mode renders a single list. Gap entries ({ kind: "gap", label?, days?, tone?: "quiet" | "warn" }) render a full-width centred dashed break with no card and no amount column, placed between day groups outside day totals: quiet (default) uses color.v5.line rules and muted text (defaulting from days to "N days with no movements", singular for 1 day), while warn uses bold color.v5.gold text, matching gold dashed rules and a warning J3Icon (defaulting from days to "N days missing from the records", singular for 1 day), never colour alone. Pending and declined rows stay muted in color.v5.rose with neutral or disabled J3Money figures and explicit J3Status glyphs, never colour alone. Evidence is a link when evidenceHref passes row-url.ts, a button when only the evidence event is listened to, and plain text with no focus stop when there is neither; a refused URL counts as no address, and a link that opens a new tab says so. Loading renders three avatar J3Skeleton blocks with aria-busy; error delegates to J3ErrorState with Retry; empty renders the centred finance zero-state with a color.v5.data-rule hairline. Below 550 px container width, amounts and status pills reflow cleanly under the body column. Selection follows the provider and defaults to on for content.
 
 ## Focus ring
 
@@ -14455,7 +14472,7 @@ Import from `@j3w1/ui`.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `items` | `readonly J3LedgerItem[]` | No | — | Ordered entries to display. |
+| `items` | `readonly J3LedgerEntry[]` | No | — | Movement rows and optional gap dividers (`{ kind: "gap", label?, days?, tone?: "quiet" \| "warn" }`). With `days`, defaults to "N days with no movements" (`quiet`) or "N days missing from the records" (`warn`), singular for 1 day. |
 | `currency` | `string` | No | `"USD"` | Currency code used for monetary values. |
 | `grouped` | `boolean` | No | `true` | Group related entries together. |
 | `label` | `string` | No | `"Ledger movements"` | Visible or accessible name of the control. |
@@ -14478,12 +14495,15 @@ Import from `@j3w1/ui`.
 - `--color-v5-control`
 - `--color-v5-data-rule`
 - `--color-v5-focus`
+- `--color-v5-gold`
 - `--color-v5-hairline`
 - `--color-v5-heading`
 - `--color-v5-hover`
 - `--color-v5-item-title`
+- `--color-v5-line`
 - `--color-v5-link`
 - `--color-v5-money-label`
+- `--color-v5-muted`
 - `--color-v5-subtle`
 - `--color-v5-text`
 - `--hair`

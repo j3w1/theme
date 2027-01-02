@@ -126,10 +126,10 @@ export function matchRuns(value: string | number | null | undefined, query: stri
 
 export type J3StatusState =
   | "online" | "away" | "busy" | "offline"
-  | "working" | "review" | "ok" | "success" | "failed" | "error" | "waiting" | "blocked"
+  | "working" | "review" | "merged" | "ok" | "success" | "failed" | "error" | "waiting" | "needs-you" | "blocked"
   | "idle" | "queued" | "unknown" | "absent" | "warning" | "info"
   | "warn" | "fail" | "down";
-export type J3StatusTone = "ok" | "warn" | "danger" | "info" | "violet" | "quiet" | "bright";
+export type J3StatusTone = "ok" | "warn" | "danger" | "info" | "violet" | "quiet" | "bright" | "working" | "attention" | "review" | "merged" | "queued";
 export type J3StatusVariant = "plain" | "tinted" | "boxed" | "solid";
 
 export interface J3StatusProps {
@@ -161,9 +161,9 @@ export const statusMetadata = {
     label: { required: false, type: "string" },
     state: {
       required: false,
-      type: '"online" | "away" | "busy" | "offline" | "working" | "review" | "ok" | "success" | "failed" | "error" | "waiting" | "blocked" | "idle" | "queued" | "unknown" | "absent" | "warning" | "info" | "warn" | "fail" | "down"',
+      type: '"online" | "away" | "busy" | "offline" | "working" | "review" | "merged" | "ok" | "success" | "failed" | "error" | "waiting" | "needs-you" | "blocked" | "idle" | "queued" | "unknown" | "absent" | "warning" | "info" | "warn" | "fail" | "down"',
     },
-    tone: { required: false, type: '"ok" | "warn" | "danger" | "info" | "violet" | "quiet" | "bright"' },
+    tone: { required: false, type: '"ok" | "warn" | "danger" | "info" | "violet" | "quiet" | "bright" | "working" | "attention" | "review" | "merged" | "queued"' },
     live: { required: false, type: "boolean", default: statusDefaults.live },
     boxed: { required: false, type: "boolean", default: statusDefaults.boxed },
     variant: { required: false, type: '"plain" | "tinted" | "boxed" | "solid"', default: statusDefaults.variant },
@@ -177,22 +177,29 @@ export const statusMetadata = {
 } satisfies ComponentMetadata<J3StatusProps, J3StatusSlots, Record<never, never>>;
 
 type Tone = Exclude<J3StatusTone, "violet" | "bright">;
+export type J3BaseStatusTone = "ok" | "warn" | "danger" | "info" | "quiet";
+
+/** Maps a J3Status state tone back to one of the five core tones used by badges, chips, text, stats and notices. */
+export const baseStatusTone = (tone: Tone): J3BaseStatusTone =>
+  tone === "attention" ? "warn" : tone === "working" || tone === "review" ? "info" : tone === "queued" ? "quiet" : tone === "merged" ? "ok" : tone;
 
 /** Each state's glyph character, default word and tone (v1.38 parts.js glyphs). */
 export const STATUS_STATES = /* @__PURE__ */ Object.freeze({
   online: ["●", "Online", "ok"],
   away: ["◐", "Away", "warn"],
   busy: ["⊖", "Busy", "danger"],
-  working: ["◉", "Working", "info"],
-  review: ["◇", "Review", "info"],
+  working: ["◉", "Working", "working"],
+  review: ["◇", "Review", "review"],
+  merged: ["⑂", "Merged", "merged"],
   ok: ["✓", "OK", "ok"],
   success: ["✓", "Success", "ok"],
   failed: ["×", "Failed", "danger"],
   error: ["×", "Error", "danger"],
-  waiting: ["!", "Waiting", "warn"],
+  waiting: ["!", "Waiting", "attention"],
+  "needs-you": ["!", "Needs you", "attention"],
   blocked: ["×", "Blocked", "danger"],
   idle: ["○", "Idle", "quiet"],
-  queued: ["◷", "Queued", "quiet"],
+  queued: ["◷", "Queued", "queued"],
   unknown: ["?", "Unknown", "quiet"],
   absent: ["–", "Absent", "quiet"],
   warning: ["!", "Warning", "warn"],
@@ -201,7 +208,7 @@ export const STATUS_STATES = /* @__PURE__ */ Object.freeze({
 } as const satisfies Record<string, readonly [string, string, Tone]>);
 
 type KnownState = keyof typeof STATUS_STATES;
-export type J3StatusGlyph = "ok" | "danger" | "warn" | "review" | "info" | "working" | "neutral" | "queued" | "unknown" | "absent";
+export type J3StatusGlyph = "ok" | "danger" | "warn" | "review" | "merged" | "info" | "working" | "neutral" | "queued" | "unknown" | "absent";
 
 /** The status glyphs, 10 by 10, filled with the text colour (kit v3.2.5 sprite, sg-*). */
 export const STATUS_GLYPHS: Readonly<Record<J3StatusGlyph, { d: string; evenodd?: true }>> = /* @__PURE__ */ Object.freeze({
@@ -209,6 +216,10 @@ export const STATUS_GLYPHS: Readonly<Record<J3StatusGlyph, { d: string; evenodd?
   danger: { d: "M0 1.57L8.43 10L10 8.43L1.57 0ZM8.43 0L0 8.43L1.57 10L10 1.57Z" },
   warn: { d: "M3.9 0L6.1 0L6.1 6.3L3.9 6.3ZM3.9 7.8L6.1 7.8L6.1 10L3.9 10Z" },
   review: { d: "M3.9 0L6.1 0L6.1 2.2L3.9 2.2ZM3.9 3.6L6.1 3.6L6.1 10L3.9 10ZM2 3.6L3.9 3.6L3.9 5.3L2 5.3ZM1.6 8.3L8.4 8.3L8.4 10L1.6 10Z" },
+  merged: {
+    d: "M2.4 .2a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 1 1 0-3.6m0 .95a.85.85 0 1 0 0 1.7.85.85 0 1 0 0-1.7M2.4 6.2a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 1 1 0-3.6m0 .95a.85.85 0 1 0 0 1.7.85.85 0 1 0 0-1.7M7.6 5.8a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 1 1 0-3.6m0 .95a.85.85 0 1 0 0 1.7.85.85 0 1 0 0-1.7M1.85 3.8h1.1v2.4h-1.1zM4.2 1.45C6.5 1.45 8.15 3.1 8.15 5.8H7.05C7.05 3.8 5.9 2.55 4.2 2.55z",
+    evenodd: true,
+  },
   info: { d: "M-0.16 6.04L8.15 6.04L8.15 3.96L-0.16 3.96ZM3.58 1.49L7.18 5L3.58 8.51L5.03 10L10.16 5L5.03 0Z" },
   working: { d: "M5 0A5 5 0 1 1 5 10A5 5 0 1 1 5 0ZM5 1.6A3.4 3.4 0 0 1 5 8.4Z", evenodd: true },
   neutral: { d: "M5 3.3A1.7 1.7 0 1 1 5 6.7A1.7 1.7 0 1 1 5 3.3Z" },
@@ -223,8 +234,8 @@ export const STATUS_GLYPHS: Readonly<Record<J3StatusGlyph, { d: string; evenodd?
 const PRESENCE = /^(online|away|busy|offline)$/i;
 const ALIASES: Partial<Record<string, KnownState>> = { warn: "warning", fail: "failed" };
 const MARKS: Partial<Record<KnownState, J3StatusGlyph>> = {
-  failed: "danger", error: "danger", waiting: "warn", blocked: "danger", warning: "warn", idle: "neutral", success: "ok",
-  ok: "ok", review: "review", info: "info", working: "working", queued: "queued", unknown: "unknown", absent: "absent",
+  failed: "danger", error: "danger", waiting: "warn", "needs-you": "warn", blocked: "danger", warning: "warn", idle: "neutral", success: "ok",
+  ok: "ok", review: "review", merged: "merged", info: "info", working: "working", queued: "queued", unknown: "unknown", absent: "absent",
 };
 
 export interface ResolvedStatus {

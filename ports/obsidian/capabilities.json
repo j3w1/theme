@@ -755,7 +755,7 @@
     "color.v5.heading": {
       "state": "mapped",
       "surface": "markdown",
-      "reason": "Content title and H1–H6 use the canonical heading role (D-033)."
+      "reason": "Content title and H1\u2013H6 use the canonical heading role (D-033)."
     },
     "color.v5.icon": {
       "state": "out-of-scope",
@@ -1706,7 +1706,27 @@
       "state": "out-of-scope",
       "surface": "extended-content",
       "reason": "color.v5.rose: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.status-attention": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "UI kit attention status orange role (D-109); not mapped to a native slot in this port."
+    },
+    "color.v5.orange-solid": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "UI kit solid attention fill role (D-109); not mapped to a native slot in this port."
+    },
+    "color.v5.status-merged": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "UI kit merged PR status purple role (D-109); not mapped to a native slot in this port."
+    },
+    "color.v5.merged-solid": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "UI kit solid merged fill role (D-109); not mapped to a native slot in this port."
     }
   },
-  "rollback": "Select the previous theme or Default in Settings → Appearance → Themes; restore both previous files together to roll back a j3w1 update."
+  "rollback": "Select the previous theme or Default in Settings \u2192 Appearance \u2192 Themes; restore both previous files together to roll back a j3w1 update."
 }

@@ -78,3 +78,43 @@ test("a hidden icon is not displayed, alone or in a wrapper inside a grouped but
   await expect(icons.locator("#shown-icon")).toHaveCSS("display", "inline-flex");
   expect((await icons.locator("#shown-icon").boundingBox())?.width).toBe(18);
 });
+
+test("pull-request state icons carry default status colours, accessible labels and allow caller colour override", verification({
+  component: "j3icon", category: "appearance",
+  states: ["pr-draft", "pr-running", "pr-failed", "pr-ready", "pr-merged", "pr-closed", "override"], variants: ["default"],
+  note: "Chromium computed colours, stroke width and role=img aria-label for the six D-109 PR state icons.",
+}), async ({ page }) => {
+  await fixture(page);
+  const root = page.locator("#pr-icons");
+  const tokenColour = token => root.evaluate((el, name) => {
+    const probe = el.appendChild(document.createElement("span"));
+    probe.style.color = `var(${name})`;
+    const value = getComputedStyle(probe).color;
+    probe.remove();
+    return value;
+  }, token);
+  const expected = [
+    ["pr-draft", "--color-v5-muted", "Draft pull request"],
+    ["pr-running", "--color-v5-gold", "Pull request checks running"],
+    ["pr-failed", "--color-v5-danger", "Pull request checks failed"],
+    ["pr-ready", "--color-v5-status-ok", "Pull request ready"],
+    ["pr-merged", "--color-v5-status-merged", "Merged pull request"],
+    ["pr-closed", "--color-v5-danger", "Closed pull request"],
+  ];
+  for (const [id, token, label] of expected) {
+    const icon = root.locator(`#${id}`);
+    const colour = await tokenColour(token);
+    await expect(icon, id).not.toHaveAttribute("aria-hidden", "true");
+    await expect(icon, id).toHaveCSS("color", colour);
+    const glyph = icon.locator("svg");
+    await expect(glyph, id).toHaveAttribute("viewBox", "0 0 24 24");
+    await expect(glyph, id).toHaveAttribute("role", "img");
+    await expect(glyph, id).toHaveAttribute("aria-label", label);
+    await expect(glyph, id).toHaveCSS("stroke", colour);
+    await expect(glyph, id).toHaveCSS("stroke-width", "1.8px");
+  }
+  const override = root.locator("#pr-override");
+  const heading = await tokenColour("--color-v5-heading");
+  await expect(override).toHaveCSS("color", heading);
+  await expect(override.locator("svg")).toHaveCSS("stroke", heading);
+});

@@ -128,6 +128,29 @@ Previous and Next, the breadcrumbs and `llms.txt` follow the sidebar. Its links 
 lists the page's `##` headings, and the sentence under the title is the page's `description`. The files of a code group
 are drawn below each other, and `[!code ++]` marks in a code block are shown as written.
 
+## Privacy mode storage
+
+`usePrivacyMode()` keeps privacy state in memory by default and does not read or
+write `sessionStorage` or `localStorage`, so apps that forbid browser storage
+can import `J3Money`, `J3Table`, and other finance components without pulling in
+storage access.
+
+Existing apps upgrading from `@j3w1/ui` 5.8.1 — and any app that wants privacy
+mode to persist across reloads under the `j3-privacy` key — must opt in once at
+startup by supplying a storage backend with `setPrivacyStorage`:
+
+```ts
+import { setPrivacyStorage } from "@j3w1/ui";
+
+setPrivacyStorage(() => window.sessionStorage);
+```
+
+Passing a getter (`() => window.sessionStorage`) is safe during SSR and in
+restricted frames where reading `window.sessionStorage` throws `SecurityError`.
+A direct `Storage`-compatible object (`{ getItem, setItem }`) is also accepted;
+call `setPrivacyStorage(null)` to disable persistence and return to in-memory
+state.
+
 ## Session privacy before hydration
 
 When browser session privacy is active, set `data-j3-privacy="1"` on the
