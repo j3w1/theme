@@ -2416,20 +2416,21 @@ test(
       }
 
       if (viewport.width === 412) {
-        // Phone figure values remain readable (>= 20 px) and Status column stays visible without horizontal table scroll.
+        // Phone figure values remain readable (>= 19 px) and Status column stays visible without horizontal table scroll.
         const phoneCheck = await example.evaluate((el) => {
           const statSizes = [...el.querySelectorAll('[data-j3-cmp="J3Stat"] > strong')].map((s) =>
             parseFloat(getComputedStyle(s).fontSize),
           );
           const table = el.querySelector('[data-j3-cmp="J3Table"]');
+          const viewportEl = table?.querySelector(".j3-scroll-area-viewport") ?? table;
           const statusHeader = [...el.querySelectorAll('[data-j3-cmp="J3Table"] thead th')].find((th) =>
             th.textContent?.trim() === "Status",
           );
-          const tableRect = table?.getBoundingClientRect();
+          const tableRect = viewportEl?.getBoundingClientRect();
           const statusRect = statusHeader?.getBoundingClientRect();
           return {
             minStatPx: Math.min(...statSizes),
-            tableOverflow: table ? table.scrollWidth - table.clientWidth : 999,
+            tableOverflow: viewportEl ? viewportEl.scrollWidth - viewportEl.clientWidth : 999,
             statusVisible: Boolean(statusRect && tableRect && statusRect.right <= tableRect.right + 1),
           };
         });
@@ -2443,7 +2444,7 @@ test(
     const example = page.locator('#main-page [data-j3-cmp="J3Page"]');
     await expect(example.locator('[data-j3-cmp="J3SearchField"]')).toHaveCount(1);
     await expect(example.locator('[data-j3-cmp="J3Stat"]')).toHaveCount(4);
-    await expect(example.locator('[data-j3-cmp="J3Sparkline"]')).toHaveCount(2);
+    await expect(example.locator('[data-j3-cmp="J3Sparkline"]')).toHaveCount(4);
     await expect(example).toContainText("Dispatched cartons · count · Mon–Sun");
     // Throughput bars use the calm rose chart role (rgb(233, 148, 153)), not bright red accent.
     await expect(example.locator('[data-j3-cmp="J3Chart"] rect[data-bar]').first()).toHaveCSS("fill", "rgb(233, 148, 153)");
@@ -2479,10 +2480,21 @@ test(
     await example.getByRole("tab", { name: "Delayed", exact: true }).click();
     await expect(example.getByRole("row", { name: /Q-418/ })).toBeVisible();
     await expect(example.getByRole("row", { name: /Q-420/ })).toHaveCount(0);
-    const afterFilterLefts = await headerLefts();
-    expect(afterFilterLefts).toHaveLength(beforeFilterLefts.length);
+    for (const label of ["Delayed", "Ready"]) {
+      await example.getByRole("tab", { name: label, exact: true }).click();
+      const afterFilterLefts = await headerLefts();
+      expect(afterFilterLefts).toHaveLength(beforeFilterLefts.length);
+      for (let i = 0; i < beforeFilterLefts.length; i += 1) {
+        expect(Math.abs(afterFilterLefts[i] - beforeFilterLefts[i]), `column ${i} left edge after ${label}`).toBeLessThanOrEqual(1);
+      }
+    }
+    // Empty search filter also preserves column positions.
+    await example.getByRole("textbox", { name: "Filter queue" }).fill("no-matching-order");
+    await expect(example).toContainText("No orders match the current filter.");
+    const emptyFilterLefts = await headerLefts();
+    expect(emptyFilterLefts).toHaveLength(beforeFilterLefts.length);
     for (let i = 0; i < beforeFilterLefts.length; i += 1) {
-      expect(Math.abs(afterFilterLefts[i] - beforeFilterLefts[i]), `column ${i} left edge after filter`).toBeLessThanOrEqual(1);
+      expect(Math.abs(emptyFilterLefts[i] - beforeFilterLefts[i]), `column ${i} left edge on empty search`).toBeLessThanOrEqual(1);
     }
   },
 );

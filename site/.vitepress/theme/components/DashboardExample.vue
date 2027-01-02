@@ -16,8 +16,8 @@ const summaryByPeriod = {
   "7 d": {
     ordersReady: { value: 142, detail: "+14 vs prior 7 d", history: [18, 22, 19, 25, 21, 17, 20] },
     dispatchedValue: { value: "$48,250", detail: "+6.2 % vs prior 7 d", history: [6100, 7400, 6850, 7920, 6980, 6200, 6800] },
-    onTimeRate: { value: "96.4 %", detail: "−0.8 pp vs target" },
-    delayed: { value: 3, detail: "2 awaiting carrier" },
+    onTimeRate: { value: "96.4 %", detail: "−0.8 pp vs target", history: [97.0, 96.8, 97.4, 96.2, 96.6, 96.1, 96.4] },
+    delayed: { value: 3, detail: "2 awaiting carrier", history: [2, 4, 3, 5, 2, 4, 3] },
     periodLabel: "last 7 days",
     chartPeriod: "Mon–Sun",
     cartons: [
@@ -42,8 +42,8 @@ const summaryByPeriod = {
   "30 d": {
     ordersReady: { value: 584, detail: "+52 vs prior 30 d", history: [128, 146, 152, 158] },
     dispatchedValue: { value: "$196,400", detail: "+4.9 % vs prior 30 d", history: [44200, 48900, 51100, 52200] },
-    onTimeRate: { value: "97.1 %", detail: "+0.3 pp vs target" },
-    delayed: { value: 6, detail: "4 awaiting customs" },
+    onTimeRate: { value: "97.1 %", detail: "+0.3 pp vs target", history: [96.8, 97.0, 97.2, 97.1] },
+    delayed: { value: 6, detail: "4 awaiting customs", history: [8, 7, 5, 6] },
     periodLabel: "last 30 days",
     chartPeriod: "Wk 1–Wk 4",
     cartons: [
@@ -89,7 +89,7 @@ const orders: QueueOrder[] = [
 
 const columns: J3TableColumn[] = [
   { key: "id", label: "Order" },
-  { key: "statusLabel", label: "Status" },
+  { key: "statusLabel", label: "Status", width: "6.5rem" },
   { key: "destination", label: "Destination" },
   { key: "cartons", label: "Cartons", numeric: true },
 ];
@@ -144,9 +144,21 @@ const filteredOrders = computed(() => {
         />
       </J3Stat>
 
-      <J3Stat framed label="On-time rate" :value="summary.onTimeRate.value" :detail="summary.onTimeRate.detail" />
+      <J3Stat framed label="On-time rate" :value="summary.onTimeRate.value" :detail="summary.onTimeRate.detail">
+        <J3Sparkline
+          color="rose"
+          :label="`On-time rate · % · ${summary.periodLabel}`"
+          :items="summary.onTimeRate.history"
+        />
+      </J3Stat>
 
-      <J3Stat framed label="Delayed orders" status="warn" :value="summary.delayed.value" :detail="summary.delayed.detail" />
+      <J3Stat framed label="Delayed orders" status="warn" :value="summary.delayed.value" :detail="summary.delayed.detail">
+        <J3Sparkline
+          color="rose"
+          :label="`Delayed orders · orders · ${summary.periodLabel}`"
+          :items="summary.delayed.history"
+        />
+      </J3Stat>
     </J3Grid>
 
     <J3PageHeader :level="2" title="Outbound throughput">
