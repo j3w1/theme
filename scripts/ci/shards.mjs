@@ -11,6 +11,9 @@ export const HOSTS = ["claude-code", "codex", "orca"];
 // linux-core runs as two matrix shards. Shard 1 holds the files named below,
 // about half of the time; every other file, new ones included, is in shard 2.
 export const CORE_FIRST_SHARD = ["site-agent-files.test.js", "site-versions.test.js"];
+// Built-package contracts run once in `pack` with REQUIRE_UI_DIST=1 instead of
+// running a second time in `linux-core`.
+export const PACK_TESTS = ["css-prefix.test.js", "density-default.test.js"];
 
 export function linuxJobs(ports) {
   const jobs = ["linux-core", "linux-exports"];
@@ -21,7 +24,8 @@ export function linuxJobs(ports) {
   return jobs;
 }
 
-function owner(name, ports) {
+export function owner(name, ports) {
+  if (PACK_TESTS.includes(`${name}.test.js`)) return "pack";
   if (/^(exports|tokens|token-digest|usage|manifest|contrast|eligibility|references)$/.test(name)) return "linux-exports";
   if (/^(host-install|agent-port-colors)$/.test(name)) return "linux-host";
   if (name.startsWith("orca-")) return "linux-orca";

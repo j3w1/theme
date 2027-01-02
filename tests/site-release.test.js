@@ -146,10 +146,13 @@ test("a release tag deploys the checked site after the package, and nothing else
   assert.equal(deploy.steps.at(-1).with.artifact_name, upload.with.name);
   assert.ok(!deploy.steps.some((step) => step.run?.includes("site:build")), "the deploy job never builds another site");
 
-  // One build: checked and packed on every run, then the same file goes to the release and from there to the site.
-  const build = dryRun.steps.find((step) => step.run?.includes("site:build")).run;
-  assert.ok(build.indexOf("site-check.mjs") > build.indexOf("site:build"));
-  assert.ok(build.indexOf("--pack") > build.indexOf("site-check.mjs"));
+  // One build in pack, shared via artifact: checked and packed in release-dry-run, then the same file goes to the release and site.
+  const packJob = jobs.pack;
+  assert.ok(packJob.steps.some((step) => step.run?.includes("site:build")), "pack builds the docs site once");
+  assert.ok(packJob.steps.some((step) => step.uses?.startsWith("actions/upload-artifact@") && step.with?.name === "site-dist"), "pack uploads site-dist");
+  assert.ok(dryRun.steps.some((step) => step.uses?.startsWith("actions/download-artifact@") && step.with?.name === "site-dist"), "release-dry-run downloads site-dist");
+  const checkAndPack = dryRun.steps.find((step) => step.run?.includes("site-check.mjs")).run;
+  assert.ok(checkAndPack.indexOf("--pack") > checkAndPack.indexOf("site-check.mjs"));
   const uploaded = dryRun.steps.find((step) => step.uses?.startsWith("actions/upload-artifact@")).with.name;
   assert.ok(release.steps.some((step) => step.uses?.startsWith("actions/download-artifact@") && step.with.name === uploaded));
   assert.match(release.steps.find((step) => step.run?.includes("gh release create")).run, /site-\*\.tar\.gz/);

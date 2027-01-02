@@ -425,7 +425,7 @@
     height: var(--v5-size-option-height);
     min-height: 0;
     margin: 0;
-    padding: 4px 8px 4px 16px;
+    padding: 4px 8px;
     border: 0;
     background: transparent;
     color: var(--color-v5-text);
@@ -448,8 +448,6 @@
   }
 
   .j3-command-palette .j3-command-palette-option[aria-selected="true"] {
-    padding: 4px 8px;
-    gap: var(--v5-size-space-4);
     background: var(--color-v5-hover);
     color: var(--color-v5-heading);
     font-weight: 700;

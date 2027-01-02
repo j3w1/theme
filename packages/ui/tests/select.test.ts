@@ -126,14 +126,19 @@ it("sends printable option keys to the search field without choosing", async () 
   wrapper.unmount();
 });
 
-it("groups option counts and keeps a leading slot on each option with data-only separators", async () => {
+it("groups option counts and reserves a leading slot only for option icons with no selection check mark (D-105)", async () => {
   const items = [{ label: "Lin", count: 1234, checked: true }, { label: "Chen", icon: "search" }, "-", "Yu"];
   const wrapper = mount(J3Select, { props: { label: "Supplier", options: items, open: true } });
   expect(wrapper.findAll(".j3-select-tick")).toHaveLength(3);
-  expect(wrapper.findAll(".j3-select-tick .j3-icon")).toHaveLength(2);
+  expect(wrapper.findAll(".j3-select-tick .j3-icon")).toHaveLength(1);
   expect(wrapper.findAll("[role=separator]")).toHaveLength(1);
   expect(wrapper.get("small").text()).toBe("1,234");
   wrapper.unmount();
+
+  const plain = mount(J3Select, { props: { label: "Plain", options: ["Lin", "Chen"], modelValue: "Lin", open: true } });
+  expect(plain.findAll(".j3-select-tick")).toHaveLength(0);
+  expect(plain.findAll("[role=option]")[0].attributes("aria-selected")).toBe("true");
+  plain.unmount();
 });
 
 it("keeps the select's selection rules in its own stylesheet in the base layer", () => {

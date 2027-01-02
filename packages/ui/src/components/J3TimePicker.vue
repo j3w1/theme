@@ -622,7 +622,6 @@ function updateEnd(value: string): void {
                     @keydown="onOptionKeydown($event, idx)"
                   >
                     <span class="j3-time-opt-label">{{ opt.label }}</span>
-                    <span v-if="opt.value === normalizedCurVal" class="j3-time-tick" aria-hidden="true">✓</span>
                   </button>
                 </template>
                 <div v-else class="j3-time-empty">No matching {{ mode === "duration" ? "duration" : "time" }}</div>

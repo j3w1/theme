@@ -439,9 +439,9 @@
     "color.v5.muted": "CLI port keeps rose secondary/inactive colours via color.terminal.muted (D-101).",
     "color.v5.subtle": "CLI port keeps rose subtle colour via color.terminal.subtle (D-101).",
     "color.v5.item-title": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
-    "color.v5.status-attention": "UI kit attention status orange role (D-105); not mapped to a native slot in this port.",
-    "color.v5.orange-solid": "UI kit solid attention fill role (D-105); not mapped to a native slot in this port.",
-    "color.v5.status-merged": "UI kit merged PR status purple role (D-105); not mapped to a native slot in this port.",
-    "color.v5.merged-solid": "UI kit solid merged fill role (D-105); not mapped to a native slot in this port."
+    "color.v5.status-attention": "UI kit attention status orange role (D-106); not mapped to a native slot in this port.",
+    "color.v5.orange-solid": "UI kit solid attention fill role (D-106); not mapped to a native slot in this port.",
+    "color.v5.status-merged": "UI kit merged PR status purple role (D-106); not mapped to a native slot in this port.",
+    "color.v5.merged-solid": "UI kit solid merged fill role (D-106); not mapped to a native slot in this port."
   }
 }

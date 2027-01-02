@@ -40,7 +40,7 @@ type on one line when they fit, description below, no leftover insets.
 
 **Rule:** J3Status default: glyph + word at 11.5 px on a 12 % tint of its status tone, no frame, 2 px corners,
 16 px tall (14 px and caption size at `sm`), equal lightness across the six core status tones. Operational states
-follow Orca's cues (D-105): `working` uses `color.v5.gold` (`#f2c672`) with a 2 × 4 upright moving dot spinner that stands
+follow Orca's cues (D-106): `working` uses `color.v5.gold` (`#f2c672`) with a 2 × 4 upright moving dot spinner that stands
 still on a single frame under reduced motion; `needs-you` and `waiting` use `color.v5.status-attention` (`#f75b00`, solid
 `color.v5.orange-solid` `#3b1500`); `merged` uses `color.v5.status-merged` (`#a371f7`, solid `color.v5.merged-solid` `#241242`) with a merge mark; `review` uses `color.v5.heading` (`#f4eeee`); `queued` uses darker secondary
 rose `color.v5.muted` (`#bd787d`) with an empty ring (`status-quiet` stays for `idle`, `unknown`, `absent` and
@@ -77,7 +77,8 @@ avatars under one shared soft band that sweeps every line of the block at the sa
 **Rule:** J3ErrorState: a bare 16 px stroke warning triangle in danger red with a soft glow, the title, one
 message sentence, a Retry button, all centred and at most 32 characters wide, and details in their own black
 monospace block, never inside the message. An inline variant (warning triangle, title · Retry, wrapping when
-narrow) serves table cells and panels.
+narrow) serves table cells and panels. Show at most one J3Banner per active condition; never stack duplicate banners
+for the same condition (D-105).
 
 **Why:** errors must say what happened and offer one way forward.
 

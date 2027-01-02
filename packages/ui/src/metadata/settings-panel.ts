@@ -52,7 +52,7 @@ export interface J3SettingsSection {
   label: string;
   /** A caption drawn above the first of the neighbouring sections that share it. */
   group?: string;
-  /** A J3Icon name; a settings glyph when unset. */
+  /** A J3Icon name; "gear" when unset. */
   icon?: string;
   /** "list" draws the rows as entries with a tile, a filter bar and an actions menu instead of controls. */
   variant?: "list";

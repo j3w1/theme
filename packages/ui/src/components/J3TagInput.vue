@@ -11,7 +11,6 @@ import { useControlAttrs, useFieldControl } from "../primitives/field-control";
 import { usePopup } from "../primitives/popup";
 import { embeddedScroll } from "../primitives/scroll-bar";
 import J3Chip from "./J3Chip.vue";
-import J3Icon from "./J3Icon.vue";
 import J3Match from "./J3Match.vue";
 import J3ScrollArea from "./J3ScrollArea.vue";
 
@@ -242,9 +241,6 @@ defineExpose({ focus: () => input.value?.focus() });
               @pointerdown.prevent
               @click="add(option)"
             >
-              <span class="j3-tag-input-tick" aria-hidden="true">
-                <J3Icon v-if="index === active" name="check" :size="14" />
-              </span>
               <J3Match class="j3-tag-input-option-text" :text="option" :query="text" :selectable="selectable" />
             </button>
           </div>

@@ -99,7 +99,7 @@ ordered by topic.
 | D-102 | Rose default UI text with darker rose second lines | accepted | 2027-01-01 | owner (j3w1, "B. Darker rose" with marked picture, Director msg_e56bd65de08a, #1146) |
 | D-103 | True black at rest: no tinted container backgrounds | accepted | 2027-01-02 | owner (j3w1, card oq-a4cf97af42a9d072d26d0250 "Yes, fix it now" and theme lead tab "yes i agree", #1151) |
 | D-104 | Red is the default for every chart, never rose alone | accepted | 2027-01-02 | owner (j3w1, Jan 2: "the default for bars and graphs in j3w1/theme must be a slightly dark tintent red color"; "the chosen default should always be the dark red", #1166) |
-| D-105 | Orca-aligned status colours and moving working indicator | accepted | 2027-01-02 | owner (j3w1, Jan 2 request, #1167) |
+| D-106 | Orca-aligned status colours, working indicator and PR state icons | accepted | 2027-01-02 | owner (j3w1, Jan 2 requests, #1167) |
 
 ### Typography and density
 
@@ -1967,7 +1967,23 @@ Rules: `spec/rules/colour.md` (`colour.charts-no-blue`), `spec/rules/data-feedba
 
 **Status.** accepted · 2027-01-02 · owner (j3w1, Jan 2 visual review, #1166).
 
-## D-105 Orca-aligned status colours and moving working indicator
+## D-105 Kit icons (gear, coin, home, both-ways), unmoved selection without check marks, and one banner per condition
+
+**Decision.** Four kit icons are added to `@j3w1/ui` (`J3Icon`), single-choice and picker selection drops check marks so labels stay centred and unmoved, and banner guidance requires one banner per condition:
+
+- **Four kit icons (no aliases):**
+  - `gear`: symmetric 8-tooth gear, the documented default icon for settings (also used as `J3SettingsPanel`'s default section icon).
+  - `coin`: modern finance coin with a 3D bottom-right rim in `currentColor` and a green `$` in the middle drawn with the existing `color.v5.money-in` (`#48d178`, `green-200`) role, readable at rail and 16 px sizes.
+  - `home`: simplified house silhouette (pitched roof and walls only).
+  - `both-ways`: horizontal double-headed arrow for bidirectional / "both ways" choices.
+- **Unmoved selection without check marks:** Selected items in pickers and single-choice controls (`J3MonthPicker`, `J3TimePicker`, `J3FollowUpPicker`, `J3Select`, `J3TagInput`, `J3CommandPalette`) keep their labels centred and unmoved — no check mark, tick, checkbox or empty reserved check slot is added to show selection. Selection retains a non-colour cue (`font-weight: 700` with fill and `#f4eeee` text) and works under `@media (forced-colors: active)` via `forced-color-adjust: none` with `Highlight` / `HighlightText`. Form checkboxes, `J3Multiselect`, listing multi-select controls (D-100), `J3ColorField` swatches (no text) and independent on/off `J3Menu` checkbox items keep their marks, and toggling a `J3Menu` checkbox item never shifts label positions.
+- **One banner per condition:** `J3Banner` guidance (`spec/rules/data-feedback.md`, `page-text.json` and generated briefs/contracts) states one banner per active condition rather than stacking duplicate banners.
+
+**Why.** On Jan 2, j3w1 asked for these icons and selection rules: `"the text content should always stay centered and the checkboxes are just unnecessary"` and `"a gear ... must be the default icon for settings"`.
+
+**Status.** accepted · 2027-01-02 · owner (j3w1, #1162). Refines `field.pickers`, `field.time-date`, `icon.set` and `J3Banner` guidance.
+
+## D-106 Orca-aligned status colours, working indicator and PR state icons
 
 **Decision.** Align `J3Status` operational states with Orca's status cues while keeping every state distinct in colour, shape and word:
 
@@ -1981,6 +1997,6 @@ Rules: `spec/rules/colour.md` (`colour.charts-no-blue`), `spec/rules/data-feedba
 
 Rules: `spec/rules/colour.md` (`colour.hues`, `colour.no-orange`), `spec/rules/data-feedback.md` (`status.chip`), `spec/foundations.md`.
 
-**Why.** `J3Status` previously drew both `Working` and `Review` in the same sky blue (`color.v5.status-info`) and `Queued` in pale rose-450 (`color.v5.status-quiet`), making states hard to tell apart. On Jan 2, j3w1 asked for status colours to match Orca: working as moving yellow dots (still when reduced motion is on), "needs you" in stronger bright orange around `#f75b00`, merged pull requests in stronger purple `#a371f7` like GitHub and Orca (existing `#e2afff` was too pale), review in white, and queued in a distinct non-purple tone without soft grey (j3w1 rejected soft grey in D-102). Swatches and film were reviewed by the theme lead (`msg_519cab52e027`, `msg_aae033716ec6`, `msg_2bae9ad25654`, `msg_8ab35f0ecb6c`).
+**Why.** `J3Status` previously drew both `Working` and `Review` in the same sky blue (`color.v5.status-info`) and `Queued` in pale rose-450 (`color.v5.status-quiet`), making states hard to tell apart. On Jan 2, j3w1 asked for status colours to match Orca: working as moving yellow dots (still when reduced motion is on), "needs you" in stronger bright orange around `#f75b00`, merged pull requests in stronger purple `#a371f7` like GitHub and Orca (existing `#e2afff` was too pale), review in white, and queued in a distinct non-purple tone without soft grey (j3w1 rejected soft grey in D-102). Swatches and film were reviewed by the theme lead (`msg_519cab52e027`, `msg_aae033716ec6`, `msg_2bae9ad25654`, `msg_8ab35f0ecb6c`, `msg_f8c8e4ab3b24`).
 
-**Status.** accepted · 2027-01-02 · owner (j3w1, Jan 2 requests; theme lead picks `msg_12bc85446b7a`, `msg_519cab52e027`, `msg_2bae9ad25654`, `msg_8ab35f0ecb6c`, #1167). Adds `color.v5.status-attention`, `color.v5.orange-solid`, `color.v5.status-merged` and `color.v5.merged-solid`.
+**Status.** accepted · 2027-01-02 · owner (j3w1, Jan 2 requests; theme lead picks `msg_12bc85446b7a`, `msg_519cab52e027`, `msg_2bae9ad25654`, `msg_8ab35f0ecb6c`, `msg_f8c8e4ab3b24`, #1167). Adds `color.v5.status-attention`, `color.v5.orange-solid`, `color.v5.status-merged` and `color.v5.merged-solid`.
