@@ -196,7 +196,13 @@ async function ensureActiveVisible(instant = false): Promise<void> {
   await nextTick();
   const el = stripEl.value;
   if (!el) return;
+  const prevSlots = visibleBottomSlots.value;
+  const prevOverflow = hasBottomOverflow.value;
   updateScrollMetrics();
+  if (visibleBottomSlots.value !== prevSlots || hasBottomOverflow.value !== prevOverflow) {
+    await nextTick();
+    updateScrollMetrics();
+  }
   if (current.value === undefined) return;
   const key = String(current.value);
   const tiles = el.querySelectorAll<HTMLElement>("[data-j3-rail-item]");
@@ -270,10 +276,12 @@ watch(viewportWidth, () => {
 
 watch(resolvedMode, (mode) => {
   if (mode === "bottom") {
-    nextTick(() => {
+    nextTick(async () => {
       bindStripObserver();
+      updateScrollMetrics();
+      await nextTick();
       restoreBottomPosition();
-      ensureActiveVisible(true);
+      await ensureActiveVisible(true);
     });
   } else {
     resizeObserver?.disconnect();
@@ -287,10 +295,12 @@ onMounted(() => {
     window.addEventListener("resize", readViewportWidth, { passive: true });
   }
   if (resolvedMode.value === "bottom") {
-    nextTick(() => {
+    nextTick(async () => {
       bindStripObserver();
+      updateScrollMetrics();
+      await nextTick();
       restoreBottomPosition();
-      ensureActiveVisible(true);
+      await ensureActiveVisible(true);
     });
   }
 });

@@ -541,7 +541,7 @@ test(
       await expect(rail).toHaveAttribute("data-j3-mode", "fold");
       await page.setViewportSize({ width: 384, height: 820 });
       await expect(rail).toHaveAttribute("data-j3-mode", "bottom");
-      await expect.poll(() => strip.evaluate((el) => Math.abs(el.scrollLeft - beforeFold))).toBeLessThanOrEqual(1);
+      await expect.poll(() => strip.evaluate((el, target) => Math.abs(el.scrollLeft - target), beforeFold)).toBeLessThanOrEqual(1);
     } finally {
       await context.close();
     }
