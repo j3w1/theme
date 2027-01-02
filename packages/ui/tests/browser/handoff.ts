@@ -94,6 +94,15 @@ createApp({
             handoffs: [],
           }),
         ]),
+        h("div", { id: "handoff-reduced-provider" }, [
+          h(J3Provider, { motion: "reduce" }, () =>
+            h(J3Handoff, {
+              label: "Provider reduced relay",
+              stages,
+              handoffs,
+            }),
+          ),
+        ]),
       ]);
   },
 })

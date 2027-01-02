@@ -17,7 +17,7 @@ test(
     category: "appearance",
     states: ["relay", "selected", "dropped", "flagged", "unrecorded", "empty"],
     variants: ["relay", "table"],
-    note: "Verifies black canvas, curved SVG Bezier connectors, dashed borders and strike-through on dropped items, double left borders on flagged items, explicit Not recorded text for missing values, and minimum 10 px font size.",
+    note: "Verifies black canvas, quiet rgb(42,26,26) frames, curved SVG Bezier connectors, dashed borders and strike-through on dropped items, dotted neutral borders on flagged items, equal-height/top-edge desktop sibling stage cards, explicit Not recorded text for missing values, and minimum 10 px font size.",
   }),
   async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -25,6 +25,20 @@ test(
     const main = root.locator("#handoff-main .j3-handoff");
 
     await expect(main).toHaveCSS("background-color", "rgb(0, 0, 0)");
+    await expect(main).toHaveCSS("border-top-color", "rgb(42, 26, 26)");
+
+    // Desktop sibling stage cards share the same top edge and height
+    const stageRects = await main.locator("button.j3-handoff-stage").evaluateAll((els) =>
+      els.map((el) => {
+        const r = el.getBoundingClientRect();
+        return { top: Math.round(r.top), height: Math.round(r.height) };
+      }),
+    );
+    expect(stageRects.length).toBe(4);
+    for (const rect of stageRects) {
+      expect(Math.abs(rect.top - stageRects[0].top)).toBeLessThanOrEqual(1);
+      expect(Math.abs(rect.height - stageRects[0].height)).toBeLessThanOrEqual(1);
+    }
 
     // Curved horizontal SVG connectors visible at 1440 px
     const hCurves = main.locator(".j3-handoff-svg--horizontal path.j3-handoff-curve");
@@ -88,6 +102,11 @@ test(
       if (width <= 640) {
         await expect(main.locator(".j3-handoff-svg--vertical").first()).toBeVisible();
         await expect(main.locator(".j3-handoff-svg--horizontal").first()).toBeHidden();
+        // Phone stage cards size tightly to content (a4.3: no 104px flex-basis height inflation)
+        const stageHeight = await main.locator("button.j3-handoff-stage").first().evaluate((el) =>
+          Math.round(el.getBoundingClientRect().height),
+        );
+        expect(stageHeight, `phone stage height at ${width}px`).toBeLessThan(88);
       } else {
         await expect(main.locator(".j3-handoff-svg--horizontal").first()).toBeVisible();
         await expect(main.locator(".j3-handoff-svg--vertical").first()).toBeHidden();
@@ -120,7 +139,16 @@ test(
     const root = await openFixture(page);
     const main = root.locator("#handoff-main .j3-handoff");
 
-    // Under reduced motion, live pulse animation is stopped
+    // Under J3Provider motion="reduce" without OS reduced motion, live pulse is also stopped (a4.2)
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    const providerPulse = root
+      .locator("#handoff-reduced-provider .j3-handoff-svg--horizontal path.j3-handoff-curve-pulse")
+      .first();
+    await expect(providerPulse).toHaveCSS("animation-name", "none");
+    await expect(providerPulse).toHaveCSS("opacity", "0");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+
+    // Under OS reduced motion, live pulse animation is stopped
     const pulse = main.locator(".j3-handoff-svg--horizontal path.j3-handoff-curve-pulse").first();
     await expect(pulse).toHaveCSS("animation-name", "none");
     await expect(pulse).toHaveCSS("opacity", "0");

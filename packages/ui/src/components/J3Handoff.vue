@@ -16,7 +16,7 @@ export type {
 
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from "vue";
-import { useSelectable } from "../config";
+import { useSelectable, vJ3Selectable } from "../config";
 import J3Button from "./J3Button.vue";
 import J3Status from "./J3Status.vue";
 import {
@@ -180,23 +180,6 @@ function isHandoffSelected(step: J3NormalizedHandoffStep): boolean {
   return selectedId.value !== null && String(selectedId.value) === String(step.id);
 }
 
-function isHandoffConnectedToSelection(step: J3NormalizedHandoffStep): boolean {
-  if (selectedId.value === null) return false;
-  const current = String(selectedId.value);
-  return current === String(step.id) || current === String(step.from) || current === String(step.to);
-}
-
-function isStageConnectedToSelection(stage: J3NormalizedHandoffStage): boolean {
-  if (selectedId.value === null) return false;
-  const current = String(selectedId.value);
-  if (current === String(stage.id)) return true;
-  return normalizedHandoffs.value.some(
-    (step) =>
-      String(step.id) === current &&
-      (String(step.from) === String(stage.id) || String(step.to) === String(stage.id)),
-  );
-}
-
 function selectStage(stage: J3NormalizedHandoffStage) {
   internalSelected.value = stage.id;
   activeFocusKey.value = stage.key;
@@ -342,17 +325,13 @@ defineExpose<J3HandoffMethods>({
           role="group"
           :aria-label="`${props.label} relay stages`"
         >
-          <template v-for="(segment, idx) in relaySegments" :key="segment.stage.key">
+          <template v-for="segment in relaySegments" :key="segment.stage.key">
             <button
               :ref="(el) => setRelayButtonRef(segment.stage.key, el)"
               type="button"
               :class="[
                 'j3-handoff-stage',
-                idx % 2 === 1 ? 'j3-handoff-stage--offset' : '',
                 isStageSelected(segment.stage) ? 'j3-handoff-stage--selected' : '',
-                isStageConnectedToSelection(segment.stage) && !isStageSelected(segment.stage)
-                  ? 'j3-handoff-stage--linked'
-                  : '',
               ]"
               :tabindex="activeFocusKey === segment.stage.key ? 0 : -1"
               :aria-pressed="isStageSelected(segment.stage)"
@@ -364,18 +343,14 @@ defineExpose<J3HandoffMethods>({
                 <span class="j3-handoff-step-index">{{ formatStepCode(segment.stage.index) }}</span>
                 <span class="j3-handoff-stage-name">{{ segment.stage.label }}</span>
               </span>
-              <span class="j3-handoff-stage-meta">
-                <span
-                  :class="[
-                    'j3-handoff-meta-value',
-                    !segment.stage.role.recorded ? 'j3-handoff-unrecorded' : '',
-                  ]"
-                >{{ segment.stage.role.text }}</span>
+              <span v-if="segment.stage.role.recorded" class="j3-handoff-stage-meta">
+                <span class="j3-handoff-meta-value">{{ segment.stage.role.text }}</span>
               </span>
               <span class="j3-handoff-stage-foot">
                 <J3Status v-if="segment.stage.state" :state="segment.stage.state" size="sm" />
-                <span v-else class="j3-handoff-unrecorded">State: {{ notRecorded }}</span>
+                <span v-else class="j3-handoff-unrecorded">{{ notRecorded }}</span>
                 <span
+                  v-if="segment.stage.time.recorded || segment.stage.state"
                   :class="[
                     'j3-handoff-time',
                     !segment.stage.time.recorded ? 'j3-handoff-unrecorded' : '',
@@ -395,7 +370,6 @@ defineExpose<J3HandoffMethods>({
                 :class="[
                   'j3-handoff-connector',
                   isHandoffSelected(segment.handoff) ? 'j3-handoff-connector--selected' : '',
-                  isHandoffConnectedToSelection(segment.handoff) ? 'j3-handoff-connector--hot' : '',
                   segment.handoff.dropped.length > 0 ? 'j3-handoff-connector--has-dropped' : '',
                   segment.handoff.flagged.length > 0 ? 'j3-handoff-connector--has-flagged' : '',
                   segment.handoff.live ? 'j3-handoff-connector--live' : '',
@@ -482,7 +456,6 @@ defineExpose<J3HandoffMethods>({
           :class="[
             'j3-handoff-card',
             isHandoffSelected(step) ? 'j3-handoff-card--selected' : '',
-            isHandoffConnectedToSelection(step) && !isHandoffSelected(step) ? 'j3-handoff-card--linked' : '',
           ]"
           @click="selectHandoff(step)"
         >
@@ -527,9 +500,9 @@ defineExpose<J3HandoffMethods>({
                   :class="['j3-handoff-item', `j3-handoff-item--${group.status}`]"
                 >
                   <div class="j3-handoff-item-head">
-                    <span :class="['j3-handoff-tag', `j3-handoff-tag--${group.status}`]">
+                    <span :class="['j3-handoff-item-glyph', `j3-handoff-item-glyph--${group.status}`]">
                       <span aria-hidden="true">{{ HANDOFF_STATUS_META[group.status].glyph }}</span>
-                      {{ HANDOFF_STATUS_META[group.status].label }}
+                      <span class="j3-handoff-sr-only">{{ HANDOFF_STATUS_META[group.status].label }}: </span>
                     </span>
                     <span
                       :class="[
@@ -540,14 +513,15 @@ defineExpose<J3HandoffMethods>({
                     <span v-if="item.kind" class="j3-handoff-item-kind">{{ item.kind }}</span>
                   </div>
                   <div class="j3-handoff-item-detail">
-                    <span :class="!item.value.recorded ? 'j3-handoff-unrecorded' : ''">
-                      {{ group.status === "passed" ? item.value.text : `Value: ${item.value.text}` }}
-                    </span>
                     <span
-                      v-if="group.status !== 'passed'"
+                      v-if="item.value.recorded || group.status === 'passed'"
+                      :class="!item.value.recorded ? 'j3-handoff-unrecorded' : ''"
+                    >{{ item.value.text }}</span>
+                    <span
+                      v-if="group.status !== 'passed' && (item.reason.recorded || !item.value.recorded)"
                       :class="['j3-handoff-item-reason', !item.reason.recorded ? 'j3-handoff-unrecorded' : '']"
                     >
-                      Reason: {{ item.reason.text }}
+                      {{ item.reason.recorded ? item.reason.text : `Reason: ${item.reason.text}` }}
                     </span>
                   </div>
                 </li>
@@ -573,7 +547,7 @@ defineExpose<J3HandoffMethods>({
           <tbody>
             <tr v-for="stage in normalizedStages" :key="stage.key">
               <td class="j3-handoff-td-strong">{{ formatStepCode(stage.index) }} · {{ stage.label }}</td>
-              <td :class="!stage.role.recorded ? 'j3-handoff-unrecorded' : ''">{{ stage.role.text }}</td>
+              <td>{{ stage.role.recorded ? stage.role.text : "—" }}</td>
               <td>
                 <J3Status v-if="stage.state" :state="stage.state" size="sm" />
                 <span v-else class="j3-handoff-unrecorded">{{ notRecorded }}</span>

@@ -258,7 +258,10 @@ export function buildHandoffTableRows(
         statusGlyph: meta.glyph,
         statusText: meta.label,
         value: item.value,
-        reason: item.reason,
+        reason:
+          item.status === "passed" && !item.reason.recorded
+            ? { text: "—", recorded: true }
+            : item.reason,
       });
     }
   }
@@ -295,13 +298,13 @@ export function buildConnectorCurve(
   const width = 44;
   const height = 40;
   const even = index % 2 === 0;
-  const y1 = even ? 10 : 30;
-  const y2 = even ? 30 : 10;
+  const y1 = 20;
+  const y2 = 20;
   const x1 = 4;
   const x2 = 39;
-  const c1x = 17;
-  const c2x = 27;
-  const path = `M ${x1} ${y1} C ${c1x} ${y1}, ${c2x} ${y2}, ${x2} ${y2}`;
+  const c1y = even ? 6 : 34;
+  const c2y = even ? 34 : 6;
+  const path = `M ${x1} ${y1} C 16 ${c1y}, 28 ${c2y}, ${x2} ${y2}`;
   const arrow = `M ${x2 - 6} ${y2 - 3.5} L ${x2} ${y2} L ${x2 - 6} ${y2 + 3.5} L ${x2 - 4.2} ${y2} Z`;
   return {
     viewBox: `0 0 ${width} ${height}`,

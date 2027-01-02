@@ -109,7 +109,7 @@ Tab moves from the View as table toggle button (J3Button focus ring) to the acti
 
 ## Accessibility
 
-Renders a named section showing ordered agent stages joined by curved SVG Bezier connectors (horizontal S-curves on wide viewports, vertical S-curves below 640 px with zero horizontal overflow) and per-handoff detail cards listing passed, dropped and flagged items. Dropped and flagged items never rely on colour alone: each carries a distinct glyph (✓ passed, ✕ dropped, ▲ flagged), an uppercase text tag, dedicated section grouping, and distinct quiet neutral border/text styling on true-black surfaces (dashed border and strike-through for dropped, dotted border for flagged, dashed curved connector when items were dropped, with no coloured frames or one-sided coloured lines). Missing or empty optional values render explicitly as "Not recorded" (or notRecordedLabel) and nothing is invented. A View as table toggle switches to semantic stages and handoff-items tables with captions and column scopes, and an aria-live polite status region announces selection and view changes. Live connector pulses stop completely under prefers-reduced-motion: reduce. Selection follows the provider and defaults to on for content.
+Renders a named section on true-black surfaces with quiet divider frames (rgb(42, 26, 26)) showing ordered agent stages joined by curved SVG Bezier connectors (horizontal S-curves on wide viewports with equal-height top-aligned sibling cards, vertical S-curves below 640 px with compact content-sized cards and zero horizontal overflow) and per-handoff detail cards. Dropped and flagged items never rely on colour alone: each sits under its own group heading and carries a distinct glyph with an accessible name (✓ Passed, ✕ Dropped, ▲ Flagged) plus distinct quiet neutral borders and strike-through for dropped items (dashed border, dashed connector) and dotted border for flagged items, with no coloured frames or one-sided coloured lines. Only one item is selected at a time (white text on soft tint). Missing values where they matter render explicitly as "Not recorded" (or notRecordedLabel), leaving empty optional fields out. A View as table toggle switches to semantic true-black stages and handoff-items tables separated by quiet hairlines with explicit outcome words, captions and column scopes; an aria-live polite status region announces selection and view changes. Live connector pulses stop completely under prefers-reduced-motion: reduce and J3Provider motion="reduce". Selection follows the provider and defaults to on for content.
 
 ## Focus ring
 
@@ -150,15 +150,13 @@ Import from `@j3w1/ui`.
 ## Tokens
 
 - `--color-v5-accent`
-- `--color-v5-active`
 - `--color-v5-bright`
 - `--color-v5-canvas`
 - `--color-v5-danger`
-- `--color-v5-data-rule`
+- `--color-v5-divider`
 - `--color-v5-focus`
 - `--color-v5-hairline`
 - `--color-v5-heading`
-- `--color-v5-hover`
 - `--color-v5-item-title`
 - `--color-v5-line`
 - `--color-v5-muted`
@@ -168,9 +166,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-status-warn`
 - `--color-v5-structure`
 - `--color-v5-subtle`
-- `--color-v5-surface`
 - `--color-v5-text`
-- `--color-v5-zebra`
 - `--v5-motion-motion-ease`
 - `--v5-motion-motion-fast`
 - `--v5-motion-progress-slide`

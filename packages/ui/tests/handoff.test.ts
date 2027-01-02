@@ -1,4 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { describe, expect, it, vi } from "vitest";
 import { createSSRApp, h } from "vue";
 import { renderToString } from "@vue/server-renderer";
 import { mount } from "@vue/test-utils";
@@ -108,8 +110,8 @@ describe("handoff primitives", () => {
     const v0 = buildConnectorCurve(0, "vertical");
     expect(h0.path).toContain(" C ");
     expect(h1.path).toContain(" C ");
-    expect(h0.start.y).not.toBe(h0.end.y);
-    expect(h1.start.y).toBe(h0.end.y);
+    expect(h0.start.y).toBe(h0.end.y);
+    expect(h0.path).not.toBe(h1.path);
     expect(v0.path).toContain(" C ");
     expect(v0.start.x).not.toBe(v0.end.x);
   });
@@ -222,6 +224,31 @@ describe("J3Handoff component", () => {
     });
 
     expect(wrapper.find(".j3-handoff-empty").text()).toBe("No stages recorded.");
+  });
+
+  it("mounts standalone via named import without app.use(UI) and sets data-j3-selectable (a4.1)", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const wrapper = mount(J3Handoff, {
+      props: {
+        label: "Standalone relay",
+        stages: sampleStages,
+        handoffs: sampleHandoffs,
+      },
+    });
+    expect(wrapper.attributes("data-j3-selectable")).toBe("true");
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
+  });
+
+  it("guards every :hover rule in j3handoff.css inside @media (hover: hover) (a4.4)", () => {
+    const css = readFileSync(
+      path.resolve(import.meta.dirname, "../src/styles/components/j3handoff.css"),
+      "utf8",
+    );
+    const hoverIdx = css.indexOf("@media (hover: hover)");
+    expect(hoverIdx).toBeGreaterThan(-1);
+    const beforeHoverBlock = css.slice(0, hoverIdx);
+    expect(beforeHoverBlock).not.toContain(":hover");
   });
 
   it("renders on the server via renderToString with curved SVG paths and no warnings", async () => {
