@@ -594,6 +594,7 @@
       "forecast": "Expected future reading.",
       "markerLabel": "Caption describing the reference mark.",
       "paceWarning": "Warning shown when usage exceeds the expected pace.",
+      "tone": "Optional status tone (ok, warn or danger) for the bar and reading, paired with a glyph and spoken state.",
       "valueText": "Text shown instead of the automatic reading."
     },
     "J3Graph": {
