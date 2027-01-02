@@ -3,7 +3,7 @@ import { h, type VNode } from "vue";
 // Multi-part kit icons that combine currentColor with approved v5 semantic colour roles (D-104).
 // Imported directly by J3Icon so they work standalone without app.use(UI), like paths.json.
 const RICH_ICONS: Record<string, () => VNode> = {
-  // Modern coin with a 3D bottom-right rim in currentColor and a green dollar sign from color.v5.money-in.
+  // Modern single coin with a solid 3D bottom-right rim bevel in currentColor and a clear green dollar sign from color.v5.money-in.
   coin: () => h("svg", {
     viewBox: "0 0 24 24",
     fill: "none",
@@ -14,21 +14,20 @@ const RICH_ICONS: Record<string, () => VNode> = {
     class: "j3-icon-glyph",
     focusable: "false",
   }, [
-    // Subtle 3D rim shading between front face and back rim.
+    // Solid 3D rim thickness hugging the lower-right edge of the single coin (no separate second disc).
     h("path", {
-      d: "M16 5l2.6 2.6a7.75 7.75 0 0 1-11 11L5 16a7.75 7.75 0 0 0 11-11Z",
+      d: "M16.8 4.4A9.2 9.2 0 1 1 4.4 16.8A8.8 8.8 0 0 0 16.8 4.4Z",
       fill: "currentColor",
-      opacity: "0.22",
+      opacity: "0.55",
       stroke: "none",
     }),
-    // 3D extruded outer edge.
-    h("path", { d: "M16 5l2.6 2.6a7.75 7.75 0 0 1-11 11L5 16" }),
     // Front coin face rim.
-    h("circle", { cx: "10.5", cy: "10.5", r: "7.75" }),
-    // Green dollar sign in the middle (existing role color.v5.money-in).
+    h("circle", { cx: "10.6", cy: "10.6", r: "8.2" }),
+    // Larger green dollar sign centred on the coin face (existing role color.v5.money-in).
     h("path", {
-      d: "M10.5 5.4v10.2 M12.9 8.1c0-1-1.1-1.6-2.4-1.6s-2.4.6-2.4 1.6c0 1.9 4.8 1.2 4.8 3.4 0 1-1.1 1.7-2.4 1.7s-2.4-.6-2.4-1.7",
+      d: "M10.6 5v11.2 M13.3 8c0-1.1-1.2-1.9-2.7-1.9S7.9 6.9 7.9 8c0 2.1 5.4 1.4 5.4 3.8 0 1.1-1.2 1.9-2.7 1.9s-2.7-.8-2.7-1.9",
       stroke: "var(--color-v5-money-in)",
+      "stroke-width": "2",
     }),
   ]),
 };

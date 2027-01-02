@@ -34,16 +34,19 @@ test("the closed, open and disabled switcher has v1.38's measured look", verific
   await expect(trigger).toHaveText("Workboard");
   await expect(trigger).toHaveCSS("border-top-color", "rgb(200, 26, 26)");
   const panel = root.locator(".j3-popover-panel");
-  // v1.38's list: 140 x 54, its frame joined to the field's lower edge.
-  expect(await size(panel)).toEqual([140, 54]);
+  // Without the removed 20 px check slot (D-104), the list fits its content at 120 x 54, joined to the field's lower edge.
+  expect(await size(panel)).toEqual([120, 54]);
   const current = list.getByRole("option", { selected: true });
   await expect(current).toHaveText("Workboard");
   await expect(current).toHaveCSS("background-color", "rgb(13, 7, 7)");
   await expect(current).toHaveCSS("font-weight", "700");
-  await expect(current.locator("svg")).toBeVisible();
+  await expect(current.locator("svg")).toHaveCount(0);
   const other = list.getByRole("option", { name: "Trade · /trade" });
   await expect(other).toHaveCSS("color", "rgb(233, 148, 153)");
   await expect(other.locator("svg")).toHaveCount(0);
+  const currentLabelBox = await current.locator(".j3-select-text").boundingBox();
+  const otherLabelBox = await other.locator(".j3-select-text").boundingBox();
+  expect(currentLabelBox.x).toBe(otherLabelBox.x);
   await expect(page.getByRole("textbox", { name: "Filter options" })).toHaveCount(0);
   expect(await scan()).toEqual([]);
   await page.keyboard.press("Escape");
