@@ -227,7 +227,7 @@ function matchesActiveScopes(
   for (const id of activeScopes) {
     const target = id.trim().toLowerCase();
     if (raw === target) return true;
-    const def = scopes?.find((s) => s.id.toLowerCase() === target);
+    const def: J3CommandPaletteScope | undefined = scopes?.find((s) => s.id.toLowerCase() === target);
     if (def && raw === def.label.trim().toLowerCase()) return true;
   }
   return false;

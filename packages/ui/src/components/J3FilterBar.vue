@@ -130,10 +130,6 @@ function openSheet(): void {
   sheetOpen.value = true;
 }
 
-function closeSheet(): void {
-  sheetOpen.value = false;
-}
-
 async function drillInto(option: J3FilterBarOption): Promise<void> {
   drilledKey.value = option.key;
   subQuery.value = "";
