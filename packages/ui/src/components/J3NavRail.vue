@@ -189,19 +189,31 @@ async function scrollActiveIntoView(instant = false): Promise<void> {
       }
     }
   };
-  await nextTick();
-  updateScrollMetrics();
-  await nextTick();
-  align();
-  const prevSlots = visibleBottomSlots.value;
-  const prevStart = canScrollStart.value;
-  const prevEnd = canScrollEnd.value;
-  updateScrollMetrics();
-  if (visibleBottomSlots.value !== prevSlots || canScrollStart.value !== prevStart || canScrollEnd.value !== prevEnd) {
+  for (let pass = 0; pass < 3; pass += 1) {
     await nextTick();
+    const prevSlots = visibleBottomSlots.value;
+    const prevStart = canScrollStart.value;
+    const prevEnd = canScrollEnd.value;
     updateScrollMetrics();
+    if (
+      visibleBottomSlots.value !== prevSlots ||
+      canScrollStart.value !== prevStart ||
+      canScrollEnd.value !== prevEnd
+    ) {
+      await nextTick();
+    }
+    const beforeAlignSlots = visibleBottomSlots.value;
+    const beforeAlignStart = canScrollStart.value;
+    const beforeAlignEnd = canScrollEnd.value;
     align();
     updateScrollMetrics();
+    if (
+      visibleBottomSlots.value === beforeAlignSlots &&
+      canScrollStart.value === beforeAlignStart &&
+      canScrollEnd.value === beforeAlignEnd
+    ) {
+      break;
+    }
   }
 }
 
@@ -226,7 +238,11 @@ watch(
 );
 
 watch(viewportWidth, () => {
-  nextTick(updateScrollMetrics);
+  if (resolvedMode.value === "bottom") {
+    scrollActiveIntoView(true);
+  } else {
+    nextTick(updateScrollMetrics);
+  }
 });
 
 watch(resolvedMode, (mode) => {

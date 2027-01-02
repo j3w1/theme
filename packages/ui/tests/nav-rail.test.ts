@@ -147,11 +147,13 @@ describe("J3NavRail", () => {
     expect(btns[2].attributes("aria-current")).toBeUndefined();
   });
 
-  it("preserves forced-colors active HighlightText focus ring and standalone selectable CSS rules (a4.3, a4.6)", () => {
+  it("preserves forced-colors active HighlightText hover/focus rules and standalone selectable CSS rules (a4.3, a4.6, a5.2)", () => {
     const css = readFileSync(path.resolve(__dirname, "../src/styles/components/j3navrail.css"), "utf8");
     expect(css).toContain("forced-color-adjust: none;");
-    expect(css).toContain(".j3-nav-rail-btn.j3-nav-rail-btn--active:focus-visible");
-    expect(css).toContain("outline-color: HighlightText;");
+    const forcedBlock = css.slice(css.indexOf("@media (forced-colors: active)"));
+    expect(forcedBlock).toContain(".j3-nav-rail-btn.j3-nav-rail-btn--active:hover:not(:disabled):not(.j3-nav-rail-btn--disabled)");
+    expect(forcedBlock).toContain(".j3-nav-rail-btn.j3-nav-rail-btn--active:focus-visible");
+    expect(forcedBlock).toContain("outline-color: HighlightText;");
 
     const baseCss = readFileSync(path.resolve(__dirname, "../src/styles/base.css"), "utf8");
     expect(baseCss).toContain(".j3-nav-rail");

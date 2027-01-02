@@ -355,7 +355,8 @@
       border-color: CanvasText;
     }
 
-    .j3-nav-rail-btn.j3-nav-rail-btn--active {
+    .j3-nav-rail-btn.j3-nav-rail-btn--active,
+    .j3-nav-rail-btn.j3-nav-rail-btn--active:hover:not(:disabled):not(.j3-nav-rail-btn--disabled) {
       forced-color-adjust: none;
       background-color: Highlight;
       color: HighlightText;

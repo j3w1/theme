@@ -279,5 +279,19 @@ test(
       const tBox = await rail.locator('[data-j3-rail-item="settings"]').boundingBox();
       return Boolean(sBox && tBox && tBox.x >= sBox.x - 1 && tBox.x + tBox.width <= sBox.x + sBox.width + 1);
     }).toBe(true);
+
+    // Regression a5.1: folding 768 -> 384 with interior overflow item (files) keeps it wholly inside stripBox after cue/slot settle
+    await page.setViewportSize({ width: 768, height: 820 });
+    await expect(rail).toHaveAttribute("data-j3-mode", "fold");
+    await rail.locator('[data-j3-rail-item="files"]').click();
+    await expect(rail.locator('[data-j3-rail-item="files"]')).toHaveAttribute("aria-current", "page");
+
+    await page.setViewportSize({ width: 384, height: 820 });
+    await expect(rail).toHaveAttribute("data-j3-mode", "bottom");
+    await expect.poll(async () => {
+      const sBox = await rail.locator(".j3-nav-rail-strip").boundingBox();
+      const tBox = await rail.locator('[data-j3-rail-item="files"]').boundingBox();
+      return Boolean(sBox && tBox && tBox.x >= sBox.x - 1 && tBox.x + tBox.width <= sBox.x + sBox.width + 1);
+    }).toBe(true);
   },
 );
