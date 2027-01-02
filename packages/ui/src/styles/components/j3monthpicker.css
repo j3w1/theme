@@ -1,6 +1,6 @@
 /* J3MonthPicker: compact multi-month, single-month and month-span picker in a 3x4 grid inside J3Popover
-   with inline year jump, quick picks, Shift-interval selection, and non-colour-only chosen cues (check mark,
-   primary fill, active frame, and span rails). */
+   with inline year jump, quick picks, Shift-interval selection, and non-colour-only chosen cues (bold heading text,
+   primary fill, active frame, and span rails; no check mark, D-105). */
 @layer j3.components {
   .j3-month-picker {
     display: grid;
@@ -392,7 +392,6 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: var(--v5-size-space-4);
     box-sizing: border-box;
     min-width: 0;
     height: 30px;
@@ -424,13 +423,6 @@
     text-decoration: underline;
     text-underline-offset: 2px;
   }
-  .j3-month-picker .j3-month-picker-check {
-    display: inline-block;
-    width: 10px;
-    font-size: var(--v5-type-font-caption);
-    line-height: 1;
-    text-align: center;
-  }
   .j3-month-picker .j3-month-picker-cell[data-in-span="true"] {
     background-color: var(--color-v5-select);
     border-color: var(--color-v5-edge);
@@ -461,12 +453,12 @@
     outline-offset: -2px;
   }
   .j3-month-picker .j3-month-picker-cell[data-span-start="true"]:not([data-span-end="true"]) {
-    border-left-width: 2px;
     border-left-color: var(--color-v5-bright);
+    box-shadow: inset 1px 0 0 var(--color-v5-bright);
   }
   .j3-month-picker .j3-month-picker-cell[data-span-end="true"]:not([data-span-start="true"]) {
-    border-right-width: 2px;
     border-right-color: var(--color-v5-bright);
+    box-shadow: inset -1px 0 0 var(--color-v5-bright);
   }
   @media (hover: hover) {
     .j3-month-picker .j3-month-picker-cell:hover:not(:disabled):not([aria-pressed="true"]),
@@ -534,13 +526,16 @@
     .j3-month-picker .j3-month-picker-nav:focus-visible,
     .j3-month-picker .j3-month-picker-year-btn:focus-visible,
     .j3-month-picker .j3-month-picker-cell:focus-visible,
-    .j3-month-picker .j3-month-picker-cell[aria-pressed="true"]:focus-visible,
-    .j3-month-picker .j3-month-picker-year-cell:focus-visible,
-    .j3-month-picker .j3-month-picker-year-cell[aria-pressed="true"]:focus-visible {
+    .j3-month-picker .j3-month-picker-year-cell:focus-visible {
       outline-color: Highlight;
+    }
+    .j3-month-picker .j3-month-picker-cell[aria-pressed="true"]:focus-visible,
+    .j3-month-picker .j3-month-picker-year-cell[aria-pressed="true"]:focus-visible {
+      outline-color: HighlightText;
     }
     .j3-month-picker .j3-month-picker-cell[aria-pressed="true"],
     .j3-month-picker .j3-month-picker-year-cell[aria-pressed="true"] {
+      forced-color-adjust: none;
       background-color: Highlight;
       color: HighlightText;
       border-color: HighlightText;

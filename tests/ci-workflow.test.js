@@ -102,7 +102,7 @@ test("ci.yml keeps all required port and ops jobs listed and wired into release-
   assert.ok(!gateNeeds.includes("dependabot-refresh"), "dependabot-refresh must never gate release-gate");
 });
 
-test("the Windows port jobs stay on the runner's disk and linux-windows-port is removed (D-105)", () => {
+test("the Windows port jobs stay on the runner's disk and linux-windows-port is removed (D-106)", () => {
   assert.equal(workflow.jobs["linux-windows-port"], undefined, "duplicate linux-windows-port job is removed");
   for (const name of ["windows-port", "windows-lockscreen"]) {
     const step = workflow.jobs[name].steps.find((s) => s.run?.includes("tests/windows-port.test.js"));
@@ -261,7 +261,7 @@ test("the workflow routes each optional job through select and reports one uncon
   for (const name of ["release", "npm", "deploy"]) {
     assert.match(jobs[name].if, /startsWith\(github\.ref, 'refs\/tags\/v'\)/, `${name} must only run on v* tags`);
   }
-  // Scroll-memory retry override stays internal with 1500 ms production default (D-105).
+  // Scroll-memory retry override stays internal with 1500 ms production default (D-106).
   assert.match(readFileSync("packages/ui/src/primitives/memory.ts", "utf8"), /const RETRY = 1500;/);
   assert.doesNotMatch(readFileSync("packages/ui/src/index.ts", "utf8"), /__J3_SCROLL_RETRY_MS__/);
 });

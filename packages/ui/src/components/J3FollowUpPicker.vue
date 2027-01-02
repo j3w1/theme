@@ -863,11 +863,6 @@ defineExpose({
                 <span class="j3-follow-up-picker-choice-label">{{ choice.label }}</span>
                 <span class="j3-follow-up-picker-choice-meta">
                   <span class="j3-follow-up-picker-choice-detail">{{ choice.detail }}</span>
-                  <span
-                    v-if="idx === selectedChoiceIndex"
-                    class="j3-follow-up-picker-tick"
-                    aria-hidden="true"
-                  >✓</span>
                 </span>
               </button>
             </div>

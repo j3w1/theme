@@ -327,7 +327,7 @@ export function assertComponentBudget(name, size, budget = COMPONENT_GZIP_BUDGET
   if (size > budget) {
     const ceiling = componentCoarseCeiling(budget);
     const delta = size - budget;
-    console.log(`Budget report (PR mode, D-105): ${name} ${size} B gzip (+${delta} B over ${budget} B release budget; PR ceiling ${ceiling} B)`);
+    console.log(`Budget report (PR mode, D-106): ${name} ${size} B gzip (+${delta} B over ${budget} B release budget; PR ceiling ${ceiling} B)`);
     assert.ok(size <= ceiling, `${name} single-import size ${size} B gzip exceeds its PR coarse ceiling ${ceiling} B (release budget ${budget} B)`);
   }
 }

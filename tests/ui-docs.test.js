@@ -114,7 +114,7 @@ const names = [
 // Their order is navigation.json's (A297).
 const nameOf = new Map(names.map((name) => [name.toLowerCase(), name]));
 const listed = (await readJson("packages/ui/src/metadata/navigation.json")).map(({ id }) => nameOf.get(id) ?? id);
-// Derived token invariants replace the hand-maintained requiredTokens map (D-105).
+// Derived token invariants replace the hand-maintained requiredTokens map (D-106).
 function assertValidTokens(name, tokens, declaredVars, requiredCssThemeVars) {
   for (const token of tokens) {
     assert.ok(
@@ -127,7 +127,7 @@ function assertValidTokens(name, tokens, declaredVars, requiredCssThemeVars) {
   }
 }
 
-test("every inventory entry lists only declared tokens and includes every theme token used in its CSS (D-105)", async () => {
+test("every inventory entry lists only declared tokens and includes every theme token used in its CSS (D-106)", async () => {
   const resolved = (await readJson("exports/tokens.resolved.json")).profiles.default.tokens;
   const themeVars = new Set(Object.keys(resolved).map((key) => `--${key.replaceAll(".", "-")}`));
   const declaredVars = new Set(themeVars);

@@ -445,7 +445,7 @@ test("push and workflow_dispatch events report matching mandatory and conditiona
   assert.deepEqual(pushTag.proofs, ALL);
   assert.deepEqual(pushTag.conditional, ["deploy", "npm", "release"]);
 
-  // Push to main runs fast checks only (D-105); conditional Telegram publication stays gated on release-gate.
+  // Push to main runs fast checks only (D-106); conditional Telegram publication stays gated on release-gate.
   const pushMain = run("push", ["ports/telegram/dist/j3w1.tdesktop-theme"], { ref: "refs/heads/main" });
   assert.deepEqual(pushMain.proofs, EXPECTED_MANDATORY);
   assert.equal(pushMain.windows, false);

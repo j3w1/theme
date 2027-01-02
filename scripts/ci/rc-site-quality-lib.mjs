@@ -109,7 +109,7 @@ export const DROPPED_MOCKUP_ONLY = Object.freeze([
   },
 ]);
 
-/** v5 inks by role derived from exports/tokens.resolved.json (D-105): text, muted and subtle body copy, headings, links. */
+/** v5 inks by role derived from exports/tokens.resolved.json (D-106): text, muted and subtle body copy, headings, links. */
 function loadRoleInks(repoDir = REPO_ROOT) {
   const tokens = JSON.parse(readFileSync(path.join(repoDir, "exports/tokens.resolved.json"), "utf8")).profiles.default.tokens;
   const hex = (key) => {

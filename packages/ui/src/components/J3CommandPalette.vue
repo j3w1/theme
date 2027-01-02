@@ -117,6 +117,7 @@ const rows = computed(() => {
     };
   });
 });
+const hasRowIcon = computed(() => rows.value.some((row) => Boolean(row.icon)));
 
 watch(() => results.value.length, (len) => {
   if (active.value >= len) active.value = Math.max(0, len - 1);
@@ -410,9 +411,8 @@ function onBodyScroll(event: Event): void {
                 @pointermove="active = row.index"
                 @click="pick(row.index)"
               >
-                <span class="j3-command-palette-tick" aria-hidden="true">
+                <span v-if="hasRowIcon" class="j3-command-palette-tick" aria-hidden="true">
                   <J3Icon v-if="row.icon" :name="row.icon" :size="14" />
-                  <J3Icon v-else-if="active === row.index" name="check" :size="14" />
                 </span>
                 <slot name="item" :item="row.item">
                   <span :class="['j3-command-palette-text', { 'j3-command-palette-text--matched': row.hasMatch }]">

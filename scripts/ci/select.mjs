@@ -246,7 +246,7 @@ export function plan({ registry, event, paths, full = false, ref = null, control
       proofs: jobsFor([], false, { linuxCore: false, uiBrowser: false, docsBrowser: false, cleanInstall: false, releaseDryRun: false }),
       conditional: conditionalJobsFor(registry, event, ref),
       paths: paths?.length ?? null,
-      reasons: ["main push: fast checks only (D-105)"],
+      reasons: ["main push: fast checks only (D-106)"],
     };
     return { ...body, planHash: sha256Hex(JSON.stringify(body)) };
   }

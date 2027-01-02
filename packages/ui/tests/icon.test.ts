@@ -285,3 +285,20 @@ it("draws the full set only in an app that uses the kit, the same on server and 
     mounted.unmount();
   }
 });
+
+it("draws gear, coin, home and both-ways with token-only colours on coin (D-105)", () => {
+  for (const name of ["gear", "home", "both-ways"]) {
+    const wrapper = mount(J3Icon, { props: { name, size: 16 }, ...withMarks });
+    expect(wrapper.get("svg").attributes("viewBox")).toBe("0 0 16 16");
+    expect(wrapper.get("path").attributes("d")).toBeTruthy();
+    wrapper.unmount();
+  }
+  const coin = mount(J3Icon, { props: { name: "coin", size: 20 }, ...withMarks });
+  const svg = coin.get("svg");
+  expect(svg.attributes("viewBox")).toBe("0 0 16 16");
+  expect(svg.find("circle").exists()).toBe(true);
+  const dollar = svg.find('path[stroke="var(--color-v5-money-in)"]');
+  expect(dollar.exists()).toBe(true);
+  expect(svg.html()).not.toMatch(/#[0-9a-f]{3,8}\b/i);
+  coin.unmount();
+});

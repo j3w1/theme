@@ -115,10 +115,8 @@ const ALLOWED_AT_REST = new Map([
   ["packages/ui/src/styles/components/j3filebrowser.css :: .j3-ex-head > [aria-sort=\"ascending\"] > .j3-ex-sort", "active: sorted column header"],
   ["packages/ui/src/styles/components/j3filebrowser.css :: .j3-ex-head > [aria-sort=\"descending\"] > .j3-ex-sort", "active: sorted column header"],
   ["packages/ui/src/styles/components/j3match.css :: .j3-match-text mark.j3-match", "match: search match highlight"],
-  ["packages/ui/src/styles/components/j3taginput.css :: .j3-tag-input .j3-tag-input-tick", "selected: selected option checkmark"],
   ["packages/ui/src/styles/components/j3terminal.css :: .j3-terminal .j3-terminal-t-hi", "ansi: explicit bright-white ANSI highlight"],
   ["packages/ui/src/styles/components/j3terminal.css :: .j3-terminal .j3-terminal-t-select", "selected: terminal text selection"],
-  ["packages/ui/src/styles/components/j3timepicker.css :: .j3-time-picker .j3-time-tick", "selected: selected option checkmark"],
   ["packages/ui/src/styles/components/j3tree.css :: .j3-tree .j3-tree-mark", "match: search match highlight"],
 
   // 3. Transient tooltips, hover readouts, copy feedback and focus-only skip link
@@ -208,7 +206,7 @@ test("color.v5.heading and color.v5.icon are refused at rest outside the reviewe
     [],
     `Unexpected at-rest color.v5.heading/icon usage outside the reviewed allowlist:\n${unexpected.join("\n")}`,
   );
-  // Stale ALLOWED_AT_REST entries no longer fail when CSS removes a resting heading colour (D-105).
+  // Stale ALLOWED_AT_REST entries no longer fail when CSS removes a resting heading colour (D-106).
 });
 
 test("dynamic Vue/TS sources do not emit unreviewed color.v5.heading (#1051)", async () => {

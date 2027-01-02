@@ -71,7 +71,8 @@ avatars under one shared soft band that sweeps every line of the block at the sa
 **Rule:** J3ErrorState: a bare 16 px stroke warning triangle in danger red with a soft glow, the title, one
 message sentence, a Retry button, all centred and at most 32 characters wide, and details in their own black
 monospace block, never inside the message. An inline variant (warning triangle, title · Retry, wrapping when
-narrow) serves table cells and panels.
+narrow) serves table cells and panels. Show at most one J3Banner per active condition; never stack duplicate banners
+for the same condition (D-105).
 
 **Why:** errors must say what happened and offer one way forward.
 

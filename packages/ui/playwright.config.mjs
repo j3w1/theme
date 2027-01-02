@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 const pkgRoot = path.dirname(fileURLToPath(import.meta.url));
 const port = Number(process.env.PW_UI_PORT || 4179);
 
-// Specs with explicit phone/narrow (360 px) or touch/responsive layout coverage (D-105).
+// Specs with explicit phone/narrow (360 px) or touch/responsive layout coverage (D-106).
 // On pull requests (PW_NARROW=responsive), the narrow project runs only these specs;
 // release tags, nightly runs, and local runs execute the full narrow suite.
 export const RESPONSIVE_NARROW_SPECS = [

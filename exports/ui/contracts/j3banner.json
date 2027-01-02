@@ -105,14 +105,16 @@
       "--v5-type-mono"
     ],
     "purpose": "Keep a workspace-wide condition visible above affected controls.",
-    "usage": "Keep the action and the explanation together. Use a toast for short confirmations.",
+    "usage": "Show one banner per active condition. Keep the action and the explanation together. Use a toast for short confirmations.",
     "onPhones": "Actions wrap beneath a long notice to preserve the full message.",
     "doAndDont": {
       "do": [
-        "Offer a concrete action when the reader can resolve the issue."
+        "Offer a concrete action when the reader can resolve the issue.",
+        "Show one banner per condition and update or dismiss it as the condition changes."
       ],
       "dont": [
-        "Do not rely on colour alone to explain a result."
+        "Do not rely on colour alone to explain a result.",
+        "Do not stack multiple banners for the same condition."
       ]
     },
     "anatomy": {
