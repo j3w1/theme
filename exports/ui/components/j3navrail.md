@@ -118,6 +118,7 @@ Import from `@j3w1/ui`.
 - `--j3-nav-rail-sep`
 - `--j3-nav-rail-w`
 - `--v5-size-hair`
+- `--v5-type-font-panel`
 - `--v5-type-mono`
 
 ## Related

@@ -74,6 +74,7 @@
       "--j3-nav-rail-sep",
       "--j3-nav-rail-w",
       "--v5-size-hair",
+      "--v5-type-font-panel",
       "--v5-type-mono"
     ],
     "purpose": "Switch top-level destinations from an icon-and-word rail that resizes with the screen.",
