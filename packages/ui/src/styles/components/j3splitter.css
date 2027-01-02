@@ -1,5 +1,5 @@
 /* J3Splitter: two panes beside a divider (layout splitter). The divider is a 10 px column holding a 1 px quiet line
-   (color.v5.line) at rest, brightening to color.v5.edge on hover and turning 2 px accent red only while dragged.
+   (v5 line) at rest, brightening to v5 edge on hover and turning 2 px accent red only while dragged.
    The splitter draws a 1 px track frame on the canvas, and each pane keeps an 8 / 12 px inset so text never touches
    it. */
 @layer j3.components {
