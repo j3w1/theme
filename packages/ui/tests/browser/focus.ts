@@ -414,8 +414,8 @@ createApp(() => [
     label: "Live agent focus",
     view: "list",
     agents: [{ id: "lead", name: "Lead", state: "needs-you", attentionReason: "Approve" }],
-    tools: [{ id: "git", name: "Git", kind: "cli", state: "ok" }],
-    calls: [{ id: "c1", agentId: "lead", toolId: "git", direction: "call", state: "calling" }],
+    tools: [],
+    calls: [],
   })),
   box("J3Graph", h(J3Graph, {
     label: "Review handoffs",
