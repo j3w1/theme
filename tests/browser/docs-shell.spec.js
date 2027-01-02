@@ -2408,17 +2408,21 @@ test(
 
       expect(layout.docOverflow, `document horizontal overflow at ${viewport.width}px`).toBeLessThanOrEqual(0);
       expect(layout.exampleOverflow, `example horizontal overflow at ${viewport.width}px`).toBeLessThanOrEqual(1);
-      expect(layout.children.length, `expected 6 top-level sections at ${viewport.width}px`).toBe(6);
+      expect(layout.children.length, `expected 5 top-level sections at ${viewport.width}px`).toBe(5);
       const [first, ...rest] = layout.children;
       for (const part of rest) {
         expect(Math.abs(part.left - first.left), `${part.cmp} left edge at ${viewport.width}px`).toBeLessThanOrEqual(1.5);
         expect(Math.abs(part.right - first.right), `${part.cmp} right edge at ${viewport.width}px`).toBeLessThanOrEqual(1.5);
       }
 
+      if (viewport.width === 1440) {
+        expect(layout.pageWidth, "1440px example width >= 1100px").toBeGreaterThanOrEqual(1100);
+      }
+
       if (viewport.width === 412) {
         // Phone figure values remain readable (>= 19 px) and Status column stays visible without horizontal table scroll.
         const phoneCheck = await example.evaluate((el) => {
-          const statSizes = [...el.querySelectorAll('[data-j3-cmp="J3Stat"] > strong')].map((s) =>
+          const statSizes = [...el.querySelectorAll('[data-j3-cmp="J3Grid"] [data-j3-cmp="J3Stat"] > strong')].map((s) =>
             parseFloat(getComputedStyle(s).fontSize),
           );
           const table = el.querySelector('[data-j3-cmp="J3Table"]');
@@ -2442,30 +2446,53 @@ test(
 
     // Desktop composition, alignment, uniform figure anatomy, status tones, stable columns and interaction checks (already at 1440x900).
     const example = page.locator('#main-page [data-j3-cmp="J3Page"]');
+    const kpiGrid = example.locator('[data-j3-cmp="J3Grid"]');
     await expect(example.locator('[data-j3-cmp="J3SearchField"]')).toHaveCount(1);
-    await expect(example.locator('[data-j3-cmp="J3Stat"]')).toHaveCount(4);
-    await expect(example.locator('[data-j3-cmp="J3Sparkline"]')).toHaveCount(4);
-    await expect(example).toContainText("Dispatched cartons · count · Mon–Sun");
-    // Throughput bars use the default series-1 red chart role (rgb(247, 63, 53)), never rose alone.
-    await expect(example.locator('[data-j3-cmp="J3Chart"] rect[data-bar]').first()).toHaveCSS("fill", "rgb(247, 63, 53)");
+    await expect(kpiGrid.locator('[data-j3-cmp="J3Stat"]')).toHaveCount(4);
+    await expect(kpiGrid.locator('[data-j3-cmp="J3Sparkline"]')).toHaveCount(4);
+    await expect(example).toContainText("Dispatched cartons · count · Dec 26–Today");
+    // Overview area chart uses default series-1 red stroke (rgb(247, 63, 53)) with soft gradient fill.
+    await expect(example.locator('[data-j3-cmp="J3Chart"] line').last()).toHaveAttribute("stroke", "var(--color-v5-accent)");
+    await expect(example.locator('[data-j3-cmp="J3Chart"] polygon')).toHaveCount(1);
+    // Delayed orders shows green gain badge for downward movement (fewer delayed orders).
+    await expect(kpiGrid.locator('[data-j3-cmp="J3Stat"]').nth(3).locator(".j3-stat-change")).toHaveClass(/j3-stat-change--gain/);
 
-    // Equal height and uniform value font-size across all 4 KPI cards in the desktop row.
-    const statMetrics = await example.locator('[data-j3-cmp="J3Stat"]').evaluateAll((els) =>
-      els.map((el) => ({
-        height: Math.round(el.getBoundingClientRect().height * 10) / 10,
-        fontSize: parseFloat(getComputedStyle(el.querySelector("strong")).fontSize),
-      })),
+    // Equal height, white heading colour and uniform value font-size across all 4 KPI cards in the desktop row.
+    const statMetrics = await kpiGrid.locator('[data-j3-cmp="J3Stat"]').evaluateAll((els) =>
+      els.map((el) => {
+        const strong = el.querySelector("strong");
+        const style = getComputedStyle(strong);
+        return {
+          height: Math.round(el.getBoundingClientRect().height * 10) / 10,
+          fontSize: parseFloat(style.fontSize),
+          color: style.color,
+        };
+      }),
     );
+    for (const m of statMetrics) {
+      expect(m.color, "KPI figure value uses white heading role").toBe("rgb(244, 238, 238)");
+    }
     for (const m of statMetrics.slice(1)) {
       expect(Math.abs(m.height - statMetrics[0].height), "KPI card heights in desktop row").toBeLessThanOrEqual(1);
       expect(Math.abs(m.fontSize - statMetrics[0].fontSize), "KPI value font-size uniformity").toBeLessThanOrEqual(0.5);
     }
 
+    // 2/3 overview + 1/3 focus split sits side-by-side at 1440 px.
+    const splitBoxes = await example.locator(".db-main-split > section").evaluateAll((els) =>
+      els.map((el) => {
+        const r = el.getBoundingClientRect();
+        return { left: r.left, width: r.width, top: r.top };
+      }),
+    );
+    expect(splitBoxes).toHaveLength(2);
+    expect(Math.abs(splitBoxes[0].top - splitBoxes[1].top), "2/3 and 1/3 panels align on top").toBeLessThanOrEqual(1);
+    expect(splitBoxes[0].width, "overview panel is wider than focus card").toBeGreaterThan(splitBoxes[1].width * 1.5);
+
     // Regression (a2.1): Q-419 uses valid "working" state (info tone), never falling back to unknown/quiet.
     const packingStatus = example.getByRole("row", { name: /Q-419/ }).locator('[data-j3-cmp="J3Status"]');
     await expect(packingStatus).toHaveClass(/j3-status--info/);
 
-    // Regression (a2.2): filtering preserves shared column positions via :column-set="orders".
+    // Regression (a2.2 / a7.1): filtering preserves shared column positions via :column-set="orders" + explicit Status width.
     const headerLefts = () =>
       example.locator('[data-j3-cmp="J3Table"] thead th').evaluateAll((els) =>
         els.map((el) => Math.round(el.getBoundingClientRect().left * 10) / 10),
@@ -2474,9 +2501,9 @@ test(
 
     await example.getByRole("button", { name: "30 d", exact: true }).click();
     await expect(example).toContainText("584");
-    await expect(example).toContainText("Dispatched cartons · count · Wk 1–Wk 4");
+    await expect(example).toContainText("Dispatched cartons · count · Dec 3–Today");
     await example.getByRole("radio", { name: "Weight", exact: true }).click();
-    await expect(example).toContainText("Dispatched weight · kg · Wk 1–Wk 4");
+    await expect(example).toContainText("Dispatched weight · kg · Dec 3–Today");
     await example.getByRole("tab", { name: "Delayed", exact: true }).click();
     await expect(example.getByRole("row", { name: /Q-418/ })).toBeVisible();
     await expect(example.getByRole("row", { name: /Q-420/ })).toHaveCount(0);

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import {
-  J3Chart, J3FilterBar, J3Grid, J3Page, J3PageHeader, J3Segmented, J3Sparkline, J3Stat, J3Status, J3Table, J3Toolbar,
+  J3Button, J3Chart, J3FilterBar, J3Grid, J3Page, J3Segmented, J3Sparkline, J3Stat, J3Status, J3Table, J3Toolbar,
   type J3ChoiceValue, type J3StatusState, type J3TableColumn,
 } from "@j3w1/ui";
 
@@ -14,50 +14,76 @@ const statusFilter = ref<J3ChoiceValue | undefined>("All");
 
 const summaryByPeriod = {
   "7 d": {
-    ordersReady: { value: 142, detail: "+14 vs prior 7 d", history: [18, 22, 19, 25, 21, 17, 20] },
-    dispatchedValue: { value: "$48,250", detail: "+6.2 % vs prior 7 d", history: [6100, 7400, 6850, 7920, 6980, 6200, 6800] },
-    onTimeRate: { value: "96.4 %", detail: "−0.8 pp vs target", history: [97.0, 96.8, 97.4, 96.2, 96.6, 96.1, 96.4] },
-    delayed: { value: 3, detail: "2 awaiting carrier", history: [2, 4, 3, 5, 2, 4, 3] },
+    startDate: "Dec 26",
+    endDate: "Today",
     periodLabel: "last 7 days",
-    chartPeriod: "Mon–Sun",
+    chartPeriod: "Dec 26–Today",
+    ordersReady: { value: 142, change: "▲ 14.2 %", history: [18, 22, 19, 25, 21, 17, 20] },
+    dispatchedValue: { value: "$48,250", change: "▲ 6.2 %", history: [6100, 7400, 6850, 7920, 6980, 6200, 6800] },
+    onTimeRate: { value: "96.4 %", change: "▼ 0.8 pp", changeTone: "loss" as const, history: [97.0, 96.8, 97.4, 96.2, 96.6, 96.1, 96.4] },
+    delayed: { value: 3, change: "▼ 25.0 %", changeTone: "gain" as const, history: [5, 4, 4, 3, 4, 3, 3] },
+    overviewCartonsTotal: "460 cartons",
+    overviewCartonsChange: "▲ 9.4 %",
+    overviewWeightTotal: "3,045 kg",
+    overviewWeightChange: "▲ 7.8 %",
     cartons: [
-      { label: "Mon", value: 64 },
-      { label: "Tue", value: 78 },
-      { label: "Wed", value: 71 },
-      { label: "Thu", value: 86 },
-      { label: "Fri", value: 79 },
-      { label: "Sat", value: 44 },
-      { label: "Sun", value: 38 },
+      { label: "Dec 26", value: 64 },
+      { label: "Dec 27", value: 78 },
+      { label: "Dec 28", value: 71 },
+      { label: "Dec 29", value: 86 },
+      { label: "Dec 30", value: 79 },
+      { label: "Dec 31", value: 44 },
+      { label: "Today", value: 38 },
     ],
     weight: [
-      { label: "Mon", value: 410 },
-      { label: "Tue", value: 520 },
-      { label: "Wed", value: 465 },
-      { label: "Thu", value: 580 },
-      { label: "Fri", value: 535 },
-      { label: "Sat", value: 290 },
-      { label: "Sun", value: 245 },
+      { label: "Dec 26", value: 410 },
+      { label: "Dec 27", value: 520 },
+      { label: "Dec 28", value: 465 },
+      { label: "Dec 29", value: 580 },
+      { label: "Dec 30", value: 535 },
+      { label: "Dec 31", value: 290 },
+      { label: "Today", value: 245 },
     ],
+    lane: {
+      value: "128 cartons",
+      change: "▲ 12.0 %",
+      lastPeriod: "114",
+      share: "27.8 %",
+      history: [15, 19, 17, 22, 18, 19, 18],
+    },
   },
   "30 d": {
-    ordersReady: { value: 584, detail: "+52 vs prior 30 d", history: [128, 146, 152, 158] },
-    dispatchedValue: { value: "$196,400", detail: "+4.9 % vs prior 30 d", history: [44200, 48900, 51100, 52200] },
-    onTimeRate: { value: "97.1 %", detail: "+0.3 pp vs target", history: [96.8, 97.0, 97.2, 97.1] },
-    delayed: { value: 6, detail: "4 awaiting customs", history: [8, 7, 5, 6] },
+    startDate: "Dec 3",
+    endDate: "Today",
     periodLabel: "last 30 days",
-    chartPeriod: "Wk 1–Wk 4",
+    chartPeriod: "Dec 3–Today",
+    ordersReady: { value: 584, change: "▲ 9.8 %", history: [128, 146, 152, 158] },
+    dispatchedValue: { value: "$196,400", change: "▲ 4.9 %", history: [44200, 48900, 51100, 52200] },
+    onTimeRate: { value: "97.1 %", change: "▲ 0.3 pp", changeTone: "gain" as const, history: [96.8, 97.0, 97.2, 97.1] },
+    delayed: { value: 6, change: "▼ 14.3 %", changeTone: "gain" as const, history: [8, 7, 6, 6] },
+    overviewCartonsTotal: "1,838 cartons",
+    overviewCartonsChange: "▲ 8.1 %",
+    overviewWeightTotal: "12,190 kg",
+    overviewWeightChange: "▲ 6.5 %",
     cartons: [
-      { label: "Wk 1", value: 412 },
-      { label: "Wk 2", value: 458 },
-      { label: "Wk 3", value: 476 },
-      { label: "Wk 4", value: 492 },
+      { label: "Dec 3", value: 412 },
+      { label: "Dec 12", value: 458 },
+      { label: "Dec 21", value: 476 },
+      { label: "Today", value: 492 },
     ],
     weight: [
-      { label: "Wk 1", value: 2740 },
-      { label: "Wk 2", value: 3010 },
-      { label: "Wk 3", value: 3150 },
-      { label: "Wk 4", value: 3290 },
+      { label: "Dec 3", value: 2740 },
+      { label: "Dec 12", value: 3010 },
+      { label: "Dec 21", value: 3150 },
+      { label: "Today", value: 3290 },
     ],
+    lane: {
+      value: "514 cartons",
+      change: "▲ 10.5 %",
+      lastPeriod: "465",
+      share: "28.0 %",
+      history: [118, 126, 134, 136],
+    },
   },
 } as const;
 
@@ -70,6 +96,12 @@ const chartLabel = computed(() =>
     : `Dispatched cartons · count · ${summary.value.chartPeriod}`,
 );
 const chartUnit = computed(() => (metric.value === "Weight" ? "kg" : "cartons"));
+const overviewTotal = computed(() =>
+  metric.value === "Weight" ? summary.value.overviewWeightTotal : summary.value.overviewCartonsTotal,
+);
+const overviewChange = computed(() =>
+  metric.value === "Weight" ? summary.value.overviewWeightChange : summary.value.overviewCartonsChange,
+);
 
 type QueueOrder = {
   id: string;
@@ -103,84 +135,173 @@ const filteredOrders = computed(() => {
     return matchesStatus && words.every((word) => text.includes(word));
   });
 });
+
+function inspectDelayed() {
+  statusFilter.value = "Delayed";
+  query.value = "";
+}
 </script>
 
 <template>
   <J3Page
     :role="props.embedded ? 'region' : undefined"
     :aria-label="props.embedded ? 'Dispatch overview' : undefined"
+    class="db-board"
   >
     <template #header>
-      <J3PageHeader
-        :level="props.embedded ? 2 : 1"
-        title="Dispatch overview"
-        description="Outbound orders, daily throughput and the active queue."
-      >
-        <template #actions>
-          <J3Toolbar v-model="period" label="Period" :items="['7 d', '30 d']" />
-        </template>
-      </J3PageHeader>
+      <div class="db-row-head">
+        <div class="db-title-block">
+          <component :is="props.embedded ? 'h3' : 'h1'" class="db-title">Dispatch overview</component>
+          <small class="db-subtitle">Outbound orders, throughput and the active queue.</small>
+        </div>
+        <J3Toolbar v-model="period" label="Period" :items="['7 d', '30 d']" />
+      </div>
     </template>
 
-    <J3Grid :min="152" :gap="12" align="stretch">
-      <J3Stat framed label="Orders ready" :value="summary.ordersReady.value" :detail="summary.ordersReady.detail">
+    <J3Grid :min="240" :gap="12" align="stretch">
+      <J3Stat
+        framed
+        tone="heading"
+        animate
+        label="Orders ready"
+        :value="summary.ordersReady.value"
+        :change="summary.ordersReady.change"
+        comparison="vs last period"
+      >
         <J3Sparkline
           :label="`Orders ready · orders · ${summary.periodLabel}`"
           :items="summary.ordersReady.history"
         />
+        <template #footer>
+          <span>{{ summary.startDate }}</span>
+          <span>{{ summary.endDate }}</span>
+        </template>
       </J3Stat>
 
       <J3Stat
         framed
+        tone="heading"
+        animate
         label="Dispatched (USD)"
         :value="summary.dispatchedValue.value"
-        :detail="summary.dispatchedValue.detail"
+        :change="summary.dispatchedValue.change"
+        comparison="vs last period"
       >
         <J3Sparkline
           :label="`Dispatched value · USD · ${summary.periodLabel}`"
           :items="summary.dispatchedValue.history"
         />
+        <template #footer>
+          <span>{{ summary.startDate }}</span>
+          <span>{{ summary.endDate }}</span>
+        </template>
       </J3Stat>
 
-      <J3Stat framed label="On-time rate" :value="summary.onTimeRate.value" :detail="summary.onTimeRate.detail">
+      <J3Stat
+        framed
+        tone="heading"
+        animate
+        label="On-time rate"
+        :value="summary.onTimeRate.value"
+        :change="summary.onTimeRate.change"
+        :change-tone="summary.onTimeRate.changeTone"
+        comparison="vs last period"
+      >
         <J3Sparkline
           :label="`On-time rate · % · ${summary.periodLabel}`"
           :items="summary.onTimeRate.history"
         />
+        <template #footer>
+          <span>{{ summary.startDate }}</span>
+          <span>{{ summary.endDate }}</span>
+        </template>
       </J3Stat>
 
-      <J3Stat framed label="Delayed orders" status="warn" :value="summary.delayed.value" :detail="summary.delayed.detail">
+      <J3Stat
+        framed
+        tone="heading"
+        animate
+        label="Delayed orders"
+        :value="summary.delayed.value"
+        :change="summary.delayed.change"
+        :change-tone="summary.delayed.changeTone"
+        comparison="vs last period"
+      >
         <J3Sparkline
           :label="`Delayed orders · orders · ${summary.periodLabel}`"
           :items="summary.delayed.history"
         />
+        <template #footer>
+          <span>{{ summary.startDate }}</span>
+          <span>{{ summary.endDate }}</span>
+        </template>
       </J3Stat>
     </J3Grid>
 
-    <J3PageHeader :level="2" title="Outbound throughput">
-      <template #actions>
-        <J3Segmented v-model="metric" label="Throughput measure" :items="['Cartons', 'Weight']" />
-      </template>
-    </J3PageHeader>
-
-    <J3Chart
-      type="bar"
-      :label="chartLabel"
-      :unit="chartUnit"
-      :items="chartItems"
-      axis
-    />
-
-    <J3PageHeader :level="2" title="Active queue">
-      <template #actions>
-        <J3FilterBar
-          v-model="query"
-          v-model:active="statusFilter"
-          label="Filter queue"
-          :filters="['All', 'Delayed', 'Packing', 'Ready']"
+    <div class="db-main-split">
+      <section class="db-panel" aria-label="Throughput overview">
+        <div class="db-panel-head">
+          <J3Stat
+            tone="heading"
+            animate
+            label="Throughput overview"
+            :value="overviewTotal"
+            :change="overviewChange"
+            comparison="vs last period"
+          />
+          <J3Segmented v-model="metric" label="Throughput measure" :items="['Cartons', 'Weight']" />
+        </div>
+        <J3Chart
+          type="area"
+          :label="chartLabel"
+          :unit="chartUnit"
+          :items="chartItems"
+          axis
         />
-      </template>
-    </J3PageHeader>
+      </section>
+
+      <section class="db-panel db-focus" aria-label="Priority lane focus">
+        <div class="db-panel-head">
+          <div class="db-title-block">
+            <strong class="db-focus-title">Priority lane</strong>
+            <small class="db-subtitle">Andes Air · Express</small>
+          </div>
+          <J3Status state="ok" label="On track" />
+        </div>
+
+        <J3Stat
+          tone="heading"
+          animate
+          label="Lane volume"
+          :value="summary.lane.value"
+          :change="summary.lane.change"
+          comparison="vs last period"
+        >
+          <J3Sparkline
+            :label="`Priority lane · cartons · ${summary.periodLabel}`"
+            :items="summary.lane.history"
+          />
+        </J3Stat>
+
+        <div class="db-focus-foot">
+          <div class="db-focus-meta">
+            <span>Last period {{ summary.lane.lastPeriod }}</span>
+            <span>Share <strong>{{ summary.lane.share }}</strong></span>
+          </div>
+          <J3Button variant="secondary" @click="inspectDelayed">Inspect delayed</J3Button>
+        </div>
+      </section>
+    </div>
+
+    <div class="db-row-head">
+      <component :is="props.embedded ? 'h3' : 'h2'" class="db-section-title">Active queue</component>
+      <J3FilterBar
+        v-model="query"
+        v-model:active="statusFilter"
+        label="Filter queue"
+        :filters="['All', 'Delayed', 'Packing', 'Ready']"
+      />
+    </div>
 
     <J3Table
       label="Active queue"
@@ -202,3 +323,95 @@ const filteredOrders = computed(() => {
     </J3Table>
   </J3Page>
 </template>
+
+<style scoped>
+.db-board {
+  gap: var(--v5-size-space-16);
+}
+
+.db-row-head,
+.db-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--v5-size-space-12);
+  min-width: 0;
+}
+
+.db-title-block {
+  display: grid;
+  gap: var(--v5-size-space-4);
+  min-width: 0;
+}
+
+.db-title,
+.db-section-title {
+  margin: 0;
+  color: var(--color-v5-heading);
+  font-size: var(--v5-type-font-h2);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--v5-type-leading-heading);
+}
+
+.db-subtitle {
+  color: var(--color-v5-muted);
+  font-size: var(--v5-type-font-caption);
+  line-height: calc(1.230769rem * 0.8125);
+}
+
+.db-main-split {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--v5-size-space-12);
+  align-items: stretch;
+  min-width: 0;
+}
+
+.db-panel {
+  display: grid;
+  align-content: start;
+  gap: var(--v5-size-space-12);
+  min-width: 0;
+  padding: var(--v5-size-space-16);
+  border: var(--v5-size-hair) solid var(--color-v5-line);
+  background: var(--color-v5-canvas);
+}
+
+.db-focus {
+  align-content: space-between;
+}
+
+.db-focus-title {
+  color: var(--color-v5-heading);
+  font-size: var(--v5-type-font-panel);
+  font-weight: var(--font-weight-bold);
+}
+
+.db-focus-foot {
+  display: grid;
+  gap: var(--v5-size-space-8);
+  padding-top: var(--v5-size-space-8);
+  border-top: var(--v5-size-hair) solid var(--color-v5-line);
+}
+
+.db-focus-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--v5-size-space-8);
+  color: var(--color-v5-muted);
+  font-size: var(--v5-type-font-caption);
+}
+
+.db-focus-meta strong {
+  color: var(--color-v5-heading);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 899px) {
+  .db-main-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+</style>

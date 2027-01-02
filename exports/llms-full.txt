@@ -7811,7 +7811,11 @@ Import from `@j3w1/ui`.
 | `label` | `string` | No | — | Visible or accessible name of the control. |
 | `value` | `string \| number` | No | — | Current value to display. |
 | `detail` | `string` | No | — | Secondary text for this record. |
-| `tone` | `"normal" \| "ok" \| "warn" \| "danger" \| "info" \| "quiet" \| "online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "success" \| "failed" \| "error" \| "waiting" \| "blocked" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "fail" \| "down"` | No | — | Semantic colour treatment. |
+| `change` | `string` | No | — | — |
+| `changeTone` | `"gain" \| "loss" \| "neutral"` | No | — | — |
+| `comparison` | `string` | No | — | — |
+| `animate` | `boolean` | No | `false` | — |
+| `tone` | `"normal" \| "heading" \| "ok" \| "warn" \| "danger" \| "info" \| "quiet" \| "online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "success" \| "failed" \| "error" \| "waiting" \| "blocked" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "fail" \| "down"` | No | — | Semantic colour treatment. |
 | `status` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "blocked" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down"` | No | — | Use ok, warn, fail or working for a leading glyph and matching label and value. |
 | `currency` | `string` | No | — | Format a numeric value as a neutral currency amount. |
 | `moneyKind` | `"in" \| "out" \| "neutral" \| "balance" \| "total" \| "own" \| "bill" \| "credit" \| "fee" \| "charge" \| "loan" \| "refund"` | No | — | Use in or out to mark a movement. |
@@ -7823,6 +7827,7 @@ Import from `@j3w1/ui`.
 | Slot | Props | Description |
 | --- | --- | --- |
 | `default` | — | Main content supplied by the caller. |
+| `footer` | — | Content below the main body. |
 
 ## Tokens
 
@@ -7831,17 +7836,23 @@ Import from `@j3w1/ui`.
 - `--color-v5-danger`
 - `--color-v5-gold`
 - `--color-v5-green`
+- `--color-v5-heading`
 - `--color-v5-line`
 - `--color-v5-money-in`
 - `--color-v5-money-label`
 - `--color-v5-money-out`
 - `--color-v5-muted`
+- `--color-v5-raised`
 - `--color-v5-status-info`
+- `--color-v5-subtle`
 - `--color-v5-text`
 - `--v5-size-gap`
 - `--v5-size-hair`
 - `--v5-size-space-12`
 - `--v5-size-space-4`
+- `--v5-size-space-6`
+- `--v5-size-space-8`
+- `--v5-type-font-caption`
 
 ## Related
 

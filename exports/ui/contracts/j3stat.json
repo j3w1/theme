@@ -26,8 +26,25 @@
         "required": false,
         "description": "Secondary text for this record."
       },
+      "change": {
+        "type": "string",
+        "required": false
+      },
+      "changeTone": {
+        "type": "\"gain\" | \"loss\" | \"neutral\"",
+        "required": false
+      },
+      "comparison": {
+        "type": "string",
+        "required": false
+      },
+      "animate": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
       "tone": {
-        "type": "\"normal\" | \"ok\" | \"warn\" | \"danger\" | \"info\" | \"quiet\" | \"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"blocked\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"fail\" | \"down\"",
+        "type": "\"normal\" | \"heading\" | \"ok\" | \"warn\" | \"danger\" | \"info\" | \"quiet\" | \"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"blocked\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"fail\" | \"down\"",
         "required": false,
         "description": "Semantic colour treatment."
       },
@@ -73,6 +90,10 @@
       "default": {
         "props": [],
         "description": "Main content supplied by the caller."
+      },
+      "footer": {
+        "props": [],
+        "description": "Content below the main body."
       }
     },
     "events": {},
@@ -83,17 +104,23 @@
       "--color-v5-danger",
       "--color-v5-gold",
       "--color-v5-green",
+      "--color-v5-heading",
       "--color-v5-line",
       "--color-v5-money-in",
       "--color-v5-money-label",
       "--color-v5-money-out",
       "--color-v5-muted",
+      "--color-v5-raised",
       "--color-v5-status-info",
+      "--color-v5-subtle",
       "--color-v5-text",
       "--v5-size-gap",
       "--v5-size-hair",
       "--v5-size-space-12",
-      "--v5-size-space-4"
+      "--v5-size-space-4",
+      "--v5-size-space-6",
+      "--v5-size-space-8",
+      "--v5-type-font-caption"
     ],
     "purpose": "Give one high-priority number a label and a short qualifier.",
     "usage": "Put the unit or time period next to the value. Keep comparisons in a chart or table.",

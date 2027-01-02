@@ -8,6 +8,7 @@ import type { J3MoneyKind } from "./money";
 
 export type J3StatTone =
   | "normal"
+  | "heading"
   | "ok"
   | "warn"
   | "danger"
@@ -15,7 +16,9 @@ export type J3StatTone =
   | "quiet"
   | J3StatusState;
 
-export type J3StatResolvedTone = "normal" | "ok" | "warn" | "danger" | "info" | "quiet";
+export type J3StatResolvedTone = "normal" | "heading" | "ok" | "warn" | "danger" | "info" | "quiet";
+
+export type J3StatChangeTone = "gain" | "loss" | "neutral";
 
 export interface J3StatProps {
   /** Metric label shown above the value. */
@@ -24,6 +27,14 @@ export interface J3StatProps {
   value?: string | number;
   /** Short qualifier or delta below the value; leading +/↑/▲ tints gain, −/↓/▼/leading - tints loss. */
   detail?: string;
+  /** Short change badge text shown in a tinted pill (for example "▲ 14.2 %" or "▼ 25.0 %"). */
+  change?: string;
+  /** Explicit semantic tone for the change badge; overrides arrow/sign detection when lower is better. */
+  changeTone?: J3StatChangeTone;
+  /** Quiet comparison label placed beside the change badge (for example "vs last period"). */
+  comparison?: string;
+  /** Smoothly roll numeric values when value changes (snaps immediately under reduced motion). */
+  animate?: boolean;
   /** Semantic tone applied to the value when status is unset (warn -> warning, fail -> failed). */
   tone?: J3StatTone;
   /** J3Status state rendered in the label; propagates the status tone to the metric value. */
@@ -43,12 +54,17 @@ export interface J3StatProps {
 
 export interface J3StatSlots {
   default?(): unknown;
+  footer?(): unknown;
 }
 
 export const statDefaults = {
   label: undefined,
   value: undefined,
   detail: undefined,
+  change: undefined,
+  changeTone: undefined,
+  comparison: undefined,
+  animate: false,
   tone: undefined,
   status: undefined,
   currency: undefined,
@@ -60,7 +76,9 @@ export const statDefaults = {
 } as const satisfies Partial<J3StatProps>;
 
 const STAT_TONE_TYPE =
-  '"normal" | "ok" | "warn" | "danger" | "info" | "quiet" | "online" | "away" | "busy" | "offline" | "working" | "review" | "success" | "failed" | "error" | "waiting" | "blocked" | "idle" | "queued" | "unknown" | "absent" | "warning" | "fail" | "down"';
+  '"normal" | "heading" | "ok" | "warn" | "danger" | "info" | "quiet" | "online" | "away" | "busy" | "offline" | "working" | "review" | "success" | "failed" | "error" | "waiting" | "blocked" | "idle" | "queued" | "unknown" | "absent" | "warning" | "fail" | "down"';
+
+const STAT_CHANGE_TONE_TYPE = '"gain" | "loss" | "neutral"';
 
 const STAT_STATUS_TYPE =
   '"online" | "away" | "busy" | "offline" | "working" | "review" | "ok" | "success" | "failed" | "error" | "waiting" | "blocked" | "idle" | "queued" | "unknown" | "absent" | "warning" | "info" | "warn" | "fail" | "down"';
@@ -73,6 +91,10 @@ export const statMetadata = {
     label: { required: false, type: "string" },
     value: { required: false, type: "string | number" },
     detail: { required: false, type: "string" },
+    change: { required: false, type: "string" },
+    changeTone: { required: false, type: STAT_CHANGE_TONE_TYPE },
+    comparison: { required: false, type: "string" },
+    animate: { required: false, type: "boolean", default: statDefaults.animate },
     tone: { required: false, type: STAT_TONE_TYPE },
     status: { required: false, type: STAT_STATUS_TYPE },
     currency: { required: false, type: "string" },
@@ -82,7 +104,7 @@ export const statMetadata = {
     loading: { required: false, type: "boolean", default: statDefaults.loading },
     selectable: { required: false, type: 'boolean | "all"' },
   },
-  slots: { default: { props: [] } },
+  slots: { default: { props: [] }, footer: { props: [] } },
   events: {},
   methods: {},
 } satisfies ComponentMetadata<J3StatProps, J3StatSlots, Record<never, never>>;
@@ -92,7 +114,7 @@ const STAT_ALIASES: Readonly<Record<string, J3StatusState>> = {
   fail: "failed",
 };
 
-const VALID_STAT_TONES: ReadonlySet<string> = new Set(["normal", "ok", "warn", "danger", "info", "quiet"]);
+const VALID_STAT_TONES: ReadonlySet<string> = new Set(["normal", "heading", "ok", "warn", "danger", "info", "quiet"]);
 
 /** Normalizes v1.38 status shorthand (warn -> warning, fail -> failed). */
 export function resolveStatStatus(status: J3StatusState | undefined): J3StatusState | undefined {
@@ -117,6 +139,58 @@ export function resolveStatDetailKind(detail: string | undefined): "gain" | "los
   if (/[+↑▲]/.test(detail)) return "gain";
   if (/[−↓▼]|^-/.test(detail)) return "loss";
   return null;
+}
+
+/** Resolves the semantic tone of a J3Stat change badge (explicit tone overrides sign/arrow inference). */
+export function resolveStatChangeTone(
+  change: string | undefined,
+  changeTone: J3StatChangeTone | undefined,
+): J3StatChangeTone {
+  if (changeTone === "gain" || changeTone === "loss" || changeTone === "neutral") return changeTone;
+  return resolveStatDetailKind(change) ?? "neutral";
+}
+
+export interface ParsedStatNumeric {
+  prefix: string;
+  num: number;
+  decimals: number;
+  grouped: boolean;
+  suffix: string;
+}
+
+/** Parses a plain number or formatted numeric string (such as "$48,250" or "96.4 %") for smooth rolling updates. */
+export function parseStatNumeric(value: string | number | undefined): ParsedStatNumeric | null {
+  if (typeof value === "number") {
+    if (!Number.isFinite(value)) return null;
+    const text = String(value);
+    const dot = text.indexOf(".");
+    return { prefix: "", num: value, decimals: dot >= 0 ? text.length - dot - 1 : 0, grouped: true, suffix: "" };
+  }
+  if (typeof value !== "string") return null;
+  const match = value.match(/^([^0-9−-]*)([−-]?\d{1,3}(?:,\d{3})*(?:\.\d+)?|[−-]?\d+(?:\.\d+)?)(.*)$/);
+  if (!match) return null;
+  const [, prefix, rawNum, suffix] = match;
+  const normalized = rawNum.replace(/,/g, "").replace("−", "-");
+  const num = Number(normalized);
+  if (!Number.isFinite(num)) return null;
+  const dot = normalized.indexOf(".");
+  return {
+    prefix,
+    num,
+    decimals: dot >= 0 ? normalized.length - dot - 1 : 0,
+    grouped: rawNum.includes(",") || Math.abs(num) >= 1000,
+    suffix,
+  };
+}
+
+/** Formats an interpolated rolling value preserving prefix, grouping, decimal places and suffix. */
+export function formatStatNumeric(parsed: ParsedStatNumeric, current: number): string {
+  const neg = current < 0;
+  const fixed = Math.abs(current).toFixed(parsed.decimals);
+  const [intPart, fracPart] = fixed.split(".");
+  const groupedInt = parsed.grouped ? intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ",") : intPart;
+  const body = fracPart !== undefined ? `${groupedInt}.${fracPart}` : groupedInt;
+  return `${parsed.prefix}${neg ? "−" : ""}${body}${parsed.suffix}`;
 }
 
 // --- J3StatList ---

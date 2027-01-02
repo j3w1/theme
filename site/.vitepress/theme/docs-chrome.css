@@ -282,6 +282,25 @@
   }
 }
 
+/* Dashboards guide needs >= 1100 px at 1440 px so desktop KPI boards show their real wide layout. */
+@media screen and (min-width: 1200px) {
+  .docs-shell:has(.docs-main--dashboard) {
+    grid-template-columns: 240px minmax(0, 1fr);
+  }
+
+  .docs-shell:has(.docs-main--dashboard) .docs-outline {
+    display: none;
+  }
+
+  .docs-shell:has(.docs-main--dashboard) .docs-main-wrap {
+    padding-inline: var(--v5-size-space-24);
+  }
+
+  .docs-main--dashboard {
+    max-width: 1140px;
+  }
+}
+
 /* A guide that shows a whole app takes the gallery width; its reading text keeps the guide width. */
 .docs-main--app :is(.docs-page-head, .docs-section > p) {
   max-width: 760px;

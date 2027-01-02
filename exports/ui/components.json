@@ -8621,9 +8621,26 @@
           "type": "string",
           "description": "Secondary text for this record."
         },
+        "change": {
+          "required": false,
+          "type": "string"
+        },
+        "changeTone": {
+          "required": false,
+          "type": "\"gain\" | \"loss\" | \"neutral\""
+        },
+        "comparison": {
+          "required": false,
+          "type": "string"
+        },
+        "animate": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
         "tone": {
           "required": false,
-          "type": "\"normal\" | \"ok\" | \"warn\" | \"danger\" | \"info\" | \"quiet\" | \"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"blocked\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"fail\" | \"down\"",
+          "type": "\"normal\" | \"heading\" | \"ok\" | \"warn\" | \"danger\" | \"info\" | \"quiet\" | \"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"blocked\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"fail\" | \"down\"",
           "description": "Semantic colour treatment."
         },
         "status": {
@@ -8668,6 +8685,10 @@
         "default": {
           "props": [],
           "description": "Main content supplied by the caller."
+        },
+        "footer": {
+          "props": [],
+          "description": "Content below the main body."
         }
       },
       "events": {},
@@ -8723,17 +8744,23 @@
         "--color-v5-danger",
         "--color-v5-gold",
         "--color-v5-green",
+        "--color-v5-heading",
         "--color-v5-line",
         "--color-v5-money-in",
         "--color-v5-money-label",
         "--color-v5-money-out",
         "--color-v5-muted",
+        "--color-v5-raised",
         "--color-v5-status-info",
+        "--color-v5-subtle",
         "--color-v5-text",
         "--v5-size-gap",
         "--v5-size-hair",
         "--v5-size-space-12",
-        "--v5-size-space-4"
+        "--v5-size-space-4",
+        "--v5-size-space-6",
+        "--v5-size-space-8",
+        "--v5-type-font-caption"
       ],
       "docsUrl": "https://j3w1.github.io/theme/components/j3stat/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3stat.md"
