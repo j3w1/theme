@@ -7,6 +7,7 @@ import { renderToString } from "@vue/server-renderer";
 import { computed, createSSRApp, defineComponent, h, nextTick, ref, withDirectives } from "vue";
 import { expect, it } from "vitest";
 import UI, { J3Icon, J3Provider, useJ3Config, useSelectable, vJ3Selectable } from "../src/index";
+import paths from "../src/icons/paths.json";
 import { STATUS_GLYPHS } from "../src/metadata/display";
 
 it("renders decorative icons in currentColor with density sizing, brand class and explicit pixel overrides", async () => {
@@ -322,4 +323,35 @@ it("draws gear, coin, home and both-ways with token-only colours on coin (D-105)
   expect(dollar.exists()).toBe(true);
   expect(svg.html()).not.toMatch(/#[0-9a-f]{3,8}\b/i);
   coin.unmount();
+});
+
+it("draws all seven generic role icons on the 24x24, 1.8 stroke grid and keeps existing icon keys working (#1199)", () => {
+  const roles = ["director", "lead", "orchestrator", "reviewer", "scout", "analyst", "challenger"] as const;
+  const drawnPaths = new Set<string>();
+  for (const name of roles) {
+    // Imported alone (no app.use(UI)) so standalone J3NodeChip and J3Icon carry every role icon.
+    const wrapper = mount(J3Icon, { props: { name, size: 16 } });
+    const svg = wrapper.get("svg");
+    const pathEl = wrapper.get("path");
+    const d = pathEl.attributes("d")!;
+    expect(svg.attributes("viewBox"), name).toBe("0 0 24 24");
+    expect(svg.attributes("stroke"), name).toBe("currentColor");
+    expect(svg.attributes("stroke-width"), name).toBe("1.8");
+    expect(d, name).toBe(paths[name]);
+    expect(d, `${name} must not draw sol`).not.toBe(paths.sol);
+    expect(d, `${name} must not draw fallback grid`).not.toBe(paths.grid);
+    expect(pathEl.attributes("fill"), name).toBe(name === "director" ? "currentColor" : undefined);
+    drawnPaths.add(d);
+    wrapper.unmount();
+  }
+  expect(drawnPaths.size).toBe(7);
+
+  // Existing icon keys keep working unchanged for other users.
+  for (const key of ["shield", "sol", "split", "compare", "eye", "search", "inspection"] as const) {
+    const wrapper = mount(J3Icon, { props: { name: key } });
+    expect(wrapper.get("path").attributes("d"), key).toBe(paths[key]);
+    expect(wrapper.get("path").attributes("fill"), key).toBeUndefined();
+    wrapper.unmount();
+  }
+  expect(draws("agents")).toBe(true);
 });

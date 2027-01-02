@@ -9,6 +9,8 @@ import paths from "../icons/paths.json";
 
 export type { J3IconProps } from "../metadata/icon";
 
+const FILLED_PATHS: ReadonlySet<string> = new Set(["director"]);
+
 const props = withDefaults(defineProps<J3IconProps>(), iconDefaults);
 const appContext = getCurrentInstance()?.appContext;
 const selectable = useSelectable("chrome", () => props.selectable);
@@ -53,7 +55,7 @@ watchEffect(() => {
     <component v-else-if="glyph" :is="glyph" />
     <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="j3-icon-glyph"
       stroke-linecap="round" stroke-linejoin="round" focusable="false">
-      <path :d="path ?? paths.grid" />
+      <path :d="path ?? paths.grid" :fill="path && FILLED_PATHS.has(name) ? 'currentColor' : undefined" />
     </svg>
   </span>
 </template>
