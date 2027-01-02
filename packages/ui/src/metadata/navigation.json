@@ -80,6 +80,7 @@
   { "id": "j3heatmap", "group": "Charts > Comparisons", "route": "/components/j3heatmap/" },
   { "id": "j3funnel", "group": "Charts > Flows and pipelines", "route": "/components/j3funnel/" },
   { "id": "j3graph", "group": "Charts > Flows and pipelines", "route": "/components/j3graph/" },
+  { "id": "j3agentgraph", "group": "Charts > Flows and pipelines", "route": "/components/j3agentgraph/" },
   { "id": "j3nodechip", "group": "Charts > Flows and pipelines", "route": "/components/j3nodechip/" },
   { "id": "j3gantt", "group": "Charts > Schedules", "route": "/components/j3gantt/" },
   { "id": "j3milestonetrack", "group": "Charts > Schedules", "route": "/components/j3milestonetrack/" },

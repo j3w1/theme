@@ -6,10 +6,10 @@
   },
   "version": "5.8.1",
   "counts": {
-    "components": 155,
-    "shippedComponents": 155,
+    "components": 156,
+    "shippedComponents": 156,
     "pages": 60,
-    "total": 215
+    "total": 216
   },
   "components": [
     {
@@ -56,6 +56,62 @@
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3activityrow/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3activityrow.md"
+    },
+    {
+      "id": "j3agentgraph",
+      "name": "J3AgentGraph",
+      "group": "Charts > Flows and pipelines",
+      "purpose": "Show live agents and the tools they call, with Needs you and Failed flagged at once.",
+      "usage": "Pass recorded agents, tools and calls. Leave unrecorded fields unset so the component states Not recorded instead of inventing values. Switch density to auto (default) to keep 30 agents readable.",
+      "onPhones": "Flagged chips wrap cleanly above the canvas. Switch to Table view for full-width keyboard and touch scanning.",
+      "doAndDont": {
+        "do": [
+          "Flag Needs you and Failed agents at the top so people spot blockers immediately.",
+          "Leave missing model, role, timestamp or duration fields unset so they display as Not recorded."
+        ],
+        "dont": [
+          "Do not invent placeholder timestamps, durations or model names when telemetry is missing."
+        ]
+      },
+      "anatomy": {
+        "parts": [
+          "A summary bar counts agents, tools, Needs you, Failed and Working states alongside filter and Graph/Table switches.",
+          "A Flagged now strip lists Needs you and Failed agents for one-click or keyboard jump.",
+          "The canvas reuses J3Graph with shared curved trunks, live call/answer pulses, and a Tools tier; Table view renders the full accessible fallback."
+        ],
+        "note": null
+      },
+      "examplesTitle": "In context",
+      "states": [
+        "Supports live pulsing calls, Needs you and Failed attention states, unrecorded fields, reduced motion, Table fallback and empty state."
+      ],
+      "related": [
+        "j3graph",
+        "j3nodechip",
+        "j3status",
+        "j3table"
+      ],
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Tab",
+            "Move through filters, Graph/Table switch, flagged jump buttons, graph controls, edges and nodes."
+          ],
+          [
+            "← → ↑ ↓",
+            "Move through nodes in J3Graph or segmented controls."
+          ],
+          [
+            "Enter Space",
+            "Select the focused agent or tool and update the live details strip."
+          ]
+        ],
+        "notes": []
+      },
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3agentgraph/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3agentgraph.md"
     },
     {
       "id": "j3alert",
@@ -8690,7 +8746,7 @@
     {
       "id": "changelog",
       "title": "Changelog",
-      "description": "Version 5.8.1 includes 155 Vue components and app themes.",
+      "description": "Version 5.8.1 includes 156 Vue components and app themes.",
       "sections": [
         {
           "id": "v5-8-1",
@@ -9475,13 +9531,13 @@
     {
       "id": "components",
       "title": "Components",
-      "description": "155 Vue components in nine general groups and five kits. Pick a card to open its page; every page has the same seven sections.",
+      "description": "156 Vue components in nine general groups and five kits. Pick a card to open its page; every page has the same seven sections.",
       "sections": [
         {
           "id": "overview",
           "title": "Overview",
           "paragraphs": [
-            "155 Vue 3.5 components in nine general groups and five domain kits. Every component page documents examples, usage, states, accessibility, API, and related components."
+            "156 Vue 3.5 components in nine general groups and five domain kits. Every component page documents examples, usage, states, accessibility, API, and related components."
           ],
           "bullets": []
         },
@@ -9609,7 +9665,7 @@
           "id": "all-apis",
           "title": "Component reference",
           "paragraphs": [
-            "Search all 155 Vue components. The props, defaults, events and slots come from the components in this version."
+            "Search all 156 Vue components. The props, defaults, events and slots come from the components in this version."
           ],
           "bullets": []
         },
@@ -11754,10 +11810,10 @@
           "title": "Vue components in 5.0",
           "paragraphs": [],
           "bullets": [
-            "Vue 3.5 components, including J3Button, J3DatePicker and 153 more.",
+            "Vue 3.5 components, including J3Button, J3DatePicker and 154 more.",
             "J3AppBar J3Status J3Stat J3StackBar J3RangeSlider J3MessageList J3Money J3Thumbnail",
             "Controls keep their 24 px height with 11.5 px labels.",
-            "Search by task or name across 215 pages. Explore related states in the gallery."
+            "Search by task or name across 216 pages. Explore related states in the gallery."
           ]
         },
         {

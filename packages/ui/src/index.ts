@@ -144,6 +144,7 @@ import J3Table from "./components/J3Table.vue";
 import J3DataTable from "./components/J3DataTable.vue";
 import J3FilterBar from "./components/J3FilterBar.vue";
 import J3Graph from "./components/J3Graph.vue";
+import J3AgentGraph from "./components/J3AgentGraph.vue";
 import J3NodeChip from "./components/J3NodeChip.vue";
 import J3FxRate from "./components/J3FxRate.vue";
 import J3FxConverter from "./components/J3FxConverter.vue";
@@ -567,6 +568,24 @@ export type {
   J3GraphSlotProps,
   J3GraphSlots,
 } from "./components/J3Graph.vue";
+export { J3AgentGraph };
+export type {
+  J3AgentGraphAgent,
+  J3AgentGraphCall,
+  J3AgentGraphCallDirection,
+  J3AgentGraphCallState,
+  J3AgentGraphDensity,
+  J3AgentGraphEvents,
+  J3AgentGraphFilter,
+  J3AgentGraphGroup,
+  J3AgentGraphMethods,
+  J3AgentGraphProps,
+  J3AgentGraphPulseOptions,
+  J3AgentGraphSelection,
+  J3AgentGraphState,
+  J3AgentGraphTool,
+  J3AgentGraphView,
+} from "./components/J3AgentGraph.vue";
 export { J3NodeChip };
 export type {
   J3NodeChipEvents,
@@ -976,6 +995,7 @@ export const components: {
   readonly J3DataTable: typeof J3DataTable;
   readonly J3FilterBar: typeof J3FilterBar;
   readonly J3Graph: typeof J3Graph;
+  readonly J3AgentGraph: typeof J3AgentGraph;
   readonly J3NodeChip: typeof J3NodeChip;
   readonly J3FxRate: typeof J3FxRate;
   readonly J3FxConverter: typeof J3FxConverter;
@@ -1128,6 +1148,7 @@ export const components: {
   J3DataTable,
   J3FilterBar,
   J3Graph,
+  J3AgentGraph,
   J3NodeChip,
   J3FxRate,
   J3FxConverter,
@@ -1309,6 +1330,7 @@ declare module "vue" {
     J3DataTable: typeof J3DataTable;
     J3FilterBar: typeof J3FilterBar;
     J3Graph: typeof J3Graph;
+    J3AgentGraph: typeof J3AgentGraph;
     J3NodeChip: typeof J3NodeChip;
     J3FxRate: typeof J3FxRate;
     J3FxConverter: typeof J3FxConverter;
