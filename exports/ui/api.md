@@ -1925,7 +1925,7 @@ Import from `@j3w1/ui`.
 | `stages` | `readonly J3HandoffStage[]` | No | — | Ordered agent stages in the relay. |
 | `handoffs` | `readonly J3HandoffStep[]` | No | — | Ordered handoffs joining stages, each listing passed, dropped and flagged items. |
 | `modelValue` | `string \| number \| null` | No | — | Selected stage or handoff id. |
-| `view` | `"relay" \| "table"` | No | `"relay"` | Switches between the curved relay view and the semantic table fallback. |
+| `view` | `"relay" \| "table"` | No | — | Switches between the curved relay view and the semantic table fallback. |
 | `notRecordedLabel` | `string` | No | `"Not recorded"` | Explicit wording rendered whenever an optional value is missing or empty. |
 | `emptyMessage` | `string` | No | `"No stages recorded."` | Text shown when stages is empty. |
 | `selectable` | `boolean \| "all"` | No | — | Controls text selection inside the handoff view. |

@@ -268,16 +268,14 @@ function focus() {
   firstButton?.focus();
 }
 
-function stageAriaLabel(stage: J3NormalizedHandoffStage): string {
-  const parts = [`Stage ${formatStepCode(stage.index)}: ${stage.label}`];
-  parts.push(`Role: ${stage.role.text}`);
-  parts.push(`State: ${stage.state ?? notRecorded.value}`);
-  parts.push(`Time: ${stage.time.text}`);
-  return parts.join(". ");
-}
-
-function connectorAriaLabel(step: J3NormalizedHandoffStep): string {
-  return `Handoff ${step.stepCode}: ${step.fromLabel} to ${step.toLabel}. ${step.passed.length} passed, ${step.dropped.length} dropped, ${step.flagged.length} flagged. Time: ${step.time.text}.`;
+function handoffGroups(step: J3NormalizedHandoffStep) {
+  return (
+    [
+      { status: "passed" as const, items: step.passed },
+      { status: "dropped" as const, items: step.dropped },
+      { status: "flagged" as const, items: step.flagged },
+    ] as const
+  ).filter((group) => group.items.length > 0);
 }
 
 defineExpose<J3HandoffMethods>({
@@ -355,12 +353,12 @@ defineExpose<J3HandoffMethods>({
               ]"
               :tabindex="activeFocusKey === segment.stage.key ? 0 : -1"
               :aria-pressed="isStageSelected(segment.stage)"
-              :aria-label="stageAriaLabel(segment.stage)"
               :data-stage-id="String(segment.stage.id)"
               @click="selectStage(segment.stage)"
               @keydown="onRelayKeydown($event, segment.stage.key)"
             >
               <span class="j3-handoff-stage-top">
+                <span class="j3-handoff-sr-only">Stage </span>
                 <span class="j3-handoff-step-index">{{ formatStepCode(segment.stage.index) }}</span>
                 <span class="j3-handoff-stage-name">{{ segment.stage.label }}</span>
               </span>
@@ -402,7 +400,6 @@ defineExpose<J3HandoffMethods>({
                 ]"
                 :tabindex="activeFocusKey === segment.handoff.key ? 0 : -1"
                 :aria-pressed="isHandoffSelected(segment.handoff)"
-                :aria-label="connectorAriaLabel(segment.handoff)"
                 :data-handoff-id="String(segment.handoff.id)"
                 @click="selectHandoff(segment.handoff)"
                 @keydown="onRelayKeydown($event, segment.handoff.key)"
@@ -462,21 +459,26 @@ defineExpose<J3HandoffMethods>({
                 </svg>
 
                 <span class="j3-handoff-connector-badge">
+                  <span class="j3-handoff-sr-only">Handoff </span>
                   <span class="j3-handoff-connector-code">{{ segment.handoff.stepCode }}</span>
+                  <span class="j3-handoff-sr-only">{{ segment.handoff.fromLabel }} to {{ segment.handoff.toLabel }}: </span>
                   <span class="j3-handoff-connector-stat j3-handoff-connector-stat--passed">
                     <span aria-hidden="true">{{ HANDOFF_STATUS_META.passed.glyph }}</span>{{ segment.handoff.passed.length }}
+                    <span class="j3-handoff-sr-only"> passed</span>
                   </span>
                   <span
                     v-if="segment.handoff.dropped.length > 0"
                     class="j3-handoff-connector-stat j3-handoff-connector-stat--dropped"
                   >
                     <span aria-hidden="true">{{ HANDOFF_STATUS_META.dropped.glyph }}</span>{{ segment.handoff.dropped.length }}
+                    <span class="j3-handoff-sr-only"> dropped</span>
                   </span>
                   <span
                     v-if="segment.handoff.flagged.length > 0"
                     class="j3-handoff-connector-stat j3-handoff-connector-stat--flagged"
                   >
                     <span aria-hidden="true">{{ HANDOFF_STATUS_META.flagged.glyph }}</span>{{ segment.handoff.flagged.length }}
+                    <span class="j3-handoff-sr-only"> flagged</span>
                   </span>
                 </span>
               </button>
@@ -552,89 +554,42 @@ defineExpose<J3HandoffMethods>({
           </p>
 
           <template v-else>
-            <div v-if="step.passed.length > 0" class="j3-handoff-group j3-handoff-group--passed">
+            <div
+              v-for="group in handoffGroups(step)"
+              :key="group.status"
+              :class="['j3-handoff-group', `j3-handoff-group--${group.status}`]"
+            >
               <div class="j3-handoff-group-title">
-                <span aria-hidden="true">{{ HANDOFF_STATUS_META.passed.glyph }}</span>
-                <span>{{ HANDOFF_STATUS_META.passed.heading }} ({{ step.passed.length }})</span>
+                <span aria-hidden="true">{{ HANDOFF_STATUS_META[group.status].glyph }}</span>
+                <span>{{ HANDOFF_STATUS_META[group.status].heading }} ({{ group.items.length }})</span>
               </div>
               <ul class="j3-handoff-items">
                 <li
-                  v-for="item in step.passed"
+                  v-for="item in group.items"
                   :key="item.id"
-                  class="j3-handoff-item j3-handoff-item--passed"
+                  :class="['j3-handoff-item', `j3-handoff-item--${group.status}`]"
                 >
                   <div class="j3-handoff-item-head">
-                    <span class="j3-handoff-tag j3-handoff-tag--passed">
-                      <span aria-hidden="true">{{ HANDOFF_STATUS_META.passed.glyph }}</span>
-                      {{ HANDOFF_STATUS_META.passed.label }}
+                    <span :class="['j3-handoff-tag', `j3-handoff-tag--${group.status}`]">
+                      <span aria-hidden="true">{{ HANDOFF_STATUS_META[group.status].glyph }}</span>
+                      {{ HANDOFF_STATUS_META[group.status].label }}
                     </span>
-                    <span class="j3-handoff-item-label">{{ item.label }}</span>
+                    <span
+                      :class="[
+                        'j3-handoff-item-label',
+                        group.status === 'dropped' ? 'j3-handoff-item-label--dropped' : '',
+                      ]"
+                    >{{ item.label }}</span>
                     <span v-if="item.kind" class="j3-handoff-item-kind">{{ item.kind }}</span>
                   </div>
                   <div class="j3-handoff-item-detail">
                     <span :class="!item.value.recorded ? 'j3-handoff-unrecorded' : ''">
-                      {{ item.value.text }}
+                      {{ group.status === "passed" ? item.value.text : `Value: ${item.value.text}` }}
                     </span>
-                  </div>
-                </li>
-              </ul>
-            </div>
-
-            <div v-if="step.dropped.length > 0" class="j3-handoff-group j3-handoff-group--dropped">
-              <div class="j3-handoff-group-title">
-                <span aria-hidden="true">{{ HANDOFF_STATUS_META.dropped.glyph }}</span>
-                <span>{{ HANDOFF_STATUS_META.dropped.heading }} ({{ step.dropped.length }})</span>
-              </div>
-              <ul class="j3-handoff-items">
-                <li
-                  v-for="item in step.dropped"
-                  :key="item.id"
-                  class="j3-handoff-item j3-handoff-item--dropped"
-                >
-                  <div class="j3-handoff-item-head">
-                    <span class="j3-handoff-tag j3-handoff-tag--dropped">
-                      <span aria-hidden="true">{{ HANDOFF_STATUS_META.dropped.glyph }}</span>
-                      {{ HANDOFF_STATUS_META.dropped.label }}
-                    </span>
-                    <span class="j3-handoff-item-label j3-handoff-item-label--dropped">{{ item.label }}</span>
-                    <span v-if="item.kind" class="j3-handoff-item-kind">{{ item.kind }}</span>
-                  </div>
-                  <div class="j3-handoff-item-detail">
-                    <span :class="!item.value.recorded ? 'j3-handoff-unrecorded' : ''">
-                      Value: {{ item.value.text }}
-                    </span>
-                    <span :class="['j3-handoff-item-reason', !item.reason.recorded ? 'j3-handoff-unrecorded' : '']">
-                      Reason: {{ item.reason.text }}
-                    </span>
-                  </div>
-                </li>
-              </ul>
-            </div>
-
-            <div v-if="step.flagged.length > 0" class="j3-handoff-group j3-handoff-group--flagged">
-              <div class="j3-handoff-group-title">
-                <span aria-hidden="true">{{ HANDOFF_STATUS_META.flagged.glyph }}</span>
-                <span>{{ HANDOFF_STATUS_META.flagged.heading }} ({{ step.flagged.length }})</span>
-              </div>
-              <ul class="j3-handoff-items">
-                <li
-                  v-for="item in step.flagged"
-                  :key="item.id"
-                  class="j3-handoff-item j3-handoff-item--flagged"
-                >
-                  <div class="j3-handoff-item-head">
-                    <span class="j3-handoff-tag j3-handoff-tag--flagged">
-                      <span aria-hidden="true">{{ HANDOFF_STATUS_META.flagged.glyph }}</span>
-                      {{ HANDOFF_STATUS_META.flagged.label }}
-                    </span>
-                    <span class="j3-handoff-item-label">{{ item.label }}</span>
-                    <span v-if="item.kind" class="j3-handoff-item-kind">{{ item.kind }}</span>
-                  </div>
-                  <div class="j3-handoff-item-detail">
-                    <span :class="!item.value.recorded ? 'j3-handoff-unrecorded' : ''">
-                      Value: {{ item.value.text }}
-                    </span>
-                    <span :class="['j3-handoff-item-reason', !item.reason.recorded ? 'j3-handoff-unrecorded' : '']">
+                    <span
+                      v-if="group.status !== 'passed'"
+                      :class="['j3-handoff-item-reason', !item.reason.recorded ? 'j3-handoff-unrecorded' : '']"
+                    >
                       Reason: {{ item.reason.text }}
                     </span>
                   </div>

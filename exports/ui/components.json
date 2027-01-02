@@ -11776,7 +11776,6 @@
         "view": {
           "required": false,
           "type": "\"relay\" | \"table\"",
-          "default": "relay",
           "description": "Switches between the curved relay view and the semantic table fallback."
         },
         "notRecordedLabel": {

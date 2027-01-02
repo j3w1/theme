@@ -147,7 +147,7 @@ export const handoffMetadata = {
     stages: { required: false, type: "readonly J3HandoffStage[]" },
     handoffs: { required: false, type: "readonly J3HandoffStep[]" },
     modelValue: { required: false, type: "string | number | null" },
-    view: { required: false, type: '"relay" | "table"', default: "relay" as J3HandoffViewMode },
+    view: { required: false, type: '"relay" | "table"' },
     notRecordedLabel: { required: false, type: "string", default: handoffDefaults.notRecordedLabel },
     emptyMessage: { required: false, type: "string", default: handoffDefaults.emptyMessage },
     selectable: { required: false, type: 'boolean | "all"' },
