@@ -124,6 +124,14 @@
     transform-origin: right center;
   }
 
+  .j3-gauge .j3-gauge-row--ok .j3-gauge-fill {
+    background-color: var(--color-v5-green);
+  }
+
+  .j3-gauge .j3-gauge-row--warn .j3-gauge-fill {
+    background-color: var(--color-v5-gold);
+  }
+
   .j3-gauge .j3-gauge-row--danger .j3-gauge-fill {
     background-color: var(--color-v5-danger);
   }
@@ -206,6 +214,14 @@
     font-weight: var(--font-weight-bold);
     font-size: calc(0.923077rem * 0.8125);
     line-height: calc(1.230769rem * 0.8125);
+  }
+
+  .j3-gauge .j3-gauge-val--ok {
+    color: var(--color-v5-green);
+  }
+
+  .j3-gauge .j3-gauge-val--warn {
+    color: var(--color-v5-gold);
   }
 
   .j3-gauge .j3-gauge-val--danger {
@@ -302,6 +318,8 @@
     }
 
     .j3-gauge .j3-gauge-fill,
+    .j3-gauge .j3-gauge-row--ok .j3-gauge-fill,
+    .j3-gauge .j3-gauge-row--warn .j3-gauge-fill,
     .j3-gauge .j3-gauge-row--danger .j3-gauge-fill {
       forced-color-adjust: none;
       background-color: Highlight;

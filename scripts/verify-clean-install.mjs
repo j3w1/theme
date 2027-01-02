@@ -966,7 +966,7 @@ import type { J3ListProps, J3ListReorderPayload } from "@j3w1/ui";
 import type { J3ListRowProps } from "@j3w1/ui";
 import type { J3ActivityRowProps } from "@j3w1/ui";
 import type { J3SparklineEvents, J3SparklineProps, J3SparklineType } from "@j3w1/ui";
-import type { J3GaugeItem, J3GaugeProps, J3LatencyProps, J3StackBarItem, J3StackBarProps } from "@j3w1/ui";
+import type { J3GaugeItem, J3GaugeProps, J3GaugeTone, J3LatencyProps, J3StackBarItem, J3StackBarProps } from "@j3w1/ui";
 import type {
   J3FunnelEvents,
   J3FunnelItem,
@@ -1530,10 +1530,13 @@ export const stackBarProps: J3StackBarProps = { items: [stackBarItem], label: "C
 export const badStackBarMax: J3StackBarProps = { max: "100" };
 // @ts-expect-error J3StackBar item color is restricted to approved v5 series roles.
 export const badStackBarColor: J3StackBarItem = { label: "Raw", value: 10, color: "#123456" };
-export const gaugeItem: J3GaugeItem = { label: "Weekly compute", caption: "Resets Thu 04:00", value: 73, max: 100, marker: 71, markerLabel: "Now · day 5 of 7" };
-export const gaugeProps: J3GaugeProps = { value: 73, max: 100, unit: "%", marker: 71, paceWarning: "Ahead of pace", items: [gaugeItem], selectable: true };
+export const gaugeTone: J3GaugeTone = "ok";
+export const gaugeItem: J3GaugeItem = { label: "Weekly compute", caption: "Resets Thu 04:00", value: 73, max: 100, marker: 71, markerLabel: "Now · day 5 of 7", tone: gaugeTone };
+export const gaugeProps: J3GaugeProps = { value: 73, max: 100, unit: "%", marker: 71, paceWarning: "Ahead of pace", tone: "warn", items: [gaugeItem], selectable: true };
 // @ts-expect-error J3Gauge max is a number.
 export const badGaugeMax: J3GaugeProps = { max: "100%" };
+// @ts-expect-error J3Gauge tone is restricted to ok, warn, or danger.
+export const badGaugeTone: J3GaugeProps = { tone: "info" };
 export const latencyProps: J3LatencyProps = { label: "Sync API", value: 148, max: 500, items: [122, 135, 181], selectable: false };
 // @ts-expect-error J3Latency max is a number.
 export const badLatencyMax: J3LatencyProps = { max: "500ms" };

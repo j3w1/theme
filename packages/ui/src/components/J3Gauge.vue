@@ -2,9 +2,21 @@
 import { computed, defineComponent, h, type PropType } from "vue";
 import { useSelectable, type J3Selectable } from "../config";
 import { bounded, domainRatio, finiteNumber, withUnit } from "../primitives/charts";
-import type { J3GaugeItem } from "../metadata/status-charts";
+import type { J3GaugeItem, J3GaugeTone } from "../metadata/status-charts";
 
-export type { J3GaugeItem, J3GaugeProps } from "../metadata/status-charts";
+export type { J3GaugeItem, J3GaugeProps, J3GaugeTone } from "../metadata/status-charts";
+
+const GAUGE_TONE_META: Readonly<Record<J3GaugeTone, { readonly glyph: string; readonly spoken: string }>> = {
+  ok: { glyph: "✓ ", spoken: "good" },
+  warn: { glyph: "⚠ ", spoken: "warning" },
+  danger: { glyph: "✕ ", spoken: "danger" },
+};
+
+function resolveGaugeTone(tone: unknown): J3GaugeTone | undefined {
+  return typeof tone === "string" && Object.hasOwn(GAUGE_TONE_META, tone)
+    ? (tone as J3GaugeTone)
+    : undefined;
+}
 
 interface ResolvedRow {
   readonly label: string;
@@ -21,12 +33,14 @@ interface ResolvedRow {
   readonly isFull: boolean;
   readonly isAhead: boolean;
   readonly state: "empty" | "danger" | "ahead" | "at-pace" | "under-pace";
+  readonly tone?: J3GaugeTone;
+  readonly effectiveTone?: J3GaugeTone;
   readonly displayVal: string;
   readonly ariaText: string;
   readonly paceWarning?: string;
 }
 
-function resolveRow(row: J3GaugeItem): ResolvedRow {
+function resolveRow(row: J3GaugeItem, fallbackTone?: J3GaugeTone): ResolvedRow {
   const rawMax = finiteNumber(row.max);
   const safeMax = rawMax !== null && rawMax > 0 ? rawMax : 100;
   const val = finiteNumber(row.value);
@@ -55,13 +69,18 @@ function resolveRow(row: J3GaugeItem): ResolvedRow {
   const unit = row.unit ?? "%";
   const displayVal = row.valueText || (val === null ? "No data" : withUnit(val, unit));
   const label = row.label || "Usage";
-  const ariaText =
-    row.ariaValuetext ||
-    (val === null
+  const explicitTone = resolveGaugeTone(row.tone ?? fallbackTone);
+  const activeTone = val === null ? undefined : explicitTone;
+  const effectiveTone: J3GaugeTone | undefined = activeTone ?? (isFull ? "danger" : undefined);
+  const baseAriaText =
+    val === null
       ? "No data"
       : markPct !== null
         ? `${displayVal} used, expected ${Math.round(markPct)}%${row.markerLabel ? ` (${row.markerLabel})` : ""}`
-        : `${displayVal} of ${withUnit(safeMax, unit)}`);
+        : `${displayVal} of ${withUnit(safeMax, unit)}`;
+  const ariaText =
+    row.ariaValuetext ||
+    (activeTone ? `${baseAriaText}, ${GAUGE_TONE_META[activeTone].spoken}` : baseAriaText);
 
   const capPos = markPct !== null ? bounded(markPct, 88, 12) : 50;
   const capAlign: "start" | "center" | "end" =
@@ -89,6 +108,8 @@ function resolveRow(row: J3GaugeItem): ResolvedRow {
     isFull,
     isAhead,
     state,
+    tone: activeTone,
+    effectiveTone,
     displayVal,
     ariaText,
     paceWarning: row.paceWarning,
@@ -108,6 +129,7 @@ export default /* @__PURE__ */ defineComponent({
     marker: { type: Number, default: undefined },
     markerLabel: { type: String, default: undefined },
     paceWarning: { type: String, default: undefined },
+    tone: { type: String as PropType<J3GaugeTone>, default: undefined },
     items: { type: Array as PropType<readonly J3GaugeItem[]>, default: undefined },
     selectable: { type: [Boolean, String] as PropType<J3Selectable>, default: undefined },
   },
@@ -139,6 +161,7 @@ export default /* @__PURE__ */ defineComponent({
                 marker: props.marker !== undefined ? props.marker : props.forecast,
                 markerLabel: props.markerLabel,
                 paceWarning: props.paceWarning,
+                tone: props.tone,
               },
             ];
 
@@ -147,7 +170,7 @@ export default /* @__PURE__ */ defineComponent({
       let anyAhead = false;
 
       for (let i = 0; i < sourceRows.length; i++) {
-        const r = resolveRow(sourceRows[i]!);
+        const r = resolveRow(sourceRows[i]!, props.tone);
         resolved[i] = r;
         if (!rowWarnText && r.paceWarning) {
           rowWarnText = r.paceWarning;
@@ -198,12 +221,15 @@ export default /* @__PURE__ */ defineComponent({
                   class: [
                     "j3-gauge-row",
                     {
-                      "j3-gauge-row--danger": row.isFull,
+                      "j3-gauge-row--ok": row.effectiveTone === "ok",
+                      "j3-gauge-row--warn": row.effectiveTone === "warn",
+                      "j3-gauge-row--danger": row.effectiveTone === "danger",
                       "j3-gauge-row--ahead": row.isAhead,
                       "j3-gauge-row--has-marker-cap": row.hasMarkerCap,
                     },
                   ],
                   "data-gauge-state": row.state,
+                  "data-gauge-tone": row.tone,
                 },
                 [
                   h("div", { class: "j3-gauge-info" }, [
@@ -257,10 +283,26 @@ export default /* @__PURE__ */ defineComponent({
                   h(
                     "strong",
                     {
-                      class: ["j3-gauge-val", { "j3-gauge-val--danger": row.isFull }],
+                      class: [
+                        "j3-gauge-val",
+                        {
+                          "j3-gauge-val--ok": row.effectiveTone === "ok",
+                          "j3-gauge-val--warn": row.effectiveTone === "warn",
+                          "j3-gauge-val--danger": row.effectiveTone === "danger",
+                        },
+                      ],
                     },
                     [
-                      row.isFull ? h("span", { class: "j3-gauge-x", "aria-hidden": "true" }, "✕ ") : null,
+                      row.effectiveTone
+                        ? h(
+                            "span",
+                            {
+                              class: row.effectiveTone === "danger" ? "j3-gauge-x" : "j3-gauge-tone-glyph",
+                              "aria-hidden": "true",
+                            },
+                            GAUGE_TONE_META[row.effectiveTone].glyph,
+                          )
+                        : null,
                       row.displayVal,
                     ],
                   ),

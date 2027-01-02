@@ -9,6 +9,7 @@ import UI, {
   J3Provider,
   J3StackBar,
   type J3GaugeItem,
+  type J3GaugeTone,
   type J3StackBarItem,
 } from "../src/index";
 
@@ -415,6 +416,113 @@ describe("J3Gauge", () => {
     expect(ssrHtml).toContain('data-gauge-state="danger"');
     expect(ssrHtml).toContain("width:100%");
     expect(ssrHtml).toContain("inset-inline-start:100%");
+  });
+
+  it("supports optional tone (ok, warn, danger) on single and stacked gauges with glyphs, spoken state, and unchanged defaults", async () => {
+    // Default (omitted tone) keeps no tone class, no glyph, and no data-gauge-tone
+    const untoned = mount(J3Gauge, { props: { label: "Default", value: 48, max: 100 } });
+    expect(untoned.find(".j3-gauge-row").attributes("data-gauge-tone")).toBeUndefined();
+    expect(untoned.find(".j3-gauge-row").classes()).not.toContain("j3-gauge-row--ok");
+    expect(untoned.find(".j3-gauge-row").classes()).not.toContain("j3-gauge-row--warn");
+    expect(untoned.find(".j3-gauge-row").classes()).not.toContain("j3-gauge-row--danger");
+    expect(untoned.find(".j3-gauge-tone-glyph").exists()).toBe(false);
+    expect(untoned.find(".j3-gauge-x").exists()).toBe(false);
+    expect(untoned.find('[role="meter"]').attributes("aria-valuetext")).toBe("48% of 100%");
+
+    // Explicit tones: ok, warn, danger
+    const cases: readonly { tone: J3GaugeTone; glyph: string; spoken: string; glyphSel: string }[] = [
+      { tone: "ok", glyph: "✓", spoken: "good", glyphSel: ".j3-gauge-tone-glyph" },
+      { tone: "warn", glyph: "⚠", spoken: "warning", glyphSel: ".j3-gauge-tone-glyph" },
+      { tone: "danger", glyph: "✕", spoken: "danger", glyphSel: ".j3-gauge-x" },
+    ];
+    for (const c of cases) {
+      const wrap = mount(J3Gauge, {
+        props: { label: `Meter ${c.tone}`, value: 64, max: 100, tone: c.tone },
+      });
+      const row = wrap.find(".j3-gauge-row");
+      expect(row.attributes("data-gauge-tone")).toBe(c.tone);
+      expect(row.classes()).toContain(`j3-gauge-row--${c.tone}`);
+      const val = wrap.find(".j3-gauge-val");
+      expect(val.classes()).toContain(`j3-gauge-val--${c.tone}`);
+      expect(wrap.find(c.glyphSel).attributes("aria-hidden")).toBe("true");
+      expect(wrap.find(c.glyphSel).text()).toContain(c.glyph);
+      expect(val.text()).toContain("64%");
+      expect(wrap.find('[role="meter"]').attributes("aria-valuetext")).toBe(`64% of 100%, ${c.spoken}`);
+    }
+
+    // Explicit tone="ok" at 100% stays green/ok instead of forcing danger
+    const fullOk = mount(J3Gauge, {
+      props: { label: "Uptime", value: 100, max: 100, tone: "ok" },
+    });
+    expect(fullOk.find(".j3-gauge-row").classes()).toContain("j3-gauge-row--ok");
+    expect(fullOk.find(".j3-gauge-row").classes()).not.toContain("j3-gauge-row--danger");
+    expect(fullOk.find(".j3-gauge-val").classes()).toContain("j3-gauge-val--ok");
+    expect(fullOk.find(".j3-gauge-val").classes()).not.toContain("j3-gauge-val--danger");
+    expect(fullOk.find(".j3-gauge-tone-glyph").text()).toContain("✓");
+    expect(fullOk.find('[role="meter"]').attributes("aria-valuetext")).toBe("100% of 100%, good");
+
+    // Empty reading ("No data") does not apply tone styling or spoken state
+    const emptyToned = mount(J3Gauge, {
+      props: { label: "Pending", value: null, max: 100, tone: "ok" },
+    });
+    expect(emptyToned.find(".j3-gauge-row").attributes("data-gauge-tone")).toBeUndefined();
+    expect(emptyToned.find(".j3-gauge-row").classes()).not.toContain("j3-gauge-row--ok");
+    expect(emptyToned.find(".j3-gauge-tone-glyph").exists()).toBe(false);
+    expect(emptyToned.find('[role="meter"]').attributes("aria-valuetext")).toBe("No data");
+
+    // Stacked items support per-row tone, top-level fallback tone, marker + spoken tone, and ariaValuetext override
+    const stacked = mount(J3Gauge, {
+      props: {
+        tone: "warn",
+        items: [
+          { label: "Healthy", value: 30, max: 100, tone: "ok" },
+          { label: "Inherited", value: 65, max: 100, marker: 70, markerLabel: "Cap" },
+          { label: "Critical", value: 88, max: 100, tone: "danger", ariaValuetext: "Custom critical readout" },
+        ],
+      },
+    });
+    const rows = stacked.findAll(".j3-gauge-row");
+    expect(rows).toHaveLength(3);
+    expect(rows[0]!.attributes("data-gauge-tone")).toBe("ok");
+    expect(rows[0]!.classes()).toContain("j3-gauge-row--ok");
+    expect(rows[0]!.find('[role="meter"]').attributes("aria-valuetext")).toBe("30% of 100%, good");
+    expect(rows[1]!.attributes("data-gauge-tone")).toBe("warn");
+    expect(rows[1]!.classes()).toContain("j3-gauge-row--warn");
+    expect(rows[1]!.find('[role="meter"]').attributes("aria-valuetext")).toBe("65% used, expected 70% (Cap), warning");
+    expect(rows[2]!.attributes("data-gauge-tone")).toBe("danger");
+    expect(rows[2]!.classes()).toContain("j3-gauge-row--danger");
+    expect(rows[2]!.find('[role="meter"]').attributes("aria-valuetext")).toBe("Custom critical readout");
+
+    // Unknown runtime tone fails closed to default look
+    const invalid = mount(J3Gauge, {
+      props: {
+        label: "Unknown",
+        value: 50,
+        max: 100,
+        // @ts-expect-error invalid runtime tone must be ignored
+        tone: "bogus",
+      },
+    });
+    expect(invalid.find(".j3-gauge-row").attributes("data-gauge-tone")).toBeUndefined();
+    expect(invalid.find(".j3-gauge-tone-glyph").exists()).toBe(false);
+    expect(invalid.find('[role="meter"]').attributes("aria-valuetext")).toBe("50% of 100%");
+
+    // SSR output includes tone classes, glyphs, and spoken state
+    const ssrHtml = await renderToString(
+      createSSRApp(() =>
+        h(J3Provider, null, () => [
+          h(J3Gauge, { label: "Headroom", value: 38, max: 100, tone: "ok" }),
+          h(J3Gauge, { label: "Pressure", value: 76, max: 100, tone: "warn" }),
+          h(J3Gauge, { label: "Budget", value: 92, max: 100, tone: "danger" }),
+        ]),
+      ).use(UI),
+    );
+    expect(ssrHtml).toContain("j3-gauge-row--ok");
+    expect(ssrHtml).toContain("j3-gauge-row--warn");
+    expect(ssrHtml).toContain("j3-gauge-row--danger");
+    expect(ssrHtml).toContain('aria-valuetext="38% of 100%, good"');
+    expect(ssrHtml).toContain('aria-valuetext="76% of 100%, warning"');
+    expect(ssrHtml).toContain('aria-valuetext="92% of 100%, danger"');
   });
 });
 
