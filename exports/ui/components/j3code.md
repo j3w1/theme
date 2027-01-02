@@ -94,7 +94,7 @@ Group the files of an example in one block. Copying uses the active tab and leav
 
 ### Do and don't
 
-- Do: Set lang on every example. Use text for prompts and output, or md for Markdown. Missing and unknown languages stay plain. Copy always includes the full source.
+- Do: Set the language on every example, using text for prompts and md for Markdown. Copy always includes the full source.
 - Don't: Keep the current state and keyboard focus visible.
 
 ### On phones

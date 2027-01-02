@@ -25,7 +25,7 @@ const releaseDate = ref("2026-12-12");
 
 ## Usage
 
-A date range is always ONE J3DatePicker with range, never two separate date fields. Single mode binds a YYYY-MM-DD string (v-model) and optional HH:MM time (v-model:time); range mode binds { start, end } in YYYY-MM-DD (empty strings when cleared) and supports min, max, disabledDates (ISO array or predicate), maxSpan (inclusive day limit), and optional presets (hidden unless passed). In a form, single mode submits one hidden ISO input (name); range mode submits two (startName/endName, defaulting to <name>-start and <name>-end). Typing validates on Enter or blur and emits update:modelValue and validity without committing invalid or half-chosen values. In range mode, first click sets Start (keeping the calendar open), hover or focus previews the band, and second click sets End and applies on desktop (clicking before Start restarts; Escape or closing halfway keeps the previous value).
+A date range is always one J3DatePicker in range mode, never two separate date fields. Typing validates on Enter or blur without committing invalid or half-chosen dates.
 
 ### Do and don't
 

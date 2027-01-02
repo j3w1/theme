@@ -38,7 +38,6 @@ test("all seven entrances carry the same generated short start leading to the co
     ["README.md", await readText("README.md")],
     ["AGENTS.md", await readText("AGENTS.md")],
     ["exports/llms.txt", await readText("exports/llms.txt")],
-    ["site llms.txt", siteAgent.llmsTxt],
     ["packages/ui/README.md", await readText("packages/ui/README.md")],
     ["skills/j3w1-ui/SKILL.md", await readText("skills/j3w1-ui/SKILL.md")],
     ["packages/ui/skills/j3w1-ui/SKILL.md", await readText("packages/ui/skills/j3w1-ui/SKILL.md")],
@@ -49,9 +48,16 @@ test("all seven entrances carry the same generated short start leading to the co
     assert.ok(content.includes(expected), `${name} must include the exact generated SHORT_START block`);
   }
 
-  for (const line of expected.split("\n")) {
-    assert.ok(useWithAgentsTwin.includes(line), `site /use-with-agents/ Markdown twin missing SHORT_START line: ${line}`);
-  }
+  // Site llms.txt and /use-with-agents/ stay short lists of links to the repository files at v<version>.
+  const tag = `v${manifest.version}`;
+  const repoLlmsBlob = `https://github.com/j3w1/theme/blob/${tag}/exports/llms.txt`;
+  const repoLlmsRaw = `https://raw.githubusercontent.com/j3w1/theme/${tag}/exports/llms.txt`;
+  assert.ok(siteAgent.llmsTxt.includes(guideUrl), "site llms.txt must link to agents/consume.md at the release tag");
+  assert.ok(siteAgent.llmsTxt.includes(repoLlmsRaw), "site llms.txt must link to exports/llms.txt at the release tag");
+  assert.equal(siteAgent.llmsTxt.includes("llms-full.txt"), false, "site llms.txt must not link to llms-full.txt");
+  assert.ok(useWithAgentsTwin.includes(guideUrl), "site /use-with-agents/ twin must link to agents/consume.md at the release tag");
+  assert.ok(useWithAgentsTwin.includes(repoLlmsBlob), "site /use-with-agents/ twin must link to exports/llms.txt at the release tag");
+  assert.equal(useWithAgentsTwin.includes("llms-full.txt"), false, "site /use-with-agents/ twin must not mention llms-full.txt");
 });
 
 test("agents/consume.md puts release choice first, links UX patterns and no-build, and defines the pre-show checklist", async () => {
@@ -134,12 +140,13 @@ test("listed stale statements and floating install pins are corrected", async ()
   const noBuildCode = pageText.pages.install.sections.find((s) => s.id === "use-a-component").code;
   assert.equal(noBuildCode.text, NO_BUILD_SNIPPET);
 
-  // Regression (a1.2, a2.1): copy-ready prompt must not treat a versioned docs build as the current stable release,
-  // and its second bullet must explicitly take both @j3w1/ui and Vue pins from the resolved guide.
-  const promptBullets = pageText.pages["use-with-agents"].sections.find((s) => s.id === "prompt").bullets;
-  const promptText = promptBullets.join("\n");
-  assert.doesNotMatch(promptText, /current stable release \(@j3w1\/ui@/, "copy-ready prompt must not call the page build version the current stable release");
-  assert.match(promptText, /newest published stable release/, "copy-ready prompt must instruct resolving the newest published stable release first");
-  assert.match(promptBullets[1], /exact @j3w1\/ui and Vue versions pinned in that resolved guide/, "second prompt bullet must take both @j3w1/ui and Vue pins from the resolved guide");
-  assert.match(promptBullets[1], /this page documents @j3w1\/ui@/, "copy-ready prompt must keep the page version conditional");
+  // Use with agents stays a short list of repository links at the release tag (agent instructions live in agents/consume.md).
+  const agentsPage = pageText.pages["use-with-agents"];
+  assert.deepEqual(agentsPage.sections.map((s) => s.id), ["repository-files"]);
+  const agentsBullets = agentsPage.sections[0].bullets.join("\n");
+  assert.ok(agentsBullets.includes(`https://github.com/j3w1/theme/blob/v${manifest.version}/agents/consume.md`), "use-with-agents must link to agents/consume.md at v<version>");
+  assert.ok(agentsBullets.includes(`https://github.com/j3w1/theme/blob/v${manifest.version}/exports/llms.txt`), "use-with-agents must link to exports/llms.txt at v<version>");
+  assert.ok(agentsBullets.includes(`https://github.com/j3w1/theme/tree/v${manifest.version}/exports/ui/briefs`), "use-with-agents must link to exports/ui/briefs at v<version>");
+  assert.ok(agentsBullets.includes(`https://github.com/j3w1/theme/tree/v${manifest.version}/exports/ui/contracts`), "use-with-agents must link to exports/ui/contracts at v<version>");
+  assert.ok(agentsBullets.includes("https://github.com/j3w1/theme/releases"), "use-with-agents must link to GitHub Releases");
 });

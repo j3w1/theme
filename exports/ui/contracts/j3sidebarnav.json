@@ -103,8 +103,8 @@
       "--v5-type-mono"
     ],
     "purpose": "Navigate a set of destinations with one current item.",
-    "usage": "Use items for a flat list or groups for nested sections. Give groups stable IDs. Links follow href. The model updates before select returns the original item. Use the item slot for custom content. Give it a scrollKey to keep the scroll position and the open groups per history entry. Open groups need a browser with the Navigation API; elsewhere a new mount starts from the defaults with the current item's branch open.",
-    "onPhones": "Place the same navigation in a drawer with one scroll area. Share a scrollKey across layouts to keep the scroll position and the open groups on close. Escape collapses the nearest group or closes the drawer.",
+    "usage": "Use a flat list or nested groups with stable IDs. Share a scroll key to keep scroll position and open groups across navigation.",
+    "onPhones": "Place the same navigation in a drawer with one scroll area. Escape collapses the nearest group or closes the drawer.",
     "doAndDont": {
       "do": [
         "Keep group labels short and expand the group containing the active route."

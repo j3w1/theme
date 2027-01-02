@@ -29,7 +29,7 @@ import { J3Gauge } from "@j3w1/ui";
 
 ## Usage
 
-Place label and reset caption on the left, the 6 px bar with its 2 px black-edged marker in the middle, and tabular figures on the right. Pass items to stack aligned meters.
+Place the label and reset caption on the left, the 6 px bar in the middle, and tabular figures on the right. Stack aligned meters together.
 
 ### Do and don't
 

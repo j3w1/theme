@@ -50,6 +50,7 @@ Images never override tokens.
 Literal values live in `tokens/`, meaning and permitted uses in `spec/`, native
 keys in port mappings, test facts in evidence records (D-000). A contradiction
 between spec and tokens is a defect to resolve, not a choice to make.
+Docs site page text (`packages/ui/src/metadata/page-text.json`) is for people only; agent instructions and exhaustive API details live in `agents/consume.md`, `exports/ui/briefs/` and `exports/ui/contracts/`.
 
 Generated, never edited by hand: `exports/`, `schemas/json/`,
 the port files under `ports/*/dist/`,

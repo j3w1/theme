@@ -513,7 +513,7 @@
       },
       "anatomy": {
         "parts": [
-          "A canvas at print resolution holds the whole white label: website top-left, destination top-right, CODE128 bars at 17.5%–46.5% height, the black code band and the uppercase Spanish name; the carton mark has the first two code characters, the code band, three caption lines and the Chinese category."
+          "A print-resolution white label with website, destination, CODE128 bars, black code band and Spanish title, or a compact carton mark."
         ],
         "note": null
       },
@@ -1220,7 +1220,7 @@
       "onPhones": "Lines stay whole, so swipe sideways or turn on wrapping. Copy stays available in the header.",
       "doAndDont": {
         "do": [
-          "Set lang on every example. Use text for prompts and output, or md for Markdown. Missing and unknown languages stay plain. Copy always includes the full source."
+          "Set the language on every example, using text for prompts and md for Markdown. Copy always includes the full source."
         ],
         "dont": [
           "Keep the current state and keyboard focus visible."
@@ -1613,16 +1613,16 @@
       "name": "J3DataTable",
       "group": "Data display > Tables",
       "purpose": "Sort, filter and select multiple records before applying an action.",
-      "usage": "Keep ids stable across sorting. The header checkbox targets the filtered set. Listen for bulk before changing records. Pass multiSelect (off by default) with v-model:selected for standard multi-select: hidden-until-hover checkboxes, selection mode on first tick or touch long-press, Shift+click and Shift+Space ranges, Escape/Done exit, filtered Select all, and polite count announcements.",
+      "usage": "Keep row IDs stable across sorting. The header checkbox targets the filtered set; handle bulk actions before changing records.",
       "onPhones": "Use stacked rows to compare fields within one record. The table view supports horizontal scrolling.",
       "doAndDont": {
         "do": [
-          "Give every row a unique, stable ID. Without one, a row is known by its object: replace the object and its tick and unsaved edit are gone.",
+          "Give every row a unique, stable ID so replacing row objects preserves ticks and unsaved edits.",
           "Keep every candidate row in columnSet when filtering outside the table."
         ],
         "dont": [
           "Avoid sizing a column from the current page alone.",
-          "Don’t count on virtual mode for a table with custom cells, editable content, a stacked layout or no explicit row-key: it renders every row. Paginate it instead."
+          "Don’t rely on virtual mode for custom cells, editable rows, stacked layouts or unkeyed rows; paginate instead."
         ]
       },
       "anatomy": {
@@ -1668,7 +1668,7 @@
       "name": "J3DatePicker",
       "group": "Forms > Date and time",
       "purpose": "Choose or type a single date, date with time, or date range in one compact 24 px field.",
-      "usage": "A date range is always ONE J3DatePicker with range, never two separate date fields. Single mode binds a YYYY-MM-DD string (v-model) and optional HH:MM time (v-model:time); range mode binds { start, end } in YYYY-MM-DD (empty strings when cleared) and supports min, max, disabledDates (ISO array or predicate), maxSpan (inclusive day limit), and optional presets (hidden unless passed). In a form, single mode submits one hidden ISO input (name); range mode submits two (startName/endName, defaulting to <name>-start and <name>-end). Typing validates on Enter or blur and emits update:modelValue and validity without committing invalid or half-chosen values. In range mode, first click sets Start (keeping the calendar open), hover or focus previews the band, and second click sets End and applies on desktop (clicking before Start restarts; Escape or closing halfway keeps the previous value).",
+      "usage": "A date range is always one J3DatePicker in range mode, never two separate date fields. Typing validates on Enter or blur without committing invalid or half-chosen dates.",
       "onPhones": "Opens as a bottom sheet. In range mode, months stack vertically to scroll above a pinned summary and primary Confirm button, keeping the grid and actions inside the viewport.",
       "doAndDont": {
         "do": [
@@ -2135,7 +2135,7 @@
       "name": "J3DocumentGallery",
       "group": "Documents and media > Files",
       "purpose": "Browse, filter and multi-select hundreds of documents in grid or list view using virtual scrolling and lazy thumbnails.",
-      "usage": "Arrow keys move across cards, Space toggles selection and Enter opens the focused document. Virtual windowing keeps 500+ cards responsive inside J3ScrollArea. Pass multiSelect (off by default) with v-model:selected for standard multi-select: hidden-until-hover checkboxes, selection mode on first tick or touch long-press, Shift+click and Shift+Space ranges, Escape/Done exit, filtered Select all, and polite count announcements.",
+      "usage": "Arrow keys move across cards, Space toggles selection and Enter opens the focused document. Windowing keeps 500+ cards responsive inside a scroll area.",
       "onPhones": "The virtual grid uses fewer columns. Selection actions wrap as whole controls.",
       "doAndDont": {
         "do": [
@@ -2632,7 +2632,7 @@
       "name": "J3FileBrowser",
       "group": "Documents and media > Files",
       "purpose": "Browse nested files beside a detail pane.",
-      "usage": "Arrow keys expand folders. The parent decides what to show for the selected id. The splitter stacks on narrow screens. Pass multiSelect (off by default) with v-model:selectedIds for standard multi-select: hidden-until-hover checkboxes, selection mode on first tick or touch long-press, Shift+click and Shift+Space ranges, Escape/Done exit, filtered Select all, and polite count announcements.",
+      "usage": "Arrow keys expand folders. The parent decides what to show for the selected item, and the splitter stacks on narrow screens.",
       "onPhones": "Folders and pins sit in separate groups. Long names wrap instead of losing the extension.",
       "doAndDont": {
         "do": [
@@ -3024,7 +3024,7 @@
       "name": "J3Gauge",
       "group": "Charts > Status",
       "purpose": "Compare current usage against a cap or expected pace with a near-white limit marker.",
-      "usage": "Place label and reset caption on the left, the 6 px bar with its 2 px black-edged marker in the middle, and tabular figures on the right. Pass items to stack aligned meters.",
+      "usage": "Place the label and reset caption on the left, the 6 px bar in the middle, and tabular figures on the right. Stack aligned meters together.",
       "onPhones": "The bar moves below the label on narrow cards to keep the reading legible.",
       "doAndDont": {
         "do": [
@@ -3082,7 +3082,7 @@
       },
       "anatomy": {
         "parts": [
-          "Labelled regions surround related nodes. Links route around intervening nodes. The legend includes every present state. The graph exposes fit, focus and one-shot pulse methods. On touch, one finger scrolls the page at the fitted scale; two fingers pan and pinch to zoom, and once zoomed in one finger pans."
+          "Labelled regions surround related nodes, links route around intervening nodes, and the legend lists every present state. Pinch or drag to explore."
         ],
         "note": null
       },
@@ -3227,7 +3227,7 @@
       "name": "J3HoverCard",
       "group": "Overlays > Floating",
       "purpose": "Show a token, component or icon card when the reader pauses on its name.",
-      "usage": "Hover for 300 ms, focus with Tab or tap to open. The card stays open while the pointer moves into it and closes 150 ms after it leaves, on Escape or on an outside tap. On phones it opens as a bottom sheet.",
+      "usage": "Hover, focus with Tab or tap to open. The card stays open while the pointer moves inside and closes on Escape or outside tap.",
       "onPhones": "Tap the trigger to open the detail sheet. It stays open until you close it, tap outside or follow its link.",
       "doAndDont": {
         "do": [
@@ -3239,7 +3239,7 @@
       },
       "anatomy": {
         "parts": [],
-        "note": "Hover for 300 ms, focus with Tab or tap to open. The card stays open while the pointer moves into it and closes 150 ms after it leaves, on Escape or on an outside tap. On phones it opens as a bottom sheet."
+        "note": "A trigger paired with a floating card on desktop or a bottom sheet on phones."
       },
       "examplesTitle": "Token, component and icon cards",
       "states": [
@@ -3748,7 +3748,7 @@
       "name": "J3List",
       "group": "Data display > Lists",
       "purpose": "Render a short collection with one empty state.",
-      "usage": "Give items a stable id. Use the item slot for custom rows and a virtual list for large fixed-height collections. Pass multiSelect (off by default) with v-model:selected for standard multi-select: hidden-until-hover checkboxes, selection mode on first tick or touch long-press, Shift+click and Shift+Space ranges, Escape/Done exit, filtered Select all, and polite count announcements.",
+      "usage": "Give items a stable ID. Use custom rows when needed, or a virtual list for large fixed-height collections.",
       "onPhones": "Use the handle to reorder a sortable list. The row itself remains available for scrolling.",
       "doAndDont": {
         "do": [
@@ -4076,7 +4076,7 @@
       "name": "J3MessageList",
       "group": "Messaging > Conversations",
       "purpose": "Group a chronological conversation by day and sender.",
-      "usage": "Keep messages in order and identify the first unread one by id. Use the jump button to return to the latest message. Pass multiSelect (off by default) with v-model:selected for standard multi-select: hidden-until-hover checkboxes, selection mode on first tick or touch long-press, Shift+click and Shift+Space ranges, Escape/Done exit, filtered Select all, and polite count announcements.",
+      "usage": "Keep messages in chronological order and mark the first unread message. Use the jump button to return to the latest message.",
       "onPhones": "Day labels stick while messages scroll. Tap the latest control to return to the end.",
       "doAndDont": {
         "do": [
@@ -4227,7 +4227,7 @@
       "name": "J3MonthPicker",
       "group": "Forms > Date and time",
       "purpose": "Pick one, many or a span of months.",
-      "usage": "The model uses sorted YYYY-MM strings in multiple mode (default), a YYYY-MM string in single mode, or { start, end } in span mode. Click toggles a month; Shift-click or Shift+arrows selects an enabled interval from the last anchor while keeping unrelated picks.",
+      "usage": "Choose one month, several months or a month span. Click toggles a month; Shift-click or Shift with arrows selects a range from the anchor.",
       "onPhones": "Opens inside a bottom sheet with wrapping quick picks and the 3x4 month grid centred inside 412 px and 768 px viewports.",
       "doAndDont": {
         "do": [
@@ -4809,7 +4809,7 @@
       "group": "Finance > Markets",
       "purpose": "Track portfolio values or inspect exchange rates with open, high, low and close candles.",
       "usage": "Compare against the opening level. Use candlestick mode to expose the full trading range.",
-      "onPhones": "Tap the curve or candle to inspect a date. On narrow plots, prices may be abbreviated and some dates may be omitted. Choose View as table for candlestick prices to four decimal places and area prices with up to 15 decimal places.",
+      "onPhones": "Tap the curve or candle to inspect a date. Narrow plots may abbreviate prices; switch to View as table for full figures.",
       "doAndDont": {
         "do": [
           "Compare against the opening level. Use candlestick mode to expose the full trading range."
@@ -5043,7 +5043,7 @@
       "name": "J3RadioGroup",
       "group": "Forms > Choices",
       "purpose": "Show all mutually exclusive choices together.",
-      "usage": "A dot marks the selected option, and the focus ring surrounds the whole row. Arrow keys move and select. Tab leaves the whole group. Provide a short name for the group.",
+      "usage": "A dot marks the selected option and the focus ring surrounds the row. Arrow keys move and select; Tab leaves the named group.",
       "onPhones": "Options wrap between labels so each choice stays together.",
       "doAndDont": {
         "do": [
@@ -5765,8 +5765,8 @@
       "name": "J3SidebarNav",
       "group": "Navigation > App shell",
       "purpose": "Navigate a set of destinations with one current item.",
-      "usage": "Use items for a flat list or groups for nested sections. Give groups stable IDs. Links follow href. The model updates before select returns the original item. Use the item slot for custom content. Give it a scrollKey to keep the scroll position and the open groups per history entry. Open groups need a browser with the Navigation API; elsewhere a new mount starts from the defaults with the current item's branch open.",
-      "onPhones": "Place the same navigation in a drawer with one scroll area. Share a scrollKey across layouts to keep the scroll position and the open groups on close. Escape collapses the nearest group or closes the drawer.",
+      "usage": "Use a flat list or nested groups with stable IDs. Share a scroll key to keep scroll position and open groups across navigation.",
+      "onPhones": "Place the same navigation in a drawer with one scroll area. Escape collapses the nearest group or closes the drawer.",
       "doAndDont": {
         "do": [
           "Keep group labels short and expand the group containing the active route."
@@ -6322,7 +6322,7 @@
       "name": "J3Table",
       "group": "Data display > Tables",
       "purpose": "Present compact data in a stable reading order.",
-      "usage": "Keep numbers flush right. Alternate the row fill for tables with six or more records. Pass multiSelect (off by default) with v-model:selected for standard multi-select: hidden-until-hover checkboxes, selection mode on first tick or touch long-press, Shift+click and Shift+Space ranges, Escape/Done exit, filtered Select all, and polite count announcements.",
+      "usage": "Keep numbers flush right and alternate the row fill for tables with six or more records.",
       "onPhones": "Choose stacked rows for short records or scroll a wide table with the first column pinned.",
       "doAndDont": {
         "do": [
@@ -6613,7 +6613,7 @@
       "name": "J3TextField",
       "group": "Forms > Text entry",
       "purpose": "Use a text field for a single line. Keep leading zeros in identifiers and use a number field for quantities.",
-      "usage": "Pair every text field with a visible label and pass external validation messages through error. Enable clearable when the user is likely to replace the value. Use J3SearchField for search inputs and result counts.",
+      "usage": "Pair every text field with a visible label and show external validation errors beside it. Enable clearable when values are replaced often; use J3SearchField for search.",
       "onPhones": "The label stays above the field and the keyboard action follows the field type.",
       "doAndDont": {
         "do": [
@@ -7260,7 +7260,7 @@
       "name": "J3VirtualList",
       "group": "Data display > Lists",
       "purpose": "Render only the visible slice of a large fixed-height list.",
-      "usage": "Choose an item height that fits one row without wrapping. Increase overscan for quick scrolling and inspect the range event. Row content starts at the top of the row. To centre it, give the element in the slot height: 100%; display: flex; align-items: center. Pass multiSelect (off by default) with v-model:selected for standard multi-select: hidden-until-hover checkboxes, selection mode on first tick or touch long-press, Shift+click and Shift+Space ranges, Escape/Done exit, filtered Select all, and polite count announcements.",
+      "usage": "Choose a row height that fits one line without wrapping. Increase overscan for fast scrolling and enable multi-select when needed.",
       "onPhones": "Only nearby rows mount as you scroll through a long list.",
       "doAndDont": {
         "do": [
@@ -11905,99 +11905,26 @@
     "use-with-agents": {
       "id": "use-with-agents",
       "title": "Use with agents",
-      "description": "Give an agent the exact package version, component name and expected behaviour before it writes a screen.",
+      "description": "Links to the repository guides, component briefs and machine contracts.",
       "sections": [
         {
-          "id": "start",
-          "title": "Start",
+          "id": "repository-files",
+          "title": "Repository files",
           "paragraphs": [
-            "{shortStart}"
-          ],
-          "bullets": []
-        },
-        {
-          "id": "entry-points",
-          "title": "Entry points",
-          "paragraphs": [],
-          "bullets": [],
-          "tables": [
-            {
-              "label": "Entry points",
-              "columns": [
-                "Entry point",
-                "What to read"
-              ],
-              "rows": [
-                [
-                  "`components.json`",
-                  "Props, slots, events, methods and tokens of every component."
-                ],
-                [
-                  "`<page>.md`",
-                  "One page as Markdown: when to use a component, its states, accessibility and API."
-                ],
-                [
-                  "`tokens.css`",
-                  "Colour, size, type and motion values, from `@j3w1/ui/tokens.css`."
-                ],
-                [
-                  "`j3w1-ui init`",
-                  "Set up an app: the pinned package, the stylesheet import and the AGENTS.md rules."
-                ],
-                [
-                  "`j3w1-ui check`",
-                  "Find native controls, colours outside the palette and copied kit styles."
-                ]
-              ]
-            }
-          ]
-        },
-        {
-          "id": "what-an-agent-must-keep",
-          "title": "What an agent must keep",
-          "paragraphs": [
-            "Read the generated contract for the chosen component. Use its documented model and events. Reproduce the empty, loading and failure paths in addition to a successful submit."
-          ],
-          "bullets": []
-        },
-        {
-          "id": "agents-rule",
-          "title": "The AGENTS.md rule",
-          "paragraphs": [
-            "Use the pinned j3w1 theme. Read the component contract before adding props. Test keyboard and narrow layouts. Keep draft values on errors."
-          ],
-          "bullets": []
-        },
-        {
-          "id": "prompt",
-          "title": "Copy-ready prompt",
-          "paragraphs": [
-            "Paste this into a coding agent before it writes a screen. It names the install, the rules and where to read."
+            "This site is written for people. Guides, rules and component contracts live in the repository at tag `v{uiVersion}`."
           ],
           "bullets": [
-            "Build this screen with j3w1/theme: open GitHub Releases, choose the newest published stable release, resolve its tag to a full commit SHA, and read agents/consume.md at that commit.",
-            "Use the exact @j3w1/ui and Vue versions pinned in that resolved guide (this page documents @j3w1/ui@{uiVersion} with Vue {vueVersion}). Import @j3w1/ui/styles.css once.",
-            "Start with the person's task: black page and navigation, rose text, compact controls, Hack for controls and Inter for people’s messages. Reserve tint for its named role.",
-            "Choose the matching screen pattern (shell, chat, forms, tables, maps), find component ids in components.json, and read each chosen exports/ui/briefs/<id>.md and exports/ui/contracts/<id>.json at the chosen commit before adding props.",
-            "Run j3w1-ui check --strict --json (report scope and file count; zero files means uncovered) and inspect desktop, 412 px and 768 px screenshots, normal work with one failure/recovery, keyboard path and deviations before showing the screen."
-          ]
-        },
-        {
-          "id": "agent-files",
-          "title": "Agent files",
-          "paragraphs": [
-            "Every page has a Markdown twin at the same path plus .md (use View as Markdown in any page head). Preview the page index, complete text and component contracts below."
-          ],
-          "bullets": [
-            "`llms.txt` · page list in sidebar order",
-            "`llms-full.txt` · every page's Markdown in one file",
-            "`components.json` · props, events, slots, methods and tokens"
+            "[Consumer guide](https://github.com/j3w1/theme/blob/v{uiVersion}/agents/consume.md) — release pin, rules, lock format and checklist.",
+            "[Repository index](https://github.com/j3w1/theme/blob/v{uiVersion}/exports/llms.txt) — links to the spec, tokens and every component.",
+            "[Component briefs](https://github.com/j3w1/theme/tree/v{uiVersion}/exports/ui/briefs) and [contracts](https://github.com/j3w1/theme/tree/v{uiVersion}/exports/ui/contracts) — keyboard, accessibility and API detail.",
+            "[Releases](https://github.com/j3w1/theme/releases) — choose the newest stable release first.",
+            "Run `j3w1-ui init` to add project rules and `j3w1-ui check` to verify an app."
           ]
         }
       ],
       "related": [
+        "install",
         "components",
-        "gallery-layout",
         "checklist"
       ]
     }

@@ -8,7 +8,6 @@ import { parse } from "parse5";
 import { readJson, repoRoot } from "../scripts/lib/fs.mjs";
 import { attribute, walkMarkup } from "../scripts/lib/markup.mjs";
 import { checkBuilt, loadRetired } from "../scripts/lib/release-scan.mjs";
-import { UI_RULES } from "../scripts/lib/ui-rules.mjs";
 import { buildRouteTable } from "../site/lib/routes.mjs";
 import { cleanupSharedSiteDist, getSharedSiteDist } from "./helpers/site-dist.mjs";
 
@@ -45,7 +44,7 @@ function getMarkdownAlternateLinks(html) {
   return links;
 }
 
-test("VitePress programmatic build (isolated outDir) emits Markdown twins, alternate links, llms.txt, llms-full.txt, and projected components.json", async () => {
+test("VitePress programmatic build (isolated outDir) emits Markdown twins, alternate links, short llms.txt, and projected components.json without llms-full.txt", async () => {
   const routeTable = await buildRouteTable();
   const uiPkg = await readJson("packages/ui/package.json");
   const d1ComponentsJson = await readJson("exports/ui/components.json");
@@ -109,52 +108,45 @@ test("VitePress programmatic build (isolated outDir) emits Markdown twins, alter
   const homeTwin = await fs.readFile(path.join(distDir, "index.md"), "utf8");
   assert.match(homeTwin, /^## Start here \{#start-here\}$/m, "index.md must retain ## Start here {#start-here}");
 
-  // 3. dist/llms.txt names @j3w1/ui <version>, includes shared reuse rules, links to llms-full.txt & components.json,
-  //    and lists every canonical route twin in exact sidebar order.
+  // 3. dist/llms.txt is a short list of links to repository files at the released version (no llms-full.txt).
   const llmsTxt = await fs.readFile(path.join(distDir, "llms.txt"), "utf8");
+  const tag = `v${uiPkg.version}`;
   assert.ok(llmsTxt.includes(`${uiPkg.name} ${uiPkg.version}`), "llms.txt must name @j3w1/ui <version>");
   assert.doesNotMatch(llmsTxt, /\b4\.0\.0\b/, "llms.txt must not mention 4.0.0");
-  assert.ok(llmsTxt.includes(UI_RULES), "llms.txt must include shared UI_RULES from scripts/lib/ui-rules.mjs");
-  assert.ok(llmsTxt.includes(`${routeTable.site.url}llms-full.txt`), "llms.txt must link to llms-full.txt");
-  assert.ok(llmsTxt.includes(`${routeTable.site.url}components.json`), "llms.txt must link to components.json");
-
-  let prevLlmsIndex = -1;
-  for (const route of routeTable.routes) {
-    const idx = llmsTxt.indexOf(`(${route.markdownUrl})`);
-    assert.ok(idx > prevLlmsIndex, `llms.txt route order violated at ${route.path} (${route.markdownUrl})`);
-    prevLlmsIndex = idx;
+  assert.equal(llmsTxt.includes("llms-full.txt"), false, "llms.txt must not link to llms-full.txt");
+  for (const expectedLink of [
+    "https://github.com/j3w1/theme/releases",
+    `https://github.com/j3w1/theme/blob/${tag}/agents/consume.md`,
+    `https://raw.githubusercontent.com/j3w1/theme/${tag}/exports/llms.txt`,
+    `https://raw.githubusercontent.com/j3w1/theme/${tag}/theme.json`,
+    `https://raw.githubusercontent.com/j3w1/theme/${tag}/exports/ui/components.json`,
+    `https://github.com/j3w1/theme/tree/${tag}/exports/ui/briefs`,
+    `https://github.com/j3w1/theme/tree/${tag}/exports/ui/contracts`,
+    `https://raw.githubusercontent.com/j3w1/theme/${tag}/exports/tokens.resolved.json`,
+    `https://raw.githubusercontent.com/j3w1/theme/${tag}/exports/tokens.css`,
+    `https://github.com/j3w1/theme/blob/${tag}/AGENTS.md`,
+  ]) {
+    assert.ok(llmsTxt.includes(expectedLink), `llms.txt missing repository link ${expectedLink}`);
   }
+  assert.ok(llmsTxt.split("\n").length <= 25, "site llms.txt must stay a short link list");
 
-  // 4. dist/llms-full.txt concatenates every canonical twin in exact canonical sidebar reading order.
-  const llmsFullTxt = await fs.readFile(path.join(distDir, "llms-full.txt"), "utf8");
-  assert.ok(llmsFullTxt.includes(`${uiPkg.name} ${uiPkg.version}`), "llms-full.txt must name @j3w1/ui <version>");
-  assert.doesNotMatch(llmsFullTxt, /\b4\.0\.0\b/, "llms-full.txt must not mention 4.0.0");
-
-  let prevFullIndex = -1;
-  for (const route of routeTable.routes) {
-    const marker = `MARKDOWN: ${route.markdownUrl}`;
-    const idx = llmsFullTxt.indexOf(marker);
-    assert.ok(idx > prevFullIndex, `llms-full.txt sidebar order violated at ${route.path}`);
-    prevFullIndex = idx;
-  }
+  // 4. dist/llms-full.txt is not published on the docs site.
+  await assert.rejects(fs.access(path.join(distDir, "llms-full.txt")), "dist/llms-full.txt must not be emitted");
 
   // 5. Determinism: zero timestamps or commit hashes; regenerated output matches built files byte-for-byte.
   const headShort = spawnSync("git", ["rev-parse", "--short", "HEAD"], { cwd: repoRoot, encoding: "utf8" }).stdout.trim();
-  for (const [name, content] of [["llms.txt", llmsTxt], ["llms-full.txt", llmsFullTxt]]) {
-    assert.doesNotMatch(content, /\b20\d{2}-\d{2}-\d{2}T\d{2}:\d{2}/, `${name} must not embed timestamps`);
-    assert.doesNotMatch(content, /\b[0-9a-f]{40}\b/i, `${name} must not embed 40-char commit hashes`);
-    if (headShort) {
-      assert.equal(content.includes(headShort), false, `${name} must not embed short HEAD SHA`);
-    }
+  assert.doesNotMatch(llmsTxt, /\b20\d{2}-\d{2}-\d{2}T\d{2}:\d{2}/, "llms.txt must not embed timestamps");
+  assert.doesNotMatch(llmsTxt, /\b[0-9a-f]{40}\b/i, "llms.txt must not embed 40-char commit hashes");
+  if (headShort) {
+    assert.equal(llmsTxt.includes(headShort), false, "llms.txt must not embed short HEAD SHA");
   }
 
   const { generateAgentFiles } = await import("../site/lib/agent-files.mjs");
   const first = await generateAgentFiles();
   const second = await generateAgentFiles();
+  assert.equal(first.llmsFullTxt, undefined, "generateAgentFiles must not produce llmsFullTxt");
   assert.equal(first.llmsTxt, second.llmsTxt, "llms.txt generation must be deterministic");
-  assert.equal(first.llmsFullTxt, second.llmsFullTxt, "llms-full.txt generation must be deterministic");
   assert.equal(first.llmsTxt, llmsTxt, "dist/llms.txt must match generator output");
-  assert.equal(first.llmsFullTxt, llmsFullTxt, "dist/llms-full.txt must match generator output");
 });
 
 test("checkAgentDrift, checkDocsLint, and checkAnchors all pass on clean built dist/", async () => {
@@ -203,7 +195,7 @@ test("the built site has no retired value, stale exception or private material (
   assert.ok(scanned > 100, `files scanned: ${scanned}`);
 });
 
-test("checkAgentDrift detects modified twin, missing twin, orphan .md, modified llms.txt, llms-full.txt, components.json, and broken alternate link", async (t) => {
+test("checkAgentDrift detects modified twin, missing twin, orphan .md, modified llms.txt, unexpected llms-full.txt, components.json, and broken alternate link", async (t) => {
   const { checkAgentDrift } = await import("../site/lib/agent-files.mjs");
 
   // Modified twin
@@ -242,13 +234,13 @@ test("checkAgentDrift detects modified twin, missing twin, orphan .md, modified 
     assert.ok(res.errors.some((e) => e.file === "llms.txt"), "must report llms.txt drift");
   }
 
-  // Modified llms-full.txt
+  // Unexpected retired llms-full.txt
   {
     const { copyDir } = await copyDist(t);
-    await fs.appendFile(path.join(copyDir, "llms-full.txt"), "\n# Drift\n", "utf8");
+    await fs.writeFile(path.join(copyDir, "llms-full.txt"), "# Retired\n", "utf8");
     const res = await checkAgentDrift(copyDir);
-    assert.equal(res.ok, false, "must fail on modified llms-full.txt");
-    assert.ok(res.errors.some((e) => e.file === "llms-full.txt"), "must report llms-full.txt drift");
+    assert.equal(res.ok, false, "must fail when retired llms-full.txt is present in dist/");
+    assert.ok(res.errors.some((e) => e.file === "llms-full.txt" && e.rule === "retired-root-artifact"), "must report retired llms-full.txt");
   }
 
   // Modified components.json (including fixture carrying stale top-level "version": "4.0.0")
@@ -386,42 +378,6 @@ test("checkDocsLint rejects stale/internal labels, split inline HTML, reader att
   await fs.mkdir(tinyThemeDir, { recursive: true });
   await fs.writeFile(path.join(tinyThemeDir, "clean.css"), ".ok { color: var(--color-v5-text); }\n", "utf8");
 
-  const sectionRule = "=".repeat(80);
-  const cleanLlmsFull = [
-    `# ${uiPkg.name} ${uiPkg.version} — Complete Site Documentation`,
-    "",
-    "> Every canonical documentation page concatenated in canonical sidebar reading order.",
-    "",
-    sectionRule,
-    "PAGE: /introduction/",
-    "URL: https://j3w1.github.io/theme/introduction/",
-    "MARKDOWN: https://j3w1.github.io/theme/introduction.md",
-    sectionRule,
-    "",
-    "---",
-    'title: "Introduction"',
-    "---",
-    "",
-    "# Introduction",
-    "",
-    "Clean page.",
-    "",
-    sectionRule,
-    "PAGE: /components/j3button/",
-    "URL: https://j3w1.github.io/theme/components/j3button/",
-    "MARKDOWN: https://j3w1.github.io/theme/components/j3button.md",
-    sectionRule,
-    "",
-    "---",
-    'title: "J3Button"',
-    "---",
-    "",
-    "# J3Button",
-    "",
-    "Clean component.",
-    "",
-  ].join("\n");
-
   const makeTinyLintFixture = async (tCtx) => {
     const scratch = await fs.mkdtemp(path.join(tmpdir(), "site-docs-lint-"));
     tCtx.after(() => fs.rm(scratch, { recursive: true, force: true }));
@@ -438,7 +394,6 @@ test("checkDocsLint rejects stale/internal labels, split inline HTML, reader att
         '---\ntitle: "J3Button"\n---\n\n# J3Button\n\nClean component.\n',
         "utf8",
       ),
-      fs.writeFile(path.join(fixtureDist, "llms-full.txt"), cleanLlmsFull, "utf8"),
       fs.writeFile(
         path.join(fixtureDist, "introduction/index.html"),
         '<!doctype html><html><head><title>Introduction</title></head><body><main id="main"><p>Clean page</p></main></body></html>\n',
@@ -461,11 +416,9 @@ test("checkDocsLint rejects stale/internal labels, split inline HTML, reader att
     ["injected non-verbatim v1.38 in component twin", "components/j3button.md", "\nSite-authored note mentioning v1.38.\n"],
     ["injected non-verbatim C1-02 in component twin", "components/j3button.md", "\nSite-authored note mentioning C1-02.\n"],
     ["injected v4.0.0 in component twin", "components/j3button.md", "\nSite-authored note mentioning v4.0.0.\n"],
-    ["injected non-verbatim v1.38 in llms-full.txt", "llms-full.txt", "\nSite-authored note mentioning v1.38.\n"],
     ["line-wrapped Without\\nVue in Markdown twin (a4.2)", "introduction.md", "\nUse Without\nVue mode.\n"],
     ["inline HTML <span>D-</span>042 in Markdown twin (a4.2)", "introduction.md", "\nPer <span>D-</span>042.\n"],
     ["inline HTML <span class='badge'>New</span> in Markdown twin (a4.2)", "introduction.md", '\n<span class="badge">New</span>\n'],
-    ["line-wrapped Without\\nVue in llms-full.txt (a4.2)", "llms-full.txt", "\nUse Without\nVue mode.\n"],
   ];
 
   for (const [label, relFile, injection] of markdownCases) {
@@ -590,31 +543,6 @@ test("checkDocsLint rejects stale/internal labels, split inline HTML, reader att
       "must record Markdown-formatted verbatim D1 phrase (`With**out** Vue`) in inheritedD1Warnings",
     );
 
-    // A fenced code example in llms-full.txt containing a literal `PAGE: /example/` line must NOT split the fence (a5.2).
-    await fs.writeFile(
-      path.join(fixtureDist, "llms-full.txt"),
-      [
-        sectionRule,
-        "PAGE: /introduction/",
-        "URL: https://j3w1.github.io/theme/introduction/",
-        "MARKDOWN: https://j3w1.github.io/theme/introduction.md",
-        sectionRule,
-        "",
-        "```html",
-        "PAGE: /example/",
-        '<span class="badge">New</span>',
-        "```",
-        "",
-      ].join("\n"),
-      "utf8",
-    );
-    const fencedRes = await checkDocsLint(fixtureDist, { themeDir: tinyThemeDir, inheritedByComponent: fixtureInherited });
-    assert.equal(
-      fencedRes.ok,
-      true,
-      `fenced PAGE: /example/ inside llms-full.txt must not split fence and false-flag New badge, got:\n${JSON.stringify(fencedRes.errors, null, 2)}`,
-    );
-
     // Radio/checkbox submission values are NOT reader-facing text and must not be flagged (a5.3).
     await fs.writeFile(
       path.join(fixtureDist, "index.html"),
@@ -635,7 +563,6 @@ test("checkDocsLint rejects stale/internal labels, split inline HTML, reader att
     assert.ok(hiddenRes.errors.some((e) => e.file === "components/j3button.md" && e.rule === "normative-in-details"), "an inherited hidden heading is an error, not a warning");
 
     // A clean component twin with no inherited stale lines reports zero warnings and passes.
-    await fs.rm(path.join(fixtureDist, "llms-full.txt"));
     await fs.writeFile(
       path.join(fixtureDist, "components/j3button.md"),
       "---\ntitle: J3Button\n---\n\n# J3Button\n\nClean current description.\n",
@@ -1065,12 +992,12 @@ test("scripts/site-check.mjs CLI passes on clean dist, prints inheritedD1Warning
   }
 });
 
-test("A52 regressions (a6.1-a6.5): whole-body D1 Markdown context, fenced 5-line llms-full header, @property colour syntax, exact diagnostic lines, and missing D1 source handling", async (t) => {
+test("A52 regressions (a6.1-a6.5): whole-body D1 Markdown context, fenced badge in Markdown twin, @property colour syntax, exact diagnostic lines, and missing D1 source handling", async (t) => {
   const { checkAgentDrift, checkAnchors, checkDocsLint, emitAgentFiles } = await import("../site/lib/agent-files.mjs");
   const baseComponentsExport = await readJson("exports/ui/components.json");
 
   // a6.1: Whole-body D1 Markdown rendering preserves wrapped phrases, Vue code fences, and duplicate heading IDs
-  // across BOTH component twins and llms-full.txt produced by emitAgentFiles.
+  // in component twins produced by emitAgentFiles.
   {
     const scratch = await fs.mkdtemp(path.join(tmpdir(), "site-a6-1-d1-context-"));
     t.after(() => fs.rm(scratch, { recursive: true, force: true }));
@@ -1125,10 +1052,6 @@ test("A52 regressions (a6.1-a6.5): whole-body D1 Markdown context, fenced 5-line
       res.inheritedD1Warnings.some((w) => w.file === "components/j3button.md" && w.rule === "without-vue" && w.line >= 1),
       `expected wrapped With**out**/Vue warning in components/j3button.md, got:\n${JSON.stringify(res.inheritedD1Warnings, null, 2)}`,
     );
-    assert.ok(
-      res.inheritedD1Warnings.some((w) => w.file === "llms-full.txt" && w.rule === "without-vue" && w.line >= 1),
-      `expected wrapped With**out**/Vue warning in llms-full.txt, got:\n${JSON.stringify(res.inheritedD1Warnings, null, 2)}`,
-    );
     assert.equal(
       res.inheritedD1Warnings.some((w) => w.rule === "new-badge-semantic"),
       false,
@@ -1165,17 +1088,12 @@ test("A52 regressions (a6.1-a6.5): whole-body D1 Markdown context, fenced 5-line
     const expectedTwinDupLine = twinLines.indexOf("## Second {#dup-d1}") + 1;
     assert.ok(twinDupErr, `expected markdown-render-error on components/j3button.md, got: ${JSON.stringify(dupRes.errors)}`);
     assert.equal(twinDupErr.line, expectedTwinDupLine, `expected exact 2nd heading line ${expectedTwinDupLine}, got ${twinDupErr.line}`);
-
-    const fullDupErr = dupRes.errors.find((e) => e.file === "llms-full.txt" && e.rule === "markdown-render-error");
-    const fullLines = (await fs.readFile(path.join(fixtureDist, "llms-full.txt"), "utf8")).split("\n");
-    const expectedFullDupLine = fullLines.indexOf("## Second {#dup-d1}") + 1;
-    assert.ok(fullDupErr, `expected markdown-render-error on llms-full.txt, got: ${JSON.stringify(dupRes.errors)}`);
-    assert.equal(fullDupErr.line, expectedFullDupLine, `expected exact 2nd heading line ${expectedFullDupLine} in llms-full.txt, got ${fullDupErr.line}`);
   }
 
-  // a6.2: A fenced code block in llms-full.txt quoting a COMPLETE generated 5-line page header must NOT split the fence.
+  // a6.2: A fenced code block in a Markdown twin quoting HTML badge markup stays inert,
+  // while a live badge placed AFTER the closing fence still fails with its exact line number.
   {
-    const scratch = await fs.mkdtemp(path.join(tmpdir(), "site-a6-2-fenced-header-"));
+    const scratch = await fs.mkdtemp(path.join(tmpdir(), "site-a6-2-fenced-twin-"));
     t.after(() => fs.rm(scratch, { recursive: true, force: true }));
     const fixtureDist = path.join(scratch, "dist");
     await fs.mkdir(fixtureDist, { recursive: true });
@@ -1184,22 +1102,12 @@ test("A52 regressions (a6.1-a6.5): whole-body D1 Markdown context, fenced 5-line
       '<!doctype html><html><head><title>Fixture</title></head><body><main id="main"><p>Clean</p></main></body></html>',
       "utf8",
     );
-    const rule = "=".repeat(80);
     await fs.writeFile(
-      path.join(fixtureDist, "llms-full.txt"),
+      path.join(fixtureDist, "introduction.md"),
       [
-        rule,
-        "PAGE: /introduction/",
-        "URL: https://example.test/theme/introduction/",
-        "MARKDOWN: https://example.test/theme/introduction.md",
-        rule,
+        "# Introduction",
         "",
         "```markdown",
-        rule,
-        "PAGE: /example/",
-        "URL: https://example.test/theme/example/",
-        "MARKDOWN: https://example.test/theme/example.md",
-        rule,
         '<span class="badge">New</span>',
         "```",
         "",
@@ -1210,16 +1118,15 @@ test("A52 regressions (a6.1-a6.5): whole-body D1 Markdown context, fenced 5-line
     assert.equal(
       cleanRes.ok,
       true,
-      `fenced 5-line llms-full header followed by badge example must not split fence, got:\n${JSON.stringify(cleanRes.errors, null, 2)}`,
+      `fenced badge example inside introduction.md must not fail docs-lint, got:\n${JSON.stringify(cleanRes.errors, null, 2)}`,
     );
 
-    // A live badge placed AFTER the closing fence must still fail with its exact line number.
-    await fs.appendFile(path.join(fixtureDist, "llms-full.txt"), '\n<span class="badge">New</span>\n', "utf8");
-    const liveLines = (await fs.readFile(path.join(fixtureDist, "llms-full.txt"), "utf8")).split("\n");
+    await fs.appendFile(path.join(fixtureDist, "introduction.md"), '\n<span class="badge">New</span>\n', "utf8");
+    const liveLines = (await fs.readFile(path.join(fixtureDist, "introduction.md"), "utf8")).split("\n");
     const expectedLiveBadgeLine = liveLines.lastIndexOf('<span class="badge">New</span>') + 1;
     const liveRes = await checkDocsLint(fixtureDist, { inheritedByComponent: new Map() });
     assert.equal(liveRes.ok, false, "live New badge after closing fence must fail checkDocsLint");
-    const badgeErr = liveRes.errors.find((e) => e.file === "llms-full.txt" && e.rule === "new-badge-semantic");
+    const badgeErr = liveRes.errors.find((e) => e.file === "introduction.md" && e.rule === "new-badge-semantic");
     assert.ok(
       badgeErr && badgeErr.line === expectedLiveBadgeLine,
       `expected live badge at line ${expectedLiveBadgeLine}, got: ${JSON.stringify(liveRes.errors)}`,
@@ -1413,4 +1320,60 @@ test("a styled underline carries Safari's prefix in the sources, and the build k
   assert.deepEqual(styled.filter((value) => !source.includes(`-webkit-text-decoration: ${value};\n    text-decoration: ${value};`)), []);
   const built = await read(await cssIn(distDir));
   assert.ok((built.match(/-webkit-text-decoration:underline (?:wavy|dotted)/g) ?? []).length >= 3);
+});
+
+test("checkDocsLint enforces content.writing length limits and refuses agent-directed or prop-binding page text with no exception list", async (t) => {
+  const { checkDocsLint } = await import("../site/lib/agent-files.mjs");
+  const scratch = await fs.mkdtemp(path.join(tmpdir(), "site-writing-lint-"));
+  t.after(() => fs.rm(scratch, { recursive: true, force: true }));
+  const fixtureDist = path.join(scratch, "dist");
+  const tinyThemeDir = path.join(scratch, "theme");
+  await fs.mkdir(fixtureDist, { recursive: true });
+  await fs.mkdir(tinyThemeDir, { recursive: true });
+  await Promise.all([
+    fs.writeFile(path.join(fixtureDist, "index.html"), '<!doctype html><html><body><main id="main"><p>Clean</p></main></body></html>\n', "utf8"),
+    fs.writeFile(path.join(fixtureDist, "introduction.md"), "# Introduction\n\nClean.\n", "utf8"),
+    fs.writeFile(path.join(tinyThemeDir, "clean.css"), ".ok { color: var(--color-v5-text); }\n", "utf8"),
+  ]);
+
+  const basePageText = {
+    components: {
+      j3sample: {
+        purpose: "Choose a date.",
+        usage: "Pick a date from the calendar.",
+        onPhones: "Opens in a bottom sheet.",
+        doAndDont: { do: ["Keep labels short."], dont: ["Don't stack two pickers."] },
+        anatomy: { parts: ["A compact field and calendar."], note: null },
+        a11y: { keys: [], notes: ["Escape closes the calendar."] },
+      },
+    },
+    pages: {
+      intro: {
+        description: "Short intro.",
+        sections: [{ id: "overview", paragraphs: ["Clean short paragraph."], bullets: ["Short bullet."] }],
+      },
+    },
+  };
+
+  const passRes = await checkDocsLint(fixtureDist, { themeDir: tinyThemeDir, inheritedByComponent: new Map(), pageText: basePageText });
+  assert.equal(passRes.ok, true, `clean synthetic pageText must pass, got: ${JSON.stringify(passRes.errors)}`);
+
+  const failingCases = [
+    ["usage over 30 words", { components: { j3sample: { ...basePageText.components.j3sample, usage: Array(31).fill("word").join(" ") } }, pages: {} }, "writing-too-long"],
+    ["onPhones over 30 words", { components: { j3sample: { ...basePageText.components.j3sample, onPhones: Array(31).fill("word").join(" ") } }, pages: {} }, "writing-too-long"],
+    ["doAndDont item over 25 words", { components: { j3sample: { ...basePageText.components.j3sample, doAndDont: { do: [Array(26).fill("word").join(" ")], dont: [] } } }, pages: {} }, "writing-too-long"],
+    ["anatomy note over 30 words", { components: { j3sample: { ...basePageText.components.j3sample, anatomy: { parts: [], note: Array(31).fill("word").join(" ") } } }, pages: {} }, "writing-too-long"],
+    ["doc page paragraph over 40 words", { components: {}, pages: { intro: { description: "Short.", sections: [{ id: "overview", paragraphs: [Array(41).fill("word").join(" ")], bullets: [] }] } } }, "writing-too-long"],
+    ["doc page bullet over 25 words", { components: {}, pages: { intro: { description: "Short.", sections: [{ id: "overview", paragraphs: [], bullets: [Array(26).fill("word").join(" ")] }] } } }, "writing-too-long"],
+    ["v-model binding in component usage", { components: { j3sample: { ...basePageText.components.j3sample, usage: "Bind v-model:selected to track items." } }, pages: {} }, "writing-prop-list"],
+    ["update: event in component usage", { components: { j3sample: { ...basePageText.components.j3sample, usage: "Emits update:modelValue on change." } }, pages: {} }, "writing-prop-list"],
+    ["agent-directed wording in doc page", { components: {}, pages: { intro: { description: "Paste this into a coding agent.", sections: [{ id: "overview", paragraphs: ["Clean."], bullets: [] }] } } }, "writing-for-agents"],
+    ["retired llms-full.txt reference in doc page", { components: {}, pages: { intro: { description: "Short.", sections: [{ id: "overview", paragraphs: ["Read llms-full.txt for everything."], bullets: [] }] } } }, "writing-for-agents"],
+  ];
+
+  for (const [label, pageText, expectedRule] of failingCases) {
+    const res = await checkDocsLint(fixtureDist, { themeDir: tinyThemeDir, inheritedByComponent: new Map(), pageText });
+    assert.equal(res.ok, false, `checkDocsLint must fail on ${label}`);
+    assert.ok(res.errors.some((e) => e.rule === expectedRule), `expected rule ${expectedRule} for ${label}, got: ${JSON.stringify(res.errors)}`);
+  }
 });

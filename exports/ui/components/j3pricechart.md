@@ -53,7 +53,7 @@ Compare against the opening level. Use candlestick mode to expose the full tradi
 
 ### On phones
 
-Tap the curve or candle to inspect a date. On narrow plots, prices may be abbreviated and some dates may be omitted. Choose View as table for candlestick prices to four decimal places and area prices with up to 15 decimal places.
+Tap the curve or candle to inspect a date. Narrow plots may abbreviate prices; switch to View as table for full figures.
 
 ### Anatomy
 
