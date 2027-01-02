@@ -559,6 +559,7 @@ export default /* @__PURE__ */ defineComponent({
                         [
                           h("span", { class: "j3-flame-graph-dot", "aria-hidden": "true" }),
                           h("span", { class: "j3-flame-graph-bar-label" }, bar.span.label),
+                          " ",
                           h(
                             "span",
                             { class: "j3-flame-graph-bar-time" },

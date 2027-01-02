@@ -9604,7 +9604,7 @@
           "id": "cat-charts",
           "title": "Charts",
           "paragraphs": [
-            "12 components across Trends, Comparisons, Flows and pipelines, Schedules, Status."
+            "13 components across Trends, Comparisons, Flows and pipelines, Schedules, Status."
           ],
           "bullets": []
         },
@@ -10769,6 +10769,12 @@
         {
           "id": "sample-j3gantt",
           "title": "J3Gantt",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3flamegraph",
+          "title": "J3FlameGraph",
           "paragraphs": [],
           "bullets": []
         },
