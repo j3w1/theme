@@ -1139,11 +1139,17 @@ Import from `@j3w1/ui`.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `items` | `J3NavRailItem[]` | No | — | Primary destinations shown in the vertical rail or horizontal phone strip. |
+| `items` | `J3NavRailItem[]` | No | — | Primary destinations shown in the vertical rail or horizontal phone strip. Each item can carry failed, needsYou/badge, or working marks; the most urgent wins. |
 | `utilityItems` | `J3NavRailItem[]` | No | — | Secondary utility destinations pinned at the bottom of the rail or trailing in the phone strip. |
 | `modelValue` | `string \| number` | No | — | Parent value for modelValue. |
 | `label` | `string` | No | `"Workspace navigation"` | Visible or accessible name of the control. |
 | `mode` | `"auto" \| "wide" \| "tablet" \| "fold" \| "bottom"` | No | `"auto"` | Layout mode: auto switches wide (>= 1280), tablet (>= 900), fold (>= 600), and bottom (< 600). |
+| `searchShortcut` | `string` | No | — | Optional shortcut text (such as Ctrl+K) that shows a top Search button in rail modes; closed phones keep search in the page header. |
+| `searchLabel` | `string` | No | `"Search"` | Label for the top Search button in vertical rail modes. |
+| `reorderable` | `boolean` | No | `false` | Allow pointer drag and keyboard (Alt+Arrow, Alt+Home, Alt+End) reordering of primary items on desktop and phone. |
+| `order` | `(string \| number)[]` | No | — | Controlled order of primary item ids (v-model:order). |
+| `storage` | `J3StorageInput` | No | — | Optional app-supplied storage (or lazy getter) to remember item order per device. |
+| `storageKey` | `string` | No | `"j3-nav-rail-order"` | Storage key used when saving item order. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
@@ -1154,6 +1160,9 @@ Import from `@j3w1/ui`.
 | --- | --- | --- |
 | `update:modelValue` | `value: string \| number` | Write the new value to modelValue. |
 | `select` | `item: J3NavRailItem` | Emits the chosen entry. |
+| `search` | — | — |
+| `update:order` | `order: (string \| number)[]` | — |
+| `reorder` | `order: (string \| number)[]` | — |
 
 ## J3SkipLink
 
@@ -2341,13 +2350,28 @@ Import from `@j3w1/ui`.
 | `open` | `boolean` | No | `false` | Parent value for open. |
 | `title` | `string` | No | `"Details"` | Heading for the content. |
 | `side` | `"right" \| "left"` | No | `"right"` | Edge the panel docks to: right (default) or left. |
-| `width` | `number \| string` | No | `400` | Preferred docked width in pixels or a CSS length (capped at 540 px on the right and 320 px on the left). |
+| `width` | `number \| string` | No | `400` | Preferred docked width in pixels or a CSS length (capped at 540 px on the right and 320 px on the left by default). |
 | `mode` | `"auto" \| "docked" \| "content-fill" \| "fullscreen"` | No | `"auto"` | Layout mode: auto switches docked (>= 1024 px), content-fill (600-1023 px right), and fullscreen (< 600 px). |
 | `railOffset` | `number` | No | `0` | Inline-start offset in pixels reserved for J3NavRail in content-fill mode. |
 | `persistent` | `boolean` | No | `false` | Keep the panel open on Escape. The Close or Back button still works. |
 | `backLabel` | `string` | No | `"Back"` | Label on the Back button shown in content-fill and fullscreen modes. |
 | `closeLabel` | `string` | No | `"Close panel"` | Accessible label for the Close icon button in docked mode. |
 | `scrollKey` | `string` | No | — | Remember scroll position per history entry in the panel body. |
+| `tabs` | `readonly J3TabsItem[]` | No | — | Optional section tabs rendered below the header with J3Tabs. |
+| `activeTab` | `string \| number` | No | — | Current section tab value (v-model:activeTab). |
+| `tabsLabel` | `string` | No | `"Panel sections"` | Accessible name for the panel tabs bar. |
+| `canPrev` | `boolean` | No | `false` | Enable the Previous item button in the header pager. |
+| `canNext` | `boolean` | No | `false` | Enable the Next item button in the header pager. |
+| `itemIndex` | `number` | No | — | Zero-based index of the current item shown with itemTotal. |
+| `itemTotal` | `number` | No | — | Total item count shown in the header pager. |
+| `prevLabel` | `string` | No | `"Previous item"` | Accessible label for the Previous pager button. |
+| `nextLabel` | `string` | No | `"Next item"` | Accessible label for the Next pager button. |
+| `resizable` | `boolean` | No | `true` | Allow dragging or arrow-key resizing on the inner edge in docked mode (double-click or Home/Enter resets). |
+| `minWidth` | `number` | No | `260` | Minimum docked width in pixels when resizing. |
+| `maxWidth` | `number` | No | — | Maximum docked width in pixels when resizing. |
+| `resizeLabel` | `string` | No | `"Resize side panel"` | Accessible label for the resize separator. |
+| `storage` | `J3StorageInput` | No | — | Optional app-supplied storage (or lazy getter) to remember resized width per device. |
+| `storageKey` | `string` | No | `"j3-dock-panel-width"` | Storage key used when saving resized width. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
@@ -2360,6 +2384,10 @@ Import from `@j3w1/ui`.
 | Event | Payload | Description |
 | --- | --- | --- |
 | `update:open` | `open: boolean` | Write the new value to open. |
+| `update:activeTab` | `value: string \| number` | — |
+| `update:width` | `width: number` | — |
+| `prev` | — | — |
+| `next` | — | Fires when the user requests next. |
 
 | Method | Parameters | Returns | Description |
 | --- | --- | --- | --- |

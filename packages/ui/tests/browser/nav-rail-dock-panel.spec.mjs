@@ -295,3 +295,153 @@ test(
     }).toBe(true);
   },
 );
+
+test(
+  "J3NavRail live marks, top Search button (1440 & 840 vs 412), and calm reduced motion",
+  verification({
+    component: "j3navrail",
+    category: "state",
+    states: ["failed", "needs-you", "working", "search", "reduced-motion"],
+    variants: ["desktop-1440", "fold-open-840", "phone-412"],
+    note: "Verifies one live mark per button (failed > needs-you > working), top Search button with hover shortcut on desktop and Fold open (840 px) and omitted on closed phone (412 px), and stopped working-dot animation under reduced motion.",
+  }),
+  async ({ page }) => {
+    const root = await loadFixture(page, 1440, 900);
+    const rail = root.locator('[data-j3-cmp="J3NavRail"]');
+
+    // One live mark per button, most urgent wins: agents has failed+needsYou+working -> failed wins
+    const agentsRow = rail.locator('[data-j3-rail-primary-item="agents"]');
+    await expect(agentsRow.locator("[data-j3-rail-mark]")).toHaveCount(1);
+    await expect(agentsRow.locator('[data-j3-rail-mark="failed"]')).toHaveText("1");
+
+    const inboxRow = rail.locator('[data-j3-rail-primary-item="inbox"]');
+    await expect(inboxRow.locator("[data-j3-rail-mark]")).toHaveCount(1);
+    await expect(inboxRow.locator('[data-j3-rail-mark="needs-you"]')).toHaveText("3");
+
+    const workRow = rail.locator('[data-j3-rail-primary-item="work"]');
+    await expect(workRow.locator("[data-j3-rail-mark]")).toHaveCount(1);
+    await expect(workRow.locator('[data-j3-rail-mark="working"]')).toBeVisible();
+
+    // Top Search button on desktop (1440) reveals Ctrl+K on hover and triggers search event
+    const searchBtn = rail.locator('[data-j3-rail-search="true"]');
+    await expect(searchBtn).toBeVisible();
+    await searchBtn.hover();
+    await expect(searchBtn.locator('[data-j3-rail-search-kbd="true"]')).toHaveCSS("opacity", "1");
+    await searchBtn.click();
+    await expect(root.locator("#fixture-search-count")).toHaveAttribute("data-search-count", "1");
+
+    // Open Fold (840 px) keeps Search in the rail
+    await page.setViewportSize({ width: 840, height: 900 });
+    await expect(rail).toHaveAttribute("data-j3-mode", "fold");
+    await expect(rail.locator('[data-j3-rail-search="true"]')).toBeVisible();
+
+    // Closed phone (412 px) omits Search from the bottom strip (keeps it in page header)
+    await page.setViewportSize({ width: 412, height: 915 });
+    await expect(rail).toHaveAttribute("data-j3-mode", "bottom");
+    await expect(rail.locator('[data-j3-rail-search="true"]')).toHaveCount(0);
+    await expect(root.locator("#header-search-btn")).toBeVisible();
+
+    // Under prefers-reduced-motion: reduce, working dot animation is disabled
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const animName = await rail.locator(".j3-nav-rail-working-dot").first().evaluate((el) => getComputedStyle(el).animationName);
+    expect(animName).toBe("none");
+  },
+);
+
+test(
+  "J3DockPanel tabs, previous/next pager, and desktop drag/keyboard width resize with Escape cancel and storage",
+  verification({
+    component: "j3dockpanel",
+    category: "keyboard",
+    states: ["tabs", "pager", "resizing", "docked"],
+    variants: ["desktop-1440"],
+    note: "Verifies panel tabs switching, previous/next pager updates, desktop drag-to-resize with Escape cancel, double-click reset, keyboard ArrowLeft resize, and width saved to app-supplied storage.",
+  }),
+  async ({ page }) => {
+    const root = await loadFixture(page, 1440, 900);
+    await root.locator("#toggle-dock-panel").click();
+    const panel = root.locator("#fixture-dock-panel");
+    await expect(panel).toBeVisible();
+
+    // Panel tabs switch content
+    const tabs = panel.locator('[data-j3-dock-tabs="true"] [role="tab"]');
+    await expect(tabs).toHaveCount(3);
+    await tabs.nth(1).click();
+    await expect(panel.locator("#dock-tab-summary")).toContainText("Tab: activity");
+    await tabs.nth(2).click();
+    await expect(panel.locator("#dock-tab-summary")).toContainText("Tab: files");
+
+    // Previous/Next pager advances and updates counter
+    await expect(panel.locator('[data-j3-dock-pos="true"]')).toHaveText("2 / 5");
+    await panel.locator('[data-j3-dock-next="true"]').click();
+    await expect(panel.locator('[data-j3-dock-pos="true"]')).toHaveText("3 / 5");
+    await panel.locator('[data-j3-dock-prev="true"]').click();
+    await expect(panel.locator('[data-j3-dock-pos="true"]')).toHaveText("2 / 5");
+
+    // Keyboard resize widens panel and saves to app-supplied storage
+    const resizer = panel.locator('[data-j3-dock-resizer="true"]');
+    await expect(resizer).toBeVisible();
+    await resizer.focus();
+    await page.keyboard.press("ArrowLeft");
+    expect(Math.round((await panel.boundingBox()).width)).toBe(384);
+    expect(await page.evaluate(() => window.__j3FixtureStore?.get("fixture-dock-width"))).toBe("384");
+
+    // Pointer drag + Escape cancels without closing the panel and restores pre-drag width
+    const handleBox = await resizer.boundingBox();
+    await page.mouse.move(handleBox.x + 4, handleBox.y + 80);
+    await page.mouse.down();
+    await page.mouse.move(handleBox.x - 60, handleBox.y + 80);
+    expect(Math.round((await panel.boundingBox()).width)).toBeGreaterThan(420);
+    await page.keyboard.press("Escape");
+    await page.mouse.up();
+    await expect(panel).toBeVisible();
+    expect(Math.round((await panel.boundingBox()).width)).toBe(384);
+
+    // Double-click resets width to default 360 px
+    await resizer.dblclick();
+    expect(Math.round((await panel.boundingBox()).width)).toBe(360);
+    expect(await page.evaluate(() => window.__j3FixtureStore?.has("fixture-dock-width"))).toBe(false);
+  },
+);
+
+test(
+  "J3NavRail button reorder on desktop (1440) and closed phone (412) via keyboard and pointer drag",
+  verification({
+    component: "j3navrail",
+    category: "keyboard",
+    states: ["reorderable", "wide", "bottom"],
+    variants: ["desktop-1440", "phone-412"],
+    note: "Verifies keyboard Alt+Arrow reordering with focus retention and status announcement on desktop and phone, pointer drag reordering on desktop, and order persisted to app-supplied storage.",
+  }),
+  async ({ page }) => {
+    const root = await loadFixture(page, 1440, 900);
+    const rail = root.locator('[data-j3-cmp="J3NavRail"]');
+
+    // Desktop keyboard reorder: Alt+ArrowUp moves Inbox above Home and keeps focus
+    const inboxBtn = rail.locator('[data-j3-rail-item="inbox"]');
+    await inboxBtn.focus();
+    await page.keyboard.press("Alt+ArrowUp");
+    const desktopOrder = await rail.locator("[data-j3-rail-primary-item]").evaluateAll((els) =>
+      els.map((el) => el.getAttribute("data-j3-rail-primary-item")),
+    );
+    expect(desktopOrder.slice(0, 2)).toEqual(["inbox", "home"]);
+    expect(await page.evaluate(() => document.activeElement?.getAttribute("data-j3-rail-item"))).toBe("inbox");
+    await expect(rail.locator('[role="status"]')).toContainText("Moved Inbox to position 1 of 7");
+    expect(JSON.parse(await page.evaluate(() => window.__j3FixtureStore?.get("fixture-rail-order") || "[]")).slice(0, 2)).toEqual([
+      "inbox",
+      "home",
+    ]);
+
+    // Phone bottom strip preserves the order and supports Alt+ArrowRight reorder
+    await page.setViewportSize({ width: 412, height: 915 });
+    await expect(rail).toHaveAttribute("data-j3-mode", "bottom");
+    const phoneBtn = rail.locator('[data-j3-rail-item="inbox"]');
+    await phoneBtn.focus();
+    await page.keyboard.press("Alt+ArrowRight");
+    const phoneOrder = await rail.locator("[data-j3-rail-primary-item]").evaluateAll((els) =>
+      els.map((el) => el.getAttribute("data-j3-rail-primary-item")),
+    );
+    expect(phoneOrder.slice(0, 2)).toEqual(["home", "inbox"]);
+  },
+);

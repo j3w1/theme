@@ -25,12 +25,18 @@ horizontal scrollable bottom strip on narrow phones (`< 600` px, including Fold 
 cues so every destination stays reachable with no "More" entry. Hover keeps pure black and
 brightens icon and word to `#f4eeee` with no tint and no side line; the active destination sets
 `aria-current="page"`, fades in a soft dark red tint, brightens to `#f4eeee` with 0 px horizontal text shift,
-scales its icon slightly (off under reduced motion), and draws no coloured side line (D-106). Keyboard focus
-draws a 1 px solid focus ring 2 px inside the button.
+scales its icon slightly (off under reduced motion), and draws no coloured side line (D-106). Each button shows
+at most one live mark in urgency order (`failed` red count > `needs-you` orange count > `working` 2×4 moving
+yellow dots locked to one clock and still under reduced motion). When `searchShortcut` is set, vertical rail
+modes show a top Search button that reveals the shortcut on hover or keyboard focus without shifting text; closed
+phones omit it so search stays in the page header. When `reorderable` is set, primary buttons can be reordered on
+both desktop and phone by pointer drag (using pointer capture, with Escape cancelling) or keyboard (`Alt+Arrow`,
+`Alt+Home`, `Alt+End`) with polite status announcements, persisted only through optional app-supplied `storage`.
+Keyboard focus draws a 1 px solid focus ring 2 px inside the button.
 
 **Why:** one compact, responsive navigation rail without boxed tiles, overflow menus or jumping labels.
 
-**Do / Don't:** Do keep one icon and one short word per button. Don't add a "More" entry or a coloured side line.
+**Do / Don't:** Do keep one icon, one short word and at most one live mark per button. Don't add a "More" entry, a coloured side line or built-in browser storage.
 
 **Check:** `browser/nav-rail-dock-panel.spec.mjs`, `ui/nav-rail.test.ts`.
 

@@ -1,8 +1,9 @@
 import type { J3Selectable } from "../config";
 import type { J3RouteLocation } from "../primitives/route-link";
+import type { J3StorageInput, J3StorageLike } from "../primitives/storage";
 import type { ComponentMetadata } from "./component";
 
-export type { J3RouteLocation };
+export type { J3RouteLocation, J3StorageInput, J3StorageLike };
 
 /** An item's value: what v-model holds for the active destination. */
 export type J3NavRailValue = string | number;
@@ -12,6 +13,9 @@ export type J3NavRailMode = "auto" | "wide" | "tablet" | "fold" | "bottom";
 
 /** Resolved layout mode after evaluating viewport width. */
 export type J3NavRailResolvedMode = Exclude<J3NavRailMode, "auto">;
+
+/** Live mark kind resolved by urgency: failed > needs-you > working. */
+export type J3NavRailMarkKind = "failed" | "needs-you" | "working";
 
 /** One destination in the navigation rail or bottom bar. */
 export interface J3NavRailItem {
@@ -25,8 +29,16 @@ export interface J3NavRailItem {
   href?: string;
   /** Optional vue-router location. */
   to?: J3RouteLocation;
-  /** Optional positive count shown as a corner attention badge. */
+  /** Optional positive count of failed items (highest live-mark priority, danger red). */
+  failed?: number;
+  /** Optional positive count of items waiting for the user (orange attention mark, beats working). */
+  needsYou?: number;
+  /** Optional positive count shown as a corner attention badge (same tier as needsYou). */
   badge?: number;
+  /** Optional running indicator (lowest live-mark priority, 2x4 moving yellow dots). */
+  working?: number | boolean;
+  /** Optional accessible tooltip describing the active live mark. */
+  markTooltip?: string;
   /** Optional accessible tooltip describing the badge count (defaults to "<badge> waiting"). */
   badgeTooltip?: string;
   /** Disables the item and dims it to 38 %. */
@@ -44,6 +56,18 @@ export interface J3NavRailProps {
   label?: string;
   /** Layout mode: "auto" switches wide (>= 1280), tablet (>= 900), fold (>= 600), and bottom (< 600). */
   mode?: J3NavRailMode;
+  /** Optional shortcut label (e.g. "Ctrl+K") that enables the top Search button in vertical rail modes. */
+  searchShortcut?: string;
+  /** Label shown on the top Search button in vertical rail modes. */
+  searchLabel?: string;
+  /** Enables pointer drag and keyboard (Alt+Arrow, Alt+Home, Alt+End) reordering of primary items. */
+  reorderable?: boolean;
+  /** Controlled order of primary item ids (v-model:order). */
+  order?: readonly J3NavRailValue[];
+  /** Optional app-supplied storage (or lazy getter) to remember item order per device. */
+  storage?: J3StorageInput;
+  /** Key used when saving item order to app-supplied storage. */
+  storageKey?: string;
   selectable?: J3Selectable;
 }
 
@@ -54,6 +78,9 @@ export interface J3NavRailSlots {
 export interface J3NavRailEvents {
   "update:modelValue": [value: J3NavRailValue];
   select: [item: J3NavRailItem];
+  search: [];
+  "update:order": [order: J3NavRailValue[]];
+  reorder: [order: J3NavRailValue[]];
 }
 
 export const navRailDefaults = {
@@ -62,6 +89,12 @@ export const navRailDefaults = {
   modelValue: undefined,
   label: "Workspace navigation",
   mode: "auto" as J3NavRailMode,
+  searchShortcut: undefined,
+  searchLabel: "Search",
+  reorderable: false,
+  order: undefined,
+  storage: undefined,
+  storageKey: "j3-nav-rail-order",
   selectable: undefined,
 } as const;
 
@@ -72,6 +105,12 @@ export const navRailMetadata = {
     modelValue: { required: false, type: "string | number" },
     label: { required: false, type: "string", default: navRailDefaults.label },
     mode: { required: false, type: '"auto" | "wide" | "tablet" | "fold" | "bottom"', default: navRailDefaults.mode },
+    searchShortcut: { required: false, type: "string" },
+    searchLabel: { required: false, type: "string", default: navRailDefaults.searchLabel },
+    reorderable: { required: false, type: "boolean", default: navRailDefaults.reorderable },
+    order: { required: false, type: "(string | number)[]" },
+    storage: { required: false, type: "J3StorageInput" },
+    storageKey: { required: false, type: "string", default: navRailDefaults.storageKey },
     selectable: { required: false, type: 'boolean | "all"' },
   },
   slots: {
@@ -80,6 +119,9 @@ export const navRailMetadata = {
   events: {
     "update:modelValue": { payload: ["value: string | number"] },
     select: { payload: ["item: J3NavRailItem"] },
+    search: { payload: [] },
+    "update:order": { payload: ["order: (string | number)[]"] },
+    reorder: { payload: ["order: (string | number)[]"] },
   },
   methods: {},
 } satisfies ComponentMetadata<J3NavRailProps, J3NavRailSlots, J3NavRailEvents>;

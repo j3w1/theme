@@ -171,4 +171,95 @@ describe("J3NavRail", () => {
     expect(html).toContain('aria-current="page"');
     expect(html).toContain("Inbox");
   });
+
+  it("shows at most one live mark per button with urgency priority failed > needs-you > working", () => {
+    const items: J3NavRailItem[] = [
+      { id: "a", label: "Alpha", icon: "home", failed: 2, needsYou: 5, working: 3 },
+      { id: "b", label: "Beta", icon: "inbox", needsYou: 4, working: 2 },
+      { id: "c", label: "Gamma", icon: "work", working: 2 },
+      { id: "d", label: "Delta", icon: "chat" },
+    ];
+    const wrapper = mount(J3NavRail, { props: { items, mode: "wide" }, global: { plugins: [UI] } });
+    const rows = wrapper.findAll(".j3-nav-rail-row");
+    expect(rows[0].findAll("[data-j3-rail-mark]")).toHaveLength(1);
+    expect(rows[0].find('[data-j3-rail-mark="failed"]').text()).toBe("2");
+    expect(rows[0].find(".j3-nav-rail-btn").attributes("aria-label")).toBe("Alpha · 2 failed");
+
+    expect(rows[1].findAll("[data-j3-rail-mark]")).toHaveLength(1);
+    expect(rows[1].find('[data-j3-rail-mark="needs-you"]').text()).toBe("4");
+    expect(rows[1].find(".j3-nav-rail-btn").attributes("aria-label")).toBe("Beta · 4 waiting");
+
+    expect(rows[2].findAll("[data-j3-rail-mark]")).toHaveLength(1);
+    expect(rows[2].find('[data-j3-rail-mark="working"]').exists()).toBe(true);
+    expect(rows[2].findAll(".j3-nav-rail-working-dot")).toHaveLength(8);
+    expect(rows[2].find(".j3-nav-rail-btn").attributes("aria-label")).toBe("Gamma · 2 working");
+
+    expect(rows[3].findAll("[data-j3-rail-mark]")).toHaveLength(0);
+  });
+
+  it("renders the top Search button with shortcut in rail modes and omits it on closed phones", async () => {
+    const wide = mount(J3NavRail, {
+      props: { items: ITEMS, mode: "wide", searchShortcut: "Ctrl+K" },
+      global: { plugins: [UI] },
+    });
+    const searchBtn = wide.find('[data-j3-rail-search="true"]');
+    expect(searchBtn.exists()).toBe(true);
+    expect(searchBtn.attributes("aria-label")).toBe("Search (Ctrl+K)");
+    expect(searchBtn.find('[data-j3-rail-search-kbd="true"]').text()).toBe("Ctrl+K");
+    await searchBtn.trigger("click");
+    expect(wide.emitted("search")).toEqual([[]]);
+
+    const fold = mount(J3NavRail, {
+      props: { items: ITEMS, mode: "fold", searchShortcut: "Ctrl+K" },
+      global: { plugins: [UI] },
+    });
+    expect(fold.find('[data-j3-rail-search="true"]').exists()).toBe(true);
+
+    const phone = mount(J3NavRail, {
+      props: { items: ITEMS, mode: "bottom", searchShortcut: "Ctrl+K" },
+      global: { plugins: [UI] },
+    });
+    expect(phone.find('[data-j3-rail-search="true"]').exists()).toBe(false);
+  });
+
+  it("reorders primary items via keyboard on desktop and phone and persists only via app-supplied storage", async () => {
+    const store = new Map<string, string>();
+    const memoryStorage = {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => { store.set(k, v); },
+      removeItem: (k: string) => { store.delete(k); },
+    };
+
+    const wrapper = mount(J3NavRail, {
+      attachTo: document.body,
+      props: { items: ITEMS, utilityItems: UTILITIES, mode: "wide", reorderable: true, storage: memoryStorage, storageKey: "test-rail-order" },
+      global: { plugins: [UI] },
+    });
+    await nextTick();
+
+    const inboxBtn = wrapper.find('[data-j3-rail-item="inbox"]');
+    (inboxBtn.element as HTMLElement).focus();
+    await inboxBtn.trigger("keydown", { key: "ArrowUp", altKey: true });
+    await nextTick();
+
+    const orderedIds = wrapper.findAll("[data-j3-rail-primary-item]").map((el) => el.attributes("data-j3-rail-primary-item"));
+    expect(orderedIds[0]).toBe("inbox");
+    expect(orderedIds[1]).toBe("home");
+    expect(wrapper.emitted("reorder")?.[0]?.[0]).toEqual(["inbox", "home", "work", "chat", "agents"]);
+    expect(JSON.parse(store.get("test-rail-order")!)).toEqual(["inbox", "home", "work", "chat", "agents"]);
+    expect(wrapper.find('[role="status"]').text()).toContain("Moved Inbox to position 1 of 5");
+
+    // Remounting in phone bottom mode restores the remembered order from app-supplied storage
+    const phone = mount(J3NavRail, {
+      props: { items: ITEMS, utilityItems: UTILITIES, mode: "bottom", reorderable: true, storage: memoryStorage, storageKey: "test-rail-order" },
+      global: { plugins: [UI] },
+    });
+    await nextTick();
+    const phoneIds = phone.findAll("[data-j3-rail-primary-item]").map((el) => el.attributes("data-j3-rail-primary-item"));
+    expect(phoneIds).toEqual(["inbox", "home", "work", "chat", "agents"]);
+
+    // Verify no browser storage references exist in J3NavRail source
+    const src = readFileSync(path.resolve(__dirname, "../src/components/J3NavRail.vue"), "utf8");
+    expect(src).not.toMatch(/\b(?:localStorage|sessionStorage)\b/);
+  });
 });

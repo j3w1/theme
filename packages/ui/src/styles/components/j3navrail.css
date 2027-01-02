@@ -1,7 +1,9 @@
 /* J3NavRail: icon-and-word navigation rail that shrinks with the viewport (76 px wide, 68 px tablet, 60 px fold)
    and becomes a 52 px horizontal scrollable bottom strip on narrow phones (< 600 px) with no "More" entry.
    True black throughout, thin red separator lines between buttons, soft hover (brighter ink on pure black, no tint
-   or side line), soft dark tint + white text (0 px horizontal shift) + subtle icon scale when active (D-106). */
+   or side line), soft dark tint + white text (0 px horizontal shift) + subtle icon scale when active (D-106).
+   Supports one live mark per button (failed > needs-you > working), top Search button with shortcut reveal in rail
+   modes, and keyboard + pointer button reordering on desktop and phone. */
 @layer j3.components {
   .j3-nav-rail {
     --j3-nav-rail-sep: color-mix(in srgb, var(--color-v5-accent) 45%, var(--color-v5-canvas));
@@ -20,6 +22,65 @@
     border-inline-end: var(--v5-size-hair) solid var(--j3-nav-rail-sep);
     overflow: hidden;
     font-family: var(--v5-type-mono);
+  }
+
+  .j3-nav-rail-search {
+    position: relative;
+    flex: none;
+    block-size: 50px;
+    min-block-size: 46px;
+    inline-size: 100%;
+    box-sizing: border-box;
+    border-block-end: var(--v5-size-hair) solid var(--j3-nav-rail-sep);
+    background: var(--color-v5-canvas);
+  }
+
+  .j3-nav-rail--fold .j3-nav-rail-search {
+    block-size: 46px;
+    min-block-size: 44px;
+  }
+
+  .j3-nav-rail-search-labels {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  .j3-nav-rail-search-word,
+  .j3-nav-rail-search-kbd {
+    grid-area: 1 / 1;
+    transition: opacity var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
+  }
+
+  .j3-nav-rail-search-word {
+    opacity: 1;
+  }
+
+  .j3-nav-rail-search-kbd {
+    opacity: 0;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+  }
+
+  @media (hover: hover) {
+    .j3-nav-rail-search-btn:hover .j3-nav-rail-search-word {
+      opacity: 0;
+    }
+
+    .j3-nav-rail-search-btn:hover .j3-nav-rail-search-kbd {
+      opacity: 1;
+    }
+  }
+
+  .j3-nav-rail-search-btn:focus-visible .j3-nav-rail-search-word {
+    opacity: 0;
+  }
+
+  .j3-nav-rail-search-btn:focus-visible .j3-nav-rail-search-kbd {
+    opacity: 1;
   }
 
   .j3-nav-rail-list {
@@ -62,6 +123,19 @@
 
   .j3-nav-rail-row:last-child {
     border-block-end: none;
+  }
+
+  .j3-nav-rail-row--dragging,
+  .j3-nav-rail-cell--dragging {
+    z-index: 3;
+    outline: var(--v5-size-hair) solid var(--color-v5-accent);
+    outline-offset: -1px;
+  }
+
+  .j3-nav-rail-row--dragging .j3-nav-rail-btn,
+  .j3-nav-rail-cell--dragging .j3-nav-rail-btn {
+    background-color: var(--j3-nav-rail-active-tint);
+    cursor: grabbing;
   }
 
   .j3-nav-rail-utilities {
@@ -278,6 +352,49 @@
     font-variant-numeric: tabular-nums;
     line-height: 1;
     pointer-events: none;
+    z-index: 2;
+  }
+
+  .j3-nav-rail-badge--failed {
+    border-color: var(--color-v5-danger);
+    color: var(--color-v5-danger);
+  }
+
+  .j3-nav-rail-working {
+    position: absolute;
+    inset-block-start: 3px;
+    inset-inline-end: 3px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-v5-gold);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .j3-nav-rail-working-dots {
+    display: block;
+    --_j3-rail-turn: 1s;
+  }
+
+  .j3-nav-rail-working-dot {
+    fill: currentColor;
+    opacity: 0.18;
+    animation: j3-nav-rail-working var(--_j3-rail-turn) steps(1, end) infinite;
+  }
+
+  .j3-nav-rail-working-dot:nth-child(1) { animation-delay: -0.375s; }
+  .j3-nav-rail-working-dot:nth-child(2) { animation-delay: -0.25s; }
+  .j3-nav-rail-working-dot:nth-child(3) { animation-delay: -0.125s; }
+  .j3-nav-rail-working-dot:nth-child(4) { animation-delay: 0s; }
+  .j3-nav-rail-working-dot:nth-child(5) { animation-delay: -0.875s; }
+  .j3-nav-rail-working-dot:nth-child(6) { animation-delay: -0.75s; }
+  .j3-nav-rail-working-dot:nth-child(7) { animation-delay: -0.625s; }
+  .j3-nav-rail-working-dot:nth-child(8) { animation-delay: -0.5s; }
+
+  @keyframes j3-nav-rail-working {
+    0% { opacity: 1; }
+    50%, 100% { opacity: 0.18; }
   }
 
   .j3-nav-rail-cue {
@@ -325,21 +442,46 @@
     pointer-events: none;
   }
 
+  .j3-nav-rail-sr {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .j3-nav-rail-btn,
     .j3-nav-rail-icon,
-    .j3-nav-rail-cue {
+    .j3-nav-rail-cue,
+    .j3-nav-rail-search-word,
+    .j3-nav-rail-search-kbd {
       transition: none;
     }
 
     .j3-nav-rail-btn.j3-nav-rail-btn--active .j3-nav-rail-icon {
       transform: none;
     }
+
+    .j3-nav-rail-working-dot {
+      animation: none;
+      opacity: 0.18;
+    }
+
+    .j3-nav-rail-working-dot:nth-child(-n+4) {
+      opacity: 1;
+    }
   }
 
   :where(.j3-provider[data-j3-motion="reduce"]) .j3-nav-rail-btn,
   :where(.j3-provider[data-j3-motion="reduce"]) .j3-nav-rail-icon,
-  :where(.j3-provider[data-j3-motion="reduce"]) .j3-nav-rail-cue {
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-nav-rail-cue,
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-nav-rail-search-word,
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-nav-rail-search-kbd {
     transition: none;
   }
 
@@ -347,12 +489,28 @@
     transform: none;
   }
 
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-nav-rail-working-dot {
+    animation: none;
+    opacity: 0.18;
+  }
+
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-nav-rail-working-dot:nth-child(-n+4) {
+    opacity: 1;
+  }
+
   @media (forced-colors: active) {
     .j3-nav-rail,
+    .j3-nav-rail-search,
     .j3-nav-rail-row,
     .j3-nav-rail-utilities,
-    .j3-nav-rail-cell {
+    .j3-nav-rail-cell,
+    .j3-nav-rail-badge {
       border-color: CanvasText;
+    }
+
+    .j3-nav-rail-badge,
+    .j3-nav-rail-working {
+      color: CanvasText;
     }
 
     .j3-nav-rail-btn.j3-nav-rail-btn--active,
@@ -374,6 +532,11 @@
 
     .j3-nav-rail-btn.j3-nav-rail-btn--active:focus-visible {
       outline-color: HighlightText;
+    }
+
+    .j3-nav-rail-row--dragging,
+    .j3-nav-rail-cell--dragging {
+      outline-color: Highlight;
     }
 
     .j3-nav-rail-btn:disabled,

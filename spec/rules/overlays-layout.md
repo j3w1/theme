@@ -33,13 +33,17 @@ shadow and square corners. In docked mode (`>= 1024` px) it renders in normal do
 beside page content so the content shrinks beside it, separated only by a quiet 1 px `#2a1a1a` (`color.v5.divider`)
 hairline on its inner edge. On narrower viewports it switches to `content-fill` (600-1023 px right, covering the
 content area beside `railOffset`) or `fullscreen` (`< 600` px, or `< 1024` px left) with zero margin,
-`role="dialog"`, `aria-modal="true"` and a Back button. Opening moves focus to the panel; Escape closes (unless
-`persistent` or an inner popup/modal handles it first) and returns focus to the opener. Docked panels never repeat
-the rail's buttons.
+`role="dialog"`, `aria-modal="true"` and a Back button. Optional `tabs` render a J3Tabs bar below the header;
+optional `canPrev`/`canNext` and `itemIndex`/`itemTotal` add a compact header pager. When `resizable` is enabled
+in docked mode, an inner-edge `role="separator"` handle resizes by pointer capture drag (Escape cancels and
+restores starting width, double-click or Home/Enter resets to default) or arrow keys, persisted only through
+optional app-supplied `storage`. Opening moves focus to the panel; Escape closes (unless `persistent` or an
+inner popup/modal handles it first) and returns focus to the opener. Docked panels never repeat the rail's
+buttons.
 
 **Why:** inspectors and detail panes sit cleanly beside the workspace instead of floating over it with margins.
 
-**Do / Don't:** Do place J3DockPanel in the workspace grid beside main content. Don't repeat rail buttons inside it.
+**Do / Don't:** Do place J3DockPanel in the workspace grid beside main content. Don't repeat rail buttons inside it or access browser storage directly.
 
 **Check:** `browser/nav-rail-dock-panel.spec.mjs`, `ui/dock-panel.test.ts`.
 
