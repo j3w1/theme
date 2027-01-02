@@ -29,6 +29,7 @@ const emit = defineEmits<J3NavRailEvents>();
 const slots = defineSlots<J3NavRailSlots>();
 
 const selectable = useSelectable("chrome", () => props.selectable);
+const barEl = useTemplateRef<HTMLElement>("barEl");
 const stripEl = useTemplateRef<HTMLElement>("stripEl");
 const instance = getCurrentInstance();
 
@@ -49,7 +50,9 @@ const current = computed<J3NavRailValue | undefined>(() => {
 });
 
 const viewportWidth = ref(1440);
+const barWidth = ref(0);
 const stripWidth = ref(0);
+const savedScrollLeft = ref(0);
 const canScrollStart = ref(false);
 const canScrollEnd = ref(false);
 
@@ -88,7 +91,13 @@ const iconSize = computed(() => {
 const primaryItems = computed(() => props.items ?? []);
 const utilityList = computed(() => props.utilityItems ?? []);
 const allItems = computed(() => [...primaryItems.value, ...utilityList.value]);
-const hasOverflow = computed(() => canScrollStart.value || canScrollEnd.value);
+const hasBottomOverflow = computed(() => {
+  const count = allItems.value.length;
+  const fullW = barWidth.value > 0 ? barWidth.value : viewportWidth.value;
+  const fitFull = Math.max(4, Math.floor(fullW / 68));
+  return count > fitFull;
+});
+const hasOverflow = computed(() => hasBottomOverflow.value || canScrollStart.value || canScrollEnd.value);
 const bottomNavDataAttrs = { "data-j3-mode": "bottom", "data-j3-nav-height": "52" };
 const startCueDataAttrs = { "data-j3-rail-cue": "start" };
 const endCueDataAttrs = { "data-j3-rail-cue": "end" };
@@ -100,7 +109,8 @@ const railNavDataAttrs = computed(() => ({
 const visibleBottomSlots = computed(() => {
   const count = allItems.value.length;
   if (count <= 0) return 1;
-  const available = stripWidth.value > 0 ? stripWidth.value : viewportWidth.value;
+  const fullW = barWidth.value > 0 ? barWidth.value : viewportWidth.value;
+  const available = stripWidth.value > 0 ? stripWidth.value : (hasBottomOverflow.value ? Math.max(0, fullW - 56) : fullW);
   const fit = Math.max(4, Math.floor(available / 68));
   return Math.min(count, fit);
 });
@@ -146,6 +156,7 @@ function prefersReducedMotion(): boolean {
 }
 
 function updateScrollMetrics(): void {
+  barWidth.value = barEl.value?.clientWidth || viewportWidth.value;
   const el = stripEl.value;
   if (!el) {
     stripWidth.value = 0;
@@ -159,75 +170,90 @@ function updateScrollMetrics(): void {
   canScrollEnd.value = maxScroll - el.scrollLeft > 2;
 }
 
+function onStripScroll(): void {
+  if (stripEl.value) {
+    savedScrollLeft.value = stripEl.value.scrollLeft;
+  }
+  updateScrollMetrics();
+}
+
 function scrollStrip(direction: -1 | 1): void {
   const el = stripEl.value;
   if (!el) return;
   const slots = Math.max(1, visibleBottomSlots.value);
   const cellW = el.clientWidth / slots;
   const step = Math.max(cellW, Math.round(cellW * Math.max(1, slots - 1)));
-  el.scrollBy({
-    left: direction * step,
+  const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
+  const target = Math.max(0, Math.min(maxScroll, el.scrollLeft + direction * step));
+  el.scrollTo({
+    left: target,
     behavior: prefersReducedMotion() ? "auto" : "smooth",
   });
 }
 
-async function scrollActiveIntoView(instant = false): Promise<void> {
+async function ensureActiveVisible(instant = false): Promise<void> {
   if (resolvedMode.value !== "bottom" || typeof document === "undefined") return;
-  const align = () => {
-    const el = stripEl.value;
-    if (!el || current.value === undefined) return;
-    const key = String(current.value);
-    const tiles = el.querySelectorAll<HTMLElement>("[data-j3-rail-item]");
-    for (const tile of tiles) {
-      if (tile.dataset.j3RailItem === key) {
-        tile.scrollIntoView({
-          inline: "nearest",
-          block: "nearest",
-          behavior: instant || prefersReducedMotion() ? "auto" : "smooth",
-        });
-        break;
-      }
-    }
-  };
-  for (let pass = 0; pass < 3; pass += 1) {
+  await nextTick();
+  const el = stripEl.value;
+  if (!el) return;
+  const prevSlots = visibleBottomSlots.value;
+  const prevOverflow = hasBottomOverflow.value;
+  updateScrollMetrics();
+  if (visibleBottomSlots.value !== prevSlots || hasBottomOverflow.value !== prevOverflow) {
     await nextTick();
-    const prevSlots = visibleBottomSlots.value;
-    const prevStart = canScrollStart.value;
-    const prevEnd = canScrollEnd.value;
     updateScrollMetrics();
-    if (
-      visibleBottomSlots.value !== prevSlots ||
-      canScrollStart.value !== prevStart ||
-      canScrollEnd.value !== prevEnd
-    ) {
-      await nextTick();
-    }
-    const beforeAlignSlots = visibleBottomSlots.value;
-    const beforeAlignStart = canScrollStart.value;
-    const beforeAlignEnd = canScrollEnd.value;
-    align();
-    updateScrollMetrics();
-    if (
-      visibleBottomSlots.value === beforeAlignSlots &&
-      canScrollStart.value === beforeAlignStart &&
-      canScrollEnd.value === beforeAlignEnd
-    ) {
+  }
+  if (current.value === undefined) return;
+  const key = String(current.value);
+  const tiles = el.querySelectorAll<HTMLElement>("[data-j3-rail-item]");
+  let activeCell: HTMLElement | null = null;
+  for (const tile of tiles) {
+    if (tile.dataset.j3RailItem === key) {
+      activeCell = tile.closest<HTMLElement>(".j3-nav-rail-cell") ?? tile;
       break;
     }
   }
+  if (!activeCell) return;
+  const stripRect = el.getBoundingClientRect();
+  const cellRect = activeCell.getBoundingClientRect();
+  const leftDelta = cellRect.left - stripRect.left;
+  const rightDelta = cellRect.right - stripRect.right;
+  if (leftDelta >= -0.5 && rightDelta <= 0.5) {
+    return;
+  }
+  const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
+  const delta = leftDelta < -0.5 ? leftDelta : rightDelta;
+  const target = Math.max(0, Math.min(maxScroll, el.scrollLeft + delta));
+  if (Math.abs(target - el.scrollLeft) < 0.5) return;
+  if (instant || prefersReducedMotion()) {
+    el.scrollLeft = target;
+    savedScrollLeft.value = target;
+    updateScrollMetrics();
+  } else {
+    el.scrollTo({ left: target, behavior: "smooth" });
+  }
+}
+
+function restoreBottomPosition(): void {
+  const el = stripEl.value;
+  if (!el) return;
+  const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
+  el.scrollLeft = Math.max(0, Math.min(maxScroll, savedScrollLeft.value));
+  updateScrollMetrics();
 }
 
 function bindStripObserver(): void {
   resizeObserver?.disconnect();
   resizeObserver = null;
-  if (resolvedMode.value === "bottom" && stripEl.value && typeof ResizeObserver !== "undefined") {
+  if (resolvedMode.value === "bottom" && typeof ResizeObserver !== "undefined") {
     resizeObserver = new ResizeObserver(updateScrollMetrics);
-    resizeObserver.observe(stripEl.value);
+    if (barEl.value) resizeObserver.observe(barEl.value);
+    if (stripEl.value) resizeObserver.observe(stripEl.value);
   }
 }
 
 watch(current, () => {
-  scrollActiveIntoView(false);
+  ensureActiveVisible(false);
 });
 
 watch(
@@ -239,7 +265,10 @@ watch(
 
 watch(viewportWidth, () => {
   if (resolvedMode.value === "bottom") {
-    scrollActiveIntoView(true);
+    nextTick(() => {
+      updateScrollMetrics();
+      ensureActiveVisible(true);
+    });
   } else {
     nextTick(updateScrollMetrics);
   }
@@ -247,9 +276,12 @@ watch(viewportWidth, () => {
 
 watch(resolvedMode, (mode) => {
   if (mode === "bottom") {
-    nextTick(() => {
+    nextTick(async () => {
       bindStripObserver();
-      scrollActiveIntoView(true);
+      updateScrollMetrics();
+      await nextTick();
+      restoreBottomPosition();
+      await ensureActiveVisible(true);
     });
   } else {
     resizeObserver?.disconnect();
@@ -263,8 +295,13 @@ onMounted(() => {
     window.addEventListener("resize", readViewportWidth, { passive: true });
   }
   if (resolvedMode.value === "bottom") {
-    bindStripObserver();
-    scrollActiveIntoView(true);
+    nextTick(async () => {
+      bindStripObserver();
+      updateScrollMetrics();
+      await nextTick();
+      restoreBottomPosition();
+      await ensureActiveVisible(true);
+    });
   }
 });
 
@@ -288,22 +325,24 @@ onBeforeUnmount(() => {
     :data-j3-selectable="String(selectable)"
     :aria-label="label"
   >
-    <div class="j3-nav-rail-bottom-bar">
-      <button
-        v-if="canScrollStart"
-        type="button"
-        class="j3-nav-rail-cue j3-nav-rail-cue--start"
-        v-bind="startCueDataAttrs"
-        aria-label="Scroll navigation left"
-        @click="scrollStrip(-1)"
-      >
-        <J3Icon name="back" :size="14" class="j3-nav-rail-cue-icon" aria-hidden="true" />
-      </button>
+    <div ref="barEl" class="j3-nav-rail-bottom-bar">
+      <div v-if="hasBottomOverflow" class="j3-nav-rail-cue-slot j3-nav-rail-cue-slot--start">
+        <button
+          v-if="canScrollStart"
+          type="button"
+          class="j3-nav-rail-cue j3-nav-rail-cue--start"
+          v-bind="startCueDataAttrs"
+          aria-label="Scroll navigation left"
+          @click="scrollStrip(-1)"
+        >
+          <J3Icon name="back" :size="14" class="j3-nav-rail-cue-icon" aria-hidden="true" />
+        </button>
+      </div>
 
       <div
         ref="stripEl"
         class="j3-nav-rail-strip"
-        @scroll.passive="updateScrollMetrics"
+        @scroll.passive="onStripScroll"
       >
         <div
           v-for="item in allItems"
@@ -344,16 +383,18 @@ onBeforeUnmount(() => {
         </div>
       </div>
 
-      <button
-        v-if="canScrollEnd"
-        type="button"
-        class="j3-nav-rail-cue j3-nav-rail-cue--end"
-        v-bind="endCueDataAttrs"
-        aria-label="More navigation items to the right"
-        @click="scrollStrip(1)"
-      >
-        <J3Icon name="forward" :size="14" class="j3-nav-rail-cue-icon" aria-hidden="true" />
-      </button>
+      <div v-if="hasBottomOverflow" class="j3-nav-rail-cue-slot j3-nav-rail-cue-slot--end">
+        <button
+          v-if="canScrollEnd"
+          type="button"
+          class="j3-nav-rail-cue j3-nav-rail-cue--end"
+          v-bind="endCueDataAttrs"
+          aria-label="More navigation items to the right"
+          @click="scrollStrip(1)"
+        >
+          <J3Icon name="forward" :size="14" class="j3-nav-rail-cue-icon" aria-hidden="true" />
+        </button>
+      </div>
     </div>
   </nav>
 

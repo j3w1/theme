@@ -7072,6 +7072,7 @@
         "--j3-nav-rail-sep",
         "--j3-nav-rail-w",
         "--v5-size-hair",
+        "--v5-type-font-panel",
         "--v5-type-mono"
       ],
       "docsUrl": "https://j3w1.github.io/theme/components/j3navrail/",
@@ -14446,7 +14447,9 @@
         "--v5-size-hair",
         "--v5-size-panel-padding",
         "--v5-size-space-10",
-        "--v5-size-space-8"
+        "--v5-size-space-8",
+        "--v5-type-font-panel",
+        "--v5-type-mono"
       ],
       "docsUrl": "https://j3w1.github.io/theme/components/j3dockpanel/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3dockpanel.md"

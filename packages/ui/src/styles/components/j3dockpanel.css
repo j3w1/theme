@@ -18,6 +18,16 @@
     outline: none;
     min-inline-size: 0;
     min-block-size: 0;
+    font-family: var(--v5-type-mono);
+    font-size: var(--v5-type-font-panel);
+    line-height: calc(1.384615rem * 0.8125);
+    font-synthesis: none;
+  }
+
+  .j3-dock-panel *,
+  .j3-dock-panel *::before,
+  .j3-dock-panel *::after {
+    box-sizing: border-box;
   }
 
   .j3-dock-panel[hidden] {

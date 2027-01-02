@@ -295,3 +295,255 @@ test(
     }).toBe(true);
   },
 );
+
+test(
+  "J3NavRail and J3DockPanel render cleanly on their own without J3Provider or app reset (#1205)",
+  verification({
+    component: "j3navrail",
+    category: "reflow",
+    states: ["wide", "bottom", "docked", "fullscreen"],
+    variants: ["standalone-1440", "standalone-384"],
+    note: "Verifies J3NavRail and J3DockPanel outside J3Provider with no app CSS reset: no list bullets or left indent, full unclipped labels stacked below icons, and theme monospace font on both components.",
+  }),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/tests/browser/harness.html");
+    await page.evaluate(() => import("/tests/browser/nav-rail-standalone.ts").then(() => undefined));
+
+    const root = page.locator("#nav-rail-standalone-fixture");
+    const rail = root.locator('[data-j3-cmp="J3NavRail"]');
+    const panel = root.locator("#standalone-dock-panel");
+    await expect(rail).toBeVisible();
+    await expect(panel).toBeVisible();
+
+    // Confirm no J3Provider wraps either component
+    const providerCount = await page.locator(".j3-provider").count();
+    expect(providerCount).toBe(0);
+
+    // Both components resolve theme monospace font on their own (never browser default serif)
+    const railFont = await rail.evaluate((el) => getComputedStyle(el).fontFamily);
+    const panelFont = await panel.evaluate((el) => getComputedStyle(el).fontFamily);
+    expect(railFont).toMatch(/Hack Nerd Font|monospace/i);
+    expect(panelFont).toMatch(/Hack Nerd Font|monospace/i);
+    await expect(rail).toHaveCSS("background-color", COLORS.canvas);
+    await expect(panel).toHaveCSS("background-color", COLORS.canvas);
+    await expect(panel).toHaveCSS("color", COLORS.text);
+
+    // Wide rail (1440 px): 76 px width, no list bullets/indent, full labels stacked below icons
+    await expect(rail).toHaveAttribute("data-j3-mode", "wide");
+    const railBox = await rail.boundingBox();
+    expect(Math.round(railBox.width)).toBe(76);
+
+    const wideMetrics = await rail.evaluate((nav) => {
+      const list = nav.querySelector(".j3-nav-rail-list");
+      const listStyle = list ? getComputedStyle(list) : null;
+      const items = [...nav.querySelectorAll(".j3-nav-rail-btn")].map((btn) => {
+        const icon = btn.querySelector(".j3-nav-rail-icon")?.getBoundingClientRect();
+        const labelEl = btn.querySelector(".j3-nav-rail-label");
+        const label = labelEl?.getBoundingClientRect();
+        return {
+          text: labelEl?.textContent?.trim() ?? "",
+          iconBottom: icon ? icon.bottom : 0,
+          labelTop: label ? label.top : 0,
+          labelWidth: label ? label.width : 0,
+          labelCenterX: label ? label.left + label.width / 2 : 0,
+          clipped: labelEl ? labelEl.scrollWidth > labelEl.clientWidth + 1 : true,
+        };
+      });
+      return {
+        listStyleType: listStyle?.listStyleType ?? "",
+        listPaddingLeft: parseFloat(listStyle?.paddingLeft ?? "99"),
+        items,
+      };
+    });
+    expect(wideMetrics.listStyleType).toBe("none");
+    expect(wideMetrics.listPaddingLeft).toBe(0);
+    expect(wideMetrics.items.length).toBe(8);
+    for (const item of wideMetrics.items) {
+      expect(item.labelTop).toBeGreaterThanOrEqual(item.iconBottom - 1);
+      expect(item.clipped).toBe(false);
+      expect(item.labelWidth).toBeGreaterThanOrEqual(18);
+      expect(Math.abs(item.labelCenterX - (railBox.x + railBox.width / 2))).toBeLessThanOrEqual(2);
+    }
+
+    // Bottom strip (384 px): no bullets/indent, visible icons stacked above full unclipped labels
+    await page.setViewportSize({ width: 384, height: 820 });
+    await expect(rail).toHaveAttribute("data-j3-mode", "bottom");
+    // Close fullscreen overlay panel so we inspect the bottom strip directly
+    await page.keyboard.press("Escape");
+    await expect(panel).toBeHidden();
+
+    const bottomMetrics = await rail.evaluate((nav) => {
+      const strip = nav.querySelector(".j3-nav-rail-strip");
+      const stripStyle = strip ? getComputedStyle(strip) : null;
+      const stripRect = strip?.getBoundingClientRect();
+      const items = [...nav.querySelectorAll(".j3-nav-rail-btn")]
+        .map((btn) => {
+          const btnRect = btn.getBoundingClientRect();
+          const icon = btn.querySelector(".j3-nav-rail-icon")?.getBoundingClientRect();
+          const labelEl = btn.querySelector(".j3-nav-rail-label");
+          const label = labelEl?.getBoundingClientRect();
+          return {
+            inView: Boolean(stripRect && btnRect.right > stripRect.left + 1 && btnRect.left < stripRect.right - 1),
+            iconBottom: icon ? icon.bottom : 0,
+            labelTop: label ? label.top : 0,
+            labelWidth: label ? label.width : 0,
+            clipped: labelEl ? labelEl.scrollWidth > labelEl.clientWidth + 1 : true,
+          };
+        })
+        .filter((entry) => entry.inView);
+      return {
+        listStyleType: stripStyle?.listStyleType ?? "",
+        paddingLeft: parseFloat(stripStyle?.paddingLeft ?? "99"),
+        items,
+      };
+    });
+    expect(bottomMetrics.listStyleType).toBe("none");
+    expect(bottomMetrics.paddingLeft).toBe(0);
+    expect(bottomMetrics.items.length).toBeGreaterThanOrEqual(4);
+    for (const item of bottomMetrics.items) {
+      expect(item.labelTop).toBeGreaterThanOrEqual(item.iconBottom - 1);
+      expect(item.clipped).toBe(false);
+      expect(item.labelWidth).toBeGreaterThanOrEqual(18);
+    }
+  },
+);
+
+test(
+  "J3NavRail bottom bar real touch at 384 px: tapping fully visible entries never moves bar, partly hidden moves minimally, arrows keep entry width fixed, scroll survives fold/unfold (#1205)",
+  verification({
+    component: "j3navrail",
+    category: "reflow",
+    states: ["bottom", "fold", "active"],
+    variants: ["touch-384"],
+    note: "Real touch (hasTouch: true) regression at 384 px: verifies entry widths never change as arrows appear/disappear, tapping every fully visible entry from start/mid/end scroll positions moves scrollLeft and cell x by 0 px, tapping a partly hidden entry scrolls by the smallest step to reveal it, and scroll position survives unfold/fold.",
+  }),
+  async ({ browser, baseURL }) => {
+    const context = await browser.newContext({
+      viewport: { width: 384, height: 820 },
+      hasTouch: true,
+      reducedMotion: "reduce",
+      baseURL,
+    });
+    const page = await context.newPage();
+    try {
+      await page.goto("/tests/browser/harness.html");
+      await page.evaluate(() => import("/tests/browser/nav-rail-dock-panel.ts").then(() => undefined));
+
+      const root = page.locator("#nav-rail-dock-fixture");
+      const rail = root.locator('[data-j3-cmp="J3NavRail"]');
+      const strip = rail.locator(".j3-nav-rail-strip");
+      await expect(rail).toHaveAttribute("data-j3-mode", "bottom");
+
+      const maxScroll = await strip.evaluate((el) => Math.max(0, el.scrollWidth - el.clientWidth));
+      expect(maxScroll).toBeGreaterThan(0);
+
+      // (3) Arrows appearing/disappearing never change entry width or strip width
+      const widthsByPos = [];
+      for (const pos of [0, Math.round(maxScroll / 2), maxScroll]) {
+        await strip.evaluate((el, x) => { el.scrollLeft = x; }, pos);
+        await page.waitForTimeout(40);
+        const snap = await strip.evaluate((el) => ({
+          stripW: el.clientWidth,
+          cellWidths: [...el.querySelectorAll(".j3-nav-rail-cell")].map((c) => Math.round(c.getBoundingClientRect().width * 10) / 10),
+        }));
+        widthsByPos.push(snap);
+      }
+      for (const snap of widthsByPos) {
+        expect(snap.stripW).toBe(widthsByPos[0].stripW);
+        expect(snap.cellWidths).toEqual(widthsByPos[0].cellWidths);
+      }
+
+      // (1) Selecting any fully visible entry from any scroll position never moves the bar (x before === x after)
+      const positions = [0, Math.round(maxScroll * 0.25), Math.round(maxScroll * 0.5), Math.round(maxScroll * 0.75), maxScroll];
+      for (const pos of positions) {
+        await strip.evaluate((el, x) => { el.scrollLeft = x; }, pos);
+        await page.waitForTimeout(40);
+
+        const fullyVisibleIds = await strip.evaluate((el) => {
+          const sr = el.getBoundingClientRect();
+          return [...el.querySelectorAll(".j3-nav-rail-cell")]
+            .filter((cell) => {
+              const r = cell.getBoundingClientRect();
+              return r.left >= sr.left - 0.5 && r.right <= sr.right + 0.5;
+            })
+            .map((cell) => cell.querySelector("[data-j3-rail-item]")?.getAttribute("data-j3-rail-item"))
+            .filter(Boolean);
+        });
+        expect(fullyVisibleIds.length).toBeGreaterThanOrEqual(3);
+
+        for (const id of fullyVisibleIds) {
+          const before = await strip.evaluate((el) => ({
+            scrollLeft: el.scrollLeft,
+            xs: [...el.querySelectorAll(".j3-nav-rail-cell")].map((c) => c.getBoundingClientRect().x),
+          }));
+          await rail.locator(`[data-j3-rail-item="${id}"]`).tap();
+          await expect(rail.locator(`[data-j3-rail-item="${id}"]`)).toHaveAttribute("aria-current", "page");
+          await page.waitForTimeout(40);
+          const after = await strip.evaluate((el) => ({
+            scrollLeft: el.scrollLeft,
+            xs: [...el.querySelectorAll(".j3-nav-rail-cell")].map((c) => c.getBoundingClientRect().x),
+          }));
+          expect(Math.abs(after.scrollLeft - before.scrollLeft)).toBeLessThanOrEqual(0.5);
+          for (let i = 0; i < before.xs.length; i += 1) {
+            expect(Math.abs(after.xs[i] - before.xs[i])).toBeLessThanOrEqual(0.5);
+          }
+        }
+      }
+
+      // (2) Tapping a partly hidden entry moves the bar by the smallest step that shows it fully
+      await strip.evaluate((el) => { el.scrollLeft = 30; });
+      await page.waitForTimeout(40);
+      const partlyHiddenId = await strip.evaluate((el) => {
+        const sr = el.getBoundingClientRect();
+        for (const cell of el.querySelectorAll(".j3-nav-rail-cell")) {
+          const r = cell.getBoundingClientRect();
+          if (r.left < sr.right - 16 && r.right > sr.right + 4) {
+            return cell.querySelector("[data-j3-rail-item]")?.getAttribute("data-j3-rail-item") ?? null;
+          }
+        }
+        return null;
+      });
+      expect(partlyHiddenId).toBeTruthy();
+      await rail.locator(`[data-j3-rail-item="${partlyHiddenId}"]`).tap({ position: { x: 8, y: 24 } });
+      await expect(rail.locator(`[data-j3-rail-item="${partlyHiddenId}"]`)).toHaveAttribute("aria-current", "page");
+      await page.waitForTimeout(40);
+      const revealed = await strip.evaluate((el, id) => {
+        const sr = el.getBoundingClientRect();
+        const cell = el.querySelector(`[data-j3-rail-item="${id}"]`)?.closest(".j3-nav-rail-cell");
+        const cr = cell?.getBoundingClientRect();
+        return { stripLeft: sr.left, stripRight: sr.right, cellLeft: cr?.left ?? -1, cellRight: cr?.right ?? -1 };
+      }, partlyHiddenId);
+      expect(revealed.cellLeft).toBeGreaterThanOrEqual(revealed.stripLeft - 0.5);
+      expect(revealed.cellRight).toBeLessThanOrEqual(revealed.stripRight + 0.5);
+      expect(revealed.cellRight).toBeGreaterThanOrEqual(revealed.stripRight - 2);
+
+      // (4) Scroll position survives unfold (768) and fold back (384)
+      await strip.evaluate((el) => { el.scrollLeft = 96; });
+      await page.waitForTimeout(40);
+      const visibleAt96 = await strip.evaluate((el) => {
+        const sr = el.getBoundingClientRect();
+        for (const cell of el.querySelectorAll(".j3-nav-rail-cell")) {
+          const r = cell.getBoundingClientRect();
+          if (r.left >= sr.left - 0.5 && r.right <= sr.right + 0.5) {
+            return cell.querySelector("[data-j3-rail-item]")?.getAttribute("data-j3-rail-item") ?? null;
+          }
+        }
+        return null;
+      });
+      expect(visibleAt96).toBeTruthy();
+      await rail.locator(`[data-j3-rail-item="${visibleAt96}"]`).tap();
+      await page.waitForTimeout(40);
+      const beforeFold = await strip.evaluate((el) => el.scrollLeft);
+      expect(Math.abs(beforeFold - 96)).toBeLessThanOrEqual(1);
+
+      await page.setViewportSize({ width: 768, height: 820 });
+      await expect(rail).toHaveAttribute("data-j3-mode", "fold");
+      await page.setViewportSize({ width: 384, height: 820 });
+      await expect(rail).toHaveAttribute("data-j3-mode", "bottom");
+      await expect.poll(() => strip.evaluate((el, target) => Math.abs(el.scrollLeft - target), beforeFold)).toBeLessThanOrEqual(1);
+    } finally {
+      await context.close();
+    }
+  },
+);

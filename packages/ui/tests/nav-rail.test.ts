@@ -162,6 +162,15 @@ describe("J3NavRail", () => {
     expect(wrapper.find("nav").attributes("data-j3-selectable")).toBe("false");
   });
 
+  it("includes standalone list resets, vertical button stacking, and monospace font rules (#1205)", () => {
+    const css = readFileSync(path.resolve(__dirname, "../src/styles/components/j3navrail.css"), "utf8");
+    expect(css).toContain("font-family: var(--v5-type-mono);");
+    expect(css).toContain("list-style: none;");
+    expect(css).toContain("flex-direction: column;");
+    expect(css).toContain(".j3-nav-rail--tablet {\n    --j3-nav-rail-w: 68px;");
+    expect(css).toContain(".j3-nav-rail--fold {\n    --j3-nav-rail-w: 60px;");
+  });
+
   it("renders cleanly on the server (SSR)", async () => {
     const app = createSSRApp({
       render: () => h(J3Provider, null, () => h(J3NavRail, { items: ITEMS, utilityItems: UTILITIES, modelValue: "inbox" })),
