@@ -134,9 +134,12 @@ withDefaults(defineProps<{
   border-color: var(--color-v5-control);
 }
 
-.docs-state-render--hover .j3-tree .j3-tree-option:not(:disabled),
-.docs-state-render--hover .j3-sidebar-nav > .j3-sidebar-nav-item:not(:disabled) {
+.docs-state-render--hover .j3-tree .j3-tree-option:not(:disabled) {
   background-color: var(--color-v5-hover);
+  color: var(--color-v5-heading);
+}
+
+.docs-state-render--hover .j3-sidebar-nav > .j3-sidebar-nav-item:not(:disabled) {
   color: var(--color-v5-heading);
 }
 
@@ -146,12 +149,15 @@ withDefaults(defineProps<{
 }
 
 .docs-state-render--hover a.j3-card {
-  background-color: var(--color-v5-hover);
   border-color: var(--color-v5-edge);
 }
 
 .docs-state-render--hover .j3-list-row.j3-row-has-action:not([aria-disabled="true"]) {
-  background-color: var(--color-v5-hover);
+  color: var(--color-v5-heading);
+}
+
+.docs-state-render--hover .j3-list-row.j3-row-has-action:not([aria-disabled="true"]) > .j3-row-content > strong {
+  color: var(--color-v5-heading);
 }
 
 .docs-state-render--hover .j3-data-table .j3-table > tbody > tr:not([aria-selected="true"]) > td {

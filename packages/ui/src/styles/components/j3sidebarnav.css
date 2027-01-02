@@ -47,9 +47,7 @@
     text-align: left;
     text-decoration: none;
     cursor: pointer;
-    transition:
-      background-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease),
-      color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
+    transition: background-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
   }
   .j3-sidebar-nav > .j3-sidebar-nav-item:has(> [data-j3-cmp="J3Icon"]) {
     column-gap: var(--j3-sidebar-nav-icon-gap, var(--v5-size-control-icon-gap));
@@ -156,9 +154,7 @@
     text-align: start;
     text-decoration: none;
     cursor: pointer;
-    transition:
-      background-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease),
-      color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
+    transition: background-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
   }
   .j3-sidebar-nav--groups .j3-sidebar-nav-title {
     padding-inline: var(--v5-size-space-12);
