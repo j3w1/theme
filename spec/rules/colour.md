@@ -126,7 +126,7 @@ pop-ups opened once:
 ## colour.red-jobs
 
 **Rule:** Outside links, charts and money, red has three jobs: action and state (primary buttons, focus,
-checked marks, errors, busy, progress, scrollbar, the open chevron, a pane divider only while dragged); thin structural lines (the 1 px frame on
+checked marks, errors, busy, progress, the open chevron, a pane divider only while dragged); thin structural lines (the 1 px frame on
 overlays and cards, title and header lines, grouped-button frames and dividers, the thin separators between rail buttons, the inline-code frame, the
 bottom line at the active tab); and soft wine fills for
 selected states. On buttons and badges a bright red fill marks a key action or count only: the primary split

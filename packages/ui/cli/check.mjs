@@ -37,7 +37,8 @@ const COLOR_BEARING_FN_NAMES = new Set([
 ]);
 const DURATION_PROPERTY_RE = /^(?:transition(?:-duration|-delay)?|animation(?:-duration|-delay)?)$/;
 const SIDE_BORDER_PROP_RE = /^border-(?:left|right|inline-start|inline-end)$/;
-const SIDE_BORDER_COLOR_PROP_RE = /^border-(?:left|right|inline-start|inline-end)-color$/;
+const SIDE_BORDER_COLOR_PROP_RE = /^border-(?:left|right|inline-start|inline-end|top|block-start)-color$/;
+const SIDE_BORDER_WIDTH_PROP_RE = /^border-(?:left|right|inline-start|inline-end|top|block-start)-width$/;
 const TOP_BORDER_PROP_RE = /^border-(?:top|block-start)$/;
 const QUIET_LINE_TOKENS = new Set([
   "--color-v5-line",
@@ -53,6 +54,12 @@ const QUIET_LINE_TOKENS = new Set([
   "--divider",
   "--track",
   "--structure",
+]);
+const QUIET_WIDTH_TOKENS = new Set([
+  "--v5-size-hair",
+  "--hair",
+  "--border-width-thin",
+  "--border-width",
 ]);
 const BORDER_RESET_KEYWORDS = new Set(["0", "0px", "none", "hidden", "transparent", "inherit", "initial", "unset", "revert"]);
 
@@ -899,11 +906,52 @@ function extractVarTokens(value) {
   return tokens;
 }
 
-function isQuietBorderColorValue(value) {
+function splitTopLevelCommas(str) {
+  const parts = [];
+  let start = 0;
+  let depth = 0;
+  let quote = "";
+  for (let i = 0; i < str.length; i += 1) {
+    const ch = str[i];
+    if (quote) {
+      if (ch === "\\" && i + 1 < str.length) { i += 1; continue; }
+      if (ch === quote) quote = "";
+      continue;
+    }
+    if (ch === '"' || ch === "'") { quote = ch; continue; }
+    if (ch === "\\" && i + 1 < str.length) { i += 1; continue; }
+    if (ch === "(") depth += 1;
+    else if (ch === ")" && depth > 0) depth -= 1;
+    else if (ch === "," && depth === 0) {
+      parts.push(str.slice(start, i));
+      start = i + 1;
+    }
+  }
+  parts.push(str.slice(start));
+  return parts;
+}
+
+function stripParenthesizedFunctions(str) {
+  let out = "";
+  let depth = 0;
+  for (let i = 0; i < str.length; i += 1) {
+    const ch = str[i];
+    if (ch === "(") { depth += 1; out += " "; continue; }
+    if (ch === ")") { if (depth > 0) depth -= 1; out += " "; continue; }
+    out += depth === 0 ? ch : " ";
+  }
+  return out;
+}
+
+function isQuietBorderColorValue(value, allowQuietWidthTokens = false) {
   const cleaned = value.replace(/!\s*important$/i, "").trim().toLowerCase();
   if (!cleaned || BORDER_RESET_KEYWORDS.has(cleaned)) return true;
   const vars = extractVarTokens(cleaned);
-  if (vars.length > 0 && vars.every((v) => QUIET_LINE_TOKENS.has(v))) return true;
+  if (vars.length > 0) {
+    const colorVars = allowQuietWidthTokens ? vars.filter((v) => !QUIET_WIDTH_TOKENS.has(v)) : vars;
+    if (colorVars.length === 0) return false;
+    return colorVars.every((v) => QUIET_LINE_TOKENS.has(v));
+  }
   return false;
 }
 
@@ -925,7 +973,7 @@ function checkSideLineDeclaration(prop, rawValue, baseLine, relFile, findings) {
   if (SIDE_BORDER_PROP_RE.test(prop)) {
     if (BORDER_RESET_KEYWORDS.has(lower) || /\b(?:none|hidden|transparent)\b/.test(lower)) return;
     if (/(?:^|\s)0(?:px|rem|em)?(?:\s|$)/.test(lower)) return;
-    if (hasThickBorderWidth(lower) || !isQuietBorderColorValue(lower)) {
+    if (hasThickBorderWidth(lower) || !isQuietBorderColorValue(lower, true)) {
       findings.push({
         file: relFile,
         line: baseLine,
@@ -938,7 +986,7 @@ function checkSideLineDeclaration(prop, rawValue, baseLine, relFile, findings) {
   }
 
   if (SIDE_BORDER_COLOR_PROP_RE.test(prop)) {
-    if (isQuietBorderColorValue(lower)) return;
+    if (isQuietBorderColorValue(lower, false)) return;
     findings.push({
       file: relFile,
       line: baseLine,
@@ -949,10 +997,26 @@ function checkSideLineDeclaration(prop, rawValue, baseLine, relFile, findings) {
     return;
   }
 
+  if (SIDE_BORDER_WIDTH_PROP_RE.test(prop)) {
+    if (BORDER_RESET_KEYWORDS.has(lower)) return;
+    const vars = extractVarTokens(lower);
+    const nonQuietVar = vars.length > 0 && vars.some((v) => !QUIET_WIDTH_TOKENS.has(v));
+    if (hasThickBorderWidth(lower) || nonQuietVar) {
+      findings.push({
+        file: relFile,
+        line: baseLine,
+        rule: "side-line",
+        severity: "warn",
+        message: `Do not thicken one side with ${prop}; use a soft tint and heading text for selection, or a uniform 1px frame on all four sides (D-105).`,
+      });
+    }
+    return;
+  }
+
   if (TOP_BORDER_PROP_RE.test(prop)) {
     if (BORDER_RESET_KEYWORDS.has(lower) || /\b(?:none|hidden|transparent)\b/.test(lower)) return;
     if (/(?:^|\s)0(?:px|rem|em)?(?:\s|$)/.test(lower)) return;
-    if (hasThickBorderWidth(lower) || !isQuietBorderColorValue(lower)) {
+    if (hasThickBorderWidth(lower) || !isQuietBorderColorValue(lower, true)) {
       findings.push({
         file: relFile,
         line: baseLine,
@@ -966,19 +1030,20 @@ function checkSideLineDeclaration(prop, rawValue, baseLine, relFile, findings) {
 
   if (prop === "box-shadow") {
     if (BORDER_RESET_KEYWORDS.has(lower)) return;
-    for (const part of splitUnescaped(cleaned, ",")) {
+    for (const part of splitTopLevelCommas(cleaned)) {
       const p = part.trim().toLowerCase();
       if (!/\binset\b/.test(p)) continue;
       if (/\btransparent\b/.test(p)) continue;
-      // Match inset X Y [blur [spread]] where one axis is non-zero and the other is 0 (a one-sided bar).
       const withoutInset = p.replace(/\binset\b/g, " ").trim();
-      const lens = [...withoutInset.matchAll(/(?<![a-z0-9_.-])(-?\d*\.?\d+)(px|rem|em)?(?![a-z0-9_.-])/gi)];
+      const forLengths = stripParenthesizedFunctions(withoutInset).replace(/#[0-9a-f]{3,8}\b/gi, " ");
+      const lens = [...forLengths.matchAll(/(?<![a-z0-9_.-])(-?\d*\.?\d+)(px|rem|em)?(?![a-z0-9_.-])/gi)];
       if (lens.length >= 2) {
         const x = Number(lens[0][1]);
         const y = Number(lens[1][1]);
         const blur = lens.length >= 3 ? Number(lens[2][1]) : 0;
-        const oneSided = (x !== 0 && y === 0) || (y !== 0 && x === 0);
-        if (oneSided && blur === 0 && !isQuietBorderColorValue(withoutInset)) {
+        const oneSidedSide = x !== 0 && y === 0;
+        const oneSidedTop = y > 0 && x === 0;
+        if ((oneSidedSide || oneSidedTop) && blur === 0 && !isQuietBorderColorValue(withoutInset, false)) {
           findings.push({
             file: relFile,
             line: baseLine,

@@ -505,25 +505,33 @@ test("j3w1-ui check --strict refuses one-sided coloured marks (side-line) while 
       ".bad-color { border-left-color: var(--color-v5-danger); }",
       ".bad-top { border-top: 2px solid var(--color-v5-active); }",
       ".bad-shadow { box-shadow: inset 3px 0 0 var(--color-v5-active); }",
+      ".bad-top-color { border-top-color: var(--color-v5-active); }",
+      ".bad-block-color { border-block-start-color: var(--color-v5-danger); }",
+      ".bad-width { border-left-width: 3px; }",
+      ".bad-shadow-rgb { box-shadow: inset 3px 0 rgb(229, 57, 53); }",
+      ".bad-shadow-hex { box-shadow: inset 0 2px #990000; }",
+      ".bad-shadow-color-first { box-shadow: inset rgb(229, 57, 53) 3px 0 0; }",
       ".ok-divider { border-left: 1px solid var(--color-v5-line); border-top: 1px solid var(--color-v5-hairline); }",
+      ".ok-hair { border-left: var(--v5-size-hair) solid var(--color-v5-line); border-inline-start: var(--v5-size-hair) solid var(--color-v5-hairline); border-top: var(--hair) solid var(--color-v5-line); }",
       ".ok-frame { border: 1px solid var(--color-v5-control); }",
       ".ok-reset { border-left: 0; border-right: none; border-inline-start-color: transparent; }",
       ".ok-inset-frame { box-shadow: inset 0 0 0 1px var(--color-v5-control); }",
+      ".ok-bottom-tab { box-shadow: inset 0 -2px var(--color-v5-accent); }",
       "</style>",
       "",
     ].join("\n"),
   });
 
   const nonStrict = runCli(["check", "--dir", dir, "--json"]);
-  assert.equal(nonStrict.status, 0);
+  assert.equal(nonStrict.status, 1, "raw rgb/hex palette errors still fail non-strict");
   const strict = runCli(["check", "--dir", dir, "--strict", "--json"]);
   assert.equal(strict.status, 1);
   const report = JSON.parse(strict.stdout);
   const sideLines = report.findings.filter((f) => f.rule === "side-line");
   assert.deepEqual(
     sideLines.map((f) => f.line),
-    [3, 4, 5, 6, 7],
-    `expected side-line findings on lines 3-7 only, got ${JSON.stringify(sideLines)}`,
+    [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13],
+    `expected side-line findings on lines 3-13 only, got ${JSON.stringify(sideLines)}`,
   );
   assert.ok(sideLines.every((f) => f.severity === "warn"));
 });

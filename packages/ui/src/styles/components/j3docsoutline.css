@@ -118,13 +118,14 @@
   }
 
   @media (forced-colors: active) {
+    .j3-docs-outline .j3-docs-outline-link:focus-visible,
+    .j3-docs-outline .j3-docs-outline-link[aria-current]:focus-visible {
+      outline-color: Highlight;
+    }
     .j3-docs-outline .j3-docs-outline-link[aria-current] {
       forced-color-adjust: none;
       background-color: Highlight;
       color: HighlightText;
-    }
-    .j3-docs-outline .j3-docs-outline-link[aria-current]:focus-visible {
-      outline-color: HighlightText;
     }
   }
 }

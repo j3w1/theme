@@ -6584,7 +6584,7 @@
         ],
         "note": null
       },
-      "examplesTitle": "Auto-grow with compact 4 / 8 px overlay scrollbar",
+      "examplesTitle": "Auto-grow with compact 2 / 4 px quiet overlay scrollbar",
       "states": [
         "Default",
         "Focus",
@@ -11269,7 +11269,7 @@
           "title": "Windows-style scrollbar states",
           "paragraphs": [
             "Keep a long list in view without moving the page. The same scrollbar runs in the navigation, dialogs and this build log.",
-            "The indicator uses a 4 px pill. Move to the 12 px gutter to expand it to 8 px. The arrows keep their end space while the thumb is narrow. A drag retains the expanded state.",
+            "The indicator uses a quiet 2 px pill. Move to the 12 px gutter to expand it to 4 px. The arrows keep their end space while the thumb is narrow. A drag retains the expanded state.",
             "These four examples hold each appearance for comparison. Use the following panes to test the live controls."
           ],
           "bullets": []
@@ -11289,11 +11289,11 @@
               "rows": [
                 [
                   "Vertical pane",
-                  "12 px gutter · 4 px → 8 px + ▲/▼"
+                  "12 px gutter · 2 px → 4 px + ▲/▼"
                 ],
                 [
                   "Horizontal strip",
-                  "12 px gutter · 4 px → 8 px + ◀/▶"
+                  "12 px gutter · 2 px → 4 px + ◀/▶"
                 ],
                 [
                   "Small / rounded",
@@ -11321,12 +11321,12 @@
               "rows": [
                 [
                   "Indicator",
-                  "4 px · #c81a1a",
-                  "Enter, focus or scroll the area to reveal the thumb. After leaving, it waits 1 s and fades over 240 ms."
+                  "2 px · #482b2b",
+                  "Enter, focus or scroll the area to reveal the quiet thumb. After leaving, it waits 1 s and fades over 240 ms."
                 ],
                 [
                   "Expanded",
-                  "8 px · #9e231f",
+                  "4 px · #986f72",
                   "Enter the 12 px gutter to expand in 80 ms. The arrows move one row per click. Dragging holds this state."
                 ],
                 [
@@ -11404,12 +11404,12 @@
                   "12px"
                 ],
                 [
-                  "--v5-size-indicator",
-                  "4px"
+                  "--v5-size-space-2",
+                  "2px"
                 ],
                 [
-                  "--v5-size-expanded",
-                  "8px"
+                  "--v5-size-space-4",
+                  "4px"
                 ],
                 [
                   "--v5-motion-expand-time",

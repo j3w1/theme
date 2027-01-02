@@ -51,4 +51,16 @@
     .j3-splitter > .j3-splitter-handle { transition: none; }
   }
   :where(.j3-provider[data-j3-motion="reduce"]) .j3-splitter > .j3-splitter-handle { transition: none; }
+  @media (forced-colors: active) {
+    .j3-splitter > .j3-splitter-handle {
+      background: none;
+      border-inline-start: 1px solid CanvasText;
+    }
+    .j3-splitter > .j3-splitter-handle:is(:active, .j3-splitter-handle--dragging) {
+      border-inline-start: 2px solid Highlight;
+    }
+    .j3-splitter > .j3-splitter-handle:focus-visible {
+      outline-color: Highlight;
+    }
+  }
 }
