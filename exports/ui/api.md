@@ -1402,7 +1402,11 @@ Import from `@j3w1/ui`.
 | `label` | `string` | No | — | Visible or accessible name of the control. |
 | `value` | `string \| number` | No | — | Current value to display. |
 | `detail` | `string` | No | — | Secondary text for this record. |
-| `tone` | `"normal" \| "ok" \| "warn" \| "danger" \| "info" \| "quiet" \| "online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "success" \| "failed" \| "error" \| "waiting" \| "blocked" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "fail" \| "down"` | No | — | Semantic colour treatment. |
+| `change` | `string` | No | — | — |
+| `changeTone` | `"gain" \| "loss" \| "neutral"` | No | — | — |
+| `comparison` | `string` | No | — | — |
+| `animate` | `boolean` | No | `false` | — |
+| `tone` | `"normal" \| "heading" \| "ok" \| "warn" \| "danger" \| "info" \| "quiet" \| "online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "success" \| "failed" \| "error" \| "waiting" \| "blocked" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "fail" \| "down"` | No | — | Semantic colour treatment. |
 | `status` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "blocked" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down"` | No | — | Use ok, warn, fail or working for a leading glyph and matching label and value. |
 | `currency` | `string` | No | — | Format a numeric value as a neutral currency amount. |
 | `moneyKind` | `"in" \| "out" \| "neutral" \| "balance" \| "total" \| "own" \| "bill" \| "credit" \| "fee" \| "charge" \| "loan" \| "refund"` | No | — | Use in or out to mark a movement. |
@@ -1414,6 +1418,7 @@ Import from `@j3w1/ui`.
 | Slot | Props | Description |
 | --- | --- | --- |
 | `default` | — | Main content supplied by the caller. |
+| `footer` | — | Content below the main body. |
 
 ## J3StatList
 
@@ -1731,6 +1736,7 @@ Import from `@j3w1/ui`.
 | `series` | `readonly J3ChartSeries[]` | No | — | Give each series a readable label in column order. |
 | `values` | `"all" \| "none"` | No | — | On bar and grouped bar charts, all labels every bar and none hides the labels. Omitted, charts that are not compact and have up to 24 bars are labelled unless showValues is false. |
 | `showValues` | `boolean` | No | — | Label measured bars. A forecast above the current value draws a soft cap in the series colour. |
+| `comparison` | `readonly J3ChartItem[]` | No | — | — |
 | `axis` | `boolean` | No | `false` | Draw numeric ticks and the category axis. |
 | `track` | `boolean` | No | `false` | Draw a thin row with the item’s track percentage, from 0 to 100. |
 | `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
@@ -1754,7 +1760,8 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `items` | `readonly J3ChartItem[]` | No | — | Ordered entries to display. |
 | `label` | `string` | No | — | Visible or accessible name of the control. |
-| `type` | `"line" \| "bar"` | No | `"line"` | Choose line or bar. Use the arrows to inspect a dense series. |
+| `type` | `"line" \| "bar" \| "area"` | No | `"line"` | Choose line or bar. Use the arrows to inspect a dense series. |
+| `full` | `boolean` | No | `false` | — |
 | `color` | `J3ChartColorRole` | No | — | Theme colour role of the line or bars. Other CSS colours are ignored. |
 | `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
 | `error` | `string` | No | — | Display the supplied error message. |

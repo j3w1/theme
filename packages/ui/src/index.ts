@@ -413,7 +413,7 @@ export type { J3ErrorStateEvents, J3ErrorStateMethods, J3ErrorStateProps } from 
 export { J3WaitState };
 export type { J3WaitStateProps } from "./components/J3WaitState.vue";
 export { J3Stat };
-export type { J3StatProps, J3StatResolvedTone, J3StatSlots, J3StatTone } from "./components/J3Stat.vue";
+export type { J3StatChangeTone, J3StatProps, J3StatResolvedTone, J3StatSlots, J3StatTone } from "./components/J3Stat.vue";
 export { J3StatList };
 export type { J3StatListItem, J3StatListProps, J3StatListTone } from "./components/J3StatList.vue";
 export { J3DescriptionList };

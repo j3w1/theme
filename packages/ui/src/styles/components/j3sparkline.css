@@ -10,6 +10,10 @@
     line-height: calc(1.384615rem * 0.8125);
   }
 
+  .j3-sparkline--full {
+    width: 100%;
+  }
+
   .j3-sparkline figcaption {
     font-size: var(--v5-type-font-caption);
     line-height: calc(1.230769rem * 0.8125);
