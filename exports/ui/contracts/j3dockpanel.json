@@ -32,7 +32,7 @@
       "width": {
         "type": "number | string",
         "required": false,
-        "description": "Preferred docked width in pixels or a CSS length (capped at 540 px on the right and 320 px on the left).",
+        "description": "Preferred docked width in pixels or a CSS length (capped at 540 px on the right and 320 px on the left by default).",
         "default": 400
       },
       "mode": {
@@ -70,6 +70,90 @@
         "required": false,
         "description": "Remember scroll position per history entry in the panel body."
       },
+      "tabs": {
+        "type": "readonly J3TabsItem[]",
+        "required": false,
+        "description": "Optional section tabs rendered below the header with J3Tabs."
+      },
+      "activeTab": {
+        "type": "string | number",
+        "required": false,
+        "description": "Current section tab value (v-model:activeTab)."
+      },
+      "tabsLabel": {
+        "type": "string",
+        "required": false,
+        "description": "Accessible name for the panel tabs bar.",
+        "default": "Panel sections"
+      },
+      "canPrev": {
+        "type": "boolean",
+        "required": false,
+        "description": "Enable the Previous item button in the header pager.",
+        "default": false
+      },
+      "canNext": {
+        "type": "boolean",
+        "required": false,
+        "description": "Enable the Next item button in the header pager.",
+        "default": false
+      },
+      "itemIndex": {
+        "type": "number",
+        "required": false,
+        "description": "Zero-based index of the current item shown with itemTotal."
+      },
+      "itemTotal": {
+        "type": "number",
+        "required": false,
+        "description": "Total item count shown in the header pager."
+      },
+      "prevLabel": {
+        "type": "string",
+        "required": false,
+        "description": "Accessible label for the Previous pager button.",
+        "default": "Previous item"
+      },
+      "nextLabel": {
+        "type": "string",
+        "required": false,
+        "description": "Accessible label for the Next pager button.",
+        "default": "Next item"
+      },
+      "resizable": {
+        "type": "boolean",
+        "required": false,
+        "description": "Allow dragging or arrow-key resizing on the inner edge in docked mode (double-click or Home/Enter resets).",
+        "default": true
+      },
+      "minWidth": {
+        "type": "number",
+        "required": false,
+        "description": "Minimum docked width in pixels when resizing.",
+        "default": 260
+      },
+      "maxWidth": {
+        "type": "number",
+        "required": false,
+        "description": "Maximum docked width in pixels when resizing."
+      },
+      "resizeLabel": {
+        "type": "string",
+        "required": false,
+        "description": "Accessible label for the resize separator.",
+        "default": "Resize side panel"
+      },
+      "storage": {
+        "type": "J3StorageInput",
+        "required": false,
+        "description": "Optional app-supplied storage (or lazy getter) to remember resized width per device."
+      },
+      "storageKey": {
+        "type": "string",
+        "required": false,
+        "description": "Storage key used when saving resized width.",
+        "default": "j3-dock-panel-width"
+      },
       "selectable": {
         "type": "boolean | \"all\"",
         "required": false,
@@ -104,6 +188,23 @@
           "open: boolean"
         ],
         "description": "Write the new value to open."
+      },
+      "update:activeTab": {
+        "payload": [
+          "value: string | number"
+        ]
+      },
+      "update:width": {
+        "payload": [
+          "width: number"
+        ]
+      },
+      "prev": {
+        "payload": []
+      },
+      "next": {
+        "payload": [],
+        "description": "Fires when the user requests next."
       }
     },
     "methods": {
@@ -132,11 +233,11 @@
       "--v5-size-space-8"
     ],
     "purpose": "Inspect details beside the page without floating over content.",
-    "usage": "Dock the panel in your layout grid so page content shrinks beside it. On narrower screens it fills the content area or screen with zero margin.",
+    "usage": "Dock the panel in your layout grid so page content shrinks beside it. Add tabs, previous/next paging, and drag-to-resize with optional app-supplied storage to remember width per device.",
     "onPhones": "Takes the full screen with zero margin and a Back button in the header. Escape closes and returns focus.",
     "doAndDont": {
       "do": [
-        "Use J3DockPanel for non-modal inspectors and detail panes that sit beside the workspace."
+        "Use J3DockPanel for non-modal inspectors and detail panes that sit beside the workspace, and pass storage to remember resized width per device."
       ],
       "dont": [
         "Don’t repeat the navigation rail's buttons inside a docked panel, and don’t add outer margins or shadows."
@@ -144,7 +245,9 @@
     },
     "anatomy": {
       "parts": [
-        "**Header** holds the title, optional actions, and Close (or Back on narrow screens).",
+        "**Resize handle** sits on the inner edge in docked mode for drag or arrow-key resizing (double-click resets).",
+        "**Header** holds the title, optional previous/next pager, actions, and Close (or Back on narrow screens).",
+        "**Tabs bar** switches optional panel sections with J3Tabs.",
         "**Body** scrolls inside a quiet J3ScrollArea.",
         "**Footer** anchors optional actions at the bottom."
       ],
@@ -168,17 +271,21 @@
       "keys": [
         [
           "Tab",
-          "Move through header actions, body controls and footer actions."
+          "Move through the resize handle, header actions, tabs, body controls and footer actions."
+        ],
+        [
+          "ArrowLeft ArrowRight",
+          "Resize the docked panel when the edge handle is focused (Home or Enter resets)."
         ],
         [
           "Escape",
-          "Close the panel and return focus to the opener."
+          "Cancel an active drag, or close the panel and return focus to the opener."
         ]
       ],
       "notes": []
     },
-    "keyboard": "While closed, the panel adds no tab stop; open it via v-model:open (or the exposed open() and close() methods). Opening moves focus to the panel (tabindex -1) without scrolling. Tab moves through header actions, the Close or Back button, body controls and footer actions in source order. Pressing Escape closes the panel unless persistent, an open modal dialog, or an open popup inside the panel handles it first. Closing returns focus to the element that was focused before opening.",
-    "accessibility": "A full-height docked side panel with zero margin, zero shadow, square corners and true-black v5 canvas. In docked mode (>= 1024 px) it renders in normal document flow as role=\"complementary\" beside the page content so the content shrinks beside it, separated by a quiet 1 px v5 divider hairline on its inner edge, with a header title, optional title-extra and header-actions slots, a tertiary Close J3IconButton, a J3ScrollArea body and an optional footer. When room narrows, right panels switch to content-fill (600-1023 px, filling the content area beside railOffset) and narrow viewports (< 600 px, or < 1024 px on the left) switch to full-screen with zero margin, exposing role=\"dialog\", aria-modal=\"true\" and a tertiary Back J3Button. Reduced motion disables slide-in animations; forced colours draw CanvasText borders. Selection follows the provider and defaults to on for content.",
+    "keyboard": "While closed, the panel adds no tab stop; open it via v-model:open (or the exposed open() and close() methods). Opening moves focus to the panel (tabindex -1) without scrolling. Tab moves through the optional resize handle (in docked mode), header pager and actions, Close or Back button, optional panel tabs, body controls and footer actions in source order. On the resize handle, ArrowLeft/ArrowRight resize by 24 px, Home or Enter resets to the default width, End jumps to maxWidth, and Escape during a pointer drag cancels and restores the starting width without closing the panel. Pressing Escape otherwise closes the panel unless persistent, an open modal dialog, or an open popup inside the panel handles it first. Closing returns focus to the element that was focused before opening.",
+    "accessibility": "A full-height docked side panel with zero margin, zero shadow, square corners and true-black v5 canvas. In docked mode (>= 1024 px) it renders in normal document flow as role=\"complementary\" beside the page content so the content shrinks beside it, separated by a quiet 1 px v5 divider hairline on its inner edge, with a header title, optional title-extra, Previous/Next pager with position counter, header-actions slot, tertiary Close J3IconButton, optional J3Tabs section bar, J3ScrollArea body and optional footer. When resizable is enabled in docked mode, an inner-edge vertical role=\"separator\" exposes aria-valuenow/min/max, resizes by pointer capture drag or arrow keys, resets on double-click or Home/Enter, and remembers width only through optional app-supplied storage (never touching browser storage on import). When room narrows, right panels switch to content-fill (600-1023 px, filling the content area beside railOffset) and narrow viewports (< 600 px, or < 1024 px on the left) switch to full-screen with zero margin, exposing role=\"dialog\", aria-modal=\"true\" and a tertiary Back J3Button. Reduced motion disables slide-in animations and handle transitions; forced colours draw CanvasText borders and Highlight focus rings. Selection follows the provider and defaults to on for content.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3dockpanel/",
     "markdownUrl": "https://j3w1.github.io/theme/components/j3dockpanel.md"
   }

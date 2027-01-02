@@ -147,4 +147,98 @@ describe("J3DockPanel", () => {
     expect(html).toContain('role="complementary"');
     expect(html).toContain("Inspector");
   });
+
+  it("renders panel tabs and previous/next pager and emits tab and pager events", async () => {
+    const wrapper = mount(J3DockPanel, {
+      props: {
+        open: true,
+        title: "Item details",
+        mode: "docked",
+        tabs: [
+          { value: "details", label: "Details" },
+          { value: "activity", label: "Activity" },
+          { value: "files", label: "Files" },
+        ],
+        activeTab: "details",
+        canPrev: true,
+        canNext: true,
+        itemIndex: 1,
+        itemTotal: 5,
+      },
+      slots: { default: "<p>Body</p>" },
+      global: { plugins: [UI] },
+    });
+
+    expect(wrapper.find('[data-j3-dock-tabs="true"]').exists()).toBe(true);
+    expect(wrapper.find('[data-j3-dock-pos="true"]').text()).toBe("2 / 5");
+
+    const tabButtons = wrapper.findAll('[role="tab"]');
+    expect(tabButtons).toHaveLength(3);
+    await tabButtons[1].trigger("click");
+    expect(wrapper.emitted("update:activeTab")).toEqual([["activity"]]);
+
+    await wrapper.find('[data-j3-dock-prev="true"]').trigger("click");
+    await wrapper.find('[data-j3-dock-next="true"]').trigger("click");
+    expect(wrapper.emitted("prev")).toEqual([[]]);
+    expect(wrapper.emitted("next")).toEqual([[]]);
+  });
+
+  it("resizes docked width via keyboard and resets via Home/dblclick, persisting only via app-supplied storage", async () => {
+    const store = new Map<string, string>();
+    const memoryStorage = {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => { store.set(k, v); },
+      removeItem: (k: string) => { store.delete(k); },
+    };
+
+    const wrapper = mount(J3DockPanel, {
+      props: {
+        open: true,
+        title: "Inspector",
+        mode: "docked",
+        width: 360,
+        storage: memoryStorage,
+        storageKey: "test-dock-width",
+      },
+      slots: { default: "<p>Body</p>" },
+      global: { plugins: [UI] },
+    });
+    await nextTick();
+
+    const resizer = wrapper.find('[data-j3-dock-resizer="true"]');
+    expect(resizer.exists()).toBe(true);
+    expect(resizer.attributes("role")).toBe("separator");
+    expect(resizer.attributes("aria-valuenow")).toBe("360");
+
+    // ArrowLeft widens a right-docked panel by 24 px
+    await resizer.trigger("keydown", { key: "ArrowLeft" });
+    expect((wrapper.find("aside").element as HTMLElement).style.inlineSize).toBe("384px");
+    expect(store.get("test-dock-width")).toBe("384");
+    expect(wrapper.emitted("update:width")).toEqual([[384]]);
+
+    // Remounting restores the remembered width from app-supplied storage
+    const remounted = mount(J3DockPanel, {
+      props: {
+        open: true,
+        title: "Inspector",
+        mode: "docked",
+        width: 360,
+        storage: memoryStorage,
+        storageKey: "test-dock-width",
+      },
+      slots: { default: "<p>Body</p>" },
+      global: { plugins: [UI] },
+    });
+    await nextTick();
+    expect((remounted.find("aside").element as HTMLElement).style.inlineSize).toBe("384px");
+
+    // Double-click resets to default width and clears storage
+    await remounted.find('[data-j3-dock-resizer="true"]').trigger("dblclick");
+    expect((remounted.find("aside").element as HTMLElement).style.inlineSize).toBe("360px");
+    expect(store.has("test-dock-width")).toBe(false);
+
+    // Verify no browser storage references exist in J3DockPanel source
+    const src = readFileSync(path.resolve(__dirname, "../src/components/J3DockPanel.vue"), "utf8");
+    expect(src).not.toMatch(/\b(?:localStorage|sessionStorage)\b/);
+  });
 });

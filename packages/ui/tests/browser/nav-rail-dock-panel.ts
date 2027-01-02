@@ -14,20 +14,28 @@ import UI, {
   J3Text,
   type J3NavRailItem,
   type J3NavRailValue,
+  type J3StorageLike,
+  type J3TabsItem,
 } from "../../src/index";
 
 const ITEMS: J3NavRailItem[] = [
   { id: "home", label: "Home", icon: "home" },
   { id: "inbox", label: "Inbox", icon: "inbox", badge: 3, badgeTooltip: "3 waiting" },
-  { id: "work", label: "Work", icon: "work" },
+  { id: "work", label: "Work", icon: "work", working: 2 },
   { id: "chat", label: "Chat", icon: "chat" },
-  { id: "agents", label: "Agents", icon: "agents" },
+  { id: "agents", label: "Agents", icon: "agents", failed: 1, needsYou: 4, working: 3 },
   { id: "files", label: "Files", icon: "layers" },
   { id: "keys", label: "Keys", icon: "key" },
 ];
 
 const UTILITIES: J3NavRailItem[] = [
   { id: "settings", label: "Settings", icon: "gear" },
+];
+
+const PANEL_TABS: J3TabsItem[] = [
+  { value: "details", label: "Details" },
+  { value: "activity", label: "Activity" },
+  { value: "files", label: "Files" },
 ];
 
 const STATS = [
@@ -57,6 +65,24 @@ const PANEL_EVENTS = [
   { id: "E-2", label: "Docked panel opened beside main", state: "working", time: "10:26" },
   { id: "E-3", label: "Focus moved to panel container", state: "ok", time: "10:26" },
 ];
+
+const PANEL_FILES = [
+  { id: "F-1", label: "J3NavRail.vue", state: "ok", time: "src" },
+  { id: "F-2", label: "J3DockPanel.vue", state: "ok", time: "src" },
+];
+
+// In-memory storage supplied by the fixture app (never touches browser storage).
+const fixtureMap = new Map<string, string>();
+const fixtureStorage: J3StorageLike = {
+  getItem: (key) => fixtureMap.get(key) ?? null,
+  setItem: (key, value) => {
+    fixtureMap.set(key, value);
+  },
+  removeItem: (key) => {
+    fixtureMap.delete(key);
+  },
+};
+(window as unknown as { __j3FixtureStore?: Map<string, string> }).__j3FixtureStore = fixtureMap;
 
 const style = document.createElement("style");
 style.textContent = `
@@ -103,6 +129,10 @@ const App = defineComponent({
   setup() {
     const active = ref<J3NavRailValue>("inbox");
     const panelOpen = ref(false);
+    const reorderOpen = ref(false);
+    const activeTab = ref<string | number>("details");
+    const itemIndex = ref(1);
+    const searchCount = ref(0);
     const viewportWidth = ref(typeof window !== "undefined" ? window.innerWidth : 1440);
     if (typeof window !== "undefined") {
       window.addEventListener("resize", () => {
@@ -126,8 +156,19 @@ const App = defineComponent({
                 modelValue: active.value,
                 items: ITEMS,
                 utilityItems: UTILITIES,
+                searchShortcut: "Ctrl+K",
+                reorderable: true,
+                reorderOpen: reorderOpen.value,
+                storage: fixtureStorage,
+                storageKey: "fixture-rail-order",
                 "onUpdate:modelValue": (value: J3NavRailValue) => {
                   active.value = value;
+                },
+                "onUpdate:reorderOpen": (open: boolean) => {
+                  reorderOpen.value = open;
+                },
+                onSearch: () => {
+                  searchCount.value += 1;
                 },
               }),
             ]),
@@ -143,7 +184,32 @@ const App = defineComponent({
                         count: 5,
                       },
                       {
-                        actions: () =>
+                        actions: () => [
+                          viewportWidth.value < 600
+                            ? h(
+                                J3Button,
+                                {
+                                  id: "header-search-btn",
+                                  variant: "secondary",
+                                  icon: "search",
+                                  onClick: () => {
+                                    searchCount.value += 1;
+                                  },
+                                },
+                                () => "Search",
+                              )
+                            : null,
+                          h(
+                            J3Button,
+                            {
+                              id: "open-reorder-btn",
+                              variant: "tertiary",
+                              onClick: () => {
+                                reorderOpen.value = !reorderOpen.value;
+                              },
+                            },
+                            () => "Order",
+                          ),
                           h(
                             J3Button,
                             {
@@ -154,8 +220,10 @@ const App = defineComponent({
                             },
                             () => (panelOpen.value ? "Close inspector" : "Open inspector"),
                           ),
+                        ],
                       },
                     ),
+                    h("span", { id: "fixture-search-count", "data-search-count": String(searchCount.value), style: "display: none" }, String(searchCount.value)),
                     h(J3StatList, { items: STATS }),
                     h(
                       J3Card,
@@ -177,20 +245,44 @@ const App = defineComponent({
               {
                 id: "fixture-dock-panel",
                 open: panelOpen.value,
-                title: "Inspector",
+                title: `Inspector · ${QUEUE_ITEMS[itemIndex.value]?.id ?? "Q-101"}`,
                 side: "right",
                 width: 360,
                 railOffset: railOffset.value,
+                tabs: PANEL_TABS,
+                activeTab: activeTab.value,
+                canPrev: itemIndex.value > 0,
+                canNext: itemIndex.value < QUEUE_ITEMS.length - 1,
+                itemIndex: itemIndex.value,
+                itemTotal: QUEUE_ITEMS.length,
+                storage: fixtureStorage,
+                storageKey: "fixture-dock-width",
                 "onUpdate:open": (value: boolean) => {
                   panelOpen.value = value;
+                },
+                "onUpdate:activeTab": (value: string | number) => {
+                  activeTab.value = value;
+                },
+                onPrev: () => {
+                  itemIndex.value = Math.max(0, itemIndex.value - 1);
+                },
+                onNext: () => {
+                  itemIndex.value = Math.min(QUEUE_ITEMS.length - 1, itemIndex.value + 1);
                 },
               },
               {
                 default: () =>
                   h(J3Stack, { gap: 12 }, () => [
-                    h(J3Text, { kind: "p", text: "Full-height docked details on true black." }),
-                    h(J3DescriptionList, { items: PANEL_META }),
-                    h(J3List, { items: PANEL_EVENTS }),
+                    h(J3Text, {
+                      id: "dock-tab-summary",
+                      kind: "p",
+                      text: `Tab: ${String(activeTab.value)} · ${QUEUE_ITEMS[itemIndex.value]?.label ?? ""}`,
+                    }),
+                    activeTab.value === "details"
+                      ? h(J3DescriptionList, { items: PANEL_META })
+                      : activeTab.value === "activity"
+                        ? h(J3List, { items: PANEL_EVENTS })
+                        : h(J3List, { items: PANEL_FILES }),
                     h(J3Button, { id: "dock-inner-btn", variant: "secondary" }, () => "Inspect log"),
                   ]),
                 footer: ({ close }: { close: () => void }) =>

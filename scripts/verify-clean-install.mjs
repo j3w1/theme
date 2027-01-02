@@ -719,8 +719,8 @@ export default defineConfig({
         <p>Navigation links</p>
         <template #footer="{ close }"><J3Button variant="tertiary" @click="close">Reset</J3Button></template>
       </J3Drawer>
-      <J3NavRail model-value="home" mode="wide" :items="[{ id: 'home', label: 'Home', icon: 'home' }, { id: 'inbox', label: 'Inbox', icon: 'inbox', badge: 2 }]" :utility-items="[{ id: 'settings', label: 'Settings', icon: 'gear' }]" @update:model-value="(value: string | number) => value" @select="(item) => item.label" />
-      <J3DockPanel :open="false" title="Inspector" side="right" mode="docked" :width="360" :rail-offset="76" :persistent="false" @update:open="(open: boolean) => open">
+      <J3NavRail model-value="home" mode="wide" search-shortcut="Ctrl+K" reorderable :items="[{ id: 'home', label: 'Home', icon: 'home', working: 1 }, { id: 'inbox', label: 'Inbox', icon: 'inbox', needsYou: 2 }, { id: 'alerts', label: 'Alerts', icon: 'alert', failed: 1 }]" :utility-items="[{ id: 'settings', label: 'Settings', icon: 'gear' }]" @update:model-value="(value: string | number) => value" @select="(item) => item.label" @search="() => {}" @reorder="(order) => order.length" />
+      <J3DockPanel :open="false" title="Inspector" side="right" mode="docked" :width="360" :rail-offset="76" :persistent="false" :tabs="[{ value: 'details', label: 'Details' }]" active-tab="details" :can-prev="false" :can-next="true" :item-index="0" :item-total="3" :resizable="true" @update:open="(open: boolean) => open" @update:active-tab="(tab) => tab" @update:width="(w) => w" @prev="() => {}" @next="() => {}">
         <p>Docked details</p>
         <template #footer="{ close }"><J3Button variant="tertiary" @click="close">Done</J3Button></template>
       </J3DockPanel>
@@ -944,7 +944,7 @@ import type { J3CardProps } from "@j3w1/ui";
 import type { J3DialogMethods, J3DialogProps, J3DialogWidth } from "@j3w1/ui";
 import type { J3DrawerMethods, J3DrawerProps, J3DrawerSide } from "@j3w1/ui";
 import type { J3DockPanelEvents, J3DockPanelMethods, J3DockPanelMode, J3DockPanelProps, J3DockPanelSide } from "@j3w1/ui";
-import type { J3NavRailEvents, J3NavRailItem, J3NavRailMode, J3NavRailProps, J3NavRailValue } from "@j3w1/ui";
+import type { J3NavRailEvents, J3NavRailItem, J3NavRailMarkKind, J3NavRailMethods, J3NavRailMode, J3NavRailOrderScope, J3NavRailProps, J3NavRailValue, J3StorageInput } from "@j3w1/ui";
 import type { J3ConfirmDialogEvents, J3ConfirmDialogMethods, J3ConfirmDialogProps } from "@j3w1/ui";
 import type { J3PaginationEvents, J3PaginationProps } from "@j3w1/ui";
 import type { J3ToolbarEvents, J3ToolbarItem, J3ToolbarOption, J3ToolbarProps } from "@j3w1/ui";
@@ -1393,18 +1393,22 @@ export type DialogMethodsCheck = J3DialogMethods;
 export type DrawerMethodsCheck = J3DrawerMethods;
 export const dockPanelSide: J3DockPanelSide = "right";
 export const dockPanelMode: J3DockPanelMode = "docked";
-export const dockPanelProps: J3DockPanelProps = { open: true, title: "Inspector", side: dockPanelSide, width: 400, mode: dockPanelMode, railOffset: 76, persistent: false, selectable: true };
+export const dockPanelStorage: J3StorageInput = null;
+export const dockPanelProps: J3DockPanelProps = { open: true, title: "Inspector", side: dockPanelSide, width: 400, mode: dockPanelMode, railOffset: 76, persistent: false, tabs: [{ value: "details", label: "Details" }], activeTab: "details", canPrev: false, canNext: true, itemIndex: 0, itemTotal: 3, resizable: true, minWidth: 260, maxWidth: 540, storage: dockPanelStorage, storageKey: "panel-w", selectable: true };
 // @ts-expect-error J3DockPanel side is left or right only.
 export const badDockPanelSide: J3DockPanelProps = { side: "bottom" };
-export const dockPanelEvents: J3DockPanelEvents = { "update:open": [false] };
+export const dockPanelEvents: J3DockPanelEvents = { "update:open": [false], "update:activeTab": ["details"], "update:width": [420], prev: [], next: [] };
 export type DockPanelMethodsCheck = J3DockPanelMethods;
 export const navRailMode: J3NavRailMode = "wide";
 export const navRailValue: J3NavRailValue = "home";
-export const navRailItem: J3NavRailItem = { id: "home", label: "Home", icon: "home", badge: 2 };
-export const navRailProps: J3NavRailProps = { items: [navRailItem], utilityItems: [], modelValue: navRailValue, label: "Workspace", mode: navRailMode, selectable: false };
+export const navRailMark: J3NavRailMarkKind = "failed";
+export const navRailScope: J3NavRailOrderScope = "bottom";
+export const navRailItem: J3NavRailItem = { id: "home", label: "Home", icon: "home", badge: 2, failed: 1, needsYou: 2, working: true, locked: false };
+export const navRailProps: J3NavRailProps = { items: [navRailItem], utilityItems: [], modelValue: navRailValue, label: "Workspace", mode: navRailMode, searchShortcut: "Ctrl+K", reorderable: true, order: ["home"], bottomOrder: ["home"], reorderOpen: false, storage: dockPanelStorage, storageKey: "rail-order", selectable: false };
 // @ts-expect-error J3NavRail mode is a closed list.
 export const badNavRailMode: J3NavRailProps = { mode: "floating" };
-export const navRailEvents: J3NavRailEvents = { "update:modelValue": ["home"], select: [navRailItem] };
+export const navRailEvents: J3NavRailEvents = { "update:modelValue": ["home"], select: [navRailItem], search: [], "update:order": [["home"]], "update:bottomOrder": [["home"]], "update:reorderOpen": [false], reorder: [["home"], navRailScope], "reorder-error": [new Error("denied"), navRailScope] };
+export type NavRailMethodsCheck = J3NavRailMethods;
 export const confirmDialogProps: J3ConfirmDialogProps = { open: false, title: "Delete draft?", message: "Removes the draft permanently.", confirm: "Delete draft", cancel: "Keep editing", danger: true, loading: false, width: "sm", persistent: false, selectable: true };
 // @ts-expect-error J3ConfirmDialog width is a closed list.
 export const badConfirmDialogWidth: J3ConfirmDialogProps = { width: "xl" };

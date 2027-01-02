@@ -2085,11 +2085,11 @@
       "name": "J3DockPanel",
       "group": "Overlays > Dialogs",
       "purpose": "Inspect details beside the page without floating over content.",
-      "usage": "Dock the panel in your layout grid so page content shrinks beside it. On narrower screens it fills the content area or screen with zero margin.",
+      "usage": "Dock the panel in your layout grid so page content shrinks beside it. Add tabs, previous/next paging, and drag-to-resize with optional app-supplied storage to remember width per device.",
       "onPhones": "Takes the full screen with zero margin and a Back button in the header. Escape closes and returns focus.",
       "doAndDont": {
         "do": [
-          "Use J3DockPanel for non-modal inspectors and detail panes that sit beside the workspace."
+          "Use J3DockPanel for non-modal inspectors and detail panes that sit beside the workspace, and pass storage to remember resized width per device."
         ],
         "dont": [
           "Don’t repeat the navigation rail's buttons inside a docked panel, and don’t add outer margins or shadows."
@@ -2097,7 +2097,9 @@
       },
       "anatomy": {
         "parts": [
-          "**Header** holds the title, optional actions, and Close (or Back on narrow screens).",
+          "**Resize handle** sits on the inner edge in docked mode for drag or arrow-key resizing (double-click resets).",
+          "**Header** holds the title, optional previous/next pager, actions, and Close (or Back on narrow screens).",
+          "**Tabs bar** switches optional panel sections with J3Tabs.",
           "**Body** scrolls inside a quiet J3ScrollArea.",
           "**Footer** anchors optional actions at the bottom."
         ],
@@ -2121,11 +2123,15 @@
         "keys": [
           [
             "Tab",
-            "Move through header actions, body controls and footer actions."
+            "Move through the resize handle, header actions, tabs, body controls and footer actions."
+          ],
+          [
+            "ArrowLeft ArrowRight",
+            "Resize the docked panel when the edge handle is focused (Home or Enter resets)."
           ],
           [
             "Escape",
-            "Close the panel and return focus to the opener."
+            "Cancel an active drag, or close the panel and return focus to the opener."
           ]
         ],
         "notes": []
@@ -4671,11 +4677,11 @@
       "name": "J3NavRail",
       "group": "Navigation > App shell",
       "purpose": "Switch top-level destinations from an icon-and-word rail that resizes with the screen.",
-      "usage": "Place J3NavRail in the first column of the workspace grid. Thin red lines separate buttons; hover brightens ink; active fades in a soft dark tint without moving text.",
-      "onPhones": "Becomes a 52 px horizontal scrollable bottom strip with non-overlapping scroll cues, keeping every destination reachable with no More entry.",
+      "usage": "Place J3NavRail in the first column of the workspace grid. Open Button order to drag destinations or move them with Pin, Up, and Down; on desktop and open foldables you can also drag buttons directly on the rail, right-click, or press Alt with arrow keys.",
+      "onPhones": "Becomes a 52 px horizontal scrollable bottom strip with non-overlapping scroll cues and its own Button order sheet above the live bar, keeping search in the page header.",
       "doAndDont": {
         "do": [
-          "Keep one icon and one short word inside each rail button, and pin secondary tools in utilityItems."
+          "Keep one icon, one short word and at most one live mark per button, and pass storage when you want button order remembered per device."
         ],
         "dont": [
           "Don’t add boxed tiles, a coloured side line, or a More overflow button."
@@ -4683,9 +4689,10 @@
       },
       "anatomy": {
         "parts": [
-          "**Primary list** fills the rail height with thin red separators between buttons.",
+          "**Search button** sits at the top of vertical rail modes when searchShortcut is set and reveals the shortcut on hover or focus.",
+          "**Primary list** fills the rail height with thin red separators and supports optional drag or Alt+Arrow reordering.",
           "**Utility group** pins secondary items at the bottom (or trailing end on phones).",
-          "**Attention badge** shows a positive count in the corner without shifting the label."
+          "**Live mark** shows one urgent indicator per button (red failed, orange needs-you, or moving yellow working dots)."
         ],
         "note": null
       },
@@ -4707,11 +4714,15 @@
         "keys": [
           [
             "Tab",
-            "Move through enabled destination buttons and links."
+            "Move through the Search button and enabled destination buttons or links."
           ],
           [
             "Enter Space",
             "Activate the focused destination (Enter follows links)."
+          ],
+          [
+            "Alt+Arrow",
+            "Move a primary destination earlier or later when reorderable is set."
           ]
         ],
         "notes": []
