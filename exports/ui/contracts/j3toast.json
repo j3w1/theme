@@ -121,7 +121,7 @@
     "onPhones": "Transient feedback sits above bottom navigation and the keyboard.",
     "doAndDont": {
       "do": [
-        "Use toasts for brief feedback and busy uploads with 2 px progress."
+        "Use toasts for brief feedback and busy uploads with inline progress."
       ],
       "dont": [
         "Never auto-dismiss critical errors before the user can read or retry them."

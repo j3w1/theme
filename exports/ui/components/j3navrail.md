@@ -62,7 +62,7 @@ Place J3NavRail in the first column of the workspace grid. Thin red lines separa
 
 ### On phones
 
-Becomes a 52 px horizontal scrollable bottom strip with non-overlapping scroll cues, keeping every destination reachable with no More entry.
+Becomes a horizontal scrollable bottom strip with non-overlapping scroll cues, keeping every destination reachable with no More entry.
 
 ### Anatomy
 

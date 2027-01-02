@@ -28,11 +28,11 @@ const costs: readonly J3AllocationSplitItem[] = [
 
 ## Usage
 
-Hovering or selecting a row highlights its segment. An empty split renders a 1 px hairline track with 0 and a short caption.
+Hovering or selecting a row highlights its segment. An empty split renders a hairline track with 0 and a short caption.
 
 ### Do and don't
 
-- Do: Hovering or selecting a row highlights its segment. An empty split renders a 1 px hairline track with 0 and a short caption.
+- Do: Hovering or selecting a row highlights its segment. An empty split renders a hairline track with 0 and a short caption.
 - Don't: Avoid using colour as the only indication of a change.
 
 ### On phones

@@ -135,7 +135,7 @@
     "onPhones": "Enter the value with the on-screen keyboard. Save and cancel stay separate.",
     "doAndDont": {
       "do": [
-        "Keep read and edit modes the exact same 24 px height so table rows stay rock-steady."
+        "Keep read and edit modes the exact same height so table rows stay rock-steady."
       ],
       "dont": [
         "Don’t use inline edit for multi-field validation forms (use J3Fieldset or J3Dialog)."

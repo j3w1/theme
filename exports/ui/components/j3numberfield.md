@@ -37,7 +37,7 @@ Set inclusive min, max, and step bounds so the input width reflects the expected
 ### Do and don't
 
 - Do: Size the field to the expected digit count and bound min/max explicitly.
-- Don't: Don’t stretch a two-digit number field across a full 600 px column.
+- Don't: Don’t stretch a two-digit number field across a full column.
 
 ### On phones
 

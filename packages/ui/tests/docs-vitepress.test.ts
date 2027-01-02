@@ -166,3 +166,27 @@ it("the docs theme installs the kit", () => {
   expect(use).toHaveBeenCalledTimes(1);
   expect(component).toHaveBeenCalledWith("J3Callout", expect.anything());
 });
+
+it("renders optional agentLinks in static nav without altering footer pager links", async () => {
+  const withAgentLinks: J3DocsPage = {
+    ...start,
+    agentLinks: [
+      { label: "Component brief", href: "https://github.com/acme/ui/blob/v1.2.0/exports/ui/briefs/j3button.md" },
+      { label: "Agent guide", href: "https://github.com/acme/ui/blob/v1.2.0/agents/consume.md" },
+    ],
+  };
+  wrapper = draw({ page: withAgentLinks });
+  await flushPromises();
+  expect(wrapper.findAll(".docs-agent-links a").map((link) => link.attributes("href"))).toEqual([
+    "https://github.com/acme/ui/blob/v1.2.0/exports/ui/briefs/j3button.md",
+    "https://github.com/acme/ui/blob/v1.2.0/agents/consume.md",
+  ]);
+  expect(wrapper.findAll(".docs-footer a").map((link) => link.attributes("href"))).toEqual(["/docs/usage/"]);
+});
+
+it("keeps .docs-agent-links touch targets at least 24 px tall with 8 px row gap", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const css = await readFile(new URL("../src/docs/vitepress.css", import.meta.url), "utf8");
+  expect(css).toMatch(/\.docs-agent-links\s*\{[^}]*gap:\s*var\(--v5-size-space-8\)/);
+  expect(css).toMatch(/\.docs-agent-links a\s*\{[^}]*min-height:\s*24px/);
+});

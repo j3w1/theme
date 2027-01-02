@@ -35,7 +35,7 @@ Swipe inside the panel. A visible indicator marks content beyond its edge.
 
 ### Anatomy
 
-1. A native scrolling viewport supplies movement. The overlaid thumb and arrows occupy a 12 px gutter without shifting content.
+1. A native scrolling viewport supplies movement. The overlaid thumb and arrows sit in a narrow gutter without shifting content.
 
 ## States
 

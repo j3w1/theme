@@ -417,6 +417,13 @@ defineExpose({ updateWide: () => { isWide.value = showsWide(); } });
                 <J3Button class="docs-footer-top" variant="tertiary" icon="up" @click="backToTop">Back to top</J3Button>
               </div>
             </footer>
+            <nav v-if="shownPage.agentLinks?.length" aria-label="Agent files" class="docs-agent-links">
+              <a
+                v-for="link in shownPage.agentLinks"
+                :key="link.href"
+                :href="link.href"
+              >{{ link.label }}</a>
+            </nav>
           </main>
         </div>
       </J3ScrollArea>

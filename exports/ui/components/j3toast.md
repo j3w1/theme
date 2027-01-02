@@ -33,7 +33,7 @@ Use a short status. Keep recovery actions available on the original page after d
 
 ### Do and don't
 
-- Do: Use toasts for brief feedback and busy uploads with 2 px progress.
+- Do: Use toasts for brief feedback and busy uploads with inline progress.
 - Don't: Never auto-dismiss critical errors before the user can read or retry them.
 
 ### On phones

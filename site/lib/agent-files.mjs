@@ -1396,12 +1396,16 @@ export const PAGE_TEXT_WORD_LIMITS = Object.freeze({
   doAndDont: 25,
   anatomy: 30,
   a11yNote: 30,
+  a11yKey: 20,
+  pageDescription: 25,
+  pageLead: 30,
   pageParagraph: 40,
   pageBullet: 25,
 });
 
 const COMPONENT_API_BINDING_RE = /\b(?:v-model(?::[a-zA-Z0-9_-]+)?|update:[a-zA-Z0-9_-]+)\b/i;
 const COMPONENT_AGENT_FILE_RE = /\b(?:llms\.txt|components\.json|exports\/ui\/(?:briefs|contracts))\b/i;
+const COMPONENT_PIXEL_SIZE_RE = /\b\d+(?:\.\d+)?\s*px\b/i;
 const AGENT_PROSE_RE = /\b(?:coding agents?|AI agents?|an agent|for agents|LLMs?)\b/i;
 const LLMS_FULL_RE = /\bllms-full\.txt\b/i;
 
@@ -1469,6 +1473,15 @@ export function lintPageTextWriting(pageText, errors) {
           message: `${where} references agent file ${JSON.stringify(fileMatch[0])}`,
         });
       }
+      const pxMatch = COMPONENT_PIXEL_SIZE_RE.exec(raw);
+      if (pxMatch) {
+        errors.push({
+          file: PAGE_TEXT_PATH,
+          line: 1,
+          rule: "writing-pixel-size",
+          message: `${where} states pixel size ${JSON.stringify(pxMatch[0])}; keep measurements in specs and briefs`,
+        });
+      }
     }
   };
 
@@ -1501,6 +1514,10 @@ export function lintPageTextWriting(pageText, errors) {
       checkLength(`${prefix}.a11y.notes[${idx}]`, note, PAGE_TEXT_WORD_LIMITS.a11yNote);
       checkHumanOnly(`${prefix}.a11y.notes[${idx}]`, note, { isComponent: true });
     });
+    (comp.a11y?.keys ?? []).forEach(([, desc], idx) => {
+      checkLength(`${prefix}.a11y.keys[${idx}]`, desc, PAGE_TEXT_WORD_LIMITS.a11yKey);
+      checkHumanOnly(`${prefix}.a11y.keys[${idx}]`, desc, { isComponent: true });
+    });
     (comp.usageNote?.paragraphs ?? []).forEach((para, idx) => {
       checkLength(`${prefix}.usageNote.paragraphs[${idx}]`, para, PAGE_TEXT_WORD_LIMITS.usage);
       checkHumanOnly(`${prefix}.usageNote.paragraphs[${idx}]`, para, { isComponent: true });
@@ -1509,8 +1526,12 @@ export function lintPageTextWriting(pageText, errors) {
 
   for (const [id, page] of Object.entries(pageText?.pages ?? {})) {
     const prefix = `pages.${id}`;
+    checkLength(`${prefix}.description`, page.description, PAGE_TEXT_WORD_LIMITS.pageDescription);
     checkHumanOnly(`${prefix}.description`, page.description, { isComponent: false });
-    if (page.lead) checkHumanOnly(`${prefix}.lead`, page.lead, { isComponent: false });
+    if (page.lead) {
+      checkLength(`${prefix}.lead`, page.lead, PAGE_TEXT_WORD_LIMITS.pageLead);
+      checkHumanOnly(`${prefix}.lead`, page.lead, { isComponent: false });
+    }
     for (const section of page.sections ?? []) {
       (section.paragraphs ?? []).forEach((para, idx) => {
         checkLength(`${prefix}#${section.id}.paragraphs[${idx}]`, para, PAGE_TEXT_WORD_LIMITS.pageParagraph);

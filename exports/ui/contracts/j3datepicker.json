@@ -164,23 +164,23 @@
       "--v5-type-leading-ui",
       "--v5-type-mono"
     ],
-    "purpose": "Choose or type a single date, date with time, or date range in one compact 24 px field.",
-    "usage": "A date range is always one J3DatePicker in range mode, never two separate date fields. Typing validates on Enter or blur without committing invalid or half-chosen dates.",
-    "onPhones": "Opens as a bottom sheet. In range mode, months stack vertically to scroll above a pinned summary and primary Confirm button, keeping the grid and actions inside the viewport.",
+    "purpose": "Choose or type a single date, date with time, or date range in one compact field.",
+    "usage": "Use J3DatePicker when someone needs to choose or type a single date, date with time, or date range.",
+    "onPhones": "Opens as a bottom sheet; range months scroll above a pinned Confirm button.",
     "doAndDont": {
       "do": [
-        "Keep the field compact (24 px high, sized to its date content); let the calendar open at its width.",
-        "Use ONE J3DatePicker with range for start-to-end spans, passing presets only when quick picks help."
+        "Keep the field compact and sized to its date content; let the calendar open at its width.",
+        "Use one J3DatePicker with range for start-to-end spans; add presets only when quick picks help."
       ],
       "dont": [
         "Stretch the field or the calendar across the column.",
-        "Build a date range from two separate J3DatePicker fields (no From/Through pair)."
+        "Split a date range into separate From and Through fields."
       ]
     },
     "anatomy": {
       "parts": [
-        "**Date field** keeps the clear × and trigger inside one compact 24 px frame.",
-        "**Calendar** marks the chosen day (or Start/End endpoints and tinted range band) and disables unavailable dates.",
+        "**Date field** keeps the clear × and trigger inside one compact frame.",
+        "**Calendar** marks the chosen day or range endpoints and disables unavailable dates.",
         "**Time** can be set separately in single-date mode."
       ],
       "note": null
@@ -206,7 +206,32 @@
     ],
     "change": null,
     "a11y": {
-      "keys": [],
+      "keys": [
+        [
+          "ArrowDown",
+          "Open the calendar from the input; move down a week inside it."
+        ],
+        [
+          "ArrowLeft ArrowRight ArrowUp",
+          "Move across days in the calendar."
+        ],
+        [
+          "PageUp PageDown",
+          "Move by month (add Shift for years in range mode)."
+        ],
+        [
+          "Home End",
+          "Jump to the start or end of the week."
+        ],
+        [
+          "Enter Space",
+          "Open from the trigger, or pick the focused day."
+        ],
+        [
+          "Escape",
+          "Close the jump view or popover without changing the value."
+        ]
+      ],
       "notes": []
     },
     "keyboard": "A date range is always ONE J3DatePicker with range, never two separate date fields. Tab reaches the date input, the clear × button (when a date or range is chosen), the calendar trigger button, and any companion J3TimePicker trigger (single mode). Typing edits the raw draft without committing on every keystroke; Enter or blur parses ISO YYYY-MM-DD or short/full month names (or start – end in range mode), validates real calendar dates, inclusive min/max bounds, disabledDates and maxSpan, and commits valid values or empty state while emitting update:modelValue and validity (ignored during IME composition). ArrowDown on the input or Enter/Space on the trigger opens the Monday-first calendar dialog and focuses the chosen day or today (never the Previous month button). Inside the calendar, Tab moves between navigation/jump controls, the single roving tabindex 0 enabled day cell, and footer actions (All, Today on desktop, or Confirm on touch/narrow sheets); ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home, End, PageUp, PageDown (and Shift+PageUp/PageDown in range mode) navigate days, months and years while previewing the range on focus. Enter or Space selects a day and closes in single mode; in range mode the first pick sets Start (keeping the popover open; picking before Start restarts; picking the same day twice selects a 1-day range), and the second pick commits and closes on desktop or stages the range for Confirm in a touch/narrow sheet. Escape closes an open month/year jump view or closes the popover without changing the committed value and returns focus to the trigger. Clearing via × commits empty immediately and focuses the input. Disabled controls are skipped; readonly keeps the input focusable while disabling the trigger and ignoring edits.",

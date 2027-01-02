@@ -40,7 +40,7 @@ Drive loading from the actual navigation lifecycle and always clear it on failur
 ### Do and don't
 
 - Do: Mount once at the top of J3AppBar and delay 120 ms so cached routes stay calm.
-- Don't: Don’t add white leading-edge glows or drop shadows to the 2 px route bar.
+- Don't: Don’t add white leading-edge glows or drop shadows to the route bar.
 
 ### On phones
 

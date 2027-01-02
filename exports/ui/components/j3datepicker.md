@@ -4,7 +4,7 @@ Theme 5.8.1 · Forms > Date and time
 
 [Documentation](https://j3w1.github.io/theme/components/j3datepicker/)
 
-Choose or type a single date, date with time, or date range in one compact 24 px field.
+Choose or type a single date, date with time, or date range in one compact field.
 
 ## Example
 
@@ -25,23 +25,23 @@ const releaseDate = ref("2026-12-12");
 
 ## Usage
 
-A date range is always one J3DatePicker in range mode, never two separate date fields. Typing validates on Enter or blur without committing invalid or half-chosen dates.
+Use J3DatePicker when someone needs to choose or type a single date, date with time, or date range.
 
 ### Do and don't
 
-- Do: Keep the field compact (24 px high, sized to its date content); let the calendar open at its width.
-- Do: Use ONE J3DatePicker with range for start-to-end spans, passing presets only when quick picks help.
+- Do: Keep the field compact and sized to its date content; let the calendar open at its width.
+- Do: Use one J3DatePicker with range for start-to-end spans; add presets only when quick picks help.
 - Don't: Stretch the field or the calendar across the column.
-- Don't: Build a date range from two separate J3DatePicker fields (no From/Through pair).
+- Don't: Split a date range into separate From and Through fields.
 
 ### On phones
 
-Opens as a bottom sheet. In range mode, months stack vertically to scroll above a pinned summary and primary Confirm button, keeping the grid and actions inside the viewport.
+Opens as a bottom sheet; range months scroll above a pinned Confirm button.
 
 ### Anatomy
 
-1. **Date field** keeps the clear × and trigger inside one compact 24 px frame.
-2. **Calendar** marks the chosen day (or Start/End endpoints and tinted range band) and disables unavailable dates.
+1. **Date field** keeps the clear × and trigger inside one compact frame.
+2. **Calendar** marks the chosen day or range endpoints and disables unavailable dates.
 3. **Time** can be set separately in single-date mode.
 
 ## States

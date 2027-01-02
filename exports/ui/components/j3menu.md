@@ -42,7 +42,7 @@ Use arrows and Home or End to browse enabled items. Enter chooses one item and E
 
 ### Do and don't
 
-- Do: Put destructive items last after a 1 px divider.
+- Do: Put destructive items last after a divider.
 - Don't: Don’t use J3Menu for form selection; use J3Select.
 
 ### On phones

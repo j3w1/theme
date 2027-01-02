@@ -36,6 +36,7 @@ const framed = computed<J3DocsPage | undefined>(() => {
     markdown,
     editHref: chrome.actions.editHref,
     sourceHref: chrome.actions.sourceHref,
+    agentLinks: chrome.agentLinks,
     playground: chrome.actions.playgroundHref,
     updated: chrome.updated,
   };

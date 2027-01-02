@@ -664,7 +664,7 @@
       },
       "anatomy": {
         "parts": [
-          "A native scrolling viewport supplies movement. The overlaid thumb and arrows occupy a 12 px gutter without shifting content."
+          "A native scrolling viewport supplies movement. The overlaid thumb and arrows sit in a narrow gutter without shifting content."
         ],
         "note": null
       },
@@ -3187,7 +3187,7 @@
           "Size the field to the expected digit count and bound min/max explicitly."
         ],
         "dont": [
-          "Don’t stretch a two-digit number field across a full 600 px column."
+          "Don’t stretch a two-digit number field across a full column."
         ]
       },
       "anatomy": {
@@ -3682,7 +3682,7 @@
       "onPhones": "Enter the value with the on-screen keyboard. Save and cancel stay separate.",
       "doAndDont": {
         "do": [
-          "Keep read and edit modes the exact same 24 px height so table rows stay rock-steady."
+          "Keep read and edit modes the exact same height so table rows stay rock-steady."
         ],
         "dont": [
           "Don’t use inline edit for multi-field validation forms (use J3Fieldset or J3Dialog)."
@@ -4798,23 +4798,23 @@
       },
       "keyboard": "A date range is always ONE J3DatePicker with range, never two separate date fields. Tab reaches the date input, the clear × button (when a date or range is chosen), the calendar trigger button, and any companion J3TimePicker trigger (single mode). Typing edits the raw draft without committing on every keystroke; Enter or blur parses ISO YYYY-MM-DD or short/full month names (or start – end in range mode), validates real calendar dates, inclusive min/max bounds, disabledDates and maxSpan, and commits valid values or empty state while emitting update:modelValue and validity (ignored during IME composition). ArrowDown on the input or Enter/Space on the trigger opens the Monday-first calendar dialog and focuses the chosen day or today (never the Previous month button). Inside the calendar, Tab moves between navigation/jump controls, the single roving tabindex 0 enabled day cell, and footer actions (All, Today on desktop, or Confirm on touch/narrow sheets); ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home, End, PageUp, PageDown (and Shift+PageUp/PageDown in range mode) navigate days, months and years while previewing the range on focus. Enter or Space selects a day and closes in single mode; in range mode the first pick sets Start (keeping the popover open; picking before Start restarts; picking the same day twice selects a 1-day range), and the second pick commits and closes on desktop or stages the range for Confirm in a touch/narrow sheet. Escape closes an open month/year jump view or closes the popover without changing the committed value and returns focus to the trigger. Clearing via × commits empty immediately and focuses the input. Disabled controls are skipped; readonly keeps the input focusable while disabling the trigger and ignoring edits.",
       "accessibility": "A date range is always ONE J3DatePicker with range (modelValue { start, end } in YYYY-MM-DD), never two date fields. Composes a compact 24 px tall content-width J3TextField (placeholder defaulting to \"All\") with short-date display when blurred (\"Dec 12\" or \"Dec 10 – Dec 14\" in the current year, with full years before mount for deterministic SSR) and raw ISO or draft text while focused or invalid, hidden ISO form input(s) (name in single mode; startName/endName or <name>-start/<name>-end in range mode, omitted while disabled), a 22 x 22 px (24 x 24 px on coarse pointers) calendar trigger button with aria-expanded, aria-haspopup dialog and aria-controls linked to the open named nonmodal Calendar dialog containing an 8 x 5 px rose chevron (v5 bright on hover, v5 active rotated 180 degrees while open), and a compact J3Popover calendar panel aligned to the field box on v5 canvas with a 1 px v5 line frame. Supports single date, with min/max limits, companion v-model:time (single mode), range, disabledDates (ISO array or predicate), maxSpan (inclusive days), and optional presets (shown only when explicitly passed). In range mode, desktop shows one compact month with inline month/year jump, non-colour-only Start/End endpoint cells (primary fill, active frame, outer edge bar, Start/End tag, heading-white focus ring) and tinted select band with hairline rails, dashed preview band, short summary (\"Dec 10 – Dec 14 · 5 days\"), quiet All/Today actions, and a polite live region; touch/narrow viewports switch to a bottom sheet with stacked scrollable months, summary, All, and a primary Confirm button. Inside a J3Field, inherits field id, labelId, description, invalid, required and disabled state while dropping its duplicate label and isolating any companion J3TimePicker. Selection follows the provider and defaults to on for content.",
-      "purpose": "Choose or type a single date, date with time, or date range in one compact 24 px field.",
-      "usage": "A date range is always one J3DatePicker in range mode, never two separate date fields. Typing validates on Enter or blur without committing invalid or half-chosen dates.",
-      "onPhones": "Opens as a bottom sheet. In range mode, months stack vertically to scroll above a pinned summary and primary Confirm button, keeping the grid and actions inside the viewport.",
+      "purpose": "Choose or type a single date, date with time, or date range in one compact field.",
+      "usage": "Use J3DatePicker when someone needs to choose or type a single date, date with time, or date range.",
+      "onPhones": "Opens as a bottom sheet; range months scroll above a pinned Confirm button.",
       "doAndDont": {
         "do": [
-          "Keep the field compact (24 px high, sized to its date content); let the calendar open at its width.",
-          "Use ONE J3DatePicker with range for start-to-end spans, passing presets only when quick picks help."
+          "Keep the field compact and sized to its date content; let the calendar open at its width.",
+          "Use one J3DatePicker with range for start-to-end spans; add presets only when quick picks help."
         ],
         "dont": [
           "Stretch the field or the calendar across the column.",
-          "Build a date range from two separate J3DatePicker fields (no From/Through pair)."
+          "Split a date range into separate From and Through fields."
         ]
       },
       "anatomy": {
         "parts": [
-          "**Date field** keeps the clear × and trigger inside one compact 24 px frame.",
-          "**Calendar** marks the chosen day (or Start/End endpoints and tinted range band) and disables unavailable dates.",
+          "**Date field** keeps the clear × and trigger inside one compact frame.",
+          "**Calendar** marks the chosen day or range endpoints and disables unavailable dates.",
           "**Time** can be set separately in single-date mode."
         ],
         "note": null
@@ -4840,7 +4840,32 @@
       ],
       "change": null,
       "a11y": {
-        "keys": [],
+        "keys": [
+          [
+            "ArrowDown",
+            "Open the calendar from the input; move down a week inside it."
+          ],
+          [
+            "ArrowLeft ArrowRight ArrowUp",
+            "Move across days in the calendar."
+          ],
+          [
+            "PageUp PageDown",
+            "Move by month (add Shift for years in range mode)."
+          ],
+          [
+            "Home End",
+            "Jump to the start or end of the week."
+          ],
+          [
+            "Enter Space",
+            "Open from the trigger, or pick the focused day."
+          ],
+          [
+            "Escape",
+            "Close the jump view or popover without changing the value."
+          ]
+        ],
         "notes": []
       },
       "id": "j3datepicker",
@@ -4987,7 +5012,7 @@
       "accessibility": "Renders a compact 240 px framed field (at least 24 px tall, black v5 canvas, 1 px v5 edge border turning v5 active on hover, focus, open or invalid) with a trigger button showing a concise summary (such as \"Nov, Dec 2026\", \"Oct–Dec 2026\" or \"5 months\") and an 8 x 5 px rose chevron, a visually hidden full spoken summary wired via aria-describedby, a clear × button, and hidden form inputs (repeated name in multiple mode, single name in single mode, startName/endName or <name>-start/<name>-end in span mode, omitted while disabled). The J3Popover dialog switches to a bottom sheet on touch/narrow viewports and shows wrapping quick picks, year navigation with an inline 12-year jump grid, a 3-column 12-month grid with centred unmoved labels (bold heading text, primary fills and active borders on chosen months with no check marks, Highlight and HighlightText under forced colours), span bands and dashed previews, a summary footer, and a polite live region. Pre-mount markup is deterministic across years and timezones, with current-month highlighting and quick picks refreshed after mount. Inside a J3Field, inherits field id, labelId, description, invalid, required and disabled state while dropping its own label. Model values are sorted YYYY-MM strings in multiple mode (default), a YYYY-MM string in single mode, or { start, end } in span mode. Selection follows the provider and defaults to on for content.",
       "purpose": "Pick one, many or a span of months.",
       "usage": "Choose one month, several months or a month span. Click toggles a month; Shift-click or Shift with arrows selects a range from the anchor.",
-      "onPhones": "Opens inside a bottom sheet with wrapping quick picks and the 3x4 month grid centred inside 412 px and 768 px viewports.",
+      "onPhones": "Opens inside a bottom sheet with wrapping quick picks and a centred month grid on narrow screens.",
       "doAndDont": {
         "do": [
           "Use J3MonthPicker when users filter or report by whole months rather than exact days.",
@@ -5241,8 +5266,8 @@
       "keyboard": "Tab reaches the follow-up trigger button and the inline clear × button when a follow-up is chosen. Enter or Space opens the J3Popover panel on the quick choices list. Inside the quick choices listbox, ArrowDown, ArrowUp, Home and End move between enabled choices and Enter or Space picks one and closes the panel. Activating \"Pick date and time\" (or \"Pick date\" in dateOnly mode) switches the same panel to the Monday-first calendar and J3TimePicker; Arrow keys, Home, End, PageUp and PageDown navigate days, Tab reaches Back, month buttons, the time picker and Set, and Escape closes the popover and returns focus to the trigger. Disabled controls are skipped; readonly keeps the trigger focusable while blocking opening and clearing.",
       "accessibility": "Displays the chosen follow-up in plain words (such as \"Tomorrow 09:00, Fri 2 Jan\") or the placeholder when empty. Overdue values show an explicit \"Overdue\" badge with a warning icon alongside the active border and expose \"Overdue\" in the trigger's accessible name, never relying on colour alone. Quick choices show each choice's exact day and time, hide or disable past choices via pastChoices, and enforce min, max and disabledDays. Inside a J3Field, the trigger inherits field id, labelId, description, invalid, required and disabled state while isolating the nested J3TimePicker so ids and labels never duplicate. Hidden form inputs submit the named value (and optional dateName/timeName) when not disabled. Before mount without a deterministic now or timeZone, server rendering formats the full date with year so SSR and hydration match in any year and zone. Selection follows the provider and defaults to on for content.",
       "purpose": "Quick follow-up or exact date and time.",
-      "usage": "Model a local date (YYYY-MM-DD) with an optional 24-hour time (HH:mm). Pass now or timeZone when working in another time zone or under a fixed test clock.",
-      "onPhones": "Quick choices and the calendar open in a bottom sheet. Rows and values wrap cleanly at 412 px and doubled text.",
+      "usage": "Use J3FollowUpPicker when scheduling a follow-up date and optional time, with quick choices or a custom calendar pick.",
+      "onPhones": "Opens as a bottom sheet with wrapping rows on narrow screens.",
       "doAndDont": {
         "do": [
           "Show each quick choice with the exact day and time it resolves to."
@@ -6141,7 +6166,7 @@
       "onPhones": "Tap Browse to open the device picker. Selected names wrap inside the list.",
       "doAndDont": {
         "do": [
-          "Show per-file 3 px solid red progress bars and clear size/type limits before drop."
+          "Show per-file solid red progress bars and clear size/type limits before drop."
         ],
         "dont": [
           "Don’t render browser-default “Choose File · No file chosen” chrome."
@@ -7018,7 +7043,7 @@
       "accessibility": "Renders a nav landmark named by label (\"Workspace navigation\" by default) on true-black v5 canvas with thin red separator lines between buttons and along the outer edge. Each button holds both its J3Icon and word label inside one cell (no boxed tiles). Resizes automatically with viewport width: wide (>= 1280 px, 76 px rail, 22 px icons), tablet (>= 900 px, 68 px rail, 20 px icons), fold (>= 600 px, 60 px rail, 19 px icons), and bottom (< 600 px, 52 px tall horizontal scrollable strip with non-overlapping scroll cues, keeping every destination reachable with no \"More\" entry). Hover keeps pure black and brightens icon and word to v5 heading with no tint and no side line; the active destination sets aria-current=\"page\", fades in a soft dark red tint, brightens to v5 heading with zero horizontal text shift, scales the icon slightly (off under reduced motion), and draws no coloured side line. Optional utilityItems pin to the bottom of the rail or trail in the phone strip; positive badges draw a corner attention counter and fold into the button's aria-label. Under forced colours, separators use CanvasText, focus rings use Highlight, and the active item uses Highlight and HighlightText. Selection follows the provider and defaults to off for chrome.",
       "purpose": "Switch top-level destinations from an icon-and-word rail that resizes with the screen.",
       "usage": "Place J3NavRail in the first column of the workspace grid. Thin red lines separate buttons; hover brightens ink; active fades in a soft dark tint without moving text.",
-      "onPhones": "Becomes a 52 px horizontal scrollable bottom strip with non-overlapping scroll cues, keeping every destination reachable with no More entry.",
+      "onPhones": "Becomes a horizontal scrollable bottom strip with non-overlapping scroll cues, keeping every destination reachable with no More entry.",
       "doAndDont": {
         "do": [
           "Keep one icon and one short word inside each rail button, and pin secondary tools in utilityItems."
@@ -8012,7 +8037,7 @@
       "onPhones": "Commands appear in a bottom sheet, with related rows together.",
       "doAndDont": {
         "do": [
-          "Put destructive items last after a 1 px divider."
+          "Put destructive items last after a divider."
         ],
         "dont": [
           "Don’t use J3Menu for form selection; use J3Select."
@@ -12239,7 +12264,7 @@
       "keyboard": "The gauge adds no tab stop. It renders read-only meter rows with role meter.",
       "accessibility": "Displays one or more aligned usage meters in a three-column grid (label and optional caption, 6 px pill bar on v5 track with a 2 px near-white v5 heading limit marker edged in 1 px v5 canvas, and right-aligned tabular reading) that stacks the bar below the label and reading on narrow containers (440 px container or 520 px viewport). Each bar exposes role meter with aria-valuemin 0, aria-valuemax, aria-valuenow clamped to the valid range, aria-label and descriptive aria-valuetext naming usage and expected pace. Ahead-of-pace readings display a polite status banner (role status) with a gold ⚠ glyph and paceWarning text (default \"Ahead of expected pace\"), and 100 % readings switch the fill to v5 danger and highlight the caption and reading on v5 red-solid with v5 status-danger ink paired with a hidden ✕ prefix so status never relies on colour alone. An optional tone (ok, warn or danger) on the gauge or per item colours the fill and reading with existing v5 status tokens (green, gold or danger, with danger highlighting the caption and reading on v5 red-solid with v5 status-danger ink), pairs it with a matching hidden glyph (✓, ⚠ or ✕), and appends the spoken state (good, warning or danger) to aria-valuetext while leaving the default look unchanged when omitted. Pass items to stack aligned meters, and forecast or marker to place the limit line with an optional markerLabel clamped inside the bar ends. Animations and width transitions stop under prefers-reduced-motion or a provider with motion reduce, and forced colours draw the track, fill and limit marker in system colours. Selection follows the provider and defaults to on for content.",
       "purpose": "Compare current usage against a cap or expected pace with a near-white limit marker.",
-      "usage": "Place the label and reset caption on the left, the 6 px bar in the middle, and tabular figures on the right. Stack aligned meters together.",
+      "usage": "Place the label and reset caption on the left, the bar in the middle, and tabular figures on the right. Stack aligned meters together.",
       "onPhones": "The bar moves below the label on narrow cards to keep the reading legible.",
       "doAndDont": {
         "do": [
@@ -12904,7 +12929,7 @@
       "onPhones": "Transient feedback sits above bottom navigation and the keyboard.",
       "doAndDont": {
         "do": [
-          "Use toasts for brief feedback and busy uploads with 2 px progress."
+          "Use toasts for brief feedback and busy uploads with inline progress."
         ],
         "dont": [
           "Never auto-dismiss critical errors before the user can read or retry them."
@@ -13153,7 +13178,7 @@
           "Mount once at the top of J3AppBar and delay 120 ms so cached routes stay calm."
         ],
         "dont": [
-          "Don’t add white leading-edge glows or drop shadows to the 2 px route bar."
+          "Don’t add white leading-edge glows or drop shadows to the route bar."
         ]
       },
       "anatomy": {
@@ -13900,7 +13925,7 @@
       "onPhones": "Forms use the full viewport with a scrolling body and persistent action footer.",
       "doAndDont": {
         "do": [
-          "Keep dialogs focused on one decision (400 px default) with verb-specific confirm buttons."
+          "Keep dialogs focused on one decision with verb-specific confirm buttons."
         ],
         "dont": [
           "Don’t open a dialog from inside another dialog or use vague “OK / Cancel” buttons for destructive actions."
@@ -16923,11 +16948,11 @@
       "keyboard": "Tab reaches the View as table toggle button (J3Button's 2 px focus ring) and each category row button (1 px solid v5 focus ring 2 px outside its edge). ArrowUp, ArrowDown, ArrowLeft, ArrowRight, Home and End move focus across category rows with wrapping, highlighting the matching proportional bar segment; Enter and Space emit select with the focused item.",
       "accessibility": "Renders a framed allocation card on v5 canvas with a 1 px v5 control border, total J3Money header, a proportional bar on color.v5.track with role img naming the breakdown count, and a role list of listitem-wrapped category row buttons showing dot, label, share percentage, and J3Money figure. Segment and dot colours accept only the six approved role names (money-in, gold, violet, rose, accent, heading, also the default cycle order; no blue) and fall back to the cycle order for any other string so zero CSS colour injection is possible. Each allocation uses one currency: mismatched items keep their own units, show an em dash for the total with the accessible name Mixed currencies, and trigger one development warning. Bar widths and shares use absolute magnitudes while totals and rows preserve signed amounts. View as table toggles to a semantic J3Table. Browser privacy masks figures and table amount cells. To omit the clear figures from HTTP markup, provide a request-scoped J3_PRIVACY_KEY set to true and use the same value for hydration. Loading renders a four-line J3Skeleton with aria-busy; error delegates to J3ErrorState with Retry; empty or all-zero items render the hairline empty state on color.v5.data-rule. Selection follows the provider and defaults to on for content.",
       "purpose": "Break one total amount into proportional segments paired with a right-aligned tabular breakdown list.",
-      "usage": "Hovering or selecting a row highlights its segment. An empty split renders a 1 px hairline track with 0 and a short caption.",
+      "usage": "Hovering or selecting a row highlights its segment. An empty split renders a hairline track with 0 and a short caption.",
       "onPhones": "Tap a category row to inspect a segment or read the complete table.",
       "doAndDont": {
         "do": [
-          "Hovering or selecting a row highlights its segment. An empty split renders a 1 px hairline track with 0 and a short caption."
+          "Hovering or selecting a row highlights its segment. An empty split renders a hairline track with 0 and a short caption."
         ],
         "dont": [
           "Avoid using colour as the only indication of a change."
