@@ -1,5 +1,5 @@
 @layer j3.components {
-  /* J3Handoff: agent relay view with curved connectors, quiet rgb(42,26,26) frames, true-black rows, non-colour cues and table fallback. */
+  /* J3Handoff: agent relay view with curved connectors, quiet divider frames, true-black rows, non-colour cues and table fallback. */
   .j3-handoff {
     display: flex;
     flex-direction: column;
@@ -351,7 +351,7 @@
     color: var(--color-v5-status-warn);
   }
 
-  /* Handoff detail cards: equal height and top edge in each row, quiet rgb(42,26,26) frames */
+  /* Handoff detail cards: equal height and top edge in each row, quiet divider frames */
   .j3-handoff-cards {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));

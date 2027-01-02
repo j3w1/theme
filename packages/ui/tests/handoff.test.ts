@@ -233,6 +233,7 @@ describe("J3Handoff component", () => {
         label: "Standalone relay",
         stages: sampleStages,
         handoffs: sampleHandoffs,
+        selectable: true,
       },
     });
     expect(wrapper.attributes("data-j3-selectable")).toBe("true");
