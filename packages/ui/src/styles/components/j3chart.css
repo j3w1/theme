@@ -536,7 +536,7 @@
     display: block;
     height: 100%;
     border-radius: 0 3px 3px 0;
-    background-color: var(--color-v5-rose);
+    background-color: var(--color-v5-accent);
   }
 
   .j3-hbar-track > i[data-negative="true"] {

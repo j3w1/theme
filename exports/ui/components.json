@@ -10587,7 +10587,7 @@
           "Label series directly and leave the plot frameless."
         ],
         "dont": [
-          "Avoid blue series and decorative borders.",
+          "Avoid blue series, rose-only graphs and decorative borders.",
           "Avoid a compact chart for several series unless the text next to it names them."
         ]
       },
@@ -10633,7 +10633,7 @@
         ],
         "notes": []
       },
-      "exampleTitle": "Compact bar chart (Series 1 red, Series 2 rose)",
+      "exampleTitle": "Compact bar chart (Series 1 red, Series 2 gold)",
       "id": "j3chart",
       "group": "Charts > Trends",
       "import": "@j3w1/ui",
@@ -10873,7 +10873,7 @@
       "onPhones": "Tap the labelled key to inspect a category without aiming at a thin segment.",
       "doAndDont": {
         "do": [
-          "Keep to 2–5 segments ordered largest or semantic first (red → rose → mint)."
+          "Keep to 2–5 segments ordered largest or semantic first (red → gold → green)."
         ],
         "dont": [
           "Don’t split a single bar into 12 tiny unreadable slivers."
@@ -11071,6 +11071,7 @@
       "group": "Charts > Comparisons",
       "import": "@j3w1/ui",
       "tokens": [
+        "--color-v5-accent",
         "--color-v5-bright",
         "--color-v5-canvas",
         "--color-v5-focus",
@@ -11082,7 +11083,6 @@
         "--color-v5-money-in",
         "--color-v5-money-out",
         "--color-v5-muted",
-        "--color-v5-rose",
         "--color-v5-structure",
         "--color-v5-subtle",
         "--color-v5-text",
@@ -11205,6 +11205,7 @@
       "group": "Charts > Flows and pipelines",
       "import": "@j3w1/ui",
       "tokens": [
+        "--color-v5-accent",
         "--color-v5-canvas",
         "--color-v5-focus",
         "--color-v5-hairline",
@@ -11214,7 +11215,6 @@
         "--color-v5-line",
         "--color-v5-money-in",
         "--color-v5-muted",
-        "--color-v5-rose",
         "--color-v5-structure",
         "--color-v5-subtle",
         "--color-v5-text",
@@ -11808,6 +11808,7 @@
       "group": "Charts > Schedules",
       "import": "@j3w1/ui",
       "tokens": [
+        "--color-v5-accent",
         "--color-v5-canvas",
         "--color-v5-focus",
         "--color-v5-hairline",
@@ -11817,7 +11818,6 @@
         "--color-v5-line",
         "--color-v5-money-in",
         "--color-v5-muted",
-        "--color-v5-rose",
         "--color-v5-structure",
         "--color-v5-subtle",
         "--color-v5-text",

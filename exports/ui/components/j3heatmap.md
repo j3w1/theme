@@ -90,6 +90,7 @@ Import from `@j3w1/ui`.
 
 ## Tokens
 
+- `--color-v5-accent`
 - `--color-v5-bright`
 - `--color-v5-canvas`
 - `--color-v5-focus`
@@ -101,7 +102,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-money-in`
 - `--color-v5-money-out`
 - `--color-v5-muted`
-- `--color-v5-rose`
 - `--color-v5-structure`
 - `--color-v5-subtle`
 - `--color-v5-text`

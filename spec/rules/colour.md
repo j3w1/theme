@@ -31,15 +31,19 @@ colour appears only on that brand's own mark.
 
 ## colour.charts-no-blue
 
-**Rule:** Charts and data visualisation use no blue (hue 190°–250°); series use the kit's red, rose, gold,
-green and violet. Light blue stays for information and work in progress, never for a series.
+**Rule:** Charts and data visualisation use no blue (hue 190°–250°); series use the kit's red, gold, green,
+violet and rose (`CHART_SERIES_PALETTE`), with series-1 red (`#f73f35`, `color.v5.accent`) first (D-104).
+Every bar, graph, meter, sparkline, progress bar and chart type defaults to series-1 red; rose is never the
+only colour of a graph and may appear only as a further series beside another colour. Heatmap and Gantt
+scales run from dark (`color.v5.track`) to red (`color.v5.accent`). Light blue stays for information and
+work in progress, never for a series.
 
-**Why:** blue series pull the eye away from the red identity.
+**Why:** red-first series keep the theme's identity; all-rose graphs wash out and blue pulls the eye away.
 
-**Do / Don't:** Do take the series colours from the kit's palette for that chart, in its order. Don't add a
-blue series.
+**Do / Don't:** Do default single-series charts to series-1 red and take multi-series colours from the kit's
+palette in order, red first. Don't paint a graph in rose alone or add a blue series.
 
-**Check:** `ui/charts.test.ts`, review.
+**Check:** `ui/charts.test.ts`, `ui/operations-charts.test.ts`, review.
 
 ## colour.identity-exceptions
 

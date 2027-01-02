@@ -9337,7 +9337,7 @@ Use arrows to inspect marks. Choose View as table for the source values.
 ### Do and don't
 
 - Do: Label series directly and leave the plot frameless.
-- Don't: Avoid blue series and decorative borders.
+- Don't: Avoid blue series, rose-only graphs and decorative borders.
 - Don't: Avoid a compact chart for several series unless the text next to it names them.
 
 ### On phones
@@ -9613,7 +9613,7 @@ Name each part and give it a value. Use the legend buttons to inspect a segment 
 
 ### Do and don't
 
-- Do: Keep to 2–5 segments ordered largest or semantic first (red → rose → mint).
+- Do: Keep to 2–5 segments ordered largest or semantic first (red → gold → green).
 - Don't: Don’t split a single bar into 12 tiny unreadable slivers.
 
 ### On phones
@@ -9798,6 +9798,7 @@ Import from `@j3w1/ui`.
 
 ## Tokens
 
+- `--color-v5-accent`
 - `--color-v5-bright`
 - `--color-v5-canvas`
 - `--color-v5-focus`
@@ -9809,7 +9810,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-money-in`
 - `--color-v5-money-out`
 - `--color-v5-muted`
-- `--color-v5-rose`
 - `--color-v5-structure`
 - `--color-v5-subtle`
 - `--color-v5-text`
@@ -9923,6 +9923,7 @@ Import from `@j3w1/ui`.
 
 ## Tokens
 
+- `--color-v5-accent`
 - `--color-v5-canvas`
 - `--color-v5-focus`
 - `--color-v5-hairline`
@@ -9932,7 +9933,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-line`
 - `--color-v5-money-in`
 - `--color-v5-muted`
-- `--color-v5-rose`
 - `--color-v5-structure`
 - `--color-v5-subtle`
 - `--color-v5-text`
@@ -10379,6 +10379,7 @@ Import from `@j3w1/ui`.
 
 ## Tokens
 
+- `--color-v5-accent`
 - `--color-v5-canvas`
 - `--color-v5-focus`
 - `--color-v5-hairline`
@@ -10388,7 +10389,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-line`
 - `--color-v5-money-in`
 - `--color-v5-muted`
-- `--color-v5-rose`
 - `--color-v5-structure`
 - `--color-v5-subtle`
 - `--color-v5-text`

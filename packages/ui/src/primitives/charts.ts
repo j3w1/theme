@@ -914,7 +914,7 @@ export function renderExtraChart(
             const name = obj?.label ?? String(i + 1);
             const fv = resolvedValue(i);
             const fill = moneyFill(obj) || resolveChartColor(obj?.color);
-            // A bar without its own colour gets rose from the stylesheet, so the hover rule still reaches it.
+            // A bar without its own colour gets series-1 red from the stylesheet, so the hover rule still reaches it.
             const own: Record<string, string> = fill ? { background: fill } : {};
             let barStyle: Record<string, string>;
             let isNeg = false;
@@ -1354,9 +1354,7 @@ export function normalizePlotData(p: {
         color:
           seriesMoneyFill(series[j]) ||
           resolveSeriesColor(series[j]) ||
-          (special
-            ? PLOT_SERIES_PALETTE[j % PLOT_SERIES_PALETTE.length]!
-            : CHART_SERIES_PALETTE[j % CHART_SERIES_PALETTE.length]!),
+          CHART_SERIES_PALETTE[j % CHART_SERIES_PALETTE.length]!,
         seriesIndex: j,
         kind: type === "multi-line" || (type === "combo" && j === 1) ? ("line" as const) : ("bar" as const),
       }))
@@ -1742,7 +1740,7 @@ export function drawSpecialSeries(
   const seriesColor = (j: number): string =>
     seriesMoneyFill(series[j]) ||
     resolveSeriesColor(series[j]) ||
-    PLOT_SERIES_PALETTE[j % PLOT_SERIES_PALETTE.length]!;
+    CHART_SERIES_PALETTE[j % CHART_SERIES_PALETTE.length]!;
 
   const seriesColors = Array.from({ length: seriesCount }, (_, j) => seriesColor(j));
   const showSeriesBadges = (stack || combo || type === "multi-line") && colorsRepeat(seriesColors);
@@ -2137,7 +2135,7 @@ export function drawSpecialSeries(
               i,
               0,
               val,
-              hist ? (hot === i ? PLOT_SERIES_PALETTE[0]! : PLOT_SERIES_PALETTE[3]!) : seriesColor(0),
+              hist ? (hot === i ? "var(--color-v5-bright)" : "var(--color-v5-accent)") : seriesColor(0),
               hist ? step - 1 : step * 0.62,
               x(i),
               0,

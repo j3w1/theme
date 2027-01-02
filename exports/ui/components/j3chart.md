@@ -42,7 +42,7 @@ Use arrows to inspect marks. Choose View as table for the source values.
 ### Do and don't
 
 - Do: Label series directly and leave the plot frameless.
-- Don't: Avoid blue series and decorative borders.
+- Don't: Avoid blue series, rose-only graphs and decorative borders.
 - Don't: Avoid a compact chart for several series unless the text next to it names them.
 
 ### On phones
