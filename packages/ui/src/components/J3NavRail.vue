@@ -594,10 +594,6 @@ function bindStripObserver(): void {
   }
 }
 
-watch(current, () => {
-  scrollActiveIntoView(false);
-});
-
 watch(
   () => [allItems.value.map((i) => `${i.id}:${i.failed ?? 0}:${i.needsYou ?? 0}:${i.badge ?? 0}:${i.working ?? 0}`).join(","), resolvedMode.value],
   () => {

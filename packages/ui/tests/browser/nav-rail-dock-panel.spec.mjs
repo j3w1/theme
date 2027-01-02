@@ -300,7 +300,7 @@ test(
   "J3NavRail live marks, top Search button (1440 & 840 vs 412), and calm reduced motion",
   verification({
     component: "j3navrail",
-    category: "state",
+    category: "appearance",
     states: ["failed", "needs-you", "working", "search", "reduced-motion"],
     variants: ["desktop-1440", "fold-open-840", "phone-412"],
     note: "Verifies one live mark per button (failed > needs-you > working), top Search button with hover shortcut on desktop and Fold open (840 px) and omitted on closed phone (412 px), and stopped working-dot animation under reduced motion.",
