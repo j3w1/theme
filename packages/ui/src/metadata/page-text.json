@@ -3076,7 +3076,7 @@
       "group": "Charts > Flows and pipelines",
       "purpose": "Inspect relationships between labelled nodes and directed links.",
       "usage": "Set controls to true for the toolbar or external for custom controls. False and other strings leave the map static. Fit and zoom then have no effect.",
-      "onPhones": "Pinch to zoom. A vertical swipe scrolls the page at the fitted scale.",
+      "onPhones": "Wide maps open at readable zoom on the root card for panning; Fit to view shows the whole map. Pinch to zoom; swipe scrolls at fitted scale.",
       "doAndDont": {
         "do": [
           "Fit the whole map on first load and keep labels legible."

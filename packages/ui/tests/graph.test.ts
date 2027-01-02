@@ -1841,3 +1841,147 @@ describe("J3Graph shared trunk for parent and children (#1163)", () => {
     }
   });
 });
+
+describe("J3Graph readable initial zoom on narrow viewports (#1185)", () => {
+  const wideNodes: J3GraphNode[] = [
+    { id: "director", label: "Director", x: 460, y: 12, width: 240 },
+    { id: "left", label: "Left lead", x: 20, y: 120, width: 240 },
+    { id: "mid", label: "Mid lead", x: 460, y: 120, width: 240 },
+    { id: "right", label: "Right lead", x: 900, y: 120, width: 240 },
+  ];
+  const wideLinks: J3GraphLink[] = [
+    { id: "l1", from: "director", to: "left" },
+    { id: "l2", from: "director", to: "mid" },
+    { id: "l3", from: "director", to: "right" },
+  ];
+
+  const mountSized = async (
+    props: Record<string, unknown>,
+    viewportWidth: number,
+    viewportHeight = 460,
+  ) => {
+    const wrapper = mount(J3Graph, {
+      attachTo: document.body,
+      props,
+    });
+    const vp = wrapper.find(".j3-graph").element as HTMLElement;
+    Object.defineProperty(vp, "clientWidth", { value: viewportWidth, configurable: true });
+    Object.defineProperty(vp, "clientHeight", { value: viewportHeight, configurable: true });
+    for (const body of wrapper.findAll(".j3-node-chip-body")) {
+      Object.defineProperty(body.element, "offsetHeight", { value: 60, configurable: true });
+    }
+    await nextTick();
+    await nextTick();
+    await nextTick();
+    return wrapper;
+  };
+
+  it("opens a wide fixed-layout map at readable zoom centered on the root card on a phone viewport, and fits on demand", async () => {
+    const wrapper = await mountSized(
+      { nodes: wideNodes, links: wideLinks, layout: "fixed", density: "compact", modelValue: "left", height: 460 },
+      380,
+      460,
+    );
+    try {
+      const vm = wrapper.vm as unknown as J3GraphMethods;
+      const vp = wrapper.find(".j3-graph");
+      // Whole-map fit would be (380 - 20) / 1120 = 0.321; phone opens at readable 80% with pan enabled.
+      expect(vm.zoom).toBeCloseTo(0.8, 3);
+      expect(vp.classes()).toContain("j3-graph--zoomed");
+      expect(wrapper.find(".j3-graph-zoom-output").text()).toBe("80%");
+
+      // Root card (director: x=460..700, center=580) is centered horizontally in the 380 px viewport.
+      const style = wrapper.find(".j3-graph-plane").attributes("style") ?? "";
+      const m = style.match(/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/);
+      expect(m).not.toBeNull();
+      const dx = Number(m![1]);
+      const dy = Number(m![2]);
+      const rootLeft = dx + 460 * vm.zoom;
+      const rootRight = dx + 700 * vm.zoom;
+      const rootTop = dy + 12 * vm.zoom;
+      const rootBottom = dy + 72 * vm.zoom;
+      expect(rootLeft).toBeGreaterThanOrEqual(0);
+      expect(rootRight).toBeLessThanOrEqual(380);
+      expect(rootTop).toBeGreaterThanOrEqual(0);
+      expect(rootBottom).toBeLessThanOrEqual(460);
+
+      // Fit to view button zooms out to the whole map and clears zoomed pan lock.
+      await wrapper.find(".j3-graph-fit").trigger("click");
+      await nextTick();
+      expect(vm.zoom).toBeLessThan(0.4);
+      expect(vp.classes()).not.toContain("j3-graph--zoomed");
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("keeps whole-map fitPlane on wide desktop viewports and on static (controls: false) narrow maps", async () => {
+    const desktop = await mountSized(
+      { nodes: wideNodes, links: wideLinks, layout: "fixed", density: "compact", height: 460 },
+      1200,
+      460,
+    );
+    try {
+      const vm = desktop.vm as unknown as J3GraphMethods;
+      expect(vm.zoom).toBeCloseTo(1, 3);
+      expect(desktop.find(".j3-graph").classes()).not.toContain("j3-graph--zoomed");
+    } finally {
+      desktop.unmount();
+    }
+
+    const staticPhone = await mountSized(
+      { nodes: wideNodes, links: wideLinks, layout: "fixed", density: "compact", controls: false, height: 460 },
+      380,
+      460,
+    );
+    try {
+      const vm = staticPhone.vm as unknown as J3GraphMethods;
+      expect(vm.zoom).toBeLessThan(0.4);
+      expect(staticPhone.find(".j3-graph").classes()).not.toContain("j3-graph--zoomed");
+    } finally {
+      staticPhone.unmount();
+    }
+  });
+
+  it("centers on modelValue on narrow wide maps without a root hierarchy, and clamps zoom for oversized cards", async () => {
+    const linklessNodes: J3GraphNode[] = [
+      { id: "n1", label: "First", x: 0, y: 12, width: 200 },
+      { id: "n2", label: "Second", x: 500, y: 12, width: 200 },
+      { id: "n3", label: "Third", x: 1000, y: 12, width: 200 },
+    ];
+    const wrapper = await mountSized(
+      { nodes: linklessNodes, links: [], layout: "fixed", density: "compact", modelValue: "n2", height: 300 },
+      360,
+      300,
+    );
+    try {
+      const vm = wrapper.vm as unknown as J3GraphMethods;
+      expect(vm.zoom).toBeCloseTo(0.8, 3);
+      const style = wrapper.find(".j3-graph-plane").attributes("style") ?? "";
+      const m = style.match(/translate\(([-\d.]+)px,/);
+      const dx = Number(m![1]);
+      // n2 center is 600 -> screen x = dx + 600 * 0.8 should sit near viewport center 180.
+      expect(dx + 600 * vm.zoom).toBeCloseTo(180, 1);
+    } finally {
+      wrapper.unmount();
+    }
+
+    const oversizedNodes: J3GraphNode[] = [
+      { id: "big", label: "Wide card", x: 0, y: 12, width: 500 },
+      { id: "other", label: "Other", x: 700, y: 12, width: 500 },
+    ];
+    const clamped = await mountSized(
+      { nodes: oversizedNodes, links: [{ id: "e1", from: "big", to: "other" }], layout: "fixed", density: "compact", height: 300 },
+      320,
+      300,
+    );
+    try {
+      const vm = clamped.vm as unknown as J3GraphMethods;
+      // Card width 500 clamped to (320 - 32) / 500 = 0.576 so the root card itself fits inside the viewport.
+      expect(vm.zoom).toBeCloseTo((320 - 32) / 500, 3);
+      expect(clamped.find(".j3-graph").classes()).toContain("j3-graph--zoomed");
+    } finally {
+      clamped.unmount();
+    }
+  });
+});
