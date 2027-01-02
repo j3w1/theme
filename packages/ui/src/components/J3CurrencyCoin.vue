@@ -17,7 +17,7 @@ const quoteCode = computed(() => props.quote ? String(props.quote).toUpperCase()
 
 function coinSpec(code: string, isPair: boolean) {
   const meta = CURRENCY_COIN_META[code] ?? DEFAULT_CURRENCY_COIN;
-  const label = meta === DEFAULT_CURRENCY_COIN || (props.showCode && !isPair) ? code.slice(0, 3) : meta.sym;
+  const label = meta === DEFAULT_CURRENCY_COIN || (props.showCode && !isPair) ? code.slice(0, 3) : (meta.coinSym ?? meta.sym);
   const fontSize = coinFontSize(diameter.value, label);
   return {
     label,

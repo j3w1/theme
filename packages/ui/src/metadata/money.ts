@@ -114,7 +114,7 @@ export interface J3CurrencyCoinProps {
   code?: string;
   /** Optional second currency code rendered behind the front coin for an FX pair. */
   quote?: string;
-  /** Circle diameter in pixels, clamped to 16..48 (finite negatives clamp to 16; omitted, 0, or non-finite fall back to 24). */
+  /** Circle diameter in pixels, clamped to 16..48 (finite negatives clamp to 16; omitted, 0, or non-finite fall back to 28). */
   size?: number;
   /** Show up to 3 uppercase characters of the code on a single known coin; pairs prefer symbols while unknown codes always show up to 3 uppercase characters (e.g. "XTS" -> "XTS", "a" -> "A"). */
   showCode?: boolean;
@@ -124,7 +124,7 @@ export interface J3CurrencyCoinProps {
 export const currencyCoinDefaults = {
   code: "USD",
   quote: undefined,
-  size: 24,
+  size: 28,
   showCode: false,
   selectable: undefined,
 } as const satisfies Partial<J3CurrencyCoinProps>;
@@ -144,17 +144,18 @@ export const currencyCoinMetadata = {
 
 export interface CurrencyCoinMeta {
   readonly sym: string;
+  readonly coinSym?: string;
   readonly name: string;
   readonly variant: string;
 }
 
 export const CURRENCY_COIN_META: Readonly<Record<string, CurrencyCoinMeta>> = {
   USD: { sym: "$", name: "US Dollar", variant: "usd" },
-  CNY: { sym: "¥", name: "Chinese Yuan", variant: "cny" },
+  CNY: { sym: "¥", coinSym: "CN¥", name: "Chinese Yuan", variant: "cny" },
   PEN: { sym: "S/", name: "Peruvian Sol", variant: "pen" },
   EUR: { sym: "€", name: "Euro", variant: "eur" },
   GBP: { sym: "£", name: "British Pound", variant: "gbp" },
-  JPY: { sym: "¥", name: "Japanese Yen", variant: "jpy" },
+  JPY: { sym: "¥", coinSym: "JP¥", name: "Japanese Yen", variant: "jpy" },
   HKD: { sym: "HK$", name: "Hong Kong Dollar", variant: "hkd" },
   SGD: { sym: "S$", name: "Singapore Dollar", variant: "sgd" },
   CHF: { sym: "Fr", name: "Swiss Franc", variant: "chf" },
@@ -166,16 +167,16 @@ export const DEFAULT_CURRENCY_COIN: CurrencyCoinMeta = {
   variant: "default",
 };
 
-/** Clamps a currency coin diameter to 16..48 px (finite negatives clamp to 16 px; omitted, 0, or non-finite fall back to 24 px). */
+/** Clamps a currency coin diameter to 16..48 px (finite negatives clamp to 16 px; omitted, 0, or non-finite fall back to 28 px). */
 export function clampCoinSize(size: number | undefined): number {
-  if (size === undefined || size === null) return 24;
+  if (size === undefined || size === null) return 28;
   const n = Number(size);
-  if (!Number.isFinite(n) || n === 0) return 24;
+  if (!Number.isFinite(n) || n === 0) return 28;
   return Math.max(16, Math.min(48, n));
 }
 
-/** Pixel font size for a coin label so 1-, 2- and 3-character marks never clip inside the circle. */
+/** Pixel font size for a coin label so 1-, 2- and 3-character marks stay readable without clipping inside the circle. */
 export function coinFontSize(size: number, label: string): number {
-  const ratio = label.length > 2 ? 0.32 : label.length > 1 ? 0.4 : 0.5;
+  const ratio = label.length > 2 ? 0.37 : label.length > 1 ? 0.43 : 0.54;
   return Math.round(size * ratio);
 }
