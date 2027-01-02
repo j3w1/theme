@@ -949,7 +949,14 @@ import type { J3SkeletonProps } from "@j3w1/ui";
 import type { J3LoadingIndicatorProps, J3LoadingIndicatorSize } from "@j3w1/ui";
 import type { J3ProgressItem, J3ProgressProps } from "@j3w1/ui";
 import type { J3RouteProgressProps, J3RouteProgressState } from "@j3w1/ui";
-import { J3_PRIVACY_KEY, usePrivacyMode, type J3PrivacyMode } from "@j3w1/ui";
+import {
+  J3_PRIVACY_KEY,
+  setPrivacyStorage,
+  usePrivacyMode,
+  type J3PrivacyMode,
+  type J3PrivacyStorage,
+  type J3PrivacyStorageInput,
+} from "@j3w1/ui";
 import type { J3MoneyChange, J3MoneyKind, J3MoneyProps, J3MoneySize } from "@j3w1/ui";
 import type { J3CurrencyCoinProps } from "@j3w1/ui";
 import type { J3EmptyStateProps } from "@j3w1/ui";
@@ -1452,6 +1459,8 @@ export const routeProgressProps: J3RouteProgressProps = { loading: true, state: 
 export const routeProgressBadState: J3RouteProgressProps = { state: "done" };
 export const privacyKey = J3_PRIVACY_KEY;
 export const privacyComposable: () => J3PrivacyMode = usePrivacyMode;
+export const privacyStorageSetter: (storage: J3PrivacyStorageInput) => void = setPrivacyStorage;
+export const privacyStorageShape: J3PrivacyStorage = { getItem: () => null, setItem: () => undefined };
 export const moneySize: J3MoneySize = "hero";
 export const moneyKind: J3MoneyKind = "balance";
 export const moneyChange: J3MoneyChange = { pct: 2.4, amount: 1240, currency: "USD" };
@@ -2047,6 +2056,13 @@ async function verifyComponentBudgets(dir, stylesGzip = null) {
         codeText,
         /M145 74C139 46|M59\.5 91a16\.5|M0 11L36 0L36 96/,
         `${name} single-import bundle must not pull in shared brand artwork geometry (A40)`,
+      );
+    }
+    if (name === "J3Money" || name === "J3Table") {
+      assert.doesNotMatch(
+        codeText,
+        /\b(?:sessionStorage|localStorage)\b/,
+        `${name} single-import bundle must not reference sessionStorage or localStorage (#1188)`,
       );
     }
     sizes[name] = gzipSync(code, { level: 9 }).length;

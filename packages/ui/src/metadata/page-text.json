@@ -11855,7 +11855,8 @@
             "`useBreakpoint`: Observe a media query only while the component is mounted.",
             "`useTokens`: Read the loaded token values without copying them.",
             "`useJ3Config`: Read the settings of the nearest J3Provider.",
-            "`usePrivacyMode`: Read and switch the masking of money amounts."
+            "`usePrivacyMode`: Read and switch the masking of money amounts (in memory by default).",
+            "`setPrivacyStorage`: Supply browser storage (such as `() => window.sessionStorage`) so privacy mode persists across reloads."
           ]
         },
         {

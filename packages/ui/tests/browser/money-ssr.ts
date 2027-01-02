@@ -1,6 +1,8 @@
 import { createSSRApp, defineComponent, h, provide, ref } from "vue";
 import { renderToString } from "@vue/server-renderer";
-import UI, { J3CurrencyCoin, J3Money, J3Provider, J3_PRIVACY_KEY } from "../../src/index";
+import UI, { J3CurrencyCoin, J3Money, J3Provider, J3_PRIVACY_KEY, setPrivacyStorage } from "../../src/index";
+
+setPrivacyStorage(() => window.sessionStorage);
 
 const state = window as unknown as {
   ssrHtml: string;

@@ -5,8 +5,11 @@ import UI, {
   J3Money,
   J3Provider,
   J3QuickActions,
+  setPrivacyStorage,
   type J3QuickActionItem,
 } from "../../src/index";
+
+setPrivacyStorage(() => window.sessionStorage);
 
 const editableAmount = ref(12500);
 const editableCurrency = ref("USD");

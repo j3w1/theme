@@ -15,10 +15,11 @@ import UI, {
   type J3CashFlowPeriod,
   type J3PnLDay,
 } from "../src/index";
-import { resetPrivacyMode, usePrivacyMode } from "../src/primitives/money";
+import { resetPrivacyMode, setPrivacyStorage, usePrivacyMode } from "../src/primitives/money";
 
 afterEach(() => {
   vi.restoreAllMocks();
+  setPrivacyStorage(null);
   resetPrivacyMode();
   document.body.innerHTML = "";
 });
@@ -111,6 +112,7 @@ it("guards clear finance SSR surfaces and resolves them on client hydration", as
     .toContain("827");
   expect(host.querySelector("[data-j3-hydrated]")).toBeNull();
 
+  setPrivacyStorage(() => window.sessionStorage);
   sessionStorage.setItem("j3-privacy", "1");
   document.documentElement.dataset.j3Privacy = "1";
   const app = createSSRApp(App);
