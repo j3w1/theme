@@ -151,6 +151,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3UptimeBar: 29 * 1024, // 28771 B in run 51927894864 with explicit refresh scroll memory (#1034) on main (#1048), 28049 B without (run 51799530126); next KiB only, not +10 %. Before, 28 KiB: measured 25404 B (+10 % = 27945 B, next KiB; composes useOperationsPlot -> J3Table, J3Button, J3Skeleton, J3EmptyState, J3ErrorState)
   J3Graph: 29 * 1024, // measured 26766 B in run 51619328655 (+10 % = 29443 B, next KiB; composes J3Button, J3NodeChip, J3Status, rectilinear visibility-grid router, comet animation, pan/zoom/touch, and contrast-enforced region colours)
   J3NodeChip: 13 * 1024, // measured 11235 B (+10 % = 12359 B, next KiB; composes J3Icon, J3Status, J3Tooltip, compact/default densities, and strict identity colour validation)
+  J3Handoff: 24 * 1024, // composes J3Button and J3Status with curved relay connectors, non-colour-dependent dropped/flagged items and table fallback; tightened from hosted clean-install-proof measurement
   J3FxRate: 15 * 1024, // measured 13946 B (+10 % = 15341 B, next KiB; composes J3CurrencyCoin, J3Status change pill, mini sparkline, J3Skeleton, and J3ErrorState)
   J3FxConverter: 36 * 1024, // 36242 B in run 51800246986 with explicit refresh scroll memory (#1034), 35660 B without (run 51799530126); next KiB only, not +10 %. Before, 35 KiB: 35660 B in run 51775951619 with the scroll memory that waits for late content (#1028), 34791 B without; next KiB only, not +10 %. Before, 34 KiB: measured 33778 B in hosted clean-install-proof (run 51504764852) with the shared paste reader of #705, 33064 B without it (run 51508086256); 33 KiB = 33792 B left 14 B; next KiB only, not +10 % (composes J3Select, J3Button, J3CurrencyCoin, J3Money, J3Skeleton, and J3ErrorState)
   J3AssetRow: 9 * 1024, // measured 8067 B (+10 % = 8874 B, next KiB; composes J3CurrencyCoin, J3Money, J3Status change pill, mini sparkline, and J3Skeleton)
@@ -804,6 +805,7 @@ export default defineConfig({
       <J3UptimeBar label="Dispatch API" :items="[{ label: 'Check #1', state: 'up', value: 120 }, { label: 'Check #2', state: 'degraded', value: 410 }]" @select="(item) => item.label" @retry="() => undefined" />
       <J3Graph label="Review handoffs" :height="280" :nodes="[{ id: 'plan', label: 'Planner', state: 'working', x: 0, y: 0 }, { id: 'review', label: 'Verifier', state: 'review', x: 300, y: 0 }]" :links="[{ id: 'r1', from: 'plan', to: 'review', label: 'Review' }]" model-value="plan" @select="(node) => node.id" />
       <J3NodeChip label="Verifier" role="Scout" model="Neon" state="review" density="compact" :selected="false" @select="() => undefined" />
+      <J3Handoff label="Release relay" :stages="[{ id: 'plan', label: 'Planner', state: 'ok', time: '14:00' }, { id: 'build', label: 'Builder', state: 'working' }]" :handoffs="[{ id: 'h1', from: 'plan', to: 'build', items: [{ label: 'Brief', status: 'passed', value: 'v2' }, { label: 'Old notes', status: 'dropped', reason: 'Trimmed' }] }]" model-value="h1" view="relay" @select="(sel) => sel.id" />
       <J3FxRate base="USD" quote="CNY" :rate="7.2485" :bid="7.2473" :ask="7.2497" :change-pct="0.42" as-of="14:02" source="Interbank mid" :age-minutes="2" :sparkline="[7.21, 7.22, 7.2485]" @retry="() => undefined" />
       <J3FxConverter :amount="10000" from="USD" to="CNY" :rates="{ 'USD/CNY': 7.2485 }" :fee-pct="0.25" as-of="14:02" source="Desk quote" :age-minutes="3" @convert="(payload) => payload.converted" @retry="() => undefined" />
       <J3TimeRange model-value="1M" label="Time range" @update:model-value="(value: string | number) => value" @custom="() => undefined" />
@@ -1005,7 +1007,7 @@ import type { J3DataTableEvents, J3DataTableProps, J3FilterBarEvents, J3FilterBa
 import type { J3BalanceHeroEvents, J3BalanceHeroProps, J3BalanceHeroSlots } from "@j3w1/ui";
 import type { J3AmountFieldEvents, J3AmountFieldMethods, J3AmountFieldProps } from "@j3w1/ui";
 import type { J3QuickActionItem, J3QuickActionsEvents, J3QuickActionsProps, J3QuickActionTone } from "@j3w1/ui";
-import type { J3GraphDensity, J3GraphGroup, J3GraphLink, J3GraphMethods, J3GraphNode, J3GraphProps, J3NodeChipProps } from "@j3w1/ui";
+import type { J3GraphDensity, J3GraphGroup, J3GraphLink, J3GraphMethods, J3GraphNode, J3GraphProps, J3HandoffEvents, J3HandoffItem, J3HandoffMethods, J3HandoffProps, J3HandoffStage, J3HandoffStep, J3NodeChipProps } from "@j3w1/ui";
 // C5 components: one import type statement each (C5 coordinator).
 import { registerMarks, type J3MarkInput, type J3PlatformMarkProps } from "@j3w1/ui";
 import type { J3BarcodeError, J3BarcodeLabelKind, J3BarcodeLabelMethods, J3BarcodeLabelProps, J3BarcodeLanguage, J3BarcodeSymbology } from "@j3w1/ui";
@@ -1625,6 +1627,14 @@ export const badGraphDensity: J3GraphProps = { density: "spacious" };
 export const nodeChipProps: J3NodeChipProps = { label: "Verifier", role: "Scout", model: "Neon", state: "review", counts: "4 checks", selected: true, density: graphDensity, color: "accent" };
 // @ts-expect-error J3NodeChip density is default or compact only.
 export const badNodeChipDensity: J3NodeChipProps = { density: "wide" };
+export const handoffStage: J3HandoffStage = { id: "plan", label: "Planner", role: "Coordinator", state: "ok", time: "14:00" };
+export const handoffItem: J3HandoffItem = { label: "Task brief", status: "dropped", value: "v1", reason: "Trimmed" };
+export const handoffStep: J3HandoffStep = { id: "h1", from: "plan", to: "build", items: [handoffItem], live: true };
+export const handoffProps: J3HandoffProps = { label: "Release relay", stages: [handoffStage], handoffs: [handoffStep], modelValue: "h1", view: "relay" };
+export const handoffMethodsCheck: J3HandoffMethods["setView"] = () => undefined;
+export const handoffEventsCheck: J3HandoffEvents["update:view"] = ["table"];
+// @ts-expect-error J3Handoff view is relay or table only.
+export const badHandoffView: J3HandoffProps = { view: "cards" };
 // C5 components: props checks (C5 coordinator).
 export const platformMarkProps: J3PlatformMarkProps = { platform: "aliwangwang", name: "telegram", size: 20, brand: true, selectable: false };
 export const markInput: J3MarkInput = { svg: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/></svg>', color: "#ffa2a7" };

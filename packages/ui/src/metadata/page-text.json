@@ -3224,6 +3224,47 @@
         "notes": []
       }
     },
+    "j3handoff": {
+      "id": "j3handoff",
+      "name": "J3Handoff",
+      "group": "Charts > Flows and pipelines",
+      "purpose": "Show what passes, drops or flags between agent stages.",
+      "usage": "List stages and handoffs in order. Leave missing fields unset to show Not recorded. Use arrow keys to step across stages, or switch to View as table.",
+      "onPhones": "Stacks stages with curved connectors and fits narrow screens. Switch to View as table to read every row.",
+      "doAndDont": {
+        "do": [
+          "State why an item was dropped or flagged when known.",
+          "Leave unknown values unset so they read Not recorded."
+        ],
+        "dont": [
+          "Do not invent missing times or reasons.",
+          "Do not rely on colour alone for dropped or flagged items."
+        ]
+      },
+      "anatomy": {
+        "parts": [
+          "Header with title, counts and View as table toggle.",
+          "Stage cards joined by curved connectors and step badges.",
+          "Handoff cards grouping passed, dropped and flagged items."
+        ],
+        "note": null
+      },
+      "examplesTitle": "In context",
+      "states": [
+        "Relay view, table view, unrecorded values and empty state."
+      ],
+      "related": [
+        "j3graph",
+        "j3nodechip",
+        "j3timeline",
+        "j3funnel"
+      ],
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
+    },
     "j3heatmap": {
       "id": "j3heatmap",
       "name": "J3Heatmap",
@@ -8793,7 +8834,7 @@
           "id": "cat-charts",
           "title": "Charts",
           "paragraphs": [
-            "12 components across Trends, Comparisons, Flows and pipelines, Schedules, Status."
+            "13 components across Trends, Comparisons, Flows and pipelines, Schedules, Status."
           ],
           "bullets": []
         },
@@ -10327,6 +10368,12 @@
         {
           "id": "sample-j3nodechip",
           "title": "J3NodeChip",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3handoff",
+          "title": "J3Handoff",
           "paragraphs": [],
           "bullets": []
         }

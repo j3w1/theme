@@ -198,6 +198,8 @@ A component's own ring is 1 px solid v5 focus red, or v5 heading where it sits o
 | J3Graph | Each routed edge group (tabindex 0; also highlights its label pill stroke) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Graph | The active node chip inside the graph plane (roving tabindex 0) | 1 px solid v5 focus red, 1 px inside its edge |
 | J3NodeChip | The standalone node chip button | 1 px solid v5 focus red, 2 px outside its edge |
+| J3Handoff | The active stage card in the relay track (roving tabindex 0) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3Handoff | The View as table toggle button | J3Button's ring |
 | J3FxRate | none | no focusable element of its own |
 | J3FxConverter | The send amount input | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
 | J3FxConverter | The source currency selector trigger | 1 px solid v5 focus red, 1 px inside its edge |

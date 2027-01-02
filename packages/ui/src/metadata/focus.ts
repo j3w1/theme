@@ -476,6 +476,11 @@ export const focusRings = {
   J3NodeChip: [
     { part: "The standalone node chip button", selector: "button.j3-node-chip", ring: { offset: 2 } },
     ],
+  // View as table unmounts the relay track; test the stage before clicking the toggle.
+  J3Handoff: [
+    { part: "The active stage card in the relay track (roving tabindex 0)", selector: 'button.j3-handoff-stage[tabindex="0"]', ring: { offset: 2 } },
+    { part: "The View as table toggle button", selector: "button.j3-handoff-toggle", ring: "J3Button" },
+  ],
   J3FxRate: [],
   J3FxConverter: [
     { part: "The send amount input", selector: "input.j3-fxc-amt-input", ring: { frame: ".j3-fxc-amt-box" } },

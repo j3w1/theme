@@ -153,6 +153,7 @@ import J3DataTable from "./components/J3DataTable.vue";
 import J3FilterBar from "./components/J3FilterBar.vue";
 import J3Graph from "./components/J3Graph.vue";
 import J3NodeChip from "./components/J3NodeChip.vue";
+import J3Handoff from "./components/J3Handoff.vue";
 import J3FxRate from "./components/J3FxRate.vue";
 import J3FxConverter from "./components/J3FxConverter.vue";
 import J3TimeRange from "./components/J3TimeRange.vue";
@@ -590,6 +591,20 @@ export type {
   J3NodeChipSlotProps,
   J3NodeChipSlots,
 } from "./components/J3NodeChip.vue";
+export { J3Handoff };
+export type {
+  J3HandoffEvents,
+  J3HandoffItem,
+  J3HandoffItemStatus,
+  J3HandoffMethods,
+  J3HandoffProps,
+  J3HandoffSelection,
+  J3HandoffSlots,
+  J3HandoffStage,
+  J3HandoffStageId,
+  J3HandoffStep,
+  J3HandoffViewMode,
+} from "./components/J3Handoff.vue";
 export { J3FxRate };
 export type {
   J3FxRateEvents,
@@ -995,6 +1010,7 @@ export const components: {
   readonly J3FilterBar: typeof J3FilterBar;
   readonly J3Graph: typeof J3Graph;
   readonly J3NodeChip: typeof J3NodeChip;
+  readonly J3Handoff: typeof J3Handoff;
   readonly J3FxRate: typeof J3FxRate;
   readonly J3FxConverter: typeof J3FxConverter;
   readonly J3TimeRange: typeof J3TimeRange;
@@ -1149,6 +1165,7 @@ export const components: {
   J3FilterBar,
   J3Graph,
   J3NodeChip,
+  J3Handoff,
   J3FxRate,
   J3FxConverter,
   J3TimeRange,
@@ -1332,6 +1349,7 @@ declare module "vue" {
     J3FilterBar: typeof J3FilterBar;
     J3Graph: typeof J3Graph;
     J3NodeChip: typeof J3NodeChip;
+    J3Handoff: typeof J3Handoff;
     J3FxRate: typeof J3FxRate;
     J3FxConverter: typeof J3FxConverter;
     J3TimeRange: typeof J3TimeRange;

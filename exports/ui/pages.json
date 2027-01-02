@@ -6,10 +6,10 @@
   },
   "version": "5.8.1",
   "counts": {
-    "components": 157,
-    "shippedComponents": 157,
+    "components": 158,
+    "shippedComponents": 158,
     "pages": 60,
-    "total": 217
+    "total": 218
   },
   "components": [
     {
@@ -3432,6 +3432,50 @@
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3grid/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3grid.md"
+    },
+    {
+      "id": "j3handoff",
+      "name": "J3Handoff",
+      "group": "Charts > Flows and pipelines",
+      "purpose": "Show what passes, drops or flags between agent stages.",
+      "usage": "List stages and handoffs in order. Leave missing fields unset to show Not recorded. Use arrow keys to step across stages, or switch to View as table.",
+      "onPhones": "Stacks stages with curved connectors and fits narrow screens. Switch to View as table to read every row.",
+      "doAndDont": {
+        "do": [
+          "State why an item was dropped or flagged when known.",
+          "Leave unknown values unset so they read Not recorded."
+        ],
+        "dont": [
+          "Do not invent missing times or reasons.",
+          "Do not rely on colour alone for dropped or flagged items."
+        ]
+      },
+      "anatomy": {
+        "parts": [
+          "Header with title, counts and View as table toggle.",
+          "Stage cards joined by curved connectors and step badges.",
+          "Handoff cards grouping passed, dropped and flagged items."
+        ],
+        "note": null
+      },
+      "examplesTitle": "In context",
+      "states": [
+        "Relay view, table view, unrecorded values and empty state."
+      ],
+      "related": [
+        "j3graph",
+        "j3nodechip",
+        "j3timeline",
+        "j3funnel"
+      ],
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3handoff/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3handoff.md"
     },
     {
       "id": "j3heatmap",
@@ -8801,7 +8845,7 @@
     {
       "id": "changelog",
       "title": "Changelog",
-      "description": "Version 5.8.1 includes 157 Vue components and app themes.",
+      "description": "Version 5.8.1 includes 158 Vue components and app themes.",
       "sections": [
         {
           "id": "v5-8-1",
@@ -9586,13 +9630,13 @@
     {
       "id": "components",
       "title": "Components",
-      "description": "157 Vue components in nine general groups and five kits. Pick a card to open its page; every page has the same seven sections.",
+      "description": "158 Vue components in nine general groups and five kits. Pick a card to open its page; every page has the same seven sections.",
       "sections": [
         {
           "id": "overview",
           "title": "Overview",
           "paragraphs": [
-            "157 Vue 3.5 components in nine general groups and five domain kits. Every component page documents examples, usage, states, accessibility, API, and related components."
+            "158 Vue 3.5 components in nine general groups and five domain kits. Every component page documents examples, usage, states, accessibility, API, and related components."
           ],
           "bullets": []
         },
@@ -9648,7 +9692,7 @@
           "id": "cat-charts",
           "title": "Charts",
           "paragraphs": [
-            "12 components across Trends, Comparisons, Flows and pipelines, Schedules, Status."
+            "13 components across Trends, Comparisons, Flows and pipelines, Schedules, Status."
           ],
           "bullets": []
         },
@@ -9720,7 +9764,7 @@
           "id": "all-apis",
           "title": "Component reference",
           "paragraphs": [
-            "Search all 157 Vue components. The props, defaults, events and slots come from the components in this version."
+            "Search all 158 Vue components. The props, defaults, events and slots come from the components in this version."
           ],
           "bullets": []
         },
@@ -11241,6 +11285,12 @@
           "title": "J3NodeChip",
           "paragraphs": [],
           "bullets": []
+        },
+        {
+          "id": "sample-j3handoff",
+          "title": "J3Handoff",
+          "paragraphs": [],
+          "bullets": []
         }
       ],
       "related": [],
@@ -11877,10 +11927,10 @@
           "title": "Vue components in 5.0",
           "paragraphs": [],
           "bullets": [
-            "Vue 3.5 components, including J3Button, J3DatePicker and 155 more.",
+            "Vue 3.5 components, including J3Button, J3DatePicker and 156 more.",
             "J3AppBar J3Status J3Stat J3StackBar J3RangeSlider J3MessageList J3Money J3Thumbnail",
             "Controls keep their 24 px height with 11.5 px labels.",
-            "Search by task or name across 217 pages. Explore related states in the gallery."
+            "Search by task or name across 218 pages. Explore related states in the gallery."
           ]
         },
         {

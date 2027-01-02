@@ -17,6 +17,7 @@ export const RESPONSIVE_NARROW_SPECS = [
   "date-picker.spec.mjs",
   "dialog-drawer.spec.mjs",
   "file-browser.spec.mjs",
+  "handoff.spec.mjs",
   "layout.spec.mjs",
   "markets.spec.mjs",
   "multiselect.spec.mjs",

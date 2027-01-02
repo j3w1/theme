@@ -11893,6 +11893,175 @@
       "markdownUrl": "https://j3w1.github.io/theme/components/j3nodechip.md"
     },
     {
+      "name": "J3Handoff",
+      "props": {
+        "label": {
+          "required": false,
+          "type": "string",
+          "default": "Agent handoff",
+          "description": "Visible title and accessible name for the handoff view."
+        },
+        "stages": {
+          "required": false,
+          "type": "readonly J3HandoffStage[]",
+          "description": "Ordered agent stages in the relay."
+        },
+        "handoffs": {
+          "required": false,
+          "type": "readonly J3HandoffStep[]",
+          "description": "Ordered handoffs joining stages, each listing passed, dropped and flagged items."
+        },
+        "modelValue": {
+          "required": false,
+          "type": "string | number | null",
+          "description": "Selected stage or handoff id."
+        },
+        "view": {
+          "required": false,
+          "type": "\"relay\" | \"table\"",
+          "description": "Switches between the curved relay view and the semantic table fallback."
+        },
+        "notRecordedLabel": {
+          "required": false,
+          "type": "string",
+          "default": "Not recorded",
+          "description": "Explicit wording rendered whenever an optional value is missing or empty."
+        },
+        "emptyMessage": {
+          "required": false,
+          "type": "string",
+          "default": "No stages recorded.",
+          "description": "Text shown when stages is empty."
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\"",
+          "description": "Controls text selection inside the handoff view."
+        }
+      },
+      "slots": {
+        "actions": {
+          "props": [],
+          "description": "Extra header actions placed beside View as table."
+        },
+        "empty": {
+          "props": [],
+          "description": "Replaces the empty message when no stages are recorded."
+        }
+      },
+      "events": {
+        "update:modelValue": {
+          "payload": [
+            "id: string | number | null"
+          ],
+          "description": "Emits the selected stage or handoff id."
+        },
+        "update:view": {
+          "payload": [
+            "view: J3HandoffViewMode"
+          ],
+          "description": "Emits when switching between relay and table views."
+        },
+        "select": {
+          "payload": [
+            "selection: J3HandoffSelection"
+          ],
+          "description": "Emits the chosen stage or handoff record."
+        }
+      },
+      "methods": {
+        "focus": {
+          "parameters": [],
+          "returns": "void",
+          "description": "Moves focus to the active relay item or table toggle."
+        },
+        "setView": {
+          "parameters": [
+            "view: \"relay\" | \"table\""
+          ],
+          "returns": "void",
+          "description": "Switches between relay and table views."
+        }
+      },
+      "keyboard": "Tab moves from the View as table toggle button (J3Button focus ring) to the active stage or curved handoff connector inside the relay track (roving tabindex 0). ArrowRight, ArrowDown, ArrowLeft, ArrowUp, Home and End move focus across stages and connectors in relay order; Enter and Space select the focused stage or handoff and emit update:modelValue and select. On keyboard focus, stage buttons draw a 1 px solid v5 focus ring 2 px outside their edge and curved connector buttons draw a 1 px solid v5 focus ring 1 px inside, never after a mouse press.",
+      "accessibility": "Renders a named section on true-black surfaces with quiet divider frames (rgb(42, 26, 26)) showing ordered agent stages joined by curved SVG Bezier connectors (horizontal S-curves on wide viewports with equal-height top-aligned sibling cards, vertical S-curves below 640 px with compact content-sized cards and zero horizontal overflow) and per-handoff detail cards. Dropped and flagged items never rely on colour alone: each sits under its own group heading and carries a distinct glyph with an accessible name (✓ Passed, ✕ Dropped, ▲ Flagged) plus distinct quiet neutral borders and strike-through for dropped items (dashed border, dashed connector) and dotted border for flagged items, with no coloured frames or one-sided coloured lines. Only one item is selected at a time (white text on soft tint). Missing values where they matter render explicitly as \"Not recorded\" (or notRecordedLabel), leaving empty optional fields out. A View as table toggle switches to semantic true-black stages and handoff-items tables separated by quiet hairlines with explicit outcome words, captions and column scopes; an aria-live polite status region announces selection and view changes. Live connector pulses stop completely under prefers-reduced-motion: reduce and J3Provider motion=\"reduce\". Selection follows the provider and defaults to on for content.",
+      "purpose": "Show what passes, drops or flags between agent stages.",
+      "usage": "List stages and handoffs in order. Leave missing fields unset to show Not recorded. Use arrow keys to step across stages, or switch to View as table.",
+      "onPhones": "Stacks stages with curved connectors and fits narrow screens. Switch to View as table to read every row.",
+      "doAndDont": {
+        "do": [
+          "State why an item was dropped or flagged when known.",
+          "Leave unknown values unset so they read Not recorded."
+        ],
+        "dont": [
+          "Do not invent missing times or reasons.",
+          "Do not rely on colour alone for dropped or flagged items."
+        ]
+      },
+      "anatomy": {
+        "parts": [
+          "Header with title, counts and View as table toggle.",
+          "Stage cards joined by curved connectors and step badges.",
+          "Handoff cards grouping passed, dropped and flagged items."
+        ],
+        "note": null
+      },
+      "examplesTitle": "In context",
+      "states": [
+        "Relay view, table view, unrecorded values and empty state."
+      ],
+      "related": [
+        "j3graph",
+        "j3nodechip",
+        "j3timeline",
+        "j3funnel"
+      ],
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
+      "id": "j3handoff",
+      "group": "Charts > Flows and pipelines",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-accent",
+        "--color-v5-bright",
+        "--color-v5-canvas",
+        "--color-v5-danger",
+        "--color-v5-divider",
+        "--color-v5-focus",
+        "--color-v5-hairline",
+        "--color-v5-heading",
+        "--color-v5-item-title",
+        "--color-v5-line",
+        "--color-v5-muted",
+        "--color-v5-selected",
+        "--color-v5-status-danger",
+        "--color-v5-status-ok",
+        "--color-v5-status-warn",
+        "--color-v5-structure",
+        "--color-v5-subtle",
+        "--color-v5-text",
+        "--v5-motion-motion-ease",
+        "--v5-motion-motion-fast",
+        "--v5-motion-progress-slide",
+        "--v5-size-hair",
+        "--v5-size-space-12",
+        "--v5-size-space-2",
+        "--v5-size-space-4",
+        "--v5-size-space-6",
+        "--v5-size-space-8",
+        "--v5-type-font-caption",
+        "--v5-type-font-panel",
+        "--v5-type-font-ui",
+        "--v5-type-leading-ui",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3handoff/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3handoff.md"
+    },
+    {
       "name": "J3Gantt",
       "props": {
         "label": {

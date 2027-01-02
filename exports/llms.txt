@@ -113,6 +113,7 @@ Rose (`color.v5.text`) is the default text colour. Near-white (`color.v5.heading
 - [J3Funnel](https://raw.githubusercontent.com/j3w1/theme/v5.8.1/exports/ui/components/j3funnel.md)
 - [J3Graph](https://raw.githubusercontent.com/j3w1/theme/v5.8.1/exports/ui/components/j3graph.md)
 - [J3NodeChip](https://raw.githubusercontent.com/j3w1/theme/v5.8.1/exports/ui/components/j3nodechip.md)
+- [J3Handoff](https://raw.githubusercontent.com/j3w1/theme/v5.8.1/exports/ui/components/j3handoff.md)
 - [J3Gantt](https://raw.githubusercontent.com/j3w1/theme/v5.8.1/exports/ui/components/j3gantt.md)
 - [J3MilestoneTrack](https://raw.githubusercontent.com/j3w1/theme/v5.8.1/exports/ui/components/j3milestonetrack.md)
 - [J3Gauge](https://raw.githubusercontent.com/j3w1/theme/v5.8.1/exports/ui/components/j3gauge.md)
