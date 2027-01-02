@@ -74,6 +74,10 @@
         "required": false,
         "description": "Label measured bars. A forecast above the current value draws a soft cap in the series colour."
       },
+      "comparison": {
+        "type": "readonly J3ChartItem[]",
+        "required": false
+      },
       "axis": {
         "type": "boolean",
         "required": false,

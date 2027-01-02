@@ -166,6 +166,8 @@ export interface J3ChartProps {
   values?: J3ChartValuesMode;
   /** Explicitly show or hide value labels above bars (defaults to auto for <= 24 marks). */
   showValues?: boolean;
+  /** Previous-period comparison series drawn as a thin dashed reference line on line/area charts. */
+  comparison?: readonly J3ChartItem[];
   /** Draws Y-axis grid ticks and X-axis tick labels inside the SVG. */
   axis?: boolean;
   /** Draws a 3 px utilization track bar under each column when items carry track percentages. */
@@ -186,15 +188,17 @@ export interface J3ChartSlots {
   detail?(props: J3ChartDetailSlotProps): unknown;
 }
 
-export type J3SparklineType = "line" | "bar";
+export type J3SparklineType = "line" | "bar" | "area";
 
 export interface J3SparklineProps {
-  /** Compact series values to render as an inline line or bar sparkline. */
+  /** Compact series values to render as an inline line, area or bar sparkline. */
   items?: readonly J3ChartItem[];
   /** Accessible name for the sparkline slider surface. */
   label?: string;
-  /** Sparkline mark kind: "line" (default) or "bar". */
+  /** Sparkline mark kind: "line" (default), "area" or "bar". */
   type?: J3SparklineType;
+  /** Stretch the sparkline across the full width of its container instead of capping at 170 px. */
+  full?: boolean;
   /** Approved v5 colour role for the sparkline series (arbitrary CSS colours are ignored). */
   color?: J3ChartColorRole;
   /** Renders J3Skeleton in place of the sparkline while data is loading. */
@@ -228,6 +232,7 @@ export const chartMetadata = {
     series: { required: false, type: "readonly J3ChartSeries[]" },
     values: { required: false, type: '"all" | "none"' },
     showValues: { required: false, type: "boolean" },
+    comparison: { required: false, type: "readonly J3ChartItem[]" },
     axis: { required: false, type: "boolean", default: false },
     track: { required: false, type: "boolean", default: false },
     loading: { required: false, type: "boolean", default: false },
@@ -248,7 +253,8 @@ export const sparklineMetadata = {
   props: {
     items: { required: false, type: "readonly J3ChartItem[]" },
     label: { required: false, type: "string" },
-    type: { required: false, type: '"line" | "bar"', default: "line" },
+    type: { required: false, type: '"line" | "bar" | "area"', default: "line" },
+    full: { required: false, type: "boolean", default: false },
     color: { required: false, type: "J3ChartColorRole" },
     loading: { required: false, type: "boolean", default: false },
     error: { required: false, type: "string" },

@@ -8624,9 +8624,26 @@
           "type": "string",
           "description": "Secondary text for this record."
         },
+        "change": {
+          "required": false,
+          "type": "string"
+        },
+        "changeTone": {
+          "required": false,
+          "type": "\"gain\" | \"loss\" | \"neutral\""
+        },
+        "comparison": {
+          "required": false,
+          "type": "string"
+        },
+        "animate": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
         "tone": {
           "required": false,
-          "type": "\"normal\" | \"ok\" | \"warn\" | \"danger\" | \"info\" | \"quiet\" | \"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"blocked\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"fail\" | \"down\"",
+          "type": "\"normal\" | \"heading\" | \"ok\" | \"warn\" | \"danger\" | \"info\" | \"quiet\" | \"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"blocked\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"fail\" | \"down\"",
           "description": "Semantic colour treatment."
         },
         "status": {
@@ -8671,6 +8688,10 @@
         "default": {
           "props": [],
           "description": "Main content supplied by the caller."
+        },
+        "footer": {
+          "props": [],
+          "description": "Content below the main body."
         }
       },
       "events": {},
@@ -8726,6 +8747,7 @@
         "--color-v5-danger",
         "--color-v5-gold",
         "--color-v5-green",
+        "--color-v5-heading",
         "--color-v5-line",
         "--color-v5-money-in",
         "--color-v5-money-label",
@@ -10528,6 +10550,10 @@
           "type": "boolean",
           "description": "Label measured bars. A forecast above the current value draws a soft cap in the series colour."
         },
+        "comparison": {
+          "required": false,
+          "type": "readonly J3ChartItem[]"
+        },
         "axis": {
           "required": false,
           "type": "boolean",
@@ -10702,9 +10728,14 @@
         },
         "type": {
           "required": false,
-          "type": "\"line\" | \"bar\"",
+          "type": "\"line\" | \"bar\" | \"area\"",
           "default": "line",
           "description": "Choose line or bar. Use the arrows to inspect a dense series."
+        },
+        "full": {
+          "required": false,
+          "type": "boolean",
+          "default": false
         },
         "color": {
           "required": false,

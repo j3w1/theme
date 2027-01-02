@@ -391,3 +391,32 @@ it("J3Stat and J3StatList forward resolved selectable overrides to nested J3Stat
     expect(list.get(".j3-money").attributes("data-j3-selectable")).toBe(String(mode));
   }
 });
+
+it("J3Stat supports heading tone, change badge with explicit semantic changeTone, comparison label and footer slot", () => {
+  const w = mount(J3Stat, {
+    props: {
+      framed: true,
+      label: "Delayed orders",
+      value: 3,
+      tone: "heading",
+      change: "▼ 25.0 %",
+      changeTone: "gain",
+      comparison: "vs last period",
+    },
+    slots: {
+      footer: "<span>Dec 26</span><span>Today</span>",
+    },
+  });
+  expect(w.get("strong.j3-stat-value").classes()).toContain("j3-stat-value--heading");
+  expect(w.get(".j3-stat-change").classes()).toContain("j3-stat-change--gain");
+  expect(w.get(".j3-stat-change").text()).toBe("▼ 25.0 %");
+  expect(w.get(".j3-stat-comparison").text()).toBe("vs last period");
+  expect(w.get(".j3-stat-footer").text()).toContain("Dec 26");
+  expect(w.get(".j3-stat-footer").text()).toContain("Today");
+
+  // Auto-inferred loss badge when changeTone is omitted.
+  const loss = mount(J3Stat, {
+    props: { label: "On-time rate", value: "96.4 %", change: "▼ 0.8 pp", comparison: "vs target" },
+  });
+  expect(loss.get(".j3-stat-change").classes()).toContain("j3-stat-change--loss");
+});
