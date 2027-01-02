@@ -191,9 +191,11 @@
       background-color: Highlight;
       color: HighlightText;
     }
-    .j3-select:not(.j3-multiselect) .j3-select-option[aria-selected="true"] :is(small, mark.j3-match, .j3-select-tick, .j3-kbd) {
+    .j3-select:not(.j3-multiselect) .j3-select-option[aria-selected="true"] :is(small, mark.j3-match, .j3-select-tick) {
       color: HighlightText;
-      border-color: HighlightText;
+    }
+    .j3-select:not(.j3-multiselect) .j3-select-option[aria-selected="true"] .j3-select-keys {
+      forced-color-adjust: auto;
     }
     .j3-select .j3-select-option:focus-visible:enabled { outline-color: Highlight; }
     .j3-select :is(.j3-select-trigger, .j3-select-option):disabled { opacity: 1; border-color: GrayText; color: GrayText; }
