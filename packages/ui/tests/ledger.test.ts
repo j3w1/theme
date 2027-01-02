@@ -455,7 +455,7 @@ it("J3Ledger renders quiet and warn gap entries between day groups and in flat m
     SAMPLE_ITEMS[1]!,
     { id: "gap-1", kind: "gap", label: "Dec 11–13 · 3 days with no movements" },
     { ...SAMPLE_ITEMS[3]!, day: "Dec 10" },
-    { id: "gap-2", kind: "gap", tone: "warn", label: "Nov 19 – Dec 9 · 21 days not observed" },
+    { id: "gap-2", kind: "gap", tone: "warn", days: 21 },
     { ...SAMPLE_ITEMS[4]!, day: "Nov 18" },
   ];
 
@@ -490,7 +490,7 @@ it("J3Ledger renders quiet and warn gap entries between day groups and in flat m
   expect(warnGap.classes()).toContain("j3-ledger-gap--warn");
   expect(warnGap.attributes("role")).toBe("listitem");
   expect(warnGap.attributes("tabindex")).toBeUndefined();
-  expect(warnGap.find(".j3-ledger-gap-label").text()).toBe("Nov 19 – Dec 9 · 21 days not observed");
+  expect(warnGap.find(".j3-ledger-gap-label").text()).toBe("21 days missing from the records");
   expect(warnGap.find('.j3-ledger-gap-icon[data-j3-cmp="J3Icon"] svg').exists()).toBe(true);
   expect(warnGap.find("button.j3-ledger-select").exists()).toBe(false);
   expect(warnGap.find('[data-j3-cmp="J3Money"]').exists()).toBe(false);
@@ -524,12 +524,15 @@ it("J3Ledger renders quiet and warn gap entries between day groups and in flat m
     "j3-ledger-day-group",
   ]);
 
-  // Flat mode renders the gap in source order and omits the label span when blank
+  // Flat mode renders default days text (including singular 1 day) and omits the label span when blank or invalid
   const flat = mount(J3Ledger, {
     props: {
       items: [
         SAMPLE_ITEMS[0]!,
-        { id: "gap-flat", kind: "gap", label: "3 days with no movements" },
+        { id: "gap-flat", kind: "gap", days: 3 },
+        { id: "gap-one-quiet", kind: "gap", days: 1 },
+        { id: "gap-one-warn", kind: "gap", tone: "warn", days: 1 },
+        { id: "gap-zero", kind: "gap", days: 0 },
         { id: "gap-blank", kind: "gap", label: "   " },
         SAMPLE_ITEMS[3]!,
       ],
@@ -541,10 +544,17 @@ it("J3Ledger renders quiet and warn gap entries between day groups and in flat m
     "j3-ledger-row",
     "j3-ledger-gap",
     "j3-ledger-gap",
+    "j3-ledger-gap",
+    "j3-ledger-gap",
+    "j3-ledger-gap",
     "j3-ledger-row",
   ]);
-  expect(flat.findAll(".j3-ledger-gap")[0]!.find(".j3-ledger-gap-label").text()).toBe("3 days with no movements");
-  expect(flat.findAll(".j3-ledger-gap")[1]!.find(".j3-ledger-gap-label").exists()).toBe(false);
+  const flatGaps = flat.findAll(".j3-ledger-gap");
+  expect(flatGaps[0]!.find(".j3-ledger-gap-label").text()).toBe("3 days with no movements");
+  expect(flatGaps[1]!.find(".j3-ledger-gap-label").text()).toBe("1 day with no movements");
+  expect(flatGaps[2]!.find(".j3-ledger-gap-label").text()).toBe("1 day missing from the records");
+  expect(flatGaps[3]!.find(".j3-ledger-gap-label").exists()).toBe(false);
+  expect(flatGaps[4]!.find(".j3-ledger-gap-label").exists()).toBe(false);
 
   // SSR renders both quiet and warn gap dividers cleanly and hydrates without warnings
   const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
@@ -555,7 +565,7 @@ it("J3Ledger renders quiet and warn gap entries between day groups and in flat m
   expect(html).toContain('class="j3-ledger-gap" role="listitem"');
   expect(html).toContain('class="j3-ledger-gap j3-ledger-gap--warn" role="listitem"');
   expect(html).toContain("Dec 11–13 · 3 days with no movements");
-  expect(html).toContain("Nov 19 – Dec 9 · 21 days not observed");
+  expect(html).toContain("21 days missing from the records");
   const host = document.createElement("div");
   host.innerHTML = html;
   document.body.appendChild(host);

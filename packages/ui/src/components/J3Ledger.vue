@@ -2,6 +2,7 @@
 import { computed, h, onMounted, onUpdated, ref, watch, type VNode } from "vue";
 import { useSelectable } from "../config";
 import {
+  formatLedgerGapLabel,
   groupLedgerSections,
   isLedgerGap,
   ledgerInitials,
@@ -186,7 +187,7 @@ function renderRow(row: J3LedgerItem, rowIndex: number): VNode {
 }
 
 function renderGap(gap: J3LedgerGap, index: number): VNode {
-  const label = typeof gap.label === "string" ? gap.label.trim() : "";
+  const label = formatLedgerGapLabel(gap);
   const warn = gap.tone === "warn";
   const content: VNode[] = [];
   if (warn) {

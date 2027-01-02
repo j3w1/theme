@@ -521,7 +521,7 @@ test(
     expect(await quietGap.getAttribute("tabindex")).toBeNull();
     expect(await warnGap.getAttribute("tabindex")).toBeNull();
     await expect(quietGap.locator(".j3-ledger-gap-label")).toHaveText("Dec 11–13 · 3 days with no movements");
-    await expect(warnGap.locator(".j3-ledger-gap-label")).toHaveText("Nov 19 – Dec 9 · 21 days not observed");
+    await expect(warnGap.locator(".j3-ledger-gap-label")).toHaveText("21 days missing from the records");
     await expect(quietGap.locator(".j3-ledger-gap-icon")).toHaveCount(0);
     await expect(warnGap.locator(".j3-ledger-gap-icon svg")).toHaveCount(1);
 

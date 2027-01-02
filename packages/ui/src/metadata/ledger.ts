@@ -43,9 +43,11 @@ export interface J3LedgerGap {
   id?: string | number;
   /** Marks the entry as a full-width gap divider instead of a movement row. */
   kind: "gap";
-  /** Text centred inside the break (for example "Dec 11–13 · 3 days with no movements" or "Nov 19 – Dec 9 · 21 days not observed"). */
-  label: string;
-  /** Visual prominence: "quiet" (default) for days with no movements, or "warn" for unobserved/missing data with warning gold and a warning icon. */
+  /** Optional text centred inside the break; overrides the default text generated from `days`. */
+  label?: string;
+  /** Number of missing days; generates `"N days with no movements"` (quiet) or `"N days missing from the records"` (warn), singular for 1 day, when `label` is omitted. */
+  days?: number;
+  /** Visual prominence: "quiet" (default) for days with no movements, or "warn" for records missing with warning gold and a warning icon. */
   tone?: J3LedgerGapTone;
   [key: string]: unknown;
 }
@@ -187,6 +189,19 @@ export type J3LedgerSection =
 
 export function isLedgerGap(entry: J3LedgerEntry): entry is J3LedgerGap {
   return entry.kind === "gap";
+}
+
+/** Resolves the visible label for a gap divider: explicit `label` first, else default wording from `days`. */
+export function formatLedgerGapLabel(gap: J3LedgerGap): string {
+  const explicit = typeof gap.label === "string" ? gap.label.trim() : "";
+  if (explicit) return explicit;
+  if (typeof gap.days === "number" && Number.isFinite(gap.days) && gap.days >= 1) {
+    const count = Math.trunc(gap.days);
+    const unit = count === 1 ? "day" : "days";
+    const text = String(count).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return gap.tone === "warn" ? `${text} ${unit} missing from the records` : `${text} ${unit} with no movements`;
+  }
+  return "";
 }
 
 function finalizeDayGroup(group: J3LedgerDayGroup): void {

@@ -3602,7 +3602,7 @@
       "name": "J3Ledger",
       "group": "Finance > Ledger",
       "purpose": "Group financial movements by day with sticky day totals, circular kind icons, evidence links and J3Status pills.",
-      "usage": "Pending and declined movements stay neutral with their status glyph. Keep currency codes in the header or only on mixed-currency rows. Use `{ kind: \"gap\", label }` for quiet no-movement breaks and `tone: \"warn\"` with a warning icon for unobserved days.",
+      "usage": "Pending and declined rows stay neutral with their glyph. Use gap entries for missing days: quiet for no movements, warn for days missing from the records.",
       "onPhones": "Scroll the ledger under its day headers. Amounts move below long party names.",
       "doAndDont": {
         "do": [
