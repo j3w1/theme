@@ -2428,7 +2428,7 @@ test(
     await example.getByRole("radio", { name: "Weight", exact: true }).click();
     await expect(example).toContainText("Dispatched weight · kg · Mon–Sun");
     await example.getByRole("tab", { name: "Delayed", exact: true }).click();
-    await expect(example.getByRole("row", { name: /D-418/ })).toBeVisible();
-    await expect(example.getByRole("row", { name: /D-420/ })).toHaveCount(0);
+    await expect(example.getByRole("row", { name: /Q-418/ })).toBeVisible();
+    await expect(example.getByRole("row", { name: /Q-420/ })).toHaveCount(0);
   },
 );

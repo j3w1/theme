@@ -67,11 +67,11 @@ interface QueueOrder {
 }
 
 const orders: QueueOrder[] = [
-  { id: "D-418", destination: "Arequipa", cartons: 14, carrier: "Andes Air", status: "warning", statusLabel: "Delayed" },
-  { id: "D-419", destination: "Cusco", cartons: 9, carrier: "Sierra Cargo", status: "running", statusLabel: "Packing" },
-  { id: "D-420", destination: "Lima North", cartons: 22, carrier: "Pacific Express", status: "ok", statusLabel: "Ready" },
-  { id: "D-421", destination: "Trujillo", cartons: 11, carrier: "Andes Air", status: "warning", statusLabel: "Delayed" },
-  { id: "D-422", destination: "Piura", cartons: 16, carrier: "Coastal Line", status: "ok", statusLabel: "Ready" },
+  { id: "Q-418", destination: "Arequipa", cartons: 14, carrier: "Andes Air", status: "warning", statusLabel: "Delayed" },
+  { id: "Q-419", destination: "Cusco", cartons: 9, carrier: "Sierra Cargo", status: "running", statusLabel: "Packing" },
+  { id: "Q-420", destination: "Lima North", cartons: 22, carrier: "Pacific Express", status: "ok", statusLabel: "Ready" },
+  { id: "Q-421", destination: "Trujillo", cartons: 11, carrier: "Andes Air", status: "warning", statusLabel: "Delayed" },
+  { id: "Q-422", destination: "Piura", cartons: 16, carrier: "Coastal Line", status: "ok", statusLabel: "Ready" },
 ];
 
 const columns: J3TableColumn[] = [
