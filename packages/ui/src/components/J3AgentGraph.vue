@@ -12,9 +12,7 @@ import type {
 import type { J3GraphMethods, J3GraphNode } from "../metadata/graph";
 import {
   buildAgentGraphModel,
-  callLinkId,
   callPulseSignalColor,
-  isActiveCallState,
   isAttentionAgentState,
   NOT_RECORDED_LABEL,
 } from "../primitives/agent-graph";
@@ -165,27 +163,6 @@ function pulseCall(callId: string, options?: J3AgentGraphPulseOptions): boolean 
 
 const nodeIcon = (node: J3GraphNode) =>
   model.value.nodeKindById.get(String(node.id ?? "")) === "tool" ? "terminal" : isAttentionAgentState(node.state) ? "warning" : "grid";
-
-const prevCalls = new Map<string, string>();
-watch(
-  () => props.calls,
-  (calls) => {
-    const next = new Map<string, string>();
-    (calls ?? []).forEach((c, i) => {
-      if (!c?.agentId || !c?.toolId) return;
-      const id = callLinkId(c, i);
-      const sig = `${c.state ?? ""}:${c.direction ?? ""}:${c.timestamp ?? ""}:${c.pulse ? 1 : 0}`;
-      next.set(id, sig);
-      const old = prevCalls.get(id);
-      if (old !== undefined && old !== sig && (isActiveCallState(c.state) || c.direction === "answer")) {
-        void nextTick(() => pulseCall(id, { direction: c.direction, state: c.state, loop: false }));
-      }
-    });
-    prevCalls.clear();
-    next.forEach((v, k) => prevCalls.set(k, v));
-  },
-  { deep: true },
-);
 
 defineExpose<J3AgentGraphMethods>({ fit: () => graphRef.value?.fit(), focusNode, pulseCall });
 </script>
