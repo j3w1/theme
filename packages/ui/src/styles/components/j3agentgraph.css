@@ -54,7 +54,7 @@
     max-width: 100%;
     padding: var(--v5-size-space-6) var(--v5-size-space-8);
     border: var(--v5-size-hair) solid var(--color-v5-line);
-    background: var(--color-v5-surface);
+    background: var(--color-v5-canvas);
   }
 
   .j3-agent-graph-attention-label {
@@ -88,14 +88,6 @@
     cursor: pointer;
   }
 
-  .j3-agent-graph-flag--needs-you {
-    border-color: var(--color-v5-status-attention);
-  }
-
-  .j3-agent-graph-flag--failed {
-    border-color: var(--color-v5-status-danger);
-  }
-
   .j3-agent-graph-flag:hover {
     background: var(--color-v5-hover);
   }
@@ -103,7 +95,7 @@
   .j3-agent-graph-flag--selected,
   .j3-agent-graph-flag[aria-pressed="true"] {
     background: var(--color-v5-selected);
-    border-color: var(--color-v5-accent);
+    border-color: var(--color-v5-line);
     color: var(--color-v5-bright);
   }
 
@@ -136,7 +128,7 @@
     gap: var(--v5-size-space-8);
     padding: var(--v5-size-space-12);
     border: var(--v5-size-hair) solid var(--color-v5-line);
-    background: var(--color-v5-surface);
+    background: var(--color-v5-canvas);
     color: var(--color-v5-muted);
   }
 
@@ -179,15 +171,19 @@
     color: var(--color-v5-bright);
     font-weight: 600;
     border-bottom: var(--v5-size-hair) solid var(--color-v5-structure);
-    background: var(--color-v5-surface);
+    background: var(--color-v5-canvas);
   }
 
   .j3-agent-graph-table th,
   .j3-agent-graph-table td {
     padding: var(--v5-size-space-6) var(--v5-size-space-8);
-    border-bottom: var(--v5-size-hair) solid var(--color-v5-edge);
+    border-bottom: var(--v5-size-hair) solid var(--color-v5-structure);
     vertical-align: top;
     text-align: start;
+  }
+
+  .j3-agent-graph-table tbody tr:nth-child(even) {
+    background: var(--color-v5-hover);
   }
 
   .j3-agent-graph-table th {
@@ -203,11 +199,13 @@
   }
 
   .j3-agent-graph-row--attention {
-    background: var(--color-v5-surface);
+    background: var(--color-v5-canvas);
   }
 
-  .j3-agent-graph-row--selected {
+  .j3-agent-graph-row--selected,
+  .j3-agent-graph-table tbody tr.j3-agent-graph-row--selected {
     background: var(--color-v5-selected);
+    color: var(--color-v5-bright);
   }
 
   .j3-agent-graph-row-btn {
@@ -228,7 +226,8 @@
   }
 
   .j3-agent-graph-row-btn[aria-pressed="true"] {
-    border-color: var(--color-v5-accent);
+    background: var(--color-v5-selected);
+    border-color: var(--color-v5-line);
   }
 
   .j3-agent-graph-row-btn:focus-visible {
@@ -267,7 +266,7 @@
     max-width: 100%;
     padding: var(--v5-size-space-8) var(--v5-size-space-12);
     border: var(--v5-size-hair) solid var(--color-v5-line);
-    background: var(--color-v5-surface);
+    background: var(--color-v5-canvas);
   }
 
   .j3-agent-graph-detail-head {

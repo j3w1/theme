@@ -444,7 +444,7 @@ export function buildAgentGraphModel(options: BuildAgentGraphOptions): AgentGrap
         time: agent.updatedAt,
         counts,
         group: agent.group,
-        color: agent.color ?? agentStateColor(agent.state),
+        color: agent.color,
         x,
         y,
         width: nodeW,
@@ -511,7 +511,6 @@ export function buildAgentGraphModel(options: BuildAgentGraphOptions): AgentGrap
           : tool.kind
             ? `Tool · ${tool.kind}`
             : `Tool · ${notRecorded}`;
-        const hasFailedCall = tCalls.some((c) => c.state === "failed");
         placedNodes.push({
           id: tool.id,
           label: formatRecordedValue(tool.name ?? tool.label, tool.id),
@@ -519,7 +518,7 @@ export function buildAgentGraphModel(options: BuildAgentGraphOptions): AgentGrap
           state: tool.state ?? "unknown",
           counts,
           group: TOOLS_GROUP_ID,
-          color: tool.color ?? (hasFailedCall ? "danger" : agentStateColor(tool.state)),
+          color: tool.color,
           x,
           y,
           width: nodeW,
