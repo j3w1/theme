@@ -85,7 +85,17 @@
     font-size: var(--v5-type-font-caption);
     line-height: calc(1.153846rem * 0.8125);
     min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
     overflow-wrap: anywhere;
+  }
+
+  .j3-gauge .j3-gauge-row--danger .j3-gauge-cap {
+    justify-self: start;
+    padding: 1px var(--v5-size-space-4);
+    border-radius: 2px;
+    background-color: var(--color-v5-red-solid);
+    color: var(--color-v5-status-danger);
   }
 
   .j3-gauge .j3-gauge-bar-col {
@@ -225,7 +235,12 @@
   }
 
   .j3-gauge .j3-gauge-val--danger {
-    color: var(--color-v5-danger);
+    justify-self: end;
+    box-sizing: border-box;
+    padding: 1px var(--v5-size-space-4);
+    border-radius: 2px;
+    background-color: var(--color-v5-red-solid);
+    color: var(--color-v5-status-danger);
   }
 
   @container (max-width: 440px) {
@@ -329,6 +344,11 @@
       forced-color-adjust: none;
       background-color: CanvasText;
       box-shadow: 0 0 0 1px Canvas;
+    }
+
+    .j3-gauge .j3-gauge-row--danger .j3-gauge-cap,
+    .j3-gauge .j3-gauge-val--danger {
+      border: 1px solid CanvasText;
     }
   }
 }

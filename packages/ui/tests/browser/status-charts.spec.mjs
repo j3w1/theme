@@ -14,6 +14,8 @@ const V138 = {
   green: "rgb(130, 217, 160)",
   gold: "rgb(242, 198, 114)",
   danger: "rgb(240, 113, 120)",
+  statusDanger: "rgb(255, 172, 172)",
+  redSolid: "rgb(112, 23, 19)",
   focus: "rgb(229, 57, 53)",
 };
 
@@ -103,7 +105,10 @@ test(
 
     const gaugeFull = root.locator("#gauge-full");
     await expect(gaugeFull.locator(".j3-gauge-fill")).toHaveCSS("background-color", V138.danger);
-    await expect(gaugeFull.locator(".j3-gauge-val")).toHaveCSS("color", V138.danger);
+    await expect(gaugeFull.locator(".j3-gauge-val")).toHaveCSS("color", V138.statusDanger);
+    await expect(gaugeFull.locator(".j3-gauge-val")).toHaveCSS("background-color", V138.redSolid);
+    await expect(gaugeFull.locator(".j3-gauge-cap")).toHaveCSS("color", V138.statusDanger);
+    await expect(gaugeFull.locator(".j3-gauge-cap")).toHaveCSS("background-color", V138.redSolid);
     await expect(gaugeFull.locator(".j3-gauge-val")).toContainText("✕");
 
     // Optional J3Gauge tones (ok, warn, danger) use status colours with glyphs and spoken state
@@ -121,7 +126,10 @@ test(
 
     const gaugeToneDanger = root.locator("#gauge-tone-danger");
     await expect(gaugeToneDanger.locator(".j3-gauge-fill")).toHaveCSS("background-color", V138.danger);
-    await expect(gaugeToneDanger.locator(".j3-gauge-val")).toHaveCSS("color", V138.danger);
+    await expect(gaugeToneDanger.locator(".j3-gauge-val")).toHaveCSS("color", V138.statusDanger);
+    await expect(gaugeToneDanger.locator(".j3-gauge-val")).toHaveCSS("background-color", V138.redSolid);
+    await expect(gaugeToneDanger.locator(".j3-gauge-cap")).toHaveCSS("color", V138.statusDanger);
+    await expect(gaugeToneDanger.locator(".j3-gauge-cap")).toHaveCSS("background-color", V138.redSolid);
     await expect(gaugeToneDanger.locator(".j3-gauge-val")).toContainText("✕");
     await expect(gaugeToneDanger.locator('[role="meter"]')).toHaveAttribute("aria-valuetext", "92% of 100%, danger");
 

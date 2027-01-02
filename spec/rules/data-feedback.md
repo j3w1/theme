@@ -98,7 +98,7 @@ structures. Full-size charts offer "View as table" and step through their points
 tiles with Tab), announcing each value. J3Gauge (usage meter): label and caption left, 6 px bar in the middle
 (on its own row when narrow), tabular value right; a 2 × 12 px #f4eeee marker with a 1 px black edge for a
 limit, target or "now" pace, caption under it, which wraps without touching the bar; an empty meter shows its
-#241414 track; ahead of pace = one ⚠ gold line above; at 100 % danger red with ✕; an optional tone (`ok`, `warn`, `danger`) uses existing status colours paired with a glyph (`✓`, `⚠`, `✕`) and spoken state while keeping the default look unchanged; stacked meters align their
+#241414 track; ahead of pace = one ⚠ gold line above; at 100 % danger red bar with caption and ✕ value on the dark red state background (`red-solid` / `status-danger`); an optional tone (`ok`, `warn`, `danger`) uses existing status colours (with `danger` sharing the dark red state background on its caption and value) paired with a glyph (`✓`, `⚠`, `✕`) and spoken state while keeping default bars unchanged; stacked meters align their
 columns; `role="meter"` with a spoken value.
 
 **Why:** charts read best with little chrome and labels on the data.
