@@ -2822,6 +2822,70 @@
         "notes": []
       }
     },
+    "j3flamegraph": {
+      "id": "j3flamegraph",
+      "name": "J3FlameGraph",
+      "group": "Charts > Schedules",
+      "purpose": "Show which worker or tool call used a run's time.",
+      "usage": "Plot recorded step durations by depth, zoom into any span, and list steps with missing timing explicitly as Not recorded.",
+      "onPhones": "The full run fits the screen width by default. Tap a bar to zoom in, or switch to the table view.",
+      "doAndDont": {
+        "do": [
+          "Show only recorded timings and mark missing start or end values as Not recorded.",
+          "Use zoom and the table toggle so narrow spans stay readable."
+        ],
+        "dont": [
+          "Avoid inventing durations for in-progress or untimed steps.",
+          "Avoid coloured frames or side lines on span bars."
+        ]
+      },
+      "anatomy": {
+        "parts": [],
+        "note": "Depth lanes alternate on true black with a shared time ruler above, a live span readout below, and an explicit Timing not recorded list when any step lacks timing."
+      },
+      "examplesTitle": "Run time breakdown",
+      "states": [
+        "Loading",
+        "Empty",
+        "Error"
+      ],
+      "related": [
+        "j3gantt",
+        "j3milestonetrack",
+        "j3timeline",
+        "j3graph",
+        "j3chart",
+        "j3status"
+      ],
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Move to the previous or next visible span."
+          ],
+          [
+            "↑ ↓",
+            "Move to a parent or child depth lane."
+          ],
+          [
+            "Home End",
+            "Jump to the first or last visible span."
+          ],
+          [
+            "Enter Space",
+            "Zoom into the focused span and emit select."
+          ],
+          [
+            "Escape",
+            "Reset zoom back to the full run."
+          ]
+        ],
+        "notes": [
+          "The live readout announces the focused span's worker, status and duration. View as table exposes every span, including Not recorded entries, in J3Table."
+        ]
+      }
+    },
     "j3followuppicker": {
       "id": "j3followuppicker",
       "name": "J3FollowUpPicker",
@@ -8793,7 +8857,7 @@
           "id": "cat-charts",
           "title": "Charts",
           "paragraphs": [
-            "12 components across Trends, Comparisons, Flows and pipelines, Schedules, Status."
+            "13 components across Trends, Comparisons, Flows and pipelines, Schedules, Status."
           ],
           "bullets": []
         },
@@ -9919,6 +9983,12 @@
         {
           "id": "sample-j3gantt",
           "title": "J3Gantt",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3flamegraph",
+          "title": "J3FlameGraph",
           "paragraphs": [],
           "bullets": []
         },

@@ -1960,6 +1960,25 @@ Import from `@j3w1/ui`.
 | `select` | `item: J3GanttItem, index: number` | Emits the chosen entry. |
 | `retry` | — | Emits the request to retry the operation. |
 
+## J3FlameGraph
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `items` | `readonly J3FlameGraphItem[]` | No | — | Run steps with optional parentId or depth, start, end or duration, worker, status and detail. Missing timing is shown as Not recorded and never invented. |
+| `unit` | `"ms" \| "s"` | No | `"ms"` | Unit for start, end and duration numbers (ms or s). |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+
+| Event | Payload | Description |
+| --- | --- | --- |
+| `select` | `item: J3FlameGraphItem, index: number` | Emits the chosen entry. |
+| `zoom` | `item: J3FlameGraphItem \| null, index: number \| null` | Emits the zoomed span item and index, or null when zoom is reset. |
+| `retry` | — | Emits the request to retry the operation. |
+
 ## J3MilestoneTrack
 
 Import from `@j3w1/ui`.

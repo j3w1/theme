@@ -68,7 +68,8 @@ export function verifyPackageModules(files, components) {
 
 // The 5.0 limits of the whole package: gzip size of the 5.0.0 pack plus 10 %, rounded up to the next KiB.
 // Script is every module of the core entry added up (A46); index.js itself only lists imports since #556.
-export const CORE_GZIP_LIMIT_BYTES = 614 * 1024;
+// Raised from 614 to 620 KiB after merging #1143 (J3NavRail, J3DockPanel) and adding J3FlameGraph (#1182, theme lead approved msg_254cf72a8dce).
+export const CORE_GZIP_LIMIT_BYTES = 620 * 1024;
 export const STYLES_GZIP_LIMIT_BYTES = 92 * 1024;
 
 /** Fails when a part of the package is over its limit. */

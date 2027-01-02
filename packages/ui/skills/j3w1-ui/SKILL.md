@@ -117,6 +117,7 @@ Start with the [theme index](https://raw.githubusercontent.com/j3w1/theme/v5.8.1
 - [j3graph brief](https://raw.githubusercontent.com/j3w1/theme/v5.8.1/exports/ui/briefs/j3graph.md)
 - [j3nodechip brief](https://raw.githubusercontent.com/j3w1/theme/v5.8.1/exports/ui/briefs/j3nodechip.md)
 - [j3gantt brief](https://raw.githubusercontent.com/j3w1/theme/v5.8.1/exports/ui/briefs/j3gantt.md)
+- [j3flamegraph brief](https://raw.githubusercontent.com/j3w1/theme/v5.8.1/exports/ui/briefs/j3flamegraph.md)
 - [j3milestonetrack brief](https://raw.githubusercontent.com/j3w1/theme/v5.8.1/exports/ui/briefs/j3milestonetrack.md)
 - [j3gauge brief](https://raw.githubusercontent.com/j3w1/theme/v5.8.1/exports/ui/briefs/j3gauge.md)
 - [j3latency brief](https://raw.githubusercontent.com/j3w1/theme/v5.8.1/exports/ui/briefs/j3latency.md)

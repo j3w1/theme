@@ -1,0 +1,172 @@
+{
+  "schemaVersion": 1,
+  "package": {
+    "name": "@j3w1/ui",
+    "version": "5.8.1"
+  },
+  "version": "5.8.1",
+  "component": {
+    "id": "j3flamegraph",
+    "name": "J3FlameGraph",
+    "import": "@j3w1/ui",
+    "group": "Charts > Schedules",
+    "props": {
+      "label": {
+        "type": "string",
+        "required": false,
+        "description": "Visible or accessible name of the control."
+      },
+      "items": {
+        "type": "readonly J3FlameGraphItem[]",
+        "required": false,
+        "description": "Run steps with optional parentId or depth, start, end or duration, worker, status and detail. Missing timing is shown as Not recorded and never invented."
+      },
+      "unit": {
+        "type": "\"ms\" | \"s\"",
+        "required": false,
+        "description": "Unit for start, end and duration numbers (ms or s).",
+        "default": "ms"
+      },
+      "loading": {
+        "type": "boolean",
+        "required": false,
+        "description": "Show a loading state until content is available.",
+        "default": false
+      },
+      "error": {
+        "type": "string",
+        "required": false,
+        "description": "Display the supplied error message."
+      },
+      "selectable": {
+        "type": "boolean | \"all\"",
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
+      }
+    },
+    "slots": {},
+    "events": {
+      "select": {
+        "payload": [
+          "item: J3FlameGraphItem",
+          "index: number"
+        ],
+        "description": "Emits the chosen entry."
+      },
+      "zoom": {
+        "payload": [
+          "item: J3FlameGraphItem | null",
+          "index: number | null"
+        ],
+        "description": "Emits the zoomed span item and index, or null when zoom is reset."
+      },
+      "retry": {
+        "payload": [],
+        "description": "Emits the request to retry the operation."
+      }
+    },
+    "methods": {},
+    "tokens": [
+      "--color-v5-accent",
+      "--color-v5-canvas",
+      "--color-v5-divider",
+      "--color-v5-focus",
+      "--color-v5-gold",
+      "--color-v5-hairline",
+      "--color-v5-header-separator",
+      "--color-v5-heading",
+      "--color-v5-hint",
+      "--color-v5-hover",
+      "--color-v5-item-title",
+      "--color-v5-line",
+      "--color-v5-muted",
+      "--color-v5-status-attention",
+      "--color-v5-status-danger",
+      "--color-v5-status-info",
+      "--color-v5-status-merged",
+      "--color-v5-status-ok",
+      "--color-v5-status-quiet",
+      "--color-v5-status-warn",
+      "--color-v5-structure",
+      "--color-v5-subtle",
+      "--color-v5-text",
+      "--font-weight-bold",
+      "--font-weight-regular",
+      "--v5-motion-motion-fast",
+      "--v5-size-control-height",
+      "--v5-size-gutter",
+      "--v5-size-hair",
+      "--v5-size-space-12",
+      "--v5-size-space-16",
+      "--v5-size-space-4",
+      "--v5-size-space-8",
+      "--v5-type-font-caption",
+      "--v5-type-font-panel",
+      "--v5-type-font-ui",
+      "--v5-type-mono"
+    ],
+    "purpose": "Show which worker or tool call used a run's time.",
+    "usage": "Plot recorded step durations by depth, zoom into any span, and list steps with missing timing explicitly as Not recorded.",
+    "onPhones": "The full run fits the screen width by default. Tap a bar to zoom in, or switch to the table view.",
+    "doAndDont": {
+      "do": [
+        "Show only recorded timings and mark missing start or end values as Not recorded.",
+        "Use zoom and the table toggle so narrow spans stay readable."
+      ],
+      "dont": [
+        "Avoid inventing durations for in-progress or untimed steps.",
+        "Avoid coloured frames or side lines on span bars."
+      ]
+    },
+    "anatomy": {
+      "parts": [],
+      "note": "Depth lanes alternate on true black with a shared time ruler above, a live span readout below, and an explicit Timing not recorded list when any step lacks timing."
+    },
+    "examplesTitle": "Run time breakdown",
+    "states": [
+      "Loading",
+      "Empty",
+      "Error"
+    ],
+    "related": [
+      "j3gantt",
+      "j3milestonetrack",
+      "j3timeline",
+      "j3graph",
+      "j3chart",
+      "j3status"
+    ],
+    "change": null,
+    "a11y": {
+      "keys": [
+        [
+          "← →",
+          "Move to the previous or next visible span."
+        ],
+        [
+          "↑ ↓",
+          "Move to a parent or child depth lane."
+        ],
+        [
+          "Home End",
+          "Jump to the first or last visible span."
+        ],
+        [
+          "Enter Space",
+          "Zoom into the focused span and emit select."
+        ],
+        [
+          "Escape",
+          "Reset zoom back to the full run."
+        ]
+      ],
+      "notes": [
+        "The live readout announces the focused span's worker, status and duration. View as table exposes every span, including Not recorded entries, in J3Table."
+      ]
+    },
+    "keyboard": "Tab reaches the View as table toggle button, the Reset zoom button when zoomed, the active flame-graph bar (roving tabindex with a 1 px solid v5 focus ring offset 2 px outward), and any unrecorded-timing step rows. ArrowLeft and ArrowRight move between visible spans; ArrowUp moves to the parent span or row above; ArrowDown moves to the first child span or row below; Home and End jump to the first and last visible spans; Enter and Space zoom into the active timed span and emit select and zoom; Escape resets zoom. Switching to View as table replaces the flame graph with an accessible J3Table.",
+    "accessibility": "Plots recorded run steps across alternating depth lanes on a true-black canvas with approved status tones, uniform quiet frames (no coloured side lines), a time axis ruler, a polite aria-live readout, and a View as table toggle exposing every step in J3Table. Steps whose start, end or duration are missing are listed separately as Not recorded and never invented. Reduced motion disables zoom and hover transitions and stills the working status indicator. Under forced colours, bars, zoomed state and focus rings remain distinct in system colours. Loading delegates to J3Skeleton, error delegates to J3ErrorState with Retry forwarding retry, and empty datasets delegate to J3EmptyState. Selection follows the provider and defaults to on for content.",
+    "docsUrl": "https://j3w1.github.io/theme/components/j3flamegraph/",
+    "markdownUrl": "https://j3w1.github.io/theme/components/j3flamegraph.md"
+  }
+}

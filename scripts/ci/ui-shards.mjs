@@ -52,6 +52,7 @@ export const SPEC_WEIGHTS = {
   "file-input.spec.mjs": 45,
   "filled-ring.spec.mjs": 9,
   "finance-planning.spec.mjs": 6,
+  "flame-graph.spec.mjs": 15,
   "focus.spec.mjs": 123,
   "follow-up-picker.spec.mjs": 9,
   "graph.spec.mjs": 21,
