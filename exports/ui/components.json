@@ -16538,8 +16538,8 @@
       "props": {
         "items": {
           "required": false,
-          "type": "readonly J3LedgerItem[]",
-          "description": "Ordered entries to display."
+          "type": "readonly J3LedgerEntry[]",
+          "description": "Movement rows and optional gap dividers (`{ kind: \"gap\", label?, days?, tone?: \"quiet\" | \"warn\" }`). With `days`, defaults to \"N days with no movements\" (`quiet`) or \"N days missing from the records\" (`warn`), singular for 1 day."
         },
         "currency": {
           "required": false,
@@ -16606,10 +16606,10 @@
         }
       },
       "methods": {},
-      "keyboard": "Each movement row wrapper is a non-focusable listitem; interactive rows expose a named native select button (button.j3-ledger-select) with a 1 px solid v5 focus ring 2 px inside its edge that emits select on Enter or Space. Evidence links and buttons sit independently in Tab order (never nested inside the select button) with a 24 x 24 px hit area and a 1 px solid v5 focus ring 2 px outside their edge, and never trigger select: with an evidence listener Enter (or Space on a button) emits evidence, without one Enter opens the link; evidence with neither a listener nor an allowed address is no tab stop. When height is set and the list overflows, the J3ScrollArea viewport is a tab stop with J3ScrollArea's 3 px inset focus ring and scroll-padding-top so sticky day headers never cover focused controls on Tab or Shift+Tab.",
-      "accessibility": "Renders a framed financial movement ledger with role list named by label (default \"Ledger movements\") and role listitem per movement. Grouped mode renders sticky day headers on color.v5.canvas with color.v5.data-rule dividers and net day totals excluding declined rows; flat mode renders a single list. Pending and declined rows stay muted in color.v5.rose with neutral or disabled J3Money figures and explicit J3Status glyphs, never colour alone. Evidence is a link when evidenceHref passes row-url.ts, a button when only the evidence event is listened to, and plain text with no focus stop when there is neither; a refused URL counts as no address, and a link that opens a new tab says so. Loading renders three avatar J3Skeleton blocks with aria-busy; error delegates to J3ErrorState with Retry; empty renders the centred finance zero-state with a color.v5.data-rule hairline. Below 550 px container width, amounts and status pills reflow cleanly under the body column. Selection follows the provider and defaults to on for content.",
+      "keyboard": "Each movement row wrapper is a non-focusable listitem; interactive rows expose a named native select button (button.j3-ledger-select) with a 1 px solid v5 focus ring 2 px inside its edge that emits select on Enter or Space. Gap entries (kind: \"gap\") are non-focusable listitems and add no tab stop. Evidence links and buttons sit independently in Tab order (never nested inside the select button) with a 24 x 24 px hit area and a 1 px solid v5 focus ring 2 px outside their edge, and never trigger select: with an evidence listener Enter (or Space on a button) emits evidence, without one Enter opens the link; evidence with neither a listener nor an allowed address is no tab stop. When height is set and the list overflows, the J3ScrollArea viewport is a tab stop with J3ScrollArea's 3 px inset focus ring and scroll-padding-top so sticky day headers never cover focused controls on Tab or Shift+Tab.",
+      "accessibility": "Renders a framed financial movement ledger with role list named by label (default \"Ledger movements\") and role listitem per movement or gap. Grouped mode renders sticky day headers on color.v5.canvas with color.v5.data-rule dividers and net day totals excluding declined rows; flat mode renders a single list. Gap entries ({ kind: \"gap\", label?, days?, tone?: \"quiet\" | \"warn\" }) render a full-width centred dashed break with no card and no amount column, placed between day groups outside day totals: quiet (default) uses color.v5.line rules and muted text (defaulting from days to \"N days with no movements\", singular for 1 day), while warn uses bold color.v5.gold text, matching gold dashed rules and a warning J3Icon (defaulting from days to \"N days missing from the records\", singular for 1 day), never colour alone. Pending and declined rows stay muted in color.v5.rose with neutral or disabled J3Money figures and explicit J3Status glyphs, never colour alone. Evidence is a link when evidenceHref passes row-url.ts, a button when only the evidence event is listened to, and plain text with no focus stop when there is neither; a refused URL counts as no address, and a link that opens a new tab says so. Loading renders three avatar J3Skeleton blocks with aria-busy; error delegates to J3ErrorState with Retry; empty renders the centred finance zero-state with a color.v5.data-rule hairline. Below 550 px container width, amounts and status pills reflow cleanly under the body column. Selection follows the provider and defaults to on for content.",
       "purpose": "Group financial movements by day with sticky day totals, circular kind icons, evidence links and J3Status pills.",
-      "usage": "Pending and declined movements stay neutral with their status glyph. Keep currency codes in the header or only on mixed-currency rows.",
+      "usage": "Pending and declined rows stay neutral with their glyph. Use gap entries for missing days: quiet for no movements, warn for days missing from the records.",
       "onPhones": "Scroll the ledger under its day headers. Amounts move below long party names.",
       "doAndDont": {
         "do": [
@@ -16659,12 +16659,15 @@
         "--color-v5-control",
         "--color-v5-data-rule",
         "--color-v5-focus",
+        "--color-v5-gold",
         "--color-v5-hairline",
         "--color-v5-heading",
         "--color-v5-hover",
         "--color-v5-item-title",
+        "--color-v5-line",
         "--color-v5-link",
         "--color-v5-money-label",
+        "--color-v5-muted",
         "--color-v5-subtle",
         "--color-v5-text",
         "--hair",
