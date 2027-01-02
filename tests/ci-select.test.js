@@ -5,7 +5,8 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync,
 import test from "node:test";
 import { parse as parseYaml } from "yaml";
 import { scratchDirSync } from "./helpers/scratch.mjs";
-import { CORE_FIRST_SHARD, PORTS, linuxJobs, shardFiles } from "../scripts/ci/shards.mjs";
+import { CORE_FIRST_SHARD, PACK_TESTS, PORTS, linuxJobs, shardFiles } from "../scripts/ci/shards.mjs";
+import { UI_BROWSER_DIR, uiShardSpecs } from "../scripts/ci/ui-shards.mjs";
 import { browserImporters, changedPaths, verifyGate, CONTROLS, globToRegExp, MANDATORY_JOBS, plan, summary, verifySizeBudgets } from "../scripts/ci/select.mjs";
 
 const rawRegistry = readFileSync("scripts/ci/proofs.json", "utf8");
@@ -131,10 +132,10 @@ for (const [label, paths, ports, extra = {}, event = "pull_request"] of [
     const p = run(event, paths, extra);
     assert.deepEqual(p.ports, ports);
     const expected = [...EXPECTED_MANDATORY];
-    if (ports.length) expected.push("linux-ports", ...WINDOWS);
+    if (ports.length) expected.push("linux-ports");
     if (ports.some(id => ["claude-code", "codex", "orca"].includes(id))) expected.push("linux-host");
     if (ports.includes("orca")) expected.push("linux-orca");
-    if (ports.includes("windows")) expected.push("linux-windows", "linux-windows-port");
+    if (ports.includes("windows")) expected.push("linux-windows", "linux-windows-port", ...WINDOWS);
     assert.equal(p.floor, true);
     assert.deepEqual(p.proofs, expected.sort());
     if (event === "pull_request") assert.deepEqual(p.conditional, ["dependabot-refresh"]);
@@ -304,11 +305,23 @@ test("documentation generators run every Linux shard and widen to Windows for qu
     assert.throws(() => verifyGate(incomplete, "pull_request"));
   }
 
-  for (const file of ["ports/warp/dist/j3w1.yaml", "scripts/windows/compiler.ps1",
-    "scripts/ci/prepare-windows-compiler.ps1", "scripts/lib/new-input.mjs"]) {
+  const warpGen = run("pull_request", [generators[0], "ports/warp/dist/j3w1.yaml"]);
+  assert.equal(warpGen.windows, false, "ports/warp/dist/j3w1.yaml does not widen to native Windows");
+  assert.deepEqual(warpGen.proofs, ALL.filter(job => !WINDOWS.includes(job)));
+  verifyGate(results(warpGen), "pull_request");
+
+  for (const file of ["ports/windows/port.json", "scripts/windows/compiler.ps1",
+    "scripts/ci/prepare-windows-compiler.ps1", "scripts/lib/new-input.mjs", "package.json"]) {
     const p = run("pull_request", [generators[0], file]);
     assert.equal(p.windows, true, file);
     assert.deepEqual(p.proofs, ALL, file);
+    verifyGate(results(p), "pull_request");
+  }
+  // Standalone Windows-port, shared/control, and unknown paths still select all Windows jobs.
+  for (const file of ["ports/windows/port.json", "tokens/semantic.tokens.json", "package.json", "scripts/lib/new-input.mjs"]) {
+    const p = run("pull_request", [file]);
+    assert.equal(p.windows, true, file);
+    for (const w of WINDOWS) assert.ok(p.proofs.includes(w), `${file} must select ${w}`);
     verifyGate(results(p), "pull_request");
   }
   assert.deepEqual(run("push", generators, { ref: "refs/tags/v5.0.0" }).proofs, ALL);
@@ -326,7 +339,7 @@ test("the gate requires a strict Windows flag and checks it against the selected
 });
 
 test("all root files have one full-run owner and dedicated suites follow the selected ports", () => {
-  const all = linuxJobs(PORTS).flatMap(job => shardFiles(job, PORTS));
+  const all = [...linuxJobs(PORTS).flatMap(job => shardFiles(job, PORTS)), ...PACK_TESTS.map(f => "tests/" + f)];
   assert.deepEqual(all.sort(), readdirSync("tests").filter(f => f.endsWith(".test.js")).map(f => "tests/" + f).sort());
   const warp = linuxJobs(["warp"]).flatMap(job => shardFiles(job, ["warp"]));
   assert.ok(warp.includes("tests/port-setup.test.js"));
@@ -416,7 +429,8 @@ test("push and workflow_dispatch events report matching mandatory and conditiona
   assert.deepEqual(pushTag.conditional, ["deploy", "npm", "release"]);
 
   const pushMain = run("push", ["ports/telegram/dist/j3w1.tdesktop-theme"], { ref: "refs/heads/main" });
-  assert.deepEqual(pushMain.proofs, [...EXPECTED_MANDATORY, "linux-ports", ...WINDOWS].sort());
+  assert.deepEqual(pushMain.proofs, [...EXPECTED_MANDATORY, "linux-ports"].sort());
+  assert.equal(pushMain.windows, false);
   assert.deepEqual(pushMain.conditional, ["telegram", "telegram-gate"]);
 
   const pushBranch = run("push", ["docs/ci.md"], { ref: "refs/heads/feature" });
@@ -449,6 +463,39 @@ test("control files are recorded in reasons and browserImporters discovers activ
 
   const importers = browserImporters();
   assert.ok(Object.hasOwn(importers, "tests/browser/evidence-fixture.mjs"));
+});
+
+test("core root tests, ssr-consumers-entries, and ui skills stay on core; windows skill selects windows", () => {
+  for (const file of ["tests/heading-usage.test.js", "tests/handover-entrances.test.js", "scripts/ssr-consumers-entries.mjs", "skills/j3w1-ui/SKILL.md"]) {
+    const p = run("pull_request", [file]);
+    assert.deepEqual(p.ports, [], file);
+    assert.equal(p.windows, false, file);
+    assert.deepEqual(p.proofs, EXPECTED_MANDATORY, file);
+  }
+  const winSkill = run("pull_request", ["skills/windows-theme-update/SKILL.md"]);
+  assert.deepEqual(winSkill.ports, ["windows"]);
+  assert.equal(winSkill.windows, true);
+});
+
+test("ui-browser duration-balanced shards partition every spec file once with no gaps", () => {
+  const total = workflow.jobs["ui-browser"].strategy.matrix.shard.length;
+  const seen = [];
+  for (let i = 1; i <= total; i += 1) {
+    const part = uiShardSpecs(`${i}/${total}`);
+    assert.ok(part.length > 0, `shard ${i}/${total} must be non-empty`);
+    seen.push(...part);
+  }
+  const expected = readdirSync(UI_BROWSER_DIR).filter(f => f.endsWith(".spec.mjs")).map(f => `tests/browser/${f}`).sort();
+  assert.equal(seen.length, expected.length, "no duplicate specs across ui-browser shards");
+  assert.deepEqual(seen.sort(), expected);
+  // New unlisted specs are still assigned to a shard.
+  const withNew = [];
+  const fakeFiles = [...readdirSync(UI_BROWSER_DIR), "brand-new.spec.mjs"];
+  for (let i = 1; i <= total; i += 1) withNew.push(...uiShardSpecs(`${i}/${total}`, fakeFiles));
+  assert.ok(withNew.includes("tests/browser/brand-new.spec.mjs"));
+  for (const bad of ["", "0/6", "7/6", "1", "a/b"]) {
+    assert.throws(() => uiShardSpecs(bad), /Invalid UI browser shard/, bad);
+  }
 });
 
 test("planHash is stable and summary formats mandatory and conditional jobs cleanly", () => {

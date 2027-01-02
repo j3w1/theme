@@ -1,14 +1,10 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
 import test from "node:test";
-import { listFiles, readJson, readText, repoRoot, sha256, stableJson } from "../scripts/lib/fs.mjs";
+import { listFiles, readJson, readText, sha256, stableJson } from "../scripts/lib/fs.mjs";
 import { digestLedger } from "../scripts/lib/digest-ledger.mjs";
 import { loadManifest } from "../scripts/lib/validators.mjs";
 
-test("committed generated artifacts are current (npm run check)", () => {
-  const out = execFileSync(process.execPath, ["scripts/generate.mjs", "--check"], { cwd: repoRoot, encoding: "utf8" });
-  assert.match(out, /checked digests/);
-});
+// Drift checking runs once in the `check` CI job (`pnpm run generate` + `git status`).
 
 test("exports carry the version, no timestamps, no commit hashes, and no main URLs", async () => {
   const manifest = await loadManifest();

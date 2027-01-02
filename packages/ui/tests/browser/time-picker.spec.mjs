@@ -143,13 +143,14 @@ test(
       return vp && vp.scrollTop > 100;
     });
     const selectedOpt = root.locator('#tp-rest [role="option"][aria-selected="true"]');
+    const unselectedOpt = root.locator('#tp-rest [role="option"][aria-selected="false"]').first();
     await expect(selectedOpt).toHaveCSS("background-color", V138.selected);
     await expect(selectedOpt).toHaveCSS("color", V138.heading);
     await expect(selectedOpt).toHaveCSS("font-weight", "700");
-    await expect(selectedOpt.locator(".j3-time-tick")).toHaveText("✓");
-    const optBox = await selectedOpt.boundingBox();
-    const tickBox = await selectedOpt.locator(".j3-time-tick").boundingBox();
-    expect(tickBox.x).toBeGreaterThan(optBox.x + optBox.width / 2);
+    await expect(selectedOpt.locator(".j3-time-tick")).toHaveCount(0);
+    const selectedLabelBox = await selectedOpt.locator(".j3-time-opt-label").boundingBox();
+    const unselectedLabelBox = await unselectedOpt.locator(".j3-time-opt-label").boundingBox();
+    expect(selectedLabelBox.x).toBe(unselectedLabelBox.x);
 
     // Roving tabindex: exactly one option holds tabindex="0" in the listbox.
     await expect(root.locator('#tp-rest [role="option"][tabindex="0"]')).toHaveCount(1);
