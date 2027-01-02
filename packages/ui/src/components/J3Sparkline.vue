@@ -23,6 +23,7 @@ const props = withDefaults(defineProps<J3SparklineProps>(), {
   items: undefined,
   label: undefined,
   type: "line",
+  full: false,
   color: undefined,
   loading: false,
   error: undefined,
@@ -96,7 +97,8 @@ function getRootAttrs(): Record<string, unknown> {
     }
   }
   if (isRenderedChart.value) {
-    out.class = out.class ? ["j3-sparkline", out.class] : "j3-sparkline";
+    const base = props.full ? ["j3-sparkline", "j3-sparkline--full"] : ["j3-sparkline"];
+    out.class = out.class ? [...base, out.class] : base;
     out["data-j3-cmp"] = "J3Sparkline";
   }
   return out;
@@ -108,7 +110,7 @@ function getRootAttrs(): Record<string, unknown> {
     v-bind="getRootAttrs()"
     :items="normalizedItems"
     :label="props.label"
-    :type="props.type === 'bar' ? 'bar' : 'sparkline'"
+    :type="props.type === 'bar' ? 'bar' : props.type === 'area' ? 'area' : 'sparkline'"
     :series="resolvedSeries"
     :loading="props.loading"
     :error="props.error"
