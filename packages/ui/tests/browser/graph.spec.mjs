@@ -503,13 +503,8 @@ test(
       };
 
       await checkEndpoints(`width=${width} fitted`);
-      await page.evaluate(() => {
-        window.__trunkGraphApi().zoomIn();
-        window.__trunkGraphApi().zoomIn();
-      });
-      await checkEndpoints(`width=${width} zoomed-in`);
 
-      // Folding and opening the parent keeps the other card (Concierge) in the exact same place
+      // Folding and opening the parent at fitted scale keeps the other card (Concierge) in the exact same place
       const anchorBefore = await graph.locator(".j3-node-chip-body").nth(1).boundingBox();
       await page.evaluate(() => window.__setTrunkFolded(true));
       await expect(graph.locator("path.j3-graph-edge")).toHaveCount(0);
@@ -520,6 +515,29 @@ test(
       await expect(graph.locator("path.j3-graph-edge")).toHaveCount(30);
       const anchorOpened = await graph.locator(".j3-node-chip-body").nth(1).boundingBox();
       expect(anchorOpened).toEqual(anchorBefore);
+
+      // Zoomed in: endpoints still sit on card edges, and opening brings parent + all children into view
+      await page.evaluate(() => {
+        window.__trunkGraphApi().zoomIn();
+        window.__trunkGraphApi().zoomIn();
+      });
+      await checkEndpoints(`width=${width} zoomed-in`);
+
+      await page.evaluate(() => window.__setTrunkFolded(true));
+      await expect(graph.locator("path.j3-graph-edge")).toHaveCount(0);
+      await page.evaluate(() => window.__setTrunkFolded(false));
+      await expect(graph.locator("path.j3-graph-edge")).toHaveCount(30);
+      await expect(graph).toHaveAttribute("data-j3-ready", "true");
+      const outOfView = await graph.evaluate((g) => {
+        const vr = g.getBoundingClientRect();
+        const bodies = [...g.querySelectorAll(".j3-node-chip-body")];
+        // Parent (index 0) and all 30 children (indices 2..31) must be inside the viewport
+        return [bodies[0], ...bodies.slice(2)].filter((b) => {
+          const r = b.getBoundingClientRect();
+          return r.left < vr.left - 1.5 || r.right > vr.right + 1.5 || r.top < vr.top - 1.5 || r.bottom > vr.bottom + 1.5;
+        }).length;
+      });
+      expect(outOfView, `width=${width} opened parent and all 30 children brought into view`).toBe(0);
     }
   },
 );
