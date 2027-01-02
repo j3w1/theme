@@ -11842,8 +11842,8 @@
       },
       "keyboard": "Tab moves from the View as table toggle button (J3Button focus ring) to the active stage or curved handoff connector inside the relay track (roving tabindex 0). ArrowRight, ArrowDown, ArrowLeft, ArrowUp, Home and End move focus across stages and connectors in relay order; Enter and Space select the focused stage or handoff and emit update:modelValue and select. On keyboard focus, stage buttons draw a 1 px solid v5 focus ring 2 px outside their edge and curved connector buttons draw a 1 px solid v5 focus ring 1 px inside, never after a mouse press.",
       "accessibility": "Renders a named section showing ordered agent stages joined by curved SVG Bezier connectors (horizontal S-curves on wide viewports, vertical S-curves below 640 px with zero horizontal overflow) and per-handoff detail cards listing passed, dropped and flagged items. Dropped and flagged items never rely on colour alone: each carries a distinct glyph (✓ passed, ✕ dropped, ▲ flagged), an uppercase text tag, dedicated section grouping, and distinct quiet neutral border/text styling on true-black surfaces (dashed border and strike-through for dropped, dotted border for flagged, dashed curved connector when items were dropped, with no coloured frames or one-sided coloured lines). Missing or empty optional values render explicitly as \"Not recorded\" (or notRecordedLabel) and nothing is invented. A View as table toggle switches to semantic stages and handoff-items tables with captions and column scopes, and an aria-live polite status region announces selection and view changes. Live connector pulses stop completely under prefers-reduced-motion: reduce. Selection follows the provider and defaults to on for content.",
-      "purpose": "Show a task moving from one agent to the next, including what went along, what was left behind and what was flagged.",
-      "usage": "Pass ordered stages and handoffs. Leave missing fields unset so the component labels them Not recorded instead of inventing values. Use arrow keys to step across stages and curved connectors, or switch to View as table for the full tabular breakdown.",
+      "purpose": "Show what passes, drops or flags between agent stages.",
+      "usage": "Pass ordered stages and handoffs. Leave unknown fields unset to show Not recorded. Use arrow keys to step across stages, or switch to View as table.",
       "onPhones": "Stacks stages vertically with curved connectors and zero horizontal page overflow. Switch to View as table to inspect every handoff row.",
       "doAndDont": {
         "do": [
@@ -11884,6 +11884,7 @@
       "tokens": [
         "--color-v5-accent",
         "--color-v5-active",
+        "--color-v5-bright",
         "--color-v5-canvas",
         "--color-v5-danger",
         "--color-v5-data-rule",
@@ -11891,6 +11892,7 @@
         "--color-v5-hairline",
         "--color-v5-heading",
         "--color-v5-hover",
+        "--color-v5-item-title",
         "--color-v5-line",
         "--color-v5-muted",
         "--color-v5-selected",

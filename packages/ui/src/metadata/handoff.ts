@@ -96,6 +96,7 @@ export interface J3HandoffSlots {
 export const HANDOFF_RUNTIME_TOKENS = [
   "--color-v5-accent",
   "--color-v5-active",
+  "--color-v5-bright",
   "--color-v5-canvas",
   "--color-v5-danger",
   "--color-v5-data-rule",
@@ -103,6 +104,7 @@ export const HANDOFF_RUNTIME_TOKENS = [
   "--color-v5-hairline",
   "--color-v5-heading",
   "--color-v5-hover",
+  "--color-v5-item-title",
   "--color-v5-line",
   "--color-v5-muted",
   "--color-v5-selected",

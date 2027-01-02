@@ -4,7 +4,7 @@ Theme 5.8.1 · Charts > Flows and pipelines
 
 [Documentation](https://j3w1.github.io/theme/components/j3handoff/)
 
-Show a task moving from one agent to the next, including what went along, what was left behind and what was flagged.
+Show what passes, drops or flags between agent stages.
 
 ## Example
 
@@ -80,7 +80,7 @@ const handoffs: readonly J3HandoffStep[] = [
 
 ## Usage
 
-Pass ordered stages and handoffs. Leave missing fields unset so the component labels them Not recorded instead of inventing values. Use arrow keys to step across stages and curved connectors, or switch to View as table for the full tabular breakdown.
+Pass ordered stages and handoffs. Leave unknown fields unset to show Not recorded. Use arrow keys to step across stages, or switch to View as table.
 
 ### Do and don't
 
@@ -151,6 +151,7 @@ Import from `@j3w1/ui`.
 
 - `--color-v5-accent`
 - `--color-v5-active`
+- `--color-v5-bright`
 - `--color-v5-canvas`
 - `--color-v5-danger`
 - `--color-v5-data-rule`
@@ -158,6 +159,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-hairline`
 - `--color-v5-heading`
 - `--color-v5-hover`
+- `--color-v5-item-title`
 - `--color-v5-line`
 - `--color-v5-muted`
 - `--color-v5-selected`

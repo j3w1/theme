@@ -45,7 +45,7 @@ export const SPEED_BUDGETS = Object.freeze({
     }),
   }),
   gzipBytes: Object.freeze({
-    html: 16384,
+    html: 17408, // bumped 16 -> 17 KiB (next KiB only) for listing J3Handoff (#1183) on /theme/components/ (16395 B)
     css: 111616,
     js: 488448,
     total: 617472,

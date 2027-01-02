@@ -34,7 +34,7 @@
 
   .j3-handoff-title {
     margin: 0;
-    color: var(--color-v5-heading);
+    color: var(--color-v5-item-title);
     font-size: var(--v5-type-font-panel);
     font-weight: 700;
     line-height: var(--v5-type-leading-ui);
@@ -156,9 +156,14 @@
   }
 
   .j3-handoff-stage-name {
-    color: var(--color-v5-heading);
+    color: var(--color-v5-item-title);
     font-weight: 700;
     overflow-wrap: anywhere;
+  }
+
+  .j3-handoff-stage--selected .j3-handoff-stage-name,
+  .j3-handoff-stage:hover .j3-handoff-stage-name {
+    color: var(--color-v5-heading);
   }
 
   .j3-handoff-stage-meta {
@@ -296,7 +301,7 @@
   }
 
   .j3-handoff-curve-pulse {
-    stroke: var(--color-v5-heading);
+    stroke: var(--color-v5-bright);
     stroke-width: 2;
     stroke-linecap: round;
     stroke-dasharray: 10 88;
@@ -333,8 +338,12 @@
   }
 
   .j3-handoff-connector-code {
-    color: var(--color-v5-heading);
+    color: var(--color-v5-item-title);
     font-weight: 700;
+  }
+
+  .j3-handoff-connector--selected .j3-handoff-connector-code {
+    color: var(--color-v5-heading);
   }
 
   .j3-handoff-connector-stat {
@@ -408,9 +417,14 @@
   }
 
   .j3-handoff-route-text {
-    color: var(--color-v5-heading);
+    color: var(--color-v5-item-title);
     font-weight: 700;
     overflow-wrap: anywhere;
+  }
+
+  .j3-handoff-card--selected .j3-handoff-route-text,
+  .j3-handoff-card:hover .j3-handoff-route-text {
+    color: var(--color-v5-heading);
   }
 
   .j3-handoff-card-meta {
@@ -531,7 +545,7 @@
   }
 
   .j3-handoff-item-label {
-    color: var(--color-v5-heading);
+    color: var(--color-v5-item-title);
     font-weight: 700;
     overflow-wrap: anywhere;
   }
@@ -611,7 +625,7 @@
   }
 
   .j3-handoff-td-strong {
-    color: var(--color-v5-heading);
+    color: var(--color-v5-item-title);
     font-weight: 700;
     white-space: nowrap;
   }

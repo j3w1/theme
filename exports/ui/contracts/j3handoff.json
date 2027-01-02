@@ -102,6 +102,7 @@
     "tokens": [
       "--color-v5-accent",
       "--color-v5-active",
+      "--color-v5-bright",
       "--color-v5-canvas",
       "--color-v5-danger",
       "--color-v5-data-rule",
@@ -109,6 +110,7 @@
       "--color-v5-hairline",
       "--color-v5-heading",
       "--color-v5-hover",
+      "--color-v5-item-title",
       "--color-v5-line",
       "--color-v5-muted",
       "--color-v5-selected",
@@ -135,8 +137,8 @@
       "--v5-type-leading-ui",
       "--v5-type-mono"
     ],
-    "purpose": "Show a task moving from one agent to the next, including what went along, what was left behind and what was flagged.",
-    "usage": "Pass ordered stages and handoffs. Leave missing fields unset so the component labels them Not recorded instead of inventing values. Use arrow keys to step across stages and curved connectors, or switch to View as table for the full tabular breakdown.",
+    "purpose": "Show what passes, drops or flags between agent stages.",
+    "usage": "Pass ordered stages and handoffs. Leave unknown fields unset to show Not recorded. Use arrow keys to step across stages, or switch to View as table.",
     "onPhones": "Stacks stages vertically with curved connectors and zero horizontal page overflow. Switch to View as table to inspect every handoff row.",
     "doAndDont": {
       "do": [

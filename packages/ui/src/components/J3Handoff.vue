@@ -356,7 +356,6 @@ defineExpose<J3HandoffMethods>({
               ]"
               :tabindex="activeFocusKey === segment.stage.key ? 0 : -1"
               :aria-pressed="isStageSelected(segment.stage)"
-              :data-stage-id="String(segment.stage.id)"
               @click="selectStage(segment.stage)"
               @keydown="onRelayKeydown($event, segment.stage.key)"
             >
@@ -403,7 +402,6 @@ defineExpose<J3HandoffMethods>({
                 ]"
                 :tabindex="activeFocusKey === segment.handoff.key ? 0 : -1"
                 :aria-pressed="isHandoffSelected(segment.handoff)"
-                :data-handoff-id="String(segment.handoff.id)"
                 @click="selectHandoff(segment.handoff)"
                 @keydown="onRelayKeydown($event, segment.handoff.key)"
               >
@@ -486,7 +484,6 @@ defineExpose<J3HandoffMethods>({
             isHandoffSelected(step) ? 'j3-handoff-card--selected' : '',
             isHandoffConnectedToSelection(step) && !isHandoffSelected(step) ? 'j3-handoff-card--linked' : '',
           ]"
-          :data-handoff-card="String(step.id)"
           @click="selectHandoff(step)"
         >
           <header class="j3-handoff-card-head">

@@ -129,13 +129,13 @@ test(
     const activeItem = main.locator('[tabindex="0"]').first();
     await activeItem.focus();
     await page.keyboard.press("Home");
-    const firstStage = main.locator('button.j3-handoff-stage[data-stage-id="lead"]');
+    const firstStage = main.locator("button.j3-handoff-stage").first();
     await expect(firstStage).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(root.locator("#handoff-last-selection")).toHaveText("stage:lead");
 
     await page.keyboard.press("ArrowRight");
-    const firstConn = main.locator('button.j3-handoff-connector[data-handoff-id="h1"]');
+    const firstConn = main.locator("button.j3-handoff-connector").first();
     await expect(firstConn).toBeFocused();
     await page.keyboard.press("Space");
     await expect(root.locator("#handoff-last-selection")).toHaveText("handoff:h1");

@@ -158,9 +158,11 @@ describe("J3Handoff component", () => {
       },
     });
 
-    const stage0 = wrapper.find('button.j3-handoff-stage[data-stage-id="lead"]');
-    const conn0 = wrapper.find('button.j3-handoff-connector[data-handoff-id="h1"]');
-    const stage2 = wrapper.find('button.j3-handoff-stage[data-stage-id="reviewer"]');
+    const stages = wrapper.findAll("button.j3-handoff-stage");
+    const conns = wrapper.findAll("button.j3-handoff-connector");
+    const stage0 = stages[0];
+    const conn0 = conns[0];
+    const stage2 = stages[2];
 
     expect(stage0.attributes("tabindex")).toBe("0");
     expect(conn0.attributes("tabindex")).toBe("-1");

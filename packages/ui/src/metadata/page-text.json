@@ -3174,8 +3174,8 @@
       "id": "j3handoff",
       "name": "J3Handoff",
       "group": "Charts > Flows and pipelines",
-      "purpose": "Show a task moving from one agent to the next, including what went along, what was left behind and what was flagged.",
-      "usage": "Pass ordered stages and handoffs. Leave missing fields unset so the component labels them Not recorded instead of inventing values. Use arrow keys to step across stages and curved connectors, or switch to View as table for the full tabular breakdown.",
+      "purpose": "Show what passes, drops or flags between agent stages.",
+      "usage": "Pass ordered stages and handoffs. Leave unknown fields unset to show Not recorded. Use arrow keys to step across stages, or switch to View as table.",
       "onPhones": "Stacks stages vertically with curved connectors and zero horizontal page overflow. Switch to View as table to inspect every handoff row.",
       "doAndDont": {
         "do": [
@@ -8729,7 +8729,7 @@
           "id": "cat-charts",
           "title": "Charts",
           "paragraphs": [
-            "12 components across Trends, Comparisons, Flows and pipelines, Schedules, Status."
+            "13 components across Trends, Comparisons, Flows and pipelines, Schedules, Status."
           ],
           "bullets": []
         },
@@ -10263,6 +10263,12 @@
         {
           "id": "sample-j3nodechip",
           "title": "J3NodeChip",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3handoff",
+          "title": "J3Handoff",
           "paragraphs": [],
           "bullets": []
         }
