@@ -10,7 +10,31 @@ import UI, {
   type J3GraphNode,
 } from "../../src/index";
 
-import { nodes as fleetMapNodes, links as fleetMapLinks } from "../../examples/gallery/agents-map";
+const makeFleetWorkers = (prefix: string, count: number): J3GraphNode[] =>
+  Array.from({ length: count }, (_, i) => ({
+    id: `${prefix}-w${i + 1}`,
+    label: `Worker ${prefix}-${i + 1}`,
+    role: i % 2 === 0 ? "builder" : "reviewer",
+    color: i % 2 === 0 ? "green" : "violet",
+    state: i === 0 ? "working" : "ok",
+    meta: `Task ${i + 1}`,
+    ...(i === 0 ? { context: 31, tokens: "9.4k" } : {}),
+  }));
+
+const fleetMapNodes: readonly J3GraphNode[] = [
+  { id: "ld-theme", label: "theme lead", role: "lead", color: "accent", state: "working", meta: "Coordinating UI fleet · #1177", context: 38, tokens: "41.2k", x: 492, y: 12, width: 276 },
+  { id: "co-1177", label: "#1177 Fleet map", role: "orchestrator", color: "gold", state: "working", meta: "Building top-down fleet view", context: 44, tokens: "18.6k", x: 16, y: 120, width: 292, children: makeFleetWorkers("co-1177", 8) },
+  { id: "co-1182", label: "#1182 Flame graph", role: "orchestrator", color: "violet", state: "working", meta: "Sampling worker span timings", context: 29, tokens: "11.4k", x: 328, y: 120, width: 292, children: makeFleetWorkers("co-1182", 6) },
+  { id: "co-1183", label: "#1183 Handoff view", role: "orchestrator", color: "green", state: "review", meta: "Reviewing payload diff cards", x: 640, y: 120, width: 292, children: makeFleetWorkers("co-1183", 6) },
+  { id: "co-1185", label: "#1185 Mobile zoom", role: "orchestrator", color: "bright", state: "queued", meta: "Queued behind fleet merge", x: 952, y: 120, width: 292, children: makeFleetWorkers("co-1185", 5) },
+];
+
+const fleetMapLinks: readonly J3GraphLink[] = [
+  { id: "handoff-1177", from: "ld-theme", to: "co-1177" },
+  { id: "handoff-1182", from: "ld-theme", to: "co-1182" },
+  { id: "handoff-1183", from: "ld-theme", to: "co-1183" },
+  { id: "handoff-1185", from: "ld-theme", to: "co-1185" },
+];
 
 const groupedNodes: J3GraphNode[] = [
   { id: "plan", label: "Planner", role: "Lead", model: "Opus", state: "working", time: "14:15", counts: "2 open", x: 0, y: 20 },
