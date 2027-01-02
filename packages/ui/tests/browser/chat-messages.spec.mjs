@@ -306,6 +306,9 @@ test("J3MessageList renders day pill, typing pill (D-070), latest count (D-071),
   const dayPill = root.locator("#ml-thread .j3-message-list-day:not(.j3-message-list-day--unread) > span").first();
   await expect(dayPill).toHaveCSS("background-color", V5.canvas);
   await expect(dayPill).toHaveCSS("border-top-color", V5.line);
+  const unreadPill = root.locator("#ml-thread .j3-message-list-day--unread > span").first();
+  await expect(unreadPill).toHaveCSS("background-color", V5.canvas);
+  await expect(unreadPill).toHaveCSS("border-top-color", V5.line);
   await expect(root.locator("#ml-thread .j3-message-list-typing-dots")).toHaveCSS("background-color", V5.typingPill);
   expect(await styleOf(root.locator("#ml-thread .j3-message-list-latest-count"), ["background-color", "color"])).toEqual({
     "background-color": V5.latestCount,
