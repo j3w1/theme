@@ -4,6 +4,8 @@ import { STATUS_STATES, type J3StatusState, type J3StatusTone } from "./display.
 
 // J3EmptyState, J3ErrorState and J3WaitState: feedback state blocks and inline notices
 // from the frozen v1.38 kit (layout.js feedback() and parts.js actionContent/tone/status).
+// Auto-dismiss duration is intentionally omitted here: empty, error and wait states represent the current state of a
+// view and stay visible until resolved or dismissed (use J3Toast for transient auto-dismissing notices; WCAG 2.2.1, #1149).
 
 const STATE_TYPE = '"online" | "away" | "busy" | "offline" | "working" | "review" | "ok" | "success" | "failed" | "error" | "waiting" | "blocked" | "idle" | "queued" | "unknown" | "absent" | "warning" | "info" | "warn" | "fail" | "down"';
 

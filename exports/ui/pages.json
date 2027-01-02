@@ -943,7 +943,7 @@
       "name": "J3Card",
       "group": "Layout > Surface",
       "purpose": "Separate a small, self-contained summary from its surroundings.",
-      "usage": "Use the raised card for a short summary. Static cards have no hover effect. Put actions inside the card.",
+      "usage": "Use the raised card for a short summary. Static cards have no hover effect. Put actions inside the card. Use J3Panel for fixed-height scrolling content.",
       "onPhones": "Allow the title and actions to wrap before compressing the body.",
       "doAndDont": {
         "do": [
@@ -1257,7 +1257,7 @@
       "name": "J3Cluster",
       "group": "Layout > Arrange",
       "purpose": "Group short labels or actions in a row that can wrap.",
-      "usage": "Use a cluster for independent controls. Choose a toolbar when one arrow-key group is required.",
+      "usage": "Use a cluster for independent controls. Set :wrap=\"false\" to keep items on one row. Choose a toolbar when one arrow-key group is required.",
       "onPhones": "Actions wrap as a group and leave space between tap targets.",
       "doAndDont": {
         "do": [
@@ -7035,7 +7035,7 @@
       "name": "J3TextField",
       "group": "Forms > Text entry",
       "purpose": "Use a text field for a single line. Keep leading zeros in identifiers and use a number field for quantities.",
-      "usage": "Pair every text field with a visible label and pass external validation messages through error. Enable clearable when the user is likely to replace the value.",
+      "usage": "Pair every text field with a visible label and pass external validation messages through error. Enable clearable when the user is likely to replace the value. Use J3SearchField for search inputs and result counts.",
       "onPhones": "The label stays above the field and the keyboard action follows the field type.",
       "doAndDont": {
         "do": [

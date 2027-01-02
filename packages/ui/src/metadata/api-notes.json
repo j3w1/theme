@@ -283,6 +283,9 @@
     "J3Chip": {
       "variant": "Use unit for a non-interactive currency code beside an amount."
     },
+    "J3Cluster": {
+      "wrap": "Wrap items onto additional rows when width runs out. On by default; set false to keep one row (flex-wrap: nowrap)."
+    },
     "J3Code": {
       "#default": "Extra header content between the label and the tabs or actions.",
       "@copy": "Emits the copied text when an inline value or the code block is copied.",

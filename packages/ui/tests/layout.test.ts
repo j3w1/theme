@@ -72,6 +72,17 @@ it("builds grid columns from a count, a template or a minimum width", async () =
   wrapper.unmount();
 });
 
+it("toggles J3Cluster flex-wrap via the wrap prop (true by default)", async () => {
+  const wrapper = mount(J3Cluster, { slots: { default: () => [h("span", "One"), h("span", "Two")] } });
+  expect(wrapper.element.style.flexWrap).toBe("");
+  expect(wrapper.attributes("wrap")).toBeUndefined();
+  await wrapper.setProps({ wrap: false });
+  expect(wrapper.element.style.flexWrap).toBe("nowrap");
+  await wrapper.setProps({ wrap: true });
+  expect(wrapper.element.style.flexWrap).toBe("");
+  wrapper.unmount();
+});
+
 it("follows the provider scope and an explicit selection preference", () => {
   const wrapper = mount(J3Provider, {
     props: { selectable: false },

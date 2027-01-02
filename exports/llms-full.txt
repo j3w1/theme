@@ -763,7 +763,7 @@ import { J3Badge, J3Chip, J3Cluster } from "@j3w1/ui";
 
 ## Usage
 
-Use a cluster for independent controls. Choose a toolbar when one arrow-key group is required.
+Use a cluster for independent controls. Set :wrap="false" to keep items on one row. Choose a toolbar when one arrow-key group is required.
 
 ### Do and don't
 
@@ -806,6 +806,7 @@ Import from `@j3w1/ui`.
 | `justify` | `"start" \| "center" \| "end" \| "space-between" \| "space-around" \| "space-evenly"` | No | — | Alignment along the main axis. |
 | `padding` | `number` | No | — | Inner spacing in pixels. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+| `wrap` | `boolean` | No | `true` | Wrap items onto additional rows when width runs out. On by default; set false to keep one row (flex-wrap: nowrap). |
 
 | Slot | Props | Description |
 | --- | --- | --- |
@@ -943,7 +944,7 @@ import { J3Card, J3Grid } from "@j3w1/ui";
 
 ## Usage
 
-Use the raised card for a short summary. Static cards have no hover effect. Put actions inside the card.
+Use the raised card for a short summary. Static cards have no hover effect. Put actions inside the card. Use J3Panel for fixed-height scrolling content.
 
 ### Do and don't
 
@@ -2702,7 +2703,7 @@ const repository = ref("theme");
 
 ## Usage
 
-Pair every text field with a visible label and pass external validation messages through error. Enable clearable when the user is likely to replace the value.
+Pair every text field with a visible label and pass external validation messages through error. Enable clearable when the user is likely to replace the value. Use J3SearchField for search inputs and result counts.
 
 ### Do and don't
 

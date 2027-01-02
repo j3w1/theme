@@ -4,6 +4,8 @@ import { STATUS_STATES, type J3StatusState, type J3StatusTone } from "./display.
 
 // J3Alert, J3Banner and J3Toast: notice messages from the frozen v1.38 kit
 // (layout.js feedback() and parts.js tone/glyphs).
+// Auto-dismiss duration is intentionally on J3Toast only: J3Alert and J3Banner are persistent in-flow notices
+// dismissed via closable or when the condition clears (WCAG 2.2.1 Timing Adjustable, #1149).
 
 const MESSAGE_STATE_TYPE = '"online" | "away" | "busy" | "offline" | "working" | "review" | "ok" | "success" | "failed" | "error" | "waiting" | "blocked" | "idle" | "queued" | "unknown" | "absent" | "warning" | "info" | "warn" | "fail" | "down" | "danger"';
 

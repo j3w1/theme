@@ -66,6 +66,20 @@ test("cluster keeps source order in a row and wraps only when the width runs out
   expect(rows.size > 1).toBe(page.viewportSize().width < 600);
 });
 
+test("cluster with wrap=false keeps all items on one row", verification({
+  component: "j3cluster", category: "reflow",
+  states: ["nowrap"], variants: ["default"],
+  note: "Chromium computed layout at desktop 1280 px and narrow 360 px: flex-wrap is nowrap and every item stays on one row. No manual screen reader claim.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const cluster = root.locator("#cluster-nowrap");
+  await expect(cluster).toHaveCSS("display", "flex");
+  await expect(cluster).toHaveCSS("flex-wrap", "nowrap");
+  const items = await boxes(root.locator("#cluster-nowrap > span"));
+  const rows = new Set(items.map(item => Math.round(item.y)));
+  expect(rows.size).toBe(1);
+});
+
 test("grid makes equal columns from the default count or a minimum width", verification({
   component: "j3grid", category: "reflow",
   states: ["default", "min-width"], variants: ["default"],

@@ -5,6 +5,8 @@ import type { ComponentMetadata } from "./component";
 // header, content and footer with the v5 gap, framed by a 1 px border with v5 panel padding (v5 gap when compact).
 // As in v1.38, a title or an actions slot draws the header as J3PageHeader at level 2 (with its title line and any
 // count through J3Badge), and the header slot replaces it.
+// Fixed height is intentionally on J3Panel only (with v-j3-scroll and scrollKey), not J3Card: cards stay lightweight
+// short summaries (and may be href links where a nested scroll region is invalid); use J3Panel or J3ScrollArea (#1149).
 
 export interface J3PanelProps {
   /** The header's level 2 title, drawn by J3PageHeader; it also names the scrolling content when label is unset. */

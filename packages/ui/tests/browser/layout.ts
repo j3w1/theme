@@ -8,6 +8,7 @@ createApp(() => [
   h(J3Stack, { id: "stack" }, () => [h("div", "First"), h("div", "Second")]),
   h(J3Stack, { id: "stack-gap", gap: 4, padding: 12 }, () => [h("p", "First"), h("p", "Second")]),
   h(J3Cluster, { id: "cluster" }, () => words.map(word => h("span", word))),
+  h(J3Cluster, { id: "cluster-nowrap", wrap: false }, () => words.map(word => h("span", word))),
   h(J3Grid, { id: "grid" }, () => [h("p", "One"), h("p", "Two"), h("p", "Three")]),
   h(J3Grid, { id: "grid-min", min: 160 }, () => words.map(word => h("p", word + " status and notes"))),
   h(J3Stack, { id: "chrome", selectable: false }, () => [h("span", "Chrome label"), h("input", { "aria-label": "Editable" })]),

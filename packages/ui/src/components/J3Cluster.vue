@@ -1,14 +1,17 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useSelectable } from "../config";
-import { layoutStyle, type J3ClusterProps } from "../metadata/layout";
+import { clusterDefaults, layoutStyle, type J3ClusterProps } from "../metadata/layout";
 
 export type { J3ClusterProps } from "../metadata/layout";
 
-const props = withDefaults(defineProps<J3ClusterProps>(), { selectable: undefined });
+const props = withDefaults(defineProps<J3ClusterProps>(), { ...clusterDefaults, selectable: undefined });
 defineSlots<{ default?(): unknown }>();
 const selectable = useSelectable("content", () => props.selectable);
-const style = computed(() => layoutStyle(props));
+const style = computed(() => ({
+  ...layoutStyle(props),
+  flexWrap: props.wrap === false ? "nowrap" as const : undefined,
+}));
 </script>
 
 <template>
