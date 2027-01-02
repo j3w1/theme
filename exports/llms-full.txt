@@ -10305,9 +10305,10 @@ Composes J3Graph (reusing shared curved trunks, live call/answer pulses and redu
 
 ## Focus ring
 
+- Filter and view segmented controls: 1 px solid v5 focus red, 1 px inside its edge.
 - Flagged attention jump button: 1 px solid v5 focus red, 1 px inside its edge.
-- Table fallback agent or tool button: 1 px solid v5 focus red, 1 px inside its edge.
 - Table fallback scroll container: 1 px solid v5 focus red, 1 px inside its edge.
+- Table fallback agent or tool button: 1 px solid v5 focus red, 1 px inside its edge.
 
 ## API
 

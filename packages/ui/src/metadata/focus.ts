@@ -460,9 +460,10 @@ export const focusRings = {
     { part: "The Clear button", selector: "button.j3-filter-bar-clear", ring: "J3Button" },
   ],
   J3AgentGraph: [
+    { part: "Filter and view segmented controls", selector: 'button.j3-segmented-option[tabindex="0"]', ring: { offset: -1 } },
     { part: "Flagged attention jump button", selector: "button.j3-agent-graph-flag", ring: { offset: -1 } },
-    { part: "Table fallback agent or tool button", selector: "button.j3-agent-graph-row-btn", ring: { offset: -1 } },
     { part: "Table fallback scroll container", selector: ".j3-agent-graph-table-wrap", ring: { offset: -1 } },
+    { part: "Table fallback agent or tool button", selector: "button.j3-agent-graph-row-btn", ring: { offset: -1 } },
   ],
   J3Graph: [
     { part: "The Zoom out toolbar button (when controls is true)", selector: "button.j3-graph-zoom-out", ring: "J3Button" },

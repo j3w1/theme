@@ -55,7 +55,7 @@ import { J3ActivityRow, J3List, J3ListRow } from "../../src/index";
 import { J3Gauge, J3Latency, J3StackBar } from "../../src/index";
 import { J3Funnel, J3Gantt, J3Heatmap, J3MilestoneTrack, J3UptimeBar } from "../../src/index";
 import { J3DataTable, J3FilterBar, J3Table } from "../../src/index";
-import { J3Graph, J3NodeChip } from "../../src/index";
+import { J3AgentGraph, J3Graph, J3NodeChip } from "../../src/index";
 import { J3AssetRow, J3FxConverter, J3FxRate, J3PriceChart, J3TimeRange, J3Watchlist } from "../../src/index";
 import { J3Ledger, J3Reconcile } from "../../src/index";
 import { J3AmountField, J3BalanceHero, J3QuickActions } from "../../src/index";
@@ -409,6 +409,13 @@ createApp(() => [
     filters: ["All", "Open", "Failed"],
     active: "All",
     label: "Find a shipment",
+  })),
+  box("J3AgentGraph", h(J3AgentGraph, {
+    label: "Live agent focus",
+    view: "list",
+    agents: [{ id: "lead", name: "Lead", state: "needs-you", attentionReason: "Approve" }],
+    tools: [{ id: "git", name: "Git", kind: "cli", state: "ok" }],
+    calls: [{ id: "c1", agentId: "lead", toolId: "git", direction: "call", state: "calling" }],
   })),
   box("J3Graph", h(J3Graph, {
     label: "Review handoffs",

@@ -189,9 +189,10 @@ A component's own ring is 1 px solid v5 focus red, or v5 heading where it sits o
 | J3FilterBar | The search input | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
 | J3FilterBar | The active quick-filter tab stop (when filters are provided) | 1 px solid v5 focus red, 3 px inside its edge |
 | J3FilterBar | The Clear button | J3Button's ring |
+| J3AgentGraph | Filter and view segmented controls | 1 px solid v5 focus red, 1 px inside its edge |
 | J3AgentGraph | Flagged attention jump button | 1 px solid v5 focus red, 1 px inside its edge |
-| J3AgentGraph | Table fallback agent or tool button | 1 px solid v5 focus red, 1 px inside its edge |
 | J3AgentGraph | Table fallback scroll container | 1 px solid v5 focus red, 1 px inside its edge |
+| J3AgentGraph | Table fallback agent or tool button | 1 px solid v5 focus red, 1 px inside its edge |
 | J3Graph | The Zoom out toolbar button (when controls is true) | J3Button's ring |
 | J3Graph | The Zoom in toolbar button (when controls is true) | J3Button's ring |
 | J3Graph | The Fit to view toolbar button (when controls is true) | J3Button's ring |

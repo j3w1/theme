@@ -43,7 +43,7 @@ test(
     await expect(main.locator(".j3-agent-graph-detail")).toContainText("Approve visual review");
 
     // Switch to Table fallback and verify keyboard selection + Show in graph.
-    await main.getByRole("button", { name: "Table" }).click();
+    await main.getByRole("radio", { name: "Table" }).click();
     await expect(main.locator('[data-j3-cmp="J3AgentGraph"]')).toHaveAttribute("data-j3-view", "list");
     await expect(main.locator("table.j3-agent-graph-table").first()).toBeVisible();
     await main.getByRole("button", { name: "Show in graph" }).click();
