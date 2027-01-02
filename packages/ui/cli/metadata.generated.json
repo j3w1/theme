@@ -2743,6 +2743,8 @@
     "j3-nav-rail-cue--end",
     "j3-nav-rail-cue--start",
     "j3-nav-rail-cue-icon",
+    "j3-nav-rail-cue-slot",
+    "j3-nav-rail-cue-slot--end",
     "j3-nav-rail-icon",
     "j3-nav-rail-inner",
     "j3-nav-rail-label",
