@@ -359,21 +359,22 @@ export default /* @__PURE__ */ defineComponent({
         return parts.join(", ");
       }
 
-      function formatUnrecordedSummary(span: NormalizedFlameSpan): string {
+      function formatUnrecordedItemMeta(span: NormalizedFlameSpan): string | null {
+        const parts: string[] = [];
+        if (span.start !== null) parts.push(`Started ${formatFlameTime(span.start, unit)}`);
+        if (span.end !== null) parts.push(`Ended ${formatFlameTime(span.end, unit)}`);
+        if (span.duration !== null) parts.push(`Duration ${formatFlameTime(span.duration, unit)}`);
+        return parts.length > 0 ? parts.join(" · ") : null;
+      }
+
+      function formatUnrecordedReadout(span: NormalizedFlameSpan): string {
         const parts: string[] = [];
         if (span.start !== null) parts.push(`Start ${formatFlameTime(span.start, unit)}`);
         if (span.end !== null) parts.push(`End ${formatFlameTime(span.end, unit)}`);
-        if (span.duration !== null) parts.push(`Duration ${formatFlameTime(span.duration, unit)}`);
-        if (span.start === null && span.end === null && span.duration === null) {
-          return NOT_RECORDED;
-        }
-        const missing: string[] = [];
-        if (span.start === null) missing.push("start");
-        if (span.end === null) missing.push("end");
-        if (span.duration === null) missing.push("duration");
-        if (missing.length > 0) {
-          const joined = missing.join("/");
-          parts.push(`${joined.charAt(0).toUpperCase()}${joined.slice(1)} not recorded`);
+        if (span.duration !== null) {
+          parts.push(`Duration ${formatFlameTime(span.duration, unit)}`);
+        } else {
+          parts.push(NOT_RECORDED);
         }
         return parts.join(" · ");
       }
@@ -392,23 +393,26 @@ export default /* @__PURE__ */ defineComponent({
           return `${formatFlameTime(entry.start, unit)}–${formatFlameTime(entry.end, unit)}`;
         }
         if (entry.start !== null) {
-          return `${formatFlameTime(entry.start, unit)}–${NOT_RECORDED}`;
+          return `${formatFlameTime(entry.start, unit)}–—`;
         }
         if (entry.end !== null) {
-          return `${NOT_RECORDED}–${formatFlameTime(entry.end, unit)}`;
+          return `—–${formatFlameTime(entry.end, unit)}`;
         }
-        return NOT_RECORDED;
+        return "—";
       };
 
       const tableRows = tableView.value
-        ? graph.entries.map((entry) => ({
-            label: entry.depth > 0 ? `L${entry.depth} · ${entry.label}` : entry.label,
-            worker: entry.worker ?? "—",
-            state: entry.state ?? "—",
-            window: formatWindowCell(entry),
-            duration: formatFlameTime(entry.duration, unit),
-            share: formatFlameShare(entry.duration, graph.runDuration),
-          }))
+        ? graph.entries.map((entry) => {
+            const share = formatFlameShare(entry.duration, graph.runDuration);
+            return {
+              label: entry.depth > 0 ? `L${entry.depth} · ${entry.label}` : entry.label,
+              worker: entry.worker ?? "—",
+              state: entry.state ?? "—",
+              window: formatWindowCell(entry),
+              duration: formatFlameTime(entry.duration, unit),
+              share: share === NOT_RECORDED ? "—" : share,
+            };
+          })
         : [];
 
       const rootAttrs = filterOperationsRootAttrs(
@@ -463,7 +467,7 @@ export default /* @__PURE__ */ defineComponent({
             if (winShare !== NOT_RECORDED) metrics.push(`${winShare} of view`);
           }
         } else {
-          metrics.push(formatUnrecordedSummary(activeSpan));
+          metrics.push(formatUnrecordedReadout(activeSpan));
         }
         if (activeSpan.detail) metrics.push(activeSpan.detail);
 
@@ -653,11 +657,12 @@ export default /* @__PURE__ */ defineComponent({
                       span.state
                         ? h(J3Status, { state: span.state, size: "sm", variant: "tinted" })
                         : null,
-                      h(
-                        "span",
-                        { class: "j3-flame-graph-unrecorded-value" },
-                        formatUnrecordedSummary(span),
-                      ),
+                      (() => {
+                        const meta = formatUnrecordedItemMeta(span);
+                        return meta
+                          ? h("span", { class: "j3-flame-graph-unrecorded-value" }, meta)
+                          : null;
+                      })(),
                     ],
                   ),
                 ],

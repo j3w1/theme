@@ -137,8 +137,9 @@ describe("J3FlameGraph", () => {
     expect(wrapper.findAll(".j3-flame-graph-bar")).toHaveLength(5);
     expect(wrapper.find(".j3-flame-graph-unrecorded-head").text()).toBe("Timing not recorded (2)");
     expect(wrapper.findAll(".j3-flame-graph-unrecorded-item")).toHaveLength(2);
-    expect(wrapper.find(".j3-flame-graph-unrecorded").text()).toContain("End/duration not recorded");
-    expect(wrapper.find(".j3-flame-graph-unrecorded").text()).toContain("Not recorded");
+    expect(wrapper.find(".j3-flame-graph-unrecorded").text()).toContain("Started 9.2 s");
+    // Group heading states "Timing not recorded"; items do not repeat the heading text.
+    expect(wrapper.find(".j3-flame-graph-unrecorded-list").text()).not.toContain("Not recorded");
   });
 
   it("renders zero-duration timed spans and preserves partial duration/end without start (a3.6, a3.7)", async () => {
@@ -158,12 +159,13 @@ describe("J3FlameGraph", () => {
     // Partial timing preserves recorded duration and end without claiming Duration: Not recorded.
     const unrecText = wrapper.find(".j3-flame-graph-unrecorded").text();
     expect(unrecText).toContain("Duration 350 ms");
-    expect(unrecText).toContain("End 900 ms");
+    expect(unrecText).toContain("Ended 900 ms");
     await wrapper.find('[data-span-id="durOnly"]').trigger("click");
     expect(wrapper.find(".j3-flame-graph-readout").text()).toContain("Duration 350 ms");
-    // Table preserves recorded end in Window column.
+    // Table preserves recorded end in Window column and states Not recorded once in Duration.
     await wrapper.find("button.j3-plot-toggle").trigger("click");
-    expect(wrapper.find("table").text()).toContain("Not recorded–900 ms");
+    expect(wrapper.find("table").text()).toContain("—–900 ms");
+    expect(wrapper.find("table").text()).toContain("Not recorded");
   });
 
   it("restores keyboard focus to a flame bar when Reset zoom or a breadcrumb is activated (a3.3)", async () => {

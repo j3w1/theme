@@ -63,7 +63,7 @@ test(
     await expect(fg.locator(".j3-flame-graph-bar")).toHaveCount(6);
     await expect(fg.locator(".j3-flame-graph-unrecorded-head")).toHaveText("Timing not recorded (2)");
     await expect(fg.locator(".j3-flame-graph-unrecorded")).toContainText("Hosted CI checks");
-    await expect(fg.locator(".j3-flame-graph-unrecorded")).toContainText("End/duration not recorded");
+    await expect(fg.locator(".j3-flame-graph-unrecorded")).toContainText("Started 11.2 s");
 
     // Delegated states.
     await expect(root.locator("#fg-loading .j3-skeleton-line")).toHaveCount(4);
@@ -161,7 +161,7 @@ test(
       // Full run fits container width by default at 412 px so the trailing Review bar is visible in viewport.
       const reviewBox = await fg.locator('[data-span-id="review"]').boundingBox();
       expect(reviewBox, `review bar visible at ${width}px`).not.toBeNull();
-      expect(reviewBox!.x + reviewBox!.width).toBeLessThanOrEqual(width);
+      expect(reviewBox.x + reviewBox.width).toBeLessThanOrEqual(width);
     }
 
     // Forced-colors mode inherits system text colour on bar time and keeps dot/focus distinct (a3.4).
