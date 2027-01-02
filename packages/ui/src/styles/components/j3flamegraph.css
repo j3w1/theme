@@ -48,7 +48,7 @@
     color: var(--color-v5-subtle);
   }
 
-  .j3-flame-graph:dir(rtl) .j3-flame-graph-sep {
+  :is(.j3-flame-graph:dir(rtl), .j3-flame-graph[dir="rtl"], [dir="rtl"] .j3-flame-graph) .j3-flame-graph-sep {
     transform: scaleX(-1);
   }
 
@@ -103,15 +103,15 @@
     transform: translateX(-100%);
   }
 
-  .j3-flame-graph:dir(rtl) .j3-flame-graph-tick {
+  :is(.j3-flame-graph:dir(rtl), .j3-flame-graph[dir="rtl"], [dir="rtl"] .j3-flame-graph) .j3-flame-graph-tick {
     transform: translateX(50%);
   }
 
-  .j3-flame-graph:dir(rtl) .j3-flame-graph-tick:first-child {
+  :is(.j3-flame-graph:dir(rtl), .j3-flame-graph[dir="rtl"], [dir="rtl"] .j3-flame-graph) .j3-flame-graph-tick:first-child {
     transform: none;
   }
 
-  .j3-flame-graph:dir(rtl) .j3-flame-graph-tick:last-child {
+  :is(.j3-flame-graph:dir(rtl), .j3-flame-graph[dir="rtl"], [dir="rtl"] .j3-flame-graph) .j3-flame-graph-tick:last-child {
     transform: translateX(100%);
   }
 

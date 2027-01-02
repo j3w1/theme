@@ -177,7 +177,8 @@ test(
 
     // RTL mirrors last axis tick (m41 > 0, staying inside ticks bounds) and mirrors breadcrumb separator (a3.10, a5.1).
     await fg.locator('[data-span-id="build"]').click();
-    await fg.evaluate((el) => el.setAttribute("dir", "rtl"));
+    await expect(fg.locator(".j3-flame-graph-trail")).toBeVisible();
+    await root.evaluate((el) => el.setAttribute("dir", "rtl"));
     const rtlMetrics = await fg.evaluate((el) => {
       const ticks = el.querySelector(".j3-flame-graph-ticks").getBoundingClientRect();
       const lastTickEl = el.querySelector(".j3-flame-graph-tick:last-child");
@@ -190,7 +191,7 @@ test(
     expect(rtlMetrics.m41).toBeGreaterThan(0);
     expect(rtlMetrics.lastLeft).toBeGreaterThanOrEqual(rtlMetrics.ticksLeft - 1);
     expect(rtlMetrics.sepM11).toBe(-1);
-    await fg.evaluate((el) => el.removeAttribute("dir"));
+    await root.evaluate((el) => el.removeAttribute("dir"));
     await fg.locator("button.j3-flame-graph-reset").click();
   },
 );

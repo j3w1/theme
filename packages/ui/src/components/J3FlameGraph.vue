@@ -531,7 +531,7 @@ export default /* @__PURE__ */ defineComponent({
             ]),
             ...(() => {
               const seenDepths = new Set<number>();
-              return visibleRows.map((row, rIdx) => {
+              return visibleRows.map((row) => {
                 const showDepth = !seenDepths.has(row.depth);
                 seenDepths.add(row.depth);
                 return h(
