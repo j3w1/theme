@@ -34,7 +34,7 @@ test("the closed, open and disabled switcher has v1.38's measured look", verific
   await expect(trigger).toHaveText("Workboard");
   await expect(trigger).toHaveCSS("border-top-color", "rgb(200, 26, 26)");
   const panel = root.locator(".j3-popover-panel");
-  // Without the removed 20 px check slot (D-104), the list fits its content at 120 x 54, joined to the field's lower edge.
+  // Without the removed 20 px check slot (D-105), the list fits its content at 120 x 54, joined to the field's lower edge.
   expect(await size(panel)).toEqual([120, 54]);
   const current = list.getByRole("option", { selected: true });
   await expect(current).toHaveText("Workboard");

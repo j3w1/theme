@@ -31,7 +31,7 @@ Name each part and give it a value. Use the legend buttons to inspect a segment 
 
 ### Do and don't
 
-- Do: Keep to 2–5 segments ordered largest or semantic first (red → rose → mint).
+- Do: Keep to 2–5 segments ordered largest or semantic first (red → gold → green).
 - Don't: Don’t split a single bar into 12 tiny unreadable slivers.
 
 ### On phones

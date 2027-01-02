@@ -249,7 +249,7 @@ describe("J3CommandPalette", () => {
     expect(warnSpy.mock.calls[0]?.[0]).toContain("J3CommandPalette expects shortcut");
   });
 
-  it("shows no fallback check icon on active item without custom icon and supports #item slot (D-104)", () => {
+  it("shows no fallback check icon on active item without custom icon and supports #item slot (D-105)", () => {
     const plainWrapper = mount(SpecimenHost, {
       props: { open: true, items: ["Alpha", "Beta"] },
       global: { plugins: [UI] },

@@ -72,7 +72,7 @@ avatars under one shared soft band that sweeps every line of the block at the sa
 message sentence, a Retry button, all centred and at most 32 characters wide, and details in their own black
 monospace block, never inside the message. An inline variant (warning triangle, title · Retry, wrapping when
 narrow) serves table cells and panels. Show at most one J3Banner per active condition; never stack duplicate banners
-for the same condition (D-104).
+for the same condition (D-105).
 
 **Why:** errors must say what happened and offer one way forward.
 
@@ -83,11 +83,16 @@ for the same condition (D-104).
 ## chart.style
 
 **Rule:** Core J3Chart types have a quiet 1 px #241414 frame and finance charts the 1 px #c81a1a card frame;
-compact charts, operations charts and the treemap have none. A hatched bar or a dashed series line means
-forecast (the crosshair and reference lines are not data and may be dashed); series differ by colour, order
-and reading, and get patterns only in forced-colours mode. Gridlines are faint, bars are rounded by up to 3 px
-(histograms square), areas fade softly to black, and axis charts have a hover crosshair; series are never blue
-(`colour.charts-no-blue`). Types that share axes are J3Chart types and share axes, gridlines, tooltip,
+compact charts, operations charts and the treemap have none. Every bar, graph, meter, sparkline, progress bar
+and chart type defaults to series-1 red (`#f73f35`, `color.v5.accent`), never rose alone; rose may appear
+only as a further series beside another colour, multi-series charts keep distinct series colours with red
+first, and heatmap and Gantt scales run from dark (`#241414`) to red (`#f73f35`) (D-104). Charts or series
+that mean money in/out or another named meaning keep their meaning colours; only the unnamed default order
+changes. A hatched bar or a
+dashed series line means forecast (the crosshair and reference lines are not data and may be dashed); series
+differ by colour, order and reading, and get patterns only in forced-colours mode. Gridlines are faint, bars
+are rounded by up to 3 px (histograms square), areas fade softly to black, and axis charts have a hover
+crosshair; series are never blue (`colour.charts-no-blue`). Types that share axes are J3Chart types and share axes, gridlines, tooltip,
 crosshair, legend, number format and the empty, loading and error states; new components only for distinct
 structures. Full-size charts offer "View as table" and step through their points with the arrow keys (treemap
 tiles with Tab), announcing each value. J3Gauge (usage meter): label and caption left, 6 px bar in the middle

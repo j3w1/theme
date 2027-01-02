@@ -98,6 +98,7 @@ ordered by topic.
 | D-101 | Soft warm-grey default UI text with rose as accent | superseded | 2027-01-01 | owner (j3w1, never released; superseded by D-102, #1146) |
 | D-102 | Rose default UI text with darker rose second lines | accepted | 2027-01-01 | owner (j3w1, "B. Darker rose" with marked picture, Director msg_e56bd65de08a, #1146) |
 | D-103 | True black at rest: no tinted container backgrounds | accepted | 2027-01-02 | owner (j3w1, card oq-a4cf97af42a9d072d26d0250 "Yes, fix it now" and theme lead tab "yes i agree", #1151) |
+| D-104 | Red is the default for every chart, never rose alone | accepted | 2027-01-02 | owner (j3w1, Jan 2: "the default for bars and graphs in j3w1/theme must be a slightly dark tintent red color"; "the chosen default should always be the dark red", #1166) |
 
 ### Typography and density
 
@@ -1950,7 +1951,22 @@ White roles (`color.v5.heading` `#f4eeee`), buttons (`color.v5.bright` `#ffa2a7`
 
 **Status.** accepted · 2027-01-02 · owner (j3w1, card `oq-a4cf97af42a9d072d26d0250` "Yes, fix it now", theme lead tab "yes i agree", and Telegram `tg:250262395` "keep the tint. the previous card was responded by mistake" via OS Director `msg_3638ea12d05b`, #1151). Refines `color.v5.raised`, `color.v5.code-surface` and `color.v5.inline-tint` from D-048, replaces `color.v5.document-page`'s value from D-084, and adds `color.v5.message-other`.
 
-## D-104 Kit icons (gear, coin, home, both-ways), unmoved selection without check marks, and one banner per condition
+## D-104 Red is the default for every chart, never rose alone
+
+**Decision.** Every bar, graph, meter, sparkline, progress bar and chart type defaults to the existing series-1 red (`color.v5.accent`, `#f73f35`). Rose (`color.v5.rose` / `color.v5.bright`) is never the only colour of a chart; it may appear only as a further series beside another colour. No new colour is minted and no colour value changes:
+
+- `J3Chart` `hbar` bars (`.j3-hbar-track > i`), `histogram` bars, `scatter` points, and isolated `sparkline` points default to `color.v5.accent`.
+- Multi-series `J3Chart` types (`grouped`, `grouped-bar`, `stacked`, `multi-line`, `combo`, `donut`, `treemap`) share `CHART_SERIES_PALETTE` with `color.v5.accent` first, followed by distinct series colours (`gold`, `green`, `violet`, `bright`, `text`). Directional financial types (`waterfall`, `candlestick`) keep their semantic money-in/money-out colours.
+- Operations charts: `J3Funnel` bars default to `color.v5.accent`; `J3Heatmap` activity grids and `.j3-heatmap-scale` run from dark (`color.v5.track`) to red (`color.v5.accent`), while calendar mode keeps signed positive/negative colours; `J3Gantt` planned windows (`.j3-gantt-window`) and Planned legend dot use `color.v5.accent` on the dark `color.v5.track` line alongside `color.v5.money-in` for completed progress.
+- `J3Gauge`, `J3Chart type="gauge"`, `J3Progress`, `J3RouteProgress`, `J3Sparkline`, and `J3StackBar` keep `color.v5.accent` as their default / first series colour.
+
+Rules: `spec/rules/colour.md` (`colour.charts-no-blue`), `spec/rules/data-feedback.md` (`chart.style`).
+
+**Why.** Several chart types and examples (histogram, horizontal bars, calendar/activity heatmap, Gantt, funnel, scatter) previously defaulted to pale rose (`#e99499` / `#ffa2a7`), which looked washed out on black beside the red meter and bar charts. On Jan 2, j3w1 reviewed screenshots of all-rose vs red charts and decided: "the default for bars and graphs in j3w1/theme must be a slightly dark tintent red color"; "the chosen default should always be the dark red" (the existing series-1 red shown in the meter and bar chart).
+
+**Status.** accepted · 2027-01-02 · owner (j3w1, Jan 2 visual review, #1166).
+
+## D-105 Kit icons (gear, coin, home, both-ways), unmoved selection without check marks, and one banner per condition
 
 **Decision.** Four kit icons are added to `@j3w1/ui` (`J3Icon`), single-choice and picker selection drops check marks so labels stay centred and unmoved, and banner guidance requires one banner per condition:
 
@@ -1965,4 +1981,3 @@ White roles (`color.v5.heading` `#f4eeee`), buttons (`color.v5.bright` `#ffa2a7`
 **Why.** On Jan 2, j3w1 asked for these icons and selection rules: `"the text content should always stay centered and the checkboxes are just unnecessary"` and `"a gear ... must be the default icon for settings"`.
 
 **Status.** accepted · 2027-01-02 · owner (j3w1, #1162). Refines `field.pickers`, `field.time-date`, `icon.set` and `J3Banner` guidance.
-

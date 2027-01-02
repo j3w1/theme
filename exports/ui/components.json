@@ -10586,7 +10586,7 @@
           "Label series directly and leave the plot frameless."
         ],
         "dont": [
-          "Avoid blue series and decorative borders.",
+          "Avoid blue series, rose-only graphs and decorative borders.",
           "Avoid a compact chart for several series unless the text next to it names them."
         ]
       },
@@ -10632,7 +10632,7 @@
         ],
         "notes": []
       },
-      "exampleTitle": "Compact bar chart (Series 1 red, Series 2 rose)",
+      "exampleTitle": "Compact bar chart (Series 1 red, Series 2 gold)",
       "id": "j3chart",
       "group": "Charts > Trends",
       "import": "@j3w1/ui",
@@ -10872,7 +10872,7 @@
       "onPhones": "Tap the labelled key to inspect a category without aiming at a thin segment.",
       "doAndDont": {
         "do": [
-          "Keep to 2–5 segments ordered largest or semantic first (red → rose → mint)."
+          "Keep to 2–5 segments ordered largest or semantic first (red → gold → green)."
         ],
         "dont": [
           "Don’t split a single bar into 12 tiny unreadable slivers."
@@ -11016,7 +11016,7 @@
       },
       "methods": {},
       "keyboard": "Tab reaches the View as table toggle button (a tertiary J3Button with a 1 px focus ring offset 2 px outward) and the interactive heatmap surface (role slider, drawing a 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only). ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End step across plotted cells, announcing each reading in the polite aria-live tooltip; Enter and Space emit select with the active item and its original index; Escape clears the active readout or cancels a pointer drag. Switching to View as table replaces the heatmap with an accessible J3Table.",
-      "accessibility": "Renders an hour-by-weekday activity grid (default 24 columns in column-major order with Mon–Sun row labels and a Low–High gradient scale) or, with calendar true, a 7-column Sun–Sat calendar grid supporting leading blank offset days, positive/negative colour-mix intensity fills on approved v5 roles (money-in, money-out, rose, track, canvas), and masked mode hiding values behind ••••. Under forced colours, cells switch to distinct cross-hatch patterns and borders so intensity never relies on colour alone. Loading delegates to J3Skeleton, error delegates to J3ErrorState with Retry forwarding retry, and empty datasets delegate to J3EmptyState. Selection follows the provider and defaults to on for content.",
+      "accessibility": "Renders an hour-by-weekday activity grid (default 24 columns in column-major order with Mon–Sun row labels and a Low–High gradient scale) or, with calendar true, a 7-column Sun–Sat calendar grid supporting leading blank offset days, positive/negative colour-mix intensity fills on approved v5 roles (money-in, money-out, accent, track, canvas), and masked mode hiding values behind ••••. Under forced colours, cells switch to distinct cross-hatch patterns and borders so intensity never relies on colour alone. Loading delegates to J3Skeleton, error delegates to J3ErrorState with Retry forwarding retry, and empty datasets delegate to J3EmptyState. Selection follows the provider and defaults to on for content.",
       "purpose": "Compare activity by hour and weekday.",
       "usage": "Read the time on the top axis. Inspect a square for its exact count.",
       "onPhones": "Tap a cell for its count, or read the same data in the table.",
@@ -11070,6 +11070,7 @@
       "group": "Charts > Comparisons",
       "import": "@j3w1/ui",
       "tokens": [
+        "--color-v5-accent",
         "--color-v5-bright",
         "--color-v5-canvas",
         "--color-v5-focus",
@@ -11081,7 +11082,6 @@
         "--color-v5-money-in",
         "--color-v5-money-out",
         "--color-v5-muted",
-        "--color-v5-rose",
         "--color-v5-structure",
         "--color-v5-subtle",
         "--color-v5-text",
@@ -11204,6 +11204,7 @@
       "group": "Charts > Flows and pipelines",
       "import": "@j3w1/ui",
       "tokens": [
+        "--color-v5-accent",
         "--color-v5-canvas",
         "--color-v5-focus",
         "--color-v5-hairline",
@@ -11213,7 +11214,6 @@
         "--color-v5-line",
         "--color-v5-money-in",
         "--color-v5-muted",
-        "--color-v5-rose",
         "--color-v5-structure",
         "--color-v5-subtle",
         "--color-v5-text",
@@ -11753,7 +11753,7 @@
       },
       "methods": {},
       "keyboard": "Tab reaches the View as table toggle button (a tertiary J3Button with a 1 px focus ring offset 2 px outward) and the interactive schedule surface (role slider, drawing a 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only). ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End step across tasks, announcing label, window and completion in the polite aria-live tooltip; Enter and Space emit select with the active task and its original index; Escape clears the active readout or cancels a pointer drag. On coarse pointers, the schedule wraps in a horizontal J3ScrollArea whose viewport is keyboard-scrollable with a 3 px inset focus ring while task labels stay pinned sticky at the start edge.",
-      "accessibility": "Plots tasks along one shared schedule scale (explicit max or O(n) maximum task end) with v5 rose planned windows, v5 money-in completion fills, an optional v5 heading today marker edged in v5 canvas, a Complete/Planned/Today legend key, and a View as table toggle exposing tasks in J3Table. Inverted start/end pairs normalise safely and completion ratios clamp to 0–100 %. Under forced colours, tracks, planned bars, completion fills and the today line remain distinct in system colours. Loading delegates to J3Skeleton, error delegates to J3ErrorState with Retry forwarding retry, and empty datasets delegate to J3EmptyState. Selection follows the provider and defaults to on for content.",
+      "accessibility": "Plots tasks along one shared schedule scale (explicit max or O(n) maximum task end) with v5 accent planned windows, v5 money-in completion fills, an optional v5 heading today marker edged in v5 canvas, a Complete/Planned/Today legend key, and a View as table toggle exposing tasks in J3Table. Inverted start/end pairs normalise safely and completion ratios clamp to 0–100 %. Under forced colours, tracks, planned bars, completion fills and the today line remain distinct in system colours. Loading delegates to J3Skeleton, error delegates to J3ErrorState with Retry forwarding retry, and empty datasets delegate to J3EmptyState. Selection follows the provider and defaults to on for content.",
       "purpose": "Compare production, loading and shipping windows.",
       "usage": "Use one scale for every task and mark today once.",
       "onPhones": "Swipe the schedule horizontally. Sticky task labels keep each bar identifiable.",
@@ -11807,6 +11807,7 @@
       "group": "Charts > Schedules",
       "import": "@j3w1/ui",
       "tokens": [
+        "--color-v5-accent",
         "--color-v5-canvas",
         "--color-v5-focus",
         "--color-v5-hairline",
@@ -11816,7 +11817,6 @@
         "--color-v5-line",
         "--color-v5-money-in",
         "--color-v5-muted",
-        "--color-v5-rose",
         "--color-v5-structure",
         "--color-v5-subtle",
         "--color-v5-text",

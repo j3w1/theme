@@ -286,7 +286,7 @@ it("draws the full set only in an app that uses the kit, the same on server and 
   }
 });
 
-it("draws gear, coin, home and both-ways with token-only colours on coin (D-104)", () => {
+it("draws gear, coin, home and both-ways with token-only colours on coin (D-105)", () => {
   for (const name of ["gear", "home", "both-ways"]) {
     const wrapper = mount(J3Icon, { props: { name, size: 16 }, ...withMarks });
     expect(wrapper.get("svg").attributes("viewBox")).toBe("0 0 16 16");

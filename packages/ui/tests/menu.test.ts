@@ -135,7 +135,7 @@ describe("J3Menu", () => {
     expect(wrapper.findAll('[role="separator"]')).toHaveLength(1);
     wrapper.unmount();
 
-    // Independent on/off items with explicit boolean `checked` reserve the slot in both states so toggling never shifts text (D-104).
+    // Independent on/off items with explicit boolean `checked` reserve the slot in both states so toggling never shifts text (D-105).
     const toggleMenu = mount(J3Menu, {
       props: { label: "View", items: [{ label: "Wrap lines", checked: false }, { label: "Minimap", checked: false }], open: true },
       attachTo: document.body,

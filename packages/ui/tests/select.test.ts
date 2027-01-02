@@ -126,7 +126,7 @@ it("sends printable option keys to the search field without choosing", async () 
   wrapper.unmount();
 });
 
-it("groups option counts and reserves a leading slot only for option icons with no selection check mark (D-104)", async () => {
+it("groups option counts and reserves a leading slot only for option icons with no selection check mark (D-105)", async () => {
   const items = [{ label: "Lin", count: 1234, checked: true }, { label: "Chen", icon: "search" }, "-", "Yu"];
   const wrapper = mount(J3Select, { props: { label: "Supplier", options: items, open: true } });
   expect(wrapper.findAll(".j3-select-tick")).toHaveLength(3);

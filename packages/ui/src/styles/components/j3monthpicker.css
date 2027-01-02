@@ -1,6 +1,6 @@
 /* J3MonthPicker: compact multi-month, single-month and month-span picker in a 3x4 grid inside J3Popover
    with inline year jump, quick picks, Shift-interval selection, and non-colour-only chosen cues (bold heading text,
-   primary fill, active frame, and span rails; no check mark, D-104). */
+   primary fill, active frame, and span rails; no check mark, D-105). */
 @layer j3.components {
   .j3-month-picker {
     display: grid;

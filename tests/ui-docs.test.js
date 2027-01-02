@@ -226,20 +226,20 @@ const requiredTokens = {
   ], // C3 row 25
   J3Heatmap: [
     "--v5-size-space-2", "--v5-size-space-4", "--v5-size-space-8", "--v5-size-hair",
-    "--color-v5-canvas", "--color-v5-line", "--color-v5-track", "--color-v5-rose", "--color-v5-heading",
+    "--color-v5-canvas", "--color-v5-line", "--color-v5-track", "--color-v5-accent", "--color-v5-heading",
     "--color-v5-subtle", "--color-v5-focus", "--color-v5-money-in", "--color-v5-money-out",
     "--v5-type-font-ui", "--v5-type-font-caption", "--v5-type-mono",
   ], // C3 row 18
   J3Funnel: [
     "--v5-size-space-4", "--v5-size-space-8", "--v5-size-hair",
     "--color-v5-canvas", "--color-v5-line", "--color-v5-track", "--color-v5-hover",
-    "--color-v5-rose", "--color-v5-heading", "--color-v5-subtle", "--color-v5-focus", "--color-v5-money-in",
+    "--color-v5-accent", "--color-v5-heading", "--color-v5-subtle", "--color-v5-focus", "--color-v5-money-in",
     "--v5-type-font-ui", "--v5-type-font-caption", "--v5-type-mono",
   ], // C3 row 19
   J3Gantt: [
     "--v5-size-space-4", "--v5-size-space-8", "--v5-size-hair",
     "--color-v5-canvas", "--color-v5-line", "--color-v5-track", "--color-v5-hover",
-    "--color-v5-rose", "--color-v5-heading", "--color-v5-subtle", "--color-v5-focus", "--color-v5-money-in",
+    "--color-v5-accent", "--color-v5-heading", "--color-v5-subtle", "--color-v5-focus", "--color-v5-money-in",
     "--v5-type-font-ui", "--v5-type-font-caption", "--v5-type-mono",
   ], // C3 row 22
   J3MilestoneTrack: [

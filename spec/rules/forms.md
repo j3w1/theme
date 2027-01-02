@@ -26,7 +26,7 @@ with 0 px gap, at least its width and left-aligned, flipping only to stay on scr
 bottom sheets. J3Select and J3Multiselect lists are as wide as their content up to 360 px, or the trigger's
 width if that is larger. Rows are 24 px, text 11.5 px. Single-choice pickers (`J3Select`, `J3TimePicker`, `J3FollowUpPicker`, `J3MonthPicker`,
 `J3TagInput`, `J3CommandPalette`) never add a check mark, tick or empty reserved check slot to show selection so
-labels stay centred and unmoved (D-104); selection uses fill, bold weight (700) and `#f4eeee` text, and `Highlight` /
+labels stay centred and unmoved (D-105); selection uses fill, bold weight (700) and `#f4eeee` text, and `Highlight` /
 `HighlightText` under `forced-colors: active`. `J3Select` and `J3CommandPalette` reserve a 16 px leading icon slot
 only when an option carries an icon; `J3Multiselect` keeps its checkboxes. While open, the trigger's border takes the
 popup's #c81a1a so both read as one shape; J3Multiselect, J3TagInput and J3DatePicker keep the #e53935 border.
@@ -90,7 +90,7 @@ value from before it.
 
 **Rule:** J3TimePicker's trigger is a select showing the value with a rose chevron. Its list opens scrolled to
 the selected time, with a type-to-filter field on top ("10p", "22" jump), 30-minute steps by default (a prop),
-the selected row on #140808 in bold #f4eeee (no ✓ tick, `Highlight` / `HighlightText` in forced colours, D-104), and a soft fade at the top and bottom edges. 24-hour by
+the selected row on #140808 in bold #f4eeee (no ✓ tick, `Highlight` / `HighlightText` in forced colours, D-105), and a soft fade at the top and bottom edges. 24-hour by
 default, 12-hour with `:use24h="false"`. Ranges read "from [start] to [end]" with a "next day" caption when
 the end is not later than the start. Day chips are seven 32 px circles on #0d0707; selected = #7d1310 fill
 with a near-white letter; multi-select; each named in full for screen readers. A duration select uses the same

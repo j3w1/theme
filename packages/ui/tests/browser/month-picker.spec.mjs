@@ -229,7 +229,7 @@ test(
 );
 
 test(
-  "J3MonthPicker selected cells preserve Highlight and HighlightText under forced-colors without check marks (D-104)",
+  "J3MonthPicker selected cells preserve Highlight and HighlightText under forced-colors without check marks (D-105)",
   verification({
     component: "j3monthpicker",
     category: "appearance",
