@@ -283,3 +283,68 @@ export const heatmapMetadata = {
   },
   methods: {},
 } satisfies ComponentMetadata<J3HeatmapProps, J3HeatmapSlots, J3HeatmapEvents>;
+
+export type J3FlameGraphUnit = "ms" | "s";
+
+export interface J3FlameGraphItem {
+  /** Stable identifier used to link child spans via parentId (defaults to span index). */
+  readonly id?: string;
+  /** Optional parent span identifier for hierarchy depth calculation. */
+  readonly parentId?: string | null;
+  /** Explicit stack depth (0 = root); used when parentId does not resolve to a parent. */
+  readonly depth?: number;
+  /** Step, worker, or tool-call name shown on the bar, readout, and accessible table. */
+  readonly label?: string;
+  /** Optional worker, agent, or role name shown beside the step and in the table. */
+  readonly worker?: string;
+  /** Start time from run origin in unit; null or undefined means start is not recorded. */
+  readonly start?: number | null;
+  /** End time from run origin in unit; null or undefined means end is not recorded. */
+  readonly end?: number | null;
+  /** Explicit duration in unit when end is omitted; never invented when both end and duration are missing. */
+  readonly duration?: number | null;
+  /** Optional Orca-aligned status state (e.g. "ok", "working", "needs-you", "waiting", "review", "merged", "queued", "failed"). */
+  readonly state?: J3StatusState;
+  /** Optional short note (e.g. tool call or route) shown in the readout and accessible table. */
+  readonly detail?: string;
+}
+
+export interface J3FlameGraphProps {
+  /** Chart title and accessible flame-graph name (fallback "Run time"). */
+  label?: string;
+  /** Run steps with optional hierarchy, timing, worker, and status. Empty arrays render J3EmptyState. */
+  items?: readonly J3FlameGraphItem[];
+  /** Time unit for start, end, and duration values ("ms" or "s", default "ms"). */
+  unit?: J3FlameGraphUnit;
+  /** Renders a 4-line J3Skeleton while data is loading. */
+  loading?: boolean;
+  /** Error message; renders J3ErrorState with a Retry action that emits retry. */
+  error?: string;
+  selectable?: J3Selectable;
+}
+
+export interface J3FlameGraphEvents {
+  select: [item: J3FlameGraphItem, index: number];
+  zoom: [item: J3FlameGraphItem | null, index: number | null];
+  retry: [];
+}
+
+export type J3FlameGraphSlots = Record<never, never>;
+
+export const flameGraphMetadata = {
+  props: {
+    label: { required: false, type: "string" },
+    items: { required: false, type: "readonly J3FlameGraphItem[]" },
+    unit: { required: false, type: '"ms" | "s"', default: "ms" },
+    loading: { required: false, type: "boolean", default: false },
+    error: { required: false, type: "string" },
+    selectable: { required: false, type: 'boolean | "all"' },
+  },
+  slots: {},
+  events: {
+    select: { payload: ["item: J3FlameGraphItem", "index: number"] },
+    zoom: { payload: ["item: J3FlameGraphItem | null", "index: number | null"] },
+    retry: { payload: [] },
+  },
+  methods: {},
+} satisfies ComponentMetadata<J3FlameGraphProps, J3FlameGraphSlots, J3FlameGraphEvents>;

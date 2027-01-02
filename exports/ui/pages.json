@@ -6,10 +6,10 @@
   },
   "version": "5.8.1",
   "counts": {
-    "components": 155,
-    "shippedComponents": 155,
+    "components": 156,
+    "shippedComponents": 156,
     "pages": 60,
-    "total": 215
+    "total": 216
   },
   "components": [
     {
@@ -2952,6 +2952,73 @@
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3filterbar/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3filterbar.md"
+    },
+    {
+      "id": "j3flamegraph",
+      "name": "J3FlameGraph",
+      "group": "Charts > Schedules",
+      "purpose": "Show which worker or tool call used a run's time.",
+      "usage": "Plot recorded step durations by depth, zoom into any span, and list steps with missing timing explicitly as Not recorded.",
+      "onPhones": "Swipe the flame graph horizontally on touch screens, or switch to the table view for compact scanning.",
+      "doAndDont": {
+        "do": [
+          "Show only recorded timings and mark missing start or end values as Not recorded.",
+          "Use zoom and the table toggle so narrow spans stay readable."
+        ],
+        "dont": [
+          "Avoid inventing durations for in-progress or untimed steps.",
+          "Avoid coloured frames or side lines on span bars."
+        ]
+      },
+      "anatomy": {
+        "parts": [],
+        "note": "Depth lanes alternate on true black with a shared time ruler above, a live span readout below, and an explicit Timing not recorded list when any step lacks timing."
+      },
+      "examplesTitle": "Run time breakdown",
+      "states": [
+        "Loading",
+        "Empty",
+        "Error"
+      ],
+      "related": [
+        "j3gantt",
+        "j3milestonetrack",
+        "j3timeline",
+        "j3graph",
+        "j3chart",
+        "j3status"
+      ],
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Move to the previous or next visible span."
+          ],
+          [
+            "↑ ↓",
+            "Move to a parent or child depth lane."
+          ],
+          [
+            "Home End",
+            "Jump to the first or last visible span."
+          ],
+          [
+            "Enter Space",
+            "Zoom into the focused span and emit select."
+          ],
+          [
+            "Escape",
+            "Reset zoom back to the full run."
+          ]
+        ],
+        "notes": [
+          "The live readout announces the focused span's worker, status and duration. View as table exposes every span, including Not recorded entries, in J3Table."
+        ]
+      },
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3flamegraph/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3flamegraph.md"
     },
     {
       "id": "j3followuppicker",
@@ -8690,7 +8757,7 @@
     {
       "id": "changelog",
       "title": "Changelog",
-      "description": "Version 5.8.1 includes 155 Vue components and app themes.",
+      "description": "Version 5.8.1 includes 156 Vue components and app themes.",
       "sections": [
         {
           "id": "v5-8-1",
@@ -9475,13 +9542,13 @@
     {
       "id": "components",
       "title": "Components",
-      "description": "155 Vue components in nine general groups and five kits. Pick a card to open its page; every page has the same seven sections.",
+      "description": "156 Vue components in nine general groups and five kits. Pick a card to open its page; every page has the same seven sections.",
       "sections": [
         {
           "id": "overview",
           "title": "Overview",
           "paragraphs": [
-            "155 Vue 3.5 components in nine general groups and five domain kits. Every component page documents examples, usage, states, accessibility, API, and related components."
+            "156 Vue 3.5 components in nine general groups and five domain kits. Every component page documents examples, usage, states, accessibility, API, and related components."
           ],
           "bullets": []
         },
@@ -9609,7 +9676,7 @@
           "id": "all-apis",
           "title": "Component reference",
           "paragraphs": [
-            "Search all 155 Vue components. The props, defaults, events and slots come from the components in this version."
+            "Search all 156 Vue components. The props, defaults, events and slots come from the components in this version."
           ],
           "bullets": []
         },
@@ -11754,10 +11821,10 @@
           "title": "Vue components in 5.0",
           "paragraphs": [],
           "bullets": [
-            "Vue 3.5 components, including J3Button, J3DatePicker and 153 more.",
+            "Vue 3.5 components, including J3Button, J3DatePicker and 154 more.",
             "J3AppBar J3Status J3Stat J3StackBar J3RangeSlider J3MessageList J3Money J3Thumbnail",
             "Controls keep their 24 px height with 11.5 px labels.",
-            "Search by task or name across 215 pages. Explore related states in the gallery."
+            "Search by task or name across 216 pages. Explore related states in the gallery."
           ]
         },
         {

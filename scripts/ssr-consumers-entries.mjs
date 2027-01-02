@@ -106,6 +106,7 @@ export const entries = {
   J3Graph: { props: { nodes: [{ id: "plan", label: "Planner", x: 0, y: 20 }, { id: "docs", label: "Docs", x: 330, y: 20 }], links: [{ id: "draft", from: "plan", to: "docs" }] } },
   J3NodeChip: { props: { title: "Documentation reviewer", state: "working" } },
   J3Gantt: { props: { label: "April schedule", items: [{ label: "Production", start: 0, end: 8 }], max: 30 } },
+  J3FlameGraph: { props: { label: "Run time", items: [{ id: "run", label: "Coordinator", worker: "coordinator", start: 0, end: 1200, state: "ok" }] } },
   J3MilestoneTrack: { props: { label: "Container route", items: [{ label: "Pickup", planned: "Apr 2", state: "ok" }] } },
   J3Gauge: { props: { label: "Quota", value: 73 } },
   J3Latency: { props: { label: "Sync API", value: 148, items: [122, 135, 148] } },

@@ -1,0 +1,404 @@
+/* J3FlameGraph (#1182): zoomable run-time flame graph on true-black canvas with D-109 status tones, zebra depth lanes, no coloured frames or side lines, and reduced-motion support. */
+@layer j3.components {
+  .j3-flame-graph {
+    background-color: var(--color-v5-canvas);
+  }
+
+  .j3-flame-graph .j3-flame-graph-actions {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--v5-size-space-4);
+  }
+
+  .j3-flame-graph .j3-flame-graph-reset,
+  .j3-flame-graph .j3-plot-toggle {
+    font-size: var(--v5-type-font-ui);
+    line-height: calc(1.384615rem * 0.8125);
+  }
+
+  .j3-flame-graph .j3-flame-graph-trail {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--v5-size-space-4);
+    font-size: var(--v5-type-font-caption);
+    color: var(--color-v5-subtle);
+  }
+
+  .j3-flame-graph .j3-flame-graph-crumb {
+    appearance: none;
+    background: none;
+    border: 0;
+    padding: 2px 4px;
+    margin: 0;
+    font: inherit;
+    color: var(--color-v5-text);
+    cursor: pointer;
+    transition: color var(--v5-motion-motion-fast);
+  }
+
+  .j3-flame-graph .j3-flame-graph-crumb:hover {
+    color: var(--color-v5-heading);
+  }
+
+  .j3-flame-graph .j3-flame-graph-crumb:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: 2px;
+  }
+
+  .j3-flame-graph .j3-flame-graph-sep {
+    color: var(--color-v5-subtle);
+  }
+
+  .j3-flame-graph .j3-flame-graph-crumb-current[aria-current="location"] {
+    color: var(--color-v5-heading);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .j3-flame-graph .j3-flame-graph-canvas {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+    background-color: var(--color-v5-canvas);
+  }
+
+  .j3-flame-graph .j3-flame-graph-axis {
+    display: grid;
+    grid-template-columns: 3.5ch minmax(0, 1fr);
+    gap: var(--v5-size-space-8);
+    align-items: end;
+    padding-bottom: var(--v5-size-space-4);
+    border-bottom: var(--v5-size-hair) solid var(--color-v5-line);
+    color: var(--color-v5-subtle);
+    font-size: var(--v5-type-font-caption);
+    line-height: 1;
+  }
+
+  .j3-flame-graph .j3-flame-graph-depth-head {
+    text-align: end;
+  }
+
+  .j3-flame-graph .j3-flame-graph-ticks {
+    position: relative;
+    height: 14px;
+    min-width: 0;
+  }
+
+  .j3-flame-graph .j3-flame-graph-tick {
+    position: absolute;
+    top: 0;
+    white-space: nowrap;
+    transform: translateX(-50%);
+  }
+
+  .j3-flame-graph .j3-flame-graph-tick:first-child {
+    transform: none;
+  }
+
+  .j3-flame-graph .j3-flame-graph-tick:last-child {
+    transform: translateX(-100%);
+  }
+
+  .j3-flame-graph .j3-flame-graph-row {
+    display: grid;
+    grid-template-columns: 3.5ch minmax(0, 1fr);
+    gap: var(--v5-size-space-8);
+    align-items: center;
+    min-height: 30px;
+    padding-block: 3px;
+    background-color: var(--color-v5-canvas);
+  }
+
+  .j3-flame-graph .j3-flame-graph-row[data-zebra="even"] {
+    background-color: var(--color-v5-hover);
+  }
+
+  .j3-flame-graph .j3-flame-graph-depth {
+    text-align: end;
+    color: var(--color-v5-subtle);
+    font-size: var(--v5-type-font-caption);
+    line-height: 1;
+    user-select: none;
+  }
+
+  .j3-flame-graph .j3-flame-graph-lane {
+    position: relative;
+    height: 24px;
+    min-width: 0;
+  }
+
+  .j3-flame-graph .j3-flame-graph-bar {
+    --_j3-flame-tone: var(--color-v5-accent);
+    position: absolute;
+    inset-block: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--v5-size-space-4);
+    box-sizing: border-box;
+    min-width: 4px;
+    padding-inline: 6px;
+    margin: 0;
+    overflow: hidden;
+    border: var(--v5-size-hair) solid var(--color-v5-line);
+    border-radius: 2px;
+    background-color: color-mix(in srgb, var(--_j3-flame-tone) 14%, var(--color-v5-canvas));
+    color: var(--color-v5-text);
+    font: var(--font-weight-regular) var(--v5-type-font-ui) / 1 var(--v5-type-mono);
+    text-align: start;
+    cursor: pointer;
+    transition:
+      inset-inline-start var(--v5-motion-motion-fast),
+      width var(--v5-motion-motion-fast),
+      border-color var(--v5-motion-motion-fast),
+      background-color var(--v5-motion-motion-fast),
+      color var(--v5-motion-motion-fast);
+  }
+
+  /* D-109 Orca-aligned status tones (no coloured frames, no coloured side lines). */
+  .j3-flame-graph .j3-flame-graph-bar[data-tone="working"] { --_j3-flame-tone: var(--color-v5-gold); }
+  .j3-flame-graph .j3-flame-graph-bar[data-tone="attention"] { --_j3-flame-tone: var(--color-v5-status-attention); }
+  .j3-flame-graph .j3-flame-graph-bar[data-tone="merged"] { --_j3-flame-tone: var(--color-v5-status-merged); }
+  .j3-flame-graph .j3-flame-graph-bar[data-tone="review"] { --_j3-flame-tone: var(--color-v5-heading); }
+  .j3-flame-graph .j3-flame-graph-bar[data-tone="queued"] { --_j3-flame-tone: var(--color-v5-muted); }
+  .j3-flame-graph .j3-flame-graph-bar[data-tone="ok"] { --_j3-flame-tone: var(--color-v5-status-ok); }
+  .j3-flame-graph .j3-flame-graph-bar[data-tone="warn"] { --_j3-flame-tone: var(--color-v5-status-warn); }
+  .j3-flame-graph .j3-flame-graph-bar[data-tone="danger"] { --_j3-flame-tone: var(--color-v5-status-danger); }
+  .j3-flame-graph .j3-flame-graph-bar[data-tone="info"] { --_j3-flame-tone: var(--color-v5-status-info); }
+  .j3-flame-graph .j3-flame-graph-bar[data-tone="quiet"] { --_j3-flame-tone: var(--color-v5-status-quiet); }
+
+  .j3-flame-graph .j3-flame-graph-bar:hover,
+  .j3-flame-graph .j3-flame-graph-bar--active {
+    border-color: var(--color-v5-edge);
+    background-color: color-mix(in srgb, var(--_j3-flame-tone) 22%, var(--color-v5-canvas));
+    color: var(--color-v5-heading);
+    z-index: 1;
+  }
+
+  .j3-flame-graph .j3-flame-graph-bar[aria-pressed="true"] {
+    border-color: var(--color-v5-edge);
+    color: var(--color-v5-heading);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .j3-flame-graph .j3-flame-graph-bar--ancestor {
+    opacity: 0.72;
+  }
+
+  .j3-flame-graph .j3-flame-graph-bar--ancestor:hover,
+  .j3-flame-graph .j3-flame-graph-bar--ancestor:focus-visible {
+    opacity: 1;
+  }
+
+  .j3-flame-graph .j3-flame-graph-bar:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: 2px;
+    z-index: 2;
+  }
+
+  .j3-flame-graph .j3-flame-graph-dot {
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--_j3-flame-tone);
+    print-color-adjust: exact;
+  }
+
+  .j3-flame-graph .j3-flame-graph-bar-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .j3-flame-graph .j3-flame-graph-bar-time {
+    flex: none;
+    margin-inline-start: auto;
+    color: var(--color-v5-muted);
+    font-size: var(--v5-type-font-caption);
+    white-space: nowrap;
+  }
+
+  .j3-flame-graph .j3-flame-graph-readout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--v5-size-space-4) var(--v5-size-space-8);
+    min-height: 22px;
+    padding-top: var(--v5-size-space-4);
+    border-top: var(--v5-size-hair) solid var(--color-v5-line);
+    font-size: var(--v5-type-font-caption);
+    color: var(--color-v5-subtle);
+  }
+
+  .j3-flame-graph .j3-flame-graph-readout-name {
+    color: var(--color-v5-item-title);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .j3-flame-graph .j3-flame-graph-readout-worker {
+    color: var(--color-v5-text);
+  }
+
+  .j3-flame-graph .j3-flame-graph-readout-metrics,
+  .j3-flame-graph .j3-flame-graph-readout-summary {
+    color: var(--color-v5-subtle);
+  }
+
+  .j3-flame-graph .j3-flame-graph-readout-hint {
+    margin-inline-start: auto;
+    color: var(--color-v5-hint);
+  }
+
+  .j3-flame-graph .j3-flame-graph-notice {
+    margin: 0;
+    color: var(--color-v5-subtle);
+    font-size: var(--v5-type-font-ui);
+  }
+
+  .j3-flame-graph .j3-flame-graph-unrecorded {
+    display: grid;
+    gap: var(--v5-size-space-4);
+    padding-top: var(--v5-size-space-4);
+    border-top: var(--v5-size-hair) solid var(--color-v5-line);
+  }
+
+  .j3-flame-graph .j3-flame-graph-unrecorded-head {
+    color: var(--color-v5-subtle);
+    font-size: var(--v5-type-font-caption);
+  }
+
+  .j3-flame-graph .j3-flame-graph-unrecorded-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+  }
+
+  .j3-flame-graph .j3-flame-graph-unrecorded-item {
+    background-color: var(--color-v5-canvas);
+  }
+
+  .j3-flame-graph .j3-flame-graph-unrecorded-item[data-zebra="even"] {
+    background-color: var(--color-v5-hover);
+  }
+
+  .j3-flame-graph .j3-flame-graph-unrecorded-btn {
+    appearance: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--v5-size-space-4) var(--v5-size-space-8);
+    width: 100%;
+    min-height: 28px;
+    padding: 4px var(--v5-size-space-4);
+    margin: 0;
+    border: 0;
+    background: none;
+    color: var(--color-v5-text);
+    font: var(--font-weight-regular) var(--v5-type-font-ui) / 1.25 var(--v5-type-mono);
+    text-align: start;
+    cursor: pointer;
+    transition: color var(--v5-motion-motion-fast);
+  }
+
+  .j3-flame-graph .j3-flame-graph-unrecorded-btn:hover,
+  .j3-flame-graph .j3-flame-graph-unrecorded-btn--active {
+    color: var(--color-v5-heading);
+  }
+
+  .j3-flame-graph .j3-flame-graph-unrecorded-btn:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: -1px;
+  }
+
+  .j3-flame-graph .j3-flame-graph-unrecorded-label {
+    font-weight: var(--font-weight-bold);
+  }
+
+  .j3-flame-graph .j3-flame-graph-unrecorded-worker {
+    color: var(--color-v5-subtle);
+  }
+
+  .j3-flame-graph .j3-flame-graph-unrecorded-value {
+    margin-inline-start: auto;
+    color: var(--color-v5-subtle);
+    font-size: var(--v5-type-font-caption);
+  }
+
+  @container (max-width: 440px) {
+    .j3-flame-graph .j3-flame-graph-axis,
+    .j3-flame-graph .j3-flame-graph-row {
+      grid-template-columns: 2.8ch minmax(0, 1fr);
+      gap: var(--v5-size-space-4);
+    }
+
+    .j3-flame-graph .j3-flame-graph-tick:nth-child(2),
+    .j3-flame-graph .j3-flame-graph-tick:nth-child(4) {
+      display: none;
+    }
+
+    .j3-flame-graph .j3-flame-graph-readout-hint {
+      display: none;
+    }
+  }
+
+  @media (pointer: coarse) {
+    .j3-flame-graph .j3-flame-graph-scroll > .j3-scroll-area-viewport {
+      overscroll-behavior-inline: contain;
+    }
+
+    .j3-flame-graph .j3-flame-graph-scroll > .j3-scroll-area-gutter.j3-scroll-area-gutter--across {
+      visibility: visible;
+      opacity: 1;
+      pointer-events: none;
+    }
+
+    .j3-flame-graph .j3-flame-graph-canvas {
+      min-width: 480px;
+    }
+
+    .j3-flame-graph .j3-flame-graph-bar {
+      min-height: 28px;
+    }
+
+    .j3-flame-graph .j3-flame-graph-lane {
+      height: 28px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .j3-flame-graph .j3-flame-graph-bar,
+    .j3-flame-graph .j3-flame-graph-crumb,
+    .j3-flame-graph .j3-flame-graph-unrecorded-btn {
+      transition: none;
+    }
+  }
+
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-flame-graph .j3-flame-graph-bar,
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-flame-graph .j3-flame-graph-crumb,
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-flame-graph .j3-flame-graph-unrecorded-btn {
+    transition: none;
+  }
+
+  @media (forced-colors: active) {
+    .j3-flame-graph .j3-flame-graph-bar {
+      forced-color-adjust: none;
+      border: 1px solid CanvasText;
+      background-color: Canvas !important;
+      color: CanvasText;
+    }
+
+    .j3-flame-graph .j3-flame-graph-bar--zoomed,
+    .j3-flame-graph .j3-flame-graph-bar:hover {
+      background-color: Highlight !important;
+      color: HighlightText;
+    }
+
+    .j3-flame-graph .j3-flame-graph-dot {
+      forced-color-adjust: none;
+      background-color: CanvasText !important;
+    }
+  }
+}

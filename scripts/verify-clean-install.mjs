@@ -145,6 +145,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Heatmap: 29 * 1024, // 28755 B in run 51775951619 with the scroll memory that waits for late content (#1028), 27896 B without; next KiB only, not +10 %. Before, 28 KiB: measured 25890 B (+10 % = 28479 B, next KiB; composes useOperationsPlot -> J3Table, J3Button, J3Skeleton, J3EmptyState, J3ErrorState)
   J3Funnel: 28 * 1024, // measured 25313 B (+10 % = 27845 B, next KiB; composes useOperationsPlot -> J3Table, J3Button, J3Skeleton, J3EmptyState, J3ErrorState)
   J3Gantt: 29 * 1024, // 28826 B in run 51800246986 with explicit refresh scroll memory (#1034), 28252 B without (run 51799530126); next KiB only, not +10 %. Before, 28 KiB: measured 25621 B (+10 % = 28184 B, next KiB; composes useOperationsPlot -> J3Table, J3ScrollArea, J3Button, J3Skeleton, J3EmptyState, J3ErrorState)
+  J3FlameGraph: 32 * 1024, // composes J3Table, J3Status, J3ScrollArea, J3Button, J3Skeleton, J3EmptyState, J3ErrorState (#1182)
   J3MilestoneTrack: 29 * 1024, // 28709 B in run 51927894864 with explicit refresh scroll memory + viewport-shrink clamp (#1034) on main (#1048), 27986 B without (run 51799530126); next KiB only (lead approved), not +10 %. Before, 28 KiB: measured 25352 B (+10 % = 27888 B, next KiB; composes useOperationsPlot -> J3Table, J3Status, J3Button, J3Skeleton, J3EmptyState, J3ErrorState)
   J3UptimeBar: 29 * 1024, // 28771 B in run 51927894864 with explicit refresh scroll memory (#1034) on main (#1048), 28049 B without (run 51799530126); next KiB only, not +10 %. Before, 28 KiB: measured 25404 B (+10 % = 27945 B, next KiB; composes useOperationsPlot -> J3Table, J3Button, J3Skeleton, J3EmptyState, J3ErrorState)
   J3Graph: 29 * 1024, // measured 26766 B in run 51619328655 (+10 % = 29443 B, next KiB; composes J3Button, J3NodeChip, J3Status, rectilinear visibility-grid router, comet animation, pan/zoom/touch, and contrast-enforced region colours)
@@ -793,6 +794,7 @@ export default defineConfig({
       <J3Heatmap label="Deploys by hour" :items="[{ label: 'Mon 00:00', value: 4 }, { label: 'Tue 00:00', value: 9 }]" :columns="2" @select="(_item, index: number) => index" @retry="() => undefined" />
       <J3Funnel label="Order pipeline" :items="[{ label: 'Quoted', value: 240 }, { label: 'Delivered', value: 84 }]" @select="(item) => item.label" @retry="() => undefined" />
       <J3Gantt label="April schedule" :items="[{ label: 'Production', start: 3, end: 14, progress: 0.85, range: 'Apr 4–14' }]" :today="13" :max="30" @select="(item) => item.label" @retry="() => undefined" />
+      <J3FlameGraph label="Run time" :items="[{ id: 'run', label: 'Coordinator', worker: 'coordinator', start: 0, end: 1200, state: 'ok' }]" unit="ms" @select="(item) => item.label" @zoom="(item) => item?.label" @retry="() => undefined" />
       <J3MilestoneTrack label="Container route" :items="[{ label: 'Factory · Shenzhen', planned: 'Apr 04', actual: 'Apr 04', state: 'ok' }]" @select="(item) => item.label" @retry="() => undefined" />
       <J3UptimeBar label="Dispatch API" :items="[{ label: 'Check #1', state: 'up', value: 120 }, { label: 'Check #2', state: 'degraded', value: 410 }]" @select="(item) => item.label" @retry="() => undefined" />
       <J3Graph label="Review handoffs" :height="280" :nodes="[{ id: 'plan', label: 'Planner', state: 'working', x: 0, y: 0 }, { id: 'review', label: 'Verifier', state: 'review', x: 300, y: 0 }]" :links="[{ id: 'r1', from: 'plan', to: 'review', label: 'Review' }]" model-value="plan" @select="(node) => node.id" />
@@ -976,6 +978,9 @@ import type { J3SparklineEvents, J3SparklineProps, J3SparklineType } from "@j3w1
 import type { J3GaugeItem, J3GaugeProps, J3LatencyProps, J3StackBarItem, J3StackBarProps } from "@j3w1/ui";
 import type {
   J3FunnelEvents,
+  J3FlameGraphEvents,
+  J3FlameGraphItem,
+  J3FlameGraphProps,
   J3FunnelItem,
   J3FunnelProps,
   J3GanttEvents,
@@ -1561,6 +1566,11 @@ export const ganttProps: J3GanttProps = { label: "April schedule", items: [gantt
 export type GanttEventsCheck = J3GanttEvents;
 // @ts-expect-error J3Gantt today is a number.
 export const badGanttToday: J3GanttProps = { today: "Apr 13" };
+export const flameGraphItem: J3FlameGraphItem = { id: "run", label: "Coordinator", worker: "coordinator", start: 0, end: 1200, state: "ok" };
+export const flameGraphProps: J3FlameGraphProps = { label: "Run time", items: [flameGraphItem], unit: "ms", loading: false, error: "", selectable: true };
+export type FlameGraphEventsCheck = J3FlameGraphEvents;
+// @ts-expect-error J3FlameGraph unit is "ms" | "s".
+export const badFlameGraphUnit: J3FlameGraphProps = { unit: "hours" };
 export const milestoneItem: J3MilestoneTrackItem = { label: "Factory · Shenzhen", planned: "Apr 04", actual: "Apr 04", delay: 0, state: "ok" };
 export const milestoneTrackProps: J3MilestoneTrackProps = { label: "Container route", items: [milestoneItem], loading: false, error: "", selectable: true };
 export type MilestoneTrackEventsCheck = J3MilestoneTrackEvents;

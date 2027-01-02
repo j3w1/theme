@@ -82,6 +82,7 @@
   { "id": "j3graph", "group": "Charts > Flows and pipelines", "route": "/components/j3graph/" },
   { "id": "j3nodechip", "group": "Charts > Flows and pipelines", "route": "/components/j3nodechip/" },
   { "id": "j3gantt", "group": "Charts > Schedules", "route": "/components/j3gantt/" },
+  { "id": "j3flamegraph", "group": "Charts > Schedules", "route": "/components/j3flamegraph/" },
   { "id": "j3milestonetrack", "group": "Charts > Schedules", "route": "/components/j3milestonetrack/" },
   { "id": "j3gauge", "group": "Charts > Status", "route": "/components/j3gauge/" },
   { "id": "j3latency", "group": "Charts > Status", "route": "/components/j3latency/" },

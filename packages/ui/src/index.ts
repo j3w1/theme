@@ -138,6 +138,7 @@ import J3Latency from "./components/J3Latency.vue";
 import J3Heatmap from "./components/J3Heatmap.vue";
 import J3Funnel from "./components/J3Funnel.vue";
 import J3Gantt from "./components/J3Gantt.vue";
+import J3FlameGraph from "./components/J3FlameGraph.vue";
 import J3MilestoneTrack from "./components/J3MilestoneTrack.vue";
 import J3UptimeBar from "./components/J3UptimeBar.vue";
 import J3Table from "./components/J3Table.vue";
@@ -510,6 +511,14 @@ export type {
   J3GanttProps,
   J3GanttSlots,
 } from "./components/J3Gantt.vue";
+export { J3FlameGraph };
+export type {
+  J3FlameGraphEvents,
+  J3FlameGraphItem,
+  J3FlameGraphProps,
+  J3FlameGraphSlots,
+  J3FlameGraphUnit,
+} from "./components/J3FlameGraph.vue";
 export { J3MilestoneTrack };
 export type {
   J3MilestoneTrackEvents,
@@ -970,6 +979,7 @@ export const components: {
   readonly J3Heatmap: typeof J3Heatmap;
   readonly J3Funnel: typeof J3Funnel;
   readonly J3Gantt: typeof J3Gantt;
+  readonly J3FlameGraph: typeof J3FlameGraph;
   readonly J3MilestoneTrack: typeof J3MilestoneTrack;
   readonly J3UptimeBar: typeof J3UptimeBar;
   readonly J3Table: typeof J3Table;
@@ -1122,6 +1132,7 @@ export const components: {
   J3Heatmap,
   J3Funnel,
   J3Gantt,
+  J3FlameGraph,
   J3MilestoneTrack,
   J3UptimeBar,
   J3Table,
@@ -1303,6 +1314,7 @@ declare module "vue" {
     J3Heatmap: typeof J3Heatmap;
     J3Funnel: typeof J3Funnel;
     J3Gantt: typeof J3Gantt;
+    J3FlameGraph: typeof J3FlameGraph;
     J3MilestoneTrack: typeof J3MilestoneTrack;
     J3UptimeBar: typeof J3UptimeBar;
     J3Table: typeof J3Table;

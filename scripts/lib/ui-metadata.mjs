@@ -90,6 +90,7 @@ import {
   GANTT_RUNTIME_TOKENS,
   HEATMAP_RUNTIME_TOKENS,
   UPTIME_BAR_RUNTIME_TOKENS,
+  flameGraphMetadata,
   funnelMetadata,
   ganttMetadata,
   heatmapMetadata,
@@ -663,6 +664,11 @@ const records = [
     accessibility: "Plots tasks along one shared schedule scale (explicit max or O(n) maximum task end) with v5 accent planned windows, v5 money-in completion fills, an optional v5 heading today marker edged in v5 canvas, a Complete/Planned/Today legend key, and a View as table toggle exposing tasks in J3Table. Inverted start/end pairs normalise safely and completion ratios clamp to 0–100 %. Under forced colours, tracks, planned bars, completion fills and the today line remain distinct in system colours. Loading delegates to J3Skeleton, error delegates to J3ErrorState with Retry forwarding retry, and empty datasets delegate to J3EmptyState. Selection follows the provider and defaults to on for content.",
   },
   {
+    name: "J3FlameGraph", ...flameGraphMetadata,
+    keyboard: "Tab reaches the View as table toggle button, the Reset zoom button when zoomed, the active flame-graph bar (roving tabindex with a 1 px solid v5 focus ring offset 2 px outward), and any unrecorded-timing step rows. ArrowLeft and ArrowRight move between visible spans; ArrowUp moves to the parent span or row above; ArrowDown moves to the first child span or row below; Home and End jump to the first and last visible spans; Enter and Space zoom into the active timed span and emit select and zoom; Escape resets zoom. Switching to View as table replaces the flame graph with an accessible J3Table.",
+    accessibility: "Plots recorded run steps across alternating depth lanes on a true-black canvas with D-109 status tones, uniform quiet frames (no coloured side lines), a time axis ruler, a polite aria-live readout, and a View as table toggle exposing every step in J3Table. Steps whose start, end or duration are missing are listed separately as Not recorded and never invented. Reduced motion disables zoom and hover transitions and stills the working status indicator. Under forced colours, bars, zoomed state and focus rings remain distinct in system colours. Loading delegates to J3Skeleton, error delegates to J3ErrorState with Retry forwarding retry, and empty datasets delegate to J3EmptyState. Selection follows the provider and defaults to on for content.",
+  },
+  {
     name: "J3MilestoneTrack", ...milestoneTrackMetadata,
     keyboard: "Tab reaches the View as table toggle button (a tertiary J3Button with a 1 px focus ring offset 2 px outward) and the interactive milestone track surface (role slider, drawing a 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only). ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End step across stops, announcing stop name, arrival or ETA, planned date and delay in the polite aria-live tooltip; Enter and Space emit select with the active stop and its original index; Escape clears the active readout or cancels a pointer drag. Switching to View as table replaces the rows with an accessible J3Table.",
     accessibility: "Lists shipment stops with a plain J3Status glyph and word (Arrived when actual is set, else ETA), bold v5 text stop name, planned date in v5 subtle, actual or ETA date, and signed delay counts in v5 money-out so schedule slippage never relies on colour alone. Narrow containers below 280 px reflow the status chip cleanly onto its own row without horizontal overflow. Loading delegates to J3Skeleton, error delegates to J3ErrorState with Retry forwarding retry, and empty datasets delegate to J3EmptyState. Selection follows the provider and defaults to on for content.",
@@ -965,6 +971,7 @@ const EXTRA_CSS_SELECTORS = {
   J3Heatmap: /\.(?:j3-plot(?:-[\w-]+)?)(?=--|[^\w-]|$)/,
   J3Funnel: /\.(?:j3-plot(?:-[\w-]+)?)(?=--|[^\w-]|$)/,
   J3Gantt: /\.(?:j3-plot(?:-[\w-]+)?)(?=--|[^\w-]|$)/,
+  J3FlameGraph: /\.(?:j3-plot(?:-[\w-]+)?)(?=--|[^\w-]|$)/,
   J3MilestoneTrack: /\.(?:j3-plot(?:-[\w-]+)?)(?=--|[^\w-]|$)/,
   J3UptimeBar: /\.(?:j3-plot(?:-[\w-]+)?)(?=--|[^\w-]|$)/,
   J3Graph: /\.j3-graph(?:-[\w-]+)?(?=--|[^\w-]|$)/,

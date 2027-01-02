@@ -53,7 +53,7 @@ import { J3Alert, J3Banner, J3Toast } from "../../src/index";
 import { J3Chart, J3Sparkline } from "../../src/index";
 import { J3ActivityRow, J3List, J3ListRow } from "../../src/index";
 import { J3Gauge, J3Latency, J3StackBar } from "../../src/index";
-import { J3Funnel, J3Gantt, J3Heatmap, J3MilestoneTrack, J3UptimeBar } from "../../src/index";
+import { J3FlameGraph, J3Funnel, J3Gantt, J3Heatmap, J3MilestoneTrack, J3UptimeBar } from "../../src/index";
 import { J3DataTable, J3FilterBar, J3Table } from "../../src/index";
 import { J3Graph, J3NodeChip } from "../../src/index";
 import { J3AssetRow, J3FxConverter, J3FxRate, J3PriceChart, J3TimeRange, J3Watchlist } from "../../src/index";
@@ -353,6 +353,14 @@ createApp(() => [
       { label: "Purchase order", start: 0, end: 4, progress: 1, range: "Apr 1–4" },
       { label: "Production", start: 3, end: 14, progress: 0.85, range: "Apr 4–14" },
       { label: "Ocean freight", start: 16, end: 27, progress: 0, range: "Apr 17–27" },
+    ],
+  })),
+  box("J3FlameGraph", h(J3FlameGraph, {
+    label: "Run time",
+    items: [
+      { id: "run", label: "Deliver #1182", worker: "coordinator", start: 0, end: 6000, state: "ok" },
+      { id: "build", parentId: "run", label: "Implement", worker: "build-fast", start: 500, end: 4200, state: "ok" },
+      { id: "review", parentId: "run", label: "Review", worker: "review-fast", start: 4400, end: 5900, state: "review" },
     ],
   })),
   box("J3MilestoneTrack", h(J3MilestoneTrack, {
