@@ -66,7 +66,7 @@
     grid-column: 1 / -1;
     grid-row: 2;
     min-width: 0;
-    font-size: clamp(calc(1.538462rem * 0.8125), 5vw, calc(1.846154rem * 0.8125));
+    font-size: clamp(calc(1.230769rem * 0.8125), 4.75vw, calc(1.846154rem * 0.8125));
     font-weight: 700;
     line-height: 1.25;
     font-variant-numeric: tabular-nums;

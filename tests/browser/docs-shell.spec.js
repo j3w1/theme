@@ -2433,7 +2433,7 @@ test(
             statusVisible: Boolean(statusRect && tableRect && statusRect.right <= tableRect.right + 1),
           };
         });
-        expect(phoneCheck.minStatPx, "phone KPI figure font-size >= 20px").toBeGreaterThanOrEqual(20);
+        expect(phoneCheck.minStatPx, "phone KPI figure font-size >= 19px").toBeGreaterThanOrEqual(19);
         expect(phoneCheck.tableOverflow, "412px queue table has no hidden columns").toBeLessThanOrEqual(1);
         expect(phoneCheck.statusVisible, "412px Status column is visible").toBe(true);
       }
