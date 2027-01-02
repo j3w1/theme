@@ -299,11 +299,13 @@ test("J3MessageList renders day pill, typing pill (D-070), latest count (D-071),
   category: "keyboard",
   states: ["day-pill", "unread-divider", "typing", "jump-to-latest", "reduced-motion", "focus-visible"],
   variants: ["default", "provider-reduced-motion", "media-reduced-motion"],
-  note: "Chromium computed styles, keyboard focus rings and reduced-motion pause for J3MessageList (day pill #241414, D-070 typing pill #0d0707, D-071 latest count #9e1d1a on #f4eeee, 1 px solid #e53935 keyboard focus rings at v1.38 offsets).",
+  note: "Chromium computed styles, keyboard focus rings and reduced-motion pause for J3MessageList (day pill #000000 with #482b2b line, D-070 typing pill #0d0707, D-071 latest count #9e1d1a on #f4eeee, 1 px solid #e53935 keyboard focus rings at v1.38 offsets).",
 }), async ({ page }) => {
   const root = await fixture(page);
 
-  await expect(root.locator("#ml-thread .j3-message-list-day:not(.j3-message-list-day--unread) > span").first()).toHaveCSS("background-color", V5.track);
+  const dayPill = root.locator("#ml-thread .j3-message-list-day:not(.j3-message-list-day--unread) > span").first();
+  await expect(dayPill).toHaveCSS("background-color", V5.canvas);
+  await expect(dayPill).toHaveCSS("border-top-color", V5.line);
   await expect(root.locator("#ml-thread .j3-message-list-typing-dots")).toHaveCSS("background-color", V5.typingPill);
   expect(await styleOf(root.locator("#ml-thread .j3-message-list-latest-count"), ["background-color", "color"])).toEqual({
     "background-color": V5.latestCount,
