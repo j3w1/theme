@@ -35,7 +35,7 @@ const sections: J3SidebarNavGroup[] = [
 
 ## Usage
 
-Use items for a flat list or groups for nested sections. Give groups stable IDs. Links follow href. The model updates before select returns the original item. Use the item slot for custom content. Give it a scrollKey to keep the scroll position and the open groups per history entry. Open groups need a browser with the Navigation API; elsewhere a new mount starts from the defaults with the current item's branch open.
+Use a flat list or nested groups with stable IDs. Share a scroll key to keep scroll position and open groups across navigation.
 
 ### Styling hooks
 
@@ -48,7 +48,7 @@ In a flat list, `--j3-sidebar-nav-icon-gap` overrides the gap between a leading 
 
 ### On phones
 
-Place the same navigation in a drawer with one scroll area. Share a scrollKey across layouts to keep the scroll position and the open groups on close. Escape collapses the nearest group or closes the drawer.
+Place the same navigation in a drawer with one scroll area. Escape collapses the nearest group or closes the drawer.
 
 ### Anatomy
 

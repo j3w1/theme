@@ -2,20 +2,13 @@
 
 ## content.writing
 
-**Rule:** Public text follows one writing standard: one idea per sentence, paragraphs of at most 4 lines;
-three or more numbers or settings become a small table or key–value list. Inline code is only for a short
-literal (≤ about 32 characters) inside a sentence; 2–3 short values are one chip each, separated by ", "; 4 or
-more become a list, chip row or table; a long value that must stay whole becomes a code block with copy. Font
-stacks show as a font table (family written in its own font, role, platform) with the CSS value below as one
-code block. Counts read "N word" with a space and the right plural. Keys are J3Kbd; colours are swatch + token
-name, never raw hex in prose.
+**Rule:** Public text is written for people only; agent instructions and exhaustive API details live in the repository (`agents/consume.md`, `exports/ui/briefs/`, `exports/ui/contracts/`). Public text follows one writing standard: one idea per sentence, paragraphs of at most 4 lines (doc page paragraphs ≤ 40 words, bullets ≤ 25 words); component page text stays short (`purpose` ≤ 25 words, `usage` ≤ 30 words without prop/event lists, `onPhones` ≤ 30 words, each Do/Don't item ≤ 25 words, each anatomy part/note ≤ 30 words, each accessibility note ≤ 30 words) with no `v-model`/`update:` bindings or agent-instruction prose. Three or more numbers or settings become a small table or key–value list. Inline code is only for a short literal (≤ about 32 characters) inside a sentence; 2–3 short values are one chip each, separated by ", "; 4 or more become a list, chip row or table; a long value that must stay whole becomes a code block with copy. Font stacks show as a font table (family written in its own font, role, platform) with the CSS value below as one code block. Counts read "N word" with a space and the right plural. Keys are J3Kbd; colours are swatch + token name, never raw hex in prose.
 
-**Why:** short, structured text reads well in a compact monospace theme.
+**Why:** short, structured text reads well in a compact monospace theme, and keeping agent detail in repository files avoids cluttering human pages.
 
-**Do / Don't:** Do write "3 files". Don't write "3files" or a paragraph of values.
+**Do / Don't:** Do write "3 files" and keep component usage to one or two short sentences. Don't write "3files", paste prop/event lists into usage, or write agent instructions on docs pages.
 
-**Check:** review; docs-lint in `scripts/site-check.mjs` finds internal labels, and raw colours in the site's
-own styles.
+**Check:** review; docs-lint in `scripts/site-check.mjs` enforces the page-text length and human-only rules, finds internal labels, and checks for raw colours in the site's own styles.
 
 ## content.blocks
 
@@ -120,10 +113,11 @@ thin red frame around each specimen.
 
 **Rule:** Every docs page has a Markdown twin at the same path + `.md` (the home page's is `index.md`), linked
 from the page head (`rel="alternate" type="text/markdown"`); "View as Markdown" shows the same text in the
-page. The site also serves `llms.txt`, `llms-full.txt` (every page in sidebar order) and `components.json`
-(name, import, props, events, slots, tokens used, keyboard and accessibility notes, docs URL), generated from
-the component metadata, like the API tables. The Use with agents page has a copy-ready prompt. A release check
-fails when twins, `components.json` or llms links drift from the source.
+page. The site also serves `llms.txt` (one short list of links to the repository files at the released version)
+and `components.json` (name, import, props, events, slots, tokens used, keyboard and accessibility notes, docs
+URL), generated from the component metadata, like the API tables. The site does not publish `llms-full.txt`;
+the Use with agents page stays a few lines linking to the repository files. A release check fails when twins,
+`components.json` or `llms.txt` drift from the source.
 
 **Why:** agents read the same truth people see.
 

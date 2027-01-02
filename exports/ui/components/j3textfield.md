@@ -23,7 +23,7 @@ const repository = ref("theme");
 
 ## Usage
 
-Pair every text field with a visible label and pass external validation messages through error. Enable clearable when the user is likely to replace the value. Use J3SearchField for search inputs and result counts.
+Pair every text field with a visible label and show external validation errors beside it. Enable clearable when values are replaced often; use J3SearchField for search.
 
 ### Do and don't
 

@@ -28,7 +28,7 @@ import { J3HoverCard, J3Stack, J3Text } from "@j3w1/ui";
 
 ## Usage
 
-Hover for 300 ms, focus with Tab or tap to open. The card stays open while the pointer moves into it and closes 150 ms after it leaves, on Escape or on an outside tap. On phones it opens as a bottom sheet.
+Hover, focus with Tab or tap to open. The card stays open while the pointer moves inside and closes on Escape or outside tap.
 
 ### Do and don't
 
@@ -41,7 +41,7 @@ Tap the trigger to open the detail sheet. It stays open until you close it, tap 
 
 ### Anatomy
 
-Hover for 300 ms, focus with Tab or tap to open. The card stays open while the pointer moves into it and closes 150 ms after it leaves, on Escape or on an outside tap. On phones it opens as a bottom sheet.
+A trigger paired with a floating card on desktop or a bottom sheet on phones.
 
 ## States
 

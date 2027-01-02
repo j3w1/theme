@@ -5,7 +5,7 @@ import postcss from "postcss";
 import valueParser from "postcss-value-parser";
 import { repoRoot, stableJson, writeFileEnsured } from "../../scripts/lib/fs.mjs";
 import { attribute } from "../../scripts/lib/markup.mjs";
-import { SHORT_START, UI_RULES } from "../../scripts/lib/ui-rules.mjs";
+import { loadPageText, PAGE_TEXT_PATH } from "../../scripts/lib/ui-page-text.mjs";
 import { buildDetailedRoutes, renderRouteMarkdown, SITE_BASE, SITE_URL } from "./routes.mjs";
 
 const D1_COMPONENTS_JSON = path.join(repoRoot, "exports/ui/components.json");
@@ -15,7 +15,6 @@ const DEFAULT_DIST_DIR = path.join(repoRoot, "dist");
 /** The site's theme and the page frame it takes from the package. */
 const THEME_DIRS = ["site/.vitepress/theme", "packages/ui/src/docs"].map((dir) => path.join(repoRoot, dir));
 
-const SECTION_RULE = "=".repeat(80);
 const EXTERNAL_SCHEME_RE = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i;
 const HEX_COLOUR_RE = /^#[0-9a-f]{3,8}$/i;
 
@@ -186,70 +185,28 @@ function normalizePlaceholderTwinMarkdown(rawMarkdown, { siteUrl, packageName, v
     .trimEnd();
 }
 
-function buildLlmsIndex({ packageName, version, siteUrl, orderedRoutes }) {
-  const lines = [
+function buildLlmsIndex({ packageName, version }) {
+  const tag = `v${version}`;
+  const blob = `https://github.com/j3w1/theme/blob/${tag}`;
+  const tree = `https://github.com/j3w1/theme/tree/${tag}`;
+  const raw = `https://raw.githubusercontent.com/j3w1/theme/${tag}`;
+  return [
     `# ${packageName} ${version} — j3w1/theme`,
     "",
-    "> Compact, dark Vue 3.5 UI kit: components, design tokens and app themes.",
+    "> This docs site is for people. Agent instructions, briefs and contracts live in the repository at the released tag.",
     "",
-    SHORT_START,
+    `- [Releases](https://github.com/j3w1/theme/releases): choose the newest published stable release first`,
+    `- [Consumer guide](${blob}/agents/consume.md): reading protocol, rules, lock format and report checklist`,
+    `- [Repository index (exports/llms.txt)](${raw}/exports/llms.txt): full link index at ${tag}`,
+    `- [Manifest (theme.json)](${raw}/theme.json): versions, profiles and export paths`,
+    `- [Component catalogue (components.json)](${raw}/exports/ui/components.json): props, slots, events, methods and tokens`,
+    `- [Component briefs](${tree}/exports/ui/briefs): keyboard and accessibility briefs per component`,
+    `- [Component contracts](${tree}/exports/ui/contracts): JSON contract per component`,
+    `- [Resolved tokens](${raw}/exports/tokens.resolved.json): every profile with aliases resolved`,
+    `- [Token CSS](${raw}/exports/tokens.css): custom properties`,
+    `- [Contributor instructions](${blob}/AGENTS.md): rules for changing the theme repository`,
     "",
-    UI_RULES,
-    "",
-    "## Machine-readable files",
-    "",
-    `- [Complete site documentation (llms-full.txt)](${siteUrl}llms-full.txt): every canonical page twin concatenated in sidebar reading order`,
-    `- [Component catalogue (components.json)](${siteUrl}components.json): structured props, slots, events, methods and tokens for every shipped component`,
-    "",
-  ];
-
-  let activeSection = null;
-  for (const route of orderedRoutes) {
-    const sectionName = route.kind === "component" ? "Components" : route.group;
-    if (sectionName !== activeSection) {
-      if (activeSection !== null) lines.push("");
-      lines.push(`## ${sectionName}`, "");
-      activeSection = sectionName;
-    }
-    const detail =
-      route.kind === "component"
-        ? `${route.group}${route.subgroup ? ` > ${route.subgroup}` : ""} — ${route.description}`
-        : route.description;
-    lines.push(`- [${route.title}](${route.markdownUrl}): ${detail}`);
-  }
-
-  return `${lines.join("\n").trimEnd()}\n`;
-}
-
-function buildLlmsFull({ packageName, version, orderedRoutes, twins, missingRoutes = new Set() }) {
-  const chunks = [
-    [
-      `# ${packageName} ${version} — Complete Site Documentation`,
-      "",
-      "> Every canonical documentation page, shipped component reference and app-theme guide concatenated in canonical sidebar reading order.",
-    ].join("\n"),
-  ];
-
-  for (const route of orderedRoutes) {
-    const twinContent = twins.get(route.markdownPath);
-    if (typeof twinContent !== "string") {
-      if (missingRoutes.has(route.markdownPath)) continue;
-      throw new Error(`Missing generated twin for route ${route.path}`);
-    }
-    chunks.push(
-      [
-        SECTION_RULE,
-        `PAGE: ${route.path}`,
-        `URL: ${route.url}`,
-        `MARKDOWN: ${route.markdownUrl}`,
-        SECTION_RULE,
-        "",
-        twinContent.trimEnd(),
-      ].join("\n"),
-    );
-  }
-
-  return `${chunks.join("\n\n")}\n`;
+  ].join("\n");
 }
 
 /**
@@ -308,8 +265,7 @@ export async function generateAgentFiles(inputs = {}, options = {}) {
     twins.set(route.markdownPath, `${frontmatter}\n\n${body}\n`);
   }
 
-  const llmsTxt = buildLlmsIndex({ packageName, version, siteUrl, orderedRoutes });
-  const llmsFullTxt = buildLlmsFull({ packageName, version, orderedRoutes, twins, missingRoutes });
+  const llmsTxt = buildLlmsIndex({ packageName, version });
 
   return {
     version,
@@ -319,7 +275,6 @@ export async function generateAgentFiles(inputs = {}, options = {}) {
     routes: orderedRoutes,
     twins,
     llmsTxt,
-    llmsFullTxt,
     componentsJsonBytes,
     sourceErrors,
     missingRoutes,
@@ -327,7 +282,7 @@ export async function generateAgentFiles(inputs = {}, options = {}) {
 }
 
 /**
- * Emit all Markdown twins, llms.txt, llms-full.txt, and components.json into distDir.
+ * Emit all Markdown twins, llms.txt, and components.json into distDir.
  * @param {{ distDir?: string, inputs?: Record<string, unknown> }} [options]
  */
 export async function emitAgentFiles(options = {}) {
@@ -340,9 +295,9 @@ export async function emitAgentFiles(options = {}) {
     throw new Error(`Refusing to emit agent files into distDir with symbolic links: ${symlinks.join(", ")}`);
   }
 
-  // Prune any orphan .md files already in distDir before writing fresh twins.
+  // Prune any orphan .md files or retired site llms-full.txt already in distDir before writing fresh twins.
   for (const rel of existingFiles) {
-    if (rel.endsWith(".md") && !generated.twins.has(rel)) {
+    if ((rel.endsWith(".md") && !generated.twins.has(rel)) || rel === "llms-full.txt") {
       await fs.unlink(path.join(distDir, rel));
     }
   }
@@ -358,9 +313,6 @@ export async function emitAgentFiles(options = {}) {
 
   await writeFileEnsured(path.join(distDir, "llms.txt"), generated.llmsTxt);
   writtenFiles.push("llms.txt");
-
-  await writeFileEnsured(path.join(distDir, "llms-full.txt"), generated.llmsFullTxt);
-  writtenFiles.push("llms-full.txt");
 
   return {
     distDir,
@@ -711,11 +663,19 @@ export async function checkAgentDrift(distDir = DEFAULT_DIST_DIR, options = {}) 
     }
   }
 
-  // 4. Verify projected components.json, llms.txt, and llms-full.txt as regular files byte-for-byte.
+  // 4. Verify projected components.json and llms.txt as regular files byte-for-byte,
+  //    and refuse retired site-root llms-full.txt.
+  if (allDistFileSet.has("llms-full.txt")) {
+    errors.push({
+      file: "llms-full.txt",
+      line: 1,
+      rule: "retired-root-artifact",
+      message: "llms-full.txt must not be published on the docs site; agent detail stays in repository files",
+    });
+  }
   const rootArtifacts = [
     ["components.json", expected.componentsJsonBytes, "projected exports/ui/components.json (version -> package.version)", true],
     ["llms.txt", Buffer.from(expected.llmsTxt, "utf8"), "generated llms.txt", true],
-    ["llms-full.txt", Buffer.from(expected.llmsFullTxt, "utf8"), "generated llms-full.txt", expected.missingRoutes.size === 0],
   ];
 
   for (const [relFile, expectedBytes, sourceLabel, compareBytes] of rootArtifacts) {
@@ -847,18 +807,6 @@ function splitFrontmatter(sectionLines) {
   };
 }
 
-function isLlmsFullPageHeaderAt(lines, startIndex) {
-  return (
-    startIndex >= 0 &&
-    startIndex + 4 < lines.length &&
-    lines[startIndex] === SECTION_RULE &&
-    /^PAGE: \/(?:.*\/)?$/.test(lines[startIndex + 1]) &&
-    lines[startIndex + 2].startsWith("URL: ") &&
-    lines[startIndex + 3].startsWith("MARKDOWN: ") &&
-    lines[startIndex + 4] === SECTION_RULE
-  );
-}
-
 function escapeRegExp(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
@@ -974,7 +922,6 @@ function scanMarkdownWithInheritedD1(
   // Listed apart so the report names the source; scripts/site-check.mjs fails while there is one.
   const lines = text.replaceAll("\r\n", "\n").split("\n");
   const componentMatch = /^components\/(j3[a-z0-9]+)\.md$/.exec(relFile);
-  const isLlmsFull = relFile === "llms-full.txt";
 
   /** @type {Map<string, Map<string, number>>} */
   const componentCountsCache = new Map();
@@ -987,40 +934,13 @@ function scanMarkdownWithInheritedD1(
   };
 
   /** @type {Array<{ startLine: number, componentId: string | null, lines: string[] }>} */
-  const sections = [];
-  let currentSection = {
-    startLine: 1,
-    componentId: componentMatch ? componentMatch[1] : null,
-    lines: [],
-  };
-
-  let splitFence = null;
-  for (let i = 0; i < lines.length; i += 1) {
-    const line = lines[i];
-
-    // Recognize the exact generated llms-full.txt 5-line page header framing ONLY outside code fences
-    // so fenced examples quoting a complete 5-line header never split the fence or section (a5.2, a6.2).
-    if (isLlmsFull && splitFence === null && isLlmsFullPageHeaderAt(lines, i)) {
-      if (currentSection.lines.length > 0) {
-        sections.push(currentSection);
-      }
-      const pageLine = lines[i + 1];
-      const pageCompMatch = /^PAGE: \/components\/(j3[a-z0-9]+)\/$/.exec(pageLine);
-      i += 4;
-      currentSection = {
-        startLine: i + 2,
-        componentId: pageCompMatch ? pageCompMatch[1] : null,
-        lines: [],
-      };
-      continue;
-    }
-
-    splitFence = updateFenceState(line, splitFence);
-    currentSection.lines.push(line);
-  }
-  if (currentSection.lines.length > 0) {
-    sections.push(currentSection);
-  }
+  const sections = lines.length > 0
+    ? [{
+        startLine: 1,
+        componentId: componentMatch ? componentMatch[1] : null,
+        lines,
+      }]
+    : [];
 
   const seenErrorRules = new Set();
   const seenWarningKeys = new Set();
@@ -1469,11 +1389,146 @@ function extractVueStyleBlocks(vueSource) {
   return blocks;
 }
 
+export const PAGE_TEXT_WORD_LIMITS = Object.freeze({
+  purpose: 25,
+  usage: 30,
+  onPhones: 30,
+  doAndDont: 25,
+  anatomy: 30,
+  a11yNote: 30,
+  pageParagraph: 40,
+  pageBullet: 25,
+});
+
+const COMPONENT_API_BINDING_RE = /\b(?:v-model(?::[a-zA-Z0-9_-]+)?|update:[a-zA-Z0-9_-]+)\b/i;
+const COMPONENT_AGENT_FILE_RE = /\b(?:llms\.txt|components\.json|exports\/ui\/(?:briefs|contracts))\b/i;
+const AGENT_PROSE_RE = /\b(?:coding agents?|AI agents?|an agent|for agents|LLMs?)\b/i;
+const LLMS_FULL_RE = /\bllms-full\.txt\b/i;
+
+function wordCount(text) {
+  return String(text ?? "").trim().split(/\s+/).filter(Boolean).length;
+}
+
+function stripMarkdownLinkTargets(text) {
+  return String(text ?? "").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1");
+}
+
 /**
- * Scan all built HTML, Markdown twins, llms.txt/llms-full.txt, and the theme's own sources
- * for banned or stale content (content.current-only).
+ * Enforce content.writing length limits and human-only wording on page-text.json with no exception list.
+ * @param {any} pageText
+ * @param {Array<{ file: string, line: number, rule: string, message: string }>} errors
+ */
+export function lintPageTextWriting(pageText, errors) {
+  const checkLength = (where, text, maxWords) => {
+    const count = wordCount(text);
+    if (count > maxWords) {
+      errors.push({
+        file: PAGE_TEXT_PATH,
+        line: 1,
+        rule: "writing-too-long",
+        message: `${where} has ${count} words (max ${maxWords})`,
+      });
+    }
+  };
+  const checkHumanOnly = (where, text, { isComponent }) => {
+    const raw = String(text ?? "");
+    const prose = stripMarkdownLinkTargets(raw);
+    if (LLMS_FULL_RE.test(raw)) {
+      errors.push({
+        file: PAGE_TEXT_PATH,
+        line: 1,
+        rule: "writing-for-agents",
+        message: `${where} references retired site file llms-full.txt`,
+      });
+    }
+    const agentMatch = AGENT_PROSE_RE.exec(prose);
+    if (agentMatch) {
+      errors.push({
+        file: PAGE_TEXT_PATH,
+        line: 1,
+        rule: "writing-for-agents",
+        message: `${where} contains agent-directed wording (${JSON.stringify(agentMatch[0])})`,
+      });
+    }
+    if (isComponent) {
+      const apiMatch = COMPONENT_API_BINDING_RE.exec(raw);
+      if (apiMatch) {
+        errors.push({
+          file: PAGE_TEXT_PATH,
+          line: 1,
+          rule: "writing-prop-list",
+          message: `${where} names API binding ${JSON.stringify(apiMatch[0])}; keep API detail in the table and briefs`,
+        });
+      }
+      const fileMatch = COMPONENT_AGENT_FILE_RE.exec(raw);
+      if (fileMatch) {
+        errors.push({
+          file: PAGE_TEXT_PATH,
+          line: 1,
+          rule: "writing-for-agents",
+          message: `${where} references agent file ${JSON.stringify(fileMatch[0])}`,
+        });
+      }
+    }
+  };
+
+  for (const [id, comp] of Object.entries(pageText?.components ?? {})) {
+    const prefix = `components.${id}`;
+    checkLength(`${prefix}.purpose`, comp.purpose, PAGE_TEXT_WORD_LIMITS.purpose);
+    checkHumanOnly(`${prefix}.purpose`, comp.purpose, { isComponent: true });
+
+    checkLength(`${prefix}.usage`, comp.usage, PAGE_TEXT_WORD_LIMITS.usage);
+    checkHumanOnly(`${prefix}.usage`, comp.usage, { isComponent: true });
+
+    checkLength(`${prefix}.onPhones`, comp.onPhones, PAGE_TEXT_WORD_LIMITS.onPhones);
+    checkHumanOnly(`${prefix}.onPhones`, comp.onPhones, { isComponent: true });
+
+    for (const kind of ["do", "dont"]) {
+      (comp.doAndDont?.[kind] ?? []).forEach((item, idx) => {
+        checkLength(`${prefix}.doAndDont.${kind}[${idx}]`, item, PAGE_TEXT_WORD_LIMITS.doAndDont);
+        checkHumanOnly(`${prefix}.doAndDont.${kind}[${idx}]`, item, { isComponent: true });
+      });
+    }
+    if (comp.anatomy?.note) {
+      checkLength(`${prefix}.anatomy.note`, comp.anatomy.note, PAGE_TEXT_WORD_LIMITS.anatomy);
+      checkHumanOnly(`${prefix}.anatomy.note`, comp.anatomy.note, { isComponent: true });
+    }
+    (comp.anatomy?.parts ?? []).forEach((part, idx) => {
+      checkLength(`${prefix}.anatomy.parts[${idx}]`, part, PAGE_TEXT_WORD_LIMITS.anatomy);
+      checkHumanOnly(`${prefix}.anatomy.parts[${idx}]`, part, { isComponent: true });
+    });
+    (comp.a11y?.notes ?? []).forEach((note, idx) => {
+      checkLength(`${prefix}.a11y.notes[${idx}]`, note, PAGE_TEXT_WORD_LIMITS.a11yNote);
+      checkHumanOnly(`${prefix}.a11y.notes[${idx}]`, note, { isComponent: true });
+    });
+    (comp.usageNote?.paragraphs ?? []).forEach((para, idx) => {
+      checkLength(`${prefix}.usageNote.paragraphs[${idx}]`, para, PAGE_TEXT_WORD_LIMITS.usage);
+      checkHumanOnly(`${prefix}.usageNote.paragraphs[${idx}]`, para, { isComponent: true });
+    });
+  }
+
+  for (const [id, page] of Object.entries(pageText?.pages ?? {})) {
+    const prefix = `pages.${id}`;
+    checkHumanOnly(`${prefix}.description`, page.description, { isComponent: false });
+    if (page.lead) checkHumanOnly(`${prefix}.lead`, page.lead, { isComponent: false });
+    for (const section of page.sections ?? []) {
+      (section.paragraphs ?? []).forEach((para, idx) => {
+        checkLength(`${prefix}#${section.id}.paragraphs[${idx}]`, para, PAGE_TEXT_WORD_LIMITS.pageParagraph);
+        checkHumanOnly(`${prefix}#${section.id}.paragraphs[${idx}]`, para, { isComponent: false });
+      });
+      (section.bullets ?? []).forEach((bullet, idx) => {
+        checkLength(`${prefix}#${section.id}.bullets[${idx}]`, bullet, PAGE_TEXT_WORD_LIMITS.pageBullet);
+        checkHumanOnly(`${prefix}#${section.id}.bullets[${idx}]`, bullet, { isComponent: false });
+      });
+    }
+  }
+}
+
+/**
+ * Scan all built HTML, Markdown twins, llms.txt, page-text.json, and the theme's own sources
+ * for banned or stale content (content.current-only) and page-text writing limits (content.writing).
  * @param {string} [distDir]
- * @param {{ themeDir?: string }} [options]
+ * @param {{ themeDir?: string, pageText?: unknown, inheritedByComponent?: Map<string, Map<string, number>> }} [options]
  */
 export async function checkDocsLint(distDir = DEFAULT_DIST_DIR, options = {}) {
   const resolvedDist = path.resolve(distDir);
@@ -1538,7 +1593,7 @@ export async function checkDocsLint(distDir = DEFAULT_DIST_DIR, options = {}) {
       } catch (error) {
         errors.push({ file: rel, line: 1, rule: "read-error", message: `Failed to read HTML file ${rel}: ${error.message}` });
       }
-    } else if (rel.endsWith(".md") || rel === "llms.txt" || rel === "llms-full.txt") {
+    } else if (rel.endsWith(".md") || rel === "llms.txt") {
       markdownScanned += 1;
       try {
         const text = await fs.readFile(path.join(resolvedDist, rel), "utf8");
@@ -1628,6 +1683,18 @@ export async function checkDocsLint(distDir = DEFAULT_DIST_DIR, options = {}) {
         }
       }
     }
+  }
+
+  try {
+    const pageText = options.pageText ?? await loadPageText();
+    lintPageTextWriting(pageText, errors);
+  } catch (error) {
+    errors.push({
+      file: PAGE_TEXT_PATH,
+      line: 1,
+      rule: "read-error",
+      message: `Failed to load ${PAGE_TEXT_PATH} for content.writing lint: ${error.message}`,
+    });
   }
 
   return {

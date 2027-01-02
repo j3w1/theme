@@ -29,7 +29,7 @@ const sort = ref<J3ChoiceValue>("Newest first");
 
 ## Usage
 
-A dot marks the selected option, and the focus ring surrounds the whole row. Arrow keys move and select. Tab leaves the whole group. Provide a short name for the group.
+A dot marks the selected option and the focus ring surrounds the row. Arrow keys move and select; Tab leaves the named group.
 
 ### Do and don't
 

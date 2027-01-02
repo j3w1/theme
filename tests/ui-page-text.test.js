@@ -63,13 +63,15 @@ test("page-text.json and exports/ui/pages.json cover all 155 components and all 
     }
   }
 
-  // Site twins, llms.txt, and llms-full.txt carry the exact page-text.json content for every live route (41 doc + 37 shipped components).
+  // Site twins carry the exact page-text.json content for every live route; site llms.txt links to repository files at v<version> and llms-full.txt is not generated.
   const agent = await generateAgentFiles();
+  assert.equal(agent.llmsFullTxt, undefined, "site must not generate llms-full.txt");
+  assert.ok(agent.llmsTxt.includes(`/v${agent.version}/agents/consume.md`), "site llms.txt must link to agents/consume.md at release tag");
+  assert.ok(agent.llmsTxt.includes(`/v${agent.version}/exports/llms.txt`), "site llms.txt must link to exports/llms.txt at release tag");
+  assert.equal(agent.llmsTxt.includes("llms-full.txt"), false, "site llms.txt must not link to llms-full.txt");
   for (const route of orderedRoutes) {
     const twin = agent.twins.get(route.markdownPath);
     assert.ok(typeof twin === "string", `Missing site twin for ${route.path}`);
-    assert.ok(agent.llmsTxt.includes(route.markdownUrl), `llms.txt missing ${route.markdownUrl}`);
-    assert.ok(agent.llmsFullTxt.includes(`PAGE: ${route.path}`), `llms-full.txt missing ${route.path}`);
     if (route.kind === "component") {
       const src = getComponentPageText(pageText, route.id);
       assert.ok(twin.includes(src.purpose), `Site twin ${route.markdownPath} missing purpose`);
