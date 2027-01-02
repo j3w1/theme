@@ -633,13 +633,13 @@ export function roundedPath(pts: readonly GraphPoint[], radius = 8): string {
   return out;
 }
 
-export const TRUNK_CURVE_RADIUS = 20;
+export const TRUNK_CURVE_RADIUS = 12;
 
 /**
- * Convert a shared-trunk orthogonal polyline into a smooth curved SVG path:
- * generous quadratic turns (up to `radius` px, default 20 px) on trunk splits
+ * Convert a shared-trunk orthogonal polyline into a clean rounded-corner SVG path:
+ * 10–12 px rounded turns (default 12 px, no wide S-curves) on trunk splits
  * and branch drops, leaving a short straight run at the start port and child
- * entry so arrowheads stay perpendicular and sibling branches peel off smoothly.
+ * entry so arrowheads stay perpendicular and sibling branches stay crisp.
  */
 export function curvedTrunkPath(pts: readonly GraphPoint[], radius = TRUNK_CURVE_RADIUS): string {
   const p = simplify(pts).map(([x, y]): GraphPoint => [cleanCoord(x), cleanCoord(y)]);

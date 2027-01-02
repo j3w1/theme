@@ -110,15 +110,15 @@ columns; `role="meter"` with a spoken value.
 ## chart.graph
 
 **Rule:** J3Graph and J3NodeChip are generic; app maps are composed in the app. From two children on, a parent
-automatically draws one shared trunk that splits into branches with smooth curved turns (up to 20 px arcs) and a
+automatically draws one shared trunk that splits into branches with rounded turns (10 to 12 px arcs) and a
 small round port where a line leaves its parent: at most two bends, no crossing, and no line behind or around a
 card, with line ends on the card edge at every zoom level and width, resting lines clearly visible, the selected
 path bright, moving signals following trunk and branch, and folding or opening a parent keeping the other cards in
 place while bringing an opened parent and its children into view. Other links keep separate ports, 24 to 48 px apart
 where the side has room, keep apart from each other where they can and at least 12 px clear of other nodes and other
 groups' frames, cross at right angles, and report an edge they cannot route with `route-failed`. Bends are rounded
-(up to 20 px smooth arcs on shared trunks, 8 px arcs on other links, round joins, 1.5 px stroke, 2 px while active
-or selected); heads are filled 8 px arrows on a straight last segment, tip on the frame; labels sit on a black pill
+(10 to 12 px arcs on shared trunks, 8 px arcs on other links, round joins, 1 px dim resting stroke, 1.5 px while
+active or selected); heads are filled 8 px arrows on a straight last segment, tip on the frame; labels sit on a black pill
 on the longest free segment; hover and focus brighten the edge and fill the nodes at its ends with #140808. Live
 pulses are small comets: a 4 px round head with a 24 px fading tail along the real path at constant speed, one per
 live edge; under reduced motion the edge is a steady bright line without a comet. Node chips have one uniform frame.

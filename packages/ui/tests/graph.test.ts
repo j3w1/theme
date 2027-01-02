@@ -1481,9 +1481,9 @@ describe("J3Graph shared trunk for parent and children (#1163)", () => {
     const edge3 = wrapper.find('path.j3-graph-edge[data-link="e3"]');
     expect(edge1.attributes("data-trunk")).toBe("true");
     expect(edge1.attributes("stroke")).toBe("var(--color-v5-edge)");
-    expect(edge1.attributes("stroke-width")).toBe("1.5");
+    expect(edge1.attributes("stroke-width")).toBe("1");
     expect(edge2.attributes("stroke")).toBe("var(--color-v5-bright)");
-    expect(edge2.attributes("stroke-width")).toBe("2");
+    expect(edge2.attributes("stroke-width")).toBe("1.5");
     expect(edge3.attributes("stroke")).toBe("var(--color-v5-edge)");
     expect(wrapper.findAll(".j3-graph-edge-active-path")).toHaveLength(1);
 
@@ -1788,7 +1788,7 @@ describe("J3Graph shared trunk for parent and children (#1163)", () => {
     }
   });
 
-  it("draws shared-trunk turns with generous curves (up to 20 px) and renders one round port per parent exit (#1163)", async () => {
+  it("draws shared-trunk turns with 10-12 px rounded corners and renders one small ring port per parent exit (#1163)", async () => {
     const nodes: J3GraphNode[] = [
       { id: "p", label: "Director", x: 200, y: 12, width: 200 },
       { id: "c1", label: "Worker 1", x: 20, y: 112, width: 160 },
@@ -1816,7 +1816,7 @@ describe("J3Graph shared trunk for parent and children (#1163)", () => {
     const qMatches = [...leftEdge.path.matchAll(/Q([\d.-]+) ([\d.-]+) ([\d.-]+) ([\d.-]+)/g)];
     expect(qMatches).toHaveLength(2);
     const firstTurnRadius = Math.hypot(Number(qMatches[0][3]) - Number(qMatches[0][1]), Number(qMatches[0][4]) - Number(qMatches[0][2]));
-    expect(firstTurnRadius).toBeGreaterThan(12);
+    expect(firstTurnRadius).toBeGreaterThanOrEqual(10);
     expect(firstTurnRadius).toBeLessThanOrEqual(TRUNK_CURVE_RADIUS);
 
     // Mounted J3Graph renders one deduplicated small round port where the shared trunk leaves the parent
