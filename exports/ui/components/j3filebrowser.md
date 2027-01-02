@@ -120,7 +120,7 @@ function rename(): void {
 
 ## Usage
 
-Arrow keys expand folders. The parent decides what to show for the selected id. The splitter stacks on narrow screens. Pass multiSelect (off by default) with v-model:selected for standard multi-select: hidden-until-hover checkboxes, selection mode on first tick or touch long-press, Shift+click and Shift+Space ranges, Escape/Done exit, filtered Select all, and polite count announcements.
+Arrow keys expand folders. The parent decides what to show for the selected id. The splitter stacks on narrow screens. Pass multiSelect (off by default) with v-model:selectedIds for standard multi-select: hidden-until-hover checkboxes, selection mode on first tick or touch long-press, Shift+click and Shift+Space ranges, Escape/Done exit, filtered Select all, and polite count announcements.
 
 ### Do and don't
 

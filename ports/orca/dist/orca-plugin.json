@@ -10,7 +10,7 @@
   "icon": "images/icon.png",
   "cover": {
     "path": "images/cover.png",
-    "alt": "j3w1 true-black OLED dark theme in Orca: TypeScript editor, file tree with red folder outlines and rose file icons, and terminal with Hack Nerd Font"
+    "alt": "j3w1 true-black OLED dark theme in Orca: TypeScript editor with rose text and darker rose second lines, file tree with red folder outlines and rose file icons, and terminal with Hack Nerd Font"
   },
   "screenshots": [
     {
@@ -21,8 +21,8 @@
     },
     {
       "path": "images/settings.png",
-      "alt": "j3w1 Dark theme, j3w1 Icon theme, and bundled Hack Nerd Font selected in Orca Appearance and Terminal settings",
-      "caption": "j3w1 theme, icon theme, and bundled Hack Nerd Font in Settings",
+      "alt": "j3w1 App theme, j3w1 Icons theme, and bundled Hack Nerd Font selected in Orca Appearance and Terminal settings",
+      "caption": "j3w1 App, j3w1 Icons, and bundled Hack Nerd Font in Settings",
       "theme": "dark"
     }
   ],
