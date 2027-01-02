@@ -1,5 +1,8 @@
 <script setup lang="ts">
+import { ref } from "vue";
 import { J3AgentGraph, J3Stack, type J3AgentGraphAgent, type J3AgentGraphCall, type J3AgentGraphTool } from "@j3w1/ui";
+
+const selected = ref<string | undefined>("a2");
 
 const partialAgents: J3AgentGraphAgent[] = [
   { id: "a1", name: "Triage agent", state: "needs-you", attentionReason: "Needs owner confirmation" },
@@ -22,9 +25,9 @@ const partialCalls: J3AgentGraphCall[] = [
 <template>
   <J3Stack>
     <J3AgentGraph
+      v-model="selected"
       label="Table fallback with unrecorded values"
       view="list"
-      model-value="a2"
       :agents="partialAgents"
       :tools="partialTools"
       :calls="partialCalls"

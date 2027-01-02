@@ -12,7 +12,7 @@ import type {
 import type { J3GraphMethods, J3GraphNode } from "../metadata/graph";
 import {
   buildAgentGraphModel,
-  callPulseSignalColor,
+  callPulseOptions,
   isAttentionAgentState,
   NOT_RECORDED_LABEL,
 } from "../primitives/agent-graph";
@@ -53,16 +53,15 @@ const props = withDefaults(defineProps<J3AgentGraphProps>(), {
 const emit = defineEmits<J3AgentGraphEvents>();
 
 const selectable = useSelectable("content", () => props.selectable);
+const rootRef = ref<HTMLElement | null>(null);
 const graphRef = ref<J3GraphMethods | null>(null);
 const sel = ref(props.modelValue);
 const view = ref<J3AgentGraphView>(props.view);
 const filter = ref<J3AgentGraphFilter>(props.filter);
 
-watch([() => props.modelValue, () => props.view, () => props.filter], ([m, v, f]) => {
-  sel.value = m;
-  view.value = v;
-  filter.value = f;
-});
+watch(() => props.modelValue, (v) => { sel.value = v; });
+watch(() => props.view, (v) => { view.value = v; });
+watch(() => props.filter, (v) => { filter.value = v; });
 
 const selectedId = computed(() => (props.modelValue !== undefined ? props.modelValue : sel.value));
 const nr = computed(() => props.notRecordedLabel?.trim() || NOT_RECORDED_LABEL);
@@ -81,26 +80,34 @@ const model = computed(() =>
 
 const selectedAgent = computed(() => model.value.agentRows.find((r) => r.id === selectedId.value) ?? null);
 const selectedTool = computed(() => model.value.toolRows.find((r) => r.id === selectedId.value) ?? null);
-const detailPairs = computed<[string, string | number][]>(() =>
-  selectedAgent.value
-    ? [
-        ["Role", selectedAgent.value.role],
-        ["Model", selectedAgent.value.model],
-        ["Leads from", selectedAgent.value.parentName],
-        ["Updated", selectedAgent.value.updatedAt],
-        ["Attention", selectedAgent.value.attentionReason],
-        ["Calls", selectedAgent.value.calls.length],
-      ]
-    : selectedTool.value
-      ? [
-          ["Kind", selectedTool.value.kind],
-          ["Endpoint", selectedTool.value.endpoint],
-          ["Recorded calls", selectedTool.value.callCount],
-          ["Active calls", selectedTool.value.activeCount],
-          ["Summary", selectedTool.value.summary],
-        ]
-      : [],
-);
+
+// Show recorded fields and a single Not recorded notice when core telemetry is missing; omit empty optionals.
+const detailPairs = computed<[string, string | number][]>(() => {
+  const missing = nr.value;
+  if (selectedAgent.value) {
+    const a = selectedAgent.value;
+    const pairs: [string, string | number][] = [];
+    if (a.role !== missing) pairs.push(["Role", a.role]);
+    if (a.model !== missing) pairs.push(["Model", a.model]);
+    if (a.parentName !== missing) pairs.push(["Leads from", a.parentName]);
+    if (a.updatedAt !== missing) pairs.push(["Updated", a.updatedAt]);
+    if (a.attentionReason !== missing) pairs.push(["Attention", a.attentionReason]);
+    if (a.calls.length) pairs.push(["Calls", a.calls.length]);
+    if (!pairs.length || (!a.stateRecorded && a.model === missing)) pairs.push(["Details", missing]);
+    return pairs;
+  }
+  if (selectedTool.value) {
+    const t = selectedTool.value;
+    const pairs: [string, string | number][] = [];
+    if (t.kind !== missing) pairs.push(["Kind", t.kind]);
+    if (t.endpoint !== missing) pairs.push(["Endpoint", t.endpoint]);
+    if (t.callCount) pairs.push(["Calls", t.callCount]);
+    if (t.summary !== missing) pairs.push(["Summary", t.summary]);
+    if (!pairs.length) pairs.push(["Details", missing]);
+    return pairs;
+  }
+  return [];
+});
 
 const filterItems = computed(() => [
   { value: "all", label: `All (${model.value.counts.agents})` },
@@ -138,7 +145,14 @@ function focusNode(id: string): boolean {
   const index = model.value.nodes.findIndex((n) => String(n.id) === id);
   if (index < 0) return false;
   selectById(id);
-  if (view.value === "graph") graphRef.value?.focus(index);
+  if (view.value === "graph") {
+    graphRef.value?.focus(index);
+  } else {
+    void nextTick(() => {
+      const buttons = rootRef.value?.querySelectorAll<HTMLButtonElement>("button.j3-agent-graph-row-btn");
+      buttons?.forEach((btn) => { if (btn.dataset.nodeId === id) btn.focus(); });
+    });
+  }
   return true;
 }
 
@@ -155,10 +169,8 @@ const showSelectedInGraph = () => {
 
 function pulseCall(callId: string, options?: J3AgentGraphPulseOptions): boolean {
   if (!graphRef.value) return false;
-  return graphRef.value.pulse(model.value.callLinkIdByCallId.get(callId) ?? callId, {
-    color: callPulseSignalColor(options?.state, options?.direction),
-    loop: Boolean(options?.loop),
-  });
+  const linkId = model.value.callLinkIdByCallId.get(callId) ?? callId;
+  return graphRef.value.pulse(linkId, callPulseOptions(options?.state, options?.direction, Boolean(options?.loop)));
 }
 
 const nodeIcon = (node: J3GraphNode) =>
@@ -169,6 +181,7 @@ defineExpose<J3AgentGraphMethods>({ fit: () => graphRef.value?.fit(), focusNode,
 
 <template>
   <section
+    ref="rootRef"
     class="j3-agent-graph"
     data-j3-cmp="J3AgentGraph"
     :data-j3-selectable="String(selectable)"
@@ -225,10 +238,10 @@ defineExpose<J3AgentGraphMethods>({ fit: () => graphRef.value?.fit(), focusNode,
         :label="label"
         :density="model.resolvedDensity"
         layout="fixed"
+        :phone-list="true"
         :controls="controls"
         :selectable="selectable"
         @select="(n) => n.id != null && selectById(String(n.id))"
-        @update:model-value="(v) => String(v) !== selectedId && selectById(String(v))"
       >
         <template #glyph="{ node }">
           <J3Icon :name="nodeIcon(node)" :size="model.resolvedDensity === 'compact' ? 10 : 14" :selectable="selectable" />
@@ -245,21 +258,22 @@ defineExpose<J3AgentGraphMethods>({ fit: () => graphRef.value?.fit(), focusNode,
           </thead>
           <tbody>
             <tr v-for="row in model.agentRows" :key="row.id" :class="{ 'j3-agent-graph-row--selected': selectedId === row.id }">
-              <td><button type="button" class="j3-agent-graph-row-btn" :aria-pressed="selectedId === row.id" @click="selectById(row.id)">{{ row.name }}</button></td>
-              <td>{{ row.role }}</td>
+              <td><button type="button" class="j3-agent-graph-row-btn" :data-node-id="row.id" :aria-pressed="selectedId === row.id" @click="selectById(row.id)">{{ row.name }}</button></td>
+              <td>{{ row.role === nr ? "" : row.role }}</td>
               <td>
                 <J3Status v-if="row.stateRecorded" :state="row.state as J3StatusState" size="sm" :selectable="selectable" />
                 <span v-else class="j3-agent-graph-unrecorded">{{ nr }}</span>
               </td>
-              <td>{{ row.model }}</td>
+              <td>{{ row.model === nr ? "" : row.model }}</td>
               <td>
                 <ul v-if="row.calls.length" class="j3-agent-graph-call-list">
-                  <li v-for="c in row.calls" :key="c.id">{{ c.toolName }}<span class="j3-agent-graph-call-meta">({{ c.direction }} · {{ c.stateRecorded ? c.state : nr }} · {{ c.duration }})</span></li>
+                  <li v-for="c in row.calls" :key="c.id">
+                    {{ c.toolName }}<span v-if="c.direction !== nr || c.stateRecorded || c.duration !== nr" class="j3-agent-graph-call-meta">({{ [c.direction !== nr ? c.direction : "", c.stateRecorded ? c.state : "", c.duration !== nr ? c.duration : ""].filter(Boolean).join(" · ") }})</span>
+                  </li>
                 </ul>
-                <span v-else class="j3-agent-graph-unrecorded">None</span>
               </td>
-              <td>{{ row.updatedAt }}</td>
-              <td>{{ row.attentionReason }}</td>
+              <td>{{ row.updatedAt === nr ? "" : row.updatedAt }}</td>
+              <td>{{ row.attentionReason === nr ? "" : row.attentionReason }}</td>
             </tr>
           </tbody>
         </table>
@@ -269,18 +283,18 @@ defineExpose<J3AgentGraphMethods>({ fit: () => graphRef.value?.fit(), focusNode,
         <table class="j3-agent-graph-table">
           <caption>Tools</caption>
           <thead>
-            <tr><th scope="col">Tool</th><th scope="col">Kind</th><th scope="col">State</th><th scope="col">Calls</th><th scope="col">Endpoint</th></tr>
+            <tr><th scope="col">Tool</th><th scope="col">Kind</th><th scope="col">State</th><th scope="col" class="j3-agent-graph-num">Calls</th><th scope="col">Endpoint</th></tr>
           </thead>
           <tbody>
             <tr v-for="tool in model.toolRows" :key="tool.id" :class="{ 'j3-agent-graph-row--selected': selectedId === tool.id }">
-              <td><button type="button" class="j3-agent-graph-row-btn" :aria-pressed="selectedId === tool.id" @click="selectById(tool.id)">{{ tool.name }}</button></td>
-              <td>{{ tool.kind }}</td>
+              <td><button type="button" class="j3-agent-graph-row-btn" :data-node-id="tool.id" :aria-pressed="selectedId === tool.id" @click="selectById(tool.id)">{{ tool.name }}</button></td>
+              <td>{{ tool.kind === nr ? "" : tool.kind }}</td>
               <td>
                 <J3Status v-if="tool.stateRecorded" :state="tool.state as J3StatusState" size="sm" :selectable="selectable" />
                 <span v-else class="j3-agent-graph-unrecorded">{{ nr }}</span>
               </td>
               <td class="j3-agent-graph-num">{{ tool.callCount }}</td>
-              <td>{{ tool.endpoint }}</td>
+              <td>{{ tool.endpoint === nr ? "" : tool.endpoint }}</td>
             </tr>
           </tbody>
         </table>

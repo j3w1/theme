@@ -10,9 +10,9 @@ import UI, {
 } from "../../src/index";
 
 const mainAgents: J3AgentGraphAgent[] = [
-  { id: "director", name: "Director", role: "Director", model: "opus-5-5", state: "working", updatedAt: "16:18" },
-  { id: "lead", name: "Theme lead", role: "Lead", model: "opus-5-5", state: "working", parentId: "director", updatedAt: "16:17" },
-  { id: "coord", name: "#1184 Graph", role: "Coordinator", model: "gemini-4-neon", state: "needs-you", parentId: "director", updatedAt: "16:16", attentionReason: "Approve visual review" },
+  { id: "director", name: "Director", role: "Director", model: "Planner", state: "working", updatedAt: "16:18" },
+  { id: "lead", name: "Theme lead", role: "Lead", model: "Planner", state: "working", parentId: "director", updatedAt: "16:17" },
+  { id: "coord", name: "Layout coordinator", role: "Coordinator", model: "Reasoner", state: "needs-you", parentId: "director", updatedAt: "16:16", attentionReason: "Approve visual review" },
   { id: "scout", name: "Browser scout", role: "Scout", state: "failed", parentId: "director", attentionReason: "Timeout on 412 px" },
 ];
 
@@ -39,12 +39,12 @@ const fleetTools: J3AgentGraphTool[] = [
 ];
 
 const fleetAgents: J3AgentGraphAgent[] = [
-  { id: "f-dir", name: "Director", role: "Director", model: "opus-5-5", state: "working", updatedAt: "16:20" },
+  { id: "f-dir", name: "Director", role: "Director", model: "Planner", state: "working", updatedAt: "16:20" },
   ...Array.from({ length: 5 }, (_, i) => ({
     id: `f-lead-${i + 1}`,
     name: `Lead ${i + 1}`,
     role: "Lead",
-    model: "opus-5-5",
+    model: "Planner",
     state: (i === 1 ? "needs-you" : "working") as J3AgentGraphAgent["state"],
     parentId: "f-dir",
     updatedAt: "16:19",
@@ -54,7 +54,7 @@ const fleetAgents: J3AgentGraphAgent[] = [
     id: `f-w-${i + 1}`,
     name: `Agent ${i + 1}`,
     role: i % 2 === 0 ? "Scout" : "Builder",
-    model: i % 3 === 0 ? undefined : "gemini-4-neon",
+    model: i % 3 === 0 ? undefined : "Fast",
     state: (i === 4 ? "failed" : i === 11 ? "needs-you" : i % 4 === 0 ? "working" : "idle") as J3AgentGraphAgent["state"],
     parentId: `f-lead-${(i % 5) + 1}`,
     updatedAt: i % 4 === 0 ? undefined : "16:18",

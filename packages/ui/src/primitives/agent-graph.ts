@@ -17,6 +17,7 @@ import type {
   J3GraphLink,
   J3GraphNode,
   J3GraphNodeId,
+  J3GraphPulseOptions,
 } from "../metadata/graph";
 
 export const NOT_RECORDED_LABEL = "Not recorded";
@@ -26,21 +27,33 @@ export const AUTO_COMPACT_AGENT_THRESHOLD = 12;
 const isFailed = (s?: string) => s === "failed" || s === "error" || s === "blocked";
 export const isAttentionAgentState = (s?: string) => s === "needs-you" || isFailed(s);
 export const isActiveCallState = (s?: J3AgentGraphCallState) => s === "calling" || s === "answering";
+const clean = (v?: string | null) => (typeof v === "string" ? v.trim() : "");
 
-export const formatRecordedValue = (v: string | null | undefined, fb = NOT_RECORDED_LABEL) =>
-  (typeof v === "string" && v.trim()) || fb;
-
+export const formatRecordedValue = (v: string | null | undefined, fb = NOT_RECORDED_LABEL) => clean(v) || fb;
 export const formatRecordedDuration = (ms: number | null | undefined, fb = NOT_RECORDED_LABEL) =>
   typeof ms === "number" && Number.isFinite(ms) && ms >= 0 ? `${Math.round(ms)} ms` : fb;
 
-export const callLinkId = (c: J3AgentGraphCall, i: number) => c.id?.trim() || `call:${c.agentId}->${c.toolId}:${i}`;
+export const callLinkId = (c: J3AgentGraphCall, i: number) => clean(c.id) || `call:${c.agentId}->${c.toolId}:${i}`;
 
+/** Non-redirected J3Graph pulse options (avoids banned 5–50° / 190–250° identity hues). */
+export function callPulseOptions(
+  s?: J3AgentGraphCallState,
+  d?: J3AgentGraphCallDirection,
+  loop = false,
+): J3GraphPulseOptions {
+  if (s === "failed") return { kind: "failed", loop };
+  if (s === "needs-you") return { kind: "question", loop };
+  if (s === "answering" || d === "answer") return { color: "ok", loop };
+  return { color: "accent", loop };
+}
+
+/** Non-redirected edge / comet signal role for J3Graph links. */
 export function callPulseSignalColor(s?: J3AgentGraphCallState, d?: J3AgentGraphCallDirection): J3GraphColorRole {
-  return s === "failed" ? "danger" : s === "needs-you" ? "warn" : s === "answering" || d === "answer" ? "ok" : s === "calling" || d === "call" ? "info" : "accent";
+  return s === "failed" ? "danger" : s === "answering" || d === "answer" ? "ok" : s === "needs-you" ? "violet" : "accent";
 }
 
 const edgeColor = (s?: string): J3GraphColorRole | undefined =>
-  s === "needs-you" ? "warn" : isFailed(s) ? "danger" : s === "working" ? "info" : undefined;
+  isFailed(s) ? "danger" : s === "needs-you" ? "violet" : undefined;
 
 const LEGEND: readonly J3GraphLegendItem[] = [
   { state: "needs-you", label: "Needs you" },
@@ -217,7 +230,7 @@ export function buildAgentGraphModel(o: BuildAgentGraphOptions): AgentGraphModel
   const resolvedDensity: J3GraphDensity =
     o.density === "compact" || o.density === "default" ? o.density : visA.length >= AUTO_COMPACT_AGENT_THRESHOLD ? "compact" : "default";
   const compact = resolvedDensity === "compact";
-  const [nodeW, nodeH, colGap, rowGap, maxColsRow] = compact ? [172, 46, 28, 48, 6] : [216, 64, 36, 56, 4];
+  const [nodeW, nodeH, colGap, rowGap, maxColsRow] = compact ? [172, 46, 28, 52, 6] : [216, 64, 40, 64, 4];
 
   const depth = new Map<string, number>();
   const kids = new Map<string, J3AgentGraphAgent[]>();
@@ -247,34 +260,35 @@ export function buildAgentGraphModel(o: BuildAgentGraphOptions): AgentGraphModel
     for (let i = 0; i < inTier.length; i += maxColsRow) tierRows.push(inTier.slice(i, i + maxColsRow));
   }
 
-  const tChunks: J3AgentGraphTool[][] = [];
-  for (let i = 0; i < visT.length; i += maxColsRow) tChunks.push(visT.slice(i, i + maxColsRow));
-
-  const maxCols = Math.max(1, ...tierRows.map((r) => r.length), ...tChunks.map((r) => r.length));
+  const maxCols = Math.max(1, ...tierRows.map((r) => r.length), Math.min(maxColsRow, visT.length));
   const canvasW = 48 + maxCols * nodeW + (maxCols - 1) * colGap;
   const rowX = (len: number) => Math.round((canvasW - (len * nodeW + Math.max(0, len - 1) * colGap)) / 2);
 
   const nodes: J3GraphNode[] = [];
   const nodeKindById = new Map<string, "agent" | "tool">();
+  const agentCenterX = new Map<string, number>();
   let curY = 20;
 
   for (const row of tierRows) {
     const sx = rowX(row.length);
     row.forEach((a, col) => {
+      const x = sx + col * (nodeW + colGap);
+      agentCenterX.set(a.id, x + nodeW / 2);
       const ac = cByA.get(a.id) ?? [];
       const live = ac.filter((c) => c.pulsing).length;
+      const meta = clean(a.summary) || [clean(a.role), clean(a.model)].filter(Boolean).join(" · ") || nr;
       nodes.push({
         id: a.id,
         label: formatRecordedValue(a.name ?? a.label, a.id),
-        role: a.role,
-        model: a.model,
-        meta: a.summary || [a.role, a.model].filter(Boolean).join(" · ") || nr,
+        role: clean(a.role) || undefined,
+        model: clean(a.model) || undefined,
+        meta,
         state: a.state ?? "unknown",
-        time: a.updatedAt,
+        time: clean(a.updatedAt) || undefined,
         counts: ac.length ? `${ac.length} ${ac.length === 1 ? "tool" : "tools"}${live ? ` · ${live} live` : ""}` : undefined,
         group: a.group,
         color: a.color,
-        x: sx + col * (nodeW + colGap),
+        x,
         y: curY,
         width: nodeW,
       });
@@ -283,23 +297,42 @@ export function buildAgentGraphModel(o: BuildAgentGraphOptions): AgentGraphModel
     curY += nodeH + rowGap;
   }
 
+  // Barycenter-order tools by the average X of their calling agents so connectors do not cross.
+  const orderedTools = [...visT].sort((u, v) => {
+    const avg = (tid: string) => {
+      const xs = (cByT.get(tid) ?? []).map((c) => agentCenterX.get(c.agentId)).filter((x): x is number => x !== undefined);
+      return xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : Number.MAX_SAFE_INTEGER;
+    };
+    return avg(u.id) - avg(v.id);
+  });
+
+  const tChunks: J3AgentGraphTool[][] = [];
+  for (let i = 0; i < orderedTools.length; i += maxColsRow) tChunks.push(orderedTools.slice(i, i + maxColsRow));
+
   const groups: J3GraphGroup[] = [];
+  // Caller-supplied agent team groups (let J3Graph compute exact measured bounds from member ids).
+  for (const g of o.groups ?? []) {
+    if (!g?.id) continue;
+    const members = visA.filter((a) => a.group === g.id).map((a) => a.id);
+    if (members.length) {
+      groups.push({ id: g.id, label: `${formatRecordedValue(g.label, g.id)} · ${members.length}`, nodes: members, color: g.color });
+    }
+  }
+
   if (tChunks.length) {
-    const regionY = curY + (tierRows.length ? 28 : 0);
-    let ty = regionY + 28;
-    let minX = Infinity;
-    let maxX = -Infinity;
+    const regionY = curY + (tierRows.length ? 36 : 0);
+    let ty = regionY + 30;
     for (const row of tChunks) {
       const sx = rowX(row.length);
       row.forEach((t, col) => {
         const x = sx + col * (nodeW + colGap);
-        minX = Math.min(minX, x);
-        maxX = Math.max(maxX, x + nodeW);
         const tc = (cByT.get(t.id) ?? []).filter((c) => visAIds.has(c.agentId));
+        // Inside the Tools group, show kind/summary without repeating "Tool · ".
+        const meta = clean(t.summary) || clean(t.kind) || nr;
         nodes.push({
           id: t.id,
           label: formatRecordedValue(t.name ?? t.label, t.id),
-          meta: t.summary || `Tool · ${t.kind || nr}`,
+          meta,
           state: t.state ?? "unknown",
           counts: tc.length ? `${tc.length} ${tc.length === 1 ? "call" : "calls"}` : undefined,
           group: TOOLS_GROUP_ID,
@@ -312,7 +345,7 @@ export function buildAgentGraphModel(o: BuildAgentGraphOptions): AgentGraphModel
       });
       ty += nodeH + rowGap;
     }
-    groups.push({ id: TOOLS_GROUP_ID, label: `Tools · ${visT.length}`, x: minX - 12, y: regionY, width: maxX - minX + 24, height: ty - rowGap - regionY + 12 });
+    groups.push({ id: TOOLS_GROUP_ID, label: `Tools · ${orderedTools.length}`, nodes: orderedTools.map((t) => t.id) });
   }
 
   const links: J3GraphLink[] = [];
@@ -323,7 +356,6 @@ export function buildAgentGraphModel(o: BuildAgentGraphOptions): AgentGraphModel
   }
 
   const callLinkIdByCallId = new Map<string, string>();
-  const showLabels = visA.length < AUTO_COMPACT_AGENT_THRESHOLD;
   calls.forEach((c, i) => {
     if (!visAIds.has(c.agentId) || !visTIds.has(c.toolId)) return;
     const pulsing = c.pulse === true || isActiveCallState(c.state);
@@ -336,8 +368,7 @@ export function buildAgentGraphModel(o: BuildAgentGraphOptions): AgentGraphModel
       id,
       from: c.agentId,
       to: c.toolId,
-      label: showLabels || pulsing || c.state === "failed" || c.state === "needs-you" ? c.label?.trim() || undefined : undefined,
-      color: c.state === "failed" ? "danger" : c.state === "needs-you" ? "warn" : pulsing ? signalColor : undefined,
+      color: c.state === "failed" ? "danger" : c.state === "needs-you" ? "violet" : pulsing ? signalColor : undefined,
       signalColor,
       pulse: pulsing,
     });
@@ -359,7 +390,7 @@ export function buildAgentGraphModel(o: BuildAgentGraphOptions): AgentGraphModel
     callLinkIdByCallId,
     attentionAgents,
     agentRows: visA.map((a) => rowMap.get(a.id)!),
-    toolRows: visT.map((t) => {
+    toolRows: orderedTools.map((t) => {
       const tc = (cByT.get(t.id) ?? []).filter((c) => visAIds.has(c.agentId));
       return {
         id: t.id,

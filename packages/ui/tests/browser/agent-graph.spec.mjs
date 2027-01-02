@@ -33,13 +33,13 @@ test(
     // Needs you and Failed are flagged immediately in the Flagged now bar.
     const flags = main.locator("button.j3-agent-graph-flag");
     await expect(flags).toHaveCount(2);
-    await expect(flags.nth(0)).toContainText("#1184 Graph");
+    await expect(flags.nth(0)).toContainText("Layout coordinator");
     await expect(flags.nth(1)).toContainText("Browser scout");
 
     // Keyboard activation on Flagged now button selects the agent and updates live details.
     await flags.nth(0).focus();
     await page.keyboard.press("Enter");
-    await expect(main.locator(".j3-agent-graph-detail")).toContainText("#1184 Graph");
+    await expect(main.locator(".j3-agent-graph-detail")).toContainText("Layout coordinator");
     await expect(main.locator(".j3-agent-graph-detail")).toContainText("Approve visual review");
 
     // Switch to Table fallback and verify keyboard selection + Show in graph.
@@ -96,7 +96,9 @@ for (const width of [1440, 768, 412]) {
     }),
     async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
-      await openFixture(page);
+      await page.goto("/tests/browser/harness.html");
+      await page.evaluate(() => import("/tests/browser/agent-graph.ts").then(() => undefined));
+      await expect(page.locator('#ag-main [data-j3-cmp="J3AgentGraph"]')).toBeVisible();
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(overflow).toBeLessThanOrEqual(0);
     },

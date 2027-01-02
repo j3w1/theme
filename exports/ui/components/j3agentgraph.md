@@ -28,16 +28,16 @@ const selected = ref<string | undefined>("lead");
 const note = ref("Click Pulse call or Pulse answer to trace live tool traffic.");
 
 const agents: J3AgentGraphAgent[] = [
-  { id: "director", name: "Director", role: "Director", model: "opus-5-5", state: "working", updatedAt: "16:18" },
-  { id: "lead", name: "Theme lead", role: "Lead", model: "opus-5-5", state: "working", parentId: "director", updatedAt: "16:17" },
-  { id: "coord", name: "#1184 Graph", role: "Coordinator", model: "gemini-4-neon", state: "needs-you", parentId: "director", updatedAt: "16:16", attentionReason: "Approve visual review" },
+  { id: "director", name: "Director", role: "Director", model: "Planner", state: "working", updatedAt: "16:18" },
+  { id: "lead", name: "Theme lead", role: "Lead", model: "Planner", state: "working", parentId: "director", updatedAt: "16:17" },
+  { id: "coord", name: "Layout coordinator", role: "Coordinator", model: "Reasoner", state: "needs-you", parentId: "director", updatedAt: "16:16", attentionReason: "Approve visual review" },
   { id: "scout", name: "Browser scout", role: "Scout", state: "failed", parentId: "director", attentionReason: "Timeout on 412 px capture" },
 ];
 
 const tools: J3AgentGraphTool[] = [
   { id: "git", name: "Git CLI", kind: "cli", state: "ok", endpoint: "local" },
-  { id: "browser", name: "Chromium", kind: "browser", state: "failed", endpoint: "ci-runner" },
   { id: "github", name: "GitHub API", kind: "api", state: "working", endpoint: "api.github.com" },
+  { id: "browser", name: "Chromium", kind: "browser", state: "failed", endpoint: "ci-runner" },
 ];
 
 const calls: J3AgentGraphCall[] = [
@@ -166,7 +166,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-status-ok`
 - `--color-v5-structure`
 - `--color-v5-subtle`
-- `--color-v5-surface`
 - `--color-v5-text`
 - `--v5-size-gap`
 - `--v5-size-hair`
