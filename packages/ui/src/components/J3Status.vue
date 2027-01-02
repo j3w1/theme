@@ -8,6 +8,7 @@ export type { J3StatusGlyph, J3StatusProps, J3StatusState, J3StatusTone, J3Statu
 
 const props = withDefaults(defineProps<J3StatusProps>(), statusDefaults);
 defineSlots<{ default?(): unknown; glyph?(): unknown }>();
+const WORKING_DOTS = [[3.2, 1.4], [6.8, 1.4], [6.8, 3.8], [6.8, 6.2], [6.8, 8.6], [3.2, 8.6], [3.2, 6.2], [3.2, 3.8]] as const;
 const selectable = useSelectable("content", () => props.selectable);
 const status = computed(() => resolveStatus(props));
 const glyph = computed(() => STATUS_GLYPHS[status.value.glyph]);
@@ -24,14 +25,7 @@ const number = computed(() => counted.value ? numberText(props.count) : "");
     <slot name="glyph">
       <i v-if="status.presence" :class="['j3-status-presence', 'j3-status-presence--' + status.state]" aria-hidden="true" />
       <svg v-else-if="status.glyph === 'working'" class="j3-status-glyph j3-status-glyph--working" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true" focusable="false">
-        <circle class="j3-status-dot" cx="3.2" cy="1.4" r="0.95" />
-        <circle class="j3-status-dot" cx="6.8" cy="1.4" r="0.95" />
-        <circle class="j3-status-dot" cx="6.8" cy="3.8" r="0.95" />
-        <circle class="j3-status-dot" cx="6.8" cy="6.2" r="0.95" />
-        <circle class="j3-status-dot" cx="6.8" cy="8.6" r="0.95" />
-        <circle class="j3-status-dot" cx="3.2" cy="8.6" r="0.95" />
-        <circle class="j3-status-dot" cx="3.2" cy="6.2" r="0.95" />
-        <circle class="j3-status-dot" cx="3.2" cy="3.8" r="0.95" />
+        <circle v-for="([cx, cy], i) in WORKING_DOTS" :key="i" class="j3-status-dot" :cx="cx" :cy="cy" r=".95" />
       </svg>
       <svg v-else class="j3-status-glyph" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true" focusable="false">
         <path :d="glyph.d" :fill-rule="glyph.evenodd ? 'evenodd' : undefined" />

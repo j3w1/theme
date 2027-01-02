@@ -179,22 +179,9 @@ export const statusMetadata = {
 type Tone = Exclude<J3StatusTone, "violet" | "bright">;
 export type J3BaseStatusTone = "ok" | "warn" | "danger" | "info" | "quiet";
 
-const BASE_STATUS_TONES: Record<Tone, J3BaseStatusTone> = {
-  ok: "ok",
-  warn: "warn",
-  attention: "warn",
-  danger: "danger",
-  info: "info",
-  working: "info",
-  review: "info",
-  quiet: "quiet",
-  queued: "quiet",
-};
-
 /** Maps a J3Status state tone back to one of the five core tones used by badges, chips, text, stats and notices. */
-export function baseStatusTone(tone: Tone): J3BaseStatusTone {
-  return BASE_STATUS_TONES[tone];
-}
+export const baseStatusTone = (tone: Tone): J3BaseStatusTone =>
+  tone === "attention" ? "warn" : tone === "working" || tone === "review" ? "info" : tone === "queued" ? "quiet" : tone;
 
 /** Each state's glyph character, default word and tone (v1.38 parts.js glyphs). */
 export const STATUS_STATES = /* @__PURE__ */ Object.freeze({
