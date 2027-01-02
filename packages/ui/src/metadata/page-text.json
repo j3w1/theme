@@ -47,29 +47,26 @@
       "id": "j3agentgraph",
       "name": "J3AgentGraph",
       "group": "Charts > Flows and pipelines",
-      "purpose": "Show live agents and the tools they call, with Needs you and Failed flagged at once.",
-      "usage": "Pass recorded agents, tools and calls. Leave unrecorded fields unset so the component states Not recorded instead of inventing values. Switch density to auto (default) to keep 30 agents readable.",
-      "onPhones": "Flagged chips wrap cleanly above the canvas. Switch to Table view for full-width keyboard and touch scanning.",
+      "purpose": "Show agents and the tools they call, with who needs you flagged at the top.",
+      "usage": "Leave missing fields blank so they read Not recorded. Auto density stays readable at 30 agents.",
+      "onPhones": "Flagged items wrap above the map. Switch to Table for full-width reading.",
       "doAndDont": {
         "do": [
-          "Flag Needs you and Failed agents at the top so people spot blockers immediately.",
-          "Leave missing model, role, timestamp or duration fields unset so they display as Not recorded."
+          "Flag Needs you and Failed agents at the top."
         ],
         "dont": [
-          "Do not invent placeholder timestamps, durations or model names when telemetry is missing."
+          "Do not invent missing times, models or durations."
         ]
       },
       "anatomy": {
         "parts": [
-          "A summary bar counts agents, tools, Needs you, Failed and Working states alongside filter and Graph/Table switches.",
-          "A Flagged now strip lists Needs you and Failed agents for one-click or keyboard jump.",
-          "The canvas reuses J3Graph with shared curved trunks, live call/answer pulses, and a Tools tier; Table view renders the full accessible fallback."
+          "A summary bar with filters, a Flagged now strip, the curved-connector map with a Tools group, and a Table view."
         ],
         "note": null
       },
       "examplesTitle": "In context",
       "states": [
-        "Supports live pulsing calls, Needs you and Failed attention states, unrecorded fields, reduced motion, Table fallback and empty state."
+        "Live calls pulse along connectors; Needs you and Failed are flagged at once; Table view shows all fields."
       ],
       "related": [
         "j3graph",
@@ -82,15 +79,15 @@
         "keys": [
           [
             "Tab",
-            "Move through filters, Graph/Table switch, flagged jump buttons, graph controls, edges and nodes."
+            "Move through filters, view switch, flagged buttons and map or table items."
           ],
           [
             "← → ↑ ↓",
-            "Move through nodes in J3Graph or segmented controls."
+            "Move between map nodes or view options."
           ],
           [
             "Enter Space",
-            "Select the focused agent or tool and update the live details strip."
+            "Select the focused agent or tool."
           ]
         ],
         "notes": []
@@ -8744,7 +8741,7 @@
           "id": "cat-charts",
           "title": "Charts",
           "paragraphs": [
-            "12 components across Trends, Comparisons, Flows and pipelines, Schedules, Status."
+            "13 components across Trends, Comparisons, Flows and pipelines, Schedules, Status."
           ],
           "bullets": []
         },
@@ -10272,6 +10269,12 @@
         {
           "id": "sample-j3graph",
           "title": "J3Graph",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3agentgraph",
+          "title": "J3AgentGraph",
           "paragraphs": [],
           "bullets": []
         },

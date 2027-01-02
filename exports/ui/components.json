@@ -11704,29 +11704,26 @@
       },
       "keyboard": "Tab moves in source order through the filter segmented control (All, Attention, Live), the View mode segmented control (Graph, Table), any Flagged now jump buttons for Needs you and Failed agents, the J3Graph controls and nodes (or the scrollable Table fallback and its selectable agent and tool buttons), and the Clear / Show in graph buttons in the selection details bar. Arrow keys navigate inside segmented controls and across J3Graph nodes; Enter and Space select nodes and activate jump buttons. Every interactive control draws a 1 px solid v5 focus ring on keyboard focus only.",
       "accessibility": "Composes J3Graph (reusing shared curved trunks, live call/answer pulses and reduced-motion stillness), J3Status, J3Segmented and J3Button with a complete semantic HTML table fallback (Agents and tool calls, plus Tools). Needs you and Failed agents are counted in the header and listed in a named Flagged now region for immediate focus. Missing fields (role, model, state, updatedAt, duration, direction, kind, endpoint) render explicitly as Not recorded (customisable via notRecordedLabel) and are never invented. Density defaults to auto, switching to compact from 12 agents so 30 agents remain readable. Selection updates a polite aria-live details region. Under prefers-reduced-motion: reduce or [data-j3-motion=\"reduce\"], live pulses stop and active edges remain steady bright lines. Selection follows the provider and defaults to on for content.",
-      "purpose": "Show live agents and the tools they call, with Needs you and Failed flagged at once.",
-      "usage": "Pass recorded agents, tools and calls. Leave unrecorded fields unset so the component states Not recorded instead of inventing values. Switch density to auto (default) to keep 30 agents readable.",
-      "onPhones": "Flagged chips wrap cleanly above the canvas. Switch to Table view for full-width keyboard and touch scanning.",
+      "purpose": "Show agents and the tools they call, with who needs you flagged at the top.",
+      "usage": "Leave missing fields blank so they read Not recorded. Auto density stays readable at 30 agents.",
+      "onPhones": "Flagged items wrap above the map. Switch to Table for full-width reading.",
       "doAndDont": {
         "do": [
-          "Flag Needs you and Failed agents at the top so people spot blockers immediately.",
-          "Leave missing model, role, timestamp or duration fields unset so they display as Not recorded."
+          "Flag Needs you and Failed agents at the top."
         ],
         "dont": [
-          "Do not invent placeholder timestamps, durations or model names when telemetry is missing."
+          "Do not invent missing times, models or durations."
         ]
       },
       "anatomy": {
         "parts": [
-          "A summary bar counts agents, tools, Needs you, Failed and Working states alongside filter and Graph/Table switches.",
-          "A Flagged now strip lists Needs you and Failed agents for one-click or keyboard jump.",
-          "The canvas reuses J3Graph with shared curved trunks, live call/answer pulses, and a Tools tier; Table view renders the full accessible fallback."
+          "A summary bar with filters, a Flagged now strip, the curved-connector map with a Tools group, and a Table view."
         ],
         "note": null
       },
       "examplesTitle": "In context",
       "states": [
-        "Supports live pulsing calls, Needs you and Failed attention states, unrecorded fields, reduced motion, Table fallback and empty state."
+        "Live calls pulse along connectors; Needs you and Failed are flagged at once; Table view shows all fields."
       ],
       "related": [
         "j3graph",
@@ -11739,15 +11736,15 @@
         "keys": [
           [
             "Tab",
-            "Move through filters, Graph/Table switch, flagged jump buttons, graph controls, edges and nodes."
+            "Move through filters, view switch, flagged buttons and map or table items."
           ],
           [
             "← → ↑ ↓",
-            "Move through nodes in J3Graph or segmented controls."
+            "Move between map nodes or view options."
           ],
           [
             "Enter Space",
-            "Select the focused agent or tool and update the live details strip."
+            "Select the focused agent or tool."
           ]
         ],
         "notes": []

@@ -56,8 +56,8 @@ function sendPulse(direction: "call" | "answer"): void {
       :height="440"
     />
     <J3Cluster>
-      <J3Button size="sm" @click="sendPulse('call')">Pulse call</J3Button>
-      <J3Button size="sm" @click="sendPulse('answer')">Pulse answer</J3Button>
+      <J3Button @click="sendPulse('call')">Pulse call</J3Button>
+      <J3Button @click="sendPulse('answer')">Pulse answer</J3Button>
       <J3Text :text="note" />
     </J3Cluster>
   </J3Stack>

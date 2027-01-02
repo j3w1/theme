@@ -115,7 +115,6 @@ createApp(() =>
             J3Button,
             {
               id: "ag-pulse-btn",
-              size: "sm",
               onClick: () => {
                 state.pulseResult = String(mainRef.value?.pulseCall("c-lead-git", { direction: "answer", state: "answering" }) ?? false);
               },
@@ -157,7 +156,6 @@ createApp(() =>
           J3Button,
           {
             id: "ag-reduced-pulse-btn",
-            size: "sm",
             onClick: () => {
               state.reducedPulseResult = String(reducedRef.value?.pulseCall("c-lead-git", { direction: "call", state: "calling" }) ?? false);
             },

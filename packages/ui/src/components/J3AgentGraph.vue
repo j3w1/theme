@@ -171,9 +171,8 @@ defineExpose<J3AgentGraphMethods>({ fit: () => graphRef.value?.fit(), focusNode,
   <section
     class="j3-agent-graph"
     data-j3-cmp="J3AgentGraph"
-    :data-j3-view="view"
-    :data-j3-density="model.resolvedDensity"
     :data-j3-selectable="String(selectable)"
+    v-bind="{ 'data-j3-view': view, 'data-j3-density': model.resolvedDensity }"
     :aria-label="label"
   >
     <header class="j3-agent-graph-bar">
@@ -210,7 +209,7 @@ defineExpose<J3AgentGraphMethods>({ fit: () => graphRef.value?.fit(), focusNode,
 
     <div v-if="!model.nodes.length" class="j3-agent-graph-empty" role="status">
       <p>{{ !model.counts.agents && !model.counts.tools ? "No agents or tools recorded." : "No agents or tools match the current filter." }}</p>
-      <J3Button v-if="model.counts.agents || model.counts.tools" size="sm" :selectable="selectable" @click="setFilter('all')">Show all</J3Button>
+      <J3Button v-if="model.counts.agents || model.counts.tools" :selectable="selectable" @click="setFilter('all')">Show all</J3Button>
     </div>
 
     <div v-else-if="view === 'graph'" class="j3-agent-graph-canvas">
@@ -296,8 +295,8 @@ defineExpose<J3AgentGraphMethods>({ fit: () => graphRef.value?.fit(), focusNode,
           <span v-else class="j3-agent-graph-unrecorded">{{ nr }}</span>
         </div>
         <div class="j3-agent-graph-detail-actions">
-          <J3Button v-if="view === 'list'" size="sm" :selectable="selectable" @click="showSelectedInGraph">Show in graph</J3Button>
-          <J3Button size="sm" :selectable="selectable" @click="selectById(undefined)">Clear</J3Button>
+          <J3Button v-if="view === 'list'" :selectable="selectable" @click="showSelectedInGraph">Show in graph</J3Button>
+          <J3Button :selectable="selectable" @click="selectById(undefined)">Clear</J3Button>
         </div>
       </div>
       <dl class="j3-agent-graph-dl">
