@@ -9343,7 +9343,7 @@ Use arrows to inspect marks. Choose View as table for the source values.
 ### Do and don't
 
 - Do: Label series directly and leave the plot frameless.
-- Don't: Avoid blue series and decorative borders.
+- Don't: Avoid blue series, rose-only graphs and decorative borders.
 - Don't: Avoid a compact chart for several series unless the text next to it names them.
 
 ### On phones
@@ -9619,7 +9619,7 @@ Name each part and give it a value. Use the legend buttons to inspect a segment 
 
 ### Do and don't
 
-- Do: Keep to 2–5 segments ordered largest or semantic first (red → rose → mint).
+- Do: Keep to 2–5 segments ordered largest or semantic first (red → gold → green).
 - Don't: Don’t split a single bar into 12 tiny unreadable slivers.
 
 ### On phones
@@ -9773,7 +9773,7 @@ Tab reaches the View as table toggle button (a tertiary J3Button with a 1 px foc
 
 ## Accessibility
 
-Renders an hour-by-weekday activity grid (default 24 columns in column-major order with Mon–Sun row labels and a Low–High gradient scale) or, with calendar true, a 7-column Sun–Sat calendar grid supporting leading blank offset days, positive/negative colour-mix intensity fills on approved v5 roles (money-in, money-out, rose, track, canvas), and masked mode hiding values behind ••••. Under forced colours, cells switch to distinct cross-hatch patterns and borders so intensity never relies on colour alone. Loading delegates to J3Skeleton, error delegates to J3ErrorState with Retry forwarding retry, and empty datasets delegate to J3EmptyState. Selection follows the provider and defaults to on for content.
+Renders an hour-by-weekday activity grid (default 24 columns in column-major order with Mon–Sun row labels and a Low–High gradient scale) or, with calendar true, a 7-column Sun–Sat calendar grid supporting leading blank offset days, positive/negative colour-mix intensity fills on approved v5 roles (money-in, money-out, accent, track, canvas), and masked mode hiding values behind ••••. Under forced colours, cells switch to distinct cross-hatch patterns and borders so intensity never relies on colour alone. Loading delegates to J3Skeleton, error delegates to J3ErrorState with Retry forwarding retry, and empty datasets delegate to J3EmptyState. Selection follows the provider and defaults to on for content.
 
 ## Focus ring
 
@@ -9804,6 +9804,7 @@ Import from `@j3w1/ui`.
 
 ## Tokens
 
+- `--color-v5-accent`
 - `--color-v5-bright`
 - `--color-v5-canvas`
 - `--color-v5-focus`
@@ -9815,7 +9816,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-money-in`
 - `--color-v5-money-out`
 - `--color-v5-muted`
-- `--color-v5-rose`
 - `--color-v5-structure`
 - `--color-v5-subtle`
 - `--color-v5-text`
@@ -9929,6 +9929,7 @@ Import from `@j3w1/ui`.
 
 ## Tokens
 
+- `--color-v5-accent`
 - `--color-v5-canvas`
 - `--color-v5-focus`
 - `--color-v5-hairline`
@@ -9938,7 +9939,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-line`
 - `--color-v5-money-in`
 - `--color-v5-muted`
-- `--color-v5-rose`
 - `--color-v5-structure`
 - `--color-v5-subtle`
 - `--color-v5-text`
@@ -10356,7 +10356,7 @@ Tab reaches the View as table toggle button (a tertiary J3Button with a 1 px foc
 
 ## Accessibility
 
-Plots tasks along one shared schedule scale (explicit max or O(n) maximum task end) with v5 rose planned windows, v5 money-in completion fills, an optional v5 heading today marker edged in v5 canvas, a Complete/Planned/Today legend key, and a View as table toggle exposing tasks in J3Table. Inverted start/end pairs normalise safely and completion ratios clamp to 0–100 %. Under forced colours, tracks, planned bars, completion fills and the today line remain distinct in system colours. Loading delegates to J3Skeleton, error delegates to J3ErrorState with Retry forwarding retry, and empty datasets delegate to J3EmptyState. Selection follows the provider and defaults to on for content.
+Plots tasks along one shared schedule scale (explicit max or O(n) maximum task end) with v5 accent planned windows, v5 money-in completion fills, an optional v5 heading today marker edged in v5 canvas, a Complete/Planned/Today legend key, and a View as table toggle exposing tasks in J3Table. Inverted start/end pairs normalise safely and completion ratios clamp to 0–100 %. Under forced colours, tracks, planned bars, completion fills and the today line remain distinct in system colours. Loading delegates to J3Skeleton, error delegates to J3ErrorState with Retry forwarding retry, and empty datasets delegate to J3EmptyState. Selection follows the provider and defaults to on for content.
 
 ## Focus ring
 
@@ -10385,6 +10385,7 @@ Import from `@j3w1/ui`.
 
 ## Tokens
 
+- `--color-v5-accent`
 - `--color-v5-canvas`
 - `--color-v5-focus`
 - `--color-v5-hairline`
@@ -10394,7 +10395,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-line`
 - `--color-v5-money-in`
 - `--color-v5-muted`
-- `--color-v5-rose`
 - `--color-v5-structure`
 - `--color-v5-subtle`
 - `--color-v5-text`

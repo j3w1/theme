@@ -177,7 +177,7 @@ export default /* @__PURE__ */ defineComponent({
               h("span", [
                 h("i", {
                   class: "j3-plot-dot j3-gantt-planned-key",
-                  style: { backgroundColor: PLOT_SERIES_PALETTE[3] },
+                  style: { backgroundColor: "var(--color-v5-accent)" },
                   "aria-hidden": "true",
                 }),
                 "Planned",

@@ -76,7 +76,7 @@ import {
   type PlotLegendEntry,
 } from "../primitives/charts";
 import {
-  PLOT_SERIES_PALETTE,
+  CHART_SERIES_PALETTE,
   type J3ChartItem,
   type J3ChartSeries,
   type J3ChartSlots,
@@ -991,7 +991,7 @@ export default /* @__PURE__ */ defineComponent({
         "div",
         { class: ["j3-plot-key", { "j3-plot-key--compact": isCompact }] },
         legendEntries.map((v, j) => {
-          const color = v.color || PLOT_SERIES_PALETTE[j % PLOT_SERIES_PALETTE.length]!;
+          const color = v.color || CHART_SERIES_PALETTE[j % CHART_SERIES_PALETTE.length]!;
           return h("span", [
             h("i", { class: "j3-plot-key-dot", style: { backgroundColor: color }, "aria-hidden": "true" }),
             renderLegendSwatch({ ...v, color }, patternId),
@@ -1527,9 +1527,11 @@ export default /* @__PURE__ */ defineComponent({
                     flow ||
                     (hot
                       ? "var(--color-v5-heading)"
-                      : isSparklineHost
-                        ? resolveChartColor(dObj?.color) || resolveSeriesColor(seriesList[0]) || "var(--color-v5-bright)"
-                        : "var(--color-v5-bright)"),
+                      : props.type === "scatter" || isolated
+                        ? resolveChartColor(dObj?.color) || resolveSeriesColor(seriesList[0]) || "var(--color-v5-accent)"
+                        : isSparklineHost
+                          ? resolveChartColor(dObj?.color) || resolveSeriesColor(seriesList[0]) || "var(--color-v5-bright)"
+                          : "var(--color-v5-bright)"),
                 }),
               );
             }

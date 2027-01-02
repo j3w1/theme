@@ -716,6 +716,39 @@ describe("Operations chart style contracts", () => {
     expect(declarations("j3chart", tip, "not (pointer: coarse)").bottom).toBe("calc(100% + var(--v5-size-space-4))");
     expect(declarations("j3chart", tip).inset).toBe("auto 0 100% auto");
   });
+
+  it("#1166 / D-104: J3Funnel, J3Gantt, and J3Heatmap default to series-1 red (--color-v5-accent), never rose alone", async () => {
+    const red = "var(--color-v5-accent)";
+
+    // J3Funnel bars rest in series-1 red
+    const funnel = mount(J3Funnel, { props: { items: CARGO } });
+    const funnelBars = funnel.findAll(".j3-funnel-bar");
+    expect(funnelBars.length).toBeGreaterThan(0);
+    for (const bar of funnelBars) {
+      expect(bar.attributes("style")).toContain(`background-color: ${red}`);
+      expect(bar.attributes("style")).not.toContain("var(--color-v5-rose)");
+    }
+    funnel.unmount();
+
+    // J3Gantt planned window and legend key use series-1 red on dark track
+    const gantt = mount(J3Gantt, { props: { items: SCHEDULE } });
+    const winStyle = declarations("j3gantt", gantt.get(".j3-gantt-window").element);
+    expect(winStyle["background-color"]).toBe(red);
+    expect(gantt.get(".j3-gantt-planned-key").attributes("style")).toContain(`background-color: ${red}`);
+    gantt.unmount();
+
+    // J3Heatmap activity cells and scale run from dark track to series-1 red
+    const heatmap = mount(J3Heatmap, { props: { items: HEATMAP_ACTIVITY, columns: 2 } });
+    const scaleStyle = declarations("j3heatmap", heatmap.get(".j3-heatmap-scale").element);
+    expect(scaleStyle.background).toBe(`linear-gradient(to right, var(--color-v5-track), ${red})`);
+    heatmap.unmount();
+
+    const activityHtml = await renderToString(
+      createSSRApp(() => h(J3Heatmap, { label: "Activity", items: [0, 3, 7, 12], columns: 2 })),
+    );
+    expect(activityHtml).toContain(`color-mix(in srgb, ${red}`);
+    expect(activityHtml).not.toContain("var(--color-v5-rose)");
+  });
 });
 
 describe("C3-11 operations charts SSR", () => {
