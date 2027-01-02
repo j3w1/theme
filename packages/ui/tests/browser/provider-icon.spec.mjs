@@ -118,3 +118,35 @@ test("pull-request state icons carry default status colours, accessible labels a
   await expect(override).toHaveCSS("color", heading);
   await expect(override.locator("svg")).toHaveCSS("stroke", heading);
 });
+
+test("role icons draw all seven distinct glyphs on the 24x24, 1.8 stroke grid in J3Icon and J3NodeChip (#1199)", verification({
+  component: "j3icon", category: "appearance",
+  states: ["director", "lead", "orchestrator", "reviewer", "scout", "analyst", "challenger"], variants: ["default", "node-chip"],
+  note: "Chromium computed viewBox, 1.8 stroke width, filled director star paint, and pairwise distinct SVG paths across all seven roles in both J3Icon and J3NodeChip.",
+}), async ({ page }) => {
+  await fixture(page);
+  const root = page.locator("#role-icons");
+  const roles = ["director", "lead", "orchestrator", "reviewer", "scout", "analyst", "challenger"];
+  const paths = new Set();
+  for (const role of roles) {
+    const icon = root.locator(`#role-icon-${role}`);
+    const glyph = icon.locator("svg");
+    const pathEl = glyph.locator("path");
+    await expect(glyph, role).toHaveAttribute("viewBox", "0 0 24 24");
+    await expect(glyph, role).toHaveCSS("stroke-width", "1.8px");
+    const iconColor = await icon.evaluate((el) => getComputedStyle(el).color);
+    const pathFill = await pathEl.evaluate((el) => getComputedStyle(el).fill);
+    if (role === "director") {
+      expect(pathFill, "director star is filled").toBe(iconColor);
+    } else {
+      expect(pathFill, `${role} icon is stroke-only`).toBe("none");
+    }
+    const d = await pathEl.getAttribute("d");
+    expect(d, role).toBeTruthy();
+    paths.add(d);
+
+    const chipPath = root.locator(`#role-chip-${role} .j3-node-chip-glyph path`);
+    await expect(chipPath, `chip ${role}`).toHaveAttribute("d", d);
+  }
+  expect(paths.size).toBe(7);
+});
