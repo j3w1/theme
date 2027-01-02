@@ -296,6 +296,13 @@ export const focusRings = {
     { part: "The close button (when open)", selector: "button.j3-dialog-close", ring: "J3Button" },
     { part: "The body scroll area viewport, when the content scrolls (tabindex 0)", selector: ".j3-dialog-body > .j3-scroll-area-viewport", ring: "J3ScrollArea" },
   ],
+  J3NavRail: [
+    { part: "An enabled destination button or link", selector: ".j3-nav-rail-btn:not(:disabled):not(.j3-nav-rail-btn--disabled)", ring: { offset: -2 } },
+  ],
+  J3DockPanel: [
+    { part: "The close button (when open in docked mode)", selector: "button.j3-dock-panel-close", ring: "J3Button" },
+    { part: "The body scroll area viewport, when the content scrolls (tabindex 0)", selector: ".j3-dock-panel-body .j3-scroll-area-viewport", ring: "J3ScrollArea" },
+  ],
   // A standard confirm button is a primary J3Button, so it draws J3Button's primary ring (1 px outside) instead.
   J3ConfirmDialog: [
     { part: "The close button (when open)", selector: "button.j3-dialog-close", ring: "J3Button" },

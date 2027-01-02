@@ -19,7 +19,7 @@ import { buildDetailedRoutes } from "../site/lib/routes.mjs";
 import { splitPortFiles } from "../site/lib/port-files.mjs";
 import { generateAgentFiles } from "../site/lib/agent-files.mjs";
 
-test("page-text.json and exports/ui/pages.json cover all 155 components and all doc pages deterministically", async () => {
+test("page-text.json and exports/ui/pages.json cover all 157 components and all doc pages deterministically", async () => {
   const pageText = await loadPageText();
   const pagesExport = await readJson("exports/ui/pages.json");
   const catalogue = await readJson("exports/ui/components.json");
@@ -28,10 +28,10 @@ test("page-text.json and exports/ui/pages.json cover all 155 components and all 
   const { orderedRoutes, docEntries, portEntries } = await buildDetailedRoutes();
   const shippedIds = new Set(catalogue.components.map((c) => c.id));
 
-  assert.equal(Object.keys(pageText.components).length, 155);
+  assert.equal(Object.keys(pageText.components).length, 157);
   const pageCount = docEntries.length + portEntries.length;
   assert.equal(Object.keys(pageText.pages).length, pageCount);
-  assert.equal(pagesExport.counts.components, 155);
+  assert.equal(pagesExport.counts.components, 157);
   assert.equal(pagesExport.counts.shippedComponents, shippedIds.size);
   assert.equal(pagesExport.counts.pages, pageCount);
   assert.equal(pagesExport.counts.total, pageCount + pagesExport.counts.components);
