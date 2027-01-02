@@ -441,11 +441,11 @@ test("0px vertical and horizontal movement: entering and exiting selection mode 
 }), async ({ browser }) => {
   const measurePos = (loc) => loc.evaluate((el) => {
     const r = el.getBoundingClientRect();
-    return { x: r.x, y: r.y };
+    return { x: r.x + window.scrollX, y: r.y + window.scrollY };
   });
   const measureBox = (loc) => loc.evaluate((el) => {
     const r = el.getBoundingClientRect();
-    return { top: r.top, height: r.height };
+    return { top: r.top + window.scrollY, height: r.height };
   });
 
   for (const viewport of [{ width: 1440, height: 900 }, { width: 412, height: 915 }]) {

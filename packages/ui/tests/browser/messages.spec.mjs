@@ -227,7 +227,7 @@ test("0px movement: floating J3Toast, overlay J3Banner, and J3RemoteFrame #notic
 }), async ({ browser }) => {
   const measurePos = (loc) => loc.evaluate((el) => {
     const r = el.getBoundingClientRect();
-    return { x: r.x, y: r.y };
+    return { x: r.x + window.scrollX, y: r.y + window.scrollY };
   });
 
   for (const viewport of [{ width: 1440, height: 900 }, { width: 412, height: 915 }]) {
