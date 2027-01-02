@@ -178,8 +178,9 @@ it("draws each v1.38 family in its own box and paint", () => {
     viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", "stroke-width": "1.35", "stroke-linecap": "round", "stroke-linejoin": "round",
   });
   expect(line.get("circle").attributes()).toEqual({ cx: "8", cy: "8", r: "5.5" });
-  expect(svg("agents").get("g").attributes("transform")).toBe("translate(0 0.5)");
-  expect(svg("agents").findAll("g > circle, g > path")).toHaveLength(2);
+  expect(svg("layers").get("g").attributes("transform")).toBe("translate(0 -0.5)");
+  expect(svg("agents").findAll("rect")).toHaveLength(3);
+  expect(svg("agents").findAll("path")).toHaveLength(1);
   expect(svg("term").get("rect").attributes()).toEqual({ x: "2", y: "3", width: "12", height: "10" });
   expect(svg("merged").findAll('circle[fill="currentColor"]')).toHaveLength(3);
   expect(svg("rm-star").attributes()).toMatchObject({ viewBox: "0 0 10 11", fill: "currentColor", stroke: "none" });
