@@ -5318,6 +5318,102 @@
             "decisionIds": []
           }
         },
+        "color.v5.status-attention": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9686,
+              0.3569,
+              0
+            ],
+            "alpha": 1,
+            "hex": "#f75b00"
+          },
+          "css": "#f75b00",
+          "aliasOf": null,
+          "description": "D-109 attention status orange (#f75b00) for J3Status and J3WaitState needs-you and waiting states only.",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-109",
+          "eligibility": {
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.orange-solid": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.2314,
+              0.0824,
+              0
+            ],
+            "alpha": 1,
+            "hex": "#3b1500"
+          },
+          "css": "#3b1500",
+          "aliasOf": null,
+          "description": "D-109 solid attention fill (#3b1500) behind color.v5.status-attention in J3Status solid chips only.",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-109",
+          "eligibility": {
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.status-merged": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6392,
+              0.4431,
+              0.9686
+            ],
+            "alpha": 1,
+            "hex": "#a371f7"
+          },
+          "css": "#a371f7",
+          "aliasOf": null,
+          "description": "D-109 merged PR status purple (#a371f7) for J3Status merged state and J3Icon pr-merged only.",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-109",
+          "eligibility": {
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.merged-solid": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1412,
+              0.0706,
+              0.2588
+            ],
+            "alpha": 1,
+            "hex": "#241242"
+          },
+          "css": "#241242",
+          "aliasOf": null,
+          "description": "D-109 solid merged fill (#241242) behind color.v5.status-merged in J3Status solid chips only.",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-109",
+          "eligibility": {
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
+          }
+        },
         "color.v5.diff-add": {
           "type": "color",
           "value": {

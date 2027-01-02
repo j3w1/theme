@@ -27,6 +27,7 @@ const brandNode = computed(() => {
     : null;
 });
 const glyph = computed(() => props.name === "j3w1" || custom.value || path.value || brandNode.value ? null : getAppGlyphs(appContext)?.(props.name) ?? null);
+const isPr = computed(() => Boolean(glyph.value && props.name.startsWith("pr-")));
 const fallbackGrid = computed(() => {
   if (props.name === "j3w1" || custom.value || path.value || brandNode.value || glyph.value) return false;
   return isKnownBrandName(props.name);
@@ -40,11 +41,11 @@ watchEffect(() => {
 <template>
   <span
     v-if="name === 'j3w1' || custom || path || brandNode || glyph || fallbackGrid"
-    :class="['j3-icon', { 'j3-icon-brand': brand, 'j3-icon--mark': name === 'j3w1' }]"
+    :class="['j3-icon', isPr && 'j3-icon--' + name, { 'j3-icon-brand': brand, 'j3-icon--mark': name === 'j3w1' }]"
     data-j3-cmp="J3Icon"
     :data-j3-selectable="String(selectable)"
     :style="{ width: name === 'j3w1' ? undefined : size, height: size }"
-    aria-hidden="true"
+    :aria-hidden="isPr ? undefined : 'true'"
   >
     <img v-if="name === 'j3w1'" :src="markUrl" alt="" />
     <component v-else-if="custom" :is="custom" />

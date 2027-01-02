@@ -1560,6 +1560,10 @@
     "color.v5.syntax-comment": "code_comment, the only comment key, takes color.v5.muted: this role is only 4.04:1 on Telegram's outgoing code block (A319).",
     "color.terminal.muted": "No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port.",
     "color.terminal.subtle": "No terminal, editor diagnostic/diff, hued-code opt-in or statistical data projection is claimed by this interface port.",
-    "color.v5.item-title": "UI kit item-title role (D-101); not mapped to a native slot in this port."
+    "color.v5.item-title": "UI kit item-title role (D-101); not mapped to a native slot in this port.",
+    "color.v5.status-attention": "UI kit attention status orange role (D-109); not mapped to a native slot in this port.",
+    "color.v5.orange-solid": "UI kit solid attention fill role (D-109); not mapped to a native slot in this port.",
+    "color.v5.status-merged": "UI kit merged PR status purple role (D-109); not mapped to a native slot in this port.",
+    "color.v5.merged-solid": "UI kit solid merged fill role (D-109); not mapped to a native slot in this port."
   }
 }

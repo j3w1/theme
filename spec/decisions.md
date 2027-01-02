@@ -102,6 +102,7 @@ ordered by topic.
 | D-104 | Red is the default for every chart, never rose alone | accepted | 2027-01-02 | owner (j3w1, Jan 2: "the default for bars and graphs in j3w1/theme must be a slightly dark tintent red color"; "the chosen default should always be the dark red", #1166) |
 | D-106 | No one-sided coloured marks; selection is a soft tint and white text | accepted | 2027-01-02 | owner (j3w1, Jan 2: "i dont like these red vertical lines at all. j3w1 theme should remove them or forbid them. there must be a much subtler approach", #1171) |
 | D-108 | Non-direction currency coins (28 px); unread row mark; scroll arrows follow thumb | accepted | 2027-01-02 | owner (j3w1, card `oq-66436753f6d0d94748d8a662` "B: one colour per currency", #1180) |
+| D-109 | Orca-aligned status colours, working indicator and PR state icons | accepted | 2027-01-02 | owner (j3w1, Jan 2 requests, #1167) |
 
 ### Typography and density
 
@@ -2032,3 +2033,21 @@ Rules: `spec/rules/finance.md` (`finance.arrows-coins`), `spec/rules/scrolling.m
 **Why.** `J3CurrencyCoin` previously painted USD/SGD green, CNY/JPY/CHF red, and EUR violet, which contradicted money direction on ledger and movement rows, while CNY and JPY shared the same `¥` mark and 24 px coins made 3-character labels hard to read. Unread `J3ListRow` and `J3ActivityRow` rendered identically to read rows. `J3ScrollArea` arrows stayed `color.v5.subtle` instead of following the thumb colour. Alternative considered: Option A (all-rose neutral coins) — rejected by j3w1 in favour of Option B (`"B: one colour per currency"`, card `oq-66436753f6d0d94748d8a662`) so currencies stay distinct at a glance without using direction colours.
 
 **Status.** accepted · 2027-01-02 · owner (j3w1, card `oq-66436753f6d0d94748d8a662` "B: one colour per currency", #1180).
+
+## D-109 Orca-aligned status colours, working indicator and PR state icons
+
+**Decision.** Align `J3Status` operational states with Orca's status cues while keeping every state distinct in colour, shape and word:
+
+- **Working (`state="working"`):** uses existing `color.v5.gold` (`#f2c672`, 13.10:1 on `#000000`, 11.01:1 on 12 % tint) with a 2 × 4 upright dot spinner (braille-like 4-dot bright arc orbiting at one turn per second, never dark), animated by default and standing still on a single frame under reduced motion (`prefers-reduced-motion: reduce` and `J3Provider motion="reduce"`).
+- **Needs you / Waiting (`state="needs-you"`, `state="waiting"`):** adds `color.v5.status-attention` (`#f75b00`, 6.45:1 on `#000000`, 5.85:1 on 12 % tint, 6.04:1 on `selected`, 4.94:1 on `select`) and `color.v5.orange-solid` (`#3b1500`, 4.99:1 behind `#f75b00` for `variant="solid"`). These two roles are the only targeted exception to `colour.no-orange` and `colour.hues`, scoped strictly to `J3Status` `needs-you` and `waiting` attention states.
+- **Merged (`state="merged"`):** adds `color.v5.status-merged` (`#a371f7`, 6.26:1 on `#000000`, 5.64:1 on 12 % tint, 5.86:1 on `selected`, 4.80:1 on `select`) and `color.v5.merged-solid` (`#241242`, 5.05:1 behind `#a371f7` for `variant="solid"`) with a dedicated merge mark glyph (`merged`), matching GitHub and Orca; purple means merged only.
+- **Review (`state="review"`):** uses existing `color.v5.heading` (`#f4eeee`, 18.31:1 on `#000000`).
+- **Queued (`state="queued"`):** uses existing darker secondary rose `color.v5.muted` (`#bd787d`, 6.15:1 on `#000000`, 5.56:1 on 12 % tint, 4.71:1 on `color.v5.select` `#420f0c` for `variant="solid"`) with an empty ring (`queued` glyph), scoped to `queued` only; `color.v5.status-quiet` (`#d8bbbe`) stays unchanged for `idle`, `unknown`, `absent` and `offline`.
+- **Pull-request state icons (`J3Icon`):** adds six named icons to the theme icon set and Icons page (`pr-draft` muted `#bd787d`, `pr-running` gold `#f2c672`, `pr-failed` danger `#f07178`, `pr-ready` status-ok `#6fd698`, `pr-merged` status-merged `#a371f7`, `pr-closed` danger `#f07178`), each with a default colour (overridable by callers) and screen-reader label (`role="img"` + `aria-label`). Matching Orca, `pr-draft` (dotted branch), `pr-merged` (joining branch) and `pr-closed` (crossed pull request) have distinct shapes, while `pr-running`, `pr-failed` and `pr-ready` share the open pull-request glyph distinguished by default colour and `aria-label` (pair them with visible text or `J3Status` where colour cannot be the sole cue).
+- **Done and Error:** `ok`/`success` (`color.v5.status-ok` `#6fd698`) and `failed`/`error`/`blocked`/`down` (`color.v5.status-danger` `#ffacac`) stay unchanged.
+
+Rules: `spec/rules/colour.md` (`colour.hues`, `colour.no-orange`), `spec/rules/data-feedback.md` (`status.chip`), `spec/foundations.md`.
+
+**Why.** `J3Status` previously drew both `Working` and `Review` in the same sky blue (`color.v5.status-info`) and `Queued` in pale rose-450 (`color.v5.status-quiet`), making states hard to tell apart. On Jan 2, j3w1 asked for status colours to match Orca: working as moving yellow dots (still when reduced motion is on), "needs you" in stronger bright orange around `#f75b00`, merged pull requests in stronger purple `#a371f7` like GitHub and Orca (existing `#e2afff` was too pale), review in white, and queued in a distinct non-purple tone without soft grey (j3w1 rejected soft grey in D-102). Swatches and film were reviewed by the theme lead (`msg_519cab52e027`, `msg_aae033716ec6`, `msg_2bae9ad25654`, `msg_8ab35f0ecb6c`, `msg_f8c8e4ab3b24`).
+
+**Status.** accepted · 2027-01-02 · owner (j3w1, Jan 2 requests; theme lead picks `msg_12bc85446b7a`, `msg_519cab52e027`, `msg_2bae9ad25654`, `msg_8ab35f0ecb6c`, `msg_f8c8e4ab3b24`, #1167). Adds `color.v5.status-attention`, `color.v5.orange-solid`, `color.v5.status-merged` and `color.v5.merged-solid`.

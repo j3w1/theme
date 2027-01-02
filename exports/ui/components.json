@@ -1609,7 +1609,7 @@
       "events": {},
       "methods": {},
       "keyboard": "The decorative icon adds no tab stop. Put the accessible name on the control.",
-      "accessibility": "Pair symbols with visible text. The icon is hidden from assistive technology. Size follows density unless specified in pixels. The icon draws in currentColor: the element that holds it supplies the colour role, and brand adds only the j3-icon-brand class. The 16-unit icons (inbox, globe, more) keep their own 1.35 stroke, and the role marks (rm-) and status glyphs (sg-) are filled; this full set needs app.use(UI). A name with nothing to draw stays empty and warns once in development. Selection follows the provider and defaults to off for chrome.",
+      "accessibility": "Pair symbols with visible text. Decorative icons are hidden from assistive technology; the six pull-request state icons (pr-draft, pr-running, pr-failed, pr-ready, pr-merged, pr-closed) live in the full icon set (app.use(UI)), expose role img with a descriptive screen-reader label and carry default status colours (muted, gold, danger, status-ok, status-merged, danger) that callers can override with color; pr-running, pr-failed and pr-ready share the open pull-request glyph, so pair them with visible text or J3Status where colour cannot be the sole cue. Size follows density unless specified in pixels. Other icons draw in currentColor: the element that holds it supplies the colour role, and brand adds only the j3-icon-brand class. The 16-unit icons (inbox, globe, more) keep their own 1.35 stroke, and the role marks (rm-) and status glyphs (sg-) are filled; this full set needs app.use(UI). A name with nothing to draw stays empty and warns once in development. Selection follows the provider and defaults to off for chrome.",
       "purpose": "Use a familiar symbol at a consistent optical size.",
       "usage": "Icons are decorative. For an action, use a named J3IconButton. Browse all available symbols on the Icons page.",
       "onPhones": "Keep the icon next to its label when a group wraps.",
@@ -1649,6 +1649,11 @@
       "group": "Text and content > Icons and marks",
       "import": "@j3w1/ui",
       "tokens": [
+        "--color-v5-danger",
+        "--color-v5-gold",
+        "--color-v5-muted",
+        "--color-v5-status-merged",
+        "--color-v5-status-ok",
         "--color-v5-text",
         "--density-icon"
       ],
@@ -8392,12 +8397,12 @@
         },
         "state": {
           "required": false,
-          "type": "\"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"ok\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"blocked\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"info\" | \"warn\" | \"fail\" | \"down\"",
+          "type": "\"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"merged\" | \"ok\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"needs-you\" | \"blocked\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"info\" | \"warn\" | \"fail\" | \"down\"",
           "description": "Current interaction or workflow state."
         },
         "tone": {
           "required": false,
-          "type": "\"ok\" | \"warn\" | \"danger\" | \"info\" | \"violet\" | \"quiet\" | \"bright\"",
+          "type": "\"ok\" | \"warn\" | \"danger\" | \"info\" | \"violet\" | \"quiet\" | \"bright\" | \"working\" | \"attention\" | \"review\" | \"merged\" | \"queued\"",
           "description": "Choose violet or bright for emphasis, or use a semantic status tone."
         },
         "live": {
@@ -8447,7 +8452,7 @@
       "events": {},
       "methods": {},
       "keyboard": "The status adds no tab stop.",
-      "accessibility": "Shows one glyph and a word, never colour alone: the word is the default slot, else the label, else the state's word (Waiting for waiting, Blocked with a danger cross for blocked, Down for down); a failed, fail, error or absent state labelled offline keeps that label but takes the failed glyph and tone. Each state has one glyph (a check only for ok and success); presence states (online, away, busy, offline, also set by those labels) show an 8 px presence dot told apart by shape (filled, half, bar, hollow ring) as their only glyph. The glyph is hidden from assistive technology. The glyph is 9 px at the chip's 11.5 px text (8 px at sm) and scales with the text. The chip is 16 px tall (14 px at size sm) on a 12 % tint of its tone, never truncated or wrapped; variants plain, tinted (default), boxed (a 1 px frame) and solid. live pulses the same glyph or dot with v5.motion-progress-slide and stops under reduced motion. A count is shown in the chip and read as its number only, written as 1,200 in every locale. Selection follows the provider and defaults to on for content.",
+      "accessibility": "Shows one glyph and a word, never colour alone: the word is the default slot, else the label, else the state's word (Needs you for needs-you, Waiting for waiting, Blocked with a danger cross for blocked, Down for down); a failed, fail, error or absent state labelled offline keeps that label but takes the failed glyph and tone. Operational states follow Orca's cues: working uses v5 gold with a 2 x 4 upright moving dot spinner that stands still under reduced motion, needs-you and waiting use v5 status-attention orange (v5 orange-solid in solid variant), merged uses v5 status-merged purple (v5 merged-solid in solid variant) with a merge mark, review uses v5 heading white, queued uses darker secondary rose v5 muted with an empty ring, and ok/success and failed/error keep status-ok green and status-danger red. Each state has one glyph (a check only for ok and success); presence states (online, away, busy, offline, also set by those labels) show an 8 px presence dot told apart by shape (filled, half, bar, hollow ring) as their only glyph. The glyph is hidden from assistive technology. The glyph is 9 px at the chip's 11.5 px text (8 px at sm) and scales with the text. The chip is 16 px tall (14 px at size sm) on a 12 % tint of its tone, never truncated or wrapped; variants plain, tinted (default), boxed (a 1 px frame) and solid. live pulses the same glyph or dot with v5.motion-progress-slide and stops under reduced motion. A count is shown in the chip and read as its number only, written as 1,200 in every locale. Selection follows the provider and defaults to on for content.",
       "purpose": "Describe a live state with both a glyph and a word.",
       "usage": "Use a plain state in a sentence. Reserve the solid fill for a count or an urgent action.",
       "onPhones": "The word and glyph stay together so colour is never the only indicator.",
@@ -8492,13 +8497,21 @@
       "import": "@j3w1/ui",
       "tokens": [
         "--color-v5-bright",
+        "--color-v5-gold",
         "--color-v5-gold-solid",
         "--color-v5-green-solid",
+        "--color-v5-heading",
+        "--color-v5-merged-solid",
+        "--color-v5-muted",
+        "--color-v5-orange-solid",
         "--color-v5-primary",
         "--color-v5-red-solid",
+        "--color-v5-select",
         "--color-v5-sky-solid",
+        "--color-v5-status-attention",
         "--color-v5-status-danger",
         "--color-v5-status-info",
+        "--color-v5-status-merged",
         "--color-v5-status-ok",
         "--color-v5-status-quiet",
         "--color-v5-status-violet",
@@ -12379,7 +12392,7 @@
         },
         "state": {
           "required": false,
-          "type": "\"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"ok\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"blocked\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"info\" | \"warn\" | \"fail\" | \"down\" | \"danger\"",
+          "type": "\"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"merged\" | \"ok\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"needs-you\" | \"blocked\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"info\" | \"warn\" | \"fail\" | \"down\" | \"danger\"",
           "default": "info",
           "description": "Current interaction or workflow state."
         },
@@ -12522,7 +12535,7 @@
         },
         "state": {
           "required": false,
-          "type": "\"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"ok\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"blocked\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"info\" | \"warn\" | \"fail\" | \"down\" | \"danger\"",
+          "type": "\"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"merged\" | \"ok\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"needs-you\" | \"blocked\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"info\" | \"warn\" | \"fail\" | \"down\" | \"danger\"",
           "default": "info",
           "description": "Current interaction or workflow state."
         },
@@ -12665,7 +12678,7 @@
         },
         "state": {
           "required": false,
-          "type": "\"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"ok\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"blocked\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"info\" | \"warn\" | \"fail\" | \"down\" | \"danger\"",
+          "type": "\"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"merged\" | \"ok\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"needs-you\" | \"blocked\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"info\" | \"warn\" | \"fail\" | \"down\" | \"danger\"",
           "default": "info",
           "description": "Current interaction or workflow state."
         },
@@ -13208,7 +13221,7 @@
         },
         "state": {
           "required": false,
-          "type": "\"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"ok\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"blocked\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"info\" | \"warn\" | \"fail\" | \"down\"",
+          "type": "\"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"merged\" | \"ok\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"needs-you\" | \"blocked\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"info\" | \"warn\" | \"fail\" | \"down\"",
           "default": "idle",
           "description": "Current interaction or workflow state."
         },
@@ -13349,7 +13362,7 @@
         },
         "state": {
           "required": false,
-          "type": "\"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"ok\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"blocked\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"info\" | \"warn\" | \"fail\" | \"down\"",
+          "type": "\"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"merged\" | \"ok\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"needs-you\" | \"blocked\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"info\" | \"warn\" | \"fail\" | \"down\"",
           "default": "error",
           "description": "Current interaction or workflow state."
         },
@@ -13509,7 +13522,7 @@
         },
         "state": {
           "required": false,
-          "type": "\"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"ok\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"blocked\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"info\" | \"warn\" | \"fail\" | \"down\"",
+          "type": "\"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"merged\" | \"ok\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"needs-you\" | \"blocked\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"info\" | \"warn\" | \"fail\" | \"down\"",
           "default": "queued",
           "description": "Current interaction or workflow state."
         },
@@ -13616,6 +13629,8 @@
         "--color-v5-muted",
         "--color-v5-selected",
         "--color-v5-sky",
+        "--color-v5-status-attention",
+        "--color-v5-status-merged",
         "--color-v5-text",
         "--font-weight-bold",
         "--font-weight-regular",

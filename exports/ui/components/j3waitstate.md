@@ -62,7 +62,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `title` | `string` | No | — | Heading for the content. |
 | `message` | `string` | No | — | Message to show the reader. |
-| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "blocked" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down"` | No | `"queued"` | Current interaction or workflow state. |
+| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "merged" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "needs-you" \| "blocked" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down"` | No | `"queued"` | Current interaction or workflow state. |
 | `inline` | `boolean` | No | `false` | Use the compact inline presentation. |
 | `closable` | `boolean` | No | `false` | Provide a dismiss button. |
 | `details` | `string` | No | — | Additional context or error details. |
@@ -91,6 +91,8 @@ Import from `@j3w1/ui`.
 - `--color-v5-muted`
 - `--color-v5-selected`
 - `--color-v5-sky`
+- `--color-v5-status-attention`
+- `--color-v5-status-merged`
 - `--color-v5-text`
 - `--font-weight-bold`
 - `--font-weight-regular`

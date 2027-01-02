@@ -2018,6 +2018,90 @@
           }
         }
       },
+      "status-attention": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9686,
+            0.3569,
+            0
+          ],
+          "alpha": 1,
+          "hex": "#f75b00"
+        },
+        "$description": "D-109 attention status orange (#f75b00) for J3Status and J3WaitState needs-you and waiting states only.",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-109"
+            }
+          }
+        }
+      },
+      "orange-solid": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.2314,
+            0.0824,
+            0
+          ],
+          "alpha": 1,
+          "hex": "#3b1500"
+        },
+        "$description": "D-109 solid attention fill (#3b1500) behind color.v5.status-attention in J3Status solid chips only.",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-109"
+            }
+          }
+        }
+      },
+      "status-merged": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.6392,
+            0.4431,
+            0.9686
+          ],
+          "alpha": 1,
+          "hex": "#a371f7"
+        },
+        "$description": "D-109 merged PR status purple (#a371f7) for J3Status merged state and J3Icon pr-merged only.",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-109"
+            }
+          }
+        }
+      },
+      "merged-solid": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1412,
+            0.0706,
+            0.2588
+          ],
+          "alpha": 1,
+          "hex": "#241242"
+        },
+        "$description": "D-109 solid merged fill (#241242) behind color.v5.status-merged in J3Status solid chips only.",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-109"
+            }
+          }
+        }
+      },
       "diff-add": {
         "$value": "{color.primitive.ramp.green-25}",
         "$description": "Theme 5.0 colour role diff-add aliasing ramp step green-25 (D-048).",

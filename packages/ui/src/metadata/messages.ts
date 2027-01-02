@@ -1,16 +1,16 @@
 import type { J3Selectable } from "../config";
 import type { ComponentMetadata } from "./component";
-import { STATUS_STATES, type J3StatusState, type J3StatusTone } from "./display.ts";
+import { baseStatusTone, STATUS_STATES, type J3BaseStatusTone, type J3StatusState } from "./display.ts";
 
 // J3Alert, J3Banner and J3Toast: notice messages from the frozen v1.38 kit
 // (layout.js feedback() and parts.js tone/glyphs).
 // Auto-dismiss duration is intentionally on J3Toast only: J3Alert and J3Banner are persistent in-flow notices
 // dismissed via closable or when the condition clears (WCAG 2.2.1 Timing Adjustable, #1149).
 
-const MESSAGE_STATE_TYPE = '"online" | "away" | "busy" | "offline" | "working" | "review" | "ok" | "success" | "failed" | "error" | "waiting" | "blocked" | "idle" | "queued" | "unknown" | "absent" | "warning" | "info" | "warn" | "fail" | "down" | "danger"';
+const MESSAGE_STATE_TYPE = '"online" | "away" | "busy" | "offline" | "working" | "review" | "merged" | "ok" | "success" | "failed" | "error" | "waiting" | "needs-you" | "blocked" | "idle" | "queued" | "unknown" | "absent" | "warning" | "info" | "warn" | "fail" | "down" | "danger"';
 
 export type J3MessageState = J3StatusState | "danger";
-export type J3MessageTone = Exclude<J3StatusTone, "violet" | "bright">;
+export type J3MessageTone = J3BaseStatusTone;
 export type J3MessageIconName = "note" | "check" | "warning" | "close";
 
 export interface J3MessageBaseProps {
@@ -138,7 +138,7 @@ const ALIASES: Partial<Record<string, keyof typeof STATUS_STATES>> = {
 export function messageTone(state: string | undefined, fallback: J3MessageState = "info"): J3MessageTone {
   const raw = state || fallback;
   const named = ALIASES[raw] ?? raw;
-  return Object.hasOwn(STATUS_STATES, named) ? STATUS_STATES[named as keyof typeof STATUS_STATES][2] : "quiet";
+  return Object.hasOwn(STATUS_STATES, named) ? baseStatusTone(STATUS_STATES[named as keyof typeof STATUS_STATES][2]) : "quiet";
 }
 
 /** ARIA live-region role for a resolved notice tone (layout.js:68: danger is alert, others status). */

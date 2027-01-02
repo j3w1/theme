@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { J3Cluster, J3Icon, J3Text } from "@j3w1/ui";
 
-const names = ["incoming", "outgoing", "credit", "refund", "transfer"];
+const names = ["incoming", "outgoing", "credit", "refund", "transfer", "pr-draft", "pr-running", "pr-failed", "pr-ready", "pr-merged", "pr-closed"];
 </script>
 
 <template>
