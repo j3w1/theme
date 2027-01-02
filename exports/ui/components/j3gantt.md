@@ -55,7 +55,7 @@ Tab reaches the View as table toggle button (a tertiary J3Button with a 1 px foc
 
 ## Accessibility
 
-Plots tasks along one shared schedule scale (explicit max or O(n) maximum task end) with v5 rose planned windows, v5 money-in completion fills, an optional v5 heading today marker edged in v5 canvas, a Complete/Planned/Today legend key, and a View as table toggle exposing tasks in J3Table. Inverted start/end pairs normalise safely and completion ratios clamp to 0–100 %. Under forced colours, tracks, planned bars, completion fills and the today line remain distinct in system colours. Loading delegates to J3Skeleton, error delegates to J3ErrorState with Retry forwarding retry, and empty datasets delegate to J3EmptyState. Selection follows the provider and defaults to on for content.
+Plots tasks along one shared schedule scale (explicit max or O(n) maximum task end) with v5 accent planned windows, v5 money-in completion fills, an optional v5 heading today marker edged in v5 canvas, a Complete/Planned/Today legend key, and a View as table toggle exposing tasks in J3Table. Inverted start/end pairs normalise safely and completion ratios clamp to 0–100 %. Under forced colours, tracks, planned bars, completion fills and the today line remain distinct in system colours. Loading delegates to J3Skeleton, error delegates to J3ErrorState with Retry forwarding retry, and empty datasets delegate to J3EmptyState. Selection follows the provider and defaults to on for content.
 
 ## Focus ring
 
@@ -84,6 +84,7 @@ Import from `@j3w1/ui`.
 
 ## Tokens
 
+- `--color-v5-accent`
 - `--color-v5-canvas`
 - `--color-v5-focus`
 - `--color-v5-hairline`
@@ -93,7 +94,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-line`
 - `--color-v5-money-in`
 - `--color-v5-muted`
-- `--color-v5-rose`
 - `--color-v5-structure`
 - `--color-v5-subtle`
 - `--color-v5-text`

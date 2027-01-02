@@ -106,7 +106,7 @@ export default /* @__PURE__ */ defineComponent({
                       class: "j3-funnel-bar",
                       style: {
                         width: `${entry.widthPct}%`,
-                        backgroundColor: i === hot ? PLOT_SERIES_PALETTE[0] : "var(--color-v5-rose)",
+                        backgroundColor: i === hot ? PLOT_SERIES_PALETTE[0] : "var(--color-v5-accent)",
                       },
                     }),
                   ),

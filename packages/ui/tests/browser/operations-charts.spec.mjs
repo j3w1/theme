@@ -8,6 +8,7 @@ const V138 = {
   hover: "rgb(13, 7, 7)",
   text: "rgb(233, 148, 153)",
   rose: "rgb(233, 148, 153)",
+  accent: "rgb(247, 63, 53)",
   subtle: "rgb(166, 106, 110)",
   heading: "rgb(244, 238, 238)",
   moneyIn: "rgb(130, 217, 160)",
@@ -84,7 +85,7 @@ test(
     const gn = root.locator("#gn-populated");
     await expect(gn.locator(".j3-gantt-line").first()).toHaveCSS("height", "14px");
     await expect(gn.locator(".j3-gantt-line").first()).toHaveCSS("background-color", V138.track);
-    await expect(gn.locator(".j3-gantt-window").first()).toHaveCSS("background-color", V138.rose);
+    await expect(gn.locator(".j3-gantt-window").first()).toHaveCSS("background-color", V138.accent);
     await expect(gn.locator(".j3-gantt-progress").first()).toHaveCSS("background-color", V138.moneyIn);
     await expect(gn.locator(".j3-gantt-today").first()).toHaveCSS("width", "2px");
     await expect(gn.locator(".j3-gantt-today").first()).toHaveCSS("background-color", V138.heading);

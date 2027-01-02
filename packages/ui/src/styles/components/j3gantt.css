@@ -43,7 +43,7 @@
   .j3-gantt .j3-gantt-progress {
     position: absolute;
     inset-block: 0;
-    background-color: var(--color-v5-rose);
+    background-color: var(--color-v5-accent);
     border-radius: 3px;
   }
 

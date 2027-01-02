@@ -1880,7 +1880,7 @@ test(
   "keyboard focus never ends behind the finance page's quick actions on a phone",
   scope(["pattern-finance"], "Tab and Shift+Tab through the section at 412 and 320 px; the scrolling area's bottom scroll-padding on a phone, at 1440 px and on another page."),
   async ({ page }) => {
-    const bar = page.locator('[data-j3-cmp="J3QuickActions"]');
+    const bar = page.locator('.docs-balance [data-j3-cmp="J3QuickActions"]');
     // The focused control of the section: whether the row covers all of it, or null once the focus is in the row.
     const focused = () => page.evaluate(() => {
       const row = document.querySelector('[data-j3-cmp="J3QuickActions"]');
@@ -1923,7 +1923,10 @@ test(
     await expect(article(page)).toHaveCSS("scroll-padding-bottom", "auto");
     await page.setViewportSize({ width: 412, height: 700 });
     await expect(article(page)).not.toHaveCSS("scroll-padding-bottom", "auto");
-    await page.locator(".docs-next-links a").first().click();
+    const next = page.locator(".docs-next-links a").first();
+    const destination = new URL(await next.getAttribute("href"), page.url()).href;
+    await next.click();
+    await expect(page).toHaveURL(destination);
     await expect(page).not.toHaveURL(/finance-patterns/);
     await expect(bar).toHaveCount(0);
     await expect(article(page)).toHaveCSS("scroll-padding-bottom", "auto");
