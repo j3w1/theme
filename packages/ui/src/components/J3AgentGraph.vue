@@ -263,7 +263,7 @@ defineExpose<J3AgentGraphMethods>({ fit: () => graphRef.value?.fit(), focusNode,
           </thead>
           <tbody>
             <tr v-for="row in model.agentRows" :key="row.id" :class="{ 'j3-agent-graph-row--selected': selectedId === row.id }">
-              <td><button type="button" class="j3-agent-graph-row-btn" :data-node-id="row.id" :aria-pressed="selectedId === row.id" @click="selectById(row.id)">{{ row.name }}</button></td>
+              <td><button type="button" class="j3-agent-graph-row-btn" v-bind="{ 'data-node-id': row.id }" :aria-pressed="selectedId === row.id" @click="selectById(row.id)">{{ row.name }}</button></td>
               <td>{{ row.role === nr ? "" : row.role }}</td>
               <td>
                 <J3Status v-if="row.stateRecorded" :state="row.state as J3StatusState" size="sm" :selectable="selectable" />
@@ -292,7 +292,7 @@ defineExpose<J3AgentGraphMethods>({ fit: () => graphRef.value?.fit(), focusNode,
           </thead>
           <tbody>
             <tr v-for="tool in model.toolRows" :key="tool.id" :class="{ 'j3-agent-graph-row--selected': selectedId === tool.id }">
-              <td><button type="button" class="j3-agent-graph-row-btn" :data-node-id="tool.id" :aria-pressed="selectedId === tool.id" @click="selectById(tool.id)">{{ tool.name }}</button></td>
+              <td><button type="button" class="j3-agent-graph-row-btn" v-bind="{ 'data-node-id': tool.id }" :aria-pressed="selectedId === tool.id" @click="selectById(tool.id)">{{ tool.name }}</button></td>
               <td>{{ tool.kind === nr ? "" : tool.kind }}</td>
               <td>
                 <J3Status v-if="tool.stateRecorded" :state="tool.state as J3StatusState" size="sm" :selectable="selectable" />
