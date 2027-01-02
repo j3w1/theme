@@ -315,6 +315,16 @@
     background-color: var(--color-v5-canvas);
   }
 
+  @media (forced-colors: none) {
+    .j3-price-chart .j3-price-chart-table-wrap:has(+ .j3-scroll-overlay > .j3-scroll-area-gutter:not(.j3-scroll-area-gutter--across)) {
+      padding-right: var(--v5-size-gutter);
+    }
+
+    .j3-price-chart .j3-price-chart-table-wrap:has(+ .j3-scroll-overlay > .j3-scroll-area-gutter--across) {
+      padding-bottom: var(--v5-size-gutter);
+    }
+  }
+
   .j3-price-chart .j3-price-chart-table {
     width: 100%;
     border-collapse: collapse;
