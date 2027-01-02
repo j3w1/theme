@@ -104,6 +104,10 @@ import {
   nodeChipMetadata,
 } from "../../packages/ui/src/metadata/graph.ts";
 import {
+  HANDOFF_RUNTIME_TOKENS,
+  handoffMetadata,
+} from "../../packages/ui/src/metadata/handoff.ts";
+import {
   assetRowMetadata,
   fxConverterMetadata,
   fxRateMetadata,
@@ -698,6 +702,11 @@ const records = [
     accessibility: "Renders a native button with aria-pressed reflecting selected and a 1 px v5 line frame (v5 surface in default density, v5 raised in compact density; v5 accent border and hover/message-own fill with bold heading text when selected) pairing a leading decorative J3Icon (default grid), an optional 8 px circular identity colour dot (aria-hidden), bold heading title, secondary rose metadata/counts, timestamp and a J3Status chip so state never relies on colour alone. In compact density, lines truncate with ellipsis inside J3Graph and wrap cleanly standalone, while J3Tooltip opens on hover and keyboard focus showing truncated lines and full line text stays in the button's accessible name. Identity colours accept approved v5 role keys, strict single var(--color-v5-...) / var(--j3-...) references, or strictly validated app identity literals parsed purely in JavaScript: colours >= 3:1 on black colour both the 1 px frame and 8 px dot, while weaker colours keep the v5 line frame and lighten the 8 px dot to 3:1 on black. Selection follows the provider and defaults to on for content.",
   },
   {
+    name: "J3Handoff", ...handoffMetadata,
+    keyboard: "Tab moves from the View as table toggle button (J3Button focus ring) to the active stage or curved handoff connector inside the relay track (roving tabindex 0). ArrowRight, ArrowDown, ArrowLeft, ArrowUp, Home and End move focus across stages and connectors in relay order; Enter and Space select the focused stage or handoff and emit update:modelValue and select. On keyboard focus, stage buttons draw a 1 px solid v5 focus ring 2 px outside their edge and curved connector buttons draw a 1 px solid v5 focus ring 1 px inside, never after a mouse press.",
+    accessibility: "Renders a named section showing ordered agent stages joined by curved SVG Bezier connectors (horizontal S-curves on wide viewports, vertical S-curves below 640 px with zero horizontal overflow) and per-handoff detail cards listing passed, dropped and flagged items. Dropped and flagged items never rely on colour alone: each carries a distinct glyph (✓ passed, ✕ dropped, ▲ flagged), an uppercase text tag, dedicated section grouping, and distinct quiet neutral border/text styling on true-black surfaces (dashed border and strike-through for dropped, dotted border for flagged, dashed curved connector when items were dropped, with no coloured frames or one-sided coloured lines). Missing or empty optional values render explicitly as \"Not recorded\" (or notRecordedLabel) and nothing is invented. A View as table toggle switches to semantic stages and handoff-items tables with captions and column scopes, and an aria-live polite status region announces selection and view changes. Live connector pulses stop completely under prefers-reduced-motion: reduce. Selection follows the provider and defaults to on for content.",
+  },
+  {
     name: "J3FxRate", ...fxRateMetadata,
     keyboard: "Live, stale, loading and empty quotes add no tab stop. In the error state, the Retry button delegates to J3ErrorState's primary J3Button and draws a 1 px solid v5 focus red ring 1 px outside its edge on keyboard focus only.",
     accessibility: "Renders a currency-pair quote card on v5 canvas with a 1 px v5 control frame, the pair with overlapping fixed-pixel J3CurrencyCoin marks (24 px) when the app gives both base and quote, tabular exchange-rate figures following comma thousands and dot decimals (never spaces in thousands) with 0.72 em fractional digits mixed 75 % into canvas, an optional directional change pill built on J3Status (unsigned percentage plus arrow), an optional inline 84 x 26 px mini sparkline (ignoring sparse holes and non-finite entries), and, when the app gives both bid and ask, a spread row in basis points over a 1 px v5 hairline. Quotes older than 15 minutes (or stale true) switch to the v5 gold stale warning with a decorative warning glyph; rate updates announce politely via an aria-live region and flash 14 % money-in or money-out over v5 raised for 600 ms unless reduced motion is active. Non-positive or non-finite rates or empty true show the centred finance empty state (clearing any prior live-region announcement and previous-rate history); loading delegates to J3Skeleton and error delegates to J3ErrorState forwarding retry. Selection follows the provider and defaults to on for content.",
@@ -969,6 +978,7 @@ const EXTRA_CSS_SELECTORS = {
   J3UptimeBar: /\.(?:j3-plot(?:-[\w-]+)?)(?=--|[^\w-]|$)/,
   J3Graph: /\.j3-graph(?:-[\w-]+)?(?=--|[^\w-]|$)/,
   J3NodeChip: /\.j3-node-chip(?:-[\w-]+)?(?=--|[^\w-]|$)/,
+  J3Handoff: /\.j3-handoff(?:-[\w-]+)?(?=--|[^\w-]|$)/,
   J3DocumentCard: /\.j3-doc-card(?:-[\w-]+)?(?=--|[^\w-]|$)/,
   J3DocumentGallery: /\.j3-doc-gallery(?:-[\w-]+)?(?=--|[^\w-]|$)/,
   J3DocumentViewer: /\.j3-doc-viewer(?:-[\w-]+)?(?=--|[^\w-]|$)/,
@@ -993,6 +1003,7 @@ const RUNTIME_TOKENS = {
   J3UptimeBar: UPTIME_BAR_RUNTIME_TOKENS,
   J3Graph: GRAPH_RUNTIME_TOKENS,
   J3NodeChip: NODE_CHIP_RUNTIME_TOKENS,
+  J3Handoff: HANDOFF_RUNTIME_TOKENS,
 };
 
 const tokensUsed = (css, name) => {

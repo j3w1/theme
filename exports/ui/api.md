@@ -1915,6 +1915,37 @@ Import from `@j3w1/ui`.
 | --- | --- | --- |
 | `select` | — | Fires when the chip is pressed. |
 
+## J3Handoff
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `label` | `string` | No | `"Agent handoff"` | Visible title and accessible name for the handoff view. |
+| `stages` | `readonly J3HandoffStage[]` | No | — | Ordered agent stages in the relay. |
+| `handoffs` | `readonly J3HandoffStep[]` | No | — | Ordered handoffs joining stages, each listing passed, dropped and flagged items. |
+| `modelValue` | `string \| number \| null` | No | — | Selected stage or handoff id. |
+| `view` | `"relay" \| "table"` | No | `"relay"` | Switches between the curved relay view and the semantic table fallback. |
+| `notRecordedLabel` | `string` | No | `"Not recorded"` | Explicit wording rendered whenever an optional value is missing or empty. |
+| `emptyMessage` | `string` | No | `"No stages recorded."` | Text shown when stages is empty. |
+| `selectable` | `boolean \| "all"` | No | — | Controls text selection inside the handoff view. |
+
+| Slot | Props | Description |
+| --- | --- | --- |
+| `actions` | — | Extra header actions placed beside View as table. |
+| `empty` | — | Replaces the empty message when no stages are recorded. |
+
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:modelValue` | `id: string \| number \| null` | Emits the selected stage or handoff id. |
+| `update:view` | `view: J3HandoffViewMode` | Emits when switching between relay and table views. |
+| `select` | `selection: J3HandoffSelection` | Emits the chosen stage or handoff record. |
+
+| Method | Parameters | Returns | Description |
+| --- | --- | --- | --- |
+| `focus` | — | `void` | Moves focus to the active relay item or table toggle. |
+| `setView` | `view: "relay" \| "table"` | `void` | Switches between relay and table views. |
+
 ## J3Gantt
 
 Import from `@j3w1/ui`.

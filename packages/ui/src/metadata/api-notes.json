@@ -618,6 +618,23 @@
     "J3Grid": {
       "min": "Smallest column width in pixels. The grid then fits as many equal columns as it can."
     },
+    "J3Handoff": {
+      "#actions": "Extra header actions placed beside View as table.",
+      "#empty": "Replaces the empty message when no stages are recorded.",
+      "@select": "Emits the chosen stage or handoff record.",
+      "@update:modelValue": "Emits the selected stage or handoff id.",
+      "@update:view": "Emits when switching between relay and table views.",
+      "emptyMessage": "Text shown when stages is empty.",
+      "focus()": "Moves focus to the active relay item or table toggle.",
+      "handoffs": "Ordered handoffs joining stages, each listing passed, dropped and flagged items.",
+      "label": "Visible title and accessible name for the handoff view.",
+      "notRecordedLabel": "Explicit wording rendered whenever an optional value is missing or empty.",
+      "selectable": "Controls text selection inside the handoff view.",
+      "setView()": "Switches between relay and table views.",
+      "stages": "Ordered agent stages in the relay.",
+      "v-model": "Selected stage or handoff id.",
+      "view": "Switches between the curved relay view and the semantic table fallback."
+    },
     "J3Heatmap": {
       "calendar": "Lay out dated results by weekday.",
       "columns": "Number of intervals across the grid.",

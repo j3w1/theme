@@ -105,6 +105,7 @@ export const entries = {
   J3Funnel: { props: { label: "Pipeline", items: shares } },
   J3Graph: { props: { nodes: [{ id: "plan", label: "Planner", x: 0, y: 20 }, { id: "docs", label: "Docs", x: 330, y: 20 }], links: [{ id: "draft", from: "plan", to: "docs" }] } },
   J3NodeChip: { props: { title: "Documentation reviewer", state: "working" } },
+  J3Handoff: { props: { label: "Release relay", stages: [{ id: "plan", label: "Planner", state: "ok", time: "14:00" }, { id: "build", label: "Builder", state: "working" }], handoffs: [{ id: "h1", from: "plan", to: "build", items: [{ label: "Brief", status: "passed", value: "v2" }, { label: "Old notes", status: "dropped", reason: "Trimmed" }] }] } },
   J3Gantt: { props: { label: "April schedule", items: [{ label: "Production", start: 0, end: 8 }], max: 30 } },
   J3MilestoneTrack: { props: { label: "Container route", items: [{ label: "Pickup", planned: "Apr 2", state: "ok" }] } },
   J3Gauge: { props: { label: "Quota", value: 73 } },
