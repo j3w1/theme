@@ -39,7 +39,13 @@ type on one line when they fit, description below, no leftover insets.
 ## status.chip
 
 **Rule:** J3Status default: glyph + word at 11.5 px on a 12 % tint of its status tone, no frame, 2 px corners,
-16 px tall (14 px and caption size at `sm`), equal lightness across statuses. Variants: plain (inside
+16 px tall (14 px and caption size at `sm`), equal lightness across the six core status tones. Operational states
+follow Orca's cues (D-104): `working` uses `color.v5.gold` (`#f2c672`) with a 2 × 4 upright moving dot spinner that stands
+still on a single frame under reduced motion; `needs-you` and `waiting` use `color.v5.status-attention` (`#ff944d`, solid
+`color.v5.orange-solid` `#5c2a0a`); `review` uses `color.v5.heading` (`#f4eeee`); `queued` uses darker secondary
+rose `color.v5.muted` (`#bd787d`) with an empty ring (`status-quiet` stays for `idle`, `unknown`, `absent` and
+`offline`); done (`ok`, `success`) and error (`failed`, `error`, `blocked`, `down`) keep `status-ok` and
+`status-danger`. Variants: plain (inside
 sentences and logs), tinted (default), boxed (1 px frame, card headlines), solid (counts and must-act states);
 an optional count sits in the chip. One glyph per status, never a dot and a glyph together; ✓ only for
 done/success. Presence (online, away, busy, offline) uses an 8 px presence dot as its only glyph, told apart

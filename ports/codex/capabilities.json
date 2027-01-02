@@ -1698,6 +1698,16 @@
       "state": "out-of-scope",
       "surface": "outside-codex",
       "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
+    },
+    "color.v5.status-attention": {
+      "state": "out-of-scope",
+      "surface": "outside-codex",
+      "reason": "UI kit attention status orange role (D-104); not mapped to a native slot in this port."
+    },
+    "color.v5.orange-solid": {
+      "state": "out-of-scope",
+      "surface": "outside-codex",
+      "reason": "UI kit solid attention fill role (D-104); not mapped to a native slot in this port."
     }
   },
   "rollback": "Run node ports/codex/install.mjs restore in the same clone. By hand: set theme under [tui] in ~/.codex/config.toml back to your previous theme (or remove the line) and delete ~/.codex/themes/j3w1.tmTheme."

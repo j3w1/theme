@@ -250,3 +250,8 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 | v5 item-title on raised | — | text | `color.v5.item-title` #e99499 | `color.v5.raised` #000000 | 9.16 | 7 | pass |
 | v5 item-title on hover | — | text | `color.v5.item-title` #e99499 | `color.v5.hover` #0d0707 | 8.72 | 7 | pass |
 | v5 item-title on selected | — | text | `color.v5.item-title` #e99499 | `color.v5.selected` #140808 | 8.58 | 7 | pass |
+| v5 status-attention on canvas | — | text | `color.v5.status-attention` #ff944d | `color.v5.canvas` #000000 | 9.60 | 4.5 | pass |
+| v5 status-attention on raised | — | text | `color.v5.status-attention` #ff944d | `color.v5.raised` #000000 | 9.60 | 4.5 | pass |
+| v5 status-attention on hover | — | text | `color.v5.status-attention` #ff944d | `color.v5.hover` #0d0707 | 9.13 | 4.5 | pass |
+| v5 status-attention on selected | — | text | `color.v5.status-attention` #ff944d | `color.v5.selected` #140808 | 8.98 | 4.5 | pass |
+| v5 status-attention on orange-solid | — | text | `color.v5.status-attention` #ff944d | `color.v5.orange-solid` #5c2a0a | 5.36 | 4.5 | pass |

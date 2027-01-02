@@ -22,7 +22,7 @@
         "description": "Message to show the reader."
       },
       "state": {
-        "type": "\"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"ok\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"blocked\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"info\" | \"warn\" | \"fail\" | \"down\"",
+        "type": "\"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"ok\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"needs-you\" | \"blocked\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"info\" | \"warn\" | \"fail\" | \"down\"",
         "required": false,
         "description": "Current interaction or workflow state.",
         "default": "queued"
@@ -88,6 +88,7 @@
       "--color-v5-muted",
       "--color-v5-selected",
       "--color-v5-sky",
+      "--color-v5-status-attention",
       "--color-v5-text",
       "--font-weight-bold",
       "--font-weight-regular",

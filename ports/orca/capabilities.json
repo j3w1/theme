@@ -1730,6 +1730,16 @@
       "state": "out-of-scope",
       "surface": "outside-terminal",
       "reason": "UI kit item-title role (D-101); not mapped to a native slot in this port."
+    },
+    "color.v5.status-attention": {
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "UI kit attention status orange role (D-104); not mapped to a native slot in this port."
+    },
+    "color.v5.orange-solid": {
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "UI kit solid attention fill role (D-104); not mapped to a native slot in this port."
     }
   },
   "rollback": "Select the previous app, editor, terminal and file icon themes, then orca plugin dev unload the plugin folder. For the legacy Ghostty installer, use its key-scoped Restore script."

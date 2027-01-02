@@ -2018,6 +2018,48 @@
           }
         }
       },
+      "status-attention": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1,
+            0.5804,
+            0.302
+          ],
+          "alpha": 1,
+          "hex": "#ff944d"
+        },
+        "$description": "D-104 attention status orange (#ff944d) for J3Status needs-you and waiting states only.",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-104"
+            }
+          }
+        }
+      },
+      "orange-solid": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.3608,
+            0.1647,
+            0.0392
+          ],
+          "alpha": 1,
+          "hex": "#5c2a0a"
+        },
+        "$description": "D-104 solid attention fill (#5c2a0a) behind color.v5.status-attention in J3Status solid chips only.",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-104"
+            }
+          }
+        }
+      },
       "diff-add": {
         "$value": "{color.primitive.ramp.green-25}",
         "$description": "Theme 5.0 colour role diff-add aliasing ramp step green-25 (D-048).",

@@ -3448,6 +3448,76 @@
       "ratio": 8.58,
       "pass": true,
       "waiver": null
+    },
+    {
+      "source": "spec/contrast.json",
+      "label": "v5 status-attention on canvas",
+      "state": null,
+      "kind": "text",
+      "min": 4.5,
+      "fg": "color.v5.status-attention",
+      "bg": "color.v5.canvas",
+      "fgHex": "#ff944d",
+      "bgHex": "#000000",
+      "ratio": 9.6,
+      "pass": true,
+      "waiver": null
+    },
+    {
+      "source": "spec/contrast.json",
+      "label": "v5 status-attention on raised",
+      "state": null,
+      "kind": "text",
+      "min": 4.5,
+      "fg": "color.v5.status-attention",
+      "bg": "color.v5.raised",
+      "fgHex": "#ff944d",
+      "bgHex": "#000000",
+      "ratio": 9.6,
+      "pass": true,
+      "waiver": null
+    },
+    {
+      "source": "spec/contrast.json",
+      "label": "v5 status-attention on hover",
+      "state": null,
+      "kind": "text",
+      "min": 4.5,
+      "fg": "color.v5.status-attention",
+      "bg": "color.v5.hover",
+      "fgHex": "#ff944d",
+      "bgHex": "#0d0707",
+      "ratio": 9.13,
+      "pass": true,
+      "waiver": null
+    },
+    {
+      "source": "spec/contrast.json",
+      "label": "v5 status-attention on selected",
+      "state": null,
+      "kind": "text",
+      "min": 4.5,
+      "fg": "color.v5.status-attention",
+      "bg": "color.v5.selected",
+      "fgHex": "#ff944d",
+      "bgHex": "#140808",
+      "ratio": 8.98,
+      "pass": true,
+      "waiver": null
+    },
+    {
+      "source": "spec/contrast.json",
+      "label": "v5 status-attention on orange-solid",
+      "state": null,
+      "kind": "text",
+      "min": 4.5,
+      "fg": "color.v5.status-attention",
+      "bg": "color.v5.orange-solid",
+      "fgHex": "#ff944d",
+      "bgHex": "#5c2a0a",
+      "ratio": 5.36,
+      "pass": true,
+      "waiver": null
     }
   ]
 }

@@ -98,6 +98,7 @@ ordered by topic.
 | D-101 | Soft warm-grey default UI text with rose as accent | superseded | 2027-01-01 | owner (j3w1, never released; superseded by D-102, #1146) |
 | D-102 | Rose default UI text with darker rose second lines | accepted | 2027-01-01 | owner (j3w1, "B. Darker rose" with marked picture, Director msg_e56bd65de08a, #1146) |
 | D-103 | True black at rest: no tinted container backgrounds | accepted | 2027-01-02 | owner (j3w1, card oq-a4cf97af42a9d072d26d0250 "Yes, fix it now" and theme lead tab "yes i agree", #1151) |
+| D-104 | Orca-aligned status colours and moving working indicator | accepted | 2027-01-02 | owner (j3w1, Jan 2 request, #1167) |
 
 ### Typography and density
 
@@ -1949,3 +1950,19 @@ White roles (`color.v5.heading` `#f4eeee`), buttons (`color.v5.bright` `#ffa2a7`
 **Why.** `spec/identity.md` and `spec/rules/colour.md` previously permitted near-black wine steps (`#070303` / `#0d0707`) for raised layers and strips at rest, causing containers, bars and layouts to carry a dark rose cast on OLED displays. On Jan 2, j3w1 confirmed no tinted backgrounds for containers, bars or layouts, tapped `"Yes, fix it now"` on card `oq-a4cf97af42a9d072d26d0250`, and agreed (`"yes i agree"`) to writing the rose tint rules into the specification.
 
 **Status.** accepted · 2027-01-02 · owner (j3w1, card `oq-a4cf97af42a9d072d26d0250` "Yes, fix it now", theme lead tab "yes i agree", and Telegram `tg:250262395` "keep the tint. the previous card was responded by mistake" via OS Director `msg_3638ea12d05b`, #1151). Refines `color.v5.raised`, `color.v5.code-surface` and `color.v5.inline-tint` from D-048, replaces `color.v5.document-page`'s value from D-084, and adds `color.v5.message-other`.
+
+## D-104 Orca-aligned status colours and moving working indicator
+
+**Decision.** Align `J3Status` operational states with Orca's status cues while keeping every state distinct in colour, shape and word:
+
+- **Working (`state="working"`):** uses existing `color.v5.gold` (`#f2c672`, 13.10:1 on `#000000`, 11.01:1 on 12 % tint) with a 2 × 4 upright dot spinner (braille-like 4-dot bright arc orbiting at one turn per second, never dark), animated by default and standing still on a single frame under reduced motion (`prefers-reduced-motion: reduce` and `J3Provider motion="reduce"`).
+- **Needs you / Waiting (`state="needs-you"`, `state="waiting"`):** adds `color.v5.status-attention` (`#ff944d`, 9.60:1 on `#000000`, 8.35:1 on 12 % tint, ΔE2000 18.9 from `#f2c672`, 12.8 from Claude orange `#d97757`, 21.2 from `#ffacac`) and `color.v5.orange-solid` (`#5c2a0a`, 5.36:1 behind `#ff944d` for `variant="solid"`). These two roles are the only targeted exception to `colour.no-orange` and `colour.hues`, scoped strictly to `J3Status` `needs-you` and `waiting` attention states.
+- **Review (`state="review"`):** uses existing `color.v5.heading` (`#f4eeee`, 18.31:1 on `#000000`).
+- **Queued (`state="queued"`):** uses existing darker secondary rose `color.v5.muted` (`#bd787d`, 6.15:1 on `#000000`, 5.56:1 on 12 % tint) with an empty ring (`queued` glyph), scoped to `queued` only; `color.v5.status-quiet` (`#d8bbbe`) stays unchanged for `idle`, `unknown`, `absent` and `offline`.
+- **Done and Error:** `ok`/`success` (`color.v5.status-ok` `#6fd698`) and `failed`/`error`/`blocked`/`down` (`color.v5.status-danger` `#ffacac`) stay unchanged.
+
+Rules: `spec/rules/colour.md` (`colour.hues`, `colour.no-orange`), `spec/rules/data-feedback.md` (`status.chip`), `spec/foundations.md`.
+
+**Why.** `J3Status` previously drew both `Working` and `Review` in the same sky blue (`color.v5.status-info`) and `Queued` in pale rose-450 (`color.v5.status-quiet`), making states hard to tell apart. On Jan 2, j3w1 asked for status colours to match Orca: working as moving yellow dots (still when reduced motion is on), "needs you" in orange clearly distinct from working yellow and error red, review in white, and queued in a distinct non-purple tone without soft grey (j3w1 rejected soft grey in D-102). Swatches were reviewed side-by-side against `#f2c672`, `#ffacac`, and Claude orange `#d97757` by the theme lead before implementation (`msg_519cab52e027`).
+
+**Status.** accepted · 2027-01-02 · owner (j3w1, Jan 2 request; theme lead picks `msg_12bc85446b7a` and `msg_519cab52e027`, #1167). Adds `color.v5.status-attention` and `color.v5.orange-solid`.

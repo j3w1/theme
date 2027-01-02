@@ -225,6 +225,8 @@
     --color-v5-status-danger: #ffacac;
     --color-v5-status-quiet: #d8bbbe;
     --color-v5-status-violet: #e2afff;
+    --color-v5-status-attention: #ff944d;
+    --color-v5-orange-solid: #5c2a0a;
     --color-v5-diff-add: #0f2a17;
     --color-v5-diff-remove: #3a1110;
     --color-v5-search-hit: #503b10;
@@ -520,6 +522,8 @@
     --status-danger: var(--red-400);
     --status-quiet: var(--rose-450);
     --status-violet: var(--violet-150);
+    --status-attention: #ff944d;
+    --orange-solid: #5c2a0a;
     --diff-add: var(--green-25);
     --diff-remove: var(--wine-375);
     --search-hit: var(--gold-50);

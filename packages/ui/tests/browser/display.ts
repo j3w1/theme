@@ -25,6 +25,9 @@ createApp(() => [
     h(J3Status, { id: "status-live", label: "online", live: true }),
     h(J3Status, { id: "status-boxed", state: "failed", boxed: true }),
     h(J3Status, { id: "status-solid", state: "waiting", variant: "solid", count: 3 }),
+    h(J3Status, { id: "status-needs-you", state: "needs-you" }),
+    h(J3Status, { id: "status-review", state: "review" }),
+    h(J3Status, { id: "status-queued", state: "queued" }),
     h(J3Status, { id: "status-sm", state: "info", size: "sm" }),
     ...["online", "away", "busy", "offline"].map(label => h(J3Status, { id: "presence-" + label, label })),
   ]),
@@ -33,5 +36,6 @@ createApp(() => [
     h(J3Kbd, { id: "kbd-still", pressed: true }, () => "Alt"),
     h(J3Kbd, { id: "kbd-lit-still", variant: "lit", pressed: true }, () => "Fn"),
     h(J3Status, { id: "status-still", label: "online", live: true }),
+    h(J3Status, { id: "status-working-still", state: "working" }),
   ]),
 ]).use(UI).mount(target);

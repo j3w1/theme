@@ -1694,6 +1694,16 @@
       "state": "out-of-scope",
       "surface": "outside-claude",
       "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+    },
+    "color.v5.status-attention": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "UI kit attention status orange role (D-104); not mapped to a native slot in this port."
+    },
+    "color.v5.orange-solid": {
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "UI kit solid attention fill role (D-104); not mapped to a native slot in this port."
     }
   },
   "rollback": "Run node ports/claude-code/install.mjs restore in the same clone. By hand: set \"theme\" in ~/.claude/settings.json back to your previous theme (or remove the key) and delete ~/.claude/themes/j3w1.json."

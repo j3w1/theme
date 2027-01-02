@@ -640,6 +640,8 @@
     "color.terminal.muted": "color.terminal.fg: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port.",
     "color.terminal.subtle": "color.terminal.fg: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port.",
     "color.v5.item-title": "color.v5.rose: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
-    "color.v5.strip": "Resting Obsidian surfaces use color.v5.canvas under D-103."
+    "color.v5.strip": "Resting Obsidian surfaces use color.v5.canvas under D-103.",
+    "color.v5.status-attention": "UI kit attention status orange role (D-104); not mapped to a native slot in this port.",
+    "color.v5.orange-solid": "UI kit solid attention fill role (D-104); not mapped to a native slot in this port."
   }
 }

@@ -104,6 +104,9 @@ test("under reduced motion a pressed J3Kbd changes colour only, and a live J3Sta
   }
   await expect(root.locator("#kbd-lit-still")).toHaveCSS("transform", "none");
   await expect(root.locator("#status-live > .j3-status-presence")).toHaveCSS("animation-name", "j3-status-live");
+  // Working indicator animates by default and stands still under provider reduce and media reduce (D-104).
+  await expect(root.locator("#status-tinted .j3-status-dot").first()).toHaveCSS("animation-name", "j3-status-working");
+  await expect(root.locator("#status-working-still .j3-status-dot").first()).toHaveCSS("animation-name", "none");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(root.locator("#kbd-pressed")).toHaveCSS("transform", "none");
   await expect(root.locator("#kbd-pressed")).toHaveCSS("box-shadow", "none");
@@ -111,6 +114,7 @@ test("under reduced motion a pressed J3Kbd changes colour only, and a live J3Sta
   await expect(root.locator("#kbd-pressed")).toHaveCSS("color", await colour(root, "--color-v5-key-legend-pressed"));
   await expect(root.locator("#kbd-lit-pressed")).toHaveCSS("transform", "none");
   await expect(root.locator("#status-live > .j3-status-presence")).toHaveCSS("animation-name", "none");
+  await expect(root.locator("#status-tinted .j3-status-dot").first()).toHaveCSS("animation-name", "none");
 });
 
 test("J3Match marks two words across accents and case, and shows plain text for no match or an empty query", verification({
@@ -144,8 +148,8 @@ test("J3Status inline, tinted, boxed, solid and small chips keep their size, ton
   await expect(inline).toHaveCSS("padding-left", "0px");
   await expect(inline).toHaveText("OK");
   const tinted = root.locator("#status-tinted");
-  await expect(tinted).toHaveCSS("color", await colour(root, "--color-v5-status-info"));
-  await expect(tinted).toHaveCSS("background-color", await colour(root, "--color-v5-status-info", 12));
+  await expect(tinted).toHaveCSS("color", await colour(root, "--color-v5-gold"));
+  await expect(tinted).toHaveCSS("background-color", await colour(root, "--color-v5-gold", 12));
   await expect(tinted).toHaveCSS("font-size", "11.5px");
   await expect(tinted).toHaveCSS("border-top-left-radius", "2px");
   expect((await box(tinted)).height).toBe(16);
@@ -153,9 +157,28 @@ test("J3Status inline, tinted, boxed, solid and small chips keep their size, ton
   await expect(boxed).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   expect(await css(boxed, "box-shadow")).toBe(`${await colour(root, "--color-v5-status-danger")} 0px 0px 0px 1px inset`);
   const solid = root.locator("#status-solid");
-  await expect(solid).toHaveCSS("background-color", await colour(root, "--color-v5-gold-solid"));
-  await expect(solid).toHaveCSS("color", await colour(root, "--color-v5-status-warn"));
+  await expect(solid).toHaveCSS("background-color", await colour(root, "--color-v5-orange-solid"));
+  await expect(solid).toHaveCSS("color", await colour(root, "--color-v5-status-attention"));
   await expect(solid.locator("b")).toHaveText("3");
+  // D-104: working (gold), needs-you (orange), review (heading white), queued (muted rose), ok (green), failed (red) stay distinct in colour, shape and word.
+  const needsYou = root.locator("#status-needs-you");
+  await expect(needsYou).toHaveCSS("color", await colour(root, "--color-v5-status-attention"));
+  await expect(needsYou).toHaveText("Needs you");
+  const review = root.locator("#status-review");
+  await expect(review).toHaveCSS("color", await colour(root, "--color-v5-heading"));
+  await expect(review).toHaveText("Review");
+  const queued = root.locator("#status-queued");
+  await expect(queued).toHaveCSS("color", await colour(root, "--color-v5-muted"));
+  await expect(queued).toHaveText("Queued");
+  const distinctColours = new Set(await Promise.all([
+    css(tinted, "color"),
+    css(needsYou, "color"),
+    css(review, "color"),
+    css(queued, "color"),
+    css(inline, "color"),
+    css(boxed, "color"),
+  ]));
+  expect(distinctColours.size).toBe(6);
   // The count reads as its number, with no prohibited name on the <b>.
   const read = await solid.ariaSnapshot();
   expect(read).toMatch(/ 3"?$/m);

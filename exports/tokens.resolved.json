@@ -5318,6 +5318,54 @@
             "decisionIds": []
           }
         },
+        "color.v5.status-attention": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              1,
+              0.5804,
+              0.302
+            ],
+            "alpha": 1,
+            "hex": "#ff944d"
+          },
+          "css": "#ff944d",
+          "aliasOf": null,
+          "description": "D-104 attention status orange (#ff944d) for J3Status needs-you and waiting states only.",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-104",
+          "eligibility": {
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.orange-solid": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.3608,
+              0.1647,
+              0.0392
+            ],
+            "alpha": 1,
+            "hex": "#5c2a0a"
+          },
+          "css": "#5c2a0a",
+          "aliasOf": null,
+          "description": "D-104 solid attention fill (#5c2a0a) behind color.v5.status-attention in J3Status solid chips only.",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-104",
+          "eligibility": {
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
+          }
+        },
         "color.v5.diff-add": {
           "type": "color",
           "value": {

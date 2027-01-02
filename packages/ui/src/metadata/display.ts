@@ -126,10 +126,10 @@ export function matchRuns(value: string | number | null | undefined, query: stri
 
 export type J3StatusState =
   | "online" | "away" | "busy" | "offline"
-  | "working" | "review" | "ok" | "success" | "failed" | "error" | "waiting" | "blocked"
+  | "working" | "review" | "ok" | "success" | "failed" | "error" | "waiting" | "needs-you" | "blocked"
   | "idle" | "queued" | "unknown" | "absent" | "warning" | "info"
   | "warn" | "fail" | "down";
-export type J3StatusTone = "ok" | "warn" | "danger" | "info" | "violet" | "quiet" | "bright";
+export type J3StatusTone = "ok" | "warn" | "danger" | "info" | "violet" | "quiet" | "bright" | "working" | "attention" | "review" | "queued";
 export type J3StatusVariant = "plain" | "tinted" | "boxed" | "solid";
 
 export interface J3StatusProps {
@@ -161,9 +161,9 @@ export const statusMetadata = {
     label: { required: false, type: "string" },
     state: {
       required: false,
-      type: '"online" | "away" | "busy" | "offline" | "working" | "review" | "ok" | "success" | "failed" | "error" | "waiting" | "blocked" | "idle" | "queued" | "unknown" | "absent" | "warning" | "info" | "warn" | "fail" | "down"',
+      type: '"online" | "away" | "busy" | "offline" | "working" | "review" | "ok" | "success" | "failed" | "error" | "waiting" | "needs-you" | "blocked" | "idle" | "queued" | "unknown" | "absent" | "warning" | "info" | "warn" | "fail" | "down"',
     },
-    tone: { required: false, type: '"ok" | "warn" | "danger" | "info" | "violet" | "quiet" | "bright"' },
+    tone: { required: false, type: '"ok" | "warn" | "danger" | "info" | "violet" | "quiet" | "bright" | "working" | "attention" | "review" | "queued"' },
     live: { required: false, type: "boolean", default: statusDefaults.live },
     boxed: { required: false, type: "boolean", default: statusDefaults.boxed },
     variant: { required: false, type: '"plain" | "tinted" | "boxed" | "solid"', default: statusDefaults.variant },
@@ -183,16 +183,17 @@ export const STATUS_STATES = /* @__PURE__ */ Object.freeze({
   online: ["●", "Online", "ok"],
   away: ["◐", "Away", "warn"],
   busy: ["⊖", "Busy", "danger"],
-  working: ["◉", "Working", "info"],
-  review: ["◇", "Review", "info"],
+  working: ["◉", "Working", "working"],
+  review: ["◇", "Review", "review"],
   ok: ["✓", "OK", "ok"],
   success: ["✓", "Success", "ok"],
   failed: ["×", "Failed", "danger"],
   error: ["×", "Error", "danger"],
-  waiting: ["!", "Waiting", "warn"],
+  waiting: ["!", "Waiting", "attention"],
+  "needs-you": ["!", "Needs you", "attention"],
   blocked: ["×", "Blocked", "danger"],
   idle: ["○", "Idle", "quiet"],
-  queued: ["◷", "Queued", "quiet"],
+  queued: ["◷", "Queued", "queued"],
   unknown: ["?", "Unknown", "quiet"],
   absent: ["–", "Absent", "quiet"],
   warning: ["!", "Warning", "warn"],
@@ -223,7 +224,7 @@ export const STATUS_GLYPHS: Readonly<Record<J3StatusGlyph, { d: string; evenodd?
 const PRESENCE = /^(online|away|busy|offline)$/i;
 const ALIASES: Partial<Record<string, KnownState>> = { warn: "warning", fail: "failed" };
 const MARKS: Partial<Record<KnownState, J3StatusGlyph>> = {
-  failed: "danger", error: "danger", waiting: "warn", blocked: "danger", warning: "warn", idle: "neutral", success: "ok",
+  failed: "danger", error: "danger", waiting: "warn", "needs-you": "warn", blocked: "danger", warning: "warn", idle: "neutral", success: "ok",
   ok: "ok", review: "review", info: "info", working: "working", queued: "queued", unknown: "unknown", absent: "absent",
 };
 

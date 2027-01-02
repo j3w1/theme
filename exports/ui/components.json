@@ -8390,12 +8390,12 @@
         },
         "state": {
           "required": false,
-          "type": "\"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"ok\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"blocked\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"info\" | \"warn\" | \"fail\" | \"down\"",
+          "type": "\"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"ok\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"needs-you\" | \"blocked\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"info\" | \"warn\" | \"fail\" | \"down\"",
           "description": "Current interaction or workflow state."
         },
         "tone": {
           "required": false,
-          "type": "\"ok\" | \"warn\" | \"danger\" | \"info\" | \"violet\" | \"quiet\" | \"bright\"",
+          "type": "\"ok\" | \"warn\" | \"danger\" | \"info\" | \"violet\" | \"quiet\" | \"bright\" | \"working\" | \"attention\" | \"review\" | \"queued\"",
           "description": "Choose violet or bright for emphasis, or use a semantic status tone."
         },
         "live": {
@@ -8445,7 +8445,7 @@
       "events": {},
       "methods": {},
       "keyboard": "The status adds no tab stop.",
-      "accessibility": "Shows one glyph and a word, never colour alone: the word is the default slot, else the label, else the state's word (Waiting for waiting, Blocked with a danger cross for blocked, Down for down); a failed, fail, error or absent state labelled offline keeps that label but takes the failed glyph and tone. Each state has one glyph (a check only for ok and success); presence states (online, away, busy, offline, also set by those labels) show an 8 px presence dot told apart by shape (filled, half, bar, hollow ring) as their only glyph. The glyph is hidden from assistive technology. The glyph is 9 px at the chip's 11.5 px text (8 px at sm) and scales with the text. The chip is 16 px tall (14 px at size sm) on a 12 % tint of its tone, never truncated or wrapped; variants plain, tinted (default), boxed (a 1 px frame) and solid. live pulses the same glyph or dot with v5.motion-progress-slide and stops under reduced motion. A count is shown in the chip and read as its number only, written as 1,200 in every locale. Selection follows the provider and defaults to on for content.",
+      "accessibility": "Shows one glyph and a word, never colour alone: the word is the default slot, else the label, else the state's word (Needs you for needs-you, Waiting for waiting, Blocked with a danger cross for blocked, Down for down); a failed, fail, error or absent state labelled offline keeps that label but takes the failed glyph and tone. Operational states follow Orca's cues (D-104): working uses v5 gold with a 2 x 4 upright moving dot spinner that stands still under reduced motion, needs-you and waiting use v5 status-attention orange (v5 orange-solid in solid variant), review uses v5 heading white, queued uses darker secondary rose v5 muted with an empty ring, and ok/success and failed/error keep status-ok green and status-danger red. Each state has one glyph (a check only for ok and success); presence states (online, away, busy, offline, also set by those labels) show an 8 px presence dot told apart by shape (filled, half, bar, hollow ring) as their only glyph. The glyph is hidden from assistive technology. The glyph is 9 px at the chip's 11.5 px text (8 px at sm) and scales with the text. The chip is 16 px tall (14 px at size sm) on a 12 % tint of its tone, never truncated or wrapped; variants plain, tinted (default), boxed (a 1 px frame) and solid. live pulses the same glyph or dot with v5.motion-progress-slide and stops under reduced motion. A count is shown in the chip and read as its number only, written as 1,200 in every locale. Selection follows the provider and defaults to on for content.",
       "purpose": "Describe a live state with both a glyph and a word.",
       "usage": "Use a plain state in a sentence. Reserve the solid fill for a count or an urgent action.",
       "onPhones": "The word and glyph stay together so colour is never the only indicator.",
@@ -8490,11 +8490,16 @@
       "import": "@j3w1/ui",
       "tokens": [
         "--color-v5-bright",
+        "--color-v5-gold",
         "--color-v5-gold-solid",
         "--color-v5-green-solid",
+        "--color-v5-heading",
+        "--color-v5-muted",
+        "--color-v5-orange-solid",
         "--color-v5-primary",
         "--color-v5-red-solid",
         "--color-v5-sky-solid",
+        "--color-v5-status-attention",
         "--color-v5-status-danger",
         "--color-v5-status-info",
         "--color-v5-status-ok",
@@ -12341,7 +12346,7 @@
         },
         "state": {
           "required": false,
-          "type": "\"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"ok\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"blocked\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"info\" | \"warn\" | \"fail\" | \"down\" | \"danger\"",
+          "type": "\"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"ok\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"needs-you\" | \"blocked\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"info\" | \"warn\" | \"fail\" | \"down\" | \"danger\"",
           "default": "info",
           "description": "Current interaction or workflow state."
         },
@@ -12484,7 +12489,7 @@
         },
         "state": {
           "required": false,
-          "type": "\"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"ok\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"blocked\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"info\" | \"warn\" | \"fail\" | \"down\" | \"danger\"",
+          "type": "\"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"ok\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"needs-you\" | \"blocked\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"info\" | \"warn\" | \"fail\" | \"down\" | \"danger\"",
           "default": "info",
           "description": "Current interaction or workflow state."
         },
@@ -12625,7 +12630,7 @@
         },
         "state": {
           "required": false,
-          "type": "\"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"ok\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"blocked\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"info\" | \"warn\" | \"fail\" | \"down\" | \"danger\"",
+          "type": "\"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"ok\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"needs-you\" | \"blocked\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"info\" | \"warn\" | \"fail\" | \"down\" | \"danger\"",
           "default": "info",
           "description": "Current interaction or workflow state."
         },
@@ -13168,7 +13173,7 @@
         },
         "state": {
           "required": false,
-          "type": "\"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"ok\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"blocked\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"info\" | \"warn\" | \"fail\" | \"down\"",
+          "type": "\"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"ok\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"needs-you\" | \"blocked\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"info\" | \"warn\" | \"fail\" | \"down\"",
           "default": "idle",
           "description": "Current interaction or workflow state."
         },
@@ -13309,7 +13314,7 @@
         },
         "state": {
           "required": false,
-          "type": "\"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"ok\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"blocked\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"info\" | \"warn\" | \"fail\" | \"down\"",
+          "type": "\"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"ok\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"needs-you\" | \"blocked\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"info\" | \"warn\" | \"fail\" | \"down\"",
           "default": "error",
           "description": "Current interaction or workflow state."
         },
@@ -13469,7 +13474,7 @@
         },
         "state": {
           "required": false,
-          "type": "\"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"ok\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"blocked\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"info\" | \"warn\" | \"fail\" | \"down\"",
+          "type": "\"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"ok\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"needs-you\" | \"blocked\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"info\" | \"warn\" | \"fail\" | \"down\"",
           "default": "queued",
           "description": "Current interaction or workflow state."
         },
@@ -13576,6 +13581,7 @@
         "--color-v5-muted",
         "--color-v5-selected",
         "--color-v5-sky",
+        "--color-v5-status-attention",
         "--color-v5-text",
         "--font-weight-bold",
         "--font-weight-regular",

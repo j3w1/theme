@@ -6158,6 +6158,7 @@
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.canvas","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/226","line":1191}},
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.canvas","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/23","line":133}},
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.canvas","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/242","line":1273}},
+            {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.canvas","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/246","line":1301}},
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.canvas","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/28","line":160}},
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.canvas","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/31","line":177}},
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.canvas","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/32","line":182}},
@@ -6743,6 +6744,7 @@
             {"fg":"color.v5.muted","bg":"color.v5.canvas","label":"v5 muted on canvas","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/37","line":212}},
             {"fg":"color.v5.skeleton","bg":"color.v5.canvas","label":"v5 skeleton on canvas (decorative; D-057)","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/10","line":59}},
             {"fg":"color.v5.sky","bg":"color.v5.canvas","label":"v5 sky on canvas","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/46","line":257}},
+            {"fg":"color.v5.status-attention","bg":"color.v5.canvas","label":"v5 status-attention on canvas","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/246","line":1301}},
             {"fg":"color.v5.status-danger","bg":"color.v5.canvas","label":"v5 status-danger on canvas","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/50","line":277}},
             {"fg":"color.v5.status-info","bg":"color.v5.canvas","label":"v5 status-info on canvas","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/47","line":262}},
             {"fg":"color.v5.status-ok","bg":"color.v5.canvas","label":"v5 status-ok on canvas","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/49","line":272}},
@@ -6822,7 +6824,7 @@
           "source": {
             "file": "tokens/semantic.tokens.json",
             "pointer": "/color/v5/chip-remove",
-            "line": 2381
+            "line": 2423
           },
           "provenance": {
             "status": "approved",
@@ -7525,7 +7527,7 @@
           "source": {
             "file": "tokens/semantic.tokens.json",
             "pointer": "/color/v5/diff-add",
-            "line": 2021
+            "line": 2063
           },
           "provenance": {
             "status": "approved",
@@ -7599,7 +7601,7 @@
           "source": {
             "file": "tokens/semantic.tokens.json",
             "pointer": "/color/v5/diff-change",
-            "line": 2429
+            "line": 2471
           },
           "provenance": {
             "status": "approved",
@@ -7672,7 +7674,7 @@
           "source": {
             "file": "tokens/semantic.tokens.json",
             "pointer": "/color/v5/diff-remove",
-            "line": 2033
+            "line": 2075
           },
           "provenance": {
             "status": "approved",
@@ -8116,7 +8118,7 @@
           "source": {
             "file": "tokens/semantic.tokens.json",
             "pointer": "/color/v5/divider-accent",
-            "line": 2369
+            "line": 2411
           },
           "provenance": {
             "status": "approved",
@@ -8159,7 +8161,7 @@
           "source": {
             "file": "tokens/semantic.tokens.json",
             "pointer": "/color/v5/divider-start",
-            "line": 2357
+            "line": 2399
           },
           "provenance": {
             "status": "approved",
@@ -8706,7 +8708,7 @@
           "source": {
             "file": "tokens/semantic.tokens.json",
             "pointer": "/color/v5/gold-line",
-            "line": 2249
+            "line": 2291
           },
           "provenance": {
             "status": "approved",
@@ -8749,7 +8751,7 @@
           "source": {
             "file": "tokens/semantic.tokens.json",
             "pointer": "/color/v5/gold-solid",
-            "line": 2261
+            "line": 2303
           },
           "provenance": {
             "status": "approved",
@@ -8798,7 +8800,7 @@
           "source": {
             "file": "tokens/semantic.tokens.json",
             "pointer": "/color/v5/gold-tint",
-            "line": 2237
+            "line": 2279
           },
           "provenance": {
             "status": "approved",
@@ -8910,7 +8912,7 @@
           "source": {
             "file": "tokens/semantic.tokens.json",
             "pointer": "/color/v5/green-line",
-            "line": 2177
+            "line": 2219
           },
           "provenance": {
             "status": "approved",
@@ -8953,7 +8955,7 @@
           "source": {
             "file": "tokens/semantic.tokens.json",
             "pointer": "/color/v5/green-solid",
-            "line": 2189
+            "line": 2231
           },
           "provenance": {
             "status": "approved",
@@ -9002,7 +9004,7 @@
           "source": {
             "file": "tokens/semantic.tokens.json",
             "pointer": "/color/v5/green-tint",
-            "line": 2165
+            "line": 2207
           },
           "provenance": {
             "status": "approved",
@@ -9096,7 +9098,7 @@
           "source": {
             "file": "tokens/semantic.tokens.json",
             "pointer": "/color/v5/header-separator",
-            "line": 2441
+            "line": 2483
           },
           "provenance": {
             "status": "approved",
@@ -9611,6 +9613,7 @@
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.hover","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/220","line":1149}},
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.hover","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/225","line":1184}},
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.hover","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/244","line":1287}},
+            {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.hover","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/248","line":1311}},
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.hover","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/71","line":383}},
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.hover","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/72","line":388}},
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.hover","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/73","line":394}},
@@ -9764,6 +9767,7 @@
             {"fg":"color.v5.link","bg":"color.v5.hover","label":"v5 link on hover","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/76","line":409}},
             {"fg":"color.v5.muted","bg":"color.v5.hover","label":"v5 muted on hover","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/73","line":394}},
             {"fg":"color.v5.sky","bg":"color.v5.hover","label":"v5 sky on hover","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/82","line":439}},
+            {"fg":"color.v5.status-attention","bg":"color.v5.hover","label":"v5 status-attention on hover","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/248","line":1311}},
             {"fg":"color.v5.status-danger","bg":"color.v5.hover","label":"v5 status-danger on hover","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/86","line":459}},
             {"fg":"color.v5.status-info","bg":"color.v5.hover","label":"v5 status-info on hover","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/83","line":444}},
             {"fg":"color.v5.status-ok","bg":"color.v5.hover","label":"v5 status-ok on hover","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/85","line":454}},
@@ -9834,7 +9838,7 @@
           "source": {
             "file": "tokens/semantic.tokens.json",
             "pointer": "/color/v5/inline-frame",
-            "line": 2345
+            "line": 2387
           },
           "provenance": {
             "status": "approved",
@@ -11272,6 +11276,51 @@
           "uses": [],
           "contrast": []
         },
+        "color.v5.orange-solid": {
+          "path": "color.v5.orange-solid",
+          "group": "v5",
+          "css": "#5c2a0a",
+          "variable": "--color-v5-orange-solid",
+          "description": "D-104 solid attention fill (#5c2a0a) behind color.v5.status-attention in J3Status solid chips only.",
+          "status": "approved",
+          "deprecated": false,
+          "eligibility": {
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
+          },
+          "source": {
+            "file": "tokens/semantic.tokens.json",
+            "pointer": "/color/v5/orange-solid",
+            "line": 2042
+          },
+          "provenance": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-104"
+            }
+          },
+          "aliases": [],
+          "usedByAliases": [],
+          "unmappedPorts": [
+            {"port":"antigravity-cli","reason":"UI kit solid attention fill role (D-104); not mapped to a native slot in this port.","source":{"file":"ports/antigravity-cli/mapping.json","pointer":"/unmapped/color.v5.orange-solid","line":408}},
+            {"port":"chatgpt","reason":"UI kit solid attention fill role (D-104); not mapped to a native slot in this port.","source":{"file":"ports/chatgpt/mapping.json","pointer":"/unmapped/color.v5.orange-solid","line":363}},
+            {"port":"claude-code","reason":"UI kit solid attention fill role (D-104); not mapped to a native slot in this port.","source":{"file":"ports/claude-code/mapping.json","pointer":"/unmapped/color.v5.orange-solid","line":443}},
+            {"port":"codex","reason":"UI kit solid attention fill role (D-104); not mapped to a native slot in this port.","source":{"file":"ports/codex/mapping.json","pointer":"/unmapped/color.v5.orange-solid","line":384}},
+            {"port":"ghostty","reason":"UI kit solid attention fill role (D-104); not mapped to a native slot in this port.","source":{"file":"ports/ghostty/mapping.json","pointer":"/unmapped/color.v5.orange-solid","line":386}},
+            {"port":"obsidian","reason":"UI kit solid attention fill role (D-104); not mapped to a native slot in this port.","source":{"file":"ports/obsidian/mapping.json","pointer":"/unmapped/color.v5.orange-solid","line":645}},
+            {"port":"orca","reason":"UI kit solid attention fill role (D-104); not mapped to a native slot in this port.","source":{"file":"ports/orca/mapping.json","pointer":"/unmapped/color.v5.orange-solid","line":587}},
+            {"port":"telegram","reason":"UI kit solid attention fill role (D-104); not mapped to a native slot in this port.","source":{"file":"ports/telegram/mapping.json","pointer":"/unmapped/color.v5.orange-solid","line":1565}},
+            {"port":"warp","reason":"UI kit solid attention fill role (D-104); not mapped to a native slot in this port.","source":{"file":"ports/warp/mapping.json","pointer":"/unmapped/color.v5.orange-solid","line":381}},
+            {"port":"windows","reason":"UI kit solid attention fill role (D-104); not mapped to a native slot in this port.","source":{"file":"ports/windows/mapping.json","pointer":"/unmapped/color.v5.orange-solid","line":2635}}
+          ],
+          "uses": [
+            {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.orange-solid","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/250","line":1321}}
+          ],
+          "contrast": [
+            {"fg":"color.v5.status-attention","bg":"color.v5.orange-solid","label":"v5 status-attention on orange-solid","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/250","line":1321}}
+          ]
+        },
         "color.v5.panel": {
           "path": "color.v5.panel",
           "group": "v5",
@@ -11857,6 +11906,7 @@
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.raised","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/219","line":1142}},
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.raised","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/224","line":1177}},
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.raised","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/243","line":1280}},
+            {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.raised","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/247","line":1306}},
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.raised","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/53","line":292}},
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.raised","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/54","line":297}},
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.raised","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/55","line":303}},
@@ -12039,6 +12089,7 @@
             {"fg":"color.v5.link","bg":"color.v5.raised","label":"v5 link on raised","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/58","line":318}},
             {"fg":"color.v5.muted","bg":"color.v5.raised","label":"v5 muted on raised","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/55","line":303}},
             {"fg":"color.v5.sky","bg":"color.v5.raised","label":"v5 sky on raised","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/64","line":348}},
+            {"fg":"color.v5.status-attention","bg":"color.v5.raised","label":"v5 status-attention on raised","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/247","line":1306}},
             {"fg":"color.v5.status-danger","bg":"color.v5.raised","label":"v5 status-danger on raised","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/68","line":368}},
             {"fg":"color.v5.status-info","bg":"color.v5.raised","label":"v5 status-info on raised","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/65","line":353}},
             {"fg":"color.v5.status-ok","bg":"color.v5.raised","label":"v5 status-ok on raised","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/67","line":363}},
@@ -12066,7 +12117,7 @@
           "source": {
             "file": "tokens/semantic.tokens.json",
             "pointer": "/color/v5/red-line",
-            "line": 2321
+            "line": 2363
           },
           "provenance": {
             "status": "approved",
@@ -12109,7 +12160,7 @@
           "source": {
             "file": "tokens/semantic.tokens.json",
             "pointer": "/color/v5/red-solid",
-            "line": 2333
+            "line": 2375
           },
           "provenance": {
             "status": "approved",
@@ -12168,7 +12219,7 @@
           "source": {
             "file": "tokens/semantic.tokens.json",
             "pointer": "/color/v5/red-tint",
-            "line": 2309
+            "line": 2351
           },
           "provenance": {
             "status": "approved",
@@ -12312,7 +12363,7 @@
           "source": {
             "file": "tokens/semantic.tokens.json",
             "pointer": "/color/v5/search-hit",
-            "line": 2045
+            "line": 2087
           },
           "provenance": {
             "status": "approved",
@@ -12696,6 +12747,7 @@
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.selected","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/148","line":771}},
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.selected","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/221","line":1156}},
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.selected","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/245","line":1294}},
+            {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.selected","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/249","line":1316}},
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.selected","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/89","line":474}},
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.selected","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/90","line":479}},
             {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.selected","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/91","line":485}},
@@ -12720,6 +12772,7 @@
             {"fg":"color.v5.link","bg":"color.v5.selected","label":"v5 link on selected","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/94","line":500}},
             {"fg":"color.v5.muted","bg":"color.v5.selected","label":"v5 muted on selected","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/91","line":485}},
             {"fg":"color.v5.sky","bg":"color.v5.selected","label":"v5 sky on selected","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/100","line":530}},
+            {"fg":"color.v5.status-attention","bg":"color.v5.selected","label":"v5 status-attention on selected","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/249","line":1316}},
             {"fg":"color.v5.status-danger","bg":"color.v5.selected","label":"v5 status-danger on selected","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/104","line":550}},
             {"fg":"color.v5.status-info","bg":"color.v5.selected","label":"v5 status-info on selected","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/101","line":535}},
             {"fg":"color.v5.status-ok","bg":"color.v5.selected","label":"v5 status-ok on selected","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/103","line":545}},
@@ -12983,7 +13036,7 @@
           "source": {
             "file": "tokens/semantic.tokens.json",
             "pointer": "/color/v5/sky-line",
-            "line": 2213
+            "line": 2255
           },
           "provenance": {
             "status": "approved",
@@ -13026,7 +13079,7 @@
           "source": {
             "file": "tokens/semantic.tokens.json",
             "pointer": "/color/v5/sky-solid",
-            "line": 2225
+            "line": 2267
           },
           "provenance": {
             "status": "approved",
@@ -13075,7 +13128,7 @@
           "source": {
             "file": "tokens/semantic.tokens.json",
             "pointer": "/color/v5/sky-tint",
-            "line": 2201
+            "line": 2243
           },
           "provenance": {
             "status": "approved",
@@ -13106,6 +13159,59 @@
           "contrast": [
             {"fg":"color.v5.status-info","bg":"color.v5.sky-tint","label":"v5 status-info on sky-tint","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/240","line":1263}},
             {"fg":"color.v5.text","bg":"color.v5.sky-tint","label":"v5 text on sky-tint","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/190","line":983}}
+          ]
+        },
+        "color.v5.status-attention": {
+          "path": "color.v5.status-attention",
+          "group": "v5",
+          "css": "#ff944d",
+          "variable": "--color-v5-status-attention",
+          "description": "D-104 attention status orange (#ff944d) for J3Status needs-you and waiting states only.",
+          "status": "approved",
+          "deprecated": false,
+          "eligibility": {
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
+          },
+          "source": {
+            "file": "tokens/semantic.tokens.json",
+            "pointer": "/color/v5/status-attention",
+            "line": 2021
+          },
+          "provenance": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-104"
+            }
+          },
+          "aliases": [],
+          "usedByAliases": [],
+          "unmappedPorts": [
+            {"port":"antigravity-cli","reason":"UI kit attention status orange role (D-104); not mapped to a native slot in this port.","source":{"file":"ports/antigravity-cli/mapping.json","pointer":"/unmapped/color.v5.status-attention","line":407}},
+            {"port":"chatgpt","reason":"UI kit attention status orange role (D-104); not mapped to a native slot in this port.","source":{"file":"ports/chatgpt/mapping.json","pointer":"/unmapped/color.v5.status-attention","line":362}},
+            {"port":"claude-code","reason":"UI kit attention status orange role (D-104); not mapped to a native slot in this port.","source":{"file":"ports/claude-code/mapping.json","pointer":"/unmapped/color.v5.status-attention","line":442}},
+            {"port":"codex","reason":"UI kit attention status orange role (D-104); not mapped to a native slot in this port.","source":{"file":"ports/codex/mapping.json","pointer":"/unmapped/color.v5.status-attention","line":383}},
+            {"port":"ghostty","reason":"UI kit attention status orange role (D-104); not mapped to a native slot in this port.","source":{"file":"ports/ghostty/mapping.json","pointer":"/unmapped/color.v5.status-attention","line":385}},
+            {"port":"obsidian","reason":"UI kit attention status orange role (D-104); not mapped to a native slot in this port.","source":{"file":"ports/obsidian/mapping.json","pointer":"/unmapped/color.v5.status-attention","line":644}},
+            {"port":"orca","reason":"UI kit attention status orange role (D-104); not mapped to a native slot in this port.","source":{"file":"ports/orca/mapping.json","pointer":"/unmapped/color.v5.status-attention","line":586}},
+            {"port":"telegram","reason":"UI kit attention status orange role (D-104); not mapped to a native slot in this port.","source":{"file":"ports/telegram/mapping.json","pointer":"/unmapped/color.v5.status-attention","line":1564}},
+            {"port":"warp","reason":"UI kit attention status orange role (D-104); not mapped to a native slot in this port.","source":{"file":"ports/warp/mapping.json","pointer":"/unmapped/color.v5.status-attention","line":380}},
+            {"port":"windows","reason":"UI kit attention status orange role (D-104); not mapped to a native slot in this port.","source":{"file":"ports/windows/mapping.json","pointer":"/unmapped/color.v5.status-attention","line":2634}}
+          ],
+          "uses": [
+            {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.canvas","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/246","line":1301}},
+            {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.hover","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/248","line":1311}},
+            {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.orange-solid","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/250","line":1321}},
+            {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.raised","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/247","line":1306}},
+            {"kind":"contrast","component":null,"part":null,"state":null,"variant":null,"surface":"color.v5.selected","nativeKey":null,"port":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/249","line":1316}}
+          ],
+          "contrast": [
+            {"fg":"color.v5.status-attention","bg":"color.v5.canvas","label":"v5 status-attention on canvas","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/246","line":1301}},
+            {"fg":"color.v5.status-attention","bg":"color.v5.hover","label":"v5 status-attention on hover","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/248","line":1311}},
+            {"fg":"color.v5.status-attention","bg":"color.v5.orange-solid","label":"v5 status-attention on orange-solid","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/250","line":1321}},
+            {"fg":"color.v5.status-attention","bg":"color.v5.raised","label":"v5 status-attention on raised","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/247","line":1306}},
+            {"fg":"color.v5.status-attention","bg":"color.v5.selected","label":"v5 status-attention on selected","state":null,"source":{"file":"spec/contrast.json","pointer":"/pairs/249","line":1316}}
           ]
         },
         "color.v5.status-danger": {
@@ -13802,7 +13908,7 @@
           "source": {
             "file": "tokens/semantic.tokens.json",
             "pointer": "/color/v5/syntax-bracket",
-            "line": 2393
+            "line": 2435
           },
           "provenance": {
             "status": "approved",
@@ -13851,7 +13957,7 @@
           "source": {
             "file": "tokens/semantic.tokens.json",
             "pointer": "/color/v5/syntax-comment",
-            "line": 2141
+            "line": 2183
           },
           "provenance": {
             "status": "approved",
@@ -13900,7 +14006,7 @@
           "source": {
             "file": "tokens/semantic.tokens.json",
             "pointer": "/color/v5/syntax-function",
-            "line": 2105
+            "line": 2147
           },
           "provenance": {
             "status": "approved",
@@ -13958,7 +14064,7 @@
           "source": {
             "file": "tokens/semantic.tokens.json",
             "pointer": "/color/v5/syntax-keyword",
-            "line": 2069
+            "line": 2111
           },
           "provenance": {
             "status": "approved",
@@ -14013,7 +14119,7 @@
           "source": {
             "file": "tokens/semantic.tokens.json",
             "pointer": "/color/v5/syntax-number",
-            "line": 2117
+            "line": 2159
           },
           "provenance": {
             "status": "approved",
@@ -14074,7 +14180,7 @@
           "source": {
             "file": "tokens/semantic.tokens.json",
             "pointer": "/color/v5/syntax-operator",
-            "line": 2405
+            "line": 2447
           },
           "provenance": {
             "status": "approved",
@@ -14130,7 +14236,7 @@
           "source": {
             "file": "tokens/semantic.tokens.json",
             "pointer": "/color/v5/syntax-plain",
-            "line": 2057
+            "line": 2099
           },
           "provenance": {
             "status": "approved",
@@ -14186,7 +14292,7 @@
           "source": {
             "file": "tokens/semantic.tokens.json",
             "pointer": "/color/v5/syntax-property",
-            "line": 2081
+            "line": 2123
           },
           "provenance": {
             "status": "approved",
@@ -14243,7 +14349,7 @@
           "source": {
             "file": "tokens/semantic.tokens.json",
             "pointer": "/color/v5/syntax-punctuation",
-            "line": 2153
+            "line": 2195
           },
           "provenance": {
             "status": "approved",
@@ -14298,7 +14404,7 @@
           "source": {
             "file": "tokens/semantic.tokens.json",
             "pointer": "/color/v5/syntax-string",
-            "line": 2093
+            "line": 2135
           },
           "provenance": {
             "status": "approved",
@@ -14358,7 +14464,7 @@
           "source": {
             "file": "tokens/semantic.tokens.json",
             "pointer": "/color/v5/syntax-tag",
-            "line": 2417
+            "line": 2459
           },
           "provenance": {
             "status": "approved",
@@ -14413,7 +14519,7 @@
           "source": {
             "file": "tokens/semantic.tokens.json",
             "pointer": "/color/v5/syntax-type",
-            "line": 2129
+            "line": 2171
           },
           "provenance": {
             "status": "approved",
@@ -15785,7 +15891,7 @@
           "source": {
             "file": "tokens/semantic.tokens.json",
             "pointer": "/color/v5/violet-line",
-            "line": 2285
+            "line": 2327
           },
           "provenance": {
             "status": "approved",
@@ -15828,7 +15934,7 @@
           "source": {
             "file": "tokens/semantic.tokens.json",
             "pointer": "/color/v5/violet-solid",
-            "line": 2297
+            "line": 2339
           },
           "provenance": {
             "status": "approved",
@@ -15877,7 +15983,7 @@
           "source": {
             "file": "tokens/semantic.tokens.json",
             "pointer": "/color/v5/violet-tint",
-            "line": 2273
+            "line": 2315
           },
           "provenance": {
             "status": "approved",

@@ -13,8 +13,9 @@ afterEach(() => {
 
 it("stateTone and stateRole map status states like v1.38 parts.js", () => {
   expect(stateTone("idle", "idle")).toBe("quiet");
-  expect(stateTone(undefined, "queued")).toBe("quiet");
-  expect(stateTone("waiting", "queued")).toBe("warn");
+  expect(stateTone(undefined, "queued")).toBe("queued");
+  expect(stateTone("waiting", "queued")).toBe("attention");
+  expect(stateTone("needs-you", "queued")).toBe("attention");
   expect(stateTone("warn", "queued")).toBe("warn");
   expect(stateTone("warning", "queued")).toBe("warn");
   expect(stateTone("error", "error")).toBe("danger");
@@ -24,7 +25,8 @@ it("stateTone and stateRole map status states like v1.38 parts.js", () => {
   expect(stateTone("ok", "idle")).toBe("ok");
   expect(stateTone("success", "idle")).toBe("ok");
   expect(stateTone("info", "idle")).toBe("info");
-  expect(stateTone("working", "idle")).toBe("info");
+  expect(stateTone("working", "idle")).toBe("working");
+  expect(stateTone("review", "idle")).toBe("review");
   expect(stateTone("unknown", "queued")).toBe("quiet");
   expect(stateRole("danger")).toBe("alert");
   expect(stateRole("warn")).toBe("status");

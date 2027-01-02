@@ -23,6 +23,16 @@ const number = computed(() => counted.value ? numberText(props.count) : "");
   >
     <slot name="glyph">
       <i v-if="status.presence" :class="['j3-status-presence', 'j3-status-presence--' + status.state]" aria-hidden="true" />
+      <svg v-else-if="status.glyph === 'working'" class="j3-status-glyph j3-status-glyph--working" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true" focusable="false">
+        <circle class="j3-status-dot" cx="3.2" cy="1.4" r="0.95" />
+        <circle class="j3-status-dot" cx="6.8" cy="1.4" r="0.95" />
+        <circle class="j3-status-dot" cx="6.8" cy="3.8" r="0.95" />
+        <circle class="j3-status-dot" cx="6.8" cy="6.2" r="0.95" />
+        <circle class="j3-status-dot" cx="6.8" cy="8.6" r="0.95" />
+        <circle class="j3-status-dot" cx="3.2" cy="8.6" r="0.95" />
+        <circle class="j3-status-dot" cx="3.2" cy="6.2" r="0.95" />
+        <circle class="j3-status-dot" cx="3.2" cy="3.8" r="0.95" />
+      </svg>
       <svg v-else class="j3-status-glyph" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true" focusable="false">
         <path :d="glyph.d" :fill-rule="glyph.evenodd ? 'evenodd' : undefined" />
       </svg>

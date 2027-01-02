@@ -2,7 +2,7 @@
 
 Theme 5.8.1 · Profile `default`
 
-Source: [resolved tokens](../tokens.resolved.json) (`sha256-klY6/PH+EbaPs5jZssmofQHsRl4zx+VqF12L7PtBiT0=`).
+Source: [resolved tokens](../tokens.resolved.json) (`sha256-ABaWYCLSiwo6Yd6LNvPjx7JDIl+K7FrBPRbFYRlkV0o=`).
 
 Use the pinned approved default profile. Pending roles in that profile use-and-report their decision IDs; this does not approve them. Proposed profiles are preview-only and blocked for delivery. Deprecated roles are blocked for new approved-profile mappings. Consume roles within their documented scope, never primitives. Release numbering does not approve profiles or tokens.
 
@@ -123,6 +123,8 @@ Use the pinned approved default profile. Pending roles in that profile use-and-r
 | `color.v5.status-danger` | `--color-v5-status-danger` | `#ffacac` | approved | use |
 | `color.v5.status-quiet` | `--color-v5-status-quiet` | `#d8bbbe` | approved | use |
 | `color.v5.status-violet` | `--color-v5-status-violet` | `#e2afff` | approved | use |
+| `color.v5.status-attention` | `--color-v5-status-attention` | `#ff944d` | approved | use |
+| `color.v5.orange-solid` | `--color-v5-orange-solid` | `#5c2a0a` | approved | use |
 | `color.v5.diff-add` | `--color-v5-diff-add` | `#0f2a17` | approved | use |
 | `color.v5.diff-remove` | `--color-v5-diff-remove` | `#3a1110` | approved | use |
 | `color.v5.search-hit` | `--color-v5-search-hit` | `#503b10` | approved | use |

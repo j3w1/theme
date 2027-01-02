@@ -1698,6 +1698,16 @@
       "state": "unsupported",
       "surface": "unsupported",
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.status-attention": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "UI kit attention status orange role (D-104); not mapped to a native slot in this port."
+    },
+    "color.v5.orange-solid": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "UI kit solid attention fill role (D-104); not mapped to a native slot in this port."
     }
   },
   "rollback": "Run install.ps1 -Action Restore for original settings, or add -Latest for the previous transaction; Uninstall also removes owned theme assets."

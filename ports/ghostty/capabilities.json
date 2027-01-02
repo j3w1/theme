@@ -5,7 +5,7 @@
   "surfaces": {
     "terminal-colours": {
       "state": "supported",
-      "reason": "background, foreground, cursor-color, cursor-text and palette 0–15."
+      "reason": "background, foreground, cursor-color, cursor-text and palette 0\u201315."
     },
     "terminal-selection": {
       "state": "supported",
@@ -21,7 +21,7 @@
     },
     "light-mode": {
       "state": "unsupported",
-      "reason": "The theme has no light profile; `theme = light:…,dark:…` pairs can name another theme for light mode."
+      "reason": "The theme has no light profile; `theme = light:\u2026,dark:\u2026` pairs can name another theme for light mode."
     },
     "outside-terminal": {
       "state": "out-of-scope",
@@ -1698,6 +1698,16 @@
       "state": "out-of-scope",
       "surface": "outside-terminal",
       "reason": "Accepted 5.0 colour role; a Ghostty theme file carries terminal colours only."
+    },
+    "color.v5.status-attention": {
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "UI kit attention status orange role (D-104); not mapped to a native slot in this port."
+    },
+    "color.v5.orange-solid": {
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "UI kit solid attention fill role (D-104); not mapped to a native slot in this port."
     }
   },
   "rollback": "Remove the `theme = j3w1` line (or point it at your previous theme) and delete ~/.config/ghostty/themes/j3w1."

@@ -18,7 +18,7 @@ export const REQUIRED_COLOR_ROLES = [
     "keyword", "string", "cap", "track", "message-own", "message-other", "wechat", "taobao", "1688-brand", "whatsapp", "tmall", "alipay", "facebook", "instagram",
     "tiktok", "xiaohongshu", "pinduoduo", "jd", "telegram", "yape", "code-surface", "code-line", "callout-warning", "hint", "link", "selected", "panel",
     "divider", "hairline", "structure", "focus", "selection", "zebra", "frame-hover", "selection-inactive", "inline-tint", "status-info", "status-warn",
-    "status-ok", "status-danger", "status-quiet", "status-violet", "diff-add", "diff-remove", "search-hit", "syntax-plain", "syntax-keyword",
+    "status-ok", "status-danger", "status-quiet", "status-violet", "status-attention", "orange-solid", "diff-add", "diff-remove", "search-hit", "syntax-plain", "syntax-keyword",
     "syntax-property", "syntax-string", "syntax-function", "syntax-number", "syntax-type", "syntax-comment", "syntax-punctuation", "green-tint",
     "green-line", "green-solid", "sky-tint", "sky-line", "sky-solid", "gold-tint", "gold-line", "gold-solid", "violet-tint", "violet-line",
     "violet-solid", "red-tint", "red-line", "red-solid", "inline-frame", "divider-start", "divider-accent", "chip-remove", "syntax-bracket",
