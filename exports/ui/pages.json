@@ -3246,7 +3246,10 @@
         "Under pace",
         "At pace",
         "Ahead of pace · gold ⚠",
-        "100% · danger ✕"
+        "100% · danger ✕",
+        "Tone · ok ✓",
+        "Tone · warn ⚠",
+        "Tone · danger ✕"
       ],
       "related": [
         "j3chart",

@@ -1971,6 +1971,7 @@ Import from `@j3w1/ui`.
 | `marker` | `number` | No | — | Position of the reference mark. |
 | `markerLabel` | `string` | No | — | Caption describing the reference mark. |
 | `paceWarning` | `string` | No | — | Warning shown when usage exceeds the expected pace. |
+| `tone` | `"ok" \| "warn" \| "danger"` | No | — | Optional status tone (ok, warn or danger) for the bar and reading, paired with a glyph and spoken state. |
 | `items` | `readonly J3GaugeItem[]` | No | — | Ordered entries to display. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 

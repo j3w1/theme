@@ -84,6 +84,30 @@ createApp(() =>
         marker: 85,
       }),
       h(J3Gauge, {
+        id: "gauge-tone-ok",
+        label: "Disk headroom",
+        caption: "Healthy",
+        value: 38,
+        max: 100,
+        tone: "ok",
+      }),
+      h(J3Gauge, {
+        id: "gauge-tone-warn",
+        label: "Queue pressure",
+        caption: "Watch level",
+        value: 76,
+        max: 100,
+        tone: "warn",
+      }),
+      h(J3Gauge, {
+        id: "gauge-tone-danger",
+        label: "Error budget",
+        caption: "Critical",
+        value: 92,
+        max: 100,
+        tone: "danger",
+      }),
+      h(J3Gauge, {
         id: "gauge-stacked",
         items: [
           { label: "CPU", caption: "Daily", value: 42, max: 100, marker: 60, markerLabel: "Target" },
