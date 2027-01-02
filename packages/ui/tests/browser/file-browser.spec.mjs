@@ -7,6 +7,7 @@ const V5 = {
   line: "rgb(72, 43, 43)",
   control: "rgb(200, 26, 26)",
   hover: "rgb(13, 7, 7)",
+  edge: "rgb(152, 111, 114)",
   text: "rgb(233, 148, 153)",
   subtle: "rgb(166, 106, 110)",
   explorerSelected: "rgb(74, 16, 16)",
@@ -94,8 +95,8 @@ test("J3FileBrowser matches D-079/D-080 explorer roles, keyboard navigation, sor
   expect(longSize).toBe(26);
 
   const selectedRow = explorer.locator('.j3-ex-row[aria-selected="true"]');
-  await expect(selectedRow).toHaveCSS("background-color", V5.explorerSelected);
-  await expect(selectedRow).toHaveCSS("border-top-color", V5.explorerSelectedBorder);
+  await expect(selectedRow).toHaveCSS("background-color", V5.hover);
+  await expect(selectedRow).toHaveCSS("border-top-color", V5.edge);
   await expect(selectedRow).toHaveCSS("color", V5.heading);
 
   // Sortable column header toggling updates aria-sort.

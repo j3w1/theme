@@ -30,6 +30,8 @@ createApp(() => [
   }),
   h(J3Card, { id: "card-titled", title: "Build", description: "Green on CI" }, () => "Review completed."),
   h(J3Card, { id: "card-titled-link", title: "Clickable card", href: "#components" }, () => "Open the Components index"),
+  h(J3Card, { id: "card-selected-link", title: "Selected card", href: "#selected", "aria-current": "page" }, () => "Current destination"),
+  h(J3Card, { id: "card-current-false", title: "Not selected card", href: "#unselected", "aria-current": "false" }, () => "Rest destination"),
   // The loading skeleton replaces the content; empty content without loading draws nothing.
   h(J3Card, { id: "card-skeleton", title: "Delivery", loading: true }, {
     default: () => "Delivered", actions: () => h(J3Button, null, () => "Show result"),

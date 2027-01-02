@@ -210,8 +210,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-bright`
 - `--color-v5-canvas`
 - `--color-v5-control`
-- `--color-v5-explorer-selected`
-- `--color-v5-explorer-selected-border`
+- `--color-v5-edge`
 - `--color-v5-focus`
 - `--color-v5-heading`
 - `--color-v5-hover`

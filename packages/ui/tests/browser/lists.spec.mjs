@@ -56,7 +56,9 @@ test(
     await expect(row.locator(".j3-row-content > small")).toHaveCSS("color", V138.subtle);
 
     await row.locator(".j3-row-action").hover();
-    await expect(row).toHaveCSS("background-color", V138.hover);
+    await expect(row).toHaveCSS("background-color", V138.transparent);
+    await expect(row).toHaveCSS("color", V138.heading);
+    await expect(row.locator(".j3-row-content > strong")).toHaveCSS("color", V138.heading);
 
     // Keyboard focus on .j3-row-action draws 1px solid v5 focus red at 2px offset
     await page.keyboard.press("Tab");
@@ -194,7 +196,9 @@ test(
     await expect(activityUnread.locator(".j3-row-content > strong")).toHaveCSS("color", V138.itemTitle);
     await expect(activityUnread.locator(".j3-row-content > strong")).toHaveCSS("font-weight", "700");
     await activityUnread.locator(".j3-row-action").hover();
-    await expect(activityUnread).toHaveCSS("background-color", V138.hover);
+    await expect(activityUnread).toHaveCSS("background-color", V138.transparent);
+    await expect(activityUnread).toHaveCSS("color", V138.heading);
+    await expect(activityUnread.locator(".j3-row-content > strong")).toHaveCSS("color", V138.heading);
 
     const activityDisabled = root.locator("#activity-disabled");
     await expect(activityDisabled).toHaveCSS("opacity", "0.38");

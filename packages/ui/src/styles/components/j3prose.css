@@ -10,7 +10,7 @@
     --_j3-prose-heading: var(--color-v5-heading);
     --_j3-prose-marker: var(--color-v5-subtle);
     --_j3-prose-link: var(--color-v5-link);
-    --_j3-prose-quote: var(--color-v5-primary);
+    --_j3-prose-quote: var(--color-v5-line);
     --_j3-prose-title-line: var(--color-v5-title-line);
     --_j3-prose-code: var(--color-v5-bright);
     --_j3-prose-code-tint: var(--color-v5-inline-tint);
@@ -39,8 +39,6 @@
     --_j3-prose-flow: var(--v5-size-space-12);
     --_j3-prose-item: var(--v5-size-space-6);
     --_j3-prose-rule-gap: var(--v5-size-space-8);
-    --_j3-prose-quote-pad: var(--v5-size-space-2);
-    --_j3-prose-quote-bar: var(--v5-size-space-4);
     --_j3-prose-cell-y: var(--v5-size-space-6);
     --_j3-prose-cell-x: var(--v5-size-space-12);
     display: block;
@@ -159,9 +157,8 @@
     :scope.j3-prose :is(ul, ol) > li::marker { color: var(--_j3-prose-marker); }
     :where(:scope.j3-prose) blockquote { margin-inline: 0; }
     :scope.j3-prose blockquote {
-      padding: var(--_j3-prose-quote-pad) 0 var(--_j3-prose-quote-pad) 14px;
-      border: 0;
-      border-inline-start: var(--_j3-prose-quote-bar) solid var(--_j3-prose-quote);
+      padding: var(--v5-size-space-8) var(--v5-size-space-12);
+      border: var(--_j3-prose-ring) solid var(--_j3-prose-quote);
     }
     :scope.j3-prose blockquote > * + * { margin-block-start: var(--_j3-prose-flow); }
     /* Slotted native code blocks (v1.38 html:2905-2906); Markdown fenced blocks render through J3Code, outside @scope. */

@@ -105,20 +105,20 @@ test("J3SidebarNav Hover: a real pointer lifts the row to #0d0707 in heading, th
   const overview = root.locator("#state-hover nav > button").first();
   expect(await look(overview)).toMatchObject({ background: V138.none, color: V138.text, fontWeight: "400" });
   await overview.hover();
-  expect(await look(overview)).toEqual({ background: V138.hover, color: V138.heading, fontWeight: "400", opacity: "1", cursor: "pointer" });
+  expect(await look(overview)).toEqual({ background: V138.none, color: V138.heading, fontWeight: "400", opacity: "1", cursor: "pointer" });
   await page.mouse.down();
-  expect(await look(overview)).toEqual({ background: V138.hover, color: V138.heading, fontWeight: "400", opacity: "1", cursor: "pointer" });
+  expect(await look(overview)).toEqual({ background: V138.none, color: V138.heading, fontWeight: "400", opacity: "1", cursor: "pointer" });
   await page.mouse.up();
   const current = root.locator("#state-hover nav > button").nth(1);
   await current.hover();
   expect(await look(current)).toEqual({ background: V138.hover, color: V138.heading, fontWeight: "700", opacity: "1", cursor: "pointer" });
-  // Groups: a title and an item lift the same way, and keep it while pressed; a disabled item does not.
+  // Groups: a title and an item brighten text on hover without tint, and lift on press; a disabled item does not.
   const usage = root.locator("#usage nav");
   // The item first: pressing the title closes its group.
   for (const part of [usage.locator(".j3-sidebar-nav-item").nth(1), usage.locator(".j3-sidebar-nav-title").first()]) {
     await part.hover();
     const weight = (await look(part)).fontWeight;
-    expect(await look(part)).toEqual({ background: V138.hover, color: V138.heading, fontWeight: weight, opacity: "1", cursor: "pointer" });
+    expect(await look(part)).toEqual({ background: V138.none, color: V138.heading, fontWeight: weight, opacity: "1", cursor: "pointer" });
     await page.mouse.down();
     expect(await look(part)).toMatchObject({ background: V138.hover, color: V138.heading });
     await page.mouse.up();
