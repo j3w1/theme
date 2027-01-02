@@ -1,7 +1,7 @@
-/* J3Splitter: two panes beside a divider (layout splitter). The divider is a 10 px column holding a 1 px active-red line
-   and a grip of three 4 px dots 7 px apart; on hover and while dragging both turn accent red and the line grows to 2 px.
+/* J3Splitter: two panes beside a divider (layout splitter). The divider is a 10 px column holding a 1 px quiet line
+   (v5 line) at rest, brightening to v5 edge on hover and turning 2 px accent red only while dragged.
    The splitter draws a 1 px track frame on the canvas, and each pane keeps an 8 / 12 px inset so text never touches
-   it. These follow the final v1.38 cascade for the splitter in its own context. */
+   it. */
 @layer j3.components {
   .j3-splitter {
     display: grid;
@@ -26,7 +26,7 @@
     display: grid;
     justify-items: center;
     min-height: 60px;
-    background: linear-gradient(var(--color-v5-active), var(--color-v5-active)) center / 1px 100% no-repeat;
+    background: linear-gradient(var(--color-v5-line), var(--color-v5-line)) center / 1px 100% no-repeat;
     cursor: col-resize;
     /* Every touch drag on the divider moves it, on touch screens too: v1.38's final cascade keeps none there (its
        pan-y pinch-zoom rule for coarse pointers loses to a more specific one). */
@@ -34,21 +34,10 @@
     user-select: none;
     transition: background-size var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
   }
-  .j3-splitter > .j3-splitter-handle::before {
-    content: "";
-    align-self: center;
-    width: 4px;
-    height: 4px;
-    border-radius: 50%;
-    background: var(--color-v5-active);
-    box-shadow: 0 -7px var(--color-v5-active), 0 7px var(--color-v5-active);
-  }
   @media (hover: hover) {
-    .j3-splitter > .j3-splitter-handle:hover { background-image: linear-gradient(var(--color-v5-accent), var(--color-v5-accent)); background-size: 2px 100%; }
-    .j3-splitter > .j3-splitter-handle:hover::before { background: var(--color-v5-accent); box-shadow: 0 -7px var(--color-v5-accent), 0 7px var(--color-v5-accent); }
+    .j3-splitter > .j3-splitter-handle:hover { background-image: linear-gradient(var(--color-v5-edge), var(--color-v5-edge)); background-size: 1px 100%; }
   }
   .j3-splitter > .j3-splitter-handle:is(:active, .j3-splitter-handle--dragging) { background-image: linear-gradient(var(--color-v5-accent), var(--color-v5-accent)); background-size: 2px 100%; }
-  .j3-splitter > .j3-splitter-handle:is(:active, .j3-splitter-handle--dragging)::before { background: var(--color-v5-accent); box-shadow: 0 -7px var(--color-v5-accent), 0 7px var(--color-v5-accent); }
   /* The one keyboard ring: 1 px solid, 2 px outside the divider, never after a pointer press. A pointer press draws no
      ring and keeps the default outline width, as v1.38 computes it (style none, width medium). */
   .j3-splitter > .j3-splitter-handle:focus:not(:focus-visible) { outline-style: none; }
@@ -62,4 +51,16 @@
     .j3-splitter > .j3-splitter-handle { transition: none; }
   }
   :where(.j3-provider[data-j3-motion="reduce"]) .j3-splitter > .j3-splitter-handle { transition: none; }
+  @media (forced-colors: active) {
+    .j3-splitter > .j3-splitter-handle {
+      background: none;
+      border-inline-start: 1px solid CanvasText;
+    }
+    .j3-splitter > .j3-splitter-handle:is(:active, .j3-splitter-handle--dragging) {
+      border-inline-start: 2px solid Highlight;
+    }
+    .j3-splitter > .j3-splitter-handle:focus-visible {
+      outline-color: Highlight;
+    }
+  }
 }

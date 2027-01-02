@@ -97,9 +97,10 @@ Import from `@j3w1/ui`.
 ## Tokens
 
 - `--color-v5-accent`
-- `--color-v5-active`
 - `--color-v5-canvas`
+- `--color-v5-edge`
 - `--color-v5-focus`
+- `--color-v5-line`
 - `--color-v5-text`
 - `--color-v5-track`
 - `--v5-motion-motion-ease`

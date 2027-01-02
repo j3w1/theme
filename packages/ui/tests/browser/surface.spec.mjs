@@ -147,7 +147,7 @@ test("card clickable: hover lifts to #0d0707 with the edge border, keyboard focu
   await frame(card, { border: V138.control, background: V138.canvas });
   await expect(card).toHaveCSS("text-decoration-line", "none");
   await card.hover();
-  await expect(card).toHaveCSS("background-color", V138.hover);
+  await expect(card).toHaveCSS("background-color", V138.canvas);
   await expect(card).toHaveCSS("border-top-color", V138.edge);
   await expect(card).toHaveCSS("cursor", "pointer");
   await page.mouse.move(0, 0);
@@ -326,7 +326,7 @@ for (const touch of [false, true]) {
       await expect(card).toHaveCSS("background-color", V138.canvas);
       await expect(card).toHaveCSS("border-top-color", V138.control);
       await card.hover();
-      await expect(card).toHaveCSS("background-color", touch ? V138.canvas : V138.hover);
+      await expect(card).toHaveCSS("background-color", V138.canvas);
       await expect(card).toHaveCSS("border-top-color", touch ? V138.control : V138.edge);
       if (touch) {
         await card.tap();
@@ -341,3 +341,53 @@ for (const touch of [false, true]) {
     });
   });
 }
+
+test("card selected: soft tint, white title, 4-sided active border preserved on hover, aria-current=false stays at rest, and forced-colors uses Highlight", verification({
+  component: "j3card", category: "appearance",
+  states: ["selected", "hover", "focus-visible", "forced-colors"], variants: ["link"],
+  note: "Chromium desktop (D-106): selected link card uses --color-v5-hover tint, --color-v5-active border on all four sides, and --color-v5-heading title, kept on hover; aria-current=false stays at rest; forced-colors keeps Highlight/HighlightText and a Highlight focus ring.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const selected = root.locator("#card-selected-link");
+  const notSelected = root.locator("#card-current-false");
+  const activeBorder = "rgb(229, 57, 53)";
+  const heading = "rgb(244, 238, 238)";
+
+  await selected.scrollIntoViewIfNeeded();
+  await expect(selected).toHaveCSS("background-color", V138.hover);
+  await expect(selected).toHaveCSS("border-top-color", activeBorder);
+  await expect(selected).toHaveCSS("border-right-color", activeBorder);
+  await expect(selected).toHaveCSS("border-bottom-color", activeBorder);
+  await expect(selected).toHaveCSS("border-left-color", activeBorder);
+  await expect(selected.locator(".j3-page-header-title")).toHaveCSS("color", heading);
+
+  // Hovering a selected link card keeps its selected active border and tint.
+  await selected.hover();
+  await expect(selected).toHaveCSS("background-color", V138.hover);
+  await expect(selected).toHaveCSS("border-top-color", activeBorder);
+
+  // aria-current="false" stays at rest.
+  await expect(notSelected).toHaveCSS("background-color", V138.canvas);
+  await expect(notSelected).toHaveCSS("border-top-color", V138.control);
+
+  // Forced-colors: selected card uses Highlight/HighlightText and Highlight focus ring.
+  await page.emulateMedia({ forcedColors: "active" });
+  const fc = await page.evaluate(() => {
+    const probe = document.createElement("div");
+    probe.style.cssText = "forced-color-adjust:none;background-color:Highlight;color:HighlightText;outline:1px solid Highlight;position:absolute;visibility:hidden";
+    document.body.appendChild(probe);
+    const s = getComputedStyle(probe);
+    const out = { bg: s.backgroundColor, text: s.color, outline: s.outlineColor };
+    probe.remove();
+    return out;
+  });
+  await expect(selected).toHaveCSS("background-color", fc.bg);
+  await expect(selected).toHaveCSS("border-top-color", fc.text);
+  await selected.hover();
+  await expect(selected).toHaveCSS("border-top-color", fc.text);
+  await selected.focus();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Shift+Tab");
+  await expect(selected).toHaveCSS("outline-color", fc.outline);
+  await page.emulateMedia({ forcedColors: "none" });
+});

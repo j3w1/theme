@@ -60,15 +60,15 @@
     display: grid;
     place-items: center;
     width: var(--v5-size-gutter);
-    color: var(--color-v5-control);
+    color: var(--color-v5-subtle);
   }
   :is(.j3-scroll-area, .j3-scroll-overlay) .j3-scroll-area-thumb::before {
     content: "";
     display: block;
-    width: var(--v5-size-indicator);
+    width: var(--v5-size-space-2);
     height: 100%;
     border-radius: 999px;
-    background: var(--color-v5-thumb-indicator);
+    background: var(--color-v5-line);
   }
   :is(.j3-scroll-area, .j3-scroll-overlay) .j3-scroll-area-thumb::before,
   :is(.j3-scroll-area, .j3-scroll-overlay) .j3-scroll-area-arrow {
@@ -81,13 +81,13 @@
   :is(.j3-scroll-area, .j3-scroll-overlay) .j3-scroll-area-gutter--expanded .j3-scroll-area-thumb::before,
   :is(.j3-scroll-area, .j3-scroll-overlay) .j3-scroll-area-gutter--expanded .j3-scroll-area-arrow { transition-duration: var(--v5-motion-expand-time); }
   :is(.j3-scroll-area, .j3-scroll-overlay) .j3-scroll-area-gutter--expanded .j3-scroll-area-thumb::before {
-    width: var(--v5-size-expanded);
-    background: var(--color-v5-thumb-expanded);
+    width: var(--v5-size-space-4);
+    background: var(--color-v5-edge);
   }
   :is(.j3-scroll-area, .j3-scroll-overlay) .j3-scroll-area-gutter--expanded .j3-scroll-area-arrow { opacity: 1; pointer-events: auto; cursor: pointer; }
   :is(.j3-scroll-area, .j3-scroll-overlay) .j3-scroll-area-gutter--across .j3-scroll-area-thumb { height: var(--v5-size-gutter); }
-  :is(.j3-scroll-area, .j3-scroll-overlay) .j3-scroll-area-gutter--across .j3-scroll-area-thumb::before { width: 100%; height: var(--v5-size-indicator); }
-  :is(.j3-scroll-area, .j3-scroll-overlay) .j3-scroll-area-gutter--across.j3-scroll-area-gutter--expanded .j3-scroll-area-thumb::before { height: var(--v5-size-expanded); }
+  :is(.j3-scroll-area, .j3-scroll-overlay) .j3-scroll-area-gutter--across .j3-scroll-area-thumb::before { width: 100%; height: var(--v5-size-space-2); }
+  :is(.j3-scroll-area, .j3-scroll-overlay) .j3-scroll-area-gutter--across.j3-scroll-area-gutter--expanded .j3-scroll-area-thumb::before { height: var(--v5-size-space-4); }
   :is(.j3-scroll-area, .j3-scroll-overlay) .j3-scroll-area-gutter--across .j3-scroll-area-arrow { top: 1.5px; left: -1.5px; transform: rotate(-90deg); }
   :is(.j3-scroll-area, .j3-scroll-overlay) .j3-scroll-area-gutter--across .j3-scroll-area-arrow--end { right: -1.5px; left: auto; transform: rotate(90deg); }
 
