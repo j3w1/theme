@@ -643,9 +643,15 @@ test(
     expect(desktopReport.allSharedClock).toBe(true);
     expect(desktopReport.cometsAtRest).toBe(0);
 
-    // 2. Expanding "+5 more" reveals all 8 workers under the first orchestrator
+    // 2. Expanding "+5 more" reveals all 8 workers under the first orchestrator; fleet chips keep 36 px min-height and never get -50% FLIP transforms (a2.2, a2.3)
+    const fleetMinHeight = await graph.locator(".j3-graph-fleet .j3-node-chip-body").first().evaluate((el) => getComputedStyle(el).minHeight);
+    expect(fleetMinHeight).toBe("36px");
     await graph.locator('.j3-graph-fleet[data-fleet-parent="co-1177"] .j3-graph-fleet-more').click();
     await expect(graph.locator('.j3-graph-fleet[data-fleet-parent="co-1177"] .j3-graph-fleet-chip')).toHaveCount(8);
+    const fleetFlipAnimations = await graph.evaluate((g) =>
+      [...g.querySelectorAll(".j3-graph-fleet .j3-node-chip")].flatMap((el) => el.getAnimations()).length,
+    );
+    expect(fleetFlipAnimations).toBe(0);
 
     // 3. One-shot handoff pulse runs a short light along the line
     const pulsed = await page.evaluate(() => window.__fleetGraphApi().pulse("handoff-1177", { dist: 32 }));
@@ -684,12 +690,31 @@ test(
       const overflow = document.documentElement.scrollWidth - document.documentElement.clientWidth;
       const g = document.querySelector("#graph-fleet-30 .j3-graph");
       const leadBranch = g?.querySelector('.j3-graph-phone-branch[data-depth="0"]');
+      const leadWidth = leadBranch?.querySelector(".j3-node-chip")?.getBoundingClientRect().width ?? 0;
+      const listWidth = g?.querySelector(".j3-graph-phone-list")?.getBoundingClientRect().width ?? 0;
       const orchBranches = g?.querySelectorAll('.j3-graph-phone-branch[data-depth="1"]').length ?? 0;
-      return { overflow, hasLead: Boolean(leadBranch), orchBranches };
+      return { overflow, hasLead: Boolean(leadBranch), leadWidth, listWidth, orchBranches };
     });
     expect(phoneReport.overflow).toBeLessThanOrEqual(0);
     expect(phoneReport.hasLead).toBe(true);
     expect(phoneReport.orchBranches).toBe(4);
+    // Regression a2.2: phone-list cards span the full column width instead of being capped at 320 px
+    expect(phoneReport.leadWidth).toBeGreaterThan(340);
+    expect(Math.abs(phoneReport.listWidth - phoneReport.leadWidth)).toBeLessThanOrEqual(2);
+    // Regression a2.5: pulse() returns false in phone-list mode
+    expect(await page.evaluate(() => window.__fleetGraphApi().pulse("handoff-1177", { dist: 32 }))).toBe(false);
+    // Regression a2.1: ArrowDown / ArrowUp navigate continuously through fleet workers and +N more buttons
+    const phoneButtons = graph.locator(".j3-graph-phone-list button.j3-node-chip, .j3-graph-phone-list button.j3-graph-fleet-more");
+    await phoneButtons.nth(0).focus();
+    await page.keyboard.press("ArrowDown"); // orchestrator 1
+    await page.keyboard.press("ArrowDown"); // worker 1 (fleet chip)
+    await expect(phoneButtons.nth(2)).toBeFocused();
+    await page.keyboard.press("ArrowDown"); // worker 2 (must still move from fleet chip!)
+    await expect(phoneButtons.nth(3)).toBeFocused();
+    await page.keyboard.press("End");
+    await expect(phoneButtons.last()).toBeFocused();
+    await page.keyboard.press("ArrowUp");
+    await expect(phoneButtons.nth((await phoneButtons.count()) - 2)).toBeFocused();
   },
 );
 

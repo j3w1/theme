@@ -1866,6 +1866,7 @@ describe("J3Graph shared trunk for parent and children (#1163)", () => {
         role: "reviewer",
         state: "idle",
         meta: "Waiting on push",
+        counts: Number.NaN,
         context: Number.NaN,
         tokens: "",
         density: "compact",

@@ -192,7 +192,7 @@
     min-width: 0;
   }
 
-  .j3-graph-fleet .j3-node-chip-body {
+  .j3-graph .j3-graph-fleet .j3-node-chip-body {
     min-height: 36px;
     padding: 4px 8px;
   }

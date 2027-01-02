@@ -73,7 +73,13 @@ function formatUsage(
   tokens: string | number | undefined,
 ): string | undefined {
   const parts: string[] = [];
-  if (counts != null && String(counts).trim() !== "") parts.push(String(counts).trim());
+  if (counts != null) {
+    if (typeof counts === "number") {
+      if (Number.isFinite(counts)) parts.push(String(counts));
+    } else if (counts.trim() !== "") {
+      parts.push(counts.trim());
+    }
+  }
   if (context != null) {
     if (typeof context === "number") {
       if (Number.isFinite(context)) parts.push(`${context}% ctx`);

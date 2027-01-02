@@ -32,7 +32,7 @@
     box-shadow: none;
   }
 
-  .j3-node-chip--compact:not(.j3-graph-plane > .j3-node-chip) {
+  .j3-node-chip--compact:not(.j3-graph .j3-node-chip) {
     width: min(320px, 100%);
     box-sizing: border-box;
   }
@@ -293,7 +293,11 @@
     }
 
     .j3-node-chip[aria-pressed="true"] .j3-node-chip-glyph,
-    .j3-node-chip.j3-node-chip--edge-hot .j3-node-chip-glyph {
+    .j3-node-chip[aria-pressed="true"] .j3-node-chip-body--has-color .j3-node-chip-glyph,
+    .j3-node-chip[aria-pressed="true"] .j3-node-chip-body--has-color .j3-node-chip-glyph [data-j3-cmp="J3Icon"]:not(.j3-icon-brand),
+    .j3-node-chip.j3-node-chip--edge-hot .j3-node-chip-glyph,
+    .j3-node-chip.j3-node-chip--edge-hot .j3-node-chip-body--has-color .j3-node-chip-glyph,
+    .j3-node-chip.j3-node-chip--edge-hot .j3-node-chip-body--has-color .j3-node-chip-glyph [data-j3-cmp="J3Icon"]:not(.j3-icon-brand) {
       color: Highlight;
     }
   }

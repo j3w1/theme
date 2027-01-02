@@ -200,7 +200,7 @@ export default /* @__PURE__ */ defineComponent({
     const interactive = computed(() => props.controls === true || props.controls === "external");
     const zoomed = computed(() => zoom.value > fitZoom.value * 1.001);
     const safeFleetLimit = computed(() => Math.max(1, Math.floor(clampNumber(props.fleetLimit, 1, 100, 3))));
-    const hasFleet = computed(() => safeNodes.value.some((n) => Array.isArray(n.children) && n.children.length > 0));
+    const hasFleet = computed(() => safeNodes.value.some((n) => compactArray(n.children).length > 0));
     const usePhoneList = computed(() => narrow.value && (props.phoneList === true || (props.phoneList !== false && hasFleet.value)));
 
     const parentOfChild = computed(() => {
@@ -524,7 +524,7 @@ export default /* @__PURE__ */ defineComponent({
     }
 
     function pulse(linkId: string | number, options?: J3GraphPulseOptions): boolean {
-      if (!viewport.value || isReduced() || unmounted) return false;
+      if (!viewport.value || isReduced() || usePhoneList.value || unmounted) return false;
       const edge = edges.value.find((e) => e.id === linkId);
       if (!edge) return false;
       const eidKey = typedIdKey(edge.id);
@@ -918,8 +918,8 @@ export default /* @__PURE__ */ defineComponent({
     function snapshot(): Map<Element, SnapshotEntry> {
       const el = viewport.value;
       const map = new Map<Element, SnapshotEntry>();
-      if (!el) return map;
-      for (const n of el.querySelectorAll(".j3-node-chip, .j3-graph-region, .j3-graph-edge, svg text")) {
+      if (!el || usePhoneList.value) return map;
+      for (const n of el.querySelectorAll(".j3-graph-plane > .j3-node-chip, .j3-graph-region, .j3-graph-edge, svg text")) {
         const htmlEl = n as HTMLElement;
         const sizeEl = n.classList.contains("j3-node-chip")
           ? (n.querySelector<HTMLElement>(".j3-node-chip-body") ?? htmlEl)
@@ -939,7 +939,7 @@ export default /* @__PURE__ */ defineComponent({
 
     function flip(before: Map<Element, SnapshotEntry> | null, prevPlaneTransform: string): void {
       stopMotion();
-      if (!before || isReduced() || !viewport.value) return;
+      if (!before || isReduced() || usePhoneList.value || !viewport.value) return;
       const layer = viewport.value.firstElementChild as HTMLElement | null;
       if (layer && prevPlaneTransform !== layer.style.transform) {
         animateEl(layer, [{ transform: prevPlaneTransform }, { transform: layer.style.transform }]);
@@ -1385,8 +1385,10 @@ export default /* @__PURE__ */ defineComponent({
       const onPhoneKeydown = (e: KeyboardEvent): void => {
         const listEl = viewport.value?.querySelector(".j3-graph-phone-list");
         if (!listEl) return;
+        const activeBtn = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>("button.j3-node-chip, button.j3-graph-fleet-more");
+        if (!activeBtn) return;
         const buttons = [...listEl.querySelectorAll<HTMLButtonElement>("button.j3-node-chip, button.j3-graph-fleet-more")];
-        const idx = buttons.indexOf(e.currentTarget as HTMLButtonElement);
+        const idx = buttons.indexOf(activeBtn);
         if (idx < 0 || !buttons.length) return;
         let next = -1;
         if (e.key === "ArrowDown") next = (idx + 1) % buttons.length;
@@ -1436,7 +1438,6 @@ export default /* @__PURE__ */ defineComponent({
                 onMouseleave: () => emit("hover", null),
                 onFocus: () => emit("hover", nid),
                 onBlur: () => emit("hover", null),
-                onKeydown: onPhoneKeydown,
                 onSelect: () => {
                   emit("update:modelValue", nid);
                   emit("select", node);
@@ -1471,6 +1472,7 @@ export default /* @__PURE__ */ defineComponent({
           class: "j3-graph-phone-list",
           role: "list",
           "aria-label": props.label || "Graph",
+          onKeydown: onPhoneKeydown,
         },
         treeBranches,
       );
