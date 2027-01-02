@@ -453,16 +453,6 @@
     outline: var(--v5-size-hair) solid var(--color-v5-heading);
     outline-offset: -2px;
   }
-  .j3-date-picker.j3-date-picker--range .j3-date-picker-day[data-range-start="true"]:not([data-range-end="true"]) {
-    padding-right: 1px;
-    border-left-width: 2px;
-    border-left-color: var(--color-v5-bright);
-  }
-  .j3-date-picker.j3-date-picker--range .j3-date-picker-day[data-range-end="true"]:not([data-range-start="true"]) {
-    padding-left: 1px;
-    border-right-width: 2px;
-    border-right-color: var(--color-v5-bright);
-  }
   /* An end that breaks a limit is never drawn as chosen. */
   .j3-date-picker.j3-date-picker--range .j3-date-picker-day[data-range-invalid="true"][data-range-end="true"]:not([data-range-start="true"]) {
     padding-left: 0;

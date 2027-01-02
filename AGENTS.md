@@ -62,7 +62,7 @@ is built from `packages/ui/src/` by `pnpm --filter @j3w1/ui build`.
 ## The check loop
 
 CI rules and the check pipeline live in `docs/ci.md` (`scripts/ci/proofs.json`
-and `scripts/ci/select.mjs`, D-106). Pull requests run core checks and select
+and `scripts/ci/select.mjs`, D-107). Pull requests run core checks and select
 applicable browser, packaging and port jobs (with responsive-only `narrow`
 checks, prod-only SSR and coarse PR gzip ceilings); pushes to `main` run the
 fast checks (`select`, `check`, `pack`, `linux-exports`); nightly (`schedule`),

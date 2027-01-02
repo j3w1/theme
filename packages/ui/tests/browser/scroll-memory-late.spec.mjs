@@ -2,7 +2,7 @@ import { expect, test } from "../../../../tests/browser/evidence-fixture.mjs";
 import { verification } from "../../../../tests/browser/verification.mjs";
 
 // A saved place is shown as soon as the pane has room for it, also later than 1.5 s after opening (#1028, Analyst A247).
-// Uses shortened retry window (D-106) with one real-clock 1500 ms smoke test below.
+// Uses shortened retry window (D-107) with one real-clock 1500 ms smoke test below.
 const RETRY_MS = 120;
 const RETRIED = 240;
 // The panes have a fixed size, so the narrow project would repeat the same cases.
@@ -614,7 +614,7 @@ for (const [component, selector] of Object.entries(PANES)) {
   }
 
   if (component === "j3scrollarea") {
-    test("j3scrollarea: production default 1500 ms real-clock retry window settles after 1700 ms (D-106)", about(["restore", "late", "real-clock"], "real-clock smoke proof without __J3_SCROLL_RETRY_MS__ override"), async ({ page }) => {
+    test("j3scrollarea: production default 1500 ms real-clock retry window settles after 1700 ms (D-107)", about(["restore", "late", "real-clock"], "real-clock smoke proof without __J3_SCROLL_RETRY_MS__ override"), async ({ page }) => {
       const it = await open(page, "", { realClock: true });
       expect(await page.evaluate(() => window.__J3_SCROLL_RETRY_MS__)).toBeUndefined();
       await it.scroll(500);

@@ -67,8 +67,7 @@ describe("C6-02 docs-kit base (@j3w1/ui/docs)", () => {
     expect(links[2].attributes("data-active")).toBe("true");
     expect(links[2].attributes("aria-current")).toBe("location");
     expect(links[0].attributes("aria-current")).toBeUndefined();
-    expect(wrapper.get(".j3-docs-outline-marker").attributes("style")).toContain("translateY(48px)");
-    expect(wrapper.get(".j3-docs-outline-marker").attributes("style")).toContain("height: 24px");
+    expect(wrapper.find(".j3-docs-outline-marker").exists()).toBe(false);
     expect(wrapper.find(".j3-docs-outline-extra a").text()).toBe("Back to top");
 
     await links[1].trigger("click");
@@ -89,7 +88,7 @@ describe("C6-02 docs-kit base (@j3w1/ui/docs)", () => {
       expect(hrefs(), prefix).toEqual([undefined, undefined, undefined, undefined, undefined]);
     }
 
-    // Non-finite marker values omit the marker cleanly.
+    // Non-finite marker values also omit any side marker cleanly (D-106).
     await wrapper.setProps({ marker: { top: Number.NaN, height: 24 } });
     expect(wrapper.find(".j3-docs-outline-marker").exists()).toBe(false);
     wrapper.unmount();

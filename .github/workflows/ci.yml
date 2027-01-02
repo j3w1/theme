@@ -340,7 +340,7 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
-  # Docs and Windows CSS checks share the built site from pack; Lighthouse runs on release tags, nightly, and manual runs (D-106).
+  # Docs and Windows CSS checks share the built site from pack; Lighthouse runs on release tags, nightly, and manual runs (D-107).
   docs-browser:
     needs: [select, pack]
     if: contains(fromJSON(needs.select.outputs.proofs), 'docs-browser')

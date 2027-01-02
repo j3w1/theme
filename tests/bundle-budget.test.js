@@ -59,7 +59,7 @@ test("reporting-state persistence is best-effort and never aborts the proof on u
   }
 });
 
-test("per-component single-import budgets are strict on releases and report deltas with a coarse ceiling on PRs (A46, D-106)", () => {
+test("per-component single-import budgets are strict on releases and report deltas with a coarse ceiling on PRs (A46, D-107)", () => {
   const statusBudget = COMPONENT_GZIP_BUDGET_BYTES.J3Status;
   assert.equal(statusBudget, 3072);
   assert.doesNotThrow(() => assertComponentBudget("J3Status", statusBudget, statusBudget, { strict: true }));
@@ -78,7 +78,7 @@ test("per-component single-import budgets are strict on releases and report delt
   );
 });
 
-test("whole-file styles.css size report prints bytes and delta without gating or dead star-16 flag (A51, D-106)", () => {
+test("whole-file styles.css size report prints bytes and delta without gating or dead star-16 flag (A51, D-107)", () => {
   const tmpDir = mkdtempSync(path.join(os.tmpdir(), "j3w1-styles-report-"));
   try {
     const stateFile = path.join(tmpDir, "styles-size-last.json");

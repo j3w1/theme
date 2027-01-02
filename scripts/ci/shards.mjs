@@ -15,7 +15,7 @@ export const CORE_FIRST_SHARD = ["site-agent-files.test.js", "site-versions.test
 // running a second time in `linux-core`.
 export const PACK_TESTS = ["css-prefix.test.js", "density-default.test.js"];
 // Windows-port contracts run in full on native windows-latest (`windows-port` and
-// `windows-lockscreen`), so no duplicate Linux shard runs them (D-106).
+// `windows-lockscreen`), so no duplicate Linux shard runs them (D-107).
 export const WINDOWS_RUNNER_TESTS = ["windows-port.test.js"];
 
 export function linuxJobs(ports) {

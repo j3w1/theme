@@ -2,7 +2,7 @@
 
 The [workflow](../.github/workflows/ci.yml) runs on pushes to `main`,
 pushes of `v*` tags, pull requests, nightly schedule (`0 19 * * *` UTC / 03:00 China time)
-and manual dispatch (D-106).
+and manual dispatch (D-107).
 The [measurements](ci-measurements.md) explain the 180-second median target
 for docs and component PRs. The [full matrix audit](ci-measurements.md#full-matrix-test-audit)
 also includes the Windows and port jobs.
@@ -33,7 +33,7 @@ run whole root test files in parallel jobs. Each selected shard needs `select` (
 | `windows-install` | Native Windows group selected | Run Windows install, font, compatibility and setup tests serially |
 | `windows-native` | Native Windows group selected | Prepare the pinned compiler with `scripts/ci/prepare-windows-compiler.ps1` and run `tests/windows-native.test.js` with `J3W1_WINDHAWK_ROOT` pointing at that toolchain |
 
-## Tiered coverage map (D-106)
+## Tiered coverage map (D-107)
 
 Every check still runs in full on every `v*` release tag, nightly schedule (`0 19 * * *` UTC), and `workflow_dispatch`. Nothing ships unchecked.
 

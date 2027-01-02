@@ -206,7 +206,7 @@ test("color.v5.heading and color.v5.icon are refused at rest outside the reviewe
     [],
     `Unexpected at-rest color.v5.heading/icon usage outside the reviewed allowlist:\n${unexpected.join("\n")}`,
   );
-  // Stale ALLOWED_AT_REST entries no longer fail when CSS removes a resting heading colour (D-106).
+  // Stale ALLOWED_AT_REST entries no longer fail when CSS removes a resting heading colour (D-107).
 });
 
 test("dynamic Vue/TS sources do not emit unreviewed color.v5.heading (#1051)", async () => {

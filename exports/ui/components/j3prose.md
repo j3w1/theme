@@ -109,8 +109,8 @@ Import from `@j3w1/ui`.
 - `--color-v5-heading`
 - `--color-v5-inline-frame`
 - `--color-v5-inline-tint`
+- `--color-v5-line`
 - `--color-v5-link`
-- `--color-v5-primary`
 - `--color-v5-sky`
 - `--color-v5-structure`
 - `--color-v5-subtle`
@@ -125,7 +125,6 @@ Import from `@j3w1/ui`.
 - `--v5-size-link-icon-gap`
 - `--v5-size-space-12`
 - `--v5-size-space-16`
-- `--v5-size-space-2`
 - `--v5-size-space-4`
 - `--v5-size-space-6`
 - `--v5-size-space-8`

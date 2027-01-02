@@ -21,6 +21,10 @@
     font-size: var(--v5-type-font-panel);
     font-weight: var(--font-weight-regular);
     line-height: calc(1.384615rem * 0.8125);
+    transition:
+      background-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease),
+      border-color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease),
+      color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
   }
   .j3-card.j3-card--compact { padding: var(--v5-size-gap); }
   .j3-card > .j3-page-header :is(h1, h2, h3, h4).j3-page-header-title { color: var(--color-v5-item-title); }
@@ -28,7 +32,15 @@
   .j3-card .j3-card { border-color: transparent; border-width: 0; background: transparent; padding: 0; }
   a.j3-card { text-decoration: none; cursor: pointer; outline: 0; }
   @media (hover: hover) {
-    a.j3-card:hover { background: var(--color-v5-hover); border-color: var(--color-v5-edge); }
+    a.j3-card:not([aria-current]:not([aria-current="false"]), [aria-selected="true"]):hover { border-color: var(--color-v5-edge); }
+  }
+  .j3-card:is([aria-current]:not([aria-current="false"]), [aria-selected="true"]) {
+    background: var(--color-v5-hover);
+    border-color: var(--color-v5-active);
+    color: var(--color-v5-heading);
+  }
+  .j3-card:is([aria-current]:not([aria-current="false"]), [aria-selected="true"]) > .j3-page-header :is(h1, h2, h3, h4).j3-page-header-title {
+    color: var(--color-v5-heading);
   }
   a.j3-card:focus:not(:focus-visible) { outline: 0; }
   a.j3-card:focus-visible { outline: var(--v5-size-hair) solid var(--color-v5-focus); outline-offset: 2px; }
@@ -45,5 +57,23 @@
   /* Phones: placement only, as for J3Panel (the v1.38 mobile stylesheet lines 69 and 74). */
   @media (pointer: coarse) {
     .j3-card { grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .j3-card { transition: none; }
+  }
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-card { transition: none; }
+  @media (forced-colors: active) {
+    a.j3-card:focus-visible {
+      outline-color: Highlight;
+    }
+    .j3-card:is([aria-current]:not([aria-current="false"]), [aria-selected="true"]) {
+      forced-color-adjust: none;
+      background: Highlight;
+      border-color: HighlightText;
+      color: HighlightText;
+    }
+    .j3-card:is([aria-current]:not([aria-current="false"]), [aria-selected="true"]) > .j3-page-header :is(h1, h2, h3, h4).j3-page-header-title {
+      color: HighlightText;
+    }
   }
 }

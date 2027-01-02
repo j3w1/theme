@@ -1,7 +1,7 @@
 import { expect, test } from "../../../../tests/browser/evidence-fixture.mjs";
 import { verification } from "../../../../tests/browser/verification.mjs";
 
-// A pane that opens too short for its stored place (#582, Analyst A235). The retries end after 1.5 s (shortened in CI via D-106).
+// A pane that opens too short for its stored place (#582, Analyst A235). The retries end after 1.5 s (shortened in CI via D-107).
 const RETRY_MS = 120;
 const RETRIED = 240;
 // The panes have a fixed size, so the narrow project would repeat the same cases.

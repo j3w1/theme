@@ -232,17 +232,17 @@ h3 > small {
   position: absolute;
   inset: 0 0 0 auto;
   width: var(--v5-size-gutter);
-  color: var(--color-v5-control);
+  color: var(--color-v5-subtle);
 }
 
 .docs-held-gutter > i {
   position: absolute;
   top: var(--v5-size-space-16);
   left: 50%;
-  width: var(--v5-size-indicator);
+  width: var(--v5-size-space-2);
   height: 43.2px;
   border-radius: 999px;
-  background: var(--color-v5-thumb-indicator);
+  background: var(--color-v5-line);
   translate: -50%;
 }
 
@@ -262,8 +262,8 @@ h3 > small {
 }
 
 .docs-held-gutter.is-expanded > i {
-  width: var(--v5-size-expanded);
-  background: var(--color-v5-thumb-expanded);
+  width: var(--v5-size-space-4);
+  background: var(--color-v5-edge);
 }
 
 .docs-held-gutter.is-expanded > .docs-held-arrow {
