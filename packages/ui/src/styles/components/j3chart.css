@@ -334,10 +334,11 @@
     bottom: auto;
     z-index: 3;
     min-height: 0;
-    padding: 2px 6px;
+    max-width: calc(100% - var(--v5-size-space-16));
+    padding: var(--v5-size-space-4) var(--v5-size-space-8);
     border: var(--v5-size-hair) solid var(--color-v5-line);
     background-color: var(--color-v5-canvas);
-    white-space: nowrap;
+    overflow-wrap: anywhere;
     pointer-events: none;
   }
 

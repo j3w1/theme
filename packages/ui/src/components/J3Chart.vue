@@ -1081,8 +1081,10 @@ export default /* @__PURE__ */ defineComponent({
       let domainMax: number;
       if (autoTightSparkline) {
         const span = maxVal - minVal;
-        domainMin = Math.max(0, minVal - span * 0.25);
-        domainMax = maxVal + span * 0.1;
+        const padLo = span * 0.25;
+        const padHi = span * 0.1;
+        domainMin = Number.isFinite(minVal - padLo) ? Math.max(0, minVal - padLo) : minVal;
+        domainMax = Number.isFinite(maxVal + padHi) ? maxVal + padHi : maxVal;
       } else if (!hasNegative) {
         // Non-negative path: bit-identical to v1.38 single-series parity specimens.
         domainMin = 0;
@@ -1486,6 +1488,7 @@ export default /* @__PURE__ */ defineComponent({
       }
 
       let acc = 0;
+      let lastAxisRight = -Infinity;
       const showGroupedBadges = group && hasNumberedSeriesKey(normalized.legend);
       if (donut && !drawableDonutIndices.length) {
         chart.push(
@@ -1707,7 +1710,12 @@ export default /* @__PURE__ */ defineComponent({
                 : anchor === "end"
                   ? bounded(x(i), w, Math.min(w, x0 + labelW)) // ends under the last point, as v1.38 (A410)
                   : bounded(x(i), Math.max(midX, w - 2 - labelW / 2), Math.min(midX, x0 + labelW / 2));
-            chart.push(svgText(lx, ht - 3, displayName, anchor));
+            const labelLeft = anchor === "start" ? lx : anchor === "end" ? lx - labelW : lx - labelW / 2;
+            const labelRight = labelLeft + labelW;
+            if (labelLeft >= lastAxisRight + 6) {
+              chart.push(svgText(lx, ht - 3, displayName, anchor));
+              lastAxisRight = labelRight;
+            }
           }
         }
       }
@@ -1878,6 +1886,10 @@ export default /* @__PURE__ */ defineComponent({
       const activeY = cell.num !== null ? yNum(cell.num) : baselineY;
       const tipOnLeft = activeX > w * 0.55;
       const tipTopPx = Math.round(10 + bounded(activeY - 12, Math.max(8, ht - 30), 6));
+      const tipEdgePx = tipOnLeft
+        ? Math.round(12 + Math.max(4, w - activeX + 10))
+        : Math.round(12 + Math.max(4, activeX + 10));
+      const tipMaxW = Math.max(48, Math.round(w + 24 - tipEdgePx - 8));
       const coreCaption =
         !compact && !donut && selected
           ? h(
@@ -1885,8 +1897,8 @@ export default /* @__PURE__ */ defineComponent({
               {
                 class: "j3-chart-tip-inline",
                 style: tipOnLeft
-                  ? { top: `${tipTopPx}px`, right: `${Math.round(12 + Math.max(4, w - activeX + 10))}px`, left: "auto" }
-                  : { top: `${tipTopPx}px`, left: `${Math.round(12 + Math.max(4, activeX + 10))}px`, right: "auto" },
+                  ? { top: `${tipTopPx}px`, right: `${tipEdgePx}px`, left: "auto", maxWidth: `${tipMaxW}px` }
+                  : { top: `${tipTopPx}px`, left: `${tipEdgePx}px`, right: "auto", maxWidth: `${tipMaxW}px` },
               },
               [h("output", { "aria-live": "polite", role: "tooltip" }, detailContent ?? description(cell))],
             )
