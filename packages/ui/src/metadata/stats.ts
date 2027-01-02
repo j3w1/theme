@@ -1,6 +1,6 @@
 import type { J3Selectable } from "../config";
 import type { ComponentMetadata } from "./component";
-import { STATUS_STATES, type J3StatusState } from "./display.ts";
+import { baseStatusTone, STATUS_STATES, type J3StatusState } from "./display.ts";
 import type { J3MoneyKind } from "./money";
 
 // J3Stat, J3StatList and J3DescriptionList: compact metric, grouped key-value stat list,
@@ -106,7 +106,7 @@ export function resolveStatTone(tone: string | undefined, fallback: J3StatResolv
   const mapped = STAT_ALIASES[tone] ?? tone;
   if (mapped === "down") return "danger";
   if (Object.hasOwn(STATUS_STATES, mapped)) {
-    return STATUS_STATES[mapped as keyof typeof STATUS_STATES][2];
+    return baseStatusTone(STATUS_STATES[mapped as keyof typeof STATUS_STATES][2]);
   }
   return VALID_STAT_TONES.has(mapped) ? (mapped as J3StatResolvedTone) : fallback;
 }
