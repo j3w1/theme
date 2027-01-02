@@ -511,24 +511,25 @@ describe("graph primitives: rectilinear routing and coordinate guards", () => {
     // ld-meta's frame stands 2 px from the next one, so no line can keep 12 px room there.
     expect(links.map((link) => link.id).filter((id) => !edges.some((edge) => edge.id === id))).toEqual(["ld-meta"]);
     expect(Object.fromEntries(edges.map((edge) => [edge.id, edge.path]))).toEqual({
-      "concierge": "M748 42 L764 42",
-      "an-ren": "M496 41 L489 41 Q482 41 482 48 L482 72 Q482 80 474 80 L456 80",
+      "concierge": "M748 41 L764 41",
+      "an-ren": "M496 41 L488 41 Q480 41 480 49 L480 72 Q480 80 472 80 L456 80",
       "des-ren": "M173 80 L167.5 80 Q162 80 162 85.5 L162 140 Q162 148 170 148 L189 148",
       "sc-prov": "M173 80 L167.5 80 Q162 80 162 85.5 L162 190 Q162 198 170 198 L189 198",
-      "an-ch": "M574 63 L574 70.5 Q574 78 566.5 78 L487.5 78 Q482 78 482 83.5 L482 84 Q482 89 477 89 L477 89 Q472 89 472 94 L472 229 Q472 234 477 234 L477 234 Q482 234 482 239 L482 242 Q482 250 474 250 L456 250",
-      "ch-ord": "M622 63 L622 81 Q622 89 630 89 L757.4 89 Q765.4 89 765.4 97 L765.4 159 Q765.4 167 757.4 167 L738 167",
+      "an-ch": "M496 41 L488 41 Q480 41 480 49 L480 242 Q480 250 472 250 L456 250",
+      "ch-ord": "M622 63 L622 92.5 Q622 95.5 625 95.5 L625 95.5 Q628 95.5 628 98.5 L628 145",
       "ch-tb": "M518 237 L498 237 Q490 237 490 229 L490 97 Q490 89 498 89 L518 89 Q526 89 526 81 L526 63",
-      "sc-orca": "M646 19 L646 12.5 Q646 6 652.5 6 L958 6 Q966 6 966 14 L966 72 Q966 80 974 80 L996 80",
-      "sc-edge": "M670 63 L670 70 Q670 77 677 77 L805 77 Q813 77 813 85 L813 142 Q813 150 821 150 L996 150",
+      "sc-orca": "M748 41 L750.5 41 Q753 41 753 43.5 L753 72 Q753 80 761 80 L996 80",
+      "sc-edge": "M598 19 L598 12.5 Q598 6 604.5 6 L958 6 Q966 6 966 14 L966 142 Q966 150 974 150 L996 150",
       "ld-dev": "M526 19 L526 6 Q526 -2 518 -2 L146 -2 Q138 -2 138 6 L138 308.7 Q138 312 141.3 312 L141.3 312 Q144.6 312 144.6 315.3 L144.6 336",
       "co-750": "M432.6 380 L432.6 384 Q432.6 388 428.6 388 L287.2 388 Q279.2 388 279.2 396 L279.2 412",
-      "wk-750b": "M147.8 508 L113.8 508 Q105.8 508 105.8 500 L105.8 454 Q105.8 446 113.8 446 L131.8 446",
+      "wk-750b": "M147.8 508 L113.8 508 Q105.8 508 105.8 500 L105.8 442 Q105.8 434 113.8 434 L131.8 434",
       "wk-755r": "M358.4 456 L358.4 486",
       "co-745": "M432.6 380 L432.6 384 Q432.6 388 436.6 388 L590 388 Q598 388 598 396 L598 412",
       "wk-745b": "M606 480 L606 456",
-      "ld-pod": "M598 19 L598 6 Q598 -2 606 -2 L950 -2 Q958 -2 958 6 L958 304 Q958 312 950 312 L940.8 312 Q932.8 312 932.8 320 L932.8 336",
+      "ld-pod": "M622 63 L622 87.5 Q622 95.5 630 95.5 L924.8 95.5 Q932.8 95.5 932.8 103.5 L932.8 336",
       "co-669": "M938.8 380 L938.8 412",
       "wk-741": "M946.8 480 L946.8 456",
+      "ld-shn": "M646 19 L646 6 Q646 -2 654 -2 L950 -2 Q958 -2 958 6 L958 293 Q958 301 966 301 L1219.2 301 Q1227.2 301 1227.2 309 L1227.2 336",
     });
   });
 
@@ -1550,6 +1551,116 @@ describe("J3Graph shared trunk for parent and children (#1163)", () => {
       await nextTick();
       expect(wrapper.find(".j3-graph-plane").attributes("style")).toBe(planeBefore);
       expect((wrapper.findAll(".j3-node-chip")[1].element as HTMLElement).style.cssText).toBe(p2Before);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("draws multi-row horizontal buses on one shared vertical trunk (top-down and bottom-up) with <= 2 bends and zero crossings", () => {
+    // 2 rows of 4 children above parent (like expanded os lead in approved map)
+    const nodes: J3GraphNode[] = [
+      { id: "os", label: "os", x: 310, y: 240, width: 180 },
+      // Row 1 above os (gap between col 1 and col 2 at x=400 where os center sits)
+      { id: "r1c0", label: "R1C0", x: 0, y: 120, width: 180 },
+      { id: "r1c1", label: "R1C1", x: 200, y: 120, width: 180 },
+      { id: "r1c2", label: "R1C2", x: 420, y: 120, width: 180 },
+      { id: "r1c3", label: "R1C3", x: 620, y: 120, width: 180 },
+      // Row 2 above Row 1
+      { id: "r2c0", label: "R2C0", x: 0, y: 0, width: 180 },
+      { id: "r2c1", label: "R2C1", x: 200, y: 0, width: 180 },
+      { id: "r2c2", label: "R2C2", x: 420, y: 0, width: 180 },
+      { id: "r2c3", label: "R2C3", x: 620, y: 0, width: 180 },
+    ];
+    const links: J3GraphLink[] = nodes.slice(1).map((n) => ({ id: `l-${n.id}`, from: "os", to: n.id! }));
+    const coords = computeGraphCoords({
+      nodes,
+      groups: [],
+      nodePlacements: new Map(),
+      groupPlacements: new Map(),
+      dimensions: nodes.map(() => 50),
+      compact: true,
+      fixed: true,
+      custom: false,
+      narrow: false,
+      coarse: false,
+    });
+    const edges = computeGraphEdges(links, coords, []);
+    expect(edges).toHaveLength(8);
+    const byId = new Map(coords.map((c) => [c.id, c]));
+    const sharedStart = edges[0].pts[0];
+    expect(sharedStart).toEqual([400, 240]);
+    for (const edge of edges) {
+      expect(edge.trunk).toBe(true);
+      expect(countBends(edge.pts)).toBeLessThanOrEqual(2);
+      expect(edge.pts[0]).toEqual(sharedStart);
+      expect(edge.pts[1][0]).toBe(400);
+      expect(onCardEdge(edge.pts[0], byId.get("os")!)).toBe(true);
+      expect(onCardEdge(edge.pts[edge.pts.length - 1], byId.get(edge.link.to)!)).toBe(true);
+      for (let i = 1; i < edge.pts.length; i += 1) {
+        for (const box of coords) {
+          expect(segmentOverlapsBoxInterior(edge.pts[i - 1], edge.pts[i], box)).toBe(false);
+        }
+      }
+    }
+  });
+
+  it("brings an opened parent and all its newly shown children into view when they appear outside the viewport", async () => {
+    const opened = ref(false);
+    const Host = defineComponent({
+      render() {
+        const nodes: J3GraphNode[] = [
+          { id: "p", label: "Parent", x: 100, y: 20, width: 180 },
+          { id: "other", label: "Other", x: 340, y: 20, width: 180 },
+          ...(opened.value
+            ? [
+                { id: "c1", label: "Child 1", x: 0, y: -220, width: 180 },
+                { id: "c2", label: "Child 2", x: 220, y: -220, width: 180 },
+              ]
+            : []),
+        ];
+        const links: J3GraphLink[] = opened.value
+          ? [
+              { id: "l1", from: "p", to: "c1" },
+              { id: "l2", from: "p", to: "c2" },
+            ]
+          : [];
+        return h(J3Graph, { nodes, links, layout: "fixed", height: 320 });
+      },
+    });
+    const wrapper = mount(Host, { attachTo: document.body });
+    try {
+      const vp = wrapper.find(".j3-graph").element as HTMLElement;
+      Object.defineProperty(vp, "clientWidth", { value: 640, configurable: true });
+      Object.defineProperty(vp, "clientHeight", { value: 320, configurable: true });
+      for (const body of wrapper.findAll(".j3-node-chip-body")) {
+        Object.defineProperty(body.element, "offsetHeight", { value: 50, configurable: true });
+      }
+      await nextTick();
+      await nextTick();
+      await nextTick();
+
+      opened.value = true;
+      await nextTick();
+      await nextTick();
+      await nextTick();
+
+      const style = wrapper.find(".j3-graph-plane").attributes("style") ?? "";
+      const match = style.match(/translate\(([-\d.]+)px,\s*([-\d.]+)px\)\s*scale\(([-\d.]+)\)/);
+      expect(match).not.toBeNull();
+      const dx = Number(match![1]);
+      const dy = Number(match![2]);
+      const z = Number(match![3]);
+      // Parent (y=20..70) and both children (y=-220..-170) must all sit inside [0..640, 0..320]
+      for (const box of [
+        { x: 100, y: 20, w: 180, h: 50 },
+        { x: 0, y: -220, w: 180, h: 50 },
+        { x: 220, y: -220, w: 180, h: 50 },
+      ]) {
+        expect(dx + box.x * z).toBeGreaterThanOrEqual(0);
+        expect(dx + (box.x + box.w) * z).toBeLessThanOrEqual(640);
+        expect(dy + box.y * z).toBeGreaterThanOrEqual(0);
+        expect(dy + (box.y + box.h) * z).toBeLessThanOrEqual(320);
+      }
     } finally {
       wrapper.unmount();
     }

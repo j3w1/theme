@@ -173,6 +173,7 @@ export default /* @__PURE__ */ defineComponent({
     let lastViewportWidth = 0;
     let lastViewportHeight = 0;
     let forceFit = true;
+    let previousNodeIds = new Set<J3GraphNodeId>();
     let scheduled = false;
     let serial = 0;
     let layoutEpoch = 0;
@@ -572,6 +573,66 @@ export default /* @__PURE__ */ defineComponent({
       dy.value = (h - hh * z) / 2 - y * z;
     }
 
+    function bringNodesIntoView(addedIds: readonly J3GraphNodeId[]): void {
+      const el = viewport.value;
+      if (!el || !addedIds.length) return;
+      const vw = el.clientWidth;
+      const vh = el.clientHeight;
+      if (vw <= 44 || vh <= 44) return;
+      const focusIds = new Set<J3GraphNodeId>(addedIds);
+      const openedParents = new Set<J3GraphNodeId>();
+      for (const link of safeLinks.value) {
+        if (focusIds.has(link.to)) {
+          focusIds.add(link.from);
+          openedParents.add(link.from);
+        }
+      }
+      for (const link of safeLinks.value) {
+        if (openedParents.has(link.from)) focusIds.add(link.to);
+      }
+      const boxes = coords.value.filter((c) => focusIds.has(c.id));
+      if (!boxes.length) return;
+      const minX = Math.min(...boxes.map((b) => b.x));
+      const minY = Math.min(...boxes.map((b) => b.y));
+      const maxX = Math.max(...boxes.map((b) => b.x + b.w));
+      const maxY = Math.max(...boxes.map((b) => b.y + b.h));
+      const boxW = maxX - minX;
+      const boxH = maxY - minY;
+      if (![minX, minY, boxW, boxH].every(Number.isFinite) || boxW <= 0 || boxH <= 0) return;
+      const curZ = zoom.value;
+      const left = dx.value + minX * curZ;
+      const right = dx.value + maxX * curZ;
+      const top = dy.value + minY * curZ;
+      const bottom = dy.value + maxY * curZ;
+      if (left >= 0 && right <= vw && top >= 0 && bottom <= vh) return;
+
+      const pad = 16;
+      const availW = Math.max(1, vw - 2 * pad);
+      const availH = Math.max(1, vh - 2 * pad);
+      const nextZ = Math.min(curZ, availW / boxW, availH / boxH);
+      if (!Number.isFinite(nextZ) || nextZ <= 0) return;
+
+      let nextDx = dx.value;
+      let nextDy = dy.value;
+      if (nextZ < curZ || boxW * nextZ > availW) {
+        nextDx = (vw - boxW * nextZ) / 2 - minX * nextZ;
+      } else if (nextDx + minX * nextZ < pad) {
+        nextDx = pad - minX * nextZ;
+      } else if (nextDx + maxX * nextZ > vw - pad) {
+        nextDx = vw - pad - maxX * nextZ;
+      }
+      if (nextZ < curZ || boxH * nextZ > availH) {
+        nextDy = (vh - boxH * nextZ) / 2 - minY * nextZ;
+      } else if (nextDy + minY * nextZ < pad) {
+        nextDy = pad - minY * nextZ;
+      } else if (nextDy + maxY * nextZ > vh - pad) {
+        nextDy = vh - pad - maxY * nextZ;
+      }
+      zoom.value = nextZ;
+      dx.value = nextDx;
+      dy.value = nextDy;
+    }
+
     function fit(): void {
       if (interactive.value) fitPlane();
     }
@@ -927,7 +988,11 @@ export default /* @__PURE__ */ defineComponent({
       }
       corrections = 0;
       const fittedHeight = viewport.value.clientHeight;
+      const currentIds = safeNodes.value.map(graphKey);
+      const addedIds = ready ? currentIds.filter((id) => !previousNodeIds.has(id)) : [];
       if (shouldFit) fitPlane();
+      else if (addedIds.length) bringNodesIntoView(addedIds);
+      previousNodeIds = new Set(currentIds);
       await nextTick();
       if (!viewport.value || ticket !== serial || unmounted) return;
       if (!fixed.value && previousSignature === sig && fittedHeight !== height) {

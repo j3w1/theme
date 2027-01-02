@@ -1439,24 +1439,80 @@ export function computeGraphEdges(
       return false;
     };
 
-    // 1. Top-down horizontal bus (children below parent)
+    const groupByRows = (items: readonly TrunkCandidate[]): TrunkCandidate[][] => {
+      const sorted = [...items].sort((u, v) => u.b.y - v.b.y);
+      const rows: TrunkCandidate[][] = [];
+      for (const item of sorted) {
+        const last = rows[rows.length - 1];
+        if (last && last.some((m) => item.b.y < m.b.y + m.b.h && item.b.y + item.b.h > m.b.y)) {
+          last.push(item);
+        } else {
+          rows.push([item]);
+        }
+      }
+      return rows;
+    };
+
+    // 1. Top-down horizontal bus(es) on one shared vertical trunk (supports single and multi-row children)
     const below = remaining.filter((c) => c.b.y >= parent.y + parent.h + 12);
     if (below.length >= 2) {
-      const minChildY = Math.min(...below.map((c) => c.b.y));
-      tryBus(below, busCoords(parent.y + parent.h, minChildY, true), (busY, c) => {
-        const cx = cleanCoord(c.x + c.w / 2);
-        return [[px, parent.y + parent.h], [px, busY], [cx, busY], [cx, c.y]];
-      });
+      const rows = groupByRows(below);
+      const collected: { cand: TrunkCandidate; pts: GraphPoint[] }[] = [];
+      let prevEdge = parent.y + parent.h;
+      for (const row of rows) {
+        const rowTop = Math.min(...row.map((c) => c.b.y));
+        const buses = busCoords(prevEdge, rowTop, true);
+        let bestRow: { cand: TrunkCandidate; pts: GraphPoint[] }[] = [];
+        for (const busY of buses) {
+          const valid: { cand: TrunkCandidate; pts: GraphPoint[] }[] = [];
+          for (const cand of row) {
+            const rawCx = cleanCoord(cand.b.x + cand.b.w / 2);
+            const cx = Math.abs(rawCx - px) < 2 && px >= cand.b.x + 4 && px <= cand.b.x + cand.b.w - 4 ? px : rawCx;
+            const pts = validateTrunkPath([[px, parent.y + parent.h], [px, busY], [cx, busY], [cx, cand.b.y]], parent, cand.b);
+            if (pts) valid.push({ cand, pts });
+          }
+          if (valid.length > bestRow.length) bestRow = valid;
+          if (bestRow.length === row.length) break;
+        }
+        if (bestRow.length) collected.push(...bestRow);
+        prevEdge = Math.max(...row.map((c) => c.b.y + c.b.h));
+      }
+      if (collected.length >= 2) {
+        commitTrunk(collected);
+        const done = new Set(collected.map((v) => v.cand.i));
+        remaining = remaining.filter((c) => !done.has(c.i));
+      }
     }
 
-    // 2. Bottom-up horizontal bus (children above parent)
+    // 2. Bottom-up horizontal bus(es) on one shared vertical trunk (supports single and multi-row children)
     const above = remaining.filter((c) => c.b.y + c.b.h <= parent.y - 12);
     if (above.length >= 2) {
-      const maxChildBottom = Math.max(...above.map((c) => c.b.y + c.b.h));
-      tryBus(above, busCoords(parent.y, maxChildBottom, false), (busY, c) => {
-        const cx = cleanCoord(c.x + c.w / 2);
-        return [[px, parent.y], [px, busY], [cx, busY], [cx, c.y + c.h]];
-      });
+      const rows = groupByRows(above).reverse();
+      const collected: { cand: TrunkCandidate; pts: GraphPoint[] }[] = [];
+      let prevEdge = parent.y;
+      for (const row of rows) {
+        const rowBottom = Math.max(...row.map((c) => c.b.y + c.b.h));
+        const buses = busCoords(prevEdge, rowBottom, false);
+        let bestRow: { cand: TrunkCandidate; pts: GraphPoint[] }[] = [];
+        for (const busY of buses) {
+          const valid: { cand: TrunkCandidate; pts: GraphPoint[] }[] = [];
+          for (const cand of row) {
+            const rawCx = cleanCoord(cand.b.x + cand.b.w / 2);
+            const cx = Math.abs(rawCx - px) < 2 && px >= cand.b.x + 4 && px <= cand.b.x + cand.b.w - 4 ? px : rawCx;
+            const pts = validateTrunkPath([[px, parent.y], [px, busY], [cx, busY], [cx, cand.b.y + cand.b.h]], parent, cand.b);
+            if (pts) valid.push({ cand, pts });
+          }
+          if (valid.length > bestRow.length) bestRow = valid;
+          if (bestRow.length === row.length) break;
+        }
+        if (bestRow.length) collected.push(...bestRow);
+        prevEdge = Math.min(...row.map((c) => c.b.y));
+      }
+      if (collected.length >= 2) {
+        commitTrunk(collected);
+        const done = new Set(collected.map((v) => v.cand.i));
+        remaining = remaining.filter((c) => !done.has(c.i));
+      }
     }
 
     // 3. Left-to-right vertical bus (children to the right of parent)
@@ -1464,7 +1520,8 @@ export function computeGraphEdges(
     if (right.length >= 2) {
       const minChildX = Math.min(...right.map((c) => c.b.x));
       tryBus(right, busCoords(parent.x + parent.w, minChildX, true), (busX, c) => {
-        const cy = cleanCoord(c.y + c.h / 2);
+        const rawCy = cleanCoord(c.y + c.h / 2);
+        const cy = Math.abs(rawCy - py) < 2 && py >= c.y + 4 && py <= c.y + c.h - 4 ? py : rawCy;
         return [[parent.x + parent.w, py], [busX, py], [busX, cy], [c.x, cy]];
       });
     }
@@ -1474,7 +1531,8 @@ export function computeGraphEdges(
     if (left.length >= 2) {
       const maxChildRight = Math.max(...left.map((c) => c.b.x + c.b.w));
       tryBus(left, busCoords(parent.x, maxChildRight, false), (busX, c) => {
-        const cy = cleanCoord(c.y + c.h / 2);
+        const rawCy = cleanCoord(c.y + c.h / 2);
+        const cy = Math.abs(rawCy - py) < 2 && py >= c.y + 4 && py <= c.y + c.h - 4 ? py : rawCy;
         return [[parent.x, py], [busX, py], [busX, cy], [c.x + c.w, cy]];
       });
     }
