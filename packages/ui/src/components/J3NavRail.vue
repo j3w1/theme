@@ -130,6 +130,9 @@ function activate(item: J3NavRailItem, event: MouseEvent): void {
     return;
   }
   const link = resolveLink(item);
+  if (link && (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.button !== 0 || link.target === "_blank")) {
+    return;
+  }
   link?.onClick?.(event);
   if (!isBound()) {
     own.value = item.id;
@@ -168,14 +171,11 @@ function scrollStrip(direction: -1 | 1): void {
   });
 }
 
-function scrollActiveIntoView(instant = false): void {
+async function scrollActiveIntoView(instant = false): Promise<void> {
   if (resolvedMode.value !== "bottom" || typeof document === "undefined") return;
-  nextTick(() => {
+  const align = () => {
     const el = stripEl.value;
-    if (!el || current.value === undefined) {
-      updateScrollMetrics();
-      return;
-    }
+    if (!el || current.value === undefined) return;
     const key = String(current.value);
     const tiles = el.querySelectorAll<HTMLElement>("[data-j3-rail-item]");
     for (const tile of tiles) {
@@ -188,8 +188,21 @@ function scrollActiveIntoView(instant = false): void {
         break;
       }
     }
+  };
+  await nextTick();
+  updateScrollMetrics();
+  await nextTick();
+  align();
+  const prevSlots = visibleBottomSlots.value;
+  const prevStart = canScrollStart.value;
+  const prevEnd = canScrollEnd.value;
+  updateScrollMetrics();
+  if (visibleBottomSlots.value !== prevSlots || canScrollStart.value !== prevStart || canScrollEnd.value !== prevEnd) {
+    await nextTick();
     updateScrollMetrics();
-  });
+    align();
+    updateScrollMetrics();
+  }
 }
 
 function bindStripObserver(): void {
@@ -256,7 +269,7 @@ onBeforeUnmount(() => {
     :style="{ '--j3-nav-rail-visible': String(visibleBottomSlots) }"
     data-j3-cmp="J3NavRail"
     v-bind="bottomNavDataAttrs"
-    :data-j3-selectable="selectable"
+    :data-j3-selectable="String(selectable)"
     :aria-label="label"
   >
     <div class="j3-nav-rail-bottom-bar">
@@ -335,7 +348,7 @@ onBeforeUnmount(() => {
     :style="{ '--j3-nav-rail-w': `${railWidth}px` }"
     data-j3-cmp="J3NavRail"
     v-bind="railNavDataAttrs"
-    :data-j3-selectable="selectable"
+    :data-j3-selectable="String(selectable)"
     :aria-label="label"
   >
     <div class="j3-nav-rail-list">

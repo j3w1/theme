@@ -253,5 +253,31 @@ test(
     await expect(rail).toHaveAttribute("data-j3-mode", "bottom");
     await expect(panel).toHaveAttribute("data-j3-mode", "fullscreen");
     await expect(draft).toHaveValue("Keep across fold");
+
+    // Regression a4.2: Tab traps inside fullscreen overlay dialog without escaping to background
+    const footerClose = panel.locator("#dock-footer-close");
+    await footerClose.focus();
+    await page.keyboard.press("Tab");
+    const wrappedInside = await page.evaluate(() => {
+      const p = document.getElementById("fixture-dock-panel");
+      return Boolean(p && document.activeElement && p.contains(document.activeElement));
+    });
+    expect(wrappedInside).toBe(true);
+    await page.keyboard.press("Escape");
+    await expect(panel).toBeHidden();
+
+    // Regression a4.1: folding 768 -> 412 with off-screen active item (settings, last) brings it wholly into view
+    await page.setViewportSize({ width: 768, height: 820 });
+    await expect(rail).toHaveAttribute("data-j3-mode", "fold");
+    await rail.locator('[data-j3-rail-item="settings"]').click();
+    await expect(rail.locator('[data-j3-rail-item="settings"]')).toHaveAttribute("aria-current", "page");
+
+    await page.setViewportSize({ width: 412, height: 820 });
+    await expect(rail).toHaveAttribute("data-j3-mode", "bottom");
+    await expect.poll(async () => {
+      const sBox = await rail.locator(".j3-nav-rail-strip").boundingBox();
+      const tBox = await rail.locator('[data-j3-rail-item="settings"]').boundingBox();
+      return Boolean(sBox && tBox && tBox.x >= sBox.x - 1 && tBox.x + tBox.width <= sBox.x + sBox.width + 1);
+    }).toBe(true);
   },
 );

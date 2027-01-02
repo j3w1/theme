@@ -132,6 +132,9 @@ Import from `@j3w1/ui`.
 - `--v5-motion-motion-ease`
 - `--v5-motion-motion-regular`
 - `--v5-size-hair`
+- `--v5-size-panel-padding`
+- `--v5-size-space-10`
+- `--v5-size-space-8`
 
 ## Related
 

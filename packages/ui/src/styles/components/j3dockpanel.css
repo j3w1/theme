@@ -55,10 +55,31 @@
   .j3-dock-panel--fullscreen {
     position: fixed;
     inset: 0;
-    inline-size: 100vw;
     block-size: 100dvh;
     z-index: 50;
     animation: j3-dock-slide-right var(--v5-motion-motion-regular) var(--v5-motion-motion-ease) both;
+  }
+
+  .j3-dock-panel--fullscreen .j3-dock-panel-head {
+    padding-block-start: calc(var(--v5-size-space-10) + env(safe-area-inset-top));
+    padding-inline-start: calc(var(--v5-size-panel-padding) + env(safe-area-inset-left));
+    padding-inline-end: calc(var(--v5-size-panel-padding) + env(safe-area-inset-right));
+  }
+
+  .j3-dock-panel--fullscreen .j3-dock-panel-foot {
+    padding-block-end: calc(var(--v5-size-space-8) + env(safe-area-inset-bottom));
+    padding-inline-start: calc(var(--v5-size-panel-padding) + env(safe-area-inset-left));
+    padding-inline-end: calc(var(--v5-size-panel-padding) + env(safe-area-inset-right));
+  }
+
+  .j3-dock-panel--content-fill .j3-dock-panel-head {
+    padding-block-start: calc(var(--v5-size-space-10) + env(safe-area-inset-top));
+    padding-inline-end: calc(var(--v5-size-panel-padding) + env(safe-area-inset-right));
+  }
+
+  .j3-dock-panel--content-fill .j3-dock-panel-foot {
+    padding-block-end: calc(var(--v5-size-space-8) + env(safe-area-inset-bottom));
+    padding-inline-end: calc(var(--v5-size-panel-padding) + env(safe-area-inset-right));
   }
 
   @keyframes j3-dock-slide-right {

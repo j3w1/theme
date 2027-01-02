@@ -10,6 +10,7 @@ import {
   type J3DockPanelSide,
   type J3DockPanelSlots,
 } from "../metadata/dock-panel";
+import { trapModalTab } from "../primitives/modal";
 import J3Button from "./J3Button.vue";
 import J3Cluster from "./J3Cluster.vue";
 import J3IconButton from "./J3IconButton.vue";
@@ -90,9 +91,13 @@ function closePanel(): void {
 }
 
 function onKeydown(event: KeyboardEvent): void {
-  if (!props.open || props.persistent || event.key !== "Escape") return;
-  if (event.defaultPrevented || event.isComposing) return;
+  if (!props.open || event.defaultPrevented || event.isComposing) return;
   if (typeof document !== "undefined" && (document.querySelector("dialog[open]") || document.querySelector(":popover-open"))) return;
+  if (event.key === "Tab" && isOverlayMode.value && panelRef.value) {
+    trapModalTab(event, panelRef.value);
+    return;
+  }
+  if (props.persistent || event.key !== "Escape") return;
   if (panelRef.value?.querySelector('[aria-expanded="true"][aria-haspopup]')) return;
   event.preventDefault();
   event.stopPropagation();
@@ -155,7 +160,7 @@ defineExpose<J3DockPanelMethods>({ open: openPanel, close: closePanel });
     :aria-label="resolvedTitle"
     data-j3-cmp="J3DockPanel"
     v-bind="panelDataAttrs"
-    :data-j3-selectable="selectable"
+    :data-j3-selectable="String(selectable)"
   >
     <header class="j3-dock-panel-head">
       <J3Cluster justify="space-between" :gap="8" class="j3-dock-panel-head-row">

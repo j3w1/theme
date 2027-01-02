@@ -121,9 +121,9 @@
   :where(.j3-menu[data-j3-selectable="true"]) { user-select: text; }
   :where(.j3-menu[data-j3-selectable="false"]) { user-select: none; }
   :where(.j3-menu[data-j3-selectable="all"]) { user-select: all; }
-  :where(.j3-sidebar-nav[data-j3-selectable="true"]) { user-select: text; }
-  :where(.j3-sidebar-nav[data-j3-selectable="false"]) { user-select: none; }
-  :where(.j3-sidebar-nav[data-j3-selectable="all"]) { user-select: all; }
+  :where(:is(.j3-sidebar-nav, .j3-nav-rail)[data-j3-selectable="true"]) { user-select: text; }
+  :where(:is(.j3-sidebar-nav, .j3-nav-rail)[data-j3-selectable="false"]) { user-select: none; }
+  :where(:is(.j3-sidebar-nav, .j3-nav-rail)[data-j3-selectable="all"]) { user-select: all; }
   :where(.j3-prose[data-j3-selectable="true"]) { user-select: text; }
   :where(.j3-prose[data-j3-selectable="false"]) { user-select: none; }
   :where(.j3-prose[data-j3-selectable="all"]) { user-select: all; }
@@ -136,9 +136,9 @@
   :where(:is(.j3-panel, .j3-card)[data-j3-selectable="true"]) { user-select: text; }
   :where(:is(.j3-panel, .j3-card)[data-j3-selectable="false"]) { user-select: none; }
   :where(:is(.j3-panel, .j3-card)[data-j3-selectable="all"]) { user-select: all; }
-  :where(:is(.j3-dialog, .j3-drawer)[data-j3-selectable="true"]) { user-select: text; }
-  :where(:is(.j3-dialog, .j3-drawer)[data-j3-selectable="false"]) { user-select: none; }
-  :where(:is(.j3-dialog, .j3-drawer)[data-j3-selectable="all"]) { user-select: all; }
+  :where(:is(.j3-dialog, .j3-drawer, .j3-dock-panel)[data-j3-selectable="true"]) { user-select: text; }
+  :where(:is(.j3-dialog, .j3-drawer, .j3-dock-panel)[data-j3-selectable="false"]) { user-select: none; }
+  :where(:is(.j3-dialog, .j3-drawer, .j3-dock-panel)[data-j3-selectable="all"]) { user-select: all; }
   :where(:is(.j3-pagination, .j3-toolbar)[data-j3-selectable="true"]) { user-select: text; }
   :where(:is(.j3-pagination, .j3-toolbar)[data-j3-selectable="false"]) { user-select: none; }
   :where(:is(.j3-pagination, .j3-toolbar)[data-j3-selectable="all"]) { user-select: all; }

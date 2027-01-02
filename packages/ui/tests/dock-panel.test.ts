@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createSSRApp, h, nextTick } from "vue";
 import { renderToString } from "@vue/server-renderer";
@@ -96,6 +98,44 @@ describe("J3DockPanel", () => {
     await wrapper.setProps({ open: false });
     await nextTick();
     expect(document.activeElement).toBe(opener);
+  });
+
+  it("traps Tab and Shift+Tab inside overlay dialog modes and exposes standalone selectable CSS rules (a4.2, a4.5, a4.6)", async () => {
+    const outside = document.createElement("button");
+    outside.textContent = "Outside";
+    document.body.appendChild(outside);
+
+    const wrapper = mount(J3DockPanel, {
+      attachTo: document.body,
+      props: { open: true, title: "Overlay", mode: "fullscreen" },
+      slots: {
+        default: '<button id="inner-action" type="button">Action</button>',
+        footer: '<button id="footer-action" type="button">Done</button>',
+      },
+      global: { plugins: [UI] },
+    });
+    await nextTick();
+
+    const aside = wrapper.find("aside");
+    expect(aside.attributes("data-j3-selectable")).toBe("true");
+    const backBtn = wrapper.find(".j3-dock-panel-back").element as HTMLElement;
+    const footerBtn = wrapper.find("#footer-action").element as HTMLElement;
+
+    footerBtn.focus();
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", cancelable: true }));
+    expect(document.activeElement).toBe(backBtn);
+
+    backBtn.focus();
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", shiftKey: true, cancelable: true }));
+    expect(document.activeElement).toBe(footerBtn);
+
+    const css = readFileSync(path.resolve(__dirname, "../src/styles/components/j3dockpanel.css"), "utf8");
+    expect(css).toContain("env(safe-area-inset-top)");
+    expect(css).toContain("env(safe-area-inset-bottom)");
+    expect(css).not.toContain("inline-size: 100vw");
+
+    const baseCss = readFileSync(path.resolve(__dirname, "../src/styles/base.css"), "utf8");
+    expect(baseCss).toContain(".j3-dock-panel");
   });
 
   it("renders cleanly on the server (SSR)", async () => {

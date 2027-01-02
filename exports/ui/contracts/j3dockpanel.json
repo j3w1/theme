@@ -126,7 +126,10 @@
       "--radius-none",
       "--v5-motion-motion-ease",
       "--v5-motion-motion-regular",
-      "--v5-size-hair"
+      "--v5-size-hair",
+      "--v5-size-panel-padding",
+      "--v5-size-space-10",
+      "--v5-size-space-8"
     ],
     "purpose": "Inspect details beside the page without floating over content.",
     "usage": "Dock the panel in your layout grid so page content shrinks beside it. On narrower screens it fills the content area or screen with zero margin.",

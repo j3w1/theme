@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createSSRApp, h, nextTick } from "vue";
 import { renderToString } from "@vue/server-renderer";
@@ -118,6 +120,44 @@ describe("J3NavRail", () => {
     expect(btns[0].attributes("href")).toBe("/docs");
     expect(btns[1].element.tagName).toBe("BUTTON");
     expect(btns[1].attributes("href")).toBeUndefined();
+  });
+
+  it("leaves modified clicks on links and external target=_blank clicks native without mutating active state (a4.4)", async () => {
+    const wrapper = mount(J3NavRail, {
+      props: {
+        mode: "wide",
+        items: [
+          { id: "home", label: "Home", icon: "home" },
+          { id: "docs", label: "Docs", icon: "layers", href: "/docs" },
+          { id: "ext", label: "External", icon: "globe", href: "https://example.com" },
+        ],
+      },
+      global: { plugins: [UI] },
+    });
+    const btns = wrapper.findAll(".j3-nav-rail-btn");
+    await btns[0].trigger("click");
+    expect(btns[0].attributes("aria-current")).toBe("page");
+
+    await btns[1].trigger("click", { ctrlKey: true });
+    expect(wrapper.emitted("update:modelValue")).toEqual([["home"]]);
+    expect(btns[1].attributes("aria-current")).toBeUndefined();
+
+    await btns[2].trigger("click");
+    expect(wrapper.emitted("update:modelValue")).toEqual([["home"]]);
+    expect(btns[2].attributes("aria-current")).toBeUndefined();
+  });
+
+  it("preserves forced-colors active HighlightText focus ring and standalone selectable CSS rules (a4.3, a4.6)", () => {
+    const css = readFileSync(path.resolve(__dirname, "../src/styles/components/j3navrail.css"), "utf8");
+    expect(css).toContain("forced-color-adjust: none;");
+    expect(css).toContain(".j3-nav-rail-btn.j3-nav-rail-btn--active:focus-visible");
+    expect(css).toContain("outline-color: HighlightText;");
+
+    const baseCss = readFileSync(path.resolve(__dirname, "../src/styles/base.css"), "utf8");
+    expect(baseCss).toContain(".j3-nav-rail");
+
+    const wrapper = mount(J3NavRail, { props: { items: ITEMS, mode: "wide" }, global: { plugins: [UI] } });
+    expect(wrapper.find("nav").attributes("data-j3-selectable")).toBe("false");
   });
 
   it("renders cleanly on the server (SSR)", async () => {

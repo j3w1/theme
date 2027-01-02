@@ -356,6 +356,7 @@
     }
 
     .j3-nav-rail-btn.j3-nav-rail-btn--active {
+      forced-color-adjust: none;
       background-color: Highlight;
       color: HighlightText;
     }
@@ -368,6 +369,10 @@
     .j3-nav-rail-btn:focus-visible,
     .j3-nav-rail-cue:focus-visible {
       outline-color: Highlight;
+    }
+
+    .j3-nav-rail-btn.j3-nav-rail-btn--active:focus-visible {
+      outline-color: HighlightText;
     }
 
     .j3-nav-rail-btn:disabled,
