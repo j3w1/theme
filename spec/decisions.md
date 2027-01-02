@@ -1976,6 +1976,7 @@ Rules: `spec/rules/colour.md` (`colour.charts-no-blue`), `spec/rules/data-feedba
 - **Merged (`state="merged"`):** adds `color.v5.status-merged` (`#a371f7`, 6.26:1 on `#000000`, 5.64:1 on 12 % tint, 5.86:1 on `selected`, 4.80:1 on `select`) and `color.v5.merged-solid` (`#241242`, 5.05:1 behind `#a371f7` for `variant="solid"`) with a dedicated merge mark glyph (`merged`), matching GitHub and Orca; purple means merged only.
 - **Review (`state="review"`):** uses existing `color.v5.heading` (`#f4eeee`, 18.31:1 on `#000000`).
 - **Queued (`state="queued"`):** uses existing darker secondary rose `color.v5.muted` (`#bd787d`, 6.15:1 on `#000000`, 5.56:1 on 12 % tint) with an empty ring (`queued` glyph), scoped to `queued` only; `color.v5.status-quiet` (`#d8bbbe`) stays unchanged for `idle`, `unknown`, `absent` and `offline`.
+- **Pull-request state icons (`J3Icon`):** adds six named icons to the theme icon set and Icons page (`pr-draft` muted `#bd787d`, `pr-running` gold `#f2c672`, `pr-failed` danger `#f07178`, `pr-ready` status-ok `#6fd698`, `pr-merged` status-merged `#a371f7`, `pr-closed` danger `#f07178`), each with its own shape, default colour (overridable by callers) and screen-reader label.
 - **Done and Error:** `ok`/`success` (`color.v5.status-ok` `#6fd698`) and `failed`/`error`/`blocked`/`down` (`color.v5.status-danger` `#ffacac`) stay unchanged.
 
 Rules: `spec/rules/colour.md` (`colour.hues`, `colour.no-orange`), `spec/rules/data-feedback.md` (`status.chip`), `spec/foundations.md`.

@@ -12,7 +12,7 @@ Use a familiar symbol at a consistent optical size.
 <script setup lang="ts">
 import { J3Cluster, J3Icon, J3Text } from "@j3w1/ui";
 
-const names = ["incoming", "outgoing", "credit", "refund", "transfer"];
+const names = ["incoming", "outgoing", "credit", "refund", "transfer", "pr-draft", "pr-running", "pr-failed", "pr-ready", "pr-merged", "pr-closed"];
 </script>
 
 <template>
@@ -51,7 +51,7 @@ The decorative icon adds no tab stop. Put the accessible name on the control.
 
 ## Accessibility
 
-Pair symbols with visible text. The icon is hidden from assistive technology. Size follows density unless specified in pixels. The icon draws in currentColor: the element that holds it supplies the colour role, and brand adds only the j3-icon-brand class. The 16-unit icons (inbox, globe, more) keep their own 1.35 stroke, and the role marks (rm-) and status glyphs (sg-) are filled; this full set needs app.use(UI). A name with nothing to draw stays empty and warns once in development. Selection follows the provider and defaults to off for chrome.
+Pair symbols with visible text. Decorative icons are hidden from assistive technology; the six pull-request state icons (pr-draft, pr-running, pr-failed, pr-ready, pr-merged, pr-closed) expose role img with a descriptive screen-reader label and carry default status colours (muted, gold, danger, status-ok, status-merged, danger) that callers can override with color. Size follows density unless specified in pixels. Other icons draw in currentColor: the element that holds it supplies the colour role, and brand adds only the j3-icon-brand class. The 16-unit icons (inbox, globe, more) keep their own 1.35 stroke, and the role marks (rm-) and status glyphs (sg-) are filled; this full set needs app.use(UI). A name with nothing to draw stays empty and warns once in development. Selection follows the provider and defaults to off for chrome.
 
 ## Focus ring
 
@@ -70,6 +70,11 @@ Import from `@j3w1/ui`.
 
 ## Tokens
 
+- `--color-v5-danger`
+- `--color-v5-gold`
+- `--color-v5-muted`
+- `--color-v5-status-merged`
+- `--color-v5-status-ok`
 - `--color-v5-text`
 - `--density-icon`
 

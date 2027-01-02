@@ -10,4 +10,11 @@
   .j3-icon--mark { width: auto; aspect-ratio: 290 / 318; }
   .j3-icon > * { width: 100%; height: 100%; }
   .j3-icon > .j3-icon-glyph { stroke-width: 1.8; }
+  /* Pull-request state icons keep default status colours; callers override via color. */
+  .j3-icon--pr-draft { color: var(--color-v5-muted); }
+  .j3-icon--pr-running { color: var(--color-v5-gold); }
+  .j3-icon--pr-failed { color: var(--color-v5-danger); }
+  .j3-icon--pr-ready { color: var(--color-v5-status-ok); }
+  .j3-icon--pr-merged { color: var(--color-v5-status-merged); }
+  .j3-icon--pr-closed { color: var(--color-v5-danger); }
 }

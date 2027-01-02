@@ -16,7 +16,7 @@ defineProps<{ model: DocPageModel }>();
 interface IconEntry { name: string; set: string; en?: string; es?: string; zh?: string }
 
 const SETS: Record<string, string> = { platform: "Platforms", work: "Work", interface: "Interface" };
-const STATES = ["working", "review", "ok", "failed", "waiting", "idle", "queued", "unknown", "absent"] as const;
+const STATES = ["working", "needs-you", "waiting", "review", "merged", "queued", "ok", "failed", "idle", "unknown", "absent"] as const;
 
 // These platforms' names stay rose beside their marks.
 const ROSE_NAMES = ["aliwangwang", "wechat", "taobao", "1688", "1688-app", "tmall"];
@@ -138,6 +138,9 @@ const tags = (icon: IconEntry) => {
 .docs-icon-mark {
   width: 1em;
   height: 1em;
+}
+
+.docs-icon-mark:not([class*="j3-icon--pr-"]) {
   color: var(--color-v5-rose);
 }
 
