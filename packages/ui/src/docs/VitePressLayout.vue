@@ -439,15 +439,6 @@ defineExpose({ updateWide: () => { isWide.value = showsWide(); } });
           <template #extra>
             <a :ref="trimIcon" v-if="theme.repository" class="docs-rail-link" :href="`${theme.repository}/issues/new`" target="_blank" rel="noopener noreferrer"><J3Icon name="warning" :size="12" />Report an issue<span class="docs-link-out" aria-hidden="true" /><span class="docs-link-note"> (opens in a new tab)</span></a>
             <a :ref="trimIcon" v-if="shownPage.sourceHref" class="docs-rail-link" :href="shownPage.sourceHref" target="_blank" rel="noopener noreferrer"><J3Icon name="code" :size="12" />View source<span class="docs-link-out" aria-hidden="true" /><span class="docs-link-note"> (opens in a new tab)</span></a>
-            <a
-              v-for="link in shownPage.agentLinks ?? []"
-              :key="link.href"
-              :ref="trimIcon"
-              class="docs-rail-link"
-              :href="link.href"
-              target="_blank"
-              rel="noopener noreferrer"
-            ><J3Icon name="file" :size="12" />{{ link.label }}<span class="docs-link-out" aria-hidden="true" /><span class="docs-link-note"> (opens in a new tab)</span></a>
           </template>
         </J3DocsOutline>
       </template>
