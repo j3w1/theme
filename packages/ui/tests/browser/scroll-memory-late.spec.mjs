@@ -3,8 +3,9 @@ import { verification } from "../../../../tests/browser/verification.mjs";
 
 // A saved place is shown as soon as the pane has room for it, also later than 1.5 s after opening (#1028, Analyst A247).
 // Uses shortened retry window (D-107) with one real-clock 1500 ms smoke test below.
-const RETRY_MS = 120;
-const RETRIED = 240;
+const RETRY_MS = 250;
+const DURING = 40;
+const RETRIED = 350;
 // The panes have a fixed size, so the narrow project would repeat the same cases.
 test.skip(({ viewport }) => viewport.width < 600, "same layout as desktop");
 const PANES = { j3scrollarea: id => `#${id} > .j3-scroll-area-viewport`, j3panel: id => `#${id} .j3-panel-body`, j3sidebarnav: id => `#${id}` };
@@ -159,7 +160,7 @@ for (const [component, selector] of Object.entries(PANES)) {
       await page.waitForTimeout(300);
       expect(await it.top()).toBe(start);
     }
-    for (const wait of [100, RETRIED]) {
+    for (const wait of [DURING, RETRIED]) {
       const it = await open(page);
       await it.scroll(500);
       await it.set({ mounted: false, rows: 10 });
@@ -227,7 +228,7 @@ for (const [component, selector] of Object.entries(PANES)) {
   });
 
   test(`${component}: content that changes while a waiting pane is hidden keeps its place`, about(["restore", "late", "hidden", "refresh"], "review a3 finding 1: hidden during and after the retries, ten rows taken away and put back, shown, closed while short, then all rows"), async ({ page }) => {
-    for (const wait of [100, RETRIED]) {
+    for (const wait of [DURING, RETRIED]) {
       const it = await open(page);
       await it.scroll(500);
       await it.set({ mounted: false, rows: 10 });

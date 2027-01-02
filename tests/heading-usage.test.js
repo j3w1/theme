@@ -177,7 +177,6 @@ test("color.v5.heading and color.v5.icon are refused at rest outside the reviewe
     ...componentFiles,
   ];
 
-  const found = new Set();
   const unexpected = [];
 
   for (const file of files) {
@@ -195,7 +194,6 @@ test("color.v5.heading and color.v5.icon are refused at rest outside the reviewe
         const selector = rawSelector.replace(/\s+/g, " ").trim();
         if (isStrictlyInteractive(selector)) continue;
         const key = `${file} :: ${selector}`;
-        found.add(key);
         if (!ALLOWED_AT_REST.has(key)) unexpected.push(key);
       }
     });

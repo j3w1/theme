@@ -74,7 +74,8 @@ run only when Windows inputs, shared/control inputs, unknown inputs,
 incomplete history, manual runs or tag pushes are selected — non-Windows port
 changes stay on Linux.
 Shared test files run in full, including cross-port cases. The two short
-Windows CSS browser specs run in `docs-browser` on every change.
+Windows CSS browser specs run in `docs-browser` whenever `docs-browser` is
+selected (site, UI, docs, token, Windows, nightly, manual and tag runs).
 
 `pack` builds `@j3w1/ui` and the docs site once and shares them via artifacts
 with `linux-core`, `docs-browser` and `release-dry-run`. Lighthouse and the
@@ -89,7 +90,7 @@ incomplete `J3W1_SITE_DIST` and only cleans up builds it created.
 
 `release-gate` is the single result to require in repository settings. Only
 the cumulative pull request comparison publishes that check name. Pushes,
-tags and manual runs use `release-gate (non-PR)` and run the same gate code.
+tags, nightly (`schedule`) and manual runs use `release-gate (non-PR)` and run the same gate code.
 Its `always()` job reconstructs the job list from the selected ports and the
 native Windows flag,
 checks it against the selector output and expects a result for every job.

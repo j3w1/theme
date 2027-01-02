@@ -33,7 +33,7 @@ ordered by topic.
 | D-028 | Merge gates and the deployment gate are different suites | accepted | 2026-09-11 | owner (explicit verification-split instruction) |
 | D-031 | Select the checks a change needs; shard the deployment matrix | accepted | 2026-09-26 | owner (explicit CI renovation request, plan approval) |
 | D-076 | Parity: delta-1 raster-only at integer DPR | accepted | 2026-12-20 | owner (j3w1, card theme-parity-delta1 "Allow delta 1 with those limits", Analyst A74) |
-| D-105 | Tiered CI checks: fast pull requests and main pushes, full matrix on nightly and release tags | accepted | 2027-01-02 | owner (j3w1, card `oq-752b8b8c1bf9b335deba5145` "All cuts, including phone-size tests only at release", #1174) |
+| D-107 | Tiered CI checks: fast pull requests and main pushes, full matrix on nightly and release tags | accepted | 2027-01-02 | owner (j3w1, card `oq-752b8b8c1bf9b335deba5145` "All cuts, including phone-size tests only at release", #1174) |
 
 ### Colour foundation
 
