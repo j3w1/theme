@@ -500,14 +500,16 @@
       "name": "J3Banner",
       "group": "Feedback > Messages",
       "purpose": "Keep a workspace-wide condition visible above affected controls.",
-      "usage": "Keep the action and the explanation together. Use a toast for short confirmations.",
+      "usage": "Show one banner per active condition. Keep the action and the explanation together. Use a toast for short confirmations.",
       "onPhones": "Actions wrap beneath a long notice to preserve the full message.",
       "doAndDont": {
         "do": [
-          "Offer a concrete action when the reader can resolve the issue."
+          "Offer a concrete action when the reader can resolve the issue.",
+          "Show one banner per condition and update or dismiss it as the condition changes."
         ],
         "dont": [
-          "Do not rely on colour alone to explain a result."
+          "Do not rely on colour alone to explain a result.",
+          "Do not stack multiple banners for the same condition."
         ]
       },
       "anatomy": {
@@ -4515,7 +4517,7 @@
         "parts": [
           "**Trigger field** shows a concise summary (such as Nov, Dec 2026 or Oct–Dec 2026), exposes the full spoken list to assistive technology, and holds the clear × and chevron.",
           "**Quick picks** offer This month, Last 3 months, This quarter and This year above the grid.",
-          "**Month grid** displays 12 months of one year in 3 columns with previous/next year arrows, an inline 12-year jump, and check marks on chosen months."
+          "**Month grid** displays 12 months of one year in 3 columns with previous/next year arrows, an inline 12-year jump, and centred month labels that stay unmoved when selected."
         ],
         "note": null
       },
@@ -5900,7 +5902,7 @@
       "anatomy": {
         "parts": [
           "**Trigger** displays the selected value and an inset chevron.",
-          "**List** opens flush with the trigger and marks the current row with a check.",
+          "**List** opens flush with the trigger and highlights the current row in bold without shifting its label.",
           "**Search** filters the options when `searchable` is enabled."
         ],
         "note": null
@@ -7252,7 +7254,7 @@
       "name": "J3TimePicker",
       "group": "Forms > Date and time",
       "purpose": "Choose a 24-hour time, duration or quiet hours.",
-      "usage": "The popup opens scrolled to the selected value with type-to-filter and a right-aligned check mark. Ranges crossing midnight add a next day caption.",
+      "usage": "The popup opens scrolled to the selected value with type-to-filter and bold highlight without shifting the time label. Ranges crossing midnight add a next day caption.",
       "onPhones": "The time list opens in a sheet at the selected time. Type to filter.",
       "doAndDont": {
         "do": [

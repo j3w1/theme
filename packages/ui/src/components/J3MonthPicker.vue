@@ -1061,7 +1061,6 @@ defineExpose({
                 @mouseenter="hoverIndex = cell.index; previewSource = 'hover'"
                 @focus="focusedIndex = cell.index; previewSource = 'focus'"
               >
-                <span class="j3-month-picker-check" aria-hidden="true">{{ cell.selected ? "✓" : "" }}</span>
                 <span class="j3-month-picker-cell-label">{{ cell.shortLabel }}</span>
               </button>
             </div>

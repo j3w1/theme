@@ -374,6 +374,7 @@ const readExpandedUiStyles = async (rel = "packages/ui/src/styles/index.css") =>
 
 test("packages/ui/src/styles/index.css uses @layer j3.* in order, .j3- prefixes on every selector, inactive-window selection, and zero colour literals", async () => {
   const css = await readExpandedUiStyles("packages/ui/src/styles/index.css");
+  assert.doesNotMatch(css, /@import\s+["']\.\//i, "every local @import must expand so colour and prefix checks see its contents");
   assert.deepEqual(collectLayers(css), EXPECTED_LAYERS);
   assert.deepEqual(findPrefixViolations(css), []);
   assert.match(css, /var\(--selection-inactive\)/, "index.css must include inactive-window selection using --selection-inactive");
@@ -411,6 +412,8 @@ test(
     const stylesCss = await readText(distStylesPath);
     assert.deepEqual(collectLayers(stylesCss), EXPECTED_LAYERS);
     assert.deepEqual(findPrefixViolations(stylesCss), []);
+    // Safari draws J3CodeEditor's wavy and dotted marks only with the prefix.
+    assert.equal((stylesCss.match(/-webkit-text-decoration:\s*underline (?:wavy|dotted)/g) ?? []).length, 3);
 
     const tokensCss = await readText(distTokensPath);
     assert.deepEqual(collectLayers(tokensCss), ["j3.tokens"]);

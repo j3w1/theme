@@ -40,7 +40,7 @@ it("is exported, registered and draws J3Select's closed field with v1.38's name 
     .toBe("Project Trade · /trade");
 });
 
-it("opens a named list with the current workspace checked, and keeps that workspace in the trigger", async () => {
+it("opens a named list with the current workspace selected without a check mark, and keeps that workspace in the trigger", async () => {
   const wrapper = mount(J3WorkspaceSwitcher, { props: { items, modelValue: "trade" }, attachTo: document.body });
   await wrapper.get("button").trigger("click");
   expect(wrapper.get("button").attributes("aria-expanded")).toBe("true");
@@ -49,7 +49,7 @@ it("opens a named list with the current workspace checked, and keeps that worksp
   const rows = wrapper.findAll('[role="option"]');
   expect(rows.map(row => row.attributes("aria-selected"))).toEqual(["false", "true"]);
   expect(rows.map(row => row.attributes("tabindex"))).toEqual(["-1", "0"]);
-  expect(rows.map(row => row.find("svg").exists())).toEqual([false, true]);
+  expect(rows.map(row => row.find("svg").exists())).toEqual([false, false]);
   expect(wrapper.find("input").exists()).toBe(false);
   wrapper.unmount();
 });

@@ -85,6 +85,11 @@ test("J3CommandPalette modal lifecycle, keyboard navigation, filtering, highligh
   await expect(dialog.locator(".j3-command-palette-input-box")).toHaveCSS("border-top-color", V138.active);
   await expect(input).toHaveCSS("outline-style", "none");
 
+  // Selected and unselected options share identical padding/gap so labels never shift sideways (D-105).
+  const activeLabelBox = await dialog.locator("[role='option'][aria-selected='true'] .j3-command-palette-label").boundingBox();
+  const inactiveLabelBox = await dialog.locator("[role='option'][aria-selected='false'] .j3-command-palette-label").first().boundingBox();
+  expect(activeLabelBox.x).toBe(inactiveLabelBox.x);
+
   // Type to filter, check highlight and Clear button focus ring (-1 px) and Close button focus ring (2 px).
   await page.keyboard.type("colour");
   await expect(dialog.locator("[role='option']")).toHaveCount(1);

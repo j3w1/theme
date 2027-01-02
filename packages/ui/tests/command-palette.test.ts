@@ -249,14 +249,15 @@ describe("J3CommandPalette", () => {
     expect(warnSpy.mock.calls[0]?.[0]).toContain("J3CommandPalette expects shortcut");
   });
 
-  it("shows check icon on active item without custom icon and supports #item slot", () => {
+  it("shows no fallback check icon on active item without custom icon and supports #item slot (D-105)", () => {
     const plainWrapper = mount(SpecimenHost, {
       props: { open: true, items: ["Alpha", "Beta"] },
       global: { plugins: [UI] },
     });
     const opts = plainWrapper.findAll("[role='option']");
-    expect(opts[0]!.find(".j3-command-palette-tick svg").exists()).toBe(true);
-    expect(opts[1]!.find(".j3-command-palette-tick svg").exists()).toBe(false);
+    expect(opts[0]!.attributes("aria-selected")).toBe("true");
+    expect(opts[0]!.find(".j3-command-palette-tick").exists()).toBe(false);
+    expect(opts[1]!.find(".j3-command-palette-tick").exists()).toBe(false);
 
     const slotWrapper = mount(SpecimenHost, {
       props: { open: true, items: [{ label: "Custom row" }] },

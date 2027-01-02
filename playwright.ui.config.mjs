@@ -15,13 +15,14 @@ export default defineConfig({
     browserName: "chromium",
     channel: process.env.PW_CHANNEL || undefined,
   },
-  // Wait for the desktop speed measurements before starting the independent site projects.
+  // Wait for the speed measurements before starting the independent site projects.
   projects: [
-    { name: "desktop", testMatch: ["windows-markdown.spec.js", "windows-search.spec.js", "site-speed.spec.js", "rc-site-quality.spec.js"] },
-    { name: "docs-shell", testMatch: ["docs-shell.spec.js"], dependencies: ["desktop"] },
-    { name: "site-css-leak", testMatch: ["site-css-leak.spec.js"], dependencies: ["desktop"] },
-    { name: "site-links", testMatch: ["site-links.spec.js"], dependencies: ["desktop"] },
-    { name: "nojs", testMatch: ["site-links.spec.js"], dependencies: ["desktop"], javaScript: false },
+    { name: "site-speed", testMatch: ["site-speed.spec.js"] },
+    { name: "desktop", testMatch: ["windows-markdown.spec.js", "windows-search.spec.js", "rc-site-quality.spec.js"], dependencies: ["site-speed"] },
+    { name: "docs-shell", testMatch: ["docs-shell.spec.js"], dependencies: ["site-speed"] },
+    { name: "site-css-leak", testMatch: ["site-css-leak.spec.js"], dependencies: ["site-speed"] },
+    { name: "site-links", testMatch: ["site-links.spec.js"], dependencies: ["site-speed"] },
+    { name: "nojs", testMatch: ["site-links.spec.js"], dependencies: ["site-speed"], javaScript: false },
   ].map(({ javaScript = true, ...project }) => ({
     ...project,
     use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 }, javaScriptEnabled: javaScript },

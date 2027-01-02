@@ -1965,3 +1965,19 @@ Rules: `spec/rules/colour.md` (`colour.charts-no-blue`), `spec/rules/data-feedba
 **Why.** Several chart types and examples (histogram, horizontal bars, calendar/activity heatmap, Gantt, funnel, scatter) previously defaulted to pale rose (`#e99499` / `#ffa2a7`), which looked washed out on black beside the red meter and bar charts. On Jan 2, j3w1 reviewed screenshots of all-rose vs red charts and decided: "the default for bars and graphs in j3w1/theme must be a slightly dark tintent red color"; "the chosen default should always be the dark red" (the existing series-1 red shown in the meter and bar chart).
 
 **Status.** accepted · 2027-01-02 · owner (j3w1, Jan 2 visual review, #1166).
+
+## D-105 Kit icons (gear, coin, home, both-ways), unmoved selection without check marks, and one banner per condition
+
+**Decision.** Four kit icons are added to `@j3w1/ui` (`J3Icon`), single-choice and picker selection drops check marks so labels stay centred and unmoved, and banner guidance requires one banner per condition:
+
+- **Four kit icons (no aliases):**
+  - `gear`: symmetric 8-tooth gear, the documented default icon for settings (also used as `J3SettingsPanel`'s default section icon).
+  - `coin`: modern finance coin with a 3D bottom-right rim in `currentColor` and a green `$` in the middle drawn with the existing `color.v5.money-in` (`#48d178`, `green-200`) role, readable at rail and 16 px sizes.
+  - `home`: simplified house silhouette (pitched roof and walls only).
+  - `both-ways`: horizontal double-headed arrow for bidirectional / "both ways" choices.
+- **Unmoved selection without check marks:** Selected items in pickers and single-choice controls (`J3MonthPicker`, `J3TimePicker`, `J3FollowUpPicker`, `J3Select`, `J3TagInput`, `J3CommandPalette`) keep their labels centred and unmoved — no check mark, tick, checkbox or empty reserved check slot is added to show selection. Selection retains a non-colour cue (`font-weight: 700` with fill and `#f4eeee` text) and works under `@media (forced-colors: active)` via `forced-color-adjust: none` with `Highlight` / `HighlightText`. Form checkboxes, `J3Multiselect`, listing multi-select controls (D-100), `J3ColorField` swatches (no text) and independent on/off `J3Menu` checkbox items keep their marks, and toggling a `J3Menu` checkbox item never shifts label positions.
+- **One banner per condition:** `J3Banner` guidance (`spec/rules/data-feedback.md`, `page-text.json` and generated briefs/contracts) states one banner per active condition rather than stacking duplicate banners.
+
+**Why.** On Jan 2, j3w1 asked for these icons and selection rules: `"the text content should always stay centered and the checkboxes are just unnecessary"` and `"a gear ... must be the default icon for settings"`.
+
+**Status.** accepted · 2027-01-02 · owner (j3w1, #1162). Refines `field.pickers`, `field.time-date`, `icon.set` and `J3Banner` guidance.
