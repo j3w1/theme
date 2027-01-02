@@ -21,22 +21,22 @@ const summaryByPeriod = {
     periodLabel: "last 7 days",
     chartPeriod: "Mon–Sun",
     cartons: [
-      { label: "Mon", value: 64, color: "rose" as const },
-      { label: "Tue", value: 78, color: "rose" as const },
-      { label: "Wed", value: 71, color: "rose" as const },
-      { label: "Thu", value: 86, color: "rose" as const },
-      { label: "Fri", value: 79, color: "rose" as const },
-      { label: "Sat", value: 44, color: "rose" as const },
-      { label: "Sun", value: 38, color: "rose" as const },
+      { label: "Mon", value: 64 },
+      { label: "Tue", value: 78 },
+      { label: "Wed", value: 71 },
+      { label: "Thu", value: 86 },
+      { label: "Fri", value: 79 },
+      { label: "Sat", value: 44 },
+      { label: "Sun", value: 38 },
     ],
     weight: [
-      { label: "Mon", value: 410, color: "rose" as const },
-      { label: "Tue", value: 520, color: "rose" as const },
-      { label: "Wed", value: 465, color: "rose" as const },
-      { label: "Thu", value: 580, color: "rose" as const },
-      { label: "Fri", value: 535, color: "rose" as const },
-      { label: "Sat", value: 290, color: "rose" as const },
-      { label: "Sun", value: 245, color: "rose" as const },
+      { label: "Mon", value: 410 },
+      { label: "Tue", value: 520 },
+      { label: "Wed", value: 465 },
+      { label: "Thu", value: 580 },
+      { label: "Fri", value: 535 },
+      { label: "Sat", value: 290 },
+      { label: "Sun", value: 245 },
     ],
   },
   "30 d": {
@@ -47,16 +47,16 @@ const summaryByPeriod = {
     periodLabel: "last 30 days",
     chartPeriod: "Wk 1–Wk 4",
     cartons: [
-      { label: "Wk 1", value: 412, color: "rose" as const },
-      { label: "Wk 2", value: 458, color: "rose" as const },
-      { label: "Wk 3", value: 476, color: "rose" as const },
-      { label: "Wk 4", value: 492, color: "rose" as const },
+      { label: "Wk 1", value: 412 },
+      { label: "Wk 2", value: 458 },
+      { label: "Wk 3", value: 476 },
+      { label: "Wk 4", value: 492 },
     ],
     weight: [
-      { label: "Wk 1", value: 2740, color: "rose" as const },
-      { label: "Wk 2", value: 3010, color: "rose" as const },
-      { label: "Wk 3", value: 3150, color: "rose" as const },
-      { label: "Wk 4", value: 3290, color: "rose" as const },
+      { label: "Wk 1", value: 2740 },
+      { label: "Wk 2", value: 3010 },
+      { label: "Wk 3", value: 3150 },
+      { label: "Wk 4", value: 3290 },
     ],
   },
 } as const;
@@ -125,7 +125,6 @@ const filteredOrders = computed(() => {
     <J3Grid :min="152" :gap="12" align="stretch">
       <J3Stat framed label="Orders ready" :value="summary.ordersReady.value" :detail="summary.ordersReady.detail">
         <J3Sparkline
-          color="rose"
           :label="`Orders ready · orders · ${summary.periodLabel}`"
           :items="summary.ordersReady.history"
         />
@@ -138,7 +137,6 @@ const filteredOrders = computed(() => {
         :detail="summary.dispatchedValue.detail"
       >
         <J3Sparkline
-          color="rose"
           :label="`Dispatched value · USD · ${summary.periodLabel}`"
           :items="summary.dispatchedValue.history"
         />
@@ -146,7 +144,6 @@ const filteredOrders = computed(() => {
 
       <J3Stat framed label="On-time rate" :value="summary.onTimeRate.value" :detail="summary.onTimeRate.detail">
         <J3Sparkline
-          color="rose"
           :label="`On-time rate · % · ${summary.periodLabel}`"
           :items="summary.onTimeRate.history"
         />
@@ -154,7 +151,6 @@ const filteredOrders = computed(() => {
 
       <J3Stat framed label="Delayed orders" status="warn" :value="summary.delayed.value" :detail="summary.delayed.detail">
         <J3Sparkline
-          color="rose"
           :label="`Delayed orders · orders · ${summary.periodLabel}`"
           :items="summary.delayed.history"
         />
