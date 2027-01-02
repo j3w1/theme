@@ -2370,3 +2370,65 @@ test(
     await expect(page).toHaveURL(/\/theme\/v\/5\.0\.0\/$/);
   },
 );
+
+test(
+  "the dashboards main page example keeps aligned edges and zero horizontal overflow at 412, 768 and desktop",
+  scope(["pattern-dashboards"], "The /dashboards/ main-page example at 412 px, 768 px and 1440 px: no horizontal overflow, aligned left and right section edges, one search control, sparklines only where history exists, and interactive period, metric and filter controls."),
+  async ({ page }) => {
+    for (const viewport of [
+      { width: 412, height: 844 },
+      { width: 768, height: 1024 },
+      { width: 1440, height: 900 },
+    ]) {
+      await page.setViewportSize(viewport);
+      await page.goto(`${origin}dashboards/`, { waitUntil: "networkidle" });
+      const example = page.locator('#main-page [data-j3-cmp="J3Page"]');
+      await expect(example).toBeVisible();
+
+      const layout = await example.evaluate((el) => {
+        const doc = document.documentElement;
+        const pageRect = el.getBoundingClientRect();
+        const children = [...el.children].map((child) => {
+          const r = child.getBoundingClientRect();
+          return {
+            tag: child.tagName.toLowerCase(),
+            cmp: child.getAttribute("data-j3-cmp") || child.className,
+            left: Math.round(r.left * 10) / 10,
+            right: Math.round(r.right * 10) / 10,
+            width: Math.round(r.width * 10) / 10,
+          };
+        });
+        return {
+          docOverflow: doc.scrollWidth - doc.clientWidth,
+          exampleOverflow: el.scrollWidth - el.clientWidth,
+          pageWidth: Math.round(pageRect.width * 10) / 10,
+          children,
+        };
+      });
+
+      expect(layout.docOverflow, `document horizontal overflow at ${viewport.width}px`).toBeLessThanOrEqual(0);
+      expect(layout.exampleOverflow, `example horizontal overflow at ${viewport.width}px`).toBeLessThanOrEqual(1);
+      expect(layout.children.length, `expected 5 top-level sections at ${viewport.width}px`).toBe(5);
+      const [first, ...rest] = layout.children;
+      for (const part of rest) {
+        expect(Math.abs(part.left - first.left), `${part.cmp} left edge at ${viewport.width}px`).toBeLessThanOrEqual(1.5);
+        expect(Math.abs(part.right - first.right), `${part.cmp} right edge at ${viewport.width}px`).toBeLessThanOrEqual(1.5);
+      }
+    }
+
+    // Desktop composition and interaction checks (already at 1440x900 from the last iteration).
+    const example = page.locator('#main-page [data-j3-cmp="J3Page"]');
+    await expect(example.locator('[data-j3-cmp="J3SearchField"]')).toHaveCount(1);
+    await expect(example.locator('[data-j3-cmp="J3Stat"]')).toHaveCount(4);
+    await expect(example.locator('[data-j3-cmp="J3Sparkline"]')).toHaveCount(2);
+    await expect(example).toContainText("Dispatched cartons · count · Mon–Sun");
+
+    await example.getByRole("button", { name: "30 d", exact: true }).click();
+    await expect(example).toContainText("584");
+    await example.getByRole("radio", { name: "Weight", exact: true }).click();
+    await expect(example).toContainText("Dispatched weight · kg · Mon–Sun");
+    await example.getByRole("tab", { name: "Delayed", exact: true }).click();
+    await expect(example.getByRole("row", { name: /D-418/ })).toBeVisible();
+    await expect(example.getByRole("row", { name: /D-420/ })).toHaveCount(0);
+  },
+);

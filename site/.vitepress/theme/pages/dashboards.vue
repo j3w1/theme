@@ -4,7 +4,10 @@ import {
   J3Board, J3Chart, J3Funnel, J3Gantt, J3Grid, J3Heatmap, J3MilestoneTrack, J3PriceChart, J3Stat, J3UptimeBar,
   type J3BoardColumn, type J3GanttItem, type J3MilestoneTrackItem, type J3UptimeBarItem,
 } from "@j3w1/ui";
+import { J3ExampleFrame } from "@j3w1/ui/docs";
 import type { DocPageModel } from "../types";
+import DashboardExample from "../components/DashboardExample.vue";
+import dashboardCode from "../components/DashboardExample.vue?raw";
 import DocPageTemplate from "../components/DocPageTemplate.vue";
 
 /* Three screens of related figures, each from one set of sample records. */
@@ -83,6 +86,12 @@ const board = ref<J3BoardColumn[]>([
 
 <template>
   <DocPageTemplate :model="model" related="none" class="docs-dashboards">
+    <template #section-main-page>
+      <J3ExampleFrame :code="dashboardCode">
+        <DashboardExample embedded />
+      </J3ExampleFrame>
+    </template>
+
     <template #section-trade>
       <J3Grid :min="150">
         <J3Stat label="Landed cost" :value="30150" currency="USD" />

@@ -9026,8 +9026,16 @@
       "id": "dashboards",
       "title": "Dashboards",
       "description": "Keep unrelated metrics readable while individual panels update or retry.",
-      "lead": "Trace costs and shipments, then inspect service health and move a task through the release board.",
+      "lead": "Start from one main-page layout, then inspect trade, shipping and release boards built from the same components.",
       "sections": [
+        {
+          "id": "main-page",
+          "title": "Main page example",
+          "paragraphs": [
+            "One job sets the section order: key figures first, trend second, active queue last. Every number appears once, one search filters the queue, and every chart names its measure, unit and period."
+          ],
+          "bullets": []
+        },
         {
           "id": "trade",
           "title": "Trade operations",

@@ -89,11 +89,18 @@ page numbers.
 
 ## pattern.dashboards
 
-**Rule:** A Dashboards pattern page shows three invented dashboards (trade operations, shipping, developer
-workboard) built only from existing components.
+**Rule:** A dashboard (main page) is composed from existing kit parts (`J3Page`, `J3PageHeader`, `J3Grid`,
+`J3Stat`, `J3Sparkline`, `J3Card`, `J3Toolbar`, `J3FilterBar`, `J3Chart`, `J3Table`):
+- One job per page decides the section order: key figures first, primary trend or breakdown second, active work list last. No number is shown twice on the page. At most one search control sits on the page.
+- Sections share one `J3Grid` rhythm and token spacing inside `J3Page` so card, chart and table edges align vertically. Each section has one focal point.
+- Key figures use `J3Stat` (`framed`): label, bold tabular value, at most one comparison (`detail`), and a `J3Sparkline` inside the slot only when real history exists (never a decorative or fabricated trend).
+- A section's title, view switch (`J3Segmented` or `J3Toolbar`) and filter (`J3FilterBar`) sit on one header row (`J3PageHeader` level 2 or `J3Card` title with `#actions`), wrapping cleanly on narrow screens instead of stacking extra search or filter rows.
+- Colour is used only for meaning (status, gain/loss deltas, active selection). Every chart and sparkline states its measure, unit and period in its label.
+- Layouts adapt for desktop, tablet / Fold 7 open (768 px) and Fold 7 closed / phone (412 px): grids collapse cleanly, header actions wrap without clipping, tables scroll or stack (`stack`), edges stay aligned and horizontal overflow stays zero.
+- The Dashboards pattern page shows one copyable main-page example plus three invented domain dashboards (trade operations, shipping, developer workboard), all built only from existing components.
 
-**Why:** it proves the kit composes without new private parts.
+**Why:** one calm composition keeps main pages readable, aligned and free of repeated numbers or stacked filter rows.
 
-**Do / Don't:** Do use invented data. Don't add a component just for a dashboard.
+**Do / Don't:** Do show each figure once and state measure, unit and period on every chart. Don't repeat KPIs across sections, stack multiple search bars, or add a component just for a dashboard.
 
-**Check:** review.
+**Check:** `tests/browser/docs-shell.spec.js`, site quality run, review.
