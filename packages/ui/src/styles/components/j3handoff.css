@@ -102,11 +102,10 @@
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    flex: 1 1 124px;
+    flex: 1 1 104px;
     gap: var(--v5-size-space-4);
-    min-width: 120px;
-    min-height: 76px;
-    padding: var(--v5-size-space-8);
+    min-width: 100px;
+    padding: var(--v5-size-space-6);
     background: var(--color-v5-canvas);
     border: var(--v5-size-hair) solid var(--color-v5-line);
     color: var(--color-v5-text);
@@ -120,7 +119,7 @@
   }
 
   .j3-handoff-stage--offset {
-    margin-top: var(--v5-size-space-8);
+    margin-top: var(--v5-size-space-6);
   }
 
   .j3-handoff-stage:hover {
@@ -181,7 +180,6 @@
     justify-content: space-between;
     flex-wrap: wrap;
     gap: var(--v5-size-space-4);
-    margin-top: auto;
     font-size: var(--v5-type-font-caption);
   }
 
@@ -208,8 +206,8 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    min-width: 56px;
-    min-height: 44px;
+    min-width: 44px;
+    min-height: 40px;
     padding: var(--v5-size-space-2) 0;
     background: transparent;
     border: 0;
@@ -324,9 +322,9 @@
   .j3-handoff-connector-badge {
     display: inline-flex;
     align-items: center;
-    gap: var(--v5-size-space-4);
+    gap: var(--v5-size-space-2);
     margin-top: var(--v5-size-space-2);
-    padding: 1px var(--v5-size-space-6);
+    padding: 1px var(--v5-size-space-4);
     background: var(--color-v5-canvas);
     border: var(--v5-size-hair) solid var(--color-v5-line);
     font-size: var(--v5-type-font-caption);

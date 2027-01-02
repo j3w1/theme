@@ -80,28 +80,28 @@ const handoffs: readonly J3HandoffStep[] = [
 
 ## Usage
 
-Pass ordered stages and handoffs. Leave unknown fields unset to show Not recorded. Use arrow keys to step across stages, or switch to View as table.
+List stages and handoffs in order. Leave missing fields unset to show Not recorded. Use arrow keys to step across stages, or switch to View as table.
 
 ### Do and don't
 
-- Do: Record dropped and flagged items with an explicit reason whenever known.
-- Do: Leave unknown timestamps, roles or values unset so they render as Not recorded.
-- Don't: Do not invent placeholder timestamps or reasons when a handoff did not record them.
-- Don't: Do not rely on colour alone to tell dropped or flagged items apart.
+- Do: State why an item was dropped or flagged when known.
+- Do: Leave unknown values unset so they read Not recorded.
+- Don't: Do not invent missing times or reasons.
+- Don't: Do not rely on colour alone for dropped or flagged items.
 
 ### On phones
 
-Stacks stages vertically with curved connectors and zero horizontal page overflow. Switch to View as table to inspect every handoff row.
+Stacks stages with curved connectors and fits narrow screens. Switch to View as table to read every row.
 
 ### Anatomy
 
-1. Header with title, recorded counts and View as table toggle.
-2. Curved relay track joining agent stage cards with cubic Bezier connectors and step badges.
-3. Per-handoff breakdown cards grouping passed, dropped and flagged items with glyphs, tags and distinct borders.
+1. Header with title, counts and View as table toggle.
+2. Stage cards joined by curved connectors and step badges.
+3. Handoff cards grouping passed, dropped and flagged items.
 
 ## States
 
-- Default relay view with passed, dropped and flagged items, unrecorded values, table fallback and empty state.
+- Relay view, table view, unrecorded values and empty state.
 
 ## Keyboard
 

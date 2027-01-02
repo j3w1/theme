@@ -292,15 +292,15 @@ export function buildConnectorCurve(
     };
   }
 
-  const width = 56;
-  const height = 44;
+  const width = 44;
+  const height = 40;
   const even = index % 2 === 0;
-  const y1 = even ? 12 : 32;
-  const y2 = even ? 32 : 12;
-  const x1 = 5;
-  const x2 = 50;
-  const c1x = 22;
-  const c2x = 34;
+  const y1 = even ? 10 : 30;
+  const y2 = even ? 30 : 10;
+  const x1 = 4;
+  const x2 = 39;
+  const c1x = 17;
+  const c2x = 27;
   const path = `M ${x1} ${y1} C ${c1x} ${y1}, ${c2x} ${y2}, ${x2} ${y2}`;
   const arrow = `M ${x2 - 6} ${y2 - 3.5} L ${x2} ${y2} L ${x2 - 6} ${y2 + 3.5} L ${x2 - 4.2} ${y2} Z`;
   return {

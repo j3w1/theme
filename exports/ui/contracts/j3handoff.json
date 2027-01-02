@@ -138,29 +138,29 @@
       "--v5-type-mono"
     ],
     "purpose": "Show what passes, drops or flags between agent stages.",
-    "usage": "Pass ordered stages and handoffs. Leave unknown fields unset to show Not recorded. Use arrow keys to step across stages, or switch to View as table.",
-    "onPhones": "Stacks stages vertically with curved connectors and zero horizontal page overflow. Switch to View as table to inspect every handoff row.",
+    "usage": "List stages and handoffs in order. Leave missing fields unset to show Not recorded. Use arrow keys to step across stages, or switch to View as table.",
+    "onPhones": "Stacks stages with curved connectors and fits narrow screens. Switch to View as table to read every row.",
     "doAndDont": {
       "do": [
-        "Record dropped and flagged items with an explicit reason whenever known.",
-        "Leave unknown timestamps, roles or values unset so they render as Not recorded."
+        "State why an item was dropped or flagged when known.",
+        "Leave unknown values unset so they read Not recorded."
       ],
       "dont": [
-        "Do not invent placeholder timestamps or reasons when a handoff did not record them.",
-        "Do not rely on colour alone to tell dropped or flagged items apart."
+        "Do not invent missing times or reasons.",
+        "Do not rely on colour alone for dropped or flagged items."
       ]
     },
     "anatomy": {
       "parts": [
-        "Header with title, recorded counts and View as table toggle.",
-        "Curved relay track joining agent stage cards with cubic Bezier connectors and step badges.",
-        "Per-handoff breakdown cards grouping passed, dropped and flagged items with glyphs, tags and distinct borders."
+        "Header with title, counts and View as table toggle.",
+        "Stage cards joined by curved connectors and step badges.",
+        "Handoff cards grouping passed, dropped and flagged items."
       ],
       "note": null
     },
     "examplesTitle": "In context",
     "states": [
-      "Default relay view with passed, dropped and flagged items, unrecorded values, table fallback and empty state."
+      "Relay view, table view, unrecorded values and empty state."
     ],
     "related": [
       "j3graph",
