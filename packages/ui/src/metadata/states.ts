@@ -7,7 +7,7 @@ import { STATUS_STATES, type J3StatusState, type J3StatusTone } from "./display.
 // Auto-dismiss duration is intentionally omitted here: empty, error and wait states represent the current state of a
 // view and stay visible until resolved or dismissed (use J3Toast for transient auto-dismissing notices; WCAG 2.2.1, #1149).
 
-const STATE_TYPE = '"online" | "away" | "busy" | "offline" | "working" | "review" | "ok" | "success" | "failed" | "error" | "waiting" | "blocked" | "idle" | "queued" | "unknown" | "absent" | "warning" | "info" | "warn" | "fail" | "down"';
+const STATE_TYPE = '"online" | "away" | "busy" | "offline" | "working" | "review" | "merged" | "ok" | "success" | "failed" | "error" | "waiting" | "needs-you" | "blocked" | "idle" | "queued" | "unknown" | "absent" | "warning" | "info" | "warn" | "fail" | "down"';
 
 export interface J3StateBaseProps {
   /** Short heading naming the empty, error or waiting condition. */

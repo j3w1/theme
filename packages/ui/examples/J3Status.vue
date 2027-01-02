@@ -3,8 +3,8 @@ import { J3Status, J3Table, type J3StatusState } from "@j3w1/ui";
 
 const presence: J3StatusState[] = ["online", "away", "busy", "offline"];
 const states: J3StatusState[] = [
-  "online", "away", "busy", "working", "review", "ok", "success", "failed", "error", "waiting",
-  "idle", "queued", "unknown", "absent", "warning", "info", "offline",
+  "online", "away", "busy", "working", "needs-you", "waiting", "review", "merged", "queued", "ok", "success", "failed", "error",
+  "idle", "unknown", "absent", "warning", "info", "offline",
 ];
 const variants = [
   { name: "tinted", title: "Tinted" },

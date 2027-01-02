@@ -2630,6 +2630,10 @@
     "color.terminal.muted": "Agent CLI rose secondary/subtle role (D-101); not mapped in this port.",
     "color.terminal.subtle": "Agent CLI rose secondary/subtle role (D-101); not mapped in this port.",
     "color.v5.item-title": "Outside Windows visual adapter scope; preserve host semantics.",
-    "color.v5.strip": "Resting Windows panels, cards and containers use color.v5.canvas under D-103."
+    "color.v5.strip": "Resting Windows panels, cards and containers use color.v5.canvas under D-103.",
+    "color.v5.status-attention": "UI kit attention status orange role (D-109); not mapped to a native slot in this port.",
+    "color.v5.orange-solid": "UI kit solid attention fill role (D-109); not mapped to a native slot in this port.",
+    "color.v5.status-merged": "UI kit merged PR status purple role (D-109); not mapped to a native slot in this port.",
+    "color.v5.merged-solid": "UI kit solid merged fill role (D-109); not mapped to a native slot in this port."
   }
 }

@@ -17,7 +17,7 @@
     },
     "wallpaper": {
       "state": "supported",
-      "reason": "The canvas role fills both ends of a static Android wallpaper and a 1×2 Desktop RGB background."
+      "reason": "The canvas role fills both ends of a static Android wallpaper and a 1\u00d72 Desktop RGB background."
     },
     "typography": {
       "state": "inherited",
@@ -1714,8 +1714,28 @@
       "state": "out-of-scope",
       "surface": "developer-surfaces",
       "reason": "UI kit item-title role (D-101); not mapped to a native slot in this port."
+    },
+    "color.v5.status-attention": {
+      "state": "out-of-scope",
+      "surface": "developer-surfaces",
+      "reason": "UI kit attention status orange role (D-109); not mapped to a native slot in this port."
+    },
+    "color.v5.orange-solid": {
+      "state": "out-of-scope",
+      "surface": "developer-surfaces",
+      "reason": "UI kit solid attention fill role (D-109); not mapped to a native slot in this port."
+    },
+    "color.v5.status-merged": {
+      "state": "out-of-scope",
+      "surface": "developer-surfaces",
+      "reason": "UI kit merged PR status purple role (D-109); not mapped to a native slot in this port."
+    },
+    "color.v5.merged-solid": {
+      "state": "out-of-scope",
+      "surface": "developer-surfaces",
+      "reason": "UI kit solid merged fill role (D-109); not mapped to a native slot in this port."
     }
   },
-  "rollback": "Choose the previous Telegram theme in Settings → Chat Settings/Appearance; restore the previous chat background if it was customised.",
+  "rollback": "Choose the previous Telegram theme in Settings \u2192 Chat Settings/Appearance; restore the previous chat background if it was customised.",
   "verificationPath": "evidence/2026-10-06-import.json"
 }

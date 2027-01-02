@@ -30,7 +30,12 @@
   }
 
   .j3-wait-state--quiet { color: var(--color-v5-muted); }
+  .j3-wait-state--queued { color: var(--color-v5-muted); }
   .j3-wait-state--warn { color: var(--color-v5-gold); }
+  .j3-wait-state--working { color: var(--color-v5-gold); }
+  .j3-wait-state--attention { color: var(--color-v5-status-attention); }
+  .j3-wait-state--review { color: var(--color-v5-heading); }
+  .j3-wait-state--merged { color: var(--color-v5-status-merged); }
   .j3-wait-state--ok { color: var(--color-v5-green); }
   .j3-wait-state--danger { color: var(--color-v5-danger); }
   .j3-wait-state--info { color: var(--color-v5-sky); }

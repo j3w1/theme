@@ -1,6 +1,6 @@
 import type { J3Selectable } from "../config";
 import type { ComponentMetadata } from "./component";
-import { STATUS_STATES, type J3StatusState } from "./display.ts";
+import { baseStatusTone, STATUS_STATES, type J3StatusState } from "./display.ts";
 
 // J3Badge, J3Chip and J3Avatar: labels, chips and user avatars from the frozen v1.38 kit
 // (layout.js pill/J3Badge/J3Chip/J3Avatar and parts.js removeChip/tone).
@@ -169,7 +169,7 @@ export function resolveBadgeTone(value: string | undefined): J3BadgeTone {
   if (!value) return "quiet";
   if (BADGE_TONES.has(value)) return value as J3BadgeTone;
   const state = STATE_ALIASES[value] ?? value;
-  return Object.hasOwn(STATUS_STATES, state) ? STATUS_STATES[state as keyof typeof STATUS_STATES][2] : "quiet";
+  return Object.hasOwn(STATUS_STATES, state) ? baseStatusTone(STATUS_STATES[state as keyof typeof STATUS_STATES][2]) : "quiet";
 }
 
 /** Resolves a J3Chip tone or status state into one of the chip's CSS tones (v1.38 parts.js tone). */
@@ -177,7 +177,7 @@ export function resolveChipTone(value: string | undefined): J3ChipTone {
   if (!value) return "quiet";
   if (CHIP_TONES.has(value)) return value as J3ChipTone;
   const state = STATE_ALIASES[value] ?? value;
-  return Object.hasOwn(STATUS_STATES, state) ? STATUS_STATES[state as keyof typeof STATUS_STATES][2] : "quiet";
+  return Object.hasOwn(STATUS_STATES, state) ? baseStatusTone(STATUS_STATES[state as keyof typeof STATUS_STATES][2]) : "quiet";
 }
 
 /** Initials shown when J3Avatar has no loaded image (v1.38 layout.js:344). */

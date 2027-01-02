@@ -401,8 +401,8 @@ export type { J3ProgressEvents, J3ProgressItem, J3ProgressProps, J3ProgressSlots
 export { J3RouteProgress };
 export type { J3RouteProgressProps, J3RouteProgressState } from "./components/J3RouteProgress.vue";
 export { J3Money };
-export { J3_PRIVACY_KEY, usePrivacyMode } from "./primitives/money";
-export type { J3PrivacyMode } from "./primitives/money";
+export { J3_PRIVACY_KEY, setPrivacyStorage, usePrivacyMode } from "./primitives/money";
+export type { J3PrivacyMode, J3PrivacyStorage, J3PrivacyStorageInput } from "./primitives/money";
 export type { J3MoneyChange, J3MoneyChangeDirection, J3MoneyKind, J3MoneyProps, J3MoneySize } from "./components/J3Money.vue";
 export { J3CurrencyCoin };
 export type { J3CurrencyCoinProps } from "./components/J3CurrencyCoin.vue";
@@ -621,7 +621,7 @@ export type {
   J3PriceChartSlots,
 } from "./components/J3PriceChart.vue";
 export { J3Ledger };
-export type { J3LedgerEvents, J3LedgerItem, J3LedgerProps, J3LedgerStatus } from "./components/J3Ledger.vue";
+export type { J3LedgerEntry, J3LedgerEvents, J3LedgerGap, J3LedgerGapTone, J3LedgerItem, J3LedgerProps, J3LedgerStatus } from "./components/J3Ledger.vue";
 export { J3Reconcile };
 export type { J3ReconcileEvents, J3ReconcileProps, J3ReconcileRecord, J3ReconcileState } from "./components/J3Reconcile.vue";
 export { J3BalanceHero };

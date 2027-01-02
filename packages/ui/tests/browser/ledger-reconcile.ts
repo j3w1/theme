@@ -3,6 +3,7 @@ import UI, {
   J3Ledger,
   J3Provider,
   J3Reconcile,
+  type J3LedgerEntry,
   type J3LedgerItem,
   type J3ReconcileRecord,
 } from "../../src/index";
@@ -261,6 +262,30 @@ createApp(() =>
           items: [{ ...LEDGER_ITEMS[0]!, id: "mv-both", evidence: "Wire", evidenceHref: "#both" }],
           currency: "USD",
           onEvidence: (row: J3LedgerItem) => events.value.push(`evidence:${row.id}`),
+        }),
+        h(J3Ledger, {
+          id: "lg-gap",
+          items: [
+            LEDGER_ITEMS[0]!,
+            { id: "gap-1", kind: "gap", label: "Dec 11–13 · 3 days with no movements" },
+            { ...LEDGER_ITEMS[3]!, day: "Dec 10" },
+            { id: "gap-2", kind: "gap", tone: "warn", days: 21 },
+            { ...LEDGER_ITEMS[1]!, id: "mv-nov18", day: "Nov 18" },
+          ] satisfies readonly J3LedgerEntry[],
+          currency: "USD",
+          grouped: true,
+          onSelect: (row: J3LedgerItem) => events.value.push(`gap-select:${row.id}`),
+          onEvidence: (row: J3LedgerItem) => events.value.push(`gap-evidence:${row.id}`),
+        }),
+        h(J3Ledger, {
+          id: "lg-gap-flat",
+          items: [
+            LEDGER_ITEMS[0]!,
+            { id: "gap-flat", kind: "gap", label: "3 days missing" },
+            LEDGER_ITEMS[3]!,
+          ] satisfies readonly J3LedgerEntry[],
+          currency: "USD",
+          grouped: false,
         }),
       ],
     ),
