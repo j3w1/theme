@@ -152,6 +152,7 @@ Import from `@j3w1/ui`.
 | `justify` | `"start" \| "center" \| "end" \| "space-between" \| "space-around" \| "space-evenly"` | No | — | Alignment along the main axis. |
 | `padding` | `number` | No | — | Inner spacing in pixels. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+| `wrap` | `boolean` | No | `true` | Wrap items onto additional rows when width runs out. On by default; set false to keep one row (flex-wrap: nowrap). |
 
 | Slot | Props | Description |
 | --- | --- | --- |

@@ -12,8 +12,16 @@ interface J3LayoutProps {
   selectable?: J3Selectable;
 }
 
+// J3Stack (vertical 1D flex), J3Cluster (horizontal 1D flex) and J3Grid (2D CSS Grid).
+// The original v1.38 mockup shared one layout() helper across all three. In @j3w1/ui:
+// - wrap belongs to J3Cluster only (J3Stack is a vertical column; CSS Grid has no flex-wrap and wraps via min).
+// - columns and min belong to J3Grid only (1D flex layouts do not take grid track definitions).
+
 export interface J3StackProps extends J3LayoutProps {}
-export interface J3ClusterProps extends J3LayoutProps {}
+export interface J3ClusterProps extends J3LayoutProps {
+  /** Wrap items onto additional rows when width runs out. On by default; set false for flex-wrap: nowrap. */
+  wrap?: boolean;
+}
 export interface J3GridProps extends J3LayoutProps {
   columns?: number | string;
   min?: number;
@@ -41,8 +49,13 @@ export const stackMetadata = {
   ...layoutParts,
 } satisfies ComponentMetadata<J3StackProps, J3LayoutSlots, Record<never, never>>;
 
+export const clusterDefaults = { wrap: true } as const satisfies Partial<J3ClusterProps>;
+
 export const clusterMetadata = {
-  props: layoutProps,
+  props: {
+    ...layoutProps,
+    wrap: { required: false, type: "boolean", default: clusterDefaults.wrap },
+  },
   ...layoutParts,
 } satisfies ComponentMetadata<J3ClusterProps, J3LayoutSlots, Record<never, never>>;
 

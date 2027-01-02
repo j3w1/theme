@@ -4,6 +4,7 @@ import type { ComponentMetadata } from "./component";
 // J3TextField and J3Textarea: the text entry fields from the frozen v1.38 kit (ui.js J3TextField, fields.js J3Textarea).
 // Inside a J3Field each takes its id, describing line, invalid, required and disabled state from the field (useField)
 // and drops its own visible label; used alone it needs a label, or an aria-label or aria-labelledby attribute.
+// The mockup's search style and result count are intentionally not on J3TextField: use J3SearchField instead (#1149).
 
 /** The input types a text field takes. Number, date, time and colour have their own fields. */
 export type J3TextFieldType = "text" | "email" | "url" | "tel" | "password" | "search";

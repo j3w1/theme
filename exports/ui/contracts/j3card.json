@@ -90,7 +90,7 @@
       "--v5-type-mono"
     ],
     "purpose": "Separate a small, self-contained summary from its surroundings.",
-    "usage": "Use the raised card for a short summary. Static cards have no hover effect. Put actions inside the card.",
+    "usage": "Use the raised card for a short summary. Static cards have no hover effect. Put actions inside the card. Use J3Panel for fixed-height scrolling content.",
     "onPhones": "Allow the title and actions to wrap before compressing the body.",
     "doAndDont": {
       "do": [

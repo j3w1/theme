@@ -23,7 +23,7 @@ import { J3Card, J3Grid } from "@j3w1/ui";
 
 ## Usage
 
-Use the raised card for a short summary. Static cards have no hover effect. Put actions inside the card.
+Use the raised card for a short summary. Static cards have no hover effect. Put actions inside the card. Use J3Panel for fixed-height scrolling content.
 
 ### Do and don't
 

@@ -70,11 +70,11 @@ that checkout. Repeat the Appearance selections after reopening Orca.
 
 ## Screenshots
 
-![j3w1 true-black OLED dark theme in Orca: TypeScript editor, file tree with red folder outlines and rose file icons, and terminal with Hack Nerd Font](dist/images/cover.png)
+![j3w1 true-black OLED dark theme in Orca: TypeScript editor with rose text and darker rose second lines, file tree with red folder outlines and rose file icons, and terminal with Hack Nerd Font](dist/images/cover.png)
 
 ![j3w1 theme on Orca's Source Control diff view showing green additions and red deletions on a true-black canvas](dist/images/diff.png)
 
-![j3w1 Dark theme and bundled Hack Nerd Font selected in Orca Appearance and Terminal settings](dist/images/settings.png)
+![j3w1 App theme, j3w1 Icons theme, and bundled Hack Nerd Font selected in Orca Appearance and Terminal settings](dist/images/settings.png)
 
 ## Android app (until Orca supports plugin themes there)
 

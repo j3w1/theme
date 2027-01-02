@@ -585,7 +585,7 @@ export default defineConfig({
 <template>
   <J3Provider time-zone="America/Lima" selectable>
     <J3Stack :gap="4">
-      <J3Cluster justify="end">
+      <J3Cluster justify="end" :wrap="false">
         <J3Icon name="incoming" brand :size="18" />
         <code v-j3-selectable="'all'">123</code>
       </J3Cluster>

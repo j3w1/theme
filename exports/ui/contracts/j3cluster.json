@@ -35,6 +35,12 @@
         "type": "boolean | \"all\"",
         "required": false,
         "description": "Inherit selection or choose true, false or all."
+      },
+      "wrap": {
+        "type": "boolean",
+        "required": false,
+        "description": "Wrap items onto additional rows when width runs out. On by default; set false to keep one row (flex-wrap: nowrap).",
+        "default": true
       }
     },
     "slots": {
@@ -49,7 +55,7 @@
       "--v5-size-gap"
     ],
     "purpose": "Group short labels or actions in a row that can wrap.",
-    "usage": "Use a cluster for independent controls. Choose a toolbar when one arrow-key group is required.",
+    "usage": "Use a cluster for independent controls. Set :wrap=\"false\" to keep items on one row. Choose a toolbar when one arrow-key group is required.",
     "onPhones": "Actions wrap as a group and leave space between tap targets.",
     "doAndDont": {
       "do": [
@@ -86,7 +92,7 @@
       "notes": []
     },
     "keyboard": "The layout adds no tab stop. Its children keep their own keyboard behavior and source order.",
-    "accessibility": "Arranges children in a wrapping row without adding a role or landmark. Reading and focus order follow the source, never reversed. The gap defaults to v5.size.gap; gap and padding take pixels. Selection follows the provider and defaults to on for content.",
+    "accessibility": "Arranges children in a wrapping row without adding a role or landmark (set wrap=false for flex-wrap: nowrap). Reading and focus order follow the source, never reversed. The gap defaults to v5.size.gap; gap and padding take pixels. Selection follows the provider and defaults to on for content.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3cluster/",
     "markdownUrl": "https://j3w1.github.io/theme/components/j3cluster.md"
   }

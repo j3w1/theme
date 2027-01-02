@@ -23,7 +23,7 @@ import { J3Badge, J3Chip, J3Cluster } from "@j3w1/ui";
 
 ## Usage
 
-Use a cluster for independent controls. Choose a toolbar when one arrow-key group is required.
+Use a cluster for independent controls. Set :wrap="false" to keep items on one row. Choose a toolbar when one arrow-key group is required.
 
 ### Do and don't
 
@@ -49,7 +49,7 @@ The layout adds no tab stop. Its children keep their own keyboard behavior and s
 
 ## Accessibility
 
-Arranges children in a wrapping row without adding a role or landmark. Reading and focus order follow the source, never reversed. The gap defaults to v5.size.gap; gap and padding take pixels. Selection follows the provider and defaults to on for content.
+Arranges children in a wrapping row without adding a role or landmark (set wrap=false for flex-wrap: nowrap). Reading and focus order follow the source, never reversed. The gap defaults to v5.size.gap; gap and padding take pixels. Selection follows the provider and defaults to on for content.
 
 ## Focus ring
 
@@ -66,6 +66,7 @@ Import from `@j3w1/ui`.
 | `justify` | `"start" \| "center" \| "end" \| "space-between" \| "space-around" \| "space-evenly"` | No | — | Alignment along the main axis. |
 | `padding` | `number` | No | — | Inner spacing in pixels. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+| `wrap` | `boolean` | No | `true` | Wrap items onto additional rows when width runs out. On by default; set false to keep one row (flex-wrap: nowrap). |
 
 | Slot | Props | Description |
 | --- | --- | --- |

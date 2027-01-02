@@ -3,8 +3,9 @@ import type { J3RouteLocation } from "../primitives/route-link";
 import type { ComponentMetadata } from "./component";
 
 // J3Link: the frozen v1.38 kit's text link (layout.js J3Link, url.js linkAttrs). to is a vue-router location through
-// route-link.ts, as J3Breadcrumbs takes it; download is a plain attribute the component reads; icon is not
-// ported here; see the component record.
+// route-link.ts, as J3Breadcrumbs takes it; download is a plain attribute the component reads.
+// icon is intentionally not ported here (#1149): spec/rules/actions.md (link.icons) places a leading J3Icon beside
+// J3Link so the hairline underline stops at the text, keeping J3Link inline in prose and free of J3Icon's bundle weight.
 
 export type { J3RouteLocation };
 
