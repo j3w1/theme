@@ -2,6 +2,7 @@ import { mount } from "@vue/test-utils";
 import { createSSRApp, defineComponent, h, nextTick, ref } from "vue";
 import { renderToString } from "@vue/server-renderer";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import paths from "../src/icons/paths.json";
 import UI, {
   J3Graph,
   J3NodeChip,
@@ -725,6 +726,40 @@ describe("J3NodeChip", () => {
     await nextTick();
     expect(wrapper.find("button.j3-node-chip").attributes("aria-label")).toBe("Caller label");
     wrapper.unmount();
+  });
+
+  it("maps all seven roles (and coordinator alias) to distinct role icons without currency or fallback grid (#1199)", () => {
+    const cases = [
+      ["director", paths.director, "currentColor"],
+      ["lead", paths.lead, undefined],
+      ["orchestrator", paths.orchestrator, undefined],
+      ["coordinator", paths.orchestrator, undefined],
+      ["reviewer", paths.reviewer, undefined],
+      ["scout", paths.scout, undefined],
+      ["analyst", paths.analyst, undefined],
+      ["challenger", paths.challenger, undefined],
+    ] as const;
+    const distinctSeven = new Set<string>();
+    for (const [role, expectedPath, expectedFill] of cases) {
+      const wrapper = mount(J3NodeChip, { props: { label: role, role: `  ${role.toUpperCase()}  `, state: "working" } });
+      const svg = wrapper.get(".j3-node-chip-glyph svg");
+      const pathEl = wrapper.get(".j3-node-chip-glyph path");
+      const d = pathEl.attributes("d")!;
+      expect(svg.attributes("viewBox"), role).toBe("0 0 24 24");
+      expect(svg.attributes("stroke-width"), role).toBe("1.8");
+      expect(d, role).toBe(expectedPath);
+      expect(d, `${role} must not draw sol`).not.toBe(paths.sol);
+      expect(d, `${role} must not draw grid`).not.toBe(paths.grid);
+      expect(pathEl.attributes("fill"), role).toBe(expectedFill);
+      if (role !== "coordinator") distinctSeven.add(d);
+      wrapper.unmount();
+    }
+    expect(distinctSeven.size).toBe(7);
+
+    // Unknown role still falls back to grid.
+    const unknown = mount(J3NodeChip, { props: { label: "Other", role: "unknown-role", state: "idle" } });
+    expect(unknown.get(".j3-node-chip-glyph path").attributes("d")).toBe(paths.grid);
+    unknown.unmount();
   });
 });
 

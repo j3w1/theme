@@ -13,7 +13,6 @@ import type { J3GraphMethods, J3GraphNode } from "../metadata/graph";
 import {
   buildAgentGraphModel,
   callPulseOptions,
-  isAttentionAgentState,
   NOT_RECORDED_LABEL,
 } from "../primitives/agent-graph";
 import J3Button from "./J3Button.vue";
@@ -173,8 +172,14 @@ function pulseCall(callId: string, options?: J3AgentGraphPulseOptions): boolean 
   return graphRef.value.pulse(linkId, callPulseOptions(options?.state, options?.direction, Boolean(options?.loop)));
 }
 
+const ROLE_ICONS: Record<string, string> = {
+  director: "director", lead: "lead", orchestrator: "orchestrator", coordinator: "orchestrator",
+  worker: "code", builder: "code", reviewer: "reviewer", scout: "scout", analyst: "analyst", challenger: "challenger", designer: "edit",
+};
 const nodeIcon = (node: J3GraphNode) =>
-  model.value.nodeKindById.get(String(node.id ?? "")) === "tool" ? "terminal" : isAttentionAgentState(node.state) ? "warning" : "grid";
+  model.value.nodeKindById.get(String(node.id ?? "")) === "tool"
+    ? "terminal"
+    : ROLE_ICONS[(node.role ?? "").toLowerCase()] ?? "orchestrator";
 
 defineExpose<J3AgentGraphMethods>({ fit: () => graphRef.value?.fit(), focusNode, pulseCall });
 </script>

@@ -481,6 +481,27 @@
       "open()": "Ask the parent to open the drawer through v-model:open.",
       "close()": "Ask the parent to close the drawer through v-model:open. It works while busy too."
     },
+    "J3DockPanel": {
+      "side": "Edge the panel docks to: right (default) or left.",
+      "width": "Preferred docked width in pixels or a CSS length (capped at 540 px on the right and 320 px on the left).",
+      "mode": "Layout mode: auto switches docked (>= 1024 px), content-fill (600-1023 px right), and fullscreen (< 600 px).",
+      "railOffset": "Inline-start offset in pixels reserved for J3NavRail in content-fill mode.",
+      "persistent": "Keep the panel open on Escape. The Close or Back button still works.",
+      "backLabel": "Label on the Back button shown in content-fill and fullscreen modes.",
+      "closeLabel": "Accessible label for the Close icon button in docked mode.",
+      "scrollKey": "Remember scroll position per history entry in the panel body.",
+      "#title-extra": "Optional badge or tag beside the panel title.",
+      "#header-actions": "Add actions to the header before the Close button.",
+      "#footer": "Optional footer row anchored at the bottom of the panel.",
+      "open()": "Ask the parent to open the panel through v-model:open.",
+      "close()": "Ask the parent to close the panel through v-model:open."
+    },
+    "J3NavRail": {
+      "items": "Primary destinations shown in the vertical rail or horizontal phone strip.",
+      "utilityItems": "Secondary utility destinations pinned at the bottom of the rail or trailing in the phone strip.",
+      "mode": "Layout mode: auto switches wide (>= 1280), tablet (>= 900), fold (>= 600), and bottom (< 600).",
+      "#item": "Replace the icon and word inside a destination button."
+    },
     "J3EditorSearch": {
       "@options": "Emits the enabled case, word and expression modes.",
       "@replace": "Fires when the user requests replace.",

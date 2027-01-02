@@ -66,8 +66,8 @@ export function verifyPackageModules(files, components) {
   return { modules: files.size, coreModules: core.modules.size, coreGzipBytes: gzipBytes };
 }
 
-// Whole-core-entry gzip limit (A46): bumped to next KiB (614 KiB) for #1184 after #1186/#1190/#1191 (measured 628399 B in run 53304944398, lead-approved).
-export const CORE_GZIP_LIMIT_BYTES = 614 * 1024;
+// Whole-core-entry gzip limit (A46): bumped to next KiB (617 KiB) for #1184 after #1195/#1201 (lead-approved).
+export const CORE_GZIP_LIMIT_BYTES = 617 * 1024;
 export const STYLES_GZIP_LIMIT_BYTES = 92 * 1024;
 
 /** Fails when a part of the package is over its limit. */

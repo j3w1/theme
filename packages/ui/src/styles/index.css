@@ -62,8 +62,10 @@
 @import "./components/j3card.css";
 @import "./components/j3dialog.css";
 @import "./components/j3drawer.css";
+@import "./components/j3dockpanel.css";
 @import "./components/j3confirmdialog.css";
 @import "./components/j3sidebarnav.css";
+@import "./components/j3navrail.css";
 @import "./components/j3prose.css";
 @import "./components/j3pagination.css";
 @import "./components/j3toolbar.css";

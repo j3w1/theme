@@ -59,7 +59,7 @@ const names = [
   "J3WorkspaceSwitcher",
   "J3Disclosure", "J3Tree",
   "J3Menu",
-  "J3Dialog", "J3Drawer", "J3ConfirmDialog",
+  "J3Dialog", "J3Drawer", "J3DockPanel", "J3NavRail", "J3ConfirmDialog",
   // C3 components (C3 coordinator).
   "J3Badge", "J3Chip", "J3Avatar",
   "J3Skeleton", "J3LoadingIndicator", "J3Progress", "J3RouteProgress",
@@ -301,7 +301,7 @@ test("the focus table covers every shipped component in it and only them", async
     "J3Disclosure", "J3Tree",
     "J3Menu",
     "J3Panel", "J3Card",
-    "J3Dialog", "J3Drawer", "J3ConfirmDialog",
+    "J3Dialog", "J3Drawer", "J3DockPanel", "J3NavRail", "J3ConfirmDialog",
     "J3Prose",
     "J3Pagination", "J3Toolbar",
     "J3HoverCard",
