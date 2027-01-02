@@ -98,7 +98,7 @@
     },
     "anatomy": {
       "parts": [
-        "A native scrolling viewport supplies movement. The overlaid thumb and arrows occupy a 12 px gutter without shifting content."
+        "A native scrolling viewport supplies movement. The overlaid thumb and arrows sit in a narrow gutter without shifting content."
       ],
       "note": null
     },

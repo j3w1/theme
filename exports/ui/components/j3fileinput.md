@@ -42,7 +42,7 @@ The model receives File objects. The caller owns upload progress and retry. This
 
 ### Do and don't
 
-- Do: Show per-file 3 px solid red progress bars and clear size/type limits before drop.
+- Do: Show per-file solid red progress bars and clear size/type limits before drop.
 - Don't: Don’t render browser-default “Choose File · No file chosen” chrome.
 
 ### On phones

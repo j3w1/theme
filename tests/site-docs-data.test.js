@@ -7,6 +7,7 @@ import { anchorFor, SITE_COMPONENT_SECTIONS } from "../scripts/lib/anchors.mjs";
 import { loadPageText } from "../scripts/lib/ui-page-text.mjs";
 import {
   DOCS_SOURCE_BRANCH,
+  buildAgentLinks,
   buildApiTableRows,
   buildBreadcrumbs,
   buildComponentMetaDescription,
@@ -447,4 +448,30 @@ test("every example has one script and one style block, so its Script and Style 
   }
   const [script] = splitExampleTabs(await fs.readFile(path.join(dir, "J3Ledger.vue"), "utf8"));
   assert.match(script.text, /import \{ J3Ledger, .*"@j3w1\/ui"/);
+});
+
+test("every canonical route exposes tag-pinned agent export links (never main) pointing to real repo files", async () => {
+  const detailed = await buildDetailedRoutes();
+  const tagPrefix = `https://github.com/j3w1/theme/blob/v${detailed.version}/`;
+  const agentsEntry = `${tagPrefix}agents/consume.md`;
+  const checkedPaths = new Set();
+
+  for (const route of detailed.orderedRoutes) {
+    const links = buildAgentLinks(route, detailed.version);
+    assert.ok(links.length >= 2, `${route.id} must have matching export + agents entry links`);
+    assert.ok(links.some((link) => link.href === agentsEntry), `${route.id} must link to ${agentsEntry}`);
+    for (const link of links) {
+      assert.ok(link.href.startsWith(tagPrefix), `${route.id} link ${link.href} must pin tag v${detailed.version}`);
+      assert.equal(link.href.includes("/blob/main/"), false, `${route.id} link must never use main`);
+      const relPath = link.href.slice(tagPrefix.length);
+      if (!checkedPaths.has(relPath)) {
+        checkedPaths.add(relPath);
+        await fs.access(path.join(repoRoot, relPath));
+      }
+    }
+    if (route.kind === "component") {
+      assert.ok(links.some((link) => link.href === `${tagPrefix}exports/ui/briefs/${route.id}.md`), `${route.id} brief link`);
+      assert.ok(links.some((link) => link.href === `${tagPrefix}exports/ui/contracts/${route.id}.json`), `${route.id} contract link`);
+    }
+  }
 });

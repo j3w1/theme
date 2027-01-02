@@ -584,7 +584,7 @@ Swipe inside the panel. A visible indicator marks content beyond its edge.
 
 ### Anatomy
 
-1. A native scrolling viewport supplies movement. The overlaid thumb and arrows occupy a 12 px gutter without shifting content.
+1. A native scrolling viewport supplies movement. The overlaid thumb and arrows sit in a narrow gutter without shifting content.
 
 ## States
 
@@ -2994,7 +2994,7 @@ Set inclusive min, max, and step bounds so the input width reflects the expected
 ### Do and don't
 
 - Do: Size the field to the expected digit count and bound min/max explicitly.
-- Don't: Don’t stretch a two-digit number field across a full 600 px column.
+- Don't: Don’t stretch a two-digit number field across a full column.
 
 ### On phones
 
@@ -3369,7 +3369,7 @@ Enter commits a valid change and Escape restores the original. Too-long and requ
 
 ### Do and don't
 
-- Do: Keep read and edit modes the exact same 24 px height so table rows stay rock-steady.
+- Do: Keep read and edit modes the exact same height so table rows stay rock-steady.
 - Don't: Don’t use inline edit for multi-field validation forms (use J3Fieldset or J3Dialog).
 
 ### On phones
@@ -4223,7 +4223,7 @@ Theme 5.8.1 · Forms > Date and time
 
 [Documentation](https://j3w1.github.io/theme/components/j3datepicker/)
 
-Choose or type a single date, date with time, or date range in one compact 24 px field.
+Choose or type a single date, date with time, or date range in one compact field.
 
 ## Example
 
@@ -4244,14 +4244,14 @@ const releaseDate = ref("2026-12-12");
 
 ## Usage
 
-A date range is always one J3DatePicker in range mode, never two separate date fields. Typing validates on Enter or blur without committing invalid or half-chosen dates.
+Typing validates on Enter or blur without committing invalid or half-chosen dates.
 
 ### Do and don't
 
-- Do: Keep the field compact (24 px high, sized to its date content); let the calendar open at its width.
-- Do: Use ONE J3DatePicker with range for start-to-end spans, passing presets only when quick picks help.
+- Do: Keep the field compact and sized to its date content; let the calendar open at its width.
+- Do: Use one J3DatePicker with range for start-to-end spans; add presets only when quick picks help.
 - Don't: Stretch the field or the calendar across the column.
-- Don't: Build a date range from two separate J3DatePicker fields (no From/Through pair).
+- Don't: Split a date range into separate From and Through fields.
 
 ### On phones
 
@@ -4259,8 +4259,8 @@ Opens as a bottom sheet. In range mode, months stack vertically to scroll above 
 
 ### Anatomy
 
-1. **Date field** keeps the clear × and trigger inside one compact 24 px frame.
-2. **Calendar** marks the chosen day (or Start/End endpoints and tinted range band) and disables unavailable dates.
+1. **Date field** keeps the clear × and trigger inside one compact frame.
+2. **Calendar** marks the chosen day or range endpoints and disables unavailable dates.
 3. **Time** can be set separately in single-date mode.
 
 ## States
@@ -4405,7 +4405,7 @@ Choose one month, several months or a month span. Click toggles a month; Shift-c
 
 ### On phones
 
-Opens inside a bottom sheet with wrapping quick picks and the 3x4 month grid centred inside 412 px and 768 px viewports.
+Opens inside a bottom sheet with wrapping quick picks and a centred month grid on narrow screens.
 
 ### Anatomy
 
@@ -4538,7 +4538,7 @@ const followUp = ref<J3FollowUpValue | null>({ date: "2026-01-02", time: "09:00"
 
 ## Usage
 
-Model a local date (YYYY-MM-DD) with an optional 24-hour time (HH:mm). Pass now or timeZone when working in another time zone or under a fixed test clock.
+Model a local date (YYYY-MM-DD) with an optional 24-hour time (HH:mm). Pass now or timeZone when working in another time zone.
 
 ### Do and don't
 
@@ -4547,7 +4547,7 @@ Model a local date (YYYY-MM-DD) with an optional 24-hour time (HH:mm). Pass now 
 
 ### On phones
 
-Quick choices and the calendar open in a bottom sheet. Rows and values wrap cleanly at 412 px and doubled text.
+Quick choices and the calendar open in a bottom sheet. Rows and values wrap cleanly on narrow screens and enlarged text.
 
 ### Anatomy
 
@@ -5217,7 +5217,7 @@ The model receives File objects. The caller owns upload progress and retry. This
 
 ### Do and don't
 
-- Do: Show per-file 3 px solid red progress bars and clear size/type limits before drop.
+- Do: Show per-file solid red progress bars and clear size/type limits before drop.
 - Don't: Don’t render browser-default “Choose File · No file chosen” chrome.
 
 ### On phones
@@ -6912,7 +6912,7 @@ Use arrows and Home or End to browse enabled items. Enter chooses one item and E
 
 ### Do and don't
 
-- Do: Put destructive items last after a 1 px divider.
+- Do: Put destructive items last after a divider.
 - Don't: Don’t use J3Menu for form selection; use J3Select.
 
 ### On phones
@@ -10601,7 +10601,7 @@ import { J3Gauge } from "@j3w1/ui";
 
 ## Usage
 
-Place the label and reset caption on the left, the 6 px bar in the middle, and tabular figures on the right. Stack aligned meters together.
+Place the label and reset caption on the left, the bar in the middle, and tabular figures on the right. Stack aligned meters together.
 
 ### Do and don't
 
@@ -11233,7 +11233,7 @@ Use a short status. Keep recovery actions available on the original page after d
 
 ### Do and don't
 
-- Do: Use toasts for brief feedback and busy uploads with 2 px progress.
+- Do: Use toasts for brief feedback and busy uploads with inline progress.
 - Don't: Never auto-dismiss critical errors before the user can read or retry them.
 
 ### On phones
@@ -11495,7 +11495,7 @@ Drive loading from the actual navigation lifecycle and always clear it on failur
 ### Do and don't
 
 - Do: Mount once at the top of J3AppBar and delay 120 ms so cached routes stay calm.
-- Don't: Don’t add white leading-edge glows or drop shadows to the 2 px route bar.
+- Don't: Don’t add white leading-edge glows or drop shadows to the route bar.
 
 ### On phones
 
@@ -12248,7 +12248,7 @@ Name the decision in the title. Use a short verb for the primary action. A long 
 
 ### Do and don't
 
-- Do: Keep dialogs focused on one decision (400 px default) with verb-specific confirm buttons.
+- Do: Keep dialogs focused on one decision with verb-specific confirm buttons.
 - Don't: Don’t open a dialog from inside another dialog or use vague “OK / Cancel” buttons for destructive actions.
 
 ### On phones
@@ -14724,11 +14724,11 @@ const costs: readonly J3AllocationSplitItem[] = [
 
 ## Usage
 
-Hovering or selecting a row highlights its segment. An empty split renders a 1 px hairline track with 0 and a short caption.
+Hovering or selecting a row highlights its segment. An empty split renders a hairline track with 0 and a short caption.
 
 ### Do and don't
 
-- Do: Hovering or selecting a row highlights its segment. An empty split renders a 1 px hairline track with 0 and a short caption.
+- Do: Hovering or selecting a row highlights its segment. An empty split renders a hairline track with 0 and a short caption.
 - Don't: Avoid using colour as the only indication of a change.
 
 ### On phones

@@ -166,3 +166,23 @@ it("the docs theme installs the kit", () => {
   expect(use).toHaveBeenCalledTimes(1);
   expect(component).toHaveBeenCalledWith("J3Callout", expect.anything());
 });
+
+it("renders optional agentLinks in the right rail and nav without altering footer pager links", async () => {
+  const withAgentLinks: J3DocsPage = {
+    ...start,
+    agentLinks: [
+      { label: "Component brief", href: "https://github.com/acme/ui/blob/v1.2.0/exports/ui/briefs/j3button.md" },
+      { label: "Agent guide", href: "https://github.com/acme/ui/blob/v1.2.0/agents/consume.md" },
+    ],
+  };
+  wrapper = draw({ page: withAgentLinks });
+  await flushPromises();
+  expect(wrapper.findAll(".docs-agent-links a").map((link) => link.attributes("href"))).toEqual([
+    "https://github.com/acme/ui/blob/v1.2.0/exports/ui/briefs/j3button.md",
+    "https://github.com/acme/ui/blob/v1.2.0/agents/consume.md",
+  ]);
+  expect(wrapper.findAll(".docs-rail-link").map((link) => link.attributes("href"))).toContain(
+    "https://github.com/acme/ui/blob/v1.2.0/agents/consume.md",
+  );
+  expect(wrapper.findAll(".docs-footer a").map((link) => link.attributes("href"))).toEqual(["/docs/", "/docs/usage/"]);
+});

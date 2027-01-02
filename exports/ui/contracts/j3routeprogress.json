@@ -64,7 +64,7 @@
         "Mount once at the top of J3AppBar and delay 120 ms so cached routes stay calm."
       ],
       "dont": [
-        "Don’t add white leading-edge glows or drop shadows to the 2 px route bar."
+        "Don’t add white leading-edge glows or drop shadows to the route bar."
       ]
     },
     "anatomy": {

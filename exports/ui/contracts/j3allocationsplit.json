@@ -96,11 +96,11 @@
       "--v5-type-mono"
     ],
     "purpose": "Break one total amount into proportional segments paired with a right-aligned tabular breakdown list.",
-    "usage": "Hovering or selecting a row highlights its segment. An empty split renders a 1 px hairline track with 0 and a short caption.",
+    "usage": "Hovering or selecting a row highlights its segment. An empty split renders a hairline track with 0 and a short caption.",
     "onPhones": "Tap a category row to inspect a segment or read the complete table.",
     "doAndDont": {
       "do": [
-        "Hovering or selecting a row highlights its segment. An empty split renders a 1 px hairline track with 0 and a short caption."
+        "Hovering or selecting a row highlights its segment. An empty split renders a hairline track with 0 and a short caption."
       ],
       "dont": [
         "Avoid using colour as the only indication of a change."

@@ -32,6 +32,68 @@ import { splitMarks } from "./marks.mjs";
 /** Pages a closing link names by what the reader does there, not by their title. */
 const CLOSING_LINKS = { checklist: "Accessibility checklist", forms: "Save a release draft" };
 
+/** Per-doc-page matching repository export or rule file, always linked at tag `v<version>` (never `main`). */
+const DOC_PAGE_AGENT_EXPORTS = Object.freeze({
+  principles: { label: "Principles rules", path: "spec/rules/principles.md" },
+  install: { label: "Package rules", path: "spec/rules/package.md" },
+  "use-in-vue": { label: "Component rules", path: "spec/rules/components.md" },
+  "build-docs": { label: "Docs rules", path: "spec/rules/docs-content.md" },
+  colour: { label: "Colour rules", path: "spec/rules/colour.md" },
+  type: { label: "Typography rules", path: "spec/rules/type.md" },
+  "spacing-and-density": { label: "Density & focus rules", path: "spec/rules/lines-density-focus.md" },
+  motion: { label: "Motion & mobile rules", path: "spec/rules/motion-mobile.md" },
+  icons: { label: "Icon rules", path: "spec/rules/icons-brands.md" },
+  scrollbar: { label: "Scrolling rules", path: "spec/rules/scrolling.md" },
+  checklist: { label: "Docs rules", path: "spec/rules/docs-content.md" },
+  contrast: { label: "Contrast report", path: "exports/contrast.md" },
+  "focus-and-selection": { label: "Focus rules", path: "spec/rules/lines-density-focus.md" },
+  tokens: { label: "Resolved tokens", path: "exports/tokens.resolved.json" },
+  components: { label: "Component catalogue", path: "exports/ui/components.json" },
+  forms: { label: "Forms rules", path: "spec/rules/forms.md" },
+  "tables-and-filters": { label: "Data & feedback rules", path: "spec/rules/data-feedback.md" },
+  chat: { label: "Messaging rules", path: "spec/rules/messaging.md" },
+  dashboards: { label: "Page pattern rules", path: "spec/rules/patterns.md" },
+  "finance-patterns": { label: "Finance rules", path: "spec/rules/finance.md" },
+  "editor-colour-scheme": { label: "Code & editor rules", path: "spec/rules/code.md" },
+  "editor-syntax": { label: "Code & editor rules", path: "spec/rules/code.md" },
+  "editor-chrome": { label: "Code & editor rules", path: "spec/rules/code.md" },
+  "editor-diff": { label: "Code & editor rules", path: "spec/rules/code.md" },
+  "editor-terminal": { label: "Code & editor rules", path: "spec/rules/code.md" },
+  "editor-exports": { label: "Code & editor rules", path: "spec/rules/code.md" },
+  "app-themes": { label: "Platform rules", path: "spec/rules/platforms.md" },
+  playground: { label: "Component catalogue", path: "exports/ui/components.json" },
+});
+
+/**
+ * Plain, tag-pinned (`v<version>`, never `main`) links to the matching machine-readable export
+ * for this page and the agents entry file.
+ */
+export function buildAgentLinks(route, version) {
+  const tag = `v${version}`;
+  const blob = `https://github.com/j3w1/theme/blob/${tag}`;
+  const links = [];
+  if (route.kind === "component") {
+    links.push(
+      { id: "brief", label: "Component brief", href: `${blob}/exports/ui/briefs/${route.id}.md` },
+      { id: "contract", label: "JSON contract", href: `${blob}/exports/ui/contracts/${route.id}.json` },
+    );
+  } else if (route.kind === "app-theme" && route.port) {
+    links.push(
+      { id: "port-guide", label: `${route.title} port guide`, href: `${blob}/ports/${route.port}/README.md` },
+      { id: "port-manifest", label: "Port manifest", href: `${blob}/ports/${route.port}/port.json` },
+    );
+  } else if (route.kind === "gallery") {
+    links.push({ id: "catalogue", label: "Component catalogue", href: `${blob}/exports/ui/components.json` });
+  } else if (Object.hasOwn(DOC_PAGE_AGENT_EXPORTS, route.id)) {
+    const exp = DOC_PAGE_AGENT_EXPORTS[route.id];
+    links.push({ id: "export", label: exp.label, href: `${blob}/${exp.path}` });
+  } else {
+    links.push({ id: "index", label: "Repository index", href: `${blob}/exports/llms.txt` });
+  }
+  links.push({ id: "agents", label: "Agent guide", href: `${blob}/agents/consume.md` });
+  return links;
+}
+
 export { buildApiTableRows };
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -608,6 +670,7 @@ export function buildPageChromeModel(route, detailed, readingOrder = buildReadin
           ? withSiteBase(detailed.siteBase, `/playground/?c=${route.id}`)
           : undefined,
     },
+    agentLinks: buildAgentLinks(route, detailed.version),
     updated,
   };
 }

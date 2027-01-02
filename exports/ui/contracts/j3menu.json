@@ -119,7 +119,7 @@
     "onPhones": "Commands appear in a bottom sheet, with related rows together.",
     "doAndDont": {
       "do": [
-        "Put destructive items last after a 1 px divider."
+        "Put destructive items last after a divider."
       ],
       "dont": [
         "Don’t use J3Menu for form selection; use J3Select."

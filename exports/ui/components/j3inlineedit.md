@@ -28,7 +28,7 @@ Enter commits a valid change and Escape restores the original. Too-long and requ
 
 ### Do and don't
 
-- Do: Keep read and edit modes the exact same 24 px height so table rows stay rock-steady.
+- Do: Keep read and edit modes the exact same height so table rows stay rock-steady.
 - Don't: Don’t use inline edit for multi-field validation forms (use J3Fieldset or J3Dialog).
 
 ### On phones

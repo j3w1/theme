@@ -147,7 +147,7 @@
     "onPhones": "Tap Browse to open the device picker. Selected names wrap inside the list.",
     "doAndDont": {
       "do": [
-        "Show per-file 3 px solid red progress bars and clear size/type limits before drop."
+        "Show per-file solid red progress bars and clear size/type limits before drop."
       ],
       "dont": [
         "Don’t render browser-default “Choose File · No file chosen” chrome."

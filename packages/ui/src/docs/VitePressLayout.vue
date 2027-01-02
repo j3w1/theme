@@ -417,6 +417,15 @@ defineExpose({ updateWide: () => { isWide.value = showsWide(); } });
                 <J3Button class="docs-footer-top" variant="tertiary" icon="up" @click="backToTop">Back to top</J3Button>
               </div>
             </footer>
+            <nav v-if="shownPage.agentLinks?.length" aria-label="Agent files" class="docs-agent-links">
+              <a
+                v-for="link in shownPage.agentLinks"
+                :key="link.href"
+                :href="link.href"
+                target="_blank"
+                rel="noopener noreferrer"
+              >{{ link.label }}<span class="docs-link-out" aria-hidden="true" /><span class="docs-link-note"> (opens in a new tab)</span></a>
+            </nav>
           </main>
         </div>
       </J3ScrollArea>
@@ -430,6 +439,15 @@ defineExpose({ updateWide: () => { isWide.value = showsWide(); } });
           <template #extra>
             <a :ref="trimIcon" v-if="theme.repository" class="docs-rail-link" :href="`${theme.repository}/issues/new`" target="_blank" rel="noopener noreferrer"><J3Icon name="warning" :size="12" />Report an issue<span class="docs-link-out" aria-hidden="true" /><span class="docs-link-note"> (opens in a new tab)</span></a>
             <a :ref="trimIcon" v-if="shownPage.sourceHref" class="docs-rail-link" :href="shownPage.sourceHref" target="_blank" rel="noopener noreferrer"><J3Icon name="code" :size="12" />View source<span class="docs-link-out" aria-hidden="true" /><span class="docs-link-note"> (opens in a new tab)</span></a>
+            <a
+              v-for="link in shownPage.agentLinks ?? []"
+              :key="link.href"
+              :ref="trimIcon"
+              class="docs-rail-link"
+              :href="link.href"
+              target="_blank"
+              rel="noopener noreferrer"
+            ><J3Icon name="file" :size="12" />{{ link.label }}<span class="docs-link-out" aria-hidden="true" /><span class="docs-link-note"> (opens in a new tab)</span></a>
           </template>
         </J3DocsOutline>
       </template>

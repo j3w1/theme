@@ -29,7 +29,7 @@ const followUp = ref<J3FollowUpValue | null>({ date: "2026-01-02", time: "09:00"
 
 ## Usage
 
-Model a local date (YYYY-MM-DD) with an optional 24-hour time (HH:mm). Pass now or timeZone when working in another time zone or under a fixed test clock.
+Model a local date (YYYY-MM-DD) with an optional 24-hour time (HH:mm). Pass now or timeZone when working in another time zone.
 
 ### Do and don't
 
@@ -38,7 +38,7 @@ Model a local date (YYYY-MM-DD) with an optional 24-hour time (HH:mm). Pass now 
 
 ### On phones
 
-Quick choices and the calendar open in a bottom sheet. Rows and values wrap cleanly at 412 px and doubled text.
+Quick choices and the calendar open in a bottom sheet. Rows and values wrap cleanly on narrow screens and enlarged text.
 
 ### Anatomy
 

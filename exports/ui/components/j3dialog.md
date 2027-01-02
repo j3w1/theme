@@ -99,7 +99,7 @@ Name the decision in the title. Use a short verb for the primary action. A long 
 
 ### Do and don't
 
-- Do: Keep dialogs focused on one decision (400 px default) with verb-specific confirm buttons.
+- Do: Keep dialogs focused on one decision with verb-specific confirm buttons.
 - Don't: Don’t open a dialog from inside another dialog or use vague “OK / Cancel” buttons for destructive actions.
 
 ### On phones

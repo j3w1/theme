@@ -125,7 +125,7 @@
     "onPhones": "Forms use the full viewport with a scrolling body and persistent action footer.",
     "doAndDont": {
       "do": [
-        "Keep dialogs focused on one decision (400 px default) with verb-specific confirm buttons."
+        "Keep dialogs focused on one decision with verb-specific confirm buttons."
       ],
       "dont": [
         "Don’t open a dialog from inside another dialog or use vague “OK / Cancel” buttons for destructive actions."

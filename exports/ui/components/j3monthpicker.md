@@ -36,7 +36,7 @@ Choose one month, several months or a month span. Click toggles a month; Shift-c
 
 ### On phones
 
-Opens inside a bottom sheet with wrapping quick picks and the 3x4 month grid centred inside 412 px and 768 px viewports.
+Opens inside a bottom sheet with wrapping quick picks and a centred month grid on narrow screens.
 
 ### Anatomy
 

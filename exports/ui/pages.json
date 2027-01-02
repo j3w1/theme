@@ -110,11 +110,11 @@
       "name": "J3AllocationSplit",
       "group": "Finance > Ledger",
       "purpose": "Break one total amount into proportional segments paired with a right-aligned tabular breakdown list.",
-      "usage": "Hovering or selecting a row highlights its segment. An empty split renders a 1 px hairline track with 0 and a short caption.",
+      "usage": "Hovering or selecting a row highlights its segment. An empty split renders a hairline track with 0 and a short caption.",
       "onPhones": "Tap a category row to inspect a segment or read the complete table.",
       "doAndDont": {
         "do": [
-          "Hovering or selecting a row highlights its segment. An empty split renders a 1 px hairline track with 0 and a short caption."
+          "Hovering or selecting a row highlights its segment. An empty split renders a hairline track with 0 and a short caption."
         ],
         "dont": [
           "Avoid using colour as the only indication of a change."
@@ -1782,23 +1782,23 @@
       "id": "j3datepicker",
       "name": "J3DatePicker",
       "group": "Forms > Date and time",
-      "purpose": "Choose or type a single date, date with time, or date range in one compact 24 px field.",
-      "usage": "A date range is always one J3DatePicker in range mode, never two separate date fields. Typing validates on Enter or blur without committing invalid or half-chosen dates.",
+      "purpose": "Choose or type a single date, date with time, or date range in one compact field.",
+      "usage": "Typing validates on Enter or blur without committing invalid or half-chosen dates.",
       "onPhones": "Opens as a bottom sheet. In range mode, months stack vertically to scroll above a pinned summary and primary Confirm button, keeping the grid and actions inside the viewport.",
       "doAndDont": {
         "do": [
-          "Keep the field compact (24 px high, sized to its date content); let the calendar open at its width.",
-          "Use ONE J3DatePicker with range for start-to-end spans, passing presets only when quick picks help."
+          "Keep the field compact and sized to its date content; let the calendar open at its width.",
+          "Use one J3DatePicker with range for start-to-end spans; add presets only when quick picks help."
         ],
         "dont": [
           "Stretch the field or the calendar across the column.",
-          "Build a date range from two separate J3DatePicker fields (no From/Through pair)."
+          "Split a date range into separate From and Through fields."
         ]
       },
       "anatomy": {
         "parts": [
-          "**Date field** keeps the clear × and trigger inside one compact 24 px frame.",
-          "**Calendar** marks the chosen day (or Start/End endpoints and tinted range band) and disables unavailable dates.",
+          "**Date field** keeps the clear × and trigger inside one compact frame.",
+          "**Calendar** marks the chosen day or range endpoints and disables unavailable dates.",
           "**Time** can be set separately in single-date mode."
         ],
         "note": null
@@ -1824,7 +1824,32 @@
       ],
       "change": null,
       "a11y": {
-        "keys": [],
+        "keys": [
+          [
+            "ArrowDown",
+            "Open the calendar from the input; move down a week inside it."
+          ],
+          [
+            "ArrowLeft ArrowRight ArrowUp",
+            "Move across days in the calendar."
+          ],
+          [
+            "PageUp PageDown",
+            "Move by month (add Shift for years in range mode)."
+          ],
+          [
+            "Home End",
+            "Jump to the start or end of the week."
+          ],
+          [
+            "Enter Space",
+            "Open from the trigger, or pick the focused day."
+          ],
+          [
+            "Escape",
+            "Close the jump view or popover without changing the value."
+          ]
+        ],
         "notes": []
       },
       "shipped": true,
@@ -1933,7 +1958,7 @@
       "onPhones": "Forms use the full viewport with a scrolling body and persistent action footer.",
       "doAndDont": {
         "do": [
-          "Keep dialogs focused on one decision (400 px default) with verb-specific confirm buttons."
+          "Keep dialogs focused on one decision with verb-specific confirm buttons."
         ],
         "dont": [
           "Don’t open a dialog from inside another dialog or use vague “OK / Cancel” buttons for destructive actions."
@@ -2868,7 +2893,7 @@
       "onPhones": "Tap Browse to open the device picker. Selected names wrap inside the list.",
       "doAndDont": {
         "do": [
-          "Show per-file 3 px solid red progress bars and clear size/type limits before drop."
+          "Show per-file solid red progress bars and clear size/type limits before drop."
         ],
         "dont": [
           "Don’t render browser-default “Choose File · No file chosen” chrome."
@@ -2958,8 +2983,8 @@
       "name": "J3FollowUpPicker",
       "group": "Forms > Date and time",
       "purpose": "Quick follow-up or exact date and time.",
-      "usage": "Model a local date (YYYY-MM-DD) with an optional 24-hour time (HH:mm). Pass now or timeZone when working in another time zone or under a fixed test clock.",
-      "onPhones": "Quick choices and the calendar open in a bottom sheet. Rows and values wrap cleanly at 412 px and doubled text.",
+      "usage": "Model a local date (YYYY-MM-DD) with an optional 24-hour time (HH:mm). Pass now or timeZone when working in another time zone.",
+      "onPhones": "Quick choices and the calendar open in a bottom sheet. Rows and values wrap cleanly on narrow screens and enlarged text.",
       "doAndDont": {
         "do": [
           "Show each quick choice with the exact day and time it resolves to."
@@ -3223,7 +3248,7 @@
       "name": "J3Gauge",
       "group": "Charts > Status",
       "purpose": "Compare current usage against a cap or expected pace with a near-white limit marker.",
-      "usage": "Place the label and reset caption on the left, the 6 px bar in the middle, and tabular figures on the right. Stack aligned meters together.",
+      "usage": "Place the label and reset caption on the left, the bar in the middle, and tabular figures on the right. Stack aligned meters together.",
       "onPhones": "The bar moves below the label on narrow cards to keep the reading legible.",
       "doAndDont": {
         "do": [
@@ -3649,7 +3674,7 @@
       "onPhones": "Enter the value with the on-screen keyboard. Save and cancel stay separate.",
       "doAndDont": {
         "do": [
-          "Keep read and edit modes the exact same 24 px height so table rows stay rock-steady."
+          "Keep read and edit modes the exact same height so table rows stay rock-steady."
         ],
         "dont": [
           "Don’t use inline edit for multi-field validation forms (use J3Fieldset or J3Dialog)."
@@ -4245,7 +4270,7 @@
       "onPhones": "Commands appear in a bottom sheet, with related rows together.",
       "doAndDont": {
         "do": [
-          "Put destructive items last after a 1 px divider."
+          "Put destructive items last after a divider."
         ],
         "dont": [
           "Don’t use J3Menu for form selection; use J3Select."
@@ -4505,7 +4530,7 @@
       "group": "Forms > Date and time",
       "purpose": "Pick one, many or a span of months.",
       "usage": "Choose one month, several months or a month span. Click toggles a month; Shift-click or Shift with arrows selects a range from the anchor.",
-      "onPhones": "Opens inside a bottom sheet with wrapping quick picks and the 3x4 month grid centred inside 412 px and 768 px viewports.",
+      "onPhones": "Opens inside a bottom sheet with wrapping quick picks and a centred month grid on narrow screens.",
       "doAndDont": {
         "do": [
           "Use J3MonthPicker when users filter or report by whole months rather than exact days.",
@@ -4668,7 +4693,7 @@
           "Size the field to the expected digit count and bound min/max explicitly."
         ],
         "dont": [
-          "Don’t stretch a two-digit number field across a full 600 px column."
+          "Don’t stretch a two-digit number field across a full column."
         ]
       },
       "anatomy": {
@@ -5702,7 +5727,7 @@
           "Mount once at the top of J3AppBar and delay 120 ms so cached routes stay calm."
         ],
         "dont": [
-          "Don’t add white leading-edge glows or drop shadows to the 2 px route bar."
+          "Don’t add white leading-edge glows or drop shadows to the route bar."
         ]
       },
       "anatomy": {
@@ -5754,7 +5779,7 @@
       },
       "anatomy": {
         "parts": [
-          "A native scrolling viewport supplies movement. The overlaid thumb and arrows occupy a 12 px gutter without shifting content."
+          "A native scrolling viewport supplies movement. The overlaid thumb and arrows sit in a narrow gutter without shifting content."
         ],
         "note": null
       },
@@ -7375,7 +7400,7 @@
       "onPhones": "Transient feedback sits above bottom navigation and the keyboard.",
       "doAndDont": {
         "do": [
-          "Use toasts for brief feedback and busy uploads with 2 px progress."
+          "Use toasts for brief feedback and busy uploads with inline progress."
         ],
         "dont": [
           "Never auto-dismiss critical errors before the user can read or retry them."

@@ -2,7 +2,7 @@
 
 ## content.writing
 
-**Rule:** Public text is written for people only; agent instructions and exhaustive API details live in the repository (`agents/consume.md`, `exports/ui/briefs/`, `exports/ui/contracts/`). Public text follows one writing standard: one idea per sentence, paragraphs of at most 4 lines (doc page paragraphs ≤ 40 words, bullets ≤ 25 words); component page text stays short (`purpose` ≤ 25 words, `usage` ≤ 30 words without prop/event lists, `onPhones` ≤ 30 words, each Do/Don't item ≤ 25 words, each anatomy part/note ≤ 30 words, each accessibility note ≤ 30 words) with no `v-model`/`update:` bindings or agent-instruction prose. Three or more numbers or settings become a small table or key–value list. Inline code is only for a short literal (≤ about 32 characters) inside a sentence; 2–3 short values are one chip each, separated by ", "; 4 or more become a list, chip row or table; a long value that must stay whole becomes a code block with copy. Font stacks show as a font table (family written in its own font, role, platform) with the CSS value below as one code block. Counts read "N word" with a space and the right plural. Keys are J3Kbd; colours are swatch + token name, never raw hex in prose.
+**Rule:** Public text across the whole docs site (introduction, getting started, foundations, rules, patterns, app themes and component pages) is written for people only; agent instructions, implementation wiring, test facts and exhaustive API details live in the repository (`agents/consume.md`, `exports/ui/briefs/`, `exports/ui/contracts/`). Public text follows one writing standard: one idea per sentence, paragraphs of at most 4 lines (doc page descriptions ≤ 25 words, leads ≤ 30 words, paragraphs ≤ 40 words, bullets ≤ 25 words); component page text stays short (`purpose` ≤ 25 words, `usage` ≤ 30 words without prop/event lists, `onPhones` ≤ 30 words, each Do/Don't item ≤ 25 words, each anatomy part/note ≤ 30 words, each accessibility note ≤ 30 words, each key description ≤ 20 words) with no pixel sizes, no `v-model`/`update:` bindings, and no agent-instruction prose. Each rule is said once. Three or more numbers or settings become a small table or key–value list. Inline code is only for a short literal (≤ about 32 characters) inside a sentence; 2–3 short values are one chip each, separated by ", "; 4 or more become a list, chip row or table; a long value that must stay whole becomes a code block with copy. Font stacks show as a font table (family written in its own font, role, platform) with the CSS value below as one code block. Counts read "N word" with a space and the right plural. Keys are J3Kbd; colours are swatch + token name, never raw hex in prose.
 
 **Why:** short, structured text reads well in a compact monospace theme, and keeping agent detail in repository files avoids cluttering human pages.
 
@@ -113,7 +113,10 @@ thin red frame around each specimen.
 
 **Rule:** Every docs page has a Markdown twin at the same path + `.md` (the home page's is `index.md`), linked
 from the page head (`rel="alternate" type="text/markdown"`); "View as Markdown" shows the same text in the
-page. The site also serves `llms.txt` (one short list of links to the repository files at the released version)
+page. Every page (and the site as a whole) also gives plain, visible links — prerendered in static HTML so agents
+find them without JavaScript, with no agent prose on the page — to the matching repository export for that
+component, rule or port and to `agents/consume.md`, always pinned to the release tag (`v<version>`), never `main`.
+The site also serves `llms.txt` (one short list of links to the repository files at the released version)
 and `components.json` (name, import, props, events, slots, tokens used, keyboard and accessibility notes, docs
 URL), generated from the component metadata, like the API tables. The site does not publish `llms-full.txt`;
 the Use with agents page stays a few lines linking to the repository files. A release check fails when twins,

@@ -75,6 +75,20 @@ test("VitePress programmatic build (isolated outDir) emits Markdown twins, alter
       [route.markdownFullPath],
       `${route.outputHtml} must emit exact alternate markdown link ${route.markdownFullPath}`,
     );
+    assert.ok(
+      html.includes(`https://github.com/j3w1/theme/blob/v${uiPkg.version}/agents/consume.md`),
+      `${route.outputHtml} must expose tag-pinned agents/consume.md link in static HTML`,
+    );
+    if (route.kind === "component") {
+      assert.ok(
+        html.includes(`https://github.com/j3w1/theme/blob/v${uiPkg.version}/exports/ui/briefs/${route.id}.md`),
+        `${route.outputHtml} must expose tag-pinned component brief link in static HTML`,
+      );
+      assert.ok(
+        html.includes(`https://github.com/j3w1/theme/blob/v${uiPkg.version}/exports/ui/contracts/${route.id}.json`),
+        `${route.outputHtml} must expose tag-pinned component contract link in static HTML`,
+      );
+    }
 
     const twinPath = path.join(distDir, route.markdownPath);
     const twinText = await fs.readFile(twinPath, "utf8");
@@ -1369,6 +1383,11 @@ test("checkDocsLint enforces content.writing length limits and refuses agent-dir
     ["update: event in component usage", { components: { j3sample: { ...basePageText.components.j3sample, usage: "Emits update:modelValue on change." } }, pages: {} }, "writing-prop-list"],
     ["agent-directed wording in doc page", { components: {}, pages: { intro: { description: "Paste this into a coding agent.", sections: [{ id: "overview", paragraphs: ["Clean."], bullets: [] }] } } }, "writing-for-agents"],
     ["retired llms-full.txt reference in doc page", { components: {}, pages: { intro: { description: "Short.", sections: [{ id: "overview", paragraphs: ["Read llms-full.txt for everything."], bullets: [] }] } } }, "writing-for-agents"],
+    ["a11y key description over 20 words", { components: { j3sample: { ...basePageText.components.j3sample, a11y: { keys: [["Enter", Array(21).fill("word").join(" ")]], notes: [] } } }, pages: {} }, "writing-too-long"],
+    ["doc page description over 25 words", { components: {}, pages: { intro: { description: Array(26).fill("word").join(" "), sections: [{ id: "overview", paragraphs: ["Clean."], bullets: [] }] } } }, "writing-too-long"],
+    ["doc page lead over 30 words", { components: {}, pages: { intro: { description: "Short.", lead: Array(31).fill("word").join(" "), sections: [{ id: "overview", paragraphs: ["Clean."], bullets: [] }] } } }, "writing-too-long"],
+    ["pixel size in component purpose", { components: { j3sample: { ...basePageText.components.j3sample, purpose: "Compact 24 px field." } }, pages: {} }, "writing-pixel-size"],
+    ["pixel size in component do item", { components: { j3sample: { ...basePageText.components.j3sample, doAndDont: { do: ["Keep a 12 px gutter."], dont: [] } } }, pages: {} }, "writing-pixel-size"],
   ];
 
   for (const [label, pageText, expectedRule] of failingCases) {

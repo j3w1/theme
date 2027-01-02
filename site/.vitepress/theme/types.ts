@@ -57,6 +57,7 @@ export interface DocsChromeModel {
   outline: DocsOutlineItem[];
   pager: DocsPager;
   actions: DocsPageActionsModel;
+  agentLinks: DocsLink[];
   updated: string | null;
 }
 

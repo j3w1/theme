@@ -40,6 +40,8 @@ export interface J3DocsPage {
   markdown?: string;
   editHref?: string;
   sourceHref?: string;
+  /** Plain, version-pinned links to machine-readable exports for this page and the agents entry file. */
+  agentLinks?: readonly { label: string; href: string }[];
   /** Passed to J3PageActions' playground. */
   playground?: string;
   /** The date of the last change, written short ("Dec 24"). */
