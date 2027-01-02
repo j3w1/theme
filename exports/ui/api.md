@@ -1325,6 +1325,9 @@ Import from `@j3w1/ui`.
 | `open` | `boolean` | No | `false` | Parent value for open. |
 | `title` | `string` | No | — | Heading for the content. |
 | `items` | `readonly J3CommandPaletteItem[]` | No | — | Commands with a label or title, details, group, icon, tags and an optional shortcut: a list of up to four key names, such as ["Ctrl", "C"]. |
+| `scopes` | `readonly J3CommandPaletteScope[]` | No | — | — |
+| `createLabel` | `string \| ((query: string) => string)` | No | — | — |
+| `digitShortcuts` | `boolean` | No | `false` | — |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
@@ -1335,6 +1338,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- |
 | `update:open` | `open: boolean` | Write the new value to open. |
 | `select` | `item: J3CommandPaletteItem` | Emits the chosen entry. |
+| `create` | `query: string` | — |
 
 ## J3Badge
 
@@ -1727,6 +1731,10 @@ Import from `@j3w1/ui`.
 | `active` | `J3ChoiceValue` | No | — | Current item or active state. |
 | `label` | `string` | No | — | Visible or accessible name of the control. |
 | `count` | `number` | No | — | Number of associated items. |
+| `options` | `readonly J3FilterBarOption[]` | No | — | Selectable choices in display order. |
+| `values` | `J3FilterBarValues` | No | — | — |
+| `sheetTitle` | `string` | No | — | — |
+| `sheetTriggerLabel` | `string` | No | — | — |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
@@ -1738,7 +1746,9 @@ Import from `@j3w1/ui`.
 | --- | --- | --- |
 | `update:modelValue` | `value: string` | Write the new value to modelValue. |
 | `update:active` | `value: J3ChoiceValue \| undefined` | Write the new value to active. |
+| `update:values` | `values: Record<string, J3ChoiceValue \| boolean>` | — |
 | `clear` | — | Fires when the user requests clear. |
+| `reset` | — | — |
 
 ## J3Chart
 
@@ -1987,6 +1997,14 @@ Import from `@j3w1/ui`.
 | `max` | `number` | No | `100` | Upper bound of the control. |
 | `label` | `string` | No | — | Visible or accessible name of the control. |
 | `caption` | `string` | No | — | Short supporting text. |
+| `resetAt` | `string \| number \| Date \| null` | No | — | — |
+| `updatedAt` | `string \| number \| Date \| null` | No | — | — |
+| `now` | `string \| number \| Date` | No | — | — |
+| `unavailable` | `string` | No | — | — |
+| `mode` | `"used" \| "remaining"` | No | `"used"` | — |
+| `modeToggle` | `boolean` | No | `false` | — |
+| `refreshable` | `boolean` | No | `false` | — |
+| `refreshing` | `boolean` | No | `false` | — |
 | `unit` | `string` | No | `"%"` | Unit printed beside the value. |
 | `valueText` | `string` | No | — | Text shown instead of the automatic reading. |
 | `forecast` | `number` | No | — | Expected future reading. |
@@ -1996,6 +2014,11 @@ Import from `@j3w1/ui`.
 | `tone` | `"ok" \| "warn" \| "danger"` | No | — | Optional status tone (ok, warn or danger) for the bar and reading, paired with a glyph and spoken state. |
 | `items` | `readonly J3GaugeItem[]` | No | — | Ordered entries to display. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+
+| Event | Payload |
+| --- | --- |
+| `update:mode` | `mode: J3GaugeMode` |
+| `refresh` | — |
 
 ## J3Latency
 

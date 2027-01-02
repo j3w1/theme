@@ -7144,7 +7144,7 @@ Theme 5.8.1 · Navigation > Commands
 
 [Documentation](https://j3w1.github.io/theme/components/j3commandpalette/)
 
-Search a command list from a single keyboard entry point.
+Search commands and urgent items from one keyboard entry point.
 
 ## Example
 
@@ -7177,7 +7177,7 @@ function open(item: J3CommandPaletteItem): void {
 
 ## Usage
 
-Search by name or purpose. Use the arrow keys to move, Enter to select and Escape to close. Pass a shortcut as a short list of key names.
+Open to see items needing you first. Press Tab to narrow by scope, arrow keys to move, Enter to open and Escape to close.
 
 ### Do and don't
 
@@ -7186,7 +7186,7 @@ Search by name or purpose. Use the arrow keys to move, Enter to select and Escap
 
 ### On phones
 
-Search takes the full screen. Results scroll beneath the query.
+Search takes the full screen with tappable scope chips above scrolling results.
 
 ### Anatomy
 
@@ -7224,6 +7224,9 @@ Import from `@j3w1/ui`.
 | `open` | `boolean` | No | `false` | Parent value for open. |
 | `title` | `string` | No | — | Heading for the content. |
 | `items` | `readonly J3CommandPaletteItem[]` | No | — | Commands with a label or title, details, group, icon, tags and an optional shortcut: a list of up to four key names, such as ["Ctrl", "C"]. |
+| `scopes` | `readonly J3CommandPaletteScope[]` | No | — | — |
+| `createLabel` | `string \| ((query: string) => string)` | No | — | — |
+| `digitShortcuts` | `boolean` | No | `false` | — |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
@@ -7234,6 +7237,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- |
 | `update:open` | `open: boolean` | Write the new value to open. |
 | `select` | `item: J3CommandPaletteItem` | Emits the chosen entry. |
+| `create` | `query: string` | — |
 
 ## Tokens
 
@@ -7262,6 +7266,7 @@ Import from `@j3w1/ui`.
 - `--v5-size-hair`
 - `--v5-size-option-height`
 - `--v5-size-option-inset`
+- `--v5-size-space-10`
 - `--v5-size-space-12`
 - `--v5-size-space-16`
 - `--v5-size-space-4`
@@ -9355,7 +9360,7 @@ Theme 5.8.1 · Data display > Tables
 
 [Documentation](https://j3w1.github.io/theme/components/j3filterbar/)
 
-Combine a query with a quick filter without losing either.
+Combine search, quick filters and a single drill-down filter sheet.
 
 ## Example
 
@@ -9375,7 +9380,7 @@ const active = ref<string | number | undefined>("All");
 
 ## Usage
 
-Model the query and the active filter separately. Clear resets both so the parent can show all records again.
+Model query, quick filter and sheet values separately. Reset restores default options; Done closes the sheet.
 
 ### Do and don't
 
@@ -9384,7 +9389,7 @@ Model the query and the active filter separately. Clear resets both so the paren
 
 ### On phones
 
-The query stays reachable while longer filter choices scroll independently.
+Multi-choice filters open in one bottom sheet with in-sheet drill-down, Reset and Done.
 
 ### Anatomy
 
@@ -9420,6 +9425,10 @@ Import from `@j3w1/ui`.
 | `active` | `J3ChoiceValue` | No | — | Current item or active state. |
 | `label` | `string` | No | — | Visible or accessible name of the control. |
 | `count` | `number` | No | — | Number of associated items. |
+| `options` | `readonly J3FilterBarOption[]` | No | — | Selectable choices in display order. |
+| `values` | `J3FilterBarValues` | No | — | — |
+| `sheetTitle` | `string` | No | — | — |
+| `sheetTriggerLabel` | `string` | No | — | — |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
@@ -9431,11 +9440,15 @@ Import from `@j3w1/ui`.
 | --- | --- | --- |
 | `update:modelValue` | `value: string` | Write the new value to modelValue. |
 | `update:active` | `value: J3ChoiceValue \| undefined` | Write the new value to active. |
+| `update:values` | `values: Record<string, J3ChoiceValue \| boolean>` | — |
 | `clear` | — | Fires when the user requests clear. |
+| `reset` | — | — |
 
 ## Tokens
 
+- `--color-v5-heading`
 - `--v5-size-gap`
+- `--v5-size-space-4`
 
 ## Related
 
@@ -10705,7 +10718,7 @@ Theme 5.8.1 · Charts > Status
 
 [Documentation](https://j3w1.github.io/theme/components/j3gauge/)
 
-Compare current usage against a cap or expected pace with a near-white limit marker.
+Show used or remaining quota against a cap, reset countdown and freshness.
 
 ## Example
 
@@ -10730,7 +10743,7 @@ import { J3Gauge } from "@j3w1/ui";
 
 ## Usage
 
-Place the label and reset caption on the left, the 6 px bar in the middle, and tabular figures on the right. Stack aligned meters together.
+Place the label and reset countdown on the left, the dark-red bar in the middle and tabular figures on the right. Switch Used and Remaining in the header.
 
 ### Do and don't
 
@@ -10739,7 +10752,7 @@ Place the label and reset caption on the left, the 6 px bar in the middle, and t
 
 ### On phones
 
-The bar moves below the label on narrow cards to keep the reading legible.
+The bar moves below the label on narrow cards while the header toggle wraps cleanly.
 
 ### Anatomy
 
@@ -10779,6 +10792,14 @@ Import from `@j3w1/ui`.
 | `max` | `number` | No | `100` | Upper bound of the control. |
 | `label` | `string` | No | — | Visible or accessible name of the control. |
 | `caption` | `string` | No | — | Short supporting text. |
+| `resetAt` | `string \| number \| Date \| null` | No | — | — |
+| `updatedAt` | `string \| number \| Date \| null` | No | — | — |
+| `now` | `string \| number \| Date` | No | — | — |
+| `unavailable` | `string` | No | — | — |
+| `mode` | `"used" \| "remaining"` | No | `"used"` | — |
+| `modeToggle` | `boolean` | No | `false` | — |
+| `refreshable` | `boolean` | No | `false` | — |
+| `refreshing` | `boolean` | No | `false` | — |
 | `unit` | `string` | No | `"%"` | Unit printed beside the value. |
 | `valueText` | `string` | No | — | Text shown instead of the automatic reading. |
 | `forecast` | `number` | No | — | Expected future reading. |
@@ -10788,6 +10809,11 @@ Import from `@j3w1/ui`.
 | `tone` | `"ok" \| "warn" \| "danger"` | No | — | Optional status tone (ok, warn or danger) for the bar and reading, paired with a glyph and spoken state. |
 | `items` | `readonly J3GaugeItem[]` | No | — | Ordered entries to display. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+
+| Event | Payload |
+| --- | --- |
+| `update:mode` | `mode: J3GaugeMode` |
+| `refresh` | — |
 
 ## Tokens
 
@@ -10811,9 +10837,11 @@ Import from `@j3w1/ui`.
 - `--v5-size-space-20`
 - `--v5-size-space-4`
 - `--v5-size-space-6`
+- `--v5-size-space-8`
 - `--v5-type-font-caption`
 - `--v5-type-font-panel`
 - `--v5-type-leading-reading`
+- `--v5-type-leading-ui`
 - `--v5-type-mono`
 
 ## Related

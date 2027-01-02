@@ -591,4 +591,93 @@ describe("J3CommandPalette", () => {
     expect(open.value).toBe(false);
     wrapper.unmount();
   });
+
+  it("shows needs-you first, freezes order while open, narrows scopes with Tab (clears on close), supports Ctrl+1..6 and fallback Create row (#1209)", async () => {
+    const open = ref(true);
+    const items = ref<J3CommandPaletteItem[]>([
+      { id: "doc-1", label: "Style tokens", group: "Docs", scope: "docs" },
+      { id: "chat-1", label: "Supplier quote", group: "Chats", scope: "chats", recent: 2 },
+      { id: "need-1", label: "Approve payout", scope: "orders", needsYou: true, recent: 1 },
+      { id: "order-1", label: "Order #402", group: "Orders", scope: "orders", recent: 5 },
+    ]);
+    const scopes = [
+      { id: "orders", label: "Orders" },
+      { id: "chats", label: "Chats" },
+      { id: "docs", label: "Docs" },
+    ];
+    const selected: J3CommandPaletteItem[] = [];
+    const created: string[] = [];
+
+    const wrapper = mount(
+      defineComponent(() => () =>
+        h(J3Provider, null, () =>
+          h(J3CommandPalette, {
+            open: open.value,
+            items: items.value,
+            scopes,
+            digitShortcuts: true,
+            createLabel: "Create task",
+            "onUpdate:open": (v: boolean) => { open.value = v; },
+            onSelect: (item: J3CommandPaletteItem) => { selected.push(item); },
+            onCreate: (q: string) => { created.push(q); },
+          }),
+        ),
+      ),
+      { attachTo: document.body, global: { plugins: [UI] } },
+    );
+    await settle();
+
+    // Needs-you first, then recents by recency, then remaining.
+    const labels = () => wrapper.findAll("[role='option'] .j3-command-palette-label").map((el) => el.text());
+    expect(labels()).toEqual(["Approve payout", "Order #402", "Supplier quote", "Style tokens"]);
+    // Digit shortcuts rendered on rows without custom shortcuts.
+    expect(wrapper.findAll("[role='option']")[0]!.findAll("kbd").map((k) => k.text())).toEqual(["Ctrl", "1"]);
+
+    // Live update while open updates text in place without re-sorting rows.
+    items.value = [
+      { id: "doc-1", label: "Style tokens (updated)", group: "Docs", scope: "docs", needsYou: true },
+      { id: "chat-1", label: "Supplier quote", group: "Chats", scope: "chats", recent: 2 },
+      { id: "need-1", label: "Approve payout", scope: "orders", needsYou: true, recent: 1 },
+      { id: "order-1", label: "Order #402", group: "Orders", scope: "orders", recent: 5 },
+    ];
+    await nextTick();
+    expect(labels()).toEqual(["Approve payout", "Order #402", "Supplier quote", "Style tokens (updated)"]);
+
+    // Tab narrows by typed scope prefix.
+    const input = wrapper.get<HTMLInputElement>("input[role='combobox']");
+    await input.setValue("ch");
+    await input.trigger("keydown", { key: "Tab" });
+    await nextTick();
+    expect(input.element.value).toBe("");
+    expect(labels()).toEqual(["Supplier quote"]);
+    expect(wrapper.find('.j3-command-palette-scope[aria-pressed="true"]').text()).toBe("Chats");
+
+    // Backspace on empty input removes the active scope chip.
+    await input.trigger("keydown", { key: "Backspace" });
+    await nextTick();
+    expect(wrapper.findAll('.j3-command-palette-scope[aria-pressed="true"]')).toHaveLength(0);
+    expect(labels()).toHaveLength(4);
+
+    // Unmatched query offers fallback Create row selectable via Enter.
+    await input.setValue("new invoice");
+    await nextTick();
+    const createOpt = wrapper.find(".j3-command-palette-option--create");
+    expect(createOpt.exists()).toBe(true);
+    expect(createOpt.text()).toContain('Create task "new invoice"');
+    await input.trigger("keydown", { key: "Enter" });
+    await nextTick();
+    expect(created).toEqual(["new invoice"]);
+    expect(open.value).toBe(false);
+
+    // Reopening clears scopes and picks up the new needsYou priority.
+    open.value = true;
+    await settle();
+    expect(wrapper.findAll('.j3-command-palette-scope[aria-pressed="true"]')).toHaveLength(0);
+    // Ctrl+2 picks the second row directly.
+    await wrapper.get("input[role='combobox']").trigger("keydown", { key: "2", ctrlKey: true });
+    await nextTick();
+    expect(selected).toHaveLength(1);
+    expect(open.value).toBe(false);
+    wrapper.unmount();
+  });
 });

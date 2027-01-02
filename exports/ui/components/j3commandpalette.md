@@ -4,7 +4,7 @@ Theme 5.8.1 · Navigation > Commands
 
 [Documentation](https://j3w1.github.io/theme/components/j3commandpalette/)
 
-Search a command list from a single keyboard entry point.
+Search commands and urgent items from one keyboard entry point.
 
 ## Example
 
@@ -37,7 +37,7 @@ function open(item: J3CommandPaletteItem): void {
 
 ## Usage
 
-Search by name or purpose. Use the arrow keys to move, Enter to select and Escape to close. Pass a shortcut as a short list of key names.
+Open to see items needing you first. Press Tab to narrow by scope, arrow keys to move, Enter to open and Escape to close.
 
 ### Do and don't
 
@@ -46,7 +46,7 @@ Search by name or purpose. Use the arrow keys to move, Enter to select and Escap
 
 ### On phones
 
-Search takes the full screen. Results scroll beneath the query.
+Search takes the full screen with tappable scope chips above scrolling results.
 
 ### Anatomy
 
@@ -84,6 +84,9 @@ Import from `@j3w1/ui`.
 | `open` | `boolean` | No | `false` | Parent value for open. |
 | `title` | `string` | No | — | Heading for the content. |
 | `items` | `readonly J3CommandPaletteItem[]` | No | — | Commands with a label or title, details, group, icon, tags and an optional shortcut: a list of up to four key names, such as ["Ctrl", "C"]. |
+| `scopes` | `readonly J3CommandPaletteScope[]` | No | — | — |
+| `createLabel` | `string \| ((query: string) => string)` | No | — | — |
+| `digitShortcuts` | `boolean` | No | `false` | — |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
@@ -94,6 +97,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- |
 | `update:open` | `open: boolean` | Write the new value to open. |
 | `select` | `item: J3CommandPaletteItem` | Emits the chosen entry. |
+| `create` | `query: string` | — |
 
 ## Tokens
 
@@ -122,6 +126,7 @@ Import from `@j3w1/ui`.
 - `--v5-size-hair`
 - `--v5-size-option-height`
 - `--v5-size-option-inset`
+- `--v5-size-space-10`
 - `--v5-size-space-12`
 - `--v5-size-space-16`
 - `--v5-size-space-4`

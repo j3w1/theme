@@ -118,7 +118,10 @@ layout; current = red node + bold title, done nodes carry a green ✓; no row fi
 **Rule:** Collapsed breadcrumb levels become one "…" icon button with a menu of the hidden levels in path
 order; on touch the trail shows only the parent. Menus from frameless triggers follow `field.pickers`. Command
 palette rows: name first, purpose truncated with "…", shortcut keys small and right-aligned (at most a third
-of the row, one key per key cap).
+of the row, one key per key cap). When opened with an empty query, items marked `needsYou` appear first ahead of
+recent items, keeping their order steady while the palette stays open; optional temporary scope chips narrow
+results with `Tab` or tap and clear on close; optional `Ctrl+1..6` shortcuts pick top rows; an unmatched query
+can offer a direct Create row.
 
 **Why:** long paths and commands stay one line each.
 

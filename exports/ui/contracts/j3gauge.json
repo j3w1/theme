@@ -32,6 +32,42 @@
         "required": false,
         "description": "Short supporting text."
       },
+      "resetAt": {
+        "type": "string | number | Date | null",
+        "required": false
+      },
+      "updatedAt": {
+        "type": "string | number | Date | null",
+        "required": false
+      },
+      "now": {
+        "type": "string | number | Date",
+        "required": false
+      },
+      "unavailable": {
+        "type": "string",
+        "required": false
+      },
+      "mode": {
+        "type": "\"used\" | \"remaining\"",
+        "required": false,
+        "default": "used"
+      },
+      "modeToggle": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "refreshable": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "refreshing": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
       "unit": {
         "type": "string",
         "required": false,
@@ -80,7 +116,16 @@
       }
     },
     "slots": {},
-    "events": {},
+    "events": {
+      "update:mode": {
+        "payload": [
+          "mode: J3GaugeMode"
+        ]
+      },
+      "refresh": {
+        "payload": []
+      }
+    },
     "methods": {},
     "tokens": [
       "--color-v5-accent",
@@ -103,14 +148,16 @@
       "--v5-size-space-20",
       "--v5-size-space-4",
       "--v5-size-space-6",
+      "--v5-size-space-8",
       "--v5-type-font-caption",
       "--v5-type-font-panel",
       "--v5-type-leading-reading",
+      "--v5-type-leading-ui",
       "--v5-type-mono"
     ],
-    "purpose": "Compare current usage against a cap or expected pace with a near-white limit marker.",
-    "usage": "Place the label and reset caption on the left, the 6 px bar in the middle, and tabular figures on the right. Stack aligned meters together.",
-    "onPhones": "The bar moves below the label on narrow cards to keep the reading legible.",
+    "purpose": "Show used or remaining quota against a cap, reset countdown and freshness.",
+    "usage": "Place the label and reset countdown on the left, the dark-red bar in the middle and tabular figures on the right. Switch Used and Remaining in the header.",
+    "onPhones": "The bar moves below the label on narrow cards while the header toggle wraps cleanly.",
     "doAndDont": {
       "do": [
         "Label the reset time and the expected pace."

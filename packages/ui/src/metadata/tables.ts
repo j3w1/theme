@@ -298,6 +298,23 @@ export const dataTableMetadata = {
   },
 } satisfies ComponentMetadata<J3DataTableProps, J3DataTableSlots, J3DataTableEvents, J3DataTableMethods>;
 
+export interface J3FilterBarOption {
+  /** Unique key stored in the `values` map. */
+  readonly key: string;
+  /** Row label shown in the filter sheet (e.g. "Group by", "Sort by"). */
+  readonly label: string;
+  /** Row kind: "choice" drills into sub-choices inside the same sheet; "toggle" switches inline on the root view. */
+  readonly kind?: "choice" | "toggle";
+  /** Sub-choices for a "choice" row. */
+  readonly choices?: readonly J3ChoiceItem[];
+  /** Default value used to detect changes (for Reset) and to restore on Reset. */
+  readonly defaultValue?: J3ChoiceValue | boolean;
+  /** Show an inline search field in the sub-view (defaults to true when 5 or more choices). */
+  readonly searchable?: boolean;
+}
+
+export type J3FilterBarValues = Readonly<Record<string, J3ChoiceValue | boolean>>;
+
 export interface J3FilterBarProps {
   /** Controlled search query (`v-model`). */
   modelValue?: string;
@@ -309,6 +326,14 @@ export interface J3FilterBarProps {
   label?: string;
   /** Optional matching result count shown inside J3SearchField. */
   count?: number;
+  /** Optional multi-choice and toggle filter options opened in one drill-down sheet (`overlay.sheet-drilldown`). */
+  options?: readonly J3FilterBarOption[];
+  /** Controlled option values for the filter sheet (`v-model:values`). */
+  values?: J3FilterBarValues;
+  /** Heading shown in the filter sheet (defaults to `"Filters"`). */
+  sheetTitle?: string;
+  /** Label on the button that opens the filter sheet (defaults to `"Filters"`). */
+  sheetTriggerLabel?: string;
   /** Controls text selection (defaults to content selectable). */
   selectable?: J3Selectable;
 }
@@ -316,7 +341,9 @@ export interface J3FilterBarProps {
 export interface J3FilterBarEvents {
   "update:modelValue": [value: string];
   "update:active": [value: J3ChoiceValue | undefined];
+  "update:values": [values: Record<string, J3ChoiceValue | boolean>];
   clear: [];
+  reset: [];
 }
 
 export interface J3FilterBarSlots {
@@ -330,6 +357,10 @@ export const filterBarDefaults = {
   active: undefined,
   label: undefined,
   count: undefined,
+  options: undefined,
+  values: undefined,
+  sheetTitle: undefined,
+  sheetTriggerLabel: undefined,
   selectable: undefined,
 } as const satisfies Partial<J3FilterBarProps>;
 
@@ -340,6 +371,10 @@ export const filterBarMetadata = {
     active: { required: false, type: "J3ChoiceValue" },
     label: { required: false, type: "string" },
     count: { required: false, type: "number" },
+    options: { required: false, type: "readonly J3FilterBarOption[]" },
+    values: { required: false, type: "J3FilterBarValues" },
+    sheetTitle: { required: false, type: "string" },
+    sheetTriggerLabel: { required: false, type: "string" },
     selectable: { required: false, type: 'boolean | "all"' },
   },
   slots: {
@@ -349,7 +384,9 @@ export const filterBarMetadata = {
   events: {
     "update:modelValue": { payload: ["value: string"] },
     "update:active": { payload: ["value: J3ChoiceValue | undefined"] },
+    "update:values": { payload: ["values: Record<string, J3ChoiceValue | boolean>"] },
     clear: { payload: [] },
+    reset: { payload: [] },
   },
   methods: {},
 } satisfies ComponentMetadata<J3FilterBarProps, J3FilterBarSlots, J3FilterBarEvents>;

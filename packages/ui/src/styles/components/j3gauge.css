@@ -20,6 +20,30 @@
     font-variant-numeric: tabular-nums;
   }
 
+  .j3-gauge .j3-gauge-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--v5-size-space-8);
+    min-width: 0;
+  }
+
+  .j3-gauge .j3-gauge-freshness {
+    color: var(--color-v5-subtle);
+    font-size: var(--v5-type-font-caption);
+    line-height: var(--v5-type-leading-ui);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .j3-gauge .j3-gauge-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--v5-size-space-8);
+    margin-inline-start: auto;
+    min-width: 0;
+  }
+
   .j3-gauge .j3-gauge-pace {
     display: inline-flex;
     align-items: center;

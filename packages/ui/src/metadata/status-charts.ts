@@ -61,9 +61,11 @@ export interface J3StackBarSlots {
 }
 
 export type J3GaugeTone = "ok" | "warn" | "danger";
+export type J3GaugeMode = "used" | "remaining";
+export type J3GaugeTime = string | number | Date;
 
 export interface J3GaugeItem {
-  /** Current numeric reading; omit or pass null for "No data". */
+  /** Current numeric reading; omit or pass null for "No data" / unavailable. */
   readonly value?: number | null;
   /** Upper limit of the meter (default 100). */
   readonly max?: number;
@@ -71,6 +73,10 @@ export interface J3GaugeItem {
   readonly label?: string;
   /** Supporting caption below the label, such as a reset schedule. */
   readonly caption?: string;
+  /** Optional real reset timestamp rendered as a relative countdown (e.g. "Resets in 2h 14m"). */
+  readonly resetAt?: J3GaugeTime | null;
+  /** Explicit unavailable copy shown instead of "No data" when `value` is omitted or null (never fakes 0%). */
+  readonly unavailable?: string;
   /** Unit suffix appended to readings (default "%"). */
   readonly unit?: string;
   /** Explicit formatted reading shown in the right column instead of automatic value + unit. */
@@ -90,7 +96,7 @@ export interface J3GaugeItem {
 }
 
 export interface J3GaugeProps {
-  /** Current numeric reading; omit or pass null for "No data". */
+  /** Current numeric reading; omit or pass null for "No data" / unavailable. */
   value?: number | null;
   /** Upper limit of the meter (default 100). */
   max?: number;
@@ -98,6 +104,22 @@ export interface J3GaugeProps {
   label?: string;
   /** Supporting caption below the label, such as a reset schedule. */
   caption?: string;
+  /** Optional real reset timestamp rendered as a relative countdown (e.g. "Resets in 2h 14m"). */
+  resetAt?: J3GaugeTime | null;
+  /** Optional last-updated timestamp rendered as a freshness stamp (e.g. "Updated 2m ago"). */
+  updatedAt?: J3GaugeTime | null;
+  /** Optional fixed clock instant for deterministic countdown and freshness rendering. */
+  now?: J3GaugeTime;
+  /** Explicit unavailable copy shown instead of "No data" when `value` is omitted or null (never fakes 0%). */
+  unavailable?: string;
+  /** Display scale: "used" (default) or "remaining" (inverts bar and reading). Controlled via `v-model:mode`. */
+  mode?: J3GaugeMode;
+  /** Show a compact Used / Remaining segmented toggle in the meter header (default false). */
+  modeToggle?: boolean;
+  /** Show a manual refresh icon button in the meter header (default false). */
+  refreshable?: boolean;
+  /** Marks the manual refresh button busy while a refresh is in flight (default false). */
+  refreshing?: boolean;
   /** Unit suffix appended to readings (default "%"). */
   unit?: string;
   /** Explicit formatted reading shown in the right column instead of automatic value + unit. */
@@ -115,6 +137,55 @@ export interface J3GaugeProps {
   /** Optional stacked list of meter rows sharing aligned label, bar and value columns. */
   items?: readonly J3GaugeItem[];
   selectable?: J3Selectable;
+}
+
+export interface J3GaugeEvents {
+  "update:mode": [mode: J3GaugeMode];
+  refresh: [];
+}
+
+export function parseGaugeTime(value: J3GaugeTime | null | undefined): number | null {
+  if (value === null || value === undefined) return null;
+  if (value instanceof Date) {
+    const ms = value.getTime();
+    return Number.isFinite(ms) ? ms : null;
+  }
+  if (typeof value === "number") {
+    return Number.isFinite(value) ? value : null;
+  }
+  if (typeof value === "string" && value.trim()) {
+    const ms = Date.parse(value);
+    return Number.isFinite(ms) ? ms : null;
+  }
+  return null;
+}
+
+export function formatGaugeCountdown(resetAt: J3GaugeTime | null | undefined, nowMs: number | null): string | null {
+  const target = parseGaugeTime(resetAt);
+  if (target === null || nowMs === null || !Number.isFinite(nowMs)) return null;
+  const diffMs = target - nowMs;
+  if (diffMs <= 0) return "Reset due";
+  const totalMin = Math.floor(diffMs / 60_000);
+  if (totalMin < 1) return "Resets in <1m";
+  const days = Math.floor(totalMin / 1440);
+  const hours = Math.floor((totalMin % 1440) / 60);
+  const mins = totalMin % 60;
+  if (days > 0) return hours > 0 ? `Resets in ${days}d ${hours}h` : `Resets in ${days}d`;
+  if (hours > 0) return mins > 0 ? `Resets in ${hours}h ${mins}m` : `Resets in ${hours}h`;
+  return `Resets in ${mins}m`;
+}
+
+export function formatGaugeFreshness(updatedAt: J3GaugeTime | null | undefined, nowMs: number | null): string | null {
+  const target = parseGaugeTime(updatedAt);
+  if (target === null || nowMs === null || !Number.isFinite(nowMs)) return null;
+  const diffMs = Math.max(0, nowMs - target);
+  const totalMin = Math.floor(diffMs / 60_000);
+  if (totalMin < 1) return "Updated just now";
+  if (totalMin < 60) return `Updated ${totalMin}m ago`;
+  const hours = Math.floor(totalMin / 60);
+  if (hours < 24) return `Updated ${hours}h ago`;
+  const days = Math.floor(hours / 24);
+  return `Updated ${days}d ago`;
 }
 
 export interface J3LatencyProps {
@@ -153,6 +224,14 @@ export const gaugeMetadata = {
     max: { required: false, type: "number", default: 100 },
     label: { required: false, type: "string" },
     caption: { required: false, type: "string" },
+    resetAt: { required: false, type: "string | number | Date | null" },
+    updatedAt: { required: false, type: "string | number | Date | null" },
+    now: { required: false, type: "string | number | Date" },
+    unavailable: { required: false, type: "string" },
+    mode: { required: false, type: '"used" | "remaining"', default: "used" },
+    modeToggle: { required: false, type: "boolean", default: false },
+    refreshable: { required: false, type: "boolean", default: false },
+    refreshing: { required: false, type: "boolean", default: false },
     unit: { required: false, type: "string", default: "%" },
     valueText: { required: false, type: "string" },
     forecast: { required: false, type: "number" },
@@ -164,9 +243,12 @@ export const gaugeMetadata = {
     selectable: { required: false, type: 'boolean | "all"' },
   },
   slots: {},
-  events: {},
+  events: {
+    "update:mode": { payload: ["mode: J3GaugeMode"] },
+    refresh: { payload: [] },
+  },
   methods: {},
-} satisfies ComponentMetadata<J3GaugeProps, Record<string, never>, Record<string, never>>;
+} satisfies ComponentMetadata<J3GaugeProps, Record<string, never>, J3GaugeEvents>;
 
 export const latencyMetadata = {
   props: {

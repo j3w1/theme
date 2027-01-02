@@ -44,7 +44,7 @@ Each rule has four parts:
 | [Every component](components.md) | `component.tree`, `component.basics`, `component.a11y`, `component.vue-api`, `component.selectable`, `component.instance-marker`, `component.behaviours`, `component.multi-select` |
 | [Links, buttons and copy](actions.md) | `link.text`, `link.icons`, `button.levels`, `button.states`, `button.groups`, `button.selected`, `copy.inline`, `copy.button` |
 | [Forms](forms.md) | `field.look`, `field.pickers`, `field.number`, `field.choices`, `field.range`, `field.time-date`, `field.colour-file-tag`, `chip.remove` |
-| [Overlays, keys and splitter](overlays-layout.md) | `overlay.look`, `overlay.hovercard`, `overlay.match-highlight`, `text.keycaps`, `layout.splitter` |
+| [Overlays, keys and splitter](overlays-layout.md) | `overlay.look`, `overlay.dock-panel`, `overlay.sheet-drilldown`, `overlay.hovercard`, `overlay.match-highlight`, `text.keycaps`, `layout.splitter` |
 | [Tables, status, feedback and charts](data-feedback.md) | `table.lines`, `table.columns`, `status.chip`, `feedback.progress`, `feedback.error`, `chart.style`, `chart.graph` |
 | [Icons and brand marks](icons-brands.md) | `icon.set`, `icon.brand`, `icon.j3w1` |
 | [Finance](finance.md) | `finance.money`, `finance.arrows-coins`, `finance.kit` |
