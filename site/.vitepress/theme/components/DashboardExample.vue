@@ -71,14 +71,14 @@ const chartLabel = computed(() =>
 );
 const chartUnit = computed(() => (metric.value === "Weight" ? "kg" : "cartons"));
 
-interface QueueOrder {
+type QueueOrder = {
   id: string;
   destination: string;
   cartons: number;
   carrier: string;
   status: J3StatusState;
   statusLabel: string;
-}
+};
 
 const orders: QueueOrder[] = [
   { id: "Q-418", destination: "Arequipa", cartons: 14, carrier: "Andes Air", status: "warning", statusLabel: "Delayed" },
@@ -179,7 +179,7 @@ const filteredOrders = computed(() => {
     >
       <template #cell="{ column, row, value }">
         <J3Status
-          v-if="column.key === 'statusLabel'"
+          v-if="typeof column === 'object' && column.key === 'statusLabel'"
           :state="(row as QueueOrder).status"
           :label="String(value)"
         />
