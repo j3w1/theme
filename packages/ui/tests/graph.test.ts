@@ -1666,4 +1666,123 @@ describe("J3Graph shared trunk for parent and children (#1163)", () => {
       wrapper.unmount();
     }
   });
+
+  it("does not cascade bringNodesIntoView to grandparents when child links precede parent incoming links (a3.2)", async () => {
+    const opened = ref(false);
+    const Host = defineComponent({
+      render() {
+        const nodes: J3GraphNode[] = [
+          { id: "left", label: "Left", x: -200, y: 20, width: 140 },
+          { id: "gp", label: "Grandparent", x: 530, y: 20, width: 140 },
+          { id: "uncle", label: "Distant Uncle", x: 1260, y: 20, width: 140 },
+          { id: "p", label: "Parent", x: 530, y: 120, width: 140 },
+          ...(opened.value
+            ? [
+                { id: "c1", label: "Child 1", x: 460, y: 210, width: 120 },
+                { id: "c2", label: "Child 2", x: 620, y: 210, width: 120 },
+              ]
+            : []),
+        ];
+        // Child links intentionally placed BEFORE gp -> p and gp -> uncle
+        const links: J3GraphLink[] = [
+          ...(opened.value
+            ? [
+                { id: "pc1", from: "p", to: "c1" },
+                { id: "pc2", from: "p", to: "c2" },
+              ]
+            : []),
+          { id: "gp-p", from: "gp", to: "p" },
+          { id: "gp-uncle", from: "gp", to: "uncle" },
+        ];
+        return h(J3Graph, { nodes, links, layout: "fixed", height: 360 });
+      },
+    });
+    const wrapper = mount(Host, { attachTo: document.body });
+    try {
+      const vp = wrapper.find(".j3-graph").element as HTMLElement;
+      Object.defineProperty(vp, "clientWidth", { value: 640, configurable: true });
+      Object.defineProperty(vp, "clientHeight", { value: 360, configurable: true });
+      for (const body of wrapper.findAll(".j3-node-chip-body")) {
+        Object.defineProperty(body.element, "offsetHeight", { value: 44, configurable: true });
+      }
+      await nextTick();
+      await nextTick();
+      await nextTick();
+
+      // Zoom in on gp + p area so p and its children fit, while uncle (x=1400) is off-screen
+      const vm = wrapper.findComponent(J3Graph).vm as unknown as J3GraphMethods;
+      vm.zoomIn();
+      vm.zoomIn();
+      await nextTick();
+      const beforeStyle = wrapper.find(".j3-graph-plane").attributes("style");
+
+      opened.value = true;
+      await nextTick();
+      await nextTick();
+      await nextTick();
+      await nextTick();
+      expect(wrapper.find(".j3-graph-plane").attributes("style")).toBe(beforeStyle);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("retains pending forceFit across post-mount height-correction retries (a3.1)", async () => {
+    const density = ref<"default" | "compact">("default");
+    const Host = defineComponent({
+      render() {
+        return h(J3Graph, {
+          density: density.value,
+          layout: "fixed",
+          height: 300,
+          nodes: [
+            { id: "a", label: "Alpha", x: 0, y: 0, width: 200 },
+            { id: "b", label: "Beta", x: 400, y: 0, width: 200 },
+          ],
+          links: [{ id: "ab", from: "a", to: "b" }],
+        });
+      },
+    });
+    const wrapper = mount(Host, { attachTo: document.body });
+    try {
+      const vp = wrapper.find(".j3-graph").element as HTMLElement;
+      Object.defineProperty(vp, "clientWidth", { value: 400, configurable: true });
+      Object.defineProperty(vp, "clientHeight", { value: 300, configurable: true });
+      let heightReads = 0;
+      const setHeights = (initial: number, afterRetry: number) => {
+        heightReads = 0;
+        for (const body of wrapper.findAll(".j3-node-chip-body")) {
+          Object.defineProperty(body.element, "offsetHeight", {
+            get: () => (heightReads++ < 2 ? initial : afterRetry),
+            configurable: true,
+          });
+        }
+      };
+      setHeights(60, 60);
+      await nextTick();
+      await nextTick();
+      await nextTick();
+
+      // Zoom in away from fit, then switch density while simulating a height change on the first read (triggers retry)
+      const vm = wrapper.findComponent(J3Graph).vm as unknown as J3GraphMethods;
+      vm.zoomIn();
+      vm.zoomIn();
+      await nextTick();
+      const zoomedZoom = vm.zoom;
+      expect(zoomedZoom).toBeGreaterThan(0.8);
+
+      setHeights(60, 44);
+      density.value = "compact";
+      await nextTick();
+      await nextTick();
+      await nextTick();
+      await nextTick();
+      await nextTick();
+      await nextTick();
+      // fitPlane() must have executed on the retry pass, restoring fitted zoom (< zoomedZoom)
+      expect(vm.zoom).toBeLessThan(zoomedZoom);
+    } finally {
+      wrapper.unmount();
+    }
+  });
 });

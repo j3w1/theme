@@ -579,10 +579,11 @@ export default /* @__PURE__ */ defineComponent({
       const vw = el.clientWidth;
       const vh = el.clientHeight;
       if (vw <= 44 || vh <= 44) return;
+      const addedSet = new Set<J3GraphNodeId>(addedIds);
       const focusIds = new Set<J3GraphNodeId>(addedIds);
       const openedParents = new Set<J3GraphNodeId>();
       for (const link of safeLinks.value) {
-        if (focusIds.has(link.to)) {
+        if (addedSet.has(link.to)) {
           focusIds.add(link.from);
           openedParents.add(link.from);
         }
@@ -629,6 +630,7 @@ export default /* @__PURE__ */ defineComponent({
         nextDy = vh - pad - maxY * nextZ;
       }
       zoom.value = nextZ;
+      if (nextZ < fitZoom.value) fitZoom.value = nextZ;
       dx.value = nextDx;
       dy.value = nextDy;
     }
@@ -932,19 +934,20 @@ export default /* @__PURE__ */ defineComponent({
       const structure = structureSig();
       const sig = JSON.stringify([width, height, sizes, structure]);
       if (sig === previousSignature && lastLayout === props.layout) return;
-      const shouldFit =
-        forceFit ||
+      if (
         !ready ||
         width !== lastViewportWidth ||
         height !== lastViewportHeight ||
         props.density !== lastDensity ||
-        lastLayout !== props.layout;
+        lastLayout !== props.layout
+      ) {
+        forceFit = true;
+      }
       previousSignature = sig;
       lastLayout = props.layout;
       lastDensity = props.density;
       lastViewportWidth = width;
       lastViewportHeight = height;
-      forceFit = false;
       if (!width || !height) {
         settled.value = false;
         return;
@@ -996,8 +999,12 @@ export default /* @__PURE__ */ defineComponent({
       const fittedHeight = viewport.value.clientHeight;
       const currentIds = safeNodes.value.map(graphKey);
       const addedIds = ready ? currentIds.filter((id) => !previousNodeIds.has(id)) : [];
-      if (shouldFit) fitPlane();
-      else if (addedIds.length) bringNodesIntoView(addedIds);
+      if (forceFit) {
+        fitPlane();
+        forceFit = false;
+      } else if (addedIds.length) {
+        bringNodesIntoView(addedIds);
+      }
       previousNodeIds = new Set(currentIds);
       await nextTick();
       if (!viewport.value || ticket !== serial || unmounted) return;
@@ -1435,7 +1442,11 @@ export default /* @__PURE__ */ defineComponent({
                                   height: e.lh,
                                   rx: 3,
                                   fill: "var(--color-v5-canvas)",
-                                  stroke: hot ? "var(--color-v5-accent)" : "var(--color-v5-data-rule)",
+                                  stroke: focusedEdge.value === eidKey
+                                    ? "var(--color-v5-focus)"
+                                    : hot
+                                      ? "var(--color-v5-accent)"
+                                      : "var(--color-v5-data-rule)",
                                   "stroke-width": 1,
                                 }),
                                 h(
@@ -1497,7 +1508,11 @@ export default /* @__PURE__ */ defineComponent({
                                   height: e.lh,
                                   rx: 3,
                                   fill: hot ? "var(--color-v5-hover)" : "var(--color-v5-canvas)",
-                                  stroke: hot ? "var(--color-v5-accent)" : "var(--color-v5-data-rule)",
+                                  stroke: focusedEdge.value === eidKey
+                                    ? "var(--color-v5-focus)"
+                                    : hot
+                                      ? "var(--color-v5-accent)"
+                                      : "var(--color-v5-data-rule)",
                                   "stroke-width": 1,
                                 }),
                                 h(
